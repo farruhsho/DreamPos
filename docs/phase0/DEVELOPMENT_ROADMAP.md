@@ -45,7 +45,7 @@ as‑is R1–R7, код ветки `claude/dream-dev-phase-zero-125e21` (HEAD `3
 | CSI | `COMPLETE_SCREEN_INVENTORY.md` | 407 карточек экранов, приоритеты и решения для плана (§0.7), маршруты (§2.6) |
 | DR | `DESIGN_REVIEW.md` | отчёт самопроверки Phase Zero: статусы 291 подтверждённой находки и 36 находок критика (§2), хвосты сведения (§4.2), сборка холстов (§4.3), демо‑данные (§4.4), 70 решений владельца (§5); на этапе Э1 ведётся дальше как журнал закрытия находок |
 | R1…R7 | отчёты as‑is и исследования | состояние кода (R1–R5), рынок и закон (R6), SaaS и оборудование (R7) |
-| Холсты | Claude Design: **I** https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1 (overview, auth, dash, pos, pos‑m, cat, stk, pur, sys, mob, flow), **II** https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N (crm, fin, stf, anl, set, srv, adm) | опубликовано 740 артбордов — снимок до исправлений; в исходниках 836 файлов, 96 новых артбордов ждут сборки (DR §4.3); строки «Макет» карточек CSI ведут на опубликованные |
+| Холсты | Claude Design: **I** https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx (overview, auth, dash, pos, pos‑m, cat, stk, pur, sys, mob, flow), **II** https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD (crm, fin, stf, anl, set, srv, adm) | опубликовано 740 артбордов — снимок до исправлений; в исходниках 836 файлов, 96 новых артбордов ждут сборки (DR §4.3); строки «Макет» карточек CSI ведут на опубликованные |
 
 ### 0.3 Легенда
 

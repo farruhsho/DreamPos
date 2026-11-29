@@ -138,28 +138,28 @@ POS_WORKFLOWS.md. Здесь — **как эти операции складыв
 ### 0.8 Схемы процессов на холсте
 
 Визуальные схемы ключевых процессов нарисованы на холсте экранов I, страница
-[«Схемы процессов»](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#page-flow). Схема — наглядное изложение;
+[«Схемы процессов»](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#page-flow). Схема — наглядное изложение;
 при расхождении прав текст сценария и BUSINESS_LOGIC.
 
 | Схема | Что показывает | Коды FL |
 |---|---|---|
-| [FLOW‑01](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-flow-FLOW-01-module-map) | Карта модулей M01–M25 и их связи (подробно — COMPLETE_MODULE_MAP) | — |
-| [FLOW‑02](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-flow-FLOW-02-sale-life) | Жизнь продажи: от «Оплатить» до отчёта | FL‑09, FL‑10 |
-| [FLOW‑03](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-flow-FLOW-03-return-exchange) | Возврат и обмен: решения на кассе | FL‑15, FL‑16, FL‑17 |
-| [FLOW‑04](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-flow-FLOW-04-transfer) | Перемещение между филиалами | FL‑32 |
-| [FLOW‑05](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-flow-FLOW-05-subscription) | Подписка: статусы и сроки | FL‑47, FL‑48 |
-| [FLOW‑06](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-flow-FLOW-06-onboarding) | Путь владельца до первой продажи | FL‑01, FL‑07 (ветка) |
-| [FLOW‑07](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-flow-FLOW-07-sync-partitions) | Синхронизация: устройства и разделы | — |
-| [FLOW‑08](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-flow-FLOW-08-shift-close) | Закрытие смены и Z‑отчёт | FL‑19, FL‑20 |
-| [FLOW‑09](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-flow-FLOW-09-fiscal-queue) | Фискализация: чек, очередь, повтор | FL‑25 |
-| [FLOW‑10](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-flow-FLOW-10-debt-sale) | Продажа в долг | FL‑11 |
-| [FLOW‑11](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-flow-FLOW-11-approval) | Согласование: PIN на месте или запрос на телефон | FL‑13, FL‑44 |
-| [FLOW‑12](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-flow-FLOW-12-device-pin) | Привязка кассы и вход по PIN | FL‑04, FL‑05 |
-| [FLOW‑13](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-flow-FLOW-13-sync-conflicts) | Конфликты синхронизации (виды и состояния — только реестр БД2 §5.10.7: `status` `open → acknowledged → resolved / dismissed`, документ исправления `resolution_doc_type/id`; см. J15) | FL‑50 |
-| [FLOW‑14](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-flow-FLOW-14-inventory) | Инвентаризация | FL‑33 |
-| [FLOW‑15](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-flow-FLOW-15-purchase) | Заказ поставщику → приход | FL‑29 |
-| [FLOW‑16](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-flow-FLOW-16-tenancy) | Структура арендатора: организация → юрлицо → филиал → склад, касса, устройство | FL‑58 |
-| [FLOW‑17](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-flow-FLOW-17-doc-lifecycle) | Жизненный цикл документа, сторно и аннулирование | FL‑18 |
+| [FLOW‑01](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-flow-FLOW-01-module-map) | Карта модулей M01–M25 и их связи (подробно — COMPLETE_MODULE_MAP) | — |
+| [FLOW‑02](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-flow-FLOW-02-sale-life) | Жизнь продажи: от «Оплатить» до отчёта | FL‑09, FL‑10 |
+| [FLOW‑03](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-flow-FLOW-03-return-exchange) | Возврат и обмен: решения на кассе | FL‑15, FL‑16, FL‑17 |
+| [FLOW‑04](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-flow-FLOW-04-transfer) | Перемещение между филиалами | FL‑32 |
+| [FLOW‑05](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-flow-FLOW-05-subscription) | Подписка: статусы и сроки | FL‑47, FL‑48 |
+| [FLOW‑06](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-flow-FLOW-06-onboarding) | Путь владельца до первой продажи | FL‑01, FL‑07 (ветка) |
+| [FLOW‑07](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-flow-FLOW-07-sync-partitions) | Синхронизация: устройства и разделы | — |
+| [FLOW‑08](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-flow-FLOW-08-shift-close) | Закрытие смены и Z‑отчёт | FL‑19, FL‑20 |
+| [FLOW‑09](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-flow-FLOW-09-fiscal-queue) | Фискализация: чек, очередь, повтор | FL‑25 |
+| [FLOW‑10](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-flow-FLOW-10-debt-sale) | Продажа в долг | FL‑11 |
+| [FLOW‑11](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-flow-FLOW-11-approval) | Согласование: PIN на месте или запрос на телефон | FL‑13, FL‑44 |
+| [FLOW‑12](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-flow-FLOW-12-device-pin) | Привязка кассы и вход по PIN | FL‑04, FL‑05 |
+| [FLOW‑13](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-flow-FLOW-13-sync-conflicts) | Конфликты синхронизации (виды и состояния — только реестр БД2 §5.10.7: `status` `open → acknowledged → resolved / dismissed`, документ исправления `resolution_doc_type/id`; см. J15) | FL‑50 |
+| [FLOW‑14](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-flow-FLOW-14-inventory) | Инвентаризация | FL‑33 |
+| [FLOW‑15](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-flow-FLOW-15-purchase) | Заказ поставщику → приход | FL‑29 |
+| [FLOW‑16](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-flow-FLOW-16-tenancy) | Структура арендатора: организация → юрлицо → филиал → склад, касса, устройство | FL‑58 |
+| [FLOW‑17](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-flow-FLOW-17-doc-lifecycle) | Жизненный цикл документа, сторно и аннулирование | FL‑18 |
 
 ---
 

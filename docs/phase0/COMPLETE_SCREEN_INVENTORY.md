@@ -35,7 +35,7 @@ DreamPOS в режимах «Касса», «Бэк‑офис», «Владел
 | COMPLETE_SCREEN_INVENTORY.md | **этот документ** |
 | DESIGN_REVIEW.md | самопроверка Phase Zero: подтверждённые дефекты и их статус (§2), несведённые правки (§4.2), решения владельца (§5); ссылка «см. DESIGN_REVIEW» в строке «Макет» означает: экран P2 / вне Phase Zero, отдельно не рисовался (см. 0.7) |
 | DEVELOPMENT_ROADMAP.md | очерёдность реализации экранов (решения по приоритетам из этого реестра — 0.7) |
-| Холсты макетов (Claude Design) | **I** — https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1 (группы overview, auth, dash, pos, pos‑m, cat, stk, pur, sys, mob, flow); **II** — https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N (группы crm, fin, stf, anl, set, srv, adm). Строки «Макет» карточек ведут на артборд холста: `<холст>#artboard-<группа>-<файл>` |
+| Холсты макетов (Claude Design) | **I** — https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx (группы overview, auth, dash, pos, pos‑m, cat, stk, pur, sys, mob, flow); **II** — https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD (группы crm, fin, stf, anl, set, srv, adm). Строки «Макет» карточек ведут на артборд холста: `<холст>#artboard-<группа>-<файл>` |
 
 ### 0.3 Легенда статусов
 | Метка | Значение для экрана |
@@ -1240,7 +1240,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-SYS-01 · Боковое меню бэк‑офиса
 `widget` · **P0** · [ЧАСТИЧНО] `AppShell` → `_Rail` / `_NavDrawer` (`lib/app/shell.dart:70`, `:130`), `navItems` (`lib/app/nav.dart:23`)
-- **Макет:** [Каркас бэк‑офиса — телефон (меню‑шторка)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-_shell-shell-backoffice-phone) · [Каркас бэк‑офиса — планшет (rail и меню группы)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-_shell-shell-backoffice-rail) · [Каркас бэк‑офиса — десктоп (меню, верхняя строка, страница‑список)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-_shell-shell-backoffice)
+- **Макет:** [Каркас бэк‑офиса — телефон (меню‑шторка)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-_shell-shell-backoffice-phone) · [Каркас бэк‑офиса — планшет (rail и меню группы)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-_shell-shell-backoffice-rail) · [Каркас бэк‑офиса — десктоп (меню, верхняя строка, страница‑список)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-_shell-shell-backoffice)
 - **Цель:** навигация по группам CANON §18 (Обзор, Продажи, Товары, Склад, Закупки, Клиенты, Финансы, Персонал, Аналитика, Сервис, Настройки).
 - **Кто:** ВСЕ · пункт виден только при праве на его экран (ПР‑211).
 - **Данные:** группы с раскрытием, активный пункт, счётчики (неразобранные приходы перемещений, просроченные долги — опционально), логотип организации, версия.
@@ -1251,7 +1251,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-SYS-02 · Верхняя строка бэк‑офиса
 `widget` · **P0** · [ЧАСТИЧНО] `_TopStatusBar` (`lib/app/shell.dart:178`)
-- **Макет:** [Каркас бэк‑офиса — планшет (rail и меню группы)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-_shell-shell-backoffice-rail) · [Каркас бэк‑офиса — десктоп (меню, верхняя строка, страница‑список)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-_shell-shell-backoffice)
+- **Макет:** [Каркас бэк‑офиса — планшет (rail и меню группы)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-_shell-shell-backoffice-rail) · [Каркас бэк‑офиса — десктоп (меню, верхняя строка, страница‑список)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-_shell-shell-backoffice)
 - **Цель:** контекст работы и глобальные действия.
 - **Кто:** ВСЕ · —
 - **Данные:** переключатель организации/филиала (SYS‑03), поиск/Ctrl+K, чип смены (как сейчас «Смена №A‑3 · с 09:00»), индикатор синхронизации (SYS‑08), отметка прихода `ClockButton`, колокольчик с числом непрочитанных, иконка согласований с числом ожидающих, профиль.
@@ -1261,8 +1261,8 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-SYS-03 · Переключатель организации и филиала
 `drawer` · **P0** · [НОВОЕ]
-- **Макет:** [Выбор филиала и организации — лист](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-09-scope-switcher) · [Переключатель организации и филиала — подтверждение смены](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-03-scope-switcher)
-- **Макет (паттерн):** [Каркас бэк‑офиса — десктоп (меню, верхняя строка, страница‑список)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-_shell-shell-backoffice)
+- **Макет:** [Выбор филиала и организации — лист](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-09-scope-switcher) · [Переключатель организации и филиала — подтверждение смены](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-03-scope-switcher)
+- **Макет (паттерн):** [Каркас бэк‑офиса — десктоп (меню, верхняя строка, страница‑список)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-_shell-shell-backoffice)
 - **Цель:** сменить организацию (переключение файла SQLite, CANON §2) и область просмотра «филиал / Все филиалы».
 - **Кто:** ВЛ, АД, УФ, БХ (организации — по членству; филиалы — по области назначения роли user_roles.branch_ids) · —
 - **Данные:** список организаций аккаунта (название, роль, статус подписки), филиалы в области пользователя, «Все филиалы» (если область = all), время последней синхронизации каждого филиала.
@@ -1273,8 +1273,8 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-SYS-04 · Палитра команд (Ctrl+K)
 `dialog` · **P1** · [НОВОЕ]
-- **Макет:** [Палитра команд — ничего не найдено](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-SYS-04-command-palette-no-results) · [Палитра команд — пустой запрос, недавние](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-SYS-04-command-palette-recent) · [Палитра команд — результаты](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-SYS-04-command-palette-results)
-- **Макет (паттерн):** [Долгая операция — свёрнута в фон](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-20-background-task)
+- **Макет:** [Палитра команд — ничего не найдено](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-SYS-04-command-palette-no-results) · [Палитра команд — пустой запрос, недавние](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-SYS-04-command-palette-recent) · [Палитра команд — результаты](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-SYS-04-command-palette-results)
+- **Макет (паттерн):** [Долгая операция — свёрнута в фон](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-20-background-task)
 - **Цель:** поиск по сущностям (товар, клиент, чек `A-15`, поставщик, документ) и действиям («Новый приход», «Открыть смену»).
 - **Кто:** ВСЕ · результаты фильтруются правами.
 - **Данные:** недавние, результаты по группам, подсказка клавиш.
@@ -1284,7 +1284,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-SYS-05 · Центр уведомлений (панель)
 `drawer` · **P0** · [ЧАСТИЧНО] сейчас страница `NotificationsScreen` (`lib/features/notifications/notifications_screen.dart:83`), `/notifications`
-- **Макет:** [Уведомления — состояния панели и списка](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-SYS-05-06-notification-states) · [Центр уведомлений — панель](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-SYS-05-notification-center)
+- **Макет:** [Уведомления — состояния панели и списка](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-SYS-05-06-notification-states) · [Центр уведомлений — панель](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-SYS-05-notification-center)
 - **Цель:** быстрый просмотр последних уведомлений, переход к сущности (а не к корню модуля, как сейчас).
 - **Кто:** ВСЕ · `self.notifications`; видимость — по адресации уведомления ролям/правам (USER_ROLES §12.6; исправление CANON §22 п.14: `/notifications` без проверки прав).
 - **Данные:** `notifications` (kind, title, body, ref_type, ref_id, is_read, created_at) + филиал; вкладки «Все / Непрочитанные / Важные».
@@ -1294,7 +1294,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-SYS-06 · Уведомления — полный список
 `page` · **P0** · [ЧАСТИЧНО] `NotificationsScreen`, `/notifications` — нужны адресация по правам (CANON §22 п.14), новые виды и фильтр филиала
-- **Макет:** [Уведомления — состояния панели и списка](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-SYS-05-06-notification-states) · [Уведомления — полный список](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-SYS-06-notifications-page)
+- **Макет:** [Уведомления — состояния панели и списка](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-SYS-05-06-notification-states) · [Уведомления — полный список](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-SYS-06-notifications-page)
 - **Цель:** история уведомлений с фильтрами.
 - **Кто:** ВСЕ · `self.notifications`; фильтрация по адресации вида (USER_ROLES §12.6).
 - **Данные:** как сейчас: чипы по видам (`low_stock`, `out_of_stock`, `debt_due`, `birthday`, `shift`, `system`) + новые виды (`approval`, `subscription`, `fiscal`, `transfer_in`, `cash_discrepancy`, `large_discount`, `void`, `negative_stock`); фильтр филиала.
@@ -1304,8 +1304,8 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-SYS-07 · Центр согласований
 `page` · **P1** · [НОВОЕ] (из верхней строки — `drawer`)
-- **Макет:** [Согласования — панель управляющего, состояния](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-SYS-07-approvals-drawer-states) · [Центр согласований — владелец](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-SYS-07-approvals-inbox)
-- **Макет (паттерн):** offline → [Обзор — нет связи, данные на 14:05, ошибка виджета](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-offline-stale) · [Все запросы решены — пусто и тост успеха](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-05-empty-success)
+- **Макет:** [Согласования — панель управляющего, состояния](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-SYS-07-approvals-drawer-states) · [Центр согласований — владелец](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-SYS-07-approvals-inbox)
+- **Макет (паттерн):** offline → [Обзор — нет связи, данные на 14:05, ошибка виджета](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-offline-stale) · [Все запросы решены — пусто и тост успеха](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-05-empty-success)
 - **Цель:** входящие запросы `approval_requests` — с кассы (скидка, цена, возврат, возврат без чека, аннулирование, кредит сверх лимита) и по сохранённым документам бэк‑офиса в `pending_approval` (списание, инвентаризация, `stock.adjust`, заказ и оплата поставщику, расход, списание долга — USER_ROLES §6.9) — и история решений.
 - **Кто:** ВЛ, АД, УФ · `approvals.remote` (решение — в пределах своих прав и лимитов в филиале запроса); вкладка «История» — `approvals.view` (также БХ).
 - **Данные:** запрос: вид, филиал/касса, кассир, сумма/процент, чек (позиции), причина, лимит кассира, время ожидания; маржа чека до и после скидки (с `reports.profit`) — по глоссарию KPI раздела 7: от цены **без НДС** для юрлица филиала запроса, плательщика НДС (`legal_entities.tax_regime`), к `avg_cost`; если цена без НДС после скидки ниже себестоимости — красное предупреждение «Скидка ниже себестоимости: маржа −5,7 %» (пример Чиланзар: до скидки 2 140 000 / 1,12 = 1 910 714 → 13,3 %; после — −5,7 %); история: решение, кем, когда.
@@ -1316,8 +1316,8 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-SYS-08 · Статус синхронизации (поповер)
 `drawer` · **P0** · [ЧАСТИЧНО] `_SyncIndicator` (`lib/app/shell.dart:334`)
-- **Макет:** [Статус синхронизации — лист на телефоне](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-SYS-08-sync-phone) · [Статус синхронизации — ошибка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SYS-08-sync-popover-error) · [Статус синхронизации — ошибка, конфликты и состояния значка](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-08-sync-popover)
-- **Макет (паттерн):** [Каркас бэк‑офиса — десктоп (меню, верхняя строка, страница‑список)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-_shell-shell-backoffice) · состояния «синхронизировано / в очереди / офлайн» → [Каркас бэк‑офиса — десктоп (меню, верхняя строка, страница‑список)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-_shell-shell-backoffice)
+- **Макет:** [Статус синхронизации — лист на телефоне](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-SYS-08-sync-phone) · [Статус синхронизации — ошибка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SYS-08-sync-popover-error) · [Статус синхронизации — ошибка, конфликты и состояния значка](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-08-sync-popover)
+- **Макет (паттерн):** [Каркас бэк‑офиса — десктоп (меню, верхняя строка, страница‑список)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-_shell-shell-backoffice) · состояния «синхронизировано / в очереди / офлайн» → [Каркас бэк‑офиса — десктоп (меню, верхняя строка, страница‑список)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-_shell-shell-backoffice)
 - **Цель:** понятный статус обмена с облаком без перехода в настройки.
 - **Кто:** ВСЕ (детали ошибок — `sync.manage`, конфликты — `sync.conflicts.resolve`) · —
 - **Данные:** состояние связи — одно из 10 состояний `DdSyncState` единой спецификации UI_UX_DESIGN_SYSTEM §7.7 (ПР‑UI‑28; слова, тона и иконки — только оттуда): `synced` «Синхронизировано», `pending` «В очереди · N», `sending` «Отправка · N» / «Получение», `offline` «Офлайн · N в очереди», `long_offline` (нет успешного обмена ≥ 24 ч), `license_grace` «Лицензия · до {дата}», `license_restricted` «Лицензия не подтверждена», `error` «Ошибка синхронизации» (правила, квота, `partition_denied` — с причиной и «Скопировать диагностику»), `stopped` «Синхронизация остановлена» (нужно обновление SYS‑32 или устройство отозвано — с причиной и действием «Обновить»), `conflict` «Конфликт: N»; индикатор показывает одно по приоритету §7.7, поповер — все действующие. **N — число документов** в очереди (чек, возврат, приход, платёж), а не строк `sync_outbox` (строки — только в журнале SET‑32); длительность офлайна («с 13:42», «5 дн.») — здесь, а не в индикаторе; время последней успешной синхронизации, разделы (`org`, `branch_{id}`) с курсорами; «Конфликт: N» считает только открытые конфликты журнала SET‑33 (конфликт редактирования формы SYS‑36 его не увеличивает).
@@ -1327,8 +1327,8 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-SYS-09 · Меню профиля
 `drawer` · **P0** · [ЧАСТИЧНО] `PopupMenuButton` профиля (`lib/app/shell.dart:178`), сейчас только «Заблокировать / сменить кассира (Ctrl+L)»
-- **Макет:** [Меню профиля — язык интерфейса](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-09-profile-menu)
-- **Макет (паттерн):** [Каркас бэк‑офиса — десктоп (меню, верхняя строка, страница‑список)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-_shell-shell-backoffice)
+- **Макет:** [Меню профиля — язык интерфейса](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-09-profile-menu)
+- **Макет (паттерн):** [Каркас бэк‑офиса — десктоп (меню, верхняя строка, страница‑список)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-_shell-shell-backoffice)
 - **Цель:** действия пользователя.
 - **Кто:** ВСЕ · `self.profile.view`, `self.pin.change`, `self.lock`; пункт «Подписка» — `billing.view`.
 - **Данные:** имя, роль и филиал, облачный e‑mail (если есть), устройство/касса.
@@ -1338,7 +1338,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-SYS-10 · Помощь и поддержка
 `drawer` · **P1** · [НОВОЕ]
-- **Макет:** [Помощь и поддержка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SYS-10-help-drawer)
+- **Макет:** [Помощь и поддержка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SYS-10-help-drawer)
 - **Цель:** справка, горячие клавиши, связь с поддержкой.
 - **Кто:** ВСЕ · обращение — любой; статус сеанса поддержки и его выдача — `org.support_access.grant`.
 - **Данные:** статьи по текущему экрану [УТОЧНИТЬ источник справки], мои обращения (статус), активный сеанс поддержки.
@@ -1348,7 +1348,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-SYS-11 · Обращение в поддержку
 `dialog` · **P1** · [ЧАСТИЧНО] сейчас только текст диагностики для копирования (`AboutSection`, `lib/features/settings/sections/about_section.dart:13`)
-- **Макет:** [Обращение в поддержку](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SYS-11-support-ticket)
+- **Макет:** [Обращение в поддержку](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SYS-11-support-ticket)
 - **Цель:** создать обращение с диагностикой.
 - **Кто:** ВСЕ · — (вложение записей журнала аудита — только по явному согласию держателя `org.support_access.grant`, см. «Проверки»).
 - **Данные:** тема (вопрос / ошибка / оплата / оборудование), описание, скриншот (опц., автор видит его до отправки), **техническая диагностика по умолчанию** (ПР‑215): версия приложения и схемы БД, ОС, код устройства и кассы, состояние синхронизации (очередь, курсоры разделов, последние коды ошибок), последние технические ошибки приложения (код, место, время) — **без PIN, токенов, паролей и без бизнес‑данных** (товары, суммы, клиенты, сотрудники; R7 §3.6, CANON §2). Флажок «Приложить журнал действий (последние 200 записей)» — по умолчанию выключен, виден и доступен только держателю `org.support_access.grant`, с предупреждением «Журнал содержит суммы, имена клиентов и сотрудников. Его увидят сотрудники DREAM DEV».
@@ -1359,7 +1359,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-SYS-12 · Переписка по обращению
 `page` · **P2** · [НОВОЕ]
-- **Макет:** [Обращение № 10482](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SYS-12-ticket-chat)
+- **Макет:** [Обращение № 10482](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SYS-12-ticket-chat)
 - **Цель:** чат с поддержкой по обращению.
 - **Кто:** автор обращения, ВЛ · —
 - **Данные:** сообщения, статус (открыто / ждёт вас / решено), запрос поддержки на сеанс доступа.
@@ -1369,7 +1369,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-SYS-13 · Справка по горячим клавишам
 `dialog` · **P1** · [НОВОЕ] (сейчас подсказки только в строке `posHints` кассы и тултипах)
-- **Макет:** [Горячие клавиши — касса](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-13-hotkeys)
+- **Макет:** [Горячие клавиши — касса](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-13-hotkeys)
 - **Цель:** показать клавиши текущего режима (раздел 3.3).
 - **Кто:** ВСЕ · —
 - **Данные:** таблица клавиш по контексту.
@@ -1379,7 +1379,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-SYS-14 · Что нового
 `dialog` · **P2** · [НОВОЕ]
-- **Макет:** [Что нового — версия 1.5.0](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-14-whats-new)
+- **Макет:** [Что нового — версия 1.5.0](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-14-whats-new)
 - **Цель:** изменения версии после обновления.
 - **Кто:** ВСЕ · —
 - **Данные:** версия, список изменений.
@@ -1389,7 +1389,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-SYS-15 · Объявление платформы
 `state` · **P1** · [НОВОЕ]
-- **Макет:** [Объявления платформы: закон, техработы, новости](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-15-announcement)
+- **Макет:** [Объявления платформы: закон, техработы, новости](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-15-announcement)
 - **Цель:** показать объявление из Console (ADM‑27): техработы, новости, требования законодательства.
 - **Кто:** ВСЕ (аудитория — по настройке объявления) · —
 - **Данные:** заголовок, текст, важность, период показа.
@@ -1401,7 +1401,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-AUTH-01 · Заставка
 `state` · **P0** · [ЧАСТИЧНО] сейчас полноэкранный индикатор, пока грузится `setupDoneProvider` (`lib/app/app.dart:43`)
-- **Макет:** [AUTH-01 · Заставка: ошибка обновления — освободите место на диске](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-01-splash-error) · [AUTH-01 · Заставка: открытие базы и обновление](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-01-splash)
+- **Макет:** [AUTH-01 · Заставка: ошибка обновления — освободите место на диске](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-01-splash-error) · [AUTH-01 · Заставка: открытие базы и обновление](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-01-splash)
 - **Цель:** запуск: открытие БД организации, миграции, проверка лицензии и минимальной версии (`app_config/global.min_app_version`).
 - **Кто:** ВСЕ · —
 - **Данные:** логотип DreamPOS, версия, шаг («Открываем базу», «Обновляем данные до версии 8», «Проверяем подписку»).
@@ -1412,7 +1412,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-AUTH-02 · Приветствие (выбор способа начать)
 `page` · **P0** · [ЧАСТИЧНО] `SetupScreen` шаг 1 предлагает «Подключиться к существующему магазину» (`lib/features/auth/setup_screen.dart:159`)
-- **Макет:** [AUTH-02 · Приветствие без сети (телефон)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-02-welcome-phone-offline) · [AUTH-02 · Приветствие: как начнём работу](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-02-welcome)
+- **Макет:** [AUTH-02 · Приветствие без сети (телефон)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-02-welcome-phone-offline) · [AUTH-02 · Приветствие: как начнём работу](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-02-welcome)
 - **Цель:** развилка первого запуска на устройстве без организации.
 - **Кто:** ВСЕ · —
 - **Данные:** язык (ru/uz/ky/en, `UiLanguagePicker`), три карточки.
@@ -1422,7 +1422,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-AUTH-03 · Вход по e‑mail и паролю
 `page` · **P0** · [ЧАСТИЧНО] `SyncSignInForm` (`lib/features/settings/sync_widgets.dart:109`) — сейчас требует Firebase Project ID и Web API key
-- **Макет:** [AUTH-03 · Вход: слишком много попыток](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-03-sign-in-locked) · [AUTH-03 · Вход: нет связи с облаком](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-03-sign-in-offline) · [AUTH-03 · Вход: неверный пароль (телефон)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-03-sign-in-phone-error) · [AUTH-03 · Вход по e‑mail и паролю](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-03-sign-in)
+- **Макет:** [AUTH-03 · Вход: слишком много попыток](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-03-sign-in-locked) · [AUTH-03 · Вход: нет связи с облаком](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-03-sign-in-offline) · [AUTH-03 · Вход: неверный пароль (телефон)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-03-sign-in-phone-error) · [AUTH-03 · Вход по e‑mail и паролю](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-03-sign-in)
 - **Цель:** облачный вход владельца, администратора, управляющего, бухгалтера (CANON §11).
 - **Кто:** ВЛ, АД, УФ, БХ, приглашённые · —
 - **Данные:** e‑mail, пароль (показать/скрыть). Конечная точка облака вшита в сборку — полей Project ID/API key нет (R4 §6.5).
@@ -1433,8 +1433,8 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-AUTH-04 · Регистрация аккаунта владельца
 `page` · **P0** · [ЧАСТИЧНО] режим «Создать аккаунт владельца» в `SyncSignInForm` (`sync_widgets.dart:166`, коммит `33272df`)
-- **Макет:** [AUTH-04 · Регистрация владельца (шаг 1 из 3)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-04-sign-up)
-- **Макет (паттерн):** [AUTH-03 · Вход: нет связи с облаком](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-03-sign-in-offline)
+- **Макет:** [AUTH-04 · Регистрация владельца (шаг 1 из 3)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-04-sign-up)
+- **Макет (паттерн):** [AUTH-03 · Вход: нет связи с облаком](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-03-sign-in-offline)
 - **Цель:** создать облачный аккаунт будущего владельца организации.
 - **Кто:** новый пользователь · —
 - **Данные:** имя, e‑mail, пароль + повтор, телефон (опц., для связи), страна (UZ/KG/KZ/другая — задаёт умолчания), согласие с условиями [РЕШЕНИЕ ВЛАДЕЛЬЦА: текст оферты и политики данных].
@@ -1445,7 +1445,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-AUTH-05 · Подтверждение e‑mail
 `state` · **P0** · [НОВОЕ]
-- **Макет:** [AUTH-05 · Подтверждение e‑mail](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-05-verify-email)
+- **Макет:** [AUTH-05 · Подтверждение e‑mail](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-05-verify-email)
 - **Цель:** подтверждение адреса до создания организации (защита от спам‑регистраций, R7 §2.3).
 - **Кто:** новый владелец · —
 - **Данные:** адрес, на который отправлено письмо, таймер повторной отправки (60 с).
@@ -1456,7 +1456,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-AUTH-06 · Восстановление пароля
 `page` · **P0** · [НОВОЕ]
-- **Макет:** [AUTH-06 · Восстановление пароля](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-06-reset-password)
+- **Макет:** [AUTH-06 · Восстановление пароля](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-06-reset-password)
 - **Цель:** запросить письмо для сброса пароля.
 - **Кто:** облачные пользователи · —
 - **Данные:** e‑mail.
@@ -1467,7 +1467,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-AUTH-07 · Письмо для сброса отправлено
 `state` · **P0** · [НОВОЕ]
-- **Макет:** [AUTH-07 · Письмо для сброса отправлено](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-07-reset-sent)
+- **Макет:** [AUTH-07 · Письмо для сброса отправлено](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-07-reset-sent)
 - **Цель:** подтвердить отправку; новый пароль задаётся по ссылке на странице облака (Firebase Auth), не в приложении.
 - **Кто:** облачные пользователи · —
 - **Данные:** e‑mail, подсказка «Проверьте папку «Спам»».
@@ -1477,8 +1477,8 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-AUTH-08 · Выбор организации
 `page` · **P0** · [ЧАСТИЧНО] `SyncStorePicker` (`lib/features/settings/sync_widgets.dart:440`)
-- **Макет:** [AUTH-08 · Выбор организации: пусто](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-08-org-picker-empty) · [AUTH-08 · Выбор организации](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-08-org-picker)
-- **Макет (паттерн):** [AUTH-12 · Вход по PIN: подписка приостановлена (Nur Market)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-12-pin-restricted)
+- **Макет:** [AUTH-08 · Выбор организации: пусто](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-08-org-picker-empty) · [AUTH-08 · Выбор организации](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-08-org-picker)
+- **Макет (паттерн):** [AUTH-12 · Вход по PIN: подписка приостановлена (Nur Market)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-12-pin-restricted)
 - **Цель:** выбрать организацию, в которой аккаунт — участник, или создать новую.
 - **Кто:** ВЛ, АД, УФ, БХ · членство `members`.
 - **Данные:** карточки: название, бизнес‑профиль, роль пользователя, статус подписки (чип), число филиалов, «на этом устройстве» (файл уже есть).
@@ -1489,8 +1489,8 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-AUTH-09 · Филиал и касса для этого устройства
 `page` · **P0** · [ЧАСТИЧНО] привязка «это устройство → касса» в `_ThisDeviceCard` (`lib/features/settings/sections/devices_section.dart:203`), `joinStore` (R5 §1.12)
-- **Макет:** [AUTH-09 · Филиал и касса для этого устройства](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-09-device-binding) · [AUTH-09 · Перепривязка занятой кассы: подтверждение](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-09-rebind-confirm) · [AUTH-09 · Лимит касс тарифа: 6 из 6, общий пул (SYS-25)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-09-register-limit)
-- **Макет (паттерн):** [AUTH-03 · Вход: нет связи с облаком](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-03-sign-in-offline)
+- **Макет:** [AUTH-09 · Филиал и касса для этого устройства](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-09-device-binding) · [AUTH-09 · Перепривязка занятой кассы: подтверждение](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-09-rebind-confirm) · [AUTH-09 · Лимит касс тарифа: 6 из 6, общий пул (SYS-25)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-09-register-limit)
+- **Макет (паттерн):** [AUTH-03 · Вход: нет связи с облаком](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-03-sign-in-offline)
 - **Цель:** определить режим устройства: касса филиала или устройство бэк‑офиса (вопрос К‑6).
 - **Кто:** ВЛ, АД, УФ · `org.devices.manage` (облачный вход на устройстве).
 - **Данные:** филиалы → кассы (`registers.code`, имя, склад продаж, занята ли другим устройством, последняя активность), вариант «Только бэк‑офис (без кассы)».
@@ -1501,7 +1501,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-AUTH-10 · Ввод кода привязки устройства
 `page` · **P0** · [НОВОЕ] (до Blaze — режим B: код без облачных функций, Spark, SYSTEM_ARCHITECTURE ПР‑114, BUSINESS_LOGIC ПР‑BL1‑04; режим C с Cloud Functions — после решения о Blaze, CANON §3, [РЕШЕНИЕ ВЛАДЕЛЬЦА]; вход владельца на устройстве — режим A только для устройств самих владельцев/админов)
-- **Макет:** [AUTH-10 · Подключение кассы по коду](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-10-pairing-code) · [AUTH-10 · Код привязки: истёк / использован / неверный](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-10-pairing-error) · [AUTH-10 · Код привязки: пауза после 5 ошибок (режим C, после Blaze)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-10-pairing-paused) · [AUTH-10 · Подключение кассы по QR (телефон)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-10-pairing-qr-phone) · [AUTH-10 · Ожидание подтверждения: отпечаток устройства](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-10-pairing-wait)
+- **Макет:** [AUTH-10 · Подключение кассы по коду](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-10-pairing-code) · [AUTH-10 · Код привязки: истёк / использован / неверный](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-10-pairing-error) · [AUTH-10 · Код привязки: пауза после 5 ошибок (режим C, после Blaze)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-10-pairing-paused) · [AUTH-10 · Подключение кассы по QR (телефон)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-10-pairing-qr-phone) · [AUTH-10 · Ожидание подтверждения: отпечаток устройства](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-10-pairing-wait)
 - **Цель:** подключить кассу без ввода пароля владельца на кассовом ПК.
 - **Кто:** кто угодно у кассы (код выдаёт ВЛ/АД/УФ с `org.devices.manage` в SET‑10) · —
 - **Данные:** **режим B (основной до Blaze):** одно поле кода из 10 символов base32 группами `XXXXX‑XXXXX` с автоформатом (алфавит без 0/O/1/I; ввод нечувствителен к регистру, дефис ставится сам) или сканирование QR камерой (Android/телефон); устройство до ввода получает анонимную учётную запись установки (`devices.auth_kind = 'device_anon'` — DATABASE_SCHEMA §6.3.6, SYSTEM_ARCHITECTURE §5.2); **режим C (после Blaze):** то же поле `XXXXX‑XXXXX` или QR — рабочее значение до решения владельца (вариант (в) SYSTEM_ARCHITECTURE §5.2, §13.2 п. 15), `auth_kind = 'device_token'` (custom token функции); «код организации (4 символа) + 6 цифр» — только вариант (а) того же [РЕШЕНИЕ ВЛАДЕЛЬЦА], для Blaze (макет AUTH‑10‑pairing‑paused пока нарисован в формате «6 цифр» — при (в) перерисовать, при (а) дорисовать ввод кода организации, SYSTEM_ARCHITECTURE §5.2). После принятия кода — состояние **«Ожидание подтверждения»**: имя устройства, платформа и отпечаток ключа устройства (6 символов из `device_pubkey`), текст «Сверьте отпечаток с экраном администратора»; продолжение — после «Подтвердить» в SET‑10.
@@ -1512,7 +1512,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-AUTH-11 · Первичная загрузка данных
 `state` · **P0** · [ЧАСТИЧНО] `SyncProgress` (`sync_widgets.dart:498`), экран продолжения в `SetupJoinPanel` (`lib/features/auth/setup_join.dart:23`)
-- **Макет:** [AUTH-11 · Первичная загрузка данных](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-11-initial-sync) · [AUTH-11 · Загрузка прервалась: продолжить / войти заново](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-11-sync-interrupted) · [AUTH-11 · Облако ограничило загрузку (RESOURCE_EXHAUSTED)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-11-sync-quota)
+- **Макет:** [AUTH-11 · Первичная загрузка данных](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-11-initial-sync) · [AUTH-11 · Загрузка прервалась: продолжить / войти заново](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-11-sync-interrupted) · [AUTH-11 · Облако ограничило загрузку (RESOURCE_EXHAUSTED)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-11-sync-quota)
 - **Цель:** скачать разделы `org` и `branch_{id}` (CANON §3) до начала работы.
 - **Кто:** ВСЕ · —
 - **Данные:** прогресс по разделам (записей получено/всего, если известно), оценка времени, предупреждение «Не закрывайте приложение».
@@ -1523,7 +1523,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-AUTH-12 · Вход по PIN (экран блокировки)
 `page` · **P0** · [ЧАСТИЧНО] `LoginScreen` (`lib/features/auth/login_screen.dart:16`), `/login`
-- **Макет:** [AUTH-12 · Вход по PIN в демо‑организации (телефон)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-12-pin-demo-phone) · [AUTH-12 · Вход по PIN: неверный PIN, офлайн (планшет)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-12-pin-login-tablet) · [AUTH-12 · Вход по PIN: плитки сотрудников](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-12-pin-login) · [AUTH-12 · Быстрый PIN, офлайн‑запас лицензии (SYS-34)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-12-pin-quick-offline) · [AUTH-12 · Вход по PIN: подписка приостановлена (Nur Market)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-12-pin-restricted) · [Касса заблокирована — неверный PIN](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-AUTH-12-tablet-lock)
+- **Макет:** [AUTH-12 · Вход по PIN в демо‑организации (телефон)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-12-pin-demo-phone) · [AUTH-12 · Вход по PIN: неверный PIN, офлайн (планшет)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-12-pin-login-tablet) · [AUTH-12 · Вход по PIN: плитки сотрудников](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-12-pin-login) · [AUTH-12 · Быстрый PIN, офлайн‑запас лицензии (SYS-34)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-12-pin-quick-offline) · [AUTH-12 · Вход по PIN: подписка приостановлена (Nur Market)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-12-pin-restricted) · [Касса заблокирована — неверный PIN](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-AUTH-12-tablet-lock)
 - **Цель:** вход сотрудника на устройстве организации.
 - **Кто:** ВСЕ · —
 - **Данные:** организация, филиал и касса устройства, часы и дата (как сейчас), `PinPad`, язык, чип «Демо‑режим», значок лицензии офлайн (SYS‑34); два варианта (USER_ROLES §7.1, ПР‑U07; настройка `login_pin_only` в SET‑30): **плитки сотрудников** филиала устройства (имя, инициалы, роль) → выбор → PIN — по умолчанию для новых организаций; **быстрый PIN** без выбора (как сейчас) — по умолчанию для мигрированных.
@@ -1534,8 +1534,8 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-AUTH-13 · Смена кассира
 `state` · **P0** · [ЧАСТИЧНО] Ctrl+L = выход в `LoginScreen` (`lib/app/shell.dart:40`)
-- **Макет:** [AUTH-13 · Смена кассира: PIN нового кассира](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-13-switch-cashier) · [AUTH-13 · Смена кассира: отложить чек? (поверх кассы)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-13-switch-confirm) · [Смена кассира — отложить чек](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-AUTH-13-tablet-cashier-switch)
-- **Макет (паттерн):** на ПК → [AUTH-14 · Автоблокировка: отсчёт](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-14-idle-countdown) + [AUTH-14 · Касса заблокирована](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-14-locked)
+- **Макет:** [AUTH-13 · Смена кассира: PIN нового кассира](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-13-switch-cashier) · [AUTH-13 · Смена кассира: отложить чек? (поверх кассы)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-13-switch-confirm) · [Смена кассира — отложить чек](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-AUTH-13-tablet-cashier-switch)
+- **Макет (паттерн):** на ПК → [AUTH-14 · Автоблокировка: отсчёт](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-14-idle-countdown) + [AUTH-14 · Касса заблокирована](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-14-locked)
 - **Цель:** сменить пользователя на кассе без потери чека.
 - **Кто:** все с `pos.sell` (КС, СК, УФ, АД, ВЛ) · `self.lock`.
 - **Данные:** текущий чек откладывается автоматически с заметкой «Смена кассира» (POS‑34), сохраняется открытая смена устройства.
@@ -1546,8 +1546,8 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-AUTH-14 · Автоблокировка по бездействию
 `state` · **P1** · [НОВОЕ] (сейчас автоблокировки нет, R4 §4.4)
-- **Макет:** [AUTH-14 · Автоблокировка: отсчёт](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-14-idle-countdown) · [AUTH-14 · Касса заблокирована](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-14-locked) · [Автоблокировка — обратный отсчёт](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-AUTH-14-tablet-idle-lock)
-- **Макет (паттерн):** на ПК → [AUTH-13 · Смена кассира: PIN нового кассира](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-13-switch-cashier)
+- **Макет:** [AUTH-14 · Автоблокировка: отсчёт](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-14-idle-countdown) · [AUTH-14 · Касса заблокирована](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-14-locked) · [Автоблокировка — обратный отсчёт](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-AUTH-14-tablet-idle-lock)
+- **Макет (паттерн):** на ПК → [AUTH-13 · Смена кассира: PIN нового кассира](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-13-switch-cashier)
 - **Цель:** заблокировать экран после N минут бездействия (настройка SET‑30).
 - **Кто:** ВСЕ · —
 - **Данные:** обратный отсчёт за 10 с до блокировки.
@@ -1558,7 +1558,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-AUTH-15 · Смена PIN
 `dialog` · **P0** · [ЧАСТИЧНО] `showPinDialog` (`lib/features/staff/user_form_dialog.dart:24`) — задаёт администратор
-- **Макет:** [Смена PIN на телефоне — ошибка «нельзя использовать»](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-AUTH-15-change-pin-phone) · [AUTH-15 · Смена PIN: PIN нельзя использовать](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-15-change-pin) · [AUTH-15 · Обязательная смена PIN после сброса](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-15-forced-change)
+- **Макет:** [Смена PIN на телефоне — ошибка «нельзя использовать»](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-AUTH-15-change-pin-phone) · [AUTH-15 · Смена PIN: PIN нельзя использовать](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-15-change-pin) · [AUTH-15 · Обязательная смена PIN после сброса](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-15-forced-change)
 - **Цель:** сменить свой PIN; обязательная смена при первом входе после сброса.
 - **Кто:** ВСЕ · `self.pin.change` (сброс чужого PIN — `staff.pin.reset`, STF‑03).
 - **Данные:** текущий PIN, новый, повтор. **Где меняется** (SYSTEM_ARCHITECTURE §5.2 принципы 5a/5c, DATABASE_SCHEMA §3.2.5): рядовой сотрудник — на любой кассе своего филиала (верификатор `staff_pin_credentials`); привилегированный (владелец, администратор, сотрудник с `pin_min_length ≥ 6` — подтверждающие и права риска К, INV‑11; верификатор `user_pin_credentials`) — только на бэк‑офисе или телефоне: на кассе диалог показывает «Сменить PIN можно в бэк‑офисе или на телефоне» без полей ввода; обязательная смена после сброса — там же. После сохранения: «Новый PIN действует в этом филиале; в остальных — после синхронизации бэк‑офиса».
@@ -1569,7 +1569,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-AUTH-16 · Принятие приглашения
 `page` · **P0** · [НОВОЕ]
-- **Макет:** [AUTH-16 · Приглашение истекло](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-16-invite-expired) · [AUTH-16 · Приглашение выдано на другой адрес](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-16-invite-mismatch) · [AUTH-16 · Принятие приглашения](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-16-invite)
+- **Макет:** [AUTH-16 · Приглашение истекло](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-16-invite-expired) · [AUTH-16 · Приглашение выдано на другой адрес](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-16-invite-mismatch) · [AUTH-16 · Принятие приглашения](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-16-invite)
 - **Цель:** присоединиться к организации по ссылке/коду приглашения (STF‑04).
 - **Кто:** приглашённый сотрудник · —
 - **Данные:** организация, кто пригласил, роль и филиалы, срок действия.
@@ -1580,7 +1580,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-AUTH-17 · Двухфакторная проверка (код)
 `page` · **P0** · [НОВОЕ] (обязательно для Console — CANON §10; для арендатора — P2, требует Identity Platform [РЕШЕНИЕ ВЛАДЕЛЬЦА])
-- **Макет:** [Вход в Console — код 2FA, неверный код и блокировка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-01-sign-in-2fa) · [AUTH-17 · Настройка 2FA: QR и резервные коды (Console)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-17-two-factor-setup) · [AUTH-17 · Двухфакторная проверка: код](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-17-two-factor)
+- **Макет:** [Вход в Console — код 2FA, неверный код и блокировка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-01-sign-in-2fa) · [AUTH-17 · Настройка 2FA: QR и резервные коды (Console)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-17-two-factor-setup) · [AUTH-17 · Двухфакторная проверка: код](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-17-two-factor)
 - **Цель:** ввод одноразового кода TOTP; первичная настройка (QR для приложения‑аутентификатора, резервные коды).
 - **Кто:** PO, PA, BM, SA, AN; ВЛ/АД при включённой 2FA · —
 - **Данные:** 6 цифр, «Запомнить устройство на 30 дней» (только арендатор).
@@ -1591,7 +1591,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-AUTH-18 · Устройство отвязано или касса занята
 `state` · **P0** · [НОВОЕ]
-- **Макет:** [AUTH-18 · Устройство отвязано от кассы](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-18-device-unbound)
+- **Макет:** [AUTH-18 · Устройство отвязано от кассы](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-18-device-unbound)
 - **Цель:** понятный блок, если устройство отвязали в бэк‑офисе или кассу привязали к другому устройству (CANON §2: не более одной активной на кассу).
 - **Кто:** ВСЕ · —
 - **Данные:** что произошло, кто и когда отвязал, число неотправленных изменений `sync_outbox`.
@@ -1602,8 +1602,8 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-AUTH-19 · Профиль облачного аккаунта
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [AUTH-19 · Профиль облачного аккаунта](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-19-account-profile)
-- **Макет (паттерн):** [AUTH-09 · Перепривязка занятой кассы: подтверждение](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-09-rebind-confirm)
+- **Макет:** [AUTH-19 · Профиль облачного аккаунта](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-19-account-profile)
+- **Макет (паттерн):** [AUTH-09 · Перепривязка занятой кассы: подтверждение](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-09-rebind-confirm)
 - **Цель:** управление своим аккаунтом.
 - **Кто:** облачные пользователи · `self.profile.view`, `self.sessions` (свои сеансы и «Выйти на всех устройствах»).
 - **Данные:** имя, e‑mail (подтверждён/нет), телефон, язык, список организаций и ролей, активные устройства, 2FA.
@@ -1618,7 +1618,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-ONB-01 · Мастер: предприятие
 `page` · **P0** · [ЧАСТИЧНО] `SetupScreen._storeStep`
-- **Макет:** [ONB-01 · Мастер: предприятие](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-ONB-01-company)
+- **Макет:** [ONB-01 · Мастер: предприятие](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-ONB-01-company)
 - **Цель:** создать `organizations`.
 - **Кто:** новый владелец · —
 - **Данные:** название*, страна* (UZ/KG/KZ — задаёт валюту, налоги, `return_days` по CANON §21), город, часовой пояс (по стране), телефон, язык интерфейса. **KZ** до реализации региона данных по арендатору (SYSTEM_ARCHITECTURE §5.6, вариант C) показывается **недоступной** с подписью «Для Казахстана требуется хранение данных в РК — подключение позже» и ссылкой «Оставить заявку» (единственный регион `europe-west3` недопустим для ПДн клиентов КЗ — SYSTEM_ARCHITECTURE §5.6 «A», CANON §21). [РЕШЕНИЕ ВЛАДЕЛЬЦА]: (а) закрыть КЗ до резидентности данных (рекомендуется); (б) открыть КЗ сейчас с письменным согласием арендатора на трансграничную передачу — после заключения юриста; (в) открыть только без клиентской базы (без ПДн) — сложно контролировать.
@@ -1629,7 +1629,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-ONB-02 · Мастер: бизнес‑профиль
 `page` · **P0** · [НОВОЕ]
-- **Макет:** [ONB-02 · Мастер: бизнес‑профиль, доп. опции](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-ONB-02-business-profile)
+- **Макет:** [ONB-02 · Мастер: бизнес‑профиль, доп. опции](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-ONB-02-business-profile)
 - **Цель:** выбрать профиль, который предварительно настраивает модули, характеристики и шаблоны (одежда/обувь — размерные сетки; электроника — IMEI и гарантия; продукты — весовой товар и сроки; стройматериалы — единицы и фасовки; универсальный). Список профилей — BUSINESS_LOGIC.md [УТОЧНИТЬ].
 - **Кто:** новый владелец · —
 - **Данные:** карточки профилей с перечнем того, что включится; профиль не меняет цену тарифа (R7 §2.1).
@@ -1639,7 +1639,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-ONB-03 · Мастер: юрлицо и налоги
 `page` · **P0** · [НОВОЕ]
-- **Макет:** [ONB-03 · Мастер: ошибка шага — ИНН 9 цифр (SYS-43)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-ONB-03-legal-tax-error) · [ONB-03 · Мастер: юрлицо и налоги](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-ONB-03-legal-tax)
+- **Макет:** [ONB-03 · Мастер: ошибка шага — ИНН 9 цифр (SYS-43)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-ONB-03-legal-tax-error) · [ONB-03 · Мастер: юрлицо и налоги](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-ONB-03-legal-tax)
 - **Цель:** первое `legal_entities`.
 - **Кто:** новый владелец · —
 - **Данные:** вид (ИП / ООО / другое), наименование, ИНН/СТИР, режим налога `legal_entities.tax_regime` — список и умолчание **зависят от страны организации** (BUSINESS_LOGIC OP‑M01‑01 «Начальные налоговые настройки по стране», имена — DATABASE_SCHEMA): УЗ — `vat_general` (НДС 12 %, по умолчанию) / `vat_turnover` (НДС с оборота 6 %, без зачёта) / `turnover_tax` (налог с оборота 4 %); КГ — `kg_vat_sales_tax` (НДС 12 % + налог с продаж; прочие режимы КГ — [РЕШЕНИЕ ВЛАДЕЛЬЦА] в DATABASE_SCHEMA, LEG‑10); КЗ — `kz_vat` (НДС 16 %; регистрация КЗ закрыта до решения владельца — ONB‑01); `exempt`; плательщик НДС (для `vat_turnover`, `turnover_tax` вычисляется), ставка НДС по умолчанию (`default_vat_percent`: УЗ 12, КГ 12, КЗ 16), цены включают НДС. Ставки и режимы — канон §21, проверяются перед релизом.
@@ -1650,7 +1650,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-ONB-04 · Мастер: валюта и цены
 `page` · **P0** · [ЧАСТИЧНО] `SetupScreen._currencyStep` (пресеты `CurrencyConfig.presets`, `lib/core/money.dart`)
-- **Макет:** [ONB-04 · Мастер: валюта и цены](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-ONB-04-currency)
+- **Макет:** [ONB-04 · Мастер: валюта и цены](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-ONB-04-currency)
 - **Цель:** базовая валюта и дополнительные валюты (USD).
 - **Кто:** новый владелец · —
 - **Данные:** базовая валюта (UZS, KGS, KZT, TJS, RUB, USD), пример «1 234 500 сум», дополнительные валюты, источник курса (`cbu_uz`/`nbkr_kg`/`nbk_kz`/ручной).
@@ -1661,8 +1661,8 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-ONB-05 · Мастер: первый филиал, склад и касса
 `page` · **P0** · [НОВОЕ]
-- **Макет:** [ONB-05 · Мастер: первый филиал, склад и касса](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-ONB-05-branch-register)
-- **Макет (паттерн):** «Код кассы уже занят» / «1–3 латинские буквы» → [ONB-03 · Мастер: ошибка шага — ИНН 9 цифр (SYS-43)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-ONB-03-legal-tax-error)
+- **Макет:** [ONB-05 · Мастер: первый филиал, склад и касса](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-ONB-05-branch-register)
+- **Макет (паттерн):** «Код кассы уже занят» / «1–3 латинские буквы» → [ONB-03 · Мастер: ошибка шага — ИНН 9 цифр (SYS-43)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-ONB-03-legal-tax-error)
 - **Цель:** создать `branches` «Основной», `warehouses` (`sales_floor`), `registers` (код «A»), счёт кассы `finance_accounts` (`cash_register`) в базовой валюте (счета кассы в других валютах — вопрос К‑11).
 - **Кто:** новый владелец · —
 - **Данные:** название филиала, адрес, часовой пояс, название склада, код кассы (1–3 латинские буквы), «Это устройство — касса» (переключатель).
@@ -1673,7 +1673,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-ONB-06 · Мастер: владелец и PIN
 `page` · **P0** · [ЧАСТИЧНО] `SetupScreen._ownerStep`
-- **Макет:** [ONB-06 · Мастер: владелец, PIN и лимиты](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-ONB-06-owner-pin)
+- **Макет:** [ONB-06 · Мастер: владелец, PIN и лимиты](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-ONB-06-owner-pin)
 - **Цель:** локальный профиль владельца с PIN для кассы.
 - **Кто:** новый владелец · —
 - **Данные:** имя (из аккаунта), PIN + повтор (≥ 6 цифр — у владельца К‑права, INV‑11); блок «Лимиты сотрудников»: уровни Л1/Л2/Л3 в базовой валюте (USER_ROLES §2.5 п.3; значения, предложенные бизнес‑профилем, — [УТОЧНИТЬ в BUSINESS_LOGIC]), «Задать позже» (тогда уровни = 0).
@@ -1684,7 +1684,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-ONB-07 · Мастер: стартовые данные
 `page` · **P0** · [ЧАСТИЧНО] флажок «Загрузить демо‑данные» (`setup_screen.dart:324`)
-- **Макет:** [ONB-07 · Мастер: стартовые данные, импорт Excel](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-ONB-07-start-data)
+- **Макет:** [ONB-07 · Мастер: стартовые данные, импорт Excel](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-ONB-07-start-data)
 - **Цель:** начать с пустой базы, демо‑данных профиля или импорта.
 - **Кто:** новый владелец · —
 - **Данные:** три варианта; для демо — пометка «Демо‑организация не может стать рабочей» (D‑013, R5 §1.17).
@@ -1694,7 +1694,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-ONB-08 · Мастер: пробный период
 `page` · **P0** · [НОВОЕ] (заменяет заглушку 30 дней от `installed_at`, `lib/features/settings/settings_logic.dart:14`)
-- **Макет:** [ONB-08 · Мастер: пробный период](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-ONB-08-trial)
+- **Макет:** [ONB-08 · Мастер: пробный период](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-ONB-08-trial)
 - **Цель:** показать условия триала 14 дней с функциями «Бизнес» (CANON §12), без оплаты.
 - **Кто:** новый владелец · —
 - **Данные:** планы Старт/Бизнес/Корпоративный: лимиты, модули, цена `[ЦЕНА]`; дата окончания триала.
@@ -1704,7 +1704,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-ONB-09 · Мастер: готово
 `state` · **P0** · [НОВОЕ]
-- **Макет:** [ONB-09 · Мастер: готово](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-ONB-09-done) · [ONB-09 · Не удалось создать организацию · Повторить](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-ONB-09-error)
+- **Макет:** [ONB-09 · Мастер: готово](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-ONB-09-done) · [ONB-09 · Не удалось создать организацию · Повторить](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-ONB-09-error)
 - **Цель:** итог и следующий шаг.
 - **Кто:** новый владелец · —
 - **Данные:** создано: организация, юрлицо, филиал, склад, касса; что дальше (чек‑лист ONB‑11).
@@ -1714,7 +1714,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-ONB-10 · Перенос существующего магазина в организацию
 `page` · **P0** · [НОВОЕ] (миграция v7 → v8, CANON §2)
-- **Макет:** [ONB-10 · Перенос магазина: решения перед переносом](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-ONB-10-migrate-decisions) · [ONB-10 · Перенос магазина: ошибка, откат к копии](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-ONB-10-migrate-error) · [ONB-10 · Перенос магазина: идёт перенос](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-ONB-10-migrate-progress) · [ONB-10 · Перенос магазина: готово](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-ONB-10-migrate-success) · [ONB-10 · Перенос магазина v7: план](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-ONB-10-migrate)
+- **Макет:** [ONB-10 · Перенос магазина: решения перед переносом](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-ONB-10-migrate-decisions) · [ONB-10 · Перенос магазина: ошибка, откат к копии](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-ONB-10-migrate-error) · [ONB-10 · Перенос магазина: идёт перенос](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-ONB-10-migrate-progress) · [ONB-10 · Перенос магазина: готово](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-ONB-10-migrate-success) · [ONB-10 · Перенос магазина v7: план](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-ONB-10-migrate)
 - **Цель:** на устройстве с рабочей БД v7 создать организацию из магазина или подключить магазин к организации в облаке.
 - **Кто:** ВЛ (владелец магазина v7) · —
 - **Данные:** найденный магазин: название, валюта, число товаров/клиентов/продаж, кассы, подключение к облаку (`stores/{id}`); план миграции: организация «<store_name>», юрлицо, филиал «Основной», склад `sales_floor`, кассы → кассы филиала, `products.stockQty` → `stock_balances`, роли → шаблоны (CANON §10).
@@ -1735,7 +1735,7 @@ Console — отдельное веб‑приложение (CANON §1, SYSTEM_
 
 #### SCR-ONB-11 · Чек‑лист запуска
 `widget` · **P0** · [ЧАСТИЧНО] `_Onboarding` (`lib/features/dashboard/dashboard_screen.dart:95`) — 3 шага, виден только на «Обзоре»
-- **Макет:** [ONB-11 · Чек‑лист запуска на «Обзоре»](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-ONB-11-checklist) · [Обзор новой организации — чек‑лист запуска](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-ONB-11-launch-checklist) · [Чек‑лист запуска — состояния](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-ONB-11-states)
+- **Макет:** [ONB-11 · Чек‑лист запуска на «Обзоре»](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-ONB-11-checklist) · [Обзор новой организации — чек‑лист запуска](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-ONB-11-launch-checklist) · [Чек‑лист запуска — состояния](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-ONB-11-states)
 - **Цель:** провести владельца до первой продажи и дальше.
 - **Кто:** ВЛ, АД · шаги — по правам целевых экранов (повторный запуск мастера — `setup.wizard.run`).
 - **Данные:** шаги с прогрессом: реквизиты юрлица, товары (импорт или вручную), ИКПУ заполнены (УЗ), принтер и сканер проверены, сотрудники приглашены, фискализация подключена (УЗ), первая смена, первая продажа, первый Z‑отчёт; «осталось дней пробного периода».
@@ -1813,8 +1813,8 @@ FLOW‑16; **(б)** все три филиала — ООО, плательщи�
 
 #### SCR-DASH-01 · Обзор (главная бэк‑офиса)
 `page` · **P0** · [ЧАСТИЧНО] `DashboardScreen` (`lib/features/dashboard/dashboard_screen.dart:26`), `/dashboard`
-- **Макет:** [Обзор филиала — управляющий, Чиланзар](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-branch-manager) · [Обзор — загрузка](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-loading) · [Обзор — нет связи, данные на 14:05, ошибка виджета](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-offline-stale) · [Обзор — все филиалы (владелец)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-owner-all-branches) · [Обзор — все филиалы, ниже по странице (смены, долгая смена)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-owner-lower) · [Обзор — выбор периода (месяц)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-period-picker) · [Обзор — подписка ограничена, только чтение](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-restricted) · [Обзор — планшет](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-tablet) · [Обзор новой организации — чек‑лист запуска](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-ONB-11-launch-checklist)
-- **Макет (паттерн):** телефон, платформа P → [Владелец — сводка за сегодня (все филиалы)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-01-summary)
+- **Макет:** [Обзор филиала — управляющий, Чиланзар](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-branch-manager) · [Обзор — загрузка](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-loading) · [Обзор — нет связи, данные на 14:05, ошибка виджета](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-offline-stale) · [Обзор — все филиалы (владелец)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-owner-all-branches) · [Обзор — все филиалы, ниже по странице (смены, долгая смена)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-owner-lower) · [Обзор — выбор периода (месяц)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-period-picker) · [Обзор — подписка ограничена, только чтение](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-restricted) · [Обзор — планшет](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-tablet) · [Обзор новой организации — чек‑лист запуска](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-ONB-11-launch-checklist)
+- **Макет (паттерн):** телефон, платформа P → [Владелец — сводка за сегодня (все филиалы)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-01-summary)
 - **Цель:** состояние бизнеса за период по филиалу или «Все филиалы»; стартовый экран устройства бэк‑офиса (ПР‑203).
 - **Кто:** ВЛ, АД, УФ, БХ · `reports.view` (виджеты прибыли — `reports.profit`, финансы — `finance.view`).
 - **Данные:** выбор периода (сегодня, вчера, неделя, месяц, свой) и сравнения (вчера до того же времени — как сейчас `_yesterdaySoFar`), выбор филиала; виджеты DASH‑02…12; чек‑лист ONB‑11 (пока нет продаж — как сейчас).
@@ -1825,8 +1825,8 @@ FLOW‑16; **(б)** все три филиала — ООО, плательщи�
 
 #### SCR-DASH-02 · Виджет «Продажи за период»
 `widget` · **P0** · [ЧАСТИЧНО] `_Kpis`, `_RevenueChart` (`dashboard_screen.dart:329`, `:398`)
-- **Макет:** [Обзор филиала — управляющий, Чиланзар](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-branch-manager) · [Обзор — все филиалы (владелец)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-owner-all-branches) · [Обзор — выбор периода (месяц)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-period-picker)
-- **Макет (паттерн):** loading → [Обзор — загрузка](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-loading) · /10 empty «Нет продаж», «Нет оплат»,  empty → [Обзор новой организации — чек‑лист запуска](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-ONB-11-launch-checklist)
+- **Макет:** [Обзор филиала — управляющий, Чиланзар](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-branch-manager) · [Обзор — все филиалы (владелец)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-owner-all-branches) · [Обзор — выбор периода (месяц)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-period-picker)
+- **Макет (паттерн):** loading → [Обзор — загрузка](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-loading) · /10 empty «Нет продаж», «Нет оплат»,  empty → [Обзор новой организации — чек‑лист запуска](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-ONB-11-launch-checklist)
 - **Цель:** выручка и динамика.
 - **Кто:** ВЛ, АД, УФ, БХ · `reports.view`.
 - **Данные:** «Выручка, с НДС» (нетто: продажи − возвраты по дате возврата, R4 §5.1; при юрлице‑плательщике НДС — вторая строка «без НДС»), чеков, средний чек (до возвратов), возвраты и аннулирования, дельта к сравнению — по глоссарию KPI раздела 7; график по дням/часам; для «Все филиалы» — стек по филиалам.
@@ -1836,8 +1836,8 @@ FLOW‑16; **(б)** все три филиала — ООО, плательщи�
 
 #### SCR-DASH-03 · Виджет «Прибыль и маржа»
 `widget` · **P0** · [ЧАСТИЧНО] валовая прибыль в `_Kpis` (только с `viewCost`)
-- **Макет:** [Обзор филиала — управляющий, Чиланзар](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-branch-manager) · [Обзор — все филиалы (владелец)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-owner-all-branches) · [Обзор — выбор периода (месяц)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-period-picker)
-- **Макет (паттерн):** loading → [Обзор — загрузка](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-loading) · no_access → [Настройка виджетов обзора](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-13-widget-settings)
+- **Макет:** [Обзор филиала — управляющий, Чиланзар](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-branch-manager) · [Обзор — все филиалы (владелец)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-owner-all-branches) · [Обзор — выбор периода (месяц)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-period-picker)
+- **Макет (паттерн):** loading → [Обзор — загрузка](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-loading) · no_access → [Настройка виджетов обзора](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-13-widget-settings)
 - **Цель:** валовая прибыль, маржа; с модулем финансов — операционная прибыль (CANON §9 P&L).
 - **Кто:** ВЛ, АД, УФ, БХ · `reports.profit`.
 - **Данные:** валовая прибыль по продажам, маржа % (от чистой выручки **без НДС** — глоссарий KPI раздела 7), доля оценочной себестоимости (`cost_estimated`), операционная прибыль (P1, при `accounting.reports.view`; источник — P&L PL22 на устройстве с `gl_enabled`; управляющему филиала без этого права строка и итоги операционных расходов не показываются).
@@ -1847,8 +1847,8 @@ FLOW‑16; **(б)** все три филиала — ООО, плательщи�
 
 #### SCR-DASH-04 · Виджет «Склад»
 `widget` · **P0** · [ЧАСТИЧНО] `_Alerts` (`dashboard_screen.dart:516`) — мало/нет остатка
-- **Макет:** [Обзор филиала — управляющий, Чиланзар](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-branch-manager) · [Обзор — все филиалы (владелец)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-owner-all-branches) · [Обзор — все филиалы, ниже по странице (смены, долгая смена)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-owner-lower)
-- **Макет (паттерн):** loading → [Обзор — загрузка](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-loading) · /05/12 empty → [Обзор новой организации — чек‑лист запуска](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-ONB-11-launch-checklist)
+- **Макет:** [Обзор филиала — управляющий, Чиланзар](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-branch-manager) · [Обзор — все филиалы (владелец)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-owner-all-branches) · [Обзор — все филиалы, ниже по странице (смены, долгая смена)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-owner-lower)
+- **Макет (паттерн):** loading → [Обзор — загрузка](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-loading) · /05/12 empty → [Обзор новой организации — чек‑лист запуска](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-ONB-11-launch-checklist)
 - **Цель:** риски склада.
 - **Кто:** ВЛ, АД, УФ, БХ · `stock.view` (стоимость — `reports.profit`, ПР‑219). КЛ виджета не видит (у шаблона нет права на отчёты и DASH‑01) — те же счётчики у него в STK‑01.
 - **Данные:** мало (`0 < qty ≤ min`), нет, отрицательные, стоимость остатка (с `reports.profit`), неликвид 60 дней, входящие перемещения к приёмке, истекающие партии (P1).
@@ -1858,8 +1858,8 @@ FLOW‑16; **(б)** все три филиала — ООО, плательщи�
 
 #### SCR-DASH-05 · Виджет «Долги»
 `widget` · **P0** · [ЧАСТИЧНО] долг клиентов в `_Alerts`
-- **Макет:** [Обзор — все филиалы (владелец)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-owner-all-branches) · [Обзор — все филиалы, ниже по странице (смены, долгая смена)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-owner-lower)
-- **Макет (паттерн):** loading → [Обзор — загрузка](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-loading)
+- **Макет:** [Обзор — все филиалы (владелец)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-owner-all-branches) · [Обзор — все филиалы, ниже по странице (смены, долгая смена)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-owner-lower)
+- **Макет (паттерн):** loading → [Обзор — загрузка](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-loading)
 - **Цель:** дебиторка и кредиторка.
 - **Кто:** ВЛ, АД, УФ, БХ · `debts.view` (дебиторка) / `purchasing.ledger.view` (кредиторка).
 - **Данные:** нам должны (всего, просрочено, должников), рассрочки с просрочкой (P1), мы должны поставщикам, ближайшие сроки.
@@ -1869,8 +1869,8 @@ FLOW‑16; **(б)** все три филиала — ООО, плательщи�
 
 #### SCR-DASH-06 · Виджет «Финансы»
 `widget` · **P1** · [НОВОЕ]
-- **Макет:** [Обзор — все филиалы (владелец)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-owner-all-branches) · [Обзор — все филиалы, ниже по странице (смены, долгая смена)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-owner-lower) · [Обзор — ограничения тарифа «Старт»](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-06-11-tariff-limit)
-- **Макет (паттерн):** loading → [Обзор — загрузка](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-loading)
+- **Макет:** [Обзор — все филиалы (владелец)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-owner-all-branches) · [Обзор — все филиалы, ниже по странице (смены, долгая смена)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-owner-lower) · [Обзор — ограничения тарифа «Старт»](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-06-11-tariff-limit)
+- **Макет (паттерн):** loading → [Обзор — загрузка](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-loading)
 - **Цель:** деньги организации.
 - **Кто:** ВЛ, АД, УФ (свои филиалы), БХ · `finance.view`.
 - **Данные:** остатки по типам счетов (наличные в кассах, сейфы, банк, эквайринг в пути) в базовой валюте и валютах, приток/отток за период, крупные расходы.
@@ -1880,8 +1880,8 @@ FLOW‑16; **(б)** все три филиала — ООО, плательщи�
 
 #### SCR-DASH-07 · Виджет «Смены и кассы»
 `widget` · **P0** · [ЧАСТИЧНО] `_ShiftCard` (`dashboard_screen.dart:445`) — одна смена этой кассы
-- **Макет:** [Обзор филиала — управляющий, Чиланзар](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-branch-manager) · [Обзор — все филиалы (владелец)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-owner-all-branches) · [Обзор — все филиалы, ниже по странице (смены, долгая смена)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-owner-lower) · [Обзор новой организации — чек‑лист запуска](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-ONB-11-launch-checklist)
-- **Макет (паттерн):** loading → [Обзор — загрузка](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-loading)
+- **Макет:** [Обзор филиала — управляющий, Чиланзар](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-branch-manager) · [Обзор — все филиалы (владелец)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-owner-all-branches) · [Обзор — все филиалы, ниже по странице (смены, долгая смена)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-owner-lower) · [Обзор новой организации — чек‑лист запуска](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-ONB-11-launch-checklist)
+- **Макет (паттерн):** loading → [Обзор — загрузка](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-loading)
 - **Цель:** открытые смены всех касс филиала/организации.
 - **Кто:** ВЛ, АД, УФ, СК, БХ · `shift.view_all` (ожидаемая наличность — `shift.expected_cash.view`).
 - **Данные:** касса, кассир, открыта с, выручка, наличные ожидаемые, «долгая смена ≥ 16 ч» (как сейчас), расхождения последних Z.
@@ -1891,8 +1891,8 @@ FLOW‑16; **(б)** все три филиала — ООО, плательщи�
 
 #### SCR-DASH-08 · Виджет «Уведомления и согласования»
 `widget` · **P0** · [НОВОЕ]
-- **Макет:** [Обзор филиала — управляющий, Чиланзар](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-branch-manager) · [Обзор — нет связи, данные на 14:05, ошибка виджета](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-offline-stale) · [Обзор — все филиалы (владелец)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-owner-all-branches) · [Обзор — подписка ограничена, только чтение](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-restricted)
-- **Макет (паттерн):** loading → [Обзор — загрузка](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-loading) · /10 empty «Нет продаж», «Нет оплат»,  empty → [Обзор новой организации — чек‑лист запуска](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-ONB-11-launch-checklist)
+- **Макет:** [Обзор филиала — управляющий, Чиланзар](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-branch-manager) · [Обзор — нет связи, данные на 14:05, ошибка виджета](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-offline-stale) · [Обзор — все филиалы (владелец)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-owner-all-branches) · [Обзор — подписка ограничена, только чтение](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-restricted)
+- **Макет (паттерн):** loading → [Обзор — загрузка](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-loading) · /10 empty «Нет продаж», «Нет оплат»,  empty → [Обзор новой организации — чек‑лист запуска](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-ONB-11-launch-checklist)
 - **Цель:** важное, требующее реакции.
 - **Кто:** ВСЕ с бэк‑офисом · `self.notifications`; согласования — `approvals.remote`.
 - **Данные:** 5 последних важных уведомлений, ожидающие согласования, статус подписки (если не `active`).
@@ -1902,8 +1902,8 @@ FLOW‑16; **(б)** все три филиала — ООО, плательщи�
 
 #### SCR-DASH-09 · Виджет «Быстрые действия»
 `widget` · **P0** · [ЧАСТИЧНО] кнопки «Касса» и «Отчёты» в заголовке `DashboardScreen`
-- **Макет:** [Обзор филиала — управляющий, Чиланзар](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-branch-manager) · [Обзор — все филиалы (владелец)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-owner-all-branches)
-- **Макет (паттерн):** loading → [Обзор — загрузка](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-loading)
+- **Макет:** [Обзор филиала — управляющий, Чиланзар](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-branch-manager) · [Обзор — все филиалы (владелец)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-owner-all-branches)
+- **Макет (паттерн):** loading → [Обзор — загрузка](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-loading)
 - **Цель:** частые действия одним нажатием.
 - **Кто:** ВСЕ с бэк‑офисом · по правам действий.
 - **Данные:** кнопки: «Касса», «Новый приход», «Перемещение», «Новый товар», «Расход», «Принять оплату долга», «Пригласить сотрудника».
@@ -1913,8 +1913,8 @@ FLOW‑16; **(б)** все три филиала — ООО, плательщи�
 
 #### SCR-DASH-10 · Виджеты «Топ товаров», «Оплаты», «Последние чеки»
 `widget` · **P0** · [ЕСТЬ] `_TopProducts`, `_PaymentSplit`, `_RecentReceipts` (`dashboard_screen.dart:596`, `:649`, `:678`)
-- **Макет:** [Обзор филиала — управляющий, Чиланзар](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-branch-manager) · [Обзор — все филиалы (владелец)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-owner-all-branches)
-- **Макет (паттерн):** loading → [Обзор — загрузка](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-loading)
+- **Макет:** [Обзор филиала — управляющий, Чиланзар](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-branch-manager) · [Обзор — все филиалы (владелец)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-owner-all-branches)
+- **Макет (паттерн):** loading → [Обзор — загрузка](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-loading)
 - **Цель:** оперативная детализация.
 - **Кто:** ВЛ, АД, УФ, БХ · `reports.view`.
 - **Данные:** топ‑5 (сегодня/7 дней), доли способов оплаты, 5 последних чеков (аннулированные зачёркнуты); + филиал в строке чека.
@@ -1924,8 +1924,8 @@ FLOW‑16; **(б)** все три филиала — ООО, плательщи�
 
 #### SCR-DASH-11 · Виджет «Сравнение филиалов»
 `widget` · **P1** · [НОВОЕ]
-- **Макет:** [Обзор — нет связи, данные на 14:05, ошибка виджета](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-offline-stale) · [Обзор — все филиалы (владелец)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-owner-all-branches) · [Обзор — ограничения тарифа «Старт»](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-06-11-tariff-limit)
-- **Макет (паттерн):** loading → [Обзор — загрузка](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-loading)
+- **Макет:** [Обзор — нет связи, данные на 14:05, ошибка виджета](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-offline-stale) · [Обзор — все филиалы (владелец)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-owner-all-branches) · [Обзор — ограничения тарифа «Старт»](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-06-11-tariff-limit)
+- **Макет (паттерн):** loading → [Обзор — загрузка](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-loading)
 - **Цель:** рейтинг филиалов за период.
 - **Кто:** ВЛ, АД, БХ · `reports.view`, область «Все филиалы» (прибыль — `reports.profit`).
 - **Данные:** выручка, чеки, средний чек, маржа (с `reports.profit`, от чистой выручки без НДС — глоссарий KPI раздела 7), дельта; время последней синхронизации филиала (на устройстве без `subscribe_all_branches` чужие филиалы — из `daily_summaries`, с отметкой времени снимка, как DASH‑01).
@@ -1935,8 +1935,8 @@ FLOW‑16; **(б)** все три филиала — ООО, плательщи�
 
 #### SCR-DASH-12 · Виджет «Рекомендации»
 `widget` · **P1** · [ЧАСТИЧНО] правила `buildInsights` (`lib/features/reports/data/insights.dart:79`) показываются только в Отчётах
-- **Макет:** [Обзор филиала — управляющий, Чиланзар](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-branch-manager) · [Обзор — все филиалы (владелец)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-owner-all-branches) · [Обзор — все филиалы, ниже по странице (смены, долгая смена)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-owner-lower)
-- **Макет (паттерн):** loading → [Обзор — загрузка](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-01-loading)
+- **Макет:** [Обзор филиала — управляющий, Чиланзар](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-branch-manager) · [Обзор — все филиалы (владелец)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-owner-all-branches) · [Обзор — все филиалы, ниже по странице (смены, долгая смена)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-owner-lower)
+- **Макет (паттерн):** loading → [Обзор — загрузка](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-01-loading)
 - **Цель:** 3 главные рекомендации (CANON §15).
 - **Кто:** ВЛ, АД, УФ · `reports.view`.
 - **Данные:** карточки «критично/внимание/инфо/позитив» с действием.
@@ -1946,7 +1946,7 @@ FLOW‑16; **(б)** все три филиала — ООО, плательщи�
 
 #### SCR-DASH-13 · Настройка виджетов обзора
 `dialog` · **P2** · [НОВОЕ]
-- **Макет:** [Настройка виджетов обзора](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-dash-DASH-13-widget-settings)
+- **Макет:** [Настройка виджетов обзора](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-dash-DASH-13-widget-settings)
 - **Цель:** показать/скрыть и упорядочить виджеты (хранится на пользователя).
 - **Кто:** ВЛ, АД, УФ, БХ · `reports.view`.
 - **Данные:** список виджетов с переключателями, доступные по правам/тарифу.
@@ -1967,7 +1967,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-01 · Касса — основной экран
 `page` · **P0** · [ЧАСТИЧНО] `PosScreen` (`lib/features/pos/pos_screen.dart:29`), `/pos`
-- **Макет:** [Касса — пустой чек и быстрые кнопки](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-01-empty) · [Касса — пересчёт чека](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-01-loading) · [Касса — продажа (чек с позициями)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-01-main) · [Касса на телефоне — товары (раскладка на данных кассы C)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-01-phone-catalog) · [Касса на планшете — продажа](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-01-tablet-main) · [Касса — прототип быстрой продажи](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-PROTO-quick-sale) · [Каркас кассы — планшет (офлайн‑индикатор)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-_shell-shell-pos-tablet)
+- **Макет:** [Касса — пустой чек и быстрые кнопки](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-01-empty) · [Касса — пересчёт чека](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-01-loading) · [Касса — продажа (чек с позициями)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-01-main) · [Касса на телефоне — товары (раскладка на данных кассы C)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-01-phone-catalog) · [Касса на планшете — продажа](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-01-tablet-main) · [Касса — прототип быстрой продажи](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-PROTO-quick-sale) · [Каркас кассы — планшет (офлайн‑индикатор)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-_shell-shell-pos-tablet)
 - **Цель:** продажа: поиск/скан → чек → оплата.
 - **Кто:** КС, СК, УФ, АД, ВЛ · `pos.sell` (ПК — без `pos.sell`, работает в SCR‑POS‑74).
 - **Данные:** шапка кассы: организация · филиал · касса (код), смена (№, с какого времени), кассир, продавец, статус синхронизации/офлайн, статус фискализации (POS‑32), часы; слева область товаров (POS‑02/04), справа панель чека (POS‑09); на ширине < 900 px — нижняя полоса чека (как сейчас `_CartBottomBar`).
@@ -1978,7 +1978,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-02 · Поиск товара
 `state` · **P0** · [ЧАСТИЧНО] `PosSearchBar`, `ProductGrid` (`lib/features/pos/widgets/product_area.dart:12`, `:115`)
-- **Макет:** [Касса — поиск: ничего не найдено](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-02-no-results) · [Касса — результаты поиска (опечатка)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-02-search) · [Касса на телефоне — сканирование камерой (раскладка на данных кассы C)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-03-phone-camera-scan)
+- **Макет:** [Касса — поиск: ничего не найдено](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-02-no-results) · [Касса — результаты поиска (опечатка)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-02-search) · [Касса на телефоне — сканирование камерой (раскладка на данных кассы C)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-03-phone-camera-scan)
 - **Цель:** найти товар по названию, артикулу, штрихкоду, IMEI.
 - **Кто:** КС, СК (и все с `pos.sell`) · `pos.sell`.
 - **Данные:** поле «Сканируйте штрихкод или введите название (F2)»; результаты: фото (P1), название, вариант, цена по прайс‑листу филиала, остаток на складе продаж (цвет: красный ≤ 0, жёлтый ≤ min), «без учёта остатка»; ограничение 240/120 строк заменяется постраничной подгрузкой.
@@ -1989,7 +1989,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-03 · Состояния сканирования
 `state` · **P0** · [ЧАСТИЧНО] очередь сканов `_scanQueue`, `parseScanInput` `N*код` (`pos_screen.dart:93`, `cart_controller.dart:392`)
-- **Макет:** [Касса на планшете — продажа](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-01-tablet-main) · [Касса — продажа в минус офлайн](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-03-insufficient-stock-offline) · [Касса — недостаточно товара](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-03-insufficient-stock) · [Касса — штрихкод не найден](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-03-not-found) · [Касса на телефоне — сканирование камерой (раскладка на данных кассы C)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-03-phone-camera-scan) · [Нет кода ИКПУ — товар не добавлен в чек](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-32-tablet-no-ikpu)
+- **Макет:** [Касса на планшете — продажа](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-01-tablet-main) · [Касса — продажа в минус офлайн](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-03-insufficient-stock-offline) · [Касса — недостаточно товара](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-03-insufficient-stock) · [Касса — штрихкод не найден](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-03-not-found) · [Касса на телефоне — сканирование камерой (раскладка на данных кассы C)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-03-phone-camera-scan) · [Нет кода ИКПУ — товар не добавлен в чек](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-32-tablet-no-ikpu)
 - **Цель:** однозначная обратная связь на каждый скан (звук + вспышка строки).
 - **Кто:** КС, СК (и все с `pos.sell`) · `pos.sell`; продажа в минус при запрете политики — `stock.negative.override` (КС, СК — через согласование; офлайн‑продажу не блокирует, D‑025).
 - **Данные/варианты:** (1) товар добавлен / количество +1; (2) не найден; (3) несколько вариантов → POS‑05; (4) весовой штрихкод (префиксы по политике SET‑17, CANON §21) — вес/цена из кода; (5) требуется вес → POS‑08; (6) серийный товар → POS‑06; (7) партия → POS‑07; (8) DataMatrix → POS‑33; (9) карта клиента (префикс 28–29) → клиент привязан; (10) код сертификата → предложение «Оплатить сертификатом»; (11) QR/номер чека → «Оформить возврат?» (POS‑44); (12) недостаточно товара при запрете минуса: «Недостаточно товара «{name}»: в наличии {qty}» (`errInsufficientStock`).
@@ -1999,7 +1999,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-04 · Каталог категорий и быстрые кнопки
 `widget` · **P0** · [ЧАСТИЧНО] `CategoryChips`, `ProductTile` (`product_area.dart:62`, `:168`), флаг `products.isFavorite`
-- **Макет:** [Касса — пустой чек и быстрые кнопки](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-01-empty) · [Касса на телефоне — товары (раскладка на данных кассы C)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-01-phone-catalog) · [Касса на планшете — продажа](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-01-tablet-main) · [Касса — категории каталога](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-04-categories)
+- **Макет:** [Касса — пустой чек и быстрые кнопки](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-01-empty) · [Касса на телефоне — товары (раскладка на данных кассы C)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-01-phone-catalog) · [Касса на планшете — продажа](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-01-tablet-main) · [Касса — категории каталога](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-04-categories)
 - **Цель:** выбор без сканера (планшет, весовой и штучный товар без штрихкода).
 - **Кто:** КС, СК (и все с `pos.sell`) · `pos.sell`.
 - **Данные:** «Все», «Избранное», категории (дерево — переход внутрь, хлебные крошки), страницы быстрых кнопок кассы (SET‑46: цвет, фото, позиция), плитка: название, цена, остаток.
@@ -2009,7 +2009,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-05 · Карточка товара и выбор варианта
 `dialog` · **P0** · [НОВОЕ] (вариантов в коде нет, R4 §3.2)
-- **Макет:** [Касса — выбор варианта (память × цвет)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-05-variants)
+- **Макет:** [Касса — выбор варианта (память × цвет)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-05-variants)
 - **Цель:** выбрать вариант (размер × цвет, объём памяти) и посмотреть детали.
 - **Кто:** КС, СК (и все с `pos.sell`) · `pos.sell`; ПК открывает тот же диалог из SCR‑POS‑74 (`catalog.view`).
 - **Данные:** фото, название, бренд, сетка значений характеристик (`attribute_values`) с остатком варианта на складе продаж и в других складах филиала, недоступные — серые; цена варианта, гарантия, «есть в филиале «Юнусабад»: 3 шт.» (онлайн или снимок с временем).
@@ -2020,7 +2020,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-06 · Выбор серийного номера / IMEI
 `dialog` · **P1** · [НОВОЕ] (сейчас серийный номер — только свободный текст в гарантийной заявке, `claim_form.dart:218`)
-- **Макет:** [Касса — выбор IMEI](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-06-imei)
+- **Макет:** [Касса — выбор IMEI](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-06-imei)
 - **Цель:** привязать конкретную единицу `serial_units` к строке чека (`tracking = serial`).
 - **Кто:** КС, СК (и все с `pos.sell`) · `pos.sell`.
 - **Данные:** поле скана IMEI/серийного, список единиц в статусе `in_stock` на складе продаж (номер, дата прихода; себестоимость — с `catalog.cost.view`).
@@ -2031,7 +2031,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-07 · Выбор партии и срока годности
 `dialog` · **P1** · [НОВОЕ]
-- **Макет:** [Касса — выбор партии и срока](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-07-batch)
+- **Макет:** [Касса — выбор партии и срока](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-07-batch)
 - **Цель:** партия для `tracking = batch`; по умолчанию FEFO без диалога, диалог — при ручном выборе или конфликте.
 - **Кто:** КС, СК (и все с `pos.sell`) · `pos.sell`.
 - **Данные:** партии `batches` на складе: номер, срок годности (красный — истёк, жёлтый — ≤ N дней), остаток.
@@ -2042,7 +2042,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-08 · Количество и вес
 `dialog` · **P0** · [ЕСТЬ] `askQty` / `_QtyDialog` (`lib/features/pos/widgets/pos_dialogs.dart:21`)
-- **Макет:** [Касса — весовой товар](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-08-weight)
+- **Макет:** [Касса — весовой товар](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-08-weight)
 - **Цель:** ввести количество или вес (3 знака) для выбранной позиции.
 - **Кто:** КС, СК (и все с `pos.sell`) · `pos.sell` (ручной ввод веса при подключённых весах — `pos.weight.manual`).
 - **Данные:** единица, пример «0,75», показание весов (P1, SET‑17: «Вес с весов: 0,742 кг» + «Стабильно»), экранная клавиатура (POS‑58) на планшете.
@@ -2053,7 +2053,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-09 · Панель чека
 `widget` · **P0** · [ЧАСТИЧНО] `CartPanel` (`lib/features/pos/widgets/cart_panel.dart`)
-- **Макет:** [Касса — пустой чек и быстрые кнопки](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-01-empty) · [Касса — пересчёт чека](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-01-loading) · [Касса — продажа (чек с позициями)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-01-main) · [Касса на планшете — продажа](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-01-tablet-main) · [Касса на телефоне — чек](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-10-phone-cart) · [Касса — прототип быстрой продажи](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-PROTO-quick-sale)
+- **Макет:** [Касса — пустой чек и быстрые кнопки](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-01-empty) · [Касса — пересчёт чека](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-01-loading) · [Касса — продажа (чек с позициями)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-01-main) · [Касса на планшете — продажа](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-01-tablet-main) · [Касса на телефоне — чек](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-10-phone-cart) · [Касса — прототип быстрой продажи](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-PROTO-quick-sale)
 - **Цель:** состав чека и итог.
 - **Кто:** КС, СК (и все с `pos.sell`) · `pos.sell` (удаление позиции — `pos.line.delete`, очистка чека — `pos.cart.clear`).
 - **Данные:** заголовок «Чек · N поз.», продавец, отложенные (счётчик), клиент (POS‑17); строки: название + вариант, IMEI/партия/код маркировки (значок), количество −/+, цена (изменённая — со звёздочкой), скидки (авто — причина, ручная — «подтв.»), сумма; предупреждение остатка; итоги: подытог, скидки (с названиями акций), НДС, валютный эквивалент (P1), к оплате; «Оплатить · F12» (60 px).
@@ -2064,7 +2064,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-10 · Чек на телефоне (отдельная страница)
 `page` · **P0** · [ЕСТЬ] `_CartPage` (`pos_screen.dart:470`)
-- **Макет:** [Касса на телефоне — пустой чек](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-10-phone-cart-empty) · [Касса на телефоне — чек](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-10-phone-cart)
+- **Макет:** [Касса на телефоне — пустой чек](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-10-phone-cart-empty) · [Касса на телефоне — чек](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-10-phone-cart)
 - **Цель:** панель чека на узком экране.
 - **Кто:** КС, СК (и все с `pos.sell`) · `pos.sell`.
 - **Данные:** как POS‑09 без заголовка; меню: отложить, продавец, сертификат, очистить.
@@ -2074,7 +2074,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-11 · Изменение цены позиции
 `dialog` · **P0** · [ЧАСТИЧНО] `askPrice` / `_PriceDialog` (`pos_dialogs.dart:97`) — сейчас только гейт `Perm.editPrices` в UI (`pos_actions.dart:134`), без лимита снижения и согласования
-- **Макет:** [Касса — изменение цены позиции](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-11-price)
+- **Макет:** [Касса — изменение цены позиции](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-11-price)
 - **Цель:** изменить цену строки.
 - **Кто:** СК (снижение ≤ 10 %), УФ (≤ 30 %), АД, ВЛ; КС — через согласование POS‑13 · `pos.price.override` (`max_decrease_pct`, `allow_increase`).
 - **Данные:** цена прайс‑листа, новая цена, отклонение %, «Вернуть цену прайса».
@@ -2085,7 +2085,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-12 · Скидка на позицию или на чек
 `dialog` · **P0** · [ЕСТЬ] `askDiscount` / `_DiscountDialog` (`pos_dialogs.dart:184`)
-- **Макет:** [Касса — скидка на позицию](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-12-line-discount) · [Касса — скидка на чек сверх лимита](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-12-order-discount-limit)
+- **Макет:** [Касса — скидка на позицию](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-12-line-discount) · [Касса — скидка на чек сверх лимита](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-12-order-discount-limit)
 - **Цель:** ручная скидка % или суммой.
 - **Кто:** КС (≤ 0 % — каждая ручная скидка через POS‑13), СК (≤ 10 %), УФ (≤ 30 %), АД, ВЛ · `pos.discount.manual` (`max_pct`).
 - **Данные:** сегменты «%» / «Сумма», итог скидки, эффективный %, результат, «Ваш лимит 5 %» / «Превышает лимит», причина скидки (справочник SET‑48, P1).
@@ -2096,8 +2096,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-13 · Согласование менеджера
 `dialog` · **P0** · [ЧАСТИЧНО] `askManagerApproval` / `_ApprovalDialog` (`pos_dialogs.dart:373`) — только для скидок
-- **Макет:** [Касса — подтверждение менеджера (PIN)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-13-manager-pin) · [Касса на телефоне — подтверждение менеджера по PIN (раскладка на данных кассы C)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-13-phone-approval) · [Возврат на телефоне — четыре шага (раскладка на данных кассы C)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-45-phone-return)
-- **Макет (паттерн):** [Смена статуса заявки — подтверждение замены](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SRV-04-status-approval)
+- **Макет:** [Касса — подтверждение менеджера (PIN)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-13-manager-pin) · [Касса на телефоне — подтверждение менеджера по PIN (раскладка на данных кассы C)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-13-phone-approval) · [Возврат на телефоне — четыре шага (раскладка на данных кассы C)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-45-phone-return)
+- **Макет (паттерн):** [Смена статуса заявки — подтверждение замены](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SRV-04-status-approval)
 - **Цель:** единое подтверждение превышения лимита (ПР‑204): скидка, цена, возврат, возврат без чека, аннулирование, удаление позиции, кредит сверх лимита, отрицательный остаток, выдача денег.
 - **Кто:** запрашивают КС/СК; решают на месте СК, УФ, АД, ВЛ · `approvals.approve` (+ право на само действие и достаточный лимит в филиале — USER_ROLES §6.2).
 - **Данные:** что согласуется («Скидка 20 % на чек, лимит кассира 5 %»), сумма, причина (обязательна для возврата без чека/аннулирования); вкладки «PIN на месте» (`PinPad`) | «Запрос на телефон» (P1).
@@ -2108,8 +2108,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-14 · Ожидание удалённого согласования
 `state` · **P1** · [НОВОЕ]
-- **Макет:** [Касса — удалённое согласование: состояния](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-14-remote-states) · [Касса — ожидание удалённого согласования](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-14-remote-waiting)
-- **Макет (паттерн):** [Касса — подтверждение менеджера (PIN)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-13-manager-pin)
+- **Макет:** [Касса — удалённое согласование: состояния](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-14-remote-states) · [Касса — ожидание удалённого согласования](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-14-remote-waiting)
+- **Макет (паттерн):** [Касса — подтверждение менеджера (PIN)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-13-manager-pin)
 - **Цель:** кассир ждёт решения с телефона менеджера (MOB‑05 / SYS‑07).
 - **Кто:** КС, СК · `pos.sell`; решают удалённо УФ/АД/ВЛ (`approvals.remote`).
 - **Данные:** кому отправлено, таймер, статус (отправлено → просмотрено → одобрено/отклонено), причина отклонения.
@@ -2120,7 +2120,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-15 · Промокод
 `dialog` · **P0** · [ЕСТЬ] `promptText` + проверка в `_Totals` (`cart_panel.dart:498`)
-- **Макет:** [Касса — промокод не действует](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-15-promo)
+- **Макет:** [Касса — промокод не действует](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-15-promo)
 - **Цель:** применить промокод/купон.
 - **Кто:** КС, СК · `pos.sell` (ручной ввод кода — часть `pos.discount.manual`).
 - **Данные:** поле кода (верхний регистр), результат: ✓ действует / ✗ недействителен / ожидание.
@@ -2131,7 +2131,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-16 · Выбор клиента
 `dialog` · **P0** · [ЧАСТИЧНО] `pickCustomer` (`lib/core/widgets/pickers.dart:139`)
-- **Макет:** [Касса — новый клиент (дубль телефона)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-16-customer-create) · [Касса — клиент не найден](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-16-customer-empty) · [Касса — выбор покупателя](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-16-customer-select)
+- **Макет:** [Касса — новый клиент (дубль телефона)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-16-customer-create) · [Касса — клиент не найден](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-16-customer-empty) · [Касса — выбор покупателя](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-16-customer-select)
 - **Цель:** привязать клиента к чеку (бонусы, долг, персональная скидка, история).
 - **Кто:** КС, СК, УФ, АД, ВЛ · `customers.view` (полные телефон/e‑mail — `customers.pii.view`, иначе маска; быстрое создание — `customers.create`).
 - **Данные:** поиск (имя, телефон, номер карты), скан карты в поле, список: имя, телефон, карта, скидка, бонусы, долг/лимит, просрочка.
@@ -2142,7 +2142,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-17 · Клиент в чеке (мини‑карточка)
 `sheet` · **P0** · [ЧАСТИЧНО] `_CustomerBox` (`cart_panel.dart:174`)
-- **Макет:** [Касса — покупатель в чеке](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-17-customer-card)
+- **Макет:** [Касса — покупатель в чеке](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-17-customer-card)
 - **Цель:** ключевое о клиенте без ухода с кассы.
 - **Кто:** КС, СК (и все с `pos.sell`) · `customers.view` (долг и лимит видны всем с `pos.sell`; ПДн без маски — `customers.pii.view`).
 - **Данные:** имя, уровень лояльности, персональная скидка, бонусы (доступно к списанию), долг / лимит / просрочка (красный), активные рассрочки (P1) и заказы (P1), день рождения.
@@ -2152,7 +2152,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-18 · Продавец‑консультант
 `dialog` · **P0** · [ЧАСТИЧНО] `pickSeller` (`pos_dialogs.dart:536`) — один на чек
-- **Макет:** [Касса — продавец‑консультант](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-18-seller)
+- **Макет:** [Касса — продавец‑консультант](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-18-seller)
 - **Цель:** указать продавца для мотивации (на чек; на строку — P1).
 - **Кто:** КС, СК (и все с `pos.sell`) · `pos.seller.assign`.
 - **Данные:** «Кассир (по умолчанию)», сотрудники филиала с ролью продавца.
@@ -2162,7 +2162,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-19 · Комментарий к чеку или позиции
 `dialog` · **P1** · [ЧАСТИЧНО] API `CartState.note` / `setNote` без интерфейса (`cart_controller.dart:539`)
-- **Макет (паттерн):** [Касса — меню кассы](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-37-menu)
+- **Макет (паттерн):** [Касса — меню кассы](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-37-menu)
 - **Цель:** заметка (печатается на чеке — настройка).
 - **Кто:** КС, СК (и все с `pos.sell`) · `pos.sell`.
 - **Данные:** текст ≤ 200 символов, «Печатать на чеке».
@@ -2172,7 +2172,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-20 · Оплата
 `dialog` · **P0** · [ЧАСТИЧНО] `PaymentDialog` (`lib/features/pos/widgets/payment_dialog.dart:65`)
-- **Макет:** [Касса — оплата наличными](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-20-payment-cash) · [Касса на телефоне — оплата картой](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-20-phone-payment-card) · [Касса на телефоне — оплата наличными](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-20-phone-payment-cash) · [Касса на планшете — оплата](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-20-tablet-payment) · [Касса — прототип быстрой продажи](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-PROTO-quick-sale)
+- **Макет:** [Касса — оплата наличными](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-20-payment-cash) · [Касса на телефоне — оплата картой](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-20-phone-payment-card) · [Касса на телефоне — оплата наличными](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-20-phone-payment-cash) · [Касса на планшете — оплата](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-20-tablet-payment) · [Касса — прототип быстрой продажи](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-PROTO-quick-sale)
 - **Цель:** принять оплату способами `payment_methods` филиала и провести чек одной транзакцией.
 - **Кто:** КС, СК (и все с `pos.sell`) · `pos.sell` (+ `pos.sell.debt` для долга, `installments.create` для рассрочки).
 - **Данные:** «К оплате» крупно (с округлением наличных D‑015 — пометка), клиент; поле наличных (предзаполнено, выделено), чипы купюр («Без сдачи» + 4 округления), «Сдача» / «Не хватает» / «Безнал больше суммы»; кнопки способов (Alt+1…9): Наличные, Карта, QR, Перевод, Бонусы, Сертификат, В долг, Рассрочка, Аванс; «Провести оплату (Enter)» 56 px.
@@ -2183,7 +2183,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-21 · Смешанная оплата
 `state` · **P0** · [ЧАСТИЧНО] раскрытые строки способов в `PaymentDialog` (`payment_dialog.dart:572`)
-- **Макет:** [Касса на телефоне — разделить оплату](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-21-phone-split-payment) · [Касса — смешанная оплата](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-21-split-payment)
+- **Макет:** [Касса на телефоне — разделить оплату](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-21-phone-split-payment) · [Касса — смешанная оплата](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-21-split-payment)
 - **Цель:** разделить сумму между способами.
 - **Кто:** КС, СК (и все с `pos.sell`) · `pos.sell`.
 - **Данные:** строки способов с суммами и «Всё» (остаток), остаток к распределению; для бонусов — баланс и максимум (`loyalty_max_redeem_percent`); для сертификата — код, «Проверить», баланс и срок, несколько кодов (сервис уже поддерживает список, R3 §5); для карты — RRN/последние 4 цифры (P0, сейчас поля нет); для перевода — референс.
@@ -2194,7 +2194,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-22 · Наличные в валюте
 `state` · **P1** · [НОВОЕ] (сейчас одна валюта, D‑004)
-- **Макет:** [Касса — наличные в валюте](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-22-currency-cash)
+- **Макет:** [Касса — наличные в валюте](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-22-currency-cash)
 - **Цель:** принять USD (и др.) наличными по курсу, сдача в базовой валюте (CANON §8).
 - **Кто:** КС, СК (и все с `pos.sell`) · `pos.sell` (изменение курса в чеке — `pos.fx_rate.override`).
 - **Данные:** валюта, курс на сегодня (`exchange_rates`, источник и дата), получено в валюте, эквивалент в базовой, сдача в базовой.
@@ -2205,7 +2205,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-23 · Оплата картой
 `state` · **P0** · [ЧАСТИЧНО] строка «Картой» в `PaymentDialog` (`payment_dialog.dart:572`): сумма вручную, без RRN (D‑014)
-- **Макет:** [Касса на телефоне — оплата картой](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-20-phone-payment-card) · [Касса — оплата картой](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-23-card)
+- **Макет:** [Касса на телефоне — оплата картой](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-20-phone-payment-card) · [Касса — оплата картой](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-23-card)
 - **Цель:** зафиксировать оплату картой (Uzcard/Humo/Visa/Mastercard); терминал — адаптер P2.
 - **Кто:** КС, СК (и все с `pos.sell`) · `pos.sell`.
 - **Данные:** тип карты (чипы), сумма, RRN / последние 4 цифры (настройка: обязательно), с терминалом: «Приложите карту к терминалу» → «Одобрено» / «Отказ: …».
@@ -2216,7 +2216,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-24 · Оплата по QR
 `dialog` · **P0** · [НОВОЕ] (UzQR обязателен для юрлиц с 01.07.2026 — CANON §21; провайдер [РЕШЕНИЕ ВЛАДЕЛЬЦА])
-- **Макет:** [Касса — статический QR, ручное подтверждение](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-24-qr-static) · [Касса — оплата по QR (UzQR)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-24-qr)
+- **Макет:** [Касса — статический QR, ручное подтверждение](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-24-qr-static) · [Касса — оплата по QR (UzQR)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-24-qr)
 - **Цель:** оплата QR (UzQR/Payme/Click/Uzum).
 - **Кто:** КС, СК (и все с `pos.sell`) · `pos.sell`.
 - **Данные:** провайдер, динамический QR на сумму (на экране покупателя тоже), статус: ожидание → оплачено / отклонено / истёк; без интеграции — статический QR + ручное подтверждение «Покупатель показал успешную оплату».
@@ -2227,7 +2227,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-25 · Продажа в долг
 `state` · **P0** · [ЧАСТИЧНО] строка «В долг» в `PaymentDialog` (срок 7/14/30 дней, по умолчанию 14 — `payment_dialog.dart:112`)
-- **Макет:** [Касса — продажа в долг](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-25-credit)
+- **Макет:** [Касса — продажа в долг](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-25-credit)
 - **Цель:** оформить часть/весь чек в долг.
 - **Кто:** КС, СК, УФ, АД, ВЛ · `pos.sell.debt` (`max_amount`); сверх кредитного лимита клиента — `debts.limit.exceed` (КС/СК — через согласование).
 - **Данные:** клиент (обязателен), кредит клиента — колонки `customers` (DATABASE_SCHEMA §5.3.1; прежняя таблица `customer_credit_terms` карты модулей не принята, BUSINESS_LOGIC §3.9 п. 8): режим `credit_mode` (`none` / `limited` / `unlimited`), долг сейчас / лимит (`debt_limit`, только при `limited`) / доступно, стоп‑лист (`blocked`), просрочка, срок (чипы + календарь, умолчание — `customers.debt_term_days`, иначе настройка `debt_term_days_default` = 14, BUSINESS_LOGIC ОП‑M08‑09), сумма.
@@ -2238,7 +2238,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-26 · Оформление рассрочки
 `dialog` · **P1** · [НОВОЕ]
-- **Макет:** [Касса — оформление рассрочки](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-26-installment)
+- **Макет:** [Касса — оформление рассрочки](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-26-installment)
 - **Цель:** создать `installment_plans` с графиком `installment_schedule`.
 - **Кто:** СК (≤ Л2), УФ, АД, ВЛ; КС — через согласование · `installments.create` (`max_amount`, `max_months`).
 - **Данные:** клиент (обязателен; паспорт/ПИНФЛ — по настройке страны), сумма, первый взнос (способ оплаты), срок (месяцев), наценка %, график (даты, суммы), итог переплаты, договор для печати.
@@ -2249,8 +2249,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-29 · Зачёт аванса (предоплаты)
 `state` · **P1** · [НОВОЕ]
-- **Макет:** [Касса — зачёт аванса при выдаче заказа](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-29-advance-offset) · [Касса — остаток аванса больше чека](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-29-advance-remainder) · [Касса — выдача заказа клиента](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-POS-52-pos-order-issue)
-- **Макет (паттерн):** [Касса — оплата наличными](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-20-payment-cash)
+- **Макет:** [Касса — зачёт аванса при выдаче заказа](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-29-advance-offset) · [Касса — остаток аванса больше чека](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-29-advance-remainder) · [Касса — выдача заказа клиента](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-POS-52-pos-order-issue)
+- **Макет (паттерн):** [Касса — оплата наличными](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-20-payment-cash)
 - **Цель:** при выдаче заказа зачесть предоплату `customer_orders` (обязательство) в оплату чека.
 - **Кто:** КС, СК (и все с `pos.sell`) · `orders.issue` + `pos.sell`.
 - **Данные:** заказ №, внесено, к доплате.
@@ -2261,7 +2261,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-30 · Продажа завершена
 `dialog` · **P0** · [ЧАСТИЧНО] `SaleSuccessDialog` (`lib/features/pos/widgets/sale_success_dialog.dart:29`)
-- **Макет:** [Касса на телефоне — продажа завершена (раскладка на данных кассы C)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-30-phone-success) · [Касса — продажа завершена](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-30-success) · [Продажа завершена на планшете — итог без окна](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-30-tablet-success) · [Продажа завершена — принтер не отвечает](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-31-tablet-printer-error) · [Касса — прототип быстрой продажи](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-PROTO-quick-sale)
+- **Макет:** [Касса на телефоне — продажа завершена (раскладка на данных кассы C)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-30-phone-success) · [Касса — продажа завершена](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-30-success) · [Продажа завершена на планшете — итог без окна](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-30-tablet-success) · [Продажа завершена — принтер не отвечает](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-31-tablet-printer-error) · [Касса — прототип быстрой продажи](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-PROTO-quick-sale)
 - **Цель:** показать сдачу и завершить продажу.
 - **Кто:** КС, СК (и все с `pos.sell`) · `pos.sell` (копия чека — `pos.receipt.reprint`).
 - **Данные:** «Продажа №A‑15», сумма, скидка, начислено бонусов, **сдача крупно**, статус фискализации (POS‑32), статус печати.
@@ -2271,7 +2271,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-31 · Печать чека: состояния принтера
 `state` · **P0** · [ЧАСТИЧНО] печать только через `Printing.layoutPdf` (`lib/core/printing/receipt.dart:132`)
-- **Макет:** [Продажа завершена — принтер не отвечает](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-31-tablet-printer-error)
+- **Макет:** [Продажа завершена — принтер не отвечает](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-31-tablet-printer-error)
 - **Цель:** прямая печать ESC/POS (растр для uz/ky — CANON §21) и понятные ошибки.
 - **Кто:** КС, СК (и все с `pos.sell`) · `pos.sell`.
 - **Данные:** «Печатается…», «Нет бумаги», «Принтер не отвечает (LAN 192.168.1.50)», «Открыта крышка», «Напечатано»; резерв — печать через системный диалог PDF.
@@ -2281,7 +2281,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-32 · Фискализация чека
 `state` · **P0** · [НОВОЕ] (D‑014 сейчас исключает; УЗ — блокер релиза, CANON §21; провайдер [РЕШЕНИЕ ВЛАДЕЛЬЦА])
-- **Макет:** [Продажа завершена — принтер не отвечает](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-31-tablet-printer-error) · [Касса — фискализация: продажа остановлена](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-32-fiscal-blocked) · [Касса — товар без ИКПУ](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-32-no-ikpu) · [Фискализация: ошибка — продажа остановлена](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-32-tablet-fiscal-blocked) · [Нет кода ИКПУ — товар не добавлен в чек](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-32-tablet-no-ikpu) · [Закрытие смены — проверки: фискализация и отложенные](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-42-close-shift-checks)
+- **Макет:** [Продажа завершена — принтер не отвечает](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-31-tablet-printer-error) · [Касса — фискализация: продажа остановлена](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-32-fiscal-blocked) · [Касса — товар без ИКПУ](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-32-no-ikpu) · [Фискализация: ошибка — продажа остановлена](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-32-tablet-fiscal-blocked) · [Нет кода ИКПУ — товар не добавлен в чек](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-32-tablet-no-ikpu) · [Закрытие смены — проверки: фискализация и отложенные](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-42-close-shift-checks)
 - **Цель:** статус `fiscal_receipts` для чека и кассы.
 - **Кто:** КС, СК, УФ · `pos.sell` (статус — `fiscal.view`, повтор отправки — `fiscal.retry`).
 - **Данные:** индикатор в шапке кассы: «Фискализация: ОК / в очереди N / ошибка», для чека: фискальный признак, QR ОФД, номер ФМ; очередь при офлайне с лимитом времени провайдера [УТОЧНИТЬ].
@@ -2292,7 +2292,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-33 · Маркированный товар: код DataMatrix
 `dialog` · **P0** · [НОВОЕ] (Asl Belgisi, разрешительный режим с 01.03.2026 — CANON §21)
-- **Макет:** [Касса — маркировка без связи](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-33-marking-offline) · [Касса — коды маркировки](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-33-marking) · [Касса офлайн — что работает без интернета](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-54-tablet-offline)
+- **Макет:** [Касса — маркировка без связи](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-33-marking-offline) · [Касса — коды маркировки](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-33-marking) · [Касса офлайн — что работает без интернета](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-54-tablet-offline)
 - **Цель:** считать код маркировки на каждую единицу и проверить онлайн до выдачи чека.
 - **Кто:** КС, СК (и все с `pos.sell`) · `pos.sell`.
 - **Данные:** «Отсканируйте код маркировки (1 из 3)», список считанных кодов `marking_codes`, результат проверки.
@@ -2303,7 +2303,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-34 · Отложенные чеки
 `dialog` · **P0** · [ЧАСТИЧНО] `showParkedList` / `_ParkedList` (`pos_dialogs.dart:579`), хранение в `SharedPreferences` `pos.parked_carts.v1` (`lib/features/pos/parked_carts.dart:69`)
-- **Макет:** [Касса — отложенные: корзина консультанта](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-34-parked-consultant) · [Касса — отложенные чеки](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-34-parked)
+- **Макет:** [Касса — отложенные: корзина консультанта](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-34-parked-consultant) · [Касса — отложенные чеки](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-34-parked)
 - **Цель:** отложить чек (F8, заметка) и восстановить (F9); хранение в БД (ПР‑208).
 - **Кто:** КС, СК (и все с `pos.sell`) · `pos.hold` (чужие отложенные и корзины консультантов — `pos.hold.manage_others`, есть у СК, УФ, АД, ВЛ).
 - **Данные:** список: заметка/клиент, время, сумма, N поз., кассир или консультант (метка «Консультант {name}», корзины POS‑74), касса, первые 3 позиции; фильтр «Мои / Все кассы филиала / Корзины консультантов» (чужие — с `pos.hold.manage_others`; корзины консультантов видны всем кассирам филиала); скан QR корзины открывает её сразу — и **без связи**: QR консультанта `dd:k:<org_id>:<branch_id>:<parked_cart_id>:<состав>` несёт состав (строки «вариант + количество»; цены и акции касса считает по своему прайсу, IMEI и коды маркировки сканируются на кассе), касса создаёт у себя строку `parked_carts` с тем же `id`, `source = consultant`, сразу `status = taken` (POS_WORKFLOWS W26).
@@ -2314,7 +2314,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-36 · Проверка цены
 `dialog` · **P1** · [НОВОЕ] (сейчас — только поиск, скан всегда добавляет в чек, R3 §5)
-- **Макет (паттерн):** [Касса — выбор варианта (память × цвет)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-05-variants)
+- **Макет (паттерн):** [Касса — выбор варианта (память × цвет)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-05-variants)
 - **Цель:** узнать цену и остаток, не добавляя в чек (F3).
 - **Кто:** КС, СК, ПК (и все с `catalog.view`) · `catalog.view` (другие филиалы — `stock.view.all_branches`).
 - **Данные:** скан/поиск, цена по прайс‑листу филиала, акции на товар, остаток по складам филиала и другим филиалам (снимок).
@@ -2324,7 +2324,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-37 · Меню кассы
 `drawer` · **P0** · [ЧАСТИЧНО] меню заголовка чека (Отложить, Отложенные, Продавец, Продать сертификат, Очистить, `cart_panel.dart:62`)
-- **Макет:** [Касса — меню кассы](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-37-menu) · [Касса на планшете — меню кассы](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-37-tablet-menu)
+- **Макет:** [Касса — меню кассы](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-37-menu) · [Касса на планшете — меню кассы](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-37-tablet-menu)
 - **Цель:** все операции кассы в полноэкранном режиме без бокового меню (ПР‑203).
 - **Кто:** КС, СК, УФ · пункты по правам.
 - **Данные:** группы: **Смена** (открыть/закрыть, X‑отчёт Ctrl+Shift+X, внесение/выплата F10, инкассация); **Чек** (отложить, отложенные, комментарий, продавец, копия последнего чека Ctrl+P); **Операции** (возврат F7, обмен, аннулирование, заказ клиента, выдача заказа F11, продать сертификат, проверить баланс сертификата, принять оплату долга, открыть ящик Ctrl+D); **Прочее** (бэк‑офис, блокировка Ctrl+L, справка Ctrl+/).
@@ -2334,7 +2334,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-38 · Открытие смены
 `dialog` · **P0** · [ЧАСТИЧНО] `showOpenShiftDialog` (`pos_dialogs.dart:456`) — начальная сумма 0; `OpenShiftPanel` предлагает остаток прошлой смены
-- **Макет:** [Открытие смены — предложенный размен](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-38-open-shift) · [Открытие смены на планшете — экранная клавиатура](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-38-tablet-open-shift)
+- **Макет:** [Открытие смены — предложенный размен](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-38-open-shift) · [Открытие смены на планшете — экранная клавиатура](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-38-tablet-open-shift)
 - **Цель:** открыть смену кассы со счётом `cash_register`.
 - **Кто:** КС, СК, УФ · `shift.open`.
 - **Данные:** касса, разменная сумма — предложение = пересчитанный остаток прошлой смены этой кассы (исправление R3 D10), пересчёт по купюрам (опц.).
@@ -2345,7 +2345,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-39 · Касса без открытой смены
 `state` · **P0** · [ЕСТЬ] `_ShiftBanner` (`pos_screen.dart:370`)
-- **Макет:** [Открытие смены — предложенный размен](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-38-open-shift) · [Смена не открыта — нет права открыть](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-39-tablet-no-shift-no-access)
+- **Макет:** [Открытие смены — предложенный размен](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-38-open-shift) · [Смена не открыта — нет права открыть](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-39-tablet-no-shift-no-access)
 - **Цель:** запретить продажу без смены, когда `require_shift = 1`.
 - **Кто:** КС, СК · —
 - **Данные:** «Смена не открыта — продажи недоступны» (`posShiftNotOpenBanner`); без права — «Нет права открывать смену — обратитесь к менеджеру» (`posNoShiftPerm`).
@@ -2355,8 +2355,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-40 · Внесение, выплата, расход, инкассация
 `dialog` · **P0** · [ЧАСТИЧНО] `showCashOperationDialog` (`lib/features/shifts/cash_operation_dialog.dart:38`)
-- **Макет:** [Движение наличных — расход из кассы](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-40-cash-expense) · [Погашение долга сотрудника — принято](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-40-employee-repayment-done) · [Погашение долга сотрудника без связи — сумма больше долга](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-40-employee-repayment-offline) · [Внесение — погашение долга сотрудника](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-40-employee-repayment) · [Инкассация — наличные в банк](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-40-encashment)
-- **Макет (паттерн):** внесение/выплата на планшете → [Касса на планшете — меню кассы](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-37-tablet-menu) + [Открытие смены на планшете — экранная клавиатура](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-38-tablet-open-shift)
+- **Макет:** [Движение наличных — расход из кассы](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-40-cash-expense) · [Погашение долга сотрудника — принято](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-40-employee-repayment-done) · [Погашение долга сотрудника без связи — сумма больше долга](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-40-employee-repayment-offline) · [Внесение — погашение долга сотрудника](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-40-employee-repayment) · [Инкассация — наличные в банк](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-40-encashment)
+- **Макет (паттерн):** внесение/выплата на планшете → [Касса на планшете — меню кассы](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-37-tablet-menu) + [Открытие смены на планшете — экранная клавиатура](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-38-tablet-open-shift)
 - **Цель:** документ движения наличных смены (`cash_movements`) → эффект в `money_movements` (CANON §9).
 - **Кто:** КС (выплата ≤ Л1), СК (≤ Л2), УФ, АД, ВЛ · `cash.in_out` (`max_payout`); расход — `cash.expense` (КС — согласование); инкассация — `cash.collection` (КС — согласование).
 - **Данные:** вид (внесение / выплата / расход / инкассация), «В кассе сейчас», сумма, статья расхода (справочник `gl_accounts` вместо строк на русском — исправление R3 D20), получатель для инкассации (сейф филиала / банк — счёт `finance_accounts`), причина. **Внесение — назначение** (P1): «Размен / прочее» (по умолчанию) или «Погашение долга сотрудника» (OP‑M16‑14): выбор сотрудника с текущим долгом |B| («Должен организации 350 000 сум»), сумма `0 < A ≤ |B|`; проводится как `cash_movements` `pay_in` с `counterparty_type = employee` и статьёй 2150 (Дт касса / Кт 2150; DATABASE_SCHEMA §5.2.3, §5.7.3) и строка `employee_ledger` вида `repayment` (+; отмена — `void.repayment`) — **не** доходом и не внесением со статьёй 7190 (иначе долг будет удержан из зарплаты ещё раз).
@@ -2367,7 +2367,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-41 · X‑отчёт
 `dialog` · **P0** · [ЧАСТИЧНО] `ReportSectionsView` (`lib/features/shifts/z_report.dart:65`)
-- **Макет:** [X‑отчёт смены](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-41-x-report)
+- **Макет:** [X‑отчёт смены](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-41-x-report)
 - **Цель:** промежуточный отчёт смены без закрытия.
 - **Кто:** КС, СК, УФ · `shift.x_report` (ожидаемая наличность — `shift.expected_cash.view`; прибыль — `catalog.cost.view`).
 - **Данные:** разделы как сейчас (`report_data.dart:75`): смена, продажи (по способам, скидки, средний чек, аннулирования), возвраты, сертификаты («аванс, не выручка»), итоги, наличные (ожидаемо — с `shift.expected_cash.view`); + наличные по каждой принятой валюте (вопрос К‑11), разбивка по кассирам, неотправленные фискальные чеки, фискальный X (если провайдер поддерживает). **Без `shift.expected_cash.view` (слепое закрытие, POS_WORKFLOWS W33, ПР‑POS‑16)** скрыты все денежные суммы продаж и возвратов — «Выручка», «Итого», разбивка по способам оплаты, суммы возвратов, внесения/выплаты/расходы/инкассации и ожидаемая наличность (иначе наличные вычисляются как «Итого − безнал»); остаются счётчики (чеков, возвратов, аннулирований, согласований), неотправленные фискальные чеки и строка «Суммы скрыты: слепое закрытие»; печатная форма — с той же маской; фискальный X провайдера, печатающий суммы, без права не запускается.
@@ -2377,7 +2377,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-42 · Закрытие смены
 `dialog` · **P0** · [ЧАСТИЧНО] `showCloseShiftDialog` (`lib/features/shifts/close_shift_dialog.dart:15`)
-- **Макет:** [Закрытие смены — проверки: фискализация и отложенные](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-42-close-shift-checks) · [Закрытие смены — подтверждение](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-42-close-shift-confirm) · [Закрытие смены — пересчёт по купюрам](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-42-close-shift-count) · [Закрытие смены — недостача и инкассация](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-42-close-shift-discrepancy) · [Закрытие смены на телефоне — пересчёт по купюрам (раскладка на данных кассы C)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-42-phone-close-count) · [Закрытие смены на планшете — отложенный чек удаляется с причиной](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-42-tablet-close-checks) · [Закрытие смены на планшете — пересчёт с экранной клавиатурой](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-42-tablet-close-count)
+- **Макет:** [Закрытие смены — проверки: фискализация и отложенные](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-42-close-shift-checks) · [Закрытие смены — подтверждение](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-42-close-shift-confirm) · [Закрытие смены — пересчёт по купюрам](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-42-close-shift-count) · [Закрытие смены — недостача и инкассация](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-42-close-shift-discrepancy) · [Закрытие смены на телефоне — пересчёт по купюрам (раскладка на данных кассы C)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-42-phone-close-count) · [Закрытие смены на планшете — отложенный чек удаляется с причиной](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-42-tablet-close-checks) · [Закрытие смены на планшете — пересчёт с экранной клавиатурой](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-42-tablet-close-count)
 - **Цель:** пересчёт наличных, фиксация расхождения, инкассация при закрытии, фискальный Z.
 - **Кто:** КС (расхождение ≤ Л1), СК (≤ Л2), УФ, АД, ВЛ · `shift.close` (`max_discrepancy`); чужая/забытая смена — `shift.close.other`; ожидаемая сумма до пересчёта — `shift.expected_cash.view`; отнесение недостачи — `cash.discrepancy.assign`; инкассация при закрытии — `cash.collection` (КС — через согласование: закрытие смены это право не обходит, POS_WORKFLOWS W34).
 - **Данные:** пересчёт по купюрам (список по валюте) или суммой — в базовой валюте и, если касса принимает наличную валюту (POS‑22), по каждой валюте отдельно (см. вопрос К‑11 о счетах кассы по валютам); ожидаемо (скрыто до ввода факта без `shift.expected_cash.view` — ПР‑207), посчитано, недостача/излишек; **повторный пересчёт после показа ожидаемой — один раз** (BUSINESS_LOGIC ПР‑BL5‑11, `blind_recount_limit = 1`): первый пересчёт сохраняется (`audit_log.data_json.first_count`) и показывается строкой «Первый пересчёт: {сумма}» на шаге расхождения, в Z‑отчёте и в уведомлении `cash_difference`, после использования «К пересчёту» неактивна; инкассация: у закрывающего с `cash.collection` в пределах лимита по умолчанию выбрано «Всё, кроме размена» (размен = `opening_cash` закрываемой смены), без права или сверх лимита — «Не инкассировать» и чип «Нужен PIN (Инкассация)»: PIN подтверждающего на этом шаге выдаёт гранты на `shift.close` и `cash.collection` одним вводом, без PIN смена закрывается без инкассации; неотправленные фискальные чеки; **отложенные чеки смены** (число, суммы, кто отложил).
@@ -2388,7 +2388,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-43 · Z‑отчёт
 `dialog` · **P0** · [ЧАСТИЧНО] `showZReportDialog` (`z_report.dart:170`)
-- **Макет:** [Z‑отчёт на телефоне — смена закрыта (раскладка на данных кассы C)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-43-phone-z-report) · [Z‑отчёт — смена закрыта](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-43-z-report)
+- **Макет:** [Z‑отчёт на телефоне — смена закрыта (раскладка на данных кассы C)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-43-phone-z-report) · [Z‑отчёт — смена закрыта](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-43-z-report)
 - **Цель:** итог закрытой смены.
 - **Кто:** КС, СК, УФ · `shift.close` (Z чужих смен — `shift.view_all`).
 - **Данные:** все разделы X + посчитано, расхождение, строка «Первый пересчёт: {сумма}» (если пересчитывали повторно), инкассация, купюры («Купюры: 200 000 × 3; …»), фискальный Z‑отчёт (номер, статус `shifts.fiscal_z_status`: `done` / `pending` — «Фискальный Z будет отправлен провайдеру после {n} чеков» / `not_required` / `failed` — повтор из POS‑73, POS_WORKFLOWS W34).
@@ -2398,7 +2398,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-44 · Возврат: поиск чека
 `dialog` · **P0** · [НОВОЕ] (сейчас возврат только из «Чеков» → карточка, R3 §0 п.5; ПР‑209)
-- **Макет:** [Касса — возврат: поиск чека с правом «Все чеки»](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-44-return-search-all) · [Касса — возврат: поиск чека](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-44-return-search) · [Возврат на телефоне — четыре шага (раскладка на данных кассы C)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-45-phone-return)
+- **Макет:** [Касса — возврат: поиск чека с правом «Все чеки»](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-44-return-search-all) · [Касса — возврат: поиск чека](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-44-return-search) · [Возврат на телефоне — четыре шага (раскладка на данных кассы C)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-45-phone-return)
 - **Цель:** найти исходный чек для возврата, обмена или аннулирования. Два варианта одного диалога; вариант выбирается правом `pos.receipts.view_all` (USER_ROLES №81).
 - **Кто:** СК, УФ, АД, ВЛ; КС — через согласование · `pos.return.receipt` (чек другого филиала — `pos.return.other_branch`). Вариант кассира — без `pos.receipts.view_all` (КС); вариант «Все чеки» — с `pos.receipts.view_all` (СК, УФ, АД, ВЛ).
 - **Данные — вариант кассира** (макет pos/POS‑44‑return‑search): одно поле **точного** поиска — скан QR/штрихкода чека, точный номер (`A‑000415`), IMEI/серийный номер или код маркировки проданной единицы (BUSINESS_LOGIC ПР‑БЛ3‑47); «телефон клиента + дата продажи» — только по решению владельца №81 ниже; точное совпадение находит чек **любой смены своего филиала** в пределах срока возврата — это поиск для возврата, а не просмотр журнала (POS_WORKFLOWS ПР‑POS‑06); под полем — «Последние чеки смены» только текущей смены этой кассы; чек другого филиала — по QR или номеру, только онлайн. Поиска по части имени, по дате без телефона, по товару и списка чеков других смен у кассира нет.
@@ -2412,7 +2412,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-45 · Мастер возврата по чеку
 `dialog` · **P0** · [ЧАСТИЧНО] `ReturnWizard` (`lib/features/sales/return_wizard.dart:41`)
-- **Макет:** [Возврат на телефоне — четыре шага (раскладка на данных кассы C)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-45-phone-return) · [Касса — мастер возврата](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-45-return-wizard)
+- **Макет:** [Возврат на телефоне — четыре шага (раскладка на данных кассы C)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-45-phone-return) · [Касса — мастер возврата](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-45-return-wizard)
 - **Цель:** частичный/полный возврат (D‑009) с политикой способа возврата.
 - **Кто:** СК (≤ Л2), УФ, АД, ВЛ; КС — через POS‑13 · `pos.return.receipt` (`max_amount`); после срока — `pos.return.expired`; иным способом — `pos.return.method_override`.
 - **Данные:** позиции: возвращено/доступно, количество (±, «Вернуть всё»), предпросмотр суммы (последняя единица берёт остаток округления); IMEI/коды маркировки возвращаемых единиц; способ возврата — **по умолчанию тем же способом**, доступные варианты по политике (наличные ≤ наличных в кассе; карта — на карту; бонусы и сертификат — восстанавливаются; долг — уменьшает долг не ниже 0, а часть возврата сверх текущего долга (клиент уже погасил часть) — по выбору кассира с подтверждением клиента: **аванс клиента** (`customer_ledger` `advance_in`, зачтётся в следующую покупку) или **наличными** (≤ наличных в кассе, открытая смена) — COMPLETE_MODULE_MAP §6.5, ПР‑147; рассрочка — уменьшение остатка плана); «Вернуть на склад» по строке; причина (справочник + текст); баннеры срока возврата и списания бонусов.
@@ -2423,7 +2423,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-46 · Возврат без чека
 `dialog` · **P0** · [НОВОЕ] (нужен для офлайн‑возврата чека другого филиала, CANON §3)
-- **Макет:** [Касса — возврат без чека](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-46-return-no-receipt)
+- **Макет:** [Касса — возврат без чека](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-46-return-no-receipt)
 - **Цель:** вернуть товар без исходного чека.
 - **Кто:** УФ (≤ Л2), АД, ВЛ — сами, в пределах лимита права (правило «менеджер сам», USER_ROLES §4.4, POS_WORKFLOWS W28, BUSINESS_LOGIC ПР‑БЛ3‑50; `approved_by = posted_by`); КС и СК — через согласование · `pos.return.no_receipt` (`max_amount`).
 - **Данные:** товар (скан/поиск/IMEI), количество, цена возврата (по умолчанию текущая цена прайса, ниже — только снижение), способ возврата — **только наличные** (BUSINESS_LOGIC ОП‑M09‑04: у возврата без чека нет исходной транзакции, возврат на карту по RRN невозможен; бонусы, долг, сертификат, рассрочка не затрагиваются); карта — только если владелец включил `no_receipt_card_refund` (по умолчанию 0) и терминал поддерживает возврат без ссылки на исходную оплату [УТОЧНИТЬ у эквайрера]; перевод и QR — никогда; клиент (обязателен при `no_receipt_return_customer_required = 1`), причина, номер чека со слов покупателя.
@@ -2434,7 +2434,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-47 · Обмен
 `page` · **P0** · [НОВОЕ] (R3 §5: нет обмена; P0 — по COMPLETE_MODULE_MAP §9 №7, см. 0.7)
-- **Макет:** [Касса — обмен](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-47-exchange)
+- **Макет:** [Касса — обмен](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-47-exchange)
 - **Цель:** документ `exchanges`: возврат позиций + новая продажа одной операцией, доплата/возврат разницы.
 - **Кто:** КС, СК (и все с `pos.sell`) · `pos.exchange` (возвратная часть — правила `pos.return.*`).
 - **Данные:** две колонки: «Возвращает» (из чека) | «Берёт» (скан), разница: «Доплата 45 000 сум» / «Вернуть 20 000 сум»; оплата разницы (POS‑20) или возврат разницы (по политике).
@@ -2445,7 +2445,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-48 · Аннулирование чека
 `dialog` · **P0** · [ЧАСТИЧНО] «Аннулировать» в `SaleDetailPage` (`lib/features/sales/sale_detail.dart:24`), `voidBlockReason` (`sales_logic.dart:276`)
-- **Макет:** [Касса — аннулирование чека](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-48-void)
+- **Макет:** [Касса — аннулирование чека](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-48-void)
 - **Цель:** аннулировать чек в той же смене (D‑009).
 - **Кто:** СК (≤ Л2), УФ, АД, ВЛ; КС — через POS‑13 · `pos.void` (`max_amount`).
 - **Данные:** чек, сумма, способы оплаты (что будет восстановлено: бонусы, сертификаты, долг), причина (обязательна).
@@ -2456,7 +2456,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-49 · Возврат оформлен
 `dialog` · **P0** · [ЕСТЬ] `showReturnDone` (`sale_detail.dart:299`)
-- **Макет:** [Возврат на телефоне — четыре шага (раскладка на данных кассы C)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-45-phone-return) · [Касса — возврат оформлен](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-49-return-done)
+- **Макет:** [Возврат на телефоне — четыре шага (раскладка на данных кассы C)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-45-phone-return) · [Касса — возврат оформлен](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-49-return-done)
 - **Цель:** итог возврата.
 - **Кто:** КС, СК (и все с `pos.sell`) · `pos.return.receipt` или грант согласования.
 - **Данные:** сумма и способ возврата, номер возврата, на склад/нет; при возврате в гарантию (`disposition = warranty`) заявка создаётся **автоматически** в той же транзакции (`warranty_claims`, `status = refunded`, товар — на склад брака) — экран показывает «Заявка №{no} создана → открыть»; кассир заявку не заводит (INVENTORY_LOGIC §2.9; после `refunded` замены по этой заявке нет — `warranty_already_refunded`).
@@ -2466,7 +2466,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-50 · Продажа сертификата
 `dialog` · **P0** · [ЕСТЬ] `sellGiftCard` / `GiftSaleForm` (`lib/features/marketing/gift_sale_dialog.dart:65`, `:99`), `GiftSaleSuccessDialog` (`:596`)
-- **Макет:** [Касса — продажа сертификата](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-50-gift-certificate)
+- **Макет:** [Касса — продажа сертификата](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-50-gift-certificate)
 - **Цель:** продать сертификат отдельным документом (аванс, не выручка — D‑023).
 - **Кто:** КС, СК (и все с `gift_cards.sell`) · `gift_cards.sell` (`max_nominal`, сверх — согласование POS‑13) + открытая смена на этой кассе. Сценарий — POS_WORKFLOWS **W41** (нормативно BUSINESS_LOGIC OP‑M11‑15, FINANCIAL_LOGIC §3.5.8); вход — меню кассы POS‑37 «Продать сертификат».
 - **Данные:** номинал + быстрые номиналы (`gift_quick_nominals`), код (12 символов, генерация/скан), срок (по умолчанию +1 год), покупатель, оплата — только наличные / карта / перевод (и их сочетание), сдача; итог: код, номинал, срок, «Бланк» (A6 с Code128). Деньги — аванс, не выручка (D‑023): GL Кт 2130 «Обязательства по подарочным сертификатам», фискальный чек аванса [УТОЧНИТЬ у провайдера].
@@ -2477,8 +2477,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-51 · Заказ клиента / предзаказ на кассе
 `dialog` · **P1** · [НОВОЕ]
-- **Макет:** [Касса — заказ клиента с предоплатой](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-POS-51-pos-new-order)
-- **Макет (паттерн):** [Касса — меню кассы](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-37-menu)
+- **Макет:** [Касса — заказ клиента с предоплатой](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-POS-51-pos-new-order)
+- **Макет (паттерн):** [Касса — меню кассы](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-37-menu)
 - **Цель:** создать `customer_orders` (резерв товара или заказ отсутствующего) с предоплатой.
 - **Кто:** КС, СК (и все с `pos.sell`) · `orders.create` + `orders.prepayment.accept` (аванс — только в открытой смене, требует `pos.sell`; ПК создаёт заказ без аванса из SCR‑POS‑74).
 - **Данные:** клиент (обязателен), позиции (из чека или поиск), склад/филиал резерва, дата готовности, предоплата (способ оплаты), комментарий.
@@ -2489,8 +2489,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-52 · Выдача заказа клиента
 `dialog` · **P1** · [НОВОЕ]
-- **Макет:** [Касса — выдача заказа клиента](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-POS-52-pos-order-issue)
-- **Макет (паттерн):** [Касса — покупатель в чеке](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-17-customer-card)
+- **Макет:** [Касса — выдача заказа клиента](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-POS-52-pos-order-issue)
+- **Макет (паттерн):** [Касса — покупатель в чеке](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-17-customer-card)
 - **Цель:** найти заказ (номер, телефон, QR квитанции) и превратить в продажу с зачётом аванса.
 - **Кто:** КС, СК (и все с `pos.sell`) · `orders.issue` + `pos.sell`.
 - **Данные:** заказы клиента со статусом «готов к выдаче», позиции, аванс.
@@ -2500,7 +2500,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-53 · Экран покупателя
 `page` · **P2** · [НОВОЕ] (второй экран, R3 §5)
-- **Макет (паттерн):** [Касса — оплата по QR (UzQR)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-24-qr)
+- **Макет (паттерн):** [Касса — оплата по QR (UzQR)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-24-qr)
 - **Цель:** показ покупателю позиций, итога, QR оплаты, рекламы в простое.
 - **Кто:** покупатель (только просмотр) · —
 - **Данные:** логотип, позиции с ценой и скидкой, итог, сдача, QR (POS‑24), «Спасибо за покупку».
@@ -2510,7 +2510,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-54 · Касса офлайн
 `state` · **P0** · [ЧАСТИЧНО] значок облака с числом неотправленных — только при настроенной синхронизации (`lib/app/shell.dart:334`)
-- **Макет:** [Касса — статический QR, ручное подтверждение](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-24-qr-static) · [Касса — маркировка без связи](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-33-marking-offline) · [Касса — работа без связи](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-54-offline) · [Долгий офлайн — 2 суток без связи](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-54-tablet-long-offline) · [Касса офлайн — что работает без интернета](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-54-tablet-offline) · [Каркас кассы — планшет (офлайн‑индикатор)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-_shell-shell-pos-tablet)
+- **Макет:** [Касса — статический QR, ручное подтверждение](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-24-qr-static) · [Касса — маркировка без связи](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-33-marking-offline) · [Касса — работа без связи](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-54-offline) · [Долгий офлайн — 2 суток без связи](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-54-tablet-long-offline) · [Касса офлайн — что работает без интернета](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-54-tablet-offline) · [Каркас кассы — планшет (офлайн‑индикатор)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-_shell-shell-pos-tablet)
 - **Цель:** явно показать, что работает и что нет без интернета (CANON §4).
 - **Кто:** все с `pos.sell` · —
 - **Данные:** вид и слова — единая спецификация связи UI_UX_DESIGN_SYSTEM §7.7 и §9.9 (ПР‑UI‑28): чип в шапке всегда («Офлайн · 14 в очереди»; N — число **документов** в очереди, а не строк `sync_outbox`); полоса 32 px под шапкой появляется, если офлайн держится ≥ 60 с: «Нет связи с 13:42 · 14 в очереди · Подробнее» (время — от первой неудачной попытки, можно свернуть до смены состояния); нет успешного обмена ≥ 24 ч — полоса warning (не danger: касса продаёт) «Данные не отправлялись больше суток · 412 в очереди · Проверить подключение», не скрывается; перечень «работает / не работает» — в поповере SYS‑08, не в полосе. Недоступно без связи: онлайн‑проверка QR, маркировка, чеки других филиалов, остатки других филиалов (снимок), удалённые согласования; лицензия — справка, не предупреждение: «Лицензия подтверждена до {valid_until}; без связи касса продаёт до {grace_until + 7 дн}» (формулы и последствия — SYS‑34; дата продажи без связи — по варианту (а) решения владельца в SYS‑34, при варианте (б) — до {grace_until}; пример: последняя связь 10.11 → подтверждена до 24.11 → касса продаёт до 08.12); фискальная очередь.
@@ -2520,8 +2520,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-55 · Касса при ограничении подписки
 `state` · **P0** · [НОВОЕ] (в `suspended`/`cancelled` — маршрут `/blocked/license_suspended`, охранник G4 SYSTEM_ARCHITECTURE §2.5)
-- **Макет:** [Касса — подписка ограничена](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-55-restricted) · [Касса — подписка приостановлена](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-55-suspended)
-- **Макет (паттерн):** [Долгий офлайн — 2 суток без связи](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-54-tablet-long-offline)
+- **Макет:** [Касса — подписка ограничена](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-55-restricted) · [Касса — подписка приостановлена](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-55-suspended)
+- **Макет (паттерн):** [Долгий офлайн — 2 суток без связи](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-54-tablet-long-offline)
 - **Цель:** поведение кассы по статусу подписки (CANON §12): `past_due` — баннер, всё работает; `restricted` — касса продаёт, возвращает, смены работают; `suspended` — текущий открытый чек можно довести до конца, **новый чек начать нельзя**; доступны X, Z (закрыть смену), инкассация, повтор фискальной отправки, экспорт (SUBSCRIPTION_LOGIC §6.6 п. 2–3, POS_WORKFLOWS §1.7).
 - **Кто:** все с `pos.sell`; ВЛ/АД/БХ — переход к оплате (`billing.pay`) · —
 - **Данные:** статус, дата, что ограничено, кому обратиться; для ВЛ — «Оплатить» (SET‑43).
@@ -2532,7 +2532,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-56 · Подсказки клавиш кассы
 `widget` · **P0** · [ЧАСТИЧНО] строка `posHints` (широкий экран, R3 §1.2)
-- **Макет:** [Касса — продажа (чек с позициями)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-01-main) · [Каркас кассы — ПК (полоса кассы, каталог, чек, подсказки клавиш)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-_shell-shell-pos)
+- **Макет:** [Касса — продажа (чек с позициями)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-01-main) · [Каркас кассы — ПК (полоса кассы, каталог, чек, подсказки клавиш)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-_shell-shell-pos)
 - **Цель:** обучающая строка и полный список (Ctrl+/ → SYS‑13).
 - **Кто:** все с `pos.sell` · —
 - **Данные:** «F2 поиск · F3 цена · F4 клиент · F7 возврат · F8 отложить · F9 отложенные · F12 оплата · Ctrl+K меню».
@@ -2542,7 +2542,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-57 · Открыть ящик без продажи
 `dialog` · **P1** · [НОВОЕ] (сейчас отпирания ящика нет, R7 §1.3)
-- **Макет (паттерн):** [Касса — меню кассы](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-37-menu)
+- **Макет (паттерн):** [Касса — меню кассы](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-37-menu)
 - **Цель:** открыть денежный ящик вне продажи с причиной и аудитом.
 - **Кто:** СК, УФ, АД, ВЛ; КС — через POS‑13 · `pos.drawer.open`.
 - **Данные:** причина (размен, проверка), касса.
@@ -2553,7 +2553,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-58 · Экранная цифровая клавиатура
 `widget` · **P1** · [НОВОЕ] (R3 §4.2 п.8: нет экранной клавиатуры)
-- **Макет:** [Касса на телефоне — оплата наличными](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-20-phone-payment-cash) · [Касса на планшете — оплата](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-20-tablet-payment) · [Открытие смены на планшете — экранная клавиатура](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-38-tablet-open-shift) · [Закрытие смены на телефоне — пересчёт по купюрам (раскладка на данных кассы C)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-42-phone-close-count) · [Закрытие смены на планшете — пересчёт с экранной клавиатурой](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-42-tablet-close-count)
+- **Макет:** [Касса на телефоне — оплата наличными](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-20-phone-payment-cash) · [Касса на планшете — оплата](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-20-tablet-payment) · [Открытие смены на планшете — экранная клавиатура](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-38-tablet-open-shift) · [Закрытие смены на телефоне — пересчёт по купюрам (раскладка на данных кассы C)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-42-phone-close-count) · [Закрытие смены на планшете — пересчёт с экранной клавиатурой](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-42-tablet-close-count)
 - **Цель:** ввод сумм, количества, веса, кода на сенсорной кассе.
 - **Кто:** все с `pos.sell` · —
 - **Данные:** 0–9, «00», «000», запятая, ←, «Ввод»; кнопки ≥ 56 px.
@@ -2563,7 +2563,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-59 · Неизвестный штрихкод: быстрое создание товара
 `dialog` · **P2** · [НОВОЕ] (в Товарах уже есть предложение создать товар по коду, `products_screen.dart:98`)
-- **Макет (паттерн):** [Касса — штрихкод не найден](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-03-not-found)
+- **Макет (паттерн):** [Касса — штрихкод не найден](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-03-not-found)
 - **Цель:** создать товар на кассе по неизвестному штрихкоду.
 - **Кто:** УФ, АД, ВЛ (у СК и КС нет `catalog.edit` — им доступно только «Отложить позицию и сообщить», см. «Проверки») · `catalog.edit` + `catalog.price.edit`.
 - **Данные:** штрихкод, название, категория, цена, ИКПУ (УЗ — обязательно), единица.
@@ -2574,8 +2574,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-74 · Корзина консультанта
 `page` · **P1** · [НОВОЕ] (P1 или P0 — [РЕШЕНИЕ ВЛАДЕЛЬЦА] в разделе 2.1, рекомендация P1 с запасным экраном G9; режим «Каталог/корзина» шаблона `sales_consultant`, USER_ROLES §1.3.6, §4.1; маршрут `/pos/consult`, ПР‑212; сейчас продавец выбирается только кассиром — `pickSeller`, `pos_dialogs.dart:536`)
-- **Макет:** [Корзина консультанта — мои корзины](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-74-consult-phone-carts) · [Корзина консультанта — передана на кассу](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-74-consult-phone-handoff) · [Корзина консультанта без связи — QR для кассира](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-74-consult-phone-offline) · [Корзина консультанта на телефоне](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-74-consult-phone) · [Корзина консультанта — уже открыта кассиром](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-74-consult-tablet-locked) · [Корзина консультанта на планшете — подбор без оплаты](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-74-consult-tablet)
-- **Макет (паттерн):** [Касса — отложенные чеки](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-34-parked)
+- **Макет:** [Корзина консультанта — мои корзины](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-74-consult-phone-carts) · [Корзина консультанта — передана на кассу](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-74-consult-phone-handoff) · [Корзина консультанта без связи — QR для кассира](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-74-consult-phone-offline) · [Корзина консультанта на телефоне](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-74-consult-phone) · [Корзина консультанта — уже открыта кассиром](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-74-consult-tablet-locked) · [Корзина консультанта на планшете — подбор без оплаты](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-74-consult-tablet)
+- **Макет (паттерн):** [Касса — отложенные чеки](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-34-parked)
 - **Цель:** консультант подбирает товар на планшете/телефоне в зале, собирает корзину и передаёт её на кассу, не принимая денег; оформляет заказ клиента без аванса.
 - **Кто:** ПК (стартовый режим шаблона); кассир или управляющий в зале — тоже, при `pos.hold` · `catalog.view` + `pos.hold` (клиент — `customers.view`/`customers.create`; заказ — `orders.create`; остатки других филиалов — `stock.view.all_branches`).
 - **Данные:** поиск/скан камерой, каталог и варианты (POS‑04/05 в режиме подбора), цена по прайс‑листу филиала, остаток на складах филиала и в других филиалах (снимок с отметкой времени); корзина: позиции, количество, итог (скидки не применяются — их даёт кассир), клиент (маска ПДн без `customers.pii.view`), продавец = текущий консультант; список «Мои корзины» (отложены / забраны кассой / проданы).
@@ -2588,7 +2588,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-60 · Чеки
 `page` · **P0** · [ЧАСТИЧНО] `SalesScreen` вкладка «Чеки» (`lib/features/sales/sales_screen.dart:23`, `_SalesTab` `:107`), `/sales`
-- **Макет:** [Продажи — чеки: нет результатов](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-60-empty) · [Продажи — чеки: загрузка](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-60-loading) · [Продажи — чеки](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-60-receipts) · [Продажи — карточка чека](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-61-receipt-card)
+- **Макет:** [Продажи — чеки: нет результатов](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-60-empty) · [Продажи — чеки: загрузка](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-60-loading) · [Продажи — чеки](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-60-receipts) · [Продажи — карточка чека](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-61-receipt-card)
 - **Цель:** журнал продаж с поиском и итогами.
 - **Кто:** ВЛ, АД, УФ, СК, БХ — все чеки (`pos.receipts.view_all`); КС — только текущая смена своей кассы (`pos.sell`) · `pos.sell` / `pos.receipts.view_all`.
 - **Данные:** поиск (номер `A-15`, клиент, товар, телефон, IMEI), фильтры: период, филиал, касса, статус `status` (`draft` «Черновик» — только оптовые накладные POS‑75, P1 / `posted` «Проведён» / `voided` «Аннулирован»; по умолчанию черновики в итоги не входят) и возвраты `return_state` (`none` / `partial` «Частично возвращён» / `full` «Возвращён») — по DATABASE_SCHEMA §5.1.1, вид продажи `sale_type` (`retail` / `wholesale`, P1), способ оплаты, кассир, фискальный статус; полоса итогов (чеков, продажи, возвраты, нетто, аннулировано); строки: статус, №, время, кассир · клиент · N поз. · способы, сумма. Параметры фильтров принимаются из ссылки (переходы от KPI раздела 7: `?date&branch&register&status`).
@@ -2598,7 +2598,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-61 · Карточка чека
 `drawer` · **P0** · [ЧАСТИЧНО] `SaleDetailPage` (`sale_detail.dart:24`), ссылка `?receipt=<no>`
-- **Макет:** [Продажи — карточка чека](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-61-receipt-card)
+- **Макет:** [Продажи — карточка чека](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-61-receipt-card)
 - **Цель:** всё о чеке и действия с ним.
 - **Кто:** как POS‑60 · действия: `pos.return.receipt`, `pos.receipt.reprint`, `pos.void`; ЭСФ — `esf.manage`.
 - **Данные:** «Чек №N», дата · филиал · касса · смена, статус; участники (кассир, продавец, клиент, промокод, комментарий); позиции (кол‑во × цена, скидка, вариант, IMEI/партия/маркировка, гарантия до, возвращено); оплаты (наличные с полученной суммой и сдачей, карта с RRN, валюта с курсом), НДС по ставкам, бонусы; возвраты/обмены; фискальные данные (признак, QR); текст чека (моноширинный предпросмотр, «Копировать»).
@@ -2608,7 +2608,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-63 · Возвраты
 `page` · **P0** · [ЧАСТИЧНО] `_ReturnsTab` (`sales_screen.dart:465`)
-- **Макет:** [Продажи — возвраты: аннулирование наличного возврата](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-63-return-void) · [Продажи — возвраты и карточка возврата](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-63-returns)
+- **Макет:** [Продажи — возвраты: аннулирование наличного возврата](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-63-return-void) · [Продажи — возвраты и карточка возврата](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-63-returns)
 - **Цель:** журнал возвратов и обменов.
 - **Кто:** ВЛ, АД, УФ, СК, БХ · `pos.receipts.view_all` (КС — возвраты своей смены).
 - **Данные:** поиск (номер возврата, номер чека, причина, клиент), период (по умолчанию неделя), филиал, способ возврата, тип (по чеку / без чека / обмен), кто подтвердил; итоги (кол‑во, сумма); строка «Возврат №R по чеку №S».
@@ -2618,7 +2618,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-64 · Карточка возврата или обмена
 `drawer` · **P0** · [ЧАСТИЧНО] карточка чека с фокусом на возврате (`_ReturnBlock`, `sale_detail.dart:405`)
-- **Макет:** [Продажи — возвраты: аннулирование наличного возврата](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-63-return-void) · [Продажи — возвраты и карточка возврата](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-63-returns)
+- **Макет:** [Продажи — возвраты: аннулирование наличного возврата](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-63-return-void) · [Продажи — возвраты и карточка возврата](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-63-returns)
 - **Цель:** детали возврата.
 - **Кто:** как POS‑63 · `pos.receipts.view_all`; аннулирование возврата/обмена в той же смене — `pos.void`.
 - **Данные:** номер, дата, касса, смена, сотрудник, подтвердивший, позиции, суммы, способ возврата, на склад, причина, исходный чек (ссылка), фискальный документ возврата.
@@ -2629,8 +2629,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-65 · Заказы клиентов
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Заказы клиентов](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-POS-65-customer-orders)
-- **Макет (паттерн):** [Продажи — возвраты и карточка возврата](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-63-returns)
+- **Макет:** [Заказы клиентов](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-POS-65-customer-orders)
+- **Макет (паттерн):** [Продажи — возвраты и карточка возврата](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-63-returns)
 - **Цель:** реестр `customer_orders` (заказ, предзаказ, резерв).
 - **Кто:** ВЛ, АД, УФ, СК, КС, ПК, КЛ · `orders.view` (создание — `orders.create`, отмена — `orders.cancel`).
 - **Данные:** статусы по BUSINESS_LOGIC ОП‑M24‑09: `draft` «Черновик» / `confirmed` «Подтверждён» / `ready` «Готов к выдаче» / `partially_issued` «Выдан частично» / `issued` «Выдан» / `cancelled` «Отменён» / `expired` «Истёк» (резерв и заказ поставщику — признаки строк, не статусы), клиент, филиал, сумма, предоплата, срок готовности (просрочка — красный), связанный заказ поставщику.
@@ -2640,8 +2640,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-66 · Карточка заказа клиента
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Заказ клиента ЗК‑000076](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-POS-66-customer-order)
-- **Макет (паттерн):** [Касса — покупатель в чеке](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-17-customer-card)
+- **Макет:** [Заказ клиента ЗК‑000076](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-POS-66-customer-order)
+- **Макет (паттерн):** [Касса — покупатель в чеке](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-17-customer-card)
 - **Цель:** ведение заказа до выдачи.
 - **Кто:** как POS‑65 · `orders.view`; выдача — `orders.issue`; внести аванс — `orders.prepayment.accept`; отмена — `orders.cancel` (`max_prepayment_refund`; КС и ПК — через согласование), отмена заказа с авансом — дополнительно `orders.prepayment.accept` и открытая смена (у ПК права нет — отменяет кассир или управляющий).
 - **Данные:** клиент, позиции (резерв на складе / ожидается от поставщика), предоплаты (документы), история статусов, уведомления клиенту.
@@ -2652,7 +2652,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-67 · Смены — текущие по кассам
 `page` · **P0** · [ЧАСТИЧНО] `ShiftsView` вкладка «Текущая» (`lib/features/shifts/shifts_view.dart:13`), `/shifts` — только своя касса
-- **Макет:** [Продажи — смены всех касс сети](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-67-shifts)
+- **Макет:** [Продажи — смены всех касс сети](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-67-shifts)
 - **Цель:** открытые смены всех касс филиала/организации.
 - **Кто:** ВЛ, АД, УФ, СК, БХ · `shift.view_all`; КС — только своя касса (`shift.open`).
 - **Данные:** касса, статус, №, открыта с/кем, продолжительность, выручка, ожидаемые наличные, последняя синхронизация кассы.
@@ -2662,7 +2662,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-68 · Открытая смена (панель)
 `page` · **P0** · [ЕСТЬ] `OpenShiftDashboard` (`lib/features/shifts/current_shift_view.dart`), `_CashPanel` (`:378`)
-- **Макет:** [Продажи — открытая смена](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-68-shift-open)
+- **Макет:** [Продажи — открытая смена](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-68-shift-open)
 - **Цель:** живой X‑отчёт и движения наличных смены.
 - **Кто:** КС, СК, УФ · `shift.x_report` (ожидаемая наличность — `shift.expected_cash.view`; прибыль — `catalog.cost.view`).
 - **Данные:** «Смена №X · Открыта», с · кем · длительность; 4 карточки (продажи, возвраты, валовая прибыль или нетто, ожидаемо в кассе); X‑отчёт; движения наличных.
@@ -2672,7 +2672,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-69 · История смен и Z‑отчёты
 `page` · **P0** · [ЧАСТИЧНО] `ShiftHistoryView` (`lib/features/shifts/shift_history_view.dart:17`)
-- **Макет:** [Продажи — история смен и карточка смены](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-69-shift-history)
+- **Макет:** [Продажи — история смен и карточка смены](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-69-shift-history)
 - **Цель:** закрытые смены с расхождениями.
 - **Кто:** ВЛ, АД, УФ, СК, БХ · `shift.view_all`; КС — «Только мои».
 - **Данные:** период (7/30/90 дней/всё), филиал, касса, кассир; строки: №, период, кто открыл → закрыл, продажи, чеков, расхождение (цвет).
@@ -2682,7 +2682,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-70 · Карточка смены
 `drawer` · **P0** · [ЧАСТИЧНО] `ZReportPanel` / `showZReportDialog` — нет проводки расхождения и фискального Z
-- **Макет:** [Продажи — история смен и карточка смены](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-69-shift-history)
+- **Макет:** [Продажи — история смен и карточка смены](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-69-shift-history)
 - **Цель:** Z‑отчёт закрытой смены; новое — проводка расхождения (движение «Недостача/излишек кассы», отнесение на сотрудника) и фискальный Z‑отчёт.
 - **Кто:** как POS‑69 · `shift.view_all`; отнесение недостачи — `cash.discrepancy.assign` (ВЛ, АД, УФ).
 - **Данные:** разделы Z, расхождение и его проводка (недостача на сотрудника / расход), фискальный Z.
@@ -2692,7 +2692,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-71 · Отложенные чеки филиала
 `page` · **P2** · [НОВОЕ] (после ПР‑208)
-- **Макет (паттерн):** [Касса — отложенные чеки](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-34-parked)
+- **Макет (паттерн):** [Касса — отложенные чеки](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-34-parked)
 - **Цель:** контроль «зависших» отложенных чеков (резерв не делается).
 - **Кто:** СК, УФ, АД, ВЛ · `pos.hold.manage_others`.
 - **Данные:** касса, кассир, время, сумма, позиции, возраст.
@@ -2702,8 +2702,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-72 · Документы ЭСФ
 `page` · **P1** · [НОВОЕ] (ЭСФ обязательна для B2B в УЗ — CANON §21; P1 — по COMPLETE_MODULE_MAP §9 №17, см. 0.7; оператор Didox/Faktura — [РЕШЕНИЕ ВЛАДЕЛЬЦА])
-- **Макет:** [Продажи — документы ЭСФ](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-72-esf)
-- **Макет (паттерн):** [Продажи — карточка чека](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-61-receipt-card)
+- **Макет:** [Продажи — документы ЭСФ](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-72-esf)
+- **Макет (паттерн):** [Продажи — карточка чека](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-61-receipt-card)
 - **Цель:** счета‑фактуры по продажам юрлицам.
 - **Кто:** ВЛ, АД, УФ, БХ · `esf.manage`.
 - **Данные:** вкладки **«Исходящие»** (ЭСФ по продажам, BUSINESS_LOGIC ОП‑M25‑09) и **«Входящие»** (ЭСФ поставщиков, ОП‑M25‑13 / OP‑M07‑20); номер, дата, контрагент (ИНН), сумма, НДС, статус `e_invoices.status` (DATABASE_SCHEMA: `draft` черновик / `sent` отправлен / `accepted` принят / `rejected` отклонён (`reject_reason`) / `cancelled` отозван), основание (чек / оптовая накладная POS‑75 / приход STK‑06 — ссылка). ⚠ BUSINESS_LOGIC ОП‑M25‑09 добавляет транспортные статусы `queued` и `error` и пишет направление `outgoing`/`incoming`, а схема — `out`/`in` и пять статусов; до сведения экран показывает состояние очереди отправки отдельной меткой («В очереди», «Ошибка передачи · Повторить»), а статус — по схеме.
@@ -2713,7 +2713,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-73 · Фискальные чеки и очередь
 `page` · **P0** · [НОВОЕ]
-- **Макет:** [Продажи — фискальные чеки и очередь](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-73-fiscal)
+- **Макет:** [Продажи — фискальные чеки и очередь](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-73-fiscal)
 - **Цель:** контроль фискализации: чеки в очереди, с ошибкой, фискализированные; Z‑отчёты ФМ.
 - **Кто:** ВЛ, АД, УФ, СК, КС, БХ · `fiscal.view` (повтор — `fiscal.retry`; чек коррекции — `fiscal.correction`; подключение — `fiscal.manage`).
 - **Данные:** касса, документ (продажа/возврат/аванс/кредит), статус `fiscal_receipts`, ошибка провайдера, попытки, время в очереди.
@@ -2723,7 +2723,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-POS-75 · Оптовая накладная
 `page` · **P1** · [НОВОЕ] (BUSINESS_LOGIC ОП‑M08‑12; основание ЭСФ для B2B — COMPLETE_MODULE_MAP §9 №50; сейчас оптовой продажи нет: `wholesalePrice` не используется, R3 §3.13)
-- **Макет:** [Продажи — оптовая накладная](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-POS-75-wholesale-invoice)
+- **Макет:** [Продажи — оптовая накладная](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-POS-75-wholesale-invoice)
 - **Цель:** продажа юрлицу из бэк‑офиса без кассы и смены: черновик → проведение → накладная и ЭСФ.
 - **Кто:** ВЛ, АД, УФ (по матрице также СК, КС — см. решение ниже) · `pos.sell` (BUSINESS_LOGIC ОП‑M08‑12; ЭСФ — `esf.manage`; продажа в долг — по правилам кредита клиента, `debts.manage` при превышении). БХ права `pos.sell` не имеет (USER_ROLES §4.4) и до решения ниже накладную не проводит.
 - **Право на опт — [РЕШЕНИЕ ВЛАДЕЛЬЦА]:** (а) Оставить `pos.sell`: накладную проводят все, у кого есть право продажи (ВЛ, АД, УФ, СК, КС), бухгалтер — нет; отдельно ограничить опт нельзя. (б) Новое право бэк‑офиса `sales.wholesale.post` (риск В, область B; ВЛ ✔, АД ✔, УФ ✔, БХ ✔, СК/КС/ПК/КЛ —) вместо `pos.sell` в предусловии ОП‑M08‑12: опт оформляют менеджер и бухгалтер, кассиры — нет, и право на опт выдаётся отдельно от права пробивать чеки. **Рекомендация:** (б) — оптовая накладная юрлицу с ЭСФ и отсрочкой платежа — работа бэк‑офиса и бухгалтерии, а не кассы. Пока решения нет, действует (а) без БХ.
@@ -2737,7 +2737,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CAT-01 · Каталог товаров
 `page` · **P0** · [ЧАСТИЧНО] `ProductsScreen` (`lib/features/products/products_screen.dart:26`), `/products`
-- **Макет:** [Каталог пуст — первый запуск](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-01-catalog-empty) · [Каталог — плитки](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-01-catalog-grid) · [Каталог — лимит товаров тарифа](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-01-catalog-limit) · [Каталог — ничего не найдено](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-01-catalog-not-found) · [Каталог — телефон](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-01-catalog-phone) · [Каталог товаров — таблица](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-01-catalog-table) · [Каталог — планшет](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-01-catalog-tablet)
+- **Макет:** [Каталог пуст — первый запуск](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-01-catalog-empty) · [Каталог — плитки](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-01-catalog-grid) · [Каталог — лимит товаров тарифа](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-01-catalog-limit) · [Каталог — ничего не найдено](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-01-catalog-not-found) · [Каталог — телефон](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-01-catalog-phone) · [Каталог товаров — таблица](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-01-catalog-table) · [Каталог — планшет](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-01-catalog-tablet)
 - **Цель:** список товаров с фильтрами, массовыми действиями и быстрым переходом в карточку.
 - **Кто:** ВЛ, АД, УФ, КЛ, БХ; СК, КС, ПК — просмотр · `catalog.view` (себестоимость/маржа — `catalog.cost.view`; остатки других филиалов — `stock.view.all_branches`).
 - **Данные:** поиск (название, артикул, штрихкод, IMEI); фильтры: категория (дерево), бренд, тип (`goods/service/kit`), учёт (`none/serial/batch`), маркировка, остаток (все/в наличии/мало/нет/минус — одна семантика вместо двух `StockFilter`, R4 §2.3), склад, активность, избранное, «Без ИКПУ»; сортировка; строки: фото (P1), название, вариантов N, штрихкод · категория, цена (прайс филиала), себестоимость, маржа %, остаток (по выбранному складу или сумма), значок «нет ИКПУ».
@@ -2747,7 +2747,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CAT-02 · Карточка товара
 `drawer` · **P0** · [ЧАСТИЧНО] `ProductDetailPage` (`lib/features/products/product_detail.dart:71`), master‑detail 36 % ширины
-- **Макет:** [Карточка товара — боковая панель](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-02-product-drawer) · [Карточка товара — страница](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-02-product-page) · [Карточка товара — телефон](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-02-product-phone) · [Карточка товара — планшет](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-02-product-tablet)
+- **Макет:** [Карточка товара — боковая панель](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-02-product-drawer) · [Карточка товара — страница](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-02-product-page) · [Карточка товара — телефон](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-02-product-phone) · [Карточка товара — планшет](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-02-product-tablet)
 - **Цель:** всё о товаре.
 - **Кто:** как CAT‑01 · `catalog.view`.
 - **Данные:** вкладки: **Обзор** (цена, себестоимость, маржа, остаток, продано и выручка за 30 дней — по дате возврата, как в отчётах (исправление CANON §22 п.13), последний чек); **Варианты** (CAT‑04); **Остатки** по складам и филиалам (STK‑02); **Цены** по прайс‑листам и история переоценок; **Штрихкоды** (CAT‑10); **Серийные/партии/маркировка** (по типу учёта); **Движения** (последние 50 → STK‑03); **Характеристики** (ИКПУ, код упаковки, единица и фасовки, НДС, гарантия, поставщик по умолчанию, описание).
@@ -2757,7 +2757,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CAT-03 · Создание и редактирование товара
 `dialog` · **P0** · [ЧАСТИЧНО] `ProductEditor` (`lib/features/products/product_editor.dart:43`) — диалог 820 px, на телефоне страница
-- **Макет:** [Изменение товара — ошибки проверки](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-03-product-editor-errors) · [Новый товар — телефон](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-03-product-editor-phone) · [Новый товар — редактор](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-03-product-editor)
+- **Макет:** [Изменение товара — ошибки проверки](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-03-product-editor-errors) · [Новый товар — телефон](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-03-product-editor-phone) · [Новый товар — редактор](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-03-product-editor)
 - **Цель:** карточка товара по CANON §6.
 - **Кто:** ВЛ, АД, УФ, КЛ · `catalog.edit` (цены продажи — `catalog.price.edit`; себестоимость — только чтение, `catalog.cost.view`; начальная себестоимость варианта без движений — `catalog.cost.edit`).
 - **Данные:** **Основное:** название*, тип (`goods/service/kit`), категория (+ новая), бренд, описание, фото (P1), активен, избранное; **Единицы:** базовая единица, фасовки (CAT‑09); **Цены:** розничная* (прайс «Розница»), оптовая/др. прайс‑листы, валюта цены (USD с пересчётом — P1), **себестоимость — только чтение**: средняя по складам `stock_balances.avg_cost` (по выбранному складу или средневзвешенная; без `catalog.cost.view` — «•••»), маржа/наценка в реальном времени, «цена ниже себестоимости» (`products.cost_price` в v8 удаляется — COMPLETE_MODULE_MAP; себестоимость выводится из журнала движений); поле ввода — только **начальная** себестоимость варианта, по которому ещё нет движений (`catalog.cost.edit`: оценка до первого прихода и для продажи в минус); при наличии движений — ссылка «Исправить себестоимость» → документ корректировки `cost_adjustments` (SCR‑STK‑20, `accounting.cost.adjust`, ВЛ, АД, БХ); **Налоги и соответствие:** НДС (0/12/15/16/20/своя), **ИКПУ** (поиск по справочнику [УТОЧНИТЬ доступ к tasnif]), **код упаковки**, маркировка (`none/datamatrix`), невозвратный товар; **Учёт:** учитывать остаток, разрешить минус, «Минимальный остаток по умолчанию (все склады)» (`product_variants.min_stock`; подсказка «нормы по складам — в «Остатки» (STK‑02)»; норма склада `stock_norms.min_qty` имеет приоритет), учёт `none/serial/batch`, гарантия (мес.), поставщик по умолчанию; **Варианты:** «Есть варианты» → CAT‑04/05; **Штрихкоды:** CAT‑10.
@@ -2768,7 +2768,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CAT-04 · Варианты товара
 `page` · **P0** · [НОВОЕ] (вариантов нет; миграция: вариант по умолчанию с id товара — CANON §6)
-- **Макет:** [Варианты — один по умолчанию](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-04-variants-empty) · [Варианты товара](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-04-variants)
+- **Макет:** [Варианты — один по умолчанию](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-04-variants-empty) · [Варианты товара](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-04-variants)
 - **Цель:** список `product_variants` товара (SKU).
 - **Кто:** ВЛ, АД, УФ, КЛ · `catalog.edit`.
 - **Данные:** таблица: значения характеристик, артикул, штрихкоды, цена (если отличается), себестоимость, остаток по складу, активен; итоги по остатку.
@@ -2779,7 +2779,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CAT-05 · Матрица размеров и цветов
 `dialog` · **P1** · [НОВОЕ]
-- **Макет:** [Матрица вариантов — память × цвет](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-05-variant-matrix-memory) · [Матрица размеров и цветов (обувь)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-05-variant-matrix)
+- **Макет:** [Матрица вариантов — память × цвет](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-05-variant-matrix-memory) · [Матрица размеров и цветов (обувь)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-05-variant-matrix)
 - **Цель:** сгенерировать варианты по сетке (размерная сетка профиля × цвета).
 - **Кто:** ВЛ, АД, УФ, КЛ · `catalog.edit` + `catalog.attributes.manage`.
 - **Данные:** выбор характеристик и значений (шаблоны сеток из бизнес‑профиля), предпросмотр матрицы (строки — цвет, колонки — размер), ячейки: создать/нет, цена, штрихкод (авто), начальный остаток (только через приход).
@@ -2790,7 +2790,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CAT-06 · Характеристики и значения
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Характеристики и значения](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-06-attributes)
+- **Макет:** [Характеристики и значения](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-06-attributes)
 - **Цель:** справочник `attributes` / `attribute_values` и размерные сетки.
 - **Кто:** ВЛ, АД, УФ, КЛ · `catalog.attributes.manage`.
 - **Данные:** характеристики (Размер, Цвет, Память…), тип значения, порядок, значения (с цветовым образцом для цвета), используется в N товарах.
@@ -2801,7 +2801,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CAT-07 · Категории
 `page` · **P0** · [ЧАСТИЧНО] `showCategoriesManager` (`lib/features/products/categories_dialog.dart:113`) — плоский список, `categories.parentId` не используется
-- **Макет:** [Категории — пусто, готовый набор](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-07-categories-empty) · [Категории — телефон](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-07-categories-phone) · [Категории — дерево](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-07-categories)
+- **Макет:** [Категории — пусто, готовый набор](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-07-categories-empty) · [Категории — телефон](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-07-categories-phone) · [Категории — дерево](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-07-categories)
 - **Цель:** дерево категорий.
 - **Кто:** ВЛ, АД, УФ, КЛ · `catalog.edit` (удаление — `catalog.delete`).
 - **Данные:** дерево с перетаскиванием, цвет (12 цветов), число товаров, флаг «невозвратная категория», ставка НДС по умолчанию (P1).
@@ -2811,7 +2811,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CAT-08 · Бренды
 `page` · **P1** · [НОВОЕ]
-- **Макет (паттерн):** [Характеристики и значения](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-06-attributes)
+- **Макет (паттерн):** [Характеристики и значения](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-06-attributes)
 - **Цель:** справочник брендов (фильтр, отчёты).
 - **Кто:** ВЛ, АД, УФ, КЛ · `catalog.edit`.
 - **Данные:** название, товаров N.
@@ -2821,7 +2821,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CAT-09 · Единицы и фасовки
 `page` · **P1** · [НОВОЕ] (сейчас фиксированный список `pcs/kg/g/l/m/pack`, R4 §3.2)
-- **Макет (паттерн):** [Характеристики и значения](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-06-attributes) + [Штрихкоды варианта](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-10-barcodes)
+- **Макет (паттерн):** [Характеристики и значения](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-06-attributes) + [Штрихкоды варианта](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-10-barcodes)
 - **Цель:** `units` и `unit_conversions` (покупка коробкой 24 шт., продажа штукой; м², кг).
 - **Кто:** ВЛ, АД, УФ, КЛ · `catalog.attributes.manage`.
 - **Данные:** единицы (код, название, дробная), фасовки товара: единица, коэффициент, штрихкод упаковки.
@@ -2832,7 +2832,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CAT-10 · Штрихкоды варианта
 `dialog` · **P0** · [ЧАСТИЧНО] одно поле `barcode` + генератор EAN‑13 с префиксом `200` (`lib/features/products/product_logic.dart:15`)
-- **Макет:** [Штрихкоды варианта](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-10-barcodes)
+- **Макет:** [Штрихкоды варианта](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-10-barcodes)
 - **Цель:** несколько `barcodes` на вариант (EAN‑13/8, UPC, Code128, внутренний, упаковочный с коэффициентом).
 - **Кто:** ВЛ, АД, УФ, КЛ · `barcodes.manage`.
 - **Данные:** список: код, тип, единица/коэффициент, основной; генерация внутреннего по политике префиксов (26–27, CANON §21).
@@ -2843,7 +2843,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CAT-11 · Серийные номера и IMEI
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Серийные номера и IMEI](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-11-serials)
+- **Макет:** [Серийные номера и IMEI](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-11-serials)
 - **Цель:** журнал `serial_units` (CANON §6).
 - **Кто:** ВЛ, АД, УФ, КЛ, СК (просмотр) · `stock.view` (исправление номера, статус `defective` — `stock.serials.manage`).
 - **Данные:** поиск по номеру, товар/вариант, статус (`in_stock / reserved / in_transit / defective / sold / returned_to_supplier / written_off / receipt_reversed / unknown` — DATABASE_SCHEMA §3.4.6; возврат покупателя возвращает единицу в `in_stock`/`defective`, отдельного статуса «возвращена» нет; `unknown` — движения единицы не видны устройству или журнал противоречив, с конфликтом `serial_state`), склад, себестоимость (`catalog.cost.view`), приход, продажа (чек), гарантия до, история событий единицы.
@@ -2853,7 +2853,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CAT-12 · Ввод серийных номеров
 `dialog` · **P1** · [НОВОЕ]
-- **Макет:** [Ввод IMEI в приходе](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-12-serial-entry)
+- **Макет:** [Ввод IMEI в приходе](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-12-serial-entry)
 - **Цель:** ввести номера единиц при приходе/инвентаризации (скан по одному, вставка списка, импорт из файла).
 - **Кто:** КЛ, УФ, АД, ВЛ · `stock.receive` / `stock.count` (исправление введённого номера — `stock.serials.manage`).
 - **Данные:** ожидается N, введено M, список с проверкой.
@@ -2864,8 +2864,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CAT-13 · Партии и сроки годности
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Партии и сроки годности (Товары › Каталог › Партии)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-CAT-13-batches)
-- **Макет (паттерн):** [Серийные номера и IMEI](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-11-serials)
+- **Макет:** [Партии и сроки годности (Товары › Каталог › Партии)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-CAT-13-batches)
+- **Макет (паттерн):** [Серийные номера и IMEI](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-11-serials)
 - **Цель:** `batches`: остатки по партиям, истекающие сроки, расход FEFO.
 - **Кто:** ВЛ, АД, УФ, КЛ · `stock.view` (блокировка партии — `stock.batches.manage`).
 - **Данные:** товар, номер партии, дата производства, срок, остаток по складам, себестоимость, дней до истечения (фильтры: истекли / ≤ 7 / ≤ 30).
@@ -2875,8 +2875,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CAT-14 · Комплект: состав
 `dialog` · **P1** · [НОВОЕ] (P1 — по COMPLETE_MODULE_MAP §9 №22, см. 0.7)
-- **Макет:** [Комплект: состав — себестоимость и доступность наборов](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-14-kit-composition) · [Комплект: пустой состав нового набора](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-14-kit-empty) · [Комплект: ошибки состава](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-14-kit-errors) · [Комплект: компонента нет, набор продан в минус](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-14-kit-out-of-stock) · [Комплект: что нельзя добавить в состав](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-14-kit-search)
-- **Макет (паттерн):** [Варианты товара](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-04-variants)
+- **Макет:** [Комплект: состав — себестоимость и доступность наборов](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-14-kit-composition) · [Комплект: пустой состав нового набора](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-14-kit-empty) · [Комплект: ошибки состава](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-14-kit-errors) · [Комплект: компонента нет, набор продан в минус](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-14-kit-out-of-stock) · [Комплект: что нельзя добавить в состав](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-14-kit-search)
+- **Макет (паттерн):** [Варианты товара](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-04-variants)
 - **Цель:** `kit_components` — компоненты, списываемые при продаже комплекта.
 - **Кто:** ВЛ, АД, УФ, КЛ · `catalog.edit`.
 - **Данные:** компоненты (вариант, количество), себестоимость комплекта (сумма), доступно комплектов (по минимальному компоненту).
@@ -2887,7 +2887,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CAT-15 · Прайс‑листы
 `page` · **P0** · [НОВОЕ] (сейчас `price` + неиспользуемый `wholesalePrice`, R3 §3.13; P0 — по COMPLETE_MODULE_MAP §9 №3, см. 0.7)
-- **Макет:** [Прайс‑листы](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-15-price-lists)
+- **Макет:** [Прайс‑листы](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-15-price-lists)
 - **Цель:** `price_lists` (розница, опт, VIP, филиальный).
 - **Кто:** ВЛ, АД · `catalog.price_lists.manage`; УФ — просмотр и цены прайс‑листа своего филиала (`catalog.price.edit`).
 - **Данные:** название, валюта, базовый/производный (правило: от «Розница» −10 %), филиалы, где действует, клиенты/группы клиентов (группы — SCR‑CRM‑19), позиций N, обновлён.
@@ -2898,7 +2898,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CAT-16 · Редактор прайс‑листа
 `page` · **P0** · [НОВОЕ] (P0 вместе с CAT‑15)
-- **Макет:** [Редактор прайс‑листа «Опт»](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-16-price-list-editor)
+- **Макет:** [Редактор прайс‑листа «Опт»](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-16-price-list-editor)
 - **Цель:** цены `price_list_items` (variant_id, price, currency, valid_from).
 - **Кто:** ВЛ, АД, УФ (прайс‑лист своего филиала) · `catalog.price.edit` (наценка и себестоимость — `catalog.cost.view`).
 - **Данные:** таблица вариантов: цена базовая, цена в прайсе, отклонение, себестоимость, маржа; будущие цены (`valid_from`).
@@ -2909,7 +2909,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CAT-17 · Переоценки
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Переоценки — журнал](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-17-revaluations)
+- **Макет:** [Переоценки — журнал](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-17-revaluations)
 - **Цель:** журнал `price_revaluations`.
 - **Кто:** ВЛ, АД, УФ · `catalog.price.edit`.
 - **Данные:** №, дата вступления, прайс‑лист, филиалы, позиций, статус (`draft / posted / reversed`), автор, ценники напечатаны (да/нет).
@@ -2919,7 +2919,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CAT-18 · Документ переоценки
 `page` · **P1** · [ЧАСТИЧНО] массовое изменение цен % `showBulkPriceDialog` (`lib/features/products/bulk_dialogs.dart:65`) без документа
-- **Макет:** [Провести переоценку — подтверждение](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-18-revaluation-confirm) · [Документ переоценки](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-18-revaluation-doc) · [Массовая цена — через переоценку (P1)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-19-bulk-price-draft)
+- **Макет:** [Провести переоценку — подтверждение](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-18-revaluation-confirm) · [Документ переоценки](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-18-revaluation-doc) · [Массовая цена — через переоценку (P1)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-19-bulk-price-draft)
 - **Цель:** изменить цены с даты, с историей и печатью ценников.
 - **Кто:** ВЛ, АД, УФ · `catalog.price.edit`; проведение и сторно — `catalog.revaluation.post`.
 - **Данные:** прайс‑лист, дата/время вступления, позиции: старая цена, новая, %, округление (шаг), маржа (`catalog.cost.view`); массовое правило: «+10 %, округлить до 1 000».
@@ -2930,7 +2930,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CAT-19 · Массовые действия с товарами
 `sheet` · **P0** · [ЧАСТИЧНО] режим выбора в `ProductsScreen` (категория, цены %, ценники, архив, восстановление, экспорт); массовая цена — `showBulkPriceDialog` (`bulk_dialogs.dart:65`) без документа
-- **Макет:** [Массовая цена — сразу (P0)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-19-bulk-actions) · [Архив выбранных — подтверждение](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-19-bulk-archive-confirm) · [Смена категории — выполняется](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-19-bulk-category-busy) · [Массовая цена — через переоценку (P1)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-19-bulk-price-draft)
+- **Макет:** [Массовая цена — сразу (P0)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-19-bulk-actions) · [Архив выбранных — подтверждение](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-19-bulk-archive-confirm) · [Смена категории — выполняется](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-19-bulk-category-busy) · [Массовая цена — через переоценку (P1)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-19-bulk-price-draft)
 - **Цель:** операции над выбранными товарами. **Разделение по приоритетам:** P0 — существующие действия без регрессии, массовое изменение цены % работает как сейчас (сразу, аудит `product.bulk_price`); P1 — вместе с CAT‑18 массовая цена создаёт черновик переоценки CAT‑18 (история, дата вступления, ценники), действие «Бренд» — вместе с CAT‑08.
 - **Кто:** ВЛ, АД, УФ, КЛ · `catalog.bulk_edit` (массовая цена — дополнительно `catalog.price.edit`).
 - **Данные:** выбрано N; действия.
@@ -2940,8 +2940,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CAT-20 · Ценники и этикетки
 `page` · **P0** · [ЧАСТИЧНО] `showPriceLabelsDialog` (`lib/features/products/price_labels.dart:136`) — A4 4×10 / 3×8 / 2×5, PDF
-- **Макет:** [Ценники — товары не выбраны](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-20-labels-empty) · [Ценники — принтер не настроен, только PDF](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-20-labels-pdf-only) · [Ценники и этикетки](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-20-labels)
-- **Макет (паттерн):** error: принтер не ответил → [Принтер не отвечает — поиск принтеров](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-15-printer-error)
+- **Макет:** [Ценники — товары не выбраны](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-20-labels-empty) · [Ценники — принтер не настроен, только PDF](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-20-labels-pdf-only) · [Ценники и этикетки](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-20-labels)
+- **Макет (паттерн):** error: принтер не ответил → [Принтер не отвечает — поиск принтеров](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-15-printer-error)
 - **Цель:** печать ценников, штрихкод‑этикеток, полочных этикеток.
 - **Кто:** ВЛ, АД, УФ, КЛ, СК, КС, ПК · `labels.print`.
 - **Данные:** источник (выбор товаров, приход, переоценка, перемещение), позиции и количество копий, шаблон (A4‑сетка или этикетка термопринтера), символика (EAN‑13/EAN‑8/Code128), предпросмотр.
@@ -2952,7 +2952,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CAT-21 · Шаблоны этикеток
 `page` · **P2** · [НОВОЕ]
-- **Макет:** [Шаблон этикетки — редактор](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-21-label-template)
+- **Макет:** [Шаблон этикетки — редактор](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-21-label-template)
 - **Цель:** редактор шаблонов (размер, поля, штрихкод, логотип) для PDF и TSPL/ZPL.
 - **Кто:** ВЛ, АД, УФ, КЛ · `labels.templates.manage`.
 - **Данные:** холст этикетки, поля (название, цена, старая цена, штрихкод, артикул, размер, состав), размер мм.
@@ -2962,8 +2962,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CAT-22 · Коды маркировки
 `page` · **P0** · [НОВОЕ] (P0 — журнал нужен для разбора отказов проверки на POS‑33 и возвратов маркированного товара; расширенные действия у оператора — P1)
-- **Макет:** [Коды маркировки — офлайн](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-22-marking-codes-offline) · [Коды маркировки](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-22-marking-codes)
-- **Макет (паттерн):** limit: модуль маркировки → [Лимит тарифа достигнут](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SYS-25-limit-reached)
+- **Макет:** [Коды маркировки — офлайн](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-22-marking-codes-offline) · [Коды маркировки](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-22-marking-codes)
+- **Макет (паттерн):** limit: модуль маркировки → [Лимит тарифа достигнут](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SYS-25-limit-reached)
 - **Цель:** журнал `marking_codes`: статус кода на единицу (принят, на складе, продан, возвращён, выбыл).
 - **Кто:** ВЛ, АД, УФ, КЛ, СК, БХ · `marking.view` (смена статуса, вывод из оборота — `marking.manage`: ВЛ, АД, УФ, КЛ).
 - **Данные:** код (усечённо), товар, статус, приход, продажа/возврат, синхронизация с Asl Belgisi.
@@ -2973,7 +2973,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CAT-23 · Заполнение ИКПУ и кодов упаковки
 `page` · **P0** · [НОВОЕ] (полей нет — R6 A4; блокер фискализации УЗ)
-- **Макет:** [ИКПУ — у всех товаров заполнен](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-23-ikpu-fill-done) · [Заполнение ИКПУ — офлайн](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-23-ikpu-fill-offline) · [Заполнение ИКПУ и кодов упаковки](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-CAT-23-ikpu-fill)
+- **Макет:** [ИКПУ — у всех товаров заполнен](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-23-ikpu-fill-done) · [Заполнение ИКПУ — офлайн](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-23-ikpu-fill-offline) · [Заполнение ИКПУ и кодов упаковки](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-CAT-23-ikpu-fill)
 - **Цель:** массово заполнить и проверить `ikpu_code`, `package_code` до включения фискализации.
 - **Кто:** ВЛ, АД, УФ, КЛ · `catalog.edit` (БХ — только просмотр списка через `catalog.view`).
 - **Данные:** товары без ИКПУ/кода упаковки/с устаревшим ИКПУ (с 11.12.2026 перестают действовать 84 общих кода для маркируемых — R6 п.2), предложение кода по категории, статус проверки.
@@ -2988,8 +2988,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STK-01 · Остатки
 `page` · **P0** · [ЧАСТИЧНО] `StockTab` (`lib/features/inventory/stock_tab.dart:35`) — один склад `products.stockQty`, всё в памяти
-- **Макет:** [Остатки: пусто, первый приход или файл](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-01-balances-empty) · [Остатки: ошибка загрузки другого филиала](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-01-balances-error) · [Остатки без права на себестоимость (кассир)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-01-balances-nocost) · [Остатки всех филиалов: Самарканд не на связи (снимок на 13:58)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-01-balances-stale) · [Остатки филиала: KPI, мало/нет/минус, в пути](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-01-balances)
-- **Макет (паттерн):** [Чеки — обновление списка](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-20-refresh-list)
+- **Макет:** [Остатки: пусто, первый приход или файл](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-01-balances-empty) · [Остатки: ошибка загрузки другого филиала](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-01-balances-error) · [Остатки без права на себестоимость (кассир)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-01-balances-nocost) · [Остатки всех филиалов: Самарканд не на связи (снимок на 13:58)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-01-balances-stale) · [Остатки филиала: KPI, мало/нет/минус, в пути](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-01-balances)
+- **Макет (паттерн):** [Чеки — обновление списка](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-20-refresh-list)
 - **Цель:** остатки по складам `stock_balances`.
 - **Кто:** ВЛ, АД, УФ, КЛ, БХ, СК, КС, ПК · `stock.view` (другие филиалы — `stock.view.all_branches`; стоимость — `catalog.cost.view`).
 - **Данные:** склад/филиал (или все), карточки: позиций с учётом, стоимость по себестоимости, по рознице, мало/нет/минус; таблица (серверная постраничность): товар · вариант, на складе, резерв, доступно, в пути, мин., себестоимость (средняя по складу), стоимость, цвет количества.
@@ -2999,7 +2999,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STK-02 · Остаток товара по складам
 `drawer` · **P0** · [НОВОЕ]
-- **Макет:** [Остаток товара по складам (шторка): резервы, IMEI, движения](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-02-balance-drawer) · [Остаток товара по складам (шторка): нормы запаса, правка с ошибкой](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-02-norms)
+- **Макет:** [Остаток товара по складам (шторка): резервы, IMEI, движения](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-02-balance-drawer) · [Остаток товара по складам (шторка): нормы запаса, правка с ошибкой](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-02-norms)
 - **Цель:** детализация остатка варианта.
 - **Кто:** как STK‑01 · `stock.view` (строки других филиалов — `stock.view.all_branches`, снимок с отметкой времени).
 - **Данные:** по складам: на складе, резерв (по заказам/рассрочкам — ссылки), доступно, в пути (перемещения), средняя себестоимость; партии/серийные (по типу учёта); последние движения. **Блок «Нормы запаса»** (P1, BUSINESS_LOGIC OP‑M06‑11, `stock_norms`): по каждому складу — минимум `min_qty`, максимум `max_qty`, партия дозаказа `reorder_qty`; склад без нормы показывает «по умолчанию: {min_stock}» (норма для правил = `stock_norms.min_qty ?? product_variants.min_stock`).
@@ -3010,8 +3010,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STK-03 · Журнал движений
 `page` · **P0** · [ЧАСТИЧНО] `MovementsTab` (`lib/features/inventory/movements_tab.dart:68`) — лимит 500, без экспорта
-- **Макет:** [Журнал движений товара](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-03-movements)
-- **Макет (паттерн):** [Чеки — нет результатов фильтра](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-21-empty-filtered) + [Отчёт — ошибка загрузки](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-22-error-page)
+- **Макет:** [Журнал движений товара](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-03-movements)
+- **Макет (паттерн):** [Чеки — нет результатов фильтра](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-21-empty-filtered) + [Отчёт — ошибка загрузки](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-22-error-page)
 - **Цель:** `stock_movements` с фильтрами.
 - **Кто:** ВЛ, АД, УФ, КЛ, БХ · `stock.movements.view`.
 - **Данные:** период, склад, тип (sale, return, receipt, receipt_reversal, writeoff, adjustment, inventory, transfer_out, transfer_in, supplier_return, cost_adjustment), товар, документ; строка: дата, документ (ссылка), ±кол‑во, себестоимость единицы, сумма, остаток после.
@@ -3021,7 +3021,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STK-04 · Приходы
 `page` · **P0** · [ЧАСТИЧНО] `ReceiptDocumentsView` (`lib/features/inventory/receipt_documents_view.dart:59`)
-- **Макет:** [Приходы: пусто](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-04-receipts-empty) · [Приходы: журнал](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-04-receipts)
+- **Макет:** [Приходы: пусто](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-04-receipts-empty) · [Приходы: журнал](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-04-receipts)
 - **Цель:** журнал `goods_receipts` («Приход №N»).
 - **Кто:** ВЛ, АД, УФ, КЛ, БХ · `purchasing.view` (закупочные цены — с `catalog.cost.view`).
 - **Данные:** период, склад, поставщик, статус (`posted / reversed`, черновик — новое), поиск (номер, накладная поставщика); строки: №, дата, склад, поставщик, накладная, сумма, оплачено, статус.
@@ -3031,7 +3031,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STK-05 · Новый приход
 `page` · **P0** · [ЧАСТИЧНО] `ReceiptTab` форма (`lib/features/inventory/receipt_tab.dart:44`)
-- **Макет:** [Новый приход: доп. расходы и новая себестоимость строк](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-05-receipt-costs) · [Новый приход: черновик с ошибкой IMEI](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-05-receipt-new)
+- **Макет:** [Новый приход: доп. расходы и новая себестоимость строк](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-05-receipt-costs) · [Новый приход: черновик с ошибкой IMEI](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-05-receipt-new)
 - **Цель:** оприходовать товар на склад.
 - **Кто:** ВЛ, АД, УФ, КЛ · `stock.receive` (требует `catalog.cost.view`; новые розничные цены — `catalog.price.edit`).
 - **Данные:** склад*, поставщик, заказ поставщику (подтянуть строки), накладная поставщика №/дата, валюта и курс (P1), комментарий; строки: скан/поиск, вариант, количество (в единице/фасовке), закупочная цена, сумма, новая розничная цена, серийные (CAT‑12), партия и срок (P1), коды маркировки (P1); итог. **Блок «Доп. расходы»** (P1, включается настройкой `landed_cost_enabled`; режим А — INVENTORY_LOGIC §2.7, BUSINESS_LOGIC OP‑M07‑08 путь А; таблица `goods_receipt_costs` принята DATABASE_SCHEMA (Б.1) с именами INVENTORY_LOGIC): строки — вид `kind` (`freight` доставка / `customs` таможня / `broker` брокер / `insurance` страховка / `other`), сумма `amount`, валюта и курс (`currency_code`, `rate_e9`), НДС `vat_amount`, кому платим — ровно одно из `supplier_id` (в долг поставщику прихода или другому — перевозчику, брокеру) / `finance_account_id` (оплачено сразу со счёта), примечание `note` (№ счёта перевозчика); способ распределения `allocation` (`value` по стоимости / `qty` по количеству / `weight` по весу — нужен `product_variants.weight_kg`, без веса способ недоступен); предпросмотр по строкам: доля расходов и новая себестоимость единицы. GL — Дт 1210 (+1150) / Кт 2110 или счёт денег.
@@ -3042,7 +3042,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STK-06 · Карточка прихода
 `page` · **P0** · [ЧАСТИЧНО] `ReceiptDocumentView` / `showReceiptDocument` (`lib/features/inventory/receipt_document.dart:164`, `:19`)
-- **Макет:** [Карточка прихода: добавить расходы к проведённому приходу](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-06-receipt-add-costs) · [Карточка прихода: проведён, меню действий](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-06-receipt-posted) · [Сторно прихода: проданный IMEI блокирует, минус и себестоимость продаж](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-06-receipt-reverse) · [Карточка прихода: сторнирован, цепочка документов](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-06-receipt-reversed)
+- **Макет:** [Карточка прихода: добавить расходы к проведённому приходу](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-06-receipt-add-costs) · [Карточка прихода: проведён, меню действий](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-06-receipt-posted) · [Сторно прихода: проданный IMEI блокирует, минус и себестоимость продаж](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-06-receipt-reverse) · [Карточка прихода: сторнирован, цепочка документов](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-06-receipt-reversed)
 - **Цель:** просмотр проведённого прихода.
 - **Кто:** как STK‑04 · `purchasing.view`; сторно — `stock.receive.reverse` (КЛ — через согласование).
 - **Данные:** реквизиты, склад, строки, изменения цен, доп. расходы прихода (строки, способ распределения, вклад в себестоимость), оплаты поставщику, связанный заказ, статус.
@@ -3053,7 +3053,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STK-07 · Быстрый приход товара
 `dialog` · **P0** · [ЧАСТИЧНО] `showQuickReceiptDialog` (`lib/features/inventory/stock_dialogs.dart:20`) — сейчас «manual, no supplier debt» (комментарий `:19`), склад один
-- **Макет:** [Быстрый приход из строки остатков](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-07-quick-receipt)
+- **Макет:** [Быстрый приход из строки остатков](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-07-quick-receipt)
 - **Цель:** приход одной позиции из строки остатков (создаёт нумерованный приход); добавляются выбор склада и поставщика — с поставщиком приход создаёт долг перед ним (`supplier_ledger`), без поставщика — как сейчас.
 - **Кто:** КЛ, УФ, АД, ВЛ · `stock.receive`.
 - **Данные:** товар, склад, количество, цена, поставщик.
@@ -3063,7 +3063,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STK-08 · Перемещения
 `page` · **P0** · [НОВОЕ] (тип движения `transfer` есть, функции нет — R4 §3.3)
-- **Макет:** [Перемещения: пусто](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-08-transfers-empty) · [Перемещения: нет связи, данные Юнусабада на 14:24](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-08-transfers-stale) · [Перемещения: ждут приёмки, журнал](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-08-transfers)
+- **Макет:** [Перемещения: пусто](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-08-transfers-empty) · [Перемещения: нет связи, данные Юнусабада на 14:24](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-08-transfers-stale) · [Перемещения: ждут приёмки, журнал](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-08-transfers)
 - **Цель:** журнал `stock_transfers`.
 - **Кто:** ВЛ, АД, УФ, КЛ, СК (входящие) · `stock.view` (создание и отгрузка — `stock.transfer`, приёмка — `stock.transfer.receive`).
 - **Данные:** вкладки «Исходящие / Входящие / Все»; статусы `draft → shipped → partially_received / received` (+ `cancelled` — отмена черновика, `reversed` — сторно отгрузки до приёмки; DATABASE_SCHEMA §3.4.10, COMPLETE_MODULE_MAP §6.14); статуса `closed` нет: `partially_received` + `discrepancy_status = open` — есть строки с недостачей без решения, «ждём довоз» (`keep_in_transit`) или возврат, ещё не принятый источником; «закрыто» на экране = `received` + `discrepancy_status ∈ {none, resolved}` — по всем строкам решение проведено, в пути 0 (INVENTORY_LOGIC §7); откуда → куда, позиций, сумма по себестоимости, дата отгрузки/приёмки, расхождения (недостача, излишек, «ждём довоз»).
@@ -3073,7 +3073,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STK-09 · Перемещение: создание и отгрузка
 `page` · **P0** · [НОВОЕ]
-- **Макет:** [Перемещение: черновик, не хватает на источнике](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-09-transfer-draft) · [Перемещение с телефона — маршрут, IMEI, количество](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-STK-09-transfer-phone) · [Перемещение: подтверждение отгрузки и печать накладной (офлайн)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-09-transfer-ship-confirm) · [Перемещение отгружено без связи, в пути](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-09-transfer-shipped)
+- **Макет:** [Перемещение: черновик, не хватает на источнике](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-09-transfer-draft) · [Перемещение с телефона — маршрут, IMEI, количество](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-STK-09-transfer-phone) · [Перемещение: подтверждение отгрузки и печать накладной (офлайн)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-09-transfer-ship-confirm) · [Перемещение отгружено без связи, в пути](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-09-transfer-shipped)
 - **Цель:** создать черновик и отгрузить (товар уходит на транзит).
 - **Кто:** КЛ, УФ, АД, ВЛ · `stock.transfer` (по филиалу склада‑источника).
 - **Данные:** склад‑источник, склад‑получатель (в т.ч. другого филиала, центральный), строки (скан, количество, доступно на источнике, серийные/партии), комментарий, перевозчик.
@@ -3084,7 +3084,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STK-10 · Приёмка перемещения
 `page` · **P0** · [НОВОЕ]
-- **Макет:** [Приёмка перемещения без связи (кладовщик)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-10-transfer-receive-offline) · [Приёмка перемещения: расхождения, решение по строке, согласование](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-10-transfer-receive)
+- **Макет:** [Приёмка перемещения без связи (кладовщик)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-10-transfer-receive-offline) · [Приёмка перемещения: расхождения, решение по строке, согласование](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-10-transfer-receive)
 - **Цель:** принять товар на складе‑получателе, зафиксировать расхождения.
 - **Кто:** КЛ, УФ, СК филиала‑получателя · `stock.transfer.receive`; решение по расхождению — `stock.transfer.discrepancy` (УФ ≤ Л3, АД, ВЛ; КЛ — через согласование; у СК права нет — при расхождении приёмку завершает КЛ или УФ).
 - **Данные:** по строке: отправлено `s` (`qty_shipped`), принято `r` (`qty_received`; скан +1 или ввод), себестоимость отгрузки `c`, разница; серийные — проверка, что единица из этого перемещения; при `r < s` — **решение по строке недостачи** (INVENTORY_LOGIC §7.5; повторяемый шаг, количество шага ≤ нерешённого остатка строки) и причина. Счета — план счетов FINANCIAL_LOGIC §3.1 (1220 — товары в пути, 1210 — товары, 2150 — расчёты с сотрудниками, 1190 — претензии, 6450 — потери при перемещении), проводки — FINANCIAL_LOGIC §3.5 «Перемещение»: потеря — `write_off` (списать на потери: движение `resolve_loss` самого перемещения, без отдельного документа списания; `qty_lost`; `trf.loss` Дт 6450 / Кт 1220), `employee` (на материально ответственного; сотрудник выбирается: тот же `resolve_loss` и `trf.loss` Дт 6450 / Кт 1220, затем переклассификация Дт 2150 / Кт 6450 и `employee_ledger` `shortage` −стоимость потери — «−» значит «сотрудник должен», FINANCIAL_LOGIC §6.4), `carrier_claim` (претензия перевозчику `stock_transfers.carrier`: вместо `resolve_loss` — движение `resolve_claim` самого перемещения (транзит −, тип `transfer_loss`; `qty_lost`; `discrepancy_note` обязательна), `trf.claim` Дт 1190 / Кт 1220 с основанием‑претензией = это перемещение; претензия закрывается деньгами — `claim.settle` Дт ден. / Кт 1190 — или признанием потери — `claim.writeoff` Дт 6450 / Кт 1190); «Довоз» (принять пришедшее позже — `qty_late_received`, `resolve_recv_*`, Дт 1210 / Кт 1220); «Возврат на источник» (`qty_returned`, `resolve_return_*`, Дт 1210 источника / Кт 1220; строка закрывается, когда источник примет возврат); «Ждём довоз» — решение без колонки и без эффектов (остаток и его стоимость остаются на транзите 1220); при `r > s` — излишек приходуется на склад‑получатель **по себестоимости отгрузки `c`** движением `surplus` (`trf.surplus` Дт 1210 / Кт 6450 — кредит нетто‑счёта потерь, не доход), а не по средней получателя (COMPLETE_MODULE_MAP §6.14). Количества — колонки схемы `stock_transfer_items` (`qty_shipped`, `qty_received`, `qty_lost`, `qty_returned`, `qty_late_received`); решение и виновный — `stock_transfer_items.loss_resolution` (`write_off`, `employee`, `carrier_claim`), `liable_user_id` (обязателен при `employee`), `discrepancy_note` (обязательна при `carrier_claim`) — приняты схемой (DATABASE_SCHEMA §3.4.10, Приложение Б.1; INVENTORY_LOGIC ПР‑ИЛ‑15); пишет их шаг `resolve` (право `stock.transfer.discrepancy`).
@@ -3095,7 +3095,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STK-11 · Инвентаризации
 `page` · **P0** · [ЧАСТИЧНО] `CountsTab` (`lib/features/inventory/counts_tab.dart:27`)
-- **Макет:** [Инвентаризации: пусто](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-11-counts-empty) · [Инвентаризации: идут сейчас и журнал](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-11-counts)
+- **Макет:** [Инвентаризации: пусто](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-11-counts-empty) · [Инвентаризации: идут сейчас и журнал](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-11-counts)
 - **Цель:** список `inventory_counts`.
 - **Кто:** ВЛ, АД, УФ, КЛ, СК · `stock.count`.
 - **Данные:** №, склад, охват (полная / категория / зона / выбранные), «слепая», статус по DATABASE_SCHEMA (`inventory_counts.status`; значения v7 сохраняются без миграции — ПР‑БД1‑16): `draft` «Черновик» / `pending_approval` «На согласовании» / `completed` «Проведена» (≙ `posted` CANON §5, липкий) / `rejected` «Отклонена» / `cancelled` «Отменена» (черновик, эффектов нет) / `reversed` «Сторнирована»; расхождение (сумма — `catalog.cost.view`), автор, даты, кто провёл/сторнировал.
@@ -3105,7 +3105,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STK-12 · Новая инвентаризация
 `dialog` · **P0** · [ЧАСТИЧНО] создание в `CountsTab` (охват «Все / Категория / Выбранные» + заметка)
-- **Макет:** [Новая инвентаризация: охват, слепой пересчёт, снимок](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-12-count-new)
+- **Макет:** [Новая инвентаризация: охват, слепой пересчёт, снимок](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-12-count-new)
 - **Цель:** параметры пересчёта.
 - **Кто:** КЛ, УФ, СК · `stock.count`.
 - **Данные:** склад*, охват, слепой пересчёт (без показа учётного остатка), ответственные, заметка.
@@ -3116,7 +3116,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STK-13 · Лист пересчёта
 `page` · **P0** · [ЧАСТИЧНО] `CountEditor` (`counts_tab.dart:286`)
-- **Макет:** [Пересчёт с телефона камерой (слепой, офлайн)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-13-count-phone) · [Лист пересчёта: расхождения и движения после снимка](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-13-count-sheet) · [Пересчёт на планшете со сканером (слепой, офлайн)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-13-count-tablet)
+- **Макет:** [Пересчёт с телефона камерой (слепой, офлайн)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-13-count-phone) · [Лист пересчёта: расхождения и движения после снимка](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-13-count-sheet) · [Пересчёт на планшете со сканером (слепой, офлайн)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-13-count-tablet)
 - **Цель:** ввести фактическое количество сканом или вручную (несколько сотрудников, телефон с камерой).
 - **Кто:** КЛ, УФ, СК · `stock.count` (учётное количество — `stock.count.view_expected`, без права — «слепой» пересчёт).
 - **Данные:** строки: товар · вариант, учтено (скрыто в слепом режиме), посчитано, разница; фильтры (не посчитано / расхождения); «Товара нет в листе — добавить?» (как сейчас); серийные — скан единиц.
@@ -3127,7 +3127,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STK-14 · Итоги и проведение инвентаризации
 `dialog` · **P0** · [ЧАСТИЧНО] подтверждение «Провести» со стоимостью расхождения в `CountEditor` (`counts_tab.dart:286`)
-- **Макет:** [Итоги и проведение инвентаризации: недостача сверх лимита](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-14-count-post)
+- **Макет:** [Итоги и проведение инвентаризации: недостача сверх лимита](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-14-count-post)
 - **Цель:** провести корректировки по средней себестоимости.
 - **Кто:** КЛ (≤ Л2), УФ (≤ Л3), АД, ВЛ · `stock.count.post` (`max_shortage_value`; сверх — согласование).
 - **Данные:** излишки и недостачи (кол‑во, сумма) — разница к учётному остатку на момент подсчёта каждой строки (Σ движений с `t(m) ≤ counted_at`, ПР‑ИЛ‑09; колонка «Движения» — все типы движений между снимком и подсчётом), отнесение недостачи на сотрудника (выбор, сумма), комментарий; при расхождении часов кассы > 2 мин — подтверждение (INVENTORY_LOGIC §8.5).
@@ -3137,7 +3137,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STK-15 · Списания
 `page` · **P0** · [ЧАСТИЧНО] `WriteOffTab` — журнал 30 дней, списание — движение без номера
-- **Макет:** [Списания: пусто](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-15-writeoffs-empty) · [Списания: журнал, причины, пороги по ролям](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-15-writeoffs)
+- **Макет:** [Списания: пусто](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-15-writeoffs-empty) · [Списания: журнал, причины, пороги по ролям](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-15-writeoffs)
 - **Цель:** журнал нумерованных документов списания.
 - **Кто:** ВЛ, АД, УФ, КЛ, БХ · `stock.view` (документы — `stock.writeoff`).
 - **Данные:** №, дата, склад, причина (порча, срок, кража, внутреннее потребление, образец, брак, недостача — CANON §7 + текущие причины `inventory_logic.dart:39`), сумма по себестоимости, статус (`draft / pending_approval / posted / reversed`), автор, согласовал.
@@ -3147,7 +3147,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STK-16 · Документ списания
 `page` · **P0** · [ЧАСТИЧНО] `WriteOffForm` / `showWriteOffDialog` (`stock_dialogs.dart:100`, `:270`)
-- **Макет:** [Документ списания: сверх лимита, на согласование](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-16-writeoff-doc)
+- **Макет:** [Документ списания: сверх лимита, на согласование](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-16-writeoff-doc)
 - **Цель:** списать товар с причиной и порогом согласования.
 - **Кто:** КЛ (≤ Л1), УФ (≤ Л3), АД, ВЛ · `stock.writeoff` (`max_value`); провести в минус при запрете политики — `stock.negative.override` (КЛ — через согласование).
 - **Данные:** склад, причина* (справочник), строки (товар, кол‑во, партия/серийный/код маркировки, себестоимость), комментарий (обязателен для «Другое»), фото (P2).
@@ -3158,7 +3158,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STK-17 · Корректировка остатка
 `dialog` · **P0** · [ЧАСТИЧНО] `showAdjustDialog` (`stock_dialogs.dart:289`)
-- **Макет:** [Корректировка остатка: ошибка учёта / пересорт](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-17-adjust)
+- **Макет:** [Корректировка остатка: ошибка учёта / пересорт](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-17-adjust)
 - **Цель:** точечная корректировка с обязательной причиной (вне инвентаризации).
 - **Кто:** АД, ВЛ; УФ и КЛ — через согласование · `stock.adjust` (`max_value`).
 - **Данные:** склад, товар · вариант, было, станет, разница, причина.
@@ -3169,8 +3169,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STK-18 · Резервы
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Резервы: новый ручной резерв по IMEI](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-18-reserve-new) · [Резервы: заказы клиентов, перемещения, ручные](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-18-reserves)
-- **Макет (паттерн):** empty,  empty («Отрицательных остатков нет» → [Поставщики — первый запуск](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-21-empty-first-use)
+- **Макет:** [Резервы: новый ручной резерв по IMEI](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-18-reserve-new) · [Резервы: заказы клиентов, перемещения, ручные](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-18-reserves)
+- **Макет (паттерн):** empty,  empty («Отрицательных остатков нет» → [Поставщики — первый запуск](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-21-empty-first-use)
 - **Цель:** что зарезервировано под заказы клиентов и рассрочки (CANON §7).
 - **Кто:** ВЛ, АД, УФ, КЛ, СК, ПК · `stock.view` (ручной резерв и снятие — `stock.reserve.manage`).
 - **Данные:** товар, склад, количество, основание (заказ №/рассрочка №), клиент, до какой даты.
@@ -3180,8 +3180,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STK-19 · Отрицательные остатки и оценочная себестоимость
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Отрицательные остатки и оценочная себестоимость](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-19-negatives)
-- **Макет (паттерн):** empty,  empty («Отрицательных остатков нет» → [Поставщики — первый запуск](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-21-empty-first-use)
+- **Макет:** [Отрицательные остатки и оценочная себестоимость](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-19-negatives)
+- **Макет (паттерн):** empty,  empty («Отрицательных остатков нет» → [Поставщики — первый запуск](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-21-empty-first-use)
 - **Цель:** контроль продаж в минус (CANON §7): позиции с `qty_on_hand < 0`, строки продаж с `cost_estimated`, будущие корректировки себестоимости.
 - **Кто:** ВЛ, АД, УФ, БХ · `stock.view` + `catalog.cost.view` (ручное разрешение `cost_estimated` — `accounting.cost.adjust`: ВЛ, АД, БХ; SCR‑STK‑20).
 - **Данные:** товар, склад, минус, с какой даты, продажи в минус (чеки), оценочная себестоимость, ожидаемая корректировка.
@@ -3191,7 +3191,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STK-20 · Корректировка себестоимости
 `dialog` · **P1** · [НОВОЕ] (сейчас себестоимость правится прямо в карточке — `products.cost_price`, `products_repo.dart:472-508`; в v8 колонка удаляется)
-- **Макет:** [Корректировка себестоимости: разрешение оценки, повторный PIN](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-STK-20-cost-adjust)
+- **Макет:** [Корректировка себестоимости: разрешение оценки, повторный PIN](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-STK-20-cost-adjust)
 - **Цель:** единственный способ изменить себестоимость остатка, по которому есть движения: документ `cost_adjustments` (CANON §7), в т. ч. ручное разрешение строк `cost_estimated`.
 - **Кто:** ВЛ, АД, БХ · `accounting.cost.adjust` (требует `catalog.cost.view`).
 - **Данные:** склад*, вариант (партия/серийная единица — по типу учёта), количество на складе, текущая средняя `avg_cost`, новая средняя **или** сумма корректировки (взаимный пересчёт), разница стоимости остатка, связанные строки `cost_estimated` (для разрешения), дата документа, причина* (справочник SET‑48 + текст).
@@ -3204,7 +3204,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-PUR-01 · Заказы поставщикам
 `page` · **P0** · [ЧАСТИЧНО] `OrdersTab` (`lib/features/purchasing/orders_tab.dart:60`)
-- **Макет:** [Заказы поставщикам — пусто](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-01-orders-empty) · [Заказы поставщикам](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-01-orders) · [Закупки — состояния, часть 2](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-states-2) · [Закупки — состояния](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-states)
+- **Макет:** [Заказы поставщикам — пусто](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-01-orders-empty) · [Заказы поставщикам](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-01-orders) · [Закупки — состояния, часть 2](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-states-2) · [Закупки — состояния](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-states)
 - **Цель:** журнал `purchase_orders`.
 - **Кто:** ВЛ, АД, УФ, КЛ, БХ · `purchasing.view` (создание — `purchasing.manage`).
 - **Данные:** чипы статусов (Активные, Черновик, Заказан, Частично получен, Получен, Отменён, Все — как сейчас), склад/филиал доставки, поставщик, ожидаемая дата (просрочка), сумма, получено, оплачено.
@@ -3214,7 +3214,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-PUR-02 · Заказ поставщику: создание и редактирование
 `dialog` · **P0** · [ЧАСТИЧНО] `PoEditor` (`orders_tab.dart:628`)
-- **Макет:** [Заказ кладовщика — отправить на согласование](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-02-order-approval) · [Новый заказ поставщику](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-02-order-edit) · [Закупки — состояния](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-states)
+- **Макет:** [Заказ кладовщика — отправить на согласование](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-02-order-approval) · [Новый заказ поставщику](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-02-order-edit) · [Закупки — состояния](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-states)
 - **Цель:** черновик заказа.
 - **Кто:** ВЛ, АД, УФ, КЛ · `purchasing.manage` (утвердить и отправить — `purchasing.order.approve`, `max_amount`; КЛ — через согласование).
 - **Данные:** поставщик*, склад доставки*, ожидаемая дата, валюта (P1), примечание; строки: скан/поиск, вариант, количество (в фасовке поставщика), цена (последняя закупочная), сумма.
@@ -3225,7 +3225,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-PUR-03 · Карточка заказа поставщику
 `page` · **P0** · [ЧАСТИЧНО] `OrderDetail` в `OrdersTab`
-- **Макет:** [Согласование заказа — телефон владельца](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-03-approve-phone) · [Заказ поставщику — частично получен](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-03-order-detail) · [Заказ на согласовании — решение владельца](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-03-order-pending) · [Заказ поставщику — черновик, получен, закрыт, отменён, отклонён](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-03-order-statuses) · [Закупки — состояния](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-states)
+- **Макет:** [Согласование заказа — телефон владельца](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-03-approve-phone) · [Заказ поставщику — частично получен](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-03-order-detail) · [Заказ на согласовании — решение владельца](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-03-order-pending) · [Заказ поставщику — черновик, получен, закрыт, отменён, отклонён](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-03-order-statuses) · [Закупки — состояния](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-states)
 - **Цель:** ведение заказа до получения и оплаты.
 - **Кто:** как PUR‑01 · `purchasing.view`; утвердить/закрыть/отменить — `purchasing.order.approve`.
 - **Данные:** статус, суммы (заказано / получено / оплачено), строки с полученным количеством, связанные приходы и оплаты.
@@ -3235,7 +3235,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-PUR-04 · Приёмка товара по заказу
 `dialog` · **P0** · [ЧАСТИЧНО] `showReceiveDialog` (`orders_tab.dart:952`)
-- **Макет:** [Приёмка — подтверждение «больше заказанного»](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-04-receive-confirm) · [Приёмка на телефоне — ввод IMEI](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-04-receive-phone-imei) · [Приёмка на телефоне](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-04-receive-phone) · [Приёмка по заказу — планшет, офлайн](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-04-receive-tablet) · [Приёмка товара по заказу — доп. расходы](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-04-receive)
+- **Макет:** [Приёмка — подтверждение «больше заказанного»](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-04-receive-confirm) · [Приёмка на телефоне — ввод IMEI](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-04-receive-phone-imei) · [Приёмка на телефоне](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-04-receive-phone) · [Приёмка по заказу — планшет, офлайн](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-04-receive-tablet) · [Приёмка товара по заказу — доп. расходы](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-04-receive)
 - **Цель:** создать приход из заказа.
 - **Кто:** КЛ, УФ, АД, ВЛ · `stock.receive`.
 - **Данные:** накладная поставщика, склад (из заказа), строки: заказано, получено (ввод), закупочная цена; «Всё как в заказе» / «Обнулить всё»; серийные (CAT‑12); блок «Доп. расходы» (P1) — как в STK‑05 (вид, сумма, валюта, НДС, расчёт `same_supplier` / `other_supplier` / `paid_now`, № счёта перевозчика, метод распределения, предпросмотр новой себестоимости единицы).
@@ -3246,7 +3246,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-PUR-05 · Автозаказ
 `page` · **P0** · [ЧАСТИЧНО] `ReorderTab` (`lib/features/purchasing/reorder_tab.dart:27`)
-- **Макет:** [Автозаказ](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-05-reorder) · [Закупки — состояния](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-states)
+- **Макет:** [Автозаказ](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-05-reorder) · [Закупки — состояния](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-states)
 - **Цель:** предложения к заказу по складу (единый алгоритм с прогнозом — исправление CANON §22 п.13).
 - **Кто:** ВЛ, АД, УФ, КЛ · `purchasing.manage`.
 - **Данные:** склад, горизонт (дней), строки: товар, остаток, в заказах, средние продажи/день, предложено, поставщик (выбор), выбор строк.
@@ -3256,7 +3256,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-PUR-06 · Поставщики
 `page` · **P0** · [ЧАСТИЧНО] `SuppliersTab` (`lib/features/purchasing/suppliers_tab.dart:18`)
-- **Макет:** [Поставщики](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-06-suppliers) · [Закупки — состояния, часть 2](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-states-2) · [Закупки — состояния](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-states)
+- **Макет:** [Поставщики](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-06-suppliers) · [Закупки — состояния, часть 2](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-states-2) · [Закупки — состояния](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-states)
 - **Цель:** список поставщиков.
 - **Кто:** ВЛ, АД, УФ, КЛ, БХ · `purchasing.view` (изменение — `purchasing.manage`; удаление — `purchasing.suppliers.delete`).
 - **Данные:** поиск, «Только с долгом», итог «Мы должны: X»; строки: название, телефон, ИНН, долг, последняя поставка.
@@ -3266,7 +3266,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-PUR-07 · Карточка поставщика
 `page` · **P0** · [ЧАСТИЧНО] деталь поставщика (master‑detail) в `SuppliersTab`
-- **Макет:** [Карточка поставщика](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-07-supplier-card) · [Закупки — состояния, часть 2](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-states-2)
+- **Макет:** [Карточка поставщика](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-07-supplier-card) · [Закупки — состояния, часть 2](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-states-2)
 - **Цель:** реквизиты и отношения с поставщиком.
 - **Кто:** как PUR‑06 · `purchasing.view` (долг и сверка — `purchasing.ledger.view`).
 - **Данные:** реквизиты (ИНН, адрес, контакт), долг (KPI), вкладки «Взаиморасчёты» (PUR‑09), «Заказы», «Приходы», «Оплаты», «Возвраты», «Прайс поставщика» (P2).
@@ -3276,7 +3276,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-PUR-08 · Поставщик: создание и редактирование
 `dialog` · **P0** · [ЕСТЬ] `showSupplierForm` (`lib/features/purchasing/supplier_dialogs.dart:15`)
-- **Макет:** [Новый поставщик — юрлицо и банк, дубль ИНН](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-08-supplier-form)
+- **Макет:** [Новый поставщик — юрлицо и банк, дубль ИНН](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-08-supplier-form)
 - **Цель:** реквизиты поставщика.
 - **Кто:** ВЛ, АД, УФ, КЛ · `purchasing.manage`.
 - **Данные:** название*, телефон, контактное лицо, ИНН, адрес, примечание; + валюта расчётов (P1), юрлицо‑покупатель (P1).
@@ -3287,7 +3287,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-PUR-09 · Взаиморасчёты с поставщиком и акт сверки
 `page` · **P0** · [ЕСТЬ] `SupplierLedgerView` (`lib/features/purchasing/supplier_ledger.dart:287`)
-- **Макет:** [Акт сверки с поставщиком](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-09-act) · [Взаиморасчёты с поставщиком](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-09-ledger) · [Закупки — состояния](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-states)
+- **Макет:** [Акт сверки с поставщиком](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-09-act) · [Взаиморасчёты с поставщиком](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-09-ledger) · [Закупки — состояния](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-states)
 - **Цель:** история расчётов (приходы, оплаты, возвраты, корректировки) с нарастающим сальдо.
 - **Кто:** ВЛ, АД, УФ, БХ · `purchasing.ledger.view`.
 - **Данные:** период, строки: дата, документ, начислено, оплачено, сальдо; итоги.
@@ -3297,7 +3297,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-PUR-10 · Оплата поставщику
 `dialog` · **P0** · [ЧАСТИЧНО] `showSupplierPaymentDialog` (`supplier_dialogs.dart:139`) — наличные/карта/перевод, наличные из смены
-- **Макет:** [Оплата поставщику — сверх лимита управляющего](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-10-payment-approval) · [Оплата поставщику](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-10-payment) · [Закупки — состояния, часть 2](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-states-2)
+- **Макет:** [Оплата поставщику — сверх лимита управляющего](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-10-payment-approval) · [Оплата поставщику](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-10-payment) · [Закупки — состояния, часть 2](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-states-2)
 - **Цель:** документ `supplier_payments` со счёта `finance_accounts`.
 - **Кто:** ВЛ, АД, БХ, УФ (≤ Л3) · `purchasing.payment` (`max_amount`; наличными из смены — дополнительно `cash.in_out`); отмена оплаты — `purchasing.payment.cancel`.
 - **Данные:** поставщик, долг, сумма (подсказка по заказу), счёт (касса смены / сейф / банк), валюта и курс (P1), назначение, заказ/приход.
@@ -3308,7 +3308,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-PUR-11 · Корректировка долга поставщику
 `dialog` · **P0** · [ЕСТЬ] `showSupplierAdjustDialog` (`supplier_ledger.dart:171`) — сейчас требует `manageSettings`
-- **Макет:** [Корректировка долга — подтверждение PIN](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-11-adjust-pin) · [Корректировка долга поставщику](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-11-adjust)
+- **Макет:** [Корректировка долга — подтверждение PIN](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-11-adjust-pin) · [Корректировка долга поставщику](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-11-adjust)
 - **Цель:** ручная корректировка сальдо с причиной.
 - **Кто:** ВЛ, АД, БХ · `purchasing.ledger.adjust`.
 - **Данные:** текущий долг, сумма ±, причина.
@@ -3318,7 +3318,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-PUR-12 · Возвраты поставщикам
 `page` · **P0** · [НОВОЕ] (сейчас только сторно прихода — R4 §3.4; P0 — по COMPLETE_MODULE_MAP §9 №1, см. 0.7)
-- **Макет:** [Возвраты поставщикам](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-12-returns) · [Закупки — состояния](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-states)
+- **Макет:** [Возвраты поставщикам](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-12-returns) · [Закупки — состояния](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-states)
 - **Цель:** журнал `supplier_returns`.
 - **Кто:** ВЛ, АД, УФ, КЛ · `purchasing.return`.
 - **Данные:** №, дата, поставщик, склад, сумма по себестоимости прихода, статус, основание (приход).
@@ -3328,7 +3328,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-PUR-13 · Документ возврата поставщику
 `page` · **P0** · [НОВОЕ]
-- **Макет:** [Возврат поставщику — черновик с ошибкой](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-13-return-doc) · [Возврат поставщику — проведён, сторно](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-13-return-posted)
+- **Макет:** [Возврат поставщику — черновик с ошибкой](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-13-return-doc) · [Возврат поставщику — проведён, сторно](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-13-return-posted)
 - **Цель:** вернуть товар поставщику: уменьшает остаток и долг перед поставщиком (CANON §7).
 - **Кто:** КЛ, УФ, АД, ВЛ · `purchasing.return` (закупочные цены — с `catalog.cost.view`).
 - **Данные:** поставщик, склад, приход‑основание (строки с себестоимостью прихода), количество, причина (брак/пересорт/истёк срок), серийные/маркировка, получить деньги (счёт) или уменьшить долг.
@@ -3339,7 +3339,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-PUR-14 · Контроль закупочных цен
 `page` · **P0** · [ЕСТЬ] `PriceControlTab` (`lib/features/purchasing/price_tab.dart:14`)
-- **Макет:** [Контроль закупочных цен](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-14-price-control) · [Закупки — состояния, часть 2](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-states-2)
+- **Макет:** [Контроль закупочных цен](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-14-price-control) · [Закупки — состояния, часть 2](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-states-2)
 - **Цель:** история закупочных цен и скачки > 10 % (`PricePoint.isSpike`).
 - **Кто:** ВЛ, АД, УФ, КЛ, БХ · `purchasing.view` + `catalog.cost.view`.
 - **Данные:** период 30/90/180/365 дней, «только рост», товар, цены по приходам, изменение %.
@@ -3349,7 +3349,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-PUR-15 · Прайс поставщика
 `page` · **P2** · [НОВОЕ]
-- **Макет (паттерн):** [Карточка поставщика](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pur-PUR-07-supplier-card)
+- **Макет (паттерн):** [Карточка поставщика](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pur-PUR-07-supplier-card)
 - **Цель:** ассортимент поставщика: его артикулы, цены, кратность, срок поставки.
 - **Кто:** ВЛ, АД, УФ, КЛ · `purchasing.manage`.
 - **Данные:** вариант, артикул поставщика, цена, валюта, мин. партия, кратность.
@@ -3361,7 +3361,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CRM-01 · Клиенты
 `page` · **P0** · [ЧАСТИЧНО] `CustomersScreen` (`lib/features/customers/customers_screen.dart:18`), `/customers` — все клиенты в памяти
-- **Макет:** [CRM-01 · Клиенты — пока пусто](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-01-customers-empty) · [CRM-01 · Клиенты — персональные данные скрыты](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-01-customers-masked) · [CRM-01 · Клиенты — ничего не найдено, RFM-сегменты](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-01-customers-nofound) · [CRM-01 · Клиенты — телефон](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-01-customers-phone) · [CRM-01 · Клиенты](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-01-customers)
+- **Макет:** [CRM-01 · Клиенты — пока пусто](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-01-customers-empty) · [CRM-01 · Клиенты — персональные данные скрыты](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-01-customers-masked) · [CRM-01 · Клиенты — ничего не найдено, RFM-сегменты](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-01-customers-nofound) · [CRM-01 · Клиенты — телефон](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-01-customers-phone) · [CRM-01 · Клиенты](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-01-customers)
 - **Цель:** база клиентов организации с сегментами.
 - **Кто:** ВЛ, АД, УФ, СК, КС, ПК, БХ · `customers.view` (телефон/e‑mail без маски — `customers.pii.view`: ВЛ, АД, УФ, СК, БХ).
 - **Данные:** KPI (клиентов, дебиторка с просрочкой, обязательства по бонусам); поиск (имя, телефон, карта, e‑mail, ИНН); сегменты с числами (Все, Должники, Просрочка, VIP — топ‑10 % по `total_spent`, Спящие > 60 дней, Дни рождения ≤ 7 дней — как сейчас, Стоп‑лист), **группы клиентов** с числами (ручные и динамические, CRM‑19; P1) в том же левом фильтре, теги, филиал последней покупки; сортировка; строки: имя, телефон · карта · скидка, покупки · визиты · последний визит, долг, «Просрочено», бонусы, уровень.
@@ -3371,7 +3371,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CRM-02 · Карточка клиента
 `page` · **P0** · [ЧАСТИЧНО] `CustomerDetailView` / `CustomerDetailPage` (`lib/features/customers/customer_detail.dart:33`, `:20`)
-- **Макет:** [CRM-02 · Карточка клиента — телефон, данные скрыты](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-02-customer-card-phone) · [CRM-02 · Карточка клиента](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-02-customer-card) · [CRM-02 · Удаление клиента — нельзя, есть расчёты](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-02-customer-delete-blocked) · [CRM-02 · Удаление клиента — подтверждение](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-02-customer-delete) · [CRM-02 · Клиент в стоп‑листе — чип с причиной и меню «Ещё»](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-02-customer-stoplist) · [CRM-02 · В стоп‑лист — нужна причина](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-02-stoplist-dialog)
+- **Макет:** [CRM-02 · Карточка клиента — телефон, данные скрыты](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-02-customer-card-phone) · [CRM-02 · Карточка клиента](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-02-customer-card) · [CRM-02 · Удаление клиента — нельзя, есть расчёты](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-02-customer-delete-blocked) · [CRM-02 · Удаление клиента — подтверждение](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-02-customer-delete) · [CRM-02 · Клиент в стоп‑листе — чип с причиной и меню «Ещё»](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-02-customer-stoplist) · [CRM-02 · В стоп‑лист — нужна причина](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-02-stoplist-dialog)
 - **Цель:** 360° клиента.
 - **Кто:** как CRM‑01 · `customers.view` (ПДн без маски — `customers.pii.view`; удаление/анонимизация — `customers.delete`: ВЛ, АД, УФ).
 - **Данные:** шапка: имя, телефон/e‑mail/карта (копируются), день рождения, скидка, уровень, теги, чипы групп (CRM‑19), чип «Стоп‑лист» (с причиной во всплывающей подсказке), заметка, юрлицо (ИНН — для ЭСФ, P2); 6 KPI (потрачено, визитов, средний чек, последний визит, долг: просрочка / кредит по `credit_mode` — «Без кредита» (`none`), «Лимит {limit}» (`limited`), «Без ограничения» (`unlimited`), «Стоп‑лист», бонусы и аванс); вкладки CRM‑03…06, «Заказы» (P1), «Рассрочки» (P1), «Гарантия» (SRV).
@@ -3381,7 +3381,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CRM-03 · История покупок клиента
 `widget` · **P0** · [ЕСТЬ] вкладка «Покупки» в `CustomerDetailView` (последние 300 чеков, раскрытие позиций)
-- **Макет:** [CRM-03 · Клиент — покупок нет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-03-purchases-empty) · [CRM-03 · Клиент — история покупок](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-03-purchases)
+- **Макет:** [CRM-03 · Клиент — покупок нет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-03-purchases-empty) · [CRM-03 · Клиент — история покупок](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-03-purchases)
 - **Цель:** что и где покупал клиент.
 - **Кто:** как CRM‑01 · `customers.view`.
 - **Данные:** чеки (дата, филиал, сумма, начислено бонусов, статус), позиции; «Любимые товары» (топ‑5 по количеству).
@@ -3391,8 +3391,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CRM-04 · Баланс и журнал взаиморасчётов клиента
 `widget` · **P0** · [ЕСТЬ] вкладка «Журнал» (`customer_ledger`, последние 500 строк)
-- **Макет:** [CRM-04 · Клиент — журнал взаиморасчётов](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-04-ledger) · [CRM-04 · Сторно приёма аванса — аванс уже использован](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-04-payment-reverse) · [CRM-04 · Журнал — меню платежа: отменить или сторно](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-04-row-menu) · [CRM-08 · Отмена платежа — в кассе не хватает наличных](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-08-payment-cancel)
-- **Макет (паттерн):** empty → [CRM-03 · Клиент — покупок нет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-03-purchases-empty)
+- **Макет:** [CRM-04 · Клиент — журнал взаиморасчётов](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-04-ledger) · [CRM-04 · Сторно приёма аванса — аванс уже использован](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-04-payment-reverse) · [CRM-04 · Журнал — меню платежа: отменить или сторно](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-04-row-menu) · [CRM-08 · Отмена платежа — в кассе не хватает наличных](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-08-payment-cancel)
+- **Макет (паттерн):** empty → [CRM-03 · Клиент — покупок нет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-03-purchases-empty)
 - **Цель:** все начисления и оплаты с нарастающим балансом.
 - **Кто:** ВЛ, АД, УФ, СК, БХ · `debts.view`.
 - **Данные:** вид (`debt_sale`, `debt_payment`, `debt_adjust`, `bonus_earn`, `bonus_spend`, `bonus_adjust`, рассрочка), дата, способ, срок, ±сумма, баланс после, «срок прошёл»; предоплаты (аванс) отдельной строкой.
@@ -3402,7 +3402,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CRM-05 · Долги клиента
 `widget` · **P0** · [ЧАСТИЧНО] просрочка считается FIFO `computeOverdue` (`lib/features/customers/customer_logic.dart:102`), отдельного списка нет
-- **Макет:** [CRM-05 · Клиент — долгов нет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-05-debts-empty) · [CRM-05 · Клиент — долги](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-05-debts)
+- **Макет:** [CRM-05 · Клиент — долгов нет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-05-debts-empty) · [CRM-05 · Клиент — долги](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-05-debts)
 - **Цель:** открытые долги по чекам со сроками.
 - **Кто:** ВЛ, АД, УФ, СК, БХ · `debts.view`.
 - **Данные:** чек, дата, сумма в долг, оплачено, остаток, срок, дней просрочки; итог и старение (0–30/31–60/61–90/90+).
@@ -3412,7 +3412,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CRM-06 · Бонусы и уровень клиента
 `widget` · **P0** · [ЧАСТИЧНО] KPI бонусов в `CustomerDetailView` + `showBonusAdjustDialog`
-- **Макет:** [CRM-06 · Клиент — бонусы не в тарифе «Старт»](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-06-bonuses-limit) · [CRM-06 · Клиент — бонусы и уровень](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-06-bonuses)
+- **Макет:** [CRM-06 · Клиент — бонусы не в тарифе «Старт»](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-06-bonuses-limit) · [CRM-06 · Клиент — бонусы и уровень](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-06-bonuses)
 - **Цель:** бонусный счёт и уровень лояльности.
 - **Кто:** как CRM‑01 · `customers.view` (корректировка — `loyalty.bonus.adjust`).
 - **Данные:** баланс, доступно к списанию, сгорает (дата, сумма — P1), уровень и до следующего (P1), история начислений/списаний.
@@ -3422,7 +3422,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CRM-07 · Клиент: создание и редактирование
 `dialog` · **P0** · [ЧАСТИЧНО] `CustomerEditor` (`lib/features/customers/customer_editor.dart:22`)
-- **Макет:** [CRM-07 · Изменить клиента — кредит и группы сверх прав](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-07-customer-edit-credit) · [CRM-07 · Новый клиент — дубль телефона](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-07-customer-edit)
+- **Макет:** [CRM-07 · Изменить клиента — кредит и группы сверх прав](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-07-customer-edit-credit) · [CRM-07 · Новый клиент — дубль телефона](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-07-customer-edit)
 - **Цель:** данные клиента.
 - **Кто:** ВЛ, АД, УФ, СК, КС · `customers.edit` (создание — `customers.create`, есть и у ПК; скидка — `customers.discount.edit`: ВЛ, АД, УФ; кредитные условия — `debts.manage`: ВЛ, АД, УФ, БХ).
 - **Данные:** имя*, телефон (нормализация, проверка дубля по последним 9 цифрам), e‑mail, номер карты (+ генерация EAN‑13 по политике префиксов 28–29), день рождения, персональная скидка %, **блок «Кредит»** (исправление CANON §22.5, BUSINESS_LOGIC M12, DATABASE_SCHEMA `customers.credit_mode`): режим — «Нет» (`none`) / «С лимитом» (`limited`) / «Без ограничения» (`unlimited`), лимит (только для `limited`, обязателен и > 0), срок долга по умолчанию, дней (P1); **«Группы»** — множественный выбор ручных групп (CRM‑19, P1), тип (физлицо/юрлицо + ИНН, P2), теги, заметка, согласие на рассылки (P1).
@@ -3433,7 +3433,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CRM-08 · Принять оплату долга
 `dialog` · **P0** · [ЧАСТИЧНО] `showPayDebtDialog` (`lib/features/customers/customer_dialogs.dart:44`)
-- **Макет:** [CRM-08 · Приём аванса — режим «Аванс»](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-08-advance) · [CRM-08 · Оплата долга — смена закрыта, сумма больше долга](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-08-debt-payment-errors) · [CRM-08 · Касса — оплата долга](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-08-debt-payment-pos) · [CRM-08 · Оплата долга принята — квитанция 80 мм](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-08-debt-payment-success) · [CRM-08 · Принять оплату долга](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-08-debt-payment) · [CRM-08 · Отмена платежа — в кассе не хватает наличных](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-08-payment-cancel)
+- **Макет:** [CRM-08 · Приём аванса — режим «Аванс»](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-08-advance) · [CRM-08 · Оплата долга — смена закрыта, сумма больше долга](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-08-debt-payment-errors) · [CRM-08 · Касса — оплата долга](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-08-debt-payment-pos) · [CRM-08 · Оплата долга принята — квитанция 80 мм](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-08-debt-payment-success) · [CRM-08 · Принять оплату долга](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-08-debt-payment) · [CRM-08 · Отмена платежа — в кассе не хватает наличных](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-08-payment-cancel)
 - **Цель:** погашение долга/платежа рассрочки или приём аванса (предоплаты) клиента.
 - **Кто:** КС, СК, УФ, АД, ВЛ, БХ · `debts.payment.accept` (наличные — только в открытой смене).
 - **Данные:** переключатель **«Долг / Аванс»**; долг, просрочено, аванс клиента, сумма, способ (наличные/карта/перевод/QR), счёт (касса смены), распределение (режим «Долг»): FIFO по чекам или на платёж рассрочки; режим «Аванс» — без распределения, проводится `customer_payments.purpose = 'advance'` (BUSINESS_LOGIC M12); квитанция 80 мм (долг или аванс до/оплачено/после, подпись).
@@ -3444,7 +3444,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CRM-09 · Напоминание о долге
 `dialog` · **P0** · [ЧАСТИЧНО] `showDebtReminderDialog` (`customer_dialogs.dart:392`) — текст копируется в буфер
-- **Макет:** [CRM-09 · Напоминание о долге — офлайн, в очередь](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-09-debt-reminder-offline) · [CRM-09 · Напоминание о долге](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-09-debt-reminder)
+- **Макет:** [CRM-09 · Напоминание о долге — офлайн, в очередь](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-09-debt-reminder-offline) · [CRM-09 · Напоминание о долге](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-09-debt-reminder)
 - **Цель:** напомнить клиенту о долге/платеже.
 - **Кто:** ВЛ, АД, УФ, БХ · `debts.manage` (телефон получателя — с `customers.pii.view`).
 - **Данные:** текст на языке чека (`debtReminderText`), канал: копировать / Telegram (P1) / SMS ([РЕШЕНИЕ ВЛАДЕЛЬЦА]); история напоминаний (P1).
@@ -3454,7 +3454,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CRM-10 · Корректировка бонусов
 `dialog` · **P0** · [ЧАСТИЧНО] `showBonusAdjustDialog` (`customer_dialogs.dart:284`) — причина сейчас может быть пустой, лимита и согласования нет (USER_ROLES №104)
-- **Макет:** [CRM-10 · Корректировка бонусов](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-10-bonus-adjust)
+- **Макет:** [CRM-10 · Корректировка бонусов](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-10-bonus-adjust)
 - **Цель:** ручное начисление/списание бонусов с причиной.
 - **Кто:** ВЛ, АД, УФ (≤ Л1); СК, КС — через согласование · `loyalty.bonus.adjust` (`max_amount`).
 - **Данные:** баланс, ±сумма, причина (≥ 3 символов).
@@ -3465,8 +3465,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CRM-11 · Долги и рассрочки (реестр дебиторки)
 `page` · **P0** · [ЧАСТИЧНО] сегмент «Должники/Просрочка» в `CustomersScreen`
-- **Макет:** [Долги и рассрочки — телефон, выбор и напоминание](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-CRM-11-debts-phone) · [CRM-11 · Долги и рассрочки — планшет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-11-receivables-tablet) · [CRM-11 · Долги и рассрочки](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-11-receivables)
-- **Макет (паттерн):** empty → [LOY-08 · Продажи сертификатов — пока нет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-LOY-08-gift-card-sales-empty)
+- **Макет:** [Долги и рассрочки — телефон, выбор и напоминание](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-CRM-11-debts-phone) · [CRM-11 · Долги и рассрочки — планшет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-11-receivables-tablet) · [CRM-11 · Долги и рассрочки](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-11-receivables)
+- **Макет (паттерн):** empty → [LOY-08 · Продажи сертификатов — пока нет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-LOY-08-gift-card-sales-empty)
 - **Цель:** вся дебиторская задолженность клиентов (CANON §18 «Долги и рассрочки»).
 - **Кто:** ВЛ, АД, УФ, СК, БХ · `debts.view` (рассрочки — `installments.view`).
 - **Данные:** вкладки «Долги» | «Рассрочки» (CRM‑12); итоги: всего, просрочено, старение 0–30/31–60/61–90/90+; строки: клиент, филиал, долг, просрочено, ближайший срок, последний платёж, напоминаний.
@@ -3476,8 +3476,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CRM-12 · Рассрочки
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [CRM-12 · Действующий договор рассрочки — клиент с операциями](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-12-installment-opening) · [CRM-12 · Рассрочки](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-12-installments)
-- **Макет (паттерн):** limit (опция «Рассрочка» → [CRM-06 · Клиент — бонусы не в тарифе «Старт»](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-06-bonuses-limit) + [LOY-05 · Лояльность — нет в тарифе «Старт»](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-LOY-05-loyalty-limit)
+- **Макет:** [CRM-12 · Действующий договор рассрочки — клиент с операциями](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-12-installment-opening) · [CRM-12 · Рассрочки](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-12-installments)
+- **Макет (паттерн):** limit (опция «Рассрочка» → [CRM-06 · Клиент — бонусы не в тарифе «Старт»](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-06-bonuses-limit) + [LOY-05 · Лояльность — нет в тарифе «Старт»](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-LOY-05-loyalty-limit)
 - **Цель:** реестр `installment_plans`.
 - **Кто:** ВЛ, АД, УФ, СК, КС, БХ · `installments.view` (ввод действующего договора — `installments.manage`: ВЛ, АД, БХ).
 - **Данные:** №, клиент, дата, сумма, первый взнос, срок, наценка, оплачено, остаток, следующий платёж, просрочка (вычисляемый признак и колонка «дней просрочки» по графику: есть строка с `due_date < сегодня` и остатком > 0 — **не статус**), статус по жизненному циклу BUSINESS_LOGIC M12 / DATABASE_SCHEMA: `active` «Активна» / `defaulted` «Дефолт» / `paid_off` «Погашена» / `written_off` «Списана» / `cancelled` «Отменена» и `restructured` «Реструктурирована» (после внесения значения в схему — DATABASE_SCHEMA, XDOC‑17); `draft` в кассовом потоке не показывается.
@@ -3487,7 +3487,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CRM-13 · Карточка рассрочки
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [CRM-13 · Рассрочка — меню: пеня, списание, восстановление](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-13-installment-menu) · [CRM-13 · Карточка рассрочки](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-13-installment-plan) · [CRM-13 · Отмена пени по рассрочке](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-13-penalty-waive) · [CRM-13 · Списание рассрочки — договор не в дефолте](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-13-write-off) · [CRM-13 · Рассрочка списана — восстановить](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-13-written-off)
+- **Макет:** [CRM-13 · Рассрочка — меню: пеня, списание, восстановление](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-13-installment-menu) · [CRM-13 · Карточка рассрочки](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-13-installment-plan) · [CRM-13 · Отмена пени по рассрочке](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-13-penalty-waive) · [CRM-13 · Списание рассрочки — договор не в дефолте](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-13-write-off) · [CRM-13 · Рассрочка списана — восстановить](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-13-written-off)
 - **Цель:** график и платежи `installment_schedule`.
 - **Кто:** как CRM‑12 · `installments.view` (реструктуризация, отмена пени — `installments.manage`: ВЛ, АД, БХ; списание и восстановление — `debts.write_off`; приём платежа — `debts.payment.accept`).
 - **Данные:** договор, клиент, товары (резерв/выдано), график: дата, сумма, оплачено, статус (оплачен / ожидается / просрочен), пени (по правилам страны), напоминания.
@@ -3497,8 +3497,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CRM-14 · Платёж по рассрочке
 `dialog` · **P1** · [НОВОЕ]
-- **Макет:** [CRM-14 · Платёж по рассрочке](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-14-installment-payment)
-- **Макет (паттерн):** success → [CRM-08 · Оплата долга принята — квитанция 80 мм](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-08-debt-payment-success)
+- **Макет:** [CRM-14 · Платёж по рассрочке](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-14-installment-payment)
+- **Макет (паттерн):** success → [CRM-08 · Оплата долга принята — квитанция 80 мм](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-08-debt-payment-success)
 - **Цель:** принять платёж по графику.
 - **Кто:** КС, СК, УФ, АД, ВЛ, БХ · `debts.payment.accept`.
 - **Данные:** ближайший платёж, просрочено, сумма, способ, счёт, распределение по платежам.
@@ -3509,7 +3509,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CRM-15 · Рассылки
 `page` · **P0** · [ЧАСТИЧНО] `MailingTab` (`lib/features/marketing/mailing_tab.dart:38`) — копирование телефонов/сообщений, без отправки; нужны гейт ПДн (`customers.pii.view`), аудит `customer.pii_export` и фильтр согласия
-- **Макет:** [CRM-15 · Рассылка — в сегменте никого](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-15-mailing-empty) · [CRM-15 · Рассылка — нет в тарифе «Старт»](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-15-mailing-limit) · [CRM-15 · Рассылка по сегменту](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-15-mailing)
+- **Макет:** [CRM-15 · Рассылка — в сегменте никого](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-15-mailing-empty) · [CRM-15 · Рассылка — нет в тарифе «Старт»](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-15-mailing-limit) · [CRM-15 · Рассылка по сегменту](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-15-mailing)
 - **Цель:** сообщение сегменту клиентов.
 - **Кто:** ВЛ, АД, УФ · `customers.mailing` (требует `customers.pii.view`).
 - **Данные:** сегмент (дни рождения, спящие, должники, просрочка, VIP) с числом, шаблон с подстановками `{name} {fullname} {store} {debt} {bonus} {discount}`, получатели (исключение; без телефона — недоступны), согласие на рассылки (P1).
@@ -3520,7 +3520,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CRM-16 · Объединение дублей клиентов
 `dialog` · **P2** · [НОВОЕ]
-- **Макет:** [CRM-16 · Объединение дублей](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-16-merge-duplicates)
+- **Макет:** [CRM-16 · Объединение дублей](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-16-merge-duplicates)
 - **Цель:** слить двух клиентов (журналы, бонусы, долги переносятся).
 - **Кто:** ВЛ, АД, УФ · `customers.merge`.
 - **Данные:** две карточки рядом, выбор значений полей, итог балансов.
@@ -3531,7 +3531,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CRM-17 · Корректировка долга клиента
 `dialog` · **P1** · [НОВОЕ] (ручной корректировки нет; `debt_adjust` пишут только возврат/аннулирование)
-- **Макет:** [CRM-17 · Корректировка долга — на согласование](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-17-debt-adjust)
+- **Макет:** [CRM-17 · Корректировка долга — на согласование](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-17-debt-adjust)
 - **Цель:** исправить долг (ошибка, прощение, безнадёжный долг) документом с причиной.
 - **Кто:** ВЛ, АД, БХ · `debts.adjust` (списание безнадёжного долга — `debts.write_off`, `max_amount`).
 - **Данные:** текущие долг и аванс; **счёт** — «Долг» (`debt`) / «Аванс» (`advance`); **вид** — «Корректировка» (`adjust`, сумма ±, отнесение в P&L: долг − → «Списание дебиторки», + → прочие доходы) / «Перенос» (`reclass`, BUSINESS_LOGIC OP‑M12‑06, ПР‑BL4‑22: «Перенести переплату в аванс» — долг +x, аванс +x, или «Зачесть аванс в долг» — долг −x, аванс −x; **без** P&L); причина 3..500 (справочник SET‑48 + текст).
@@ -3542,7 +3542,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CRM-18 · Возврат аванса клиенту
 `dialog` · **P1** · [НОВОЕ] (BUSINESS_LOGIC M12 `purpose = 'advance_refund'`; сейчас аванс вернуть нельзя — макет CRM‑08 обещает «по заявлению клиента»)
-- **Макет:** [CRM-18 · Возврат аванса — больше остатка, мало наличных](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-18-advance-refund-errors) · [CRM-18 · Аванс возвращён — квитанция 80 мм](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-18-advance-refund-success) · [CRM-18 · Возврат аванса клиенту](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-18-advance-refund)
+- **Макет:** [CRM-18 · Возврат аванса — больше остатка, мало наличных](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-18-advance-refund-errors) · [CRM-18 · Аванс возвращён — квитанция 80 мм](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-18-advance-refund-success) · [CRM-18 · Возврат аванса клиенту](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-18-advance-refund)
 - **Цель:** вернуть клиенту неиспользованную предоплату по его заявлению.
 - **Кто:** ВЛ, АД, УФ (≤ Л2); СК, КС — через согласование (POS‑13) · `debts.advance.refund` (USER_ROLES №189, `max_amount`; наличными — дополнительно `cash.in_out` в филиале смены).
 - **Данные:** остаток аванса клиента, сумма*, способ (наличные / перевод / карта) и счёт (касса открытой смены, сейф, банк), «В кассе сейчас» для наличных, причина*, основание (заявление клиента — номер/фото, P2); квитанция 80 мм с подписью клиента.
@@ -3553,7 +3553,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-CRM-19 · Группы клиентов
 `page` · **P1** · [НОВОЕ] (BUSINESS_LOGIC OP‑M10‑06, COMPLETE_MODULE_MAP §9 №48; сейчас групп нет — только сегменты и теги; прайс‑листы CAT‑15 уже назначаются группам «Оптовики», «VIP», «Сотрудники»)
-- **Макет:** [CRM-19 · Динамическая группа — правило отбора](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-19-group-editor-dynamic) · [CRM-19 · Группа — скидка и прайс‑лист сверх прав](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-19-group-editor-errors) · [CRM-19 · Ручная группа — редактор](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-19-group-editor) · [CRM-19 · Группы клиентов — групп нет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-19-groups-empty) · [CRM-19 · Группы клиентов](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-19-groups)
+- **Макет:** [CRM-19 · Динамическая группа — правило отбора](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-19-group-editor-dynamic) · [CRM-19 · Группа — скидка и прайс‑лист сверх прав](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-19-group-editor-errors) · [CRM-19 · Ручная группа — редактор](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-19-group-editor) · [CRM-19 · Группы клиентов — групп нет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-19-groups-empty) · [CRM-19 · Группы клиентов](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-19-groups)
 - **Цель:** ручные и динамические группы клиентов со скидкой и прайс‑листом.
 - **Кто:** ВЛ, АД, УФ · `customers.edit` (группа без льгот); скидка группы — `promotions.manage` (область «Организация» — для всех филиалов); прайс‑лист группы — `catalog.price_lists.manage`.
 - **Данные:** список: название, вид (ручная / динамическая), скидка `discount_percent`, прайс‑лист `price_list_id`, участников N, обновлено; редактор (диалог): название*, вид, для динамической — конструктор правила `rule_json` (потрачено за период, визиты, последний визит, филиал, тег), скидка %, прайс‑лист, участники (для ручной — добавить/исключить; массово из сегмента CRM‑01).
@@ -3566,7 +3566,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-LOY-01 · Акции
 `page` · **P0** · [ЕСТЬ] `PromotionsTab` (`lib/features/marketing/promotions_tab.dart:21`), `/marketing`
-- **Макет:** [LOY-01 · Акции — пока нет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-LOY-01-promotions-empty) · [LOY-01 · Акции — ничего не найдено](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-LOY-01-promotions-nofound) · [LOY-01 · Акции](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-LOY-01-promotions)
+- **Макет:** [LOY-01 · Акции — пока нет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-LOY-01-promotions-empty) · [LOY-01 · Акции — ничего не найдено](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-LOY-01-promotions-nofound) · [LOY-01 · Акции](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-LOY-01-promotions)
 - **Цель:** список акций движка D‑008.
 - **Кто:** ВЛ, АД, УФ (акции филиала); СК, КС, ПК, БХ — просмотр · `promotions.view` (изменение — `promotions.manage`).
 - **Данные:** поиск, статусы с числами (все / активные / запланированные / завершённые / выключенные), карточка: тип, название, статус, описание («−10 % на чек от 100 000»), период, филиалы (новое), переключатель.
@@ -3576,7 +3576,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-LOY-02 · Редактор акции
 `dialog` · **P0** · [ЧАСТИЧНО] `PromotionEditor` (`lib/features/marketing/promotion_editor.dart:22`)
-- **Макет:** [LOY-02 · Редактор акции](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-LOY-02-promotion-editor)
+- **Макет:** [LOY-02 · Редактор акции](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-LOY-02-promotion-editor)
 - **Цель:** условия акции.
 - **Кто:** ВЛ, АД, УФ (акции филиала) · `promotions.manage`.
 - **Данные:** название, тип (`percent_order`, `amount_order`, `percent_category`, `percent_product`, `buy_x_get_y`, `promo_code`) + справка, поля типа, период; **новое (P1):** дни недели и часы, филиалы, сегменты клиентов/уровни, лимит использований, совместимость (стек/лучшая), «самый дешёвый бесплатно».
@@ -3587,7 +3587,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-LOY-03 · Симулятор акций
 `dialog` · **P0** · [ЕСТЬ] `PromoSimulator` (`lib/features/marketing/promo_simulator.dart:40`)
-- **Макет:** [LOY-03 · Симулятор акций](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-LOY-03-promo-simulator)
+- **Макет:** [LOY-03 · Симулятор акций](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-LOY-03-promo-simulator)
 - **Цель:** проверить, как акции сработают на чеке (реальный `PricingEngine`).
 - **Кто:** ВЛ, АД, УФ · `promotions.manage`.
 - **Данные:** товары и количество, скидка клиента, промокод, филиал (новое); результат по строкам и итог, применённые акции.
@@ -3597,8 +3597,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-LOY-04 · Промокоды и купоны
 `page` · **P2** · [НОВОЕ] (сейчас один код в акции типа `promo_code`)
-- **Макет:** [LOY-04 · Промокоды и пачки кодов](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-LOY-04-promo-codes)
-- **Макет (паттерн):** empty → [LOY-01 · Акции — пока нет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-LOY-01-promotions-empty)
+- **Макет:** [LOY-04 · Промокоды и пачки кодов](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-LOY-04-promo-codes)
+- **Макет (паттерн):** empty → [LOY-01 · Акции — пока нет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-LOY-01-promotions-empty)
 - **Цель:** пачки уникальных одноразовых кодов с лимитами.
 - **Кто:** ВЛ, АД, УФ · `promotions.manage`.
 - **Данные:** акция, кодов N, использовано, лимит на клиента, срок; список кодов (статус, чек).
@@ -3608,7 +3608,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-LOY-05 · Программа лояльности
 `page` · **P0** · [ЧАСТИЧНО] `LoyaltyTab` (только чтение) + `LoyaltySection` в Настройках (`lib/features/settings/sections/loyalty_section.dart:13`)
-- **Макет:** [LOY-05 · Лояльность — нет в тарифе «Старт»](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-LOY-05-loyalty-limit) · [LOY-05 · Программа лояльности](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-LOY-05-loyalty-program)
+- **Макет:** [LOY-05 · Лояльность — нет в тарифе «Старт»](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-LOY-05-loyalty-limit) · [LOY-05 · Программа лояльности](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-LOY-05-loyalty-program)
 - **Цель:** правила и статистика программы на одном экране.
 - **Кто:** ВЛ, АД · `loyalty.settings.manage`.
 - **Данные:** включена, % начисления, макс. % списания, «1 бонус = 1 сум»; **новое (P1):** уровни (LOY‑06), сгорание бонусов (срок), бонус ко дню рождения, исключённые категории, начисление на часть, оплаченную долгом/сертификатом (вкл./выкл.); статистика 30 дней: обязательства, держатели, начислено, списано, скорректировано.
@@ -3619,7 +3619,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-LOY-06 · Уровни лояльности
 `dialog` · **P1** · [НОВОЕ]
-- **Макет:** [LOY-06 · Уровни лояльности](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-LOY-06-loyalty-tiers)
+- **Макет:** [LOY-06 · Уровни лояльности](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-LOY-06-loyalty-tiers)
 - **Цель:** уровни (например, «Серебро/Золото»): порог суммы покупок, % начисления, скидка.
 - **Кто:** ВЛ, АД · `loyalty.settings.manage`.
 - **Данные:** уровни: название, порог, период оценки, % начисления, скидка, клиентов на уровне.
@@ -3630,7 +3630,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-LOY-07 · Сертификаты
 `page` · **P0** · [ЕСТЬ] `GiftCardsTab` (`lib/features/marketing/gift_cards_tab.dart:28`)
-- **Макет:** [LOY-07 · Действующий сертификат — код уже есть](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-LOY-07-gift-card-opening) · [LOY-07 · Сертификаты — пока нет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-LOY-07-gift-cards-empty) · [LOY-07 · Сертификаты](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-LOY-07-gift-cards)
+- **Макет:** [LOY-07 · Действующий сертификат — код уже есть](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-LOY-07-gift-card-opening) · [LOY-07 · Сертификаты — пока нет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-LOY-07-gift-cards-empty) · [LOY-07 · Сертификаты](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-LOY-07-gift-cards)
 - **Цель:** выпущенные сертификаты (D‑023).
 - **Кто:** ВЛ, АД, УФ, СК, КС, БХ · `gift_cards.view` (блокировка — `gift_cards.block`; продажа — `gift_cards.sell` на кассе).
 - **Данные:** активных N, непогашенный остаток (обязательство); поиск (код, клиент); статусы (активен / использован / истёк / заблокирован); строка: код, баланс, «из номинала», выдан/срок/клиент.
@@ -3641,7 +3641,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-LOY-08 · Продажи сертификатов
 `page` · **P0** · [ЕСТЬ] `GiftSalesList` (`lib/features/marketing/gift_sales_list.dart:43`)
-- **Макет:** [LOY-08 · Продажи сертификатов — пока нет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-LOY-08-gift-card-sales-empty) · [LOY-08 · Продажи сертификатов](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-LOY-08-gift-card-sales)
+- **Макет:** [LOY-08 · Продажи сертификатов — пока нет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-LOY-08-gift-card-sales-empty) · [LOY-08 · Продажи сертификатов](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-LOY-08-gift-card-sales)
 - **Цель:** журнал документов «Продажа сертификата №N».
 - **Кто:** ВЛ, АД, УФ, БХ · `gift_cards.view`.
 - **Данные:** период, статусы, итог; строки открывают карточку.
@@ -3651,7 +3651,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-LOY-09 · Карточка сертификата
 `dialog` · **P0** · [ЧАСТИЧНО] `GiftCardDetail` (`lib/features/marketing/gift_card_detail.dart:34`) — нет журнала операций и срока в журнале (CANON §22 п.8)
-- **Макет:** [LOY-09 · Корректировка остатка сертификата — уход в минус](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-LOY-09-gift-card-adjust) · [LOY-09 · Карточка сертификата](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-LOY-09-gift-card-detail) · [LOY-09 · Истёкший сертификат — реактивация](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-LOY-09-gift-card-reactivate)
+- **Макет:** [LOY-09 · Корректировка остатка сертификата — уход в минус](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-LOY-09-gift-card-adjust) · [LOY-09 · Карточка сертификата](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-LOY-09-gift-card-detail) · [LOY-09 · Истёкший сертификат — реактивация](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-LOY-09-gift-card-reactivate)
 - **Цель:** состояние и история сертификата.
 - **Кто:** как LOY‑07 · `gift_cards.view`; блокировка — `gift_cards.block`; аннулирование продажи — `gift_cards.void_sale`; корректировка остатка и реактивация — `gift_cards.adjust` (USER_ROLES №190: ВЛ, АД, БХ; `max_amount`, сверх — согласование; step‑up INV‑18).
 - **Данные:** код, статус, баланс, номинал, срок, клиент; **журнал (новое):** продажа, погашения (чеки), возвраты на сертификат, блокировки, истечение (breakage); документ продажи (оплаты, сдача, аннулирование).
@@ -3661,7 +3661,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-LOY-10 · Проверка баланса сертификата
 `dialog` · **P0** · [ЕСТЬ] `showGiftBalanceDialog` (`gift_cards_tab.dart:410`)
-- **Макет:** [LOY-10 · Проверка сертификата — заблокирован](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-LOY-10-gift-balance-check-blocked) · [LOY-10 · Проверка сертификата — не найден](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-LOY-10-gift-balance-check-notfound) · [LOY-10 · Проверка баланса сертификата](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-LOY-10-gift-balance-check)
+- **Макет:** [LOY-10 · Проверка сертификата — заблокирован](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-LOY-10-gift-balance-check-blocked) · [LOY-10 · Проверка сертификата — не найден](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-LOY-10-gift-balance-check-notfound) · [LOY-10 · Проверка баланса сертификата](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-LOY-10-gift-balance-check)
 - **Цель:** узнать баланс по коду.
 - **Кто:** КС, СК, УФ (и все с `gift_cards.view`) · `gift_cards.view`.
 - **Данные:** код (скан), баланс, статус, срок.
@@ -3672,7 +3672,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-LOY-11 · Бесплатный выпуск сертификатов
 `dialog` · **P2** · [НОВОЕ] (сейчас отключён, R3 §3.11; учёт расхода — [РЕШЕНИЕ ВЛАДЕЛЬЦА])
-- **Макет (паттерн):** [LOY-07 · Сертификаты](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-LOY-07-gift-cards) + [CRM-10 · Корректировка бонусов](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-crm-CRM-10-bonus-adjust)
+- **Макет (паттерн):** [LOY-07 · Сертификаты](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-LOY-07-gift-cards) + [CRM-10 · Корректировка бонусов](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-crm-CRM-10-bonus-adjust)
 - **Цель:** выпуск в подарок/компенсацию со статьёй расхода.
 - **Кто:** ВЛ, АД · `gift_cards.issue_free`.
 - **Данные:** номинал, количество, срок, причина, статья расхода.
@@ -3697,7 +3697,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-FIN-01 · Финансы — обзор
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Финансы — обзор, пусто (новая организация)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-01-overview-empty) · [Финансы — не в тарифе «Старт»](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-01-overview-limit) · [Финансы — обзор на телефоне](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-01-overview-phone) · [Финансы — обзор](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-01-overview)
+- **Макет:** [Финансы — обзор, пусто (новая организация)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-01-overview-empty) · [Финансы — не в тарифе «Старт»](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-01-overview-limit) · [Финансы — обзор на телефоне](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-01-overview-phone) · [Финансы — обзор](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-01-overview)
 - **Цель:** деньги и результат организации.
 - **Кто:** ВЛ, АД, БХ, УФ (свои филиалы) · `finance.view`.
 - **Данные:** остатки по счетам (типы `cash_register / cash_safe / bank / acquiring_clearing / e_wallet / employee_imprest`) и валютам, приток/отток за период (по статьям), краткий P&L, дебиторка/кредиторка, курсы на сегодня, незакрытые смены с наличными.
@@ -3707,7 +3707,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-FIN-02 · Счета и кассы
 `page` · **P1** · [НОВОЕ] (счёт кассы создаётся миграцией на каждую кассу, CANON §9)
-- **Макет:** [Счета и кассы](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-02-accounts)
+- **Макет:** [Счета и кассы](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-02-accounts)
 - **Цель:** список `finance_accounts`.
 - **Кто:** ВЛ, АД, БХ, УФ (свой филиал) · `finance.view`.
 - **Данные:** название, тип, филиал, валюта, баланс (Σ `money_movements`), последняя операция, связанная касса/смена.
@@ -3717,7 +3717,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-FIN-03 · Карточка счёта (выписка)
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Выписка по счёту Kapitalbank](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-03-account-statement) · [Корректировка счёта — недостача в сейфе](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-03-adjustment-correction) · [Корректировка счёта — начальный остаток](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-03-adjustment-dialog) · [Корректировка счёта кассы — только через смену](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-03-adjustment-register-error)
+- **Макет:** [Выписка по счёту Kapitalbank](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-03-account-statement) · [Корректировка счёта — недостача в сейфе](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-03-adjustment-correction) · [Корректировка счёта — начальный остаток](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-03-adjustment-dialog) · [Корректировка счёта кассы — только через смену](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-03-adjustment-register-error)
 - **Цель:** движения по счёту с остатком.
 - **Кто:** как FIN‑02 · `finance.view`.
 - **Данные:** период, входящий остаток, строки: дата, документ, контрагент, статья, приход, расход, остаток; исходящий остаток.
@@ -3728,7 +3728,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-FIN-04 · Счёт: создание и редактирование
 `dialog` · **P1** · [НОВОЕ]
-- **Макет:** [Новый счёт — диалог](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-04-account-dialog)
+- **Макет:** [Новый счёт — диалог](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-04-account-dialog)
 - **Цель:** параметры счёта.
 - **Кто:** ВЛ, АД, БХ · `finance.accounts.manage`.
 - **Данные:** название*, тип*, валюта*, филиал, банк и реквизиты (для `bank`), сотрудник (для `employee_imprest`), разрешить отрицательный остаток (нет по умолчанию), счёт эквайринга по умолчанию для способа оплаты.
@@ -3739,7 +3739,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-FIN-05 · Операции
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Операции — журнал движений](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-05-operations)
+- **Макет:** [Операции — журнал движений](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-05-operations)
 - **Цель:** журнал всех `money_movements`.
 - **Кто:** ВЛ, АД, БХ, УФ (свои филиалы) · `finance.view`.
 - **Данные:** период, счёт, филиал, статья, контрагент, тип документа; строки: дата, документ (ссылка: чек, возврат, внесение, оплата поставщику, расход…), счёт, ±сумма, валюта, курс, сумма в базовой.
@@ -3749,7 +3749,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-FIN-06 · Переводы
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Переводы — журнал, меню сторно](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-06-transfers)
+- **Макет:** [Переводы — журнал, меню сторно](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-06-transfers)
 - **Цель:** журнал `cash_transfers` (между счетами, инкассация касса → сейф → банк, обмен валюты).
 - **Кто:** ВЛ, АД, БХ, УФ (свои филиалы) · `finance.view`.
 - **Данные:** №, дата, со счёта → на счёт, сумма, валюты и курс, статус (`posted / in_transit` для инкассации до подтверждения банком [УТОЧНИТЬ]).
@@ -3759,7 +3759,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-FIN-07 · Перевод, инкассация, обмен валюты
 `dialog` · **P1** · [НОВОЕ]
-- **Макет:** [Новый перевод — обмен валюты](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-07-fx-exchange-dialog) · [Новый перевод — инкассация](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-07-transfer-dialog) · [Новый перевод — не хватает денег](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-07-transfer-error)
+- **Макет:** [Новый перевод — обмен валюты](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-07-fx-exchange-dialog) · [Новый перевод — инкассация](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-07-transfer-dialog) · [Новый перевод — не хватает денег](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-07-transfer-error)
 - **Цель:** документ перевода.
 - **Кто:** ВЛ, АД, БХ, УФ (≤ Л2) · `finance.manage` (`max_transfer_amount`).
 - **Данные:** вид (перевод / инкассация / обмен), со счёта (остаток), на счёт, сумма списания, сумма зачисления (для обмена — курс, расчёт), дата, комментарий, комиссия (статья).
@@ -3770,7 +3770,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-FIN-08 · Доходы и расходы
 `page` · **P1** · [ЧАСТИЧНО] сейчас расходы только как движения смены (`cash_movements.kind = expense`, категории строками)
-- **Макет:** [Доходы и расходы — журнал](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-08-income-expense) · [Повторяющиеся расходы — шаблоны](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-08-recurring)
+- **Макет:** [Доходы и расходы — журнал](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-08-income-expense) · [Повторяющиеся расходы — шаблоны](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-08-recurring)
 - **Цель:** журнал `expenses` и `incomes`.
 - **Кто:** ВЛ, АД, БХ, УФ (свои филиалы) · `finance.view`.
 - **Данные:** вкладки «Расходы / Доходы»; период, статья, филиал, счёт; строки: №, дата начисления, дата оплаты, статья, филиал, сумма, счёт, контрагент, повторяющийся; итоги по статьям.
@@ -3780,7 +3780,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-FIN-09 · Документ расхода
 `dialog` · **P1** · [НОВОЕ]
-- **Макет:** [Новый расход — закрытый период](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-09-expense-closed-period) · [Новый расход — диалог](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-09-expense-dialog) · [Быстрый расход — вся форма на телефоне](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-FIN-09-expense-phone)
+- **Макет:** [Новый расход — закрытый период](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-09-expense-closed-period) · [Новый расход — диалог](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-09-expense-dialog) · [Быстрый расход — вся форма на телефоне](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-FIN-09-expense-phone)
 - **Цель:** зарегистрировать расход (аренда, коммунальные, зарплата вне ведомости, реклама…).
 - **Кто:** ВЛ, АД, БХ, УФ (≤ Л2) · `finance.manage` (`max_expense_amount`); сторно — `finance.reverse` (ВЛ, АД, БХ).
 - **Данные:** статья* (план счетов), сумма*, валюта, счёт оплаты (или «не оплачен» — кредиторка), дата начисления (период P&L), дата оплаты, филиал (или «распределить»), контрагент, файл чека (P2), повторять ежемесячно.
@@ -3791,7 +3791,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-FIN-10 · Документ дохода
 `dialog` · **P1** · [НОВОЕ]
-- **Макет (паттерн):** [Новый расход — диалог](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-09-expense-dialog)
+- **Макет (паттерн):** [Новый расход — диалог](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-09-expense-dialog)
 - **Цель:** прочий доход (не продажа): аренда, бонус поставщика, возмещение.
 - **Кто:** ВЛ, АД, БХ, УФ (≤ Л2) · `finance.manage`.
 - **Данные:** статья, сумма, счёт, дата, филиал, контрагент.
@@ -3801,7 +3801,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-FIN-11 · Повторяющиеся расходы
 `page` · **P2** · [НОВОЕ]
-- **Макет:** [Повторяющиеся расходы — шаблоны](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-08-recurring)
+- **Макет:** [Повторяющиеся расходы — шаблоны](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-08-recurring)
 - **Цель:** шаблоны регулярных расходов и создание черновиков по расписанию.
 - **Кто:** ВЛ, АД, БХ · `finance.manage`.
 - **Данные:** шаблон, статья, сумма, периодичность, следующая дата, автопроведение (вкл./выкл.).
@@ -3811,7 +3811,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-FIN-12 · План счетов и статьи
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Статьи и план счетов](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-12-chart-of-accounts)
+- **Макет:** [Статьи и план счетов](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-12-chart-of-accounts)
 - **Цель:** `gl_accounts` (управленческий, засеивается шаблоном; статьи расходов — субсчета, CANON §5.7).
 - **Кто:** ВЛ, АД, БХ · `accounting.chart.manage`.
 - **Данные:** дерево счетов: код, название, тип (актив/пассив/доход/расход/капитал), системный (не удаляется), используется.
@@ -3822,7 +3822,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-FIN-13 · Взаиморасчёты: дебиторка и кредиторка
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Взаиморасчёты — старение долгов](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-13-receivables-payables)
+- **Макет:** [Взаиморасчёты — старение долгов](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-13-receivables-payables)
 - **Цель:** сводная задолженность с распределением по срокам (CANON §9).
 - **Кто:** ВЛ, АД, БХ, УФ (свои филиалы) · `debts.view` (дебиторка) / `purchasing.ledger.view` (кредиторка); сотрудники — `staff.advances.manage`.
 - **Данные:** вкладки «Нам должны» (клиенты, рассрочки), «Мы должны» (поставщики), «Сотрудники» (подотчёт, авансы, недостачи); старение 0–30 / 31–60 / 61–90 / 90+; итоги по филиалам.
@@ -3832,7 +3832,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-FIN-14 · Валюты
 `page` · **P0** · [ЧАСТИЧНО] `CurrencySection` (`lib/features/settings/sections/currency_section.dart:14`) — одна валюта, блок после первой продажи
-- **Макет:** [Валюты — только базовая (P0)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-14-currencies-base-only) · [Валюты — выбор базовой до первой продажи (P0)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-14-currencies-base-select) · [Валюты — дополнительные (P1)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-14-currencies)
+- **Макет:** [Валюты — только базовая (P0)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-14-currencies-base-only) · [Валюты — выбор базовой до первой продажи (P0)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-14-currencies-base-select) · [Валюты — дополнительные (P1)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-14-currencies)
 - **Цель:** `currencies`: базовая (не меняется после первой продажи; P0 — как сейчас, без регрессии) и дополнительные (P1).
 - **Кто:** ВЛ, АД, БХ · `finance.rates.manage` (просмотр — `finance.view`).
 - **Данные:** валюта, символ, знаков, базовая, используется в счетах/прайсах, источник курса.
@@ -3843,7 +3843,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-FIN-15 · Курсы валют
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Курсы валют — офлайн, ручной курс](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-15-exchange-rates-offline) · [Курсы валют](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-15-exchange-rates)
+- **Макет:** [Курсы валют — офлайн, ручной курс](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-15-exchange-rates-offline) · [Курсы валют](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-15-exchange-rates)
 - **Цель:** `exchange_rates`: история, ручной ввод, автозагрузка ЦБ (manual / cbu_uz / nbkr_kg / nbk_kz).
 - **Кто:** ВЛ, АД, БХ · `finance.rates.manage`.
 - **Данные:** валюта, дата, курс к базовой, источник, кто ввёл; график.
@@ -3854,7 +3854,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-FIN-16 · Прибыли и убытки (P&L)
 `page` · **P1** · [НОВОЕ] (сейчас расходы не входят в прибыль — CANON §22 п.6)
-- **Макет:** [Прибыли и убытки — статья и проводки](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-16-profit-loss-drilldown) · [Прибыли и убытки](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-16-profit-loss)
+- **Макет:** [Прибыли и убытки — статья и проводки](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-16-profit-loss-drilldown) · [Прибыли и убытки](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-16-profit-loss)
 - **Цель:** управленческий P&L по CANON §9.
 - **Кто:** ВЛ, АД, БХ · `accounting.reports.view`.
 - **Данные:** период, филиал/все, сравнение; строки: выручка (без НДС для плательщика НДС; сертификаты — не выручка), возвраты, скидки, чистая выручка, себестоимость, отклонение себестоимости, валовая прибыль, операционные расходы по статьям (эквайринг, зарплата, аренда, потери склада, недостачи), прочие доходы, курсовые разницы, операционная прибыль, налоги, чистая прибыль; по месяцам в колонках.
@@ -3864,7 +3864,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-FIN-17 · Движение денежных средств (ДДС)
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Движение денежных средств (ДДС)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-17-cash-flow)
+- **Макет:** [Движение денежных средств (ДДС)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-17-cash-flow)
 - **Цель:** приток/отток денег по видам деятельности и статьям.
 - **Кто:** ВЛ, АД, БХ · `accounting.reports.view`.
 - **Данные:** период, счета, остаток на начало, поступления (продажи по способам, погашения долгов, прочие), выплаты (поставщики, расходы, зарплата), остаток на конец.
@@ -3874,7 +3874,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-FIN-18 · Управленческий баланс
 `page` · **P2** · [НОВОЕ]
-- **Макет (паттерн):** [Прибыли и убытки](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-16-profit-loss)
+- **Макет (паттерн):** [Прибыли и убытки](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-16-profit-loss)
 - **Цель:** активы (деньги, товар по себестоимости, дебиторка) и пассивы (кредиторка, авансы клиентов, сертификаты, капитал) на дату.
 - **Кто:** ВЛ, АД, БХ · `accounting.reports.view`.
 - **Данные:** дата, разделы, сравнение с прошлым месяцем.
@@ -3884,8 +3884,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-FIN-19 · Проводки документа (GL)
 `drawer` · **P2** · [НОВОЕ]
-- **Макет:** [Прибыли и убытки — статья и проводки](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-16-profit-loss-drilldown)
-- **Макет (паттерн):** [Недостачи — отнесение на сотрудника (шторка)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-24-assign-drawer)
+- **Макет:** [Прибыли и убытки — статья и проводки](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-16-profit-loss-drilldown)
+- **Макет (паттерн):** [Недостачи — отнесение на сотрудника (шторка)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-24-assign-drawer)
 - **Цель:** показать `gl_entries` по документу (debit, credit, amount_base, effect_id) — прозрачность учёта.
 - **Кто:** ВЛ, АД, БХ · `accounting.gl.view` (перестроение — `accounting.gl.rebuild`).
 - **Данные:** проводки, связь со строками документа, сторно.
@@ -3895,7 +3895,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-FIN-20 · Закрытие периода
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Закрытие периода — подтверждение PIN](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-20-period-close-confirm) · [Закрытие периода — офлайн](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-20-period-close-offline) · [Закрытие периода — проверка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-20-period-close)
+- **Макет:** [Закрытие периода — подтверждение PIN](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-20-period-close-confirm) · [Закрытие периода — офлайн](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-20-period-close-offline) · [Закрытие периода — проверка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-20-period-close)
 - **Цель:** `period_locks`: закрыть месяц (документы с датой ≤ закрытия не проводятся, CANON §5.5).
 - **Кто:** ВЛ, АД, БХ · `accounting.period.close`; переоткрытие — только ВЛ (`accounting.period.reopen`, непередаваемое).
 - **Данные:** журнал закрытий `period_locks` (DATABASE_SCHEMA §5.6.4; отдельной таблицы `period_closings` нет): область `scope` (организация / юрлицо / филиал), `locked_through`, номер закрытия `close_no`, `status` (`active` / `lifted` — снято, «липкий»), кто и когда закрыл / снял и причина, контрольные суммы GL `gl_checksums_json` (с версией правил `gl_rules_version`; NULL — закрытие на устройстве без GL), граница данных `cutoffs_json`, снимок синхронизации устройств `devices_synced_json`; действующая дата блокировки области = max `locked_through` по строкам `active`; чек‑лист перед закрытием с разделением на **блокирующие** и **предупреждения**: блокирующие — открытые смены с датой открытия ≤ даты закрытия, устройства с неотправленными изменениями или без синхронизации после конца периода (по `devices.last_seen_at`, телеметрии и курсорам разделов — SYSTEM_ARCHITECTURE §3.5 PL‑3), ошибка `verifyAll`; предупреждения — непринятые перемещения, черновики документов, отрицательные остатки, неподтверждённые инкассации; список «поздних» документов прошлых закрытий.
@@ -3906,7 +3906,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-FIN-21 · Финансовые отчёты
 `page` · **P1** · [НОВОЕ]
-- **Макет (паттерн):** [Аналитика — каталог отчётов](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-01-catalog)
+- **Макет (паттерн):** [Аналитика — каталог отчётов](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-01-catalog)
 - **Цель:** каталог финансовых отчётов (CANON §15 «финансы»).
 - **Кто:** ВЛ, АД, БХ · `accounting.reports.view`.
 - **Данные:** P&L, ДДС, баланс, налоги по ставкам, эквайринг (комиссии), недостачи касс, старение долгов, курсовые разницы; раздел «Журналы» — «Ручной журнал (GL)» (FIN‑26, с `accounting.gl.journal.post`).
@@ -3916,8 +3916,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-FIN-22 · Налоги: продажи по ставкам
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Налоги: продажи по ставкам — нет продаж за период](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-22-tax-by-rates-empty) · [Налоги: продажи по ставкам НДС и налог с оборота по юрлицам](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-22-tax-by-rates)
-- **Макет (паттерн):** [Прибыли и убытки](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-16-profit-loss)
+- **Макет:** [Налоги: продажи по ставкам — нет продаж за период](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-22-tax-by-rates-empty) · [Налоги: продажи по ставкам НДС и налог с оборота по юрлицам](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-22-tax-by-rates)
+- **Макет (паттерн):** [Прибыли и убытки](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-16-profit-loss)
 - **Цель:** отчёт по ставкам НДС и налогу с оборота по юрлицам (CANON §9, §21).
 - **Кто:** ВЛ, АД, БХ · `accounting.reports.view`.
 - **Данные:** юрлицо, режим налога, период; выручка по ставкам (0/12/16 % …), НДС, база налога с оборота, возвраты.
@@ -3927,8 +3927,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-FIN-23 · Сверка эквайринга
 `page` · **P1** · [НОВОЕ] (P1 — по COMPLETE_MODULE_MAP §9 №31, см. 0.7)
-- **Макет:** [Сверка эквайринга — зачисления и комиссии](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-23-acquiring-reconciliation)
-- **Макет (паттерн):** [Переводы — журнал, меню сторно](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-06-transfers) + [Счета и кассы](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-02-accounts) + [Выписка по счёту Kapitalbank](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-03-account-statement)
+- **Макет:** [Сверка эквайринга — зачисления и комиссии](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-23-acquiring-reconciliation)
+- **Макет (паттерн):** [Переводы — журнал, меню сторно](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-06-transfers) + [Счета и кассы](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-02-accounts) + [Выписка по счёту Kapitalbank](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-03-account-statement)
 - **Цель:** сверить поступления по картам/QR (`acquiring_clearing`) с зачислением на банк и комиссией.
 - **Кто:** ВЛ, АД, БХ · `finance.manage`.
 - **Данные:** день, касса/терминал, сумма продаж картой, ожидаемая комиссия, зачислено, разница.
@@ -3938,7 +3938,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-FIN-24 · Недостачи и излишки касс
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Недостачи — отнесение на сотрудника (шторка)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-24-assign-drawer) · [Недостачи и излишки касс](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-24-cash-discrepancies)
+- **Макет:** [Недостачи — отнесение на сотрудника (шторка)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-24-assign-drawer) · [Недостачи и излишки касс](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-24-cash-discrepancies)
 - **Цель:** расхождения смен (закрытие, передача смены, разница открытия) и последующее отнесение недостачи на сотрудника документом `shift_shortage_assignments` (CANON §9; FINANCIAL_LOGIC ПР‑ФЛ‑12, §6.4, §7.2; BUSINESS_LOGIC ПР‑BL5‑12; DATABASE_SCHEMA Прил. Б.1; COMPLETE_MODULE_MAP §6.23).
 - **Кто:** ВЛ, АД, УФ, БХ · `shift.view_all` (отнесение на сотрудника — `cash.discrepancy.assign`: ВЛ, АД, УФ).
 - **Данные:** смена, касса, кассир, источник разницы (закрытие / передача смены / разница открытия), ожидалось, посчитано, разница, как проведено (план счетов FINANCIAL_LOGIC §3.1: недостача и излишек — счёт 6500 «Недостачи и излишки кассы», `shift.diff`: недостача Дт 6500 / Кт 1010, излишек Дт 1010 / Кт 6500); отнесено на сотрудников (Σ проведённых несторнированных документов отнесения) и неотнесённый остаток; документы отнесения (№, сотрудник, сумма, дата, `posted` / `reversed`); статус «не отнесено / отнесено частично / отнесено на {сотрудник} / сторнировано».
@@ -3949,7 +3949,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-FIN-26 · Ручной журнал (GL)
 `page` · **P1** · [НОВОЕ] (BUSINESS_LOGIC OP‑M15‑05; FINANCIAL_LOGIC: права и экрана ручного журнала не было; номер FIN‑25 не используется)
-- **Макет:** [Ручной журнал — пусто](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-26-manual-journal-empty) · [Ручной журнал — проведённая проводка, сторно](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-26-manual-journal-posted) · [Ручной журнал — новая проводка, Дт ≠ Кт](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-fin-FIN-26-manual-journal)
+- **Макет:** [Ручной журнал — пусто](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-26-manual-journal-empty) · [Ручной журнал — проведённая проводка, сторно](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-26-manual-journal-posted) · [Ручной журнал — новая проводка, Дт ≠ Кт](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-fin-FIN-26-manual-journal)
 - **Цель:** корректирующие проводки бухгалтера (`gl_journals.kind = 'manual'`), меняющие остатки GL, и их сторно.
 - **Кто:** ВЛ, АД, БХ · `accounting.gl.journal.post` (USER_ROLES №188 — единственное имя права ручной проводки; риск К — повторный ввод PIN INV‑18).
 - **Данные:** список ручных журналов: дата, номер, юрлицо, филиал, сумма, описание, автор, статус (`posted` / `reversed`); редактор: дата*, юрлицо*, филиал, строки Дт/Кт — счёт (только `gl_accounts.allow_manual = 1` и без субучёта: деньги, склад, расчёты с клиентами и поставщиками ведутся своими документами), сумма, комментарий строки; описание*; живая сверка «Дт = Кт» (разница подсвечена).
@@ -3962,8 +3962,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STF-01 · Сотрудники
 `page` · **P0** · [ЧАСТИЧНО] `UsersTab` (`lib/features/staff/users_tab.dart:15`), `/staff`
-- **Макет:** [Сотрудники — первый запуск](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-01-employees-empty) · [Сотрудники — лимит тарифа (форма + SYS-25)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-01-employees-limit) · [Сотрудники — телефон](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-01-employees-phone) · [Сотрудники — планшет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-01-employees-tablet) · [Сотрудники](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-01-employees)
-- **Макет (паттерн):** [Мотивация — загрузка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-13-motivation-loading)
+- **Макет:** [Сотрудники — первый запуск](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-01-employees-empty) · [Сотрудники — лимит тарифа (форма + SYS-25)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-01-employees-limit) · [Сотрудники — телефон](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-01-employees-phone) · [Сотрудники — планшет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-01-employees-tablet) · [Сотрудники](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-01-employees)
+- **Макет (паттерн):** [Мотивация — загрузка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-13-motivation-loading)
 - **Цель:** список сотрудников организации.
 - **Кто:** ВЛ, АД, УФ (свои филиалы), СК, БХ · `staff.view`.
 - **Данные:** поиск, филиал, роль, «показать неактивных», «приглашены»; строка: имя, роли с филиалами, «Вы», вход (PIN / облако / оба), «На работе», последний вход, часы сегодня.
@@ -3974,8 +3974,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STF-02 · Карточка сотрудника
 `page` · **P0** · [НОВОЕ] (сейчас только диалог `UserForm`)
-- **Макет:** [Карточка сотрудника — телефон](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-02-employee-card-phone) · [Карточка сотрудника — планшет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-02-employee-card-tablet) · [Карточка сотрудника](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-02-employee-card) · [Сброс PIN сотрудника](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-02-employee-pin-reset)
-- **Макет (паттерн):** [Зарплата — нет доступа](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-15-payroll-no-access)
+- **Макет:** [Карточка сотрудника — телефон](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-02-employee-card-phone) · [Карточка сотрудника — планшет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-02-employee-card-tablet) · [Карточка сотрудника](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-02-employee-card) · [Сброс PIN сотрудника](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-02-employee-pin-reset)
+- **Макет (паттерн):** [Зарплата — нет доступа](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-15-payroll-no-access)
 - **Цель:** доступ, лимиты и показатели сотрудника.
 - **Кто:** ВЛ, АД, УФ, СК, БХ · `staff.view` (изменения — `staff.manage`; ставки — `staff.payroll`; сеансы — `staff.sessions.manage`).
 - **Данные:** профиль (имя, телефон, фото — P2), облачный аккаунт (e‑mail, статус приглашения), назначения ролей по филиалам (STF‑08), параметры‑лимиты (скидка %, возврат без согласования, списание, кредит), PIN (задан / сброшен / заблокирован до), рабочее время за месяц, мотивация (план/факт), подотчёт и долги (STF‑18), последние действия (аудит).
@@ -3986,8 +3986,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STF-03 · Сотрудник: создание и редактирование
 `dialog` · **P0** · [ЧАСТИЧНО] `UserForm` / `showUserFormDialog` (`lib/features/staff/user_form_dialog.dart:31`, `:16`)
-- **Макет:** [Сотрудники — лимит тарифа (форма + SYS-25)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-01-employees-limit) · [Новый сотрудник — телефон](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-03-employee-form-phone) · [Новый сотрудник](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-03-employee-form)
-- **Макет (паттерн):** [Сотрудники — планшет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-01-employees-tablet)
+- **Макет:** [Сотрудники — лимит тарифа (форма + SYS-25)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-01-employees-limit) · [Новый сотрудник — телефон](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-03-employee-form-phone) · [Новый сотрудник](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-03-employee-form)
+- **Макет (паттерн):** [Сотрудники — планшет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-01-employees-tablet)
 - **Цель:** создать сотрудника с PIN (кассиры без облачного аккаунта — CANON §11).
 - **Кто:** ВЛ, АД, УФ · `staff.manage` (PIN — `staff.pin.reset`; лимиты — `staff.limits.edit`; роль — `staff.roles.assign`).
 - **Данные:** имя*, телефон, роль и филиалы, PIN + повтор (новый) или «Сбросить PIN», лимит ручной скидки %, % комиссии, план продаж в месяц.
@@ -3998,7 +3998,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STF-04 · Приглашение сотрудника
 `dialog` · **P0** · [НОВОЕ]
-- **Макет:** [Приглашение — офлайн](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-04-invite-offline) · [Приглашение — отправка, телефон](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-04-invite-phone-busy) · [Приглашение сотрудника](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-04-invite)
+- **Макет:** [Приглашение — офлайн](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-04-invite-offline) · [Приглашение — отправка, телефон](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-04-invite-phone-busy) · [Приглашение сотрудника](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-04-invite)
 - **Цель:** пригласить по e‑mail/ссылке/QR в организацию с ролью и филиалами.
 - **Кто:** ВЛ, АД, УФ · `staff.invite`.
 - **Данные:** e‑mail (или телефон — когда будет OTP, [РЕШЕНИЕ ВЛАДЕЛЬЦА]), роль, филиалы, срок действия (7 дней), сообщение.
@@ -4009,8 +4009,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STF-05 · Приглашения
 `page` · **P0** · [НОВОЕ]
-- **Макет:** [Приглашения — телефон](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-05-invitations-phone) · [Приглашения](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-05-invitations)
-- **Макет (паттерн):** [Сотрудники — планшет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-01-employees-tablet)
+- **Макет:** [Приглашения — телефон](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-05-invitations-phone) · [Приглашения](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-05-invitations)
+- **Макет (паттерн):** [Сотрудники — планшет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-01-employees-tablet)
 - **Цель:** статусы приглашений.
 - **Кто:** ВЛ, АД, УФ · `staff.invite`.
 - **Данные:** адрес, роль, филиалы, кто пригласил, отправлено, статус (`sent / accepted / expired / revoked`).
@@ -4020,8 +4020,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STF-06 · Роли и права
 `page` · **P0** · [ЧАСТИЧНО] `RolesTab` (`lib/features/staff/roles_tab.dart:11`) — матрица только для чтения, роли — enum
-- **Макет:** [Матрица прав](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-06-roles-matrix) · [Роли и права — телефон (чипы ролей по праву)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-06-roles-phone) · [Роли и права](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-06-roles)
-- **Макет (паттерн):** [Мотивация — загрузка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-13-motivation-loading) + [Чеки — обновление списка](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-20-refresh-list)
+- **Макет:** [Матрица прав](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-06-roles-matrix) · [Роли и права — телефон (чипы ролей по праву)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-06-roles-phone) · [Роли и права](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-06-roles)
+- **Макет (паттерн):** [Мотивация — загрузка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-13-motivation-loading) + [Чеки — обновление списка](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-20-refresh-list)
 - **Цель:** шаблоны ролей (Владелец, Администратор, Управляющий филиалом, Старший кассир, Кассир, Продавец‑консультант, Кладовщик, Бухгалтер) и пользовательские роли.
 - **Кто:** ВЛ, АД, УФ, БХ · `staff.roles.view` (изменение — `staff.roles.manage`: ВЛ, АД).
 - **Данные:** роли: название, тип (шаблон/своя), сотрудников, ключевые права; матрица «права × роли» (на телефоне — чипы ролей по праву, как сейчас).
@@ -4031,7 +4031,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STF-07 · Редактор роли
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Редактор роли](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-07-role-editor)
+- **Макет:** [Редактор роли](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-07-role-editor)
 - **Цель:** переключатели прав (раздел 3.1) по модулям и параметры‑лимиты.
 - **Кто:** ВЛ, АД · `staff.roles.manage`.
 - **Данные:** название, описание, группы прав по модулям (с поиском), параметры: макс. скидка %, макс. возврат без согласования, макс. списание, лимит кредита, макс. изменение цены; сравнение с шаблоном.
@@ -4042,8 +4042,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STF-08 · Назначение ролей по филиалам
 `dialog` · **P0** · [НОВОЕ]
-- **Макет:** [Назначение ролей — телефон](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-08-role-assignment-phone) · [Назначение ролей по филиалам](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-08-role-assignment)
-- **Макет (паттерн):** [Карточка сотрудника — планшет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-02-employee-card-tablet)
+- **Макет:** [Назначение ролей — телефон](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-08-role-assignment-phone) · [Назначение ролей по филиалам](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-08-role-assignment)
+- **Макет (паттерн):** [Карточка сотрудника — планшет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-02-employee-card-tablet)
 - **Цель:** `user_roles(user_id, role_id, branch_ids | all)` (CANON §10).
 - **Кто:** ВЛ, АД, УФ (в своих филиалах) · `staff.roles.assign` (роль «Владелец» — `staff.owner.assign`, только ВЛ).
 - **Данные:** назначения: роль → филиалы (или «Все филиалы»), параметры‑лимиты назначения (переопределение).
@@ -4054,8 +4054,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STF-09 · Табель (рабочее время)
 `page` · **P0** · [ЧАСТИЧНО] `TimeTab` (`lib/features/staff/time_tab.dart:121`)
-- **Макет:** [Мой табель — касса](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-09-my-timesheet-pos) · [Табель — телефон](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-09-timesheet-phone) · [Табель — планшет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-09-timesheet-tablet) · [Табель](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-09-timesheet)
-- **Макет (паттерн):** [Мотивация — загрузка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-13-motivation-loading) · [Журнал действий — нет записей](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-19-audit-log-empty) + [Поставщики — первый запуск](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-21-empty-first-use)
+- **Макет:** [Мой табель — касса](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-09-my-timesheet-pos) · [Табель — телефон](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-09-timesheet-phone) · [Табель — планшет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-09-timesheet-tablet) · [Табель](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-09-timesheet)
+- **Макет (паттерн):** [Мотивация — загрузка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-13-motivation-loading) · [Журнал действий — нет записей](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-19-audit-log-empty) + [Поставщики — первый запуск](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-21-empty-first-use)
 - **Цель:** учёт фактического времени `work_sessions`.
 - **Кто:** ВЛ, АД, УФ, СК, БХ · `staff.time.view` (своё — `self.time.clock`).
 - **Данные:** период, филиал, сотрудник; записи (приход, уход, часы, филиал, ручная правка), итоги; сравнение с графиком (P2).
@@ -4065,8 +4065,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STF-10 · Запись рабочего времени
 `dialog` · **P0** · [ЕСТЬ] `showWorkSessionDialog` (`time_tab.dart:362`)
-- **Макет:** [Запись рабочего времени — телефон](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-10-time-entry-phone) · [Запись рабочего времени](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-10-time-entry)
-- **Макет (паттерн):** [Табель — планшет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-09-timesheet-tablet)
+- **Макет:** [Запись рабочего времени — телефон](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-10-time-entry-phone) · [Запись рабочего времени](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-10-time-entry)
+- **Макет (паттерн):** [Табель — планшет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-09-timesheet-tablet)
 - **Цель:** ручная запись/исправление.
 - **Кто:** ВЛ, АД, УФ · `staff.time.edit`.
 - **Данные:** сотрудник, начало, окончание, примечание.
@@ -4077,8 +4077,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STF-11 · Отметка прихода и ухода
 `widget` · **P0** · [ЕСТЬ] `ClockButton` (`time_tab.dart:14`) в верхней строке
-- **Макет:** [Отметка прихода и ухода — телефон](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-11-clock-in-out-phone) · [Отметка прихода и ухода — касса](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-11-clock-in-out-pos) · [Отметка прихода и ухода](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-11-clock-in-out)
-- **Макет (паттерн):** [Мои продажи и план — касса на планшете](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-13-my-plan-pos-tablet)
+- **Макет:** [Отметка прихода и ухода — телефон](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-11-clock-in-out-phone) · [Отметка прихода и ухода — касса](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-11-clock-in-out-pos) · [Отметка прихода и ухода](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-11-clock-in-out)
+- **Макет (паттерн):** [Мои продажи и план — касса на планшете](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-13-my-plan-pos-tablet)
 - **Цель:** сотрудник отмечает начало/конец работы.
 - **Кто:** ВСЕ · `self.time.clock`.
 - **Данные:** статус «На работе с 09:02», таймер.
@@ -4088,8 +4088,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STF-12 · Графики работы
 `page` · **P2** · [НОВОЕ]
-- **Макет:** [Графики работы](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-12-schedule)
-- **Макет (паттерн):** [Мотивация — планшет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-13-motivation-tablet)
+- **Макет:** [Графики работы](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-12-schedule)
+- **Макет (паттерн):** [Мотивация — планшет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-13-motivation-tablet)
 - **Цель:** расписание смен сотрудников по филиалам (неделя/месяц).
 - **Кто:** ВЛ, АД, УФ · `staff.schedule.manage`.
 - **Данные:** сетка «сотрудник × день», смены (время), отпуск/больничный, план часов.
@@ -4099,7 +4099,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STF-13 · Мотивация
 `page` · **P0** · [ЧАСТИЧНО] `MotivationTab` (`lib/features/staff/motivation_tab.dart:34`) — нужно единое правило отнесения возвратов (CANON §22 п.13) и фильтр филиала
-- **Макет:** [Мотивация — планов нет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-13-motivation-empty) · [Мотивация — загрузка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-13-motivation-loading) · [Мотивация — телефон](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-13-motivation-phone) · [Мотивация — планшет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-13-motivation-tablet) · [Мотивация](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-13-motivation) · [Мои продажи и план — касса на планшете](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-13-my-plan-pos-tablet)
+- **Макет:** [Мотивация — планов нет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-13-motivation-empty) · [Мотивация — загрузка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-13-motivation-loading) · [Мотивация — телефон](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-13-motivation-phone) · [Мотивация — планшет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-13-motivation-tablet) · [Мотивация](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-13-motivation) · [Мои продажи и план — касса на планшете](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-13-my-plan-pos-tablet)
 - **Цель:** план/факт продавцов за месяц.
 - **Кто:** ВЛ, АД, УФ, БХ · `staff.motivation.manage` / `reports.staff`; свои показатели — `self.sales.view`.
 - **Данные:** месяц, филиал (новое); по продавцу: нетто‑выручка (возвраты — по единому правилу отнесения, исправление CANON §22 п.13), выполнение плана %, комиссия, средний чек; топ‑3.
@@ -4109,8 +4109,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STF-14 · Схемы мотивации
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Схемы мотивации](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-14-motivation-schemes)
-- **Макет (паттерн):** [Журнал действий — нет записей](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-19-audit-log-empty) + [Поставщики — первый запуск](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-21-empty-first-use)
+- **Макет:** [Схемы мотивации](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-14-motivation-schemes)
+- **Макет (паттерн):** [Журнал действий — нет записей](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-19-audit-log-empty) + [Поставщики — первый запуск](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-21-empty-first-use)
 - **Цель:** правила начисления: оклад, % от продаж (личных/филиала), бонус за план, фикс за смену, штрафы/недостачи.
 - **Кто:** ВЛ, АД, УФ, БХ · `staff.motivation.manage`.
 - **Данные:** схемы, назначенные сотрудникам/ролям, параметры, пример расчёта.
@@ -4120,8 +4120,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STF-15 · Зарплата: ведомости
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Зарплата — нет доступа](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-15-payroll-no-access) · [Зарплата — ведомости](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-15-payroll-runs)
-- **Макет (паттерн):** [Модуль не в тарифе — рассрочка (владелец)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-26-module-locked)
+- **Макет:** [Зарплата — нет доступа](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-15-payroll-no-access) · [Зарплата — ведомости](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-15-payroll-runs)
+- **Макет (паттерн):** [Модуль не в тарифе — рассрочка (владелец)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-26-module-locked)
 - **Цель:** журнал `payroll_runs`.
 - **Кто:** ВЛ, БХ · `staff.payroll`.
 - **Данные:** период, филиал (все филиалы — `branch_id` NULL), вид (`regular` / `adjustment`), статус `payroll_runs.status` (DATABASE_SCHEMA §5.7.4: `draft` черновик / `calculated` рассчитана / `posted` проведена / `reversed` сторнирована); «выплачено полностью / частично» — вычисляемый признак по выплатам, а не статус; начислено, удержано, к выплате, выплачено.
@@ -4131,7 +4131,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STF-16 · Ведомость начисления
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Зарплата — нет доступа](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-15-payroll-no-access) · [Ведомость начисления](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-16-payroll-run)
+- **Макет:** [Зарплата — нет доступа](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-15-payroll-no-access) · [Ведомость начисления](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-16-payroll-run)
 - **Цель:** расчёт, корректировки, утверждение, выплата.
 - **Кто:** ВЛ, БХ · `staff.payroll` (просмотр); рассчитать, провести, сторнировать — `staff.payroll.post` (риск К, повторный PIN/2FA).
 - **Данные:** по сотруднику: оклад, часы (из утверждённого табеля STF‑09), продажи, комиссия, бонус за план, премии, удержания, баланс до расчёта `balance_before` (авансы, недостачи), к выплате, выплачено; основание каждой суммы (раскрытие: правило мотивации, % плана, возвраты по датам).
@@ -4142,7 +4142,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STF-17 · Выплата зарплаты или аванса
 `dialog` · **P1** · [НОВОЕ]
-- **Макет:** [Выплата зарплаты](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-17-payout)
+- **Макет:** [Выплата зарплаты](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-17-payout)
 - **Цель:** выплатить по проведённой ведомости или аванс — с банковского счёта или из сейфа (документ `employee_payouts`).
 - **Кто:** ВЛ, БХ · зарплата — `staff.payroll.post`; аванс — `staff.advances.manage` (ВЛ, АД, БХ; сверх `advance_max_pct` начисленного — согласование владельца). Наличными **из кассы** зарплату выплачивает кассир с `cash.in_out` в открытой смене через POS‑40 «Выплата → Зарплата по ведомости» (сумма ≤ остатка к выплате по строке проведённой ведомости; BUSINESS_LOGIC M16.3 ПР‑BL5‑20), а не этот диалог.
 - **Данные:** сотрудники и суммы (≤ остатка к выплате), счёт (сейф / банк), дата; реестр для банка (экспорт).
@@ -4153,8 +4153,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STF-18 · Подотчёт и долги сотрудников
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Подотчёт и долги сотрудников](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-18-advances) · [Подотчёт и долги — погашение принято](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-18-repayment-success) · [Подотчёт и долги — принять погашение долга](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-18-repayment)
-- **Макет (паттерн):** [Журнал действий — нет записей](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-19-audit-log-empty) + [Поставщики — первый запуск](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-21-empty-first-use)
+- **Макет:** [Подотчёт и долги сотрудников](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-18-advances) · [Подотчёт и долги — погашение принято](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-18-repayment-success) · [Подотчёт и долги — принять погашение долга](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-18-repayment)
+- **Макет (паттерн):** [Журнал действий — нет записей](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-19-audit-log-empty) + [Поставщики — первый запуск](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-21-empty-first-use)
 - **Цель:** авансы, подотчётные суммы (`employee_imprest`), недостачи, отнесённые на сотрудника.
 - **Кто:** ВЛ, АД, БХ · `staff.advances.manage`.
 - **Данные:** сотрудник, выдано, отчитался, долг, недостачи (смены, инвентаризации), удержано в ведомости, погашено деньгами.
@@ -4165,8 +4165,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STF-19 · Журнал действий
 `page` · **P0** · [ЧАСТИЧНО] `AuditTab` (`lib/features/staff/audit_tab.dart:12`) — локальный на устройство, лимит 500
-- **Макет:** [Журнал действий — нет записей](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-19-audit-log-empty) · [Журнал действий](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-19-audit-log)
-- **Макет (паттерн):** [Мотивация — загрузка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-13-motivation-loading)
+- **Макет:** [Журнал действий — нет записей](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-19-audit-log-empty) · [Журнал действий](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-19-audit-log)
+- **Макет (паттерн):** [Мотивация — загрузка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-13-motivation-loading)
 - **Цель:** синхронизируемый журнал аудита организации (R7 §3.7).
 - **Кто:** ВЛ, АД, УФ (свои филиалы), БХ · `audit.view` (выгрузка — `audit.export`).
 - **Данные:** период, филиал, устройство/касса, сотрудник, группа действий (auth, sale, shift, cash, stock, inventory, user, time, product, debt, bonus, discount, pos, customer, supplier, po, promotion, settings, backup + role, approval, billing, support, fiscal), «только важные» (`auditIsWarning`); строка: время, кто, где, действие, объект; действия сеанса поддержки (строки `audit_log` с `actor_type = platform_staff` и `support_session_id`: `support.read`, `support.write`, `support.session_end` — SYSTEM_ARCHITECTURE §6.4, DATABASE_SCHEMA `audit_log`) помечены «DREAM DEV» со ссылкой на сеанс в SET‑31.
@@ -4176,7 +4176,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-STF-20 · Запись журнала
 `drawer` · **P1** · [НОВОЕ]
-- **Макет:** [Запись журнала](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-stf-STF-20-audit-entry)
+- **Макет:** [Запись журнала](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-stf-STF-20-audit-entry)
 - **Цель:** детали действия.
 - **Кто:** как STF‑19 · `audit.view`.
 - **Данные:** время события и записи, сотрудник, подтвердивший, устройство, филиал, объект (ссылка), до/после (поля), причина; без секретов (PIN, токены).
@@ -4192,7 +4192,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-ANL-01 · Аналитика — каталог отчётов
 `page` · **P0** · [ЧАСТИЧНО] `ReportsScreen` (`lib/features/reports/reports_screen.dart:17`), `/reports` — 7 вкладок
-- **Макет:** [Аналитика — тариф «Старт», расширенные отчёты закрыты](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-01-catalog-limit) · [Аналитика — телефон владельца](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-01-catalog-phone) · [Аналитика — каталог отчётов](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-01-catalog)
+- **Макет:** [Аналитика — тариф «Старт», расширенные отчёты закрыты](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-01-catalog-limit) · [Аналитика — телефон владельца](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-01-catalog-phone) · [Аналитика — каталог отчётов](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-01-catalog)
 - **Цель:** вход в отчёты: избранное, разделы, последние.
 - **Кто:** ВЛ, АД, УФ, БХ · `reports.view`.
 - **Данные:** карточки отчётов ANL‑02…16 с метками тарифа («расширенная аналитика» — «Бизнес»+), период/филиалы.
@@ -4202,8 +4202,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-ANL-02 · Продажи
 `page` · **P0** · [ЧАСТИЧНО] `SalesTab` (`lib/features/reports/tabs/sales_tab.dart`)
-- **Макет:** [Продажи — разрезы (категории, кассы, кассиры)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-02-sales-breakdown) · [Продажи — нет продаж за период](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-02-sales-empty) · [Продажи — ошибка загрузки](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-02-sales-error) · [Продажи — офлайн, данные до 13:58](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-02-sales-offline) · [Продажи — телефон владельца](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-02-sales-phone) · [Продажи — обзор (динамика, часы, филиалы)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-02-sales)
-- **Макет (паттерн):** loading для , 16 → [Интерактивный график — состояния компонента](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-13-chart-states)
+- **Макет:** [Продажи — разрезы (категории, кассы, кассиры)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-02-sales-breakdown) · [Продажи — нет продаж за период](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-02-sales-empty) · [Продажи — ошибка загрузки](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-02-sales-error) · [Продажи — офлайн, данные до 13:58](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-02-sales-offline) · [Продажи — телефон владельца](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-02-sales-phone) · [Продажи — обзор (динамика, часы, филиалы)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-02-sales)
+- **Макет (паттерн):** loading для , 16 → [Интерактивный график — состояния компонента](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-13-chart-states)
 - **Цель:** продажи по периоду, филиалу, кассе, кассиру, категории, часу (CANON §15).
 - **Кто:** ВЛ, АД, УФ, БХ · `reports.view`.
 - **Данные:** сводка (`_SummaryGrid`: чеки, продажи, скидки, возвраты, нетто, средний чек, прибыль), по дням (`_ByDaySection`), по часам × дням недели (`HourHeatmap`), разрезы (филиал, касса, кассир, категория), пиковые часы.
@@ -4213,8 +4213,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-ANL-03 · Прибыль и маржа
 `page` · **P1** · [ЧАСТИЧНО] прибыль есть в `_SummaryGrid` (`sales_tab.dart:59`) и `ProductsTab`
-- **Макет:** [Прибыль и маржа — оценочная себестоимость и корректировки](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-03-profit-cost) · [Прибыль и маржа — нет доступа (своя роль, «Корпоративный»)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-03-profit-noaccess) · [Прибыль и маржа — обзор](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-03-profit)
-- **Макет (паттерн):** loading для , 16 → [Интерактивный график — состояния компонента](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-13-chart-states) · empty для /04/05/06/07/09/10/16 → [Продажи — нет продаж за период](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-02-sales-empty)
+- **Макет:** [Прибыль и маржа — оценочная себестоимость и корректировки](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-03-profit-cost) · [Прибыль и маржа — нет доступа (своя роль, «Корпоративный»)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-03-profit-noaccess) · [Прибыль и маржа — обзор](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-03-profit)
+- **Макет (паттерн):** loading для , 16 → [Интерактивный график — состояния компонента](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-13-chart-states) · empty для /04/05/06/07/09/10/16 → [Продажи — нет продаж за период](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-02-sales-empty)
 - **Цель:** валовая прибыль по филиалам, категориям, брендам, товарам; оценочная себестоимость отдельно.
 - **Кто:** ВЛ, АД, УФ, БХ · `reports.profit`.
 - **Данные:** выручка, себестоимость, прибыль, маржа %, наценка %, доля `cost_estimated`, корректировки себестоимости; динамика.
@@ -4224,8 +4224,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-ANL-04 · Товары и категории
 `page` · **P0** · [ЕСТЬ] `ProductsTab` (`lib/features/reports/tabs/products_tab.dart:24`)
-- **Макет:** [Товары и категории — телефон владельца](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-04-products-phone) · [Товары и категории — кривая ABC и таблица](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-04-products)
-- **Макет (паттерн):** loading для , 16 → [Интерактивный график — состояния компонента](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-13-chart-states)
+- **Макет:** [Товары и категории — телефон владельца](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-04-products-phone) · [Товары и категории — кривая ABC и таблица](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-04-products)
+- **Макет (паттерн):** loading для , 16 → [Интерактивный график — состояния компонента](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-13-chart-states)
 - **Цель:** продажи по товарам/категориям с ABC по выручке.
 - **Кто:** ВЛ, АД, УФ, БХ · `reports.view` (себестоимость, прибыль, ABC по прибыли — `reports.profit`).
 - **Данные:** нетто‑количество, выручка, себестоимость, прибыль, доля, класс ABC; + вариант (размер/цвет — новое), бренд.
@@ -4235,8 +4235,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-ANL-05 · ABC/XYZ‑анализ
 `page` · **P1** · [ЧАСТИЧНО] ABC есть (`abcClassify`, `lib/features/reports/data/analytics.dart:36`), XYZ — нет
-- **Макет:** [ABC/XYZ‑анализ — матрица 3 × 3](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-05-abc-xyz)
-- **Макет (паттерн):** loading для , 16 → [Интерактивный график — состояния компонента](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-13-chart-states)
+- **Макет:** [ABC/XYZ‑анализ — матрица 3 × 3](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-05-abc-xyz)
+- **Макет (паттерн):** loading для , 16 → [Интерактивный график — состояния компонента](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-13-chart-states)
 - **Цель:** матрица ABC (выручка или прибыль) × XYZ (стабильность спроса).
 - **Кто:** ВЛ, АД, УФ, БХ · `reports.view` (ABC по прибыли — `reports.profit`).
 - **Данные:** матрица 3×3 с числом товаров и долей, список товаров ячейки, коэффициент вариации; рекомендации по ячейкам.
@@ -4246,8 +4246,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-ANL-06 · Склад
 `page` · **P0** · [ЧАСТИЧНО] `StockTab` отчётов (`lib/features/reports/tabs/stock_tab.dart`) — стоимость, неликвид 60 дней, списания по причинам
-- **Макет:** [Склад — неликвид, массовая уценка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-06-stock-dead) · [Склад — обзор: стоимость, возраст, покрытие, оборачиваемость](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-06-stock)
-- **Макет (паттерн):** loading для , 16 → [Интерактивный график — состояния компонента](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-13-chart-states)
+- **Макет:** [Склад — неликвид, массовая уценка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-06-stock-dead) · [Склад — обзор: стоимость, возраст, покрытие, оборачиваемость](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-06-stock)
+- **Макет (паттерн):** loading для , 16 → [Интерактивный график — состояния компонента](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-13-chart-states)
 - **Цель:** стоимость, старение, неликвид, оборачиваемость, GMROI, дни покрытия, дни без остатка (CANON §15).
 - **Кто:** ВЛ, АД, УФ, БХ · `reports.view` (стоимость, GMROI — `reports.profit`).
 - **Данные:** по складам и категориям; новые метрики — P1.
@@ -4257,8 +4257,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-ANL-07 · Прогноз спроса
 `page` · **P0** · [ЧАСТИЧНО] `ForecastTab` (`lib/features/reports/tabs/forecast_tab.dart:19`) — алгоритм расходится с автозаказом (CANON §22 п.13), нет склада
-- **Макет:** [Прогноз спроса — к заказу поставщику](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-07-forecast)
-- **Макет (паттерн):** loading для , 16 → [Интерактивный график — состояния компонента](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-13-chart-states)
+- **Макет:** [Прогноз спроса — к заказу поставщику](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-07-forecast)
+- **Макет (паттерн):** loading для , 16 → [Интерактивный график — состояния компонента](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-13-chart-states)
 - **Цель:** покрытие остатком, дата исчерпания, к заказу (горизонт 7/14/30).
 - **Кто:** ВЛ, АД, УФ, БХ · `reports.view` (КЛ видит тот же прогноз в автозаказе PUR‑05).
 - **Данные:** как сейчас (`computeForecast`) + склад; единый алгоритм с автозаказом (CANON §22 п.13).
@@ -4268,8 +4268,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-ANL-08 · Клиенты
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Клиенты — RFM, когорты, повторные покупки](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-08-customers)
-- **Макет (паттерн):** limit,  limit,  limit → [Аналитика — тариф «Старт», расширенные отчёты закрыты](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-01-catalog-limit) · loading для , 16 → [Интерактивный график — состояния компонента](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-13-chart-states)
+- **Макет:** [Клиенты — RFM, когорты, повторные покупки](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-08-customers)
+- **Макет (паттерн):** limit,  limit,  limit → [Аналитика — тариф «Старт», расширенные отчёты закрыты](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-01-catalog-limit) · loading для , 16 → [Интерактивный график — состояния компонента](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-13-chart-states)
 - **Цель:** RFM, когорты, LTV, доля повторных (CANON §15).
 - **Кто:** ВЛ, АД, УФ, БХ · `reports.view` + `customers.view` (телефоны в выгрузке — `customers.pii.view`).
 - **Данные:** RFM‑сегменты (число, выручка), когортная таблица удержания по месяцам первой покупки, LTV, повторные покупки %, доля чеков с клиентом.
@@ -4279,8 +4279,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-ANL-09 · Сотрудники
 `page` · **P0** · [ЧАСТИЧНО] `StaffTab` (`lib/features/reports/tabs/staff_payments_tabs.dart:18`) — возвраты относятся по‑разному в отчётах (CANON §22 п.13)
-- **Макет:** [Сотрудники — выручка в час, план, показатели кассиров](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-09-staff)
-- **Макет (паттерн):** no_access → [Прибыль и маржа — нет доступа (своя роль, «Корпоративный»)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-03-profit-noaccess) · loading для , 16 → [Интерактивный график — состояния компонента](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-13-chart-states)
+- **Макет:** [Сотрудники — выручка в час, план, показатели кассиров](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-09-staff)
+- **Макет (паттерн):** no_access → [Прибыль и маржа — нет доступа (своя роль, «Корпоративный»)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-03-profit-noaccess) · loading для , 16 → [Интерактивный график — состояния компонента](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-13-chart-states)
 - **Цель:** показатели кассиров/продавцов.
 - **Кто:** ВЛ, АД, УФ, БХ · `reports.staff`.
 - **Данные:** чеки, выручка, скидки, аннулирования, возвраты (по единому правилу: продавцу исходного чека — для мотивации, оформившему — для дисциплины, COMPLETE_MODULE_MAP ПР‑158), нетто; + выручка/час (по табелю), средний чек, доля возвратов, план (P1).
@@ -4290,8 +4290,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-ANL-10 · Оплаты и авансы
 `page` · **P0** · [ЕСТЬ] `PaymentsTab`, `_GiftSalesBlock` (`staff_payments_tabs.dart:226`)
-- **Макет:** [Оплаты и авансы — способы оплаты, сертификаты, долги и рассрочка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-10-payments)
-- **Макет (паттерн):** loading для , 16 → [Интерактивный график — состояния компонента](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-13-chart-states)
+- **Макет:** [Оплаты и авансы — способы оплаты, сертификаты, долги и рассрочка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-10-payments)
+- **Макет (паттерн):** loading для , 16 → [Интерактивный график — состояния компонента](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-13-chart-states)
 - **Цель:** структура оплат и обязательства по сертификатам («аванс, не выручка»).
 - **Кто:** ВЛ, АД, УФ, БХ · `reports.view`.
 - **Данные:** способы оплаты (сумма, доля, число), возвраты по способам, комиссия эквайринга (P1), сертификаты: продано/возвращено, долги: выдано/погашено.
@@ -4301,8 +4301,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-ANL-11 · Сравнение филиалов
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Сравнение филиалов](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-11-branches)
-- **Макет (паттерн):** limit,  limit,  limit → [Аналитика — тариф «Старт», расширенные отчёты закрыты](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-01-catalog-limit) · loading для , 16 → [Интерактивный график — состояния компонента](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-13-chart-states)
+- **Макет:** [Сравнение филиалов](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-11-branches)
+- **Макет (паттерн):** limit,  limit,  limit → [Аналитика — тариф «Старт», расширенные отчёты закрыты](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-01-catalog-limit) · loading для , 16 → [Интерактивный график — состояния компонента](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-13-chart-states)
 - **Цель:** филиалы рядом по ключевым метрикам.
 - **Кто:** ВЛ, АД, БХ · `reports.view`, область «Все филиалы».
 - **Данные:** выручка, чеки, средний чек, маржа, возвраты %, скидки %, стоимость склада, оборачиваемость, выручка на м² (если задана площадь) / на сотрудника; время синхронизации филиала.
@@ -4312,8 +4312,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-ANL-12 · Рекомендации
 `page` · **P0** · [ЧАСТИЧНО] `InsightsTab`, `InsightCard` (`lib/features/reports/tabs/insights_tab.dart:94`) — 11 правил, переход в корень модуля
-- **Макет:** [Рекомендации — нет новых](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-12-recommendations-empty) · [Рекомендации — телефон владельца](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-12-recommendations-phone) · [Рекомендации — лента с объяснениями](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-12-recommendations)
-- **Макет (паттерн):** loading для , 16 → [Интерактивный график — состояния компонента](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-13-chart-states)
+- **Макет:** [Рекомендации — нет новых](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-12-recommendations-empty) · [Рекомендации — телефон владельца](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-12-recommendations-phone) · [Рекомендации — лента с объяснениями](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-12-recommendations)
+- **Макет (паттерн):** loading для , 16 → [Интерактивный график — состояния компонента](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-13-chart-states)
 - **Цель:** объяснимые рекомендации на устройстве (CANON §15): спрос, неликвид, маржа, скидки, возвраты, должники; + аномалии скидок/аннулирований/возвратов по кассиру (P1).
 - **Кто:** ВЛ, АД, УФ · `reports.view`.
 - **Данные:** карточки (критично / внимание / инфо / позитив), обоснование («почему»), действие с отфильтрованной целью.
@@ -4323,7 +4323,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-ANL-13 · Интерактивный график
 `widget` · **P1** · [НОВОЕ] (сейчас самописные столбики `SimpleBarChart`, без осей и сравнения — R4 §6.3)
-- **Макет:** [Продажи — телефон владельца](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-02-sales-phone) · [Продажи — обзор (динамика, часы, филиалы)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-02-sales) · [Интерактивный график — состояния компонента](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-13-chart-states)
+- **Макет:** [Продажи — телефон владельца](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-02-sales-phone) · [Продажи — обзор (динамика, часы, филиалы)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-02-sales) · [Интерактивный график — состояния компонента](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-13-chart-states)
 - **Цель:** единый компонент графиков: линия/столбцы/площадь, сравнение с прошлым периодом, подсказки, легенда, выделение диапазона, клик → детализация.
 - **Кто:** все пользователи аналитики · `reports.view`.
 - **Данные:** ряды, сравнение, оси с делениями, аннотации (акции, праздники — P2).
@@ -4333,7 +4333,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-ANL-14 · Выбор периода и сравнения
 `dialog` · **P0** · [ЕСТЬ] `PeriodButton`, `pickCustomPeriod` (`lib/features/reports/widgets/period_picker.dart:58`)
-- **Макет:** [Выбор периода — лист на телефоне](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-14-period-phone) · [Выбор периода и сравнения](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-14-period)
+- **Макет:** [Выбор периода — лист на телефоне](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-14-period-phone) · [Выбор периода и сравнения](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-14-period)
 - **Цель:** период (сегодня, вчера, неделя, месяц, прошлый месяц, квартал, год, свой) и сравнение.
 - **Кто:** все пользователи аналитики · `reports.view`.
 - **Данные:** пресеты, календарь диапазона, «сравнить с: предыдущим периодом / тем же периодом прошлого года (P1)».
@@ -4343,8 +4343,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-ANL-15 · Экспорт и расписание отчёта
 `dialog` · **P1** · [ЧАСТИЧНО] `ExportMenu` в `ReportTableCard` (копировать CSV / CSV / PDF / печать)
-- **Макет:** [Экспорт и расписание отчёта](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-15-export)
-- **Макет (паттерн):** limit,  limit,  limit → [Аналитика — тариф «Старт», расширенные отчёты закрыты](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-01-catalog-limit) · offline → [Продажи — офлайн, данные до 13:58](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-02-sales-offline)
+- **Макет:** [Экспорт и расписание отчёта](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-15-export)
+- **Макет (паттерн):** limit,  limit,  limit → [Аналитика — тариф «Старт», расширенные отчёты закрыты](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-01-catalog-limit) · offline → [Продажи — офлайн, данные до 13:58](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-02-sales-offline)
 - **Цель:** выгрузка и регулярная отправка (ежедневный отчёт в Telegram/e‑mail — Cloud Functions, CANON §14).
 - **Кто:** ВЛ, АД, УФ, БХ · `reports.schedule` (+ `data.export` для файла).
 - **Данные:** формат, получатели, расписание (ежедневно 21:00 / еженедельно), канал.
@@ -4354,7 +4354,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-ANL-16 · Контроль кассиров: скидки, возвраты, аннулирования
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Контроль кассиров — события кассира (панель)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-16-cashier-control-detail) · [Контроль кассиров — отклонения от медианы](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-16-cashier-control)
+- **Макет:** [Контроль кассиров — события кассира (панель)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-16-cashier-control-detail) · [Контроль кассиров — отклонения от медианы](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-16-cashier-control)
 - **Цель:** выявление злоупотреблений (CANON §14–15).
 - **Кто:** ВЛ, АД, УФ, БХ · `reports.staff` (переход к записям журнала — `audit.view`).
 - **Данные:** по кассиру: ручные скидки (число, сумма, % к выручке), изменения цен, удаления позиций после скана, возвраты без чека, аннулирования, согласования (кто подтвердил), открытия ящика; отклонение от медианы филиала.
@@ -4364,7 +4364,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-ANL-17 · Пояснения LLM к аналитике
 `state` · **P2** · [НОВОЕ] ([РЕШЕНИЕ ВЛАДЕЛЬЦА]: только с согласия, CANON §15)
-- **Макет:** [Рекомендации — лента с объяснениями](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-anl-ANL-12-recommendations)
+- **Макет:** [Рекомендации — лента с объяснениями](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-anl-ANL-12-recommendations)
 - **Цель:** текстовые пояснения к отчётам/рекомендациям.
 - **Кто:** ВЛ · `reports.ai`.
 - **Данные:** согласие на отправку агрегатов (без персональных данных), ответ, источник цифр.
@@ -4376,8 +4376,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SRV-01 · Гарантийные заявки
 `page` · **P0** · [ЧАСТИЧНО] `WarrantyScreen` (`lib/features/warranty/warranty_screen.dart:19`), `/warranty`
-- **Макет:** [Гарантийные заявки — пусто](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SRV-01-warranty-claims-empty) · [Гарантийные заявки](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SRV-01-warranty-claims)
-- **Макет (паттерн):** [Чеки — обновление списка](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-20-refresh-list) + [Отчёт — ошибка загрузки](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-22-error-page)
+- **Макет:** [Гарантийные заявки — пусто](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SRV-01-warranty-claims-empty) · [Гарантийные заявки](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SRV-01-warranty-claims)
+- **Макет (паттерн):** [Чеки — обновление списка](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-20-refresh-list) + [Отчёт — ошибка загрузки](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-22-error-page)
 - **Цель:** реестр `warranty_claims`.
 - **Кто:** ВЛ, АД, УФ, СК, КС, ПК, КЛ · `warranty.view`.
 - **Данные:** поиск (№ заявки, № чека, товар, клиент, серийный/IMEI, телефон), группы (все / открытые / в ремонте / решённые / закрытые), филиал; строка «№N · товар», дата · клиент · S/N · чек · проблема, статус, «N дн.» (≥ 14 — красный).
@@ -4387,7 +4387,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SRV-02 · Новая гарантийная заявка
 `dialog` · **P0** · [ЧАСТИЧНО] `NewClaimForm` / `showNewClaim` (`lib/features/warranty/claim_form.dart:38`, `:18`)
-- **Макет:** [Новая гарантийная заявка — уже есть открытая](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SRV-02-new-claim-duplicate) · [Новая гарантийная заявка — гарантия истекла](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SRV-02-new-claim-expired) · [Новая гарантийная заявка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SRV-02-new-claim)
+- **Макет:** [Новая гарантийная заявка — уже есть открытая](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SRV-02-new-claim-duplicate) · [Новая гарантийная заявка — гарантия истекла](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SRV-02-new-claim-expired) · [Новая гарантийная заявка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SRV-02-new-claim)
 - **Цель:** принять товар по гарантии.
 - **Кто:** КС, СК, ПК, УФ · `warranty.claims.manage`.
 - **Данные:** «По чеку» (номер `A-15` → позиции с гарантией) | «Без чека» (товар) | «По IMEI» (новое: поиск в `serial_units` → чек и гарантия); клиент, серийный/IMEI, проблема*, комплектность и внешний вид (новое), фото (P2).
@@ -4398,8 +4398,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SRV-03 · Карточка гарантийной заявки
 `page` · **P0** · [ЕСТЬ] `ClaimDetailPage` (`lib/features/warranty/claim_detail.dart:17`)
-- **Макет:** [Гарантийная заявка ГР‑000056](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SRV-03-claim-card) · [Гарантийная заявка ГР‑000044 — закрыта](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SRV-03-claim-closed)
-- **Макет (паттерн):** конфликт «Заявка изменена другим пользователем» → [Конфликт редактирования — карточка товара](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-36-edit-conflict)
+- **Макет:** [Гарантийная заявка ГР‑000056](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SRV-03-claim-card) · [Гарантийная заявка ГР‑000044 — закрыта](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SRV-03-claim-closed)
+- **Макет (паттерн):** конфликт «Заявка изменена другим пользователем» → [Конфликт редактирования — карточка товара](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-36-edit-conflict)
 - **Цель:** ведение заявки.
 - **Кто:** ВЛ, АД, УФ, СК, КС, ПК · `warranty.view` (статусы — `warranty.claims.manage`; замена со списанием — `warranty.replace`).
 - **Данные:** №, принята · кем, статус; товар (серийный, чек), клиент, проблема, решение, история (аудит `warranty_claim`).
@@ -4409,7 +4409,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SRV-04 · Смена статуса заявки
 `dialog` · **P0** · [ЧАСТИЧНО] диалог статуса (`claim_detail.dart:255`) — замена может сохраниться без списания (CANON §22 п.10)
-- **Макет:** [Смена статуса заявки — подтверждение замены](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SRV-04-status-approval) · [Смена статуса заявки — возврат денег](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SRV-04-status-refund) · [Смена статуса заявки — замена](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SRV-04-status-replace)
+- **Макет:** [Смена статуса заявки — подтверждение замены](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SRV-04-status-approval) · [Смена статуса заявки — возврат денег](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SRV-04-status-refund) · [Смена статуса заявки — замена](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SRV-04-status-replace)
 - **Цель:** `received → in_repair → (replaced | refunded | rejected) → returned_to_client`.
 - **Кто:** УФ, СК, КС, ПК · `warranty.claims.manage` (замена — `warranty.replace`; КС — через согласование).
 - **Данные:** новый статус, примечание (обязательно для replaced/refunded/rejected), для замены — выдаваемая единица (IMEI) и **обязательное** списание со склада, для «refunded» — переход к возврату по чеку (POS‑45).
@@ -4420,8 +4420,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SRV-05 · Заказы на ремонт
 `page` · **P2** · [НОВОЕ]
-- **Макет:** [Заказы на ремонт](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SRV-05-repair-orders)
-- **Макет (паттерн):** [Чеки — обновление списка](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-20-refresh-list) + [Отчёт — ошибка загрузки](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-22-error-page) · [Поставщики — первый запуск](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-21-empty-first-use) + [Модуль не в тарифе — рассрочка (владелец)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-26-module-locked)
+- **Макет:** [Заказы на ремонт](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SRV-05-repair-orders)
+- **Макет (паттерн):** [Чеки — обновление списка](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-20-refresh-list) + [Отчёт — ошибка загрузки](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-22-error-page) · [Поставщики — первый запуск](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-21-empty-first-use) + [Модуль не в тарифе — рассрочка (владелец)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-26-module-locked)
 - **Цель:** платный ремонт/сервис (не гарантия).
 - **Кто:** ВЛ, АД, УФ, СК, КС, ПК · `repair.orders.manage`.
 - **Данные:** №, клиент, устройство (IMEI), неисправность, мастер, статус (`accepted / diagnostics / awaiting_approval / in_repair / ready / issued / cancelled` [УТОЧНИТЬ]), стоимость, предоплата, срок.
@@ -4431,7 +4431,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SRV-06 · Заказ‑наряд на ремонт
 `page` · **P2** · [НОВОЕ]
-- **Макет:** [Заказ‑наряд РМ‑000214 — смета](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SRV-06-repair-estimate) · [Приём в ремонт — РМ‑000222](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SRV-06-repair-intake) · [Заказ‑наряд РМ‑000205 — готов к выдаче](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SRV-06-repair-ready)
+- **Макет:** [Заказ‑наряд РМ‑000214 — смета](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SRV-06-repair-estimate) · [Приём в ремонт — РМ‑000222](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SRV-06-repair-intake) · [Заказ‑наряд РМ‑000205 — готов к выдаче](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SRV-06-repair-ready)
 - **Цель:** приём, диагностика, согласование с клиентом, запчасти и работы, выдача с оплатой.
 - **Кто:** УФ, СК, КС, ПК, мастер (роль на основе шаблона) · `repair.orders.manage`.
 - **Данные:** клиент, устройство, комплектность, неисправность, работы (услуги), запчасти (списание со склада), стоимость, предоплата, статусы, уведомления клиенту.
@@ -4441,7 +4441,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SRV-07 · Проверка гарантии по IMEI или серийному номеру
 `dialog` · **P1** · [НОВОЕ]
-- **Макет:** [Проверка гарантии — телефон](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SRV-07-imei-check-phone) · [Проверка гарантии по IMEI](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SRV-07-imei-check)
+- **Макет:** [Проверка гарантии — телефон](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SRV-07-imei-check-phone) · [Проверка гарантии по IMEI](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SRV-07-imei-check)
 - **Цель:** быстро узнать, где и когда продана единица, и срок гарантии.
 - **Кто:** КС, СК, ПК, УФ · `warranty.view`.
 - **Данные:** IMEI/серийный, товар, чек (дата, филиал), гарантия до, предыдущие заявки.
@@ -4461,8 +4461,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-01 · Настройки — разделы
 `page` · **P0** · [ЧАСТИЧНО] `SettingsScreen` (`settings_screen.dart:80`), `/settings`
-- **Макет:** [Настройки — разделы](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-01-home) · [Настройки — телефон](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-01-phone) · [Настройки — поиск](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-01-search)
-- **Макет (паттерн):** T → [Кассы — планшет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-08-tablet)
+- **Макет:** [Настройки — разделы](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-01-home) · [Настройки — телефон](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-01-phone) · [Настройки — поиск](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-01-search)
+- **Макет (паттерн):** T → [Кассы — планшет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-08-tablet)
 - **Цель:** навигация по разделам с поиском по настройкам.
 - **Кто:** ВЛ, АД, УФ (настройки своего филиала), СК и БХ (просмотр; БХ — налоги и способы оплаты) · `settings.view` / права разделов.
 - **Данные:** группы: **Организация** (SET‑02, 03, 39–44, 31), **Филиалы и склады** (SET‑04…07), **Кассы и устройства** (SET‑08…11), **Продажи** (SET‑12, 13, 21, 48), **Налоги и фискализация** (SET‑22…25), **Оборудование** (SET‑15…20), **Интеграции и уведомления** (SET‑26…29), **Безопасность** (SET‑30), **Данные** (SET‑32…38), **Язык и внешний вид** (SET‑14), **О программе** (SET‑45); слева список (290 px, как сейчас), справа раздел.
@@ -4473,7 +4473,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-02 · Организация
 `page` · **P0** · [ЧАСТИЧНО] `StoreSection` (`lib/features/settings/sections/store_section.dart:12`)
-- **Макет:** [Организация — профиль](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-02-organization)
+- **Макет:** [Организация — профиль](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-02-organization)
 - **Цель:** профиль `organizations`.
 - **Кто:** ВЛ, АД · `org.profile.edit` (просмотр — `org.view`).
 - **Данные:** название*, логотип (P1), страна, часовой пояс по умолчанию, телефон, сайт, бизнес‑профиль (смена — с предупреждением «Включатся модули: …»), базовая валюта (только чтение после первой продажи).
@@ -4484,7 +4484,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-03 · Юрлица
 `page` · **P0** · [НОВОЕ] (сейчас одно поле `store_tax_id`)
-- **Макет:** [Юрлица организации](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-03-legal-entities)
+- **Макет:** [Юрлица организации](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-03-legal-entities)
 - **Цель:** `legal_entities` (≥ 1); филиал принадлежит юрлицу (CANON §2).
 - **Кто:** ВЛ, АД, БХ · `org.legal_entities.manage`.
 - **Данные:** список: наименование, вид, ИНН/СТИР, режим налога (`tax_regime`), плательщик НДС, филиалов; редактор (dialog): реквизиты, банк, директор/бухгалтер, режим налога и дата смены режима, ЭСФ‑оператор.
@@ -4495,7 +4495,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-04 · Филиалы
 `page` · **P0** · [НОВОЕ]
-- **Макет:** [Филиалы](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-04-branches)
+- **Макет:** [Филиалы](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-04-branches)
 - **Цель:** список `branches`.
 - **Кто:** ВЛ, АД · `org.branches.manage` (просмотр — `org.view`: также УФ, БХ).
 - **Данные:** название, адрес, юрлицо, часовой пояс, касс/складов/сотрудников, статус (активен / вне лимита / архив), последняя синхронизация.
@@ -4506,7 +4506,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-05 · Филиал: создание и настройки
 `page` · **P0** · [НОВОЕ]
-- **Макет:** [Новый филиал — мастер создания](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-05-branch-create) · [Филиал — только чтение (подписка ограничена, 10 дек.)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-05-branch-restricted) · [Филиал — настройки](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-05-branch)
+- **Макет:** [Новый филиал — мастер создания](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-05-branch-create) · [Филиал — только чтение (подписка ограничена, 10 дек.)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-05-branch-restricted) · [Филиал — настройки](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-05-branch)
 - **Цель:** параметры филиала.
 - **Кто:** ВЛ, АД (создание) · `org.branches.manage`; УФ — настройки своего филиала (`settings.branch.manage`).
 - **Данные:** название*, адрес, телефон, юрлицо*, часовой пояс*, прайс‑лист, язык чека (`receipt_locale` — сейчас на магазин), `return_days` (умолчание по стране: УЗ 10, КГ 14 — CANON §21), смена обязательна, слепой пересчёт (ПР‑207), разрешить минус, округление наличных, порог недостачи для уведомления, склад продаж по умолчанию.
@@ -4517,7 +4517,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-06 · Склады
 `page` · **P0** · [НОВОЕ]
-- **Макет:** [Склады](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-06-warehouses) · [Склады: лимит тарифа 6 из 6](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-SET-07-warehouse-limit)
+- **Макет:** [Склады](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-06-warehouses) · [Склады: лимит тарифа 6 из 6](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-SET-07-warehouse-limit)
 - **Цель:** `warehouses` (типы `sales_floor | storage | central | transit | defect`; центральный может быть без филиала).
 - **Кто:** ВЛ, АД, УФ · `org.warehouses.manage` (центральный склад — только из назначения «все филиалы»); просмотр — `org.view`.
 - **Данные:** название, тип, филиал (или «Организация»), позиций, стоимость (`catalog.cost.view`), продажа с этого склада (для `sales_floor`), активен. **Блок «Параметры склада»** (организация, переопределение по филиалу; настройки INVENTORY_LOGIC, приняты DATABASE_SCHEMA Б.1; изменение — `settings.manage`, для филиала — `settings.branch.manage`): доп. расходы прихода `landed_cost_enabled` (вкл. — блок «Доп. расходы» в STK‑05/PUR‑04 и «Добавить расходы к приходу» в STK‑06), срок ручного резерва `reservation_default_hours` (72 ч, STK‑18), пороги сроков годности `expiry_warn_days` (30) / `expiry_critical_days` (7), порог обязательного повторного пересчёта `count_recount_threshold` (0 — выключен, STK‑13), алерт перемещения в пути `transfer_transit_alert_days` (3), неликвид `dead_stock_days` (60, ANL‑06).
@@ -4528,7 +4528,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-07 · Склад: создание и редактирование
 `dialog` · **P0** · [НОВОЕ]
-- **Макет:** [Склад — редактирование, тип заблокирован](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-07-warehouse-edit) · [Склад «Торговый зал»: редактирование (поверх set/SET-06)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-SET-07-warehouse-edit) · [Склады: лимит тарифа 6 из 6](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-SET-07-warehouse-limit) · [Новый склад: последний по тарифу](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-stk-SET-07-warehouse-new) · [Новый склад — диалог](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-07-warehouse-new)
+- **Макет:** [Склад — редактирование, тип заблокирован](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-07-warehouse-edit) · [Склад «Торговый зал»: редактирование (поверх set/SET-06)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-SET-07-warehouse-edit) · [Склады: лимит тарифа 6 из 6](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-SET-07-warehouse-limit) · [Новый склад: последний по тарифу](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-stk-SET-07-warehouse-new) · [Новый склад — диалог](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-07-warehouse-new)
 - **Цель:** параметры склада.
 - **Кто:** ВЛ, АД, УФ · `org.warehouses.manage`.
 - **Данные:** название*, тип*, филиал, адрес, ответственный, отрицательный остаток (наследуется / запрещён).
@@ -4539,7 +4539,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-08 · Кассы
 `page` · **P0** · [ЧАСТИЧНО] `_RegistersCard` (`lib/features/settings/sections/devices_section.dart:33`) — имя и активность
-- **Макет:** [Кассы](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-08-registers) · [Кассы — планшет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-08-tablet)
+- **Макет:** [Кассы](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-08-registers) · [Кассы — планшет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-08-tablet)
 - **Цель:** `registers` филиалов.
 - **Кто:** ВЛ, АД, УФ · `org.registers.manage`.
 - **Данные:** код (1–3 символа, уникален в организации), название, филиал, склад продаж, счёт кассы, привязанное устройство (имя, последняя активность, версия), открытая смена, фискальный модуль (статус).
@@ -4550,7 +4550,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-09 · Касса: создание и редактирование
 `dialog` · **P0** · [ЧАСТИЧНО] `_RegisterDialog` (`devices_section.dart:137`)
-- **Макет:** [Новая касса — диалог](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-09-register-dialog)
+- **Макет:** [Новая касса — диалог](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-09-register-dialog)
 - **Цель:** параметры кассы.
 - **Кто:** ВЛ, АД, УФ · `org.registers.manage`.
 - **Данные:** код*, название, филиал*, склад продаж*, способы оплаты (подмножество SET‑13), принтер, экран покупателя, фискальный модуль/виртуальная касса.
@@ -4561,8 +4561,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-10 · Код привязки устройства
 `dialog` · **P0** · [НОВОЕ] (до Blaze — режим B: код без облачных функций, Spark, SYSTEM_ARCHITECTURE ПР‑114; режим C с Cloud Functions — после решения о Blaze, [РЕШЕНИЕ ВЛАДЕЛЬЦА])
-- **Макет:** [Код привязки устройства](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-10-pairing-code) · [Код привязки — подтвердите устройство](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-10-pairing-confirm) · [Код привязки — нет связи](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-10-pairing-offline) · [Код привязки — устройство подключено](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-10-pairing-success) · [Код привязки устройства — телефон](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-10-phone)
-- **Макет (паттерн):** T),  (T → [Кассы — планшет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-08-tablet) + [Устройства — телефон, действия с устройством](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-11-phone)
+- **Макет:** [Код привязки устройства](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-10-pairing-code) · [Код привязки — подтвердите устройство](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-10-pairing-confirm) · [Код привязки — нет связи](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-10-pairing-offline) · [Код привязки — устройство подключено](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-10-pairing-success) · [Код привязки устройства — телефон](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-10-phone)
+- **Макет (паттерн):** T),  (T → [Кассы — планшет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-08-tablet) + [Устройства — телефон, действия с устройством](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-11-phone)
 - **Цель:** выдать одноразовый код/QR для AUTH‑10.
 - **Кто:** ВЛ, АД, УФ · `org.devices.manage`.
 - **Данные:** касса; **режим B (основной до Blaze):** код из 10 символов base32 крупно группами `XXXXX‑XXXXX` (без 0/O/1/I), QR, таймер срока действия (15 мин); **режим C (после Blaze):** тот же код `XXXXX‑XXXXX`, QR, таймер — рабочее значение до решения владельца (вариант (в) SYSTEM_ARCHITECTURE §5.2, §13.2 п. 15); «код организации + 6 цифр» — только вариант (а) того же [РЕШЕНИЕ ВЛАДЕЛЬЦА]. Состояние **«Подтвердите устройство»** (после ввода кода на кассе): имя устройства, платформа, отпечаток ключа устройства (6 символов из `device_pubkey`) — тот же, что на экране AUTH‑10, текст «Сверьте отпечаток с экраном кассы».
@@ -4573,8 +4573,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-11 · Устройства
 `page` · **P0** · [ЧАСТИЧНО] «Это устройство» `_ThisDeviceCard` (`devices_section.dart:203`); облачные `devices/{id}` с `lastSeenAt`
-- **Макет:** [Устройства организации](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-11-devices) · [Устройства — телефон, действия с устройством](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-11-phone) · [Отозвать устройство — утеряно или украдено](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-11-revoke-dialog) · [Отвязать устройство от кассы](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-11-unbind-dialog)
-- **Макет (паттерн):** T),  (T → [Кассы — планшет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-08-tablet) + [Код привязки устройства — телефон](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-10-phone)
+- **Макет:** [Устройства организации](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-11-devices) · [Устройства — телефон, действия с устройством](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-11-phone) · [Отозвать устройство — утеряно или украдено](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-11-revoke-dialog) · [Отвязать устройство от кассы](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-11-unbind-dialog)
+- **Макет (паттерн):** T),  (T → [Кассы — планшет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-08-tablet) + [Код привязки устройства — телефон](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-10-phone)
 - **Цель:** все установки организации.
 - **Кто:** ВЛ, АД, УФ · `org.devices.manage`.
 - **Данные:** устройство (имя, ОС, версия приложения), режим (касса X / бэк‑офис), филиал, последняя активность, неотправленные изменения (если известно), сдвиг часов (P1); статус `devices.status` (`pending` — ждёт подтверждения в SET‑10 / `active` / `revoked`; DATABASE_SCHEMA §6.3.6); для «Этого устройства» профиля `backoffice` — переключатель «Учёт (GL) на этом устройстве» (`device_settings.gl_enabled`, право `org.devices.manage`; с оценкой роста базы ~+25 % и времени перестройки — DATABASE_SCHEMA §5.0.10).
@@ -4584,7 +4584,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-12 · Продажи и касса
 `page` · **P0** · [ЧАСТИЧНО] `SalesSection` (`lib/features/settings/sections/sales_section.dart:13`)
-- **Макет:** [Продажи и касса — правила](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-12-sales)
+- **Макет:** [Продажи и касса — правила](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-12-sales)
 - **Цель:** правила продаж (организация, переопределение по филиалу).
 - **Кто:** ВЛ, АД · `settings.pos.manage` (переопределения филиала — `settings.branch.manage`: также УФ; уровни Л1–Л3 — `settings.limit_levels.manage`, только ВЛ).
 - **Данные:** смена обязательна (`require_shift`), отрицательные остатки (`allow_negative_stock`), кредит клиентов: новые клиенты создаются с `customers.credit_mode = none` (DATABASE_SCHEMA §5.3.1; режим меняется в CRM‑07 с `debts.manage`; прежний флаг `debt_requires_limit` переносится миграцией — см. POS‑25), срок долга по умолчанию `debt_term_days_default` (14, вместо 14 дней в коде), запрет продажи в долг при просрочке `credit_overdue_block` (по умолчанию 0 — согласование; BUSINESS_LOGIC ПР‑БЛ3‑02), `return_days` (0–3650), способ возврата по умолчанию (тем же способом), возврат без чека: только наличными, карта — при `no_receipt_card_refund = 1` (по умолчанию 0, BUSINESS_LOGIC ОП‑M09‑04), клиент обязателен — `no_receipt_return_customer_required` ([РЕШЕНИЕ ВЛАДЕЛЬЦА] в POS_WORKFLOWS W28), второе лицо всегда — `pos_no_receipt_always_approval` ([РЕШЕНИЕ ВЛАДЕЛЬЦА] в POS‑46), быстрые купюры (`pos_banknotes`), округление наличных (`cash_rounding`), автопечать (`auto_print_receipt`), RRN для карты обязателен, отложенные чеки — срок хранения; **политики согласований** (USER_ROLES §6.7: удаление позиции и очистка чека — с согласованием или без, время ожидания удалённого запроса кассы `approval_remote_timeout_sec` (5 мин), срок запроса по документу бэк‑офиса `approval_doc_timeout_hours` (72 ч, 1–168), удалённый канал `approval_remote_enabled`); **уровни денежных лимитов Л1 ≤ Л2 ≤ Л3** организации — блок виден всем с `settings.view`, изменяет только ВЛ (`settings.limit_levels.manage`, непередаваемое, аудит `org.limit_levels_change`); пока уровни не заданы, они равны 0 — все денежные операции сверх нуля идут через согласование, баннер «Задайте лимиты сотрудников».
@@ -4595,7 +4595,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-13 · Способы оплаты
 `page` · **P0** · [НОВОЕ] (сейчас фиксированные строки `cash/card/transfer/bonus/debt/gift_card`)
-- **Макет:** [Способы оплаты](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-13-payment-methods)
+- **Макет:** [Способы оплаты](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-13-payment-methods)
 - **Цель:** `payment_methods`: включение, порядок, счёт `finance_accounts`, комиссия эквайринга (расход).
 - **Кто:** ВЛ, АД, БХ · `finance.payment_methods.manage`.
 - **Данные:** метод (наличные, карта Uzcard/Humo/Visa/Mastercard, перевод, QR UzQR/Payme/Click/Uzum, бонусы, сертификат, в долг, рассрочка, аванс), активен по филиалам/кассам, счёт зачисления, комиссия %, требуется референс, горячая клавиша Alt+N.
@@ -4606,7 +4606,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-14 · Язык и внешний вид
 `page` · **P0** · [ЧАСТИЧНО] `AppearanceSection` + `ReceiptLanguageTile` (`lib/core/widgets/language_picker.dart`)
-- **Макет:** [Язык и внешний вид](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-14-language)
+- **Макет:** [Язык и внешний вид](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-14-language)
 - **Цель:** язык интерфейса (на устройство/пользователя, ru/uz/ky/en — D‑024), тема (`theme_mode`), плотность (P2); язык чека — в SET‑05.
 - **Кто:** ВСЕ (своё устройство) · —
 - **Данные:** язык, тема (системная/светлая/тёмная), формат даты и чисел по языку (сейчас всегда dd.MM.yyyy, R4 §6.5).
@@ -4616,7 +4616,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-15 · Принтеры чеков и денежный ящик
 `page` · **P0** · [ЧАСТИЧНО] `_PrinterCard` (`devices_section.dart:287`) — тестовая печать PDF через системный диалог
-- **Макет:** [Принтер не отвечает — поиск принтеров](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-15-printer-error) · [Принтер чеков и денежный ящик](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-15-receipt-printer)
+- **Макет:** [Принтер не отвечает — поиск принтеров](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-15-printer-error) · [Принтер чеков и денежный ящик](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-15-receipt-printer)
 - **Цель:** настроить ReceiptPrinter/CashDrawer (CANON §16) на устройстве.
 - **Кто:** ВЛ, АД, УФ, СК · `hardware.manage`.
 - **Данные:** подключение (USB / LAN IP:порт / Bluetooth / системный принтер Windows), модель/профиль ESC/POS, ширина 58/80 мм, режим (текст ESC/POS для ru / растр для uz, ky — CANON §21), кодовая страница, отрезка, ящик (импульс через принтер, пин 2/5), статус «не проверено физически» (CANON §16).
@@ -4627,7 +4627,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-16 · Сканеры
 `page` · **P0** · [ЧАСТИЧНО] `_ScannerTipsCard` (`devices_section.dart:338`) — 5 подсказок
-- **Макет:** [Сканеры штрихкодов](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-16-scanner)
+- **Макет:** [Сканеры штрихкодов](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-16-scanner)
 - **Цель:** BarcodeScanner: HID‑клавиатура (по таймингу), COM, камера Android.
 - **Кто:** ВЛ, АД, УФ, СК · `hardware.manage`.
 - **Данные:** тип, суффикс Enter, раскладка, поле «Отсканируйте для проверки» с распознанным типом (EAN‑13, DataMatrix, QR, весовой), камера (Android).
@@ -4637,7 +4637,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-17 · Весы и весовые штрихкоды
 `page` · **P0** · [НОВОЕ] (P0 — блок «Политика префиксов», от неё зависят POS‑03 и CAT‑10, CANON §21; блок «Весы» — P1 и до P1 скрыт)
-- **Макет:** [Весы и весовые штрихкоды](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-17-weight-barcodes)
+- **Макет:** [Весы и весовые штрихкоды](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-17-weight-barcodes)
 - **Цель:** политика префиксов (весовые 21–25, внутренние 26–27, карты 28–29 по умолчанию; миграция `200…` с сохранением старых кодов) и подключение весов (COM‑протоколы).
 - **Кто:** ВЛ, АД · `barcodes.policy.manage`; подключение весов — `hardware.manage` (также УФ, СК).
 - **Данные:** диапазоны префиксов, шаблон весового кода (префикс, длина PLU, поле веса/цены, знаки), пример разбора; весы: порт, протокол, тест.
@@ -4648,8 +4648,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-18 · Принтер этикеток
 `page` · **P1** · [НОВОЕ] (P1 — по COMPLETE_MODULE_MAP §9 №43, см. 0.7)
-- **Макет:** [Принтер этикеток](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-18-label-printer)
-- **Макет (паттерн):** [Принтер чеков и денежный ящик](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-15-receipt-printer)
+- **Макет:** [Принтер этикеток](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-18-label-printer)
+- **Макет (паттерн):** [Принтер чеков и денежный ящик](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-15-receipt-printer)
 - **Цель:** LabelPrinter (TSPL/ZPL).
 - **Кто:** ВЛ, АД, УФ, СК · `hardware.manage`.
 - **Данные:** подключение, язык команд, размер этикетки, плотность.
@@ -4659,7 +4659,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-19 · Экран покупателя
 `page` · **P2** · [НОВОЕ]
-- **Макет (паттерн):** [Принтер чеков и денежный ящик](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-15-receipt-printer)
+- **Макет (паттерн):** [Принтер чеков и денежный ящик](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-15-receipt-printer)
 - **Цель:** CustomerDisplay (второй монитор).
 - **Кто:** ВЛ, АД, УФ, СК · `hardware.manage`.
 - **Данные:** монитор, содержимое (позиции/итог/QR/реклама), картинки простоя.
@@ -4669,7 +4669,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-20 · Платёжные терминалы
 `page` · **P2** · [НОВОЕ] (сейчас ручное подтверждение, D‑014)
-- **Макет (паттерн):** [Принтер чеков и денежный ящик](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-15-receipt-printer) + [Фискализация — подключение провайдера](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-23-fiscal-connect)
+- **Макет (паттерн):** [Принтер чеков и денежный ящик](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-15-receipt-printer) + [Фискализация — подключение провайдера](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-23-fiscal-connect)
 - **Цель:** PaymentTerminal: адаптер банка/процессинга [РЕШЕНИЕ ВЛАДЕЛЬЦА].
 - **Кто:** ВЛ, АД, УФ, СК · `hardware.manage` (секреты провайдера — `integrations.manage`).
 - **Данные:** провайдер, подключение, способ оплаты, тест.
@@ -4679,7 +4679,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-21 · Шаблон чека
 `page` · **P0** · [ЧАСТИЧНО] подвал чека и `_ReceiptPreview` в `StoreSection` (`store_section.dart:187`)
-- **Макет:** [Шаблон чека](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-21-receipt-template)
+- **Макет:** [Шаблон чека](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-21-receipt-template)
 - **Цель:** вид печатного и электронного чека по филиалу.
 - **Кто:** ВЛ, АД, УФ · `settings.branch.manage` (умолчания организации — `settings.manage`).
 - **Данные:** шапка (юрлицо, ИНН, адрес филиала, логотип — растр), поля (кассир, продавец, клиент, бонусы, долг, гарантия, штрихкод/QR чека для возврата — ПР‑209), подвал (≤ 300 символов, < 6 строк), язык, ширина; фискальные реквизиты — по требованию провайдера (только чтение); предпросмотр 58/80 мм.
@@ -4689,7 +4689,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-22 · Налоги
 `page` · **P0** · [ЧАСТИЧНО] НДС по умолчанию в `CurrencySection`
-- **Макет:** [Налоги](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-22-taxes)
+- **Макет:** [Налоги](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-22-taxes)
 - **Цель:** ставки НДС, цены включают НДС, налог с оборота — по юрлицам (CANON §9, §21).
 - **Кто:** ВЛ, АД, БХ · `tax.settings.manage`.
 - **Данные:** ставки (0, 12 % УЗ/КГ, 16 % КЗ — «проверить актуальность»), ставка по умолчанию для новых товаров, налог с продаж (КГ 1–5 %), режим каждого юрлица (ссылка SET‑03).
@@ -4700,7 +4700,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-23 · Фискализация
 `page` · **P0** · [НОВОЕ] (провайдер: UzKassa, EposKassa/E‑POS, Multikassa, Rahmat — [РЕШЕНИЕ ВЛАДЕЛЬЦА], CANON §21)
-- **Макет:** [Фискализация — подключение провайдера](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-23-fiscal-connect) · [Фискализация — опция не подключена](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-23-fiscal-limit) · [Фискализация](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-23-fiscal)
+- **Макет:** [Фискализация — подключение провайдера](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-23-fiscal-connect) · [Фискализация — опция не подключена](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-23-fiscal-limit) · [Фискализация](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-23-fiscal)
 - **Цель:** подключить FiscalModule (адаптер провайдера, D‑014) для касс.
 - **Кто:** ВЛ, АД · `fiscal.manage` (учётные данные провайдера — `integrations.manage`).
 - **Данные:** провайдер, учётные данные провайдера (вводит пользователь в форме провайдера/наш защищённый ввод — без показа), кассы → фискальный модуль/виртуальная касса (серийный номер, статус регистрации), проверка готовности (ИКПУ у всех товаров — CAT‑23, юрлицо заполнено), режим офлайн‑очереди, тест «Фискализировать тестовый чек».
@@ -4710,8 +4710,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-24 · ЭСФ (электронные счета‑фактуры)
 `page` · **P1** · [НОВОЕ] (P1 — вместе с SCR‑POS‑72 по COMPLETE_MODULE_MAP §9 №17, см. 0.7)
-- **Макет:** [ЭСФ — подключение оператора](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-24-esf)
-- **Макет (паттерн):** [Фискализация — подключение провайдера](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-23-fiscal-connect) + [Фискализация — опция не подключена](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-23-fiscal-limit)
+- **Макет:** [ЭСФ — подключение оператора](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-24-esf)
+- **Макет (паттерн):** [Фискализация — подключение провайдера](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-23-fiscal-connect) + [Фискализация — опция не подключена](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-23-fiscal-limit)
 - **Цель:** подключение оператора ЭСФ (Didox, Faktura.uz — [РЕШЕНИЕ ВЛАДЕЛЬЦА]).
 - **Кто:** ВЛ, АД · `integrations.manage` (подключение оператора и секреты); БХ — параметры документов (`esf.manage`).
 - **Данные:** оператор, юрлицо, подпись (ЭЦП — вне приложения [УТОЧНИТЬ]), статус.
@@ -4721,7 +4721,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-25 · Маркировка
 `page` · **P0** · [НОВОЕ] (P0 — без подключения нельзя продать маркированный товар на POS‑33, разрешительный режим УЗ с 01.03.2026, CANON §21)
-- **Макет:** [Маркировка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-25-marking)
+- **Макет:** [Маркировка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-25-marking)
 - **Цель:** подключение к Asl Belgisi через провайдера, товарные группы организации.
 - **Кто:** ВЛ, АД · `integrations.manage` (подключение оператора); товарные группы и режим — `marking.manage` (также УФ, КЛ).
 - **Данные:** провайдер/учётная запись, группы маркировки (табак, алкоголь, пиво, бытовая техника, лекарства, вода/напитки, батарейки…), режим офлайн (блок продажи), тест проверки кода.
@@ -4731,7 +4731,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-26 · Интеграции
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Интеграции](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-26-integrations)
+- **Макет:** [Интеграции](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-26-integrations)
 - **Цель:** каталог интеграций (CANON §16): курсы ЦБ (UZ/KG/KZ), Telegram, платёжные провайдеры (QR), фискализация, ЭСФ, маркировка, экспорт в 1С, импорт из Excel/МойСклад, API/вебхуки.
 - **Кто:** ВЛ, АД, БХ (просмотр) · `integrations.view` (подключение — `integrations.manage`: ВЛ, АД).
 - **Данные:** карточки: статус (подключено / ошибка / не подключено), тариф, последняя активность.
@@ -4741,7 +4741,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-27 · Telegram‑бот
 `page` · **P1** · [НОВОЕ] (Cloud Functions — CANON §3; сейчас Telegram в коде нет, R6 C5.32)
-- **Макет:** [Telegram‑бот](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-27-telegram)
+- **Макет:** [Telegram‑бот](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-27-telegram)
 - **Цель:** подключить бота организации: ежедневный отчёт, алерты, согласования (P2).
 - **Кто:** ВЛ, АД · `integrations.manage` (бот организации); привязать свой Telegram — `integrations.telegram.link` (ВЛ, АД, УФ, БХ).
 - **Данные:** QR/ссылка «Открыть бота», привязанные получатели (сотрудник ↔ чат), что получает каждый, время ежедневного отчёта.
@@ -4761,7 +4761,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-29 · Правила уведомлений
 `page` · **P1** · [НОВОЕ] (сейчас движок на устройстве с 5 видами, без адресатов и каналов — R4 §5.2)
-- **Макет:** [Правила уведомлений](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-29-notifications)
+- **Макет:** [Правила уведомлений](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-29-notifications)
 - **Цель:** события → получатели (роли/сотрудники/филиалы) → каналы (в приложении, push, Telegram, e‑mail; SMS — [РЕШЕНИЕ ВЛАДЕЛЬЦА]) (CANON §14).
 - **Кто:** ВЛ, АД, УФ (правила своего филиала) · `notifications.rules.manage`.
 - **Данные:** события: мало остатка, срок годности, просрочка долга/рассрочки, смена не закрыта, крупная скидка/аннулирование/возврат (порог), недостача кассы > порога, отрицательный остаток, конфликт синхронизации, подписка истекает, день рождения клиента, входящее перемещение, ошибка фискализации, **касса не на связи** (правило `register_offline`, BUSINESS_LOGIC M18: смена кассы открыта, а облачный `devices.last_seen_at` старше `branch_settings.register_offline_minutes` (DATABASE_SCHEMA §5.0.10, по умолчанию 30 мин) в часы работы филиала; читает устройство владельца/бэк‑офиса при опросе синхронизации, без облачных функций; получатели — с `shift.view_all`; снимается автоматически при восстановлении связи; переход — SET‑11 / SYS‑08), запрос доступа (`access_request`, OP‑M03‑20); порог, получатели, каналы, тихие часы.
@@ -4771,7 +4771,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-30 · Безопасность
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Безопасность](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-30-security)
+- **Макет:** [Безопасность](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-30-security)
 - **Цель:** политика входа.
 - **Кто:** ВЛ, АД · `settings.pos.manage` (политики входа и блокировки); сеансы — `staff.sessions.manage`.
 - **Данные:** минимальная длина PIN (4; 6 — для ролей с `approvals.approve` и К‑правами, INV‑11), режим входа `login_pin_only` (плитки сотрудников + PIN — блокировка по сотруднику работает; быстрый PIN — только троттлинг устройства, AUTH‑12), блокировка по сотруднику (5 ошибок → 5/15/60 мин, INV‑12), автоблокировка `pos_idle_lock_minutes` / `backoffice_idle_lock_minutes`, 2FA для облачных пользователей (P2), активные облачные сеансы, разрешённые устройства.
@@ -4781,7 +4781,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-31 · Доступ поддержки DREAM DEV
 `page` · **P0** · [НОВОЕ] (CANON §2: доступ персонала платформы — только по сеансу, выданному владельцем)
-- **Макет:** [Выдать доступ поддержке — диалог владельца](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-31-grant-dialog) · [Доступ поддержки — входящий запрос](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-31-support-access) · [Доступ поддержки — активный сеанс](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-31-support-active) · [Доступ поддержки — доступ не выдан](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-31-support-empty)
+- **Макет:** [Выдать доступ поддержке — диалог владельца](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-31-grant-dialog) · [Доступ поддержки — входящий запрос](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-31-support-access) · [Доступ поддержки — активный сеанс](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-31-support-active) · [Доступ поддержки — доступ не выдан](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-31-support-empty)
 - **Цель:** выдать/отозвать сеанс поддержки, видеть журнал сеансов.
 - **Кто:** ВЛ (непередаваемое право, USER_ROLES №8 и §4.2) · `org.support_access.grant` (`allow_write`, `allow_pii`; срок — не параметр права).
 - **Данные:** «Кому» — **конкретный сотрудник поддержки** (имя и роль платформы): по умолчанию тот, кто запросил доступ (`requested_by`) или назначен на обращение (`tickets.assigned_to`); варианта «Дежурный специалист» нет — согласие владельца пишется одним документом `orgs/{org}/support_sessions/{id}` на этого сотрудника (DATABASE_SCHEMA §6.3.8, SYSTEM_ARCHITECTURE §5.1; прежнее `support_grants/{staffUid}` не используется); смена сотрудника = новый сеанс с повторным подтверждением владельца (PIN, INV‑18); входящий запрос поддержки (`status = requested`: сотрудник, обращение `ticket_id`, причина `reason`; без ответа 24 ч → `expired`), активный сеанс (`status = active`: кто из поддержки, обращение, `starts_at`/`expires_at`, область: «только чтение» / «изменение настроек и справочников» (`allow_write`), ПДн да/нет (`allow_pii`), разделы `modules`), история сеансов (`declined` / `ended` / `revoked` / `expired`), действия поддержки — строки журнала арендатора `audit_log` с `actor_type = platform_staff` и `support_session_id` (`support.read`, `support.write`, `support.session_end` — пишут функции `supportRead`/`supportWrite`, SYSTEM_ARCHITECTURE §5.2, §6.4).
@@ -4792,8 +4792,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-32 · Синхронизация
 `page` · **P0** · [ЧАСТИЧНО] `SyncSection` (`lib/features/settings/sections/sync_section.dart:27`) — с полями Project ID / API key
-- **Макет:** [Синхронизация (раздел «Сервис и данные»)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SET-32-sync-data) · [Синхронизация](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-32-sync)
-- **Макет (паттерн):** [Обзор — офлайн и устаревшие данные](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-23-offline-dashboard)
+- **Макет:** [Синхронизация (раздел «Сервис и данные»)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SET-32-sync-data) · [Синхронизация](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-32-sync)
+- **Макет (паттерн):** [Обзор — офлайн и устаревшие данные](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-23-offline-dashboard)
 - **Цель:** состояние обмена устройства с облаком без технических полей.
 - **Кто:** ВЛ, АД, УФ · `sync.manage`.
 - **Данные:** организация, аккаунт, устройство (код), разделы (`org`, `branch_{id}`) и курсоры, последняя синхронизация, очередь, следующая попытка, ошибки; проверка целостности (`_IntegrityCard`, `verifyAll`) с результатом.
@@ -4803,7 +4803,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-33 · Конфликты синхронизации
 `page` · **P0** · [ЧАСТИЧНО] `_ConflictsCard` (`sync_section.dart:486`) — список и «решено», локально на устройстве (R5 §1.11)
-- **Макет:** [Конфликты синхронизации — нет конфликтов](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SET-33-sync-conflicts-empty) · [Конфликты синхронизации](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SET-33-sync-conflicts)
+- **Макет:** [Конфликты синхронизации — нет конфликтов](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SET-33-sync-conflicts-empty) · [Конфликты синхронизации](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SET-33-sync-conflicts)
 - **Цель:** центр конфликтов организации (сводный, а не на каждой кассе) с действиями исправления.
 - **Набор макетов (ST‑16):** основной — srv/SET‑33‑sync‑conflicts и srv/SET‑33‑sync‑conflicts‑empty (раздел «Сервис и данные»). Артборды set/SET‑33‑conflicts(‑empty) рисуют тот же экран на том же примере (штрихкод Spigen 8804048756132 на кассе B и отрицательный остаток Baseus −2, design/DATASET.md §8) и считаются контекстом: в строку «Макет» не входят — их `screenIds` в `manifests.json` пусты, строка перегенерирована (DESIGN_REVIEW ST‑16 — закрыто 2026‑11‑29); при расхождении верен srv‑набор.
 - **Кто:** ВЛ, АД, УФ · `sync.conflicts.resolve`.
@@ -4814,7 +4814,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-35 · Резервные копии
 `page` · **P0** · [ЧАСТИЧНО] `BackupSection` (`lib/features/settings/sections/backup_section.dart:14`) — нужны папка на организацию, политика хранения и шифрование (SYSTEM_ARCHITECTURE §3.7, ПР‑125 и ПР‑134 архитектуры)
-- **Макет:** [Резервные копии (раздел «Сервис и данные»)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SET-35-backups-data) · [Резервные копии — копий ещё нет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SET-35-backups-empty) · [Резервные копии — пароль не задан](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SET-35-backups-no-password) · [Резервные копии](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-35-backups) · [Резервные копии — пароль копий не задан](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-35-no-password)
+- **Макет:** [Резервные копии (раздел «Сервис и данные»)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SET-35-backups-data) · [Резервные копии — копий ещё нет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SET-35-backups-empty) · [Резервные копии — пароль не задан](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SET-35-backups-no-password) · [Резервные копии](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-35-backups) · [Резервные копии — пароль копий не задан](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-35-no-password)
 - **Цель:** локальные копии файла организации; копии шифруются (формат `DDBK1`, AES‑256‑GCM, ключ из пароля копии — SYSTEM_ARCHITECTURE ПР‑125).
 - **Кто:** ВЛ, АД, УФ, СК · `data.backup.create` (восстановление — `data.backup.restore`: ВЛ, АД).
 - **Данные:** последняя копия, ежедневная автокопия (`auto_backup_daily`), обязательная копия перед миграцией схемы и обновлением (SYSTEM_ARCHITECTURE ПР‑134), папка **на организацию** (`<backup_dir>/<org_id>/`), список копий (дата, размер, организация, версия схемы, «зашифрована»), политика хранения (по умолчанию 14 ежедневных + 12 ежемесячных; сейчас старые не удаляются), **пароль копии**: задать/сменить (≥ 8 символов, повтор; хранится только производный ключ в защищённом хранилище ОС для автокопий), подсказка «Без пароля копию нельзя восстановить; DREAM DEV его не знает» (эскроу ключа — [РЕШЕНИЕ ВЛАДЕЛЬЦА], SYSTEM_ARCHITECTURE ПР‑125); копия в облако — [РЕШЕНИЕ ВЛАДЕЛЬЦА].
@@ -4825,8 +4825,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-36 · Восстановление из копии
 `dialog` · **P0** · [ЧАСТИЧНО] восстановление при следующем запуске (`<db>.restore`, R5 §1.18)
-- **Макет:** [Восстановление из копии](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-36-restore-dialog) · [Восстановление — копия другой организации (раздел «Сервис и данные»)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SET-36-restore-other-org-data) · [Восстановление — копия другой организации](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-36-restore-other-org) · [Восстановление — нужна новая версия](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SET-36-restore-update-required) · [Восстановление — неверный пароль копии](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-36-restore-wrong-password) · [Восстановление из копии](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SET-36-restore)
-- **Макет (паттерн):** ошибка «Неверный пароль копии» → [Резервные копии — пароль не задан](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SET-35-backups-no-password)
+- **Макет:** [Восстановление из копии](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-36-restore-dialog) · [Восстановление — копия другой организации (раздел «Сервис и данные»)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SET-36-restore-other-org-data) · [Восстановление — копия другой организации](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-36-restore-other-org) · [Восстановление — нужна новая версия](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SET-36-restore-update-required) · [Восстановление — неверный пароль копии](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-36-restore-wrong-password) · [Восстановление из копии](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SET-36-restore)
+- **Макет (паттерн):** ошибка «Неверный пароль копии» → [Резервные копии — пароль не задан](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SET-35-backups-no-password)
 - **Цель:** безопасно восстановить копию.
 - **Кто:** ВЛ, АД · `data.backup.restore`.
 - **Данные:** выбранная копия (дата, организация, версия схемы, зашифрована), поле **«Пароль копии»** (для `DDBK1`), предупреждение: «Изменения после 25.11.2026 14:00 на этом устройстве будут потеряны; данные из облака подтянутся после синхронизации; устройство получит новый код», выбор файла (SYS‑38).
@@ -4837,8 +4837,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-37 · Импорт данных
 `page` · **P0** · [ЧАСТИЧНО] `showImportDialog` (`lib/features/products/import_export.dart:54`) — только товары, путь к файлу вводится текстом (ПР‑210)
-- **Макет:** [Импорт данных — проверка и лимит](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SET-37-import-check) · [Импорт — итог и файл ошибок](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-SET-37-import-done) · [Импорт — лимит тарифа](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-SET-37-import-limit) · [Импорт данных — колонки (раздел «Сервис и данные»)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SET-37-import-mapping-data) · [Импорт товаров из каталога — 2. Колонки](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-SET-37-import-mapping) · [Импорт данных — колонки и лимит тарифа (организация на «Старте»)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-37-import-mapping) · [Импорт товаров из каталога — 4. Загрузка](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-SET-37-import-progress) · [Импорт данных — итог](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SET-37-import-result) · [Импорт данных — тип и файл](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-37-import-start) · [Импорт данных — итог ввода остатков](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SET-37-import-stock-result) · [Импорт данных — 1. Тип (из «Настройки → Импорт данных»)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-SET-37-import-type) · [Импорт товаров из каталога — 3. Проверка, ошибки по строкам](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-cat-SET-37-import-validation) · [Импорт данных — проверка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-37-import)
-- **Макет (паттерн):** состояние busy (прогресс импорта → [Долгая операция — импорт с шагами](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-20-import-progress)
+- **Макет:** [Импорт данных — проверка и лимит](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SET-37-import-check) · [Импорт — итог и файл ошибок](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-SET-37-import-done) · [Импорт — лимит тарифа](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-SET-37-import-limit) · [Импорт данных — колонки (раздел «Сервис и данные»)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SET-37-import-mapping-data) · [Импорт товаров из каталога — 2. Колонки](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-SET-37-import-mapping) · [Импорт данных — колонки и лимит тарифа (организация на «Старте»)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-37-import-mapping) · [Импорт товаров из каталога — 4. Загрузка](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-SET-37-import-progress) · [Импорт данных — итог](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SET-37-import-result) · [Импорт данных — тип и файл](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-37-import-start) · [Импорт данных — итог ввода остатков](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SET-37-import-stock-result) · [Импорт данных — 1. Тип (из «Настройки → Импорт данных»)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-SET-37-import-type) · [Импорт товаров из каталога — 3. Проверка, ошибки по строкам](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-cat-SET-37-import-validation) · [Импорт данных — проверка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-37-import)
+- **Макет (паттерн):** состояние busy (прогресс импорта → [Долгая операция — импорт с шагами](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-20-import-progress)
 - **Цель:** мастер импорта из 5 шагов «Тип · Файл · Колонки · Проверка · Загрузка» (UI_UX_DESIGN_SYSTEM §8.11.10); если мастер открыт из раздела, где тип известен («Товары → Импорт»), шаг «Тип» пропускается — 4 шага.
 - **Кто:** ВЛ, АД, БХ — клиенты, поставщики, остатки и долги (`data.import`); ВЛ, АД, УФ, КЛ — товары и цены (`catalog.import`) · `data.import` / `catalog.import` (+ права на сущность).
 - **Данные:** типы: товары и варианты (колонка количества в импорт товаров не загружается — «остатки отдельным импортом «Остатки»»), остатки (документ ввода начальных остатков — приход `goods_receipts` с `receipt_kind = opening`, без поставщика, GL Дт 1210 / Кт 3100; проводится автоматически по итогу импорта; не инвентаризация — `inventory_counts.kind = opening` схемой отклонён, DATABASE_SCHEMA §3.5.5, INVENTORY_LOGIC ПР‑ИЛ‑12), клиенты с долгами и бонусами, авансы клиентов (`debts.adjust`), поставщики с балансами, цены, **действующие сертификаты** (код, номинал, остаток, срок, клиент — OP‑M11‑25; `gift_cards.issue_free` + PIN), **рассрочки в процессе** (договор + оставшийся график — OP‑M12‑18; `installments.manage` + модуль «Рассрочка»), **остатки денег на счетах** (`account_adjustments` вида `opening` — OP‑M13‑02; `finance.manage`) — все части ввода начальных остатков COMPLETE_MODULE_MAP 6.37, каждая — правом своего документа + `data.import`; источник: Excel/CSV (выбор файла, перетаскивание), МойСклад (P1, по COMPLETE_MODULE_MAP §9 №35), 1С (P2); сопоставление колонок (алиасы ru/en, как сейчас), шаблон для скачивания; предпросмотр с ошибками по строкам; «обновлять существующие»; итог (создано/обновлено/ошибки) с файлом ошибок.
@@ -4849,7 +4849,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-38 · Экспорт данных
 `page` · **P0** · [ЧАСТИЧНО] `DataSection` (`lib/features/settings/sections/data_section.dart:15`) — CSV товаров и клиентов
-- **Макет:** [Экспорт данных (раздел «Сервис и данные»)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SET-38-export-data) · [Экспорт данных](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-38-export)
+- **Макет:** [Экспорт данных (раздел «Сервис и данные»)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SET-38-export-data) · [Экспорт данных](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-38-export)
 - **Цель:** выгрузка наборов данных и полный экспорт организации (обязателен при `suspended`/`cancelled` — CANON §12).
 - **Кто:** ВЛ, АД, УФ, БХ · `data.export`.
 - **Данные:** наборы (товары, остатки, клиенты, продажи, возвраты, движения, финансы, аудит), период, формат (CSV/Excel), полный архив организации; режим демо/рабочий (как сейчас, с инструкцией начать с чистого листа).
@@ -4859,7 +4859,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-39 · Подписка и тариф
 `page` · **P0** · [ЧАСТИЧНО] заглушка пробного периода 30 дней в `AboutSection` (`about_section.dart:59-88`), нигде не применяется
-- **Макет:** [Подписка отменена (состояние на 17 февр. 2027)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-39-cancelled) · [Подписка — счёт просрочен](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-39-past-due) · [Подписка и тариф — телефон](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-39-phone) · [Подписка и тариф](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-39-subscription) · [Подписка приостановлена (состояние на 17 дек.)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-39-suspended) · [Подписка — пробный период заканчивается (другая организация)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-39-trialing)
+- **Макет:** [Подписка отменена (состояние на 17 февр. 2027)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-39-cancelled) · [Подписка — счёт просрочен](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-39-past-due) · [Подписка и тариф — телефон](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-39-phone) · [Подписка и тариф](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-39-subscription) · [Подписка приостановлена (состояние на 17 дек.)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-39-suspended) · [Подписка — пробный период заканчивается (другая организация)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-39-trialing)
 - **Цель:** текущая подписка организации (ПР‑206).
 - **Кто:** ВЛ, АД, БХ · `billing.view` (смена тарифа — `billing.manage`: ВЛ, АД).
 - **Данные:** план, статус (`trialing / active / past_due / restricted / suspended / cancelled`) с датами и пояснением последствий, период, следующий счёт (`[ЦЕНА]`), доп. опции (филиал, касса, модули: рассрочка, маркировка, фискализация, ЭСФ; пакеты SMS), лицензия на устройстве (`validUntil`, офлайн‑запас).
@@ -4869,8 +4869,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-40 · Использование и лимиты
 `page` · **P0** · [НОВОЕ]
-- **Макет:** [Использование и лимиты](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-40-usage)
-- **Макет (паттерн):** P → [Подписка и тариф — телефон](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-39-phone) + [Оплата счёта — телефон](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-43-phone)
+- **Макет:** [Использование и лимиты](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-40-usage)
+- **Макет (паттерн):** P → [Подписка и тариф — телефон](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-39-phone) + [Оплата счёта — телефон](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-43-phone)
 - **Цель:** использование vs лимиты плана (CANON §12).
 - **Кто:** ВЛ, АД, БХ · `billing.view`.
 - **Данные:** полосы: филиалы, кассы (по модели лимита касс — на филиал или общий пул организации, [РЕШЕНИЕ ВЛАДЕЛЬЦА] ПР‑СУБ‑03 в SYS‑25), сотрудники (в лимит не входит только основной владелец — SUBSCRIPTION_LOGIC §1.2; альтернатива «владельцев ≤ 2» — [РЕШЕНИЕ ВЛАДЕЛЬЦА] SUBSCRIPTION_LOGIC §12.4 п. 19), склады, SKU, хранилище (P2); объекты «вне лимита» (неактивны) со ссылкой на выбор.
@@ -4880,8 +4880,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-41 · Смена тарифа и опций
 `page` · **P0** · [НОВОЕ]
-- **Макет:** [Смена тарифа и опций](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-41-plans)
-- **Макет (паттерн):** P → [Подписка и тариф — телефон](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-39-phone) + [Оплата счёта — телефон](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-43-phone)
+- **Макет:** [Смена тарифа и опций](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-41-plans)
+- **Макет (паттерн):** P → [Подписка и тариф — телефон](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-39-phone) + [Оплата счёта — телефон](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-43-phone)
 - **Цель:** сравнить планы и изменить план/опции.
 - **Кто:** ВЛ, АД · `billing.manage`.
 - **Данные:** планы Старт / Бизнес / Корпоративный (лимиты, модули, `[ЦЕНА]`), текущий, опции с количеством; предпросмотр: «Повышение — сразу, доплата за остаток периода `[ЦЕНА]`; понижение — с начала следующего периода» (R7 §2.4, детали — SUBSCRIPTION_LOGIC.md).
@@ -4892,8 +4892,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-42 · Счета на оплату подписки
 `page` · **P0** · [НОВОЕ]
-- **Макет:** [Счета на оплату подписки](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-42-invoices)
-- **Макет (паттерн):** P → [Подписка и тариф — телефон](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-39-phone) + [Оплата счёта — телефон](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-43-phone)
+- **Макет:** [Счета на оплату подписки](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-42-invoices)
+- **Макет (паттерн):** P → [Подписка и тариф — телефон](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-39-phone) + [Оплата счёта — телефон](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-43-phone)
 - **Цель:** счета организации от DREAM DEV.
 - **Кто:** ВЛ, АД, БХ · `billing.view` (оплата — `billing.pay`).
 - **Данные:** №, дата, период, состав (план, опции), сумма `[ЦЕНА]`, статус (`open / paid / overdue / void`), способ оплаты, дата оплаты.
@@ -4903,7 +4903,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-43 · Оплата счёта
 `dialog` · **P0** · [НОВОЕ] (сейчас — банковский перевод с ручным подтверждением в Console; Payme/Click/карта — [РЕШЕНИЕ ВЛАДЕЛЬЦА], CANON §12)
-- **Макет:** [Оплата счёта подписки](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-43-pay-dialog) · [Оплата счёта — телефон](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-43-phone)
+- **Макет:** [Оплата счёта подписки](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-43-pay-dialog) · [Оплата счёта — телефон](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-43-phone)
 - **Цель:** оплатить счёт.
 - **Кто:** ВЛ, АД, БХ · `billing.pay`.
 - **Данные:** сумма, реквизиты DREAM DEV и назначение платежа (копируются), срок; онлайн‑способы — когда будут.
@@ -4913,7 +4913,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-44 · Объекты вне лимита
 `dialog` · **P0** · [НОВОЕ] (CANON §12: при понижении лишние объекты неактивны, выбирает владелец, не удаляются)
-- **Макет:** [Объекты вне лимита — выбор активных](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-44-over-limit)
+- **Макет:** [Объекты вне лимита — выбор активных](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-44-over-limit)
 - **Цель:** выбрать, какие филиалы/кассы/сотрудники/склады остаются активными.
 - **Кто:** ВЛ, АД · `billing.manage`.
 - **Данные:** по типу: лимит, активных, выбор (флажки) с данными (последняя активность, выручка 30 дней).
@@ -4924,7 +4924,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-45 · О программе
 `page` · **P0** · [ЧАСТИЧНО] `AboutSection` (`about_section.dart:13`), версия `appVersion = '1.0.0'`
-- **Макет:** [О программе](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-45-about)
+- **Макет:** [О программе](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-45-about)
 - **Цель:** версия, обновления, диагностика.
 - **Кто:** ВСЕ · —
 - **Данные:** версия и сборка, доступна новая (`min_app_version` / `latest_app_version` из `app_config/global` — SYS‑32), устройство, путь к БД (`ВЛ/АД`), диагностика для поддержки (копировать — как сейчас).
@@ -4934,7 +4934,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-46 · Быстрые кнопки кассы
 `page` · **P1** · [НОВОЕ] (сейчас одна глобальная отметка «Избранное», R3 §4.2 п.10)
-- **Макет:** [Быстрые кнопки кассы — страниц нет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-46-quick-buttons-empty) · [Быстрые кнопки кассы](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-46-quick-buttons)
+- **Макет:** [Быстрые кнопки кассы — страниц нет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-46-quick-buttons-empty) · [Быстрые кнопки кассы](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-46-quick-buttons)
 - **Цель:** страницы быстрых кнопок для касс/филиала (POS‑04).
 - **Кто:** ВЛ, АД, УФ · `settings.branch.manage`.
 - **Данные:** страницы (название), сетка кнопок (товар/вариант/категория/действие), цвет, фото, позиция; назначение кассам.
@@ -4945,7 +4945,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-47 · Шаблоны печатных документов
 `page` · **P2** · [НОВОЕ]
-- **Макет (паттерн):** [Шаблон чека](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-21-receipt-template)
+- **Макет (паттерн):** [Шаблон чека](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-21-receipt-template)
 - **Цель:** приход, накладная перемещения, акт возврата, акт гарантии, договор рассрочки, квитанции.
 - **Кто:** ВЛ, АД · `settings.manage`.
 - **Данные:** шаблон, поля, логотип, предпросмотр A4/A5/80 мм.
@@ -4955,7 +4955,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-48 · Справочники причин
 `page` · **P1** · [НОВОЕ] (причины возвратов и списаний зашиты в код, категории расходов хранятся русскими строками — R3 D20)
-- **Макет:** [Справочники причин — возврат покупателя](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-48-reasons-return) · [Справочники причин — списание](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-48-reasons)
+- **Макет:** [Справочники причин — возврат покупателя](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-48-reasons-return) · [Справочники причин — списание](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-48-reasons)
 - **Цель:** подписи и порядок причин для диалогов возврата, списания, аннулирования, ручной скидки, корректировки, открытия ящика и выплаты из кассы.
 - **Кто:** ВЛ, АД · `settings.manage`.
 - **Данные:** два класса справочников. **(1) Системные коды — ENUM схемы с проводками по коду** (причины списания `write_offs.reason_code` → счета 6410…6460, корректировки инвентаризации, возврата поставщику, переоценки, корректировки себестоимости, возврата покупателя; INVENTORY_LOGIC: «Справочник подписей — SCR‑SET‑48»): редактируются только подпись и переводы (RU/UZ/KY/KK), порядок, «требует комментарий», «активен» (скрыть из выбора); код и счёт GL показываются только для чтения; новые значения — только **подпричины**: подпись + родительский системный код (`reason_code` = код родителя, счёт GL — от родителя). Флажок «не возвращать на склад» — только у системного кода `defect` возврата покупателя. **(2) Свободные справочники** (аннулирование, ручная скидка, открытие ящика, выплата из кассы — хранятся текстом, без GL): значения с переводами, «требует комментарий», активен; можно добавлять. Колонка «используется в N документах».
@@ -4967,8 +4967,8 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-49 · Отмена подписки и закрытие организации
 `dialog` · **P1** · [НОВОЕ]
-- **Макет:** [Критичное подтверждение — отмена подписки](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-29-confirm-typed)
-- **Макет (паттерн):** [Восстановление из копии](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-36-restore-dialog)
+- **Макет:** [Критичное подтверждение — отмена подписки](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-29-confirm-typed)
+- **Макет (паттерн):** [Восстановление из копии](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-36-restore-dialog)
 - **Цель:** отменить подписку с экспортом данных (CANON §12: хранение 180 дней, экспорт доступен).
 - **Кто:** ВЛ · `org.close` (непередаваемое) + `billing.manage`.
 - **Данные:** что произойдёт и когда (`cancelled` → данные хранятся 180 дней → `archived`), причина (опрос), предложение экспорта.
@@ -4978,7 +4978,7 @@ POS‑35 (отложить чек) и POS‑62 (текст чека) не исп
 
 #### SCR-SET-50 · Автоматизации
 `page` · **P1** · [НОВОЕ] (CANON §14; сейчас движок уведомлений на устройстве только сообщает — `lib/features/notifications/notification_engine.dart`, автоматических действий нет; ПР‑216)
-- **Макет:** [Автоматизации — правил нет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-50-automations-empty) · [Автоматизации — нет в тарифе](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-50-automations-limit) · [Автоматизации](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-50-automations)
+- **Макет:** [Автоматизации — правил нет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-50-automations-empty) · [Автоматизации — нет в тарифе](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-50-automations-limit) · [Автоматизации](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-50-automations)
 - **Цель:** правила, которые система выполняет сама: **мало остатка → черновик заказа поставщику**, **срок годности → предложение уценки** (черновик переоценки), **просрочка долга/рассрочки → напоминание клиенту**; результат — только черновики и служебные записи, денежные и складские документы не проводятся (USER_ROLES §1.4, актор `system`).
 - **Кто:** ВЛ, АД, УФ (правила своего филиала) · `automation.manage`.
 - **Данные:** список правил: вид, область (организация / филиал / склад), условие (остаток ≤ мин. или ≤ прогноза на N дней — тот же алгоритм, что PUR‑05/ANL‑07; до истечения срока ≤ N дней, уценка X % с округлением; просрочка ≥ N дней, повтор каждые M дней, не более K напоминаний), что создаётся (черновик PUR‑02 у поставщика по умолчанию, группировка по поставщику; черновик CAT‑18; сообщение по шаблону CRM‑09 в канале Telegram/SMS/копирование), расписание (на устройстве — каждые 10 мин как движок уведомлений; внешние каналы — Cloud Functions), получатель уведомления о созданном черновике, вкл./выкл.; журнал срабатываний (дата, правило, созданный черновик со ссылкой, ошибка).
@@ -4997,7 +4997,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-MOB-01 · Главная владельца
 `page` · **P1** · [ЧАСТИЧНО] `DashboardScreen` адаптируется под ширину < 720 px одной колонкой
-- **Макет:** [Филиал Чиланзар — вся страница: график, кассы, топ, склад](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-01-branch-detail) · [Сводка управляющего — один филиал (роль УФ)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-01-branch-manager) · [Сводка — первая загрузка на телефон](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-01-loading) · [Сводка — подписка ограничена, полоса «Только чтение» (SYS-27)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-01-restricted) · [Владелец — сводка за сегодня (все филиалы)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-01-summary)
+- **Макет:** [Филиал Чиланзар — вся страница: график, кассы, топ, склад](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-01-branch-detail) · [Сводка управляющего — один филиал (роль УФ)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-01-branch-manager) · [Сводка — первая загрузка на телефон](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-01-loading) · [Сводка — подписка ограничена, полоса «Только чтение» (SYS-27)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-01-restricted) · [Владелец — сводка за сегодня (все филиалы)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-01-summary)
 - **Цель:** «как дела сегодня» за 10 секунд.
 - **Кто:** ВЛ, АД, УФ · `reports.view`.
 - **Данные:** выручка сегодня (с НДС; все филиалы и по каждому), чеков, средний чек, прибыль и маржа (`reports.profit`, ПР‑219; маржа — от чистой выручки без НДС), против вчера; открытые смены; ожидающие согласования (счётчик); 3 важных уведомления; время последней синхронизации по филиалам.
@@ -5007,7 +5007,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-MOB-02 · Продажи (лента)
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Продажи — график по часам и лента чеков](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-02-sales-feed)
+- **Макет:** [Продажи — график по часам и лента чеков](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-02-sales-feed)
 - **Цель:** продажи за период по филиалам и лента последних чеков.
 - **Кто:** ВЛ, АД, УФ · `reports.view` + `pos.receipts.view_all`.
 - **Данные:** период (чипы), итог, график по часам, лента чеков (филиал, касса, сумма, статус), фильтр «только возвраты/аннулирования/крупные скидки».
@@ -5017,7 +5017,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-MOB-03 · Чек (мобильный)
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Чек A‑000483 — вся страница, с фискальными данными](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-03-receipt)
+- **Макет:** [Чек A‑000483 — вся страница, с фискальными данными](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-03-receipt)
 - **Цель:** детали чека на телефоне (только просмотр).
 - **Кто:** как MOB‑02 · `pos.receipts.view_all`.
 - **Данные:** как POS‑61 в компактном виде.
@@ -5027,8 +5027,8 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-MOB-04 · Остатки (мобильные)
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Проверка остатка камерой — результат скана](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-04-camera-scan) · [Товар — свободный остаток по складам](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-04-product) · [Склад — поиск остатков по филиалам](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-04-stock-search)
-- **Макет (паттерн):** «Переместить» → [Перемещение с телефона — маршрут, IMEI, количество](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-STK-09-transfer-phone)
+- **Макет:** [Проверка остатка камерой — результат скана](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-04-camera-scan) · [Товар — свободный остаток по складам](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-04-product) · [Склад — поиск остатков по филиалам](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-04-stock-search)
+- **Макет (паттерн):** «Переместить» → [Перемещение с телефона — маршрут, IMEI, количество](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-STK-09-transfer-phone)
 - **Цель:** найти товар (поиск, скан камерой) и увидеть остатки по всем складам.
 - **Кто:** ВЛ, АД, УФ · `stock.view` (другие филиалы — `stock.view.all_branches`; себестоимость — `catalog.cost.view`).
 - **Данные:** товар, варианты, остаток по складам/филиалам с отметкой времени снимка, цена, себестоимость (`catalog.cost.view`), «мало» по филиалам.
@@ -5038,7 +5038,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-MOB-05 · Согласования (мобильные)
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Согласования — ждут решения](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-05-approvals) · [Одобрение — комментарий, затем отпечаток](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-05-approve-biometric) · [Запрос уже решён управляющим (конфликт)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-05-conflict) · [Отклонение — причина и комментарий](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-05-decline-sheet) · [Все запросы решены — пусто и тост успеха](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-05-empty-success) · [Запрос на скидку — детали и решение](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-05-request)
+- **Макет:** [Согласования — ждут решения](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-05-approvals) · [Одобрение — комментарий, затем отпечаток](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-05-approve-biometric) · [Запрос уже решён управляющим (конфликт)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-05-conflict) · [Отклонение — причина и комментарий](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-05-decline-sheet) · [Все запросы решены — пусто и тост успеха](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-05-empty-success) · [Запрос на скидку — детали и решение](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-05-request)
 - **Цель:** решать с телефона удалённые запросы кассиров (POS‑14; срок ответа — `approval_remote_timeout_sec`, 5 мин) и запросы по документам бэк‑офиса в `pending_approval` (списание, инвентаризация, `stock.adjust`, заказ и оплата поставщику, расход — USER_ROLES §6.9 путь 3; срок — `approval_doc_timeout_hours`, 72 ч) при `approval_remote_enabled = 1`.
 - **Кто:** ВЛ, АД, УФ · `approvals.remote`.
 - **Данные:** карточка запроса (вид, сумма/процент, кассир, касса, чек, лимиты, таймер; маржа до и после скидки — как в SYS‑07: от цены без НДС у плательщика НДС, предупреждение «Скидка ниже себестоимости»), история.
@@ -5049,7 +5049,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-MOB-06 · Уведомления (мобильные)
 `page` · **P1** · [НОВОЕ] (телефонная раскладка SYS‑06)
-- **Макет:** [Уведомления — важные сверху, по дням](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-06-notifications)
+- **Макет:** [Уведомления — важные сверху, по дням](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-06-notifications)
 - **Цель:** лента уведомлений и push.
 - **Кто:** ВЛ, АД, УФ · `self.notifications` (по адресации вида).
 - **Данные:** лента с группировкой по дням, важные сверху; без облачных функций push не приходят — лента обновляется только при открытом приложении (баннер «Уведомления приходят, пока приложение открыто», ссылка на MOB‑10).
@@ -5059,7 +5059,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-MOB-07 · Смены и кассы (мобильные)
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Смены и кассы — открытые и Z‑отчёты](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-07-shifts)
+- **Макет:** [Смены и кассы — открытые и Z‑отчёты](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-07-shifts)
 - **Цель:** открытые смены и Z‑отчёты с расхождениями.
 - **Кто:** ВЛ, АД, УФ · `shift.view_all`.
 - **Данные:** касса, кассир, открыта с, выручка, ожидаемые наличные; закрытые сегодня — расхождение.
@@ -5069,7 +5069,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-MOB-08 · Финансы (мобильные)
 `page` · **P2** · [НОВОЕ]
-- **Макет:** [Финансы управляющего — счета и долги филиала, без блока P&L (нет права accounting.reports.view)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-08-finance-branch-manager) · [Финансы — деньги на счетах, долги и месяц (вся страница)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-08-finance) · [Финансы Nur Market — подписка приостановлена, только чтение (SYS-28)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-08-readonly-suspended)
+- **Макет:** [Финансы управляющего — счета и долги филиала, без блока P&L (нет права accounting.reports.view)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-08-finance-branch-manager) · [Финансы — деньги на счетах, долги и месяц (вся страница)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-08-finance) · [Финансы Nur Market — подписка приостановлена, только чтение (SYS-28)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-08-readonly-suspended)
 - **Цель:** деньги на счетах и долги.
 - **Кто:** ВЛ, АД, УФ (свои филиалы) · `finance.view`; блок P&L — `accounting.reports.view` (без права — блок скрыт; у шаблона УФ права нет).
 - **Данные:** остатки по счетам, дебиторка/кредиторка, просрочки; **блок P&L месяца** (с `accounting.reports.view`; источник PL на устройстве с `gl_enabled`, FINANCIAL_LOGIC ПР‑ФЛ‑31): чистая выручка, валовая прибыль PL08, операционные расходы, операционная прибыль PL22. Управляющему филиала без права не показываются ни операционные расходы, ни операционная прибыль, ни ФОТ.
@@ -5079,8 +5079,8 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-MOB-09 · Нижняя навигация и переключатель организации
 `widget` · **P1** · [НОВОЕ] (сейчас на телефоне — выдвижное меню, R4 §1.3)
-- **Макет:** [Владелец — сводка за сегодня (все филиалы)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-01-summary) · [Ещё — профиль, настройки, аккаунт (вся страница)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-09-more-profile) · [Выбор филиала и организации — лист](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-09-scope-switcher) · [Каркас владельца — телефон (нижняя навигация, сводка)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-_shell-shell-mobile)
-- **Макет (паттерн):** [Сводка — офлайн (телефон)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-23-offline-mobile)
+- **Макет:** [Владелец — сводка за сегодня (все филиалы)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-01-summary) · [Ещё — профиль, настройки, аккаунт (вся страница)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-09-more-profile) · [Выбор филиала и организации — лист](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-09-scope-switcher) · [Каркас владельца — телефон (нижняя навигация, сводка)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-_shell-shell-mobile)
+- **Макет (паттерн):** [Сводка — офлайн (телефон)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-23-offline-mobile)
 - **Цель:** 5 вкладок: **Сводка, Продажи, Склад, Согласования (счётчик), Ещё** (уведомления, смены, финансы, настройки, бэк‑офис целиком) — подписи как на артбордах MOB и маршрутах `/m/summary`, `/m/sales`, `/m/stock`, `/m/approvals`, `/m/more`; ключи l10n по этим подписям (карточка MOB‑01 называется «Главная владельца», но вкладка — «Сводка»).
 - **Кто:** ВЛ, АД, УФ · —
 - **Данные:** вкладки, счётчики, организация/филиал в заголовке (SYS‑03).
@@ -5090,7 +5090,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-MOB-10 · Push и ежедневный отчёт
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Push и ежедневный отчёт — каналы недоступны без облачных функций (channels_unavailable)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-10-channels-unavailable) · [Push и ежедневный отчёт — есть изменения (вся страница)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-10-push-settings)
+- **Макет:** [Push и ежедневный отчёт — каналы недоступны без облачных функций (channels_unavailable)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-10-channels-unavailable) · [Push и ежедневный отчёт — есть изменения (вся страница)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-10-push-settings)
 - **Цель:** что присылать владельцу на телефон.
 - **Кто:** ВЛ, АД, УФ · свои подписки на push и отчёт — `self.notifications`, `reports.schedule`; правила для других — `notifications.rules.manage`.
 - **Данные:** виды уведомлений (вкл./выкл.), ежедневный отчёт (время, филиалы), тихие часы, канал (push / Telegram / оба).
@@ -5100,7 +5100,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-MOB-11 · Вход на телефоне и биометрия
 `state` · **P1** · [НОВОЕ]
-- **Макет:** [Отпечаток не принят — отпечатки изменились](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-11-biometric-error) · [Вход по отпечатку — приложение заблокировано](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-11-biometric-unlock) · [Включить вход по отпечатку — лист](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-11-enable-biometric)
+- **Макет:** [Отпечаток не принят — отпечатки изменились](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-11-biometric-error) · [Вход по отпечатку — приложение заблокировано](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-11-biometric-unlock) · [Включить вход по отпечатку — лист](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-11-enable-biometric)
 - **Цель:** вход в облачный аккаунт (AUTH‑03) и быстрый повторный вход биометрией устройства вместо PIN.
 - **Кто:** ВЛ, АД, УФ · —
 - **Данные:** «Входить по отпечатку/лицу», PIN как резерв.
@@ -5117,7 +5117,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-01 · Вход в Console
 `page` · **P0** · [НОВОЕ]
-- **Макет:** [Вход в Console — код 2FA, неверный код и блокировка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-01-sign-in-2fa) · [Вход в Console — e‑mail и пароль, окружение PROD](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-01-sign-in)
+- **Макет:** [Вход в Console — код 2FA, неверный код и блокировка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-01-sign-in-2fa) · [Вход в Console — e‑mail и пароль, окружение PROD](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-01-sign-in)
 - **Цель:** вход платформенного персонала с обязательной 2FA (AUTH‑17).
 - **Кто:** PO, PA, BM, SA, AN · —
 - **Данные:** e‑mail, пароль, затем код TOTP; окружение (production / test) крупно.
@@ -5128,8 +5128,8 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-02 · Обзор платформы
 `page` · **P0** · [НОВОЕ] (P0 — счётчики организаций и подписок; метрики MRR‑движения — P1)
-- **Макет:** [Обзор платформы — сбой агрегатов](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-02-overview-error) · [Обзор платформы — планшет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-02-overview-tablet) · [Обзор платформы](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-02-overview)
-- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-00-no-access) · [Подписки — загрузка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-14-subscriptions-loading)
+- **Макет:** [Обзор платформы — сбой агрегатов](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-02-overview-error) · [Обзор платформы — планшет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-02-overview-tablet) · [Обзор платформы](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-02-overview)
+- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-00-no-access) · [Подписки — загрузка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-14-subscriptions-loading)
 - **Цель:** состояние бизнеса DREAM DEV (CANON §13).
 - **Кто:** PO, PA, BM, AN · `platform.dashboard.view`.
 - **Данные:** MRR, ARR (= MRR × 12), чистый прирост MRR (New + Expansion + Reactivation − Contraction − Churn), отток (логотипы и выручка), конверсия триалов (окно `trial_end + 7 дн`), активные организации (production, статус ∉ {`cancelled`, `archived`}, ≥ 1 чек за 7 дней), триалы (заканчиваются ≤ 3 дней), просроченные счета, «MRR под риском» — Σ MRR в `past_due` + `restricted` + `suspended` (по статусу подписки) и отдельно «Риск оттока» — организации с низким здоровьем (R7 §3.1), не смешиваемые с MRR под риском, алерты мониторинга; определения и формулы — **SUBSCRIPTION_LOGIC §8.3** (источник; R7 §2.10 — исследование).
@@ -5139,8 +5139,8 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-03 · Организации
 `page` · **P0** · [НОВОЕ]
-- **Макет:** [Организации — роль «Аналитик»](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-03-orgs-analyst) · [Новая организация за клиента](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-03-orgs-create) · [Организации — планшет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-03-orgs-tablet) · [Организации](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-03-orgs) · [Каркас DREAM DEV Console (тёмное меню, PROD)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-_shell-shell-console)
-- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-00-no-access) · [Подписки — загрузка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-14-subscriptions-loading) + [Подписки — пусто по фильтрам](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-14-subscriptions-empty) + [Обзор платформы — сбой агрегатов](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-02-overview-error)
+- **Макет:** [Организации — роль «Аналитик»](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-03-orgs-analyst) · [Новая организация за клиента](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-03-orgs-create) · [Организации — планшет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-03-orgs-tablet) · [Организации](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-03-orgs) · [Каркас DREAM DEV Console (тёмное меню, PROD)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-_shell-shell-console)
+- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-00-no-access) · [Подписки — загрузка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-14-subscriptions-loading) + [Подписки — пусто по фильтрам](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-14-subscriptions-empty) + [Обзор платформы — сбой агрегатов](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-02-overview-error)
 - **Цель:** реестр арендаторов.
 - **Кто:** PO, PA, BM, SA, AN (AN — без контактов) · `platform.orgs.view`; создание за клиента — `platform.orgs.create` (PO, PA, BM).
 - **Данные:** название, бизнес‑профиль, страна, план и статус, MRR, филиалы/кассы (исп./лимит), последняя синхронизация/продажа, здоровье (0–100, зелёный/жёлтый/красный с причинами — R7 §3.1), версии приложения, окружение, владелец (контакт), создана.
@@ -5151,8 +5151,8 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-04 · Организация: обзор
 `page` · **P0** · [НОВОЕ]
-- **Макет:** [Организация — обзор, роль «Аналитик»](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-04-org-overview-analyst) · [Организация — обзор, планшет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-04-org-overview-tablet) · [Организация — обзор](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-04-org-overview)
-- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-00-no-access) · [Организация — использование, загрузка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-06-org-usage-loading) + [Обзор платформы — сбой агрегатов](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-02-overview-error)
+- **Макет:** [Организация — обзор, роль «Аналитик»](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-04-org-overview-analyst) · [Организация — обзор, планшет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-04-org-overview-tablet) · [Организация — обзор](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-04-org-overview)
+- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-00-no-access) · [Организация — использование, загрузка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-06-org-usage-loading) + [Обзор платформы — сбой агрегатов](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-02-overview-error)
 - **Цель:** карточка арендатора (вкладки ADM‑05…11).
 - **Кто:** PO, PA, BM, SA, AN (AN — без контактов) · `platform.orgs.view`.
 - **Данные:** профиль (название, страна, профиль, юрлица — ИНН), владелец (имя, e‑mail, телефон), план/статус/даты, здоровье и причины, активация (первый товар, первая продажа, первый Z, вторая касса).
@@ -5162,8 +5162,8 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-05 · Организация: подписка и счета
 `widget` · **P0** · [НОВОЕ]
-- **Макет:** [Организация — подписка, планшет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-05-org-subscription-tablet) · [Организация — подписка и счета](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-05-org-subscription) · [Сменить тариф организации](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-12-change-plan) · [Console без связи — баннер, кнопки изменений выключены, команда не отправлена (паттерн)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-offline-pattern)
-- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-00-no-access) · [Организация — устройств нет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-07-org-devices-empty)
+- **Макет:** [Организация — подписка, планшет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-05-org-subscription-tablet) · [Организация — подписка и счета](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-05-org-subscription) · [Сменить тариф организации](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-12-change-plan) · [Console без связи — баннер, кнопки изменений выключены, команда не отправлена (паттерн)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-offline-pattern)
+- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-00-no-access) · [Организация — устройств нет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-07-org-devices-empty)
 - **Цель:** подписка арендатора.
 - **Кто:** PO, PA, BM; AN — только план и статус · `platform.orgs.view`; смена плана/статуса — `platform.subscriptions.manage` (PO, PA, BM); счета — `platform.invoices.manage` (PO, BM).
 - **Данные:** план, опции, статус и история статусов, период, счета (статусы), оплаты, скидки/кредиты, MRR‑события организации.
@@ -5173,8 +5173,8 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-06 · Организация: использование и лимиты
 `widget` · **P0** · [НОВОЕ]
-- **Макет:** [Переопределение лимита](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-06-limit-override) · [Организация — использование, загрузка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-06-org-usage-loading) · [Организация — использование, планшет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-06-org-usage-tablet) · [Организация — использование и лимиты](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-06-org-usage)
-- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-00-no-access)
+- **Макет:** [Переопределение лимита](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-06-limit-override) · [Организация — использование, загрузка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-06-org-usage-loading) · [Организация — использование, планшет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-06-org-usage-tablet) · [Организация — использование и лимиты](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-06-org-usage)
+- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-00-no-access)
 - **Цель:** использование vs лимиты и переопределения.
 - **Кто:** PO, PA, BM, SA · `platform.orgs.view`; переопределение — `platform.limits.override` (PO, PA, BM).
 - **Данные:** филиалы, кассы, сотрудники, склады, SKU, хранилище, чтения/записи облака за 30 дней (стоимость — R5 §1.19).
@@ -5184,8 +5184,8 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-07 · Организация: филиалы, кассы, устройства
 `widget` · **P0** · [НОВОЕ]
-- **Макет:** [Организация — устройств нет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-07-org-devices-empty) · [Организация — устройства, планшет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-07-org-devices-tablet) · [Организация — филиалы и устройства](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-07-org-devices)
-- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-00-no-access)
+- **Макет:** [Организация — устройств нет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-07-org-devices-empty) · [Организация — устройства, планшет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-07-org-devices-tablet) · [Организация — филиалы и устройства](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-07-org-devices)
+- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-00-no-access)
 - **Цель:** структура арендатора без бизнес‑данных.
 - **Кто:** PO, PA, SA, AN · `platform.orgs.view`; отзыв/отвязка устройства — `platform.devices.revoke` (PO, PA, SA).
 - **Данные:** филиалы (город, касс), кассы (код), устройства (ОС, версия, последняя активность, сдвиг часов), фискальные модули (статус).
@@ -5195,8 +5195,8 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-08 · Организация: пользователи
 `widget` · **P0** · [НОВОЕ]
-- **Макет:** [Организация — участников нет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-08-org-users-empty) · [Организация — пользователи, планшет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-08-org-users-tablet) · [Организация — пользователи](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-08-org-users)
-- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-00-no-access)
+- **Макет:** [Организация — участников нет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-08-org-users-empty) · [Организация — пользователи, планшет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-08-org-users-tablet) · [Организация — пользователи](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-08-org-users)
+- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-00-no-access)
 - **Цель:** облачные участники организации.
 - **Кто:** PO, PA, SA · `platform.orgs.view`; повторное приглашение и передача владения по заявлению — `platform.users.manage` (ПР‑214; PO, PA).
 - **Данные:** e‑mail, роль, последний вход, 2FA; число PIN‑сотрудников (без PIN‑хэшей).
@@ -5206,8 +5206,8 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-09 · Организация: здоровье синхронизации
 `widget` · **P1** · [НОВОЕ]
-- **Макет:** [Организация — здоровье синхронизации](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-09-org-sync)
-- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-00-no-access) · [Организация — использование, загрузка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-06-org-usage-loading) + [Организация — устройств нет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-07-org-devices-empty)
+- **Макет:** [Организация — здоровье синхронизации](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-09-org-sync)
+- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-00-no-access) · [Организация — использование, загрузка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-06-org-usage-loading) + [Организация — устройств нет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-07-org-devices-empty)
 - **Цель:** диагностика обмена.
 - **Кто:** PO, PA, SA, AN · `platform.monitoring.view`.
 - **Данные:** по устройству: задержка (курсор vs `seq` раздела, возраст очереди), ошибки (`PERMISSION_DENIED`, `RESOURCE_EXHAUSTED`), конфликты по видам, размер журнала изменений.
@@ -5217,8 +5217,8 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-10 · Организация: сеансы поддержки
 `widget` · **P0** · [НОВОЕ]
-- **Макет:** [Организация — доступ поддержки не выдан](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-10-org-support-empty) · [Организация — сеансы поддержки](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-10-org-support)
-- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-00-no-access)
+- **Макет:** [Организация — доступ поддержки не выдан](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-10-org-support-empty) · [Организация — сеансы поддержки](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-10-org-support)
+- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-00-no-access)
 - **Цель:** выданные владельцем доступы (SET‑31) и их использование.
 - **Кто:** PO, PA, SA · `platform.support.session.request` (просмотр данных — `platform.support.session.use`).
 - **Данные:** активный доступ (до, режим, обращение), история сеансов (кто, когда, сколько, что открыл).
@@ -5228,8 +5228,8 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-11 · Организация: заметки и журнал
 `widget` · **P0** · [НОВОЕ]
-- **Макет:** [Организация — заметки и журнал](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-11-org-notes)
-- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-00-no-access) · [Организация — участников нет](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-08-org-users-empty)
+- **Макет:** [Организация — заметки и журнал](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-11-org-notes)
+- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-00-no-access) · [Организация — участников нет](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-08-org-users-empty)
 - **Цель:** внутренние заметки и действия платформы по организации.
 - **Кто:** PO, PA, BM, SA · `platform.orgs.view`; добавить заметку — `platform.orgs.manage` (PO, PA, SA).
 - **Данные:** заметки (автор, дата), события журнала платформы по организации.
@@ -5239,8 +5239,8 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-12 · Действия над организацией
 `dialog` · **P0** · [НОВОЕ]
-- **Макет:** [Перевести организацию в архив](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-12-archive) · [Сменить тариф организации](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-12-change-plan) · [Блокировка организации — ошибка: подтверждение входа устарело](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-12-org-actions-error) · [Блокировка организации — выполнено](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-12-org-actions-success) · [Действия над организацией — блокировка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-12-org-actions) · [Удаление данных — второе подтверждение](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-12-purge-second)
-- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-00-no-access)
+- **Макет:** [Перевести организацию в архив](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-12-archive) · [Сменить тариф организации](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-12-change-plan) · [Блокировка организации — ошибка: подтверждение входа устарело](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-12-org-actions-error) · [Блокировка организации — выполнено](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-12-org-actions-success) · [Действия над организацией — блокировка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-12-org-actions) · [Удаление данных — второе подтверждение](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-12-purge-second)
+- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-00-no-access)
 - **Цель:** операции с обязательной причиной: продлить триал, сменить план, предоставить скидку/кредит, применить/снять купон (SUBSCRIPTION_LOGIC OP‑34), **заблокировать/разблокировать** организацию (OP‑35, BUSINESS_LOGIC OP‑M20‑04 — аварийный выключатель: атака на стоимость, мошенничество, запрос владельца, требование закона; операционный статус `orgs.status` `active` ↔ `blocked`, не статус подписки и не инструмент взыскания — неоплата ведётся только цепочкой подписки, приостановка подписки `suspended` пишется только в `billing_subscriptions.status`), перевести в архив, восстановить из `cancelled`, выгрузить данные организации по её запросу (`platform.data.export_tenant`; PO, PA), окончательно удалить после срока хранения (`platform.org.purge`, два разных сотрудника).
 - **Кто:** PO, PA · `platform.orgs.manage` (триал, блокировка/разблокировка, архив; у SA право P3 ограничено заметками и сбросом устройства — USER_ROLES §9.3; у BM права нет); PO, PA, BM · `platform.subscriptions.manage` (план, льготный период); скидка/кредит — `platform.invoices.manage` (PO, BM); выгрузка по запросу — `platform.data.export_tenant` (PO, PA); окончательное удаление — `platform.org.purge` (два лица PO/PA).
 - **Данные:** действие, параметры, причина* (для блокировки — `reason_code` `cost_attack` / `fraud` / `owner_request` / `legal` / `other` + текст ≥ 10 символов, текст только в журнале), уведомить владельца (по умолчанию да; для блокировки — всегда, флажок не снимается), последствия; для блокировки (текст BUSINESS_LOGIC OP‑M20‑04): «Касса продолжит работать офлайн, но продажи не будут выгружены в облако до разблокировки» — правила отклоняют запись в разделы организации, чтение не блокируется, очередь отправки не очищается и конфликтов не создаёт, у арендатора — полоса `org_blocked` (SUBSCRIPTION_LOGIC §13.2); не меняются подписка, `entitlement`, лицензии, счета и MRR.
@@ -5251,8 +5251,8 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-13 · Пользователи платформы
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Пользователи платформы — аккаунт не найден](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-13-platform-users-empty) · [Пользователи платформы (PA): поиск облачного аккаунта, карточка, действия по заявлению](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-13-platform-users)
-- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-00-no-access)
+- **Макет:** [Пользователи платформы — аккаунт не найден](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-13-platform-users-empty) · [Пользователи платформы (PA): поиск облачного аккаунта, карточка, действия по заявлению](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-13-platform-users)
+- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-00-no-access)
 - **Цель:** поиск облачного аккаунта по всем организациям (поддержка).
 - **Кто:** PO, PA, SA · `platform.orgs.view`; отключить аккаунт, сбросить 2FA — `platform.users.manage` (ПР‑214; PO, PA).
 - **Данные:** e‑mail, имя, организации и роли, создан, последний вход, 2FA, статус.
@@ -5262,7 +5262,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-14 · Подписки
 `page` · **P0** · [НОВОЕ]
-- **Макет:** [Console — нет доступа к разделу](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-00-no-access) · [Подписки — пусто по фильтрам](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-14-subscriptions-empty) · [Подписки — загрузка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-14-subscriptions-loading) · [Подписки](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-14-subscriptions) · [Console без связи — баннер, кнопки изменений выключены, команда не отправлена (паттерн)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-offline-pattern)
+- **Макет:** [Console — нет доступа к разделу](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-00-no-access) · [Подписки — пусто по фильтрам](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-14-subscriptions-empty) · [Подписки — загрузка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-14-subscriptions-loading) · [Подписки](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-14-subscriptions) · [Console без связи — баннер, кнопки изменений выключены, команда не отправлена (паттерн)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-offline-pattern)
 - **Цель:** все подписки и их состояния.
 - **Кто:** PO, PA, BM, AN · `platform.revenue.view`; изменения — `platform.subscriptions.manage` (PO, PA, BM); «Напомнить об оплате» — `platform.invoices.manage` (PO, BM).
 - **Данные:** организация, план, опции, статус, период, MRR, следующий счёт, дней просрочки, этап dunning.
@@ -5272,8 +5272,8 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-15 · Планы и цены
 `page` · **P0** · [НОВОЕ] (цены — [РЕШЕНИЕ ВЛАДЕЛЬЦА], плейсхолдеры `[ЦЕНА]`)
-- **Макет:** [Тарифы — публикация версии](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-15-plans-publish) · [Тарифы — редактор плана](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-15-plans)
-- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-00-no-access)
+- **Макет:** [Тарифы — публикация версии](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-15-plans-publish) · [Тарифы — редактор плана](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-15-plans)
+- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-00-no-access)
 - **Цель:** редактор планов (Старт, Бизнес, Корпоративный) и опций.
 - **Кто:** PO; BM — черновик · `platform.plans.manage` (публикация цен — только PO).
 - **Данные:** план: включённые количества (филиалы, кассы, сотрудники, склады, SKU), модули, цена по валютам (UZS, USD, KZT, KGS) и периодам, версия плана, действует с; опции (филиал, касса, модули, пакеты SMS).
@@ -5284,8 +5284,8 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-16 · Модули и флаги функций
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Модули и флаги функций](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-16-flags)
-- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-00-no-access) · [Тарифы — редактор плана](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-15-plans) + [Тарифы — публикация версии](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-15-plans-publish)
+- **Макет:** [Модули и флаги функций](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-16-flags)
+- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-00-no-access) · [Тарифы — редактор плана](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-15-plans) + [Тарифы — публикация версии](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-15-plans-publish)
 - **Цель:** технические флаги (выпуск, эксперимент, аварийное отключение) отдельно от коммерческих прав плана (R7 §3.3).
 - **Кто:** PO, PA · `platform.flags.manage`.
 - **Данные:** флаг, тип, владелец, срок жизни, значение по умолчанию, переопределения (план / организация / устройство).
@@ -5295,8 +5295,8 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-17 · Лимиты
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Переопределение лимита](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-06-limit-override) · [Тарифы — лимиты](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-17-limits)
-- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-00-no-access) · [Подписки — пусто по фильтрам](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-14-subscriptions-empty)
+- **Макет:** [Переопределение лимита](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-06-limit-override) · [Тарифы — лимиты](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-17-limits)
+- **Макет (паттерн):** [Console — нет доступа к разделу](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-00-no-access) · [Подписки — пусто по фильтрам](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-14-subscriptions-empty)
 - **Цель:** каталог лимитов (жёсткие/мягкие), значения по планам, активные переопределения по организациям.
 - **Кто:** PO, PA, BM · `platform.limits.override`; значения планов — `platform.plans.manage` (PO; BM — черновик).
 - **Данные:** лимит (`branches`, `registers`, `users`, `warehouses`, `skus`, `storage_mb`), тип (жёсткий при создании / мягкий), значения по планам, переопределения (организация, до, причина).
@@ -5306,7 +5306,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-18 · Платежи и счета
 `page` · **P0** · [НОВОЕ]
-- **Макет:** [Платежи и счета — очередь пуста, фильтр без результатов](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-18-payments-empty) · [Платежи и счета — загрузка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-18-payments-loading) · [Платежи и счета: оплаты на проверке и реестр счетов (способ, статус и срок)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-18-payments) · [Console без связи — баннер, кнопки изменений выключены, команда не отправлена (паттерн)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-offline-pattern)
+- **Макет:** [Платежи и счета — очередь пуста, фильтр без результатов](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-18-payments-empty) · [Платежи и счета — загрузка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-18-payments-loading) · [Платежи и счета: оплаты на проверке и реестр счетов (способ, статус и срок)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-18-payments) · [Console без связи — баннер, кнопки изменений выключены, команда не отправлена (паттерн)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-offline-pattern)
 - **Цель:** счета всем организациям и поступления.
 - **Кто:** PO, BM · `platform.invoices.manage` (PA, AN — агрегаты `platform.revenue.view`).
 - **Данные:** №, организация, период, сумма, валюта, статус (`open / pending_confirmation / paid / overdue / void`), способ, дата оплаты; «ожидают подтверждения» сверху.
@@ -5316,7 +5316,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-19 · Подтверждение оплаты
 `dialog` · **P0** · [НОВОЕ]
-- **Макет:** [Оплата подтверждена — итог](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-19-confirm-payment-done) · [Подтверждение оплаты — переплата: зачесть как аванс (кредит)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-19-confirm-payment-overpaid) · [Подтверждение оплаты — недоплата, зачесть частично, 2FA](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-19-confirm-payment) · [Console без связи — баннер, кнопки изменений выключены, команда не отправлена (паттерн)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-offline-pattern)
+- **Макет:** [Оплата подтверждена — итог](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-19-confirm-payment-done) · [Подтверждение оплаты — переплата: зачесть как аванс (кредит)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-19-confirm-payment-overpaid) · [Подтверждение оплаты — недоплата, зачесть частично, 2FA](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-19-confirm-payment) · [Console без связи — баннер, кнопки изменений выключены, команда не отправлена (паттерн)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-offline-pattern)
 - **Цель:** вручную подтвердить банковский перевод (CANON §12).
 - **Кто:** BM, PO · `platform.invoices.manage`.
 - **Данные:** счёт, сумма к оплате, полученная сумма, дата, банковский референс, частичная оплата.
@@ -5327,7 +5327,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-20 · Выставление счёта и корректировка
 `dialog` · **P0** · [НОВОЕ]
-- **Макет:** [Выставление счёта — подтверждение с кодом 2FA](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-20-issue-invoice-confirm) · [Выставление счёта — опции в середине периода (черновик)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-20-issue-invoice)
+- **Макет:** [Выставление счёта — подтверждение с кодом 2FA](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-20-issue-invoice-confirm) · [Выставление счёта — опции в середине периода (черновик)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-20-issue-invoice)
 - **Цель:** счёт вне расписания (опции, доплата при повышении), скидка, кредит.
 - **Кто:** BM, PO · `platform.invoices.manage`.
 - **Данные:** организация, позиции (план/опция × количество × `[ЦЕНА]`), пропорция за остаток периода (по дням, R7 §2.4), скидка, срок оплаты.
@@ -5337,8 +5337,8 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-21 · Доходы DREAM DEV
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Доходы — загрузка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-21-revenue-loading) · [Доходы DREAM DEV: водопад MRR, разрезы по тарифам и странам, события](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-21-revenue)
-- **Макет (паттерн):** [Триалы — нет по фильтрам](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-23-trials-empty) + [Платежи и счета — очередь пуста, фильтр без результатов](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-18-payments-empty)
+- **Макет:** [Доходы — загрузка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-21-revenue-loading) · [Доходы DREAM DEV: водопад MRR, разрезы по тарифам и странам, события](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-21-revenue)
+- **Макет (паттерн):** [Триалы — нет по фильтрам](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-23-trials-empty) + [Платежи и счета — очередь пуста, фильтр без результатов](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-18-payments-empty)
 - **Цель:** MRR‑движение (new, expansion, contraction, churn, reactivation), ARR, ARPA, NRR/GRR (R7 §2.10).
 - **Кто:** PO, PA, BM, AN · `platform.revenue.view`.
 - **Данные:** помесячный водопад MRR, таблица событий (организация, тип, MRR до/после), разрезы по планам и странам; валюта отчётности по фиксированному курсу.
@@ -5348,8 +5348,8 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-22 · Отток
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Отток: причины, когорты удержания, MRR под риском](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-22-churn)
-- **Макет (паттерн):** [Доходы — загрузка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-21-revenue-loading) · [Триалы — нет по фильтрам](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-23-trials-empty) + [Платежи и счета — очередь пуста, фильтр без результатов](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-18-payments-empty)
+- **Макет:** [Отток: причины, когорты удержания, MRR под риском](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-22-churn)
+- **Макет (паттерн):** [Доходы — загрузка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-21-revenue-loading) · [Триалы — нет по фильтрам](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-23-trials-empty) + [Платежи и счета — очередь пуста, фильтр без результатов](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-18-payments-empty)
 - **Цель:** логотипный и выручечный отток, причины, когорты.
 - **Кто:** PO, PA, BM, AN · `platform.revenue.view`.
 - **Данные:** logo churn rate, gross MRR churn rate, net MRR churn rate, NRR, GRR (формулы — SUBSCRIPTION_LOGIC §8.3: переход в `comp` и вернувшиеся в периоде — не отток), причины (опрос SET‑49), когорты удержания (лого и выручка); два раздельных блока риска: «MRR под риском» — по статусу подписки (`past_due` + `restricted` + `suspended`) и «Риск оттока» — по здоровью организации (красное, R7 §3.1; число организаций и их MRR), без двойного счёта в итогах.
@@ -5359,7 +5359,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-23 · Триалы и активация
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Триалы — нет по фильтрам](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-23-trials-empty) · [Триалы и активация: воронка, конверсия по неделям, список](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-23-trials)
+- **Макет:** [Триалы — нет по фильтрам](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-23-trials-empty) · [Триалы и активация: воронка, конверсия по неделям, список](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-23-trials)
 - **Цель:** конверсия триалов (по когортам начала, окно 14 дней — R7 §2.10) и воронка активации.
 - **Кто:** PO, PA, BM, AN · `platform.revenue.view` (продление триала — `platform.orgs.manage`).
 - **Данные:** триалы (дней осталось, этапы активации), конверсия по неделям, где «застревают».
@@ -5369,8 +5369,8 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-24 · Поддержка: обращения
 `page` · **P1** · [НОВОЕ] (или интеграция со сторонним helpdesk — R7 §3.6, [РЕШЕНИЕ ВЛАДЕЛЬЦА])
-- **Макет:** [Обращения — моя очередь пуста](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-24-support-tickets-empty) · [Поддержка: очередь обращений](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-24-support-tickets)
-- **Макет (паттерн):** [Платежи и счета — загрузка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-18-payments-loading) + [Журнал платформы — загрузка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-30-audit-log-loading)
+- **Макет:** [Обращения — моя очередь пуста](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-24-support-tickets-empty) · [Поддержка: очередь обращений](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-24-support-tickets)
+- **Макет (паттерн):** [Платежи и счета — загрузка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-18-payments-loading) + [Журнал платформы — загрузка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-30-audit-log-loading)
 - **Цель:** очередь обращений из приложения (SYS‑11).
 - **Кто:** SA, PA, PO; BM — вопросы оплаты · `platform.support.tickets`.
 - **Данные:** №, организация, тема, приоритет (по плану: Корпоративный — приоритетная поддержка), статус, ответственный, время ответа/SLA.
@@ -5380,8 +5380,8 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-25 · Обращение
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Обращение — запрос доступа у владельца (оборудование и синхронизация)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-25-ticket-access-request) · [Обращение SUP‑2026‑0418: переписка, диагностика, выданный доступ](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-25-ticket)
-- **Макет (паттерн):** [Сеанс поддержки — загрузка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-26-support-session-loading)
+- **Макет:** [Обращение — запрос доступа у владельца (оборудование и синхронизация)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-25-ticket-access-request) · [Обращение SUP‑2026‑0418: переписка, диагностика, выданный доступ](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-25-ticket)
+- **Макет (паттерн):** [Сеанс поддержки — загрузка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-26-support-session-loading)
 - **Цель:** переписка и решение.
 - **Кто:** SA, PA, PO; BM — вопросы оплаты · `platform.support.tickets`.
 - **Данные:** сообщения, техническая диагностика (без секретов и бизнес‑данных, ПР‑215; журнал действий — только если его приложил держатель `org.support_access.grant`), организация (здоровье, план), связанные сеансы поддержки.
@@ -5391,7 +5391,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-26 · Сеанс поддержки
 `page` · **P0** · [НОВОЕ] (P0 — потому что ADM‑10 и SET‑31 в P0; объём ограничен SYSTEM_ARCHITECTURE §6.4)
-- **Макет:** [Сеанс поддержки — ошибка чтения данных](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-26-support-session-error) · [Сеанс поддержки — загрузка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-26-support-session-loading) · [Сеанс поддержки — владелец отозвал доступ](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-26-support-session-revoked) · [Сеанс поддержки: конфликты синхронизации (только чтение)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-26-support-session)
+- **Макет:** [Сеанс поддержки — ошибка чтения данных](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-26-support-session-error) · [Сеанс поддержки — загрузка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-26-support-session-loading) · [Сеанс поддержки — владелец отозвал доступ](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-26-support-session-revoked) · [Сеанс поддержки: конфликты синхронизации (только чтение)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-26-support-session)
 - **Цель:** диагностика арендатора в рамках выданного владельцем доступа (по умолчанию только чтение), с таймером и журналированием каждого обращения.
 - **Кто:** SA, PA, PO · `platform.support.session.use` (изменения при `allow_write` — `platform.support.session.write`: PO, PA).
 - **Данные:** баннер «Сеанс поддержки · организация «…» · до 15:30 · только чтение»; вкладки только с тем, что отдаёт функция `supportRead` (SYSTEM_ARCHITECTURE §6.4): **устройства** (код, версия, последняя активность, сдвиг часов), **конфликты синхронизации** (вид, объект, устройство, статус), **состояние синхронизации** разделов (курсоры, очередь, ошибки), **диагностический пакет**, присланный приложением арендатора по запросу (кнопка «Запросить пакет» → уведомление на устройство; пакет — технический, ПР‑215). Каждое обращение пишется в `platform_audit` (кто, что, когда, причина) и в журнал арендатора. Товары, остатки, чеки, клиенты и финансы **не показываются**: Console не воспроизводит журнал изменений и не строит бизнес‑состояние арендатора (§6.4; за данными — внешний инструмент удалённого экрана по инициативе клиента, USER_ROLES §9.5 п.7).
@@ -5402,7 +5402,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-27 · Объявления арендаторам
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Новое объявление: тексты, аудитория, предпросмотр](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-27-announcement-editor) · [Объявление — подтверждение публикации](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-27-announcement-publish-confirm) · [Объявления арендаторам: список](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-27-announcements)
+- **Макет:** [Новое объявление: тексты, аудитория, предпросмотр](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-27-announcement-editor) · [Объявление — подтверждение публикации](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-27-announcement-publish-confirm) · [Объявления арендаторам: список](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-27-announcements)
 - **Цель:** создать объявление (SYS‑15): техработы, новые функции, требования законодательства.
 - **Кто:** PO, PA, SA · `platform.announcements.manage`.
 - **Данные:** заголовок, текст на 4 языках, аудитория (все / страна / план / организации), важность, период, обязательное подтверждение.
@@ -5412,7 +5412,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-28 · Системные настройки платформы
 `page` · **P0** · [НОВОЕ]
-- **Макет:** [Системные настройки — подтверждение с кодом 2FA](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-28-system-settings-confirm) · [Системные настройки: версии и протокол, техработы, лицензия, контакты, курсы](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-28-system-settings)
+- **Макет:** [Системные настройки — подтверждение с кодом 2FA](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-28-system-settings-confirm) · [Системные настройки: версии и протокол, техработы, лицензия, контакты, курсы](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-28-system-settings)
 - **Цель:** `app_config/global` (DATABASE_SCHEMA §6 — обязательные имена; BUSINESS_LOGIC OP‑M20‑16): минимальная и последняя версия приложения, протокол синхронизации, режим техработ, источники курсов, контакты поддержки; офлайн‑запас лицензии и ключи подписи — справочно (CANON §4, R7 §3.4).
 - **Кто:** PO, PA · `platform.system.manage`.
 - **Данные:** поля `app_config/global`: `min_app_version` {`windows`, `android`}, `latest_app_version` {…}, `sync_proto_min`, `sync_proto_current`, техработы `maintenance` {`active`, `message`, `until`}, источники курсов `fx_sources` {страна: источник} (ЦБ УЗ/КГ/КЗ), `support_contacts`. **Офлайн‑запас лицензии — не поле `app_config/global`:** это `grace_days` организации в `orgs/{org}/billing/entitlement` (DATABASE_SCHEMA §6.3.7; пишут только функции и ПП) и одноимённый claim подписанной лицензии устройства `orgs/{org}/devices/{d}/license/current` (DATABASE_SCHEMA §6.3.13, SUBSCRIPTION_LOGIC §6.2; `grace_until = exp + grace_days`, предложение канона §4 — 7 дней; ступень `restricted` после него — [РЕШЕНИЕ ВЛАДЕЛЬЦА] DESIGN_REVIEW §5 №21); ⚠ где хранится значение по умолчанию для новых организаций, которое показывает блок «Лицензия офлайн» макета, в DATABASE_SCHEMA §6 не определено. Ключи подписи лицензий — идентификатор `kid`, ротация, без показа секретов (закрытый ключ не покидает функции).
@@ -5422,7 +5422,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-29 · Мониторинг платформы
 `page` · **P1** · [НОВОЕ]
-- **Макет:** [Мониторинг — сбой и ошибка загрузки графиков](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-29-monitoring-error) · [Мониторинг платформы: задержка, ошибки, Firestore, устройства, версии, функции](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-29-monitoring)
+- **Макет:** [Мониторинг — сбой и ошибка загрузки графиков](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-29-monitoring-error) · [Мониторинг платформы: задержка, ошибки, Firestore, устройства, версии, функции](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-29-monitoring)
 - **Цель:** задержка синхронизации, ошибки, нагрузка и стоимость Firestore, сбои, сдвиг часов устройств (CANON §13, R7 §3.5).
 - **Кто:** PO, PA, SA, AN · `platform.monitoring.view`.
 - **Данные:** графики: задержка (p50/p95), ошибки по кодам, чтения/записи в сутки против квоты/бюджета, организации‑лидеры по стоимости, устройства без активности > 24 ч на активном плане, сбои облачных функций.
@@ -5432,7 +5432,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-30 · Журнал действий платформы
 `page` · **P0** · [НОВОЕ]
-- **Макет:** [Журнал платформы — нет записей по фильтрам](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-30-audit-log-empty) · [Журнал платформы — загрузка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-30-audit-log-loading) · [Журнал — нет доступа (поддержка)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-30-audit-log-no-access) · [Журнал действий платформы с записью в боковой панели](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-30-audit-log)
+- **Макет:** [Журнал платформы — нет записей по фильтрам](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-30-audit-log-empty) · [Журнал платформы — загрузка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-30-audit-log-loading) · [Журнал — нет доступа (поддержка)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-30-audit-log-no-access) · [Журнал действий платформы с записью в боковой панели](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-30-audit-log)
 - **Цель:** неизменяемый журнал действий персонала (R7 §3.7): входы, изменения планов, подтверждения оплат, сеансы поддержки, переопределения, архивации.
 - **Кто:** PO, PA · `platform.audit.view`.
 - **Данные:** время, сотрудник, роль, действие, организация, причина, IP/устройство, результат.
@@ -5442,7 +5442,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-31 · Персонал платформы
 `page` · **P0** · [НОВОЕ]
-- **Макет:** [Приглашение сотрудника с кодом 2FA](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-31-platform-staff-invite) · [Персонал — смена роли, подтверждение с кодом 2FA](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-31-platform-staff-role-confirm) · [Персонал — проверки «≥ 1 владелец» и «нельзя понизить себя»](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-31-platform-staff-role-guard) · [Персонал платформы: сотрудники, роли, 2FA](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-31-platform-staff)
+- **Макет:** [Приглашение сотрудника с кодом 2FA](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-31-platform-staff-invite) · [Персонал — смена роли, подтверждение с кодом 2FA](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-31-platform-staff-role-confirm) · [Персонал — проверки «≥ 1 владелец» и «нельзя понизить себя»](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-31-platform-staff-role-guard) · [Персонал платформы: сотрудники, роли, 2FA](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-31-platform-staff)
 - **Цель:** сотрудники DREAM DEV и их роли (platform_owner, platform_admin, billing_manager, support_agent, analyst).
 - **Кто:** PO · `platform.staff.manage`.
 - **Данные:** сотрудник, роль, 2FA (обязательна), последний вход, статус.
@@ -5453,7 +5453,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-ADM-32 · Справочники платформы
 `page` · **P2** · [НОВОЕ]
-- **Макет (паттерн):** [Системные настройки: версии и протокол, техработы, лицензия, контакты, курсы](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-adm-ADM-B-28-system-settings)
+- **Макет (паттерн):** [Системные настройки: версии и протокол, техработы, лицензия, контакты, курсы](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-adm-ADM-B-28-system-settings)
 - **Цель:** бизнес‑профили (шаблоны модулей, характеристик, сеток), страны и их умолчания (валюта, налоги, `return_days`, ограничения рассрочки).
 - **Кто:** PO, PA · `platform.system.manage`.
 - **Данные:** профили, страны, версии шаблонов.
@@ -5468,7 +5468,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-SYS-20 · Загрузка
 `state` · **P0** · [ЧАСТИЧНО] `LoadingView`, `AsyncView` (`lib/core/widgets/widgets.dart:130`, `:138`) — только спиннер, скелетонов нет
-- **Макет:** [Долгая операция — свёрнута в фон](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-20-background-task) · [Долгая операция — импорт с шагами](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-20-import-progress) · [Обзор — загрузка (скелетоны)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-20-loading-dashboard) · [Чеки — обновление списка](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-20-refresh-list)
+- **Макет:** [Долгая операция — свёрнута в фон](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-20-background-task) · [Долгая операция — импорт с шагами](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-20-import-progress) · [Обзор — загрузка (скелетоны)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-20-loading-dashboard) · [Чеки — обновление списка](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-20-refresh-list)
 - **Цель:** показывать структуру во время загрузки и прогресс долгих операций.
 - **Кто:** ВСЕ · —
 - **Данные:** скелетоны списка/таблицы/карточки/KPI; тонкая полоса при обновлении уже показанных данных (как в Товарах); прогресс долгой операции (импорт, миграция, первичная загрузка, экспорт) с шагами и «Свернуть в фон».
@@ -5479,7 +5479,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-SYS-21 · Пусто
 `state` · **P0** · [ЕСТЬ] `EmptyState` (`widgets.dart:66`) — используется в 44 файлах
-- **Макет:** [Чеки — нет результатов фильтра](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-21-empty-filtered) · [Поставщики — первый запуск](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-21-empty-first-use) · [Чеки на планшете — нет результатов](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-21-tablet-empty)
+- **Макет:** [Чеки — нет результатов фильтра](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-21-empty-filtered) · [Поставщики — первый запуск](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-21-empty-first-use) · [Чеки на планшете — нет результатов](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-21-tablet-empty)
 - **Цель:** три вида пустоты: первое использование (что это и как начать + основная кнопка), нет результатов фильтра («Сбросить фильтры»), нет данных за период («Показать за всё время»).
 - **Кто:** ВСЕ · —
 - **Данные:** иконка, заголовок, пояснение, действие (с учётом прав: без права — без кнопки).
@@ -5489,7 +5489,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-SYS-22 · Ошибка
 `state` · **P0** · [ЕСТЬ] `ErrorView`, `errorText` (`widgets.dart:113`, `:152`) — многие `AsyncView` без «Повторить»
-- **Макет:** [Отчёт — ошибка загрузки](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-22-error-page) · [Документ не найден](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-22-not-found) · [Отчёт на планшете — ошибка загрузки](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-22-tablet-error)
+- **Макет:** [Отчёт — ошибка загрузки](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-22-error-page) · [Документ не найден](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-22-not-found) · [Отчёт на планшете — ошибка загрузки](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-22-tablet-error)
 - **Цель:** понятная ошибка с действием: «Повторить», «Скопировать диагностику», «Написать в поддержку».
 - **Кто:** ВСЕ · —
 - **Данные:** человеческий текст (`BusinessException.message`, сопоставление ошибок уникальности — как сейчас), код ошибки мелко.
@@ -5500,7 +5500,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-SYS-23 · Офлайн и устаревшие данные
 `state` · **P0** · [НОВОЕ] (сейчас явного офлайн‑состояния нет, R3 §5)
-- **Макет:** [Обзор — офлайн и устаревшие данные](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-23-offline-dashboard) · [Сводка — офлайн (телефон)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-23-offline-mobile) · [Касса — офлайн‑запас лицензии](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-34-pos-license-grace) · [Касса — лицензия не подтверждена 25 дн., ограниченный режим](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-34-pos-license-restricted) · [Касса на планшете — офлайн, запас лицензии и тосты](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-34-pos-tablet-offline)
+- **Макет:** [Обзор — офлайн и устаревшие данные](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-23-offline-dashboard) · [Сводка — офлайн (телефон)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-23-offline-mobile) · [Касса — офлайн‑запас лицензии](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-34-pos-license-grace) · [Касса — лицензия не подтверждена 25 дн., ограниченный режим](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-34-pos-license-restricted) · [Касса на планшете — офлайн, запас лицензии и тосты](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-34-pos-tablet-offline)
 - **Цель:** офлайн‑матрица CANON §4 в интерфейсе.
 - **Кто:** ВСЕ · —
 - **Данные:** вид и слова — UI_UX_DESIGN_SYSTEM §7.7, §8.11.4 (касса — §9.9, SCR‑POS‑54): индикатор `dd-sync` в верхней строке всегда («Офлайн · N в очереди», N — документы); Banner `--offline` под верхней строкой — на экранах, где важна свежесть данных (остатки других филиалов, отчёты по облачным агрегатам); нет успешного обмена ≥ 24 ч — состояние `long_offline` (warning, не danger); на данных других филиалов — метка «на 14:05» (`stale`); действия, требующие связи (регистрация, приглашения, подписка, автокурсы, коды привязки, онлайн‑проверки QR и маркировки), отключены с пояснением «Нужен интернет».
@@ -5510,7 +5510,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-SYS-24 · Нет прав
 `state` · **P0** · [ЧАСТИЧНО] `canOpenRoute` — отключённые ссылки с подсказкой; дублирующие заглушки `EmptyState` на экранах (R4 §6.4)
-- **Макет:** [Сводка управляющего — один филиал (роль УФ)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-01-branch-manager) · [Недоступно на телефоне](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-24-device-unavailable) · [Нет доступа к другому филиалу — телефон](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-SYS-24-no-access-phone) · [Нет доступа — запросить доступ](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-24-no-access) · [Таблица — панель записи и действие с согласованием](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-40-row-drawer)
+- **Макет:** [Сводка управляющего — один филиал (роль УФ)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-01-branch-manager) · [Недоступно на телефоне](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-24-device-unavailable) · [Нет доступа к другому филиалу — телефон](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-SYS-24-no-access-phone) · [Нет доступа — запросить доступ](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-24-no-access) · [Таблица — панель записи и действие с согласованием](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-40-row-drawer)
 - **Цель:** единые правила ПР‑211: пункт меню скрыт; кнопка в доступном экране — отключена с причиной («Нужно право «Возврат без чека»»); на кассе — предложение согласования (POS‑13); прямой переход по ссылке — страница «Нет доступа» с «Запросить доступ» (уведомление держателям `staff.roles.manage`, OP‑M03‑20); вариант «Недоступно на этом устройстве» (экран не проектируется для платформы).
 - **Кто:** ВСЕ · —
 - **Данные:** чего не хватает (право/филиал/устройство), кто может выдать.
@@ -5521,7 +5521,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-SYS-25 · Лимит тарифа достигнут
 `dialog` · **P0** · [НОВОЕ]
-- **Макет:** [AUTH-09 · Лимит касс тарифа: 6 из 6, общий пул (SYS-25)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-09-register-limit) · [Импорт данных — колонки и лимит тарифа (организация на «Старте»)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-37-import-mapping) · [Лимит касс — варианты (а) на филиал / (б) общий пул (владелец)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-25-limit-dialog) · [Лимит касс — варианты (а) на филиал / (б) общий пул (управляющий)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-25-limit-non-owner) · [Лимит тарифа достигнут](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SYS-25-limit-reached) · [Лимит тарифа — нет прав на подписку (управляющий)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SYS-25-limit-request)
+- **Макет:** [AUTH-09 · Лимит касс тарифа: 6 из 6, общий пул (SYS-25)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-09-register-limit) · [Импорт данных — колонки и лимит тарифа (организация на «Старте»)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-37-import-mapping) · [Лимит касс — варианты (а) на филиал / (б) общий пул (владелец)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-25-limit-dialog) · [Лимит касс — варианты (а) на филиал / (б) общий пул (управляющий)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-25-limit-non-owner) · [Лимит тарифа достигнут](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SYS-25-limit-reached) · [Лимит тарифа — нет прав на подписку (управляющий)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SYS-25-limit-request)
 - **Цель:** при создании объекта сверх лимита (филиал, касса, сотрудник, склад, SKU — CANON §12).
 - **Кто:** ВСЕ (оплата — `billing.pay`, смена тарифа — `billing.manage`) · —
 - **Данные:** «В тарифе «Старт» — 1 касса. Используется 1 из 1», варианты: опция «+1 касса» `[ЦЕНА]`, повышение плана, деактивировать другой объект. **Модель лимита касс — [РЕШЕНИЕ ВЛАДЕЛЬЦА]** (SUBSCRIPTION_LOGIC ПР‑СУБ‑03, В‑СУБ‑1; DESIGN_REVIEW §5 №19, блокирует правила Firestore): **(а)** «2 кассы на филиал» (канон §12) — лимит считается по филиалу, касса сверх 2 в филиале упирается в лимит, хотя в другом филиале место есть; **(б)** общий пул организации `limits.registers = 2 × число филиалов` («Бизнес»), распределение по филиалам свободное — правила Firestore проверяют одно число (`active_register_devices < limits.registers`). **Рекомендация:** (б) (SUBSCRIPTION_LOGIC). На макетах sys/SYS‑25‑limit‑dialog и ‑limit‑non‑owner нарисованы оба варианта; счётчик «Используется N из M», полосы SET‑40 и проверка SET‑09 / AUTH‑09 показываются по выбранной модели.
@@ -5532,7 +5532,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-SYS-26 · Модуль не входит в тариф
 `state` · **P0** · [НОВОЕ]
-- **Макет:** [Фискализация — опция не подключена](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-23-fiscal-limit) · [Автоматизации — нет в тарифе](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-50-automations-limit) · [Модуль не в тарифе — рассрочка (владелец)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-26-module-locked) · [Модуль не в тарифе — просьба владельцу](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-26-module-non-owner)
+- **Макет:** [Фискализация — опция не подключена](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-23-fiscal-limit) · [Автоматизации — нет в тарифе](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-50-automations-limit) · [Модуль не в тарифе — рассрочка (владелец)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-26-module-locked) · [Модуль не в тарифе — просьба владельцу](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-26-module-non-owner)
 - **Цель:** экран/раздел модуля вне тарифа показывает ценность и путь к подключению, а не пустоту.
 - **Кто:** ВСЕ · —
 - **Данные:** название модуля, что даёт (3 пункта), в каком тарифе/опции, `[ЦЕНА]`, «пробный период включает модуль» (для триала).
@@ -5542,7 +5542,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-SYS-27 · Баннеры статуса подписки
 `state` · **P0** · [НОВОЕ] (вариант `archived` — полноэкранный `/blocked/license_archived`: только экспорт)
-- **Макет:** [AUTH-12 · Вход по PIN: подписка приостановлена (Nur Market)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-12-pin-restricted) · [Сводка — подписка ограничена, полоса «Только чтение» (SYS-27)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-01-restricted) · [Финансы Nur Market — подписка приостановлена, только чтение (SYS-28)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-08-readonly-suspended) · [Филиал — только чтение (подписка ограничена, 10 дек.)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-05-branch-restricted) · [Подписка отменена (состояние на 17 февр. 2027)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-39-cancelled) · [Подписка — счёт просрочен](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-39-past-due) · [Подписка и тариф](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-39-subscription) · [Подписка приостановлена (состояние на 17 дек.)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-39-suspended) · [Подписка — пробный период заканчивается (другая организация)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-39-trialing) · [Баннеры статуса подписки: пробный, долг, ограничен, приостановлен, отменён](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-27-banner-states) · [Обзор — счёт не оплачен](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-27-past-due) · [Подписка приостановлена — только просмотр и экспорт](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-27-suspended)
+- **Макет:** [AUTH-12 · Вход по PIN: подписка приостановлена (Nur Market)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-12-pin-restricted) · [Сводка — подписка ограничена, полоса «Только чтение» (SYS-27)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-01-restricted) · [Финансы Nur Market — подписка приостановлена, только чтение (SYS-28)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-08-readonly-suspended) · [Филиал — только чтение (подписка ограничена, 10 дек.)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-05-branch-restricted) · [Подписка отменена (состояние на 17 февр. 2027)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-39-cancelled) · [Подписка — счёт просрочен](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-39-past-due) · [Подписка и тариф](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-39-subscription) · [Подписка приостановлена (состояние на 17 дек.)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-39-suspended) · [Подписка — пробный период заканчивается (другая организация)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-39-trialing) · [Баннеры статуса подписки: пробный, долг, ограничен, приостановлен, отменён](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-27-banner-states) · [Обзор — счёт не оплачен](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-27-past-due) · [Подписка приостановлена — только просмотр и экспорт](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-27-suspended)
 - **Цель:** статусы CANON §12 в интерфейсе.
 - **Кто:** ВСЕ (детали — `billing.view`, оплата — `billing.pay`: ВЛ, АД, БХ) · —
 - **Данные:** `trialing` (за 3 дня до конца: «Пробный период заканчивается 30.11»), `past_due` (дни 1–7: «Счёт не оплачен — всё работает до 07.12»), `restricted` (дни 8–14: «Бэк‑офис только для чтения; касса продаёт»), `suspended` (с 15 дня: «Касса заблокирована; доступны вход, просмотр и экспорт»), `cancelled` («Данные хранятся до …; экспорт доступен»).
@@ -5553,7 +5553,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-SYS-28 · Только чтение
 `state` · **P0** · [НОВОЕ]
-- **Макет:** [Финансы Nur Market — подписка приостановлена, только чтение (SYS-28)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-mob-MOB-08-readonly-suspended) · [Филиал — только чтение (подписка ограничена, 10 дек.)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-05-branch-restricted) · [Подписка отменена (состояние на 17 февр. 2027)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-39-cancelled) · [Подписка приостановлена (состояние на 17 дек.)](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-set-SET-39-suspended) · [Подписка приостановлена — только просмотр и экспорт](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-27-suspended) · [Только чтение — подписка ограничена](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-28-readonly-restricted)
+- **Макет:** [Финансы Nur Market — подписка приостановлена, только чтение (SYS-28)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-mob-MOB-08-readonly-suspended) · [Филиал — только чтение (подписка ограничена, 10 дек.)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-05-branch-restricted) · [Подписка отменена (состояние на 17 февр. 2027)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-39-cancelled) · [Подписка приостановлена (состояние на 17 дек.)](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-set-SET-39-suspended) · [Подписка приостановлена — только просмотр и экспорт](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-27-suspended) · [Только чтение — подписка ограничена](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-28-readonly-restricted)
 - **Цель:** единый вид недоступности изменений: подписка `restricted`, закрытый период (`period_locks`), проведённый документ, неактивный «вне лимита» объект.
 - **Кто:** ВСЕ · —
 - **Данные:** плашка с причиной («Период закрыт до 31.10.2026», «Документ проведён», «Тариф ограничен»), поля без рамок ввода, действия скрыты, доступны «Печать», «Экспорт», «Сторно/Исправить» (если допустимо).
@@ -5564,7 +5564,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-SYS-29 · Подтверждение действия
 `dialog` · **P0** · [ЕСТЬ] `confirm`, `promptText` (`widgets.dart:207`, `:234`)
-- **Макет:** [Подтверждение с причиной — аннулирование чека](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-29-confirm-reason) · [Подтверждение на телефоне — отклонение запроса](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-29-confirm-sheet-mobile) · [Критичное подтверждение — отмена подписки](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-29-confirm-typed)
+- **Макет:** [Подтверждение с причиной — аннулирование чека](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-29-confirm-reason) · [Подтверждение на телефоне — отклонение запроса](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-29-confirm-sheet-mobile) · [Критичное подтверждение — отмена подписки](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-29-confirm-typed)
 - **Цель:** уровни UI_UX_DESIGN_SYSTEM §8.7: без вопроса (обратимое — тост «Отменить», 8 с); обычное; опасное (красная кнопка, последствия числами); с причиной (обязательный текст/справочник); **«Критичное (ввод названия)»** — удаление и архивация филиала/организации, восстановление копии, отмена подписки (SCR‑SET‑49), очистка демо‑данных; кнопка неактивна до совпадения названия. Уровень «Критичное» задаётся масштабом последствий, а не необратимостью.
 - **Кто:** ВСЕ · —
 - **Данные:** что произойдёт, последствия (числа: «Будет удалено 3 позиции»); текст «Действие нельзя отменить» — **только** для необратимых (удаление организации, восстановление копии поверх данных, очистка демо‑данных); для отмены подписки и архивации — срок и путь возврата вместо него («Подписка работает до {дата}; данные доступны для просмотра и экспорта до {archive_after}. До этой даты подписку можно возобновить» — SUBSCRIPTION_LOGIC §3.4).
@@ -5574,7 +5574,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-SYS-30 · Сообщение о результате
 `state` · **P0** · [ЧАСТИЧНО] `showSuccess` / `showError` (`widgets.dart:167`, `:180`) — плавающий SnackBar 420 px, отмена только при удалении уведомлений
-- **Макет:** [Касса — неизвестный штрихкод и тосты](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-30-pos-scan-toast) · [Сообщения о результате — стек тостов](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-30-toasts) · [Касса на планшете — офлайн, запас лицензии и тосты](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-34-pos-tablet-offline) · [Экспорт на планшете — «Поделиться» (Android)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-39-export-tablet)
+- **Макет:** [Касса — неизвестный штрихкод и тосты](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-30-pos-scan-toast) · [Сообщения о результате — стек тостов](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-30-toasts) · [Касса на планшете — офлайн, запас лицензии и тосты](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-34-pos-tablet-offline) · [Экспорт на планшете — «Поделиться» (Android)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-39-export-tablet)
 - **Цель:** тосты успеха/ошибки со ссылкой на созданный объект («Приход №42 проведён · Открыть») и «Отменить» для обратимых действий.
 - **Кто:** ВСЕ · —
 - **Данные:** текст, действие, очередь тостов.
@@ -5584,7 +5584,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-SYS-31 · Несохранённые изменения
 `dialog` · **P0** · [ЕСТЬ] `SettingsDirtyScope`, `confirmDiscard`, `SaveBar`; подтверждение в `ProductEditor`
-- **Макет:** [Несохранённые изменения](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-31-unsaved)
+- **Макет:** [Несохранённые изменения](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-31-unsaved)
 - **Цель:** защита от потери ввода при уходе/закрытии.
 - **Кто:** ВСЕ · —
 - **Данные:** «Сохранить изменения в «…»?».
@@ -5595,7 +5595,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-SYS-32 · Требуется обновление приложения
 `state` · **P0** · [НОВОЕ] (проверки минимальной версии нет, R7 §1.1)
-- **Макет:** [Требуется обновление приложения](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-32-update-required)
+- **Макет:** [Требуется обновление приложения](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-32-update-required)
 - **Цель:** мягкое («Доступна версия 1.5 — обновить») и жёсткое обновление (версия ниже `min_app_version` или протокол ниже `sync_proto_min` (`app_config/global`, DATABASE_SCHEMA §6) — блокируется **только синхронизация**, продажа офлайн продолжается, R7 §3.4).
 - **Кто:** ВСЕ · —
 - **Данные:** текущая и требуемая версия, что не работает, инструкция обновления для Windows/Android.
@@ -5605,7 +5605,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-SYS-33 · Техработы платформы
 `state` · **P1** · [НОВОЕ]
-- **Макет (паттерн):** [Требуется обновление приложения](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-32-update-required) + [Обзор — офлайн и устаревшие данные](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-23-offline-dashboard)
+- **Макет (паттерн):** [Требуется обновление приложения](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-32-update-required) + [Обзор — офлайн и устаревшие данные](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-23-offline-dashboard)
 - **Цель:** облако на обслуживании: синхронизация, вход, подписка недоступны; касса работает офлайн.
 - **Кто:** ВСЕ · —
 - **Данные:** окно техработ, что недоступно.
@@ -5615,7 +5615,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-SYS-34 · Офлайн‑запас лицензии
 `state` · **P0** · [НОВОЕ] (CANON §4: работа до `validUntil + offlineGrace`; ступени — SUBSCRIPTION_LOGIC §3.4, §6.3, §6.6: `valid_until = last_online + 14 дн`, `grace_until = valid_until + 7 дн`; после `grace_until + 7 дн` или > 28 рабочих дат без связи — `/blocked/license_suspended` с X‑/Z‑отчётом и закрытием смены; откат часов при закрытой смене — `/blocked/clock_rollback`, G5)
-- **Макет:** [AUTH-12 · Быстрый PIN, офлайн‑запас лицензии (SYS-34)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-12-pin-quick-offline) · [Долгий офлайн — 2 суток без связи](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-pos-m-POS-54-tablet-long-offline) · [Касса заблокирована — время переведено назад](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-34-blocked-clock) · [Касса на планшете — офлайн‑запас закончился](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-34-license-suspended) · [Касса — офлайн‑запас лицензии](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-34-pos-license-grace) · [Касса — лицензия не подтверждена 25 дн., ограниченный режим](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-34-pos-license-restricted) · [Касса на планшете — офлайн, запас лицензии и тосты](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-34-pos-tablet-offline)
+- **Макет:** [AUTH-12 · Быстрый PIN, офлайн‑запас лицензии (SYS-34)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-12-pin-quick-offline) · [Долгий офлайн — 2 суток без связи](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-pos-m-POS-54-tablet-long-offline) · [Касса заблокирована — время переведено назад](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-34-blocked-clock) · [Касса на планшете — офлайн‑запас закончился](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-34-license-suspended) · [Касса — офлайн‑запас лицензии](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-34-pos-license-grace) · [Касса — лицензия не подтверждена 25 дн., ограниченный режим](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-34-pos-license-restricted) · [Касса на планшете — офлайн, запас лицензии и тосты](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-34-pos-tablet-offline)
 - **Цель:** предупредить, что устройство давно без связи и лицензия скоро не будет подтверждена.
 - **Кто:** ВСЕ · —
 - **Данные:** тексты — шаблоны с датами из лицензии (не «N дней»): при `valid_until < now ≤ grace_until` (warning) — «Нет связи с сервером лицензий с {last_online}. Лицензия подтверждена до {valid_until}. Подключитесь к интернету до {grace_until}, иначе {последствие}»; после `grace_until` (critical) — «Лицензия не подтверждена {n} дн.: бэк‑офис только для чтения, касса работает до {grace_until + 7 дн}. Подключитесь к интернету». Пример: последняя связь 10.11 → подтверждена до 24.11 → запас до 01.12 → касса продаёт до 08.12; на 27.11 показывается первый текст. До `valid_until` предупреждения нет (POS‑54 показывает справку). При откате часов — «Время устройства изменено — подключитесь к интернету для проверки лицензии» (R7 §2.7). **{последствие}** — [РЕШЕНИЕ ВЛАДЕЛЬЦА] по SUBSCRIPTION_LOGIC §6.3 (ступень `restricted` между `grace_until` и `grace_until + 7 дн` отклоняется от CANON §4): (а) «бэк‑офис станет только для чтения» — касса продаёт ещё 7 дней (SUBSCRIPTION_LOGIC; рекомендуется: магазин не встаёт из‑за сбоя связи); (б) «касса не откроет новый чек» сразу после `grace_until` (POS_WORKFLOWS, ближе к CANON §4). Выбранная формулировка одна для SYS‑34, POS‑54, UI_UX §8.11.4 и POS_WORKFLOWS.
@@ -5625,7 +5625,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-SYS-35 · Активен сеанс поддержки
 `state` · **P0** · [НОВОЕ]
-- **Макет:** [Помощь и поддержка](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SYS-10-help-drawer) · [Активен сеанс поддержки](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-35-support-session)
+- **Макет:** [Помощь и поддержка](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SYS-10-help-drawer) · [Активен сеанс поддержки](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-35-support-session)
 - **Цель:** арендатор всегда видит, что поддержка имеет доступ.
 - **Кто:** все пользователи бэк‑офиса · отзыв — `org.support_access.grant` (ВЛ).
 - **Данные:** «Сотрудник DREAM DEV «…» имеет доступ только для чтения до 15:30 (обращение №…)».
@@ -5635,7 +5635,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-SYS-36 · Конфликт редактирования
 `state` · **P0** · [ЧАСТИЧНО] проверка «изменено другим пользователем» в гарантии (`warranty_repository.dart:257-321`)
-- **Макет:** [Конфликт редактирования — документ](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-36-document-conflict) · [Конфликт редактирования — карточка товара](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-36-edit-conflict)
+- **Макет:** [Конфликт редактирования — документ](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-36-document-conflict) · [Конфликт редактирования — карточка товара](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-36-edit-conflict)
 - **Цель:** документ/карточку изменили на другом устройстве или в другой вкладке.
 - **Кто:** ВСЕ · —
 - **Данные:** кто и когда изменил, что изменилось (поля).
@@ -5645,7 +5645,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-SYS-37 · Статус документа и действия по статусу
 `state` · **P0** · [ЧАСТИЧНО] `ReceiptStatusChip` (`lib/features/inventory/receipt_document.dart:78`), `StatusChip`
-- **Макет:** [Документ одобрен — можно проводить](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-37-approval-approved) · [Документ на согласовании](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-37-approval-pending) · [Статус документа — проведён](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-37-document-posted) · [Статус документа — сторнирован и заменён](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-37-reversed) · [Статус документа — аннулированный чек](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-37-voided) · [Приход‑черновик — количество (шт., м, кг), цена и ошибки строк](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-44-qty-errors)
+- **Макет:** [Документ одобрен — можно проводить](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-37-approval-approved) · [Документ на согласовании](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-37-approval-pending) · [Статус документа — проведён](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-37-document-posted) · [Статус документа — сторнирован и заменён](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-37-reversed) · [Статус документа — аннулированный чек](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-37-voided) · [Приход‑черновик — количество (шт., м, кг), цена и ошибки строк](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-44-qty-errors)
 - **Цель:** единый вид жизненного цикла документа (CANON §5, BUSINESS_LOGIC §0.3.3): `draft` → `posted` → `voided` (в той же смене) | `reversed` (сторно антиподом); с согласованием — `draft` → `pending_approval` → `posted` (одобрено, провёл инициатор) | `rejected` | `cancelled` (запрос отозван или истёк); `draft` → `cancelled`; операционные промежуточные статусы — только у документов с эффектами по шагам (перемещение, инвентаризация — BUSINESS_LOGIC §0.3.3 п. 5) — и связанных документов.
 - **Кто:** ВСЕ · —
 - **Данные:** чип статуса (цвета и подписи — UI_UX_DESIGN_SYSTEM §7.10), «Проведён 27.11.2026 14:05 · Азиз Каримов», ссылки «Сторнирован документом №…», «Заменён документом №…» (`replaces_doc_id`); в `pending_approval` — кому отправлен запрос и до какого времени; **запрос одобрен** (документ ещё `pending_approval`, грант живёт, пока документ не проведён) — «Одобрено {кем} — можно проводить» (макет sys/SYS‑37‑approval‑approved; проводит устройство‑инициатор автоматически при получении решения или при следующем запуске, USER_ROLES §6.5).
@@ -5655,8 +5655,8 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-SYS-38 · Выбор файла и перетаскивание
 `dialog` · **P0** · [НОВОЕ] (файлового диалога в приложении нет: путь вводится текстом, R4 §6.5)
-- **Макет:** [Импорт — выбор файла и ошибка формата](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-38-import-file)
-- **Макет (паттерн):** [Восстановление из копии](https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N#artboard-srv-SET-36-restore)
+- **Макет:** [Импорт — выбор файла и ошибка формата](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-38-import-file)
+- **Макет (паттерн):** [Восстановление из копии](https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD#artboard-srv-SET-36-restore)
 - **Цель:** системный выбор файла и зона перетаскивания (импорт, восстановление, логотип, фото товара).
 - **Кто:** ВСЕ · —
 - **Данные:** допустимые типы и размер, выбранный файл, проверка.
@@ -5667,7 +5667,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-SYS-39 · Печать и экспорт: предпросмотр и результат
 `dialog` · **P0** · [ЧАСТИЧНО] `showSavedDialog` (`lib/features/reports/widgets/report_table_view.dart:430`) — путь к файлу без «Открыть папку»
-- **Макет:** [Экспорт — файл сохранён (Windows)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-39-export-result) · [Экспорт на планшете — «Поделиться» (Android)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-39-export-tablet) · [Печать — предпросмотр копии чека](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-39-print-preview)
+- **Макет:** [Экспорт — файл сохранён (Windows)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-39-export-result) · [Экспорт на планшете — «Поделиться» (Android)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-39-export-tablet) · [Печать — предпросмотр копии чека](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-39-print-preview)
 - **Цель:** предпросмотр документа (A4/A5/80 мм), выбор принтера, результат экспорта.
 - **Кто:** ВСЕ · —
 - **Данные:** предпросмотр, принтер, копии; после экспорта — файл, «Открыть», «Открыть папку», «Поделиться» (Android).
@@ -5677,7 +5677,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-SYS-40 · Таблица данных
 `widget` · **P0** · [ЧАСТИЧНО] `ReportTableCard` (`report_table_view.dart:13`) — сортировка, страницы, экспорт; остальные таблицы — ручные `Row` (R4 §2.3)
-- **Макет:** [Статус документа — аннулированный чек](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-37-voided) · [Таблица — панель записи и действие с согласованием](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-40-row-drawer) · [Таблица — выбор строк, массовые действия, контекстное меню](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-40-table-bulk)
+- **Макет:** [Статус документа — аннулированный чек](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-37-voided) · [Таблица — панель записи и действие с согласованием](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-40-row-drawer) · [Таблица — выбор строк, массовые действия, контекстное меню](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-40-table-bulk)
 - **Цель:** единая таблица: сортировка по заголовку, выбор колонок, закреплённая шапка, выделение строк и массовые действия, контекстное меню (правый клик), навигация клавиатурой, постраничность с итогами, экспорт; на телефоне — список карточек.
 - **Кто:** ВСЕ · —
 - **Данные:** колонки, итоги, выбранные строки.
@@ -5687,7 +5687,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-SYS-41 · Фильтры и сохранённые представления
 `widget` · **P1** · [ЧАСТИЧНО] два разных вида фильтров (`_MenuChip` в Товарах vs `FilterChip` + выпадающие списки, R4 §2.3)
-- **Макет:** [Чеки — нет результатов фильтра](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-21-empty-filtered) · [Фильтры и сохранённые представления](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-41-filters-views) · [Выбор периода](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-41-period-picker)
+- **Макет:** [Чеки — нет результатов фильтра](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-21-empty-filtered) · [Фильтры и сохранённые представления](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-41-filters-views) · [Выбор периода](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-41-period-picker)
 - **Цель:** единая панель фильтров‑чипов, «Сбросить», сохранённые представления (на пользователя), фильтр в URL (ПР‑202).
 - **Кто:** ВСЕ · —
 - **Данные:** чипы фильтров, представления.
@@ -5697,7 +5697,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-SYS-42 · Выбор сущности (пикеры)
 `dialog` · **P0** · [ЧАСТИЧНО] `pickProduct`, `pickCustomer` (`lib/core/widgets/pickers.dart:41`, `:139`)
-- **Макет:** [Выбор сущности — товар в приходе](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-42-entity-picker) · [Пикер — загрузка, пусто, нет связи](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-42-picker-states)
+- **Макет:** [Выбор сущности — товар в приходе](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-42-entity-picker) · [Пикер — загрузка, пусто, нет связи](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-42-picker-states)
 - **Цель:** единый пикер: товар/вариант, клиент, поставщик, сотрудник, склад, филиал, счёт, документ — поиск, скан, недавние, Enter‑выбор, создание «на лету» (по праву).
 - **Кто:** ВСЕ · права на сущность.
 - **Данные:** результаты с ключевыми полями сущности.
@@ -5707,7 +5707,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-SYS-43 · Мастер
 `widget` · **P0** · [ЧАСТИЧНО] `_Steps` в `SetupScreen` (`setup_screen.dart:335`)
-- **Макет:** [ONB-03 · Мастер: ошибка шага — ИНН 9 цифр (SYS-43)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-ONB-03-legal-tax-error) · [Долгая операция — импорт с шагами](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-20-import-progress) · [Импорт — выбор файла и ошибка формата](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-38-import-file) · [Мастер импорта — проверка](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-43-import-check)
+- **Макет:** [ONB-03 · Мастер: ошибка шага — ИНН 9 цифр (SYS-43)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-ONB-03-legal-tax-error) · [Долгая операция — импорт с шагами](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-20-import-progress) · [Импорт — выбор файла и ошибка формата](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-38-import-file) · [Мастер импорта — проверка](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-43-import-check)
 - **Цель:** шаги с прогрессом, «Назад / Далее», сохранение черновика, проверка шага перед переходом.
 - **Кто:** ВСЕ · —
 - **Данные:** шаги, текущий, ошибки шага.
@@ -5717,7 +5717,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-SYS-44 · Ввод денег, количества и валюты
 `widget` · **P0** · [ЧАСТИЧНО] `MoneyField`, `QtyField`, `MoneyGroupingFormatter` (`widgets.dart:272`, `:347`, `:626`)
-- **Макет:** [Форма — сумма в валюте, курс, ошибки полей](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-44-form-money) · [Приход‑черновик — количество (шт., м, кг), цена и ошибки строк](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-44-qty-errors)
+- **Макет:** [Форма — сумма в валюте, курс, ошибки полей](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-44-form-money) · [Приход‑черновик — количество (шт., м, кг), цена и ошибки строк](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-44-qty-errors)
 - **Цель:** поля сумм (минорные единицы D‑004, группировка «1 250 000», валюта‑суффикс, мультивалюта с курсом), количества (3 знака для дробных единиц), процента.
 - **Кто:** ВСЕ · —
 - **Данные:** значение, валюта, эквивалент в базовой (для валют).
@@ -5728,7 +5728,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-SYS-45 · Неверное время устройства
 `state` · **P1** · [НОВОЕ] (касса с неверными часами выигрывает конфликты — CANON §22 п.12; блокирующий вариант «время переведено назад» в P0 входит в SYS‑34)
-- **Макет:** [Касса заблокирована — время переведено назад](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-34-blocked-clock) · [Касса — часы устройства отстают](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-45-clock-drift)
+- **Макет:** [Касса заблокирована — время переведено назад](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-34-blocked-clock) · [Касса — часы устройства отстают](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-45-clock-drift)
 - **Цель:** предупредить о расхождении часов устройства с сервером.
 - **Кто:** ВСЕ · —
 - **Данные:** «Часы кассы расходятся с сервером на {n}. Исправьте время в Windows: документы получают дату по часам кассы» (пример: «отстают на 2 ч 10 мин»). Синхронизация и проведение **не блокируются** (SYSTEM_ARCHITECTURE §4.6: предупреждение и телеметрия; версии ограничиваются по `received_at`; BUSINESS_LOGIC: «Проведение не блокируется»). Блокирующие варианты — только откат часов назад (SYS‑34, `/blocked/clock_rollback`) и, если будет принято правило «часы впереди» (SYNC‑11), запрет открытия новой смены.
@@ -5738,7 +5738,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-SYS-46 · Демо‑ и тестовая организация
 `state` · **P0** · [ЧАСТИЧНО] чипы «Демо‑режим» и «Тестовый магазин» на экране входа (`login_screen.dart`, `SyncEnvBadge` `sync_widgets.dart:69`); метки на чеке нет (`lib/core/printing` её не печатает) и метки в верхней строке нет
-- **Макет:** [AUTH-12 · Вход по PIN в демо‑организации (телефон)](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-auth-AUTH-12-pin-demo-phone) · [Демо‑организация](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-46-demo-org)
+- **Макет:** [AUTH-12 · Вход по PIN в демо‑организации (телефон)](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-auth-AUTH-12-pin-demo-phone) · [Демо‑организация](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-46-demo-org)
 - **Цель:** постоянная метка демо/тестовой организации (D‑013; тестовая не может стать рабочей — R5 §1.17).
 - **Кто:** ВСЕ · переход к рабочей организации и очистка демо‑данных — `setup.demo.manage` (ВЛ, АД).
 - **Данные:** метка в верхней строке и на чеке («ДЕМО — не является чеком»).
@@ -5748,7 +5748,7 @@ Push‑уведомления (FCM) **и Telegram** требуют Cloud Functio
 
 #### SCR-SYS-47 · Звук и вибрация обратной связи
 `state` · **P1** · [НОВОЕ]
-- **Макет (паттерн):** [Касса — неизвестный штрихкод и тосты](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-sys-SYS-30-pos-scan-toast)
+- **Макет (паттерн):** [Касса — неизвестный штрихкод и тосты](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-sys-SYS-30-pos-scan-toast)
 - **Цель:** звуки скана (успех/ошибка), оплаты, ошибки фискализации; вибрация на телефоне; настройка громкости на устройстве.
 - **Кто:** все с `pos.sell` · —
 - **Данные:** набор сигналов, громкость, «Без звука».

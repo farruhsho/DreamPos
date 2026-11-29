@@ -294,9 +294,9 @@ SYSTEM_ARCHITECTURE §4.2 (правила P‑1…P‑7). Дополнитель
 
 ## §1. Сводная таблица модулей
 
-Визуальная карта связей модулей — артборд [«Карта модулей M01–M25»](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#artboard-flow-FLOW-01-module-map)
+Визуальная карта связей модулей — артборд [«Карта модулей M01–M25»](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#artboard-flow-FLOW-01-module-map)
 на холсте экранов I; схемы ключевых процессов (продажа, возврат, перемещение, подписка, смена, фискализация, синхронизация
-и др.) — там же, страница [«Схемы процессов»](https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#page-flow), перечень — USER_FLOWS §0.8.
+и др.) — там же, страница [«Схемы процессов»](https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx#page-flow), перечень — USER_FLOWS §0.8.
 
 | ID | Модуль | Статус | Основные пользователи | Таблиц во владении | Существующий код (основное) |
 |---|---|---|---|---|---|
