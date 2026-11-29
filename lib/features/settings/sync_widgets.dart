@@ -116,6 +116,7 @@ class SyncSignInForm extends StatefulWidget {
     this.lockEndpoint = false,
     this.submitLabel,
     this.signUpIntro,
+    this.signUpModeLabel,
     this.onBusyChanged,
     this.onRegisterChanged,
   });
@@ -136,6 +137,11 @@ class SyncSignInForm extends StatefulWidget {
   /// Text of the banner above the register fields (default
   /// `syncSignUpIntro`; the setup wizard says what it can do next).
   final String? signUpIntro;
+
+  /// Label of the registration segment (default `syncAuthModeSignUp`
+  /// «Создать аккаунт владельца»; the platform console registers any
+  /// cloud account).
+  final String? signUpModeLabel;
 
   /// A sign-in or registration is in flight (true) or over (false): the
   /// host disables its close / back controls meanwhile, so the account is
@@ -251,7 +257,7 @@ class _SyncSignInFormState extends State<SyncSignInForm> {
       expandedInsets: EdgeInsets.zero,
       segments: [
         ButtonSegment(value: false, label: label('sync-auth-sign-in', l.syncAuthModeSignIn), enabled: !_busy),
-        ButtonSegment(value: true, label: label('sync-auth-sign-up', l.syncAuthModeSignUp), enabled: !_busy),
+        ButtonSegment(value: true, label: label('sync-auth-sign-up', widget.signUpModeLabel ?? l.syncAuthModeSignUp), enabled: !_busy),
       ],
       selected: {_register},
       onSelectionChanged: (v) => _setRegister(v.first),

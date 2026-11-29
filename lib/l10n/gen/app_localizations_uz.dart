@@ -4132,6 +4132,590 @@ class AppLocalizationsUz extends AppLocalizations {
   String get notifMarkRead => 'Oʻqilgan deb belgilash';
 
   @override
+  String get platformTitle => 'DreamPOS platformasi';
+
+  @override
+  String get platformEntryLink => 'DreamPOS platformasi';
+
+  @override
+  String get platformEntryHint =>
+      'Platforma egasi va super-administratorlar konsoli: barcha doʻkonlar va bulut akkauntlari.';
+
+  @override
+  String get platformLeave => 'Konsoldan chiqish';
+
+  @override
+  String get platformSignOut => 'Chiqish';
+
+  @override
+  String get platformSignInOther => 'Boshqa akkaunt bilan kirish';
+
+  @override
+  String get platformRefresh => 'Yangilash';
+
+  @override
+  String get platformSignInTitle => 'Platforma konsoliga kirish';
+
+  @override
+  String get platformSignInIntro =>
+      'DreamPOS platforma egasi va super-administratorlari uchun. Bulut akkaunti (Firebase) bilan kiring — kassalarni sinxronlash uchun ishlatiladigan loyihaning oʻzi. Bu kassada doʻkon ishi toʻxtamaydi.';
+
+  @override
+  String get platformSignUpMode => 'Akkaunt yaratish';
+
+  @override
+  String get platformSignUpIntro =>
+      'Yangi bulut akkaunti yaratiladi. Soʻngra platforma egasi bir martalik kodni kiritadi, super-administratorni esa egasi tayinlaydi.';
+
+  @override
+  String get platformAccessError => 'Ruxsatni tekshirib boʻlmadi';
+
+  @override
+  String get platformNoAccessTitle => 'Ruxsat yoʻq';
+
+  @override
+  String platformNoAccessMessage(String email) {
+    return '$email akkaunti platforma administratori emas. Platforma egasidan sizni super-administrator etib tayinlashni soʻrang, soʻng “Qayta tekshirish” tugmasini bosing.';
+  }
+
+  @override
+  String platformNoAccessDeactivated(String email) {
+    return '$email uchun super-administrator ruxsati platforma egasi tomonidan faolsizlantirilgan.';
+  }
+
+  @override
+  String get platformCheckAgain => 'Qayta tekshirish';
+
+  @override
+  String get platformClaimTitle => 'Platforma egasini roʻyxatdan oʻtkazish';
+
+  @override
+  String platformClaimIntro(String email) {
+    return 'Platformaning hali egasi yoʻq. Dasturchidan olingan bir martalik egasi kodini kiriting: $email akkaunti DreamPOS platformasining egasi boʻladi.';
+  }
+
+  @override
+  String get platformClaimOnce =>
+      'Bu bir marta qilinadi va bekor qilinmaydi. Egasi super-administratorlarni tayinlaydi va barcha doʻkonlarni boshqaradi.';
+
+  @override
+  String get platformCode => 'Bir martalik egasi kodi';
+
+  @override
+  String get platformCodeHelp =>
+      'Kodni toʻliq qoʻyish mumkin: boʻshliqlar va qator koʻchirishlari olib tashlanadi, 5 belgidan iborat guruhlar avtomatik qoʻyiladi.';
+
+  @override
+  String get platformCodePaste => 'Qoʻyish';
+
+  @override
+  String get platformCodeTooShort => 'Kod juda qisqa.';
+
+  @override
+  String get platformClaimSubmit => 'Egasi boʻlish';
+
+  @override
+  String get platformClaimConfirmTitle => 'Platforma egasi boʻlasizmi?';
+
+  @override
+  String platformClaimConfirmMessage(String email) {
+    return '$email akkaunti DreamPOS platformasining yagona egasi boʻladi. Buni bekor qilib boʻlmaydi, kod boshqa ishlamaydi.';
+  }
+
+  @override
+  String get platformClaimDone => 'Siz DreamPOS platformasining egasisiz.';
+
+  @override
+  String get platformTabOverview => 'Umumiy';
+
+  @override
+  String get platformTabStores => 'Doʻkonlar';
+
+  @override
+  String get platformTabUsers => 'Foydalanuvchilar';
+
+  @override
+  String get platformTabAdmins => 'Administratorlar';
+
+  @override
+  String platformSignedInAsOwner(String email) {
+    return 'Siz platforma egasi sifatida kirdingiz: $email.';
+  }
+
+  @override
+  String platformSignedInAsAdmin(String email) {
+    return 'Siz super-administrator sifatida kirdingiz: $email.';
+  }
+
+  @override
+  String get platformStatStores => 'Doʻkonlar';
+
+  @override
+  String get platformStatBlockedStores => 'Bloklangan doʻkonlar';
+
+  @override
+  String get platformStatProfiles => 'Bulut akkauntlari';
+
+  @override
+  String get platformStatBlockedProfiles => 'Bloklangan akkauntlar';
+
+  @override
+  String get platformStatAdmins => 'Faol super-administratorlar';
+
+  @override
+  String get platformOverviewHint =>
+      'Akkaunt kassadan yoki konsolga birinchi kirgandan keyin “Foydalanuvchilar”da paydo boʻladi.';
+
+  @override
+  String get platformStoresSearch => 'Nomi yoki ID boʻyicha qidirish';
+
+  @override
+  String get platformOnlyBlocked => 'Faqat bloklanganlar';
+
+  @override
+  String get platformCreateStore => 'Mijoz uchun doʻkon yaratish';
+
+  @override
+  String get platformStoresEmpty => 'Hozircha doʻkonlar yoʻq';
+
+  @override
+  String get platformStoresEmptyHint =>
+      'Doʻkon kassa uni bulutda yaratganda yoki siz uni mijoz uchun yaratganingizda paydo boʻladi.';
+
+  @override
+  String platformSearchLoadedOnly(String count) {
+    return 'Yuklangan doʻkonlar ($count) boʻyicha qidirilmoqda. Davom etish uchun yana yuklang.';
+  }
+
+  @override
+  String get platformLoadMore => 'Yana yuklash';
+
+  @override
+  String get platformStoreNoName => 'Nomsiz';
+
+  @override
+  String platformStoreFacts(String devices, String changes, String date) {
+    return 'Kassalar: $devices · Oʻzgarishlar: $changes · Yaratilgan: $date';
+  }
+
+  @override
+  String get platformStore => 'Doʻkon';
+
+  @override
+  String get platformStoreId => 'Doʻkon ID';
+
+  @override
+  String get platformStoreOwner => 'Egasi';
+
+  @override
+  String get platformCreatedAt => 'Yaratilgan';
+
+  @override
+  String get platformLastActivity => 'Oxirgi faollik';
+
+  @override
+  String get platformDevicesCount => 'Roʻyxatdan oʻtgan kassalar';
+
+  @override
+  String get platformChangesCount => 'Jurnaldagi oʻzgarishlar';
+
+  @override
+  String get platformPlan => 'Tarif';
+
+  @override
+  String get platformNotes => 'Eslatmalar';
+
+  @override
+  String get platformEditPlan => 'Tarifni oʻzgartirish';
+
+  @override
+  String get platformEditNotes => 'Eslatmalarni oʻzgartirish';
+
+  @override
+  String get platformPlanTitle => 'Doʻkon tarifi';
+
+  @override
+  String get platformNotesTitle => 'Doʻkon haqida eslatmalar';
+
+  @override
+  String get platformSaved => 'Saqlandi';
+
+  @override
+  String get platformBlock => 'Bloklash';
+
+  @override
+  String get platformUnblock => 'Blokdan chiqarish';
+
+  @override
+  String get platformBlocked => 'Bloklangan';
+
+  @override
+  String get platformStoreIsBlocked =>
+      'Doʻkon bloklangan: uning kassalari sinxronlanmaydi va ulana olmaydi.';
+
+  @override
+  String platformLastUnblock(String date) {
+    return 'Blokdan chiqarilgan: $date';
+  }
+
+  @override
+  String platformReasonValue(String reason) {
+    return 'Sabab: $reason';
+  }
+
+  @override
+  String platformBlockedAt(String date) {
+    return 'Qachon: $date';
+  }
+
+  @override
+  String get platformBlockStoreTitle => 'Doʻkon bloklansinmi?';
+
+  @override
+  String platformBlockStoreMessage(String name) {
+    return '“$name” doʻkoni kassalari sinxronlanishni toʻxtatadi va bulutga ulana olmaydi. Kassalardagi ish bulutsiz davom etadi. Maʼlumotlar oʻchirilmaydi.';
+  }
+
+  @override
+  String get platformUnblockStoreTitle => 'Doʻkon blokdan chiqarilsinmi?';
+
+  @override
+  String platformUnblockStoreMessage(String name) {
+    return '“$name” doʻkoni kassalari yana sinxronlana oladi.';
+  }
+
+  @override
+  String platformStoreBlockedToast(String name) {
+    return '“$name” doʻkoni bloklandi';
+  }
+
+  @override
+  String platformStoreUnblockedToast(String name) {
+    return '“$name” doʻkoni blokdan chiqarildi';
+  }
+
+  @override
+  String get platformReason => 'Sabab *';
+
+  @override
+  String get platformReasonHelp =>
+      'Bulutda saqlanadi va platforma administratorlariga koʻrinadi.';
+
+  @override
+  String get platformMembers => 'Ishtirokchilar';
+
+  @override
+  String get platformMembersHint => 'Doʻkonga ruxsati bor bulut akkauntlari';
+
+  @override
+  String get platformMembersEmpty => 'Ishtirokchilar yoʻq.';
+
+  @override
+  String get platformMemberOwner => 'Egasi';
+
+  @override
+  String get platformMemberAdmin => 'Administrator';
+
+  @override
+  String get platformMemberRole => 'Bulutdagi rol';
+
+  @override
+  String platformMemberAddedAt(String date) {
+    return 'Qoʻshilgan: $date';
+  }
+
+  @override
+  String platformMemberRemovedInfo(String date, String reason) {
+    return 'Olib tashlangan: $date · Sabab: $reason';
+  }
+
+  @override
+  String get platformMemberRemovedBadge => 'Olib tashlangan';
+
+  @override
+  String get platformAccountBlockedBadge => 'Akkaunt bloklangan';
+
+  @override
+  String get platformAddMember => 'Ishtirokchi qoʻshish';
+
+  @override
+  String get platformAddMemberTitle => 'Ishtirokchi qoʻshish';
+
+  @override
+  String get platformAddMemberHint =>
+      'Ushbu e-mail bilan akkaunt DreamPOS’ga kamida bir marta kirgan boʻlishi kerak (kassadan yoki konsolga).';
+
+  @override
+  String platformMemberAdded(String email) {
+    return '$email doʻkonga qoʻshildi';
+  }
+
+  @override
+  String get platformRemoveMember => 'Olib tashlash';
+
+  @override
+  String get platformRemoveMemberTitle => 'Ishtirokchi olib tashlansinmi?';
+
+  @override
+  String platformRemoveMemberMessage(String email, String store) {
+    return '$email “$store” doʻkoniga ruxsatini yoʻqotadi. Ishtirokchi yozuvi “Olib tashlangan” belgisi bilan saqlanadi, uni qaytarish mumkin.';
+  }
+
+  @override
+  String platformMemberRemoved(String email) {
+    return '$email doʻkondan olib tashlandi';
+  }
+
+  @override
+  String get platformRestoreMember => 'Qaytarish';
+
+  @override
+  String get platformRestoreMemberTitle => 'Ishtirokchi qaytarilsinmi?';
+
+  @override
+  String platformRestoreMemberMessage(String email) {
+    return '$email yana doʻkonga ruxsat oladi.';
+  }
+
+  @override
+  String get platformDevices => 'Kassalar';
+
+  @override
+  String get platformDevicesEmpty => 'Hali kassalar yoʻq.';
+
+  @override
+  String get platformDeviceNoName => 'Kassa';
+
+  @override
+  String platformDeviceLastSeen(String date) {
+    return 'Oxirgi sinxronlash: $date';
+  }
+
+  @override
+  String platformDeviceRegistered(String date) {
+    return 'Roʻyxatdan oʻtgan: $date';
+  }
+
+  @override
+  String get platformCreateStoreTitle => 'Mijoz uchun doʻkon';
+
+  @override
+  String get platformCreateStoreHint =>
+      'Mijoz doʻkon egasi boʻladi va kassani ulashda (“Mavjudiga ulash”) uni roʻyxatda koʻradi. Mijoz akkaunti DreamPOS’ga kamida bir marta kirgan boʻlishi kerak.';
+
+  @override
+  String get platformClientEmail => 'Mijoz e-maili *';
+
+  @override
+  String get platformStoreName => 'Doʻkon nomi *';
+
+  @override
+  String get platformEnvironment => 'Doʻkon turi';
+
+  @override
+  String platformStoreCreated(String name) {
+    return '“$name” doʻkoni yaratildi';
+  }
+
+  @override
+  String get platformUsersSearch => 'E-mail boshi boʻyicha qidirish';
+
+  @override
+  String get platformUsersEmpty => 'Hozircha akkauntlar yoʻq';
+
+  @override
+  String get platformUsersEmptyHint =>
+      'Akkaunt kassadan yoki konsolga birinchi kirgandan keyin shu yerda paydo boʻladi.';
+
+  @override
+  String platformLastSeen(String date) {
+    return 'Oxirgi kirish: $date';
+  }
+
+  @override
+  String get platformAccount => 'Bulut akkaunti';
+
+  @override
+  String get platformEmail => 'E-mail';
+
+  @override
+  String get platformDisplayName => 'Ism';
+
+  @override
+  String get platformRegisteredAt => 'Roʻyxatdan oʻtgan';
+
+  @override
+  String get platformLastSeenLabel => 'Oxirgi kirish';
+
+  @override
+  String get platformUserIsBlocked =>
+      'Akkaunt bloklangan: uning kassalari sinxronlanmaydi, u doʻkon yarata olmaydi.';
+
+  @override
+  String get platformSelfHint =>
+      'Bu sizning akkauntingiz: uni bloklab boʻlmaydi.';
+
+  @override
+  String get platformBlockUserTitle => 'Akkaunt bloklansinmi?';
+
+  @override
+  String platformBlockUserMessage(String email) {
+    return '$email bilan kirgan kassalar sinxronlanishni toʻxtatadi, akkaunt doʻkon yarata olmaydi. Kassalardagi ish bulutsiz davom etadi. Maʼlumotlar oʻchirilmaydi.';
+  }
+
+  @override
+  String get platformUnblockUserTitle => 'Akkaunt blokdan chiqarilsinmi?';
+
+  @override
+  String platformUnblockUserMessage(String email) {
+    return '$email bilan kirgan kassalar yana sinxronlana oladi.';
+  }
+
+  @override
+  String platformUserBlockedToast(String email) {
+    return '$email akkaunti bloklandi';
+  }
+
+  @override
+  String platformUserUnblockedToast(String email) {
+    return '$email akkaunti blokdan chiqarildi';
+  }
+
+  @override
+  String get platformUserStores => 'Akkaunt doʻkonlari';
+
+  @override
+  String get platformUserStoresEmpty =>
+      'Akkaunt hech qaysi doʻkon ishtirokchisi emas.';
+
+  @override
+  String get platformAdminsIntro =>
+      'Super-administratorlar barcha doʻkonlar va akkauntlarni koʻradi va boshqaradi, lekin boshqa administratorlarni emas. Ularni faqat platforma egasi tayinlaydi va faolsizlantiradi.';
+
+  @override
+  String get platformAppoint => 'Super-administrator tayinlash';
+
+  @override
+  String get platformAppointTitle => 'Yangi super-administrator';
+
+  @override
+  String get platformAppointHint =>
+      'Ushbu e-mail bilan akkaunt DreamPOS’ga kamida bir marta kirgan va e-mailini tasdiqlagan boʻlishi kerak (masalan, shu konsolda). Faolsizlantirilgan administrator qayta yoqiladi.';
+
+  @override
+  String get platformAdminName => 'Ism (ixtiyoriy)';
+
+  @override
+  String get platformAppointSubmit => 'Tayinlash';
+
+  @override
+  String platformAdminAppointed(String email) {
+    return '$email — super-administrator';
+  }
+
+  @override
+  String get platformRoleOwnerYou => 'Platforma egasi (siz)';
+
+  @override
+  String get platformAdminsEmpty => 'Hozircha super-administratorlar yoʻq';
+
+  @override
+  String get platformAdminsEmptyHint =>
+      'Doʻkonlarni boshqarishga yordam beradigan xodimni tayinlang.';
+
+  @override
+  String get platformAdminActive => 'Faol';
+
+  @override
+  String get platformAdminInactive => 'Faolsizlantirilgan';
+
+  @override
+  String platformAppointedAt(String date) {
+    return 'Tayinlangan: $date';
+  }
+
+  @override
+  String get platformAdminDeactivate => 'Faolsizlantirish';
+
+  @override
+  String get platformAdminReactivate => 'Yoqish';
+
+  @override
+  String get platformAdminDeactivateTitle =>
+      'Super-administrator faolsizlantirilsinmi?';
+
+  @override
+  String platformAdminDeactivateMessage(String email) {
+    return '$email darhol platforma konsoliga ruxsatini yoʻqotadi. Yozuv saqlanadi, ruxsatni qayta yoqish mumkin.';
+  }
+
+  @override
+  String get platformAdminReactivateTitle => 'Super-administrator yoqilsinmi?';
+
+  @override
+  String platformAdminReactivateMessage(String email) {
+    return '$email yana platforma konsoliga ruxsat oladi.';
+  }
+
+  @override
+  String platformAdminDeactivated(String email) {
+    return '$email faolsizlantirildi';
+  }
+
+  @override
+  String platformAdminReactivated(String email) {
+    return '$email yana faol';
+  }
+
+  @override
+  String get platformTitleShort => 'Platforma';
+
+  @override
+  String platformAdminDeactivatedAt(String date) {
+    return 'Faolsizlantirilgan: $date';
+  }
+
+  @override
+  String platformVerifyHint(String email) {
+    return '$email e-maili tasdiqlanmagan. Super-administrator qilib faqat e-maili tasdiqlangan akkaunt tayinlanadi. Oʻzingizga xat yuboring, undagi havolani oching va “Qayta tekshirish” tugmasini bosing.';
+  }
+
+  @override
+  String get platformVerifySend => 'Tasdiqlash xatini yuborish';
+
+  @override
+  String platformVerifySent(String email) {
+    return 'Xat $email manziliga yuborildi';
+  }
+
+  @override
+  String get platformEmailUnverified => 'E-mail tasdiqlanmagan';
+
+  @override
+  String get platformEmailVerified => 'Tasdiqlangan';
+
+  @override
+  String get platformEmailStatus => 'E-mail tasdigʻi';
+
+  @override
+  String platformUnverifiedMessage(String email, String uid) {
+    return '$email akkaunti (UID: $uid) e-mailini tasdiqlamagan: bu manzilni istalgan kishi roʻyxatdan oʻtkazgan boʻlishi mumkin. Bu mijozingizning akkaunti ekaniga ishonchingiz komil boʻlsagina davom eting.';
+  }
+
+  @override
+  String get platformUnverifiedOk => 'Baribir davom etish';
+
+  @override
+  String platformMemberRoleChanged(String email) {
+    return '$email ning doʻkondagi roli oʻzgartirildi';
+  }
+
+  @override
+  String platformMemberAlready(String email) {
+    return '$email allaqachon shu rol bilan doʻkon ishtirokchisi';
+  }
+
+  @override
   String posNotFound(String code) {
     return 'Topilmadi: $code';
   }
@@ -11130,6 +11714,48 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get syncSignInWithThisEmail => 'Shu email bilan kirish';
+
+  @override
+  String get syncErrStoreBlocked =>
+      'Doʻkon platforma administratori tomonidan bloklangan. Sinxronlash toʻxtatildi, bu kassada ish bulutsiz davom etadi. DreamPOS qoʻllab-quvvatlash xizmatiga murojaat qiling.';
+
+  @override
+  String get syncErrAccountBlocked =>
+      'Akkaunt platforma administratori tomonidan bloklangan. Sinxronlash toʻxtatildi, bu kassada ish bulutsiz davom etadi. DreamPOS qoʻllab-quvvatlash xizmatiga murojaat qiling.';
+
+  @override
+  String get syncErrPlatformCodeInvalid => 'Platforma egasi kodi notoʻgʻri.';
+
+  @override
+  String get syncErrPlatformClaimed => 'Platformaning egasi allaqachon bor.';
+
+  @override
+  String get syncErrNotPlatformAdmin =>
+      'Ruxsat yoʻq: bu akkaunt platforma administratori emas.';
+
+  @override
+  String get syncErrProfileNotFound =>
+      'Bu email bilan akkaunt topilmadi. Foydalanuvchi DreamPOS bulutiga shu email bilan kamida bir marta kirishi kerak.';
+
+  @override
+  String get syncErrPlatformSelf =>
+      'Bu amalni oʻz akkauntingizga qoʻllab boʻlmaydi.';
+
+  @override
+  String get syncErrPlatformAdminProtected =>
+      'Platforma administratorini bloklab boʻlmaydi.';
+
+  @override
+  String get syncErrProfileUnverified =>
+      'Bu akkaunt emailini tasdiqlamagan. Akkaunt egasi “DreamPOS platformasi”ga kirib, oʻziga tasdiqlash xatini yuborsin va undagi havolani ochsin.';
+
+  @override
+  String get syncErrProfileAmbiguous =>
+      'Bu email bir nechta bulut akkauntida yozilgan, birini tanlab boʻlmaydi. Kerakli akkaunt egasi DreamPOS’ga qayta kirsin (maʼlumotlar yangilanadi), soʻng qayta urinib koʻring.';
+
+  @override
+  String get syncErrProfileBlocked =>
+      'Akkaunt bloklangan. Avval uni “Foydalanuvchilar” boʻlimida blokdan chiqaring.';
 
   @override
   String get warrantyTitle => 'Kafolat';

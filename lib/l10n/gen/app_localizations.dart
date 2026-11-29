@@ -6948,6 +6948,972 @@ abstract class AppLocalizations {
   /// **'Отметить прочитанным'**
   String get notifMarkRead;
 
+  /// No description provided for @platformTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Платформа DreamPOS'**
+  String get platformTitle;
+
+  /// No description provided for @platformEntryLink.
+  ///
+  /// In ru, this message translates to:
+  /// **'Платформа DreamPOS'**
+  String get platformEntryLink;
+
+  /// No description provided for @platformEntryHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Консоль владельца платформы и супер-администраторов: все магазины и облачные аккаунты.'**
+  String get platformEntryHint;
+
+  /// No description provided for @platformLeave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти из консоли'**
+  String get platformLeave;
+
+  /// No description provided for @platformSignOut.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти'**
+  String get platformSignOut;
+
+  /// No description provided for @platformSignInOther.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти другим аккаунтом'**
+  String get platformSignInOther;
+
+  /// No description provided for @platformRefresh.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновить'**
+  String get platformRefresh;
+
+  /// No description provided for @platformSignInTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход в консоль платформы'**
+  String get platformSignInTitle;
+
+  /// No description provided for @platformSignInIntro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для владельца платформы и супер-администраторов DreamPOS. Войдите облачным аккаунтом (Firebase) — тем же проектом, что и для синхронизации касс. Работа магазина на этой кассе не прерывается.'**
+  String get platformSignInIntro;
+
+  /// No description provided for @platformSignUpMode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать аккаунт'**
+  String get platformSignUpMode;
+
+  /// No description provided for @platformSignUpIntro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Будет создан новый облачный аккаунт. Владелец платформы затем вводит одноразовый код, а супер-администратора назначает владелец.'**
+  String get platformSignUpIntro;
+
+  /// No description provided for @platformAccessError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось проверить доступ'**
+  String get platformAccessError;
+
+  /// No description provided for @platformNoAccessTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет доступа'**
+  String get platformNoAccessTitle;
+
+  /// No description provided for @platformNoAccessMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт {email} не администратор платформы. Попросите владельца платформы назначить вас супер-администратором, затем нажмите «Проверить снова».'**
+  String platformNoAccessMessage(String email);
+
+  /// No description provided for @platformNoAccessDeactivated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доступ супер-администратора для {email} отключён владельцем платформы.'**
+  String platformNoAccessDeactivated(String email);
+
+  /// No description provided for @platformCheckAgain.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить снова'**
+  String get platformCheckAgain;
+
+  /// No description provided for @platformClaimTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Регистрация владельца платформы'**
+  String get platformClaimTitle;
+
+  /// No description provided for @platformClaimIntro.
+  ///
+  /// In ru, this message translates to:
+  /// **'У платформы ещё нет владельца. Введите одноразовый код владельца, полученный от разработчика: аккаунт {email} станет владельцем платформы DreamPOS.'**
+  String platformClaimIntro(String email);
+
+  /// No description provided for @platformClaimOnce.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это делается один раз и не отменяется. Владелец назначает супер-администраторов и управляет всеми магазинами.'**
+  String get platformClaimOnce;
+
+  /// No description provided for @platformCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Одноразовый код владельца'**
+  String get platformCode;
+
+  /// No description provided for @platformCodeHelp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Можно вставить код целиком: пробелы и переносы строк убираются, группы по 5 символов расставляются сами.'**
+  String get platformCodeHelp;
+
+  /// No description provided for @platformCodePaste.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вставить'**
+  String get platformCodePaste;
+
+  /// No description provided for @platformCodeTooShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код слишком короткий.'**
+  String get platformCodeTooShort;
+
+  /// No description provided for @platformClaimSubmit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Стать владельцем'**
+  String get platformClaimSubmit;
+
+  /// No description provided for @platformClaimConfirmTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Стать владельцем платформы?'**
+  String get platformClaimConfirmTitle;
+
+  /// No description provided for @platformClaimConfirmMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт {email} станет единственным владельцем платформы DreamPOS. Отменить это нельзя, код больше не сработает.'**
+  String platformClaimConfirmMessage(String email);
+
+  /// No description provided for @platformClaimDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы — владелец платформы DreamPOS.'**
+  String get platformClaimDone;
+
+  /// No description provided for @platformTabOverview.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обзор'**
+  String get platformTabOverview;
+
+  /// No description provided for @platformTabStores.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазины'**
+  String get platformTabStores;
+
+  /// No description provided for @platformTabUsers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пользователи'**
+  String get platformTabUsers;
+
+  /// No description provided for @platformTabAdmins.
+  ///
+  /// In ru, this message translates to:
+  /// **'Администраторы'**
+  String get platformTabAdmins;
+
+  /// No description provided for @platformSignedInAsOwner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы вошли как владелец платформы: {email}.'**
+  String platformSignedInAsOwner(String email);
+
+  /// No description provided for @platformSignedInAsAdmin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы вошли как супер-администратор: {email}.'**
+  String platformSignedInAsAdmin(String email);
+
+  /// No description provided for @platformStatStores.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазины'**
+  String get platformStatStores;
+
+  /// No description provided for @platformStatBlockedStores.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заблокированные магазины'**
+  String get platformStatBlockedStores;
+
+  /// No description provided for @platformStatProfiles.
+  ///
+  /// In ru, this message translates to:
+  /// **'Облачные аккаунты'**
+  String get platformStatProfiles;
+
+  /// No description provided for @platformStatBlockedProfiles.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заблокированные аккаунты'**
+  String get platformStatBlockedProfiles;
+
+  /// No description provided for @platformStatAdmins.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активные супер-администраторы'**
+  String get platformStatAdmins;
+
+  /// No description provided for @platformOverviewHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт попадает в «Пользователи» после первого входа с кассы или в консоль.'**
+  String get platformOverviewHint;
+
+  /// No description provided for @platformStoresSearch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск по названию или ID'**
+  String get platformStoresSearch;
+
+  /// No description provided for @platformOnlyBlocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Только заблокированные'**
+  String get platformOnlyBlocked;
+
+  /// No description provided for @platformCreateStore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать магазин для клиента'**
+  String get platformCreateStore;
+
+  /// No description provided for @platformStoresEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазинов пока нет'**
+  String get platformStoresEmpty;
+
+  /// No description provided for @platformStoresEmptyHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазин появляется, когда касса создаёт его в облаке, или когда вы создаёте его для клиента.'**
+  String get platformStoresEmptyHint;
+
+  /// count = number of stores loaded so far (string).
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск по загруженным магазинам ({count}). Загрузите ещё, чтобы искать дальше.'**
+  String platformSearchLoadedOnly(String count);
+
+  /// No description provided for @platformLoadMore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузить ещё'**
+  String get platformLoadMore;
+
+  /// No description provided for @platformStoreNoName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без названия'**
+  String get platformStoreNoName;
+
+  /// Store list line: registers, changes, creation date (already formatted).
+  ///
+  /// In ru, this message translates to:
+  /// **'Касс: {devices} · Изменений: {changes} · Создан: {date}'**
+  String platformStoreFacts(String devices, String changes, String date);
+
+  /// No description provided for @platformStore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазин'**
+  String get platformStore;
+
+  /// No description provided for @platformStoreId.
+  ///
+  /// In ru, this message translates to:
+  /// **'ID магазина'**
+  String get platformStoreId;
+
+  /// No description provided for @platformStoreOwner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Владелец'**
+  String get platformStoreOwner;
+
+  /// No description provided for @platformCreatedAt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создан'**
+  String get platformCreatedAt;
+
+  /// No description provided for @platformLastActivity.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последняя активность'**
+  String get platformLastActivity;
+
+  /// No description provided for @platformDevicesCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Касс зарегистрировано'**
+  String get platformDevicesCount;
+
+  /// No description provided for @platformChangesCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменений в журнале'**
+  String get platformChangesCount;
+
+  /// No description provided for @platformPlan.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тариф'**
+  String get platformPlan;
+
+  /// No description provided for @platformNotes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заметки'**
+  String get platformNotes;
+
+  /// No description provided for @platformEditPlan.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить тариф'**
+  String get platformEditPlan;
+
+  /// No description provided for @platformEditNotes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить заметки'**
+  String get platformEditNotes;
+
+  /// No description provided for @platformPlanTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тариф магазина'**
+  String get platformPlanTitle;
+
+  /// No description provided for @platformNotesTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заметки о магазине'**
+  String get platformNotesTitle;
+
+  /// No description provided for @platformSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранено'**
+  String get platformSaved;
+
+  /// No description provided for @platformBlock.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заблокировать'**
+  String get platformBlock;
+
+  /// No description provided for @platformUnblock.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разблокировать'**
+  String get platformUnblock;
+
+  /// No description provided for @platformBlocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заблокирован'**
+  String get platformBlocked;
+
+  /// No description provided for @platformStoreIsBlocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазин заблокирован: его кассы не синхронизируются и не могут подключаться.'**
+  String get platformStoreIsBlocked;
+
+  /// No description provided for @platformLastUnblock.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разблокирован: {date}'**
+  String platformLastUnblock(String date);
+
+  /// No description provided for @platformReasonValue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Причина: {reason}'**
+  String platformReasonValue(String reason);
+
+  /// No description provided for @platformBlockedAt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Когда: {date}'**
+  String platformBlockedAt(String date);
+
+  /// No description provided for @platformBlockStoreTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заблокировать магазин?'**
+  String get platformBlockStoreTitle;
+
+  /// No description provided for @platformBlockStoreMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кассы магазина «{name}» перестанут синхронизироваться и не смогут подключаться к облаку. Работа на кассах продолжится без облака. Данные не удаляются.'**
+  String platformBlockStoreMessage(String name);
+
+  /// No description provided for @platformUnblockStoreTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разблокировать магазин?'**
+  String get platformUnblockStoreTitle;
+
+  /// No description provided for @platformUnblockStoreMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кассы магазина «{name}» снова смогут синхронизироваться.'**
+  String platformUnblockStoreMessage(String name);
+
+  /// No description provided for @platformStoreBlockedToast.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазин «{name}» заблокирован'**
+  String platformStoreBlockedToast(String name);
+
+  /// No description provided for @platformStoreUnblockedToast.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазин «{name}» разблокирован'**
+  String platformStoreUnblockedToast(String name);
+
+  /// No description provided for @platformReason.
+  ///
+  /// In ru, this message translates to:
+  /// **'Причина *'**
+  String get platformReason;
+
+  /// No description provided for @platformReasonHelp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохраняется в облаке и видна администраторам платформы.'**
+  String get platformReasonHelp;
+
+  /// No description provided for @platformMembers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Участники'**
+  String get platformMembers;
+
+  /// No description provided for @platformMembersHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Облачные аккаунты с доступом к магазину'**
+  String get platformMembersHint;
+
+  /// No description provided for @platformMembersEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Участников нет.'**
+  String get platformMembersEmpty;
+
+  /// No description provided for @platformMemberOwner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Владелец'**
+  String get platformMemberOwner;
+
+  /// No description provided for @platformMemberAdmin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Администратор'**
+  String get platformMemberAdmin;
+
+  /// No description provided for @platformMemberRole.
+  ///
+  /// In ru, this message translates to:
+  /// **'Роль в облаке'**
+  String get platformMemberRole;
+
+  /// No description provided for @platformMemberAddedAt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавлен: {date}'**
+  String platformMemberAddedAt(String date);
+
+  /// No description provided for @platformMemberRemovedInfo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убран: {date} · Причина: {reason}'**
+  String platformMemberRemovedInfo(String date, String reason);
+
+  /// No description provided for @platformMemberRemovedBadge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убран'**
+  String get platformMemberRemovedBadge;
+
+  /// No description provided for @platformAccountBlockedBadge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт заблокирован'**
+  String get platformAccountBlockedBadge;
+
+  /// No description provided for @platformAddMember.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить участника'**
+  String get platformAddMember;
+
+  /// No description provided for @platformAddMemberTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить участника'**
+  String get platformAddMemberTitle;
+
+  /// No description provided for @platformAddMemberHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт с этим e-mail должен хотя бы раз войти в DreamPOS (с кассы или в консоль).'**
+  String get platformAddMemberHint;
+
+  /// No description provided for @platformMemberAdded.
+  ///
+  /// In ru, this message translates to:
+  /// **'{email} добавлен в магазин'**
+  String platformMemberAdded(String email);
+
+  /// No description provided for @platformRemoveMember.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать'**
+  String get platformRemoveMember;
+
+  /// No description provided for @platformRemoveMemberTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать участника?'**
+  String get platformRemoveMemberTitle;
+
+  /// No description provided for @platformRemoveMemberMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'{email} потеряет доступ к магазину «{store}». Запись участника сохранится с отметкой «Убран», его можно вернуть.'**
+  String platformRemoveMemberMessage(String email, String store);
+
+  /// No description provided for @platformMemberRemoved.
+  ///
+  /// In ru, this message translates to:
+  /// **'{email} убран из магазина'**
+  String platformMemberRemoved(String email);
+
+  /// No description provided for @platformRestoreMember.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуть'**
+  String get platformRestoreMember;
+
+  /// No description provided for @platformRestoreMemberTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуть участника?'**
+  String get platformRestoreMemberTitle;
+
+  /// No description provided for @platformRestoreMemberMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'{email} снова получит доступ к магазину.'**
+  String platformRestoreMemberMessage(String email);
+
+  /// No description provided for @platformDevices.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кассы'**
+  String get platformDevices;
+
+  /// No description provided for @platformDevicesEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Касс ещё нет.'**
+  String get platformDevicesEmpty;
+
+  /// No description provided for @platformDeviceNoName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Касса'**
+  String get platformDeviceNoName;
+
+  /// No description provided for @platformDeviceLastSeen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последняя синхронизация: {date}'**
+  String platformDeviceLastSeen(String date);
+
+  /// No description provided for @platformDeviceRegistered.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зарегистрирована: {date}'**
+  String platformDeviceRegistered(String date);
+
+  /// No description provided for @platformCreateStoreTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазин для клиента'**
+  String get platformCreateStoreTitle;
+
+  /// No description provided for @platformCreateStoreHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Клиент станет владельцем магазина и увидит его в списке при подключении кассы («Подключить к существующему»). Аккаунт клиента должен хотя бы раз войти в DreamPOS.'**
+  String get platformCreateStoreHint;
+
+  /// No description provided for @platformClientEmail.
+  ///
+  /// In ru, this message translates to:
+  /// **'E-mail клиента *'**
+  String get platformClientEmail;
+
+  /// No description provided for @platformStoreName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название магазина *'**
+  String get platformStoreName;
+
+  /// No description provided for @platformEnvironment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тип магазина'**
+  String get platformEnvironment;
+
+  /// No description provided for @platformStoreCreated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазин «{name}» создан'**
+  String platformStoreCreated(String name);
+
+  /// No description provided for @platformUsersSearch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск по началу e-mail'**
+  String get platformUsersSearch;
+
+  /// No description provided for @platformUsersEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунтов пока нет'**
+  String get platformUsersEmpty;
+
+  /// No description provided for @platformUsersEmptyHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт появляется здесь после первого входа с кассы или в консоль.'**
+  String get platformUsersEmptyHint;
+
+  /// No description provided for @platformLastSeen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последний вход: {date}'**
+  String platformLastSeen(String date);
+
+  /// No description provided for @platformAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Облачный аккаунт'**
+  String get platformAccount;
+
+  /// No description provided for @platformEmail.
+  ///
+  /// In ru, this message translates to:
+  /// **'E-mail'**
+  String get platformEmail;
+
+  /// No description provided for @platformDisplayName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Имя'**
+  String get platformDisplayName;
+
+  /// No description provided for @platformRegisteredAt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зарегистрирован'**
+  String get platformRegisteredAt;
+
+  /// No description provided for @platformLastSeenLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последний вход'**
+  String get platformLastSeenLabel;
+
+  /// No description provided for @platformUserIsBlocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт заблокирован: его кассы не синхронизируются, он не может создавать магазины.'**
+  String get platformUserIsBlocked;
+
+  /// No description provided for @platformSelfHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это ваш аккаунт: его нельзя заблокировать.'**
+  String get platformSelfHint;
+
+  /// No description provided for @platformBlockUserTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заблокировать аккаунт?'**
+  String get platformBlockUserTitle;
+
+  /// No description provided for @platformBlockUserMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кассы, вошедшие под {email}, перестанут синхронизироваться, аккаунт не сможет создавать магазины. Работа на кассах продолжится без облака. Данные не удаляются.'**
+  String platformBlockUserMessage(String email);
+
+  /// No description provided for @platformUnblockUserTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разблокировать аккаунт?'**
+  String get platformUnblockUserTitle;
+
+  /// No description provided for @platformUnblockUserMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кассы, вошедшие под {email}, снова смогут синхронизироваться.'**
+  String platformUnblockUserMessage(String email);
+
+  /// No description provided for @platformUserBlockedToast.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт {email} заблокирован'**
+  String platformUserBlockedToast(String email);
+
+  /// No description provided for @platformUserUnblockedToast.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт {email} разблокирован'**
+  String platformUserUnblockedToast(String email);
+
+  /// No description provided for @platformUserStores.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазины аккаунта'**
+  String get platformUserStores;
+
+  /// No description provided for @platformUserStoresEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт не участник ни одного магазина.'**
+  String get platformUserStoresEmpty;
+
+  /// No description provided for @platformAdminsIntro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Супер-администраторы видят и управляют всеми магазинами и аккаунтами, но не другими администраторами. Назначать и отключать их может только владелец платформы.'**
+  String get platformAdminsIntro;
+
+  /// No description provided for @platformAppoint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Назначить супер-администратора'**
+  String get platformAppoint;
+
+  /// No description provided for @platformAppointTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый супер-администратор'**
+  String get platformAppointTitle;
+
+  /// No description provided for @platformAppointHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт с этим e-mail должен хотя бы раз войти в DreamPOS (например, в эту консоль) и подтвердить свой e-mail. Отключённый администратор включается снова.'**
+  String get platformAppointHint;
+
+  /// No description provided for @platformAdminName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Имя (необязательно)'**
+  String get platformAdminName;
+
+  /// No description provided for @platformAppointSubmit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Назначить'**
+  String get platformAppointSubmit;
+
+  /// No description provided for @platformAdminAppointed.
+  ///
+  /// In ru, this message translates to:
+  /// **'{email} — супер-администратор'**
+  String platformAdminAppointed(String email);
+
+  /// No description provided for @platformRoleOwnerYou.
+  ///
+  /// In ru, this message translates to:
+  /// **'Владелец платформы (вы)'**
+  String get platformRoleOwnerYou;
+
+  /// No description provided for @platformAdminsEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Супер-администраторов пока нет'**
+  String get platformAdminsEmpty;
+
+  /// No description provided for @platformAdminsEmptyHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Назначьте сотрудника, который будет помогать управлять магазинами.'**
+  String get platformAdminsEmptyHint;
+
+  /// No description provided for @platformAdminActive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активен'**
+  String get platformAdminActive;
+
+  /// No description provided for @platformAdminInactive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отключён'**
+  String get platformAdminInactive;
+
+  /// No description provided for @platformAppointedAt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Назначен: {date}'**
+  String platformAppointedAt(String date);
+
+  /// No description provided for @platformAdminDeactivate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отключить'**
+  String get platformAdminDeactivate;
+
+  /// No description provided for @platformAdminReactivate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Включить'**
+  String get platformAdminReactivate;
+
+  /// No description provided for @platformAdminDeactivateTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отключить супер-администратора?'**
+  String get platformAdminDeactivateTitle;
+
+  /// No description provided for @platformAdminDeactivateMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'{email} сразу потеряет доступ к консоли платформы. Запись сохранится, доступ можно включить снова.'**
+  String platformAdminDeactivateMessage(String email);
+
+  /// No description provided for @platformAdminReactivateTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Включить супер-администратора?'**
+  String get platformAdminReactivateTitle;
+
+  /// No description provided for @platformAdminReactivateMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'{email} снова получит доступ к консоли платформы.'**
+  String platformAdminReactivateMessage(String email);
+
+  /// No description provided for @platformAdminDeactivated.
+  ///
+  /// In ru, this message translates to:
+  /// **'{email} отключён'**
+  String platformAdminDeactivated(String email);
+
+  /// No description provided for @platformAdminReactivated.
+  ///
+  /// In ru, this message translates to:
+  /// **'{email} снова активен'**
+  String platformAdminReactivated(String email);
+
+  /// No description provided for @platformTitleShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Платформа'**
+  String get platformTitleShort;
+
+  /// No description provided for @platformAdminDeactivatedAt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отключён: {date}'**
+  String platformAdminDeactivatedAt(String date);
+
+  /// No description provided for @platformVerifyHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'E-mail {email} не подтверждён. Супер-администратором можно назначить только аккаунт с подтверждённым e-mail. Отправьте себе письмо, откройте ссылку из него и нажмите «Проверить снова».'**
+  String platformVerifyHint(String email);
+
+  /// No description provided for @platformVerifySend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить письмо для подтверждения'**
+  String get platformVerifySend;
+
+  /// No description provided for @platformVerifySent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Письмо отправлено на {email}'**
+  String platformVerifySent(String email);
+
+  /// No description provided for @platformEmailUnverified.
+  ///
+  /// In ru, this message translates to:
+  /// **'E-mail не подтверждён'**
+  String get platformEmailUnverified;
+
+  /// No description provided for @platformEmailVerified.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтверждён'**
+  String get platformEmailVerified;
+
+  /// No description provided for @platformEmailStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтверждение e-mail'**
+  String get platformEmailStatus;
+
+  /// No description provided for @platformUnverifiedMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт {email} (UID: {uid}) не подтвердил свой e-mail: этот адрес мог зарегистрировать кто угодно. Продолжайте, только если уверены, что это аккаунт вашего клиента.'**
+  String platformUnverifiedMessage(String email, String uid);
+
+  /// No description provided for @platformUnverifiedOk.
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё равно продолжить'**
+  String get platformUnverifiedOk;
+
+  /// No description provided for @platformMemberRoleChanged.
+  ///
+  /// In ru, this message translates to:
+  /// **'Роль {email} в магазине изменена'**
+  String platformMemberRoleChanged(String email);
+
+  /// No description provided for @platformMemberAlready.
+  ///
+  /// In ru, this message translates to:
+  /// **'{email} уже участник магазина с этой ролью'**
+  String platformMemberAlready(String email);
+
   /// No description provided for @posNotFound.
   ///
   /// In ru, this message translates to:
@@ -18695,6 +19661,72 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Войти с этим email'**
   String get syncSignInWithThisEmail;
+
+  /// No description provided for @syncErrStoreBlocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазин заблокирован администратором платформы. Синхронизация остановлена, работа на этой кассе продолжается без облака. Обратитесь в поддержку DreamPOS.'**
+  String get syncErrStoreBlocked;
+
+  /// No description provided for @syncErrAccountBlocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт заблокирован администратором платформы. Синхронизация остановлена, работа на этой кассе продолжается без облака. Обратитесь в поддержку DreamPOS.'**
+  String get syncErrAccountBlocked;
+
+  /// No description provided for @syncErrPlatformCodeInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный код владельца платформы.'**
+  String get syncErrPlatformCodeInvalid;
+
+  /// No description provided for @syncErrPlatformClaimed.
+  ///
+  /// In ru, this message translates to:
+  /// **'У платформы уже есть владелец.'**
+  String get syncErrPlatformClaimed;
+
+  /// No description provided for @syncErrNotPlatformAdmin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет доступа: этот аккаунт не администратор платформы.'**
+  String get syncErrNotPlatformAdmin;
+
+  /// No description provided for @syncErrProfileNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт с этим email не найден. Пользователь должен хотя бы раз войти в облако DreamPOS этим email.'**
+  String get syncErrProfileNotFound;
+
+  /// No description provided for @syncErrPlatformSelf.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это действие нельзя применить к своему аккаунту.'**
+  String get syncErrPlatformSelf;
+
+  /// No description provided for @syncErrPlatformAdminProtected.
+  ///
+  /// In ru, this message translates to:
+  /// **'Администратора платформы нельзя заблокировать.'**
+  String get syncErrPlatformAdminProtected;
+
+  /// No description provided for @syncErrProfileUnverified.
+  ///
+  /// In ru, this message translates to:
+  /// **'Этот аккаунт не подтвердил свой email. Пусть владелец аккаунта войдёт в «Платформа DreamPOS», отправит себе письмо для подтверждения и откроет ссылку из него.'**
+  String get syncErrProfileUnverified;
+
+  /// No description provided for @syncErrProfileAmbiguous.
+  ///
+  /// In ru, this message translates to:
+  /// **'Этот email записан у нескольких облачных аккаунтов, выбрать один нельзя. Пусть владелец нужного аккаунта ещё раз войдёт в DreamPOS (данные обновятся), затем повторите.'**
+  String get syncErrProfileAmbiguous;
+
+  /// No description provided for @syncErrProfileBlocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт заблокирован. Сначала разблокируйте его в разделе «Пользователи».'**
+  String get syncErrProfileBlocked;
 
   /// No description provided for @warrantyTitle.
   ///

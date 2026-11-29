@@ -342,7 +342,13 @@ void main() {
         await db.close();
       });
       await svc.signUp(endpoint: _endpoint, email: _email, password: _password);
-      expect(requests.single.url.toString(), _signUpUrl);
+      final identity = requests.where((r) => r.url.host == 'identitytoolkit.googleapis.com');
+      expect(identity.single.url.toString(), _signUpUrl);
+      // Besides: only the best-effort profile write (D-027), never with the password.
+      expect(requests.where((r) => r.url.host != 'identitytoolkit.googleapis.com').map((r) => r.url.host).toSet(),
+          {'firestore.googleapis.com'});
+      expect(requests.where((r) => r.url.host == 'firestore.googleapis.com').map((r) => r.body).join(),
+          isNot(contains(_password)));
       final st = await _syncState(db);
       expect(st[SyncKeys.refreshToken], 'refresh-token-of-new-owner');
       expect(st[SyncKeys.email], _email);

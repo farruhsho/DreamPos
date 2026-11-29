@@ -4130,6 +4130,588 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifMarkRead => 'Mark as read';
 
   @override
+  String get platformTitle => 'DreamPOS platform';
+
+  @override
+  String get platformEntryLink => 'DreamPOS platform';
+
+  @override
+  String get platformEntryHint =>
+      'Console of the platform owner and super admins: all stores and cloud accounts.';
+
+  @override
+  String get platformLeave => 'Leave the console';
+
+  @override
+  String get platformSignOut => 'Sign out';
+
+  @override
+  String get platformSignInOther => 'Sign in with another account';
+
+  @override
+  String get platformRefresh => 'Refresh';
+
+  @override
+  String get platformSignInTitle => 'Sign in to the platform console';
+
+  @override
+  String get platformSignInIntro =>
+      'For the DreamPOS platform owner and super admins. Sign in with a cloud account (Firebase), the same project the registers sync with. The store keeps working on this register.';
+
+  @override
+  String get platformSignUpMode => 'Create an account';
+
+  @override
+  String get platformSignUpIntro =>
+      'A new cloud account will be created. The platform owner then enters the one-time code; super admins are appointed by the owner.';
+
+  @override
+  String get platformAccessError => 'Could not check access';
+
+  @override
+  String get platformNoAccessTitle => 'No access';
+
+  @override
+  String platformNoAccessMessage(String email) {
+    return 'The account $email is not a platform admin. Ask the platform owner to appoint you as a super admin, then tap “Check again”.';
+  }
+
+  @override
+  String platformNoAccessDeactivated(String email) {
+    return 'Super admin access for $email was turned off by the platform owner.';
+  }
+
+  @override
+  String get platformCheckAgain => 'Check again';
+
+  @override
+  String get platformClaimTitle => 'Platform owner registration';
+
+  @override
+  String platformClaimIntro(String email) {
+    return 'The platform has no owner yet. Enter the one-time owner code you received from the developer: the account $email becomes the owner of the DreamPOS platform.';
+  }
+
+  @override
+  String get platformClaimOnce =>
+      'This is done once and cannot be undone. The owner appoints super admins and manages all stores.';
+
+  @override
+  String get platformCode => 'One-time owner code';
+
+  @override
+  String get platformCodeHelp =>
+      'You can paste the whole code: spaces and line breaks are removed, groups of 5 characters are added automatically.';
+
+  @override
+  String get platformCodePaste => 'Paste';
+
+  @override
+  String get platformCodeTooShort => 'The code is too short.';
+
+  @override
+  String get platformClaimSubmit => 'Become the owner';
+
+  @override
+  String get platformClaimConfirmTitle => 'Become the platform owner?';
+
+  @override
+  String platformClaimConfirmMessage(String email) {
+    return 'The account $email becomes the only owner of the DreamPOS platform. This cannot be undone and the code will not work again.';
+  }
+
+  @override
+  String get platformClaimDone => 'You are the owner of the DreamPOS platform.';
+
+  @override
+  String get platformTabOverview => 'Overview';
+
+  @override
+  String get platformTabStores => 'Stores';
+
+  @override
+  String get platformTabUsers => 'Users';
+
+  @override
+  String get platformTabAdmins => 'Admins';
+
+  @override
+  String platformSignedInAsOwner(String email) {
+    return 'Signed in as the platform owner: $email.';
+  }
+
+  @override
+  String platformSignedInAsAdmin(String email) {
+    return 'Signed in as a super admin: $email.';
+  }
+
+  @override
+  String get platformStatStores => 'Stores';
+
+  @override
+  String get platformStatBlockedStores => 'Blocked stores';
+
+  @override
+  String get platformStatProfiles => 'Cloud accounts';
+
+  @override
+  String get platformStatBlockedProfiles => 'Blocked accounts';
+
+  @override
+  String get platformStatAdmins => 'Active super admins';
+
+  @override
+  String get platformOverviewHint =>
+      'An account appears under “Users” after its first sign-in from a register or to the console.';
+
+  @override
+  String get platformStoresSearch => 'Search by name or ID';
+
+  @override
+  String get platformOnlyBlocked => 'Blocked only';
+
+  @override
+  String get platformCreateStore => 'Create a store for a client';
+
+  @override
+  String get platformStoresEmpty => 'No stores yet';
+
+  @override
+  String get platformStoresEmptyHint =>
+      'A store appears when a register creates it in the cloud, or when you create it for a client.';
+
+  @override
+  String platformSearchLoadedOnly(String count) {
+    return 'Searching the loaded stores ($count). Load more to search further.';
+  }
+
+  @override
+  String get platformLoadMore => 'Load more';
+
+  @override
+  String get platformStoreNoName => 'No name';
+
+  @override
+  String platformStoreFacts(String devices, String changes, String date) {
+    return 'Registers: $devices · Changes: $changes · Created: $date';
+  }
+
+  @override
+  String get platformStore => 'Store';
+
+  @override
+  String get platformStoreId => 'Store ID';
+
+  @override
+  String get platformStoreOwner => 'Owner';
+
+  @override
+  String get platformCreatedAt => 'Created';
+
+  @override
+  String get platformLastActivity => 'Last activity';
+
+  @override
+  String get platformDevicesCount => 'Registers registered';
+
+  @override
+  String get platformChangesCount => 'Changes in the log';
+
+  @override
+  String get platformPlan => 'Plan';
+
+  @override
+  String get platformNotes => 'Notes';
+
+  @override
+  String get platformEditPlan => 'Edit plan';
+
+  @override
+  String get platformEditNotes => 'Edit notes';
+
+  @override
+  String get platformPlanTitle => 'Store plan';
+
+  @override
+  String get platformNotesTitle => 'Notes about the store';
+
+  @override
+  String get platformSaved => 'Saved';
+
+  @override
+  String get platformBlock => 'Block';
+
+  @override
+  String get platformUnblock => 'Unblock';
+
+  @override
+  String get platformBlocked => 'Blocked';
+
+  @override
+  String get platformStoreIsBlocked =>
+      'The store is blocked: its registers do not sync and cannot connect.';
+
+  @override
+  String platformLastUnblock(String date) {
+    return 'Unblocked: $date';
+  }
+
+  @override
+  String platformReasonValue(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String platformBlockedAt(String date) {
+    return 'When: $date';
+  }
+
+  @override
+  String get platformBlockStoreTitle => 'Block the store?';
+
+  @override
+  String platformBlockStoreMessage(String name) {
+    return 'The registers of “$name” stop syncing and cannot connect to the cloud. They keep working without the cloud. No data is deleted.';
+  }
+
+  @override
+  String get platformUnblockStoreTitle => 'Unblock the store?';
+
+  @override
+  String platformUnblockStoreMessage(String name) {
+    return 'The registers of “$name” can sync again.';
+  }
+
+  @override
+  String platformStoreBlockedToast(String name) {
+    return 'Store “$name” blocked';
+  }
+
+  @override
+  String platformStoreUnblockedToast(String name) {
+    return 'Store “$name” unblocked';
+  }
+
+  @override
+  String get platformReason => 'Reason *';
+
+  @override
+  String get platformReasonHelp =>
+      'Kept in the cloud and visible to platform admins.';
+
+  @override
+  String get platformMembers => 'Members';
+
+  @override
+  String get platformMembersHint => 'Cloud accounts with access to the store';
+
+  @override
+  String get platformMembersEmpty => 'No members.';
+
+  @override
+  String get platformMemberOwner => 'Owner';
+
+  @override
+  String get platformMemberAdmin => 'Admin';
+
+  @override
+  String get platformMemberRole => 'Cloud role';
+
+  @override
+  String platformMemberAddedAt(String date) {
+    return 'Added: $date';
+  }
+
+  @override
+  String platformMemberRemovedInfo(String date, String reason) {
+    return 'Removed: $date · Reason: $reason';
+  }
+
+  @override
+  String get platformMemberRemovedBadge => 'Removed';
+
+  @override
+  String get platformAccountBlockedBadge => 'Account blocked';
+
+  @override
+  String get platformAddMember => 'Add a member';
+
+  @override
+  String get platformAddMemberTitle => 'Add a member';
+
+  @override
+  String get platformAddMemberHint =>
+      'The account with this e-mail must have signed in to DreamPOS at least once (from a register or to the console).';
+
+  @override
+  String platformMemberAdded(String email) {
+    return '$email added to the store';
+  }
+
+  @override
+  String get platformRemoveMember => 'Remove';
+
+  @override
+  String get platformRemoveMemberTitle => 'Remove the member?';
+
+  @override
+  String platformRemoveMemberMessage(String email, String store) {
+    return '$email loses access to “$store”. The member record is kept marked “Removed” and can be restored.';
+  }
+
+  @override
+  String platformMemberRemoved(String email) {
+    return '$email removed from the store';
+  }
+
+  @override
+  String get platformRestoreMember => 'Restore';
+
+  @override
+  String get platformRestoreMemberTitle => 'Restore the member?';
+
+  @override
+  String platformRestoreMemberMessage(String email) {
+    return '$email gets access to the store again.';
+  }
+
+  @override
+  String get platformDevices => 'Registers';
+
+  @override
+  String get platformDevicesEmpty => 'No registers yet.';
+
+  @override
+  String get platformDeviceNoName => 'Register';
+
+  @override
+  String platformDeviceLastSeen(String date) {
+    return 'Last sync: $date';
+  }
+
+  @override
+  String platformDeviceRegistered(String date) {
+    return 'Registered: $date';
+  }
+
+  @override
+  String get platformCreateStoreTitle => 'Store for a client';
+
+  @override
+  String get platformCreateStoreHint =>
+      'The client becomes the store owner and finds it in the list when connecting a register (“Join an existing store”). The client account must have signed in to DreamPOS at least once.';
+
+  @override
+  String get platformClientEmail => 'Client e-mail *';
+
+  @override
+  String get platformStoreName => 'Store name *';
+
+  @override
+  String get platformEnvironment => 'Store type';
+
+  @override
+  String platformStoreCreated(String name) {
+    return 'Store “$name” created';
+  }
+
+  @override
+  String get platformUsersSearch => 'Search by the start of the e-mail';
+
+  @override
+  String get platformUsersEmpty => 'No accounts yet';
+
+  @override
+  String get platformUsersEmptyHint =>
+      'An account appears here after its first sign-in from a register or to the console.';
+
+  @override
+  String platformLastSeen(String date) {
+    return 'Last sign-in: $date';
+  }
+
+  @override
+  String get platformAccount => 'Cloud account';
+
+  @override
+  String get platformEmail => 'E-mail';
+
+  @override
+  String get platformDisplayName => 'Name';
+
+  @override
+  String get platformRegisteredAt => 'Registered';
+
+  @override
+  String get platformLastSeenLabel => 'Last sign-in';
+
+  @override
+  String get platformUserIsBlocked =>
+      'The account is blocked: its registers do not sync and it cannot create stores.';
+
+  @override
+  String get platformSelfHint => 'This is your account: it cannot be blocked.';
+
+  @override
+  String get platformBlockUserTitle => 'Block the account?';
+
+  @override
+  String platformBlockUserMessage(String email) {
+    return 'Registers signed in as $email stop syncing and the account cannot create stores. The registers keep working without the cloud. No data is deleted.';
+  }
+
+  @override
+  String get platformUnblockUserTitle => 'Unblock the account?';
+
+  @override
+  String platformUnblockUserMessage(String email) {
+    return 'Registers signed in as $email can sync again.';
+  }
+
+  @override
+  String platformUserBlockedToast(String email) {
+    return 'Account $email blocked';
+  }
+
+  @override
+  String platformUserUnblockedToast(String email) {
+    return 'Account $email unblocked';
+  }
+
+  @override
+  String get platformUserStores => 'Stores of the account';
+
+  @override
+  String get platformUserStoresEmpty =>
+      'The account is not a member of any store.';
+
+  @override
+  String get platformAdminsIntro =>
+      'Super admins see and manage all stores and accounts, but not other admins. Only the platform owner appoints and turns them off.';
+
+  @override
+  String get platformAppoint => 'Appoint a super admin';
+
+  @override
+  String get platformAppointTitle => 'New super admin';
+
+  @override
+  String get platformAppointHint =>
+      'The account with this e-mail must have signed in to DreamPOS at least once (for example to this console) and verified its e-mail. A turned-off admin is turned on again.';
+
+  @override
+  String get platformAdminName => 'Name (optional)';
+
+  @override
+  String get platformAppointSubmit => 'Appoint';
+
+  @override
+  String platformAdminAppointed(String email) {
+    return '$email is a super admin';
+  }
+
+  @override
+  String get platformRoleOwnerYou => 'Platform owner (you)';
+
+  @override
+  String get platformAdminsEmpty => 'No super admins yet';
+
+  @override
+  String get platformAdminsEmptyHint =>
+      'Appoint a colleague to help manage the stores.';
+
+  @override
+  String get platformAdminActive => 'Active';
+
+  @override
+  String get platformAdminInactive => 'Turned off';
+
+  @override
+  String platformAppointedAt(String date) {
+    return 'Appointed: $date';
+  }
+
+  @override
+  String get platformAdminDeactivate => 'Turn off';
+
+  @override
+  String get platformAdminReactivate => 'Turn on';
+
+  @override
+  String get platformAdminDeactivateTitle => 'Turn off the super admin?';
+
+  @override
+  String platformAdminDeactivateMessage(String email) {
+    return '$email loses access to the platform console at once. The record is kept; access can be turned on again.';
+  }
+
+  @override
+  String get platformAdminReactivateTitle => 'Turn on the super admin?';
+
+  @override
+  String platformAdminReactivateMessage(String email) {
+    return '$email gets access to the platform console again.';
+  }
+
+  @override
+  String platformAdminDeactivated(String email) {
+    return '$email turned off';
+  }
+
+  @override
+  String platformAdminReactivated(String email) {
+    return '$email is active again';
+  }
+
+  @override
+  String get platformTitleShort => 'Platform';
+
+  @override
+  String platformAdminDeactivatedAt(String date) {
+    return 'Turned off: $date';
+  }
+
+  @override
+  String platformVerifyHint(String email) {
+    return 'The e-mail $email is not verified. Only an account with a verified e-mail can be made a super admin. Send yourself the letter, open the link in it and tap “Check again”.';
+  }
+
+  @override
+  String get platformVerifySend => 'Send the verification letter';
+
+  @override
+  String platformVerifySent(String email) {
+    return 'Letter sent to $email';
+  }
+
+  @override
+  String get platformEmailUnverified => 'E-mail not verified';
+
+  @override
+  String get platformEmailVerified => 'Verified';
+
+  @override
+  String get platformEmailStatus => 'E-mail verification';
+
+  @override
+  String platformUnverifiedMessage(String email, String uid) {
+    return 'The account $email (UID: $uid) has not verified its e-mail: anyone could have registered this address. Go on only if you are sure it is your client’s account.';
+  }
+
+  @override
+  String get platformUnverifiedOk => 'Continue anyway';
+
+  @override
+  String platformMemberRoleChanged(String email) {
+    return 'Role of $email in the store changed';
+  }
+
+  @override
+  String platformMemberAlready(String email) {
+    return '$email is already a member of the store with this role';
+  }
+
+  @override
   String posNotFound(String code) {
     return 'Not found: $code';
   }
@@ -11095,6 +11677,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncSignInWithThisEmail => 'Sign in with this email';
+
+  @override
+  String get syncErrStoreBlocked =>
+      'The store was blocked by the platform administrator. Sync has stopped; this register keeps working without the cloud. Contact DreamPOS support.';
+
+  @override
+  String get syncErrAccountBlocked =>
+      'The account was blocked by the platform administrator. Sync has stopped; this register keeps working without the cloud. Contact DreamPOS support.';
+
+  @override
+  String get syncErrPlatformCodeInvalid => 'Wrong platform owner code.';
+
+  @override
+  String get syncErrPlatformClaimed => 'The platform already has an owner.';
+
+  @override
+  String get syncErrNotPlatformAdmin =>
+      'No access: this account is not a platform administrator.';
+
+  @override
+  String get syncErrProfileNotFound =>
+      'No account with this email was found. The user must sign in to the DreamPOS cloud with this email at least once.';
+
+  @override
+  String get syncErrPlatformSelf =>
+      'This action cannot be applied to your own account.';
+
+  @override
+  String get syncErrPlatformAdminProtected =>
+      'A platform administrator cannot be blocked.';
+
+  @override
+  String get syncErrProfileUnverified =>
+      'This account has not verified its email. Ask its owner to sign in to “DreamPOS platform”, send themselves the verification letter and open the link in it.';
+
+  @override
+  String get syncErrProfileAmbiguous =>
+      'Several cloud accounts carry this email, so none can be picked. Ask the owner of the right account to sign in to DreamPOS again (this updates the record), then retry.';
+
+  @override
+  String get syncErrProfileBlocked =>
+      'The account is blocked. Unblock it under “Users” first.';
 
   @override
   String get warrantyTitle => 'Warranty';

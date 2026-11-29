@@ -47,6 +47,14 @@ class _State {
   int signUpCalls = 0;
   Future<void>? signUpGate;
 
+  /// Blocked by a platform admin (D-027): store ids / user ids.
+  final blockedStores = <String>{};
+  final blockedUsers = <String>{};
+
+  /// User ids whose profile was written ([SyncTransport.touchProfile]).
+  final profileTouches = <String>[];
+  bool failTouchProfile = false;
+
   FakeFailure? failNextPush;
   bool failNextPull = false;
   bool offline = false;
@@ -134,6 +142,22 @@ class FakeSyncServer implements SyncTransport {
     return seq;
   }
 
+  /// Blocks / unblocks [storeId] (D-027): push, pull and device
+  /// registration answer [SyncErrorKind.blocked] (detail `store`).
+  void blockStore(String storeId, {bool blocked = true}) =>
+      blocked ? _s.blockedStores.add(storeId) : _s.blockedStores.remove(storeId);
+
+  /// Blocks / unblocks the account [email] (detail `account`; also refuses
+  /// creating stores).
+  void blockAccount(String email, {bool blocked = true}) =>
+      blocked ? _s.blockedUsers.add(userIdOf(email)) : _s.blockedUsers.remove(userIdOf(email));
+
+  /// User ids whose profile was written, in order.
+  List<String> get profileTouches => _s.profileTouches;
+
+  /// [touchProfile] fails (old rules / no connection): sign-in must not.
+  set failTouchProfile(bool v) => _s.failTouchProfile = v;
+
   /// Invalidates every refresh token (forces «sign in again»).
   void revokeAllSessions() => _s.refreshTokens.clear();
 
@@ -155,6 +179,14 @@ class FakeSyncServer implements SyncTransport {
     final st = _s.stores[storeId];
     if (st == null) throw SyncException(SyncErrorKind.storeNotFound);
     if (!st.members.containsKey(uid)) throw SyncException(SyncErrorKind.forbidden, detail: '403');
+    return st;
+  }
+
+  /// [_member] that may also push / pull / register (not blocked).
+  FakeStore _activeMember(String storeId) {
+    final st = _member(storeId);
+    if (_s.blockedUsers.contains(_session!.userId)) throw SyncException(SyncErrorKind.blocked, detail: 'account');
+    if (_s.blockedStores.contains(storeId)) throw SyncException(SyncErrorKind.blocked, detail: 'store');
     return st;
   }
 
@@ -218,6 +250,13 @@ class FakeSyncServer implements SyncTransport {
   }
 
   @override
+  Future<void> touchProfile() async {
+    _net();
+    if (_s.failTouchProfile) throw SyncException(SyncErrorKind.forbidden, detail: '403');
+    _s.profileTouches.add(_user());
+  }
+
+  @override
   Future<List<StoreInfo>> listStores() async {
     _net();
     final uid = _user();
@@ -228,6 +267,7 @@ class FakeSyncServer implements SyncTransport {
   Future<StoreInfo> createStore({required String name, required StoreEnvironment environment, String? storeId}) async {
     _net();
     final uid = _user();
+    if (_s.blockedUsers.contains(uid)) throw SyncException(SyncErrorKind.blocked, detail: 'account');
     final existing = storeId == null ? null : _s.stores[storeId];
     if (existing != null) {
       // Idempotent retry of the same create (its answer was lost).
@@ -246,7 +286,7 @@ class FakeSyncServer implements SyncTransport {
   Future<DeviceRegistration> registerDevice(
       {required String storeId, required String deviceId, required String name}) async {
     _net();
-    final st = _member(storeId);
+    final st = _activeMember(storeId);
     final existing = st.devices[deviceId];
     if (existing != null) return DeviceRegistration(deviceId: deviceId, code: existing.code);
     final used = {for (final d in st.devices.values) d.code};
@@ -270,7 +310,7 @@ class FakeSyncServer implements SyncTransport {
       {required String storeId, required String deviceId, required List<SyncChange> changes}) async {
     _net();
     _s.pushCalls++;
-    final st = _member(storeId);
+    final st = _activeMember(storeId);
     if (_s.failNextPush == FakeFailure.beforeAccept) {
       _s.failNextPush = null;
       throw SyncException(SyncErrorKind.network, detail: 'injected before accept');
@@ -320,7 +360,7 @@ class FakeSyncServer implements SyncTransport {
   Future<PullResult> pull({required String storeId, required int since, int max = 500}) async {
     _net();
     _s.pullCalls++;
-    final st = _member(storeId);
+    final st = _activeMember(storeId);
     if (_s.failNextPull) {
       _s.failNextPull = false;
       throw SyncException(SyncErrorKind.network, detail: 'injected pull');

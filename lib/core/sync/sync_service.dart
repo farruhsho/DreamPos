@@ -76,7 +76,8 @@ abstract final class SyncKeys {
   static const lastPullAt = 'last_pull_at';
   static const lastSyncAt = 'last_sync_at';
 
-  /// `SyncErrorKind.name` of the last failed sync (cleared on success).
+  /// `SyncException.stored` of the last failed sync (the kind name, plus
+  /// `.store` / `.account` for a block; cleared on success).
   static const lastError = 'last_error';
   static const pushInflight = 'push_inflight';
 
@@ -515,8 +516,8 @@ class SyncService {
     final st = await _allState();
     final connected = st[SyncKeys.connected] == '1';
     final lastSync = int.tryParse(st[SyncKeys.lastSyncAt] ?? '');
-    final errKind = st[SyncKeys.lastError];
-    final kind = errKind == null ? null : SyncErrorKind.values.where((k) => k.name == errKind).firstOrNull;
+    final lastError = SyncException.fromStored(st[SyncKeys.lastError]);
+    final kind = lastError?.kind;
     final s = SyncStatus(
       phase: !connected
           ? SyncPhase.off
@@ -529,7 +530,7 @@ class SyncService {
                       : SyncPhase.error,
       pending: connected ? await pendingCount() : 0,
       lastSyncAt: lastSync == null ? null : DateTime.fromMillisecondsSinceEpoch(lastSync),
-      lastError: kind == null ? null : SyncException(kind),
+      lastError: lastError,
       storeId: connected ? st[SyncKeys.storeId] : null,
       storeName: connected ? st[SyncKeys.storeName] : null,
       environment: connected && st[SyncKeys.storeEnv] != null ? StoreEnvironment.parse(st[SyncKeys.storeEnv]) : null,
@@ -682,6 +683,12 @@ class SyncService {
         final t = f(endpoint);
         final session = await auth(t);
         _transport = t;
+        // profiles/{uid} (D-027): platform admins find the account by
+        // e-mail. Best effort: an old rules version or no connection must
+        // not fail the sign-in.
+        try {
+          await t.touchProfile();
+        } catch (_) {}
         await db.transaction(() async {
           await _set(SyncKeys.projectId, endpoint.projectId);
           await _set(SyncKeys.apiKey, endpoint.apiKey);
@@ -1002,7 +1009,7 @@ class SyncService {
       _failures++;
       _nextAttemptAt = DateTime.now().add(schedule.backoff(_failures));
       try {
-        await _set(SyncKeys.lastError, ex.kind.name);
+        await _set(SyncKeys.lastError, ex.stored);
         await refreshStatus();
       } catch (_) {}
       _emit(_status.copyWith(

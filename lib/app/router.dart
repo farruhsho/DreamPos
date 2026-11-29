@@ -11,6 +11,7 @@ import '../features/dashboard/dashboard_screen.dart';
 import '../features/inventory/inventory_screen.dart';
 import '../features/marketing/marketing_screen.dart';
 import '../features/notifications/notifications_screen.dart';
+import '../features/platform/platform_screen.dart';
 import '../features/pos/pos_screen.dart';
 import '../features/products/products_screen.dart';
 import '../features/purchasing/purchasing_screen.dart';
@@ -45,6 +46,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (setup.isLoading) return null;
       final done = setup.value ?? false;
       final loc = state.matchedLocation;
+      // «Платформа DreamPOS» (D-027) is outside the shop's PIN session.
+      if (loc == '/platform') return done ? null : '/setup';
       if (!done) return loc == '/setup' ? null : '/setup';
       if (loc == '/setup') return '/login';
       final session = ref.read(sessionProvider);
@@ -60,6 +63,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/', redirect: (_, _) => '/login'),
       GoRoute(path: '/setup', builder: (_, _) => const SetupScreen()),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+      GoRoute(path: '/platform', builder: (_, _) => const PlatformScreen()),
       ShellRoute(
         builder: (context, state, child) => AppShell(location: state.matchedLocation, child: child),
         routes: [

@@ -4137,6 +4137,588 @@ class AppLocalizationsRu extends AppLocalizations {
   String get notifMarkRead => 'Отметить прочитанным';
 
   @override
+  String get platformTitle => 'Платформа DreamPOS';
+
+  @override
+  String get platformEntryLink => 'Платформа DreamPOS';
+
+  @override
+  String get platformEntryHint =>
+      'Консоль владельца платформы и супер-администраторов: все магазины и облачные аккаунты.';
+
+  @override
+  String get platformLeave => 'Выйти из консоли';
+
+  @override
+  String get platformSignOut => 'Выйти';
+
+  @override
+  String get platformSignInOther => 'Войти другим аккаунтом';
+
+  @override
+  String get platformRefresh => 'Обновить';
+
+  @override
+  String get platformSignInTitle => 'Вход в консоль платформы';
+
+  @override
+  String get platformSignInIntro =>
+      'Для владельца платформы и супер-администраторов DreamPOS. Войдите облачным аккаунтом (Firebase) — тем же проектом, что и для синхронизации касс. Работа магазина на этой кассе не прерывается.';
+
+  @override
+  String get platformSignUpMode => 'Создать аккаунт';
+
+  @override
+  String get platformSignUpIntro =>
+      'Будет создан новый облачный аккаунт. Владелец платформы затем вводит одноразовый код, а супер-администратора назначает владелец.';
+
+  @override
+  String get platformAccessError => 'Не удалось проверить доступ';
+
+  @override
+  String get platformNoAccessTitle => 'Нет доступа';
+
+  @override
+  String platformNoAccessMessage(String email) {
+    return 'Аккаунт $email не администратор платформы. Попросите владельца платформы назначить вас супер-администратором, затем нажмите «Проверить снова».';
+  }
+
+  @override
+  String platformNoAccessDeactivated(String email) {
+    return 'Доступ супер-администратора для $email отключён владельцем платформы.';
+  }
+
+  @override
+  String get platformCheckAgain => 'Проверить снова';
+
+  @override
+  String get platformClaimTitle => 'Регистрация владельца платформы';
+
+  @override
+  String platformClaimIntro(String email) {
+    return 'У платформы ещё нет владельца. Введите одноразовый код владельца, полученный от разработчика: аккаунт $email станет владельцем платформы DreamPOS.';
+  }
+
+  @override
+  String get platformClaimOnce =>
+      'Это делается один раз и не отменяется. Владелец назначает супер-администраторов и управляет всеми магазинами.';
+
+  @override
+  String get platformCode => 'Одноразовый код владельца';
+
+  @override
+  String get platformCodeHelp =>
+      'Можно вставить код целиком: пробелы и переносы строк убираются, группы по 5 символов расставляются сами.';
+
+  @override
+  String get platformCodePaste => 'Вставить';
+
+  @override
+  String get platformCodeTooShort => 'Код слишком короткий.';
+
+  @override
+  String get platformClaimSubmit => 'Стать владельцем';
+
+  @override
+  String get platformClaimConfirmTitle => 'Стать владельцем платформы?';
+
+  @override
+  String platformClaimConfirmMessage(String email) {
+    return 'Аккаунт $email станет единственным владельцем платформы DreamPOS. Отменить это нельзя, код больше не сработает.';
+  }
+
+  @override
+  String get platformClaimDone => 'Вы — владелец платформы DreamPOS.';
+
+  @override
+  String get platformTabOverview => 'Обзор';
+
+  @override
+  String get platformTabStores => 'Магазины';
+
+  @override
+  String get platformTabUsers => 'Пользователи';
+
+  @override
+  String get platformTabAdmins => 'Администраторы';
+
+  @override
+  String platformSignedInAsOwner(String email) {
+    return 'Вы вошли как владелец платформы: $email.';
+  }
+
+  @override
+  String platformSignedInAsAdmin(String email) {
+    return 'Вы вошли как супер-администратор: $email.';
+  }
+
+  @override
+  String get platformStatStores => 'Магазины';
+
+  @override
+  String get platformStatBlockedStores => 'Заблокированные магазины';
+
+  @override
+  String get platformStatProfiles => 'Облачные аккаунты';
+
+  @override
+  String get platformStatBlockedProfiles => 'Заблокированные аккаунты';
+
+  @override
+  String get platformStatAdmins => 'Активные супер-администраторы';
+
+  @override
+  String get platformOverviewHint =>
+      'Аккаунт попадает в «Пользователи» после первого входа с кассы или в консоль.';
+
+  @override
+  String get platformStoresSearch => 'Поиск по названию или ID';
+
+  @override
+  String get platformOnlyBlocked => 'Только заблокированные';
+
+  @override
+  String get platformCreateStore => 'Создать магазин для клиента';
+
+  @override
+  String get platformStoresEmpty => 'Магазинов пока нет';
+
+  @override
+  String get platformStoresEmptyHint =>
+      'Магазин появляется, когда касса создаёт его в облаке, или когда вы создаёте его для клиента.';
+
+  @override
+  String platformSearchLoadedOnly(String count) {
+    return 'Поиск по загруженным магазинам ($count). Загрузите ещё, чтобы искать дальше.';
+  }
+
+  @override
+  String get platformLoadMore => 'Загрузить ещё';
+
+  @override
+  String get platformStoreNoName => 'Без названия';
+
+  @override
+  String platformStoreFacts(String devices, String changes, String date) {
+    return 'Касс: $devices · Изменений: $changes · Создан: $date';
+  }
+
+  @override
+  String get platformStore => 'Магазин';
+
+  @override
+  String get platformStoreId => 'ID магазина';
+
+  @override
+  String get platformStoreOwner => 'Владелец';
+
+  @override
+  String get platformCreatedAt => 'Создан';
+
+  @override
+  String get platformLastActivity => 'Последняя активность';
+
+  @override
+  String get platformDevicesCount => 'Касс зарегистрировано';
+
+  @override
+  String get platformChangesCount => 'Изменений в журнале';
+
+  @override
+  String get platformPlan => 'Тариф';
+
+  @override
+  String get platformNotes => 'Заметки';
+
+  @override
+  String get platformEditPlan => 'Изменить тариф';
+
+  @override
+  String get platformEditNotes => 'Изменить заметки';
+
+  @override
+  String get platformPlanTitle => 'Тариф магазина';
+
+  @override
+  String get platformNotesTitle => 'Заметки о магазине';
+
+  @override
+  String get platformSaved => 'Сохранено';
+
+  @override
+  String get platformBlock => 'Заблокировать';
+
+  @override
+  String get platformUnblock => 'Разблокировать';
+
+  @override
+  String get platformBlocked => 'Заблокирован';
+
+  @override
+  String get platformStoreIsBlocked =>
+      'Магазин заблокирован: его кассы не синхронизируются и не могут подключаться.';
+
+  @override
+  String platformLastUnblock(String date) {
+    return 'Разблокирован: $date';
+  }
+
+  @override
+  String platformReasonValue(String reason) {
+    return 'Причина: $reason';
+  }
+
+  @override
+  String platformBlockedAt(String date) {
+    return 'Когда: $date';
+  }
+
+  @override
+  String get platformBlockStoreTitle => 'Заблокировать магазин?';
+
+  @override
+  String platformBlockStoreMessage(String name) {
+    return 'Кассы магазина «$name» перестанут синхронизироваться и не смогут подключаться к облаку. Работа на кассах продолжится без облака. Данные не удаляются.';
+  }
+
+  @override
+  String get platformUnblockStoreTitle => 'Разблокировать магазин?';
+
+  @override
+  String platformUnblockStoreMessage(String name) {
+    return 'Кассы магазина «$name» снова смогут синхронизироваться.';
+  }
+
+  @override
+  String platformStoreBlockedToast(String name) {
+    return 'Магазин «$name» заблокирован';
+  }
+
+  @override
+  String platformStoreUnblockedToast(String name) {
+    return 'Магазин «$name» разблокирован';
+  }
+
+  @override
+  String get platformReason => 'Причина *';
+
+  @override
+  String get platformReasonHelp =>
+      'Сохраняется в облаке и видна администраторам платформы.';
+
+  @override
+  String get platformMembers => 'Участники';
+
+  @override
+  String get platformMembersHint => 'Облачные аккаунты с доступом к магазину';
+
+  @override
+  String get platformMembersEmpty => 'Участников нет.';
+
+  @override
+  String get platformMemberOwner => 'Владелец';
+
+  @override
+  String get platformMemberAdmin => 'Администратор';
+
+  @override
+  String get platformMemberRole => 'Роль в облаке';
+
+  @override
+  String platformMemberAddedAt(String date) {
+    return 'Добавлен: $date';
+  }
+
+  @override
+  String platformMemberRemovedInfo(String date, String reason) {
+    return 'Убран: $date · Причина: $reason';
+  }
+
+  @override
+  String get platformMemberRemovedBadge => 'Убран';
+
+  @override
+  String get platformAccountBlockedBadge => 'Аккаунт заблокирован';
+
+  @override
+  String get platformAddMember => 'Добавить участника';
+
+  @override
+  String get platformAddMemberTitle => 'Добавить участника';
+
+  @override
+  String get platformAddMemberHint =>
+      'Аккаунт с этим e-mail должен хотя бы раз войти в DreamPOS (с кассы или в консоль).';
+
+  @override
+  String platformMemberAdded(String email) {
+    return '$email добавлен в магазин';
+  }
+
+  @override
+  String get platformRemoveMember => 'Убрать';
+
+  @override
+  String get platformRemoveMemberTitle => 'Убрать участника?';
+
+  @override
+  String platformRemoveMemberMessage(String email, String store) {
+    return '$email потеряет доступ к магазину «$store». Запись участника сохранится с отметкой «Убран», его можно вернуть.';
+  }
+
+  @override
+  String platformMemberRemoved(String email) {
+    return '$email убран из магазина';
+  }
+
+  @override
+  String get platformRestoreMember => 'Вернуть';
+
+  @override
+  String get platformRestoreMemberTitle => 'Вернуть участника?';
+
+  @override
+  String platformRestoreMemberMessage(String email) {
+    return '$email снова получит доступ к магазину.';
+  }
+
+  @override
+  String get platformDevices => 'Кассы';
+
+  @override
+  String get platformDevicesEmpty => 'Касс ещё нет.';
+
+  @override
+  String get platformDeviceNoName => 'Касса';
+
+  @override
+  String platformDeviceLastSeen(String date) {
+    return 'Последняя синхронизация: $date';
+  }
+
+  @override
+  String platformDeviceRegistered(String date) {
+    return 'Зарегистрирована: $date';
+  }
+
+  @override
+  String get platformCreateStoreTitle => 'Магазин для клиента';
+
+  @override
+  String get platformCreateStoreHint =>
+      'Клиент станет владельцем магазина и увидит его в списке при подключении кассы («Подключить к существующему»). Аккаунт клиента должен хотя бы раз войти в DreamPOS.';
+
+  @override
+  String get platformClientEmail => 'E-mail клиента *';
+
+  @override
+  String get platformStoreName => 'Название магазина *';
+
+  @override
+  String get platformEnvironment => 'Тип магазина';
+
+  @override
+  String platformStoreCreated(String name) {
+    return 'Магазин «$name» создан';
+  }
+
+  @override
+  String get platformUsersSearch => 'Поиск по началу e-mail';
+
+  @override
+  String get platformUsersEmpty => 'Аккаунтов пока нет';
+
+  @override
+  String get platformUsersEmptyHint =>
+      'Аккаунт появляется здесь после первого входа с кассы или в консоль.';
+
+  @override
+  String platformLastSeen(String date) {
+    return 'Последний вход: $date';
+  }
+
+  @override
+  String get platformAccount => 'Облачный аккаунт';
+
+  @override
+  String get platformEmail => 'E-mail';
+
+  @override
+  String get platformDisplayName => 'Имя';
+
+  @override
+  String get platformRegisteredAt => 'Зарегистрирован';
+
+  @override
+  String get platformLastSeenLabel => 'Последний вход';
+
+  @override
+  String get platformUserIsBlocked =>
+      'Аккаунт заблокирован: его кассы не синхронизируются, он не может создавать магазины.';
+
+  @override
+  String get platformSelfHint => 'Это ваш аккаунт: его нельзя заблокировать.';
+
+  @override
+  String get platformBlockUserTitle => 'Заблокировать аккаунт?';
+
+  @override
+  String platformBlockUserMessage(String email) {
+    return 'Кассы, вошедшие под $email, перестанут синхронизироваться, аккаунт не сможет создавать магазины. Работа на кассах продолжится без облака. Данные не удаляются.';
+  }
+
+  @override
+  String get platformUnblockUserTitle => 'Разблокировать аккаунт?';
+
+  @override
+  String platformUnblockUserMessage(String email) {
+    return 'Кассы, вошедшие под $email, снова смогут синхронизироваться.';
+  }
+
+  @override
+  String platformUserBlockedToast(String email) {
+    return 'Аккаунт $email заблокирован';
+  }
+
+  @override
+  String platformUserUnblockedToast(String email) {
+    return 'Аккаунт $email разблокирован';
+  }
+
+  @override
+  String get platformUserStores => 'Магазины аккаунта';
+
+  @override
+  String get platformUserStoresEmpty =>
+      'Аккаунт не участник ни одного магазина.';
+
+  @override
+  String get platformAdminsIntro =>
+      'Супер-администраторы видят и управляют всеми магазинами и аккаунтами, но не другими администраторами. Назначать и отключать их может только владелец платформы.';
+
+  @override
+  String get platformAppoint => 'Назначить супер-администратора';
+
+  @override
+  String get platformAppointTitle => 'Новый супер-администратор';
+
+  @override
+  String get platformAppointHint =>
+      'Аккаунт с этим e-mail должен хотя бы раз войти в DreamPOS (например, в эту консоль) и подтвердить свой e-mail. Отключённый администратор включается снова.';
+
+  @override
+  String get platformAdminName => 'Имя (необязательно)';
+
+  @override
+  String get platformAppointSubmit => 'Назначить';
+
+  @override
+  String platformAdminAppointed(String email) {
+    return '$email — супер-администратор';
+  }
+
+  @override
+  String get platformRoleOwnerYou => 'Владелец платформы (вы)';
+
+  @override
+  String get platformAdminsEmpty => 'Супер-администраторов пока нет';
+
+  @override
+  String get platformAdminsEmptyHint =>
+      'Назначьте сотрудника, который будет помогать управлять магазинами.';
+
+  @override
+  String get platformAdminActive => 'Активен';
+
+  @override
+  String get platformAdminInactive => 'Отключён';
+
+  @override
+  String platformAppointedAt(String date) {
+    return 'Назначен: $date';
+  }
+
+  @override
+  String get platformAdminDeactivate => 'Отключить';
+
+  @override
+  String get platformAdminReactivate => 'Включить';
+
+  @override
+  String get platformAdminDeactivateTitle => 'Отключить супер-администратора?';
+
+  @override
+  String platformAdminDeactivateMessage(String email) {
+    return '$email сразу потеряет доступ к консоли платформы. Запись сохранится, доступ можно включить снова.';
+  }
+
+  @override
+  String get platformAdminReactivateTitle => 'Включить супер-администратора?';
+
+  @override
+  String platformAdminReactivateMessage(String email) {
+    return '$email снова получит доступ к консоли платформы.';
+  }
+
+  @override
+  String platformAdminDeactivated(String email) {
+    return '$email отключён';
+  }
+
+  @override
+  String platformAdminReactivated(String email) {
+    return '$email снова активен';
+  }
+
+  @override
+  String get platformTitleShort => 'Платформа';
+
+  @override
+  String platformAdminDeactivatedAt(String date) {
+    return 'Отключён: $date';
+  }
+
+  @override
+  String platformVerifyHint(String email) {
+    return 'E-mail $email не подтверждён. Супер-администратором можно назначить только аккаунт с подтверждённым e-mail. Отправьте себе письмо, откройте ссылку из него и нажмите «Проверить снова».';
+  }
+
+  @override
+  String get platformVerifySend => 'Отправить письмо для подтверждения';
+
+  @override
+  String platformVerifySent(String email) {
+    return 'Письмо отправлено на $email';
+  }
+
+  @override
+  String get platformEmailUnverified => 'E-mail не подтверждён';
+
+  @override
+  String get platformEmailVerified => 'Подтверждён';
+
+  @override
+  String get platformEmailStatus => 'Подтверждение e-mail';
+
+  @override
+  String platformUnverifiedMessage(String email, String uid) {
+    return 'Аккаунт $email (UID: $uid) не подтвердил свой e-mail: этот адрес мог зарегистрировать кто угодно. Продолжайте, только если уверены, что это аккаунт вашего клиента.';
+  }
+
+  @override
+  String get platformUnverifiedOk => 'Всё равно продолжить';
+
+  @override
+  String platformMemberRoleChanged(String email) {
+    return 'Роль $email в магазине изменена';
+  }
+
+  @override
+  String platformMemberAlready(String email) {
+    return '$email уже участник магазина с этой ролью';
+  }
+
+  @override
   String posNotFound(String code) {
     return 'Не найдено: $code';
   }
@@ -11105,6 +11687,48 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get syncSignInWithThisEmail => 'Войти с этим email';
+
+  @override
+  String get syncErrStoreBlocked =>
+      'Магазин заблокирован администратором платформы. Синхронизация остановлена, работа на этой кассе продолжается без облака. Обратитесь в поддержку DreamPOS.';
+
+  @override
+  String get syncErrAccountBlocked =>
+      'Аккаунт заблокирован администратором платформы. Синхронизация остановлена, работа на этой кассе продолжается без облака. Обратитесь в поддержку DreamPOS.';
+
+  @override
+  String get syncErrPlatformCodeInvalid => 'Неверный код владельца платформы.';
+
+  @override
+  String get syncErrPlatformClaimed => 'У платформы уже есть владелец.';
+
+  @override
+  String get syncErrNotPlatformAdmin =>
+      'Нет доступа: этот аккаунт не администратор платформы.';
+
+  @override
+  String get syncErrProfileNotFound =>
+      'Аккаунт с этим email не найден. Пользователь должен хотя бы раз войти в облако DreamPOS этим email.';
+
+  @override
+  String get syncErrPlatformSelf =>
+      'Это действие нельзя применить к своему аккаунту.';
+
+  @override
+  String get syncErrPlatformAdminProtected =>
+      'Администратора платформы нельзя заблокировать.';
+
+  @override
+  String get syncErrProfileUnverified =>
+      'Этот аккаунт не подтвердил свой email. Пусть владелец аккаунта войдёт в «Платформа DreamPOS», отправит себе письмо для подтверждения и откроет ссылку из него.';
+
+  @override
+  String get syncErrProfileAmbiguous =>
+      'Этот email записан у нескольких облачных аккаунтов, выбрать один нельзя. Пусть владелец нужного аккаунта ещё раз войдёт в DreamPOS (данные обновятся), затем повторите.';
+
+  @override
+  String get syncErrProfileBlocked =>
+      'Аккаунт заблокирован. Сначала разблокируйте его в разделе «Пользователи».';
 
   @override
   String get warrantyTitle => 'Гарантия';

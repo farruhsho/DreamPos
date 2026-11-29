@@ -162,5 +162,16 @@
   "syncNewAccountNoStores": "The new account has no stores yet. Tap “Create a new store”, set it up, then in Settings › Sync sign in with this account and choose “Create a cloud store”.",
   "syncErrPasswordPolicy": "The password does not meet your Firebase project’s password policy (Authentication › Settings › Password policy): for example, it may require upper case letters, digits or symbols. Choose a password that meets it.",
   "syncSignUpDisableHint": "The owner account is created. Now turn off public sign-up in the Firebase console: Authentication › Settings › User actions — clear “Enable create (sign-up)”. Otherwise anyone who knows the Web API key can create accounts.",
-  "syncSignInWithThisEmail": "Sign in with this email"
+  "syncSignInWithThisEmail": "Sign in with this email",
+  "syncErrStoreBlocked": "The store was blocked by the platform administrator. Sync has stopped; this register keeps working without the cloud. Contact DreamPOS support.",
+  "syncErrAccountBlocked": "The account was blocked by the platform administrator. Sync has stopped; this register keeps working without the cloud. Contact DreamPOS support.",
+  "syncErrPlatformCodeInvalid": "Wrong platform owner code.",
+  "syncErrPlatformClaimed": "The platform already has an owner.",
+  "syncErrNotPlatformAdmin": "No access: this account is not a platform administrator.",
+  "syncErrProfileNotFound": "No account with this email was found. The user must sign in to the DreamPOS cloud with this email at least once.",
+  "syncErrPlatformSelf": "This action cannot be applied to your own account.",
+  "syncErrPlatformAdminProtected": "A platform administrator cannot be blocked.",
+  "syncErrProfileUnverified": "This account has not verified its email. Ask its owner to sign in to “DreamPOS platform”, send themselves the verification letter and open the link in it.",
+  "syncErrProfileAmbiguous": "Several cloud accounts carry this email, so none can be picked. Ask the owner of the right account to sign in to DreamPOS again (this updates the record), then retry.",
+  "syncErrProfileBlocked": "The account is blocked. Unblock it under “Users” first."
 }

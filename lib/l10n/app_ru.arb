@@ -3315,6 +3315,471 @@
   "notifGoTo": "Перейти",
   "notifMarkUnread": "Отметить непрочитанным",
   "notifMarkRead": "Отметить прочитанным",
+  "platformTitle": "Платформа DreamPOS",
+  "platformEntryLink": "Платформа DreamPOS",
+  "platformEntryHint": "Консоль владельца платформы и супер-администраторов: все магазины и облачные аккаунты.",
+  "platformLeave": "Выйти из консоли",
+  "platformSignOut": "Выйти",
+  "platformSignInOther": "Войти другим аккаунтом",
+  "platformRefresh": "Обновить",
+  "platformSignInTitle": "Вход в консоль платформы",
+  "platformSignInIntro": "Для владельца платформы и супер-администраторов DreamPOS. Войдите облачным аккаунтом (Firebase) — тем же проектом, что и для синхронизации касс. Работа магазина на этой кассе не прерывается.",
+  "platformSignUpMode": "Создать аккаунт",
+  "platformSignUpIntro": "Будет создан новый облачный аккаунт. Владелец платформы затем вводит одноразовый код, а супер-администратора назначает владелец.",
+  "platformAccessError": "Не удалось проверить доступ",
+  "platformNoAccessTitle": "Нет доступа",
+  "platformNoAccessMessage": "Аккаунт {email} не администратор платформы. Попросите владельца платформы назначить вас супер-администратором, затем нажмите «Проверить снова».",
+  "@platformNoAccessMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "platformNoAccessDeactivated": "Доступ супер-администратора для {email} отключён владельцем платформы.",
+  "@platformNoAccessDeactivated": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "platformCheckAgain": "Проверить снова",
+  "platformClaimTitle": "Регистрация владельца платформы",
+  "platformClaimIntro": "У платформы ещё нет владельца. Введите одноразовый код владельца, полученный от разработчика: аккаунт {email} станет владельцем платформы DreamPOS.",
+  "@platformClaimIntro": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "platformClaimOnce": "Это делается один раз и не отменяется. Владелец назначает супер-администраторов и управляет всеми магазинами.",
+  "platformCode": "Одноразовый код владельца",
+  "platformCodeHelp": "Можно вставить код целиком: пробелы и переносы строк убираются, группы по 5 символов расставляются сами.",
+  "platformCodePaste": "Вставить",
+  "platformCodeTooShort": "Код слишком короткий.",
+  "platformClaimSubmit": "Стать владельцем",
+  "platformClaimConfirmTitle": "Стать владельцем платформы?",
+  "platformClaimConfirmMessage": "Аккаунт {email} станет единственным владельцем платформы DreamPOS. Отменить это нельзя, код больше не сработает.",
+  "@platformClaimConfirmMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "platformClaimDone": "Вы — владелец платформы DreamPOS.",
+  "platformTabOverview": "Обзор",
+  "platformTabStores": "Магазины",
+  "platformTabUsers": "Пользователи",
+  "platformTabAdmins": "Администраторы",
+  "platformSignedInAsOwner": "Вы вошли как владелец платформы: {email}.",
+  "@platformSignedInAsOwner": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSignedInAsAdmin": "Вы вошли как супер-администратор: {email}.",
+  "@platformSignedInAsAdmin": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "platformStatStores": "Магазины",
+  "platformStatBlockedStores": "Заблокированные магазины",
+  "platformStatProfiles": "Облачные аккаунты",
+  "platformStatBlockedProfiles": "Заблокированные аккаунты",
+  "platformStatAdmins": "Активные супер-администраторы",
+  "platformOverviewHint": "Аккаунт попадает в «Пользователи» после первого входа с кассы или в консоль.",
+  "platformStoresSearch": "Поиск по названию или ID",
+  "platformOnlyBlocked": "Только заблокированные",
+  "platformCreateStore": "Создать магазин для клиента",
+  "platformStoresEmpty": "Магазинов пока нет",
+  "platformStoresEmptyHint": "Магазин появляется, когда касса создаёт его в облаке, или когда вы создаёте его для клиента.",
+  "platformSearchLoadedOnly": "Поиск по загруженным магазинам ({count}). Загрузите ещё, чтобы искать дальше.",
+  "@platformSearchLoadedOnly": {
+    "description": "count = number of stores loaded so far (string).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "platformLoadMore": "Загрузить ещё",
+  "platformStoreNoName": "Без названия",
+  "platformStoreFacts": "Касс: {devices} · Изменений: {changes} · Создан: {date}",
+  "@platformStoreFacts": {
+    "description": "Store list line: registers, changes, creation date (already formatted).",
+    "placeholders": {
+      "devices": {
+        "type": "String"
+      },
+      "changes": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "platformStore": "Магазин",
+  "platformStoreId": "ID магазина",
+  "platformStoreOwner": "Владелец",
+  "platformCreatedAt": "Создан",
+  "platformLastActivity": "Последняя активность",
+  "platformDevicesCount": "Касс зарегистрировано",
+  "platformChangesCount": "Изменений в журнале",
+  "platformPlan": "Тариф",
+  "platformNotes": "Заметки",
+  "platformEditPlan": "Изменить тариф",
+  "platformEditNotes": "Изменить заметки",
+  "platformPlanTitle": "Тариф магазина",
+  "platformNotesTitle": "Заметки о магазине",
+  "platformSaved": "Сохранено",
+  "platformBlock": "Заблокировать",
+  "platformUnblock": "Разблокировать",
+  "platformBlocked": "Заблокирован",
+  "platformStoreIsBlocked": "Магазин заблокирован: его кассы не синхронизируются и не могут подключаться.",
+  "platformLastUnblock": "Разблокирован: {date}",
+  "@platformLastUnblock": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "platformReasonValue": "Причина: {reason}",
+  "@platformReasonValue": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "platformBlockedAt": "Когда: {date}",
+  "@platformBlockedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "platformBlockStoreTitle": "Заблокировать магазин?",
+  "platformBlockStoreMessage": "Кассы магазина «{name}» перестанут синхронизироваться и не смогут подключаться к облаку. Работа на кассах продолжится без облака. Данные не удаляются.",
+  "@platformBlockStoreMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "platformUnblockStoreTitle": "Разблокировать магазин?",
+  "platformUnblockStoreMessage": "Кассы магазина «{name}» снова смогут синхронизироваться.",
+  "@platformUnblockStoreMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "platformStoreBlockedToast": "Магазин «{name}» заблокирован",
+  "@platformStoreBlockedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "platformStoreUnblockedToast": "Магазин «{name}» разблокирован",
+  "@platformStoreUnblockedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "platformReason": "Причина *",
+  "platformReasonHelp": "Сохраняется в облаке и видна администраторам платформы.",
+  "platformMembers": "Участники",
+  "platformMembersHint": "Облачные аккаунты с доступом к магазину",
+  "platformMembersEmpty": "Участников нет.",
+  "platformMemberOwner": "Владелец",
+  "platformMemberAdmin": "Администратор",
+  "platformMemberRole": "Роль в облаке",
+  "platformMemberAddedAt": "Добавлен: {date}",
+  "@platformMemberAddedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "platformMemberRemovedInfo": "Убран: {date} · Причина: {reason}",
+  "@platformMemberRemovedInfo": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "platformMemberRemovedBadge": "Убран",
+  "platformAccountBlockedBadge": "Аккаунт заблокирован",
+  "platformAddMember": "Добавить участника",
+  "platformAddMemberTitle": "Добавить участника",
+  "platformAddMemberHint": "Аккаунт с этим e-mail должен хотя бы раз войти в DreamPOS (с кассы или в консоль).",
+  "platformMemberAdded": "{email} добавлен в магазин",
+  "@platformMemberAdded": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "platformRemoveMember": "Убрать",
+  "platformRemoveMemberTitle": "Убрать участника?",
+  "platformRemoveMemberMessage": "{email} потеряет доступ к магазину «{store}». Запись участника сохранится с отметкой «Убран», его можно вернуть.",
+  "@platformRemoveMemberMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      },
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "platformMemberRemoved": "{email} убран из магазина",
+  "@platformMemberRemoved": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "platformRestoreMember": "Вернуть",
+  "platformRestoreMemberTitle": "Вернуть участника?",
+  "platformRestoreMemberMessage": "{email} снова получит доступ к магазину.",
+  "@platformRestoreMemberMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "platformDevices": "Кассы",
+  "platformDevicesEmpty": "Касс ещё нет.",
+  "platformDeviceNoName": "Касса",
+  "platformDeviceLastSeen": "Последняя синхронизация: {date}",
+  "@platformDeviceLastSeen": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "platformDeviceRegistered": "Зарегистрирована: {date}",
+  "@platformDeviceRegistered": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "platformCreateStoreTitle": "Магазин для клиента",
+  "platformCreateStoreHint": "Клиент станет владельцем магазина и увидит его в списке при подключении кассы («Подключить к существующему»). Аккаунт клиента должен хотя бы раз войти в DreamPOS.",
+  "platformClientEmail": "E-mail клиента *",
+  "platformStoreName": "Название магазина *",
+  "platformEnvironment": "Тип магазина",
+  "platformStoreCreated": "Магазин «{name}» создан",
+  "@platformStoreCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "platformUsersSearch": "Поиск по началу e-mail",
+  "platformUsersEmpty": "Аккаунтов пока нет",
+  "platformUsersEmptyHint": "Аккаунт появляется здесь после первого входа с кассы или в консоль.",
+  "platformLastSeen": "Последний вход: {date}",
+  "@platformLastSeen": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "platformAccount": "Облачный аккаунт",
+  "platformEmail": "E-mail",
+  "platformDisplayName": "Имя",
+  "platformRegisteredAt": "Зарегистрирован",
+  "platformLastSeenLabel": "Последний вход",
+  "platformUserIsBlocked": "Аккаунт заблокирован: его кассы не синхронизируются, он не может создавать магазины.",
+  "platformSelfHint": "Это ваш аккаунт: его нельзя заблокировать.",
+  "platformBlockUserTitle": "Заблокировать аккаунт?",
+  "platformBlockUserMessage": "Кассы, вошедшие под {email}, перестанут синхронизироваться, аккаунт не сможет создавать магазины. Работа на кассах продолжится без облака. Данные не удаляются.",
+  "@platformBlockUserMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "platformUnblockUserTitle": "Разблокировать аккаунт?",
+  "platformUnblockUserMessage": "Кассы, вошедшие под {email}, снова смогут синхронизироваться.",
+  "@platformUnblockUserMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "platformUserBlockedToast": "Аккаунт {email} заблокирован",
+  "@platformUserBlockedToast": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "platformUserUnblockedToast": "Аккаунт {email} разблокирован",
+  "@platformUserUnblockedToast": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "platformUserStores": "Магазины аккаунта",
+  "platformUserStoresEmpty": "Аккаунт не участник ни одного магазина.",
+  "platformAdminsIntro": "Супер-администраторы видят и управляют всеми магазинами и аккаунтами, но не другими администраторами. Назначать и отключать их может только владелец платформы.",
+  "platformAppoint": "Назначить супер-администратора",
+  "platformAppointTitle": "Новый супер-администратор",
+  "platformAppointHint": "Аккаунт с этим e-mail должен хотя бы раз войти в DreamPOS (например, в эту консоль) и подтвердить свой e-mail. Отключённый администратор включается снова.",
+  "platformAdminName": "Имя (необязательно)",
+  "platformAppointSubmit": "Назначить",
+  "platformAdminAppointed": "{email} — супер-администратор",
+  "@platformAdminAppointed": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "platformRoleOwnerYou": "Владелец платформы (вы)",
+  "platformAdminsEmpty": "Супер-администраторов пока нет",
+  "platformAdminsEmptyHint": "Назначьте сотрудника, который будет помогать управлять магазинами.",
+  "platformAdminActive": "Активен",
+  "platformAdminInactive": "Отключён",
+  "platformAppointedAt": "Назначен: {date}",
+  "@platformAppointedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "platformAdminDeactivate": "Отключить",
+  "platformAdminReactivate": "Включить",
+  "platformAdminDeactivateTitle": "Отключить супер-администратора?",
+  "platformAdminDeactivateMessage": "{email} сразу потеряет доступ к консоли платформы. Запись сохранится, доступ можно включить снова.",
+  "@platformAdminDeactivateMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "platformAdminReactivateTitle": "Включить супер-администратора?",
+  "platformAdminReactivateMessage": "{email} снова получит доступ к консоли платформы.",
+  "@platformAdminReactivateMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "platformAdminDeactivated": "{email} отключён",
+  "@platformAdminDeactivated": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "platformAdminReactivated": "{email} снова активен",
+  "@platformAdminReactivated": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "platformTitleShort": "Платформа",
+  "platformAdminDeactivatedAt": "Отключён: {date}",
+  "@platformAdminDeactivatedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "platformVerifyHint": "E-mail {email} не подтверждён. Супер-администратором можно назначить только аккаунт с подтверждённым e-mail. Отправьте себе письмо, откройте ссылку из него и нажмите «Проверить снова».",
+  "@platformVerifyHint": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "platformVerifySend": "Отправить письмо для подтверждения",
+  "platformVerifySent": "Письмо отправлено на {email}",
+  "@platformVerifySent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "platformEmailUnverified": "E-mail не подтверждён",
+  "platformEmailVerified": "Подтверждён",
+  "platformEmailStatus": "Подтверждение e-mail",
+  "platformUnverifiedMessage": "Аккаунт {email} (UID: {uid}) не подтвердил свой e-mail: этот адрес мог зарегистрировать кто угодно. Продолжайте, только если уверены, что это аккаунт вашего клиента.",
+  "@platformUnverifiedMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      },
+      "uid": {
+        "type": "String"
+      }
+    }
+  },
+  "platformUnverifiedOk": "Всё равно продолжить",
+  "platformMemberRoleChanged": "Роль {email} в магазине изменена",
+  "@platformMemberRoleChanged": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "platformMemberAlready": "{email} уже участник магазина с этой ролью",
+  "@platformMemberAlready": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "posNotFound": "Не найдено: {code}",
   "@posNotFound": {
     "placeholders": {
@@ -8658,6 +9123,17 @@
   "syncErrPasswordPolicy": "Пароль не подходит под требования к паролям вашего проекта Firebase (Authentication › Settings › Password policy): например, нужны заглавные буквы, цифры или символы. Придумайте пароль, который им соответствует.",
   "syncSignUpDisableHint": "Аккаунт владельца создан. Теперь закройте самостоятельную регистрацию в консоли Firebase: Authentication › Settings › User actions — снимите «Enable create (sign-up)». Иначе любой, кто знает Web API key, сможет заводить аккаунты.",
   "syncSignInWithThisEmail": "Войти с этим email",
+  "syncErrStoreBlocked": "Магазин заблокирован администратором платформы. Синхронизация остановлена, работа на этой кассе продолжается без облака. Обратитесь в поддержку DreamPOS.",
+  "syncErrAccountBlocked": "Аккаунт заблокирован администратором платформы. Синхронизация остановлена, работа на этой кассе продолжается без облака. Обратитесь в поддержку DreamPOS.",
+  "syncErrPlatformCodeInvalid": "Неверный код владельца платформы.",
+  "syncErrPlatformClaimed": "У платформы уже есть владелец.",
+  "syncErrNotPlatformAdmin": "Нет доступа: этот аккаунт не администратор платформы.",
+  "syncErrProfileNotFound": "Аккаунт с этим email не найден. Пользователь должен хотя бы раз войти в облако DreamPOS этим email.",
+  "syncErrPlatformSelf": "Это действие нельзя применить к своему аккаунту.",
+  "syncErrPlatformAdminProtected": "Администратора платформы нельзя заблокировать.",
+  "syncErrProfileUnverified": "Этот аккаунт не подтвердил свой email. Пусть владелец аккаунта войдёт в «Платформа DreamPOS», отправит себе письмо для подтверждения и откроет ссылку из него.",
+  "syncErrProfileAmbiguous": "Этот email записан у нескольких облачных аккаунтов, выбрать один нельзя. Пусть владелец нужного аккаунта ещё раз войдёт в DreamPOS (данные обновятся), затем повторите.",
+  "syncErrProfileBlocked": "Аккаунт заблокирован. Сначала разблокируйте его в разделе «Пользователи».",
   "warrantyTitle": "Гарантия",
   "warrantySubtitle": "Гарантийные и сервисные заявки",
   "warrantyStatusReceived": "Принят",
