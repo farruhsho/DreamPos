@@ -5167,7 +5167,7 @@ ref→installment_payments NN; `plan_id` fk NN; `schedule_id` fk→installment_s
 | `code` | TEXT `^[A-Z]{3}$` | NN | — | ISO 4217 |
 | `numeric_code` | TEXT | — | — | `860` (UZS) и т. п. |
 | `name` | TEXT | NN | — | |
-| `symbol` | TEXT | NN | — | `сум`, `$`, `тг` (D‑016: ₸ нет в Roboto) |
+| `symbol` | TEXT | NN | — | `сум`, `$`, `тг`; шрифты интерфейса — Onest + IBM Plex Mono (решение владельца РВ‑15, новая запись D‑027 вместо D‑016); знак валюты КЗ «₸» или «тенге» — **[РЕШЕНИЕ ВЛАДЕЛЬЦА]** РВ‑29, до решения — `тг` |
 | `decimals` | INTEGER 0..3 | NN | — | Минорные разряды (пресеты `CurrencyConfig`: UZS 0, KZT 0, KGS 2, TJS 2, RUB 2, USD 2) |
 | `symbol_before` | bool | NN | 0 | |
 | `is_base` | bool | NN | 0 | Базовая валюта организации |
@@ -8124,8 +8124,10 @@ DREAM DEV; размеры строк и объёмы §7.6 на реальных
 
 ### Приложение Б. Сведение запросов других документов (самоконтроль р.1, XDOC‑17)
 
-Логические документы (BUSINESS_LOGIC ≈110, USER_FLOWS 29, SUBSCRIPTION_LOGIC 26, INVENTORY_LOGIC 18, FINANCIAL_LOGIC
-12, POS_WORKFLOWS 9 блоков «⚠ Нет в схеме») опираются на сущности, которых не было в схеме. Ниже — решение по каждому
+Логические документы (в первой редакции: BUSINESS_LOGIC ≈110, USER_FLOWS 29, SUBSCRIPTION_LOGIC 26, INVENTORY_LOGIC
+18, FINANCIAL_LOGIC 12, POS_WORKFLOWS 9 блоков «⚠ Нет в схеме»; на 2026‑11‑29 по поиску строк — BUSINESS_LOGIC 65,
+COMPLETE_MODULE_MAP 20, SUBSCRIPTION_LOGIC 13, USER_FLOWS 12, POS_WORKFLOWS 6, FINANCIAL_LOGIC 4, INVENTORY_LOGIC 1, вместе
+с легендами, сводками и блоками «закрыто») опираются на сущности, которых не было в схеме. Ниже — решение по каждому
 запросу с денежными или складскими эффектами и по дублям имён. **Правило:** сущность, не принятая здесь или в
 основных разделах, в логических документах помечается как **ненормативная** («⚠ Нет в схеме — ненормативно до внесения
 в DATABASE_SCHEMA»); принятые сущности считаются частью схемы v8 со статусом [НОВОЕ], полный состав колонок
@@ -8233,5 +8235,39 @@ DREAM DEV; размеры строк и объёмы §7.6 на реальных
 | `document_steps` id `UUIDv5('step:…')` (прежняя редакция Б.1) ↔ `naturalId('doc_step', …)` (BUSINESS_LOGIC, INVENTORY) | `naturalId('doc_step', doc_type, doc_id, step_id)` | Б.1 |
 | `must_change_after` (USER_FLOWS) ↔ `must_change` (BUSINESS_LOGIC) | `must_change` | §3.2.5 |
 
-Остальные блоки «⚠ Нет в схеме» без денежных и складских эффектов (≈ 150) разбираются при сборке в том же формате
-(документ/место → запрос → принято/отклонено); до этого они ненормативны.
+**Б.3. Проверка оставшихся блоков (этап Э1, XDOC‑17)**
+
+Обход 2026‑11‑29 всех оставшихся блоков «⚠ Нет в схеме» в BUSINESS_LOGIC, COMPLETE_MODULE_MAP, SUBSCRIPTION_LOGIC,
+USER_FLOWS, POS_WORKFLOWS, FINANCIAL_LOGIC и INVENTORY_LOGIC. **Итог:** ни один оставшийся блок не вводит новую
+P0‑таблицу проведения (документ или журнал с эффектами `stock`, `money`, `customer`, `supplier`, `employee`, `gl`): все
+такие таблицы приняты в основных разделах или в Б.1. Оставшиеся запросы с денежным или складским смыслом — колонки,
+значения перечислений и строки правил GL у таблиц, которые в схеме уже есть; они перечислены в таблице ниже и до
+внесения **ненормативны** (логика пишет эффекты только видами и колонками схемы). Остальные блоки (≈ 150: новые
+таблицы без эффектов проведения — `document_attachments`, `document_comments`, `business_profiles`, `pos_layouts`,
+`pos_layout_keys`, `pos_cart_drafts`, `print_jobs`, `hardware_devices`, `hardware_jobs`, `integration_connections`,
+`integration_logs`, `telegram_links`, `outbound_queue`/`outbound_local`, `saved_reports`, `ai_recommendations`,
+`agg_customer_rfm`, `collection_actions`, `supplier_prices`, `privacy_requests`, `customer_consents`,
+`customer_credit_terms`, `bank_statement_lines`, `doc_index`, `aggregates`, `onboarding_progress`; колонки, настройки,
+поля облачных и платформенных документов) **ненормативны** до внесения при сборке своего этапа в формате Б.1
+(документ/место → запрос → принято/отклонено). Блоки, помеченные в логических документах «закрыто» или «Принято», —
+справочные и решены строками Б.1.
+
+| Документ / место | Запрос | Статус |
+|---|---|---|
+| BUSINESS_LOGIC OP‑M07‑14 | `supplier_payments.kind` (`payment`,`refund`), вид `supplier_ledger` `refund_received` (поступление денег от поставщика) | ненормативно; колонка и вид существующих §3.5.9 / §3.5.8 — вносятся при сборке этапа поставщиков |
+| BUSINESS_LOGIC OP‑M07‑15 | `supplier_adjustments.kind` (`adjustment`,`opening`) | ненормативно; колонка существующей §3.5.10 |
+| BUSINESS_LOGIC ОП‑M08‑11 (ПР‑БЛ3‑19) | `customer_ledger.customer_order_id`, вид `advance_release`, кэш `customers.advance_reserved` | ненормативно; колонка и вид существующего журнала §5.3.4 |
+| BUSINESS_LOGIC ПР‑БЛ3‑46 (M09, ОП‑M23‑04) | строка `warranty` в `returns.cost_total` с движением на склад брака; правило GL возврата единицы‑замены (Дт 1210 / Кт 5100 / Кт 6460) | правило для строки `warranty` уже есть (§5.6.5, «Возврат: товар по гарантии»); остальное ненормативно |
+| BUSINESS_LOGIC ПР‑БЛ3‑39 | `allow_negative` у `acquiring_clearing` и `e_wallet`, инвариант баланса | ненормативно до правки §5.5.3 (сейчас — только `bank`); перечень «принято» FINANCIAL_LOGIC §15.2 по этому пункту схемой не подтверждён |
+| BUSINESS_LOGIC M24.5 (ПР‑БЛ3‑28); POS_WORKFLOWS W24 | `fee_amount` в `customer_order_payments`, `customer_payments`, `installment_payments`; виды `money_movements` `order.fee`, `customer.fee`, `installment.fee` (+ `void.*`) | ненормативно; `gift_sale.fee` и `refund.fee` приняты (Б.1) |
+| BUSINESS_LOGIC ОП‑M24‑05 | вид `customer_ledger` `advance_forfeit` и правило Дт 2120 Кт 7190 | **[РЕШЕНИЕ ВЛАДЕЛЬЦА / юрист]** по BUSINESS_LOGIC; до решения не вводится |
+| BUSINESS_LOGIC OP‑M12‑10 | вид `installment_allocations.kind` `markup_cancel` (+ `void.markup_cancel`) | ненормативно; значение существующей §5.4.5; вид журнала клиента `inst_markup_cancel` уже есть (§5.3.4) |
+| BUSINESS_LOGIC OP‑M12‑18 | `installment_plans.sale_id` NULL при `rule_check_json.opening = true` | ненормативно; колонка существующей §5.4.2 |
+| BUSINESS_LOGIC M13.8; USER_FLOWS ПР‑UF‑15а | комиссия, удержанная при зачислении перевода (`cash_transfers.fee_received_amount` или комиссия только в GL) | деньги и GL покрыты принятыми `cash_transfers.amount_received` и правилом `transfer.recv_diff` (Б.1, FIN 3.5.20); колонка `fee_received_amount` не вводится; перенос суммы в статью ДДС `bank_fees` — ненормативно (отчёт §5.5.13) |
+| BUSINESS_LOGIC OP‑M13‑08 | строка §5.6.5 «Расход с датой начисления в другом месяце, чем оплата» (1190/2190) | ненормативно; строка правила существующей версии §5.6.5 |
+| BUSINESS_LOGIC OP‑M15‑03 | возмещаемый НДС доп. расходов после прихода | **закрыто:** `input_vat_mode`, `gross_base`, `vat_base` (§3.4.13) |
+| BUSINESS_LOGIC M16.5 (ПР‑BL5‑22) | `payroll_runs.inputs_hash` | ненормативно; колонка существующей §5.7.4 (проверка «Расчёт устарел») |
+| BUSINESS_LOGIC ПР‑BL0‑07 | снимок валютной цены строки `sale_items.list_price_*` | ненормативно; без эффектов проведения |
+| FINANCIAL_LOGIC §4.6 | `fx_revaluation_lines.supplier_id` (ровно одно из `account_id` / `supplier_id`) | ненормативно; до внесения валютный долг поставщика переоценивается только при оплате (FINANCIAL_LOGIC §4.6) |
+| FINANCIAL_LOGIC §10.1 | `budgets`, `budget_lines` | **[РЕШЕНИЕ ВЛАДЕЛЬЦА]** FIN §10.1 (Б.1) |
+| SUBSCRIPTION_LOGIC §3–§6 | поля `billing_invoices` (`amount_paid`, `kind`, `reason`), `billing_payments.kind`, позиций и версий плана | ненормативно; платформенные документы §6.4 (не учёт арендатора) — вносятся при сборке этапа биллинга |

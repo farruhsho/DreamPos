@@ -13,6 +13,7 @@ import re
 import sys
 from pathlib import Path
 
+sys.stdout.reconfigure(encoding='utf-8')  # Windows console (cp1251) cannot print «←»
 SP = Path(sys.argv[1])
 MAN = Path(sys.argv[2])
 NOW = sys.argv[3]
@@ -315,7 +316,7 @@ while i < len(src_lines):
         none_ids.append(sid)
 
 if WRITE_INV:
-    INV.write_text('\n'.join(lines_out), encoding='utf-8')
+    INV.write_text('\n'.join(lines_out), encoding='utf-8', newline='\n')  # keep the inventory LF on Windows
 
 manifest_ids = set(drawn) | set(covered)
 unknown_ids = sorted(i for i in manifest_ids if i not in set(inv_ids))

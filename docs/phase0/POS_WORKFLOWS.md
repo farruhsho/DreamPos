@@ -36,7 +36,7 @@ M06, M10, M11, M12, M13, M21, M22, M24, M25.
 | **[УТОЧНИТЬ]** | факт требует проверки (провайдер, закон, оборудование) |
 | **[РЕШЕНИЕ ВЛАДЕЛЬЦА]** | нельзя выдавать за принятое: деньги, юридические вопросы, внешние платежи, SMS, фискализация |
 | **ПР‑POS‑nn** | предлагаемое решение этого документа (сводка — §0.2) |
-| **⚠ Нет в схеме** | таблица/колонка нужна процессу, но отсутствует в DATABASE_SCHEMA — дано предлагаемое определение |
+| **⚠ Нет в схеме** | таблица/колонка нужна процессу, но отсутствует в DATABASE_SCHEMA — дано предлагаемое определение; **ненормативно до внесения в DATABASE_SCHEMA** (правило DATABASE_SCHEMA Прил. Б; самоконтроль XDOC‑17: ни один такой блок этого документа не описывает таблицу проведений P0 — сводка в §П.А) |
 | **⚠ Вопрос к канону / к схеме** | несогласие с каноном или фундаментом |
 
 Обозначения в примерах (используются во всём документе): организация «Dream Market», базовая валюта **UZS** (сум,
@@ -199,7 +199,7 @@ GL на кассе не строится (`device_settings.gl_enabled = 0`, DATA
 | `shift_handovers` (W35) | `money_movements` | `shift.handover_diff` | 1 | `effectKey('shift_handovers', H1, 'shift.handover_diff', 1)` |
 | `shift_shortage_assignments` (W34, W35; `id = UUIDv5('shift_shortage:{shift_id}:{source}:{source_line_no}:{seq}')`) | `employee_ledger` | `shortage`; сторно — `void.shortage` | 1 | `effectKey('shift_shortage_assignments', A1, 'shortage', 1)` |
 | `cash_movements` | `money_movements` | `cash.pay_in`, `cash.pay_out`, `cash.expense`, `cash.collection` | 1 (касса, `account_id`, несёт `shift_id`), 2 (встречный счёт `counter_account_id`) — FINANCIAL_LOGIC ПР‑ФЛ‑02 | `effectKey('cash_movements', CM5, 'cash.pay_out', 1)` |
-| `customer_order_payments` | `money_movements`, `customer_ledger`, `gift_card_ledger` | `order.prepay`, `order.fee` (⚠ новый вид, W24), `order.refund`, `advance_in`, `advance_refund`; сертификатом — `redeem` / `refund` | 0 | `effectKey('customer_order_payments', OP1, 'order.fee', 0)` |
+| `customer_order_payments` | `money_movements`, `customer_ledger`, `gift_card_ledger` | `order.prepay`, `order.fee` (⚠ новый вид, ненормативно до внесения в схему, §П.А, W24), `order.refund`, `advance_in`, `advance_refund`; сертификатом — `redeem` / `refund` | 0 | `effectKey('customer_order_payments', OP1, 'order.fee', 0)` |
 | `gift_card_sales` (W41) | `gift_card_ledger`, `money_movements` | `issue`; `gift_sale.pay`, `gift_sale.fee`; аннулирование — `void.issue`, `void.gift_sale.pay` (ключ включает `void_shift_id`, OP‑M11‑18) | `issue` — 0; деньги — `gift_card_sale_payments.line_no` | `effectKey('gift_card_sales', G1, 'issue', 0)`, `effectKey('gift_card_sales', G1, 'gift_sale.pay', 1)` |
 | — | `approval_consumptions` | — | `id = naturalId('approval', approval_request_id)` | — |
 | — | `fiscal_receipts` | — | `id = UUIDv5('fiscal:{doc_type}:{doc_id}:{operation}')` | `fiscal:sales:C1:sale` |
@@ -914,7 +914,7 @@ flowchart TD
 
 **Цель:** продажа без сканера (планшет, товар без штрихкода: развес, выпечка, кофе). **Актёр:** все с `pos.sell`.
 **Экраны:** SCR‑POS‑04, SCR‑SET‑46 (настройка). **Поток:** FL‑09. **Данные:** `pos_layouts`, `pos_layout_keys`
-(⚠ нет в схеме, §П.А; COMPLETE_MODULE_MAP M08 упоминает `pos_layouts`).
+(⚠ нет в схеме — ненормативно, §П.А; COMPLETE_MODULE_MAP M08 упоминает `pos_layouts`).
 
 **Правило выбора раскладки:** раскладка кассы (`scope = register`) → филиала → организации → автоматическая «Избранное»
 (`products.is_favorite` [ЕСТЬ]). Страницы (до 9) — вкладки внизу области товаров; на десктопе `Alt+←/→` листает страницы.
@@ -967,7 +967,9 @@ flowchart LR
 | 2 | ←→↑↓ или цифры 1–9 (значение оси по порядку) | касание ячейки | SCR‑POS‑05 | Выбор варианта; Enter |
 | 3 | Enter | «Добавить» | SCR‑POS‑01 | Строка: `variant_id`, `variant_name = «42 / Чёрный»` (снимок `product_variants.name_suffix`), цена варианта; далее проверки вида учёта (IMEI/партия/маркировка) |
 
-**Ошибки.** «Нет в наличии» (вариант с нулевым остатком при запрете минуса; кнопка «Заказать с другого склада» → W24);
+**Ошибки.** «Недостаточно товара «{name}»: в наличии {qty}» (`errInsufficientStock` — вариант без остатка при запрете
+минуса, проверка по **локальному** `qty_on_hand`, одно правило онлайн и офлайн, как W03): кнопка «Подтверждение
+менеджера» (`stock.negative.override`, П+Л; INVENTORY_LOGIC §2.5, USER_ROLES №60) и кнопка «Заказать с другого склада» → W24;
 «Выберите {attribute}» (не выбрано значение оси).
 
 **Строки БД.** Как W03; `sale_items.variant_id`, `variant_name`.
@@ -984,7 +986,7 @@ flowchart TD
   D --> E["Выбор ячейки"]
   E --> F{"Остаток есть или минус разрешён?"}
   F -->|"да"| G["Добавить строку с variant_id"]
-  F -->|"нет"| H["Нет в наличии: заказать с другого склада W24"]
+  F -->|"нет"| H["Недостаточно товара: подтверждение менеджера stock.negative.override или заказ с другого склада W24"]
   G --> I{"Вид учёта"}
   I -->|"serial"| W7["W07 IMEI"]
   I -->|"batch"| W8["W08 партия FEFO"]
@@ -2117,13 +2119,14 @@ sequenceDiagram
 | `customer_orders` | `id = O1`, `number` (счётчик `order`), `status = confirmed`, `kind = reservation`, `customer_id`, `contact_phone`, `warehouse_id = W1`, `register_id = R1`, `reserve_until = 2026‑12‑04 21:00`, `price_mode = fixed`, `subtotal = total = 7 800 000`, `min_prepayment = 2 340 000`, кэш `prepaid_total = 3 000 000` |
 | `customer_order_items` | `line_no = 1`, `variant_id`, `qty = 1`, `unit_price = total = 7 800 000`, `reserve = 1`, кэш `reserved_qty = 1`, `serial_unit_id` (если серийный — единица → `reserved`) |
 | `stock_reservations` | `id = effectKey('customer_orders', O1, 'reserve', 1)`, `warehouse_id = W1`, `variant_id`, `qty = 1`, `source_doc_type = 'customer_orders'`, `source_doc_id = O1`, `status = active`, `expires_at = reserve_until`; кэш `stock_balances.qty_reserved + 1` |
-| `customer_order_payments` | `id = OP1`, счётчик `order_pay`, `status = posted`, `kind = prepayment`, `method = card`, `account_id` клиринга, `amount = 3 000 000`, `reference` = RRN, `fee_amount = 30 000` (⚠ нет в схеме, ниже), `register_id = R1`, `shift_id = S12` |
+| `customer_order_payments` | `id = OP1`, счётчик `order_pay`, `status = posted`, `kind = prepayment`, `method = card`, `account_id` клиринга, `amount = 3 000 000`, `reference` = RRN, `fee_amount = 30 000` (⚠ нет в схеме — ненормативно, ниже), `register_id = R1`, `shift_id = S12` |
 | `money_movements` | `effectKey('customer_order_payments', OP1, 'order.prepay', 0)` +3 000 000, `cf_article = advances_received`; `effectKey('customer_order_payments', OP1, 'order.fee', 0)` −30 000 на том же счёте клиринга, `cf_article = acquiring_fees` |
 | `customer_ledger` | `effectKey('customer_order_payments', OP1, 'advance_in', 0)`, `account = advance`, +3 000 000 |
 | `fiscal_receipts` | `operation = advance` (чек аванса, R6 A1.2) [УТОЧНИТЬ у провайдера] |
 | `audit_log` | `order.create`, `order.prepayment` |
 
-> ⚠ Нет в схеме: `customer_order_payments.fee_amount` money NN 0 (комиссия эквайринга/кошелька, как
+> ⚠ Нет в схеме — ненормативно до внесения в DATABASE_SCHEMA (Прил. Б; P1 — SCR‑POS‑51/65, не таблица проведений P0;
+> до внесения предоплата проводится по схеме §5.1.11 без комиссии): `customer_order_payments.fee_amount` money NN 0 (комиссия эквайринга/кошелька, как
 > `sale_payments.fee_amount`, DATABASE_SCHEMA ч.2 §5.1.3) и вид движения денег `order.fee` (−, `doc_type =
 > customer_order_payments`, `cf_article = acquiring_fees`; зеркальный `void.order.fee`). Без них комиссия по карточной
 > предоплате теряется (в чеке выдачи аванс — `method = advance`, комиссии там нет). В COMPLETE_MODULE_MAP 6.31 эффекта
@@ -2200,13 +2203,18 @@ stateDiagram-v2
   partially_issued --> cancelled : отмена остатка
   confirmed --> expired : истёк срок резерва
   ready --> expired : истёк срок резерва
-  issued --> ready : аннулирование чека выдачи, нет в схеме
-  issued --> partially_issued : аннулирование одного из чеков выдачи, нет в схеме
-  partially_issued --> ready : аннулирование чека выдачи, нет в схеме
+  issued --> ready : аннулирование чека выдачи, ненормативно
+  issued --> partially_issued : аннулирование одного из чеков выдачи, ненормативно
+  partially_issued --> ready : аннулирование чека выдачи, ненормативно
   issued --> [*]
   cancelled --> [*]
   expired --> [*]
 ```
+
+Три обратных перехода (аннулирование чека выдачи в смене, W30) — **ненормативно до внесения в DATABASE_SCHEMA**: ранг
+статусов `customer_orders` в схеме (`statusRank`, ч.2) делает `issued` финальным и «липким», обратного перехода в нём
+нет (запрос к DATABASE_SCHEMA, DESIGN_REVIEW XDOC‑17). До внесения пересчёт статуса после такого аннулирования
+описан только W30 выше; реализовать его можно лишь после того, как схема примет обратный переход.
 
 #### W25. Печать чека, электронный чек, копия, фискализация
 
@@ -2244,7 +2252,7 @@ SCR‑POS‑61. **Поток:** FL‑09, FL‑25.
 **Копия.** Ctrl+P — последний чек этой кассы; любой чек — SCR‑POS‑61 «Копия чека». Печатается строка «КОПИЯ» и номер
 копии; аудит `pos.receipt_reprint` (info). Гарантийный талон — Ctrl+G на SCR‑POS‑30.
 
-**Строки БД.** `print_jobs` (⚠ §П.А, локальная очередь печати) — по заданию; `fiscal_receipts` — переходы `pending →
+**Строки БД.** `print_jobs` (⚠ §П.А, локальная очередь печати; ненормативно до внесения в схему) — по заданию; `fiscal_receipts` — переходы `pending →
 sending → fiscalized | failed` пишет только устройство кассы (ПР‑D2‑39), кэш `sales.fiscal_status`; `audit_log`
 `pos.receipt_reprint`; электронный чек — `outbound_messages`.
 
@@ -2976,9 +2984,11 @@ SCR‑POS‑42/43 и SCR‑POS‑54).
 `fiscal_z_status = 'pending'`; при появлении связи очередь чеков, затем фискальный Z уходят автоматически (чеки → Z,
 BUSINESS_LOGIC M25.8 п. 9); состояние «Фискальный Z смены №{n} ждёт связи» видно на SCR‑POS‑54 и SCR‑SYS‑08.
 **[РЕШЕНИЕ ВЛАДЕЛЬЦА] (DESIGN_REVIEW §5 №49, макеты планшета POS‑54, OFF‑3):** (а) смена закрывается без связи, Z
-провайдера ждёт в очереди — как здесь и в BUSINESS_LOGIC M25.8 п. 9; (б) на планшете смена без связи остаётся открытой
-до связи (вариант макета B‑6). **Рекомендация — (а)**: касса не должна зависеть от связи при закрытии смены (канон §4).
-До решения документ следует (а).
+провайдера ждёт в очереди — как здесь и в BUSINESS_LOGIC M25.8 п. 9 (вариант A); (б) на планшете смена без связи
+остаётся открытой до связи (вариант макета B‑6). **Рекомендация — (а)**: касса не должна зависеть от связи при закрытии
+смены (канон §4). До решения документ следует (а) — **рабочее значение по умолчанию** (DEVELOPMENT_ROADMAP §12 РВ‑40:
+«вариант A»; макет pos‑m POS‑54 нарисован по варианту A, сроки лицензии — модель 14 + 7 + 7 дней W37 / SUBSCRIPTION
+§6.1); решение владельца остаётся открытым.
 Постфактум‑запрос решается позже (на месте при следующем входе, удалённо или в бэк‑офисе).
 
 **Отмена.** Закрытая смена не открывается повторно; исправление — документами: ошибочное отнесение — сторно документа
@@ -3367,7 +3377,16 @@ flowchart TD
 
 ### П.А. Недостающее в схеме: предлагаемые определения
 
-> ⚠ Нет в схеме: `pos_cart_drafts` — живая корзина кассы (ПР‑POS‑09). Класс **локальная** (не синхронизируется, есть в
+> **Статус (самоконтроль XDOC‑17, этап Э1).** Все блоки «⚠ Нет в схеме» этого документа — **ненормативны до внесения
+> в DATABASE_SCHEMA** (правило Прил. Б); имена и классы ниже — предложение, источник имён — DATABASE_SCHEMA. Проверено:
+> ни один блок не описывает таблицу проведений P0 (условие «Готово, когда» Э1 DEVELOPMENT_ROADMAP §7):
+> `pos_cart_drafts` и `print_jobs` — локальные, без эффектов и синхронизации; `pos_layouts`/`pos_layout_keys` —
+> мастер‑данные без эффектов; `customer_order_payments.fee_amount` и вид `order.fee` — денежный эффект заказов клиентов
+> (M24, P1: SCR‑POS‑51, SCR‑POS‑65), запрос к DATABASE_SCHEMA Прил. Б.1 до этапа Э11; до внесения предоплата
+> проводится по §5.1.11 схемы без комиссии. Предложения по `parked_carts` и `shift_handovers` приняты схемой
+> (Прил. Б.1), блоки ниже это отражают.
+
+> ⚠ Нет в схеме — ненормативно до внесения в DATABASE_SCHEMA (локальная, не таблица проведений): `pos_cart_drafts` — живая корзина кассы (ПР‑POS‑09). Класс **локальная** (не синхронизируется, есть в
 > резервной копии), писатель — `CartRepository` по команде `CartController`.
 >
 > | Колонка | Тип | Null | Смысл |
@@ -3385,13 +3404,13 @@ flowchart TD
 > «липкие» финальные), `taken_by`/`taken_at`/`taken_device_id`, `expires_at` по `branch_settings.parked_cart_ttl_days`,
 > конфликт `parked_double_take`, аудит `pos.hold_delete`/`pos.hold_restore`/`pos.hold_take_other`. Колонки и значения —
 > **по схеме**: источник `source` = `cashier` (не `pos`), `consultant`, `cashier_switch`; кто отложил — `owner_user_id`.
-> ⚠ Остаются предложения этого документа к схеме: значение `source = recovery` (W40: корзина после сбоя питания,
-> отложенная кнопкой Esc) — до принятия такая корзина пишется с `source = cashier` и заметкой «Восстановлен после
-> сбоя»; `deleted_by` fk→users и `deleted_reason` TEXT (удаление с причиной — W26 шаг 5, W34 шаг 1); `number` INTEGER
-> (локальный счётчик `parked`, показ «К‑7» на кассе и в QR `dd:k:`, W26). Размер `cart_json` ≤ 64 КБ; состояние
+> **Закрыто** (DATABASE_SCHEMA Прил. Б.1, §5.1.8): прежние предложения этого документа приняты схемой — значение
+> `source = recovery` (W40: корзина после сбоя питания, отложенная кнопкой Esc); `deleted_by` и `deleted_reason`
+> (удаление с причиной — W26 шаг 5, W34 шаг 1); `number` INTEGER (счётчик `parked`, показ «К‑7» на кассе и в QR
+> `dd:k:`, W26). Размер `cart_json` ≤ 64 КБ; состояние
 > внешней оплаты не хранится (такие корзины не откладываются, ПР‑POS‑21).
 
-> ⚠ Нет в схеме: `pos_layouts`, `pos_layout_keys` — быстрые кнопки (ПР‑POS‑19; упомянуты в COMPLETE_MODULE_MAP M08).
+> ⚠ Нет в схеме — ненормативно до внесения в DATABASE_SCHEMA (мастер‑данные, не таблица проведений): `pos_layouts`, `pos_layout_keys` — быстрые кнопки (ПР‑POS‑19; упомянуты в COMPLETE_MODULE_MAP M08).
 > Раздел `org`, мастер‑данные, писатель `PosLayoutService` (SCR‑SET‑46, право `settings.pos.manage`).
 >
 > | Таблица | Колонки |
@@ -3402,11 +3421,11 @@ flowchart TD
 > `shift_handovers` — передача смены (ПР‑POS‑15) — **принято** схемой (DATABASE_SCHEMA Прил. Б.1: документ раздела
 > филиала, `[S][P][DH]`, счётчик `handover`, `shift_id`, `from_user_id`/`to_user_id`, `expected_cash`, `counted_cash`,
 > `difference`, `at`; эффект `money_movements` `shift.handover_diff` ± `difference`, `effectKey('shift_handovers', id,
-> 'shift.handover_diff', 1)`, включается в Σ ожидаемой наличности). ⚠ Остаётся предложение: `denominations_json` json и
-> `note` TEXT (пересчёт по купюрам при передаче, W35). Отнесение разницы на сдающего — `shift_shortage_assignments`
+> 'shift.handover_diff', 1)`, включается в Σ ожидаемой наличности). Колонки `denominations_json` json и
+> `note` TEXT (пересчёт по купюрам при передаче, W35) — тоже **приняты** (Прил. Б.1). Отнесение разницы на сдающего — `shift_shortage_assignments`
 > (`source = handover`).
 
-> ⚠ Нет в схеме: `print_jobs` — локальная очередь заданий печати и ящика (ПР‑POS‑17, ПР‑POS‑22): `id` TEXT PK
+> ⚠ Нет в схеме — ненормативно до внесения в DATABASE_SCHEMA (локальная, не таблица проведений): `print_jobs` — локальная очередь заданий печати и ящика (ПР‑POS‑17, ПР‑POS‑22): `id` TEXT PK
 > (`naturalId('print_job', doc_type, doc_id, kind, copy_no)` — повтор проведения не плодит заданий); `doc_type`, `doc_id`
 > TEXT; `kind` enum(`receipt`,`copy`,`x_report`,`z_report`,`return_slip`,`contract`,`schedule`,`cash_slip`,
 > `collection_act`,`gift_card`,`warranty`,`label`,`drawer_pulse`); `printer_profile` TEXT; `params_json` json;
@@ -3417,7 +3436,8 @@ flowchart TD
 > ⚠ BUSINESS_LOGIC (часть M21) предлагает с тем же назначением `hardware_jobs` (`print_receipt`, `drawer_open`, …) — при
 > сведении одна таблица; имя и владелец — за M21.
 
-> ⚠ Нет в схеме: `customer_order_payments.fee_amount` money NN 0 и вид `money_movements` `order.fee` (−,
+> ⚠ Нет в схеме — ненормативно до внесения в DATABASE_SCHEMA (P1, M24; не таблица проведений P0 — запрос к Прил. Б.1
+> до Э11): `customer_order_payments.fee_amount` money NN 0 и вид `money_movements` `order.fee` (−,
 > `cf_article = acquiring_fees`, зеркальный `void.order.fee`) — комиссия по карточной/QR‑предоплате (W24).
 
 > ⚠ Вопрос к схеме: переходы `customer_orders` `issued → ready`, `issued → partially_issued`, `partially_issued → ready`
@@ -3447,7 +3467,7 @@ flowchart TD
 `approval_discount_grant_ttl_sec` (1800 — USER_ROLES §6.7, §1.5).
 
 **Новые коды и форматы:** аудит `pos.qr_manual_confirm` (warning), `pos.cart_recovered` (info), `pos.payment_unposted`
-(warning); вид движения денег `order.fee` (`shift.handover_diff` уже принят схемой); вид эффекта `void.reserve`
+(warning); вид движения денег `order.fee` (ненормативно до внесения в схему, §П.А; `shift.handover_diff` уже принят схемой); вид эффекта `void.reserve`
 (`stock_reservations`). Новых видов конфликтов документ **не вводит** — только реестр DATABASE_SCHEMA ч.2 §5.10.7
 (`parked_double_take` уже там; прежние предложения `doc_id_collision` → `double_post_revisions`/`effect_mismatch`,
 `gift_code_collision` → `unique_gift_code`). Коды ошибок
@@ -3534,7 +3554,7 @@ base64url JSON строк «вариант, количество», до 30 ст
 | 23 | `parked_cart_ttl_days` — настройка устройства (схема §5.0.10), а отложенные чеки синхронизируются в филиале | **закрыто**: в схеме `branch_settings.parked_cart_ttl_days` (§5.0.10, §5.1.8) |
 | 24 | Раздел `pos_layouts`: COMPLETE_MODULE_MAP §3.1 — `org/branch`; этот документ (§П.А) — `org` | `org` (мастер‑данные малы, раскладки филиала и кассы — строки со `scope`); при сведении выбрать одно |
 | 25 | Возврат по партиям: COMPLETE_MODULE_MAP 6.5 — пропорциональное отрицание движений продажи (дробные количества штучного товара) | целыми единицами: известная партия, иначе обратный порядок списания (W08); пропорция — только для компонентов комплекта |
-| 26 | Комиссия по предоплате: COMPLETE_MODULE_MAP 6.31 и схема §5.1.11 без комиссии | `fee_amount` + `order.fee` (W24, §П.А) |
+| 26 | Комиссия по предоплате: COMPLETE_MODULE_MAP 6.31 и схема §5.1.11 без комиссии | `fee_amount` + `order.fee` (W24, §П.А); ненормативно до внесения в DATABASE_SCHEMA Прил. Б.1 (P1, до Э11) — до того предоплата без комиссии |
 | 27 | Отпечаток гранта: USER_ROLES §6.2 п. 6 включал «запрошенное значение», но сравнивал «≤» | **закрыто**: USER_ROLES §6.2 п. 6 — отпечаток без значения; процентный грант — доля ≤ `requested_pct` **и** сумма ≤ `requested_value` (§1.5, W13) |
 | 28 | Корзины консультантов: USER_ROLES №78 требует `pos.hold.manage_others` (у КС нет) | взятие для оплаты корзины `source = consultant` — `pos.sell` + `pos.hold` (W26, ⚠ вопрос к USER_ROLES) |
 | 29 | Возврат переплаты аванса при выдаче (не отмена заказа) — права нет | `orders.prepayment.accept` + лимит `orders.cancel.max_prepayment_refund` (W24); предложение — отдельный лимит в USER_ROLES |

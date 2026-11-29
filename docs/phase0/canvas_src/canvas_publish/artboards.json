@@ -332,7 +332,7 @@
    "SCR-ADM-05"
   ],
   "w": 1440,
-  "h": 1330,
+  "h": 1420,
   "kind": "page",
   "interactive": false,
   "inManifest": true,
@@ -483,7 +483,7 @@
    "SCR-ADM-08"
   ],
   "w": 1440,
-  "h": 950,
+  "h": 1080,
   "kind": "page",
   "interactive": false,
   "inManifest": true,
@@ -583,7 +583,7 @@
   ]
  },
  "adm/ADM-12-org-actions-error.dc.html": {
-  "title": "Действия над организацией — ошибка",
+  "title": "Блокировка организации — ошибка: подтверждение входа устарело",
   "folder": "adm",
   "screenIds": [
    "SCR-ADM-12"
@@ -598,7 +598,7 @@
   ]
  },
  "adm/ADM-12-org-actions-success.dc.html": {
-  "title": "Действия над организацией — выполнено",
+  "title": "Блокировка организации — выполнено",
   "folder": "adm",
   "screenIds": [
    "SCR-ADM-12"
@@ -613,13 +613,13 @@
   ]
  },
  "adm/ADM-12-org-actions.dc.html": {
-  "title": "Действия над организацией — приостановка",
+  "title": "Действия над организацией — блокировка",
   "folder": "adm",
   "screenIds": [
    "SCR-ADM-12"
   ],
   "w": 1440,
-  "h": 900,
+  "h": 960,
   "kind": "page",
   "interactive": false,
   "inManifest": true,
@@ -1003,7 +1003,7 @@
   ]
  },
  "adm/ADM-B-25-ticket-access-request.dc.html": {
-  "title": "Обращение — запрос доступа у владельца (разделы синхронизации)",
+  "title": "Обращение — запрос доступа у владельца (оборудование и синхронизация)",
   "folder": "adm",
   "screenIds": [
    "SCR-ADM-25"
@@ -1018,13 +1018,13 @@
   ]
  },
  "adm/ADM-B-25-ticket.dc.html": {
-  "title": "Обращение № 2417: переписка, диагностика, выданный доступ",
+  "title": "Обращение SUP‑2026‑0418: переписка, диагностика, выданный доступ",
   "folder": "adm",
   "screenIds": [
    "SCR-ADM-25"
   ],
   "w": 1440,
-  "h": 1020,
+  "h": 1080,
   "kind": "page",
   "interactive": false,
   "inManifest": true,
@@ -1509,7 +1509,7 @@
    "SCR-ANL-03"
   ],
   "w": 1440,
-  "h": 1340,
+  "h": 1400,
   "kind": "page",
   "interactive": false,
   "inManifest": true,
@@ -2020,7 +2020,7 @@
    "SCR-AUTH-09"
   ],
   "w": 1440,
-  "h": 900,
+  "h": 1000,
   "kind": "page",
   "interactive": false,
   "inManifest": true,
@@ -2035,7 +2035,7 @@
    "SCR-AUTH-09"
   ],
   "w": 1440,
-  "h": 900,
+  "h": 1000,
   "kind": "page",
   "interactive": false,
   "inManifest": true,
@@ -2044,14 +2044,14 @@
   ]
  },
  "auth/AUTH-09-register-limit.dc.html": {
-  "title": "AUTH-09 · Лимит касс тарифа (SYS-25)",
+  "title": "AUTH-09 · Лимит касс тарифа: 6 из 6, общий пул (SYS-25)",
   "folder": "auth",
   "screenIds": [
    "SCR-AUTH-09",
    "SCR-SYS-25"
   ],
   "w": 1440,
-  "h": 920,
+  "h": 1000,
   "kind": "page",
   "interactive": false,
   "inManifest": true,
@@ -2090,7 +2090,7 @@
   ]
  },
  "auth/AUTH-10-pairing-paused.dc.html": {
-  "title": "AUTH-10 · Код привязки: пауза после 5 ошибок",
+  "title": "AUTH-10 · Код привязки: пауза после 5 ошибок (режим C, после Blaze)",
   "folder": "auth",
   "screenIds": [
    "SCR-AUTH-10"
@@ -3460,7 +3460,7 @@
   ]
  },
  "cat/SET-37-import-mapping.dc.html": {
-  "title": "Импорт — 3. Сопоставление колонок",
+  "title": "Импорт товаров из каталога — 2. Колонки",
   "folder": "cat",
   "screenIds": [
    "SCR-SET-37"
@@ -3475,7 +3475,7 @@
   ]
  },
  "cat/SET-37-import-progress.dc.html": {
-  "title": "Импорт — 5. Загрузка",
+  "title": "Импорт товаров из каталога — 4. Загрузка",
   "folder": "cat",
   "screenIds": [
    "SCR-SET-37"
@@ -3490,7 +3490,7 @@
   ]
  },
  "cat/SET-37-import-type.dc.html": {
-  "title": "Импорт — 1. Что загружаем",
+  "title": "Импорт данных — 1. Тип (из «Настройки → Импорт данных»)",
   "folder": "cat",
   "screenIds": [
    "SCR-SET-37"
@@ -3505,7 +3505,7 @@
   ]
  },
  "cat/SET-37-import-validation.dc.html": {
-  "title": "Импорт — 4. Проверка, ошибки по строкам",
+  "title": "Импорт товаров из каталога — 3. Проверка, ошибки по строкам",
   "folder": "cat",
   "screenIds": [
    "SCR-SET-37"
@@ -5015,7 +5015,7 @@
    "SCR-FIN-01"
   ],
   "w": 1440,
-  "h": 1824,
+  "h": 1890,
   "kind": "page",
   "interactive": false,
   "inManifest": true,
@@ -5030,7 +5030,7 @@
    "SCR-FIN-02"
   ],
   "w": 1440,
-  "h": 1600,
+  "h": 1700,
   "kind": "page",
   "interactive": false,
   "inManifest": true,
@@ -5904,7 +5904,7 @@
    "SCR-SYS-24"
   ],
   "w": 390,
-  "h": 1196,
+  "h": 1132,
   "kind": "phone",
   "interactive": false,
   "inManifest": true,
@@ -6170,13 +6170,13 @@
   ]
  },
  "mob/MOB-08-finance.dc.html": {
-  "title": "Финансы — деньги на счетах и долги",
+  "title": "Финансы — деньги на счетах, долги и месяц (вся страница)",
   "folder": "mob",
   "screenIds": [
    "SCR-MOB-08"
   ],
   "w": 390,
-  "h": 844,
+  "h": 1130,
   "kind": "phone",
   "interactive": false,
   "inManifest": true,
@@ -6185,7 +6185,7 @@
   ]
  },
  "mob/MOB-08-readonly-suspended.dc.html": {
-  "title": "Финансы Nur Market — организация приостановлена, только чтение (SYS-28)",
+  "title": "Финансы Nur Market — подписка приостановлена, только чтение (SYS-28)",
   "folder": "mob",
   "screenIds": [
    "SCR-MOB-08",
@@ -6314,7 +6314,7 @@
    "SCR-STK-09"
   ],
   "w": 390,
-  "h": 1040,
+  "h": 1100,
   "kind": "phone",
   "interactive": false,
   "inManifest": true,
@@ -6352,6 +6352,175 @@
    "I"
   ]
  },
+ "pick/PICK-01-desktop-table.dc.html": {
+  "title": "Подбор — таблица",
+  "folder": "pick",
+  "screenIds": [],
+  "w": 1440,
+  "h": 900,
+  "kind": "page",
+  "interactive": false,
+  "inManifest": false,
+  "canvas": [
+   "I"
+  ]
+ },
+ "pick/PICK-02-desktop-tiles.dc.html": {
+  "title": "Подбор — плитки",
+  "folder": "pick",
+  "screenIds": [],
+  "w": 1440,
+  "h": 900,
+  "kind": "page",
+  "interactive": false,
+  "inManifest": false,
+  "canvas": [
+   "I"
+  ]
+ },
+ "pick/PICK-03-desktop-scan-multiple.dc.html": {
+  "title": "Подбор — несколько по коду",
+  "folder": "pick",
+  "screenIds": [],
+  "w": 1440,
+  "h": 900,
+  "kind": "page",
+  "interactive": false,
+  "inManifest": false,
+  "canvas": [
+   "I"
+  ]
+ },
+ "pick/PICK-04-desktop-unknown-code.dc.html": {
+  "title": "Приход — неизвестный штрихкод",
+  "folder": "pick",
+  "screenIds": [],
+  "w": 1440,
+  "h": 900,
+  "kind": "page",
+  "interactive": false,
+  "inManifest": false,
+  "canvas": [
+   "I"
+  ]
+ },
+ "pick/PICK-05-desktop-units-tiers.dc.html": {
+  "title": "Подбор — единицы и ступени",
+  "folder": "pick",
+  "screenIds": [],
+  "w": 1440,
+  "h": 900,
+  "kind": "page",
+  "interactive": false,
+  "inManifest": false,
+  "canvas": [
+   "I"
+  ]
+ },
+ "pick/PICK-09-tablet-tiles-tree.dc.html": {
+  "title": "Подбор на планшете — плитки и группы",
+  "folder": "pick",
+  "screenIds": [],
+  "w": 1024,
+  "h": 768,
+  "kind": "tablet",
+  "interactive": false,
+  "inManifest": false,
+  "canvas": [
+   "I"
+  ]
+ },
+ "pick/PICK-10-tablet-table.dc.html": {
+  "title": "Подбор на планшете — таблица",
+  "folder": "pick",
+  "screenIds": [],
+  "w": 1024,
+  "h": 768,
+  "kind": "tablet",
+  "interactive": false,
+  "inManifest": false,
+  "canvas": [
+   "I"
+  ]
+ },
+ "pick/PICK-11-phone-list.dc.html": {
+  "title": "Подбор на телефоне — список",
+  "folder": "pick",
+  "screenIds": [],
+  "w": 390,
+  "h": 844,
+  "kind": "phone",
+  "interactive": false,
+  "inManifest": false,
+  "canvas": [
+   "I"
+  ]
+ },
+ "pick/PICK-12-phone-groups.dc.html": {
+  "title": "Подбор на телефоне — группы",
+  "folder": "pick",
+  "screenIds": [],
+  "w": 390,
+  "h": 844,
+  "kind": "phone",
+  "interactive": false,
+  "inManifest": false,
+  "canvas": [
+   "I"
+  ]
+ },
+ "pick/PICK-13-phone-camera.dc.html": {
+  "title": "Подбор камерой подряд",
+  "folder": "pick",
+  "screenIds": [],
+  "w": 390,
+  "h": 844,
+  "kind": "phone",
+  "interactive": false,
+  "inManifest": false,
+  "canvas": [
+   "I"
+  ]
+ },
+ "pick/PICK-14-phone-quantity.dc.html": {
+  "title": "Подбор — количество и единица",
+  "folder": "pick",
+  "screenIds": [],
+  "w": 390,
+  "h": 844,
+  "kind": "phone",
+  "interactive": false,
+  "inManifest": false,
+  "canvas": [
+   "I"
+  ]
+ },
+ "pick/PICK-15-phone-unknown-code.dc.html": {
+  "title": "Подбор — неизвестный штрихкод",
+  "folder": "pick",
+  "screenIds": [],
+  "w": 390,
+  "h": 844,
+  "kind": "phone",
+  "interactive": false,
+  "inManifest": false,
+  "canvas": [
+   "I"
+  ]
+ },
+ "pick/PICK-16-phone-tiles.dc.html": {
+  "title": "Подбор на телефоне — плитки",
+  "folder": "pick",
+  "screenIds": [],
+  "w": 390,
+  "h": 844,
+  "kind": "phone",
+  "interactive": false,
+  "inManifest": false,
+  "canvas": [
+   "I"
+  ]
+ },
  "pos/POS-01-empty.dc.html": {
   "title": "Касса — пустой чек и быстрые кнопки",
   "folder": "pos",
@@ -6370,7 +6539,7 @@
   ]
  },
  "pos/POS-01-loading.dc.html": {
-  "title": "Касса — загрузка каталога и пересчёт чека",
+  "title": "Касса — пересчёт чека",
   "folder": "pos",
   "screenIds": [
    "SCR-POS-01",
@@ -7263,13 +7432,13 @@
   ]
  },
  "pos/POS-67-shifts.dc.html": {
-  "title": "Продажи — смены по кассам",
+  "title": "Продажи — смены всех касс сети",
   "folder": "pos",
   "screenIds": [
    "SCR-POS-67"
   ],
   "w": 1440,
-  "h": 1080,
+  "h": 1440,
   "kind": "page",
   "interactive": false,
   "inManifest": true,
@@ -7417,7 +7586,7 @@
   ]
  },
  "pos-m/POS-01-phone-catalog.dc.html": {
-  "title": "Касса на телефоне — товары",
+  "title": "Касса на телефоне — товары (раскладка на данных кассы C)",
   "folder": "pos-m",
   "screenIds": [
    "SCR-POS-01",
@@ -7451,7 +7620,7 @@
   ]
  },
  "pos-m/POS-03-phone-camera-scan.dc.html": {
-  "title": "Касса на телефоне — сканирование камерой",
+  "title": "Касса на телефоне — сканирование камерой (раскладка на данных кассы C)",
   "folder": "pos-m",
   "screenIds": [
    "SCR-POS-02",
@@ -7498,7 +7667,7 @@
   ]
  },
  "pos-m/POS-13-phone-approval.dc.html": {
-  "title": "Касса на телефоне — подтверждение менеджера (PIN)",
+  "title": "Касса на телефоне — подтверждение менеджера по PIN (раскладка на данных кассы C)",
   "folder": "pos-m",
   "screenIds": [
    "SCR-POS-13"
@@ -7576,7 +7745,7 @@
   ]
  },
  "pos-m/POS-30-phone-success.dc.html": {
-  "title": "Касса на телефоне — продажа завершена",
+  "title": "Касса на телефоне — продажа завершена (раскладка на данных кассы C)",
   "folder": "pos-m",
   "screenIds": [
    "SCR-POS-30"
@@ -7867,7 +8036,7 @@
   ]
  },
  "pos-m/POS-42-phone-close-count.dc.html": {
-  "title": "Закрытие смены на телефоне — пересчёт по купюрам",
+  "title": "Закрытие смены на телефоне — пересчёт по купюрам (раскладка на данных кассы C)",
   "folder": "pos-m",
   "screenIds": [
    "SCR-POS-42",
@@ -7914,7 +8083,7 @@
   ]
  },
  "pos-m/POS-43-phone-z-report.dc.html": {
-  "title": "Z‑отчёт на телефоне — смена закрыта",
+  "title": "Z‑отчёт на телефоне — смена закрыта (раскладка на данных кассы C)",
   "folder": "pos-m",
   "screenIds": [
    "SCR-POS-43"
@@ -7944,7 +8113,7 @@
   ]
  },
  "pos-m/POS-45-phone-return.dc.html": {
-  "title": "Возврат на телефоне — четыре шага",
+  "title": "Возврат на телефоне — четыре шага (раскладка на данных кассы C)",
   "folder": "pos-m",
   "screenIds": [
    "SCR-POS-44",
@@ -7962,7 +8131,7 @@
   ]
  },
  "pos-m/POS-54-tablet-long-offline.dc.html": {
-  "title": "Долгий офлайн — запас лицензии до 4 дек.",
+  "title": "Долгий офлайн — 2 суток без связи",
   "folder": "pos-m",
   "screenIds": [
    "SCR-POS-54",
@@ -8120,7 +8289,7 @@
    "SCR-PUR-02"
   ],
   "w": 1440,
-  "h": 1100,
+  "h": 1140,
   "kind": "page",
   "interactive": false,
   "inManifest": true,
@@ -8264,13 +8433,13 @@
   ]
  },
  "pur/PUR-04-receive.dc.html": {
-  "title": "Приёмка товара по заказу",
+  "title": "Приёмка товара по заказу — доп. расходы",
   "folder": "pur",
   "screenIds": [
    "SCR-PUR-04"
   ],
   "w": 1440,
-  "h": 980,
+  "h": 1240,
   "kind": "page",
   "interactive": false,
   "inManifest": true,
@@ -8634,7 +8803,7 @@
   ]
  },
  "set/SET-05-branch-restricted.dc.html": {
-  "title": "Филиал — только чтение (подписка ограничена, 3 дек.)",
+  "title": "Филиал — только чтение (подписка ограничена, 10 дек.)",
   "folder": "set",
   "screenIds": [
    "SCR-SET-05",
@@ -8912,7 +9081,7 @@
    "SCR-SET-13"
   ],
   "w": 1440,
-  "h": 1060,
+  "h": 1180,
   "kind": "page",
   "interactive": false,
   "inManifest": true,
@@ -9078,7 +9247,7 @@
    "SCR-SET-23"
   ],
   "w": 1440,
-  "h": 1300,
+  "h": 1360,
   "kind": "page",
   "interactive": false,
   "inManifest": true,
@@ -9252,11 +9421,9 @@
   ]
  },
  "set/SET-33-conflicts-empty.dc.html": {
-  "title": "Конфликты синхронизации — конфликтов нет",
+  "title": "Конфликты синхронизации — конфликтов нет (контекст; основной набор — srv)",
   "folder": "set",
-  "screenIds": [
-   "SCR-SET-33"
-  ],
+  "screenIds": [],
   "w": 1440,
   "h": 900,
   "kind": "page",
@@ -9267,11 +9434,9 @@
   ]
  },
  "set/SET-33-conflicts.dc.html": {
-  "title": "Конфликты синхронизации",
+  "title": "Конфликты синхронизации (контекст; основной набор — srv)",
   "folder": "set",
-  "screenIds": [
-   "SCR-SET-33"
-  ],
+  "screenIds": [],
   "w": 1440,
   "h": 900,
   "kind": "page",
@@ -9418,7 +9583,7 @@
   ]
  },
  "set/SET-39-cancelled.dc.html": {
-  "title": "Подписка отменена (состояние на 10 февр. 2027)",
+  "title": "Подписка отменена (состояние на 17 февр. 2027)",
   "folder": "set",
   "screenIds": [
    "SCR-SET-39",
@@ -9473,7 +9638,7 @@
    "SCR-SYS-27"
   ],
   "w": 1440,
-  "h": 960,
+  "h": 1100,
   "kind": "page",
   "interactive": false,
   "inManifest": true,
@@ -9482,7 +9647,7 @@
   ]
  },
  "set/SET-39-suspended.dc.html": {
-  "title": "Подписка приостановлена (состояние на 10 дек.)",
+  "title": "Подписка приостановлена (состояние на 17 дек.)",
   "folder": "set",
   "screenIds": [
    "SCR-SET-39",
@@ -9774,7 +9939,8 @@
   "title": "Касса — выдача заказа клиента",
   "folder": "srv",
   "screenIds": [
-   "SCR-POS-52"
+   "SCR-POS-52",
+   "SCR-POS-29"
   ],
   "w": 1440,
   "h": 900,
@@ -9801,7 +9967,7 @@
   ]
  },
  "srv/POS-66-customer-order.dc.html": {
-  "title": "Заказ клиента ЗК‑000025",
+  "title": "Заказ клиента ЗК‑000076",
   "folder": "srv",
   "screenIds": [
    "SCR-POS-66"
@@ -10364,7 +10530,7 @@
    "SCR-STF-01"
   ],
   "w": 390,
-  "h": 1040,
+  "h": 1470,
   "kind": "phone",
   "interactive": false,
   "inManifest": true,
@@ -10394,7 +10560,7 @@
    "SCR-STF-01"
   ],
   "w": 1440,
-  "h": 1120,
+  "h": 1280,
   "kind": "page",
   "interactive": false,
   "inManifest": true,
@@ -10694,7 +10860,7 @@
    "SCR-STF-09"
   ],
   "w": 1024,
-  "h": 900,
+  "h": 950,
   "kind": "tablet",
   "interactive": false,
   "inManifest": true,
@@ -10799,7 +10965,7 @@
    "SCR-STF-12"
   ],
   "w": 1440,
-  "h": 900,
+  "h": 960,
   "kind": "page",
   "interactive": false,
   "inManifest": true,
@@ -10844,7 +11010,7 @@
    "SCR-STF-13"
   ],
   "w": 390,
-  "h": 1080,
+  "h": 1200,
   "kind": "phone",
   "interactive": false,
   "inManifest": true,
@@ -10859,7 +11025,7 @@
    "SCR-STF-13"
   ],
   "w": 1024,
-  "h": 1000,
+  "h": 1110,
   "kind": "tablet",
   "interactive": false,
   "inManifest": true,
@@ -10874,7 +11040,7 @@
    "SCR-STF-13"
   ],
   "w": 1440,
-  "h": 960,
+  "h": 1020,
   "kind": "page",
   "interactive": false,
   "inManifest": true,
@@ -10950,7 +11116,7 @@
    "SCR-STF-16"
   ],
   "w": 1440,
-  "h": 1140,
+  "h": 1200,
   "kind": "page",
   "interactive": false,
   "inManifest": true,
@@ -11155,7 +11321,7 @@
   ]
  },
  "stk/STK-01-balances-nocost.dc.html": {
-  "title": "Остатки без права на себестоимость (старший кассир)",
+  "title": "Остатки без права на себестоимость (кассир)",
   "folder": "stk",
   "screenIds": [
    "SCR-STK-01"
@@ -11335,7 +11501,7 @@
   ]
  },
  "stk/STK-06-receipt-reverse.dc.html": {
-  "title": "Сторно прихода: нельзя без права «Проводить в минус»",
+  "title": "Сторно прихода: проданный IMEI блокирует, минус и себестоимость продаж",
   "folder": "stk",
   "screenIds": [
    "SCR-STK-06"
@@ -11395,7 +11561,7 @@
   ]
  },
  "stk/STK-08-transfers-stale.dc.html": {
-  "title": "Перемещения: данные Самарканда на 13:58",
+  "title": "Перемещения: нет связи, данные Юнусабада на 14:24",
   "folder": "stk",
   "screenIds": [
    "SCR-STK-08"
@@ -11680,7 +11846,7 @@
   ]
  },
  "stk/STK-18-reserves.dc.html": {
-  "title": "Резервы: заказы, рассрочки, ручные",
+  "title": "Резервы: заказы клиентов, перемещения, ручные",
   "folder": "stk",
   "screenIds": [
    "SCR-STK-18"
@@ -12027,7 +12193,7 @@
   ]
  },
  "sys/SYS-25-limit-dialog.dc.html": {
-  "title": "Лимит тарифа — касса (владелец)",
+  "title": "Лимит касс — варианты (а) на филиал / (б) общий пул (владелец)",
   "folder": "sys",
   "screenIds": [
    "SCR-SYS-25"
@@ -12042,7 +12208,7 @@
   ]
  },
  "sys/SYS-25-limit-non-owner.dc.html": {
-  "title": "Лимит тарифа — просьба владельцу",
+  "title": "Лимит касс — варианты (а) на филиал / (б) общий пул (управляющий)",
   "folder": "sys",
   "screenIds": [
    "SCR-SYS-25"

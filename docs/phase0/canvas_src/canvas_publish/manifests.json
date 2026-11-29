@@ -262,7 +262,7 @@
     ],
     "kind": "page",
     "w": 1440,
-    "h": 900,
+    "h": 1000,
     "interactive": false
    },
    {
@@ -273,19 +273,19 @@
     ],
     "kind": "page",
     "w": 1440,
-    "h": 900,
+    "h": 1000,
     "interactive": false
    },
    {
     "path": "auth/AUTH-09-register-limit.dc.html",
-    "title": "AUTH-09 · Лимит касс тарифа (SYS-25)",
+    "title": "AUTH-09 · Лимит касс тарифа: 6 из 6, общий пул (SYS-25)",
     "screenIds": [
      "SCR-AUTH-09",
      "SCR-SYS-25"
     ],
     "kind": "page",
     "w": 1440,
-    "h": 920,
+    "h": 1000,
     "interactive": false
    },
    {
@@ -312,7 +312,7 @@
    },
    {
     "path": "auth/AUTH-10-pairing-paused.dc.html",
-    "title": "AUTH-10 · Код привязки: пауза после 5 ошибок",
+    "title": "AUTH-10 · Код привязки: пауза после 5 ошибок (режим C, после Blaze)",
     "screenIds": [
      "SCR-AUTH-10"
     ],
@@ -1056,7 +1056,7 @@
    },
    {
     "path": "pos/POS-01-loading.dc.html",
-    "title": "Касса — загрузка каталога и пересчёт чека",
+    "title": "Касса — пересчёт чека",
     "screenIds": [
      "SCR-POS-01",
      "SCR-POS-09"
@@ -1600,13 +1600,13 @@
    },
    {
     "path": "pos/POS-67-shifts.dc.html",
-    "title": "Продажи — смены по кассам",
+    "title": "Продажи — смены всех касс сети",
     "screenIds": [
      "SCR-POS-67"
     ],
     "kind": "page",
     "w": 1440,
-    "h": 1080,
+    "h": 1440,
     "interactive": false
    },
    {
@@ -1765,7 +1765,7 @@
    },
    {
     "path": "pos-m/POS-54-tablet-long-offline.dc.html",
-    "title": "Долгий офлайн — запас лицензии до 4 дек.",
+    "title": "Долгий офлайн — 2 суток без связи",
     "screenIds": [
      "SCR-POS-54",
      "SCR-SYS-34"
@@ -1867,7 +1867,7 @@
    },
    {
     "path": "pos-m/POS-01-phone-catalog.dc.html",
-    "title": "Касса на телефоне — товары",
+    "title": "Касса на телефоне — товары (раскладка на данных кассы C)",
     "screenIds": [
      "SCR-POS-01",
      "SCR-POS-04"
@@ -1879,7 +1879,7 @@
    },
    {
     "path": "pos-m/POS-03-phone-camera-scan.dc.html",
-    "title": "Касса на телефоне — сканирование камерой",
+    "title": "Касса на телефоне — сканирование камерой (раскладка на данных кассы C)",
     "screenIds": [
      "SCR-POS-02",
      "SCR-POS-03"
@@ -2530,7 +2530,7 @@
    },
    {
     "path": "cat/SET-37-import-type.dc.html",
-    "title": "Импорт — 1. Что загружаем",
+    "title": "Импорт данных — 1. Тип (из «Настройки → Импорт данных»)",
     "screenIds": [
      "SCR-SET-37"
     ],
@@ -2541,7 +2541,7 @@
    },
    {
     "path": "cat/SET-37-import-mapping.dc.html",
-    "title": "Импорт — 3. Сопоставление колонок",
+    "title": "Импорт товаров из каталога — 2. Колонки",
     "screenIds": [
      "SCR-SET-37"
     ],
@@ -2552,7 +2552,7 @@
    },
    {
     "path": "cat/SET-37-import-validation.dc.html",
-    "title": "Импорт — 4. Проверка, ошибки по строкам",
+    "title": "Импорт товаров из каталога — 3. Проверка, ошибки по строкам",
     "screenIds": [
      "SCR-SET-37"
     ],
@@ -2574,7 +2574,7 @@
    },
    {
     "path": "cat/SET-37-import-progress.dc.html",
-    "title": "Импорт — 5. Загрузка",
+    "title": "Импорт товаров из каталога — 4. Загрузка",
     "screenIds": [
      "SCR-SET-37"
     ],
@@ -2632,7 +2632,7 @@
    },
    {
     "path": "stk/STK-01-balances-nocost.dc.html",
-    "title": "Остатки без права на себестоимость (старший кассир)",
+    "title": "Остатки без права на себестоимость (кассир)",
     "screenIds": [
      "SCR-STK-01"
     ],
@@ -2715,7 +2715,7 @@
     ],
     "kind": "page",
     "w": 1440,
-    "h": 1200,
+    "h": 1300,
     "interactive": false
    },
    {
@@ -2731,7 +2731,7 @@
    },
    {
     "path": "stk/STK-06-receipt-reverse.dc.html",
-    "title": "Сторно прихода: нельзя без права «Проводить в минус»",
+    "title": "Сторно прихода: проданный IMEI блокирует, минус и себестоимость продаж",
     "screenIds": [
      "SCR-STK-06"
     ],
@@ -2775,7 +2775,7 @@
    },
    {
     "path": "stk/STK-08-transfers-stale.dc.html",
-    "title": "Перемещения: данные Самарканда на 13:58",
+    "title": "Перемещения: нет связи, данные Юнусабада на 14:24",
     "screenIds": [
      "SCR-STK-08"
     ],
@@ -2973,7 +2973,7 @@
    },
    {
     "path": "stk/STK-18-reserves.dc.html",
-    "title": "Резервы: заказы, рассрочки, ручные",
+    "title": "Резервы: заказы клиентов, перемещения, ручные",
     "screenIds": [
      "SCR-STK-18"
     ],
@@ -3104,7 +3104,7 @@
     ],
     "kind": "page",
     "w": 1440,
-    "h": 1100,
+    "h": 1140,
     "interactive": false
    },
    {
@@ -3153,13 +3153,13 @@
    },
    {
     "path": "pur/PUR-04-receive.dc.html",
-    "title": "Приёмка товара по заказу",
+    "title": "Приёмка товара по заказу — доп. расходы",
     "screenIds": [
      "SCR-PUR-04"
     ],
     "kind": "page",
     "w": 1440,
-    "h": 980,
+    "h": 1240,
     "interactive": false
    },
    {
@@ -3584,7 +3584,7 @@
     ],
     "kind": "page",
     "w": 1440,
-    "h": 1000,
+    "h": 1330,
     "interactive": false
    },
    {
@@ -3595,7 +3595,7 @@
     ],
     "kind": "page",
     "w": 1440,
-    "h": 1000,
+    "h": 1080,
     "interactive": false
    },
    {
@@ -3983,7 +3983,7 @@
     ],
     "kind": "page",
     "w": 1440,
-    "h": 1824,
+    "h": 1890,
     "interactive": false
    },
    {
@@ -4027,7 +4027,7 @@
     ],
     "kind": "page",
     "w": 1440,
-    "h": 1600,
+    "h": 1700,
     "interactive": false
    },
    {
@@ -4339,7 +4339,7 @@
     ],
     "kind": "page",
     "w": 1440,
-    "h": 1120,
+    "h": 1280,
     "interactive": false
    },
    {
@@ -4384,7 +4384,7 @@
     ],
     "kind": "phone",
     "w": 390,
-    "h": 1040,
+    "h": 1470,
     "interactive": false
    },
    {
@@ -4516,7 +4516,7 @@
     ],
     "kind": "page",
     "w": 1440,
-    "h": 1180,
+    "h": 1220,
     "interactive": false
    },
    {
@@ -4538,7 +4538,7 @@
     ],
     "kind": "phone",
     "w": 390,
-    "h": 1040,
+    "h": 1100,
     "interactive": false
    },
    {
@@ -4549,7 +4549,7 @@
     ],
     "kind": "page",
     "w": 1440,
-    "h": 1180,
+    "h": 1340,
     "interactive": false
    },
    {
@@ -4593,7 +4593,7 @@
     ],
     "kind": "tablet",
     "w": 1024,
-    "h": 900,
+    "h": 950,
     "interactive": false
    },
    {
@@ -4681,7 +4681,7 @@
     ],
     "kind": "page",
     "w": 1440,
-    "h": 900,
+    "h": 960,
     "interactive": false
    },
    {
@@ -4692,7 +4692,7 @@
     ],
     "kind": "page",
     "w": 1440,
-    "h": 960,
+    "h": 1020,
     "interactive": false
    },
    {
@@ -4725,7 +4725,7 @@
     ],
     "kind": "tablet",
     "w": 1024,
-    "h": 1000,
+    "h": 1110,
     "interactive": false
    },
    {
@@ -4736,7 +4736,7 @@
     ],
     "kind": "phone",
     "w": 390,
-    "h": 1080,
+    "h": 1200,
     "interactive": false
    },
    {
@@ -4792,7 +4792,7 @@
     ],
     "kind": "page",
     "w": 1440,
-    "h": 1140,
+    "h": 1200,
     "interactive": false
    },
    {
@@ -4980,7 +4980,7 @@
     ],
     "kind": "page",
     "w": 1440,
-    "h": 1340,
+    "h": 1400,
     "interactive": false
    },
    {
@@ -4991,7 +4991,7 @@
     ],
     "kind": "page",
     "w": 1440,
-    "h": 940,
+    "h": 1080,
     "interactive": false
    },
    {
@@ -5321,7 +5321,7 @@
    },
    {
     "path": "set/SET-05-branch-restricted.dc.html",
-    "title": "Филиал — только чтение (подписка ограничена, 3 дек.)",
+    "title": "Филиал — только чтение (подписка ограничена, 10 дек.)",
     "screenIds": [
      "SCR-SET-05",
      "SCR-SYS-27",
@@ -5505,7 +5505,7 @@
     ],
     "kind": "page",
     "w": 1440,
-    "h": 1060,
+    "h": 1180,
     "interactive": false
    },
    {
@@ -5593,7 +5593,7 @@
     ],
     "kind": "page",
     "w": 1440,
-    "h": 1300,
+    "h": 1360,
     "interactive": false
    },
    {
@@ -5731,10 +5731,8 @@
    },
    {
     "path": "set/SET-33-conflicts.dc.html",
-    "title": "Конфликты синхронизации",
-    "screenIds": [
-     "SCR-SET-33"
-    ],
+    "title": "Конфликты синхронизации (контекст; основной набор — srv)",
+    "screenIds": [],
     "kind": "page",
     "w": 1440,
     "h": 900,
@@ -5742,10 +5740,8 @@
    },
    {
     "path": "set/SET-33-conflicts-empty.dc.html",
-    "title": "Конфликты синхронизации — конфликтов нет",
-    "screenIds": [
-     "SCR-SET-33"
-    ],
+    "title": "Конфликты синхронизации — конфликтов нет (контекст; основной набор — srv)",
+    "screenIds": [],
     "kind": "page",
     "w": 1440,
     "h": 900,
@@ -5860,7 +5856,7 @@
     ],
     "kind": "page",
     "w": 1440,
-    "h": 960,
+    "h": 1100,
     "interactive": false
    },
    {
@@ -5889,7 +5885,7 @@
    },
    {
     "path": "set/SET-39-suspended.dc.html",
-    "title": "Подписка приостановлена (состояние на 10 дек.)",
+    "title": "Подписка приостановлена (состояние на 17 дек.)",
     "screenIds": [
      "SCR-SET-39",
      "SCR-SYS-27",
@@ -5902,7 +5898,7 @@
    },
    {
     "path": "set/SET-39-cancelled.dc.html",
-    "title": "Подписка отменена (состояние на 10 февр. 2027)",
+    "title": "Подписка отменена (состояние на 17 февр. 2027)",
     "screenIds": [
      "SCR-SET-39",
      "SCR-SYS-27",
@@ -6234,7 +6230,8 @@
     "path": "srv/POS-52-pos-order-issue.dc.html",
     "title": "Касса — выдача заказа клиента",
     "screenIds": [
-     "SCR-POS-52"
+     "SCR-POS-52",
+     "SCR-POS-29"
     ],
     "kind": "page",
     "w": 1440,
@@ -6254,7 +6251,7 @@
    },
    {
     "path": "srv/POS-66-customer-order.dc.html",
-    "title": "Заказ клиента ЗК‑000025",
+    "title": "Заказ клиента ЗК‑000076",
     "screenIds": [
      "SCR-POS-66"
     ],
@@ -6282,7 +6279,7 @@
     ],
     "kind": "page",
     "w": 1440,
-    "h": 980,
+    "h": 1040,
     "interactive": false
    },
    {
@@ -6587,7 +6584,7 @@
     ],
     "kind": "page",
     "w": 1440,
-    "h": 1330,
+    "h": 1420,
     "interactive": false
    },
    {
@@ -6687,7 +6684,7 @@
     ],
     "kind": "page",
     "w": 1440,
-    "h": 950,
+    "h": 1080,
     "interactive": false
    },
    {
@@ -6720,7 +6717,7 @@
     ],
     "kind": "page",
     "w": 1440,
-    "h": 1240,
+    "h": 1300,
     "interactive": false
    },
    {
@@ -6758,13 +6755,13 @@
    },
    {
     "path": "adm/ADM-12-org-actions.dc.html",
-    "title": "Действия над организацией — приостановка",
+    "title": "Действия над организацией — блокировка",
     "screenIds": [
      "SCR-ADM-12"
     ],
     "kind": "page",
     "w": 1440,
-    "h": 900,
+    "h": 960,
     "interactive": false
    },
    {
@@ -6803,7 +6800,7 @@
    },
    {
     "path": "adm/ADM-12-org-actions-error.dc.html",
-    "title": "Действия над организацией — ошибка",
+    "title": "Блокировка организации — ошибка: подтверждение входа устарело",
     "screenIds": [
      "SCR-ADM-12"
     ],
@@ -6814,7 +6811,7 @@
    },
    {
     "path": "adm/ADM-12-org-actions-success.dc.html",
-    "title": "Действия над организацией — выполнено",
+    "title": "Блокировка организации — выполнено",
     "screenIds": [
      "SCR-ADM-12"
     ],
@@ -7117,18 +7114,18 @@
    },
    {
     "path": "adm/ADM-B-25-ticket.dc.html",
-    "title": "Обращение № 2417: переписка, диагностика, выданный доступ",
+    "title": "Обращение SUP‑2026‑0418: переписка, диагностика, выданный доступ",
     "screenIds": [
      "SCR-ADM-25"
     ],
     "kind": "page",
     "w": 1440,
-    "h": 1020,
+    "h": 1080,
     "interactive": false
    },
    {
     "path": "adm/ADM-B-25-ticket-access-request.dc.html",
-    "title": "Обращение — запрос доступа у владельца (разделы синхронизации)",
+    "title": "Обращение — запрос доступа у владельца (оборудование и синхронизация)",
     "screenIds": [
      "SCR-ADM-25"
     ],
@@ -7517,7 +7514,7 @@
    },
    {
     "path": "sys/SYS-25-limit-dialog.dc.html",
-    "title": "Лимит тарифа — касса (владелец)",
+    "title": "Лимит касс — варианты (а) на филиал / (б) общий пул (владелец)",
     "screenIds": [
      "SCR-SYS-25"
     ],
@@ -7528,7 +7525,7 @@
    },
    {
     "path": "sys/SYS-25-limit-non-owner.dc.html",
-    "title": "Лимит тарифа — просьба владельцу",
+    "title": "Лимит касс — варианты (а) на филиал / (б) общий пул (управляющий)",
     "screenIds": [
      "SCR-SYS-25"
     ],
@@ -7590,7 +7587,7 @@
     ],
     "kind": "overview",
     "w": 1440,
-    "h": 1140,
+    "h": 1720,
     "interactive": false
    },
    {
@@ -7619,6 +7616,7 @@
     "path": "sys/SYS-29-confirm-typed.dc.html",
     "title": "Критичное подтверждение — отмена подписки",
     "screenIds": [
+     "SCR-SET-49",
      "SCR-SYS-29"
     ],
     "kind": "page",
@@ -7815,7 +7813,7 @@
     ],
     "kind": "page",
     "w": 1440,
-    "h": 960,
+    "h": 1080,
     "interactive": false
    },
    {
@@ -7928,7 +7926,7 @@
     ],
     "kind": "overview",
     "w": 1440,
-    "h": 760,
+    "h": 800,
     "interactive": false
    },
    {
@@ -8040,7 +8038,7 @@
     ],
     "kind": "phone",
     "w": 390,
-    "h": 1196,
+    "h": 1132,
     "interactive": false
    },
    {
@@ -8128,7 +8126,7 @@
     ],
     "kind": "phone",
     "w": 390,
-    "h": 1040,
+    "h": 1100,
     "interactive": false
    },
    {
@@ -8221,18 +8219,18 @@
    },
    {
     "path": "mob/MOB-08-finance.dc.html",
-    "title": "Финансы — деньги на счетах и долги",
+    "title": "Финансы — деньги на счетах, долги и месяц (вся страница)",
     "screenIds": [
      "SCR-MOB-08"
     ],
     "kind": "phone",
     "w": 390,
-    "h": 844,
+    "h": 1130,
     "interactive": false
    },
    {
     "path": "mob/MOB-08-readonly-suspended.dc.html",
-    "title": "Финансы Nur Market — организация приостановлена, только чтение (SYS-28)",
+    "title": "Финансы Nur Market — подписка приостановлена, только чтение (SYS-28)",
     "screenIds": [
      "SCR-MOB-08",
      "SCR-SYS-28",
@@ -8556,5 +8554,1079 @@
    "FL-03 → flow/FLOW-06 (выход «E‑mail занят → Вход или сброс»)"
   ],
   "notes": "I verified all 19 critique items by rendering the boards, and all were real; all are fixed. The generator dgen.py now uses only Dream UI type classes (body, body-sm, caption, label, mono, mono-sm, heading-*, dd-text-*). It refuses to save any board with inline font-size, line-height, font-weight or hex colours. It also draws two-headed arrows, used in FLOW-07.\n\nI added 10 P0 boards, FLOW-08 to FLOW-17. They cover shift close and Z, the fiscal queue, debt sale, the approval lifecycle (including post-factum requests), device pairing and PIN login, sync conflicts, inventory, purchase order to goods receipt, tenant structure, and document lifecycle with void vs return. Their example data matches the matching group boards: POS-21, 25, 42–49, PUR-02–04 and STK-12/14.\n\nFLOW-07 no longer claims FL-50; FLOW-13 covers it. FLOW-01 and FLOW-07 are architecture maps with no FL code.\n\nI checked every board in light and dark. A geometry script found no labels over cards or arrows and no arrows through cards. Some cards have text up to 2 px into their bottom padding, which is not visible. The lint pass confirms support.js, theme, tag balance, icons and number spacing.\n\nOpen: manager names differ between groups (POS uses Шахноза Алиева, STK uses Камола Рахимова). FLOW-04 now names no one."
+ },
+ {
+  "artboards": [
+   {
+    "path": "adm/ADM-offline-pattern.dc.html",
+    "title": "Console без связи — баннер, кнопки изменений выключены, команда не отправлена (паттерн)",
+    "screenIds": [
+     "SCR-ADM-18",
+     "SCR-ADM-19",
+     "SCR-ADM-05",
+     "SCR-ADM-14"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1000,
+    "interactive": false
+   },
+   {
+    "path": "auth/AUTH-10-pairing-wait.dc.html",
+    "title": "AUTH-10 · Ожидание подтверждения: отпечаток устройства",
+    "screenIds": [
+     "SCR-AUTH-10"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 900,
+    "interactive": false
+   },
+   {
+    "path": "auth/ONB-10-migrate-decisions.dc.html",
+    "title": "ONB-10 · Перенос магазина: решения перед переносом",
+    "screenIds": [
+     "SCR-ONB-10"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1000,
+    "interactive": false
+   },
+   {
+    "path": "cat/CAT-14-kit-composition.dc.html",
+    "title": "Комплект: состав — себестоимость и доступность наборов",
+    "screenIds": [
+     "SCR-CAT-14"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1000,
+    "interactive": false
+   },
+   {
+    "path": "cat/CAT-14-kit-out-of-stock.dc.html",
+    "title": "Комплект: компонента нет, набор продан в минус",
+    "screenIds": [
+     "SCR-CAT-14"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1120,
+    "interactive": false
+   },
+   {
+    "path": "cat/CAT-14-kit-search.dc.html",
+    "title": "Комплект: что нельзя добавить в состав",
+    "screenIds": [
+     "SCR-CAT-14"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1000,
+    "interactive": false
+   },
+   {
+    "path": "cat/CAT-14-kit-errors.dc.html",
+    "title": "Комплект: ошибки состава",
+    "screenIds": [
+     "SCR-CAT-14"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1000,
+    "interactive": false
+   },
+   {
+    "path": "cat/CAT-14-kit-empty.dc.html",
+    "title": "Комплект: пустой состав нового набора",
+    "screenIds": [
+     "SCR-CAT-14"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1000,
+    "interactive": false
+   },
+   {
+    "path": "crm/CRM-02-customer-stoplist.dc.html",
+    "title": "CRM-02 · Клиент в стоп‑листе — чип с причиной и меню «Ещё»",
+    "screenIds": [
+     "SCR-CRM-02"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1340,
+    "interactive": false
+   },
+   {
+    "path": "crm/CRM-02-stoplist-dialog.dc.html",
+    "title": "CRM-02 · В стоп‑лист — нужна причина",
+    "screenIds": [
+     "SCR-CRM-02"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1000,
+    "interactive": false
+   },
+   {
+    "path": "crm/CRM-07-customer-edit-credit.dc.html",
+    "title": "CRM-07 · Изменить клиента — кредит и группы сверх прав",
+    "screenIds": [
+     "SCR-CRM-07"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1220,
+    "interactive": false
+   },
+   {
+    "path": "crm/CRM-08-advance.dc.html",
+    "title": "CRM-08 · Приём аванса — режим «Аванс»",
+    "screenIds": [
+     "SCR-CRM-08"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1080,
+    "interactive": false
+   },
+   {
+    "path": "crm/CRM-08-payment-cancel.dc.html",
+    "title": "CRM-08 · Отмена платежа — в кассе не хватает наличных",
+    "screenIds": [
+     "SCR-CRM-08",
+     "SCR-CRM-04"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1000,
+    "interactive": false
+   },
+   {
+    "path": "crm/CRM-04-row-menu.dc.html",
+    "title": "CRM-04 · Журнал — меню платежа: отменить или сторно",
+    "screenIds": [
+     "SCR-CRM-04"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1340,
+    "interactive": false
+   },
+   {
+    "path": "crm/CRM-04-payment-reverse.dc.html",
+    "title": "CRM-04 · Сторно приёма аванса — аванс уже использован",
+    "screenIds": [
+     "SCR-CRM-04"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1340,
+    "interactive": false
+   },
+   {
+    "path": "crm/CRM-18-advance-refund.dc.html",
+    "title": "CRM-18 · Возврат аванса клиенту",
+    "screenIds": [
+     "SCR-CRM-18"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1080,
+    "interactive": false
+   },
+   {
+    "path": "crm/CRM-18-advance-refund-errors.dc.html",
+    "title": "CRM-18 · Возврат аванса — больше остатка, мало наличных",
+    "screenIds": [
+     "SCR-CRM-18"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1080,
+    "interactive": false
+   },
+   {
+    "path": "crm/CRM-18-advance-refund-success.dc.html",
+    "title": "CRM-18 · Аванс возвращён — квитанция 80 мм",
+    "screenIds": [
+     "SCR-CRM-18"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1000,
+    "interactive": false
+   },
+   {
+    "path": "crm/CRM-19-groups.dc.html",
+    "title": "CRM-19 · Группы клиентов",
+    "screenIds": [
+     "SCR-CRM-19"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1000,
+    "interactive": false
+   },
+   {
+    "path": "crm/CRM-19-groups-empty.dc.html",
+    "title": "CRM-19 · Группы клиентов — групп нет",
+    "screenIds": [
+     "SCR-CRM-19"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 900,
+    "interactive": false
+   },
+   {
+    "path": "crm/CRM-19-group-editor.dc.html",
+    "title": "CRM-19 · Ручная группа — редактор",
+    "screenIds": [
+     "SCR-CRM-19"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1000,
+    "interactive": false
+   },
+   {
+    "path": "crm/CRM-19-group-editor-dynamic.dc.html",
+    "title": "CRM-19 · Динамическая группа — правило отбора",
+    "screenIds": [
+     "SCR-CRM-19"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1000,
+    "interactive": false
+   },
+   {
+    "path": "crm/CRM-19-group-editor-errors.dc.html",
+    "title": "CRM-19 · Группа — скидка и прайс‑лист сверх прав",
+    "screenIds": [
+     "SCR-CRM-19"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1000,
+    "interactive": false
+   },
+   {
+    "path": "crm/CRM-12-installment-opening.dc.html",
+    "title": "CRM-12 · Действующий договор рассрочки — клиент с операциями",
+    "screenIds": [
+     "SCR-CRM-12"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1180,
+    "interactive": false
+   },
+   {
+    "path": "crm/CRM-13-installment-menu.dc.html",
+    "title": "CRM-13 · Рассрочка — меню: пеня, списание, восстановление",
+    "screenIds": [
+     "SCR-CRM-13"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1220,
+    "interactive": false
+   },
+   {
+    "path": "crm/CRM-13-write-off.dc.html",
+    "title": "CRM-13 · Списание рассрочки — договор не в дефолте",
+    "screenIds": [
+     "SCR-CRM-13"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1220,
+    "interactive": false
+   },
+   {
+    "path": "crm/CRM-13-written-off.dc.html",
+    "title": "CRM-13 · Рассрочка списана — восстановить",
+    "screenIds": [
+     "SCR-CRM-13"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1220,
+    "interactive": false
+   },
+   {
+    "path": "crm/CRM-13-penalty-waive.dc.html",
+    "title": "CRM-13 · Отмена пени по рассрочке",
+    "screenIds": [
+     "SCR-CRM-13"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1040,
+    "interactive": false
+   },
+   {
+    "path": "crm/LOY-07-gift-card-opening.dc.html",
+    "title": "LOY-07 · Действующий сертификат — код уже есть",
+    "screenIds": [
+     "SCR-LOY-07"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 960,
+    "interactive": false
+   },
+   {
+    "path": "crm/LOY-09-gift-card-adjust.dc.html",
+    "title": "LOY-09 · Корректировка остатка сертификата — уход в минус",
+    "screenIds": [
+     "SCR-LOY-09"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 960,
+    "interactive": false
+   },
+   {
+    "path": "crm/LOY-09-gift-card-reactivate.dc.html",
+    "title": "LOY-09 · Истёкший сертификат — реактивация",
+    "screenIds": [
+     "SCR-LOY-09"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 960,
+    "interactive": false
+   },
+   {
+    "path": "fin/FIN-22-tax-by-rates.dc.html",
+    "title": "Налоги: продажи по ставкам НДС и налог с оборота по юрлицам",
+    "screenIds": [
+     "SCR-FIN-22"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1300,
+    "interactive": false
+   },
+   {
+    "path": "fin/FIN-22-tax-by-rates-empty.dc.html",
+    "title": "Налоги: продажи по ставкам — нет продаж за период",
+    "screenIds": [
+     "SCR-FIN-22"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 940,
+    "interactive": false
+   },
+   {
+    "path": "fin/FIN-03-adjustment-dialog.dc.html",
+    "title": "Корректировка счёта — начальный остаток",
+    "screenIds": [
+     "SCR-FIN-03"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1000,
+    "interactive": false
+   },
+   {
+    "path": "fin/FIN-03-adjustment-correction.dc.html",
+    "title": "Корректировка счёта — недостача в сейфе",
+    "screenIds": [
+     "SCR-FIN-03"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1040,
+    "interactive": false
+   },
+   {
+    "path": "fin/FIN-03-adjustment-register-error.dc.html",
+    "title": "Корректировка счёта кассы — только через смену",
+    "screenIds": [
+     "SCR-FIN-03"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1000,
+    "interactive": false
+   },
+   {
+    "path": "fin/FIN-26-manual-journal.dc.html",
+    "title": "Ручной журнал — новая проводка, Дт ≠ Кт",
+    "screenIds": [
+     "SCR-FIN-26"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1000,
+    "interactive": false
+   },
+   {
+    "path": "fin/FIN-26-manual-journal-posted.dc.html",
+    "title": "Ручной журнал — проведённая проводка, сторно",
+    "screenIds": [
+     "SCR-FIN-26"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1000,
+    "interactive": false
+   },
+   {
+    "path": "fin/FIN-26-manual-journal-empty.dc.html",
+    "title": "Ручной журнал — пусто",
+    "screenIds": [
+     "SCR-FIN-26"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 900,
+    "interactive": false
+   },
+   {
+    "path": "fin/FIN-23-acquiring-reconciliation.dc.html",
+    "title": "Сверка эквайринга — зачисления и комиссии",
+    "screenIds": [
+     "SCR-FIN-23"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1320,
+    "interactive": false
+   },
+   {
+    "path": "mob/MOB-08-finance-branch-manager.dc.html",
+    "title": "Финансы управляющего — счета и долги филиала, без блока P&L (нет права accounting.reports.view)",
+    "screenIds": [
+     "SCR-MOB-08"
+    ],
+    "kind": "phone",
+    "w": 390,
+    "h": 844,
+    "interactive": false
+   },
+   {
+    "path": "mob/MOB-10-channels-unavailable.dc.html",
+    "title": "Push и ежедневный отчёт — каналы недоступны без облачных функций (channels_unavailable)",
+    "screenIds": [
+     "SCR-MOB-10"
+    ],
+    "kind": "phone",
+    "w": 390,
+    "h": 980,
+    "interactive": false
+   },
+   {
+    "path": "pos-m/POS-30-tablet-success.dc.html",
+    "title": "Продажа завершена на планшете — итог без окна",
+    "screenIds": [
+     "SCR-POS-30"
+    ],
+    "kind": "tablet",
+    "w": 1024,
+    "h": 768,
+    "interactive": false
+   },
+   {
+    "path": "pos-m/POS-20-phone-payment-cash.dc.html",
+    "title": "Касса на телефоне — оплата наличными",
+    "screenIds": [
+     "SCR-POS-20",
+     "SCR-POS-58"
+    ],
+    "kind": "phone",
+    "w": 390,
+    "h": 844,
+    "interactive": false
+   },
+   {
+    "path": "pos-m/POS-30-phone-success.dc.html",
+    "title": "Касса на телефоне — продажа завершена (раскладка на данных кассы C)",
+    "screenIds": [
+     "SCR-POS-30"
+    ],
+    "kind": "phone",
+    "w": 390,
+    "h": 844,
+    "interactive": false
+   },
+   {
+    "path": "pos-m/POS-74-consult-tablet.dc.html",
+    "title": "Корзина консультанта на планшете — подбор без оплаты",
+    "screenIds": [
+     "SCR-POS-74"
+    ],
+    "kind": "tablet",
+    "w": 1024,
+    "h": 768,
+    "interactive": false
+   },
+   {
+    "path": "pos-m/POS-74-consult-tablet-locked.dc.html",
+    "title": "Корзина консультанта — уже открыта кассиром",
+    "screenIds": [
+     "SCR-POS-74"
+    ],
+    "kind": "tablet",
+    "w": 1024,
+    "h": 768,
+    "interactive": false
+   },
+   {
+    "path": "pos-m/POS-74-consult-phone.dc.html",
+    "title": "Корзина консультанта на телефоне",
+    "screenIds": [
+     "SCR-POS-74"
+    ],
+    "kind": "phone",
+    "w": 390,
+    "h": 844,
+    "interactive": false
+   },
+   {
+    "path": "pos-m/POS-74-consult-phone-handoff.dc.html",
+    "title": "Корзина консультанта — передана на кассу",
+    "screenIds": [
+     "SCR-POS-74"
+    ],
+    "kind": "phone",
+    "w": 390,
+    "h": 844,
+    "interactive": false
+   },
+   {
+    "path": "pos-m/POS-74-consult-phone-offline.dc.html",
+    "title": "Корзина консультанта без связи — QR для кассира",
+    "screenIds": [
+     "SCR-POS-74"
+    ],
+    "kind": "phone",
+    "w": 390,
+    "h": 844,
+    "interactive": false
+   },
+   {
+    "path": "pos-m/POS-74-consult-phone-carts.dc.html",
+    "title": "Корзина консультанта — мои корзины",
+    "screenIds": [
+     "SCR-POS-74"
+    ],
+    "kind": "phone",
+    "w": 390,
+    "h": 844,
+    "interactive": false
+   },
+   {
+    "path": "pos-m/POS-42-phone-close-count.dc.html",
+    "title": "Закрытие смены на телефоне — пересчёт по купюрам (раскладка на данных кассы C)",
+    "screenIds": [
+     "SCR-POS-42",
+     "SCR-POS-58"
+    ],
+    "kind": "phone",
+    "w": 390,
+    "h": 844,
+    "interactive": false
+   },
+   {
+    "path": "pos-m/POS-43-phone-z-report.dc.html",
+    "title": "Z‑отчёт на телефоне — смена закрыта (раскладка на данных кассы C)",
+    "screenIds": [
+     "SCR-POS-43"
+    ],
+    "kind": "phone",
+    "w": 390,
+    "h": 844,
+    "interactive": false
+   },
+   {
+    "path": "pos-m/POS-13-phone-approval.dc.html",
+    "title": "Касса на телефоне — подтверждение менеджера по PIN (раскладка на данных кассы C)",
+    "screenIds": [
+     "SCR-POS-13"
+    ],
+    "kind": "phone",
+    "w": 390,
+    "h": 844,
+    "interactive": false
+   },
+   {
+    "path": "pos-m/POS-45-phone-return.dc.html",
+    "title": "Возврат на телефоне — четыре шага (раскладка на данных кассы C)",
+    "screenIds": [
+     "SCR-POS-44",
+     "SCR-POS-45",
+     "SCR-POS-13",
+     "SCR-POS-49"
+    ],
+    "kind": "diagram",
+    "w": 1720,
+    "h": 960,
+    "interactive": false
+   },
+   {
+    "path": "pos-m/POS-40-employee-repayment.dc.html",
+    "title": "Внесение — погашение долга сотрудника",
+    "screenIds": [
+     "SCR-POS-40"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 900,
+    "interactive": false
+   },
+   {
+    "path": "pos-m/POS-40-employee-repayment-done.dc.html",
+    "title": "Погашение долга сотрудника — принято",
+    "screenIds": [
+     "SCR-POS-40"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 900,
+    "interactive": false
+   },
+   {
+    "path": "pos-m/POS-40-employee-repayment-offline.dc.html",
+    "title": "Погашение долга сотрудника без связи — сумма больше долга",
+    "screenIds": [
+     "SCR-POS-40"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 900,
+    "interactive": false
+   },
+   {
+    "path": "pos/POS-44-return-search-all.dc.html",
+    "title": "Касса — возврат: поиск чека с правом «Все чеки»",
+    "screenIds": [
+     "SCR-POS-44"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 900,
+    "interactive": false
+   },
+   {
+    "path": "pos/POS-63-return-void.dc.html",
+    "title": "Продажи — возвраты: аннулирование наличного возврата",
+    "screenIds": [
+     "SCR-POS-63",
+     "SCR-POS-64"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 900,
+    "interactive": false
+   },
+   {
+    "path": "pos/POS-03-insufficient-stock.dc.html",
+    "title": "Касса — недостаточно товара",
+    "screenIds": [
+     "SCR-POS-03"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 900,
+    "interactive": false
+   },
+   {
+    "path": "pos/POS-03-insufficient-stock-offline.dc.html",
+    "title": "Касса — продажа в минус офлайн",
+    "screenIds": [
+     "SCR-POS-03"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 900,
+    "interactive": false
+   },
+   {
+    "path": "pos/POS-14-remote-waiting.dc.html",
+    "title": "Касса — ожидание удалённого согласования",
+    "screenIds": [
+     "SCR-POS-14"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 900,
+    "interactive": false
+   },
+   {
+    "path": "pos/POS-14-remote-states.dc.html",
+    "title": "Касса — удалённое согласование: состояния",
+    "screenIds": [
+     "SCR-POS-14"
+    ],
+    "kind": "overview",
+    "w": 1440,
+    "h": 960,
+    "interactive": false
+   },
+   {
+    "path": "pos/POS-34-parked-consultant.dc.html",
+    "title": "Касса — отложенные: корзина консультанта",
+    "screenIds": [
+     "SCR-POS-34"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 900,
+    "interactive": false
+   },
+   {
+    "path": "pos/POS-75-wholesale-invoice.dc.html",
+    "title": "Продажи — оптовая накладная",
+    "screenIds": [
+     "SCR-POS-75"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1200,
+    "interactive": false
+   },
+   {
+    "path": "pos/POS-72-esf.dc.html",
+    "title": "Продажи — документы ЭСФ",
+    "screenIds": [
+     "SCR-POS-72"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 900,
+    "interactive": false
+   },
+   {
+    "path": "pos/POS-29-advance-offset.dc.html",
+    "title": "Касса — зачёт аванса при выдаче заказа",
+    "screenIds": [
+     "SCR-POS-29"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 900,
+    "interactive": false
+   },
+   {
+    "path": "pos/POS-29-advance-remainder.dc.html",
+    "title": "Касса — остаток аванса больше чека",
+    "screenIds": [
+     "SCR-POS-29"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 900,
+    "interactive": false
+   },
+   {
+    "path": "set/SET-10-pairing-confirm.dc.html",
+    "title": "Код привязки — подтвердите устройство",
+    "screenIds": [
+     "SCR-SET-10"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 900,
+    "interactive": false
+   },
+   {
+    "path": "set/SET-18-label-printer.dc.html",
+    "title": "Принтер этикеток",
+    "screenIds": [
+     "SCR-SET-18"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1340,
+    "interactive": false
+   },
+   {
+    "path": "set/SET-24-esf.dc.html",
+    "title": "ЭСФ — подключение оператора",
+    "screenIds": [
+     "SCR-SET-24"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1640,
+    "interactive": false
+   },
+   {
+    "path": "set/SET-46-quick-buttons.dc.html",
+    "title": "Быстрые кнопки кассы",
+    "screenIds": [
+     "SCR-SET-46"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1080,
+    "interactive": false
+   },
+   {
+    "path": "set/SET-46-quick-buttons-empty.dc.html",
+    "title": "Быстрые кнопки кассы — страниц нет",
+    "screenIds": [
+     "SCR-SET-46"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 900,
+    "interactive": false
+   },
+   {
+    "path": "set/SET-48-reasons.dc.html",
+    "title": "Справочники причин — списание",
+    "screenIds": [
+     "SCR-SET-48"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1300,
+    "interactive": false
+   },
+   {
+    "path": "set/SET-48-reasons-return.dc.html",
+    "title": "Справочники причин — возврат покупателя",
+    "screenIds": [
+     "SCR-SET-48"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 900,
+    "interactive": false
+   },
+   {
+    "path": "set/SET-50-automations.dc.html",
+    "title": "Автоматизации",
+    "screenIds": [
+     "SCR-SET-50"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1530,
+    "interactive": false
+   },
+   {
+    "path": "set/SET-50-automations-empty.dc.html",
+    "title": "Автоматизации — правил нет",
+    "screenIds": [
+     "SCR-SET-50"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 900,
+    "interactive": false
+   },
+   {
+    "path": "set/SET-50-automations-limit.dc.html",
+    "title": "Автоматизации — нет в тарифе",
+    "screenIds": [
+     "SCR-SET-50",
+     "SCR-SYS-26"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 900,
+    "interactive": false
+   },
+   {
+    "path": "srv/SET-37-import-stock-result.dc.html",
+    "title": "Импорт данных — итог ввода остатков",
+    "screenIds": [
+     "SCR-SET-37"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1000,
+    "interactive": false
+   },
+   {
+    "path": "stf/STF-18-repayment.dc.html",
+    "title": "Подотчёт и долги — принять погашение долга",
+    "screenIds": [
+     "SCR-STF-18"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1000,
+    "interactive": false
+   },
+   {
+    "path": "stf/STF-18-repayment-success.dc.html",
+    "title": "Подотчёт и долги — погашение принято",
+    "screenIds": [
+     "SCR-STF-18"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1000,
+    "interactive": false
+   },
+   {
+    "path": "stk/STK-02-norms.dc.html",
+    "title": "Остаток товара по складам (шторка): нормы запаса, правка с ошибкой",
+    "screenIds": [
+     "SCR-STK-02"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1080,
+    "interactive": false
+   },
+   {
+    "path": "stk/STK-05-receipt-costs.dc.html",
+    "title": "Новый приход: доп. расходы и новая себестоимость строк",
+    "screenIds": [
+     "SCR-STK-05"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1500,
+    "interactive": false
+   },
+   {
+    "path": "stk/STK-06-receipt-add-costs.dc.html",
+    "title": "Карточка прихода: добавить расходы к проведённому приходу",
+    "screenIds": [
+     "SCR-STK-06"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1000,
+    "interactive": false
+   },
+   {
+    "path": "stk/STK-18-reserve-new.dc.html",
+    "title": "Резервы: новый ручной резерв по IMEI",
+    "screenIds": [
+     "SCR-STK-18"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 900,
+    "interactive": false
+   },
+   {
+    "path": "sys/SYS-34-pos-license-restricted.dc.html",
+    "title": "Касса — лицензия не подтверждена 25 дн., ограниченный режим",
+    "screenIds": [
+     "SCR-SYS-34",
+     "SCR-SYS-23"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 900,
+    "interactive": false
+   },
+   {
+    "path": "sys/SYS-37-approval-approved.dc.html",
+    "title": "Документ одобрен — можно проводить",
+    "screenIds": [
+     "SCR-SYS-37"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 960,
+    "interactive": false
+   },
+   {
+    "path": "adm/ADM-01-sign-in.dc.html",
+    "title": "Вход в Console — e‑mail и пароль, окружение PROD",
+    "screenIds": [
+     "SCR-ADM-01"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 900,
+    "interactive": false
+   },
+   {
+    "path": "adm/ADM-01-sign-in-2fa.dc.html",
+    "title": "Вход в Console — код 2FA, неверный код и блокировка",
+    "screenIds": [
+     "SCR-ADM-01",
+     "SCR-AUTH-17"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 900,
+    "interactive": false
+   },
+   {
+    "path": "sys/SYS-03-scope-switcher.dc.html",
+    "title": "Переключатель организации и филиала — подтверждение смены",
+    "screenIds": [
+     "SCR-SYS-03"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 900,
+    "interactive": false
+   },
+   {
+    "path": "sys/SYS-08-sync-popover.dc.html",
+    "title": "Статус синхронизации — ошибка, конфликты и состояния значка",
+    "screenIds": [
+     "SCR-SYS-08"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 900,
+    "interactive": false
+   },
+   {
+    "path": "sys/SYS-09-profile-menu.dc.html",
+    "title": "Меню профиля — язык интерфейса",
+    "screenIds": [
+     "SCR-SYS-09"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 900,
+    "interactive": false
+   },
+   {
+    "path": "sys/SYS-13-hotkeys.dc.html",
+    "title": "Горячие клавиши — касса",
+    "screenIds": [
+     "SCR-SYS-13"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 900,
+    "interactive": false
+   },
+   {
+    "path": "sys/SYS-14-whats-new.dc.html",
+    "title": "Что нового — версия 1.5.0",
+    "screenIds": [
+     "SCR-SYS-14"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 900,
+    "interactive": false
+   },
+   {
+    "path": "sys/SYS-15-announcement.dc.html",
+    "title": "Объявления платформы: закон, техработы, новости",
+    "screenIds": [
+     "SCR-SYS-15"
+    ],
+    "kind": "page",
+    "w": 1440,
+    "h": 1140,
+    "interactive": false
+   }
+  ],
+  "coveredByPattern": []
  }
 ]

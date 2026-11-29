@@ -730,7 +730,7 @@ SharedPreferences `pos.parked_carts.v1`), `lib/features/sales/*`, печать `
 
 **Владеет таблицами.** `customers` [ЧАСТИЧНО, org] (`tables.dart:110-126`; `debt_balance`, `advance_balance`,
 `installment_balance`, `bonus_balance`, `total_spent`, `visits`, `last_visit_at` — делегированные кэш‑колонки журнала
-`customer_ledger` M12, §3.2; `debt_limit` → M12 `customer_credit_terms` (⚠ нет в схеме: схема оставляет `customers.credit_mode`/`debt_limit`, §3.1);
+`customer_ledger` M12, §3.2; `debt_limit` → M12 `customer_credit_terms` (⚠ Нет в схеме — ненормативно: схема оставляет `customers.credit_mode`/`debt_limit`, §3.1);
 `discount_percent` → M11), `customer_groups`, `customer_group_members` [НОВОЕ, org], `customer_consents` [НОВОЕ, org;
 ⚠ Нет в схеме — ненормативно — в схеме колонки `customers.marketing_consent`, `consent_at`, `consent_source`].
 
@@ -810,7 +810,7 @@ M14; фискальная операция «аванс» при продаже 
 
 | Таблица | Статус | Раздел | Примечание |
 |---|---|---|---|
-| `customer_ledger` | [ЧАСТИЧНО] | org (ПР‑161) | **единственный журнал счетов клиента** (DATABASE_SCHEMA §5.3.4): колонка `account ∈ debt \| advance \| installment \| bonus \| turnover`; виды — словарь схемы §5.3.4 (самопроверка р.1, XDOC‑14): `debt_sale, debt_opening, debt_adjust, debt_payment, debt_return, debt_writeoff, advance_in, advance_from_return, advance_opening, advance_adjust, advance_use, advance_refund, inst_principal, inst_markup, inst_penalty, inst_payment, inst_return, inst_markup_cancel, inst_writeoff, bonus_earn, bonus_grant, bonus_refund, bonus_opening, bonus_adjust, bonus_spend, bonus_clawback, bonus_expire, purchase, purchase_return` + зеркальные `void.<вид>` (удержание предоплаты `advance_forfeit` — ⚠ нет в схеме, 6.33); бонусные строки пишутся по правилам M11 (ПР‑142) |
+| `customer_ledger` | [ЧАСТИЧНО] | org (ПР‑161) | **единственный журнал счетов клиента** (DATABASE_SCHEMA §5.3.4): колонка `account ∈ debt \| advance \| installment \| bonus \| turnover`; виды — словарь схемы §5.3.4 (самопроверка р.1, XDOC‑14): `debt_sale, debt_opening, debt_adjust, debt_payment, debt_return, debt_writeoff, advance_in, advance_from_return, advance_opening, advance_adjust, advance_use, advance_refund, inst_principal, inst_markup, inst_penalty, inst_payment, inst_return, inst_markup_cancel, inst_writeoff, bonus_earn, bonus_grant, bonus_refund, bonus_opening, bonus_adjust, bonus_spend, bonus_clawback, bonus_expire, purchase, purchase_return` + зеркальные `void.<вид>` (удержание предоплаты `advance_forfeit` — ⚠ Нет в схеме — ненормативно: не поддерживается до [РЕШЕНИЕ ВЛАДЕЛЬЦА / юрист], FINANCIAL_LOGIC расхождение 21; 6.33); бонусные строки пишутся по правилам M11 (ПР‑142) |
 | `customer_payments` | [НОВОЕ] | branch счёта | документ «Платёж клиента №N» (`purpose = debt \| advance \| advance_refund`, DATABASE_SCHEMA §5.3.5; сейчас — строка журнала без документа, `customer_service.dart:32-42`) с распределением; списание безнадёжного долга — не здесь, а `customer_adjustments` `kind = writeoff` (6.39) |
 | `customer_adjustments` | [НОВОЕ] | branch / org | документ ручной корректировки долга/аванса/бонусов с причиной (DATABASE_SCHEMA §5.3.6) |
 | `customer_credit_terms` | [НОВОЕ] (ПР‑164); ⚠ Нет в схеме — ненормативно (в схеме — `customers.credit_mode`, `debt_limit`, DATABASE_SCHEMA §5.3.1) | org | `credit_allowed`, `credit_limit`, `default_term_days`, `installment_allowed`; миграция из `customers.debt_limit` с учётом `debt_requires_limit` |
@@ -1029,9 +1029,11 @@ approve(runId) / payout(runId, accountId, items) / reverse(runId)`; `AdvanceToEm
 **Пользователи.** Владелец, Управляющий (`reports.view`; себестоимость — `catalog.cost.view`).
 
 **Владеет таблицами.** Производные (local, не синхронизируются, перестраиваемые): `fact_sales_lines`, `fact_payments`,
-`fact_stock_moves`, `fact_stock_daily`, `fact_customers`, `fact_staff_daily` (логические факты этого документа;
-физические агрегаты DATABASE_SCHEMA §7.5 — `agg_sales_daily`, `agg_variant_daily` — тоже M17; окончательный набор
-производных таблиц — DATABASE_SCHEMA); синхронизируемые: `saved_reports` [НОВОЕ,
+`fact_stock_moves`, `fact_stock_daily`, `fact_customers`, `fact_staff_daily` — **логические имена этого документа, не
+имена таблиц**; физически — локальные агрегаты DATABASE_SCHEMA §7.5 с префиксом `agg_*` (там же правило XDOC‑17):
+`fact_sales_lines`/`fact_payments` → `agg_sales_daily` и `agg_variant_daily`; для `fact_stock_moves`, `fact_stock_daily`,
+`fact_customers`, `fact_staff_daily` физического `agg_*` в схеме пока нет — запрос в DATABASE_SCHEMA §7.5, ненормативно
+до внесения (отчёты строятся по документам и журналам); везде ниже `fact_*` читать так же; синхронизируемые: `saved_reports` [НОВОЕ,
 org — сохранённые представления пользователя], `ai_recommendations` [НОВОЕ, org — сгенерированные рекомендации со
 статусом `new | accepted | dismissed | done`] — обе ⚠ Нет в схеме — ненормативно (§3.1).
 
@@ -1338,6 +1340,15 @@ BUSINESS_LOGIC ОП‑M24‑09: `draft → confirmed → ready → partially_iss
 Классы: **М** — справочник (master), **Д** — документ (заголовок/строки), **Ж** — журнал (неизменяемый, источник истины),
 **К** — кэш (выводится из журнала), **П** — производная (перестраиваемая, не синхронизируется), **С** — служебная.
 
+**Сущности «⚠ Нет в схеме» (сверка Э1, XDOC‑17).** Все такие пометки этого документа — **ненормативные** (правило
+DATABASE_SCHEMA Приложение Б): `business_profiles`, `pos_layouts`, `customer_consents`, `customer_credit_terms`,
+`bank_statement_lines` (P2), `saved_reports`, `ai_recommendations`, `telegram_links`, `hardware_devices`,
+`integration_connections`, `integration_logs`, облачные `doc_index`, `aggregates`; вид журнала `customer_ledger` `advance_forfeit` (не поддерживается до
+[РЕШЕНИЕ ВЛАДЕЛЬЦА / юрист], FINANCIAL_LOGIC расхождение 21). Проверено: **ни одна не является
+таблицей проводок P0** — это справочники, настройки, интерфейс, интеграции и производные проекции без записей в журналы
+денег, склада и расчётов (журналы и документы с денежными или складскими эффектами — в основных разделах
+DATABASE_SCHEMA и Приложении Б.1). Имена и состав колонок фиксируются только при внесении в DATABASE_SCHEMA.
+
 | Таблица | Владелец | Раздел | Класс | Статус | Кто ещё пишет — только через API владельца |
 |---|---|---|---|---|---|
 | `organizations` | M01 | cloud + org | М | [НОВОЕ] | M02 (профиль) |
@@ -1482,7 +1493,7 @@ BUSINESS_LOGIC ОП‑M24‑09: `draft → confirmed → ready → partially_iss
 | `pos.*`, `require_shift`, `cash_rounding`, `pos_banknotes` | M08 | branch/register | `require_shift`, `cash_rounding`, `pos_banknotes` |
 | `returns.*`, `return_days` | M09 | branch | `return_days` |
 | `loyalty_*`, `gift_*` | M11 | org | `loyalty_enabled`, `loyalty_earn_percent`, `loyalty_max_redeem_percent`, `gift_quick_nominals`, `gift_receipt_note` |
-| `credit.*`, `debt_requires_limit` | M12 | org | `debt_requires_limit` (мигрирует в `customer_credit_terms` — ⚠ нет в схеме, §3.1) |
+| `credit.*`, `debt_requires_limit` | M12 | org | `debt_requires_limit` (мигрирует в `customer_credit_terms` — ⚠ Нет в схеме — ненормативно, §3.1) |
 | `currency_*`, `finance.*` | M13 | org | `currency_code/symbol/decimals/symbol_before` → `currencies` |
 | `shift.*` | M14 | branch | `shift.blind_close` [НОВОЕ] |
 | `accounting.*`, `gl_enabled` | M15 | org / device | `gl_enabled` (device: строит ли устройство GL, ПР‑156) [НОВОЕ] |
@@ -2016,7 +2027,7 @@ M15 (●) пишет `gl_entries` в транзакции только на ус
 синхронизации событие `debt.limit_exceeded` (как сейчас «принять и показать», R5 §2.3).
 
 **Эффекты продажи (дополнительно к 6.1).** M12 `customer_ledger`: `debt_sale +D`, `due_date` = дата + срок из
-`customer_credit_terms.default_term_days` (⚠ нет в схеме, §3.1; сейчас выбор 7/14/30 в `payment_dialog.dart:112`), ссылка на чек, филиал
+`customer_credit_terms.default_term_days` (⚠ Нет в схеме — ненормативно, §3.1; сейчас выбор 7/14/30 в `payment_dialog.dart:112`), ссылка на чек, филиал
 (`effectKey('sales', sale_id, 'debt_sale', n)`); кэш `customers.debt_balance`. GL: Дт 1110 = `D` в составе дебета продажи.
 
 **Проверки погашения.** `amount ≤ 0` — `errAmountMustBePositive` [ЕСТЬ]; нет долга — `errNoDebt` [ЕСТЬ]; сумма больше
@@ -3048,7 +3059,7 @@ DATABASE_SCHEMA §5.7.4). Права: просмотр — `staff.payroll`; ра
 
 **Триггер.** Изменение подписки в облаке (M19 через Console M20 или владелец) → новая подписанная лицензия с лимитами
 `L` → на устройстве `LicenseService.apply`. **Процесс.** Сравнение использования `U` с `L` по ключам (филиалы, кассы —
-общий пул организации `limits.registers`, В‑СУБ‑1 / ПР‑СУБ‑03, сотрудники, склады, SKU, модули). При `U > L` владелец выбирает, какие объекты остаются активными (экран
+общий пул организации `limits.registers`, В‑СУБ‑1 / ПР‑СУБ‑03 — рабочее значение до [РЕШЕНИЕ ВЛАДЕЛЬЦА] РВ‑34, сотрудники, склады, SKU, модули). При `U > L` владелец выбирает, какие объекты остаются активными (экран
 SCR‑SET); до выбора — льготный срок (предложение 7 дней — [РЕШЕНИЕ ВЛАДЕЛЬЦА]) с баннером; после срока — автоматически
 «вне лимита» становятся объекты, созданные последними.
 

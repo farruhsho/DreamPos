@@ -178,6 +178,7 @@ body{margin:0}
 .pm-pin__dot{width:16px;height:16px;border-radius:var(--radius-full);border:2px solid var(--border-strong)}
 .pm-pin__dot--on{background:var(--text-primary);border-color:var(--text-primary)}
 .pm-pin--error .pm-pin__dot{background:var(--danger);border-color:var(--danger)}
+.pm-pin__dot--opt{border-style:dashed;border-color:var(--border-default)}
 .pm-emp--locked{background:var(--surface-2);box-shadow:none;cursor:not-allowed}
 .pm-emp--locked .pm-emp__role{color:var(--warning-text)}
 .pm-emp__trail{margin-left:auto;flex:none}
@@ -348,7 +349,7 @@ body{margin:0}
       <span class="body-sm dd-text-tertiary">Что подтвердить</span>
       <span class="pm-result__title">Возврат 89 000 сум наличными</span>
       <span class="body-sm dd-text-secondary">Чек C‑000261 · кабель USB‑C — Lightning, 1 шт. · брак: «не заряжает»</span>
-      <span class="body-sm pm-warn">Кассир оформляет возврат по чеку только с подтверждением</span>
+      <span class="body-sm pm-warn">Возврат по чеку — только с подтверждением</span>
     </div>
     <div class="dd-segmented dd-segmented--pos pm-ph-methods" role="tablist" aria-label="Способ подтверждения">
       <button class="dd-segmented__item dd-segmented__item--active" type="button" role="tab" aria-selected="true">PIN на месте</button>
@@ -360,9 +361,12 @@ body{margin:0}
     </div>
   </main>
   <div class="pm-ph-sheet__dock">
+    <div style="display: flex; flex-direction: column; gap: 2px;">
     <div class="dd-row" style="align-items: center; justify-content: space-between;">
       <span class="body-sm dd-text-secondary">PIN Азиза Каримова</span>
-      <div class="pm-pin" role="img" aria-label="Введено 4 цифры PIN" style="gap: var(--space-12); padding: 0;"><span class="pm-pin__dot pm-pin__dot--on"></span><span class="pm-pin__dot pm-pin__dot--on"></span><span class="pm-pin__dot pm-pin__dot--on"></span><span class="pm-pin__dot pm-pin__dot--on"></span><span class="pm-pin__dot"></span><span class="pm-pin__dot"></span></div>
+      <div class="pm-pin" role="img" aria-label="Введено 4 цифры PIN из 6–8" style="gap: var(--space-8); padding: 0;"><span class="pm-pin__dot pm-pin__dot--on"></span><span class="pm-pin__dot pm-pin__dot--on"></span><span class="pm-pin__dot pm-pin__dot--on"></span><span class="pm-pin__dot pm-pin__dot--on"></span><span class="pm-pin__dot"></span><span class="pm-pin__dot"></span><span class="pm-pin__dot pm-pin__dot--opt"></span><span class="pm-pin__dot pm-pin__dot--opt"></span></div>
+    </div>
+    <span class="body-sm dd-text-tertiary">PIN подтверждающего — 6–8 цифр</span>
     </div>
     <div class="dd-numpad" role="group" aria-label="Экранная клавиатура PIN">
           <button class="dd-numpad__key" type="button">1</button>

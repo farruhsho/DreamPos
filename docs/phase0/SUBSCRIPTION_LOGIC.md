@@ -40,7 +40,7 @@
 | **[ЦЕНА]** | плейсхолдер цены — цены не выдумываются |
 | **[УТОЧНИТЬ]** | факт требует проверки (юрист, бухгалтер, провайдер) |
 | **ПР‑СУБ‑nn** | предлагаемое решение этого документа (номер D‑xx присвоит владелец при утверждении) |
-| `> ⚠ Нет в схеме: …` | нужной таблицы/поля нет в DATABASE_SCHEMA — дано предлагаемое определение |
+| `> ⚠ Нет в схеме: …` | нужной таблицы/поля нет в DATABASE_SCHEMA — дано предлагаемое определение; строка «Статус» над блоком говорит, принято ли оно в схеме или **ненормативно до внесения** (DATABASE_SCHEMA Прил. Б, XDOC‑17) |
 | `> ⚠ Вопрос к канону: …` | расхождение с каноном или документом‑основой |
 
 **Что есть в коде сегодня [ЧАСТИЧНО]:** только заглушка пробного периода — `const trialPeriodDays = 30;`
@@ -191,6 +191,8 @@ limits.warehouses = included.warehouses+ per_branch.warehouses× Σ qty(extra_br
 > §6.3.1) и локально `organizations.primary_owner_user_id` (раздел `org`, синхронизируется; DATABASE_SCHEMA §3.1.1) —
 > **приняты** схемой: по ним клиент и правила различают основного и прочих владельцев.
 
+> **Статус (XDOC‑17, 2026‑11‑29): ненормативно до внесения в DATABASE_SCHEMA.** Не P0‑таблица проведения: поля облачного биллинга и лицензии DREAM DEV на деньги, склад и GL арендатора не влияют. Имена и смысл приняты DATABASE_SCHEMA §6.4 (абзац «Прочие поля из перечня SUBSCRIPTION §12.3…»), перенос в схему без переименования — при сборке Э14.
+>
 > ⚠ Нет в схеме: лимиты `legal_entities`, `devices_backoffice`, `storage_mb`, `api_calls_day` — в
 > `orgs/{orgId}/billing/entitlement.limits` (DATABASE_SCHEMA §6.3.7) есть только `branches, registers, users,
 > warehouses, skus, sms_month`; в `usage_counters.metric` (§5.11.2: `branches`, `registers`, `users_active`,
@@ -335,6 +337,8 @@ limits.warehouses = included.warehouses+ per_branch.warehouses× Σ qty(extra_br
 подсчёт — счёт всегда детерминирован; создание объекта сверх лимита ведёт к SCR‑SYS‑25 с предложением купить опцию.
 Опция «филиал» в «Бизнесе» ограничена 2 (дальше выгоднее «Корпоративный») — **[РЕШЕНИЕ ВЛАДЕЛЬЦА]**.
 
+> **Статус (XDOC‑17, 2026‑11‑29): ненормативно до внесения в DATABASE_SCHEMA.** Не P0‑таблица проведения: поля облачного биллинга и лицензии DREAM DEV на деньги, склад и GL арендатора не влияют. Имена и смысл приняты DATABASE_SCHEMA §6.4 (абзац «Прочие поля из перечня SUBSCRIPTION §12.3…»), перенос в схему без переименования — при сборке Э14.
+>
 > ⚠ Нет в схеме: `billing_plans/{p}/versions/{v}.addons` — `[{code, unit_price, max}]` без валюты и периода
 > (DATABASE_SCHEMA §6.4). Предложение: `addons: [{code, kind: 'recurring'|'one_time', unit_prices: {UZS: {monthly,
 > yearly}, …}, max, min, pack_size, plans_allowed}]`. Код `branch` (позиция «Корпоративного») в перечне кодов
@@ -455,6 +459,8 @@ en}`, `is_public`, `sort`, `current_version`, `status` (`active`/`archived`). `p
 `valid_from`, `created_by`. Версия — целое 1, 2, 3…; **после первой подписки на версию она неизменяема**
 (правило DATABASE_SCHEMA §6.4: write — пока версия не применена ни в одной подписке).
 
+> **Статус (XDOC‑17, 2026‑11‑29): ненормативно до внесения в DATABASE_SCHEMA.** Не P0‑таблица проведения: поля облачного биллинга и лицензии DREAM DEV на деньги, склад и GL арендатора не влияют. Имена и смысл приняты DATABASE_SCHEMA §6.4 (абзац «Прочие поля из перечня SUBSCRIPTION §12.3…»), перенос в схему без переименования — при сборке Э14.
+>
 > ⚠ Нет в схеме (поля версии плана): `per_branch {registers, users, warehouses}`, `included.legal_entities`,
 > `limits_soft {skus_warn_pct, skus_hard_pct, devices_backoffice, storage_mb}`, `api_calls_day`, `min_qty {branch: 3}`
 > (Корп.), `status` (`draft`|`published`), `published_by`, `published_at`, `applied_count` (сколько подписок
@@ -506,6 +512,8 @@ en}`, `is_public`, `sort`, `current_version`, `status` (`active`/`archived`). `p
 > `hasPerm(org, p)` = `p in member(org).perms` (как в правилах DATABASE_SCHEMA §6.6). `billing.manage` остаётся
 > правом на **изменение** подписки.
 
+> **Статус (XDOC‑17, 2026‑11‑29): ненормативно до внесения в DATABASE_SCHEMA.** Не P0‑таблица проведения: поля облачного биллинга и лицензии DREAM DEV на деньги, склад и GL арендатора не влияют. Имена и смысл приняты DATABASE_SCHEMA §6.4 (абзац «Прочие поля из перечня SUBSCRIPTION §12.3…»), перенос в схему без переименования — при сборке Э14.
+>
 > ⚠ Нет в схеме (поля подписки, нужные правилам этого документа) — предлагаемое дополнение `billing_subscriptions/{orgId}`:
 >
 > | Поле | Тип | Смысл |
@@ -547,6 +555,8 @@ effective_at`.
 закрывает старую строку `ended_at = t` и создаёт `itemId = <code>@<rev>`) и `sms_pack@<invoice_id>` для разовых
 покупок. Так повторная обработка одной команды не создаёт вторую позицию (дефект §22.3 — для биллинга закрыт).
 
+> **Статус (XDOC‑17, 2026‑11‑29): ненормативно до внесения в DATABASE_SCHEMA.** Не P0‑таблица проведения: поля облачного биллинга и лицензии DREAM DEV на деньги, склад и GL арендатора не влияют. Имена и смысл приняты DATABASE_SCHEMA §6.4 (абзац «Прочие поля из перечня SUBSCRIPTION §12.3…»), перенос в схему без переименования — при сборке Э14.
+>
 > ⚠ Нет в схеме (поля позиции): `unit_price_source` (`plan_version`|`manual`), `discount_pct` (скидка на позицию),
 > `interval` (совпадает с подпиской; поле для проверки), `rev_from` / `rev_to` (ревизии, в которых позиция
 > действовала), `prorated_invoice_id` (счёт доплаты при добавлении в середине периода).
@@ -637,6 +647,8 @@ period_to, proration}]`, `subtotal`, `discount`, `tax` [УТОЧНИТЬ нал�
 «Оплата на проверке» (SCR‑ADM‑18 `pending_confirmation` — **вычисляемый**, не хранится); `overdue` → «Просрочен»;
 `paid` → «Оплачен»; `void` → «Аннулирован». Частичная оплата — `amount_paid > 0` при `status ∈ {issued, overdue}`.
 
+> **Статус (XDOC‑17, 2026‑11‑29): ненормативно до внесения в DATABASE_SCHEMA.** Не P0‑таблица проведения: поля облачного биллинга и лицензии DREAM DEV на деньги, склад и GL арендатора не влияют. Имена и смысл приняты DATABASE_SCHEMA §6.4 (абзац «Прочие поля из перечня SUBSCRIPTION §12.3…»), перенос в схему без переименования — при сборке Э14.
+>
 > ⚠ Нет в схеме (поля счёта): `kind` (`invoice`|`credit_note`), `reason` (`renewal`|`trial_conversion`|`proration`|
 > `reactivation`|`one_time`|`manual`), `corrects_invoice_id`, `subscription_rev`, `period_from`/`period_to` (заголовок),
 > `amount_paid`, `amount_due` (= `total − amount_paid − credits_applied`), `credits_applied [{credit_id, amount}]`,
@@ -683,6 +695,8 @@ invoice_id == X`; повторное нажатие с тем же n откло�
 (деньги пришли, клиент не сообщил) — `<invoiceId>_bank_<банковский референс>` (повторный ввод того же референса
 невозможен); вебхук провайдера — `<provider>_<provider_txn_id>`.
 
+> **Статус (XDOC‑17, 2026‑11‑29): ненормативно до внесения в DATABASE_SCHEMA.** Не P0‑таблица проведения: поля облачного биллинга и лицензии DREAM DEV на деньги, склад и GL арендатора не влияют. Имена и смысл приняты DATABASE_SCHEMA §6.4 (абзац «Прочие поля из перечня SUBSCRIPTION §12.3…»), перенос в схему без переименования — при сборке Э14.
+>
 > ⚠ Нет в схеме (поля оплаты): `kind` (`payment`|`refund`|`reversal` — `reversal` = учётное сторно ошибочного
 > подтверждения, денег не двигает и в суммы возвратов не входит), `refund_of` (для возврата), `reverses` (для
 > сторно), `refunded_amount`, `applied [{invoice_id, amount}]` (одна оплата на несколько счетов), `notice_no`,
@@ -757,6 +771,8 @@ DREAM DEV в SCR‑SET‑41 — позже, только режим B (callable 
 
 Источник чисел, которых нет в облаке (облако хранит журнал изменений, а не состояние, R7 §3.1):
 
+> **Статус (XDOC‑17, 2026‑11‑29): ненормативно до внесения в DATABASE_SCHEMA.** Не P0‑таблица проведения: поля облачного биллинга и лицензии DREAM DEV на деньги, склад и GL арендатора не влияют. Имена и смысл приняты DATABASE_SCHEMA §6.4 (абзац «Прочие поля из перечня SUBSCRIPTION §12.3…»), перенос в схему без переименования — при сборке Э14.
+>
 > ⚠ Нет в схеме: в `orgs/{orgId}/telemetry/{deviceId}_{yyyymmdd}` (DATABASE_SCHEMA §6.3.9) — объект `usage
 > {branches, registers, users_active, warehouses, skus, legal_entities, receipts_month}`, который раз в сутки пишет
 > устройство бэк‑офиса/владельца (`devices.kind ≠ 'pos'`) из `usage_counters`; Console берёт максимум по устройствам
@@ -771,6 +787,8 @@ DREAM DEV в SCR‑SET‑41 — позже, только режим B (callable 
 **вступления** изменения в силу, а не момент записи (понижение OP‑09 — `effective_at`, конверсия — `trial_end`,
 даже если ПП применил его позже). Классификация — §8.2.
 
+> **Статус (XDOC‑17, 2026‑11‑29): ненормативно до внесения в DATABASE_SCHEMA.** Не P0‑таблица проведения: поля облачного биллинга и лицензии DREAM DEV на деньги, склад и GL арендатора не влияют. Имена и смысл приняты DATABASE_SCHEMA §6.4 (абзац «Прочие поля из перечня SUBSCRIPTION §12.3…»), перенос в схему без переименования — при сборке Э14.
+>
 > ⚠ Нет в схеме (поля события MRR): `status_after` (статус подписки после ревизии — для logo churn и когорт без
 > чтения истории подписки, §8.4), `reason` (`comp`, `coupon_end`, `plan_change`, `reversal`…), `reverses` (id
 > сторнируемого события, §5.4 OP‑05).
@@ -798,6 +816,8 @@ DREAM DEV в SCR‑SET‑41 — позже, только режим B (callable 
 > дополнительно хранится в защищённом хранилище ОС (`flutter_secure_storage`, ключ `lic:<org_id>`) — восстановление
 > старой копии БД или правка SQLite не откатывает их (§6.4).
 
+> **Статус (XDOC‑17, 2026‑11‑29): принято** — DATABASE_SCHEMA §5.11.4 (раздел `org`, класс M; имена колонок — по схеме). Блок ниже — справочный; не P0‑таблица проведения (эффектов `stock`/`money`/`gl` нет).
+>
 > ⚠ Нет в схеме: **`entitlement_holds`** [НОВОЕ] — удержания «вне лимита» (владелец M19, раздел `org`, класс М:
 > строка‑состояние, слияние LWW по `id`; `released_at` может сниматься при повторном выборе того же объекта;
 > COMPLETE_MODULE_MAP 6.36, ПР‑159). ⚠ Не сведено: DATABASE_SCHEMA Прил. Б приняла `entitlement_holds` как
@@ -827,6 +847,8 @@ DREAM DEV в SCR‑SET‑41 — позже, только режим B (callable 
 > устройства свой — `jti`, `dev`, — и два устройства, применившие одно понижение, создали бы две строки одного
 > удержания). Формат ключа эффекта — DATABASE_SCHEMA §1.9.
 
+> **Статус (XDOC‑17, 2026‑11‑29): принято** — DATABASE_SCHEMA §5.11.4 (раздел `org`, класс M; имена колонок — по схеме). Блок ниже — справочный; не P0‑таблица проведения (эффектов `stock`/`money`/`gl` нет).
+>
 > ⚠ Нет в схеме: **`org_features`** [НОВОЕ] (владелец M19, раздел `org`; COMPLETE_MODULE_MAP ПР‑143) — `id =
 > naturalId('org_feature', feature_key)`, `feature_key` TEXT NN (ключи §1.4), `enabled_by_tenant` BOOL NN (переключатель
 > бизнес‑профиля M02 / настроек), `entitled` BOOL NN (кэш из лицензии, не синхронизируется как изменение — `cachedColumns`),
@@ -1243,7 +1265,7 @@ MRR 100 000 → 250 000, `expansion` +150 000 в момент повышения
 | **Шаг 3 (S).** | клиент создаёт `orgs/{orgId}/billing_requests/<command_id>` (`kind = 'change_plan'`, `preview`, `status = 'pending'`); ПП в SCR‑ADM‑05 нажимает «Применить» — те же записи, что в шаге 3 (B), пакетно с `platform_audit/<command_id>` (`action = 'plan.change'`) |
 | **Шаг 4. Устройства** | при следующей синхронизации (и по push на Blaze) `LicenseService.refresh` → OP‑25 (§6.2): новые `features`/`limits`, снятие удержаний (`released_reason = 'upgrade'`), `org_features.entitled` |
 | **Идентификаторы** | `change_id = command_id` (UUID v7 клиента); счёт `<orgId>_chg_<change_id>`; событие MRR `<orgId>_<rev>`; аудит `<command_id>`; повтор команды с тем же `command_id` → `already_applied`, возвращается прежний результат |
-| **Аудит** | облако: `platform_audit` `plan.change` (`details`: старые/новые план, позиции, `net`); устройство: `audit_log` `subscription.plan_changed` (`actor_type = 'cloud'`, id `UUIDv5("audit:subscription:<orgId>:<rev>")` — одна строка на всех устройствах) |
+| **Аудит** | облако: `platform_audit` `plan.change` (`details`: старые/новые план, позиции, `net`); устройство: `audit_log` `subscription.plan_change` (`actor_type = 'cloud'`, id `UUIDv5("audit:subscription:<orgId>:<rev>")` — одна строка на всех устройствах) |
 | **Уведомления** | владельцу: «Тариф изменён на «{plan}». Счёт {number} на {net}, оплатить до {date}» (в приложении + e‑mail на Blaze); Console — новый счёт в SCR‑ADM‑18 |
 | **Офлайн** | недоступно: «Нужен интернет: изменения подписки выполняются онлайн» |
 | **Отмена** | повышение не «откатывается» деньгами: обратная смена = понижение с конца периода; ошибочное повышение исправляет Console: понижение «сейчас» + кредит‑нота на `net` (OP‑24, §9.3) |
@@ -1260,7 +1282,7 @@ current_period_end, requested_by, requested_at, needs_selection}`, `rev+1`; `ent
 устройстве → синхронизация. Режим S — через `billing_requests` (`kind = 'change_plan'`), режим B — callable
 `billingChangePlan` (§9.4).
 Отмена заявки до `effective_at` — «Оставить текущий тариф»: `pending_change = null`, удержания этого `change_id` —
-`released_at = now`, `released_reason = 'owner_swap'`. Аудит `plan.change_scheduled` (облако), `subscription.downgrade_scheduled` (устройство).
+`released_at = now`, `released_reason = 'owner_swap'`. Аудит `plan.change_scheduled` (облако), `subscription.status_change` с `data_json.kind = downgrade_scheduled` (устройство; отдельный код `subscription.downgrade_scheduled` — запрос в USER_ROLES §12.3, ненормативно до принятия).
 
 **OP‑09 (применение в `effective_at`).** Выполняется **только при `now ≥ effective_at`**: CF `billingStateMachine`
 (B, ежедневно 03:00, в составе T13) или ПП кнопкой «Пересчитать статусы» (OP‑28, S) — **не** при выставлении счёта
@@ -1419,6 +1441,8 @@ stateDiagram-v2
 | **Уведомления** | шаг `d-10`/`d-30` (§3.5) |
 | **Отмена** | аннулирование (OP‑24, §9.3) |
 
+> **Статус (XDOC‑17, 2026‑11‑29): ненормативно до внесения в DATABASE_SCHEMA.** Не P0‑таблица проведения: поля облачного биллинга и лицензии DREAM DEV на деньги, склад и GL арендатора не влияют. Имена и смысл приняты DATABASE_SCHEMA §6.4 (абзац «Прочие поля из перечня SUBSCRIPTION §12.3…»), перенос в схему без переименования — при сборке Э14.
+>
 > ⚠ Нет в схеме: реквизиты продавца DREAM DEV (`app_config/global.billing_seller {legal_name, tin, address,
 > bank_name, bank_mfo, bank_account, vat_payer}`) — нужны для PDF счёта и назначения платежа; документ `app_config`
 > читают все без входа (DATABASE_SCHEMA §6.5), реквизиты продавца публичны — допустимо.
@@ -1451,7 +1475,7 @@ sequenceDiagram
 | Строка | `billing_payments/<invoiceId>_notice_<n>`: `org_id`, `invoice_id`, `notice_no = n`, `kind = 'payment'`, `amount`, `currency` = валюта счёта, `method = 'bank_transfer'`, `status = 'pending'`, `received_at = request.time`, `bank_ref`, `paid_on`, `payer_name`, `note` |
 | Правило создания (Firestore) | `let inv = get(/databases/$(database)/documents/billing_invoices/$(request.resource.data.invoice_id)).data;` — `inv.org_id == request.resource.data.org_id` (счёт **своей** организации, отказ → `payment_invoice_foreign` «Счёт не найден в вашей организации. Проверьте номер счёта»; иначе организация A могла бы занять `…_notice_1` счёта организации B, предсказуемого `<orgId>_ren_<date>`, и B не смогла бы подать своё уведомление); `paymentId == request.resource.data.invoice_id + '_notice_' + string(request.resource.data.notice_no)` ∧ `notice_no` int 1…20; `inv.status in ['issued', 'overdue']`; `request.resource.data.currency == inv.currency`; `status == 'pending'`, `kind == 'payment'`, `received_at == request.time`; `hasPerm(org_id, 'billing.pay')` (⚠ §2.3); `!exists` (повтор с тем же `n`); `bank_ref` 1–40 символов, `paid_on` задан; `proof_path` необязателен (⚠ §2.3); update/delete клиенту запрещены |
 | Пауза эскалации | B: CF‑триггер на создание `pending` ставит `billing_subscriptions.dunning_paused_until = received_at + 3 рабочих дня` (один раз на счёт; не ставится, если у организации ≥ 2 отклонённых уведомлений за 90 дней), `rev+1`, `entitlement.status_until` продлевается до той же даты. S: пауза **синхронизируемая** — в той же пакетной записи клиент создаёт `orgs/{orgId}/billing_requests/notice_<invoiceId>` (`kind = 'payment_notice'`, `invoice_id`, `pause_until = received_at + 3 рабочих дня` (правило: `requestId == 'notice_' + invoice_id`, счёт своей организации в статусе `issued`/`overdue` — тот же `get`, что у уведомления; поле `notice_id` и `existsAfter(/billing_payments/$(notice_id))` — уведомление создаётся в этом же пакете; `pause_until ≤ request.time + 5 дн`), `status = 'pending'`; `!exists` → один раз на счёт; при повторном уведомлении `n ≥ 2` запрос не создаётся). `LicenseService` **каждого** устройства организации читает `billing_requests` вида `payment_notice` со `status == 'pending'` при заборе синхронизации и пишет `license_cache.notice_pause_until = max(pause_until)`; §6.3 не ухудшает статус до этой даты (как `dunning_paused_until`); Console (OP‑28) тоже не эскалирует до неё. ПП снимает паузу: OP‑05 → `status = 'applied'`, OP‑06 → `status = 'rejected'`; при ≥ 2 отклонённых уведомлениях за 90 дней ПП отклоняет паузу сразу (правило Spark этого не проверит) |
-| Аудит | устройство: `audit_log` `billing.payment_notice` |
+| Аудит | устройство: `audit_log` `billing.payment_notice` — запрос в USER_ROLES §12.3, ненормативно до принятия (в каталоге сейчас только `billing.invoice_paid`, `billing.out_of_limit_select`) |
 | Уведомление | ПП: очередь «Ожидают подтверждения» в SCR‑ADM‑18 (наверху); на Blaze — e‑mail/Telegram дежурному `billing_manager` |
 | Офлайн | недоступно («Нужен интернет»); реквизиты для оплаты и PDF счёта доступны офлайн из кэша |
 
@@ -1902,7 +1926,7 @@ flowchart TD
 | Режим S | клиент создаёт `orgs/{orgId}`, `billing_subscriptions/{orgId}`, `billing_subscriptions/{orgId}/items/plan` и `orgs/{orgId}/billing/entitlement` **одной пакетной записью** по правилу «создать один раз» (⚠ ниже; SYSTEM_ARCHITECTURE §5.2; имена — DATABASE_SCHEMA); `update`/`delete` клиентам запрещены |
 | Режим B | callable `registerOrganization` (антиспам по учётной записи/IP; реестр пробных периодов) |
 | Устройство | OP‑25 (§6.2): `license_cache.source = 'unsigned_doc'`/`'signed_token'`, баннер «Пробный период до {date}» за 7 дней до конца |
-| Аудит устройства | `audit_log` `subscription.trial_started` |
+| Аудит устройства | `audit_log` `subscription.status_change` (`data_json.kind = trial_started`; отдельный код `subscription.trial_started` — запрос в USER_ROLES §12.3, ненормативно до принятия) |
 | Уведомления | e‑mail владельцу «Добро пожаловать: пробный период до {date}» (B) |
 | Офлайн | невозможно (канон §4) |
 
@@ -2672,7 +2696,10 @@ DREAM DEV с проверкой документов юрлица (`platform.org
 оплаты, кредиты, события MRR, прочие поля `billing_subscriptions` и `entitlement`, `telemetry.usage`,
 `app_config/global.billing_seller`, `usage_counters.metric`, `legal_entities.inactive_reason`) DATABASE_SCHEMA
 принимает «с именами и смыслом этого документа» (примечание к §6.4) — блоки ⚠ «Нет в схеме» в разделах 1–11 остаются
-определениями этих полей.
+определениями этих полей. **Обход XDOC‑17 (2026‑11‑29):** каждый из 12 блоков ⚠ этого документа помечен строкой
+«Статус»: `entitlement_holds` и `org_features` — приняты (DATABASE_SCHEMA §5.11.4); остальные 10 — поля облачного
+биллинга и лицензии, **ненормативны до внесения** в DATABASE_SCHEMA при сборке Э14 (Прил. Б). Ни один блок не вводит
+P0‑таблицу проведения: эффектов `stock`, `money`, `customer`, `supplier`, `employee`, `gl` арендатора у них нет.
 
 **Не сведено** (DATABASE_SCHEMA задаёт иначе или ещё не задаёт; до сведения при реализации берётся то, что
 зафиксирует DATABASE_SCHEMA): `entitlement_holds` и `org_features` — локальные таблицы с другими колонками в Прил. Б

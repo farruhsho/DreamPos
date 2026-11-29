@@ -24,7 +24,8 @@ D‑004, D‑005, D‑007, D‑021, D‑022, D‑025, D‑026.
 **Легенда статусов:** **[ЕСТЬ]** — реализовано в коде (`lib/…`, со ссылкой); **[ЧАСТИЧНО]** — есть, требует доработки;
 **[НОВОЕ]** — проектируется здесь. Пометки: **[УТОЧНИТЬ]** — факт не проверен; **[РЕШЕНИЕ ВЛАДЕЛЬЦА]** — нужно решение
 владельца; **ПР‑ИЛ‑nn** — предлагаемое решение этого документа (после утверждения станет D‑записью);
-**«> ⚠ Нет в схеме»** — нужной колонки/таблицы нет в DATABASE_SCHEMA, дано предлагаемое определение; **«> Принято
+**«> ⚠ Нет в схеме»** — нужной колонки/таблицы нет в DATABASE_SCHEMA, дано предлагаемое определение (ненормативно до
+внесения в схему; на 2026‑11‑29 таких блоков в документе не осталось — все запросы приняты, §15.2); **«> Принято
 схемой»** — запрос этого документа принят DATABASE_SCHEMA (Приложение Б.1 или основной раздел), имена обязательны;
 **«> ⚠ Вопрос к канону / к схеме»** — несогласие с каноном или фундаментальным документом.
 
@@ -890,7 +891,7 @@ stateDiagram-v2
 | Операция | Предусловия, права | Строки | Ключ `id` | Аудит / события |
 |---|---|---|---|---|
 | Создать (заказ) | `orders.create`; склад филиала заказа; `q ≤ available` | `stock_reservations`: `warehouse_id`, `branch_id`, `variant_id`, `product_id`, `batch_id?`, `serial_unit_id?`, `qty`, `source_doc_type = 'customer_orders'`, `source_doc_id`, `source_line_id`, `status = 'active'`, `expires_at = customer_orders.reserve_until`, `user_id`; кэши `stock_balances.qty_reserved += q`, `customer_order_items.reserved_qty` (делегированный, M24), `serial_units.status = reserved`; строка с комплектом — по строке на компонент (§3.2 п. 7) | `effectKey('customer_orders', order_id, 'reserve', line_no)`; компонент комплекта — `effectKey('customer_orders', order_id, 'reserve', line_no, i)` | `reservation.created`; аудит `order.create` |
-| Создать (ручной) | `stock.reserve.manage`; причина ≥ 3 символов | то же, `source_doc_type = 'manual'`, `expires_at` = now + `reservation_default_hours` | UUID v7 | аудит `reservation.create` |
+| Создать (ручной) | `stock.reserve.manage`; причина ≥ 3 символов | то же, `source_doc_type = 'manual'`, `expires_at` = now + `reservation_default_hours` | UUID v7 | аудит `reserve.create` (USER_ROLES §12.3) |
 | Выдать полностью | `orders.issue` + `pos.sell` | `status = 'fulfilled'`, `closed_at`, `closed_doc_type = 'sales'`, `closed_doc_id`; продажа пишет обычные движения `sale` | — | `reservation.fulfilled` |
 | Выдать частично (из 5 выдано 3) | то же | исходная строка → `fulfilled` (+ закрывающий документ); **новая** строка `active` на остаток 2 с теми же `source_*` и `expires_at` | новая: `effectKey('sales', sale_id, 'reserve.rest', line_no)` | — |
 | Снять | `orders.cancel` или `stock.reserve.manage` | `status = 'released'`, `closed_at`, `reason` | — | `reservation.released`; аудит `reservation.release` |
@@ -1008,7 +1009,7 @@ stateDiagram-v2
 | Возврат чека другого филиала | онлайн‑чтение карточки `receipt_lookup` (канон §3, SYSTEM_ARCHITECTURE §4.10); строка единицы в `org`; единица продана этой строкой карточки (`lines[].moves`) | `return` +1 на склад возвращающего филиала, `cost_amount` — из копии движения продажи (§2.9) | `serial_mismatch`; без связи или без карточки — возврат без чека с подтверждением (§2.9) |
 | Аннулирование возврата (ОП‑M09‑08) | та же смена; единица числится на складе возврата (`in_stock`/`defective`) | `return_void`, −1, та же стоимость (`void.return.in`) → `sold` | `return_void_serial` (BUSINESS_LOGIC ERR‑M09‑045): «Единица {imei} уже не на складе «{wh}» — аннулирование возврата невозможно» |
 | Перемещение | статус `in_stock` на источнике | `transfer_out` −1 / `transfer_in` +1 по единице (`sub`) | `serial_not_in_transfer`: «IMEI {code} не входит в это перемещение» (при приёмке) |
-| Блокировка | `stock.serials.manage`, причина | `is_blocked = 1`, `note`; аудит `serial.block` | — |
+| Блокировка | `stock.serials.manage`, причина | `is_blocked = 1`, `note`; аудит `serial.status_change` (причина и «блокировка» — в `data_json`, USER_ROLES §12.3) | — |
 | Исправление номера | `stock.serials.manage`; единица без продаж; новый номер не занят живой единицей того же `product_id` (`serial_duplicate`) | меняется `serial_no` в той же строке (`id` не меняется), прежний номер — в `serial_units.serial_no_prev` (схема Б.1; поиск §4.1 идёт и по нему); аудит `serial.correct` (было → стало). Альтернатива — сторно прихода единицы и новый приход с верным номером | `serial_correct_sold`: «Номер проданной единицы не исправляется» |
 | Проверка гарантии по IMEI (SCR‑SRV‑07) | поиск по `serial_no`/`serial_no_2` в `serial_units` (раздел `org`, любой филиал) | последнее движение `sale` единицы → `sale_items.warranty_until`; единица, выданная заменой (`writeoff`/`warranty_replacement`), наследует срок исходной продажи из заявки (продлевать ли срок замены — [РЕШЕНИЕ ВЛАДЕЛЬЦА]) | «Гарантия по чеку {doc} истекла {date}» |
 | Гарантийная замена | §10.4 | | |
@@ -1049,7 +1050,7 @@ stateDiagram-v2
 ```
 
 `expired` — **не** хранимый статус, а условие `expiry_date < today(branch)` (схема §3.4.5); товар годен включительно по
-дату `expiry_date`. Блокировка/отзыв — `stock.batches.manage`, причина обязательна, аудит `batch.block`/`batch.recall`;
+дату `expiry_date`. Блокировка/отзыв — `stock.batches.manage`, причина обязательна, аудит `batch.update` (вид `block`/`recall` и причина — в `data_json`, USER_ROLES §12.3);
 `recalled` рассылает `batch.recalled` всем филиалам с остатком и предлагает возврат поставщику (`reason_code = recall`).
 Партия `blocked`/`recalled`/просроченная **не** выбирается FEFO, не продаётся (`batch_expired`, `batch_blocked`, схема
 §3.4.5) и не отгружается перемещением, кроме перемещения на склад `defect`, возврата поставщику и списания.
@@ -1624,13 +1625,15 @@ PL12 остаётся 10 000; 170 000 — `count_liable_amount` (больше н
 > **[РЕШЕНИЕ ВЛАДЕЛЬЦА] — сколько недостачи инвентаризации относить на сотрудника.** (A) **Рекомендация:** по умолчанию
 > и максимум — нетто `max(0, shortage − surplus)`; брутто — только если владелец включил `count_liable_gross = 1`
 > (пересортица — обычно ошибка учёта, а не вина сотрудника; так же FINANCIAL_LOGIC §3.5.16). (B) По умолчанию нетто, но
-> проводящий может поднять сумму до брутто `shortage_amount` вручную (так подсказка макета SCR‑STK‑14 «Не больше
-> недостачи …»). (C) По умолчанию брутто (прежний текст этого документа) — не рекомендуется: при излишках сотрудник
+> проводящий может поднять сумму до брутто `shortage_amount` вручную (так была устроена прежняя подсказка макета
+> SCR‑STK‑14; в макете stk/STK‑14 её больше нет). (C) По умолчанию брутто (прежний текст этого документа) — не рекомендуется: при излишках сотрудник
 > переплачивает на их сумму. Лимит согласования в любом варианте — по нетто (ниже). **Оценка суммы** (DESIGN_REVIEW
 > §5 №64): (1) **рекомендация** — по себестоимости (`diff_amount`; так считает FINANCIAL_LOGIC §3.5.16, и проводка
 > Дт 2150 / Кт 6420 равна отнесённой сумме); (2) по розничной цене — нужна отдельная проводка разницы между розницей и
 > себестоимостью, которой FINANCIAL_LOGIC не задаёт. До решения действует (1); то же для потери в пути (§7.5) и
-> списания на виновного (§9.3).
+> списания на виновного (§9.3). **Применён вариант по умолчанию РВ‑21** (DEVELOPMENT_ROADMAP §12: по себестоимости,
+> нетто — (A) + (1)); решение владельца остаётся открытым (DESIGN_REVIEW §5 №64), текст §8.5 при другом выборе меняется
+> только настройкой `count_liable_gross` и способом оценки.
 
 **Согласование** (USER_ROLES §6.5, §6.7): `net_shortage = shortage_amount − surplus_amount`; если `net_shortage >
 max_shortage_value` права `stock.count.post` у проводящего — (а) PIN подтверждающего на месте
