@@ -1,0 +1,48 @@
+{
+ "artboards": [
+  {
+   "path": "stk/STK-06-receipt-reverse.dc.html",
+   "title": "Сторно прихода: проданный IMEI блокирует, минус и себестоимость продаж",
+   "screenIds": [
+    "SCR-STK-06"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1000,
+   "interactive": false
+  },
+  {
+   "path": "stk/STK-01-balances-nocost.dc.html",
+   "title": "Остатки без права на себестоимость (кассир)",
+   "screenIds": [
+    "SCR-STK-01"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1080,
+   "interactive": false
+  },
+  {
+   "path": "stk/STK-08-transfers-stale.dc.html",
+   "title": "Перемещения: нет связи, данные Юнусабада на 14:24",
+   "screenIds": [
+    "SCR-STK-08"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1000,
+   "interactive": false
+  },
+  {
+   "path": "stk/STK-18-reserves.dc.html",
+   "title": "Резервы: заказы клиентов, перемещения, ручные",
+   "screenIds": [
+    "SCR-STK-18"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  }
+ ]
+}

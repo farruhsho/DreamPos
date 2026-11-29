@@ -1,0 +1,39 @@
+{
+ "artboards": [
+  {
+   "path": "mob/MOB-08-readonly-suspended.dc.html",
+   "title": "Финансы Nur Market — подписка приостановлена, только чтение (SYS-28)",
+   "screenIds": [
+    "SCR-MOB-08",
+    "SCR-SYS-28",
+    "SCR-SYS-27"
+   ],
+   "kind": "phone",
+   "w": 390,
+   "h": 844,
+   "interactive": false
+  },
+  {
+   "path": "mob/MOB-08-finance.dc.html",
+   "title": "Финансы — деньги на счетах, долги и месяц (вся страница)",
+   "screenIds": [
+    "SCR-MOB-08"
+   ],
+   "kind": "phone",
+   "w": 390,
+   "h": 1060,
+   "interactive": false
+  },
+  {
+   "path": "mob/STK-09-transfer-phone.dc.html",
+   "title": "Перемещение с телефона — маршрут, IMEI, количество",
+   "screenIds": [
+    "SCR-STK-09"
+   ],
+   "kind": "phone",
+   "w": 390,
+   "h": 1100,
+   "interactive": false
+  }
+ ]
+}

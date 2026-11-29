@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Подбор — единицы и ступени</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds/dreamui/tokens.css">
+<link rel="stylesheet" href="../ds/dreamui/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+/* SH:BEGIN — Dream UI · shell additions v1 (_shell/SHELL.md §0). Tokens only. Copy this whole block into <helmet><style>. */
+/* sidebar: organization switcher, expandable groups, session row */
+.sh-org{width:100%;min-height:var(--touch-min);padding:var(--space-4) var(--space-8) var(--space-4) var(--space-6);border:1px solid var(--border-default);background:var(--surface);box-shadow:var(--shadow-xs)}
+.sh-org:hover{background:var(--surface);border-color:var(--border-strong)}
+.sh-org>span:nth-child(2){flex:1 1 auto;min-width:0}
+.sh-org .dd-switcher__org,.sh-org .dd-switcher__branch{overflow:hidden;text-overflow:ellipsis}
+.dd-nav-item[aria-expanded="true"]{color:var(--text-primary)}
+.sh-chev{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.sh-subnav{display:flex;flex-direction:column;gap:0;margin:var(--space-2) 0 var(--space-4) calc(var(--space-8) + var(--icon-md) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.sh-subnav .dd-nav-item{height:var(--control-sm);padding:0 var(--space-8) 0 var(--space-16);font-weight:400}
+.sh-subnav .dd-nav-item--active{font-weight:500}
+.sh-session{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) var(--space-4) 0 var(--space-8)}
+.dd-sidebar__footer>.dd-nav-item{height:var(--control-sm)}
+.sh-session__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.sh-session__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-session__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-touch .dd-nav-item,.sh-touch .sh-subnav .dd-nav-item{height:var(--touch-min)}
+/* topbar */
+.sh-vsep{flex:none;width:1px;height:var(--space-24);background:var(--border-default)}
+.sh-count{position:absolute;top:calc(var(--space-2) * -1);right:calc(var(--space-2) * -1);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+.dd-topbar .dd-breadcrumbs{margin:0;min-width:0;white-space:nowrap}
+.sh-crumb-current{color:var(--text-primary);font-weight:500}
+.dd-search-trigger>span:first-of-type{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-title{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* page */
+.sh-page{display:flex;flex-direction:column;gap:var(--space-24)}
+.sh-page-head{display:flex;flex-direction:column;gap:var(--space-16)}
+.sh-page-head .dd-page-header{margin:0}
+.sh-content-wide{padding:var(--space-32) var(--space-40)}
+/* POS frame */
+.sh-pos-bar{height:var(--control-pos-lg);padding:0 var(--space-12) 0 var(--space-16)}
+.sh-reg{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.sh-reg__icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--primary-subtle);color:var(--primary-text)}
+.sh-reg__title{display:block;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);white-space:nowrap}
+.sh-reg__meta{display:block;font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
+.sh-clock{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.sh-clock__time{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.sh-clock__date{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cashier{min-height:var(--touch-pos);height:var(--touch-pos);padding:0 var(--space-12) 0 var(--space-6)}
+.sh-catalog{padding:0;gap:0;overflow:hidden}
+.sh-catalog__tools{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-8)}
+.sh-catalog__scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--space-8) var(--space-16) var(--space-16)}
+.sh-hints{display:flex;align-items:center;gap:var(--space-6) var(--space-20);flex-wrap:wrap;padding:var(--space-8) var(--space-16);border-top:1px solid var(--border-default);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.sh-hints>span{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.sh-cart-meta{display:block;font-size:14px;line-height:20px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cart-customer{padding:var(--space-12) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.sh-cart-customer .dd-customer-chip{width:100%}
+.sh-cart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+/* phone */
+.sh-phone-bar{padding:0 var(--space-8) 0 var(--space-12);gap:var(--space-4)}
+.dd-bottomnav__item{position:relative}
+.sh-tabcount{position:absolute;top:var(--space-6);left:calc(50% + var(--space-4));box-shadow:0 0 0 2px var(--surface)}
+.sh-drawer-left{left:0;right:auto;width:calc(100% - var(--space-48));border-left:0;border-right:1px solid var(--border-default)}
+.sh-drawer-left>.dd-sidebar{width:100%;border-right:0;background:var(--surface-overlay)}
+/* SH:END */
+/* PS — из «Касса — ПК» (POS-01): покупатель в чеке */
+.ps-bare{display:flex;align-items:center;gap:var(--space-12);flex:1 1 auto;min-width:0;padding:0;border:0;background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer;border-radius:var(--radius-full)}
+.dd-customer-chip>.ps-bare{align-self:stretch}
+.ps-bare:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+/* PK:BEGIN — «Подбор товаров» SCR-SYS-48 (PICKER_SPEC §2.1, §3): раскладка и состояния. Только токены.
+   --picker-tree-width и --picker-col-* — предложенные токены (PICKER_SPEC §12, UI: picker-tree-width 200, ширины колонок §3.1).
+   Таблица = 1440 − 200 − 420 = 820: Товар 292 · Зал 56 · Склады филиала 64 · Др. 72 · Розница 104 · Опт 96 · Кол‑во 136. */
+.pk-catalog{--picker-tree-width:200px;--picker-col-hall:56px;--picker-col-branch:64px;--picker-col-other:72px;--picker-col-price:104px;--picker-col-price2:96px;--picker-col-qty:136px;display:grid;grid-template-columns:var(--picker-tree-width) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.pk-keys{display:inline-flex;align-items:center;gap:var(--space-2)}
+/* дерево групп */
+.pk-tree{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--border-default)}
+.pk-tree__head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);padding:var(--space-16) var(--space-12) var(--space-8) var(--space-16)}
+.pk-tree__title{font-size:13px;line-height:18px;font-weight:600;color:var(--text-secondary)}
+.pk-tree__list{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:auto;padding:0 var(--space-8) var(--space-8);-webkit-mask-image:linear-gradient(to bottom,black calc(100% - var(--space-32)),transparent);mask-image:linear-gradient(to bottom,black calc(100% - var(--space-32)),transparent)}
+.pk-node{display:flex;align-items:center;gap:var(--space-8);flex:none;width:100%;min-height:var(--touch-pos);padding:var(--space-4) var(--space-8);border:0;border-radius:var(--radius-md);background:transparent;color:var(--text-secondary);font-family:inherit;font-size:15px;line-height:20px;font-weight:500;text-align:left;cursor:pointer}
+.pk-node:hover{background:var(--surface-3);color:var(--text-primary)}
+.pk-node:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px}
+.pk-node>.dd-icon,.pk-node__spacer{flex:none;width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.pk-node__label{flex:1 1 auto;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pk-node__count{flex:none;font-size:13px;line-height:18px;font-weight:500;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+.pk-node--active,.pk-node--active:hover{background:var(--primary-subtle);color:var(--primary-text)}
+.pk-node--active>.dd-icon,.pk-node--active .pk-node__count{color:var(--primary-text)}
+.pk-node[aria-expanded="true"]{color:var(--text-primary)}
+/* раскрытый узел: отступ и линия как .sh-subnav */
+.pk-tree__group{display:flex;flex-direction:column;flex:none;margin:0 0 var(--space-4) calc(var(--space-8) + var(--icon-sm) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.pk-node--child{padding-left:var(--space-12);font-weight:400}
+.pk-tree__sep{flex:none;height:1px;margin:var(--space-8);background:var(--border-subtle)}
+.pk-tree__foot{padding:var(--space-8);border-top:1px solid var(--border-default)}
+.pk-tree__foot .dd-btn{justify-content:flex-start;padding:0 var(--space-12)}
+.pk-tree__foot .dd-btn__hint{margin-left:auto}
+/* центральная колонка */
+.pk-main{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--surface)}
+.pk-tools{display:flex;flex-direction:column;gap:var(--space-8);padding:var(--space-12) var(--space-16) var(--space-8)}
+.pk-toolrow{display:flex;align-items:center;gap:var(--space-8);min-width:0}
+.pk-toolrow .dd-segmented,.pk-toolrow .dd-chip,.pk-toolrow .dd-btn,.pk-toolrow .dd-icon-btn{flex:none}
+.pk-toolrow .dd-segmented--pos .dd-segmented__item{height:calc(var(--control-pos) - var(--space-6))}
+.pk-toolrow .dd-chip .dd-icon:last-child,.pk-toolrow .dd-btn .pk-chev{color:var(--text-tertiary)}
+.pk-toolrow .pk-chev{width:var(--icon-sm);height:var(--icon-sm)}
+.pk-toolrow .dd-breadcrumbs{margin:0 0 0 var(--space-8);white-space:nowrap;font-size:14px;line-height:20px}
+/* рамка таблицы — dd-table-wrap--fill без боковых рамок; низ гаснет: строк больше, чем видно (18 из 18 в «Избранном») */
+.pk-main>.dd-table-wrap{border-width:1px 0 0;border-radius:0;-webkit-mask-image:linear-gradient(to bottom,black calc(100% - var(--space-32)),transparent);mask-image:linear-gradient(to bottom,black calc(100% - var(--space-32)),transparent)}
+/* таблица */
+.pk-table{table-layout:fixed}
+.pk-col--hall{width:var(--picker-col-hall)}
+.pk-col--branch{width:var(--picker-col-branch)}
+.pk-col--other{width:var(--picker-col-other)}
+.pk-col--price{width:var(--picker-col-price)}
+.pk-col--price2{width:var(--picker-col-price2)}
+.pk-col--qty{width:var(--picker-col-qty)}
+.pk-table th{padding:0 var(--space-8)}
+.pk-table td{padding:0 var(--space-8)}
+.pk-table th:first-child,.pk-table td:first-child{padding-left:var(--space-16)}
+.pk-table td:first-child{padding-right:var(--space-4)}
+.pk-table th:last-child,.pk-table td:last-child{padding-right:var(--space-8)}
+.pk-th{display:inline-flex;flex-direction:column;align-items:flex-end;line-height:16px}
+.pk-th__sub{display:inline-flex;align-items:center;gap:var(--space-4);font-weight:500;color:var(--text-tertiary)}
+.pk-th__sub .dd-icon{width:var(--icon-xs);height:var(--icon-xs)}
+.dd-table th.pk-th--active{color:var(--primary-text);box-shadow:inset 0 -2px 0 var(--primary)}
+.dd-table th.pk-th--active .pk-th__sub{color:var(--primary-text)}
+.pk-qhead{text-align:center !important}
+.pk-prod{display:flex;align-items:center;gap:var(--space-8);min-width:0}
+/* место под фото 40 (§3.1): та же заглушка, что у плиток, — заливка без рамки */
+.pk-thumb{display:grid;place-items:center;flex:none;width:var(--avatar-lg);height:var(--avatar-lg);border-radius:var(--radius-md);background:var(--surface-3);color:var(--text-tertiary)}
+.pk-thumb .dd-icon{width:var(--icon-md);height:var(--icon-md)}
+.pk-prod__text{display:flex;flex-direction:column;gap:var(--space-2);flex:1 1 auto;min-width:0}
+/* название переносится на 2-ю строку, а не обрезается; метки учёта идут за ним */
+.pk-prod__l1{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:18px}
+.pk-prod__name{font-weight:500;letter-spacing:-0.01em;color:var(--text-primary)}
+.pk-prod__l1 .pk-tag{line-height:16px;vertical-align:top}
+/* бейдж состояния в строке названия: высота строки 18, чтобы перенос оставался в 56 */
+.pk-prod__l1 .dd-badge{height:calc(var(--space-16) + var(--space-2));vertical-align:top}
+.pk-prod__l2{display:flex;align-items:center;min-width:0}
+.pk-prod__meta{display:inline-flex;align-items:center;gap:var(--space-4);min-width:0;white-space:nowrap;font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.pk-prod__meta .dd-mono{font-size:12px}
+.pk-prod__meta .dd-icon{flex:none;width:var(--icon-xs);height:var(--icon-xs)}
+.pk-prod__meta--info{color:var(--text-secondary)}
+/* метка учёта: IMEI, S/N, DM — один вид для всех типов (Enter откроет свой диалог) */
+.pk-tag{display:inline-flex;align-items:center;padding:0 var(--space-4);border:1px solid var(--border-default);border-radius:var(--radius-xs);font-size:12px;line-height:14px;font-weight:600;letter-spacing:0.02em;color:var(--text-tertiary);white-space:nowrap}
+.pk-n{font-size:15px;line-height:20px;font-variant-numeric:tabular-nums;color:var(--text-secondary)}
+.pk-n--own{font-weight:500;color:var(--text-primary)}
+.pk-low,.pk-low .pk-n{color:var(--warning-text)}
+.pk-none,.pk-n.pk-none{color:var(--text-tertiary);font-weight:400}
+.pk-flag{display:inline-flex;align-items:center;gap:var(--space-4);vertical-align:middle}
+.pk-flag .dd-icon{width:var(--icon-xs);height:var(--icon-xs);color:var(--warning-text)}
+.pk-price{font-size:15px;line-height:20px;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.pk-price2{font-size:14px;line-height:20px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+/* количество в строке (DdQtyField с суффиксом): поле 64 + единица 56; цель касания — вся ячейка 56 */
+.pk-qcell{position:relative}
+.pk-qty{display:flex;align-items:center;width:100%;height:var(--control-lg);padding:0 0 0 var(--space-8);border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:var(--surface-2);cursor:text}
+.pk-qty::after{content:"";position:absolute;inset:0}
+.pk-qty input{flex:1 1 auto;min-width:0;width:100%;height:100%;padding:0;border:0;outline:0;background:transparent;color:var(--text-primary);font-family:inherit;font-size:18px;line-height:24px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.pk-qty input::placeholder{color:var(--text-tertiary);font-weight:500;opacity:1}
+/* одна единица — простой текст без разделителя; при нескольких единицах — ▾ и список (PICK-05) */
+.pk-qty__unit{flex:none;display:inline-flex;align-items:center;justify-content:center;align-self:stretch;min-width:var(--touch-pos);font-size:14px;line-height:20px;color:var(--text-tertiary)}
+.pk-qty--focus{background:var(--surface);border-color:var(--focus-ring);box-shadow:0 0 0 1px var(--focus-ring)}
+.pk-qty--focus .pk-qty__unit{color:var(--text-secondary)}
+.pk-caret{flex:none;width:2px;height:var(--space-24);margin-left:var(--space-2);background:var(--text-primary)}
+.pk-qty--off{background:var(--surface-2);border-color:transparent;cursor:not-allowed}
+.pk-qty--off .pk-qty__lock{flex:1 1 auto;display:inline-flex;justify-content:flex-end;color:var(--text-disabled)}
+.pk-qty--off .pk-qty__lock .dd-icon{width:var(--icon-sm);height:var(--icon-sm)}
+.pk-qty--off .pk-qty__unit{color:var(--text-disabled)}
+/* строка‑курсор = dd-row--selected + кольцо фокуса (UI §7.13) */
+.pk-table tbody tr.dd-row--selected td{box-shadow:inset 0 2px 0 var(--focus-ring),inset 0 -2px 0 var(--focus-ring)}
+.pk-table tbody tr.dd-row--selected td:first-child{box-shadow:inset 2px 0 0 var(--focus-ring),inset 0 2px 0 var(--focus-ring),inset 0 -2px 0 var(--focus-ring)}
+.pk-table tbody tr.dd-row--selected td:last-child{box-shadow:inset -2px 0 0 var(--focus-ring),inset 0 2px 0 var(--focus-ring),inset 0 -2px 0 var(--focus-ring)}
+/* заблокированная строка = dd-row--muted: серые название, остатки и цены */
+.pk-table tbody tr.dd-row--muted .pk-prod__name{color:var(--text-secondary)}
+.pk-table tbody tr.dd-row--muted .pk-n,.pk-table tbody tr.dd-row--muted .pk-price,.pk-table tbody tr.dd-row--muted .pk-price2{color:var(--text-tertiary);font-weight:400}
+/* строка подсказок: буфер; «Alt ←→ единица» — только у товара с несколькими единицами (у кабеля одна — шт) */
+.pk-buffer{color:var(--text-primary)}
+.pk-buffer b{font-weight:600;font-variant-numeric:tabular-nums}
+/* PK:END */
+/* PU5:BEGIN — стройматериалы (PICKER_SPEC §6.2–6.4): единицы и упаковки в поле «Кол‑во», ступени цены, кратность. Только токены.
+   Колонки 820: Товар 300 · База 80 · Магазин 64 · Розница 104 · Опт · клиент 136 (под ценой — ступень) · Кол‑во 136. */
+.pk-catalog{--picker-col-base:calc(var(--picker-col-other) + var(--space-8));--picker-col-price-tier:var(--picker-col-qty)}
+.pk-col--base{width:var(--picker-col-base)}
+.pk-col--tier{width:var(--picker-col-price-tier)}
+.pk-prod__l2,.pk-prod__meta{overflow:hidden;text-overflow:ellipsis}
+.pk-sub{display:block;font-size:12px;line-height:16px;font-weight:400;color:var(--text-tertiary);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pk-sub--ok{color:var(--success-text)}
+.pk-tier{display:block;font-size:12px;line-height:16px;color:var(--text-secondary);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pk-tier--muted{color:var(--text-tertiary)}
+/* поле с выбором единицы: суффикс — кнопка «т ▾» (Alt ← →), разделитель слева */
+.pk-qty__unit--menu{gap:var(--space-2);margin-left:var(--space-4);padding:0 var(--space-6) 0 var(--space-8);border-left:1px solid var(--border-subtle);color:var(--text-secondary);font-weight:500;cursor:pointer}
+.pk-unit-chev{width:var(--icon-xs);height:var(--icon-xs);color:var(--text-tertiary)}
+.pk-qty--focus .pk-qty__unit--menu{border-left-color:var(--border-default);color:var(--text-primary)}
+.pk-qty--open .pk-unit-chev{transform:rotate(180deg)}
+/* список единиц (§6.2): единица · коэффициент · цена за единицу по прайсу клиента */
+.pk-units{position:absolute;top:calc(100% - var(--space-4));right:var(--space-8);z-index:var(--z-dropdown);width:calc(var(--dialog-sm) - var(--space-64));padding:var(--space-4)}
+.pk-units .dd-menu__label{display:flex;justify-content:space-between;gap:var(--space-8)}
+.pk-units .dd-menu__item{display:grid;grid-template-columns:minmax(0,1fr) auto var(--icon-sm);gap:var(--space-12);min-height:var(--control-lg);padding:0 var(--space-12);font-variant-numeric:tabular-nums}
+.pk-u__name{display:flex;flex-direction:column;min-width:0;white-space:normal}
+.pk-u__name b{font-weight:600;color:var(--text-primary)}
+.pk-u__name span{font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.pk-u__price{font-weight:600;color:var(--text-primary);text-align:right}
+.pk-units .dd-menu__item--active{background:var(--primary-subtle)}
+.pk-units .dd-menu__item--active .pk-u__name b,.pk-units .dd-menu__item--active .pk-u__price{color:var(--primary-text)}
+.pk-units .dd-menu__item .dd-icon{color:var(--primary-text)}
+.pk-units__note{padding:var(--space-8) var(--space-12) var(--space-8);font-size:12px;line-height:16px;color:var(--text-secondary);white-space:normal}
+.pk-units__note b{font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}
+/* чек: строки со стройматериалами — единица и база; чип ступени */
+.pu-cart-chip{margin-left:var(--space-4);vertical-align:1px}
+.dd-pos__lines{-webkit-mask-image:linear-gradient(to bottom,black calc(100% - var(--space-32)),transparent);mask-image:linear-gradient(to bottom,black calc(100% - var(--space-32)),transparent)}
+/* PU5:END */
+</style>
+</helmet>
+<div class="dd-screen" data-theme="{{theme}}">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+<symbol id="i-cloud-check" viewBox="0 0 24 24"><path d="m17 15-5.5 5.5L9 18"/><path d="M5 17.743A7 7 0 1 1 15.71 10h1.79a4.5 4.5 0 0 1 1.5 8.742"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 12h16"/><path d="M4 6h16"/><path d="M4 18h16"/></symbol>
+<symbol id="i-package" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M11.53 2.3a.53.53 0 0 1 .95 0l2.31 4.68a2.12 2.12 0 0 0 1.6 1.16l5.16.76a.53.53 0 0 1 .3.9l-3.74 3.64a2.12 2.12 0 0 0-.61 1.88l.88 5.14a.53.53 0 0 1-.77.56l-4.62-2.43a2.12 2.12 0 0 0-1.97 0L6.4 21.01a.53.53 0 0 1-.77-.56l.88-5.14a2.12 2.12 0 0 0-.61-1.88L2.16 9.8a.53.53 0 0 1 .3-.91l5.16-.75a2.12 2.12 0 0 0 1.6-1.16z"/></symbol>
+<symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+<symbol id="i-receipt-text" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M17 7v10"/></symbol>
+<symbol id="i-table" viewBox="0 0 24 24"><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+<symbol id="i-arrow-up-down" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></symbol>
+<symbol id="i-columns" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/></symbol>
+<symbol id="i-ruler" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="m2 12 8.58 3.91a2 2 0 0 0 1.66 0L21 12"/><path d="m2 17 8.58 3.91a2 2 0 0 0 1.66 0L21 17"/></symbol>
+<symbol id="i-hammer" viewBox="0 0 24 24"><path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/></symbol>
+<symbol id="i-grid-3x3" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></symbol>
+<symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></symbol>
+<symbol id="i-paint-roller" viewBox="0 0 24 24"><rect width="16" height="6" x="2" y="2" rx="2"/><path d="M10 16v-2a2 2 0 0 1 2-2h8a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect width="4" height="6" x="8" y="16" rx="1"/></symbol>
+<symbol id="i-brick-wall" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 9v6"/><path d="M16 15v6"/><path d="M16 3v6"/><path d="M3 15h18"/><path d="M3 9h18"/><path d="M8 15v6"/><path d="M8 3v6"/></symbol>
+<symbol id="i-weight" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><path d="M6.5 8a2 2 0 0 0-1.9 1.46L2.1 18.5A2 2 0 0 0 4 21h16a2 2 0 0 0 1.93-2.54L19.4 9.5A2 2 0 0 0 17.48 8Z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-more-horizontal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-percent" viewBox="0 0 24 24"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></symbol>
+</svg>
+<div class="dd-pos-app">
+
+  <!-- ═══ Полоса кассы 64 (SH §2.2): Qurilish Savdo, Касса 1 — ПК в офисе продаж базы ═══ -->
+  <header class="dd-topbar sh-pos-bar">
+    <div class="sh-reg">
+      <span class="sh-reg__icon" aria-hidden="true"><svg class="dd-icon"><use href="#i-cart"/></svg></span>
+      <span><span class="sh-reg__title">Касса 1 · Филиал Сергели</span><span class="sh-reg__meta">Qurilish Savdo · склад продаж — База</span></span>
+    </div>
+    <span class="sh-vsep" aria-hidden="true"></span>
+    <span class="dd-pill dd-pill--success"><span class="dd-pill__dot"></span>Смена 1‑5 открыта · с 08:00</span>
+    <span class="dd-topbar__spacer"></span>
+    <span class="dd-sync dd-sync--synced" role="status"><svg class="dd-icon" aria-hidden="true"><use href="#i-cloud-check"/></svg>Синхронизировано</span>
+    <span class="sh-vsep" aria-hidden="true"></span>
+    <span class="sh-clock" aria-label="Время 14:32, пятница, 27 ноября"><span class="sh-clock__time">14:32</span><span class="sh-clock__date">пт, 27 нояб.</span></span>
+    <button class="dd-switcher sh-cashier" type="button" aria-haspopup="menu" aria-label="Кассир Гулчехра Назарова. Сменить кассира или заблокировать, Ctrl+L">
+      <span class="dd-avatar dd-avatar--lg">ГН</span>
+      <span><span class="dd-switcher__org">Гулчехра Назарова</span><span class="dd-switcher__branch">Кассир</span></span>
+      <svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+    </button>
+    <button class="dd-btn dd-btn--secondary dd-btn--pos" type="button" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-menu"/></svg>Меню<span class="dd-btn__hint">Ctrl K</span></button>
+  </header>
+
+  <div class="dd-pos">
+    <section class="dd-pos__catalog sh-catalog pk-catalog" aria-label="Подбор товаров">
+
+      <nav class="pk-tree" aria-label="Группы товаров">
+        <div class="pk-tree__head">
+          <span class="pk-tree__title" id="pk-tree-title">Группы</span>
+          <span class="pk-keys" title="Скрыть или показать группы"><kbd class="dd-kbd">Ctrl</kbd><kbd class="dd-kbd">G</kbd></span>
+        </div>
+        <div class="pk-tree__list" role="tree" aria-labelledby="pk-tree-title">
+          <button class="pk-node pk-node--active" type="button" role="treeitem" aria-selected="true"><svg class="dd-icon" aria-hidden="true"><use href="#i-package"/></svg><span class="pk-node__label">Все товары</span><span class="pk-node__count">1 240</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-star"/></svg><span class="pk-node__label">Избранное</span><span class="pk-node__count">14</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-selected="false" title="Позиции чеков филиала за 7 дней"><svg class="dd-icon" aria-hidden="true"><use href="#i-history"/></svg><span class="pk-node__label">Недавно продано</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-receipt-text"/></svg><span class="pk-node__label">В чеке</span><span class="pk-node__count">6</span></button>
+          <div class="pk-tree__sep" role="none"></div>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Сухие смеси</span><span class="pk-node__count">186</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="true" aria-selected="false" aria-owns="pk-grp-metal"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg><span class="pk-node__label">Металло&shy;прокат</span><span class="pk-node__count">214</span></button>
+          <div class="pk-tree__group" role="group" id="pk-grp-metal" aria-label="Металлопрокат">
+            <button class="pk-node pk-node--child" type="button" role="treeitem" aria-selected="false"><span class="pk-node__label">Арматура</span><span class="pk-node__count">38</span></button>
+            <button class="pk-node pk-node--child" type="button" role="treeitem" aria-selected="false"><span class="pk-node__label">Профиль и уголок</span><span class="pk-node__count">96</span></button>
+            <button class="pk-node pk-node--child" type="button" role="treeitem" aria-selected="false"><span class="pk-node__label">Трубы</span><span class="pk-node__count">80</span></button>
+          </div>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Гипсокартон и профиль</span><span class="pk-node__count">96</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Крепёж</span><span class="pk-node__count">268</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Плитка и напольные покрытия</span><span class="pk-node__count">172</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Электрика</span><span class="pk-node__count">118</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-selected="false"><span class="pk-node__spacer" aria-hidden="true"></span><span class="pk-node__label">Кирпич и блоки</span><span class="pk-node__count">42</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-selected="false"><span class="pk-node__spacer" aria-hidden="true"></span><span class="pk-node__label">Утеплители</span><span class="pk-node__count">38</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-selected="false"><span class="pk-node__spacer" aria-hidden="true"></span><span class="pk-node__label">Лакокрасочные</span><span class="pk-node__count">64</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-selected="false"><span class="pk-node__spacer" aria-hidden="true"></span><span class="pk-node__label">Инструмент</span><span class="pk-node__count">42</span></button>
+        </div>
+        <div class="pk-tree__foot">
+          <button class="dd-btn dd-btn--secondary dd-btn--pos dd-btn--block" type="button" aria-label="Все фильтры: наличие, бренд, цена, учёт, характеристики, архивные. Ctrl+Shift+F"><svg class="dd-icon" aria-hidden="true"><use href="#i-sliders"/></svg>Фильтры<span class="dd-btn__hint">Ctrl ⇧ F</span></button>
+        </div>
+      </nav>
+
+      <div class="pk-main">
+        <div class="pk-tools">
+          <div class="pk-toolrow">
+            <label class="dd-input-group dd-input-group--pos dd-grow">
+              <span class="dd-input-group__affix"><svg class="dd-icon dd-icon--lg" aria-hidden="true"><use href="#i-scan"/></svg></span>
+              <input type="search" placeholder="Штрихкод, QR, артикул или название" aria-label="Поиск во всех группах: штрихкод, QR, артикул, название. F2. Скан принимается при любом фокусе; набранное в строке число станет количеством скана">
+              <span class="dd-input-group__affix"><kbd class="dd-kbd">F2</kbd></span>
+            </label>
+            <div class="dd-segmented dd-segmented--pos" role="group" aria-label="Вид подбора, Ctrl+T">
+              <button class="dd-segmented__item dd-segmented__item--active" type="button" aria-pressed="true"><svg class="dd-icon" aria-hidden="true"><use href="#i-table"/></svg>Таблица</button>
+              <button class="dd-segmented__item" type="button" aria-pressed="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-grid"/></svg>Плитки<span class="pk-keys"><kbd class="dd-kbd">Ctrl</kbd><kbd class="dd-kbd">T</kbd></span></button>
+            </div>
+          </div>
+          <div class="pk-toolrow">
+            <button class="dd-chip dd-chip--pos" type="button" aria-pressed="false">В наличии</button>
+            <button class="dd-chip dd-chip--pos" type="button" aria-haspopup="listbox">Бренд<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+            <button class="dd-chip dd-chip--pos" type="button" aria-haspopup="dialog">Цена<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+            <span class="dd-breadcrumbs dd-grow" aria-live="polite"><span class="sh-crumb-current">Все товары</span><span aria-hidden="true">·</span><span>1 240 товаров</span></span>
+            <button class="dd-btn dd-btn--ghost dd-btn--pos" type="button" aria-haspopup="listbox" aria-label="Сортировка: продажи за 30 дней, затем название"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-up-down"/></svg>30 дн.<svg class="dd-icon pk-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+            <button class="dd-icon-btn dd-icon-btn--pos dd-icon-btn--outline" type="button" aria-label="Настроить колонки: видимость, порядок, ширина; прайсы «Розница», «Опт», «Договор MQI‑2026» (только при клиенте этого прайса)"><svg class="dd-icon" aria-hidden="true"><use href="#i-columns"/></svg></button>
+          </div>
+        </div>
+
+        <!-- ТАБЛИЦА (§3, §6): Qurilish, Касса 1 — склад продаж База; Др. филиалов нет (один филиал); клиент «Оптовики» → активен «Опт · клиент»; «Договор» скрыт -->
+        <div class="dd-table-wrap dd-table-wrap--fill">
+          <table class="dd-table dd-table--pos pk-table" role="grid" aria-label="Все товары: 1 240, по продажам за 30 дней" aria-rowcount="1241">
+            <colgroup>
+              <col>
+              <col class="pk-col--base">
+              <col class="pk-col--branch">
+              <col class="pk-col--price">
+              <col class="pk-col--tier">
+              <col class="pk-col--qty">
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">Товар · артикул · единицы</th>
+                <th scope="col" class="dd-table__num" title="База — открытая площадка, склад продаж кассы 1. Доступно = остаток − резерв"><span class="pk-th"><span>База</span><span class="pk-th__sub">доступно</span></span></th>
+                <th scope="col" class="dd-table__num" title="Магазин — другой склад филиала Сергели">Магазин</th>
+                <th scope="col" class="dd-table__num">Розница</th>
+                <th scope="col" class="dd-table__num pk-th--active" title="Активная цена: прайс «Опт» клиента ИП «Usta Ilhom» (группа «Оптовики»). Под ценой — следующая ступень"><span class="pk-th"><span>Опт</span><span class="pk-th__sub">клиент · ступени</span></span></th>
+                <th scope="col" class="pk-qhead">Кол‑во · ед.</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- 1 · в чеке 5 т = 100 меш.: ступень 56 500 уже действует; База 1 480 − резерв 200 (заказ MQI) -->
+              <tr aria-selected="false">
+                <td><div class="pk-prod"><span class="pk-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-package"/></svg></span><span class="pk-prod__text"><span class="pk-prod__l1"><span class="pk-prod__name">Цемент М400 Д20, 50 кг</span> <span class="dd-badge dd-badge--primary-solid">В чеке · 5 т</span></span><span class="pk-prod__l2"><span class="pk-prod__meta"><span><span class="dd-mono">QS-CEM-M400</span> · меш. · т = 20 меш.</span></span></span></span></div></td>
+                <td class="dd-table__num"><span class="pk-n pk-n--own">1 280</span><span class="pk-sub">резерв 200</span></td>
+                <td class="dd-table__num"><span class="pk-n">120</span></td>
+                <td class="dd-table__num"><span class="pk-price2">62 000</span></td>
+                <td class="dd-table__num"><span class="pk-price">58 000</span><span class="pk-tier">от 100 меш. — 56 500</span></td>
+                <td class="pk-qcell"><label class="pk-qty" title="В чеке 5 т. Набранное добавится; «=» — заменить"><input type="text" inputmode="decimal" placeholder="5" aria-label="Количество: Цемент М400 Д20, 50 кг; в чеке 5 т, набранное добавится"><span class="pk-qty__unit pk-qty__unit--menu">т<svg class="dd-icon pk-unit-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label></td>
+              </tr>
+              <!-- 2 · В ФОКУСЕ: набрано «2», единица т (Alt →); список единиц открыт; Enter — 2 т = 2 252,252 м в чек по 8 650 000 за т -->
+              <tr class="dd-row--selected" aria-selected="true">
+                <td><div class="pk-prod"><span class="pk-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-ruler"/></svg></span><span class="pk-prod__text"><span class="pk-prod__l1"><span class="pk-prod__name">Арматура А500С Ø12</span></span><span class="pk-prod__l2"><span class="pk-prod__meta"><span><span class="dd-mono">QS-ARM-12</span> · м · хлыст · т</span></span></span></span></div></td>
+                <td class="dd-table__num"><span class="pk-n pk-n--own">16 380</span></td>
+                <td class="dd-table__num"><span class="pk-n">234</span></td>
+                <td class="dd-table__num"><span class="pk-price2">8 400</span></td>
+                <td class="dd-table__num"><span class="pk-price">7 900</span><span class="pk-tier">за т — 8 650 000</span></td>
+                <td class="pk-qcell"><label class="pk-qty pk-qty--focus pk-qty--open"><input type="text" inputmode="decimal" value="2" aria-label="Количество: Арматура А500С Ø12"><span class="pk-caret" aria-hidden="true"></span><span class="pk-qty__unit pk-qty__unit--menu">т<svg class="dd-icon pk-unit-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label><div class="dd-menu pk-units" role="listbox" aria-label="Единица продажи: арматура А500С Ø12. Alt+← и Alt+→">
+                  <div class="dd-menu__label"><span>Единица · цена «Опт»</span><span class="pk-keys"><kbd class="dd-kbd">Alt</kbd><kbd class="dd-kbd">←</kbd><kbd class="dd-kbd">→</kbd></span></div>
+                  <button class="dd-menu__item" type="button" role="option" aria-selected="false"><span class="pk-u__name"><b>м</b><span>базовая единица</span></span><span class="pk-u__price">7 900</span><span aria-hidden="true"></span></button>
+                  <button class="dd-menu__item" type="button" role="option" aria-selected="false"><span class="pk-u__name"><b>хлыст 11,7 м</b><span>11,7 м × 7 900</span></span><span class="pk-u__price">92 430</span><span aria-hidden="true"></span></button>
+                  <button class="dd-menu__item dd-menu__item--active" type="button" role="option" aria-selected="true"><span class="pk-u__name"><b>т</b><span>1 126,126 м · своя цена за т</span></span><span class="pk-u__price">8 650 000</span><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg></button>
+                  <div class="dd-menu__sep" role="none"></div>
+                  <div class="pk-units__note">2 т по цене за т — <b>17 300 000</b>; по цене за метр было бы 17 792 791</div>
+                </div></td>
+              </tr>
+              <!-- 3 · в чеке 60 л. — ступень от 50 достигнута -->
+              <tr aria-selected="false">
+                <td><div class="pk-prod"><span class="pk-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-layers"/></svg></span><span class="pk-prod__text"><span class="pk-prod__l1"><span class="pk-prod__name">Гипсокартон ГКЛ 12,5 мм 1200×2500</span> <span class="dd-badge dd-badge--primary-solid">В чеке · 60 л.</span></span><span class="pk-prod__l2"><span class="pk-prod__meta"><span><span class="dd-mono">QS-GKL-125</span> · лист · поддон 50</span></span></span></span></div></td>
+                <td class="dd-table__num"><span class="pk-n pk-n--own">900</span></td>
+                <td class="dd-table__num"><span class="pk-n">60</span></td>
+                <td class="dd-table__num"><span class="pk-price2">68 000</span></td>
+                <td class="dd-table__num"><span class="pk-price">63 000</span><span class="pk-tier">от 50 л. — 61 000</span></td>
+                <td class="pk-qcell"><label class="pk-qty" title="В чеке 60 л.. Набранное добавится; «=» — заменить"><input type="text" inputmode="decimal" placeholder="60" aria-label="Количество: Гипсокартон ГКЛ 12,5 мм 1200×2500; в чеке 60 л., набранное добавится"><span class="pk-qty__unit pk-qty__unit--menu">л.<svg class="dd-icon pk-unit-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label></td>
+              </tr>
+              <!-- 4 · 10 связок = 120 шт -->
+              <tr aria-selected="false">
+                <td><div class="pk-prod"><span class="pk-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-ruler"/></svg></span><span class="pk-prod__text"><span class="pk-prod__l1"><span class="pk-prod__name">Профиль ПП 60×27, 3 м</span> <span class="dd-badge dd-badge--primary-solid">В чеке · 10 связ.</span></span><span class="pk-prod__l2"><span class="pk-prod__meta"><span><span class="dd-mono">QS-PP-6027</span> · шт · связка 12</span></span></span></span></div></td>
+                <td class="dd-table__num"><span class="pk-n pk-n--own">1 800</span></td>
+                <td class="dd-table__num"><span class="pk-n">240</span></td>
+                <td class="dd-table__num"><span class="pk-price2">28 000</span></td>
+                <td class="dd-table__num"><span class="pk-price">25 500</span><span class="pk-tier">от 120 шт — 24 800</span></td>
+                <td class="pk-qcell"><label class="pk-qty" title="В чеке 10 связ.. Набранное добавится; «=» — заменить"><input type="text" inputmode="decimal" placeholder="10" aria-label="Количество: Профиль ПП 60×27, 3 м; в чеке 10 связ., набранное добавится"><span class="pk-qty__unit pk-qty__unit--menu">связ.<svg class="dd-icon pk-unit-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label></td>
+              </tr>
+              <!-- 5 · продаётся только упаковками по 1 000 шт (шаг строгий) -->
+              <tr aria-selected="false">
+                <td><div class="pk-prod"><span class="pk-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-hammer"/></svg></span><span class="pk-prod__text"><span class="pk-prod__l1"><span class="pk-prod__name">Саморезы ГКЛ‑металл 3,5×25</span> <span class="dd-badge dd-badge--primary-solid">В чеке · 5 упак.</span></span><span class="pk-prod__l2"><span class="pk-prod__meta"><span><span class="dd-mono">QS-SMZ-3525</span> · упак. 1 000 шт, строго</span></span></span></span></div></td>
+                <td class="dd-table__num"><span class="pk-n pk-n--own">350 000</span><span class="pk-sub">шт</span></td>
+                <td class="dd-table__num"><span class="pk-n">48 000</span></td>
+                <td class="dd-table__num"><span class="pk-price2">65 000</span></td>
+                <td class="dd-table__num"><span class="pk-price">58 000</span></td>
+                <td class="pk-qcell"><label class="pk-qty" title="В чеке 5 упак.. Набранное добавится; «=» — заменить"><input type="text" inputmode="decimal" placeholder="5" aria-label="Количество: Саморезы ГКЛ‑металл 3,5×25; в чеке 5 упак., набранное добавится"><span class="pk-qty__unit pk-qty__unit--menu">упак.<svg class="dd-icon pk-unit-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label></td>
+              </tr>
+              <!-- 6 · кратность: 20 м² → 14 кор. = 20,16 м² -->
+              <tr aria-selected="false">
+                <td><div class="pk-prod"><span class="pk-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-grid-3x3"/></svg></span><span class="pk-prod__text"><span class="pk-prod__l1"><span class="pk-prod__name">Керамогранит 60×60 Grey Stone</span> <span class="dd-badge dd-badge--primary-solid">В чеке · 14 кор. = 20,16 м²</span></span><span class="pk-prod__l2"><span class="pk-prod__meta"><span><span class="dd-mono">QS-KG-6060</span> · кор. 1,44 м², строго</span></span></span></span></div></td>
+                <td class="dd-table__num"><span class="pk-n pk-n--own">1 152,00</span><span class="pk-sub">м²</span></td>
+                <td class="dd-table__num"><span class="pk-n">86,40</span></td>
+                <td class="dd-table__num"><span class="pk-price2">145 000</span></td>
+                <td class="dd-table__num"><span class="pk-price">132 000</span><span class="pk-tier">от 144 м² — 128 000</span></td>
+                <td class="pk-qcell"><label class="pk-qty" title="В чеке 14 кор. = 20,16 м². Набранное добавится; «=» — заменить"><input type="text" inputmode="decimal" placeholder="14" aria-label="Количество: Керамогранит 60×60 Grey Stone; в чеке 14 кор. = 20,16 м², набранное добавится"><span class="pk-qty__unit pk-qty__unit--menu">кор.<svg class="dd-icon pk-unit-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label></td>
+              </tr>
+              <!-- 7 · 1 бухта = 100 м -->
+              <tr aria-selected="false">
+                <td><div class="pk-prod"><span class="pk-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-plug"/></svg></span><span class="pk-prod__text"><span class="pk-prod__l1"><span class="pk-prod__name">Кабель ВВГнг‑LS 3×2,5</span> <span class="dd-badge dd-badge--primary-solid">В чеке · 1 бухта</span></span><span class="pk-prod__l2"><span class="pk-prod__meta"><span><span class="dd-mono">QS-VVG-325</span> · м · бухта 100 м</span></span></span></span></div></td>
+                <td class="dd-table__num"><span class="pk-n pk-n--own">4 000</span></td>
+                <td class="dd-table__num"><span class="pk-n">286</span></td>
+                <td class="dd-table__num"><span class="pk-price2">13 500</span></td>
+                <td class="dd-table__num"><span class="pk-price">12 200</span><span class="pk-tier">от 500 м — 11 800</span></td>
+                <td class="pk-qcell"><label class="pk-qty" title="В чеке 1 бухта. Набранное добавится; «=» — заменить"><input type="text" inputmode="decimal" placeholder="1" aria-label="Количество: Кабель ВВГнг‑LS 3×2,5; в чеке 1 бухта, набранное добавится"><span class="pk-qty__unit pk-qty__unit--menu">бухта<svg class="dd-icon pk-unit-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label></td>
+              </tr>
+              <!-- 8 · одна единица — суффикс без списка -->
+              <tr aria-selected="false">
+                <td><div class="pk-prod"><span class="pk-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-paint-roller"/></svg></span><span class="pk-prod__text"><span class="pk-prod__l1"><span class="pk-prod__name">Краска интерьерная белая, 10 л</span></span><span class="pk-prod__l2"><span class="pk-prod__meta"><span><span class="dd-mono">QS-KR-10</span> · ведро</span></span></span></span></div></td>
+                <td class="dd-table__num"><span class="pk-n pk-n--own">160</span></td>
+                <td class="dd-table__num"><span class="pk-n">24</span></td>
+                <td class="dd-table__num"><span class="pk-price2">285 000</span></td>
+                <td class="dd-table__num"><span class="pk-price">262 000</span></td>
+                <td class="pk-qcell"><label class="pk-qty"><input type="text" inputmode="decimal" aria-label="Количество: Краска интерьерная белая, 10 л"><span class="pk-qty__unit">шт</span></label></td>
+              </tr>
+              <!-- 9 · минимальная продажа 100 шт -->
+              <tr aria-selected="false">
+                <td><div class="pk-prod"><span class="pk-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-brick-wall"/></svg></span><span class="pk-prod__text"><span class="pk-prod__l1"><span class="pk-prod__name">Кирпич облицовочный М150</span></span><span class="pk-prod__l2"><span class="pk-prod__meta"><span><span class="dd-mono">QS-KRP-150</span> · поддон 288 · мин. 100</span></span></span></span></div></td>
+                <td class="dd-table__num"><span class="pk-n pk-n--own">14 400</span></td>
+                <td class="dd-table__num"><span class="pk-n">576</span></td>
+                <td class="dd-table__num"><span class="pk-price2">2 900</span></td>
+                <td class="dd-table__num"><span class="pk-price">2 600</span><span class="pk-tier">от 1 440 шт — 2 500</span></td>
+                <td class="pk-qcell"><label class="pk-qty"><input type="text" inputmode="decimal" aria-label="Количество: Кирпич облицовочный М150"><span class="pk-qty__unit pk-qty__unit--menu">шт<svg class="dd-icon pk-unit-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label></td>
+              </tr>
+              <!-- 10 · партии: FEFO без диалога -->
+              <tr aria-selected="false">
+                <td><div class="pk-prod"><span class="pk-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-package"/></svg></span><span class="pk-prod__text"><span class="pk-prod__l1"><span class="pk-prod__name">Шпаклёвка финишная гипсовая, 25 кг</span> <span class="pk-tag" title="Учёт партий: списывается ранняя по сроку (FEFO), Ctrl+B — выбрать">Партия</span></span><span class="pk-prod__l2"><span class="pk-prod__meta"><span><span class="dd-mono">QS-SHP-25</span> · 2609‑Б до 20.09.2027</span></span></span></span></div></td>
+                <td class="dd-table__num"><span class="pk-n pk-n--own">400</span></td>
+                <td class="dd-table__num"><span class="pk-n">35</span></td>
+                <td class="dd-table__num"><span class="pk-price2">78 000</span></td>
+                <td class="dd-table__num"><span class="pk-price">72 000</span></td>
+                <td class="pk-qcell"><label class="pk-qty"><input type="text" inputmode="decimal" aria-label="Количество: Шпаклёвка финишная гипсовая, 25 кг"><span class="pk-qty__unit pk-qty__unit--menu">меш.<svg class="dd-icon pk-unit-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label></td>
+              </tr>
+              <!-- 11 · весовой -->
+              <tr aria-selected="false">
+                <td><div class="pk-prod"><span class="pk-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-weight"/></svg></span><span class="pk-prod__text"><span class="pk-prod__l1"><span class="pk-prod__name">Гвозди строительные 4×100</span> <span class="pk-tag" title="Весовой товар: дробный ввод до 3 знаков; весовой штрихкод 22…">Вес</span></span><span class="pk-prod__l2"><span class="pk-prod__meta"><span><span class="dd-mono">QS-GVZ-4100</span> · PLU 101 · ящик 25 кг</span></span></span></span></div></td>
+                <td class="dd-table__num"><span class="pk-n pk-n--own">500,000</span></td>
+                <td class="dd-table__num"><span class="pk-n">38,450</span></td>
+                <td class="dd-table__num"><span class="pk-price2">24 000</span></td>
+                <td class="dd-table__num"><span class="pk-price">21 500</span></td>
+                <td class="pk-qcell"><label class="pk-qty"><input type="text" inputmode="decimal" aria-label="Количество: Гвозди строительные 4×100"><span class="pk-qty__unit pk-qty__unit--menu">кг<svg class="dd-icon pk-unit-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <footer class="sh-hints" aria-label="Горячие клавиши">
+          <span class="pk-buffer" id="pk-buf">2 т = 2 252,252 м × 8 650 000 = <b>17 300 000 сум</b></span>
+          <span><kbd class="dd-kbd">Enter</kbd>в чек</span>
+          <span><kbd class="dd-kbd">Alt</kbd><kbd class="dd-kbd">←</kbd><kbd class="dd-kbd">→</kbd>единица</span>
+          <span><kbd class="dd-kbd">=</kbd>заменить</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ═══ ЧЕК 420: Q1 до арматуры — 6 строк, 16 457 120, НДС 1 763 263 (PICKER_SPEC §10.4) ═══ -->
+    <aside class="dd-pos__cart" aria-label="Текущий чек">
+      <div class="dd-pos__cart-head">
+        <div class="dd-grow" style="min-width: 0;"><h2 class="pos-heading">Чек</h2><span class="sh-cart-meta">Новый чек · 6 позиций · прайс «Опт»</span></div>
+        <button class="dd-icon-btn dd-icon-btn--pos" type="button" aria-label="Отложенные чеки, F9"><svg class="dd-icon" aria-hidden="true"><use href="#i-clock"/></svg></button>
+        <button class="dd-icon-btn dd-icon-btn--pos" type="button" aria-label="Действия с чеком: очистить, комментарий, продавец" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button>
+      </div>
+      <div class="sh-cart-customer">
+        <div class="dd-customer-chip" style="width: 100%;">
+          <button class="ps-bare" type="button" aria-label="Покупатель ИП «Usta Ilhom»: мини‑карточка, сменить — F4"><span class="dd-avatar dd-avatar--lg">UI</span><span class="dd-grow"><span class="dd-customer-chip__name">ИП «Usta Ilhom»</span><span class="dd-customer-chip__meta">Илхом Рахматов · Оптовики</span></span></button>
+          <button class="dd-icon-btn dd-icon-btn--pos" type="button" aria-label="Открепить покупателя"><svg class="dd-icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+        </div>
+      </div>
+      <div class="dd-pos__lines" role="listbox" aria-label="Позиции чека">
+        <div class="dd-cart-line" role="option" aria-selected="false">
+          <span class="dd-cart-line__name">Цемент М400 Д20, 50 кг</span>
+          <span class="dd-cart-line__total">5 650 000</span>
+          <span class="dd-cart-line__meta">5 т = 100 меш. × 56 500<span class="dd-badge dd-badge--success pu-cart-chip">цена от 100 меш.</span></span>
+        </div>
+        <div class="dd-cart-line" role="option" aria-selected="false">
+          <span class="dd-cart-line__name">Гипсокартон ГКЛ 12,5 мм</span>
+          <span class="dd-cart-line__total">3 660 000</span>
+          <span class="dd-cart-line__meta">60 л. × 61 000<span class="dd-badge dd-badge--success pu-cart-chip">цена от 50 л.</span></span>
+        </div>
+        <div class="dd-cart-line" role="option" aria-selected="false">
+          <span class="dd-cart-line__name">Профиль ПП 60×27, 3 м</span>
+          <span class="dd-cart-line__total">2 976 000</span>
+          <span class="dd-cart-line__meta">10 связ. = 120 шт × 24 800<span class="dd-badge dd-badge--success pu-cart-chip">от 120 шт</span></span>
+        </div>
+        <div class="dd-cart-line" role="option" aria-selected="false">
+          <span class="dd-cart-line__name">Саморезы ГКЛ‑металл 3,5×25</span>
+          <span class="dd-cart-line__total">290 000</span>
+          <span class="dd-cart-line__meta">5 упак. = 5 000 шт × 58 000</span>
+        </div>
+        <div class="dd-cart-line" role="option" aria-selected="false">
+          <span class="dd-cart-line__name">Керамогранит 60×60 Grey Stone</span>
+          <span class="dd-cart-line__total">2 661 120</span>
+          <span class="dd-cart-line__meta">14 кор. = 20,16 м² × 132 000</span>
+        </div>
+        <div class="dd-cart-line" role="option" aria-selected="false">
+          <span class="dd-cart-line__name">Кабель ВВГнг‑LS 3×2,5</span>
+          <span class="dd-cart-line__total">1 220 000</span>
+          <span class="dd-cart-line__meta">1 бухта = 100 м × 12 200</span>
+        </div>
+      </div>
+      <div class="dd-totals">
+        <div class="dd-totals__row"><span>Позиций: 6</span><span>16 457 120 сум</span></div>
+        <div class="dd-totals__row dd-totals__row--muted"><span>В т. ч. НДС 12 %</span><span>1 763 263 сум</span></div>
+        <div class="dd-totals__due" aria-live="polite"><span class="dd-totals__due-label">К оплате</span><span class="dd-totals__due-value">16 457 120<small>сум</small></span></div>
+        <div class="sh-cart-actions">
+          <button class="dd-btn dd-btn--secondary dd-btn--pos" type="button">Отложить<span class="dd-btn__hint">F8</span></button>
+          <button class="dd-btn dd-btn--secondary dd-btn--pos" type="button" aria-label="Скидка на чек, Shift+F5"><svg class="dd-icon" aria-hidden="true"><use href="#i-percent"/></svg>На чек<span class="dd-btn__hint">Shift F5</span></button>
+        </div>
+        <button class="dd-pay" type="button"><span>Оплатить</span><span class="dd-pay__amount"><kbd class="dd-kbd">F12</kbd></span></button>
+      </div>
+    </aside>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

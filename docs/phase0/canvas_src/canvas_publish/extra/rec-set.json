@@ -1,0 +1,77 @@
+{
+ "artboards": [
+  {
+   "path": "set/SET-05-branch-restricted.dc.html",
+   "title": "Филиал — только чтение (подписка ограничена, 10 дек.)",
+   "screenIds": [
+    "SCR-SET-05",
+    "SCR-SYS-27",
+    "SCR-SYS-28"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "set/SET-23-fiscal.dc.html",
+   "title": "Фискализация",
+   "screenIds": [
+    "SCR-SET-23"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1360,
+   "interactive": false
+  },
+  {
+   "path": "set/SET-39-cancelled.dc.html",
+   "title": "Подписка отменена (состояние на 17 февр. 2027)",
+   "screenIds": [
+    "SCR-SET-39",
+    "SCR-SYS-27",
+    "SCR-SYS-28"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 960,
+   "interactive": false
+  },
+  {
+   "path": "set/SET-39-subscription.dc.html",
+   "title": "Подписка и тариф",
+   "screenIds": [
+    "SCR-SET-39",
+    "SCR-SYS-27"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1100,
+   "interactive": false
+  },
+  {
+   "path": "set/SET-39-suspended.dc.html",
+   "title": "Подписка приостановлена (состояние на 17 дек.)",
+   "screenIds": [
+    "SCR-SET-39",
+    "SCR-SYS-27",
+    "SCR-SYS-28"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1000,
+   "interactive": false
+  },
+  {
+   "path": "set/SET-13-payment-methods.dc.html",
+   "title": "Способы оплаты",
+   "screenIds": [
+    "SCR-SET-13"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1180,
+   "interactive": false
+  }
+ ]
+}

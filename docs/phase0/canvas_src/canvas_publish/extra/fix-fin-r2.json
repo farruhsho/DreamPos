@@ -1,0 +1,67 @@
+{
+ "artboards": [
+  {
+   "path": "fin/FIN-03-adjustment-dialog.dc.html",
+   "title": "Корректировка счёта — начальный остаток",
+   "screenIds": ["SCR-FIN-03"],
+   "kind": "page",
+   "w": 1440,
+   "h": 1000,
+   "interactive": false
+  },
+  {
+   "path": "fin/FIN-03-adjustment-correction.dc.html",
+   "title": "Корректировка счёта — недостача в сейфе",
+   "screenIds": ["SCR-FIN-03"],
+   "kind": "page",
+   "w": 1440,
+   "h": 1040,
+   "interactive": false
+  },
+  {
+   "path": "fin/FIN-03-adjustment-register-error.dc.html",
+   "title": "Корректировка счёта кассы — только через смену",
+   "screenIds": ["SCR-FIN-03"],
+   "kind": "page",
+   "w": 1440,
+   "h": 1000,
+   "interactive": false
+  },
+  {
+   "path": "fin/FIN-26-manual-journal.dc.html",
+   "title": "Ручной журнал — новая проводка, Дт ≠ Кт",
+   "screenIds": ["SCR-FIN-26"],
+   "kind": "page",
+   "w": 1440,
+   "h": 1000,
+   "interactive": false
+  },
+  {
+   "path": "fin/FIN-26-manual-journal-posted.dc.html",
+   "title": "Ручной журнал — проведённая проводка, сторно",
+   "screenIds": ["SCR-FIN-26"],
+   "kind": "page",
+   "w": 1440,
+   "h": 1000,
+   "interactive": false
+  },
+  {
+   "path": "fin/FIN-26-manual-journal-empty.dc.html",
+   "title": "Ручной журнал — пусто",
+   "screenIds": ["SCR-FIN-26"],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "fin/FIN-23-acquiring-reconciliation.dc.html",
+   "title": "Сверка эквайринга — зачисления и комиссии",
+   "screenIds": ["SCR-FIN-23"],
+   "kind": "page",
+   "w": 1440,
+   "h": 1320,
+   "interactive": false
+  }
+ ]
+}

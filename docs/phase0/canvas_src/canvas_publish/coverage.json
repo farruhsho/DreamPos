@@ -1,0 +1,38 @@
+{
+ "stats": {
+  "drawn": 386,
+  "pattern_only": 21,
+  "none": 0
+ },
+ "none": [],
+ "unknownIdsInManifests": [
+  "FL-01",
+  "FL-04",
+  "FL-05",
+  "FL-09",
+  "FL-10",
+  "FL-11",
+  "FL-13",
+  "FL-15",
+  "FL-16",
+  "FL-17",
+  "FL-18",
+  "FL-20",
+  "FL-25",
+  "FL-29",
+  "FL-32",
+  "FL-33",
+  "FL-44",
+  "FL-47",
+  "FL-48",
+  "FL-50",
+  "FL-58"
+ ],
+ "unresolvedRefs": [
+  "stk/SET-06  ← SCR-SET-06 → set/SET-06-warehouses (canonical list; stk/SET-06 dropped; the SET-",
+  "stk/CAT-11-serial-history  ← SCR-CAT-11 → cat/CAT-11-serials (canonical; it includes the unit history drawer;"
+ ],
+ "notInManifest": [],
+ "manifestMissingOnDisk": [],
+ "orphans": []
+}

@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Сотрудники</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds/dreamui/tokens.css">
+<link rel="stylesheet" href="../ds/dreamui/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+/* SH:BEGIN — Dream UI · shell additions v1 (_shell/SHELL.md §0). Tokens only. Copy this whole block into <helmet><style>. */
+/* sidebar: organization switcher, expandable groups, session row */
+.sh-org{width:100%;min-height:var(--touch-min);padding:var(--space-4) var(--space-8) var(--space-4) var(--space-6);border:1px solid var(--border-default);background:var(--surface);box-shadow:var(--shadow-xs)}
+.sh-org:hover{background:var(--surface);border-color:var(--border-strong)}
+.sh-org>span:nth-child(2){flex:1 1 auto;min-width:0}
+.sh-org .dd-switcher__org,.sh-org .dd-switcher__branch{overflow:hidden;text-overflow:ellipsis}
+.dd-nav-item[aria-expanded="true"]{color:var(--text-primary)}
+.sh-chev{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.sh-subnav{display:flex;flex-direction:column;gap:0;margin:var(--space-2) 0 var(--space-4) calc(var(--space-8) + var(--icon-md) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.sh-subnav .dd-nav-item{height:var(--control-sm);padding:0 var(--space-8) 0 var(--space-16);font-weight:400}
+.sh-subnav .dd-nav-item--active{font-weight:500}
+.sh-session{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) var(--space-4) 0 var(--space-8)}
+.dd-sidebar__footer>.dd-nav-item{height:var(--control-sm)}
+.sh-session__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.sh-session__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-session__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-touch .dd-nav-item,.sh-touch .sh-subnav .dd-nav-item{height:var(--touch-min)}
+/* topbar */
+.sh-vsep{flex:none;width:1px;height:var(--space-24);background:var(--border-default)}
+.sh-count{position:absolute;top:calc(var(--space-2) * -1);right:calc(var(--space-2) * -1);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+.dd-topbar .dd-breadcrumbs{margin:0;min-width:0;white-space:nowrap}
+.sh-crumb-current{color:var(--text-primary);font-weight:500}
+.dd-search-trigger>span:first-of-type{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-title{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* page */
+.sh-page{display:flex;flex-direction:column;gap:var(--space-24)}
+.sh-page-head{display:flex;flex-direction:column;gap:var(--space-16)}
+.sh-page-head .dd-page-header{margin:0}
+.sh-content-wide{padding:var(--space-32) var(--space-40)}
+/* POS frame */
+.sh-pos-bar{height:var(--control-pos-lg);padding:0 var(--space-12) 0 var(--space-16)}
+.sh-reg{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.sh-reg__icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--primary-subtle);color:var(--primary-text)}
+.sh-reg__title{display:block;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);white-space:nowrap}
+.sh-reg__meta{display:block;font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
+.sh-clock{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.sh-clock__time{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.sh-clock__date{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cashier{min-height:var(--touch-pos);height:var(--touch-pos);padding:0 var(--space-12) 0 var(--space-6)}
+.sh-catalog{padding:0;gap:0;overflow:hidden}
+.sh-catalog__tools{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-8)}
+.sh-catalog__scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--space-8) var(--space-16) var(--space-16)}
+.sh-hints{display:flex;align-items:center;gap:var(--space-6) var(--space-20);flex-wrap:wrap;padding:var(--space-8) var(--space-16);border-top:1px solid var(--border-default);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.sh-hints>span{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.sh-cart-meta{display:block;font-size:14px;line-height:20px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cart-customer{padding:var(--space-12) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.sh-cart-customer .dd-customer-chip{width:100%}
+.sh-cart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+/* phone */
+.sh-phone-bar{padding:0 var(--space-8) 0 var(--space-12);gap:var(--space-4)}
+.dd-bottomnav__item{position:relative}
+.sh-tabcount{position:absolute;top:var(--space-6);left:calc(50% + var(--space-4));box-shadow:0 0 0 2px var(--surface)}
+.sh-drawer-left{left:0;right:auto;width:calc(100% - var(--space-48));border-left:0;border-right:1px solid var(--border-default)}
+.sh-drawer-left>.dd-sidebar{width:100%;border-right:0;background:var(--surface-overlay)}
+/* SH:END */
+/* STF:BEGIN — группа «Персонал» (stf/), дополнения к Dream UI. Только токены. */
+.stf-person{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.stf-person__text{display:flex;flex-direction:column;min-width:0}
+.stf-person__name{font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stf-person__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stf-tags{display:flex;flex-wrap:wrap;gap:var(--space-4)}
+.stf-meta{font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.stf-muted{color:var(--text-tertiary)}
+.stf-strong{font-weight:600;color:var(--text-primary)}
+.stf-nowrap{white-space:nowrap}
+.stf-ic{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.stf-ic .dd-icon{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.stf-head-row{display:flex;align-items:flex-start;gap:var(--space-16)}
+.stf-cols{display:grid;gap:var(--space-16);align-items:start}
+.stf-section{display:flex;flex-direction:column;gap:var(--space-12)}
+.stf-rowline{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) 0;border-bottom:1px solid var(--border-subtle)}
+.stf-rowline:last-child{border-bottom:0;padding-bottom:0}
+.stf-rowline:first-child{padding-top:0}
+.stf-bar{display:flex;align-items:center;gap:var(--space-8)}
+.stf-bar .dd-progress{flex:1 1 auto;min-width:var(--space-48)}
+.stf-pct{font-size:12px;line-height:16px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text-primary);min-width:calc(var(--space-40) + var(--space-4));text-align:right}
+.stf-check{width:var(--icon-sm);height:var(--icon-sm);color:var(--primary-text)}
+.stf-dash{color:var(--text-tertiary)}
+.stf-cell-sub{display:block;font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.stf-today{background:var(--primary-subtle) !important}
+.dd-table th.stf-today{color:var(--primary-text)}
+.stf-colsep{border-left:1px solid var(--border-subtle)}
+.stf-sub-row td{background:var(--surface-2)}
+.stf-sub-row:hover td{background:var(--surface-2) !important}
+.stf-group-row td{height:var(--row-header);background:var(--surface-2);font-size:12px;line-height:16px;font-weight:600;color:var(--text-secondary)}
+.stf-group-row:hover td{background:var(--surface-2) !important}
+.stf-shift{display:flex;flex-direction:column;gap:0;padding:var(--space-4) var(--space-8);border-radius:var(--radius-sm);border:1px solid var(--border-default);background:var(--surface);font-size:12px;line-height:16px;color:var(--text-secondary);white-space:nowrap;text-align:left}
+.stf-shift b{font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.stf-shift--new{background:var(--primary-subtle);border-color:var(--primary-border);color:var(--primary-text)}
+.stf-shift--new b{color:var(--primary-text)}
+.stf-shift--leave{background:var(--info-subtle);border-color:var(--info-border);color:var(--info-text)}
+.stf-shift--sick{background:var(--warning-subtle);border-color:var(--warning-border);color:var(--warning-text)}
+.stf-shift--leave b,.stf-shift--sick b{color:inherit}
+.stf-shift--off{border-style:solid;border-color:transparent;background:transparent;color:var(--text-tertiary)}
+.stf-perm{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-8) var(--space-20);min-height:var(--row-comfortable);border-bottom:1px solid var(--border-subtle)}
+.stf-perm:last-child{border-bottom:0}
+.stf-perm__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.stf-perm__name{font-size:14px;line-height:20px;font-weight:500;color:var(--text-primary)}
+.stf-perm__key{font-family:var(--font-mono);font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.stf-perm--changed{background:var(--primary-subtle)}
+.stf-perm__limit{display:flex;align-items:center;gap:var(--space-8);flex:none}
+.stf-limit-input{width:calc(var(--space-40) * 4);flex:none}
+.stf-risk{display:inline-flex;align-items:center;justify-content:center;width:var(--space-24);height:var(--space-20);border-radius:var(--radius-sm);font-size:12px;line-height:16px;font-weight:600;flex:none}
+.stf-risk--l{background:var(--surface-3);color:var(--text-secondary)}
+.stf-risk--m{background:var(--info-subtle);color:var(--info-text)}
+.stf-risk--h{background:var(--warning-subtle);color:var(--warning-text)}
+.stf-risk--c{background:var(--danger-subtle);color:var(--danger-text)}
+.stf-modnav{display:flex;flex-direction:column;gap:var(--space-2)}
+.stf-modnav .dd-nav-item{height:var(--control-md)}
+.stf-sticky-foot{position:sticky;bottom:0}
+.stf-kpi-mini{display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
+.stf-kpi-mini__label{font-size:12px;line-height:16px;font-weight:500;color:var(--text-tertiary);white-space:nowrap}
+.stf-kpi-mini__value{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-0.01em;color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stf-kpi-mini__value small{font-size:13px;line-height:18px;font-weight:500;color:var(--text-secondary);margin-left:var(--space-4);letter-spacing:0}
+.stf-divider-v{width:1px;align-self:stretch;background:var(--border-subtle);flex:none}
+.stf-qr{display:grid;place-items:center;width:calc(var(--space-48) * 2 + var(--space-16));height:calc(var(--space-48) * 2 + var(--space-16));flex:none;border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface-2);color:var(--text-secondary)}
+.stf-qr .dd-icon{width:var(--space-48);height:var(--space-48)}
+.stf-code{font-family:var(--font-mono);font-size:12px;line-height:16px;color:var(--text-secondary);word-break:break-all}
+.stf-diff td{vertical-align:top}
+.stf-was{color:var(--text-tertiary);text-decoration:line-through;text-decoration-color:var(--text-tertiary)}
+.stf-now{color:var(--text-primary);font-weight:500}
+.stf-legend{display:flex;align-items:center;gap:var(--space-16);flex-wrap:wrap;font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.stf-legend>span{display:inline-flex;align-items:center;gap:var(--space-6)}
+.stf-swatch{display:inline-block;width:var(--space-12);height:var(--space-12);border-radius:var(--radius-xs);border:1px solid var(--border-default);background:var(--surface)}
+.stf-swatch--new{background:var(--primary-subtle);border-color:var(--primary-border)}
+.stf-swatch--leave{background:var(--info-subtle);border-color:var(--info-border)}
+.stf-swatch--sick{background:var(--warning-subtle);border-color:var(--warning-border)}
+.stf-clock{display:inline-flex;align-items:center;gap:var(--space-8);height:var(--control-md);padding:0 var(--space-12) 0 var(--space-8);border:1px solid var(--success-border);border-radius:var(--radius-full);background:var(--success-subtle);color:var(--success-text);font-family:inherit;font-size:13px;line-height:18px;font-weight:500;white-space:nowrap;cursor:pointer;font-variant-numeric:tabular-nums}
+.stf-clock .dd-pill__dot{width:var(--space-8);height:var(--space-8)}
+.stf-big-time{font-size:32px;line-height:40px;font-weight:600;letter-spacing:-0.02em;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.stf-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-16)}
+.stf-rank{display:inline-flex;align-items:center;justify-content:center;width:var(--space-24);height:var(--space-24);border-radius:var(--radius-full);background:var(--surface-3);color:var(--text-secondary);font-size:12px;line-height:16px;font-weight:600;flex:none}
+.stf-rank--1{background:var(--primary);color:var(--on-primary)}
+.stf-formula{display:flex;flex-direction:column;gap:var(--space-8);padding:var(--space-16);border-radius:var(--radius-md);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.stf-formula__row{display:flex;justify-content:space-between;gap:var(--space-16)}
+.stf-formula__row b{color:var(--text-primary);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stf-formula__total{display:flex;justify-content:space-between;gap:var(--space-16);padding-top:var(--space-8);border-top:1px solid var(--border-default);color:var(--text-primary);font-weight:600;font-variant-numeric:tabular-nums}
+.stf-mx th{white-space:normal;line-height:16px;vertical-align:bottom;padding-top:var(--space-8);padding-bottom:var(--space-8)}
+.stf-mx th:not(:first-child),.stf-mx td:not(:first-child){text-align:center;padding-left:var(--space-6);padding-right:var(--space-6)}
+.stf-mx td{height:var(--row-compact)}
+.stf-mx .stf-col-legacy{background:var(--surface-2)}
+.stf-mx td.stf-wider{background:var(--warning-subtle) !important}
+.stf-mx td.stf-wider .stf-check{color:var(--warning-text)}
+.stf-perm{flex-wrap:wrap}
+.stf-perm__sub{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-8);padding-left:calc(var(--space-20) + var(--space-2) + var(--space-12));font-size:13px;line-height:18px;color:var(--text-secondary)}
+/* topbar: breadcrumbs never run into the search (min 24 px = two gaps), last crumb ellipsis + title; search yields first */
+.dd-topbar .dd-breadcrumbs{flex:0 0 auto;max-width:40%;overflow:hidden}
+.dd-topbar .dd-breadcrumbs>a,.dd-topbar .dd-breadcrumbs>.dd-icon{flex:none}
+.dd-topbar .sh-crumb-current{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-topbar .dd-search-trigger{flex:0 8 320px;min-width:calc(var(--space-40) * 4)}
+/* SCR-STF-11 clock widget: on = success pill with timer (h:mm); off = icon button i-clock */
+.stf-clock--lg{height:var(--touch-min);padding:0 var(--space-12)}
+.stf-clock--pos{height:var(--touch-pos);padding:0 var(--space-16) 0 var(--space-12);font-size:16px;line-height:24px;gap:var(--space-8)}
+.stf-late{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--warning-text);font-weight:600}
+.stf-late .dd-icon{width:var(--icon-xs);height:var(--icon-xs)}
+.stf-chip-sm{height:var(--control-sm)}
+/* phone & tablet helpers */
+.stf-phone-pad{padding:var(--space-16)}
+.stf-kv{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-12);font-size:14px;line-height:20px}
+.stf-kv>span:first-child{color:var(--text-secondary)}
+.stf-kv>span:last-child{font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;text-align:right}
+.stf-sheet-head{display:flex;align-items:flex-start;gap:var(--space-12)}
+.stf-sheet-foot{display:flex;gap:var(--space-8);padding-top:var(--space-12);border-top:1px solid var(--border-subtle)}
+.stf-sheet-foot .dd-btn{flex:1 1 0}
+.stf-perm-chips{display:flex;flex-direction:column;gap:var(--space-6);padding:var(--space-12) var(--space-16);border-bottom:1px solid var(--border-subtle)}
+.stf-perm-chips:last-child{border-bottom:0}
+.stf-day{display:grid;grid-template-columns:calc(var(--space-48) + var(--space-8)) minmax(0,1fr) auto;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-16);border-bottom:1px solid var(--border-subtle);min-height:var(--row-comfortable)}
+.stf-day:last-child{border-bottom:0}
+.stf-day__date{display:flex;flex-direction:column;font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.stf-day__date b{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.stf-day--today{background:var(--primary-subtle)}
+.stf-day--pos{min-height:var(--row-pos);padding:var(--space-12) var(--space-20)}
+.stf-pos-dialog{width:min(calc(var(--dialog-lg) + var(--space-40)),calc(100% - var(--space-48)))}
+.stf-phone-bar{display:flex;gap:var(--space-8);padding:var(--space-12) var(--space-16);background:var(--surface);border-top:1px solid var(--border-default)}
+.stf-phone-bar .dd-btn{flex:1 1 0}
+.stf-mini-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+.stf-mini-stats .dd-stat{padding:var(--space-12) var(--space-16)}
+.stf-mini-stats .dd-stat__value{font-size:22px;line-height:28px}
+.stf-section-label{font-size:12px;line-height:16px;font-weight:600;color:var(--text-tertiary);padding:0 var(--space-4)}
+.stf-sheet-full{top:var(--space-24);max-height:none}
+.stf-sheet-body{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:var(--space-16);padding-bottom:var(--space-16)}
+.stf-sheet-body > *{flex-shrink:0}
+.stf-list-wrap .dd-list-item__meta{white-space:normal}
+.dd-app--phone .dd-content > *,.dd-app--rail .dd-content.dd-stack > *{flex-shrink:0}
+.dd-app--rail .sh-content-wide{padding:var(--space-24)}
+.stf-pos-dialog .dd-dialog__body > *{flex-shrink:0}
+/* STF:END */
+</style>
+</helmet>
+<div class="dd-screen" data-theme="{{theme}}">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-arrow-up-down" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-chevrons-up-down" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-cloud-check" viewBox="0 0 24 24"><path d="m17 15-5.5 5.5L9 18"/><path d="M5 17.743A7 7 0 1 1 15.71 10h1.79a4.5 4.5 0 0 1 1.5 8.742"/></symbol>
+<symbol id="i-dashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+<symbol id="i-help-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-id-card" viewBox="0 0 24 24"><path d="M16 10h2"/><path d="M16 14h2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/><circle cx="9" cy="11" r="2"/><rect width="20" height="14" x="2" y="5" rx="2"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><path d="M2.59 17.41A2 2 0 0 0 2 18.83V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.17a2 2 0 0 0 1.42-.59l.81-.81a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="m2 12 8.58 3.91a2 2 0 0 0 1.66 0L21 12"/><path d="m2 17 8.58 3.91a2 2 0 0 0 1.66 0L21 17"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+<symbol id="i-more-horizontal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+<symbol id="i-package" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+<symbol id="i-panel-left-close" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/></symbol>
+<symbol id="i-receipt-text" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-shield-alert" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+<symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-shopping-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+<symbol id="i-timer" viewBox="0 0 24 24"><path d="M10 2h4"/><path d="m12 14 3-3"/><circle cx="12" cy="14" r="8"/></symbol>
+<symbol id="i-unlock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol>
+<symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></symbol>
+<symbol id="i-user-x" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5"/><path d="m22 8-5 5"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+<symbol id="i-warehouse" viewBox="0 0 24 24"><path d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"/><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.13-1.8l7.95-3.98a2 2 0 0 1 1.84 0l7.95 3.98A2 2 0 0 1 22 8z"/><path d="M6 13h12"/><path d="M6 17h12"/></symbol>
+<symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+</svg>
+<div class="dd-app">
+
+  <!-- ═══ SIDEBAR (SCR-SYS-01) ═══ -->
+  <nav class="dd-sidebar" aria-label="Главное меню">
+    <div class="dd-sidebar__brand">
+      <span class="dd-stack"><span class="dd-wordmark">DreamPOS</span><span class="dd-wordmark__by">by Dream Dev</span></span>
+      <span class="dd-grow"></span>
+      <button class="dd-icon-btn dd-icon-btn--sm" type="button" aria-label="Свернуть меню"><svg class="dd-icon"><use href="#i-panel-left-close"/></svg></button>
+    </div>
+    <button class="dd-switcher sh-org" type="button" aria-haspopup="menu" aria-label="Организация Baraka Savdo, сменить организацию">
+      <span class="dd-avatar dd-avatar--sm dd-avatar--neutral" style="border-radius: var(--radius-sm);">BS</span>
+      <span><span class="dd-switcher__org">Baraka Savdo</span><span class="dd-switcher__branch">Бизнес · 3 филиала</span></span>
+      <svg class="dd-icon" aria-hidden="true"><use href="#i-chevrons-up-down"/></svg>
+    </button>
+
+    <div class="dd-sidebar__section" style="margin-top: var(--space-8);">
+      <a class="dd-nav-item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-dashboard"/></svg><span class="dd-nav-item__label">Обзор</span></a>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-receipt-text"/></svg><span class="dd-nav-item__label">Продажи</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-package"/></svg><span class="dd-nav-item__label">Товары</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-warehouse"/></svg><span class="dd-nav-item__label">Склад</span><span class="dd-nav-item__count" aria-label="2 перемещения ждут приёмки">2</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-shopping-bag"/></svg><span class="dd-nav-item__label">Закупки</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-users"/></svg><span class="dd-nav-item__label">Клиенты</span><span class="dd-nav-item__count" aria-label="7 просроченных долгов">7</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-wallet"/></svg><span class="dd-nav-item__label">Финансы</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="dd-nav-item" type="button" aria-expanded="true" aria-controls="nav-staff"><svg class="dd-icon" aria-hidden="true"><use href="#i-id-card"/></svg><span class="dd-nav-item__label">Персонал</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+      <div class="sh-subnav" id="nav-staff">
+        <a class="dd-nav-item dd-nav-item--active" href="#" aria-current="page"><span class="dd-nav-item__label">Сотрудники</span></a>
+        <a class="dd-nav-item" href="#"><span class="dd-nav-item__label">Роли и права</span></a>
+        <a class="dd-nav-item" href="#"><span class="dd-nav-item__label">Табель и графики</span></a>
+        <a class="dd-nav-item" href="#"><span class="dd-nav-item__label">Зарплата</span></a>
+        <a class="dd-nav-item" href="#"><span class="dd-nav-item__label">Журнал действий</span></a>
+      </div>
+      <a class="dd-nav-item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-chart"/></svg><span class="dd-nav-item__label">Аналитика</span></a>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-wrench"/></svg><span class="dd-nav-item__label">Сервис</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <a class="dd-nav-item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-settings"/></svg><span class="dd-nav-item__label">Настройки</span></a>
+    </div>
+
+    <div class="dd-sidebar__footer">
+      <button class="dd-nav-item" type="button" aria-label="Синхронизация: всё отправлено в облако в 14:32. Открыть подробности">
+        <svg class="dd-icon" aria-hidden="true" style="color: var(--success-text);"><use href="#i-cloud-check"/></svg><span class="dd-nav-item__label">Синхронизация</span><span class="dd-nav-item__count">14:32</span>
+      </button>
+      <div class="sh-session">
+        <span class="dd-avatar">АК</span>
+        <span class="sh-session__text"><span class="sh-session__name">Азиз Каримов</span><span class="sh-session__meta">Владелец</span></span>
+        <button class="dd-icon-btn dd-icon-btn--sm" type="button" aria-label="Заблокировать, Ctrl+L"><svg class="dd-icon"><use href="#i-lock"/></svg></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="dd-main">
+    <!-- ═══ TOPBAR (SCR-SYS-02) · виджет «Рабочее время» (SCR-STF-11) — после разделителя, перед согласованиями ═══ -->
+    <header class="dd-topbar">
+      <nav class="dd-breadcrumbs" aria-label="Вы здесь">
+        <a href="#">Персонал</a><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="sh-crumb-current" aria-current="page" title="Сотрудники">Сотрудники</span>
+      </nav>
+      <span class="dd-topbar__spacer"></span>
+      <button class="dd-search-trigger" type="button" aria-label="Поиск и команды, Ctrl+K"><svg class="dd-icon dd-icon--sm" aria-hidden="true"><use href="#i-search"/></svg><span>Поиск и команды</span><span class="dd-kbd">Ctrl</span><span class="dd-kbd">K</span></button>
+      <button class="dd-btn dd-btn--secondary" type="button" aria-haspopup="menu" aria-label="Филиал: все филиалы. Сменить филиал"><svg class="dd-icon" aria-hidden="true"><use href="#i-layers"/></svg>Все филиалы<svg class="dd-icon" aria-hidden="true" style="color: var(--text-tertiary);"><use href="#i-chevron-down"/></svg></button>
+      <span class="dd-sync dd-sync--synced" role="status"><svg class="dd-icon" aria-hidden="true"><use href="#i-cloud-check"/></svg>Синхронизировано</span>
+      <span class="sh-vsep" aria-hidden="true"></span>
+      <button class="dd-icon-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Рабочее время: приход не отмечен. Отметить приход" title="Рабочее время: отметить приход"><svg class="dd-icon" aria-hidden="true"><use href="#i-clock"/></svg></button>
+      <button class="dd-icon-btn" type="button" aria-label="Согласования: 3 ждут решения"><svg class="dd-icon" aria-hidden="true"><use href="#i-shield-check"/></svg><span class="dd-badge dd-badge--count dd-badge--primary-solid sh-count">3</span></button>
+      <button class="dd-icon-btn" type="button" aria-label="Уведомления: 5 непрочитанных"><svg class="dd-icon" aria-hidden="true"><use href="#i-bell"/></svg><span class="dd-badge dd-badge--count dd-badge--primary-solid sh-count">5</span></button>
+      <button class="dd-icon-btn" type="button" aria-label="Помощь и горячие клавиши"><svg class="dd-icon" aria-hidden="true"><use href="#i-help-circle"/></svg></button>
+      <button class="dd-switcher" type="button" aria-haspopup="menu" aria-label="Профиль: Азиз Каримов" style="padding: 0 var(--space-4);"><span class="dd-avatar">АК</span></button>
+    </header>
+
+<!-- ═══ SCR-STF-01 · Сотрудники ═══ -->
+    <main class="dd-content dd-content--fill sh-content-wide sh-page">
+      <div class="sh-page-head">
+        <div class="dd-page-header">
+          <div>
+            <h1 class="dd-page-header__title">Сотрудники</h1>
+            <p class="dd-page-header__subtitle">Владелец и 14 сотрудников · 1 приглашение ждёт ответа · 3 филиала</p>
+          </div>
+          <div class="dd-page-header__actions">
+            <button class="dd-btn dd-btn--secondary" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-key"/></svg>Добавить с PIN</button>
+            <button class="dd-btn dd-btn--secondary dd-btn--icon" type="button" aria-label="Ещё действия: экспорт, печать списка" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button>
+            <button class="dd-btn dd-btn--primary" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-user-plus"/></svg>Пригласить<span class="dd-btn__hint">Ctrl N</span></button>
+          </div>
+        </div>
+        <div class="dd-tabs" role="tablist" aria-label="Разделы сотрудников">
+          <button class="dd-tab dd-tab--active" role="tab" aria-selected="true" type="button">Сотрудники<span class="dd-tab__count">15</span></button>
+          <button class="dd-tab" role="tab" aria-selected="false" type="button">Приглашения<span class="dd-tab__count">1</span></button>
+        </div>
+      </div>
+
+      <div class="dd-grid dd-grid--4">
+        <div class="dd-stat">
+          <div class="dd-stat__label">На работе сейчас<svg class="dd-icon" aria-hidden="true"><use href="#i-clock"/></svg></div>
+          <div class="dd-stat__value">9<small>из 14</small></div>
+          <div class="dd-stat__foot">
+            <span class="dd-delta dd-delta--flat">Чил. 5 · Юн. 1 · Сам. 2 · офис 1</span>
+          </div>
+        </div>
+        <div class="dd-stat">
+          <div class="dd-stat__label">Отработано сегодня<svg class="dd-icon" aria-hidden="true"><use href="#i-timer"/></svg></div>
+          <div class="dd-stat__value">46<small>ч</small> 31<small>мин</small></div>
+          <div class="dd-stat__foot"><span class="dd-delta dd-delta--flat">по графику 48 ч</span><span class="dd-stat__hint">на 14:32</span></div>
+        </div>
+        <div class="dd-stat">
+          <div class="dd-stat__label">Сотрудники в тарифе «Бизнес»<svg class="dd-icon" aria-hidden="true"><use href="#i-users"/></svg></div>
+          <div class="dd-stat__value">14<small>из 15</small></div>
+          <div class="dd-stat__foot" style="flex-wrap: nowrap;">
+            <div class="dd-progress dd-grow" role="progressbar" aria-valuenow="14" aria-valuemin="0" aria-valuemax="15" aria-label="Используется 14 из 15"><div class="dd-progress__bar" style="width: 93%;"></div></div>
+            <span class="dd-stat__hint stf-nowrap">владелец не в счёт</span>
+          </div>
+        </div>
+        <div class="dd-stat">
+          <div class="dd-stat__label">Требуют внимания<svg class="dd-icon" aria-hidden="true"><use href="#i-alert-triangle"/></svg></div>
+          <div class="dd-stat__value">2</div>
+          <div class="dd-stat__foot dd-stack dd-gap-2" style="align-items: flex-start;"><a class="dd-link caption" href="#">Жасур — PIN заблокирован</a><a class="dd-link caption" href="#">Фаррух — табель не закрыт</a></div>
+        </div>
+      </div>
+
+      <section class="dd-card dd-fill" style="overflow: hidden; display: flex; flex-direction: column;" aria-label="Список сотрудников">
+        <div class="dd-filterbar">
+          <label class="dd-input-group dd-input-group--sm dd-filterbar__search"><span class="dd-input-group__affix"><svg class="dd-icon" aria-hidden="true"><use href="#i-search"/></svg></span><input type="search" placeholder="Имя, телефон или e‑mail" aria-label="Поиск сотрудников"></label>
+          <button class="dd-chip" type="button" aria-haspopup="listbox">Филиал<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+          <button class="dd-chip" type="button" aria-haspopup="listbox">Роль<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+          <button class="dd-chip" type="button" aria-haspopup="listbox">Способ входа<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+          <button class="dd-chip" type="button" aria-pressed="false">На работе</button>
+          <span class="dd-grow"></span>
+          <label class="dd-checkbox body-sm"><input type="checkbox"><span class="dd-checkbox__box"><svg class="dd-icon"><use href="#i-check"/></svg></span>Показать неактивных (1)</label>
+          <span class="sh-vsep" aria-hidden="true"></span>
+          <span class="dd-filterbar__summary">15 в списке</span>
+          <button class="dd-btn dd-btn--secondary dd-btn--sm dd-btn--icon" type="button" aria-label="Выгрузить в Excel"><svg class="dd-icon" aria-hidden="true"><use href="#i-download"/></svg></button>
+        </div>
+
+        <div class="dd-table-wrap dd-table-wrap--fill">
+          <table class="dd-table">
+            <thead>
+              <tr>
+                <th class="dd-table__sort" aria-sort="ascending"><button type="button">Сотрудник<svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-up-down"/></svg></button></th>
+                <th>Роли и филиалы</th>
+                <th>Вход</th>
+                <th>Сейчас</th>
+                <th class="dd-table__sort" aria-sort="none"><button type="button">Последний вход<svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-up-down"/></svg></button></th>
+                <th class="dd-table__num">Сегодня, ч:мин</th>
+                <th class="dd-table__actions"><span class="dd-sr-only">Действия</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="stf-person"><span class="dd-avatar">АК</span><span class="stf-person__text"><span class="stf-person__name">Азиз Каримов <span class="dd-badge dd-badge--primary">Вы</span></span><span class="stf-person__meta">+998 90 123‑45‑67</span></span></div></td>
+                <td><div class="stf-tags"><span class="dd-badge">Владелец · все филиалы</span></div></td>
+                <td><span class="stf-ic"><svg class="dd-icon" aria-hidden="true"><use href="#i-mail"/></svg>PIN + облако</span></td>
+                <td><span class="stf-dash">—</span></td>
+                <td>сегодня, 08:47<span class="stf-cell-sub">Бэк‑офис, веб</span></td>
+                <td class="dd-table__num"><span class="stf-dash">—</span></td>
+                <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия: Азиз Каримов"><svg class="dd-icon"><use href="#i-more-horizontal"/></svg></button></td>
+              </tr>
+              <tr>
+                <td><div class="stf-person"><span class="dd-avatar">БХ</span><span class="stf-person__text"><span class="stf-person__name">Бобур Хамидов</span><span class="stf-person__meta">+998 66 412‑08‑31</span></span></div></td>
+                <td><div class="stf-tags"><span class="dd-badge">Кассир · Самарканд</span></div></td>
+                <td><span class="stf-ic"><svg class="dd-icon" aria-hidden="true"><use href="#i-key"/></svg>PIN</span></td>
+                <td><span class="dd-pill dd-pill--success"><span class="dd-pill__dot"></span>На работе · с 09:00</span></td>
+                <td>сегодня, 09:00<span class="stf-cell-sub">Касса D · Самарканд</span></td>
+                <td class="dd-table__num">5:32</td>
+                <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия: Бобур Хамидов"><svg class="dd-icon"><use href="#i-more-horizontal"/></svg></button></td>
+              </tr>
+              <tr>
+                <td><div class="stf-person"><span class="dd-avatar">БЭ</span><span class="stf-person__text"><span class="stf-person__name">Бобур Эргашев</span><span class="stf-person__meta">+998 91 205‑66‑83</span></span></div></td>
+                <td><div class="stf-tags"><span class="dd-badge">Управляющий филиалом · Самарканд</span></div></td>
+                <td><span class="stf-ic"><svg class="dd-icon" aria-hidden="true"><use href="#i-mail"/></svg>PIN + облако</span></td>
+                <td><span class="dd-pill dd-pill--success"><span class="dd-pill__dot"></span>На работе · с 09:10</span></td>
+                <td>сегодня, 09:10<span class="stf-cell-sub">Касса D · Самарканд</span></td>
+                <td class="dd-table__num">5:22</td>
+                <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия: Бобур Эргашев"><svg class="dd-icon"><use href="#i-more-horizontal"/></svg></button></td>
+              </tr>
+              <tr>
+                <td><div class="stf-person"><span class="dd-avatar">ГС</span><span class="stf-person__text"><span class="stf-person__name">Гулнора Саидова</span><span class="stf-person__meta">g.saidova@baraka.uz</span></span></div></td>
+                <td><div class="stf-tags"><span class="dd-badge">Бухгалтер · все филиалы</span></div></td>
+                <td><span class="stf-ic"><svg class="dd-icon" aria-hidden="true"><use href="#i-mail"/></svg>Облако</span></td>
+                <td><span class="stf-dash">—</span></td>
+                <td>25 нояб., 17:40<span class="stf-cell-sub">Бэк‑офис, веб</span></td>
+                <td class="dd-table__num"><span class="stf-dash">—</span></td>
+                <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия: Гулнора Саидова"><svg class="dd-icon"><use href="#i-more-horizontal"/></svg></button></td>
+              </tr>
+              <tr>
+                <td><div class="stf-person"><span class="dd-avatar">ДЮ</span><span class="stf-person__text"><span class="stf-person__name">Дилноза Юсупова</span><span class="stf-person__meta">+998 93 456‑12‑78</span></span></div></td>
+                <td><div class="stf-tags"><span class="dd-badge">Кассир · Чиланзар</span><span class="dd-badge">Кассир · Юнусабад</span></div></td>
+                <td><span class="stf-ic"><svg class="dd-icon" aria-hidden="true"><use href="#i-key"/></svg>PIN</span></td>
+                <td><span class="dd-pill dd-pill--success"><span class="dd-pill__dot"></span>На работе · с 09:02</span></td>
+                <td>сегодня, 09:02<span class="stf-cell-sub">Касса A · Чиланзар</span></td>
+                <td class="dd-table__num">5:30</td>
+                <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия: Дилноза Юсупова"><svg class="dd-icon"><use href="#i-more-horizontal"/></svg></button></td>
+              </tr>
+              <tr class="dd-row--selected">
+                <td><div class="stf-person"><span class="dd-avatar">ЖТ</span><span class="stf-person__text"><span class="stf-person__name">Жасур Тошматов</span><span class="stf-person__meta">+998 94 640‑09‑12</span></span></div></td>
+                <td><div class="stf-tags"><span class="dd-badge">Продавец‑консультант · Чиланзар</span></div></td>
+                <td><span class="stf-ic"><svg class="dd-icon" aria-hidden="true"><use href="#i-key"/></svg>PIN</span></td>
+                <td><span class="dd-pill dd-pill--warning"><svg class="dd-icon" aria-hidden="true"><use href="#i-lock"/></svg>PIN заблокирован до 14:47</span></td>
+                <td>сегодня, 10:00<span class="stf-cell-sub">Касса B · 5 неверных PIN</span></td>
+                <td class="dd-table__num">4:32</td>
+                <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия: Жасур Тошматов" aria-haspopup="menu" aria-expanded="true" style="background: var(--surface-3);"><svg class="dd-icon"><use href="#i-more-horizontal"/></svg></button></td>
+              </tr>
+              <tr>
+                <td><div class="stf-person"><span class="dd-avatar">КС</span><span class="stf-person__text"><span class="stf-person__name">Камола Сафарова</span><span class="stf-person__meta">+998 93 118‑52‑97</span></span></div></td>
+                <td><div class="stf-tags"><span class="dd-badge">Управляющий филиалом · Юнусабад</span></div></td>
+                <td><span class="stf-ic"><svg class="dd-icon" aria-hidden="true"><use href="#i-mail"/></svg>PIN + облако</span></td>
+                <td><span class="dd-pill dd-pill--neutral">Выходной по графику</span></td>
+                <td>вчера, 19:04<span class="stf-cell-sub">Касса C · Юнусабад</span></td>
+                <td class="dd-table__num"><span class="stf-dash">—</span></td>
+                <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия: Камола Сафарова"><svg class="dd-icon"><use href="#i-more-horizontal"/></svg></button></td>
+              </tr>
+              <tr>
+                <td><div class="stf-person"><span class="dd-avatar">МА</span><span class="stf-person__text"><span class="stf-person__name">Малика Ахмедова</span><span class="stf-person__meta">+998 90 552‑18‑40</span></span></div></td>
+                <td><div class="stf-tags"><span class="dd-badge">Администратор · все филиалы</span></div></td>
+                <td><span class="stf-ic"><svg class="dd-icon" aria-hidden="true"><use href="#i-mail"/></svg>PIN + облако</span></td>
+                <td><span class="dd-pill dd-pill--success"><span class="dd-pill__dot"></span>На работе · с 09:15</span></td>
+                <td>сегодня, 09:15<span class="stf-cell-sub">Ноутбук офиса</span></td>
+                <td class="dd-table__num">5:17</td>
+                <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия: Малика Ахмедова"><svg class="dd-icon"><use href="#i-more-horizontal"/></svg></button></td>
+              </tr>
+              <tr>
+                <td><div class="stf-person"><span class="dd-avatar">НК</span><span class="stf-person__text"><span class="stf-person__name">Нодира Каримова</span><span class="stf-person__meta">+998 66 230‑45‑19</span></span></div></td>
+                <td><div class="stf-tags"><span class="dd-badge">Кассир · Самарканд</span></div></td>
+                <td><span class="stf-ic"><svg class="dd-icon" aria-hidden="true"><use href="#i-key"/></svg>PIN</span></td>
+                <td><span class="dd-pill dd-pill--neutral">Выходной по графику</span></td>
+                <td>вчера, 20:45<span class="stf-cell-sub">Касса E · Самарканд</span></td>
+                <td class="dd-table__num"><span class="stf-dash">—</span></td>
+                <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия: Нодира Каримова"><svg class="dd-icon"><use href="#i-more-horizontal"/></svg></button></td>
+              </tr>
+              <tr>
+                <td><div class="stf-person"><span class="dd-avatar">ОН</span><span class="stf-person__text"><span class="stf-person__name">Ойбек Назаров</span><span class="stf-person__meta">+998 99 812‑30‑64</span></span></div></td>
+                <td><div class="stf-tags"><span class="dd-badge dd-badge--warning" title="Роль «Кассир (как в DreamPOS 1.x)» — шире шаблона «Кассир» на 8 прав и 2 лимита"><svg class="dd-icon" aria-hidden="true"><use href="#i-shield-alert"/></svg>Кассир (1.x) · Чиланзар</span></div></td>
+                <td><span class="stf-ic"><svg class="dd-icon" aria-hidden="true"><use href="#i-key"/></svg>PIN</span></td>
+                <td><span class="dd-pill dd-pill--success"><span class="dd-pill__dot"></span>На работе · с 09:55</span></td>
+                <td>сегодня, 09:55<span class="stf-cell-sub">Касса B · Чиланзар</span></td>
+                <td class="dd-table__num">4:37</td>
+                <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия: Ойбек Назаров"><svg class="dd-icon"><use href="#i-more-horizontal"/></svg></button></td>
+              </tr>
+              <tr>
+                <td><div class="stf-person"><span class="dd-avatar">СХ</span><span class="stf-person__text"><span class="stf-person__name">Санжар Холматов</span><span class="stf-person__meta">+998 95 403‑21‑16</span></span></div></td>
+                <td><div class="stf-tags"><span class="dd-badge dd-badge--warning" title="Роль «Кассир (как в DreamPOS 1.x)» — шире шаблона «Кассир» на 8 прав и 2 лимита"><svg class="dd-icon" aria-hidden="true"><use href="#i-shield-alert"/></svg>Кассир (1.x) · Юнусабад</span></div></td>
+                <td><span class="stf-ic"><svg class="dd-icon" aria-hidden="true"><use href="#i-key"/></svg>PIN</span></td>
+                <td><span class="dd-pill dd-pill--neutral">Смена с 15:00</span></td>
+                <td>вчера, 22:08<span class="stf-cell-sub">Касса C · Юнусабад</span></td>
+                <td class="dd-table__num"><span class="stf-dash">—</span></td>
+                <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия: Санжар Холматов"><svg class="dd-icon"><use href="#i-more-horizontal"/></svg></button></td>
+              </tr>
+              <tr>
+                <td><div class="stf-person"><span class="dd-avatar">СА</span><span class="stf-person__text"><span class="stf-person__name">Сардор Ахмедов</span><span class="stf-person__meta">+998 97 615‑40‑22</span></span></div></td>
+                <td><div class="stf-tags"><span class="dd-badge">Продавец‑консультант · Чиланзар</span></div></td>
+                <td><span class="stf-ic"><svg class="dd-icon" aria-hidden="true"><use href="#i-key"/></svg>PIN</span></td>
+                <td><span class="dd-pill dd-pill--success"><span class="dd-pill__dot"></span>На работе · с 09:30</span></td>
+                <td>сегодня, 09:30<span class="stf-cell-sub">Касса A · Чиланзар</span></td>
+                <td class="dd-table__num">5:02</td>
+                <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия: Сардор Ахмедов"><svg class="dd-icon"><use href="#i-more-horizontal"/></svg></button></td>
+              </tr>
+              <tr>
+                <td><div class="stf-person"><span class="dd-avatar">ФИ</span><span class="stf-person__text"><span class="stf-person__name">Фаррух Исмоилов</span><span class="stf-person__meta">+998 90 777‑41‑25</span></span></div></td>
+                <td><div class="stf-tags"><span class="dd-badge dd-badge--warning" title="Роль «Кладовщик (как в DreamPOS 1.x)» в филиалах Чиланзар и Юнусабад — шире шаблона «Кладовщик» на 12 прав и 2 лимита"><svg class="dd-icon" aria-hidden="true"><use href="#i-shield-alert"/></svg>Кладовщик (1.x) · 2 филиала</span></div></td>
+                <td><span class="stf-ic"><svg class="dd-icon" aria-hidden="true"><use href="#i-key"/></svg>PIN</span></td>
+                <td><span class="dd-pill dd-pill--warning"><svg class="dd-icon" aria-hidden="true"><use href="#i-alert-triangle"/></svg>Не отметил уход 26 нояб.</span></td>
+                <td>вчера, 09:01<span class="stf-cell-sub">Склад · Чиланзар</span></td>
+                <td class="dd-table__num"><span class="stf-dash">—</span></td>
+                <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия: Фаррух Исмоилов"><svg class="dd-icon"><use href="#i-more-horizontal"/></svg></button></td>
+              </tr>
+              <tr>
+                <td><div class="stf-person"><span class="dd-avatar">ША</span><span class="stf-person__text"><span class="stf-person__name">Шахзод Алимов</span><span class="stf-person__meta">+998 97 301‑77‑05</span></span></div></td>
+                <td><div class="stf-tags"><span class="dd-badge">Управляющий филиалом · Чиланзар</span></div></td>
+                <td><span class="stf-ic"><svg class="dd-icon" aria-hidden="true"><use href="#i-mail"/></svg>PIN + облако</span></td>
+                <td><span class="dd-pill dd-pill--success"><span class="dd-pill__dot"></span>На работе · с 08:55</span></td>
+                <td>сегодня, 08:55<span class="stf-cell-sub">Касса A · Чиланзар</span></td>
+                <td class="dd-table__num">5:37</td>
+                <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия: Шахзод Алимов"><svg class="dd-icon"><use href="#i-more-horizontal"/></svg></button></td>
+              </tr>
+              <tr>
+                <td><div class="stf-person"><span class="dd-avatar">ША</span><span class="stf-person__text"><span class="stf-person__name">Шахноза Алимова</span><span class="stf-person__meta">+998 93 270‑14‑52</span></span></div></td>
+                <td><div class="stf-tags"><span class="dd-badge">Кассир · Юнусабад</span></div></td>
+                <td><span class="stf-ic"><svg class="dd-icon" aria-hidden="true"><use href="#i-key"/></svg>PIN</span></td>
+                <td><span class="dd-pill dd-pill--success"><span class="dd-pill__dot"></span>На работе · с 09:30</span></td>
+                <td>сегодня, 09:30<span class="stf-cell-sub">Касса C · Юнусабад</span></td>
+                <td class="dd-table__num">5:02</td>
+                <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия: Шахноза Алимова"><svg class="dd-icon"><use href="#i-more-horizontal"/></svg></button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<!-- ═══ Контекстное меню строки «Жасур Тошматов» ═══ -->
+<div class="dd-menu" role="menu" aria-label="Действия: Жасур Тошматов" style="position: absolute; top: 789px; right: 56px; width: 260px;">
+  <button class="dd-menu__item" type="button" role="menuitem"><svg class="dd-icon" aria-hidden="true"><use href="#i-unlock"/></svg>Разблокировать PIN</button>
+  <button class="dd-menu__item" type="button" role="menuitem"><svg class="dd-icon" aria-hidden="true"><use href="#i-key"/></svg>Сбросить PIN</button>
+  <div class="dd-menu__sep"></div>
+  <a class="dd-menu__item" href="#" role="menuitem"><svg class="dd-icon" aria-hidden="true"><use href="#i-id-card"/></svg>Открыть карточку</a>
+  <button class="dd-menu__item" type="button" role="menuitem"><svg class="dd-icon" aria-hidden="true"><use href="#i-pencil"/></svg>Изменить</button>
+  <button class="dd-menu__item" type="button" role="menuitem"><svg class="dd-icon" aria-hidden="true"><use href="#i-shield-check"/></svg>Назначить роль</button>
+  <div class="dd-menu__sep"></div>
+  <button class="dd-menu__item dd-menu__item--danger" type="button" role="menuitem"><svg class="dd-icon" aria-hidden="true"><use href="#i-user-x"/></svg>Деактивировать</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":1280}}'>
+class Component extends DCLogic {
+  renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

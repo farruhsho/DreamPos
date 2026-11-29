@@ -1,0 +1,92 @@
+{
+ "artboards": [
+  {
+   "path": "stf/STF-01-employees-phone.dc.html",
+   "title": "Сотрудники — телефон",
+   "screenIds": [
+    "SCR-STF-01"
+   ],
+   "kind": "phone",
+   "w": 390,
+   "h": 1470,
+   "interactive": false
+  },
+  {
+   "path": "stf/STF-01-employees.dc.html",
+   "title": "Сотрудники",
+   "screenIds": [
+    "SCR-STF-01"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1280,
+   "interactive": false
+  },
+  {
+   "path": "stf/STF-09-timesheet-tablet.dc.html",
+   "title": "Табель — планшет",
+   "screenIds": [
+    "SCR-STF-09"
+   ],
+   "kind": "tablet",
+   "w": 1024,
+   "h": 950,
+   "interactive": false
+  },
+  {
+   "path": "stf/STF-12-schedule.dc.html",
+   "title": "Графики работы",
+   "screenIds": [
+    "SCR-STF-12"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 960,
+   "interactive": false
+  },
+  {
+   "path": "stf/STF-13-motivation-phone.dc.html",
+   "title": "Мотивация — телефон",
+   "screenIds": [
+    "SCR-STF-13"
+   ],
+   "kind": "phone",
+   "w": 390,
+   "h": 1200,
+   "interactive": false
+  },
+  {
+   "path": "stf/STF-13-motivation-tablet.dc.html",
+   "title": "Мотивация — планшет",
+   "screenIds": [
+    "SCR-STF-13"
+   ],
+   "kind": "tablet",
+   "w": 1024,
+   "h": 1110,
+   "interactive": false
+  },
+  {
+   "path": "stf/STF-13-motivation.dc.html",
+   "title": "Мотивация",
+   "screenIds": [
+    "SCR-STF-13"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1020,
+   "interactive": false
+  },
+  {
+   "path": "stf/STF-16-payroll-run.dc.html",
+   "title": "Ведомость начисления",
+   "screenIds": [
+    "SCR-STF-16"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1200,
+   "interactive": false
+  }
+ ]
+}

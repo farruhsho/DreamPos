@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Рекомендации — телефон</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds/dreamui/tokens.css">
+<link rel="stylesheet" href="../ds/dreamui/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+/* SH:BEGIN — Dream UI · shell additions v1 (_shell/SHELL.md §0). Tokens only. Copy this whole block into <helmet><style>. */
+/* sidebar: organization switcher, expandable groups, session row */
+.sh-org{width:100%;min-height:var(--touch-min);padding:var(--space-4) var(--space-8) var(--space-4) var(--space-6);border:1px solid var(--border-default);background:var(--surface);box-shadow:var(--shadow-xs)}
+.sh-org:hover{background:var(--surface);border-color:var(--border-strong)}
+.sh-org>span:nth-child(2){flex:1 1 auto;min-width:0}
+.sh-org .dd-switcher__org,.sh-org .dd-switcher__branch{overflow:hidden;text-overflow:ellipsis}
+.dd-nav-item[aria-expanded="true"]{color:var(--text-primary)}
+.sh-chev{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.sh-subnav{display:flex;flex-direction:column;gap:0;margin:var(--space-2) 0 var(--space-4) calc(var(--space-8) + var(--icon-md) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.sh-subnav .dd-nav-item{height:var(--control-sm);padding:0 var(--space-8) 0 var(--space-16);font-weight:400}
+.sh-subnav .dd-nav-item--active{font-weight:500}
+.sh-session{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) var(--space-4) 0 var(--space-8)}
+.dd-sidebar__footer>.dd-nav-item{height:var(--control-sm)}
+.sh-session__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.sh-session__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-session__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-touch .dd-nav-item,.sh-touch .sh-subnav .dd-nav-item{height:var(--touch-min)}
+/* topbar */
+.sh-vsep{flex:none;width:1px;height:var(--space-24);background:var(--border-default)}
+.sh-count{position:absolute;top:calc(var(--space-2) * -1);right:calc(var(--space-2) * -1);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+.dd-topbar .dd-breadcrumbs{margin:0;min-width:0;white-space:nowrap}
+.sh-crumb-current{color:var(--text-primary);font-weight:500}
+.dd-search-trigger>span:first-of-type{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-title{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* page */
+.sh-page{display:flex;flex-direction:column;gap:var(--space-24)}
+.sh-page-head{display:flex;flex-direction:column;gap:var(--space-16)}
+.sh-page-head .dd-page-header{margin:0}
+.sh-content-wide{padding:var(--space-32) var(--space-40)}
+/* POS frame */
+.sh-pos-bar{height:var(--control-pos-lg);padding:0 var(--space-12) 0 var(--space-16)}
+.sh-reg{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.sh-reg__icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--primary-subtle);color:var(--primary-text)}
+.sh-reg__title{display:block;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);white-space:nowrap}
+.sh-reg__meta{display:block;font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
+.sh-clock{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.sh-clock__time{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.sh-clock__date{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cashier{min-height:var(--touch-pos);height:var(--touch-pos);padding:0 var(--space-12) 0 var(--space-6)}
+.sh-catalog{padding:0;gap:0;overflow:hidden}
+.sh-catalog__tools{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-8)}
+.sh-catalog__scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--space-8) var(--space-16) var(--space-16)}
+.sh-hints{display:flex;align-items:center;gap:var(--space-6) var(--space-20);flex-wrap:wrap;padding:var(--space-8) var(--space-16);border-top:1px solid var(--border-default);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.sh-hints>span{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.sh-cart-meta{display:block;font-size:14px;line-height:20px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cart-customer{padding:var(--space-12) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.sh-cart-customer .dd-customer-chip{width:100%}
+.sh-cart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+/* phone */
+.sh-phone-bar{padding:0 var(--space-8) 0 var(--space-12);gap:var(--space-4)}
+.dd-bottomnav__item{position:relative}
+.sh-tabcount{position:absolute;top:var(--space-6);left:calc(50% + var(--space-4));box-shadow:0 0 0 2px var(--surface)}
+.sh-drawer-left{left:0;right:auto;width:calc(100% - var(--space-48));border-left:0;border-right:1px solid var(--border-default)}
+.sh-drawer-left>.dd-sidebar{width:100%;border-right:0;background:var(--surface-overlay)}
+/* SH:END */
+/* AN:BEGIN — «Аналитика»: дополнения к Dream UI для отчётов. Только токены. */
+.an-grid{display:grid;gap:var(--space-16)}
+.an-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-16)}
+.an-kpis--wide2{grid-template-columns:5fr 5fr 4fr 4fr}
+.an-kpis .dd-stat{gap:var(--space-2)}
+.an-kpis .dd-stat__foot{margin-top:var(--space-4)}
+.an-cols-2-1{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:var(--space-16)}
+.an-cols-1-1{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-16)}
+.an-cols-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-16)}
+.an-scope{display:flex;align-items:center;gap:var(--space-8);flex-wrap:wrap}
+.an-scope__meta{margin-left:auto;display:inline-flex;align-items:center;gap:var(--space-6);font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.an-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-12);flex-wrap:wrap}
+.an-card-head__text{display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
+.an-sub{font-size:13px;line-height:18px;color:var(--text-tertiary)}
+.an-chart-wrap{position:relative}
+.an-tip{position:absolute;pointer-events:none}
+.an-hbar{position:relative;height:8px;border-radius:var(--radius-xs);background:var(--surface-3);overflow:hidden}
+.an-hbar>span{position:absolute;left:0;top:0;bottom:0;border-radius:var(--radius-xs);background:var(--dd-series,var(--chart-1))}
+.an-hbar--prev{height:4px;background:transparent;margin-top:var(--space-2)}
+.an-hbar--prev>span{background:var(--border-strong)}
+.an-swatch{display:inline-block;width:10px;height:10px;border-radius:var(--radius-xs);background:var(--dd-series,var(--chart-1));flex:none}
+.an-swatch--dash{width:14px;height:0;border-radius:0;background:transparent;border-top:2px dashed var(--border-strong)}
+.an-line-prev{fill:none;stroke:var(--border-strong);stroke-width:2;stroke-dasharray:5 4;stroke-linecap:round;stroke-linejoin:round}
+.an-line-partial{stroke-dasharray:3 4}
+.an-dot-open{fill:var(--surface);stroke:var(--dd-series,var(--chart-1));stroke-width:2}
+.an-dot-prev{fill:var(--border-strong);stroke:var(--surface);stroke-width:2}
+.an-band{fill:var(--surface-2)}
+.an-sel{fill:none;stroke:var(--text-primary);stroke-width:2}
+.an-ref{stroke:var(--text-tertiary);stroke-width:1;stroke-dasharray:3 3;shape-rendering:crispEdges}
+.an-cell-text{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;fill:var(--text-primary)}
+.an-cell-text--inv{fill:var(--on-primary)}
+.an-tile{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--surface-2);border:1px solid var(--border-subtle);color:var(--text-secondary)}
+.an-tile--primary{background:var(--primary-subtle);border-color:var(--primary-border);color:var(--primary-text)}
+.an-tile--sm{width:var(--avatar-md);height:var(--avatar-md)}
+.an-report{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-16) var(--space-20);text-decoration:none;color:inherit;min-width:0}
+.an-report__top{display:flex;align-items:flex-start;gap:var(--space-12)}
+.an-report__title{font-size:14px;line-height:20px;font-weight:600;color:var(--text-primary)}
+.an-report__desc{font-size:13px;line-height:18px;color:var(--text-secondary)}
+.an-report__foot{display:flex;align-items:center;gap:var(--space-8);margin-top:auto;font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.an-kv{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-12);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.an-kv b{font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.an-eq{display:flex;align-items:center;gap:var(--space-16);flex-wrap:wrap;padding:var(--space-12) var(--space-20)}
+.an-eq__item{display:flex;flex-direction:column;gap:var(--space-2)}
+.an-eq__label{font-size:12px;line-height:16px;font-weight:500;color:var(--text-tertiary)}
+.an-eq__value{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.an-eq__op{font-size:18px;line-height:26px;font-weight:500;color:var(--text-tertiary)}
+.an-legend-v{display:flex;flex-direction:column;gap:var(--space-12)}
+.an-rank{display:grid;align-items:center;gap:var(--space-6) var(--space-12)}
+.an-rank__name{display:flex;align-items:center;gap:var(--space-8);min-width:0;font-size:14px;line-height:20px;color:var(--text-primary)}
+.an-rank__name span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.an-rank__val{font-size:14px;line-height:20px;font-weight:500;color:var(--text-primary);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.an-rank__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.an-cls{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:20px;padding:0 var(--space-6);border-radius:var(--radius-xs);font-size:12px;line-height:16px;font-weight:600;font-variant-numeric:tabular-nums;border:1px solid var(--border-default);background:var(--surface-2);color:var(--text-secondary)}
+.an-cls--a{background:var(--primary-subtle);border-color:var(--primary-border);color:var(--primary-text)}
+.an-mini{display:block}
+.an-heat-legend{display:flex;align-items:center;gap:var(--space-8);font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.an-heat-legend span.an-step{width:24px;height:10px;border-radius:var(--radius-xs)}
+.an-step--1{background:var(--chart-seq-1)}.an-step--2{background:var(--chart-seq-2)}.an-step--3{background:var(--chart-seq-3)}.an-step--4{background:var(--chart-seq-4)}.an-step--5{background:var(--chart-seq-5)}
+.an-stepd--1{background:var(--chart-div-1)}.an-stepd--2{background:var(--chart-div-2)}.an-stepd--3{background:var(--chart-div-3)}.an-stepd--4{background:var(--chart-div-4)}.an-stepd--5{background:var(--chart-div-5)}
+.an-note{display:flex;align-items:flex-start;gap:var(--space-8);font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.an-note .dd-icon{width:var(--icon-xs);height:var(--icon-xs);margin-top:var(--space-2);flex:none}
+.an-num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.an-strong{font-weight:600;color:var(--text-primary)}
+.an-muted{color:var(--text-tertiary)}
+.an-divv{width:1px;align-self:stretch;background:var(--border-subtle)}
+.an-table-tight td{height:var(--row-compact)}
+.an-table-tight th{height:var(--row-compact)}
+.an-th-sub{display:block;font-weight:500;color:var(--text-tertiary)}
+.an-pct-bar{display:flex;align-items:center;gap:var(--space-8);justify-content:flex-end}
+.an-pct-bar .an-hbar{width:64px;flex:none}
+.an-dev{display:inline-flex;align-items:center;justify-content:flex-end;min-width:64px;height:24px;padding:0 var(--space-8);border-radius:var(--radius-sm);font-size:13px;line-height:18px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.an-dev--0{color:var(--text-secondary)}
+.an-dev--1{background:var(--warning-subtle);color:var(--warning-text)}
+.an-dev--2{background:var(--danger-subtle);color:var(--danger-text)}
+.dd-chart-tooltip__row b.an-pos{color:var(--success-text)}
+.dd-chart-tooltip__row b.an-neg{color:var(--danger-text)}
+.an-svg-text{fill:var(--text-primary);font-variant-numeric:tabular-nums}
+.an-bar-partial{fill:var(--surface);stroke:var(--dd-series,var(--chart-1));stroke-width:1.5;stroke-dasharray:3 2}
+.an-swatch--partial{background:transparent;border:1.5px dashed var(--dd-series,var(--chart-1))}
+.an-swatch--neutral{background:var(--border-strong)}
+.an-rule{padding-top:var(--space-8);border-top:1px solid var(--border-subtle)}
+.an-star-on{color:var(--primary-text)}
+.an-star-on .dd-icon{fill:currentColor}
+/* AN:END */
+.an-rec{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-20) var(--space-20)}
+.an-rec__head{display:flex;align-items:center;gap:var(--space-8);min-height:var(--control-sm)}
+.an-rec__cat{font-size:12px;line-height:16px;font-weight:500;color:var(--text-tertiary);white-space:nowrap}
+.an-rec__title{margin:0;font-size:16px;line-height:24px;font-weight:600;letter-spacing:-0.005em;color:var(--text-primary)}
+.an-rec__lead{margin:0;font-size:14px;line-height:20px;color:var(--text-secondary)}
+.an-rec__why{display:grid;gap:var(--space-16);padding:var(--space-12) var(--space-16);border-radius:var(--radius-md);background:var(--surface-2);border:1px solid var(--border-subtle)}
+.an-rec__why-h{display:flex;align-items:center;gap:var(--space-6);font-size:12px;line-height:16px;font-weight:600;color:var(--text-secondary)}
+.an-rec__actions{display:flex;align-items:center;gap:var(--space-8);flex-wrap:wrap}
+.an-rec--compact{flex-direction:row;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-16) var(--space-12) var(--space-20)}
+.an-rec--compact .an-rec__title{font-size:14px;line-height:20px}
+.an-facts{display:flex;flex-direction:column;gap:var(--space-6);margin:0;padding:0;list-style:none;font-size:13px;line-height:18px;color:var(--text-secondary)}
+.an-facts li{display:flex;gap:var(--space-8)}
+.an-facts li::before{content:"";flex:none;width:4px;height:4px;margin-top:7px;border-radius:var(--radius-full);background:var(--text-tertiary)}
+.an-facts b{font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}.dd-app--phone .dd-content > *{flex:none}
+</style>
+</helmet>
+<div class="dd-screen" data-theme="{{theme}}">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+<symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-dashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+<symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></symbol>
+<symbol id="i-more-horizontal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+<symbol id="i-percent" viewBox="0 0 24 24"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></symbol>
+<symbol id="i-receipt-text" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+<symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-shopping-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+<symbol id="i-warehouse" viewBox="0 0 24 24"><path d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"/><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.13-1.8l7.95-3.98a2 2 0 0 1 1.84 0l7.95 3.98A2 2 0 0 1 22 8z"/><path d="M6 13h12"/><path d="M6 17h12"/></symbol>
+</svg>
+<div class="dd-app dd-app--phone">
+  <div class="dd-main">
+    <header class="dd-topbar sh-phone-bar">
+      <button class="dd-icon-btn dd-icon-btn--lg" type="button" aria-label="Назад, к отчётам"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+      <span class="sh-title">Рекомендации</span>
+      <span class="dd-topbar__spacer"></span>
+      <button class="dd-icon-btn dd-icon-btn--lg" type="button" aria-label="Обновить"><svg class="dd-icon" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+      <button class="dd-icon-btn dd-icon-btn--lg" type="button" aria-label="Уведомления: 5 непрочитанных"><svg class="dd-icon" aria-hidden="true"><use href="#i-bell"/></svg><span class="dd-badge dd-badge--count dd-badge--primary-solid sh-count">5</span></button>
+    </header>
+    <main class="dd-content dd-stack dd-gap-12">
+      <div class="dd-stack dd-gap-4">
+        <span class="body-sm dd-text-secondary">Все филиалы · в 14:30 · 2 критичные</span>
+      </div>
+      <div class="dd-chip-rail" role="group" aria-label="Тип">
+        <button class="dd-chip dd-chip--active" type="button" aria-pressed="true" style="min-height: var(--touch-min);">Новые · 7</button>
+        <button class="dd-chip" type="button" aria-pressed="false" style="min-height: var(--touch-min);">Принятые · 4</button>
+        <button class="dd-chip" type="button" aria-pressed="false" style="min-height: var(--touch-min);">Скрытые · 3</button>
+      </div>
+      <article class="dd-card" style="padding: var(--space-12) var(--space-16) var(--space-16);">
+        <div class="dd-stack dd-gap-8">
+          <div class="dd-row dd-gap-8"><span class="dd-pill dd-pill--danger"><span class="dd-pill__dot"></span>Критично</span><span class="an-rec__cat">Спрос и заказ</span><span class="dd-grow"></span><button class="dd-icon-btn dd-icon-btn--lg" type="button" aria-label="Скрыть"><svg class="dd-icon" aria-hidden="true"><use href="#i-eye-off"/></svg></button></div>
+          <h3 class="heading-3" style="margin: 0;">Закажите Power bank Xiaomi 10 000 мА·ч — закончится 29 нояб.</h3>
+          <p class="body-sm dd-text-secondary">2,4 шт. в день, осталось 5. Поставка 5 дней: даже при заказе сегодня — 3 дня без товара, ≈ 2,15 млн сум.</p>
+          <button class="dd-btn dd-btn--primary dd-btn--lg dd-btn--block" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-shopping-bag"/></svg>Создать заказ: 42 шт.</button>
+        </div>
+      </article>
+      <article class="dd-card" style="padding: var(--space-12) var(--space-16) var(--space-16);">
+        <div class="dd-stack dd-gap-8">
+          <div class="dd-row dd-gap-8"><span class="dd-pill dd-pill--danger"><span class="dd-pill__dot"></span>Критично</span><span class="an-rec__cat">Аномалия кассира</span><span class="dd-grow"></span><button class="dd-icon-btn dd-icon-btn--lg" type="button" aria-label="Скрыть"><svg class="dd-icon" aria-hidden="true"><use href="#i-eye-off"/></svg></button></div>
+          <h3 class="heading-3" style="margin: 0;">Скидки Санжара Холматова в 2,5 раза выше обычного</h3>
+          <p class="body-sm dd-text-secondary">Юнусабад, Касса C: 6,8 % выручки против 2,7 % за его 90 дней; 14 аннулирований, 9 — после 19:00. Повод проверить, а не вывод.</p>
+          <button class="dd-btn dd-btn--secondary dd-btn--lg dd-btn--block" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-flag"/></svg>Открыть события</button>
+        </div>
+      </article>
+      <article class="dd-card" style="padding: var(--space-12) var(--space-16) var(--space-16);">
+        <div class="dd-stack dd-gap-8">
+          <div class="dd-row dd-gap-8"><span class="dd-pill dd-pill--warning"><span class="dd-pill__dot"></span>Внимание</span><span class="an-rec__cat">Неликвид</span><span class="dd-grow"></span><button class="dd-icon-btn dd-icon-btn--lg" type="button" aria-label="Скрыть"><svg class="dd-icon" aria-hidden="true"><use href="#i-eye-off"/></svg></button></div>
+          <h3 class="heading-3" style="margin: 0;">Уцените 23 товара без продаж 90+ дней</h3>
+          <p class="body-sm dd-text-secondary">Заморожено 96,4 млн сум: чехлы и стёкла для iPhone 11–12 и Galaxy A3x.</p>
+          <button class="dd-btn dd-btn--secondary dd-btn--lg dd-btn--block" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-percent"/></svg>Уценить на 30 %</button>
+        </div>
+      </article>
+    </main>
+  </div>
+  <nav class="dd-bottomnav" aria-label="Разделы">
+    <a class="dd-bottomnav__item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-dashboard"/></svg>Сводка</a>
+    <a class="dd-bottomnav__item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-receipt-text"/></svg>Продажи</a>
+    <a class="dd-bottomnav__item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-warehouse"/></svg>Склад</a>
+    <a class="dd-bottomnav__item" href="#" aria-label="Согласования: 3 ждут решения"><svg class="dd-icon" aria-hidden="true"><use href="#i-shield-check"/></svg>Согласования<span class="dd-badge dd-badge--count dd-badge--primary-solid sh-tabcount">3</span></a>
+    <a class="dd-bottomnav__item dd-bottomnav__item--active" href="#" aria-current="page"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg>Ещё</a>
+  </nav>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Баннеры статуса подписки</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds/dreamui/tokens.css">
+<link rel="stylesheet" href="../ds/dreamui/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+/* SH:BEGIN — Dream UI · shell additions v1 (_shell/SHELL.md §0). Tokens only. Copy this whole block into <helmet><style>. */
+/* sidebar: organization switcher, expandable groups, session row */
+.sh-org{width:100%;min-height:var(--touch-min);padding:var(--space-4) var(--space-8) var(--space-4) var(--space-6);border:1px solid var(--border-default);background:var(--surface);box-shadow:var(--shadow-xs)}
+.sh-org:hover{background:var(--surface);border-color:var(--border-strong)}
+.sh-org>span:nth-child(2){flex:1 1 auto;min-width:0}
+.sh-org .dd-switcher__org,.sh-org .dd-switcher__branch{overflow:hidden;text-overflow:ellipsis}
+.dd-nav-item[aria-expanded="true"]{color:var(--text-primary)}
+.sh-chev{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.sh-subnav{display:flex;flex-direction:column;gap:0;margin:var(--space-2) 0 var(--space-4) calc(var(--space-8) + var(--icon-md) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.sh-subnav .dd-nav-item{height:var(--control-sm);padding:0 var(--space-8) 0 var(--space-16);font-weight:400}
+.sh-subnav .dd-nav-item--active{font-weight:500}
+.sh-session{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) var(--space-4) 0 var(--space-8)}
+.dd-sidebar__footer>.dd-nav-item{height:var(--control-sm)}
+.sh-session__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.sh-session__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-session__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-touch .dd-nav-item,.sh-touch .sh-subnav .dd-nav-item{height:var(--touch-min)}
+/* topbar */
+.sh-vsep{flex:none;width:1px;height:var(--space-24);background:var(--border-default)}
+.sh-count{position:absolute;top:calc(var(--space-2) * -1);right:calc(var(--space-2) * -1);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+.dd-topbar .dd-breadcrumbs{margin:0;min-width:0;white-space:nowrap}
+.sh-crumb-current{color:var(--text-primary);font-weight:500}
+.dd-search-trigger>span:first-of-type{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-title{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* page */
+.sh-page{display:flex;flex-direction:column;gap:var(--space-24)}
+.sh-page-head{display:flex;flex-direction:column;gap:var(--space-16)}
+.sh-page-head .dd-page-header{margin:0}
+.sh-content-wide{padding:var(--space-32) var(--space-40)}
+/* POS frame */
+.sh-pos-bar{height:var(--control-pos-lg);padding:0 var(--space-12) 0 var(--space-16)}
+.sh-reg{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.sh-reg__icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--primary-subtle);color:var(--primary-text)}
+.sh-reg__title{display:block;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);white-space:nowrap}
+.sh-reg__meta{display:block;font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
+.sh-clock{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.sh-clock__time{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.sh-clock__date{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cashier{min-height:var(--touch-pos);height:var(--touch-pos);padding:0 var(--space-12) 0 var(--space-6)}
+.sh-catalog{padding:0;gap:0;overflow:hidden}
+.sh-catalog__tools{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-8)}
+.sh-catalog__scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--space-8) var(--space-16) var(--space-16)}
+.sh-hints{display:flex;align-items:center;gap:var(--space-6) var(--space-20);flex-wrap:wrap;padding:var(--space-8) var(--space-16);border-top:1px solid var(--border-default);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.sh-hints>span{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.sh-cart-meta{display:block;font-size:14px;line-height:20px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cart-customer{padding:var(--space-12) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.sh-cart-customer .dd-customer-chip{width:100%}
+.sh-cart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+/* phone */
+.sh-phone-bar{padding:0 var(--space-8) 0 var(--space-12);gap:var(--space-4)}
+.dd-bottomnav__item{position:relative}
+.sh-tabcount{position:absolute;top:var(--space-6);left:calc(50% + var(--space-4));box-shadow:0 0 0 2px var(--surface)}
+.sh-drawer-left{left:0;right:auto;width:calc(100% - var(--space-48));border-left:0;border-right:1px solid var(--border-default)}
+.sh-drawer-left>.dd-sidebar{width:100%;border-right:0;background:var(--surface-overlay)}
+/* SH:END */
+/* SY:BEGIN — sys/ patterns (Состояния и паттерны). Tokens only. */
+/* shell fix: the top bar and strip banners must not shrink when a --fill page has many rows (dd-main is a flex column) */
+.dd-main>.dd-topbar,.dd-main>.dd-banner{flex:none}
+.dd-content.sh-page:not(.dd-content--fill)>*,.dd-app--phone .dd-content.dd-stack>*{flex:none}
+.sy-skel-bars{display:flex;align-items:flex-end;gap:var(--space-12);height:208px;padding:0 var(--space-4);border-bottom:1px solid var(--border-subtle)}
+.sy-skel-bars>.dd-skeleton{flex:1 1 0;border-radius:var(--radius-xs) var(--radius-xs) 0 0}
+.sy-topline{position:relative;flex:none;height:var(--space-2);background:var(--primary-subtle);overflow:hidden}
+.sy-topline::after{content:"";position:absolute;top:0;bottom:0;left:22%;width:36%;background:var(--primary);border-radius:var(--radius-full)}
+.sy-dim{opacity:var(--opacity-dimmed)}
+.sy-float{position:absolute;z-index:var(--z-dropdown)}
+.sy-tip{position:absolute;z-index:var(--z-tooltip)}
+.sy-tip::after{content:"";position:absolute;left:50%;bottom:calc(var(--space-4) * -1);width:var(--space-8);height:var(--space-8);margin-left:calc(var(--space-4) * -1);background:var(--surface-inverse);transform:rotate(45deg)}
+.sy-tip--end::after{left:auto;right:var(--space-64);margin-left:0}
+.sy-state{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:520px;margin:0 auto;padding:var(--space-64) var(--space-24) var(--space-48)}
+.sy-disc{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-xl);height:var(--avatar-xl);flex:none;border-radius:var(--radius-full);background:var(--surface-3);color:var(--text-secondary)}
+.sy-disc .dd-icon{width:var(--icon-lg);height:var(--icon-lg)}
+.sy-disc--danger{background:var(--danger-subtle);color:var(--danger-text)}
+.sy-disc--warning{background:var(--warning-subtle);color:var(--warning-text)}
+.sy-disc--primary{background:var(--primary-subtle);color:var(--primary-text)}
+.sy-disc--info{background:var(--info-subtle);color:var(--info-text)}
+.sy-disc--success{background:var(--success-subtle);color:var(--success-text)}
+.sy-disc--sm{width:var(--avatar-lg);height:var(--avatar-lg)}
+.sy-disc--sm .dd-icon{width:var(--icon-md);height:var(--icon-md)}
+.sy-panel{padding:var(--space-16);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface-2)}
+.sy-panel--plain{background:var(--surface)}
+.sy-kv{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-12)}
+.sy-kv>:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.sy-hint{display:inline-flex;align-items:center;gap:var(--space-4);font-size:12px;line-height:16px;font-weight:500;color:var(--text-tertiary);white-space:nowrap}
+.sy-hint .dd-icon{width:var(--icon-xs);height:var(--icon-xs)}
+.sy-hint--warning{color:var(--warning-text)}
+.sy-hint--success{color:var(--success-text)}
+.sy-hint--danger{color:var(--danger-text)}
+.sy-hint--info{color:var(--info-text)}
+.sy-check{display:flex;align-items:flex-start;gap:var(--space-8);font-size:14px;line-height:20px;color:var(--text-primary)}
+.sy-check>.dd-icon{width:var(--icon-sm);height:var(--icon-sm);margin-top:var(--space-2);flex:none}
+.sy-savebar{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-40);background:var(--surface);border-top:1px solid var(--border-default);flex:none}
+.sy-ro{display:grid;grid-template-columns:200px minmax(0,1fr);gap:var(--space-12) var(--space-24);margin:0}
+.sy-ro dt{font-size:13px;line-height:20px;color:var(--text-tertiary)}
+.sy-ro dd{margin:0;font-size:14px;line-height:20px;color:var(--text-primary);min-width:0}
+.sy-optcard{display:flex;align-items:flex-start;gap:var(--space-12);width:100%;padding:var(--space-12) var(--space-16);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface);text-align:left;cursor:pointer}
+.sy-optcard--active{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary);background:var(--primary-subtle)}
+.sy-mark{background:var(--highlight);color:var(--text-primary);border-radius:var(--radius-xs);padding:0 var(--space-2)}
+.sy-diff-old{color:var(--text-tertiary);text-decoration:line-through}
+.sy-cellbad{box-shadow:inset 0 0 0 1px var(--danger-text);border-radius:var(--radius-sm)}
+.sy-key{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.dd-menu__item .dd-checkbox__box .dd-icon{color:inherit}
+/* SY:END */
+</style>
+</helmet>
+<div class="dd-screen dd-screen--flow" data-theme="{{theme}}">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol>
+<symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+<symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+</svg>
+<div style="padding: var(--space-40); display: flex; flex-direction: column; gap: var(--space-32); max-width: 1360px;"><div class="dd-stack dd-gap-6"><span class="caption dd-text-tertiary">SCR‑SYS‑27 · Состояния и паттерны</span><h1 class="heading-1">Баннеры статуса подписки</h1><p class="body dd-text-secondary" style="margin: 0; max-width: 900px;">Полоса под верхней строкой бэк‑офиса, на всех страницах; видят все сотрудники. Два текста (SUBSCRIPTION §3.4): с правом billing.view — номер счёта, сумма и кнопки; остальным — без номера и суммы, «Сообщите владельцу», без кнопок действий (раздел «Подписка» открывается только с billing.view). Тон: красный — только когда кассы не продают (приостановка); «не оплачен», «ограничен» (с замком) и «отменена» — предупреждение. Сроки статусов — предложение, [РЕШЕНИЕ ВЛАДЕЛЬЦА].</p></div><div class="dd-grid" style="grid-template-columns: 280px minmax(0, 1fr); gap: var(--space-24); align-items: start;"><div class="dd-stack dd-gap-6" style="padding-top: var(--space-8);"><span class="mono-sm dd-text-tertiary">trialing</span><span class="heading-3">Пробный период</span><span class="body-sm dd-text-secondary">дни −3…0 до конца пробного (с −7 по −4 — только с billing.view)</span><span class="caption dd-text-tertiary">видят все роли</span><span class="sy-hint"><svg class="dd-icon" aria-hidden="true"><use href="#i-eye-off"/></svg>можно скрыть до завтра</span></div><div class="dd-stack dd-gap-12"><div class="dd-stack dd-gap-6"><span class="caption dd-text-tertiary">С правом billing.view — владелец, администратор, бухгалтер: номер счёта, сумма, кнопки</span><div class="dd-card" style="overflow: hidden;"><div class="dd-row dd-gap-12" style="height: var(--topbar-height); padding: 0 var(--space-20); border-bottom: 1px solid var(--border-default); background: var(--surface);"><span class="body-sm dd-text-secondary">Обзор</span><span class="dd-grow"></span><span class="dd-skeleton dd-skeleton--text" style="width: 180px;"></span><span class="dd-avatar dd-avatar--sm">АК</span></div><div class="dd-banner dd-banner--subscription dd-banner--strip" role="status"><svg class="dd-icon dd-banner__icon" aria-hidden="true"><use href="#i-rocket"/></svg><div class="dd-banner__body"><span class="dd-banner__title">Пробный период заканчивается 30 нояб. — осталось 3 дн.</span> Выберите тариф и оплатите счёт — товары, чеки и настройки сохранятся.</div><div class="dd-banner__actions"><button class="dd-btn dd-btn--primary dd-btn--sm" type="button">Выбрать тариф</button><button class="dd-icon-btn dd-icon-btn--sm" type="button" aria-label="Скрыть до завтра"><svg class="dd-icon" aria-hidden="true"><use href="#i-x"/></svg></button></div></div></div></div><div class="dd-stack dd-gap-6"><span class="caption dd-text-tertiary">Без billing.view — остальные роли: без номера и суммы, без кнопок действий</span><div class="dd-card" style="overflow: hidden;"><div class="dd-row dd-gap-12" style="height: var(--topbar-height); padding: 0 var(--space-20); border-bottom: 1px solid var(--border-default); background: var(--surface);"><span class="body-sm dd-text-secondary">Обзор</span><span class="dd-grow"></span><span class="dd-skeleton dd-skeleton--text" style="width: 180px;"></span><span class="dd-avatar dd-avatar--sm dd-avatar--neutral">ЖТ</span></div><div class="dd-banner dd-banner--subscription dd-banner--strip" role="status"><svg class="dd-icon dd-banner__icon" aria-hidden="true"><use href="#i-rocket"/></svg><div class="dd-banner__body"><span class="dd-banner__title">Пробный период заканчивается 30 нояб.</span></div><div class="dd-banner__actions"><button class="dd-icon-btn dd-icon-btn--sm" type="button" aria-label="Скрыть до завтра"><svg class="dd-icon" aria-hidden="true"><use href="#i-x"/></svg></button></div></div></div></div></div></div><div class="dd-grid" style="grid-template-columns: 280px minmax(0, 1fr); gap: var(--space-24); align-items: start;"><div class="dd-stack dd-gap-6" style="padding-top: var(--space-8);"><span class="mono-sm dd-text-tertiary">past_due</span><span class="heading-3">Счёт не оплачен</span><span class="body-sm dd-text-secondary">дни 1–6 после срока оплаты (день 7 — без скрытия, срочность текстом)</span><span class="caption dd-text-tertiary">видят все роли</span><span class="sy-hint"><svg class="dd-icon" aria-hidden="true"><use href="#i-eye-off"/></svg>можно скрыть до завтра</span></div><div class="dd-stack dd-gap-12"><div class="dd-stack dd-gap-6"><span class="caption dd-text-tertiary">С правом billing.view — владелец, администратор, бухгалтер: номер счёта, сумма, кнопки</span><div class="dd-card" style="overflow: hidden;"><div class="dd-row dd-gap-12" style="height: var(--topbar-height); padding: 0 var(--space-20); border-bottom: 1px solid var(--border-default); background: var(--surface);"><span class="body-sm dd-text-secondary">Обзор</span><span class="dd-grow"></span><span class="dd-skeleton dd-skeleton--text" style="width: 180px;"></span><span class="dd-avatar dd-avatar--sm">АК</span></div><div class="dd-banner dd-banner--warning dd-banner--strip" role="status"><svg class="dd-icon dd-banner__icon" aria-hidden="true"><use href="#i-alert-triangle"/></svg><div class="dd-banner__body"><span class="dd-banner__title">Счёт DD‑UZ‑2026‑001142 не оплачен.</span> Всё работает до 1 дек. 2026, затем бэк‑офис станет только для чтения.</div><div class="dd-banner__actions"><button class="dd-btn dd-btn--primary dd-btn--sm" type="button">Оплатить [ЦЕНА]</button><button class="dd-icon-btn dd-icon-btn--sm" type="button" aria-label="Скрыть до завтра"><svg class="dd-icon" aria-hidden="true"><use href="#i-x"/></svg></button></div></div></div></div><div class="dd-stack dd-gap-6"><span class="caption dd-text-tertiary">Без billing.view — остальные роли: без номера и суммы, без кнопок действий</span><div class="dd-card" style="overflow: hidden;"><div class="dd-row dd-gap-12" style="height: var(--topbar-height); padding: 0 var(--space-20); border-bottom: 1px solid var(--border-default); background: var(--surface);"><span class="body-sm dd-text-secondary">Обзор</span><span class="dd-grow"></span><span class="dd-skeleton dd-skeleton--text" style="width: 180px;"></span><span class="dd-avatar dd-avatar--sm dd-avatar--neutral">ЖТ</span></div><div class="dd-banner dd-banner--warning dd-banner--strip" role="status"><svg class="dd-icon dd-banner__icon" aria-hidden="true"><use href="#i-alert-triangle"/></svg><div class="dd-banner__body"><span class="dd-banner__title">Подписка не оплачена.</span> Сообщите владельцу.</div><div class="dd-banner__actions"><button class="dd-icon-btn dd-icon-btn--sm" type="button" aria-label="Скрыть до завтра"><svg class="dd-icon" aria-hidden="true"><use href="#i-x"/></svg></button></div></div></div></div></div></div><div class="dd-grid" style="grid-template-columns: 280px minmax(0, 1fr); gap: var(--space-24); align-items: start;"><div class="dd-stack dd-gap-6" style="padding-top: var(--space-8);"><span class="mono-sm dd-text-tertiary">restricted</span><span class="heading-3">Ограничен</span><span class="body-sm dd-text-secondary">дни 8–14, сегодня день 9</span><span class="caption dd-text-tertiary">видят все роли</span><span class="sy-hint sy-hint--warning"><svg class="dd-icon" aria-hidden="true"><use href="#i-lock"/></svg>скрыть нельзя</span></div><div class="dd-stack dd-gap-12"><div class="dd-stack dd-gap-6"><span class="caption dd-text-tertiary">С правом billing.view — владелец, администратор, бухгалтер: номер счёта, сумма, кнопки</span><div class="dd-card" style="overflow: hidden;"><div class="dd-row dd-gap-12" style="height: var(--topbar-height); padding: 0 var(--space-20); border-bottom: 1px solid var(--border-default); background: var(--surface);"><span class="body-sm dd-text-secondary">Обзор</span><span class="dd-grow"></span><span class="dd-skeleton dd-skeleton--text" style="width: 180px;"></span><span class="dd-avatar dd-avatar--sm">АК</span></div><div class="dd-banner dd-banner--warning dd-banner--strip" role="status"><svg class="dd-icon dd-banner__icon" aria-hidden="true"><use href="#i-lock"/></svg><div class="dd-banner__body"><span class="dd-banner__title">Подписка ограничена: бэк‑офис только для чтения.</span> Касса работает до 3 дек. Оплатите счёт DD‑UZ‑2026‑001142.</div><div class="dd-banner__actions"><button class="dd-btn dd-btn--primary dd-btn--sm" type="button">Оплатить [ЦЕНА]</button></div></div></div></div><div class="dd-stack dd-gap-6"><span class="caption dd-text-tertiary">Без billing.view — остальные роли: без номера и суммы, без кнопок действий</span><div class="dd-card" style="overflow: hidden;"><div class="dd-row dd-gap-12" style="height: var(--topbar-height); padding: 0 var(--space-20); border-bottom: 1px solid var(--border-default); background: var(--surface);"><span class="body-sm dd-text-secondary">Обзор</span><span class="dd-grow"></span><span class="dd-skeleton dd-skeleton--text" style="width: 180px;"></span><span class="dd-avatar dd-avatar--sm dd-avatar--neutral">ЖТ</span></div><div class="dd-banner dd-banner--warning dd-banner--strip" role="status"><svg class="dd-icon dd-banner__icon" aria-hidden="true"><use href="#i-lock"/></svg><div class="dd-banner__body"><span class="dd-banner__title">Подписка ограничена.</span> Касса работает до 3 дек. Сообщите владельцу.</div></div></div></div></div></div><div class="dd-grid" style="grid-template-columns: 280px minmax(0, 1fr); gap: var(--space-24); align-items: start;"><div class="dd-stack dd-gap-6" style="padding-top: var(--space-8);"><span class="mono-sm dd-text-tertiary">suspended</span><span class="heading-3">Приостановлен</span><span class="body-sm dd-text-secondary">с 15 дня</span><span class="caption dd-text-tertiary">видят все роли</span><span class="sy-hint sy-hint--danger"><svg class="dd-icon" aria-hidden="true"><use href="#i-lock"/></svg>скрыть нельзя</span></div><div class="dd-stack dd-gap-12"><div class="dd-stack dd-gap-6"><span class="caption dd-text-tertiary">С правом billing.view — владелец, администратор, бухгалтер: номер счёта, сумма, кнопки</span><div class="dd-card" style="overflow: hidden;"><div class="dd-row dd-gap-12" style="height: var(--topbar-height); padding: 0 var(--space-20); border-bottom: 1px solid var(--border-default); background: var(--surface);"><span class="body-sm dd-text-secondary">Обзор</span><span class="dd-grow"></span><span class="dd-skeleton dd-skeleton--text" style="width: 180px;"></span><span class="dd-avatar dd-avatar--sm">АК</span></div><div class="dd-banner dd-banner--danger dd-banner--strip" role="status"><svg class="dd-icon dd-banner__icon" aria-hidden="true"><use href="#i-ban"/></svg><div class="dd-banner__body"><span class="dd-banner__title">Подписка приостановлена: кассы не продают.</span> Вход, просмотр и экспорт данных работают. Оплатите счёт DD‑UZ‑2026‑001142 — всё включится сразу после подтверждения.</div><div class="dd-banner__actions"><button class="dd-btn dd-btn--primary dd-btn--sm" type="button">Оплатить [ЦЕНА]</button><button class="dd-btn dd-btn--secondary dd-btn--sm" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-download"/></svg>Экспорт данных</button></div></div></div></div><div class="dd-stack dd-gap-6"><span class="caption dd-text-tertiary">Без billing.view — остальные роли: без номера и суммы, без кнопок действий</span><div class="dd-card" style="overflow: hidden;"><div class="dd-row dd-gap-12" style="height: var(--topbar-height); padding: 0 var(--space-20); border-bottom: 1px solid var(--border-default); background: var(--surface);"><span class="body-sm dd-text-secondary">Обзор</span><span class="dd-grow"></span><span class="dd-skeleton dd-skeleton--text" style="width: 180px;"></span><span class="dd-avatar dd-avatar--sm dd-avatar--neutral">ЖТ</span></div><div class="dd-banner dd-banner--danger dd-banner--strip" role="status"><svg class="dd-icon dd-banner__icon" aria-hidden="true"><use href="#i-ban"/></svg><div class="dd-banner__body"><span class="dd-banner__title">Касса заблокирована: подписка приостановлена.</span> Обратитесь к владельцу.</div></div></div></div></div></div><div class="dd-grid" style="grid-template-columns: 280px minmax(0, 1fr); gap: var(--space-24); align-items: start;"><div class="dd-stack dd-gap-6" style="padding-top: var(--space-8);"><span class="mono-sm dd-text-tertiary">cancelled</span><span class="heading-3">Отменена</span><span class="body-sm dd-text-secondary">после окончания оплаченного периода</span><span class="caption dd-text-tertiary">видят все роли</span><span class="sy-hint sy-hint--warning"><svg class="dd-icon" aria-hidden="true"><use href="#i-lock"/></svg>скрыть нельзя</span></div><div class="dd-stack dd-gap-12"><div class="dd-stack dd-gap-6"><span class="caption dd-text-tertiary">С правом billing.view — владелец, администратор, бухгалтер: номер счёта, сумма, кнопки</span><div class="dd-card" style="overflow: hidden;"><div class="dd-row dd-gap-12" style="height: var(--topbar-height); padding: 0 var(--space-20); border-bottom: 1px solid var(--border-default); background: var(--surface);"><span class="body-sm dd-text-secondary">Обзор</span><span class="dd-grow"></span><span class="dd-skeleton dd-skeleton--text" style="width: 180px;"></span><span class="dd-avatar dd-avatar--sm">АК</span></div><div class="dd-banner dd-banner--warning dd-banner--strip" role="status"><svg class="dd-icon dd-banner__icon" aria-hidden="true"><use href="#i-database"/></svg><div class="dd-banner__body"><span class="dd-banner__title">Подписка отменена 1 дек. 2026.</span> Данные доступны для просмотра и экспорта до 30 мая 2027.</div><div class="dd-banner__actions"><button class="dd-btn dd-btn--primary dd-btn--sm" type="button">Возобновить</button><button class="dd-btn dd-btn--secondary dd-btn--sm" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-download"/></svg>Экспорт данных</button></div></div></div></div><div class="dd-stack dd-gap-6"><span class="caption dd-text-tertiary">Без billing.view — остальные роли: без номера и суммы, без кнопок действий</span><div class="dd-card" style="overflow: hidden;"><div class="dd-row dd-gap-12" style="height: var(--topbar-height); padding: 0 var(--space-20); border-bottom: 1px solid var(--border-default); background: var(--surface);"><span class="body-sm dd-text-secondary">Обзор</span><span class="dd-grow"></span><span class="dd-skeleton dd-skeleton--text" style="width: 180px;"></span><span class="dd-avatar dd-avatar--sm dd-avatar--neutral">ЖТ</span></div><div class="dd-banner dd-banner--warning dd-banner--strip" role="status"><svg class="dd-icon dd-banner__icon" aria-hidden="true"><use href="#i-database"/></svg><div class="dd-banner__body"><span class="dd-banner__title">Подписка организации отменена.</span></div></div></div></div></div></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":1720}}'>
+class Component extends DCLogic {
+  renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

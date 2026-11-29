@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Аналитика — период и сравнение</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds/dreamui/tokens.css">
+<link rel="stylesheet" href="../ds/dreamui/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+/* SH:BEGIN — Dream UI · shell additions v1 (_shell/SHELL.md §0). Tokens only. Copy this whole block into <helmet><style>. */
+/* sidebar: organization switcher, expandable groups, session row */
+.sh-org{width:100%;min-height:var(--touch-min);padding:var(--space-4) var(--space-8) var(--space-4) var(--space-6);border:1px solid var(--border-default);background:var(--surface);box-shadow:var(--shadow-xs)}
+.sh-org:hover{background:var(--surface);border-color:var(--border-strong)}
+.sh-org>span:nth-child(2){flex:1 1 auto;min-width:0}
+.sh-org .dd-switcher__org,.sh-org .dd-switcher__branch{overflow:hidden;text-overflow:ellipsis}
+.dd-nav-item[aria-expanded="true"]{color:var(--text-primary)}
+.sh-chev{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.sh-subnav{display:flex;flex-direction:column;gap:0;margin:var(--space-2) 0 var(--space-4) calc(var(--space-8) + var(--icon-md) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.sh-subnav .dd-nav-item{height:var(--control-sm);padding:0 var(--space-8) 0 var(--space-16);font-weight:400}
+.sh-subnav .dd-nav-item--active{font-weight:500}
+.sh-session{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) var(--space-4) 0 var(--space-8)}
+.dd-sidebar__footer>.dd-nav-item{height:var(--control-sm)}
+.sh-session__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.sh-session__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-session__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-touch .dd-nav-item,.sh-touch .sh-subnav .dd-nav-item{height:var(--touch-min)}
+/* topbar */
+.sh-vsep{flex:none;width:1px;height:var(--space-24);background:var(--border-default)}
+.sh-count{position:absolute;top:calc(var(--space-2) * -1);right:calc(var(--space-2) * -1);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+.dd-topbar .dd-breadcrumbs{margin:0;min-width:0;white-space:nowrap}
+.sh-crumb-current{color:var(--text-primary);font-weight:500}
+.dd-search-trigger>span:first-of-type{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-title{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* page */
+.sh-page{display:flex;flex-direction:column;gap:var(--space-24)}
+.sh-page-head{display:flex;flex-direction:column;gap:var(--space-16)}
+.sh-page-head .dd-page-header{margin:0}
+.sh-content-wide{padding:var(--space-32) var(--space-40)}
+/* POS frame */
+.sh-pos-bar{height:var(--control-pos-lg);padding:0 var(--space-12) 0 var(--space-16)}
+.sh-reg{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.sh-reg__icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--primary-subtle);color:var(--primary-text)}
+.sh-reg__title{display:block;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);white-space:nowrap}
+.sh-reg__meta{display:block;font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
+.sh-clock{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.sh-clock__time{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.sh-clock__date{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cashier{min-height:var(--touch-pos);height:var(--touch-pos);padding:0 var(--space-12) 0 var(--space-6)}
+.sh-catalog{padding:0;gap:0;overflow:hidden}
+.sh-catalog__tools{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-8)}
+.sh-catalog__scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--space-8) var(--space-16) var(--space-16)}
+.sh-hints{display:flex;align-items:center;gap:var(--space-6) var(--space-20);flex-wrap:wrap;padding:var(--space-8) var(--space-16);border-top:1px solid var(--border-default);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.sh-hints>span{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.sh-cart-meta{display:block;font-size:14px;line-height:20px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cart-customer{padding:var(--space-12) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.sh-cart-customer .dd-customer-chip{width:100%}
+.sh-cart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+/* phone */
+.sh-phone-bar{padding:0 var(--space-8) 0 var(--space-12);gap:var(--space-4)}
+.dd-bottomnav__item{position:relative}
+.sh-tabcount{position:absolute;top:var(--space-6);left:calc(50% + var(--space-4));box-shadow:0 0 0 2px var(--surface)}
+.sh-drawer-left{left:0;right:auto;width:calc(100% - var(--space-48));border-left:0;border-right:1px solid var(--border-default)}
+.sh-drawer-left>.dd-sidebar{width:100%;border-right:0;background:var(--surface-overlay)}
+/* SH:END */
+/* AN:BEGIN — «Аналитика»: дополнения к Dream UI для отчётов. Только токены. */
+.an-grid{display:grid;gap:var(--space-16)}
+.an-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-16)}
+.an-kpis--wide2{grid-template-columns:5fr 5fr 4fr 4fr}
+.an-kpis .dd-stat{gap:var(--space-2)}
+.an-kpis .dd-stat__foot{margin-top:var(--space-4)}
+.an-cols-2-1{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:var(--space-16)}
+.an-cols-1-1{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-16)}
+.an-cols-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-16)}
+.an-scope{display:flex;align-items:center;gap:var(--space-8);flex-wrap:wrap}
+.an-scope__meta{margin-left:auto;display:inline-flex;align-items:center;gap:var(--space-6);font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.an-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-12);flex-wrap:wrap}
+.an-card-head__text{display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
+.an-sub{font-size:13px;line-height:18px;color:var(--text-tertiary)}
+.an-chart-wrap{position:relative}
+.an-tip{position:absolute;pointer-events:none}
+.an-hbar{position:relative;height:8px;border-radius:var(--radius-xs);background:var(--surface-3);overflow:hidden}
+.an-hbar>span{position:absolute;left:0;top:0;bottom:0;border-radius:var(--radius-xs);background:var(--dd-series,var(--chart-1))}
+.an-hbar--prev{height:4px;background:transparent;margin-top:var(--space-2)}
+.an-hbar--prev>span{background:var(--border-strong)}
+.an-swatch{display:inline-block;width:10px;height:10px;border-radius:var(--radius-xs);background:var(--dd-series,var(--chart-1));flex:none}
+.an-swatch--dash{width:14px;height:0;border-radius:0;background:transparent;border-top:2px dashed var(--border-strong)}
+.an-line-prev{fill:none;stroke:var(--border-strong);stroke-width:2;stroke-dasharray:5 4;stroke-linecap:round;stroke-linejoin:round}
+.an-line-partial{stroke-dasharray:3 4}
+.an-dot-open{fill:var(--surface);stroke:var(--dd-series,var(--chart-1));stroke-width:2}
+.an-dot-prev{fill:var(--border-strong);stroke:var(--surface);stroke-width:2}
+.an-band{fill:var(--surface-2)}
+.an-sel{fill:none;stroke:var(--text-primary);stroke-width:2}
+.an-ref{stroke:var(--text-tertiary);stroke-width:1;stroke-dasharray:3 3;shape-rendering:crispEdges}
+.an-cell-text{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;fill:var(--text-primary)}
+.an-cell-text--inv{fill:var(--on-primary)}
+.an-tile{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--surface-2);border:1px solid var(--border-subtle);color:var(--text-secondary)}
+.an-tile--primary{background:var(--primary-subtle);border-color:var(--primary-border);color:var(--primary-text)}
+.an-tile--sm{width:var(--avatar-md);height:var(--avatar-md)}
+.an-report{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-16) var(--space-20);text-decoration:none;color:inherit;min-width:0}
+.an-report__top{display:flex;align-items:flex-start;gap:var(--space-12)}
+.an-report__title{font-size:14px;line-height:20px;font-weight:600;color:var(--text-primary)}
+.an-report__desc{font-size:13px;line-height:18px;color:var(--text-secondary)}
+.an-report__foot{display:flex;align-items:center;gap:var(--space-8);margin-top:auto;font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.an-kv{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-12);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.an-kv b{font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.an-eq{display:flex;align-items:center;gap:var(--space-16);flex-wrap:wrap;padding:var(--space-12) var(--space-20)}
+.an-eq__item{display:flex;flex-direction:column;gap:var(--space-2)}
+.an-eq__label{font-size:12px;line-height:16px;font-weight:500;color:var(--text-tertiary)}
+.an-eq__value{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.an-eq__op{font-size:18px;line-height:26px;font-weight:500;color:var(--text-tertiary)}
+.an-legend-v{display:flex;flex-direction:column;gap:var(--space-12)}
+.an-rank{display:grid;align-items:center;gap:var(--space-6) var(--space-12)}
+.an-rank__name{display:flex;align-items:center;gap:var(--space-8);min-width:0;font-size:14px;line-height:20px;color:var(--text-primary)}
+.an-rank__name span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.an-rank__val{font-size:14px;line-height:20px;font-weight:500;color:var(--text-primary);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.an-rank__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.an-cls{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:20px;padding:0 var(--space-6);border-radius:var(--radius-xs);font-size:12px;line-height:16px;font-weight:600;font-variant-numeric:tabular-nums;border:1px solid var(--border-default);background:var(--surface-2);color:var(--text-secondary)}
+.an-cls--a{background:var(--primary-subtle);border-color:var(--primary-border);color:var(--primary-text)}
+.an-mini{display:block}
+.an-heat-legend{display:flex;align-items:center;gap:var(--space-8);font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.an-heat-legend span.an-step{width:24px;height:10px;border-radius:var(--radius-xs)}
+.an-step--1{background:var(--chart-seq-1)}.an-step--2{background:var(--chart-seq-2)}.an-step--3{background:var(--chart-seq-3)}.an-step--4{background:var(--chart-seq-4)}.an-step--5{background:var(--chart-seq-5)}
+.an-stepd--1{background:var(--chart-div-1)}.an-stepd--2{background:var(--chart-div-2)}.an-stepd--3{background:var(--chart-div-3)}.an-stepd--4{background:var(--chart-div-4)}.an-stepd--5{background:var(--chart-div-5)}
+.an-note{display:flex;align-items:flex-start;gap:var(--space-8);font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.an-note .dd-icon{width:var(--icon-xs);height:var(--icon-xs);margin-top:var(--space-2);flex:none}
+.an-num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.an-strong{font-weight:600;color:var(--text-primary)}
+.an-muted{color:var(--text-tertiary)}
+.an-divv{width:1px;align-self:stretch;background:var(--border-subtle)}
+.an-table-tight td{height:var(--row-compact)}
+.an-table-tight th{height:var(--row-compact)}
+.an-th-sub{display:block;font-weight:500;color:var(--text-tertiary)}
+.an-pct-bar{display:flex;align-items:center;gap:var(--space-8);justify-content:flex-end}
+.an-pct-bar .an-hbar{width:64px;flex:none}
+.an-dev{display:inline-flex;align-items:center;justify-content:flex-end;min-width:64px;height:24px;padding:0 var(--space-8);border-radius:var(--radius-sm);font-size:13px;line-height:18px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.an-dev--0{color:var(--text-secondary)}
+.an-dev--1{background:var(--warning-subtle);color:var(--warning-text)}
+.an-dev--2{background:var(--danger-subtle);color:var(--danger-text)}
+.dd-chart-tooltip__row b.an-pos{color:var(--success-text)}
+.dd-chart-tooltip__row b.an-neg{color:var(--danger-text)}
+.an-svg-text{fill:var(--text-primary);font-variant-numeric:tabular-nums}
+.an-bar-partial{fill:var(--surface);stroke:var(--dd-series,var(--chart-1));stroke-width:1.5;stroke-dasharray:3 2}
+.an-swatch--partial{background:transparent;border:1.5px dashed var(--dd-series,var(--chart-1))}
+.an-swatch--neutral{background:var(--border-strong)}
+.an-rule{padding-top:var(--space-8);border-top:1px solid var(--border-subtle)}
+.an-star-on{color:var(--primary-text)}
+.an-star-on .dd-icon{fill:currentColor}
+/* AN:END */
+.dd-calendar__day:disabled{cursor:default;background:transparent}
+</style>
+</helmet>
+<div class="dd-screen" data-theme="{{theme}}">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-chevrons-up-down" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-cloud-check" viewBox="0 0 24 24"><path d="m17 15-5.5 5.5L9 18"/><path d="M5 17.743A7 7 0 1 1 15.71 10h1.79a4.5 4.5 0 0 1 1.5 8.742"/></symbol>
+<symbol id="i-dashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+<symbol id="i-help-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-id-card" viewBox="0 0 24 24"><path d="M16 10h2"/><path d="M16 14h2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/><circle cx="9" cy="11" r="2"/><rect width="20" height="14" x="2" y="5" rx="2"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="m2 12 8.58 3.91a2 2 0 0 0 1.66 0L21 12"/><path d="m2 17 8.58 3.91a2 2 0 0 0 1.66 0L21 17"/></symbol>
+<symbol id="i-line-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-more-horizontal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+<symbol id="i-package" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+<symbol id="i-panel-left-close" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></symbol>
+<symbol id="i-receipt-text" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-shopping-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+<symbol id="i-table" viewBox="0 0 24 24"><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+<symbol id="i-warehouse" viewBox="0 0 24 24"><path d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"/><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.13-1.8l7.95-3.98a2 2 0 0 1 1.84 0l7.95 3.98A2 2 0 0 1 22 8z"/><path d="M6 13h12"/><path d="M6 17h12"/></symbol>
+<symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+</svg>
+<div class="dd-app">
+
+  <!-- ═══ SIDEBAR (SCR-SYS-01) ═══ -->
+  <nav class="dd-sidebar" aria-label="Главное меню">
+    <div class="dd-sidebar__brand">
+      <span class="dd-stack"><span class="dd-wordmark">DreamPOS</span><span class="dd-wordmark__by">by Dream Dev</span></span>
+      <span class="dd-grow"></span>
+      <button class="dd-icon-btn dd-icon-btn--sm" type="button" aria-label="Свернуть меню"><svg class="dd-icon"><use href="#i-panel-left-close"/></svg></button>
+    </div>
+    <button class="dd-switcher sh-org" type="button" aria-haspopup="menu" aria-label="Организация Baraka Savdo, сменить организацию">
+      <span class="dd-avatar dd-avatar--sm dd-avatar--neutral" style="border-radius: var(--radius-sm);">BS</span>
+      <span><span class="dd-switcher__org">Baraka Savdo</span><span class="dd-switcher__branch">Бизнес · 3 филиала</span></span>
+      <svg class="dd-icon" aria-hidden="true"><use href="#i-chevrons-up-down"/></svg>
+    </button>
+
+    <div class="dd-sidebar__section" style="margin-top: var(--space-8);">
+      <a class="dd-nav-item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-dashboard"/></svg><span class="dd-nav-item__label">Обзор</span></a>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-receipt-text"/></svg><span class="dd-nav-item__label">Продажи</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-package"/></svg><span class="dd-nav-item__label">Товары</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-warehouse"/></svg><span class="dd-nav-item__label">Склад</span><span class="dd-nav-item__count" aria-label="2 перемещения ждут приёмки">2</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-shopping-bag"/></svg><span class="dd-nav-item__label">Закупки</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-users"/></svg><span class="dd-nav-item__label">Клиенты</span><span class="dd-nav-item__count" aria-label="7 просроченных долгов">7</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-wallet"/></svg><span class="dd-nav-item__label">Финансы</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-id-card"/></svg><span class="dd-nav-item__label">Персонал</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <a class="dd-nav-item dd-nav-item--active" href="#" aria-current="page"><svg class="dd-icon" aria-hidden="true"><use href="#i-chart"/></svg><span class="dd-nav-item__label">Аналитика</span></a>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-wrench"/></svg><span class="dd-nav-item__label">Сервис</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <a class="dd-nav-item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-settings"/></svg><span class="dd-nav-item__label">Настройки</span></a>
+    </div>
+
+    <div class="dd-sidebar__footer">
+      <button class="dd-nav-item" type="button" aria-label="Синхронизация: всё отправлено в облако в 14:32. Открыть подробности">
+        <svg class="dd-icon" aria-hidden="true" style="color: var(--success-text);"><use href="#i-cloud-check"/></svg><span class="dd-nav-item__label">Синхронизация</span><span class="dd-nav-item__count">14:32</span>
+      </button>
+      <div class="sh-session">
+        <span class="dd-avatar">АК</span>
+        <span class="sh-session__text"><span class="sh-session__name">Азиз Каримов</span><span class="sh-session__meta">Владелец</span></span>
+        <button class="dd-icon-btn dd-icon-btn--sm" type="button" aria-label="Заблокировать, Ctrl+L"><svg class="dd-icon"><use href="#i-lock"/></svg></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="dd-main">
+    <!-- ═══ TOPBAR (SCR-SYS-02) ═══ -->
+    <header class="dd-topbar">
+      <nav class="dd-breadcrumbs" aria-label="Вы здесь">
+        <a href="#">Аналитика</a><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="sh-crumb-current" aria-current="page">Продажи</span>
+      </nav>
+      <span class="dd-topbar__spacer"></span>
+      <button class="dd-search-trigger" type="button" aria-label="Поиск и команды, Ctrl+K"><svg class="dd-icon dd-icon--sm" aria-hidden="true"><use href="#i-search"/></svg><span>Поиск и команды</span><span class="dd-kbd">Ctrl</span><span class="dd-kbd">K</span></button>
+      <button class="dd-btn dd-btn--secondary" type="button" aria-haspopup="menu" aria-label="Филиалы: все. Сменить филиал"><svg class="dd-icon" aria-hidden="true"><use href="#i-layers"/></svg>Все филиалы<svg class="dd-icon" aria-hidden="true" style="color: var(--text-tertiary);"><use href="#i-chevron-down"/></svg></button>
+      <span class="dd-sync dd-sync--synced" role="status"><svg class="dd-icon" aria-hidden="true"><use href="#i-cloud-check"/></svg>Синхронизировано</span>
+      <span class="sh-vsep" aria-hidden="true"></span>
+      <button class="dd-icon-btn" type="button" aria-label="Согласования: 3 ждут решения"><svg class="dd-icon" aria-hidden="true"><use href="#i-shield-check"/></svg><span class="dd-badge dd-badge--count dd-badge--primary-solid sh-count">3</span></button>
+      <button class="dd-icon-btn" type="button" aria-label="Уведомления: 5 непрочитанных"><svg class="dd-icon" aria-hidden="true"><use href="#i-bell"/></svg><span class="dd-badge dd-badge--count dd-badge--primary-solid sh-count">5</span></button>
+      <button class="dd-icon-btn" type="button" aria-label="Помощь и горячие клавиши"><svg class="dd-icon" aria-hidden="true"><use href="#i-help-circle"/></svg></button>
+      <button class="dd-switcher" type="button" aria-haspopup="menu" aria-label="Профиль: Азиз Каримов" style="padding: 0 var(--space-4);"><span class="dd-avatar">АК</span></button>
+    </header>
+
+    <main class="dd-content sh-content-wide sh-page">
+      <div class="sh-page-head">
+        <div class="dd-page-header">
+          <div>
+            <h1 class="dd-page-header__title">Продажи</h1>
+            <p class="dd-page-header__subtitle">1–27 нояб. 2026 · все филиалы (3) · сравнение с 1–27 окт. 2026 · данные на 14:32</p>
+          </div>
+          <div class="dd-page-header__actions">
+            <button class="dd-btn dd-btn--secondary" type="button" aria-haspopup="dialog" aria-expanded="true" aria-label="Период: 1–27 нояб. 2026. Изменить период и сравнение"><svg class="dd-icon" aria-hidden="true"><use href="#i-calendar"/></svg>1–27 нояб. 2026<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button><button class="dd-btn dd-btn--secondary" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-download"/></svg>Экспорт</button><button class="dd-btn dd-btn--secondary dd-btn--icon" type="button" aria-label="Ещё действия" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button>
+          </div>
+        </div>
+        <div class="dd-tabs" role="tablist" aria-label="Разделы отчёта">
+          <button class="dd-tab dd-tab--active" role="tab" aria-selected="true" type="button">Обзор</button>
+          <button class="dd-tab" role="tab" aria-selected="false" type="button">Разрезы</button>
+        </div>
+      </div>
+      <div class="dd-stack dd-gap-16">
+        <div class="an-scope" role="group" aria-label="Фильтры отчёта">
+          <button class="dd-chip" type="button" aria-haspopup="listbox">Касса: все<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+          <button class="dd-chip" type="button" aria-haspopup="listbox">Кассир: все<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+          <button class="dd-chip" type="button" aria-haspopup="listbox">Категория: все<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+          <button class="dd-chip" type="button" aria-haspopup="listbox">Способ оплаты: все<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+          
+          <span class="an-scope__meta"><svg class="dd-icon dd-icon--xs" aria-hidden="true"><use href="#i-clock"/></svg>Самарканд: данные на 13:58, остальные — 14:32</span>
+        </div>
+        <div class="an-kpis an-kpis--wide2">
+          <div class="dd-stat">
+            <div class="dd-stat__label">Выручка, с НДС</div>
+            <div class="dd-stat__value">2 379 900 000<small>сум</small></div>
+            <div class="dd-stat__foot"><span class="dd-delta dd-delta--up"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>+8,1 %</span><span class="dd-stat__hint">чистая 2 173 103 690</span></div>
+          </div>
+          <div class="dd-stat">
+            <div class="dd-stat__label">Валовая прибыль по продажам</div>
+            <div class="dd-stat__value">487 395 690<small>сум</small></div>
+            <div class="dd-stat__foot"><span class="dd-delta dd-delta--up"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>+4,9 %</span><span class="dd-stat__hint">маржа 22,4 % без НДС · было 23,1 %</span></div>
+          </div>
+          <div class="dd-stat">
+            <div class="dd-stat__label">Чеков</div>
+            <div class="dd-stat__value">3 108</div>
+            <div class="dd-stat__foot"><span class="dd-delta dd-delta--up"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>+4,3 %</span><span class="dd-stat__hint">к 1–27 окт.</span></div>
+          </div>
+          <div class="dd-stat">
+            <div class="dd-stat__label">Средний чек</div>
+            <div class="dd-stat__value">780 182<small>сум</small></div>
+            <div class="dd-stat__foot"><span class="dd-delta dd-delta--up"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>+3,6 %</span><span class="dd-stat__hint">до возвратов · 1,8 позиции</span></div>
+          </div>
+        </div>
+        <section class="dd-card" aria-label="Из чего сложилась выручка">
+          <div class="an-eq">
+            <div class="an-eq__item"><span class="an-eq__label">Продажи до скидок и возвратов</span><span class="an-eq__value">2 508 773 200 сум</span></div>
+            <span class="an-eq__op" aria-hidden="true">−</span>
+            <div class="an-eq__item"><span class="an-eq__label">Скидки · 3,3 % продаж</span><span class="an-eq__value">83 966 000 сум</span></div>
+            <span class="an-eq__op" aria-hidden="true">−</span>
+            <div class="an-eq__item"><span class="an-eq__label">Возвраты · 58 чеков</span><span class="an-eq__value">44 907 200 сум</span></div>
+            <span class="an-eq__op" aria-hidden="true">=</span>
+            <div class="an-eq__item"><span class="an-eq__label">Выручка, с НДС</span><span class="an-eq__value">2 379 900 000 сум</span></div>
+            <span class="dd-grow"></span>
+            <a class="dd-link body-sm" href="#">Скидки и возвраты по кассирам<svg class="dd-icon dd-icon--sm" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+          </div>
+        </section>
+        <section class="dd-card" aria-label="Выручка по дням">
+          <div class="dd-card__body dd-chart">
+            <div class="dd-chart__head">
+              <div class="an-card-head__text"><h2 class="dd-chart__title">Выручка по дням</h2><span class="an-sub">сум · все филиалы · клик по дню — чеки дня</span></div>
+              <div class="dd-row dd-gap-12">
+                <div class="dd-segmented" role="group" aria-label="Показатель"><button class="dd-segmented__item dd-segmented__item--active" type="button" aria-pressed="true">Выручка</button><button class="dd-segmented__item" type="button" aria-pressed="false">Чеки</button><button class="dd-segmented__item" type="button" aria-pressed="false">Средний чек</button><button class="dd-segmented__item" type="button" aria-pressed="false">Прибыль</button></div>
+                <div class="dd-segmented" role="group" aria-label="Шаг"><button class="dd-segmented__item dd-segmented__item--active" type="button" aria-pressed="true">Дни</button><button class="dd-segmented__item" type="button" aria-pressed="false">Недели</button></div>
+                <div class="dd-segmented" role="group" aria-label="Вид"><button class="dd-segmented__item dd-segmented__item--active" type="button" aria-pressed="true" aria-label="График"><svg class="dd-icon" aria-hidden="true"><use href="#i-line-chart"/></svg></button><button class="dd-segmented__item" type="button" aria-pressed="false" aria-label="Таблица"><svg class="dd-icon" aria-hidden="true"><use href="#i-table"/></svg></button></div>
+              </div>
+            </div>
+            <div class="dd-chart__legend">
+                <span class="dd-legend-item dd-series-1"><span class="dd-legend-swatch dd-legend-swatch--line"></span>1–27 нояб. 2026</span>
+                <span class="dd-legend-item"><span class="an-swatch an-swatch--dash"></span>1–27 окт. 2026</span>
+              </div>
+<div class="an-chart-wrap">
+              <svg class="dd-chart__svg" viewBox="0 0 1072 232" role="img" aria-label="Выручка по дням 1–27 нояб. 2026: от 71,8 до 118,4 млн сум в день, пик 11 нояб.; 1–27 окт. — от 66,9 до 102,6 млн сум"><text class="dd-chart-tick" x="48" y="208" text-anchor="end">0</text><line class="dd-chart-grid" x1="56" x2="1048" y1="157" y2="157"/><text class="dd-chart-tick" x="48" y="161" text-anchor="end">30 млн</text><line class="dd-chart-grid" x1="56" x2="1048" y1="110" y2="110"/><text class="dd-chart-tick" x="48" y="114" text-anchor="end">60 млн</text><line class="dd-chart-grid" x1="56" x2="1048" y1="63" y2="63"/><text class="dd-chart-tick" x="48" y="67" text-anchor="end">90 млн</text><line class="dd-chart-grid" x1="56" x2="1048" y1="16" y2="16"/><text class="dd-chart-tick" x="48" y="20" text-anchor="end">120 млн</text><line class="dd-chart-axis" x1="56" x2="1048" y1="204" y2="204"/><text class="dd-chart-tick" x="56" y="224" text-anchor="middle">1 нояб.</text><text class="dd-chart-tick" x="94.2" y="224" text-anchor="middle">2</text><text class="dd-chart-tick" x="132.3" y="224" text-anchor="middle">3</text><text class="dd-chart-tick" x="170.5" y="224" text-anchor="middle">4</text><text class="dd-chart-tick" x="208.6" y="224" text-anchor="middle">5</text><text class="dd-chart-tick" x="246.8" y="224" text-anchor="middle">6</text><text class="dd-chart-tick" x="284.9" y="224" text-anchor="middle">7</text><text class="dd-chart-tick" x="323.1" y="224" text-anchor="middle">8</text><text class="dd-chart-tick" x="361.2" y="224" text-anchor="middle">9</text><text class="dd-chart-tick" x="399.4" y="224" text-anchor="middle">10</text><text class="dd-chart-tick" x="437.5" y="224" text-anchor="middle">11</text><text class="dd-chart-tick" x="475.7" y="224" text-anchor="middle">12</text><text class="dd-chart-tick" x="513.8" y="224" text-anchor="middle">13</text><text class="dd-chart-tick" x="552" y="224" text-anchor="middle">14</text><text class="dd-chart-tick" x="590.2" y="224" text-anchor="middle">15</text><text class="dd-chart-tick" x="628.3" y="224" text-anchor="middle">16</text><text class="dd-chart-tick" x="666.5" y="224" text-anchor="middle">17</text><text class="dd-chart-tick" x="704.6" y="224" text-anchor="middle">18</text><text class="dd-chart-tick" x="742.8" y="224" text-anchor="middle">19</text><text class="dd-chart-tick" x="780.9" y="224" text-anchor="middle">20</text><text class="dd-chart-tick" x="819.1" y="224" text-anchor="middle">21</text><text class="dd-chart-tick" x="857.2" y="224" text-anchor="middle">22</text><text class="dd-chart-tick" x="895.4" y="224" text-anchor="middle">23</text><text class="dd-chart-tick" x="933.5" y="224" text-anchor="middle">24</text><text class="dd-chart-tick" x="971.7" y="224" text-anchor="middle">25</text><text class="dd-chart-tick" x="1009.8" y="224" text-anchor="middle">26</text><text class="dd-chart-tick" x="1048" y="224" text-anchor="middle">27</text><path class="an-line-prev" d="M56 78.4 L94.2 67.9 L132.3 45.1 L170.5 54.9 L208.6 96.8 L246.8 94.2 L284.9 90.3 L323.1 83.7 L361.2 71.9 L399.4 47.6 L437.5 58.1 L475.7 99.2 L513.8 94.8 L552 92.5 L590.2 85.9 L628.3 74.6 L666.5 51.6 L704.6 60.2 L742.8 97.2 L780.9 93.4 L819.1 88.2 L857.2 83.2 L895.4 70.8 L933.5 43.3 L971.7 53 L1009.8 93.1 L1048 89.8"/><g class="dd-series-1"><path class="dd-chart-area" d="M56 53 L94.2 91.5 L132.3 87.8 L170.5 80.4 L208.6 78.2 L246.8 65.2 L284.9 34.6 L323.1 44.7 L361.2 88.8 L399.4 84.9 L437.5 18.5 L475.7 72.1 L513.8 60 L552 27.6 L590.2 39.7 L628.3 86 L666.5 82.1 L704.6 76.5 L742.8 74 L780.9 56.6 L819.1 22 L857.2 32.5 L895.4 80.9 L933.5 77.3 L971.7 71.3 L1009.8 65.7 L1009.8 204 L56 204 Z"/><path class="dd-chart-line" d="M56 53 L94.2 91.5 L132.3 87.8 L170.5 80.4 L208.6 78.2 L246.8 65.2 L284.9 34.6 L323.1 44.7 L361.2 88.8 L399.4 84.9 L437.5 18.5 L475.7 72.1 L513.8 60 L552 27.6 L590.2 39.7 L628.3 86 L666.5 82.1 L704.6 76.5 L742.8 74 L780.9 56.6 L819.1 22 L857.2 32.5 L895.4 80.9 L933.5 77.3 L971.7 71.3 L1009.8 65.7"/><path class="dd-chart-line an-line-partial" d="M1009.8 65.7 L1048 127.9"/></g><g class="dd-series-1"><circle class="an-dot-open" cx="1048" cy="127.9" r="4"/></g><text class="dd-chart-tick" x="1040" y="147.9" text-anchor="end">сегодня до 14:32</text></svg>
+              
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+<div class="dd-period" role="dialog" aria-label="Период и сравнение" style="position: absolute; top: calc(var(--topbar-height) + 92px); right: 198px; grid-template-columns: 184px auto;">
+  <div class="dd-period__presets">
+    <span class="dd-menu__label" style="padding-left: var(--space-8);">Период</span>
+    <button class="dd-period__preset" type="button">Сегодня</button><button class="dd-period__preset" type="button">Вчера</button><button class="dd-period__preset" type="button">Неделя</button><button class="dd-period__preset dd-period__preset--active" type="button" aria-pressed="true">Этот месяц<svg class="dd-icon dd-icon--sm" aria-hidden="true"><use href="#i-check"/></svg></button><button class="dd-period__preset" type="button">Прошлый месяц</button><button class="dd-period__preset" type="button">Квартал</button><button class="dd-period__preset" type="button">Год</button><button class="dd-period__preset" type="button">Свой период…</button>
+  </div>
+  <div class="dd-stack">
+    <div class="dd-row" style="align-items: flex-start; border-bottom: 1px solid var(--border-subtle);">
+      <div class="dd-calendar">
+              <div class="dd-calendar__head"><button class="dd-icon-btn dd-icon-btn--sm" type="button" aria-label="Предыдущий месяц"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>Октябрь 2026<span style="width: var(--control-sm);"></span></div>
+              <div class="dd-calendar__grid"><span class="dd-calendar__dow">Пн</span><span class="dd-calendar__dow">Вт</span><span class="dd-calendar__dow">Ср</span><span class="dd-calendar__dow">Чт</span><span class="dd-calendar__dow">Пт</span><span class="dd-calendar__dow">Сб</span><span class="dd-calendar__dow">Вс</span><button class="dd-calendar__day dd-calendar__day--muted" type="button" tabindex="-1">28</button><button class="dd-calendar__day dd-calendar__day--muted" type="button" tabindex="-1">29</button><button class="dd-calendar__day dd-calendar__day--muted" type="button" tabindex="-1">30</button><button class="dd-calendar__day" type="button">1</button><button class="dd-calendar__day" type="button">2</button><button class="dd-calendar__day" type="button">3</button><button class="dd-calendar__day" type="button">4</button><button class="dd-calendar__day" type="button">5</button><button class="dd-calendar__day" type="button">6</button><button class="dd-calendar__day" type="button">7</button><button class="dd-calendar__day" type="button">8</button><button class="dd-calendar__day" type="button">9</button><button class="dd-calendar__day" type="button">10</button><button class="dd-calendar__day" type="button">11</button><button class="dd-calendar__day" type="button">12</button><button class="dd-calendar__day" type="button">13</button><button class="dd-calendar__day" type="button">14</button><button class="dd-calendar__day" type="button">15</button><button class="dd-calendar__day" type="button">16</button><button class="dd-calendar__day" type="button">17</button><button class="dd-calendar__day" type="button">18</button><button class="dd-calendar__day" type="button">19</button><button class="dd-calendar__day" type="button">20</button><button class="dd-calendar__day" type="button">21</button><button class="dd-calendar__day" type="button">22</button><button class="dd-calendar__day" type="button">23</button><button class="dd-calendar__day" type="button">24</button><button class="dd-calendar__day" type="button">25</button><button class="dd-calendar__day" type="button">26</button><button class="dd-calendar__day" type="button">27</button><button class="dd-calendar__day" type="button">28</button><button class="dd-calendar__day" type="button">29</button><button class="dd-calendar__day" type="button">30</button><button class="dd-calendar__day" type="button">31</button><button class="dd-calendar__day dd-calendar__day--muted" type="button" tabindex="-1">1</button></div>
+            </div>
+      <div class="dd-calendar">
+              <div class="dd-calendar__head"><span style="width: var(--control-sm);"></span>Ноябрь 2026<button class="dd-icon-btn dd-icon-btn--sm" type="button" aria-label="Следующий месяц"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div>
+              <div class="dd-calendar__grid"><span class="dd-calendar__dow">Пн</span><span class="dd-calendar__dow">Вт</span><span class="dd-calendar__dow">Ср</span><span class="dd-calendar__dow">Чт</span><span class="dd-calendar__dow">Пт</span><span class="dd-calendar__dow">Сб</span><span class="dd-calendar__dow">Вс</span><button class="dd-calendar__day dd-calendar__day--muted" type="button" tabindex="-1">26</button><button class="dd-calendar__day dd-calendar__day--muted" type="button" tabindex="-1">27</button><button class="dd-calendar__day dd-calendar__day--muted" type="button" tabindex="-1">28</button><button class="dd-calendar__day dd-calendar__day--muted" type="button" tabindex="-1">29</button><button class="dd-calendar__day dd-calendar__day--muted" type="button" tabindex="-1">30</button><button class="dd-calendar__day dd-calendar__day--muted" type="button" tabindex="-1">31</button><button class="dd-calendar__day dd-calendar__day--start" type="button">1</button><button class="dd-calendar__day dd-calendar__day--in-range" type="button">2</button><button class="dd-calendar__day dd-calendar__day--in-range" type="button">3</button><button class="dd-calendar__day dd-calendar__day--in-range" type="button">4</button><button class="dd-calendar__day dd-calendar__day--in-range" type="button">5</button><button class="dd-calendar__day dd-calendar__day--in-range" type="button">6</button><button class="dd-calendar__day dd-calendar__day--in-range" type="button">7</button><button class="dd-calendar__day dd-calendar__day--in-range" type="button">8</button><button class="dd-calendar__day dd-calendar__day--in-range" type="button">9</button><button class="dd-calendar__day dd-calendar__day--in-range" type="button">10</button><button class="dd-calendar__day dd-calendar__day--in-range" type="button">11</button><button class="dd-calendar__day dd-calendar__day--in-range" type="button">12</button><button class="dd-calendar__day dd-calendar__day--in-range" type="button">13</button><button class="dd-calendar__day dd-calendar__day--in-range" type="button">14</button><button class="dd-calendar__day dd-calendar__day--in-range" type="button">15</button><button class="dd-calendar__day dd-calendar__day--in-range" type="button">16</button><button class="dd-calendar__day dd-calendar__day--in-range" type="button">17</button><button class="dd-calendar__day dd-calendar__day--in-range" type="button">18</button><button class="dd-calendar__day dd-calendar__day--in-range" type="button">19</button><button class="dd-calendar__day dd-calendar__day--in-range" type="button">20</button><button class="dd-calendar__day dd-calendar__day--in-range" type="button">21</button><button class="dd-calendar__day dd-calendar__day--in-range" type="button">22</button><button class="dd-calendar__day dd-calendar__day--in-range" type="button">23</button><button class="dd-calendar__day dd-calendar__day--in-range" type="button">24</button><button class="dd-calendar__day dd-calendar__day--in-range" type="button">25</button><button class="dd-calendar__day dd-calendar__day--in-range" type="button">26</button><button class="dd-calendar__day dd-calendar__day--end dd-calendar__day--today" type="button" aria-current="date">27</button><button class="dd-calendar__day dd-calendar__day--muted" type="button" disabled aria-disabled="true" aria-label="28: будущая дата">28</button><button class="dd-calendar__day dd-calendar__day--muted" type="button" disabled aria-disabled="true" aria-label="29: будущая дата">29</button><button class="dd-calendar__day dd-calendar__day--muted" type="button" disabled aria-disabled="true" aria-label="30: будущая дата">30</button><button class="dd-calendar__day dd-calendar__day--muted" type="button" tabindex="-1" disabled aria-disabled="true">1</button><button class="dd-calendar__day dd-calendar__day--muted" type="button" tabindex="-1" disabled aria-disabled="true">2</button><button class="dd-calendar__day dd-calendar__day--muted" type="button" tabindex="-1" disabled aria-disabled="true">3</button><button class="dd-calendar__day dd-calendar__day--muted" type="button" tabindex="-1" disabled aria-disabled="true">4</button><button class="dd-calendar__day dd-calendar__day--muted" type="button" tabindex="-1" disabled aria-disabled="true">5</button><button class="dd-calendar__day dd-calendar__day--muted" type="button" tabindex="-1" disabled aria-disabled="true">6</button></div>
+            </div>
+    </div>
+    <div class="dd-stack dd-gap-8" role="radiogroup" aria-label="Сравнить с" style="padding: var(--space-12) var(--space-16) var(--space-16);">
+      <span class="dd-field__label">Сравнить с</span>
+      <div class="dd-stack dd-gap-8">
+        <label class="dd-radio"><input type="radio" name="cmp" checked><span class="dd-radio__dot"></span>Предыдущим периодом · <span class="an-muted an-num">1–27 окт. 2026</span></label>
+        <label class="dd-radio"><input type="radio" name="cmp"><span class="dd-radio__dot"></span>Тем же периодом год назад · <span class="an-muted an-num">1–27 нояб. 2025</span></label>
+        <label class="dd-radio"><input type="radio" name="cmp"><span class="dd-radio__dot"></span>Без сравнения</label>
+      </div>
+      <span class="an-note" style="max-width: 520px;"><svg class="dd-icon" aria-hidden="true"><use href="#i-info"/></svg>Дни считаются по времени филиала (UTC+5). Сегодня — неполный день, данные до 14:32.</span>
+    </div>
+  </div>
+  <div class="dd-period__footer"><span class="an-num"><b class="an-strong">1–27 нояб. 2026</b> · 27 дней · сравнение с 1–27 окт. 2026</span><span class="dd-row dd-gap-8"><button class="dd-btn dd-btn--ghost dd-btn--sm" type="button">Отмена</button><button class="dd-btn dd-btn--primary dd-btn--sm" type="button">Применить</button></span></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

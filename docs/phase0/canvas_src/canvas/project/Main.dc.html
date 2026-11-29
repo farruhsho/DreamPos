@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>DREAM DEV — холст экранов</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/dreamui/tokens.css">
+<link rel="stylesheet" href="ds/dreamui/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>body{margin:0}</style>
+<style>
+/* Main overview only (mn-*) — tokens only */
+.mn-wrap{max-width:var(--content-max);margin:0 auto;padding:var(--space-48) var(--space-64) var(--space-64);display:flex;flex-direction:column;gap:var(--space-48)}
+.mn-sec{display:flex;flex-direction:column;gap:var(--space-16)}
+.mn-sec__head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-16);padding-bottom:var(--space-12);border-bottom:1px solid var(--border-default)}
+.mn-kicker{font-size:12px;line-height:16px;font-weight:600;letter-spacing:0.01em;color:var(--text-tertiary)}
+.mn-lead{max-width:880px;font-size:16px;line-height:24px;color:var(--text-secondary);text-wrap:pretty}
+.mn-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:0;border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface);overflow:hidden}
+.mn-stat{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-16) var(--space-20);border-right:1px solid var(--border-subtle)}
+.mn-stat:last-child{border-right:0}
+.mn-grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:var(--space-16)}
+.mn-grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:var(--space-2) var(--space-24)}
+.mn-grid5{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:var(--space-16)}
+.mn-app{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-20)}
+.mn-app ul{margin:0;padding:0 0 0 var(--space-16);display:flex;flex-direction:column;gap:var(--space-4);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.mn-app__meta{display:flex;flex-direction:column;gap:var(--space-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.mn-app__foot{margin-top:auto;padding-top:var(--space-12);border-top:1px solid var(--border-subtle);font-size:12px;line-height:16px;color:var(--text-tertiary)}
+/* layout thumbnails: schematic, built from surfaces */
+.mn-thumb{position:relative;height:132px;border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--canvas);overflow:hidden}
+.mn-b{position:absolute;border-radius:var(--radius-xs);background:var(--surface);border:1px solid var(--border-default)}
+.mn-fill2{background:var(--surface-2);border-color:var(--border-subtle)}
+.mn-line{position:absolute;height:6px;border-radius:var(--radius-full);background:var(--border-default)}
+.mn-pri{background:var(--primary);border-color:var(--primary)}
+.mn-sub{background:var(--primary-subtle);border-color:var(--primary-border)}
+.mn-page{display:grid;grid-template-columns:28px minmax(0,1fr);gap:var(--space-12);align-items:baseline;padding:var(--space-12) 0;border-bottom:1px solid var(--border-subtle)}
+.mn-page__n{font-size:13px;line-height:18px;font-weight:600;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+.mn-page__t{font-size:14px;line-height:20px;font-weight:600;color:var(--text-primary)}
+.mn-page__d{display:block;margin-top:var(--space-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.mn-page__d b{font-weight:600;color:var(--text-tertiary);font-family:var(--font-mono);font-size:12px}
+.mn-pr{display:flex;flex-direction:column;gap:var(--space-8);padding:var(--space-16) var(--space-20) var(--space-20)}
+.mn-pr__n{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-sm);height:var(--avatar-sm);border-radius:var(--radius-full);background:var(--primary-subtle);color:var(--primary-text);font-size:12px;line-height:16px;font-weight:600}
+.mn-sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:var(--space-12)}
+.mn-sw__chip{height:48px;border-radius:var(--radius-md);border:1px solid var(--border-default)}
+.mn-sw__name{display:block;margin-top:var(--space-6);font-family:var(--font-mono);font-size:12px;line-height:16px;color:var(--text-secondary)}
+.mn-type{display:grid;grid-template-columns:132px minmax(0,1fr);gap:var(--space-16);align-items:baseline;padding:var(--space-8) 0;border-bottom:1px solid var(--border-subtle)}
+.mn-type:last-child{border-bottom:0}
+.mn-type__k{font-family:var(--font-mono);font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.mn-leg{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-20) var(--space-20)}
+.mn-leg__row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-8)}
+</style>
+</helmet>
+<div class="dd-screen dd-screen--flow" data-theme="{{theme}}">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-cloud-check" viewBox="0 0 24 24"><path d="m17 15-5.5 5.5L9 18"/><path d="M5 17.743A7 7 0 1 1 15.71 10h1.79a4.5 4.5 0 0 1 1.5 8.742"/></symbol>
+<symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="m2 2 20 20"/><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"/><path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+</svg>
+<div class="mn-wrap">
+
+  <!-- ═══ ШАПКА ═══ -->
+  <header class="dd-stack dd-gap-24">
+    <div class="dd-row dd-between">
+      <span class="dd-stack"><span class="dd-wordmark">DreamPOS</span><span class="dd-wordmark__by">by Dream Dev</span></span>
+      <div class="dd-row dd-gap-8"><span class="dd-badge">Phase Zero</span><span class="dd-badge">Dream UI</span><span class="dd-badge">27 нояб. 2026</span></div>
+    </div>
+    <div class="dd-stack dd-gap-12">
+      <h1 class="display">DREAM DEV Universal POS &amp; ERP — экраны</h1>
+      <p class="mn-lead">Холст экранов платформы для розницы Узбекистана, Кыргызстана и Казахстана: касса, бэк‑офис и кабинет владельца DreamPOS и панель платформы DREAM DEV Console. Каждый артборд — экран из реестра COMPLETE_SCREEN_INVENTORY (его SCR‑ID — в манифесте страницы), собран из Dream UI и переключается между светлой и тёмной темой.</p>
+    </div>
+    <div class="mn-stats">
+      <div class="mn-stat"><span class="kpi">403</span><span class="body-sm dd-text-secondary">экрана в реестре</span></div>
+      <div class="mn-stat"><span class="kpi">258</span><span class="body-sm dd-text-secondary">с приоритетом P0</span></div>
+      <div class="mn-stat"><span class="kpi">214</span><span class="body-sm dd-text-secondary">новых, 189 — развитие кода</span></div>
+      <div class="mn-stat"><span class="kpi">25</span><span class="body-sm dd-text-secondary">модулей M01–M25</span></div>
+      <div class="mn-stat"><span class="kpi">4</span><span class="body-sm dd-text-secondary">языка: ru, uz, ky, en</span></div>
+    </div>
+  </header>
+
+  <!-- ═══ ПРИЛОЖЕНИЯ ═══ -->
+  <section class="mn-sec" aria-labelledby="mn-apps">
+    <div class="mn-sec__head"><h2 class="heading-2" id="mn-apps">Приложения и каркасы</h2><span class="mn-kicker">Одна кодовая база Flutter · каркасы в _shell/</span></div>
+    <div class="mn-grid4">
+      <article class="dd-card mn-app">
+        <div class="mn-thumb" aria-hidden="true">
+          <span class="mn-b" style="left: 0; right: 0; top: 0; height: 16px; border-width: 0 0 1px; border-radius: 0;"></span>
+          <span class="mn-b" style="left: 8px; top: 24px; width: 30%; height: 40px;"></span>
+          <span class="mn-b mn-sub" style="left: calc(8px + 32%); top: 24px; width: 26%; height: 40px;"></span>
+          <span class="mn-b" style="left: 8px; top: 70px; width: 30%; height: 40px;"></span>
+          <span class="mn-b" style="left: calc(8px + 32%); top: 70px; width: 26%; height: 40px;"></span>
+          <span class="mn-b" style="right: 0; top: 16px; bottom: 0; width: 34%; border-width: 0 0 0 1px; border-radius: 0;"></span>
+          <span class="mn-line" style="right: 12px; top: 28px; width: 24%;"></span>
+          <span class="mn-line" style="right: 12px; top: 42px; width: 18%;"></span>
+          <span class="mn-line" style="right: 12px; top: 56px; width: 22%;"></span>
+          <span class="mn-b mn-pri" style="right: 8px; bottom: 8px; width: calc(34% - 16px); height: 18px; border-radius: var(--radius-sm);"></span>
+        </div>
+        <div class="dd-stack dd-gap-2"><h3 class="heading-3">DreamPOS · Касса</h3><span class="body-sm dd-text-tertiary">Windows — основная; Android‑планшет и телефон</span></div>
+        <div class="mn-app__meta"><span>Кассир, старший кассир, управляющий</span></div>
+        <ul>
+          <li>Полный экран без меню: каталог слева, чек 420 px справа</li>
+          <li>Цели от 56 px, клавиши F2–F12 и Ctrl K на кнопках</li>
+          <li>Продаёт без сети, очередь синхронизации видна числом</li>
+        </ul>
+        <span class="mn-app__foot">Каркас: _shell/shell-pos · shell-pos-tablet</span>
+      </article>
+      <article class="dd-card mn-app">
+        <div class="mn-thumb" aria-hidden="true">
+          <span class="mn-b mn-fill2" style="left: 0; top: 0; bottom: 0; width: 24%; border-width: 0 1px 0 0; border-radius: 0;"></span>
+          <span class="mn-line" style="left: 8px; top: 14px; width: 12%;"></span>
+          <span class="mn-line" style="left: 8px; top: 30px; width: 14%;"></span>
+          <span class="mn-b mn-sub" style="left: 6px; top: 42px; width: calc(24% - 12px); height: 10px;"></span>
+          <span class="mn-line" style="left: 8px; top: 60px; width: 10%;"></span>
+          <span class="mn-line" style="left: 8px; top: 74px; width: 13%;"></span>
+          <span class="mn-b" style="left: 24%; right: 0; top: 0; height: 16px; border-width: 0 0 1px; border-radius: 0;"></span>
+          <span class="mn-line" style="left: calc(24% + 12px); top: 28px; width: 24%; height: 8px; background: var(--text-tertiary);"></span>
+          <span class="mn-b mn-pri" style="right: 12px; top: 26px; width: 14%; height: 12px;"></span>
+          <span class="mn-b" style="left: calc(24% + 12px); right: 12px; top: 48px; bottom: 10px;"></span>
+          <span class="mn-line" style="left: calc(24% + 20px); top: 62px; width: 40%;"></span>
+          <span class="mn-line" style="left: calc(24% + 20px); top: 78px; width: 46%;"></span>
+          <span class="mn-line" style="left: calc(24% + 20px); top: 94px; width: 36%;"></span>
+        </div>
+        <div class="dd-stack dd-gap-2"><h3 class="heading-3">DreamPOS · Бэк‑офис</h3><span class="body-sm dd-text-tertiary">Windows, Android‑планшет; телефон — меню‑шторка</span></div>
+        <div class="mn-app__meta"><span>Владелец, администратор, управляющий, кладовщик, бухгалтер</span></div>
+        <ul>
+          <li>11 разделов меню; на планшете — узкая панель</li>
+          <li>Организация — в меню, филиал — в верхней строке</li>
+          <li>Плотные таблицы, фильтры‑чипы, панели записей</li>
+        </ul>
+        <span class="mn-app__foot">Каркас: _shell/shell-backoffice · ‑rail · ‑phone</span>
+      </article>
+      <article class="dd-card mn-app">
+        <div class="mn-thumb" aria-hidden="true">
+          <span class="mn-b" style="left: calc(50% - 36px); top: 10px; width: 72px; bottom: -12px; border-radius: var(--radius-md);"></span>
+          <span class="mn-line" style="left: calc(50% - 28px); top: 20px; width: 28px;"></span>
+          <span class="mn-b mn-fill2" style="left: calc(50% - 28px); top: 34px; width: 26px; height: 24px;"></span>
+          <span class="mn-b mn-fill2" style="left: calc(50% + 2px); top: 34px; width: 26px; height: 24px;"></span>
+          <span class="mn-b mn-fill2" style="left: calc(50% - 28px); top: 62px; width: 56px; height: 30px;"></span>
+          <span class="mn-b" style="left: calc(50% - 36px); top: 104px; width: 72px; height: 16px; border-radius: 0;"></span>
+          <span class="mn-b mn-pri" style="left: calc(50% - 30px); top: 110px; width: 6px; height: 4px; border-radius: var(--radius-full);"></span>
+        </div>
+        <div class="dd-stack dd-gap-2"><h3 class="heading-3">DreamPOS · Владелец</h3><span class="body-sm dd-text-tertiary">Телефон Android, ширина 390 px</span></div>
+        <div class="mn-app__meta"><span>Владелец, администратор, управляющий филиалом</span></div>
+        <ul>
+          <li>Пять вкладок: Сводка, Продажи, Склад, Согласования, Ещё</li>
+          <li>Суммы сокращены: «48,6 млн сум»</li>
+          <li>Решение по скидке или возврату в одно касание</li>
+        </ul>
+        <span class="mn-app__foot">Каркас: _shell/shell-mobile</span>
+      </article>
+      <article class="dd-card mn-app">
+        <div class="mn-thumb" aria-hidden="true">
+          <span data-theme="dark" class="mn-b mn-fill2" style="left: 0; top: 0; bottom: 0; width: 24%; border-width: 0 1px 0 0; border-radius: 0;"></span>
+          <span data-theme="dark" class="mn-line" style="left: 8px; top: 14px; width: 12%;"></span>
+          <span data-theme="dark" class="mn-b mn-sub" style="left: 6px; top: 30px; width: calc(24% - 12px); height: 10px;"></span>
+          <span data-theme="dark" class="mn-line" style="left: 8px; top: 48px; width: 14%;"></span>
+          <span data-theme="dark" class="mn-line" style="left: 8px; top: 62px; width: 10%;"></span>
+          <span data-theme="dark" class="mn-line" style="left: 8px; top: 76px; width: 13%;"></span>
+          <span class="mn-b" style="left: 24%; right: 0; top: 0; height: 16px; border-width: 0 0 1px; border-radius: 0;"></span>
+          <span class="mn-b" style="left: calc(24% + 12px); right: 12px; top: 28px; bottom: 10px;"></span>
+          <span class="mn-line" style="left: calc(24% + 20px); top: 44px; width: 52%;"></span>
+          <span class="mn-line" style="left: calc(24% + 20px); top: 60px; width: 48%;"></span>
+          <span class="mn-line" style="left: calc(24% + 20px); top: 76px; width: 54%;"></span>
+          <span class="mn-line" style="left: calc(24% + 20px); top: 92px; width: 44%;"></span>
+        </div>
+        <div class="dd-stack dd-gap-2"><h3 class="heading-3">DREAM DEV Console</h3><span class="body-sm dd-text-tertiary">Веб, только онлайн, без локальной базы</span></div>
+        <div class="mn-app__meta"><span>Персонал платформы: владелец, администратор, биллинг, поддержка, аналитик</span></div>
+        <ul>
+          <li>Всегда тёмное меню и метка окружения PROD / TEST</li>
+          <li>Арендаторы, тарифы, деньги, поддержка, мониторинг</li>
+          <li>Данные арендатора — только в сеансе поддержки</li>
+        </ul>
+        <span class="mn-app__foot">Каркас: _shell/shell-console</span>
+      </article>
+    </div>
+  </section>
+
+  <!-- ═══ СТРАНИЦЫ ХОЛСТА ═══ -->
+  <section class="mn-sec" aria-labelledby="mn-pages">
+    <div class="mn-sec__head"><h2 class="heading-2" id="mn-pages">Что на холсте</h2><span class="mn-kicker">19 страниц на двух холстах · группа экранов — префикс SCR‑ID</span></div>
+    <p class="mn-lead">Экраны разложены на два холста: в один холст помещается не больше 512 файлов. <b>Холст I</b> — страницы 01–08 и 17–19: вход, обзор, касса, товары, склад, закупки, состояния, мобильный владелец и схемы процессов. <b>Холст II</b> — страницы 09–16: клиенты, финансы, персонал, аналитика, настройки, сервис и DREAM DEV Console. Этот лист и каркасы есть на обоих холстах.</p>
+    <div class="mn-grid3">
+      <div class="mn-page"><span class="mn-page__n">01</span><span><span class="mn-page__t">Обзор и каркас</span><span class="mn-page__d"><b>SYS</b> · этот лист, каркасы кассы, бэк‑офиса, владельца и Console</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">02</span><span><span class="mn-page__t">Вход и настройка</span><span class="mn-page__d"><b>AUTH · ONB</b> · вход, регистрация, мастер настройки, привязка кассы, PIN</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">03</span><span><span class="mn-page__t">Обзор (дашборд)</span><span class="mn-page__d"><b>DASH</b> · сводка по филиалам, виджеты, уведомления, палитра команд</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">04</span><span><span class="mn-page__t">Касса — ПК</span><span class="mn-page__d"><b>POS</b> · продажа, скан, варианты и IMEI, скидки, оплата, возврат</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">05</span><span><span class="mn-page__t">Касса — планшет/телефон и смены</span><span class="mn-page__d"><b>POS</b> · Android‑раскладки, смена, X/Z‑отчёт, инкассация, офлайн</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">06</span><span><span class="mn-page__t">Товары</span><span class="mn-page__d"><b>CAT</b> · каталог, карточка, варианты, цены и переоценка, этикетки</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">07</span><span><span class="mn-page__t">Склад</span><span class="mn-page__d"><b>STK</b> · остатки, приходы, перемещения, инвентаризация, списания</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">08</span><span><span class="mn-page__t">Закупки</span><span class="mn-page__d"><b>PUR</b> · заказы поставщикам, поставщики, взаиморасчёты, возвраты</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">09</span><span><span class="mn-page__t">Клиенты и лояльность</span><span class="mn-page__d"><b>CRM · LOY</b> · клиенты, долги и рассрочки, бонусы, акции, сертификаты</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">10</span><span><span class="mn-page__t">Финансы</span><span class="mn-page__d"><b>FIN</b> · счета и кассы, операции, валюты, P&amp;L, ДДС, закрытие периода</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">11</span><span><span class="mn-page__t">Персонал</span><span class="mn-page__d"><b>STF</b> · сотрудники, роли и права, табель, зарплата, журнал действий</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">12</span><span><span class="mn-page__t">Аналитика</span><span class="mn-page__d"><b>ANL</b> · продажи, маржа, ABC/XYZ, склад, клиенты, рекомендации</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">13</span><span><span class="mn-page__t">Настройки и подписка</span><span class="mn-page__d"><b>SET</b> · организация, филиалы, кассы, чек, оборудование, тариф</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">14</span><span><span class="mn-page__t">Сервис и данные</span><span class="mn-page__d"><b>SRV</b> · гарантия, ремонт, синхронизация, резервные копии, импорт</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">15</span><span><span class="mn-page__t">Console I</span><span class="mn-page__d"><b>ADM</b> · обзор платформы, организации, подписки, тарифы, флаги</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">16</span><span><span class="mn-page__t">Console II</span><span class="mn-page__d"><b>ADM</b> · платежи, доходы, отток, поддержка, мониторинг, журнал</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">17</span><span><span class="mn-page__t">Состояния и паттерны</span><span class="mn-page__d"><b>SYS</b> · загрузка, пусто, ошибка, офлайн, нет прав, лимит тарифа</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">18</span><span><span class="mn-page__t">Владелец — мобильный</span><span class="mn-page__d"><b>MOB</b> · сводка, продажи, остатки, согласования, уведомления</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">19</span><span><span class="mn-page__t">Схемы процессов</span><span class="mn-page__d"><b>FL</b> · карта модулей, жизнь продажи, возврат, перемещение, подписка</span></span></div>
+    </div>
+  </section>
+
+  <!-- ═══ ПРИНЦИПЫ ═══ -->
+  <section class="mn-sec" aria-labelledby="mn-principles">
+    <div class="mn-sec__head"><h2 class="heading-2" id="mn-principles">Принципы</h2><span class="mn-kicker">Из Dream UI · обязательны для всех экранов</span></div>
+    <div class="mn-grid5">
+      <div class="dd-card mn-pr"><span class="mn-pr__n">1</span><h3 class="heading-3">Касса — скорость, бэк‑офис — ясность</h3><p class="body-sm dd-text-secondary">В кассе цели от 56 px, одна крупная сумма и F‑клавиши. В бэк‑офисе — плотные таблицы, точные числа и фильтры.</p></div>
+      <div class="dd-card mn-pr"><span class="mn-pr__n">2</span><h3 class="heading-3">Нейтрально по умолчанию</h3><p class="body-sm dd-text-secondary">Серая основа. Dream Indigo — только главное действие, выбор и фокус. Статусные цвета — только статусы и деньги.</p></div>
+      <div class="dd-card mn-pr"><span class="mn-pr__n">3</span><h3 class="heading-3">Цифры — главный контент</h3><p class="body-sm dd-text-secondary">Суммы и количества — табличными цифрами, справа, с единицей и знаком: «+1 250 000 сум», «−64 700 сум».</p></div>
+      <div class="dd-card mn-pr"><span class="mn-pr__n">4</span><h3 class="heading-3">Офлайн — норма, а не авария</h3><p class="body-sm dd-text-secondary">Касса продаёт без сети. Синхронизация всегда видна словами и числом в очереди, без красной заливки.</p></div>
+      <div class="dd-card mn-pr"><span class="mn-pr__n">5</span><h3 class="heading-3">Никогда только цвет</h3><p class="body-sm dd-text-secondary">Статус — слово и точка, деньги — знак, ошибка — текст. Необратимое — подтверждение с названием объекта.</p></div>
+    </div>
+  </section>
+
+  <!-- ═══ ОСНОВА: цвет и шрифт ═══ -->
+  <section class="mn-sec" aria-labelledby="mn-found">
+    <div class="mn-sec__head"><h2 class="heading-2" id="mn-found">Основа Dream UI</h2><span class="mn-kicker">tokens.css · Onest и IBM Plex Mono</span></div>
+    <div class="dd-grid" style="grid-template-columns: repeat(auto-fit, minmax(min(520px, 100%), 1fr)); gap: var(--space-16);">
+      <div class="dd-card">
+        <div class="dd-card__header"><h3 class="dd-card__title">Цвет</h3><span class="caption dd-text-tertiary">значения меняются вместе с темой</span></div>
+        <div class="dd-card__body dd-stack dd-gap-16">
+          <div class="mn-sw">
+            <div><div class="mn-sw__chip" style="background: var(--canvas);"></div><span class="mn-sw__name">canvas</span></div>
+            <div><div class="mn-sw__chip" style="background: var(--surface);"></div><span class="mn-sw__name">surface</span></div>
+            <div><div class="mn-sw__chip" style="background: var(--surface-2);"></div><span class="mn-sw__name">surface-2</span></div>
+            <div><div class="mn-sw__chip" style="background: var(--surface-3);"></div><span class="mn-sw__name">surface-3</span></div>
+            <div><div class="mn-sw__chip" style="background: var(--text-primary); border-color: var(--text-primary);"></div><span class="mn-sw__name">text-primary</span></div>
+            <div><div class="mn-sw__chip" style="background: var(--text-tertiary); border-color: var(--text-tertiary);"></div><span class="mn-sw__name">text-tertiary</span></div>
+            <div><div class="mn-sw__chip" style="background: var(--primary); border-color: var(--primary);"></div><span class="mn-sw__name">primary</span></div>
+            <div><div class="mn-sw__chip" style="background: var(--primary-subtle); border-color: var(--primary-border);"></div><span class="mn-sw__name">primary-subtle</span></div>
+            <div><div class="mn-sw__chip" style="background: var(--success-text); border-color: var(--success-text);"></div><span class="mn-sw__name">success-text</span></div>
+            <div><div class="mn-sw__chip" style="background: var(--warning-text); border-color: var(--warning-text);"></div><span class="mn-sw__name">warning-text</span></div>
+            <div><div class="mn-sw__chip" style="background: var(--danger-text); border-color: var(--danger-text);"></div><span class="mn-sw__name">danger-text</span></div>
+            <div><div class="mn-sw__chip" style="background: var(--info-text); border-color: var(--info-text);"></div><span class="mn-sw__name">info-text</span></div>
+          </div>
+          <div class="dd-stack dd-gap-6">
+            <span class="caption dd-text-tertiary">Графики: chart-1…5 — по порядку, закреплены за сущностью</span>
+            <div class="dd-row dd-gap-4" aria-hidden="true">
+              <span class="dd-grow" style="height: var(--space-12); border-radius: var(--radius-xs); background: var(--chart-1);"></span>
+              <span class="dd-grow" style="height: var(--space-12); border-radius: var(--radius-xs); background: var(--chart-2);"></span>
+              <span class="dd-grow" style="height: var(--space-12); border-radius: var(--radius-xs); background: var(--chart-3);"></span>
+              <span class="dd-grow" style="height: var(--space-12); border-radius: var(--radius-xs); background: var(--chart-4);"></span>
+              <span class="dd-grow" style="height: var(--space-12); border-radius: var(--radius-xs); background: var(--chart-5);"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="dd-card">
+        <div class="dd-card__header"><h3 class="dd-card__title">Шрифт и цифры</h3><span class="caption dd-text-tertiary">все числа — tabular‑nums</span></div>
+        <div class="dd-card__body" style="padding-top: var(--space-4);">
+          <div class="mn-type"><span class="mn-type__k">pos-total 40/48</span><span class="pos-total">12 472 300 сум</span></div>
+          <div class="mn-type"><span class="mn-type__k">kpi 28/36</span><span class="kpi">48,6 млн сум</span></div>
+          <div class="mn-type"><span class="mn-type__k">heading-1 24/32</span><span class="heading-1">Каталог товаров</span></div>
+          <div class="mn-type"><span class="mn-type__k">heading-3 15/22</span><span class="heading-3">Остатки филиала Чиланзар</span></div>
+          <div class="mn-type"><span class="mn-type__k">body 14/20</span><span class="body">Перемещение ПМ‑000214 принято, расхождение −2 шт.</span></div>
+          <div class="mn-type"><span class="mn-type__k">caption 12/16</span><span class="caption dd-text-tertiary">27 нояб. 2026, 14:32 · Касса A</span></div>
+          <div class="mn-type"><span class="mn-type__k">mono 13/20</span><span class="mono">IMEI 35 489710 482915 6 · ПР‑000318</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ ОБОЗНАЧЕНИЯ ═══ -->
+  <section class="mn-sec" aria-labelledby="mn-legend">
+    <div class="mn-sec__head"><h2 class="heading-2" id="mn-legend">Обозначения</h2><span class="mn-kicker">Статус всегда словом, цвет — только подсказка</span></div>
+    <div class="dd-grid" style="grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: var(--space-16);">
+      <div class="dd-card mn-leg">
+        <h3 class="heading-3">Экран в реестре</h3>
+        <div class="mn-leg__row"><span class="dd-pill dd-pill--success"><span class="dd-pill__dot"></span>[ЕСТЬ] реализовано</span><span class="dd-pill dd-pill--warning"><span class="dd-pill__dot"></span>[ЧАСТИЧНО] нужна доработка</span><span class="dd-pill dd-pill--primary"><span class="dd-pill__dot"></span>[НОВОЕ] проектируется</span></div>
+        <div class="mn-leg__row"><span class="dd-badge dd-badge--neutral-solid">P0</span><span class="body-sm dd-text-secondary">к запуску</span><span class="dd-badge">P1</span><span class="body-sm dd-text-secondary">следующий релиз</span><span class="dd-badge">P2</span><span class="body-sm dd-text-secondary">позже</span></div>
+        <div class="mn-leg__row"><span class="mono">SCR‑POS‑01</span><span class="body-sm dd-text-secondary">идентификатор экрана: группа и номер</span></div>
+      </div>
+      <div class="dd-card mn-leg">
+        <h3 class="heading-3">Синхронизация</h3>
+        <div class="mn-leg__row">
+          <span class="dd-sync dd-sync--synced" role="status"><svg class="dd-icon" aria-hidden="true"><use href="#i-cloud-check"/></svg>Синхронизировано</span>
+          <span class="dd-sync dd-sync--pending" role="status"><svg class="dd-icon" aria-hidden="true"><use href="#i-refresh"/></svg>В очереди: 3</span>
+        </div>
+        <div class="mn-leg__row">
+          <span class="dd-sync dd-sync--offline" role="status"><svg class="dd-icon" aria-hidden="true"><use href="#i-cloud-off"/></svg>Офлайн · 12 чеков ждут отправки</span>
+          <span class="dd-sync dd-sync--conflict" role="status"><svg class="dd-icon" aria-hidden="true"><use href="#i-alert-triangle"/></svg>Конфликт: 2</span>
+        </div>
+      </div>
+      <div class="dd-card mn-leg">
+        <h3 class="heading-3">Документы и деньги</h3>
+        <div class="mn-leg__row"><span class="dd-pill dd-pill--neutral"><span class="dd-pill__dot"></span>Черновик</span><span class="dd-pill dd-pill--success"><span class="dd-pill__dot"></span>Проведён</span><span class="dd-pill dd-pill--info"><span class="dd-pill__dot"></span>В пути</span><span class="dd-pill dd-pill--warning"><span class="dd-pill__dot"></span>Просрочен</span><span class="dd-pill dd-pill--danger"><span class="dd-pill__dot"></span>Аннулирован</span></div>
+        <div class="mn-leg__row"><span class="numeric-strong dd-money--pos">+1 250 000 сум</span><span class="body-sm dd-text-secondary">доход, приход денег, сдача</span></div>
+        <div class="mn-leg__row"><span class="numeric-strong dd-money--neg">−480 000 сум</span><span class="body-sm dd-text-secondary">расход, долг, возврат покупателю</span></div>
+      </div>
+    </div>
+  </section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":2790}}'>
+class Component extends DCLogic {
+  renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

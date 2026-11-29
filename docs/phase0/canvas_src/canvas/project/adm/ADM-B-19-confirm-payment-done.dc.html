@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Оплата подтверждена</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds/dreamui/tokens.css">
+<link rel="stylesheet" href="../ds/dreamui/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+/* SH:BEGIN — Dream UI · shell additions v1 (_shell/SHELL.md §0). Tokens only. Copy this whole block into <helmet><style>. */
+/* sidebar: organization switcher, expandable groups, session row */
+.sh-org{width:100%;min-height:var(--touch-min);padding:var(--space-4) var(--space-8) var(--space-4) var(--space-6);border:1px solid var(--border-default);background:var(--surface);box-shadow:var(--shadow-xs)}
+.sh-org:hover{background:var(--surface);border-color:var(--border-strong)}
+.sh-org>span:nth-child(2){flex:1 1 auto;min-width:0}
+.sh-org .dd-switcher__org,.sh-org .dd-switcher__branch{overflow:hidden;text-overflow:ellipsis}
+.dd-nav-item[aria-expanded="true"]{color:var(--text-primary)}
+.sh-chev{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.sh-subnav{display:flex;flex-direction:column;gap:0;margin:var(--space-2) 0 var(--space-4) calc(var(--space-8) + var(--icon-md) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.sh-subnav .dd-nav-item{height:var(--control-sm);padding:0 var(--space-8) 0 var(--space-16);font-weight:400}
+.sh-subnav .dd-nav-item--active{font-weight:500}
+.sh-session{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) var(--space-4) 0 var(--space-8)}
+.dd-sidebar__footer>.dd-nav-item{height:var(--control-sm)}
+.sh-session__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.sh-session__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-session__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-touch .dd-nav-item,.sh-touch .sh-subnav .dd-nav-item{height:var(--touch-min)}
+/* topbar */
+.sh-vsep{flex:none;width:1px;height:var(--space-24);background:var(--border-default)}
+.sh-count{position:absolute;top:calc(var(--space-2) * -1);right:calc(var(--space-2) * -1);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+.dd-topbar .dd-breadcrumbs{margin:0;min-width:0;white-space:nowrap}
+.sh-crumb-current{color:var(--text-primary);font-weight:500}
+.dd-search-trigger>span:first-of-type{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-title{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* page */
+.sh-page{display:flex;flex-direction:column;gap:var(--space-24)}
+.sh-page-head{display:flex;flex-direction:column;gap:var(--space-16)}
+.sh-page-head .dd-page-header{margin:0}
+.sh-content-wide{padding:var(--space-32) var(--space-40)}
+/* POS frame */
+.sh-pos-bar{height:var(--control-pos-lg);padding:0 var(--space-12) 0 var(--space-16)}
+.sh-reg{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.sh-reg__icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--primary-subtle);color:var(--primary-text)}
+.sh-reg__title{display:block;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);white-space:nowrap}
+.sh-reg__meta{display:block;font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
+.sh-clock{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.sh-clock__time{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.sh-clock__date{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cashier{min-height:var(--touch-pos);height:var(--touch-pos);padding:0 var(--space-12) 0 var(--space-6)}
+.sh-catalog{padding:0;gap:0;overflow:hidden}
+.sh-catalog__tools{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-8)}
+.sh-catalog__scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--space-8) var(--space-16) var(--space-16)}
+.sh-hints{display:flex;align-items:center;gap:var(--space-6) var(--space-20);flex-wrap:wrap;padding:var(--space-8) var(--space-16);border-top:1px solid var(--border-default);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.sh-hints>span{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.sh-cart-meta{display:block;font-size:14px;line-height:20px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cart-customer{padding:var(--space-12) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.sh-cart-customer .dd-customer-chip{width:100%}
+.sh-cart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+/* phone */
+.sh-phone-bar{padding:0 var(--space-8) 0 var(--space-12);gap:var(--space-4)}
+.dd-bottomnav__item{position:relative}
+.sh-tabcount{position:absolute;top:var(--space-6);left:calc(50% + var(--space-4));box-shadow:0 0 0 2px var(--surface)}
+.sh-drawer-left{left:0;right:auto;width:calc(100% - var(--space-48));border-left:0;border-right:1px solid var(--border-default)}
+.sh-drawer-left>.dd-sidebar{width:100%;border-right:0;background:var(--surface-overlay)}
+/* SH:END */
+/* CB:BEGIN — Console II helpers (tokens only; type sizes come from type classes) */
+.cb-kpis{display:grid;gap:var(--space-16)}
+.cb-sub{font-weight:400;color:var(--text-tertiary)}
+.cb-muted{color:var(--text-tertiary)}
+.cb-sec{color:var(--text-secondary)}
+.cb-strong{font-weight:600;color:var(--text-primary)}
+.cb-code{color:var(--text-primary);white-space:nowrap}
+.cb-mono{font-family:var(--font-mono)}
+.cb-flow>*{flex:none}
+.cb-nowrap{white-space:nowrap}
+.cb-code-sm{color:var(--text-secondary)}
+.cb-org{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.cb-org .dd-avatar{border-radius:var(--radius-md);flex:none}
+.cb-org__name{display:block;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cb-ellip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cb-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-12);padding:var(--space-16) var(--space-20) var(--space-12)}
+.cb-section-label{color:var(--text-tertiary)}
+.cb-hr{height:1px;background:var(--border-subtle);border:0;margin:0}
+.cb-kv{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-12)}
+.cb-kv>span:first-child{color:var(--text-secondary)}
+.cb-kv>span:last-child{font-variant-numeric:tabular-nums;color:var(--text-primary);text-align:right}
+.cb-box{border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface-2);padding:var(--space-12) var(--space-16)}
+.cb-dot{display:inline-block;width:var(--space-8);height:var(--space-8);border-radius:var(--radius-full);flex:none}
+.cb-mark{display:block;border-radius:var(--radius-xs);background:var(--dd-series,var(--chart-1))}
+.cb-mark--open{background:repeating-linear-gradient(135deg,var(--dd-series,var(--chart-1)) 0 var(--space-2),transparent var(--space-2) var(--space-6));box-shadow:inset 0 0 0 1px var(--dd-series,var(--chart-1))}
+.cb-progress-series .dd-progress__bar{background:var(--dd-series,var(--chart-1))}
+span.dd-progress,span.dd-progress__bar{display:block}
+.cb-h1,.cb-heat td.cb-h1{background:var(--chart-seq-1);color:var(--text-primary)}
+.cb-h2,.cb-heat td.cb-h2{background:var(--chart-seq-2);color:var(--text-primary)}
+.cb-h3,.cb-heat td.cb-h3{background:var(--chart-seq-3);color:var(--text-primary)}
+.cb-h4,.cb-heat td.cb-h4{background:var(--chart-seq-4);color:var(--on-primary)}
+.cb-h5,.cb-heat td.cb-h5{background:var(--chart-seq-5);color:var(--on-primary)}
+[data-theme="dark"] .cb-heat td.cb-h3{color:var(--on-primary)}
+.cb-heat tbody tr:hover td.cb-cell{filter:none}
+.cb-heat td.cb-cell{text-align:center;font-variant-numeric:tabular-nums;font-weight:500;padding:0 var(--space-4);border-bottom:2px solid var(--surface);border-right:2px solid var(--surface)}
+.cb-msg{display:flex;gap:var(--space-12);align-items:flex-start}
+.cb-bubble{flex:1 1 auto;min-width:0;border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface);padding:var(--space-12) var(--space-16)}
+.cb-bubble--staff{background:var(--primary-subtle);border-color:var(--primary-border)}
+.cb-bubble--note{background:var(--warning-subtle);border-color:var(--warning-border)}
+.cb-msg__head{display:flex;align-items:baseline;gap:var(--space-8);margin-bottom:var(--space-4)}
+.cb-msg__head b{font-weight:600;color:var(--text-primary)}
+.cb-msg__body{color:var(--text-primary)}
+.cb-diff-old{color:var(--money-negative);text-decoration:line-through}
+.cb-diff-new{color:var(--money-positive);font-weight:600}
+.cb-changed{box-shadow:inset 3px 0 0 var(--primary)}
+.cb-savebar{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-24) var(--space-12) var(--space-40);border-top:1px solid var(--border-default);background:var(--surface);box-shadow:var(--shadow-md)}
+.cb-anchor{display:flex;flex-direction:column;gap:var(--space-2)}
+.cb-anchor a{display:flex;align-items:center;justify-content:space-between;height:var(--control-sm);padding:0 var(--space-12);border-radius:var(--radius-sm);color:var(--text-secondary);text-decoration:none}
+.cb-anchor a.cb-anchor--on{background:var(--primary-subtle);color:var(--primary-text);font-weight:500}
+.cb-choice{display:flex;gap:var(--space-12);align-items:flex-start;padding:var(--space-12) var(--space-16);border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface)}
+.cb-choice--on{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary);background:var(--primary-subtle)}
+.cb-choice--off{opacity:var(--opacity-disabled)}
+.cb-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-8)}
+/* OTP: one real input drawn over six cells */
+.cb-otp{position:relative;display:block;width:calc(6 * var(--control-lg) + 5 * var(--space-8));height:var(--control-lg);border-radius:var(--radius-md)}
+.cb-otp:focus-within{outline:2px solid var(--focus-ring);outline-offset:2px}
+.cb-otp__cells{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,var(--control-lg));gap:var(--space-8);pointer-events:none}
+.cb-otp__cells>span{border:1px solid var(--border-strong);border-radius:var(--radius-md);background:var(--surface)}
+.cb-otp__cells>span.cb-otp__next{border-color:var(--focus-ring);box-shadow:0 0 0 1px var(--focus-ring)}
+.cb-otp__input{position:relative;display:block;width:calc(100% + var(--control-lg));height:100%;margin:0;padding:0 0 0 calc((var(--control-lg) - 1ch) / 2);border:0;background:transparent;font-family:var(--font-mono);letter-spacing:calc(var(--control-lg) + var(--space-8) - 1ch);color:var(--text-primary);caret-color:var(--focus-ring);outline:none}
+/* CB:END */
+</style>
+</helmet>
+<div class="dd-screen" data-theme="{{theme}}">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol>
+<symbol id="i-alert-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+<symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+<symbol id="i-arrow-up-down" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></symbol>
+<symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+<symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+<symbol id="i-building" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-columns" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/></symbol>
+<symbol id="i-dashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+<symbol id="i-file-text" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+<symbol id="i-help-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+<symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22"/><path d="M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+<symbol id="i-landmark" viewBox="0 0 24 24"><path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M12 2 20 7H4z"/></symbol>
+<symbol id="i-life-buoy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/><circle cx="12" cy="12" r="4"/></symbol>
+<symbol id="i-log-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+<symbol id="i-more-horizontal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+<symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5"/></symbol>
+<symbol id="i-trending-down" viewBox="0 0 24 24"><path d="M22 17 13.5 8.5 8.5 13.5 2 7"/><path d="M16 17h6v-6"/></symbol>
+<symbol id="i-trending-up" viewBox="0 0 24 24"><path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+</svg>
+<div class="dd-app">
+
+  <nav class="dd-sidebar" data-theme="dark" aria-label="Меню DREAM DEV Console">
+    <div class="dd-sidebar__brand">
+      <span class="dd-stack"><span class="dd-wordmark">DREAM DEV</span><span class="dd-wordmark__by">Console</span></span>
+      <span class="dd-grow"></span>
+      <span class="dd-pill dd-pill--danger" title="Рабочее окружение: изменения затрагивают арендаторов"><span class="dd-pill__dot"></span>PROD</span>
+    </div>
+
+    <div class="dd-sidebar__section">
+      <a class="dd-nav-item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-dashboard"/></svg><span class="dd-nav-item__label">Обзор</span></a>
+    </div>
+    <div class="dd-sidebar__label">Арендаторы</div>
+    <div class="dd-sidebar__section">
+      <a class="dd-nav-item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-building"/></svg><span class="dd-nav-item__label">Организации</span></a>
+      <a class="dd-nav-item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-repeat"/></svg><span class="dd-nav-item__label">Подписки</span></a>
+    </div>
+    <div class="dd-sidebar__label">Продукт</div>
+    <div class="dd-sidebar__section">
+      <a class="dd-nav-item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-tag"/></svg><span class="dd-nav-item__label">Тарифы</span></a>
+    </div>
+    <div class="dd-sidebar__label">Деньги</div>
+    <div class="dd-sidebar__section">
+      <a class="dd-nav-item dd-nav-item--active" href="#" aria-current="page"><svg class="dd-icon" aria-hidden="true"><use href="#i-file-text"/></svg><span class="dd-nav-item__label">Платежи и счета</span><span class="dd-nav-item__count" aria-label="6 оплат ждут подтверждения">6</span></a>
+      <a class="dd-nav-item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-trending-up"/></svg><span class="dd-nav-item__label">Доходы</span></a>
+      <a class="dd-nav-item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-trending-down"/></svg><span class="dd-nav-item__label">Отток</span></a>
+    </div>
+    <div class="dd-sidebar__label">Клиенты</div>
+    <div class="dd-sidebar__section">
+      <a class="dd-nav-item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-life-buoy"/></svg><span class="dd-nav-item__label">Поддержка</span><span class="dd-nav-item__count" aria-label="1 открытое обращение по оплате">1</span></a>
+    </div>
+
+    <div class="dd-sidebar__footer">
+      <div class="sh-session">
+        <span class="dd-avatar">МУ</span>
+        <span class="sh-session__text"><span class="sh-session__name">Мадина Усмонова</span><span class="sh-session__meta">Менеджер биллинга</span></span>
+        <button class="dd-icon-btn dd-icon-btn--sm" type="button" aria-label="Выйти из Console"><svg class="dd-icon"><use href="#i-log-out"/></svg></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="dd-main">
+    <header class="dd-topbar">
+      <nav class="dd-breadcrumbs" aria-label="Вы здесь">
+        <a href="#">Деньги</a><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="sh-crumb-current" aria-current="page">Платежи и счета</span>
+      </nav>
+      <span class="dd-topbar__spacer"></span>
+      <button class="dd-search-trigger" type="button" aria-label="Поиск по платформе, Ctrl+K"><svg class="dd-icon dd-icon--sm" aria-hidden="true"><use href="#i-search"/></svg><span>Организация, ИНН или счёт</span><span class="dd-kbd">Ctrl</span><span class="dd-kbd">K</span></button>
+      <span class="dd-sync dd-sync--synced" role="status"><svg class="dd-icon" aria-hidden="true"><use href="#i-activity"/></svg>Сервисы работают</span>
+      <span class="sh-vsep" aria-hidden="true"></span>
+      <button class="dd-icon-btn" type="button" aria-label="Уведомления: 4 непрочитанных"><svg class="dd-icon" aria-hidden="true"><use href="#i-bell"/></svg><span class="dd-badge dd-badge--count dd-badge--primary-solid sh-count">4</span></button>
+      <button class="dd-icon-btn" type="button" aria-label="Справка Console"><svg class="dd-icon" aria-hidden="true"><use href="#i-help-circle"/></svg></button>
+      <button class="dd-switcher" type="button" aria-haspopup="menu" aria-label="Профиль: Мадина Усмонова" style="padding: 0 var(--space-4);"><span class="dd-avatar">МУ</span></button>
+    </header>
+
+    <main class="dd-content sh-content-wide sh-page cb-flow">
+      <div class="sh-page-head">
+        <div class="dd-page-header">
+          <div>
+            <h1 class="dd-page-header__title">Платежи и счета</h1>
+            <p class="dd-page-header__subtitle">Ноябрь 2026 · 1 214 счетов · итоги — пример, в сумах по курсу на 1 нояб. 2026 · суммы счетов — [ЦЕНА]</p>
+          </div>
+          <div class="dd-page-header__actions">
+            <button class="dd-btn dd-btn--secondary" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-download"/></svg>Экспорт для бухгалтерии</button>
+            <button class="dd-btn dd-btn--secondary dd-btn--icon" type="button" aria-label="Ещё действия" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button>
+            <button class="dd-btn dd-btn--primary" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-plus"/></svg>Выставить счёт<span class="dd-btn__hint">Ctrl N</span></button>
+          </div>
+        </div>
+<div class="dd-tabs" role="tablist" aria-label="Разделы биллинга">
+  <button class="dd-tab dd-tab--active" role="tab" aria-selected="true" type="button">Счета<span class="dd-tab__count">1 214</span></button>
+  <button class="dd-tab" role="tab" aria-selected="false" type="button">Поступления<span class="dd-tab__count">1 096</span></button>
+  <button class="dd-tab" role="tab" aria-selected="false" type="button">Кредит‑ноты<span class="dd-tab__count">18</span></button>
+  <button class="dd-tab" role="tab" aria-selected="false" type="button">Кредиты организаций<span class="dd-tab__count">41</span></button>
+</div>
+      </div>
+      <div class="cb-kpis" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+        <div class="dd-stat"><div class="dd-stat__label">Оплата на проверке<svg class="dd-icon" aria-hidden="true"><use href="#i-hourglass"/></svg></div><div class="dd-stat__value">6<small>оплат</small></div><div class="dd-stat__foot"><span class="dd-stat__hint">старейшая ждёт 3 дн. · Optima Pharm</span></div></div>
+        <div class="dd-stat"><div class="dd-stat__label">Ожидают оплаты<svg class="dd-icon" aria-hidden="true"><use href="#i-clock"/></svg></div><div class="dd-stat__value">23 480 000<small>сум</small></div><div class="dd-stat__foot"><span class="dd-stat__hint">64 счёта · срок до 10 дек. 2026</span></div></div>
+        <div class="dd-stat"><div class="dd-stat__label">Просрочено<svg class="dd-icon" aria-hidden="true"><use href="#i-alert-circle"/></svg></div><div class="dd-stat__value">21 360 000<small>сум</small></div><div class="dd-stat__foot"><span class="dd-delta dd-delta--down"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>+4 за неделю</span><span class="dd-stat__hint">56 счетов</span></div></div>
+        <div class="dd-stat"><div class="dd-stat__label">Получено в ноябре<svg class="dd-icon" aria-hidden="true"><use href="#i-landmark"/></svg></div><div class="dd-stat__value">401 250 000<small>сум</small></div><div class="dd-stat__foot"><span class="dd-delta dd-delta--up"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>+4,1 %</span><span class="dd-stat__hint">к октябрю 2026</span></div></div>
+      </div>
+      <section class="dd-card" aria-label="Оплата на проверке">
+        <div class="cb-card-head">
+          <div>
+            <div class="dd-row dd-gap-8"><h2 class="dd-card__title">Оплата на проверке</h2><span class="dd-badge dd-badge--count dd-badge--primary-solid">6</span></div>
+            <p class="dd-card__subtitle">Сверьте с выпиской — после подтверждения подписка и лицензия обновятся сразу</p>
+          </div>
+          <div class="dd-row dd-gap-8"><button class="dd-btn dd-btn--secondary dd-btn--sm" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-upload"/></svg>Загрузить выписку</button><button class="dd-btn dd-btn--ghost dd-btn--sm" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-plus"/></svg>Платёж без уведомления</button></div>
+        </div>
+        <div class="dd-table-wrap" style="border-left: 0; border-right: 0; border-radius: 0;">
+          <table class="dd-table">
+            <thead>
+              <tr>
+                <th>Организация</th>
+                <th>Счёт</th>
+                <th class="dd-table__num">К оплате</th>
+                <th>Сообщено владельцем</th>
+                <th>Ждёт</th>
+                <th class="dd-table__actions"><span class="dd-sr-only">Действия</span></th>
+              </tr>
+            </thead>
+            <tbody>
+            <tr>
+              <td><span class="cb-org"><span class="dd-avatar dd-avatar--neutral">ML</span><span class="dd-stack" style="min-width: 0;"><span class="cb-org__name">Mobi Lux</span><span class="dd-table__sub" style="margin-top: 0;">Узбекистан · Старт → Бизнес</span></span></span></td>
+              <td><span class="mono cb-code">DD-UZ-2026-004823</span><span class="dd-table__sub">Доплата при повышении</span></td>
+              <td class="dd-table__num"><span class="numeric-strong">[ЦЕНА]</span> <span class="cb-muted">сум</span></td>
+              <td><span class="dd-stack" style="align-items: flex-start;"><span class="dd-num"><span class="numeric-strong">[СУММА]</span> <span class="cb-muted">сум</span></span><span class="dd-table__sub">ПП № 77 · 27 нояб. 2026</span><span class="dd-badge dd-badge--warning" style="margin-top: var(--space-4);"><svg class="dd-icon" aria-hidden="true"><use href="#i-alert-triangle"/></svg>Недоплата [СУММА] · 6,8 %</span></span></td>
+              <td><span class="dd-num cb-sec">сегодня</span></td>
+              <td class="dd-table__actions"><span class="dd-row dd-gap-8" style="justify-content: flex-end;"><button class="dd-btn dd-btn--ghost dd-btn--sm" type="button">Отклонить</button><button class="dd-btn dd-btn--secondary dd-btn--sm" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>Подтвердить</button></span></td>
+            </tr>
+            <tr>
+              <td><span class="cb-org"><span class="dd-avatar dd-avatar--neutral">OP</span><span class="dd-stack" style="min-width: 0;"><span class="cb-org__name">Optima Pharm</span><span class="dd-table__sub" style="margin-top: 0;">Узбекистан · Корпоративный · 9 филиалов</span></span></span></td>
+              <td><span class="mono cb-code">DD-UZ-2026-004771</span><span class="dd-table__sub">Продление · год</span></td>
+              <td class="dd-table__num"><span class="numeric-strong">[ЦЕНА]</span> <span class="cb-muted">сум</span></td>
+              <td><span class="dd-stack" style="align-items: flex-start;"><span class="dd-num"><span class="numeric-strong">[СУММА]</span> <span class="cb-muted">сум</span></span><span class="dd-table__sub">ПП № 1093 · 24 нояб. 2026</span><span class="dd-badge dd-badge--info" style="margin-top: var(--space-4);"><svg class="dd-icon" aria-hidden="true"><use href="#i-info"/></svg>Плательщик: ООО «Optima Med Group»</span></span></td>
+              <td><span class="dd-badge dd-badge--warning"><svg class="dd-icon" aria-hidden="true"><use href="#i-clock"/></svg>3 дн.</span></td>
+              <td class="dd-table__actions"><span class="dd-row dd-gap-8" style="justify-content: flex-end;"><button class="dd-btn dd-btn--ghost dd-btn--sm" type="button">Отклонить</button><button class="dd-btn dd-btn--secondary dd-btn--sm" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>Подтвердить</button></span></td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="dd-card__footer" style="justify-content: space-between;">
+          <span class="body-sm cb-muted">Пока оплата на проверке, напоминания о долге приостановлены на 3 рабочих дня</span>
+          <a class="dd-link" href="#">Показать ещё 4</a>
+        </div>
+      </section>
+      <section class="dd-card" style="overflow: hidden;" aria-label="Реестр счетов">
+        <div class="dd-filterbar">
+          <label class="dd-input-group dd-input-group--sm dd-filterbar__search"><span class="dd-input-group__affix"><svg class="dd-icon" aria-hidden="true"><use href="#i-search"/></svg></span><input type="search" placeholder="№ счёта, организация, ИНН" aria-label="Поиск счетов"></label>
+          <span class="dd-chip dd-chip--active">Ноябрь 2026<button type="button" class="dd-chip__remove" aria-label="Убрать фильтр «Ноябрь 2026»"><svg class="dd-icon"><use href="#i-x"/></svg></button></span>
+          <button class="dd-chip" type="button" aria-haspopup="listbox">Статус<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+          <button class="dd-chip" type="button" aria-haspopup="listbox">Страна<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+          <button class="dd-chip" type="button" aria-haspopup="listbox">Валюта<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+          <button class="dd-chip" type="button" aria-haspopup="listbox">Причина<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+          <span class="dd-grow"></span>
+          <span class="dd-filterbar__summary">Найдено 1 214 счетов</span>
+          <button class="dd-btn dd-btn--secondary dd-btn--sm" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-columns"/></svg>Колонки</button>
+        </div>
+        <div class="dd-table-wrap" style="border: 0; border-radius: 0;">
+          <table class="dd-table">
+            <thead>
+              <tr>
+                <th class="dd-table__sort" aria-sort="descending"><button type="button">№ счёта<svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-up-down"/></svg></button></th>
+                <th>Организация</th>
+                <th>Период</th>
+                <th class="dd-table__num">Сумма</th>
+                <th>Статус и срок</th>
+                <th>Способ</th>
+                <th>Оплачен</th>
+                <th class="dd-table__actions"><span class="dd-sr-only">Действия</span></th>
+              </tr>
+            </thead>
+            <tbody>
+            <tr>
+              <td><span class="mono cb-code">DD-UZ-2026-004823</span><span class="dd-table__sub">Доплата при повышении</span></td>
+              <td><span class="cb-org"><span class="dd-avatar dd-avatar--neutral">ML</span><span class="dd-stack" style="min-width: 0;"><span class="cb-org__name">Mobi Lux</span><span class="dd-table__sub" style="margin-top: 0;">UZ · Бизнес</span></span></span></td>
+              <td class="dd-num cb-nowrap">27 нояб. — 9 дек.</td>
+              <td class="dd-table__num"><span class="numeric-strong">[ЦЕНА]</span> <span class="cb-muted">сум</span></td>
+              <td><span class="dd-stack" style="align-items: flex-start;"><span class="dd-pill dd-pill--primary"><svg class="dd-icon" aria-hidden="true"><use href="#i-hourglass"/></svg>Оплата на проверке</span><span class="dd-table__sub cb-nowrap">срок 2 дек.</span></span></td>
+              <td class="cb-nowrap">Перевод</td>
+              <td class="cb-nowrap"><span class="cb-muted">—</span></td>
+              <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия со счётом DD-UZ-2026-004823" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button></td>
+            </tr>
+            <tr>
+              <td><span class="mono cb-code">DD-UZ-2026-004812</span><span class="dd-table__sub">Продление · месяц</span></td>
+              <td><span class="cb-org"><span class="dd-avatar dd-avatar--neutral">BS</span><span class="dd-stack" style="min-width: 0;"><span class="cb-org__name">Baraka Savdo</span><span class="dd-table__sub" style="margin-top: 0;">UZ · Бизнес</span></span></span></td>
+              <td class="dd-num cb-nowrap">1 дек. — 1 янв.</td>
+              <td class="dd-table__num"><span class="numeric-strong">[ЦЕНА]</span> <span class="cb-muted">сум</span></td>
+              <td><span class="dd-stack" style="align-items: flex-start;"><span class="dd-pill dd-pill--success"><span class="dd-pill__dot"></span>Оплачен</span><span class="dd-table__sub cb-nowrap">срок 1 дек.</span></span></td>
+              <td class="cb-nowrap">Перевод</td>
+              <td class="cb-nowrap"><span class="dd-num">27 нояб.</span></td>
+              <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия со счётом DD-UZ-2026-004812" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button></td>
+            </tr>
+            <tr>
+              <td><span class="mono cb-code">DD-UZ-2026-004806</span><span class="dd-table__sub">Продление · месяц</span></td>
+              <td><span class="cb-org"><span class="dd-avatar dd-avatar--neutral">OM</span><span class="dd-stack" style="min-width: 0;"><span class="cb-org__name">Oila Market</span><span class="dd-table__sub" style="margin-top: 0;">UZ · Старт · 2 кассы</span></span></span></td>
+              <td class="dd-num cb-nowrap">6 дек. — 6 янв.</td>
+              <td class="dd-table__num"><span class="numeric-strong">[ЦЕНА]</span> <span class="cb-muted">сум</span></td>
+              <td><span class="dd-stack" style="align-items: flex-start;"><span class="dd-pill dd-pill--info"><svg class="dd-icon" aria-hidden="true"><use href="#i-clock"/></svg>Ожидает оплаты</span><span class="dd-table__sub cb-nowrap">срок 6 дек.</span></span></td>
+              <td class="cb-nowrap"><span class="cb-muted">—</span></td>
+              <td class="cb-nowrap"><span class="cb-muted">—</span></td>
+              <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия со счётом DD-UZ-2026-004806" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button></td>
+            </tr>
+            <tr class="dd-row--muted">
+              <td><span class="mono cb-code">DD-UZ-2026-004790</span><span class="dd-table__sub">Продление · месяц</span></td>
+              <td><span class="cb-org"><span class="dd-avatar dd-avatar--neutral">TB</span><span class="dd-stack" style="min-width: 0;"><span class="cb-org__name">Tech Bazar</span><span class="dd-table__sub" style="margin-top: 0;">UZ · Старт</span></span></span></td>
+              <td class="dd-num cb-nowrap">22 нояб. — 22 дек.</td>
+              <td class="dd-table__num"><span class="numeric-strong">[ЦЕНА]</span> <span class="cb-muted">сум</span></td>
+              <td><span class="dd-stack" style="align-items: flex-start;"><span class="dd-pill dd-pill--neutral"><svg class="dd-icon" aria-hidden="true"><use href="#i-ban"/></svg>Аннулирован</span><span class="dd-table__sub cb-nowrap">причина: дубль счёта</span></span></td>
+              <td class="cb-nowrap"><span class="cb-muted">—</span></td>
+              <td class="cb-nowrap"><span class="cb-muted">—</span></td>
+              <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия со счётом DD-UZ-2026-004790" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button></td>
+            </tr>
+            <tr>
+              <td><span class="mono cb-code">DD-UZ-2026-004655</span><span class="dd-table__sub">Доплата · касса E</span></td>
+              <td><span class="cb-org"><span class="dd-avatar dd-avatar--neutral">BS</span><span class="dd-stack" style="min-width: 0;"><span class="cb-org__name">Baraka Savdo</span><span class="dd-table__sub" style="margin-top: 0;">UZ · Бизнес</span></span></span></td>
+              <td class="dd-num cb-nowrap">20 нояб. — 1 дек.</td>
+              <td class="dd-table__num"><span class="numeric-strong">[ЦЕНА]</span> <span class="cb-muted">сум</span></td>
+              <td><span class="dd-stack" style="align-items: flex-start;"><span class="dd-pill dd-pill--success"><span class="dd-pill__dot"></span>Оплачен</span><span class="dd-table__sub cb-nowrap">срок 25 нояб.</span></span></td>
+              <td class="cb-nowrap">Перевод</td>
+              <td class="cb-nowrap"><span class="dd-num">21 нояб.</span></td>
+              <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия со счётом DD-UZ-2026-004655" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button></td>
+            </tr>
+            <tr>
+              <td><span class="mono cb-code">DD-UZ-2026-004602</span><span class="dd-table__sub">Продление · месяц</span></td>
+              <td><span class="cb-org"><span class="dd-avatar dd-avatar--neutral">AB</span><span class="dd-stack" style="min-width: 0;"><span class="cb-org__name">Almaty Beauty Store</span><span class="dd-table__sub" style="margin-top: 0;">KZ · Бизнес</span></span></span></td>
+              <td class="dd-num cb-nowrap">22 нояб. — 22 дек.</td>
+              <td class="dd-table__num"><span class="numeric-strong">[ЦЕНА]</span> <span class="cb-muted">KZT</span></td>
+              <td><span class="dd-stack" style="align-items: flex-start;"><span class="dd-pill dd-pill--warning"><svg class="dd-icon" aria-hidden="true"><use href="#i-alert-circle"/></svg>Просрочен · 5 дн.</span><span class="dd-table__sub cb-nowrap">срок 22 нояб.</span></span></td>
+              <td class="cb-nowrap"><span class="cb-muted">—</span></td>
+              <td class="cb-nowrap"><span class="cb-muted">—</span></td>
+              <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия со счётом DD-UZ-2026-004602" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button></td>
+            </tr>
+            <tr>
+              <td><span class="mono cb-code">DD-UZ-2026-004538</span><span class="dd-table__sub">Продление · месяц</span></td>
+              <td><span class="cb-org"><span class="dd-avatar dd-avatar--neutral">BO</span><span class="dd-stack" style="min-width: 0;"><span class="cb-org__name">Bishkek Optika</span><span class="dd-table__sub" style="margin-top: 0;">KG · Старт</span></span></span></td>
+              <td class="dd-num cb-nowrap">18 нояб. — 18 дек.</td>
+              <td class="dd-table__num"><span class="numeric-strong">[ЦЕНА]</span> <span class="cb-muted">KGS</span></td>
+              <td><span class="dd-stack" style="align-items: flex-start;"><span class="dd-pill dd-pill--warning"><svg class="dd-icon" aria-hidden="true"><use href="#i-alert-circle"/></svg>Просрочен · 9 дн.</span><span class="dd-table__sub cb-nowrap">срок 18 нояб.</span></span></td>
+              <td class="cb-nowrap">Перевод · частично</td>
+              <td class="cb-nowrap"><span class="cb-muted">—</span></td>
+              <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия со счётом DD-UZ-2026-004538" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button></td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="dd-pagination">
+          <span class="dd-num">1–7 из 1 214</span>
+          <div class="dd-row dd-gap-4">
+            <button class="dd-btn dd-btn--secondary dd-btn--sm" type="button" disabled><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Назад</button>
+            <button class="dd-btn dd-btn--secondary dd-btn--sm" type="button">Вперёд<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+  </div>
+</div>
+<div class="dd-scrim">
+  <div class="dd-dialog" role="dialog" aria-modal="true" aria-labelledby="ok-t">
+    <div class="dd-dialog__header" style="padding-top: var(--space-24);">
+      <span class="dd-dialog__icon" style="background: var(--success-subtle); color: var(--success-text);"><svg class="dd-icon" aria-hidden="true"><use href="#i-check-circle"/></svg></span>
+      <div class="dd-grow">
+        <h2 class="dd-dialog__title" id="ok-t">Оплата подтверждена</h2>
+        <p class="body-sm cb-muted" style="margin-top: var(--space-2);">Baraka Savdo · <span class="cb-mono">DD-UZ-2026-004812</span> · [СУММА] сум</p>
+      </div>
+      <button class="dd-icon-btn" type="button" aria-label="Закрыть"><svg class="dd-icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dd-dialog__body dd-stack dd-gap-16" style="color: var(--text-primary);">
+      <ol class="dd-timeline">
+        <li class="dd-timeline__item"><span class="dd-timeline__dot dd-timeline__dot--success"></span><span class="dd-timeline__title">Счёт оплачен</span><span class="dd-timeline__time">27 нояб. 2026, 14:32 · ПП № 418 от 26 нояб., Капиталбанк</span></li>
+        <li class="dd-timeline__item"><span class="dd-timeline__dot dd-timeline__dot--success"></span><span class="dd-timeline__title">Подписка «Бизнес» продлена до 1 янв. 2027</span><span class="dd-timeline__time">статус «Активна» · пауза напоминаний снята · следующий счёт 22 дек.</span></li>
+        <li class="dd-timeline__item"><span class="dd-timeline__dot dd-timeline__dot--info"></span><span class="dd-timeline__title">Лицензия: ревизия 15 → 16</span><span class="dd-timeline__time">8 устройств получат её при следующей синхронизации</span></li>
+        <li class="dd-timeline__item"><span class="dd-timeline__dot"></span><span class="dd-timeline__title">Владелец уведомлён</span><span class="dd-timeline__time">Азиз Каримов · в приложении и в Telegram</span></li>
+      </ol>
+      <div class="dd-row dd-gap-8 body-sm cb-muted"><svg class="dd-icon dd-icon--sm" aria-hidden="true"><use href="#i-history"/></svg>Запись в журнале платформы: payment.confirm · Мадина Усмонова</div>
+    </div>
+    <div class="dd-dialog__footer">
+      <button class="dd-btn dd-btn--ghost" type="button">Открыть счёт</button>
+      <span class="dd-grow"></span>
+      <button class="dd-btn dd-btn--secondary" type="button">Готово</button>
+      <button class="dd-btn dd-btn--primary" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>Следующая оплата · 6</button>
+    </div>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

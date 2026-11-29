@@ -1,0 +1,27 @@
+{
+ "artboards": [
+  {
+   "path": "sys/SYS-34-pos-license-restricted.dc.html",
+   "title": "Касса — лицензия не подтверждена 25 дн., ограниченный режим",
+   "screenIds": [
+    "SCR-SYS-34",
+    "SCR-SYS-23"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "sys/SYS-37-approval-approved.dc.html",
+   "title": "Документ одобрен — можно проводить",
+   "screenIds": [
+    "SCR-SYS-37"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 960,
+   "interactive": false
+  }
+ ]
+}

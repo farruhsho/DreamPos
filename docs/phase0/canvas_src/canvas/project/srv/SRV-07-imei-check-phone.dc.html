@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Проверка гарантии — телефон</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds/dreamui/tokens.css">
+<link rel="stylesheet" href="../ds/dreamui/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+/* SH:BEGIN — Dream UI · shell additions v1 (_shell/SHELL.md §0). Tokens only. Copy this whole block into <helmet><style>. */
+/* sidebar: organization switcher, expandable groups, session row */
+.sh-org{width:100%;min-height:var(--touch-min);padding:var(--space-4) var(--space-8) var(--space-4) var(--space-6);border:1px solid var(--border-default);background:var(--surface);box-shadow:var(--shadow-xs)}
+.sh-org:hover{background:var(--surface);border-color:var(--border-strong)}
+.sh-org>span:nth-child(2){flex:1 1 auto;min-width:0}
+.sh-org .dd-switcher__org,.sh-org .dd-switcher__branch{overflow:hidden;text-overflow:ellipsis}
+.dd-nav-item[aria-expanded="true"]{color:var(--text-primary)}
+.sh-chev{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.sh-subnav{display:flex;flex-direction:column;gap:0;margin:var(--space-2) 0 var(--space-4) calc(var(--space-8) + var(--icon-md) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.sh-subnav .dd-nav-item{height:var(--control-sm);padding:0 var(--space-8) 0 var(--space-16);font-weight:400}
+.sh-subnav .dd-nav-item--active{font-weight:500}
+.sh-session{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) var(--space-4) 0 var(--space-8)}
+.dd-sidebar__footer>.dd-nav-item{height:var(--control-sm)}
+.sh-session__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.sh-session__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-session__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-touch .dd-nav-item,.sh-touch .sh-subnav .dd-nav-item{height:var(--touch-min)}
+/* topbar */
+.sh-vsep{flex:none;width:1px;height:var(--space-24);background:var(--border-default)}
+.sh-count{position:absolute;top:calc(var(--space-2) * -1);right:calc(var(--space-2) * -1);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+.dd-topbar .dd-breadcrumbs{margin:0;min-width:0;white-space:nowrap}
+.sh-crumb-current{color:var(--text-primary);font-weight:500}
+.dd-search-trigger>span:first-of-type{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-title{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* page */
+.sh-page{display:flex;flex-direction:column;gap:var(--space-24)}
+.sh-page-head{display:flex;flex-direction:column;gap:var(--space-16)}
+.sh-page-head .dd-page-header{margin:0}
+.sh-content-wide{padding:var(--space-32) var(--space-40)}
+/* POS frame */
+.sh-pos-bar{height:var(--control-pos-lg);padding:0 var(--space-12) 0 var(--space-16)}
+.sh-reg{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.sh-reg__icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--primary-subtle);color:var(--primary-text)}
+.sh-reg__title{display:block;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);white-space:nowrap}
+.sh-reg__meta{display:block;font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
+.sh-clock{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.sh-clock__time{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.sh-clock__date{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cashier{min-height:var(--touch-pos);height:var(--touch-pos);padding:0 var(--space-12) 0 var(--space-6)}
+.sh-catalog{padding:0;gap:0;overflow:hidden}
+.sh-catalog__tools{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-8)}
+.sh-catalog__scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--space-8) var(--space-16) var(--space-16)}
+.sh-hints{display:flex;align-items:center;gap:var(--space-6) var(--space-20);flex-wrap:wrap;padding:var(--space-8) var(--space-16);border-top:1px solid var(--border-default);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.sh-hints>span{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.sh-cart-meta{display:block;font-size:14px;line-height:20px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cart-customer{padding:var(--space-12) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.sh-cart-customer .dd-customer-chip{width:100%}
+.sh-cart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+/* phone */
+.sh-phone-bar{padding:0 var(--space-8) 0 var(--space-12);gap:var(--space-4)}
+.dd-bottomnav__item{position:relative}
+.sh-tabcount{position:absolute;top:var(--space-6);left:calc(50% + var(--space-4));box-shadow:0 0 0 2px var(--surface)}
+.sh-drawer-left{left:0;right:auto;width:calc(100% - var(--space-48));border-left:0;border-right:1px solid var(--border-default)}
+.sh-drawer-left>.dd-sidebar{width:100%;border-right:0;background:var(--surface-overlay)}
+/* SH:END */
+/* SRV:BEGIN — группа «Сервис и данные» (srv/). Только токены. */
+/* frame: the top bar never shrinks; crumbs clip instead of running into search */
+.dd-main>.dd-topbar{flex:none}
+.dd-topbar .dd-breadcrumbs{flex:none}
+.dd-topbar .dd-search-trigger{min-width:calc(var(--space-64) * 3)}
+/* settings: inner section list (SCR-SET-01) + section body */
+.srv-set{display:grid;grid-template-columns:calc(var(--sidebar-width) - var(--space-8)) minmax(0,1fr);flex:1 1 auto;min-height:0}
+.srv-setnav{display:flex;flex-direction:column;gap:var(--space-2);min-height:0;overflow:auto;padding:var(--space-20) var(--space-12) var(--space-16);border-right:1px solid var(--border-default);background:var(--surface)}
+.srv-setnav .dd-nav-item{height:var(--control-sm)}
+.srv-setnav .dd-sidebar__label{padding-top:var(--space-12)}
+.srv-setnav .sh-subnav{margin-bottom:var(--space-2)}
+.srv-setmain{min-height:0;overflow:auto}
+.srv-setmain>.dd-content{max-width:none;padding:var(--space-32)}
+/* record header: title row with status, facts line */
+.srv-facts{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-4) var(--space-12);font-size:13px;line-height:18px;color:var(--text-tertiary)}
+.srv-facts>span{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.srv-facts .dd-icon{width:var(--icon-sm);height:var(--icon-sm)}
+/* two-column record layout */
+.srv-split{display:grid;grid-template-columns:minmax(0,1fr) calc(var(--drawer-width) - var(--space-64) - var(--space-48));gap:var(--space-24);align-items:start}
+.srv-split--wide{grid-template-columns:minmax(0,1fr) var(--drawer-width)}
+/* device / product block */
+.srv-thing{display:flex;align-items:flex-start;gap:var(--space-12)}
+.srv-thing__icon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--avatar-lg);height:var(--avatar-lg);border-radius:var(--radius-md);background:var(--surface-3);color:var(--text-secondary)}
+.srv-thing__icon--primary{background:var(--primary-subtle);color:var(--primary-text)}
+.srv-thing__icon--success{background:var(--success-subtle);color:var(--success-text)}
+.srv-thing__icon--warning{background:var(--warning-subtle);color:var(--warning-text)}
+.srv-thing__icon--danger{background:var(--danger-subtle);color:var(--danger-text)}
+.srv-thing__icon--info{background:var(--info-subtle);color:var(--info-text)}
+.srv-title{font-size:14px;line-height:20px;font-weight:500;color:var(--text-primary)}
+.srv-meta{font-size:13px;line-height:18px;color:var(--text-tertiary)}
+.srv-code{font-family:var(--font-mono);font-size:13px;line-height:20px;color:var(--text-primary);white-space:nowrap}
+/* subtle inset panel (summary, diagnostics, preview) */
+.srv-inset{padding:var(--space-12) var(--space-16);border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:var(--surface-2)}
+.srv-inset--dashed{border-style:dashed;border-color:var(--border-default)}
+/* checklist chips (completeness / condition) */
+.srv-checks{display:flex;flex-wrap:wrap;gap:var(--space-8)}
+/* amount rows (estimate, payment summary) */
+.srv-sum{display:flex;flex-direction:column;gap:var(--space-8)}
+.srv-sum__row{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-16);font-size:14px;line-height:20px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.srv-sum__row>span:last-child{color:var(--text-primary);white-space:nowrap}
+.srv-sum__row--total{padding-top:var(--space-8);border-top:1px solid var(--border-subtle);font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary)}
+/* kanban board (repair) */
+.srv-board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(calc(var(--space-64) * 3 + var(--space-40)),1fr);gap:var(--space-12);min-height:0;overflow:auto;align-items:start}
+.srv-col{display:flex;flex-direction:column;gap:var(--space-8);min-width:0;padding:var(--space-8);border-radius:var(--radius-lg);background:var(--surface-2);border:1px solid var(--border-subtle)}
+.srv-col__head{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) var(--space-4) var(--space-2);font-size:13px;line-height:18px;font-weight:600;color:var(--text-primary)}
+.srv-col__head .dd-badge{margin-left:auto}
+.srv-tcard{display:flex;flex-direction:column;gap:var(--space-6);padding:var(--space-12);border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface);text-decoration:none;color:inherit;box-shadow:var(--shadow-xs)}
+.srv-tcard--selected{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.srv-tcard__top{display:flex;align-items:center;gap:var(--space-8);font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.srv-tcard__name{font-size:14px;line-height:20px;font-weight:500;color:var(--text-primary)}
+.srv-tcard__foot{display:flex;align-items:center;gap:var(--space-8);font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.srv-tcard__who{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-secondary)}
+.srv-tcard__master{padding-top:var(--space-6);border-top:1px solid var(--border-subtle)}
+/* chat (support ticket) */
+.srv-chat{display:flex;flex-direction:column;gap:var(--space-16)}
+.srv-msg{display:flex;gap:var(--space-12);max-width:80%}
+.srv-msg--me{align-self:flex-end;flex-direction:row-reverse}
+.srv-msg__bubble{padding:var(--space-12) var(--space-16);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface);color:var(--text-primary);font-size:14px;line-height:20px}
+.srv-msg--me .srv-msg__bubble{background:var(--primary-subtle);border-color:var(--primary-border)}
+.srv-msg__meta{margin-top:var(--space-4);font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.srv-msg--me .srv-msg__meta{text-align:right}
+.srv-daysep{display:flex;align-items:center;gap:var(--space-12);font-size:12px;line-height:16px;font-weight:500;color:var(--text-tertiary)}
+.srv-daysep::before,.srv-daysep::after{content:"";flex:1 1 auto;height:1px;background:var(--border-subtle)}
+/* mapping rows (import) */
+.srv-map td{height:var(--row-pos)}
+/* option tile (radio card) */
+.srv-opt{display:flex;align-items:flex-start;gap:var(--space-12);padding:var(--space-12) var(--space-16);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface);cursor:pointer;text-align:left;font:inherit;color:inherit}
+.srv-opt--active{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary);background:var(--primary-subtle)}
+/* step-up / big confirm input */
+.srv-confirm-word{font-family:var(--font-mono);letter-spacing:.04em}
+/* tables: one-line cells, the free-text column truncates */
+.srv-table td{white-space:nowrap}
+.srv-ell{max-width:calc(var(--space-64) * 4);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srv-dot{flex:none;width:var(--space-8);height:var(--space-8);border-radius:var(--radius-full);background:var(--border-strong)}
+.srv-dot--info{background:var(--info-text)}.srv-dot--warning{background:var(--warning-text)}.srv-dot--primary{background:var(--primary)}.srv-dot--success{background:var(--success-text)}.srv-dot--danger{background:var(--danger-text)}
+/* PIN dots (approval) */
+.srv-pin{display:flex;align-items:center;justify-content:center;gap:var(--space-16);height:var(--control-pos);border:1px solid var(--primary);border-radius:var(--radius-md);background:var(--surface);box-shadow:0 0 0 3px var(--primary-subtle)}
+.srv-pin i{width:var(--space-12);height:var(--space-12);border-radius:var(--radius-full);border:1.5px solid var(--border-strong)}
+.srv-pin i.on{background:var(--text-primary);border-color:var(--text-primary)}
+/* numbered steps (what happens next) */
+.srv-steps{display:flex;flex-direction:column;gap:var(--space-8);margin:0;padding:0;list-style:none}
+.srv-steps li{display:flex;align-items:flex-start;gap:var(--space-12);font-size:14px;line-height:20px;color:var(--text-secondary)}
+.srv-steps__n{display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--space-20);height:var(--space-20);border-radius:var(--radius-full);background:var(--surface-3);color:var(--text-secondary);font-size:12px;line-height:16px;font-weight:600}
+/* SRV:END */
+
+</style>
+</helmet>
+<div class="dd-screen" data-theme="{{theme}}">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 12h16"/><path d="M4 6h16"/><path d="M4 18h16"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M17 7v10"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+</svg>
+<div class="dd-app dd-app--phone">
+  <div class="dd-main">
+    <header class="dd-topbar sh-phone-bar">
+      <button class="dd-icon-btn dd-icon-btn--lg" type="button" aria-label="Открыть меню"><svg class="dd-icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+      <span class="sh-title">Проверка гарантии</span>
+      <span class="dd-topbar__spacer"></span>
+      <button class="dd-icon-btn dd-icon-btn--lg" type="button" aria-label="Синхронизация: данные Самарканда на 13:58"><svg class="dd-icon" aria-hidden="true" style="color: var(--info-text);"><use href="#i-refresh"/></svg></button>
+      <button class="dd-icon-btn dd-icon-btn--lg" type="button" aria-label="Поиск"><svg class="dd-icon" aria-hidden="true"><use href="#i-search"/></svg></button>
+    </header>
+    <main class="dd-content dd-stack dd-gap-16">
+      <div class="dd-stack dd-gap-8">
+        <label class="dd-field">
+          <span class="dd-field__label">IMEI или серийный номер</span>
+          <span class="dd-row dd-gap-8">
+            <span class="dd-input-group dd-grow" style="height: var(--control-lg);"><input value="35 881204 117935 5" style="font-family: var(--font-mono);"><button class="dd-icon-btn" type="button" aria-label="Очистить" style="margin-right: calc(var(--space-6) * -1);"><svg class="dd-icon dd-icon--sm" aria-hidden="true"><use href="#i-x"/></svg></button></span>
+            <button class="dd-icon-btn dd-icon-btn--lg dd-icon-btn--outline" type="button" aria-label="Сканировать камерой"><svg class="dd-icon" aria-hidden="true"><use href="#i-camera"/></svg></button>
+          </span>
+        </label>
+      </div>
+
+      <section class="dd-card" aria-labelledby="nf-t">
+        <div class="dd-empty" style="padding: var(--space-32) var(--space-20) var(--space-24);">
+          <span class="dd-empty__icon" aria-hidden="true"><svg class="dd-icon"><use href="#i-search"/></svg></span>
+          <h2 class="dd-empty__title" id="nf-t">Единица не продавалась в этой организации</h2>
+          <p class="dd-empty__body">IMEI <span class="dd-mono">35 881204 117935 5</span> не найден в продажах Baraka Savdo. Если товар куплен до начала учёта продаж в DreamPOS — оформите заявку «Без чека».</p>
+          <div class="dd-empty__actions" style="flex-direction: column; align-self: stretch;">
+            <button class="dd-btn dd-btn--primary dd-btn--lg dd-btn--block" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-plus"/></svg>Заявка без чека</button>
+            <button class="dd-btn dd-btn--secondary dd-btn--lg dd-btn--block" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-scan"/></svg>Проверить другой</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="dd-banner dd-banner--info" role="status">
+        <svg class="dd-icon dd-banner__icon" aria-hidden="true"><use href="#i-refresh"/></svg>
+        <div class="dd-banner__body body-sm">Продажи филиала Самарканд загружены на 13:58. Если товар куплен там сегодня — проверьте после синхронизации.</div>
+      </div>
+
+      <div class="dd-stack dd-gap-8">
+        <span class="label dd-text-secondary">Недавние проверки</span>
+        <div class="dd-list" style="border: 1px solid var(--border-default); border-radius: var(--radius-lg); overflow: hidden;">
+          <a class="dd-list-item" href="#"><span class="dd-stack dd-grow" style="min-width: 0;"><span class="dd-list-item__title">iPhone 15 128GB, чёрный</span><span class="dd-list-item__meta"><span class="dd-mono">…4829019</span> · до 14 нояб. 2027</span></span><span class="dd-list-item__trail"><span class="dd-pill dd-pill--success"><span class="dd-pill__dot"></span>Гарантия</span></span></a>
+          <a class="dd-list-item" href="#"><span class="dd-stack dd-grow" style="min-width: 0;"><span class="dd-list-item__title">Redmi Note 12 8/128GB</span><span class="dd-list-item__meta"><span class="dd-mono">…5531903</span> · истекла 10 окт.</span></span><span class="dd-list-item__trail"><span class="dd-pill dd-pill--warning"><svg class="dd-icon" aria-hidden="true"><use href="#i-clock"/></svg>Истекла</span></span></a>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

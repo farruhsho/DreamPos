@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Запись рабочего времени — телефон</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds/dreamui/tokens.css">
+<link rel="stylesheet" href="../ds/dreamui/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+/* SH:BEGIN — Dream UI · shell additions v1 (_shell/SHELL.md §0). Tokens only. Copy this whole block into <helmet><style>. */
+/* sidebar: organization switcher, expandable groups, session row */
+.sh-org{width:100%;min-height:var(--touch-min);padding:var(--space-4) var(--space-8) var(--space-4) var(--space-6);border:1px solid var(--border-default);background:var(--surface);box-shadow:var(--shadow-xs)}
+.sh-org:hover{background:var(--surface);border-color:var(--border-strong)}
+.sh-org>span:nth-child(2){flex:1 1 auto;min-width:0}
+.sh-org .dd-switcher__org,.sh-org .dd-switcher__branch{overflow:hidden;text-overflow:ellipsis}
+.dd-nav-item[aria-expanded="true"]{color:var(--text-primary)}
+.sh-chev{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.sh-subnav{display:flex;flex-direction:column;gap:0;margin:var(--space-2) 0 var(--space-4) calc(var(--space-8) + var(--icon-md) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.sh-subnav .dd-nav-item{height:var(--control-sm);padding:0 var(--space-8) 0 var(--space-16);font-weight:400}
+.sh-subnav .dd-nav-item--active{font-weight:500}
+.sh-session{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) var(--space-4) 0 var(--space-8)}
+.dd-sidebar__footer>.dd-nav-item{height:var(--control-sm)}
+.sh-session__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.sh-session__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-session__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-touch .dd-nav-item,.sh-touch .sh-subnav .dd-nav-item{height:var(--touch-min)}
+/* topbar */
+.sh-vsep{flex:none;width:1px;height:var(--space-24);background:var(--border-default)}
+.sh-count{position:absolute;top:calc(var(--space-2) * -1);right:calc(var(--space-2) * -1);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+.dd-topbar .dd-breadcrumbs{margin:0;min-width:0;white-space:nowrap}
+.sh-crumb-current{color:var(--text-primary);font-weight:500}
+.dd-search-trigger>span:first-of-type{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-title{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* page */
+.sh-page{display:flex;flex-direction:column;gap:var(--space-24)}
+.sh-page-head{display:flex;flex-direction:column;gap:var(--space-16)}
+.sh-page-head .dd-page-header{margin:0}
+.sh-content-wide{padding:var(--space-32) var(--space-40)}
+/* POS frame */
+.sh-pos-bar{height:var(--control-pos-lg);padding:0 var(--space-12) 0 var(--space-16)}
+.sh-reg{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.sh-reg__icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--primary-subtle);color:var(--primary-text)}
+.sh-reg__title{display:block;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);white-space:nowrap}
+.sh-reg__meta{display:block;font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
+.sh-clock{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.sh-clock__time{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.sh-clock__date{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cashier{min-height:var(--touch-pos);height:var(--touch-pos);padding:0 var(--space-12) 0 var(--space-6)}
+.sh-catalog{padding:0;gap:0;overflow:hidden}
+.sh-catalog__tools{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-8)}
+.sh-catalog__scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--space-8) var(--space-16) var(--space-16)}
+.sh-hints{display:flex;align-items:center;gap:var(--space-6) var(--space-20);flex-wrap:wrap;padding:var(--space-8) var(--space-16);border-top:1px solid var(--border-default);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.sh-hints>span{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.sh-cart-meta{display:block;font-size:14px;line-height:20px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cart-customer{padding:var(--space-12) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.sh-cart-customer .dd-customer-chip{width:100%}
+.sh-cart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+/* phone */
+.sh-phone-bar{padding:0 var(--space-8) 0 var(--space-12);gap:var(--space-4)}
+.dd-bottomnav__item{position:relative}
+.sh-tabcount{position:absolute;top:var(--space-6);left:calc(50% + var(--space-4));box-shadow:0 0 0 2px var(--surface)}
+.sh-drawer-left{left:0;right:auto;width:calc(100% - var(--space-48));border-left:0;border-right:1px solid var(--border-default)}
+.sh-drawer-left>.dd-sidebar{width:100%;border-right:0;background:var(--surface-overlay)}
+/* SH:END */
+/* STF:BEGIN — группа «Персонал» (stf/), дополнения к Dream UI. Только токены. */
+.stf-person{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.stf-person__text{display:flex;flex-direction:column;min-width:0}
+.stf-person__name{font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stf-person__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stf-tags{display:flex;flex-wrap:wrap;gap:var(--space-4)}
+.stf-meta{font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.stf-muted{color:var(--text-tertiary)}
+.stf-strong{font-weight:600;color:var(--text-primary)}
+.stf-nowrap{white-space:nowrap}
+.stf-ic{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.stf-ic .dd-icon{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.stf-head-row{display:flex;align-items:flex-start;gap:var(--space-16)}
+.stf-cols{display:grid;gap:var(--space-16);align-items:start}
+.stf-section{display:flex;flex-direction:column;gap:var(--space-12)}
+.stf-rowline{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) 0;border-bottom:1px solid var(--border-subtle)}
+.stf-rowline:last-child{border-bottom:0;padding-bottom:0}
+.stf-rowline:first-child{padding-top:0}
+.stf-bar{display:flex;align-items:center;gap:var(--space-8)}
+.stf-bar .dd-progress{flex:1 1 auto;min-width:var(--space-48)}
+.stf-pct{font-size:12px;line-height:16px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text-primary);min-width:calc(var(--space-40) + var(--space-4));text-align:right}
+.stf-check{width:var(--icon-sm);height:var(--icon-sm);color:var(--primary-text)}
+.stf-dash{color:var(--text-tertiary)}
+.stf-cell-sub{display:block;font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.stf-today{background:var(--primary-subtle) !important}
+.dd-table th.stf-today{color:var(--primary-text)}
+.stf-colsep{border-left:1px solid var(--border-subtle)}
+.stf-sub-row td{background:var(--surface-2)}
+.stf-sub-row:hover td{background:var(--surface-2) !important}
+.stf-group-row td{height:var(--row-header);background:var(--surface-2);font-size:12px;line-height:16px;font-weight:600;color:var(--text-secondary)}
+.stf-group-row:hover td{background:var(--surface-2) !important}
+.stf-shift{display:flex;flex-direction:column;gap:0;padding:var(--space-4) var(--space-8);border-radius:var(--radius-sm);border:1px solid var(--border-default);background:var(--surface);font-size:12px;line-height:16px;color:var(--text-secondary);white-space:nowrap;text-align:left}
+.stf-shift b{font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.stf-shift--new{background:var(--primary-subtle);border-color:var(--primary-border);color:var(--primary-text)}
+.stf-shift--new b{color:var(--primary-text)}
+.stf-shift--leave{background:var(--info-subtle);border-color:var(--info-border);color:var(--info-text)}
+.stf-shift--sick{background:var(--warning-subtle);border-color:var(--warning-border);color:var(--warning-text)}
+.stf-shift--leave b,.stf-shift--sick b{color:inherit}
+.stf-shift--off{border-style:solid;border-color:transparent;background:transparent;color:var(--text-tertiary)}
+.stf-perm{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-8) var(--space-20);min-height:var(--row-comfortable);border-bottom:1px solid var(--border-subtle)}
+.stf-perm:last-child{border-bottom:0}
+.stf-perm__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.stf-perm__name{font-size:14px;line-height:20px;font-weight:500;color:var(--text-primary)}
+.stf-perm__key{font-family:var(--font-mono);font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.stf-perm--changed{background:var(--primary-subtle)}
+.stf-perm__limit{display:flex;align-items:center;gap:var(--space-8);flex:none}
+.stf-limit-input{width:calc(var(--space-40) * 4);flex:none}
+.stf-risk{display:inline-flex;align-items:center;justify-content:center;width:var(--space-24);height:var(--space-20);border-radius:var(--radius-sm);font-size:12px;line-height:16px;font-weight:600;flex:none}
+.stf-risk--l{background:var(--surface-3);color:var(--text-secondary)}
+.stf-risk--m{background:var(--info-subtle);color:var(--info-text)}
+.stf-risk--h{background:var(--warning-subtle);color:var(--warning-text)}
+.stf-risk--c{background:var(--danger-subtle);color:var(--danger-text)}
+.stf-modnav{display:flex;flex-direction:column;gap:var(--space-2)}
+.stf-modnav .dd-nav-item{height:var(--control-md)}
+.stf-sticky-foot{position:sticky;bottom:0}
+.stf-kpi-mini{display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
+.stf-kpi-mini__label{font-size:12px;line-height:16px;font-weight:500;color:var(--text-tertiary);white-space:nowrap}
+.stf-kpi-mini__value{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-0.01em;color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stf-kpi-mini__value small{font-size:13px;line-height:18px;font-weight:500;color:var(--text-secondary);margin-left:var(--space-4);letter-spacing:0}
+.stf-divider-v{width:1px;align-self:stretch;background:var(--border-subtle);flex:none}
+.stf-qr{display:grid;place-items:center;width:calc(var(--space-48) * 2 + var(--space-16));height:calc(var(--space-48) * 2 + var(--space-16));flex:none;border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface-2);color:var(--text-secondary)}
+.stf-qr .dd-icon{width:var(--space-48);height:var(--space-48)}
+.stf-code{font-family:var(--font-mono);font-size:12px;line-height:16px;color:var(--text-secondary);word-break:break-all}
+.stf-diff td{vertical-align:top}
+.stf-was{color:var(--text-tertiary);text-decoration:line-through;text-decoration-color:var(--text-tertiary)}
+.stf-now{color:var(--text-primary);font-weight:500}
+.stf-legend{display:flex;align-items:center;gap:var(--space-16);flex-wrap:wrap;font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.stf-legend>span{display:inline-flex;align-items:center;gap:var(--space-6)}
+.stf-swatch{display:inline-block;width:var(--space-12);height:var(--space-12);border-radius:var(--radius-xs);border:1px solid var(--border-default);background:var(--surface)}
+.stf-swatch--new{background:var(--primary-subtle);border-color:var(--primary-border)}
+.stf-swatch--leave{background:var(--info-subtle);border-color:var(--info-border)}
+.stf-swatch--sick{background:var(--warning-subtle);border-color:var(--warning-border)}
+.stf-clock{display:inline-flex;align-items:center;gap:var(--space-8);height:var(--control-md);padding:0 var(--space-12) 0 var(--space-8);border:1px solid var(--success-border);border-radius:var(--radius-full);background:var(--success-subtle);color:var(--success-text);font-family:inherit;font-size:13px;line-height:18px;font-weight:500;white-space:nowrap;cursor:pointer;font-variant-numeric:tabular-nums}
+.stf-clock .dd-pill__dot{width:var(--space-8);height:var(--space-8)}
+.stf-big-time{font-size:32px;line-height:40px;font-weight:600;letter-spacing:-0.02em;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.stf-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-16)}
+.stf-rank{display:inline-flex;align-items:center;justify-content:center;width:var(--space-24);height:var(--space-24);border-radius:var(--radius-full);background:var(--surface-3);color:var(--text-secondary);font-size:12px;line-height:16px;font-weight:600;flex:none}
+.stf-rank--1{background:var(--primary);color:var(--on-primary)}
+.stf-formula{display:flex;flex-direction:column;gap:var(--space-8);padding:var(--space-16);border-radius:var(--radius-md);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.stf-formula__row{display:flex;justify-content:space-between;gap:var(--space-16)}
+.stf-formula__row b{color:var(--text-primary);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stf-formula__total{display:flex;justify-content:space-between;gap:var(--space-16);padding-top:var(--space-8);border-top:1px solid var(--border-default);color:var(--text-primary);font-weight:600;font-variant-numeric:tabular-nums}
+.stf-mx th{white-space:normal;line-height:16px;vertical-align:bottom;padding-top:var(--space-8);padding-bottom:var(--space-8)}
+.stf-mx th:not(:first-child),.stf-mx td:not(:first-child){text-align:center;padding-left:var(--space-6);padding-right:var(--space-6)}
+.stf-mx td{height:var(--row-compact)}
+.stf-mx .stf-col-legacy{background:var(--surface-2)}
+.stf-mx td.stf-wider{background:var(--warning-subtle) !important}
+.stf-mx td.stf-wider .stf-check{color:var(--warning-text)}
+.stf-perm{flex-wrap:wrap}
+.stf-perm__sub{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-8);padding-left:calc(var(--space-20) + var(--space-2) + var(--space-12));font-size:13px;line-height:18px;color:var(--text-secondary)}
+/* topbar: breadcrumbs never run into the search (min 24 px = two gaps), last crumb ellipsis + title; search yields first */
+.dd-topbar .dd-breadcrumbs{flex:0 0 auto;max-width:40%;overflow:hidden}
+.dd-topbar .dd-breadcrumbs>a,.dd-topbar .dd-breadcrumbs>.dd-icon{flex:none}
+.dd-topbar .sh-crumb-current{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-topbar .dd-search-trigger{flex:0 8 320px;min-width:calc(var(--space-40) * 4)}
+/* SCR-STF-11 clock widget: on = success pill with timer (h:mm); off = icon button i-clock */
+.stf-clock--lg{height:var(--touch-min);padding:0 var(--space-12)}
+.stf-clock--pos{height:var(--touch-pos);padding:0 var(--space-16) 0 var(--space-12);font-size:16px;line-height:24px;gap:var(--space-8)}
+.stf-late{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--warning-text);font-weight:600}
+.stf-late .dd-icon{width:var(--icon-xs);height:var(--icon-xs)}
+.stf-chip-sm{height:var(--control-sm)}
+/* phone & tablet helpers */
+.stf-phone-pad{padding:var(--space-16)}
+.stf-kv{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-12);font-size:14px;line-height:20px}
+.stf-kv>span:first-child{color:var(--text-secondary)}
+.stf-kv>span:last-child{font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;text-align:right}
+.stf-sheet-head{display:flex;align-items:flex-start;gap:var(--space-12)}
+.stf-sheet-foot{display:flex;gap:var(--space-8);padding-top:var(--space-12);border-top:1px solid var(--border-subtle)}
+.stf-sheet-foot .dd-btn{flex:1 1 0}
+.stf-perm-chips{display:flex;flex-direction:column;gap:var(--space-6);padding:var(--space-12) var(--space-16);border-bottom:1px solid var(--border-subtle)}
+.stf-perm-chips:last-child{border-bottom:0}
+.stf-day{display:grid;grid-template-columns:calc(var(--space-48) + var(--space-8)) minmax(0,1fr) auto;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-16);border-bottom:1px solid var(--border-subtle);min-height:var(--row-comfortable)}
+.stf-day:last-child{border-bottom:0}
+.stf-day__date{display:flex;flex-direction:column;font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.stf-day__date b{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.stf-day--today{background:var(--primary-subtle)}
+.stf-day--pos{min-height:var(--row-pos);padding:var(--space-12) var(--space-20)}
+.stf-pos-dialog{width:min(calc(var(--dialog-lg) + var(--space-40)),calc(100% - var(--space-48)))}
+.stf-phone-bar{display:flex;gap:var(--space-8);padding:var(--space-12) var(--space-16);background:var(--surface);border-top:1px solid var(--border-default)}
+.stf-phone-bar .dd-btn{flex:1 1 0}
+.stf-mini-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+.stf-mini-stats .dd-stat{padding:var(--space-12) var(--space-16)}
+.stf-mini-stats .dd-stat__value{font-size:22px;line-height:28px}
+.stf-section-label{font-size:12px;line-height:16px;font-weight:600;color:var(--text-tertiary);padding:0 var(--space-4)}
+.stf-sheet-full{top:var(--space-24);max-height:none}
+.stf-sheet-body{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:var(--space-16);padding-bottom:var(--space-16)}
+.stf-sheet-body > *{flex-shrink:0}
+.stf-list-wrap .dd-list-item__meta{white-space:normal}
+.dd-app--phone .dd-content > *,.dd-app--rail .dd-content.dd-stack > *{flex-shrink:0}
+.dd-app--rail .sh-content-wide{padding:var(--space-24)}
+.stf-pos-dialog .dd-dialog__body > *{flex-shrink:0}
+/* STF:END */
+</style>
+</helmet>
+<div class="dd-screen" data-theme="{{theme}}">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-alert-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+<symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+<symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-cloud-check" viewBox="0 0 24 24"><path d="m17 15-5.5 5.5L9 18"/><path d="M5 17.743A7 7 0 1 1 15.71 10h1.79a4.5 4.5 0 0 1 1.5 8.742"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 12h16"/><path d="M4 6h16"/><path d="M4 18h16"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+</svg>
+<div class="dd-app dd-app--phone">
+  <div class="dd-main">
+    <!-- ═══ PHONE TOPBAR (SHELL §1.6) · виджет «Рабочее время» (SCR-STF-11) перед синхронизацией ═══ -->
+    <header class="dd-topbar sh-phone-bar">
+      <button class="dd-icon-btn dd-icon-btn--lg" type="button" aria-label="Открыть меню" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+      <span class="sh-title">Табель</span>
+      <span class="dd-topbar__spacer"></span>
+      <button class="stf-clock stf-clock--lg" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Вы на работе с 08:55, 5 ч 37 мин. Отметить уход"><span class="dd-pill__dot" aria-hidden="true"></span>5:37</button>
+      <button class="dd-icon-btn dd-icon-btn--lg" type="button" aria-label="Синхронизировано в 14:32"><svg class="dd-icon" aria-hidden="true" style="color: var(--success-text);"><use href="#i-cloud-check"/></svg></button>
+      <button class="dd-icon-btn dd-icon-btn--lg" type="button" aria-label="Поиск"><svg class="dd-icon" aria-hidden="true"><use href="#i-search"/></svg></button>
+    </header>
+<!-- ═══ SCR-STF-09 · Табель — телефон, вид «День»: Шахзод Алимов (управляющий Чиланзара) ═══ -->
+    <main class="dd-content dd-stack dd-gap-16">
+      <div class="dd-row dd-gap-8">
+        <button class="dd-icon-btn dd-icon-btn--lg" type="button" aria-label="Предыдущий день"><svg class="dd-icon"><use href="#i-chevron-left"/></svg></button>
+        <button class="dd-btn dd-btn--secondary dd-btn--lg dd-grow" type="button" aria-haspopup="dialog"><svg class="dd-icon" aria-hidden="true"><use href="#i-calendar"/></svg>Сегодня, пт 27 нояб.</button>
+        <button class="dd-icon-btn dd-icon-btn--lg" type="button" aria-label="Следующий день" disabled><svg class="dd-icon"><use href="#i-chevron-right"/></svg></button>
+      </div>
+      <div class="dd-segmented" role="group" aria-label="Период" style="width: 100%;">
+        <button class="dd-segmented__item dd-segmented__item--active" type="button" aria-pressed="true" style="flex: 1 1 0; height: var(--control-lg);">День</button>
+        <button class="dd-segmented__item" type="button" aria-pressed="false" style="flex: 1 1 0; height: var(--control-lg);">Неделя</button>
+        <button class="dd-segmented__item" type="button" aria-pressed="false" style="flex: 1 1 0; height: var(--control-lg);">Мой табель</button>
+      </div>
+      <div class="stf-mini-stats">
+        <div class="dd-stat"><div class="dd-stat__label">Отработано</div><div class="dd-stat__value">30<small>ч</small> 35<small>мин</small></div><div class="stf-meta">филиал Чиланзар</div></div>
+        <div class="dd-stat"><div class="dd-stat__label">На работе</div><div class="dd-stat__value">6<small>из 7</small></div><div class="stf-meta">по графику на 14:32</div></div>
+      </div>
+      <div class="dd-banner dd-banner--warning">
+        <svg class="dd-icon dd-banner__icon" aria-hidden="true"><use href="#i-alert-triangle"/></svg>
+        <div class="dd-grow"><div class="dd-banner__title">Не закрыта запись</div><div class="dd-banner__body">Фаррух Исмоилов — приход 26 нояб. в 09:01, ухода нет</div></div>
+        <div class="dd-banner__actions"><button class="dd-btn dd-btn--secondary dd-btn--sm" type="button">Исправить</button></div>
+      </div>
+      <section class="dd-card" style="overflow: hidden;" aria-label="Записи за сегодня">
+        <div class="dd-list">
+          <a class="dd-list-item" href="#"><span class="dd-avatar dd-avatar--sm">ША</span><span class="dd-grow" style="min-width: 0;"><span class="dd-list-item__title">Шахзод Алимов <span class="dd-badge dd-badge--primary">Вы</span></span><span class="dd-list-item__meta">с 08:55 · Касса A</span></span><span class="dd-list-item__trail"><span class="body-strong" style="color: var(--success-text);">5:37</span><span class="stf-cell-sub">на работе</span></span></a>
+          <a class="dd-list-item" href="#"><span class="dd-avatar dd-avatar--sm">ДЮ</span><span class="dd-grow" style="min-width: 0;"><span class="dd-list-item__title">Дилноза Юсупова</span><span class="dd-list-item__meta">с 09:02 · Касса A</span></span><span class="dd-list-item__trail"><span class="body-strong" style="color: var(--success-text);">5:30</span><span class="stf-cell-sub">на работе</span></span></a>
+          <a class="dd-list-item" href="#"><span class="dd-avatar dd-avatar--sm">МА</span><span class="dd-grow" style="min-width: 0;"><span class="dd-list-item__title">Малика Ахмедова</span><span class="dd-list-item__meta">с 09:15 · ноутбук офиса</span></span><span class="dd-list-item__trail"><span class="body-strong" style="color: var(--success-text);">5:17</span><span class="stf-cell-sub">на работе</span></span></a>
+          <a class="dd-list-item" href="#"><span class="dd-avatar dd-avatar--sm">ОН</span><span class="dd-grow" style="min-width: 0;"><span class="dd-list-item__title">Ойбек Назаров</span><span class="dd-list-item__meta">с 09:55 · Касса B</span></span><span class="dd-list-item__trail"><span class="body-strong" style="color: var(--success-text);">4:37</span><span class="stf-cell-sub">на работе</span></span></a>
+          <a class="dd-list-item" href="#"><span class="dd-avatar dd-avatar--sm">ЖТ</span><span class="dd-grow" style="min-width: 0;"><span class="dd-list-item__title">Жасур Тошматов</span><span class="dd-list-item__meta">с 10:00 · Касса B</span></span><span class="dd-list-item__trail"><span class="body-strong" style="color: var(--success-text);">4:32</span><span class="stf-cell-sub">на работе</span></span></a>
+          <a class="dd-list-item" href="#"><span class="dd-avatar dd-avatar--sm">СА</span><span class="dd-grow" style="min-width: 0;"><span class="dd-list-item__title">Сардор Ахмедов</span><span class="dd-list-item__meta">с 09:30 · Касса A</span></span><span class="dd-list-item__trail"><span class="body-strong" style="color: var(--success-text);">5:02</span><span class="stf-cell-sub">на работе</span></span></a>
+          <a class="dd-list-item" href="#" style="border-bottom: 0;"><span class="dd-avatar dd-avatar--sm">ФИ</span><span class="dd-grow" style="min-width: 0;"><span class="dd-list-item__title">Фаррух Исмоилов</span><span class="dd-list-item__meta">план с 09:00 · склад</span></span><span class="dd-list-item__trail"><span class="dd-pill dd-pill--warning"><svg class="dd-icon" aria-hidden="true"><use href="#i-alert-triangle"/></svg>нет отметки</span></span></a>
+        </div>
+      </section>
+    </main>
+  </div>
+<div class="stf-phone-bar">
+    <button class="dd-btn dd-btn--secondary dd-btn--lg" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-plus"/></svg>Добавить запись</button>
+  </div>
+</div>
+<!-- ═══ SCR-STF-10 · Запись рабочего времени — телефон: лист поверх табеля, состояние error (> 24 ч) ═══ -->
+<div class="dd-scrim" aria-hidden="true"></div>
+<div class="dd-sheet stf-sheet-full" role="dialog" aria-modal="true" aria-labelledby="pe-t">
+  <div class="dd-sheet__handle" aria-hidden="true"></div>
+  <div class="stf-sheet-head" style="padding-bottom: var(--space-12);">
+    <div class="dd-grow"><h2 class="heading-2" id="pe-t">Исправить запись</h2><p class="body-sm dd-text-tertiary">Фаррух Исмоилов · отметка на складе, 26 нояб.</p></div>
+    <button class="dd-icon-btn dd-icon-btn--lg" type="button" aria-label="Закрыть"><svg class="dd-icon"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="stf-sheet-body">
+    <div class="dd-field"><span class="dd-field__label">Начало</span>
+      <div class="dd-row dd-gap-8"><button class="dd-select dd-grow" type="button" style="height: var(--control-lg);" aria-label="Дата начала"><span class="dd-select__value">26 нояб. 2026</span><svg class="dd-icon" aria-hidden="true"><use href="#i-calendar"/></svg></button><input class="dd-input dd-input--lg dd-num" value="09:01" aria-label="Время начала" style="width: calc(var(--space-48) * 2); flex: none;"></div>
+    </div>
+    <div class="dd-field dd-field--error"><span class="dd-field__label">Окончание</span>
+      <div class="dd-row dd-gap-8"><button class="dd-select dd-grow" type="button" style="height: var(--control-lg); border-color: var(--danger);" aria-label="Дата окончания"><span class="dd-select__value">27 нояб. 2026</span><svg class="dd-icon" aria-hidden="true"><use href="#i-calendar"/></svg></button><input class="dd-input dd-input--lg dd-input--error dd-num" value="18:00" aria-label="Время окончания" aria-invalid="true" aria-describedby="pe-err" style="width: calc(var(--space-48) * 2); flex: none;"></div>
+      <span class="dd-field__error" id="pe-err" role="alert"><svg class="dd-icon" aria-hidden="true"><use href="#i-alert-circle"/></svg>Запись длиннее 24 часов — 32 ч 59 мин</span>
+    </div>
+    <button class="dd-btn dd-btn--secondary dd-btn--lg dd-btn--block" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-clock"/></svg>Поставить 26 нояб., 18:00 по графику</button>
+    <label class="dd-field"><span class="dd-field__label">Причина правки<span class="dd-field__req">*</span></span><textarea class="dd-textarea" rows="3">Забыл отметить уход. Ушёл по графику, подтвердил Шахзод Алимов</textarea><span class="dd-field__help">Причина и «было/стало» попадут в журнал действий; в табеле запись получит метку «правка»</span></label>
+    <button class="dd-btn dd-btn--ghost dd-btn--lg" type="button" style="color: var(--danger-text); align-self: flex-start;"><svg class="dd-icon" aria-hidden="true"><use href="#i-trash"/></svg>Удалить запись</button>
+  </div>
+  <div class="stf-sheet-foot">
+    <button class="dd-btn dd-btn--secondary dd-btn--lg" type="button">Отмена</button>
+    <button class="dd-btn dd-btn--primary dd-btn--lg" type="button" aria-disabled="true" disabled>Сохранить</button>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

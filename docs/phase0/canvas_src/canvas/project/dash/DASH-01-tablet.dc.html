@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Обзор — планшет</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds/dreamui/tokens.css">
+<link rel="stylesheet" href="../ds/dreamui/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+/* SH:BEGIN — Dream UI · shell additions v1 (_shell/SHELL.md §0). Tokens only. Copy this whole block into <helmet><style>. */
+/* sidebar: organization switcher, expandable groups, session row */
+.sh-org{width:100%;min-height:var(--touch-min);padding:var(--space-4) var(--space-8) var(--space-4) var(--space-6);border:1px solid var(--border-default);background:var(--surface);box-shadow:var(--shadow-xs)}
+.sh-org:hover{background:var(--surface);border-color:var(--border-strong)}
+.sh-org>span:nth-child(2){flex:1 1 auto;min-width:0}
+.sh-org .dd-switcher__org,.sh-org .dd-switcher__branch{overflow:hidden;text-overflow:ellipsis}
+.dd-nav-item[aria-expanded="true"]{color:var(--text-primary)}
+.sh-chev{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.sh-subnav{display:flex;flex-direction:column;gap:0;margin:var(--space-2) 0 var(--space-4) calc(var(--space-8) + var(--icon-md) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.sh-subnav .dd-nav-item{height:var(--control-sm);padding:0 var(--space-8) 0 var(--space-16);font-weight:400}
+.sh-subnav .dd-nav-item--active{font-weight:500}
+.sh-session{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) var(--space-4) 0 var(--space-8)}
+.dd-sidebar__footer>.dd-nav-item{height:var(--control-sm)}
+.sh-session__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.sh-session__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-session__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-touch .dd-nav-item,.sh-touch .sh-subnav .dd-nav-item{height:var(--touch-min)}
+/* topbar */
+.sh-vsep{flex:none;width:1px;height:var(--space-24);background:var(--border-default)}
+.sh-count{position:absolute;top:calc(var(--space-2) * -1);right:calc(var(--space-2) * -1);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+.dd-topbar .dd-breadcrumbs{margin:0;min-width:0;white-space:nowrap}
+.sh-crumb-current{color:var(--text-primary);font-weight:500}
+.dd-search-trigger>span:first-of-type{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-title{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* page */
+.sh-page{display:flex;flex-direction:column;gap:var(--space-24)}
+.sh-page-head{display:flex;flex-direction:column;gap:var(--space-16)}
+.sh-page-head .dd-page-header{margin:0}
+.sh-content-wide{padding:var(--space-32) var(--space-40)}
+/* POS frame */
+.sh-pos-bar{height:var(--control-pos-lg);padding:0 var(--space-12) 0 var(--space-16)}
+.sh-reg{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.sh-reg__icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--primary-subtle);color:var(--primary-text)}
+.sh-reg__title{display:block;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);white-space:nowrap}
+.sh-reg__meta{display:block;font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
+.sh-clock{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.sh-clock__time{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.sh-clock__date{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cashier{min-height:var(--touch-pos);height:var(--touch-pos);padding:0 var(--space-12) 0 var(--space-6)}
+.sh-catalog{padding:0;gap:0;overflow:hidden}
+.sh-catalog__tools{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-8)}
+.sh-catalog__scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--space-8) var(--space-16) var(--space-16)}
+.sh-hints{display:flex;align-items:center;gap:var(--space-6) var(--space-20);flex-wrap:wrap;padding:var(--space-8) var(--space-16);border-top:1px solid var(--border-default);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.sh-hints>span{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.sh-cart-meta{display:block;font-size:14px;line-height:20px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cart-customer{padding:var(--space-12) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.sh-cart-customer .dd-customer-chip{width:100%}
+.sh-cart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+/* phone */
+.sh-phone-bar{padding:0 var(--space-8) 0 var(--space-12);gap:var(--space-4)}
+.dd-bottomnav__item{position:relative}
+.sh-tabcount{position:absolute;top:var(--space-6);left:calc(50% + var(--space-4));box-shadow:0 0 0 2px var(--surface)}
+.sh-drawer-left{left:0;right:auto;width:calc(100% - var(--space-48));border-left:0;border-right:1px solid var(--border-default)}
+.sh-drawer-left>.dd-sidebar{width:100%;border-right:0;background:var(--surface-overlay)}
+/* SH:END */
+/* DASH:BEGIN — «Обзор» additions (dash/*). Tokens only; type sizes come from type classes in markup. */
+.dash-quick{display:flex;align-items:center;gap:var(--space-4);flex-wrap:wrap}
+.dash-quick__label{color:var(--text-tertiary);margin-right:var(--space-8)}
+.dash-cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:var(--space-16);align-items:stretch}
+.dash-cols>*,.dash-3>*,.dash-2>*{min-width:0}
+.dash-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-16);align-items:stretch}
+.dash-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-16);align-items:stretch}
+.dash-stat{text-decoration:none;color:inherit;transition:border-color var(--dd-dur-fast) var(--dd-ease)}
+.dash-stat:hover{border-color:var(--border-strong)}
+.dash-stat .dd-stat__label{justify-content:flex-start}
+.dash-stat .dd-stat__label .dd-icon{margin-left:auto}
+.dash-stat__extra{display:flex;align-items:center;gap:var(--space-4);color:var(--text-tertiary);padding-top:var(--space-6);margin-top:var(--space-2);border-top:1px solid var(--border-subtle);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash-stat__extra .dd-icon{width:var(--icon-xs);height:var(--icon-xs);flex:none}
+.dash-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-12);padding:var(--space-16) var(--space-20) 0}
+.dash-card-head>div:first-child{min-width:0}
+.dash-card-head .dd-card__title{display:flex;align-items:center;gap:var(--space-8)}
+.dash-body{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-12) var(--space-20) var(--space-16);flex:1 1 auto;min-height:0}
+.dash-foot{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-12) var(--space-20);border-top:1px solid var(--border-subtle)}
+.dash-label{color:var(--text-tertiary)}
+.dash-big{color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dash-big small{color:var(--text-secondary);margin-left:var(--space-4)}
+.dash-kvs{display:flex;flex-direction:column}
+.dash-kv{display:flex;align-items:center;gap:var(--space-8);min-height:var(--control-md);padding:var(--space-6) 0;border-bottom:1px solid var(--border-subtle);color:var(--text-primary);text-decoration:none}
+.dash-kv:last-child{border-bottom:0}
+a.dash-kv:hover .dash-kv__label{color:var(--primary-text)}
+.dash-kv__label{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash-kv__sub{display:block;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash-kv__value{font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap;text-align:right}
+.dash-kv .sh-chev{flex:none}
+.dash-dot{width:var(--space-8);height:var(--space-8);border-radius:var(--radius-full);flex:none;background:var(--border-strong)}
+.dash-dot--warning{background:var(--warning-text)}
+.dash-dot--danger{background:var(--danger-text)}
+.dash-dot--info{background:var(--info-text)}
+.dash-dot--success{background:var(--success-text)}
+.dash-dot--primary{background:var(--primary)}
+.dash-meter{display:flex;gap:var(--space-2);height:var(--space-6);border-radius:var(--radius-full);background:var(--surface-3);overflow:hidden}
+.dash-meter>span{display:block;height:100%;background:var(--dd-series,var(--primary))}
+.dash-meter>span:first-child{border-radius:var(--radius-full) 0 0 var(--radius-full)}
+.dash-meter--thin{height:var(--space-4)}
+.dash-disc{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-md);height:var(--avatar-md);border-radius:var(--radius-full);background:var(--surface-3);color:var(--text-secondary);flex:none}
+.dash-disc .dd-icon{width:var(--icon-sm);height:var(--icon-sm)}
+.dash-disc--lg{width:var(--avatar-lg);height:var(--avatar-lg)}
+.dash-disc--warning{background:var(--warning-subtle);color:var(--warning-text)}
+.dash-disc--danger{background:var(--danger-subtle);color:var(--danger-text)}
+.dash-disc--info{background:var(--info-subtle);color:var(--info-text)}
+.dash-disc--success{background:var(--success-subtle);color:var(--success-text)}
+.dash-disc--primary{background:var(--primary-subtle);color:var(--primary-text)}
+.dash-items{display:flex;flex-direction:column}
+.dash-item{display:flex;align-items:flex-start;gap:var(--space-12);padding:var(--space-8) 0;border-bottom:1px solid var(--border-subtle);color:inherit;text-decoration:none}
+.dash-item:last-child{border-bottom:0}
+a.dash-item:hover .dash-item__title{color:var(--primary-text)}
+.dash-item__main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.dash-item__title{color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash-item__meta{color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash-item__body{color:var(--text-secondary)}
+.dash-item__trail{flex:none;text-align:right;font-variant-numeric:tabular-nums;color:var(--text-primary);white-space:nowrap}
+.dash-item__trail small{display:block;color:var(--text-tertiary)}
+.dash-unread{width:var(--space-8);height:var(--space-8);border-radius:var(--radius-full);background:var(--primary);flex:none;margin-top:var(--space-6)}
+.dash-chart-wrap{position:relative}
+.dash-tooltip{position:absolute}
+.dash-swatch-yday{--dd-series:var(--border-strong)}
+.dash-table td,.dash-table th{white-space:nowrap}
+.dash-table tfoot td{height:var(--row-header);padding:var(--space-6) var(--space-12);background:var(--surface-2);border-top:1px solid var(--border-default);font-weight:600;font-variant-numeric:tabular-nums}
+.dash-table tfoot td:first-child{padding-left:var(--space-16)}
+.dash-table tfoot td:last-child{padding-right:var(--space-16)}
+.dash-rank{display:inline-flex;align-items:center;justify-content:center;width:var(--space-20);height:var(--space-20);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text-secondary);font-variant-numeric:tabular-nums;flex:none}
+.dash-rec{display:flex;flex-direction:column;gap:var(--space-6);padding:var(--space-12) 0;border-bottom:1px solid var(--border-subtle)}
+.dash-rec:first-child{padding-top:0}
+.dash-rec:last-child{border-bottom:0;padding-bottom:0}
+.dash-rec__text{color:var(--text-primary)}
+.dash-rec__text b{font-weight:600}
+.dash-icon-pressed{background:var(--surface-3);color:var(--text-primary)}
+.dash-skel-card{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-20) var(--space-20)}
+.dash-section-sep{height:1px;background:var(--border-subtle)}
+.dash-note{display:flex;align-items:flex-start;gap:var(--space-8);color:var(--text-secondary)}
+.dash-note .dd-icon{width:var(--icon-sm);height:var(--icon-sm);flex:none;margin-top:var(--space-2)}
+/* DASH:END */
+.tab-touch .dd-segmented__item{height:var(--control-lg);padding:0 var(--space-16)}
+.tab-touch .dd-btn{height:var(--control-lg)}
+.tab-touch .dd-icon-btn{width:var(--control-lg);height:var(--control-lg)}
+.tab-touch .dash-kv,.tab-touch .dash-item{min-height:var(--touch-min)}
+</style>
+</helmet>
+<div class="dd-screen" data-theme="{{theme}}">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-arrow-down-right" viewBox="0 0 24 24"><path d="m7 7 10 10"/><path d="M17 7v10H7"/></symbol>
+<symbol id="i-arrow-left-right" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+<symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+<symbol id="i-banknote" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></symbol>
+<symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-chevrons-up-down" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-cloud-check" viewBox="0 0 24 24"><path d="m17 15-5.5 5.5L9 18"/><path d="M5 17.743A7 7 0 1 1 15.71 10h1.79a4.5 4.5 0 0 1 1.5 8.742"/></symbol>
+<symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="m2 2 20 20"/><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"/><path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"/></symbol>
+<symbol id="i-dashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+<symbol id="i-file-text" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+<symbol id="i-id-card" viewBox="0 0 24 24"><path d="M16 10h2"/><path d="M16 14h2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/><circle cx="9" cy="11" r="2"/><rect width="20" height="14" x="2" y="5" rx="2"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+<symbol id="i-landmark" viewBox="0 0 24 24"><path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="m12 2 8 5H4z"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-message-square" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="i-more-horizontal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+<symbol id="i-package" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+<symbol id="i-panel-left-open" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></symbol>
+<symbol id="i-percent" viewBox="0 0 24 24"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+<symbol id="i-receipt-text" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-shopping-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></symbol>
+<symbol id="i-trending-up" viewBox="0 0 24 24"><path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+<symbol id="i-warehouse" viewBox="0 0 24 24"><path d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"/><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.13-1.8l7.95-3.98a2 2 0 0 1 1.84 0l7.95 3.98A2 2 0 0 1 22 8z"/><path d="M6 13h12"/><path d="M6 17h12"/></symbol>
+<symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+</svg>
+<div class="dd-app dd-app--rail">
+
+  <nav class="dd-sidebar dd-sidebar--rail" aria-label="Главное меню, свёрнуто">
+    <div class="dd-sidebar__brand"><button class="dd-icon-btn dd-icon-btn--lg" type="button" aria-label="Развернуть меню"><svg class="dd-icon"><use href="#i-panel-left-open"/></svg></button></div>
+    <a class="dd-nav-item dd-nav-item--active" href="#" aria-label="Обзор" aria-current="page"><svg class="dd-icon" aria-hidden="true"><use href="#i-dashboard"/></svg></a>
+    <button class="dd-nav-item" type="button" aria-label="Продажи" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-receipt-text"/></svg></button>
+    <button class="dd-nav-item" type="button" aria-label="Товары" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-package"/></svg></button>
+    <button class="dd-nav-item" type="button" aria-label="Склад" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-warehouse"/></svg></button>
+    <button class="dd-nav-item" type="button" aria-label="Закупки" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-shopping-bag"/></svg></button>
+    <button class="dd-nav-item" type="button" aria-label="Клиенты" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-users"/></svg></button>
+    <button class="dd-nav-item" type="button" aria-label="Финансы" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-wallet"/></svg></button>
+    <button class="dd-nav-item" type="button" aria-label="Персонал" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-id-card"/></svg></button>
+    <a class="dd-nav-item" href="#" aria-label="Аналитика"><svg class="dd-icon" aria-hidden="true"><use href="#i-chart"/></svg></a>
+    <button class="dd-nav-item" type="button" aria-label="Сервис" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-wrench"/></svg></button>
+    <a class="dd-nav-item" href="#" aria-label="Настройки"><svg class="dd-icon" aria-hidden="true"><use href="#i-settings"/></svg></a>
+    <div class="dd-sidebar__footer">
+      <button class="dd-nav-item" type="button" aria-label="Синхронизация: всё отправлено в облако в 14:32. Открыть подробности"><svg class="dd-icon" aria-hidden="true" style="color: var(--success-text);"><use href="#i-cloud-check"/></svg></button>
+    </div>
+  </nav>
+
+  <div class="dd-main">
+    <header class="dd-topbar" style="flex: none;">
+      <button class="dd-switcher" type="button" aria-haspopup="menu" aria-label="Baraka Savdo, все филиалы. Сменить">
+        <span class="dd-avatar dd-avatar--neutral" style="border-radius: var(--radius-md);">BS</span>
+        <span><span class="dd-switcher__org">Baraka Savdo</span><span class="dd-switcher__branch">Все филиалы</span></span>
+        <svg class="dd-icon" aria-hidden="true"><use href="#i-chevrons-up-down"/></svg>
+      </button>
+      <span class="dd-topbar__spacer"></span>
+      <button class="dd-search-trigger" type="button" aria-label="Поиск и команды" style="width: calc(var(--space-64) * 3 + var(--space-24)); height: var(--control-lg);"><svg class="dd-icon dd-icon--sm" aria-hidden="true"><use href="#i-search"/></svg><span>Поиск и команды</span></button>
+      <span class="dd-sync dd-sync--synced" role="status" aria-label="Синхронизировано в 14:32"><svg class="dd-icon" aria-hidden="true"><use href="#i-cloud-check"/></svg>Синхронизировано · 14:32</span>
+      <button class="dd-icon-btn dd-icon-btn--lg" type="button" aria-label="Согласования: 3 ждут решения"><svg class="dd-icon" aria-hidden="true"><use href="#i-shield-check"/></svg><span class="dd-badge dd-badge--count dd-badge--primary-solid sh-count">3</span></button>
+      <button class="dd-icon-btn dd-icon-btn--lg" type="button" aria-label="Уведомления: 5 непрочитанных"><svg class="dd-icon" aria-hidden="true"><use href="#i-bell"/></svg><span class="dd-badge dd-badge--count dd-badge--primary-solid sh-count">5</span></button>
+      <button class="dd-switcher" type="button" aria-haspopup="menu" aria-label="Профиль: Азиз Каримов" style="padding: 0 var(--space-4);"><span class="dd-avatar">АК</span></button>
+    </header>
+
+    <main class="dd-content sh-page tab-touch">
+      <div class="sh-page-head">
+        <div class="dd-page-header">
+          <div>
+            <h1 class="dd-page-header__title">Обзор</h1>
+            <p class="dd-page-header__subtitle">Все филиалы · сегодня до 14:32 · к вчера до 14:32</p>
+          </div>
+          <div class="dd-page-header__actions">
+            <button class="dd-btn dd-btn--secondary dd-btn--icon" type="button" aria-label="Настроить виджеты обзора" style="width: var(--control-lg);"><svg class="dd-icon" aria-hidden="true"><use href="#i-sliders"/></svg></button>
+            <button class="dd-btn dd-btn--primary" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-cart"/></svg>Касса</button>
+          </div>
+        </div>
+        <div class="dd-row dd-gap-8" style="flex-wrap: wrap;">
+          <div class="dd-segmented" role="group" aria-label="Период"><button class="dd-segmented__item dd-segmented__item--active" type="button" aria-pressed="true">Сегодня</button><button class="dd-segmented__item" type="button" aria-pressed="false">Вчера</button><button class="dd-segmented__item" type="button" aria-pressed="false">7 дней</button><button class="dd-segmented__item" type="button" aria-pressed="false">Месяц</button><button class="dd-segmented__item" type="button" aria-pressed="false" aria-haspopup="dialog"><svg class="dd-icon" aria-hidden="true"><use href="#i-calendar"/></svg>Период</button></div>
+          <span class="dd-grow"></span>
+          <button class="dd-btn dd-btn--ghost" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-truck"/></svg>Приход</button>
+          <button class="dd-btn dd-btn--ghost" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-left-right"/></svg>Перемещение</button>
+          <button class="dd-btn dd-btn--ghost dd-btn--icon" type="button" aria-haspopup="menu" aria-label="Ещё быстрые действия: новый товар, расход, оплата долга, пригласить сотрудника" style="width: var(--control-lg);"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button>
+        </div>
+      </div>
+      <div class="dd-grid dd-grid--2" role="group" aria-label="Ключевые показатели">
+        <a class="dd-stat dash-stat" href="#">
+          <div class="dd-stat__label">Выручка, с НДС<svg class="dd-icon" aria-hidden="true"><use href="#i-wallet"/></svg></div>
+          <div class="dd-stat__value">48 620 400<small>сум</small></div>
+          <div class="dd-stat__foot"><span class="dd-delta dd-delta--up"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>+9,8 %</span><span class="dd-stat__hint">к вчера на 14:32</span></div>
+          <div class="dash-stat__extra caption"><span>чистая 44 507 678 · после возвратов</span></div>
+        </a>
+        <a class="dd-stat dash-stat" href="#" aria-label="Валовая прибыль без НДС 8 129 778 сум, плюс 11,2 %. Маржа 18,3 % от чистой выручки 44 507 678 сум. Оценочная себестоимость — 6 % выручки. Открыть отчёт по прибыли">
+          <div class="dd-stat__label">Валовая прибыль, без НДС<svg class="dd-icon" aria-hidden="true"><use href="#i-trending-up"/></svg></div>
+          <div class="dd-stat__value">8 129 778<small>сум</small></div>
+          <div class="dd-stat__foot"><span class="dd-delta dd-delta--up"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>+11,2 %</span><span class="dd-stat__hint">маржа 18,3 % · +0,3 п. п.</span></div>
+          <div class="dash-stat__extra caption"><svg class="dd-icon" aria-hidden="true"><use href="#i-info"/></svg><span>оценочная себестоимость — 6 %</span></div>
+        </a>
+        <a class="dd-stat dash-stat" href="#">
+          <div class="dd-stat__label">Чеков<svg class="dd-icon" aria-hidden="true"><use href="#i-receipt-text"/></svg></div>
+          <div class="dd-stat__value">63</div>
+          <div class="dd-stat__foot"><span class="dd-delta dd-delta--up"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>+5</span><span class="dd-stat__hint">к вчера на 14:32</span></div>
+          <div class="dash-stat__extra caption"><span>возвраты 2 · аннулирований 2</span></div>
+        </a>
+        <a class="dd-stat dash-stat" href="#">
+          <div class="dd-stat__label">Средний чек, до возвратов<svg class="dd-icon" aria-hidden="true"><use href="#i-cart"/></svg></div>
+          <div class="dd-stat__value">792 229<small>сум</small></div>
+          <div class="dd-stat__foot"><span class="dd-delta dd-delta--up"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>+1,1 %</span><span class="dd-stat__hint">к вчера на 14:32</span></div>
+          <div class="dash-stat__extra caption"><span>крупнейший — A‑000483, 12 472 300</span></div>
+        </a>
+      </div>
+      <div class="dash-2">
+        <section class="dd-card dash-card" aria-labelledby="w-sales">
+          <div class="dash-card-head">
+            <div><h2 class="dd-card__title" id="w-sales">Выручка по часам</h2><p class="dd-card__subtitle">Сегодня, все филиалы · сум, с НДС</p></div>
+            <div class="dd-row dd-gap-4">
+              <div class="dd-segmented" role="group" aria-label="Шаг графика">
+                <button class="dd-segmented__item dd-segmented__item--active" type="button" aria-pressed="true">Часы</button>
+                <button class="dd-segmented__item" type="button" aria-pressed="false">Дни</button>
+              </div>
+              <a class="dd-btn dd-btn--ghost dd-btn--icon" href="#" aria-label="Отчёт по продажам за этот период" style="width: var(--control-lg);"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+            </div>
+          </div>
+          <div class="dash-body dd-chart">
+            <div class="dd-chart__legend">
+              <span class="dd-legend-item dd-series-1"><span class="dd-legend-swatch"></span>Чиланзар</span>
+              <span class="dd-legend-item dd-series-2"><span class="dd-legend-swatch"></span>Юнусабад</span>
+              <span class="dd-legend-item dd-series-3"><span class="dd-legend-swatch"></span>Самарканд · на 13:58</span>
+              <span class="dd-legend-item"><span class="dd-legend-swatch dd-legend-swatch--line dash-swatch-yday"></span>Вчера, все филиалы</span>
+            </div>
+            <div class="dash-chart-wrap">
+<svg class="dd-chart__svg" viewBox="0 0 430 300" role="img" aria-label="Выручка по часам сегодня, все филиалы: пик 12 700 000 сум с 12 до 13 часов; вчера в тот же час 11 400 000 сум">
+<line class="dd-chart-grid" x1="46" x2="422" y1="189.3" y2="189.3"/>
+<line class="dd-chart-grid" x1="46" x2="422" y1="102.7" y2="102.7"/>
+<line class="dd-chart-grid" x1="46" x2="422" y1="16.0" y2="16.0"/>
+<text class="dd-chart-tick" x="38" y="280.0" text-anchor="end">0</text>
+<text class="dd-chart-tick" x="38" y="193.3" text-anchor="end">5 млн</text>
+<text class="dd-chart-tick" x="38" y="106.7" text-anchor="end">10 млн</text>
+<text class="dd-chart-tick" x="38" y="20.0" text-anchor="end">15 млн</text>
+<text class="dd-chart-tick" x="61.7" y="296" text-anchor="middle">09</text>
+<text class="dd-chart-tick" x="93.0" y="296" text-anchor="middle">10</text>
+<text class="dd-chart-tick" x="124.3" y="296" text-anchor="middle">11</text>
+<text class="dd-chart-tick" x="155.7" y="296" text-anchor="middle">12</text>
+<text class="dd-chart-tick" x="187.0" y="296" text-anchor="middle">13</text>
+<text class="dd-chart-tick" x="218.3" y="296" text-anchor="middle">14</text>
+<text class="dd-chart-tick" x="249.7" y="296" text-anchor="middle">15</text>
+<text class="dd-chart-tick" x="281.0" y="296" text-anchor="middle">16</text>
+<text class="dd-chart-tick" x="312.3" y="296" text-anchor="middle">17</text>
+<text class="dd-chart-tick" x="343.7" y="296" text-anchor="middle">18</text>
+<text class="dd-chart-tick" x="375.0" y="296" text-anchor="middle">19</text>
+<text class="dd-chart-tick" x="406.3" y="296" text-anchor="middle">20</text>
+<g class="dd-series-1"><path class="dd-chart-bar" d="M49.7 276.0 V255.2 H73.7 V276.0 Z"/><path class="dd-chart-bar" d="M81.0 276.0 V225.7 H105.0 V276.0 Z"/><path class="dd-chart-bar" d="M112.3 276.0 V204.9 H136.3 V276.0 Z"/><path class="dd-chart-bar" d="M143.7 276.0 V184.1 H167.7 V276.0 Z"/><path class="dd-chart-bar" d="M175.0 276.0 V196.3 H199.0 V276.0 Z"/><path class="dd-chart-bar" d="M206.3 276.0 V217.4 H230.3 V276.0 Z"/></g>
+<g class="dd-series-2"><path class="dd-chart-bar" d="M49.7 253.2 V239.3 H73.7 V253.2 Z"/><path class="dd-chart-bar" d="M81.0 223.7 V187.3 H105.0 V223.7 Z"/><path class="dd-chart-bar" d="M112.3 202.9 V144.0 H136.3 V202.9 Z"/><path class="dd-chart-bar" d="M143.7 182.1 V109.3 H167.7 V182.1 Z"/><path class="dd-chart-bar" d="M175.0 194.3 V126.7 H199.0 V194.3 Z"/><path class="dd-chart-bar" d="M206.3 215.4 V176.0 Q206.3 172.0 210.3 172.0 H226.3 Q230.3 172.0 230.3 176.0 V215.4 Z"/></g>
+<g class="dd-series-3"><path class="dd-chart-bar" d="M49.7 237.3 V229.7 Q49.7 225.7 53.7 225.7 H69.7 Q73.7 225.7 73.7 229.7 V237.3 Z"/><path class="dd-chart-bar" d="M81.0 185.3 V160.4 Q81.0 156.4 85.0 156.4 H101.0 Q105.0 156.4 105.0 160.4 V185.3 Z"/><path class="dd-chart-bar" d="M112.3 142.0 V101.6 Q112.3 97.6 116.3 97.6 H132.3 Q136.3 97.6 136.3 101.6 V142.0 Z"/><path class="dd-chart-bar" d="M143.7 107.3 V51.6 Q143.7 47.6 147.7 47.6 H163.7 Q167.7 47.6 167.7 51.6 V107.3 Z"/><path class="dd-chart-bar" d="M175.0 124.7 V76.0 Q175.0 72.0 179.0 72.0 H195.0 Q199.0 72.0 199.0 76.0 V124.7 Z"/></g>
+<line class="dd-chart-axis" x1="46" x2="422" y1="276" y2="276"/>
+<path class="dd-chart-line" style="stroke: var(--border-strong);" d="M61.7 239.6 L93.0 175.5 L124.3 121.7 L155.7 78.4 L187.0 92.3 L218.3 114.8 L249.7 169.9 L281.0 156.7 L312.3 140.9 L343.7 126.5 L375.0 160.2 L406.3 214.4"/>
+<line class="dd-chart-crosshair" x1="219.4" x2="219.4" y1="14" y2="276"/>
+<text class="dd-chart-label" x="225.4" y="26">сейчас 14:32</text>
+</svg>
+            </div>
+          </div>
+        </section>
+        <section class="dd-card dash-card" aria-labelledby="w-attn">
+          <div class="dash-card-head">
+            <div><h2 class="dd-card__title" id="w-attn">Требует внимания</h2><p class="dd-card__subtitle">3 запроса ждут решения · суммы в сум</p></div>
+            <a class="dd-btn dd-btn--ghost dd-btn--sm" href="#" aria-label="Все согласования и уведомления">Все<svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          </div>
+          <div class="dash-body">
+            <div class="dash-label caption">Согласования · 3</div>
+            <div class="dash-items">
+              <a class="dash-item" href="#"><span class="dash-disc dash-disc--primary"><svg class="dd-icon" aria-hidden="true"><use href="#i-percent"/></svg></span><span class="dash-item__main"><span class="dd-row dd-gap-8"><span class="dash-item__title dd-grow body-strong">Скидка 18 % на чек</span><span class="dash-item__trail label">−385 200</span></span><span class="dash-item__meta caption">Чиланзар · Касса A · 1 мин назад</span></span></a>
+              <a class="dash-item" href="#"><span class="dash-disc dash-disc--primary"><svg class="dd-icon" aria-hidden="true"><use href="#i-undo"/></svg></span><span class="dash-item__main"><span class="dd-row dd-gap-8"><span class="dash-item__title dd-grow body-strong">Возврат без чека</span><span class="dash-item__trail label">2 890 000</span></span><span class="dash-item__meta caption">Юнусабад · Касса C · 3 мин назад</span></span></a>
+              <a class="dash-item" href="#"><span class="dash-disc dash-disc--primary"><svg class="dd-icon" aria-hidden="true"><use href="#i-trash"/></svg></span><span class="dash-item__main"><span class="dd-row dd-gap-8"><span class="dash-item__title dd-grow body-strong">Списание СП‑000045</span><span class="dash-item__trail label">1 140 000</span></span><span class="dash-item__meta caption">Самарканд · брак · 38 мин назад</span></span></a>
+            </div>
+            <div class="dash-label caption" style="margin-top: var(--space-4);">Уведомления · 5 новых</div>
+            <div class="dash-items">
+              <a class="dash-item" href="#"><span class="dash-disc dash-disc--danger"><svg class="dd-icon" aria-hidden="true"><use href="#i-alert-triangle"/></svg></span><span class="dash-item__main"><span class="dd-row dd-gap-8"><span class="dash-item__title dd-grow body-strong">Отрицательный остаток</span><span class="caption dd-text-tertiary dd-num" style="flex: none;">14:03</span></span><span class="dash-item__meta caption">Юнусабад · USB‑C — Lightning, −2 шт.</span></span><span class="dash-unread" aria-hidden="true"></span><span class="dd-sr-only">Не прочитано</span></a><a class="dash-item" href="#"><span class="dash-disc dash-disc--warning"><svg class="dd-icon" aria-hidden="true"><use href="#i-clock"/></svg></span><span class="dash-item__main"><span class="dd-row dd-gap-8"><span class="dash-item__title dd-grow body-strong">Смена E‑14 дольше 16 ч</span><span class="caption dd-text-tertiary dd-num" style="flex: none;">12:45</span></span><span class="dash-item__meta caption">Самарканд · Касса E · с вчера 20:45</span></span><span class="dash-unread" aria-hidden="true"></span><span class="dd-sr-only">Не прочитано</span></a><a class="dash-item" href="#"><span class="dash-disc dash-disc--info"><svg class="dd-icon" aria-hidden="true"><use href="#i-truck"/></svg></span><span class="dash-item__main"><span class="dd-row dd-gap-8"><span class="dash-item__title dd-grow body-strong">ПМ‑000041 ждёт приёмки</span><span class="caption dd-text-tertiary dd-num" style="flex: none;">12:40</span></span><span class="dash-item__meta caption">Юнусабад → Чиланзар · 6 позиций</span></span><span class="dash-unread" aria-hidden="true"></span><span class="dd-sr-only">Не прочитано</span></a>
+            </div>
+          </div>
+        </section>
+      </div>
+        <section class="dd-card dash-card" aria-labelledby="w-branches">
+          <div class="dash-card-head">
+            <div><h2 class="dd-card__title" id="w-branches">Сравнение филиалов</h2><p class="dd-card__subtitle">Сегодня до 14:32 · к вчера до 14:32 · сум · маржа без НДС, ср. чек до возвратов</p></div>
+            <a class="dd-btn dd-btn--ghost dd-btn--sm" href="#" aria-label="Отчёт по филиалам">Отчёт<svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          </div>
+          <div class="dd-table-wrap" style="margin-top: var(--space-12); border-width: 1px 0 0; border-radius: 0 0 var(--radius-lg) var(--radius-lg);">
+            <table class="dd-table dash-table">
+              <thead>
+                <tr><th>Филиал</th><th class="dd-table__num">Выручка с НДС</th><th class="dd-table__num">К вчера</th><th class="dd-table__num">Чеков</th><th class="dd-table__num">Средний чек</th><th class="dd-table__num">Маржа</th><th>Данные на</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><a class="dd-link" href="#" style="color: var(--text-primary); font-weight: 500;">Чиланзар</a><span class="dd-table__sub">Ташкент · 2 кассы</span></td>
+                  <td class="dd-table__num" style="width: 22%;">21 480 300<div class="dash-meter dash-meter--thin dd-series-1" role="img" aria-label="Доля в выручке 44 %" style="margin-top: var(--space-6);"><span style="width: 44%;"></span></div></td>
+                  <td class="dd-table__num"><span class="dd-delta dd-delta--up"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>+21,4 %</span></td>
+                  <td class="dd-table__num">29</td>
+                  <td class="dd-table__num">740 700</td>
+                  <td class="dd-table__num">19,3 %</td>
+                  <td><span class="dd-row dd-gap-6 caption dd-text-tertiary"><svg class="dd-icon dd-icon--xs" aria-hidden="true" style="color: var(--success-text);"><use href="#i-cloud-check"/></svg>14:32</span></td>
+                </tr>
+                <tr>
+                  <td><a class="dd-link" href="#" style="color: var(--text-primary); font-weight: 500;">Юнусабад</a><span class="dd-table__sub">Ташкент · 1 касса</span></td>
+                  <td class="dd-table__num" style="width: 22%;">16 905 100<div class="dash-meter dash-meter--thin dd-series-2" role="img" aria-label="Доля в выручке 35 %" style="margin-top: var(--space-6);"><span style="width: 35%;"></span></div></td>
+                  <td class="dd-table__num"><span class="dd-delta dd-delta--up"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>+9,1 %</span></td>
+                  <td class="dd-table__num">22</td>
+                  <td class="dd-table__num">808 868</td>
+                  <td class="dd-table__num">17,2 %</td>
+                  <td><span class="dd-row dd-gap-6 caption dd-text-tertiary"><svg class="dd-icon dd-icon--xs" aria-hidden="true" style="color: var(--success-text);"><use href="#i-cloud-check"/></svg>14:31</span></td>
+                </tr>
+                <tr>
+                  <td><a class="dd-link" href="#" style="color: var(--text-primary); font-weight: 500;">Самарканд</a><span class="dd-table__sub">Самарканд · 2 кассы</span></td>
+                  <td class="dd-table__num" style="width: 22%;">10 235 000<div class="dash-meter dash-meter--thin dd-series-3" role="img" aria-label="Доля в выручке 21 %" style="margin-top: var(--space-6);"><span style="width: 21%;"></span></div></td>
+                  <td class="dd-table__num"><span class="dd-delta dd-delta--down"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-down-right"/></svg>−7,8 %</span></td>
+                  <td class="dd-table__num">12</td>
+                  <td class="dd-table__num">886 250</td>
+                  <td class="dd-table__num">17,9 %</td>
+                  <td><span class="dd-pill dd-pill--warning"><svg class="dd-icon" aria-hidden="true"><use href="#i-clock"/></svg>13:58</span></td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr><td>Все филиалы</td><td class="dd-table__num">48 620 400</td><td class="dd-table__num"><span class="dd-delta dd-delta--up"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>+9,8 %</span></td><td class="dd-table__num">63</td><td class="dd-table__num">792 229</td><td class="dd-table__num">18,3 %</td><td></td></tr>
+              </tfoot>
+            </table>
+          </div>
+          <div class="dash-foot"><span class="dash-note dd-grow body-sm"><svg class="dd-icon" aria-hidden="true" style="color: var(--warning-text);"><use href="#i-cloud-off"/></svg><span>Самарканд не передаёт данные с 13:58 — продажи после этого времени появятся после синхронизации</span></span><button class="dd-btn dd-btn--secondary dd-btn--sm" type="button">Состояние синхронизации</button></div>
+        </section>
+      <div class="dash-2">
+        <section class="dd-card dash-card" aria-labelledby="w-top">
+          <div class="dash-card-head">
+            <div><h2 class="dd-card__title" id="w-top">Топ товаров</h2><p class="dd-card__subtitle">По выручке · сум</p></div>
+            <div class="dd-segmented" role="group" aria-label="Период топа">
+              <button class="dd-segmented__item dd-segmented__item--active" type="button" aria-pressed="true">Сегодня</button>
+              <button class="dd-segmented__item" type="button" aria-pressed="false">7 дней</button>
+            </div>
+          </div>
+          <div class="dash-body">
+            <div class="dash-items">
+              <a class="dash-item" href="#" style="align-items: center; padding: var(--space-6) 0;"><span class="dash-rank caption">1</span><span class="dash-item__main dd-gap-4"><span class="dd-row dd-gap-8"><span class="dash-item__title dd-grow body-strong">iPhone 15 128GB, чёрный</span><span class="dd-num body-sm" style="font-weight: 500;">11 890 000</span></span><span class="dd-row dd-gap-12"><span class="dash-meter dash-meter--thin dd-grow" aria-hidden="true"><span style="width: 100%;"></span></span><span class="caption dd-text-tertiary dd-num" style="min-width: var(--space-40); text-align: right;">1 шт.</span></span></span></a><a class="dash-item" href="#" style="align-items: center; padding: var(--space-6) 0;"><span class="dash-rank caption">2</span><span class="dash-item__main dd-gap-4"><span class="dd-row dd-gap-8"><span class="dash-item__title dd-grow body-strong">Samsung Galaxy A55 8/256GB</span><span class="dd-num body-sm" style="font-weight: 500;">10 580 000</span></span><span class="dd-row dd-gap-12"><span class="dash-meter dash-meter--thin dd-grow" aria-hidden="true"><span style="width: 89%;"></span></span><span class="caption dd-text-tertiary dd-num" style="min-width: var(--space-40); text-align: right;">2 шт.</span></span></span></a><a class="dash-item" href="#" style="align-items: center; padding: var(--space-6) 0;"><span class="dash-rank caption">3</span><span class="dash-item__main dd-gap-4"><span class="dd-row dd-gap-8"><span class="dash-item__title dd-grow body-strong">AirPods Pro 2</span><span class="dd-num body-sm" style="font-weight: 500;">6 380 000</span></span><span class="dd-row dd-gap-12"><span class="dash-meter dash-meter--thin dd-grow" aria-hidden="true"><span style="width: 54%;"></span></span><span class="caption dd-text-tertiary dd-num" style="min-width: var(--space-40); text-align: right;">2 шт.</span></span></span></a><a class="dash-item" href="#" style="align-items: center; padding: var(--space-6) 0;"><span class="dash-rank caption">4</span><span class="dash-item__main dd-gap-4"><span class="dd-row dd-gap-8"><span class="dash-item__title dd-grow body-strong">Redmi Note 13 8/256GB</span><span class="dd-num body-sm" style="font-weight: 500;">3 190 000</span></span><span class="dd-row dd-gap-12"><span class="dash-meter dash-meter--thin dd-grow" aria-hidden="true"><span style="width: 27%;"></span></span><span class="caption dd-text-tertiary dd-num" style="min-width: var(--space-40); text-align: right;">1 шт.</span></span></span></a><a class="dash-item" href="#" style="align-items: center; padding: var(--space-6) 0;"><span class="dash-rank caption">5</span><span class="dash-item__main dd-gap-4"><span class="dd-row dd-gap-8"><span class="dash-item__title dd-grow body-strong">Защитное стекло 3D, iPhone 15</span><span class="dd-num body-sm" style="font-weight: 500;">2 086 000</span></span><span class="dd-row dd-gap-12"><span class="dash-meter dash-meter--thin dd-grow" aria-hidden="true"><span style="width: 18%;"></span></span><span class="caption dd-text-tertiary dd-num" style="min-width: var(--space-40); text-align: right;">14 шт.</span></span></span></a>
+            </div>
+          </div>
+        </section>
+        <section class="dd-card dash-card" aria-labelledby="w-stock">
+          <div class="dash-card-head">
+            <div><h2 class="dd-card__title" id="w-stock">Склад</h2><p class="dd-card__subtitle">Все филиалы · сум</p></div>
+            <a class="dd-btn dd-btn--ghost dd-btn--sm" href="#">Остатки<svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          </div>
+          <div class="dash-body">
+            <div class="dd-stack dd-gap-2">
+              <span class="dash-label caption">Стоимость остатков</span>
+              <span class="dash-big kpi-sm">6 083 470 000<small class="body-strong">сум</small></span>
+              <span class="caption dd-text-tertiary">по себестоимости · 6 452 позиции</span>
+            </div>
+            <div class="dash-kvs">
+              <a class="dash-kv body" href="#"><span class="dash-dot dash-dot--warning" aria-hidden="true"></span><span class="dash-kv__label">Мало на остатке</span><span class="dash-kv__value">23 товара</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a><a class="dash-kv body" href="#"><span class="dash-dot dash-dot" aria-hidden="true"></span><span class="dash-kv__label">Нет в наличии</span><span class="dash-kv__value">8 товаров</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a><a class="dash-kv body" href="#"><span class="dash-dot dash-dot--danger" aria-hidden="true"></span><span class="dash-kv__label">Отрицательный остаток</span><span class="dash-kv__value dd-money--neg">2 товара</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a><a class="dash-kv body" href="#"><span class="dash-dot dash-dot" aria-hidden="true"></span><span class="dash-kv__label"><span>Без продаж 60 дней</span><span class="dash-kv__sub caption">на 86 400 000</span></span><span class="dash-kv__value">41 товар</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a><a class="dash-kv body" href="#"><span class="dash-dot dash-dot--info" aria-hidden="true"></span><span class="dash-kv__label">Ждут приёмки</span><span class="dash-kv__value">2 перемещения</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+            </div>
+          </div>
+          <div class="dash-foot"><button class="dd-btn dd-btn--secondary dd-btn--sm" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-shopping-bag"/></svg>Заказать поставщику</button></div>
+        </section>
+      </div>
+      <div class="dash-2">
+        <section class="dd-card dash-card" aria-labelledby="w-debts">
+          <div class="dash-card-head">
+            <div><h2 class="dd-card__title" id="w-debts">Долги</h2><p class="dd-card__subtitle">Покупатели и поставщики · сум</p></div>
+            <a class="dd-btn dd-btn--ghost dd-btn--sm" href="#">Должники<svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          </div>
+          <div class="dash-body">
+            <div class="dd-stack dd-gap-2">
+              <span class="dash-label caption">Нам должны</span>
+              <span class="dash-big kpi-sm">60 620 000<small class="body-strong">сум</small></span>
+              <span class="caption dd-text-tertiary">38 долгов по чекам + 9 рассрочек</span>
+            </div>
+            <div class="dash-kvs">
+              <a class="dash-kv body" href="#"><span class="dash-dot dash-dot--danger" aria-hidden="true"></span><span class="dash-kv__label"><span>Просрочено</span><span class="dash-kv__sub caption">7 клиентов · до 74 дней</span></span><span class="dash-kv__value dd-money--neg">4 920 000</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+              <a class="dash-kv body" href="#"><span class="dash-dot dash-dot--warning" aria-hidden="true"></span><span class="dash-kv__label"><span>Рассрочки с просрочкой</span><span class="dash-kv__sub caption">4 договора</span></span><span class="dash-kv__value">4 213 840</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+            </div>
+            <div class="dash-section-sep"></div>
+            <div class="dd-stack dd-gap-2">
+              <span class="dash-label caption">Мы должны поставщикам</span>
+              <span class="dash-big kpi-sm">212 600 000<small class="body-strong">сум</small></span>
+              <span class="caption dd-text-tertiary">5 поставщиков</span>
+            </div>
+            <div class="dash-kvs">
+              <a class="dash-kv body" href="#"><span class="dash-dot dash-dot--warning" aria-hidden="true"></span><span class="dash-kv__label"><span>Оплатить до 30 нояб.</span><span class="dash-kv__sub caption">Mobile Distribution</span></span><span class="dash-kv__value">23 200 000</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+            </div>
+          </div>
+          <div class="dash-foot"><button class="dd-btn dd-btn--secondary dd-btn--sm" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-message-square"/></svg>Напомнить просроченным · 7</button></div>
+        </section>
+        <section class="dd-card dash-card" aria-labelledby="w-fin">
+          <div class="dash-card-head">
+            <div><h2 class="dd-card__title" id="w-fin">Деньги на счетах</h2><p class="dd-card__subtitle">Все филиалы · сум</p></div>
+            <a class="dd-btn dd-btn--ghost dd-btn--sm" href="#">Финансы<svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          </div>
+          <div class="dash-body">
+            <div class="dd-stack dd-gap-2">
+              <span class="dash-label caption">На всех счетах</span>
+              <span class="dash-big kpi-sm">300 644 000<small class="body-strong">сум</small></span>
+              <span class="caption dd-text-tertiary">включая 2 700 $ по курсу ЦБ 12 860</span>
+            </div>
+            <div class="dash-kvs">
+              <a class="dash-kv body" href="#"><span class="dash-kv__label"><span><svg class="dd-icon dd-icon--sm" aria-hidden="true" style="color: var(--text-tertiary); margin-right: var(--space-8);"><use href="#i-banknote"/></svg>Наличные в кассах</span><span class="dash-kv__sub caption">5 открытых смен</span></span><span class="dash-kv__value">18 410 000</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+              <a class="dash-kv body" href="#"><span class="dash-kv__label"><span><svg class="dd-icon dd-icon--sm" aria-hidden="true" style="color: var(--text-tertiary); margin-right: var(--space-8);"><use href="#i-lock"/></svg>Сейфы</span><span class="dash-kv__sub caption">3 сейфа · ещё 2 700 $</span></span><span class="dash-kv__value">61 580 000</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+              <a class="dash-kv body" href="#"><span class="dash-kv__label"><span><svg class="dd-icon dd-icon--sm" aria-hidden="true" style="color: var(--text-tertiary); margin-right: var(--space-8);"><use href="#i-landmark"/></svg>Банк</span><span class="dash-kv__sub caption">Kapitalbank и Hamkorbank</span></span><span class="dash-kv__value">174 520 000</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+              <a class="dash-kv body" href="#"><span class="dash-kv__label"><span><svg class="dd-icon dd-icon--sm" aria-hidden="true" style="color: var(--text-tertiary); margin-right: var(--space-8);"><use href="#i-card"/></svg>Эквайринг в пути</span><span class="dash-kv__sub caption">зачисление 28 нояб.</span></span><span class="dash-kv__value">11 412 000</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+            </div>
+            <div class="dash-section-sep"></div>
+            <div class="dash-kvs">
+              <div class="dash-kv body"><span class="dash-kv__label">Приход за сегодня</span><span class="dash-kv__value dd-money--pos">+46 210 000</span></div>
+              <a class="dash-kv body" href="#"><span class="dash-kv__label"><span>Расход за сегодня</span><span class="dash-kv__sub caption">крупный: аренда, 6 500 000</span></span><span class="dash-kv__value dd-money--neg">−8 940 000</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+            </div>
+          </div>
+          <div class="dash-foot"><button class="dd-btn dd-btn--secondary dd-btn--sm" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-plus"/></svg>Новый расход</button></div>
+        </section>
+      </div>
+      <div class="dash-2">
+        <section class="dd-card dash-card" aria-labelledby="w-shifts">
+          <div class="dash-card-head">
+            <div><h2 class="dd-card__title" id="w-shifts">Смены и кассы</h2><p class="dd-card__subtitle">5 смен открыто · выручка за смену и ожидаемые наличные, сум</p></div>
+            <a class="dd-btn dd-btn--ghost dd-btn--sm" href="#">Смены<svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          </div>
+          <div class="dash-body">
+            <div class="dash-items">
+              <a class="dash-item" href="#" style="align-items: center;"><span class="dd-avatar">ДЮ</span><span class="dash-item__main"><span class="dash-item__title body-strong">Касса A · Чиланзар</span><span class="dash-item__meta caption">Дилноза Юсупова · с 09:00</span></span><span class="dash-item__trail label">12 890 200<small>нал. 6 120 000</small></span></a><a class="dash-item" href="#" style="align-items: center;"><span class="dd-avatar">ОН</span><span class="dash-item__main"><span class="dash-item__title body-strong">Касса B · Чиланзар</span><span class="dash-item__meta caption">Ойбек Назаров · с 10:00</span></span><span class="dash-item__trail label">8 590 100<small>нал. 2 310 000</small></span></a><a class="dash-item" href="#" style="align-items: center;"><span class="dd-avatar">ША</span><span class="dash-item__main"><span class="dash-item__title body-strong">Касса C · Юнусабад</span><span class="dash-item__meta caption">Шахноза Алимова · с 09:30</span></span><span class="dash-item__trail label">16 905 100<small>нал. 5 480 000</small></span></a><a class="dash-item" href="#" style="align-items: center;"><span class="dd-avatar">БХ</span><span class="dash-item__main"><span class="dash-item__title body-strong">Касса D · Самарканд</span><span class="dash-item__meta caption">Бобур Хамидов · с 09:00 · данные на 13:58</span></span><span class="dash-item__trail label">10 235 000<small>нал. 3 950 000</small></span></a><a class="dash-item" href="#" style="align-items: center;"><span class="dd-avatar">НК</span><span class="dash-item__main"><span class="dash-item__title body-strong">Касса E · Самарканд</span><span class="dash-item__meta caption">Нодира Каримова · с вчера 20:45</span><span class="dd-row" style="margin-top: var(--space-4);"><span class="dd-pill dd-pill--warning"><svg class="dd-icon" aria-hidden="true"><use href="#i-clock"/></svg>Долгая смена · 17 ч 47 мин</span></span></span><span class="dash-item__trail label"><small>нал. 550 000</small></span></a>
+            </div>
+          </div>
+          <div class="dash-foot"><span class="dash-note dd-grow body-sm"><svg class="dd-icon" aria-hidden="true" style="color: var(--text-tertiary);"><use href="#i-file-text"/></svg><span>Последний Z: Касса C, вчера 21:04 — расхождение <span class="dd-num dd-money--neg">−120 000</span></span></span><button class="dd-btn dd-btn--secondary dd-btn--sm" type="button">Связаться с кассиром E</button></div>
+        </section>
+        <section class="dd-card dash-card" aria-labelledby="w-recs">
+          <div class="dash-card-head">
+            <div><h2 class="dd-card__title" id="w-recs">Рекомендации</h2><p class="dd-card__subtitle">По продажам и остаткам за 30 дней</p></div>
+            
+          </div>
+          <div class="dash-body">
+            <div class="dd-stack">
+              <div class="dash-rec">
+                <div class="dd-row dd-gap-8"><span class="dd-pill dd-pill--danger"><span class="dd-pill__dot"></span>Критично</span><span class="dd-grow"></span><button class="dd-icon-btn dd-icon-btn--sm" type="button" aria-label="Действия с рекомендацией: скрыть на неделю" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button></div>
+                <p class="dash-rec__text body-sm"><b>iPhone 15 128GB, чёрный</b> закончится в Чиланзаре через 2 дня: остаток 2 шт., продаётся по 1 шт. в день.</p>
+                <a class="dd-link body-sm" href="#" style="font-weight: 500;">Заказать поставщику →</a>
+              </div><div class="dash-rec">
+                <div class="dd-row dd-gap-8"><span class="dd-pill dd-pill--warning"><span class="dd-pill__dot"></span>Внимание</span><span class="dd-grow"></span><button class="dd-icon-btn dd-icon-btn--sm" type="button" aria-label="Действия с рекомендацией: скрыть на неделю" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button></div>
+                <p class="dash-rec__text body-sm"><b>Касса C, Юнусабад:</b> 4 аннулирования за неделю — в 3 раза чаще, чем на других кассах.</p>
+                <a class="dd-link body-sm" href="#" style="font-weight: 500;">Открыть чеки →</a>
+              </div><div class="dash-rec">
+                <div class="dd-row dd-gap-8"><span class="dd-pill dd-pill--info"><span class="dd-pill__dot"></span>Инфо</span><span class="dd-grow"></span><button class="dd-icon-btn dd-icon-btn--sm" type="button" aria-label="Действия с рекомендацией: скрыть на неделю" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button></div>
+                <p class="dash-rec__text body-sm"><b>41 товар</b> без продаж 60 дней на 86 400 000 сум — их можно уценить или вернуть поставщику.</p>
+                <a class="dd-link body-sm" href="#" style="font-weight: 500;">Подобрать уценку →</a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1024,"height":768}}'>
+class Component extends DCLogic {
+  renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

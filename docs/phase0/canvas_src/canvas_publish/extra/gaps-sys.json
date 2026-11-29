@@ -1,0 +1,70 @@
+{
+ "artboards": [
+  {
+   "path": "sys/SYS-03-scope-switcher.dc.html",
+   "title": "Переключатель организации и филиала — подтверждение смены",
+   "screenIds": [
+    "SCR-SYS-03"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "sys/SYS-08-sync-popover.dc.html",
+   "title": "Статус синхронизации — ошибка, конфликты и состояния значка",
+   "screenIds": [
+    "SCR-SYS-08"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "sys/SYS-09-profile-menu.dc.html",
+   "title": "Меню профиля — язык интерфейса",
+   "screenIds": [
+    "SCR-SYS-09"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "sys/SYS-13-hotkeys.dc.html",
+   "title": "Горячие клавиши — касса",
+   "screenIds": [
+    "SCR-SYS-13"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "sys/SYS-14-whats-new.dc.html",
+   "title": "Что нового — версия 1.5.0",
+   "screenIds": [
+    "SCR-SYS-14"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "sys/SYS-15-announcement.dc.html",
+   "title": "Объявления платформы: закон, техработы, новости",
+   "screenIds": [
+    "SCR-SYS-15"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1140,
+   "interactive": false
+  }
+ ]
+}

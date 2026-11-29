@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Автоматизации — нет в тарифе</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds/dreamui/tokens.css">
+<link rel="stylesheet" href="../ds/dreamui/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+/* SH:BEGIN — Dream UI · shell additions v1 (_shell/SHELL.md §0). Tokens only. Copy this whole block into <helmet><style>. */
+/* sidebar: organization switcher, expandable groups, session row */
+.sh-org{width:100%;min-height:var(--touch-min);padding:var(--space-4) var(--space-8) var(--space-4) var(--space-6);border:1px solid var(--border-default);background:var(--surface);box-shadow:var(--shadow-xs)}
+.sh-org:hover{background:var(--surface);border-color:var(--border-strong)}
+.sh-org>span:nth-child(2){flex:1 1 auto;min-width:0}
+.sh-org .dd-switcher__org,.sh-org .dd-switcher__branch{overflow:hidden;text-overflow:ellipsis}
+.dd-nav-item[aria-expanded="true"]{color:var(--text-primary)}
+.sh-chev{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.sh-subnav{display:flex;flex-direction:column;gap:0;margin:var(--space-2) 0 var(--space-4) calc(var(--space-8) + var(--icon-md) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.sh-subnav .dd-nav-item{height:var(--control-sm);padding:0 var(--space-8) 0 var(--space-16);font-weight:400}
+.sh-subnav .dd-nav-item--active{font-weight:500}
+.sh-session{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) var(--space-4) 0 var(--space-8)}
+.dd-sidebar__footer>.dd-nav-item{height:var(--control-sm)}
+.sh-session__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.sh-session__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-session__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-touch .dd-nav-item,.sh-touch .sh-subnav .dd-nav-item{height:var(--touch-min)}
+/* topbar */
+.sh-vsep{flex:none;width:1px;height:var(--space-24);background:var(--border-default)}
+.sh-count{position:absolute;top:calc(var(--space-2) * -1);right:calc(var(--space-2) * -1);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+.dd-topbar .dd-breadcrumbs{margin:0;min-width:0;white-space:nowrap}
+.sh-crumb-current{color:var(--text-primary);font-weight:500}
+.dd-search-trigger>span:first-of-type{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-title{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* page */
+.sh-page{display:flex;flex-direction:column;gap:var(--space-24)}
+.sh-page-head{display:flex;flex-direction:column;gap:var(--space-16)}
+.sh-page-head .dd-page-header{margin:0}
+.sh-content-wide{padding:var(--space-32) var(--space-40)}
+/* POS frame */
+.sh-pos-bar{height:var(--control-pos-lg);padding:0 var(--space-12) 0 var(--space-16)}
+.sh-reg{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.sh-reg__icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--primary-subtle);color:var(--primary-text)}
+.sh-reg__title{display:block;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);white-space:nowrap}
+.sh-reg__meta{display:block;font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
+.sh-clock{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.sh-clock__time{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.sh-clock__date{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cashier{min-height:var(--touch-pos);height:var(--touch-pos);padding:0 var(--space-12) 0 var(--space-6)}
+.sh-catalog{padding:0;gap:0;overflow:hidden}
+.sh-catalog__tools{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-8)}
+.sh-catalog__scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--space-8) var(--space-16) var(--space-16)}
+.sh-hints{display:flex;align-items:center;gap:var(--space-6) var(--space-20);flex-wrap:wrap;padding:var(--space-8) var(--space-16);border-top:1px solid var(--border-default);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.sh-hints>span{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.sh-cart-meta{display:block;font-size:14px;line-height:20px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cart-customer{padding:var(--space-12) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.sh-cart-customer .dd-customer-chip{width:100%}
+.sh-cart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+/* phone */
+.sh-phone-bar{padding:0 var(--space-8) 0 var(--space-12);gap:var(--space-4)}
+.dd-bottomnav__item{position:relative}
+.sh-tabcount{position:absolute;top:var(--space-6);left:calc(50% + var(--space-4));box-shadow:0 0 0 2px var(--surface)}
+.sh-drawer-left{left:0;right:auto;width:calc(100% - var(--space-48));border-left:0;border-right:1px solid var(--border-default)}
+.sh-drawer-left>.dd-sidebar{width:100%;border-right:0;background:var(--surface-overlay)}
+/* SH:END */
+/* SET:BEGIN — group «Настройки и подписка» (set/*): settings layout, rows, meters, plan cards, receipt stage. Tokens only. */
+.set-content{display:flex;align-items:stretch;padding:0;overflow:hidden;max-width:none}
+.set-nav{flex:none;width:calc(var(--sidebar-width) + var(--space-16));display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-20) var(--space-12) var(--space-24);background:var(--surface);border-right:1px solid var(--border-default);overflow-y:auto}
+.set-nav__home{display:flex;align-items:center;gap:var(--space-6);padding:0 var(--space-8);font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary);text-decoration:none}
+.set-nav__search{margin:var(--space-12) 0 var(--space-12)}
+.set-nav .dd-nav-item{height:var(--control-sm);gap:var(--space-8);font-size:13px;line-height:18px}
+.set-nav>.dd-nav-item>.dd-icon{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.set-nav>.dd-nav-item[aria-expanded="true"]>.dd-icon:first-child{color:var(--text-secondary)}
+.set-nav>.dd-nav-item--active>.dd-icon{color:var(--primary-text)}
+.set-nav .sh-subnav{margin-left:calc(var(--space-8) + var(--icon-sm) / 2);padding-left:var(--space-4)}
+.set-nav .sh-subnav .dd-nav-item{padding-left:var(--space-12)}
+.set-nav .sh-subnav .dd-nav-item{height:auto;min-height:var(--control-sm);padding-top:var(--space-6);padding-bottom:var(--space-6)}
+.set-nav .sh-subnav .dd-nav-item__label{white-space:normal;overflow:visible}
+.set-page{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;overflow-y:auto;position:relative}
+.set-body{flex:1 0 auto;display:flex;flex-direction:column;gap:var(--space-24);padding:var(--space-32) var(--space-32) var(--space-40)}
+.set-body .dd-page-header{margin:0;flex-wrap:nowrap;align-items:flex-start}
+.set-body .dd-page-header>div:first-child{flex:1 1 auto;min-width:0}
+.set-body .dd-page-header__actions{flex:none;padding-top:var(--space-4)}
+.set-savebar{position:sticky;bottom:0;z-index:var(--z-sticky);display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-32);background:var(--surface);border-top:1px solid var(--border-default);box-shadow:var(--shadow-md)}
+.set-savebar__dot{width:8px;height:8px;border-radius:var(--radius-full);background:var(--warning-text);flex:none}
+/* setting rows inside a card */
+.set-rows{display:flex;flex-direction:column}
+.set-row{display:flex;align-items:center;gap:var(--space-24);min-height:var(--row-pos);padding:var(--space-12) var(--space-20);border-top:1px solid var(--border-subtle)}
+.set-rows>.set-row:first-child{border-top:0}
+.set-row--top{align-items:flex-start}
+.set-row__text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:var(--space-2)}
+.set-row__title{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-8);font-size:14px;line-height:20px;font-weight:500;color:var(--text-primary)}
+.set-row__help{font-size:13px;line-height:18px;color:var(--text-tertiary)}
+.set-row__ctl{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:var(--space-8)}
+.set-row__ctl .dd-select{width:auto;min-width:200px}
+.set-row__val{font-size:14px;line-height:20px;color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* card heading inside .dd-card without the tall header */
+.set-cardhead{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-16) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.set-cardhead .dd-card__title{flex:1 1 auto;min-width:0}
+/* two-column section: title + description left, card right */
+.set-sec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:var(--space-24);align-items:start}
+.set-sec__head{display:flex;flex-direction:column;gap:var(--space-4);padding-top:var(--space-12)}
+.set-sec__title{margin:0;font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary)}
+.set-sec__desc{margin:0;font-size:13px;line-height:18px;color:var(--text-tertiary)}
+/* inherited / overridden marker */
+.set-inh{display:inline-flex;align-items:center;gap:var(--space-4);font-size:12px;line-height:16px;font-weight:500;color:var(--text-tertiary);white-space:nowrap}
+.set-inh .dd-icon{width:var(--icon-xs);height:var(--icon-xs)}
+.set-inh--own{color:var(--primary-text)}
+/* square icon tile */
+.set-ico{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--surface-2);border:1px solid var(--border-subtle);color:var(--text-secondary)}
+.set-ico--sm{width:var(--avatar-md);height:var(--avatar-md);border-radius:var(--radius-sm)}
+.set-ico--sm .dd-icon{width:var(--icon-sm);height:var(--icon-sm)}
+.set-ico--primary{background:var(--primary-subtle);border-color:var(--primary-border);color:var(--primary-text)}
+.set-ico--success{background:var(--success-subtle);border-color:var(--success-border);color:var(--success-text)}
+.set-ico--warning{background:var(--warning-subtle);border-color:var(--warning-border);color:var(--warning-text)}
+.set-ico--danger{background:var(--danger-subtle);border-color:var(--danger-border);color:var(--danger-text)}
+.set-ico--info{background:var(--info-subtle);border-color:var(--info-border);color:var(--info-text)}
+/* home: masonry of group cards */
+.set-masonry{columns:3;column-gap:var(--space-16)}
+.set-masonry>.dd-card{break-inside:avoid;margin-bottom:var(--space-16)}
+.set-group{display:flex;flex-direction:column}
+.set-group__head{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-8)}
+.set-group__title{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary)}
+.set-group__desc{font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.set-links{display:flex;flex-direction:column;padding:0 var(--space-8) var(--space-8)}
+.set-link{display:flex;align-items:center;gap:var(--space-8);min-height:var(--control-sm);padding:var(--space-6) var(--space-8);border-radius:var(--radius-sm);font-size:14px;line-height:20px;color:var(--text-primary);text-decoration:none}
+.set-link:hover{background:var(--surface-3)}
+.set-link__meta{margin-left:auto;font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;font-variant-numeric:tabular-nums}
+.set-link__meta--warn{color:var(--warning-text);font-weight:500}
+.set-link__meta--danger{color:var(--danger-text);font-weight:500}
+.set-link__meta--ok{color:var(--success-text);font-weight:500}
+/* attention list */
+.set-attn{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-20);border-top:1px solid var(--border-subtle)}
+.set-attn:first-child{border-top:0}
+.set-attn__text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.set-attn__title{font-size:14px;line-height:20px;font-weight:500;color:var(--text-primary)}
+.set-attn__meta{font-size:13px;line-height:18px;color:var(--text-tertiary)}
+/* search hit highlight */
+.set-hl{background:var(--highlight);color:var(--text-primary);border-radius:var(--radius-xs);padding:0 var(--space-2)}
+/* meters (usage vs limits) */
+.set-meter{display:flex;flex-direction:column;gap:var(--space-8);min-width:0}
+.set-meter__top{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-2)}
+.set-meter__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-secondary)}
+.set-meter__val{font-size:14px;line-height:20px;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.set-meter__val small{font-size:13px;font-weight:400;color:var(--text-tertiary)}
+.set-meter__foot{font-size:12px;line-height:16px;color:var(--text-tertiary)}
+/* key-value strip */
+.set-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--border-subtle)}
+.set-fact{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-12) var(--space-20);border-left:1px solid var(--border-subtle);min-width:0}
+.set-fact:first-child{border-left:0}
+.set-fact__k{font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.set-fact__v{font-size:14px;line-height:20px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* plan cards */
+.set-plan{display:flex;flex-direction:column;gap:var(--space-16);padding:var(--space-20)}
+.set-plan--current{box-shadow:0 0 0 2px var(--primary);border-color:var(--primary)}
+.set-plan__price{font-size:28px;line-height:36px;font-weight:600;letter-spacing:-0.02em;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.set-plan__price small{font-size:14px;line-height:20px;font-weight:400;letter-spacing:0;color:var(--text-tertiary);margin-left:var(--space-4)}
+.set-feat{display:flex;flex-direction:column;gap:var(--space-8);margin:0;padding:0;list-style:none}
+.set-feat li{display:flex;align-items:flex-start;gap:var(--space-8);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.set-feat li .dd-icon{width:var(--icon-sm);height:var(--icon-sm);margin-top:1px;color:var(--success-text)}
+.set-feat li.set-feat--no{color:var(--text-tertiary)}
+.set-feat li.set-feat--no .dd-icon{color:var(--text-tertiary)}
+/* receipt stage */
+.set-stage{display:flex;justify-content:center;align-items:flex-start;padding:var(--space-24);background:var(--surface-2);border:1px solid var(--border-default);border-radius:var(--radius-lg);overflow:hidden}
+.set-qr{display:block;width:96px;height:96px;margin:var(--space-8) auto;color:var(--text-primary)}
+.set-bars{display:block;width:100%;height:40px;margin:var(--space-4) 0;color:var(--text-primary)}
+/* big one-time code */
+.set-code{display:flex;justify-content:center;gap:var(--space-8)}
+.set-code>span{display:inline-flex;align-items:center;justify-content:center;width:var(--control-pos);height:var(--control-pos-lg);border-radius:var(--radius-md);background:var(--surface-2);border:1px solid var(--border-default);font-family:var(--font-mono);font-size:32px;line-height:40px;font-weight:600;color:var(--text-primary)}
+.set-code>i{align-self:center;width:var(--space-12);height:2px;background:var(--border-strong);border-radius:var(--radius-full)}
+/* mono values */
+.set-mono{font-family:var(--font-mono);font-size:13px;line-height:20px;color:var(--text-primary)}
+.set-codebox{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-8) var(--space-8) var(--space-8) var(--space-12);background:var(--surface-2);border:1px solid var(--border-default);border-radius:var(--radius-md);font-family:var(--font-mono);font-size:13px;line-height:20px;color:var(--text-primary)}
+.set-codebox>span{flex:1 1 auto;min-width:0}
+/* register / branch code badge */
+.set-badge-code{display:inline-flex;align-items:center;justify-content:center;min-width:var(--avatar-md);height:var(--avatar-md);padding:0 var(--space-6);border-radius:var(--radius-sm);background:var(--surface-2);border:1px solid var(--border-default);font-family:var(--font-mono);font-size:14px;line-height:20px;font-weight:600;color:var(--text-primary)}
+/* option choice cards (radio as card) */
+.set-choices{display:grid;gap:var(--space-12)}
+.set-choice{position:relative;display:flex;align-items:flex-start;gap:var(--space-12);padding:var(--space-12) var(--space-16);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface);cursor:pointer}
+.set-choice--on{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary);background:var(--primary-subtle)}
+.set-choice__title{font-size:14px;line-height:20px;font-weight:500;color:var(--text-primary)}
+.set-choice__help{font-size:13px;line-height:18px;color:var(--text-tertiary)}
+/* status dot text */
+.set-st{display:inline-flex;align-items:center;gap:var(--space-6);font-size:13px;line-height:18px;font-weight:500;white-space:nowrap}
+.set-st::before{content:"";width:8px;height:8px;border-radius:var(--radius-full);background:currentColor;flex:none}
+.set-st--ok{color:var(--success-text)} .set-st--warn{color:var(--warning-text)} .set-st--err{color:var(--danger-text)} .set-st--off{color:var(--text-tertiary)} .set-st--info{color:var(--info-text)}
+/* dashed placeholder (logo) */
+.set-drop{display:flex;align-items:center;justify-content:center;flex:none;width:var(--control-pos-xl);height:var(--control-pos-xl);border:1px dashed var(--border-strong);border-radius:var(--radius-lg);background:var(--surface-2);color:var(--text-tertiary)}
+/* read-only field (SYS-28) */
+.set-ro{display:flex;align-items:center;min-height:var(--control-md);font-size:14px;line-height:20px;color:var(--text-primary)}
+.set-full>*{flex:none}
+.set-num{display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--avatar-sm);height:var(--avatar-sm);border-radius:var(--radius-full);border:1px solid var(--border-default);font-size:12px;line-height:16px;font-weight:600;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.set-qr--lg{width:176px;height:176px;margin:0}
+.set-pfxbar{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:var(--space-2)}
+.set-pfx{display:flex;align-items:center;justify-content:center;height:var(--control-md);border-radius:var(--radius-sm);border:1px solid transparent;font-family:var(--font-mono);font-size:14px;line-height:20px;font-weight:600}
+.set-pfx--old{background:var(--surface-3);color:var(--text-secondary)}
+.set-pfx--w{background:var(--primary);color:var(--on-primary)}
+.set-pfx--i{background:var(--info-subtle);border-color:var(--info-border);color:var(--info-text)}
+.set-pfx--c{background:var(--success-subtle);border-color:var(--success-border);color:var(--success-text)}
+.set-int{display:flex;flex-direction:column;gap:var(--space-8);padding:var(--space-16)}
+.set-int__top{display:flex;align-items:center;gap:var(--space-12)}
+.set-int__name{flex:1 1 auto;min-width:0;font-size:14px;line-height:20px;font-weight:600;color:var(--text-primary)}
+.set-int__desc{margin:0;min-height:36px;font-size:13px;line-height:18px;color:var(--text-secondary)}
+.set-int__foot{display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);margin-top:auto;padding-top:var(--space-8);border-top:1px solid var(--border-subtle)}
+.set-stat-sm .dd-stat__value{font-size:20px;line-height:28px;letter-spacing:-0.01em}
+.set-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-16);margin:0;padding:0;list-style:none}
+.set-steps__i{position:relative;display:flex;flex-direction:column;gap:var(--space-4);padding-top:var(--space-24)}
+.set-steps__i::before{content:"";position:absolute;top:5px;left:var(--space-20);right:calc(var(--space-12) * -1);height:2px;border-radius:var(--radius-full);background:var(--border-default)}
+.set-steps__i:last-child::before{display:none}
+.set-steps__dot{position:absolute;top:0;left:0;width:12px;height:12px;border-radius:var(--radius-full);border:2px solid var(--border-strong);background:var(--surface)}
+.set-steps__i--done .set-steps__dot{background:var(--text-tertiary);border-color:var(--text-tertiary)}
+.set-steps__i--now .set-steps__dot{background:var(--warning-text);border-color:var(--warning-text);box-shadow:0 0 0 4px var(--warning-subtle)}
+.set-steps__i--crit .set-steps__dot{background:var(--danger-text);border-color:var(--danger-text);box-shadow:0 0 0 4px var(--danger-subtle)}
+.set-steps__d{font-size:13px;line-height:18px;font-weight:600;color:var(--text-primary)}
+.set-steps__i--done .set-steps__d{color:var(--text-tertiary)}
+.set-steps__t{font-size:13px;line-height:18px;color:var(--text-secondary)}
+.set-facts--3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.set-qrwrap{display:inline-flex;align-self:center;justify-content:center;padding:var(--space-8);border-radius:var(--radius-sm);background:var(--surface);color:var(--text-primary)}
+.set-qrwrap .set-qr{margin:0}
+.dd-receipt .set-qrwrap{display:flex;width:max-content;margin:var(--space-8) auto;padding:0}
+/* r2: token-based helpers (no inline px) */
+.dd-topbar .dd-breadcrumbs{flex:none}
+.set-search-lg{height:var(--control-lg);max-width:var(--form-max);padding:0 var(--space-16);font-size:16px;line-height:24px}
+.set-search-lg--focus{border-color:var(--focus-ring);box-shadow:0 0 0 1px var(--focus-ring)}
+.set-w-sm{width:calc(var(--space-64) * 2)}
+.set-w-md{width:calc(var(--space-64) * 2.5)}
+.set-w-lg{width:calc(var(--space-64) * 3.5)}
+.set-w-xl{width:calc(var(--space-64) * 5);max-width:100%}
+.set-hitval{min-width:calc(var(--space-64) * 2.5);text-align:right}
+.set-meter-label{flex:0 0 calc(var(--space-64) * 3)}
+.set-meter-num{min-width:calc(var(--space-48) * 2);justify-content:flex-end}
+.set-menu-pos{position:absolute;right:calc(var(--space-32) + var(--space-16));width:calc(var(--space-64) * 4.5)}
+.set-cell-dirty{background:var(--warning-subtle);box-shadow:inset 0 0 0 1px var(--warning-border)}
+.set-dirty-dot{display:inline-block;width:6px;height:6px;margin-left:var(--space-4);border-radius:var(--radius-full);background:var(--warning-text);vertical-align:middle}
+.set-rlogo{display:block;width:calc(var(--space-64) * 2);height:var(--space-48);margin:0 auto var(--space-4);color:var(--text-primary)}
+.set-tab{padding:var(--space-24)}
+.set-phone{padding:var(--space-16)}
+.set-phone>*,.set-tab>*{flex:none}
+.set-phone .dd-page-header{margin:0}
+.set-plist{display:flex;flex-direction:column}
+.set-plist>a,.set-plist>div{display:flex;align-items:center;gap:var(--space-12);min-height:var(--touch-min);padding:var(--space-12) var(--space-16);border-top:1px solid var(--border-subtle);color:var(--text-primary);text-decoration:none}
+.set-plist>:first-child{border-top:0}
+.set-wizard{display:grid;grid-template-columns:calc(var(--space-64) * 3.5) minmax(0,1fr);gap:var(--space-24);align-items:start}
+.set-vsteps{display:flex;flex-direction:column;gap:var(--space-4);margin:0;padding:0;list-style:none}
+.set-vsteps li{display:flex;align-items:flex-start;gap:var(--space-12);padding:var(--space-8) var(--space-12);border-radius:var(--radius-md)}
+.set-vsteps li[aria-current="step"]{background:var(--primary-subtle)}
+.set-vsteps .set-num--done{background:var(--success-subtle);border-color:var(--success-border);color:var(--success-text)}
+.set-vsteps .set-num--now{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.set-map-arrow{color:var(--text-tertiary)}
+.set-timer{font-family:var(--font-mono);font-size:20px;line-height:28px;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.set-strip-note{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-16);border:1px dashed var(--border-strong);border-radius:var(--radius-md);background:var(--surface-2)}
+.set-code--sm{gap:var(--space-6)}
+.set-code--sm>span{width:var(--control-lg);height:var(--control-pos);font-size:28px;line-height:36px}
+/* SET:END */
+/* LOCAL — SET-50-automations-limit (tokens only) */
+.au-rule__head{display:flex;align-items:flex-start;gap:var(--space-12);padding:var(--space-16) var(--space-20)}
+.au-rule__title{margin:0;font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary)}
+.au-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--border-subtle)}
+.au-fact{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-12) var(--space-20);border-left:1px solid var(--border-subtle);min-width:0}
+.au-fact:first-child{border-left:0}
+.au-fact__k{font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.au-fact__v{font-size:13px;line-height:18px;color:var(--text-primary)}
+.au-foot{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-12) var(--space-20);border-top:1px solid var(--border-subtle)}
+.au-prev{margin:0 var(--space-20) var(--space-16);border:1px solid var(--primary-border);border-radius:var(--radius-md);background:var(--primary-subtle);overflow:hidden}
+.au-prev__head{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-16)}
+.au-prev__list{display:flex;flex-direction:column;background:var(--surface);border-top:1px solid var(--primary-border)}
+.au-prev__row{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-8) var(--space-16);border-top:1px solid var(--border-subtle);font-size:13px;line-height:18px;color:var(--text-primary)}
+.au-prev__row:first-child{border-top:0}
+.au-prev__sum{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.au-prev__warn{color:var(--warning-text)}
+.au-tag{display:inline-flex;align-items:center;gap:var(--space-4);height:22px;padding:0 var(--space-8);border-radius:var(--radius-full);background:var(--surface-2);border:1px solid var(--border-subtle);font-size:12px;line-height:16px;color:var(--text-secondary);white-space:nowrap}
+.au-tag .dd-icon{width:var(--icon-xs);height:var(--icon-xs)}
+.au-foot>.body-sm{flex:1 1 auto;min-width:0}
+.au-foot>.dd-btn,.au-foot>.dd-icon-btn,.au-foot>.dd-icon{flex:none}
+.au-tpls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-16)}
+.au-tpl{display:flex;flex-direction:column;gap:var(--space-8);padding:var(--space-20)}
+.au-tpl__title{margin:0;font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary)}
+.au-tpl__list{display:flex;flex-direction:column;gap:var(--space-4);margin:var(--space-4) 0 0;padding:0;list-style:none;font-size:13px;line-height:18px;color:var(--text-secondary)}
+.au-tpl__foot{display:flex;align-items:center;gap:var(--space-8);margin-top:auto;padding-top:var(--space-12)}
+.au-tpl--locked .au-tpl__title,.au-tpl--locked .au-tpl__list{color:var(--text-secondary)}
+</style>
+</helmet>
+<div class="dd-screen" data-theme="{{theme}}">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+<symbol id="i-building" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-chevrons-up-down" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></symbol>
+<symbol id="i-cloud-check" viewBox="0 0 24 24"><path d="m17 15-5.5 5.5L9 18"/><path d="M5 17.743A7 7 0 1 1 15.71 10h1.79a4.5 4.5 0 0 1 1.5 8.742"/></symbol>
+<symbol id="i-dashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+<symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol>
+<symbol id="i-file-text" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+<symbol id="i-help-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22"/><path d="M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"/></symbol>
+<symbol id="i-id-card" viewBox="0 0 24 24"><path d="M16 10h2"/><path d="M16 14h2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/><circle cx="9" cy="11" r="2"/><rect width="20" height="14" x="2" y="5" rx="2"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-message-square" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></symbol>
+<symbol id="i-package" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+<symbol id="i-panel-left-close" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></symbol>
+<symbol id="i-percent" viewBox="0 0 24 24"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></symbol>
+<symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></symbol>
+<symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect width="12" height="8" x="6" y="14" rx="1"/></symbol>
+<symbol id="i-receipt-text" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-shopping-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+<symbol id="i-store" viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+<symbol id="i-warehouse" viewBox="0 0 24 24"><path d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"/><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.13-1.8l7.95-3.98a2 2 0 0 1 1.84 0l7.95 3.98A2 2 0 0 1 22 8z"/><path d="M6 13h12"/><path d="M6 17h12"/></symbol>
+<symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+</svg>
+<div class="dd-app">
+
+  <!-- ═══ SIDEBAR (SCR-SYS-01) ═══ -->
+  <nav class="dd-sidebar" aria-label="Главное меню">
+    <div class="dd-sidebar__brand">
+      <span class="dd-stack"><span class="dd-wordmark">DreamPOS</span><span class="dd-wordmark__by">by Dream Dev</span></span>
+      <span class="dd-grow"></span>
+      <button class="dd-icon-btn dd-icon-btn--sm" type="button" aria-label="Свернуть меню"><svg class="dd-icon"><use href="#i-panel-left-close"/></svg></button>
+    </div>
+    <button class="dd-switcher sh-org" type="button" aria-haspopup="menu" aria-label="Организация Nur Kids, сменить организацию">
+      <span class="dd-avatar dd-avatar--sm dd-avatar--neutral" style="border-radius: var(--radius-sm);">NK</span>
+      <span><span class="dd-switcher__org">Nur Kids</span><span class="dd-switcher__branch">Старт · 1 филиал</span></span>
+      <svg class="dd-icon" aria-hidden="true"><use href="#i-chevrons-up-down"/></svg>
+    </button>
+
+    <div class="dd-sidebar__section" style="margin-top: var(--space-8);">
+      <a class="dd-nav-item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-dashboard"/></svg><span class="dd-nav-item__label">Обзор</span></a>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-receipt-text"/></svg><span class="dd-nav-item__label">Продажи</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-package"/></svg><span class="dd-nav-item__label">Товары</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-warehouse"/></svg><span class="dd-nav-item__label">Склад</span><span class="dd-nav-item__count" aria-label="2 перемещения ждут приёмки">2</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-shopping-bag"/></svg><span class="dd-nav-item__label">Закупки</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-users"/></svg><span class="dd-nav-item__label">Клиенты</span><span class="dd-nav-item__count" aria-label="7 просроченных долгов">7</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-wallet"/></svg><span class="dd-nav-item__label">Финансы</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-id-card"/></svg><span class="dd-nav-item__label">Персонал</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <a class="dd-nav-item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-chart"/></svg><span class="dd-nav-item__label">Аналитика</span></a>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-wrench"/></svg><span class="dd-nav-item__label">Сервис</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <a class="dd-nav-item dd-nav-item--active" href="#" aria-current="page"><svg class="dd-icon" aria-hidden="true"><use href="#i-settings"/></svg><span class="dd-nav-item__label">Настройки</span></a>
+    </div>
+
+    <div class="dd-sidebar__footer">
+      <button class="dd-nav-item" type="button" aria-label="Синхронизация: всё отправлено в облако в 14:32. Открыть подробности">
+        <svg class="dd-icon" aria-hidden="true" style="color: var(--success-text);"><use href="#i-cloud-check"/></svg><span class="dd-nav-item__label">Синхронизация</span><span class="dd-nav-item__count">14:32</span>
+      </button>
+      <div class="sh-session">
+        <span class="dd-avatar">НС</span>
+        <span class="sh-session__text"><span class="sh-session__name">Нодира Салимова</span><span class="sh-session__meta">Владелец</span></span>
+        <button class="dd-icon-btn dd-icon-btn--sm" type="button" aria-label="Заблокировать, Ctrl+L"><svg class="dd-icon"><use href="#i-lock"/></svg></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="dd-main">
+    <!-- ═══ TOPBAR (SCR-SYS-02) ═══ -->
+    <header class="dd-topbar">
+      <nav class="dd-breadcrumbs" aria-label="Вы здесь">
+        <a href="#">Настройки</a><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="sh-crumb-current" aria-current="page">Автоматизации</span>
+      </nav>
+      <span class="dd-topbar__spacer"></span>
+      <button class="dd-search-trigger" type="button" aria-label="Поиск и команды, Ctrl+K"><svg class="dd-icon dd-icon--sm" aria-hidden="true"><use href="#i-search"/></svg><span>Поиск и команды</span><span class="dd-kbd">Ctrl</span><span class="dd-kbd">K</span></button>
+      <button class="dd-btn dd-btn--secondary" type="button" aria-haspopup="menu" aria-label="Филиал: Мирабад. Сменить филиал"><svg class="dd-icon" aria-hidden="true"><use href="#i-store"/></svg>Филиал Мирабад<svg class="dd-icon" aria-hidden="true" style="color: var(--text-tertiary);"><use href="#i-chevron-down"/></svg></button>
+      <span class="dd-sync dd-sync--synced" role="status"><svg class="dd-icon" aria-hidden="true"><use href="#i-cloud-check"/></svg>Синхронизировано</span>
+      <span class="sh-vsep" aria-hidden="true"></span>
+      <button class="dd-icon-btn" type="button" aria-label="Согласования: 3 ждут решения"><svg class="dd-icon" aria-hidden="true"><use href="#i-shield-check"/></svg><span class="dd-badge dd-badge--count dd-badge--primary-solid sh-count">3</span></button>
+      <button class="dd-icon-btn" type="button" aria-label="Уведомления: 5 непрочитанных"><svg class="dd-icon" aria-hidden="true"><use href="#i-bell"/></svg><span class="dd-badge dd-badge--count dd-badge--primary-solid sh-count">5</span></button>
+      <button class="dd-icon-btn" type="button" aria-label="Помощь и горячие клавиши"><svg class="dd-icon" aria-hidden="true"><use href="#i-help-circle"/></svg></button>
+      <button class="dd-switcher" type="button" aria-haspopup="menu" aria-label="Профиль: Нодира Салимова" style="padding: 0 var(--space-4);"><span class="dd-avatar">НС</span></button>
+    </header>
+
+    <main class="dd-content set-content">
+      <aside class="set-nav" aria-label="Разделы настроек">
+        <a class="set-nav__home" href="#">Настройки</a>
+        <label class="dd-input-group dd-input-group--sm set-nav__search"><span class="dd-input-group__affix"><svg class="dd-icon" aria-hidden="true"><use href="#i-search"/></svg></span><input type="search" placeholder="Найти настройку" aria-label="Поиск по настройкам"><span class="dd-input-group__affix"><span class="dd-kbd">/</span></span></label>
+        <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-building"/></svg><span class="dd-nav-item__label">Организация</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+        <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-store"/></svg><span class="dd-nav-item__label">Филиалы и склады</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+        <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-monitor"/></svg><span class="dd-nav-item__label">Кассы и устройства</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+        <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-receipt-text"/></svg><span class="dd-nav-item__label">Продажи</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+        <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-percent"/></svg><span class="dd-nav-item__label">Налоги и фискализация</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+        <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-printer"/></svg><span class="dd-nav-item__label">Оборудование</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+        <button class="dd-nav-item" type="button" aria-expanded="true" aria-controls="setnav-int"><svg class="dd-icon" aria-hidden="true"><use href="#i-plug"/></svg><span class="dd-nav-item__label">Интеграции и уведомления</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+        <div class="sh-subnav" id="setnav-int">
+          <a class="dd-nav-item" href="#"><span class="dd-nav-item__label">Интеграции</span></a>
+          <a class="dd-nav-item" href="#"><span class="dd-nav-item__label">Telegram‑бот</span></a>
+          <a class="dd-nav-item" href="#"><span class="dd-nav-item__label">API‑ключи и вебхуки</span></a>
+          <a class="dd-nav-item" href="#"><span class="dd-nav-item__label">Правила уведомлений</span></a>
+          <a class="dd-nav-item dd-nav-item--active" href="#" aria-current="page"><span class="dd-nav-item__label">Автоматизации</span></a>
+        </div>
+        <a class="dd-nav-item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-key"/></svg><span class="dd-nav-item__label">Безопасность</span></a>
+        <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-database"/></svg><span class="dd-nav-item__label">Данные</span><span class="dd-nav-item__count" aria-label="2 конфликта синхронизации">2</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+        <a class="dd-nav-item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-globe"/></svg><span class="dd-nav-item__label">Язык и внешний вид</span></a>
+        <a class="dd-nav-item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-info"/></svg><span class="dd-nav-item__label">О программе</span></a>
+      </aside>
+      <div class="set-page">
+        <div class="set-body">
+          <div class="dd-page-header">
+            <div>
+              <h1 class="dd-page-header__title">Автоматизации</h1>
+              <p class="dd-page-header__subtitle">Правила, которые система выполняет сама · недоступно на тарифе «Старт»</p>
+            </div>
+            <div class="dd-page-header__actions">
+              <a class="dd-btn dd-btn--secondary" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-bell"/></svg>Правила уведомлений</a>
+            </div>
+          </div>
+          <div class="dd-banner dd-banner--subscription" role="note"><svg class="dd-icon dd-banner__icon" aria-hidden="true"><use href="#i-lock"/></svg><div class="dd-grow"><div class="dd-banner__title">Автоматизации — в тарифе «Бизнес» и выше</div><div class="dd-banner__body">Сейчас тариф «Старт»: уведомления в приложении работают, а черновики заказов, уценки и напоминания клиентам система сама не создаёт.</div></div><div class="dd-banner__actions"><button class="dd-btn dd-btn--primary" type="button">Сравнить тарифы</button></div></div>
+          <div class="au-tpls">
+            <section class="dd-card au-tpl au-tpl--locked" aria-label="Мало остатка → черновик заказа"><span class="set-ico"><svg class="dd-icon" aria-hidden="true"><use href="#i-truck"/></svg></span><h2 class="au-tpl__title">Мало остатка → черновик заказа</h2><ul class="au-tpl__list"><li>Остаток ≤ минимального или ≤ прогноза на 14 дней</li><li>Черновик заказа основному поставщику</li><li>Уведомление управляющему и кладовщику</li></ul><span class="au-tag" style="align-self: flex-start;"><svg class="dd-icon" aria-hidden="true"><use href="#i-file-text"/></svg>только черновики</span><div class="au-tpl__foot"><span class="dd-pill dd-pill--neutral"><svg class="dd-icon dd-icon--xs" aria-hidden="true"><use href="#i-lock"/></svg>«Бизнес» и выше</span></div></section>
+            <section class="dd-card au-tpl au-tpl--locked" aria-label="Срок годности → уценка"><span class="set-ico"><svg class="dd-icon" aria-hidden="true"><use href="#i-hourglass"/></svg></span><h2 class="au-tpl__title">Срок годности → уценка</h2><ul class="au-tpl__list"><li>До конца срока ≤ 30 дней</li><li>Черновик переоценки, скидка 20 %</li><li>Ниже себестоимости — предупреждение</li></ul><span class="au-tag" style="align-self: flex-start;"><svg class="dd-icon" aria-hidden="true"><use href="#i-file-text"/></svg>только черновики</span><div class="au-tpl__foot"><span class="dd-pill dd-pill--neutral"><svg class="dd-icon dd-icon--xs" aria-hidden="true"><use href="#i-lock"/></svg>«Бизнес» и выше</span></div></section>
+            <section class="dd-card au-tpl au-tpl--locked" aria-label="Просрочка долга → напоминание"><span class="set-ico"><svg class="dd-icon" aria-hidden="true"><use href="#i-message-square"/></svg></span><h2 class="au-tpl__title">Просрочка долга → напоминание</h2><ul class="au-tpl__list"><li>Просрочка от 1 дня, раз в 3 дня</li><li>Только клиентам с согласием</li><li>Канал: Telegram · SMS — [РЕШЕНИЕ ВЛАДЕЛЬЦА]</li></ul><span class="au-tag" style="align-self: flex-start;"><svg class="dd-icon" aria-hidden="true"><use href="#i-file-text"/></svg>только сообщения</span><div class="au-tpl__foot"><span class="dd-pill dd-pill--neutral"><svg class="dd-icon dd-icon--xs" aria-hidden="true"><use href="#i-lock"/></svg>«Бизнес» и выше</span></div></section>
+          </div>
+          <p class="body-sm dd-text-tertiary" style="margin: 0;">Управляющий видит этот экран с кнопкой «Попросить владельца» — владелец получит уведомление.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+ "artboards": [
+  {
+   "path": "auth/AUTH-10-pairing-wait.dc.html",
+   "title": "AUTH-10 · Ожидание подтверждения: отпечаток устройства",
+   "screenIds": [
+    "SCR-AUTH-10"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "auth/ONB-10-migrate-decisions.dc.html",
+   "title": "ONB-10 · Перенос магазина: решения перед переносом",
+   "screenIds": [
+    "SCR-ONB-10"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1000,
+   "interactive": false
+  }
+ ]
+}

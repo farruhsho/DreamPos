@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Сотрудники — телефон</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds/dreamui/tokens.css">
+<link rel="stylesheet" href="../ds/dreamui/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+/* SH:BEGIN — Dream UI · shell additions v1 (_shell/SHELL.md §0). Tokens only. Copy this whole block into <helmet><style>. */
+/* sidebar: organization switcher, expandable groups, session row */
+.sh-org{width:100%;min-height:var(--touch-min);padding:var(--space-4) var(--space-8) var(--space-4) var(--space-6);border:1px solid var(--border-default);background:var(--surface);box-shadow:var(--shadow-xs)}
+.sh-org:hover{background:var(--surface);border-color:var(--border-strong)}
+.sh-org>span:nth-child(2){flex:1 1 auto;min-width:0}
+.sh-org .dd-switcher__org,.sh-org .dd-switcher__branch{overflow:hidden;text-overflow:ellipsis}
+.dd-nav-item[aria-expanded="true"]{color:var(--text-primary)}
+.sh-chev{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.sh-subnav{display:flex;flex-direction:column;gap:0;margin:var(--space-2) 0 var(--space-4) calc(var(--space-8) + var(--icon-md) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.sh-subnav .dd-nav-item{height:var(--control-sm);padding:0 var(--space-8) 0 var(--space-16);font-weight:400}
+.sh-subnav .dd-nav-item--active{font-weight:500}
+.sh-session{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) var(--space-4) 0 var(--space-8)}
+.dd-sidebar__footer>.dd-nav-item{height:var(--control-sm)}
+.sh-session__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.sh-session__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-session__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-touch .dd-nav-item,.sh-touch .sh-subnav .dd-nav-item{height:var(--touch-min)}
+/* topbar */
+.sh-vsep{flex:none;width:1px;height:var(--space-24);background:var(--border-default)}
+.sh-count{position:absolute;top:calc(var(--space-2) * -1);right:calc(var(--space-2) * -1);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+.dd-topbar .dd-breadcrumbs{margin:0;min-width:0;white-space:nowrap}
+.sh-crumb-current{color:var(--text-primary);font-weight:500}
+.dd-search-trigger>span:first-of-type{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-title{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* page */
+.sh-page{display:flex;flex-direction:column;gap:var(--space-24)}
+.sh-page-head{display:flex;flex-direction:column;gap:var(--space-16)}
+.sh-page-head .dd-page-header{margin:0}
+.sh-content-wide{padding:var(--space-32) var(--space-40)}
+/* POS frame */
+.sh-pos-bar{height:var(--control-pos-lg);padding:0 var(--space-12) 0 var(--space-16)}
+.sh-reg{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.sh-reg__icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--primary-subtle);color:var(--primary-text)}
+.sh-reg__title{display:block;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);white-space:nowrap}
+.sh-reg__meta{display:block;font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
+.sh-clock{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.sh-clock__time{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.sh-clock__date{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cashier{min-height:var(--touch-pos);height:var(--touch-pos);padding:0 var(--space-12) 0 var(--space-6)}
+.sh-catalog{padding:0;gap:0;overflow:hidden}
+.sh-catalog__tools{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-8)}
+.sh-catalog__scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--space-8) var(--space-16) var(--space-16)}
+.sh-hints{display:flex;align-items:center;gap:var(--space-6) var(--space-20);flex-wrap:wrap;padding:var(--space-8) var(--space-16);border-top:1px solid var(--border-default);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.sh-hints>span{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.sh-cart-meta{display:block;font-size:14px;line-height:20px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cart-customer{padding:var(--space-12) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.sh-cart-customer .dd-customer-chip{width:100%}
+.sh-cart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+/* phone */
+.sh-phone-bar{padding:0 var(--space-8) 0 var(--space-12);gap:var(--space-4)}
+.dd-bottomnav__item{position:relative}
+.sh-tabcount{position:absolute;top:var(--space-6);left:calc(50% + var(--space-4));box-shadow:0 0 0 2px var(--surface)}
+.sh-drawer-left{left:0;right:auto;width:calc(100% - var(--space-48));border-left:0;border-right:1px solid var(--border-default)}
+.sh-drawer-left>.dd-sidebar{width:100%;border-right:0;background:var(--surface-overlay)}
+/* SH:END */
+/* STF:BEGIN — группа «Персонал» (stf/), дополнения к Dream UI. Только токены. */
+.stf-person{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.stf-person__text{display:flex;flex-direction:column;min-width:0}
+.stf-person__name{font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stf-person__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stf-tags{display:flex;flex-wrap:wrap;gap:var(--space-4)}
+.stf-meta{font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.stf-muted{color:var(--text-tertiary)}
+.stf-strong{font-weight:600;color:var(--text-primary)}
+.stf-nowrap{white-space:nowrap}
+.stf-ic{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.stf-ic .dd-icon{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.stf-head-row{display:flex;align-items:flex-start;gap:var(--space-16)}
+.stf-cols{display:grid;gap:var(--space-16);align-items:start}
+.stf-section{display:flex;flex-direction:column;gap:var(--space-12)}
+.stf-rowline{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) 0;border-bottom:1px solid var(--border-subtle)}
+.stf-rowline:last-child{border-bottom:0;padding-bottom:0}
+.stf-rowline:first-child{padding-top:0}
+.stf-bar{display:flex;align-items:center;gap:var(--space-8)}
+.stf-bar .dd-progress{flex:1 1 auto;min-width:var(--space-48)}
+.stf-pct{font-size:12px;line-height:16px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text-primary);min-width:calc(var(--space-40) + var(--space-4));text-align:right}
+.stf-check{width:var(--icon-sm);height:var(--icon-sm);color:var(--primary-text)}
+.stf-dash{color:var(--text-tertiary)}
+.stf-cell-sub{display:block;font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.stf-today{background:var(--primary-subtle) !important}
+.dd-table th.stf-today{color:var(--primary-text)}
+.stf-colsep{border-left:1px solid var(--border-subtle)}
+.stf-sub-row td{background:var(--surface-2)}
+.stf-sub-row:hover td{background:var(--surface-2) !important}
+.stf-group-row td{height:var(--row-header);background:var(--surface-2);font-size:12px;line-height:16px;font-weight:600;color:var(--text-secondary)}
+.stf-group-row:hover td{background:var(--surface-2) !important}
+.stf-shift{display:flex;flex-direction:column;gap:0;padding:var(--space-4) var(--space-8);border-radius:var(--radius-sm);border:1px solid var(--border-default);background:var(--surface);font-size:12px;line-height:16px;color:var(--text-secondary);white-space:nowrap;text-align:left}
+.stf-shift b{font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.stf-shift--new{background:var(--primary-subtle);border-color:var(--primary-border);color:var(--primary-text)}
+.stf-shift--new b{color:var(--primary-text)}
+.stf-shift--leave{background:var(--info-subtle);border-color:var(--info-border);color:var(--info-text)}
+.stf-shift--sick{background:var(--warning-subtle);border-color:var(--warning-border);color:var(--warning-text)}
+.stf-shift--leave b,.stf-shift--sick b{color:inherit}
+.stf-shift--off{border-style:solid;border-color:transparent;background:transparent;color:var(--text-tertiary)}
+.stf-perm{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-8) var(--space-20);min-height:var(--row-comfortable);border-bottom:1px solid var(--border-subtle)}
+.stf-perm:last-child{border-bottom:0}
+.stf-perm__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.stf-perm__name{font-size:14px;line-height:20px;font-weight:500;color:var(--text-primary)}
+.stf-perm__key{font-family:var(--font-mono);font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.stf-perm--changed{background:var(--primary-subtle)}
+.stf-perm__limit{display:flex;align-items:center;gap:var(--space-8);flex:none}
+.stf-limit-input{width:calc(var(--space-40) * 4);flex:none}
+.stf-risk{display:inline-flex;align-items:center;justify-content:center;width:var(--space-24);height:var(--space-20);border-radius:var(--radius-sm);font-size:12px;line-height:16px;font-weight:600;flex:none}
+.stf-risk--l{background:var(--surface-3);color:var(--text-secondary)}
+.stf-risk--m{background:var(--info-subtle);color:var(--info-text)}
+.stf-risk--h{background:var(--warning-subtle);color:var(--warning-text)}
+.stf-risk--c{background:var(--danger-subtle);color:var(--danger-text)}
+.stf-modnav{display:flex;flex-direction:column;gap:var(--space-2)}
+.stf-modnav .dd-nav-item{height:var(--control-md)}
+.stf-sticky-foot{position:sticky;bottom:0}
+.stf-kpi-mini{display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
+.stf-kpi-mini__label{font-size:12px;line-height:16px;font-weight:500;color:var(--text-tertiary);white-space:nowrap}
+.stf-kpi-mini__value{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-0.01em;color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stf-kpi-mini__value small{font-size:13px;line-height:18px;font-weight:500;color:var(--text-secondary);margin-left:var(--space-4);letter-spacing:0}
+.stf-divider-v{width:1px;align-self:stretch;background:var(--border-subtle);flex:none}
+.stf-qr{display:grid;place-items:center;width:calc(var(--space-48) * 2 + var(--space-16));height:calc(var(--space-48) * 2 + var(--space-16));flex:none;border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface-2);color:var(--text-secondary)}
+.stf-qr .dd-icon{width:var(--space-48);height:var(--space-48)}
+.stf-code{font-family:var(--font-mono);font-size:12px;line-height:16px;color:var(--text-secondary);word-break:break-all}
+.stf-diff td{vertical-align:top}
+.stf-was{color:var(--text-tertiary);text-decoration:line-through;text-decoration-color:var(--text-tertiary)}
+.stf-now{color:var(--text-primary);font-weight:500}
+.stf-legend{display:flex;align-items:center;gap:var(--space-16);flex-wrap:wrap;font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.stf-legend>span{display:inline-flex;align-items:center;gap:var(--space-6)}
+.stf-swatch{display:inline-block;width:var(--space-12);height:var(--space-12);border-radius:var(--radius-xs);border:1px solid var(--border-default);background:var(--surface)}
+.stf-swatch--new{background:var(--primary-subtle);border-color:var(--primary-border)}
+.stf-swatch--leave{background:var(--info-subtle);border-color:var(--info-border)}
+.stf-swatch--sick{background:var(--warning-subtle);border-color:var(--warning-border)}
+.stf-clock{display:inline-flex;align-items:center;gap:var(--space-8);height:var(--control-md);padding:0 var(--space-12) 0 var(--space-8);border:1px solid var(--success-border);border-radius:var(--radius-full);background:var(--success-subtle);color:var(--success-text);font-family:inherit;font-size:13px;line-height:18px;font-weight:500;white-space:nowrap;cursor:pointer;font-variant-numeric:tabular-nums}
+.stf-clock .dd-pill__dot{width:var(--space-8);height:var(--space-8)}
+.stf-big-time{font-size:32px;line-height:40px;font-weight:600;letter-spacing:-0.02em;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.stf-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-16)}
+.stf-rank{display:inline-flex;align-items:center;justify-content:center;width:var(--space-24);height:var(--space-24);border-radius:var(--radius-full);background:var(--surface-3);color:var(--text-secondary);font-size:12px;line-height:16px;font-weight:600;flex:none}
+.stf-rank--1{background:var(--primary);color:var(--on-primary)}
+.stf-formula{display:flex;flex-direction:column;gap:var(--space-8);padding:var(--space-16);border-radius:var(--radius-md);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.stf-formula__row{display:flex;justify-content:space-between;gap:var(--space-16)}
+.stf-formula__row b{color:var(--text-primary);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stf-formula__total{display:flex;justify-content:space-between;gap:var(--space-16);padding-top:var(--space-8);border-top:1px solid var(--border-default);color:var(--text-primary);font-weight:600;font-variant-numeric:tabular-nums}
+.stf-mx th{white-space:normal;line-height:16px;vertical-align:bottom;padding-top:var(--space-8);padding-bottom:var(--space-8)}
+.stf-mx th:not(:first-child),.stf-mx td:not(:first-child){text-align:center;padding-left:var(--space-6);padding-right:var(--space-6)}
+.stf-mx td{height:var(--row-compact)}
+.stf-mx .stf-col-legacy{background:var(--surface-2)}
+.stf-mx td.stf-wider{background:var(--warning-subtle) !important}
+.stf-mx td.stf-wider .stf-check{color:var(--warning-text)}
+.stf-perm{flex-wrap:wrap}
+.stf-perm__sub{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-8);padding-left:calc(var(--space-20) + var(--space-2) + var(--space-12));font-size:13px;line-height:18px;color:var(--text-secondary)}
+/* topbar: breadcrumbs never run into the search (min 24 px = two gaps), last crumb ellipsis + title; search yields first */
+.dd-topbar .dd-breadcrumbs{flex:0 0 auto;max-width:40%;overflow:hidden}
+.dd-topbar .dd-breadcrumbs>a,.dd-topbar .dd-breadcrumbs>.dd-icon{flex:none}
+.dd-topbar .sh-crumb-current{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-topbar .dd-search-trigger{flex:0 8 320px;min-width:calc(var(--space-40) * 4)}
+/* SCR-STF-11 clock widget: on = success pill with timer (h:mm); off = icon button i-clock */
+.stf-clock--lg{height:var(--touch-min);padding:0 var(--space-12)}
+.stf-clock--pos{height:var(--touch-pos);padding:0 var(--space-16) 0 var(--space-12);font-size:16px;line-height:24px;gap:var(--space-8)}
+.stf-late{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--warning-text);font-weight:600}
+.stf-late .dd-icon{width:var(--icon-xs);height:var(--icon-xs)}
+.stf-chip-sm{height:var(--control-sm)}
+/* phone & tablet helpers */
+.stf-phone-pad{padding:var(--space-16)}
+.stf-kv{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-12);font-size:14px;line-height:20px}
+.stf-kv>span:first-child{color:var(--text-secondary)}
+.stf-kv>span:last-child{font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;text-align:right}
+.stf-sheet-head{display:flex;align-items:flex-start;gap:var(--space-12)}
+.stf-sheet-foot{display:flex;gap:var(--space-8);padding-top:var(--space-12);border-top:1px solid var(--border-subtle)}
+.stf-sheet-foot .dd-btn{flex:1 1 0}
+.stf-perm-chips{display:flex;flex-direction:column;gap:var(--space-6);padding:var(--space-12) var(--space-16);border-bottom:1px solid var(--border-subtle)}
+.stf-perm-chips:last-child{border-bottom:0}
+.stf-day{display:grid;grid-template-columns:calc(var(--space-48) + var(--space-8)) minmax(0,1fr) auto;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-16);border-bottom:1px solid var(--border-subtle);min-height:var(--row-comfortable)}
+.stf-day:last-child{border-bottom:0}
+.stf-day__date{display:flex;flex-direction:column;font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.stf-day__date b{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.stf-day--today{background:var(--primary-subtle)}
+.stf-day--pos{min-height:var(--row-pos);padding:var(--space-12) var(--space-20)}
+.stf-pos-dialog{width:min(calc(var(--dialog-lg) + var(--space-40)),calc(100% - var(--space-48)))}
+.stf-phone-bar{display:flex;gap:var(--space-8);padding:var(--space-12) var(--space-16);background:var(--surface);border-top:1px solid var(--border-default)}
+.stf-phone-bar .dd-btn{flex:1 1 0}
+.stf-mini-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+.stf-mini-stats .dd-stat{padding:var(--space-12) var(--space-16)}
+.stf-mini-stats .dd-stat__value{font-size:22px;line-height:28px}
+.stf-section-label{font-size:12px;line-height:16px;font-weight:600;color:var(--text-tertiary);padding:0 var(--space-4)}
+.stf-sheet-full{top:var(--space-24);max-height:none}
+.stf-sheet-body{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:var(--space-16);padding-bottom:var(--space-16)}
+.stf-sheet-body > *{flex-shrink:0}
+.stf-list-wrap .dd-list-item__meta{white-space:normal}
+.dd-app--phone .dd-content > *,.dd-app--rail .dd-content.dd-stack > *{flex-shrink:0}
+.dd-app--rail .sh-content-wide{padding:var(--space-24)}
+.stf-pos-dialog .dd-dialog__body > *{flex-shrink:0}
+/* STF:END */
+</style>
+</helmet>
+<div class="dd-screen" data-theme="{{theme}}">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-cloud-check" viewBox="0 0 24 24"><path d="m17 15-5.5 5.5L9 18"/><path d="M5 17.743A7 7 0 1 1 15.71 10h1.79a4.5 4.5 0 0 1 1.5 8.742"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><path d="M2.59 17.41A2 2 0 0 0 2 18.83V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.17a2 2 0 0 0 1.42-.59l.81-.81a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 12h16"/><path d="M4 6h16"/><path d="M4 18h16"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></symbol>
+</svg>
+<div class="dd-app dd-app--phone">
+  <div class="dd-main">
+    <!-- ═══ PHONE TOPBAR (SHELL §1.6) · виджет «Рабочее время» (SCR-STF-11) перед синхронизацией ═══ -->
+    <header class="dd-topbar sh-phone-bar">
+      <button class="dd-icon-btn dd-icon-btn--lg" type="button" aria-label="Открыть меню" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+      <span class="sh-title">Сотрудники</span>
+      <span class="dd-topbar__spacer"></span>
+      <button class="dd-icon-btn dd-icon-btn--lg" type="button" aria-haspopup="dialog" aria-label="Рабочее время: приход не отмечен. Отметить приход"><svg class="dd-icon" aria-hidden="true"><use href="#i-clock"/></svg></button>
+      <button class="dd-icon-btn dd-icon-btn--lg" type="button" aria-label="Синхронизировано в 14:32"><svg class="dd-icon" aria-hidden="true" style="color: var(--success-text);"><use href="#i-cloud-check"/></svg></button>
+      <button class="dd-icon-btn dd-icon-btn--lg" type="button" aria-label="Поиск"><svg class="dd-icon" aria-hidden="true"><use href="#i-search"/></svg></button>
+    </header>
+<!-- ═══ SCR-STF-01 · Сотрудники — телефон: таблица → список, фильтры → лист, действия — внизу ═══ -->
+    <main class="dd-content dd-stack dd-gap-16">
+      <div class="dd-tabs" role="tablist" aria-label="Разделы сотрудников">
+        <button class="dd-tab dd-tab--active" role="tab" aria-selected="true" type="button">Сотрудники<span class="dd-tab__count">15</span></button>
+        <button class="dd-tab" role="tab" aria-selected="false" type="button">Приглашения<span class="dd-tab__count">1</span></button>
+      </div>
+      <div class="dd-row dd-gap-8">
+        <label class="dd-input-group dd-grow" style="height: var(--control-lg);"><span class="dd-input-group__affix"><svg class="dd-icon" aria-hidden="true"><use href="#i-search"/></svg></span><input type="search" placeholder="Имя или телефон" aria-label="Поиск сотрудников"></label>
+        <button class="dd-btn dd-btn--secondary dd-btn--lg" type="button" aria-haspopup="dialog"><svg class="dd-icon" aria-hidden="true"><use href="#i-filter"/></svg>Фильтры</button>
+      </div>
+      <div class="stf-mini-stats">
+        <div class="dd-stat"><div class="dd-stat__label">На работе</div><div class="dd-stat__value">9<small>из 14</small></div></div>
+        <div class="dd-stat"><div class="dd-stat__label">В тарифе «Бизнес»</div><div class="dd-stat__value">14<small>из 15</small></div></div>
+      </div>
+      <div class="dd-banner dd-banner--warning">
+        <svg class="dd-icon dd-banner__icon" aria-hidden="true"><use href="#i-lock"/></svg>
+        <div class="dd-grow"><div class="dd-banner__title">Жасур — PIN заблокирован</div><div class="dd-banner__body">До 14:47 · 5 неверных попыток на кассе B</div></div>
+        <div class="dd-banner__actions"><button class="dd-btn dd-btn--secondary dd-btn--sm" type="button">Разблокировать</button></div>
+      </div>
+      <section class="dd-card stf-list-wrap" style="overflow: hidden;" aria-label="Список сотрудников">
+        <div class="dd-list">
+          <a class="dd-list-item" href="#"><span class="dd-avatar">АК</span><span class="dd-grow" style="min-width: 0;"><span class="dd-list-item__title">Азиз Каримов <span class="dd-badge dd-badge--primary">Вы</span></span><span class="dd-list-item__meta">Владелец · все филиалы</span></span><span class="dd-list-item__trail stf-meta">вход 08:47</span></a>
+          <a class="dd-list-item" href="#"><span class="dd-avatar">БХ</span><span class="dd-grow" style="min-width: 0;"><span class="dd-list-item__title">Бобур Хамидов</span><span class="dd-list-item__meta">Кассир · Самарканд</span></span><span class="dd-list-item__trail"><span class="dd-pill dd-pill--success" aria-label="На работе, 5 ч 32 мин"><span class="dd-pill__dot"></span>5:32</span></span></a>
+          <a class="dd-list-item" href="#"><span class="dd-avatar">БЭ</span><span class="dd-grow" style="min-width: 0;"><span class="dd-list-item__title">Бобур Эргашев</span><span class="dd-list-item__meta">Управляющий филиалом · Самарканд</span></span><span class="dd-list-item__trail"><span class="dd-pill dd-pill--success" aria-label="На работе, 5 ч 22 мин"><span class="dd-pill__dot"></span>5:22</span></span></a>
+          <a class="dd-list-item" href="#"><span class="dd-avatar">ГС</span><span class="dd-grow" style="min-width: 0;"><span class="dd-list-item__title">Гулнора Саидова</span><span class="dd-list-item__meta">Бухгалтер · все филиалы</span></span><span class="dd-list-item__trail stf-meta">25 нояб.</span></a>
+          <a class="dd-list-item" href="#"><span class="dd-avatar">ДЮ</span><span class="dd-grow" style="min-width: 0;"><span class="dd-list-item__title">Дилноза Юсупова</span><span class="dd-list-item__meta">Кассир · Чиланзар, Юнусабад</span></span><span class="dd-list-item__trail"><span class="dd-pill dd-pill--success" aria-label="На работе, 5 ч 30 мин"><span class="dd-pill__dot"></span>5:30</span></span></a>
+          <a class="dd-list-item" href="#"><span class="dd-avatar">ЖТ</span><span class="dd-grow" style="min-width: 0;"><span class="dd-list-item__title">Жасур Тошматов</span><span class="dd-list-item__meta">Продавец‑консультант · Чиланзар</span></span><span class="dd-list-item__trail"><span class="dd-pill dd-pill--warning"><svg class="dd-icon" aria-hidden="true"><use href="#i-lock"/></svg>PIN</span></span></a>
+          <a class="dd-list-item" href="#"><span class="dd-avatar">КС</span><span class="dd-grow" style="min-width: 0;"><span class="dd-list-item__title">Камола Сафарова</span><span class="dd-list-item__meta">Управляющий филиалом · Юнусабад</span></span><span class="dd-list-item__trail stf-meta">выходной</span></a>
+          <a class="dd-list-item" href="#"><span class="dd-avatar">МА</span><span class="dd-grow" style="min-width: 0;"><span class="dd-list-item__title">Малика Ахмедова</span><span class="dd-list-item__meta">Администратор · все филиалы</span></span><span class="dd-list-item__trail"><span class="dd-pill dd-pill--success" aria-label="На работе, 5 ч 17 мин"><span class="dd-pill__dot"></span>5:17</span></span></a>
+          <a class="dd-list-item" href="#"><span class="dd-avatar">НК</span><span class="dd-grow" style="min-width: 0;"><span class="dd-list-item__title">Нодира Каримова</span><span class="dd-list-item__meta">Кассир · Самарканд</span></span><span class="dd-list-item__trail stf-meta">выходной</span></a>
+          <a class="dd-list-item" href="#"><span class="dd-avatar">ОН</span><span class="dd-grow" style="min-width: 0;"><span class="dd-list-item__title">Ойбек Назаров</span><span class="dd-list-item__meta"><span class="dd-badge dd-badge--warning" title="Роль «Кассир (как в DreamPOS 1.x)»">Кассир (1.x)</span> · Чиланзар</span></span><span class="dd-list-item__trail"><span class="dd-pill dd-pill--success" aria-label="На работе, 4 ч 37 мин"><span class="dd-pill__dot"></span>4:37</span></span></a>
+          <a class="dd-list-item" href="#"><span class="dd-avatar">СХ</span><span class="dd-grow" style="min-width: 0;"><span class="dd-list-item__title">Санжар Холматов</span><span class="dd-list-item__meta"><span class="dd-badge dd-badge--warning" title="Роль «Кассир (как в DreamPOS 1.x)»">Кассир (1.x)</span> · Юнусабад</span></span><span class="dd-list-item__trail stf-meta">с 15:00</span></a>
+          <a class="dd-list-item" href="#"><span class="dd-avatar">СА</span><span class="dd-grow" style="min-width: 0;"><span class="dd-list-item__title">Сардор Ахмедов</span><span class="dd-list-item__meta">Продавец‑консультант · Чиланзар</span></span><span class="dd-list-item__trail"><span class="dd-pill dd-pill--success" aria-label="На работе, 5 ч 02 мин"><span class="dd-pill__dot"></span>5:02</span></span></a>
+          <a class="dd-list-item" href="#"><span class="dd-avatar">ФИ</span><span class="dd-grow" style="min-width: 0;"><span class="dd-list-item__title">Фаррух Исмоилов</span><span class="dd-list-item__meta"><span class="dd-badge dd-badge--warning" title="Роль «Кладовщик (как в DreamPOS 1.x)»">Кладовщик (1.x)</span> · 2 филиала</span></span><span class="dd-list-item__trail"><span class="dd-pill dd-pill--warning"><svg class="dd-icon" aria-hidden="true"><use href="#i-alert-triangle"/></svg>нет ухода</span></span></a>
+          <a class="dd-list-item" href="#"><span class="dd-avatar">ША</span><span class="dd-grow" style="min-width: 0;"><span class="dd-list-item__title">Шахзод Алимов</span><span class="dd-list-item__meta">Управляющий филиалом · Чиланзар</span></span><span class="dd-list-item__trail"><span class="dd-pill dd-pill--success" aria-label="На работе, 5 ч 37 мин"><span class="dd-pill__dot"></span>5:37</span></span></a>
+          <a class="dd-list-item" href="#"><span class="dd-avatar">ША</span><span class="dd-grow" style="min-width: 0;"><span class="dd-list-item__title">Шахноза Алимова</span><span class="dd-list-item__meta">Кассир · Юнусабад</span></span><span class="dd-list-item__trail"><span class="dd-pill dd-pill--success" aria-label="На работе, 5 ч 02 мин"><span class="dd-pill__dot"></span>5:02</span></span></a>
+        </div>
+      </section>
+      <p class="stf-meta">Зелёная метка — на работе сейчас, часы за сегодня</p>
+    </main>
+  </div>
+<div class="stf-phone-bar">
+    <button class="dd-btn dd-btn--secondary dd-btn--lg" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-key"/></svg>С PIN</button>
+    <button class="dd-btn dd-btn--primary dd-btn--lg" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-user-plus"/></svg>Пригласить</button>
+  </div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":1470}}'>
+class Component extends DCLogic {
+  renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+{
+ "artboards": [
+  {
+   "path": "adm/ADM-05-org-subscription.dc.html",
+   "title": "Организация — подписка и счета",
+   "screenIds": [
+    "SCR-ADM-05"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1420,
+   "interactive": false
+  },
+  {
+   "path": "adm/ADM-08-org-users.dc.html",
+   "title": "Организация — пользователи",
+   "screenIds": [
+    "SCR-ADM-08"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1080,
+   "interactive": false
+  },
+  {
+   "path": "adm/ADM-12-org-actions.dc.html",
+   "title": "Действия над организацией — блокировка",
+   "screenIds": [
+    "SCR-ADM-12"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 960,
+   "interactive": false
+  },
+  {
+   "path": "adm/ADM-12-org-actions-error.dc.html",
+   "title": "Блокировка организации — ошибка: подтверждение входа устарело",
+   "screenIds": [
+    "SCR-ADM-12"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1000,
+   "interactive": false
+  },
+  {
+   "path": "adm/ADM-12-org-actions-success.dc.html",
+   "title": "Блокировка организации — выполнено",
+   "screenIds": [
+    "SCR-ADM-12"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "adm/ADM-B-25-ticket.dc.html",
+   "title": "Обращение SUP‑2026‑0418: переписка, диагностика, выданный доступ",
+   "screenIds": [
+    "SCR-ADM-25"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1080,
+   "interactive": false
+  },
+  {
+   "path": "adm/ADM-B-25-ticket-access-request.dc.html",
+   "title": "Обращение — запрос доступа у владельца (оборудование и синхронизация)",
+   "screenIds": [
+    "SCR-ADM-25"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  }
+ ]
+}

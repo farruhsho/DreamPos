@@ -1,0 +1,152 @@
+{
+ "artboards": [
+  {
+   "path": "pos-m/POS-30-tablet-success.dc.html",
+   "title": "Продажа завершена на планшете — итог без окна",
+   "screenIds": [
+    "SCR-POS-30"
+   ],
+   "kind": "tablet",
+   "w": 1024,
+   "h": 768,
+   "interactive": false
+  },
+  {
+   "path": "pos-m/POS-20-phone-payment-cash.dc.html",
+   "title": "Касса на телефоне — оплата наличными",
+   "screenIds": [
+    "SCR-POS-20",
+    "SCR-POS-58"
+   ],
+   "kind": "phone",
+   "w": 390,
+   "h": 844,
+   "interactive": false
+  },
+  {
+   "path": "pos-m/POS-30-phone-success.dc.html",
+   "title": "Касса на телефоне — продажа завершена",
+   "screenIds": [
+    "SCR-POS-30"
+   ],
+   "kind": "phone",
+   "w": 390,
+   "h": 844,
+   "interactive": false
+  },
+  {
+   "path": "pos-m/POS-74-consult-tablet.dc.html",
+   "title": "Корзина консультанта на планшете — подбор без оплаты",
+   "screenIds": [
+    "SCR-POS-74"
+   ],
+   "kind": "tablet",
+   "w": 1024,
+   "h": 768,
+   "interactive": false
+  },
+  {
+   "path": "pos-m/POS-74-consult-tablet-locked.dc.html",
+   "title": "Корзина консультанта — уже открыта кассиром",
+   "screenIds": [
+    "SCR-POS-74"
+   ],
+   "kind": "tablet",
+   "w": 1024,
+   "h": 768,
+   "interactive": false
+  },
+  {
+   "path": "pos-m/POS-74-consult-phone.dc.html",
+   "title": "Корзина консультанта на телефоне",
+   "screenIds": [
+    "SCR-POS-74"
+   ],
+   "kind": "phone",
+   "w": 390,
+   "h": 844,
+   "interactive": false
+  },
+  {
+   "path": "pos-m/POS-74-consult-phone-handoff.dc.html",
+   "title": "Корзина консультанта — передана на кассу",
+   "screenIds": [
+    "SCR-POS-74"
+   ],
+   "kind": "phone",
+   "w": 390,
+   "h": 844,
+   "interactive": false
+  },
+  {
+   "path": "pos-m/POS-74-consult-phone-offline.dc.html",
+   "title": "Корзина консультанта без связи — QR для кассира",
+   "screenIds": [
+    "SCR-POS-74"
+   ],
+   "kind": "phone",
+   "w": 390,
+   "h": 844,
+   "interactive": false
+  },
+  {
+   "path": "pos-m/POS-74-consult-phone-carts.dc.html",
+   "title": "Корзина консультанта — мои корзины",
+   "screenIds": [
+    "SCR-POS-74"
+   ],
+   "kind": "phone",
+   "w": 390,
+   "h": 844,
+   "interactive": false
+  },
+  {
+   "path": "pos-m/POS-42-phone-close-count.dc.html",
+   "title": "Закрытие смены на телефоне — пересчёт по купюрам",
+   "screenIds": [
+    "SCR-POS-42",
+    "SCR-POS-58"
+   ],
+   "kind": "phone",
+   "w": 390,
+   "h": 844,
+   "interactive": false
+  },
+  {
+   "path": "pos-m/POS-43-phone-z-report.dc.html",
+   "title": "Z‑отчёт на телефоне — смена закрыта",
+   "screenIds": [
+    "SCR-POS-43"
+   ],
+   "kind": "phone",
+   "w": 390,
+   "h": 844,
+   "interactive": false
+  },
+  {
+   "path": "pos-m/POS-13-phone-approval.dc.html",
+   "title": "Касса на телефоне — подтверждение менеджера (PIN)",
+   "screenIds": [
+    "SCR-POS-13"
+   ],
+   "kind": "phone",
+   "w": 390,
+   "h": 844,
+   "interactive": false
+  },
+  {
+   "path": "pos-m/POS-45-phone-return.dc.html",
+   "title": "Возврат на телефоне — четыре шага",
+   "screenIds": [
+    "SCR-POS-44",
+    "SCR-POS-45",
+    "SCR-POS-13",
+    "SCR-POS-49"
+   ],
+   "kind": "diagram",
+   "w": 1720,
+   "h": 960,
+   "interactive": false
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "artboards": [
+  {
+   "path": "pos-m/POS-40-employee-repayment.dc.html",
+   "title": "Внесение — погашение долга сотрудника",
+   "screenIds": [
+    "SCR-POS-40"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "pos-m/POS-40-employee-repayment-done.dc.html",
+   "title": "Погашение долга сотрудника — принято",
+   "screenIds": [
+    "SCR-POS-40"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "pos-m/POS-40-employee-repayment-offline.dc.html",
+   "title": "Погашение долга сотрудника без связи — сумма больше долга",
+   "screenIds": [
+    "SCR-POS-40"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  }
+ ]
+}

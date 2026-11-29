@@ -1,0 +1,26 @@
+{
+ "artboards": [
+  {
+   "path": "mob/MOB-08-finance-branch-manager.dc.html",
+   "title": "Финансы управляющего — счета и долги филиала, без блока P&L (нет права accounting.reports.view)",
+   "screenIds": [
+    "SCR-MOB-08"
+   ],
+   "kind": "phone",
+   "w": 390,
+   "h": 844,
+   "interactive": false
+  },
+  {
+   "path": "mob/MOB-10-channels-unavailable.dc.html",
+   "title": "Push и ежедневный отчёт — каналы недоступны без облачных функций (channels_unavailable)",
+   "screenIds": [
+    "SCR-MOB-10"
+   ],
+   "kind": "phone",
+   "w": 390,
+   "h": 980,
+   "interactive": false
+  }
+ ]
+}

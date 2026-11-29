@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Уведомления — состояния</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds/dreamui/tokens.css">
+<link rel="stylesheet" href="../ds/dreamui/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+/* SH:BEGIN — Dream UI · shell additions v1 (_shell/SHELL.md §0). Tokens only. Copy this whole block into <helmet><style>. */
+/* sidebar: organization switcher, expandable groups, session row */
+.sh-org{width:100%;min-height:var(--touch-min);padding:var(--space-4) var(--space-8) var(--space-4) var(--space-6);border:1px solid var(--border-default);background:var(--surface);box-shadow:var(--shadow-xs)}
+.sh-org:hover{background:var(--surface);border-color:var(--border-strong)}
+.sh-org>span:nth-child(2){flex:1 1 auto;min-width:0}
+.sh-org .dd-switcher__org,.sh-org .dd-switcher__branch{overflow:hidden;text-overflow:ellipsis}
+.dd-nav-item[aria-expanded="true"]{color:var(--text-primary)}
+.sh-chev{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.sh-subnav{display:flex;flex-direction:column;gap:0;margin:var(--space-2) 0 var(--space-4) calc(var(--space-8) + var(--icon-md) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.sh-subnav .dd-nav-item{height:var(--control-sm);padding:0 var(--space-8) 0 var(--space-16);font-weight:400}
+.sh-subnav .dd-nav-item--active{font-weight:500}
+.sh-session{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) var(--space-4) 0 var(--space-8)}
+.dd-sidebar__footer>.dd-nav-item{height:var(--control-sm)}
+.sh-session__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.sh-session__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-session__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-touch .dd-nav-item,.sh-touch .sh-subnav .dd-nav-item{height:var(--touch-min)}
+/* topbar */
+.sh-vsep{flex:none;width:1px;height:var(--space-24);background:var(--border-default)}
+.sh-count{position:absolute;top:calc(var(--space-2) * -1);right:calc(var(--space-2) * -1);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+.dd-topbar .dd-breadcrumbs{margin:0;min-width:0;white-space:nowrap}
+.sh-crumb-current{color:var(--text-primary);font-weight:500}
+.dd-search-trigger>span:first-of-type{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-title{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* page */
+.sh-page{display:flex;flex-direction:column;gap:var(--space-24)}
+.sh-page-head{display:flex;flex-direction:column;gap:var(--space-16)}
+.sh-page-head .dd-page-header{margin:0}
+.sh-content-wide{padding:var(--space-32) var(--space-40)}
+/* POS frame */
+.sh-pos-bar{height:var(--control-pos-lg);padding:0 var(--space-12) 0 var(--space-16)}
+.sh-reg{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.sh-reg__icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--primary-subtle);color:var(--primary-text)}
+.sh-reg__title{display:block;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);white-space:nowrap}
+.sh-reg__meta{display:block;font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
+.sh-clock{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.sh-clock__time{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.sh-clock__date{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cashier{min-height:var(--touch-pos);height:var(--touch-pos);padding:0 var(--space-12) 0 var(--space-6)}
+.sh-catalog{padding:0;gap:0;overflow:hidden}
+.sh-catalog__tools{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-8)}
+.sh-catalog__scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--space-8) var(--space-16) var(--space-16)}
+.sh-hints{display:flex;align-items:center;gap:var(--space-6) var(--space-20);flex-wrap:wrap;padding:var(--space-8) var(--space-16);border-top:1px solid var(--border-default);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.sh-hints>span{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.sh-cart-meta{display:block;font-size:14px;line-height:20px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cart-customer{padding:var(--space-12) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.sh-cart-customer .dd-customer-chip{width:100%}
+.sh-cart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+/* phone */
+.sh-phone-bar{padding:0 var(--space-8) 0 var(--space-12);gap:var(--space-4)}
+.dd-bottomnav__item{position:relative}
+.sh-tabcount{position:absolute;top:var(--space-6);left:calc(50% + var(--space-4));box-shadow:0 0 0 2px var(--surface)}
+.sh-drawer-left{left:0;right:auto;width:calc(100% - var(--space-48));border-left:0;border-right:1px solid var(--border-default)}
+.sh-drawer-left>.dd-sidebar{width:100%;border-right:0;background:var(--surface-overlay)}
+/* SH:END */
+/* DASH:BEGIN — «Обзор» additions (dash/*). Tokens only; type sizes come from type classes in markup. */
+.dash-quick{display:flex;align-items:center;gap:var(--space-4);flex-wrap:wrap}
+.dash-quick__label{color:var(--text-tertiary);margin-right:var(--space-8)}
+.dash-cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:var(--space-16);align-items:stretch}
+.dash-cols>*,.dash-3>*,.dash-2>*{min-width:0}
+.dash-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-16);align-items:stretch}
+.dash-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-16);align-items:stretch}
+.dash-stat{text-decoration:none;color:inherit;transition:border-color var(--dd-dur-fast) var(--dd-ease)}
+.dash-stat:hover{border-color:var(--border-strong)}
+.dash-stat .dd-stat__label{justify-content:flex-start}
+.dash-stat .dd-stat__label .dd-icon{margin-left:auto}
+.dash-stat__extra{display:flex;align-items:center;gap:var(--space-4);color:var(--text-tertiary);padding-top:var(--space-6);margin-top:var(--space-2);border-top:1px solid var(--border-subtle);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash-stat__extra .dd-icon{width:var(--icon-xs);height:var(--icon-xs);flex:none}
+.dash-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-12);padding:var(--space-16) var(--space-20) 0}
+.dash-card-head>div:first-child{min-width:0}
+.dash-card-head .dd-card__title{display:flex;align-items:center;gap:var(--space-8)}
+.dash-body{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-12) var(--space-20) var(--space-16);flex:1 1 auto;min-height:0}
+.dash-foot{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-12) var(--space-20);border-top:1px solid var(--border-subtle)}
+.dash-label{color:var(--text-tertiary)}
+.dash-big{color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dash-big small{color:var(--text-secondary);margin-left:var(--space-4)}
+.dash-kvs{display:flex;flex-direction:column}
+.dash-kv{display:flex;align-items:center;gap:var(--space-8);min-height:var(--control-md);padding:var(--space-6) 0;border-bottom:1px solid var(--border-subtle);color:var(--text-primary);text-decoration:none}
+.dash-kv:last-child{border-bottom:0}
+a.dash-kv:hover .dash-kv__label{color:var(--primary-text)}
+.dash-kv__label{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash-kv__sub{display:block;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash-kv__value{font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap;text-align:right}
+.dash-kv .sh-chev{flex:none}
+.dash-dot{width:var(--space-8);height:var(--space-8);border-radius:var(--radius-full);flex:none;background:var(--border-strong)}
+.dash-dot--warning{background:var(--warning-text)}
+.dash-dot--danger{background:var(--danger-text)}
+.dash-dot--info{background:var(--info-text)}
+.dash-dot--success{background:var(--success-text)}
+.dash-dot--primary{background:var(--primary)}
+.dash-meter{display:flex;gap:var(--space-2);height:var(--space-6);border-radius:var(--radius-full);background:var(--surface-3);overflow:hidden}
+.dash-meter>span{display:block;height:100%;background:var(--dd-series,var(--primary))}
+.dash-meter>span:first-child{border-radius:var(--radius-full) 0 0 var(--radius-full)}
+.dash-meter--thin{height:var(--space-4)}
+.dash-disc{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-md);height:var(--avatar-md);border-radius:var(--radius-full);background:var(--surface-3);color:var(--text-secondary);flex:none}
+.dash-disc .dd-icon{width:var(--icon-sm);height:var(--icon-sm)}
+.dash-disc--lg{width:var(--avatar-lg);height:var(--avatar-lg)}
+.dash-disc--warning{background:var(--warning-subtle);color:var(--warning-text)}
+.dash-disc--danger{background:var(--danger-subtle);color:var(--danger-text)}
+.dash-disc--info{background:var(--info-subtle);color:var(--info-text)}
+.dash-disc--success{background:var(--success-subtle);color:var(--success-text)}
+.dash-disc--primary{background:var(--primary-subtle);color:var(--primary-text)}
+.dash-items{display:flex;flex-direction:column}
+.dash-item{display:flex;align-items:flex-start;gap:var(--space-12);padding:var(--space-8) 0;border-bottom:1px solid var(--border-subtle);color:inherit;text-decoration:none}
+.dash-item:last-child{border-bottom:0}
+a.dash-item:hover .dash-item__title{color:var(--primary-text)}
+.dash-item__main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.dash-item__title{color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash-item__meta{color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash-item__body{color:var(--text-secondary)}
+.dash-item__trail{flex:none;text-align:right;font-variant-numeric:tabular-nums;color:var(--text-primary);white-space:nowrap}
+.dash-item__trail small{display:block;color:var(--text-tertiary)}
+.dash-unread{width:var(--space-8);height:var(--space-8);border-radius:var(--radius-full);background:var(--primary);flex:none;margin-top:var(--space-6)}
+.dash-chart-wrap{position:relative}
+.dash-tooltip{position:absolute}
+.dash-swatch-yday{--dd-series:var(--border-strong)}
+.dash-table td,.dash-table th{white-space:nowrap}
+.dash-table tfoot td{height:var(--row-header);padding:var(--space-6) var(--space-12);background:var(--surface-2);border-top:1px solid var(--border-default);font-weight:600;font-variant-numeric:tabular-nums}
+.dash-table tfoot td:first-child{padding-left:var(--space-16)}
+.dash-table tfoot td:last-child{padding-right:var(--space-16)}
+.dash-rank{display:inline-flex;align-items:center;justify-content:center;width:var(--space-20);height:var(--space-20);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text-secondary);font-variant-numeric:tabular-nums;flex:none}
+.dash-rec{display:flex;flex-direction:column;gap:var(--space-6);padding:var(--space-12) 0;border-bottom:1px solid var(--border-subtle)}
+.dash-rec:first-child{padding-top:0}
+.dash-rec:last-child{border-bottom:0;padding-bottom:0}
+.dash-rec__text{color:var(--text-primary)}
+.dash-rec__text b{font-weight:600}
+.dash-icon-pressed{background:var(--surface-3);color:var(--text-primary)}
+.dash-skel-card{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-20) var(--space-20)}
+.dash-section-sep{height:1px;background:var(--border-subtle)}
+.dash-note{display:flex;align-items:flex-start;gap:var(--space-8);color:var(--text-secondary)}
+.dash-note .dd-icon{width:var(--icon-sm);height:var(--icon-sm);flex:none;margin-top:var(--space-2)}
+/* DASH:END */
+.st-board{display:flex;flex-direction:column;gap:var(--space-24);padding:var(--space-32) var(--space-40) var(--space-40);background:var(--bg);min-height:100%;box-sizing:border-box}
+.st-grid{display:grid;gap:var(--space-24);align-items:start}
+.st-grid--2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.st-grid--3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.st-frame{display:flex;flex-direction:column;gap:var(--space-12);min-width:0}
+.st-frame__head{display:flex;align-items:center;gap:var(--space-8)}
+.st-frame__name{color:var(--text-primary)}
+.st-frame__where{color:var(--text-tertiary);margin-left:auto}
+.st-stage{position:relative;overflow:hidden;border-radius:var(--radius-lg);background:var(--bg);border:1px dashed var(--border-default)}
+
+.ov-tabs{padding:0 var(--space-20);gap:var(--space-4)}
+.ov-group{padding:var(--space-12) var(--space-20) var(--space-4);color:var(--text-tertiary)}
+.ov-note{display:flex;gap:var(--space-12);padding:var(--space-12) var(--space-20);border-bottom:1px solid var(--border-subtle);color:inherit;text-decoration:none;position:relative}
+.ov-note:hover{background:var(--surface-3)}
+.ov-note--unread .ov-note__title{font-weight:600}
+.ov-note__main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:var(--space-2)}
+.ov-note__title{color:var(--text-primary)}
+.ov-note__body{color:var(--text-secondary)}
+.ov-note__meta{color:var(--text-tertiary)}
+.ov-note__acts{display:flex;gap:var(--space-4);align-items:flex-start}
+.ov-req{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface)}
+.ov-req--muted{background:var(--surface-2)}
+.ov-req--muted .ov-req__title{color:var(--text-secondary)}
+.ov-req__head{display:flex;gap:var(--space-12);align-items:flex-start}
+.ov-req__title{color:var(--text-primary)}
+.ov-list-item{display:flex;gap:var(--space-12);align-items:flex-start;padding:var(--space-12) var(--space-16);border-bottom:1px solid var(--border-subtle);color:inherit;text-decoration:none}
+.ov-list-item:hover{background:var(--surface-3)}
+.ov-list-item--selected,.ov-list-item--selected:hover{background:var(--primary-subtle);box-shadow:inset 2px 0 0 var(--primary)}
+.ov-split{display:grid;grid-template-columns:var(--dialog-sm) minmax(0,1fr);gap:var(--space-16);align-items:start}
+.ov-wrow{display:flex;align-items:center;gap:var(--space-12);min-height:var(--row-pos);padding:var(--space-8) var(--space-4);border-bottom:1px solid var(--border-subtle)}
+.ov-wrow:last-child{border-bottom:0}
+.ov-grip{color:var(--text-tertiary);cursor:grab;flex:none}
+.ov-cmdk-hint{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-8) var(--space-16);border-bottom:1px solid var(--border-subtle);color:var(--text-tertiary);background:var(--surface-2)}
+.ov-kinds{display:flex;flex-wrap:wrap;gap:var(--space-6);padding:var(--space-12) var(--space-16);border-bottom:1px solid var(--border-subtle)}
+.ov-kinds .dd-chip{gap:var(--space-6)}
+.ov-chip-count{color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+.dd-chip--active .ov-chip-count{color:inherit}
+</style>
+</helmet>
+<div class="dd-screen dd-screen--flow" data-theme="{{theme}}">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+<symbol id="i-check-check" viewBox="0 0 24 24"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="m2 2 20 20"/><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"/><path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="m2 12 8.58 3.91a2 2 0 0 0 1.66 0L21 12"/><path d="m2 17 8.58 3.91a2 2 0 0 0 1.66 0L21 17"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol>
+</svg>
+<div class="st-board">
+  <div class="dd-page-header" style="margin: 0;">
+    <div>
+      <h1 class="dd-page-header__title">Уведомления — состояния</h1>
+      <p class="dd-page-header__subtitle">Панель уведомлений (SCR‑SYS‑05): загрузка, пусто, офлайн · полный список (SCR‑SYS‑06): пусто по фильтру, ошибка, удаление прочитанных</p>
+    </div>
+  </div>
+  <div class="st-grid st-grid--3">
+    <section class="st-frame" aria-label="Загрузка">
+      <div class="st-frame__head"><span class="dd-badge">SYS‑05</span><span class="st-frame__name body-strong">Загрузка</span><span class="st-frame__where caption">панель · loading</span></div>
+      <div class="st-stage">
+        <aside class="dd-drawer" aria-label="Уведомления" style="position: relative; width: 100%; height: calc(var(--space-64) * 9); box-shadow: none; border: 0;">
+  <div class="dd-drawer__header" style="align-items: center;">
+    <div class="dd-grow"><h2 class="heading-2" id="nc-t1">Уведомления</h2><p class="caption dd-text-tertiary">Загрузка…</p></div>
+    <button class="dd-btn dd-btn--ghost dd-btn--sm" type="button" disabled><svg class="dd-icon" aria-hidden="true"><use href="#i-check-check"/></svg>Прочитать все</button>
+    <button class="dd-icon-btn" type="button" aria-label="Настроить уведомления"><svg class="dd-icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
+    <button class="dd-icon-btn" type="button" aria-label="Закрыть, Esc"><svg class="dd-icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="dd-tabs ov-tabs" role="tablist" aria-label="Фильтр уведомлений">
+    <button class="dd-tab dd-tab--active" role="tab" aria-selected="true" type="button">Все</button>
+    <button class="dd-tab" role="tab" aria-selected="false" type="button">Непрочитанные</button>
+    <button class="dd-tab" role="tab" aria-selected="false" type="button">Важные</button>
+  </div>
+  <div class="dd-row dd-gap-8" style="padding: var(--space-12) var(--space-20) var(--space-4);">
+    <button class="dd-chip" type="button" aria-haspopup="listbox"><svg class="dd-icon" aria-hidden="true"><use href="#i-layers"/></svg>Все филиалы<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+    <button class="dd-chip" type="button" aria-haspopup="listbox">Все виды<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+  </div>
+  <div class="dd-drawer__body" style="padding: 0;" aria-busy="true">
+    <div class="ov-group caption">Сегодня</div>
+    <div class="dd-row dd-gap-12" style="padding: var(--space-12) var(--space-20); border-bottom: 1px solid var(--border-subtle); align-items: flex-start;"><span class="dd-skeleton dd-skeleton--circle" style="display: block; width: var(--avatar-md); height: var(--avatar-md);"></span><div class="dd-stack dd-grow dd-gap-6"><span class="dd-skeleton dd-skeleton--text" style="display: block; width: 62%;"></span><span class="dd-skeleton dd-skeleton--text" style="display: block; width: 88%;"></span><span class="dd-skeleton dd-skeleton--text" style="display: block; width: 30%;"></span></div></div><div class="dd-row dd-gap-12" style="padding: var(--space-12) var(--space-20); border-bottom: 1px solid var(--border-subtle); align-items: flex-start;"><span class="dd-skeleton dd-skeleton--circle" style="display: block; width: var(--avatar-md); height: var(--avatar-md);"></span><div class="dd-stack dd-grow dd-gap-6"><span class="dd-skeleton dd-skeleton--text" style="display: block; width: 48%;"></span><span class="dd-skeleton dd-skeleton--text" style="display: block; width: 76%;"></span><span class="dd-skeleton dd-skeleton--text" style="display: block; width: 30%;"></span></div></div><div class="dd-row dd-gap-12" style="padding: var(--space-12) var(--space-20); border-bottom: 1px solid var(--border-subtle); align-items: flex-start;"><span class="dd-skeleton dd-skeleton--circle" style="display: block; width: var(--avatar-md); height: var(--avatar-md);"></span><div class="dd-stack dd-grow dd-gap-6"><span class="dd-skeleton dd-skeleton--text" style="display: block; width: 70%;"></span><span class="dd-skeleton dd-skeleton--text" style="display: block; width: 64%;"></span><span class="dd-skeleton dd-skeleton--text" style="display: block; width: 30%;"></span></div></div><div class="dd-row dd-gap-12" style="padding: var(--space-12) var(--space-20); border-bottom: 1px solid var(--border-subtle); align-items: flex-start;"><span class="dd-skeleton dd-skeleton--circle" style="display: block; width: var(--avatar-md); height: var(--avatar-md);"></span><div class="dd-stack dd-grow dd-gap-6"><span class="dd-skeleton dd-skeleton--text" style="display: block; width: 54%;"></span><span class="dd-skeleton dd-skeleton--text" style="display: block; width: 82%;"></span><span class="dd-skeleton dd-skeleton--text" style="display: block; width: 30%;"></span></div></div>
+  </div>
+  <div class="dd-drawer__footer" style="justify-content: space-between;">
+    <span class="caption dd-text-tertiary">Хранятся 90 дней</span>
+    <a class="dd-btn dd-btn--secondary dd-btn--sm" href="#">Все уведомления<svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+  </div>
+        </aside>
+      </div>
+    </section>
+    <section class="st-frame" aria-label="Нет уведомлений">
+      <div class="st-frame__head"><span class="dd-badge">SYS‑05</span><span class="st-frame__name body-strong">Нет уведомлений</span><span class="st-frame__where caption">панель · empty</span></div>
+      <div class="st-stage">
+        <aside class="dd-drawer" aria-label="Уведомления" style="position: relative; width: 100%; height: calc(var(--space-64) * 9); box-shadow: none; border: 0;">
+  <div class="dd-drawer__header" style="align-items: center;">
+    <div class="dd-grow"><h2 class="heading-2" id="nc-t2">Уведомления</h2><p class="caption dd-text-tertiary">Нет непрочитанных</p></div>
+    <button class="dd-btn dd-btn--ghost dd-btn--sm" type="button" disabled><svg class="dd-icon" aria-hidden="true"><use href="#i-check-check"/></svg>Прочитать все</button>
+    <button class="dd-icon-btn" type="button" aria-label="Настроить уведомления"><svg class="dd-icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
+    <button class="dd-icon-btn" type="button" aria-label="Закрыть, Esc"><svg class="dd-icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="dd-tabs ov-tabs" role="tablist" aria-label="Фильтр уведомлений">
+    <button class="dd-tab dd-tab--active" role="tab" aria-selected="true" type="button">Все<span class="dd-tab__count">0</span></button>
+    <button class="dd-tab" role="tab" aria-selected="false" type="button">Непрочитанные<span class="dd-tab__count">0</span></button>
+    <button class="dd-tab" role="tab" aria-selected="false" type="button">Важные<span class="dd-tab__count">0</span></button>
+  </div>
+  <div class="dd-row dd-gap-8" style="padding: var(--space-12) var(--space-20) var(--space-4);">
+    <button class="dd-chip" type="button" aria-haspopup="listbox"><svg class="dd-icon" aria-hidden="true"><use href="#i-layers"/></svg>Все филиалы<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+    <button class="dd-chip" type="button" aria-haspopup="listbox">Все виды<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+  </div>
+  <div class="dd-drawer__body" style="display: flex; align-items: center;">
+    <div class="dd-empty" style="padding: var(--space-24) var(--space-16);">
+      <span class="dd-empty__icon"><svg class="dd-icon" aria-hidden="true"><use href="#i-bell"/></svg></span>
+      <h3 class="dd-empty__title">Нет уведомлений</h3>
+      <p class="dd-empty__body">Здесь появятся запросы кассиров, остатки, смены, долги и события подписки. Что присылать — в настройках.</p>
+      <div class="dd-empty__actions"><a class="dd-btn dd-btn--secondary dd-btn--sm" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-settings"/></svg>Настроить уведомления</a></div>
+    </div>
+  </div>
+  <div class="dd-drawer__footer" style="justify-content: space-between;">
+    <span class="caption dd-text-tertiary">Хранятся 90 дней</span>
+    <a class="dd-btn dd-btn--secondary dd-btn--sm" href="#">Все уведомления<svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+  </div>
+        </aside>
+      </div>
+    </section>
+    <section class="st-frame" aria-label="Нет связи">
+      <div class="st-frame__head"><span class="dd-badge">SYS‑05</span><span class="st-frame__name body-strong">Нет связи</span><span class="st-frame__where caption">панель · offline</span></div>
+      <div class="st-stage">
+        <aside class="dd-drawer" aria-label="Уведомления" style="position: relative; width: 100%; height: calc(var(--space-64) * 9); box-shadow: none; border: 0;">
+  <div class="dd-drawer__header" style="align-items: center;">
+    <div class="dd-grow"><h2 class="heading-2" id="nc-t3">Уведомления</h2><p class="caption dd-text-tertiary">4 непрочитанных · на 14:05</p></div>
+    <button class="dd-btn dd-btn--ghost dd-btn--sm" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-check-check"/></svg>Прочитать все</button>
+    <button class="dd-icon-btn" type="button" aria-label="Настроить уведомления"><svg class="dd-icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
+    <button class="dd-icon-btn" type="button" aria-label="Закрыть, Esc"><svg class="dd-icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="dd-tabs ov-tabs" role="tablist" aria-label="Фильтр уведомлений">
+    <button class="dd-tab dd-tab--active" role="tab" aria-selected="true" type="button">Все<span class="dd-tab__count">13</span></button>
+    <button class="dd-tab" role="tab" aria-selected="false" type="button">Непрочитанные<span class="dd-tab__count">4</span></button>
+    <button class="dd-tab" role="tab" aria-selected="false" type="button">Важные<span class="dd-tab__count">2</span></button>
+  </div>
+  <div class="dd-row dd-gap-8" style="padding: var(--space-12) var(--space-20) var(--space-4);">
+    <button class="dd-chip" type="button" aria-haspopup="listbox"><svg class="dd-icon" aria-hidden="true"><use href="#i-layers"/></svg>Все филиалы<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+    <button class="dd-chip" type="button" aria-haspopup="listbox">Все виды<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+  </div>
+  <div class="dd-drawer__body" style="padding: 0;">
+    <div class="dd-banner dd-banner--offline" role="status" style="margin: var(--space-12) var(--space-20) var(--space-4);">
+      <span class="dd-banner__icon"><svg class="dd-icon" aria-hidden="true"><use href="#i-cloud-off"/></svg></span>
+      <span class="dd-banner__body"><b>Нет связи с 14:05.</b> Показаны уведомления, полученные до этого. Прочтение сохранится и отправится позже.</span>
+    </div>
+    <div class="ov-group caption">Сегодня</div>
+    <div class="ov-note ov-note--unread">
+          <span class="dash-disc dash-disc--danger"><svg class="dd-icon" aria-hidden="true"><use href="#i-alert-triangle"/></svg></span>
+          <span class="ov-note__main"><a class="ov-note__title body-strong" href="#" style="text-decoration: none;">Отрицательный остаток</a><span class="ov-note__body body-sm">Кабель USB‑C — Lightning, 1 м: −2 шт. после продажи. Проверьте последний приход или пересчитайте товар.</span><span class="ov-note__meta caption">Юнусабад · склад «Торговый зал» · 14:03</span></span>
+          <span class="dash-unread" aria-hidden="true" style="margin-top: var(--space-8);"></span><span class="dd-sr-only">Не прочитано</span>
+        </div>
+    <div class="ov-note ov-note--unread">
+          <span class="dash-disc dash-disc--warning"><svg class="dd-icon" aria-hidden="true"><use href="#i-clock"/></svg></span>
+          <span class="ov-note__main"><a class="ov-note__title body-strong" href="#" style="text-decoration: none;">Смена E‑14 дольше 16 ч</a><span class="ov-note__body body-sm">Нодира Каримова открыла смену вчера в 20:45 и не закрыла её.</span><span class="ov-note__meta caption">Самарканд · Касса E · 12:45</span></span>
+          <span class="dash-unread" aria-hidden="true" style="margin-top: var(--space-8);"></span><span class="dd-sr-only">Не прочитано</span>
+        </div>
+    <div class="ov-note ov-note--unread">
+          <span class="dash-disc dash-disc--info"><svg class="dd-icon" aria-hidden="true"><use href="#i-truck"/></svg></span>
+          <span class="ov-note__main"><a class="ov-note__title body-strong" href="#" style="text-decoration: none;">Перемещение ПМ‑000041 ждёт приёмки</a><span class="ov-note__body body-sm">6 позиций из Юнусабада, отгружено в 12:40.</span><span class="ov-note__meta caption">Чиланзар · 12:40</span></span>
+          <span class="dash-unread" aria-hidden="true" style="margin-top: var(--space-8);"></span><span class="dd-sr-only">Не прочитано</span>
+        </div>
+  </div>
+  <div class="dd-drawer__footer" style="justify-content: space-between;">
+    <span class="caption dd-text-tertiary">Хранятся 90 дней</span>
+    <a class="dd-btn dd-btn--secondary dd-btn--sm" href="#">Все уведомления<svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+  </div>
+        </aside>
+      </div>
+    </section>
+  </div>
+  <div class="st-grid st-grid--3">
+    <section class="st-frame" aria-label="Пусто по фильтру">
+      <div class="st-frame__head"><span class="dd-badge">SYS‑06</span><span class="st-frame__name body-strong">Пусто по фильтру</span><span class="st-frame__where caption">страница · empty</span></div>
+      <div class="st-stage" style="padding: var(--space-16);">
+        <section class="dd-card" aria-label="Список уведомлений: пусто" style="overflow: hidden; box-shadow: none;">
+          <div class="dd-filterbar">
+            <button class="dd-chip" type="button" aria-haspopup="listbox"><svg class="dd-icon" aria-hidden="true"><use href="#i-layers"/></svg>Самарканд<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+            <button class="dd-chip" type="button" aria-haspopup="listbox"><svg class="dd-icon" aria-hidden="true"><use href="#i-calendar"/></svg>7 дней<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+            <span class="dd-grow"></span>
+            <span class="dd-filterbar__summary"></span>
+          </div>
+          <div class="ov-kinds" role="group" aria-label="Виды уведомлений"><button class="dd-chip" type="button" aria-pressed="false">Все виды</button><button class="dd-chip dd-chip--active" type="button" aria-pressed="true">Фискализация<span class="ov-chip-count">0</span></button><button class="dd-chip" type="button" aria-pressed="false">Подписка</button><button class="dd-chip" type="button" aria-pressed="false">Смены</button></div>
+          <div class="dd-empty" style="padding: var(--space-32) var(--space-24);">
+            <span class="dd-empty__icon"><svg class="dd-icon" aria-hidden="true"><use href="#i-search"/></svg></span>
+            <h3 class="dd-empty__title">Нет уведомлений по фильтру</h3>
+            <p class="dd-empty__body">В Самарканде за 7 дней не было уведомлений о фискализации.</p>
+            <div class="dd-empty__actions"><button class="dd-btn dd-btn--secondary dd-btn--sm" type="button">Сбросить фильтры</button></div>
+          </div>
+        </section>
+      </div>
+    </section>
+    <section class="st-frame" aria-label="Ошибка загрузки">
+      <div class="st-frame__head"><span class="dd-badge">SYS‑06</span><span class="st-frame__name body-strong">Ошибка загрузки</span><span class="st-frame__where caption">страница · error</span></div>
+      <div class="st-stage" style="padding: var(--space-16);">
+        <section class="dd-card" aria-label="Список уведомлений: ошибка" style="overflow: hidden; box-shadow: none;">
+          <div class="dd-filterbar">
+            <button class="dd-chip" type="button" aria-haspopup="listbox"><svg class="dd-icon" aria-hidden="true"><use href="#i-layers"/></svg>Все филиалы<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+            <button class="dd-chip" type="button" aria-haspopup="listbox"><svg class="dd-icon" aria-hidden="true"><use href="#i-calendar"/></svg>7 дней<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+            <span class="dd-grow"></span>
+            <span class="dd-filterbar__summary"></span>
+          </div>
+          <div class="dd-empty" style="padding: var(--space-32) var(--space-24);">
+            <span class="dd-empty__icon" style="color: var(--danger-text);"><svg class="dd-icon" aria-hidden="true"><use href="#i-x-circle"/></svg></span>
+            <h3 class="dd-empty__title">Не удалось загрузить уведомления</h3>
+            <p class="dd-empty__body">Сервер не ответил за 15 секунд. Уже загруженные уведомления на панели остаются доступны.</p>
+            <p class="caption dd-text-tertiary" style="margin-top: var(--space-6);">Код NT‑503 · 14:32</p>
+            <div class="dd-empty__actions"><button class="dd-btn dd-btn--secondary dd-btn--sm" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-refresh"/></svg>Повторить<span class="dd-btn__hint">F5</span></button><button class="dd-btn dd-btn--ghost dd-btn--sm" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-copy"/></svg>Диагностика</button></div>
+          </div>
+        </section>
+      </div>
+    </section>
+    <section class="st-frame" aria-label="«Удалить прочитанные»">
+      <div class="st-frame__head"><span class="dd-badge">SYS‑06</span><span class="st-frame__name body-strong">«Удалить прочитанные»</span><span class="st-frame__where caption">меню «⋯» · confirm</span></div>
+      <div class="st-stage">
+        <div style="display: grid; place-items: center; padding: var(--space-24); background: var(--scrim); min-height: calc(var(--space-64) * 5);">
+          <div class="dd-dialog dd-dialog--sm" role="alertdialog" aria-modal="true" aria-labelledby="del-t" aria-describedby="del-d">
+            <div class="dd-dialog__header">
+              <span class="dd-dialog__icon dd-dialog__icon--danger"><svg class="dd-icon" aria-hidden="true"><use href="#i-trash"/></svg></span>
+              <h2 class="dd-dialog__title" id="del-t">Удалить 9 прочитанных?</h2>
+            </div>
+            <div class="dd-dialog__body">
+              <p class="body-sm" id="del-d">Удалятся прочитанные уведомления за все дни во всех филиалах вашей области. 5 непрочитанных останутся. Отменить удаление нельзя.</p>
+            </div>
+            <div class="dd-dialog__footer">
+              <button class="dd-btn dd-btn--secondary" type="button">Отмена</button>
+              <button class="dd-btn dd-btn--danger" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-trash"/></svg>Удалить 9</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":1260}}'>
+class Component extends DCLogic {
+  renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Каталог — планшет</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds/dreamui/tokens.css">
+<link rel="stylesheet" href="../ds/dreamui/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+/* SH:BEGIN — Dream UI · shell additions v1 (_shell/SHELL.md §0). Tokens only. Copy this whole block into <helmet><style>. */
+/* sidebar: organization switcher, expandable groups, session row */
+.sh-org{width:100%;min-height:var(--touch-min);padding:var(--space-4) var(--space-8) var(--space-4) var(--space-6);border:1px solid var(--border-default);background:var(--surface);box-shadow:var(--shadow-xs)}
+.sh-org:hover{background:var(--surface);border-color:var(--border-strong)}
+.sh-org>span:nth-child(2){flex:1 1 auto;min-width:0}
+.sh-org .dd-switcher__org,.sh-org .dd-switcher__branch{overflow:hidden;text-overflow:ellipsis}
+.dd-nav-item[aria-expanded="true"]{color:var(--text-primary)}
+.sh-chev{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.sh-subnav{display:flex;flex-direction:column;gap:0;margin:var(--space-2) 0 var(--space-4) calc(var(--space-8) + var(--icon-md) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.sh-subnav .dd-nav-item{height:var(--control-sm);padding:0 var(--space-8) 0 var(--space-16);font-weight:400}
+.sh-subnav .dd-nav-item--active{font-weight:500}
+.sh-session{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) var(--space-4) 0 var(--space-8)}
+.dd-sidebar__footer>.dd-nav-item{height:var(--control-sm)}
+.sh-session__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.sh-session__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-session__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-touch .dd-nav-item,.sh-touch .sh-subnav .dd-nav-item{height:var(--touch-min)}
+/* topbar */
+.sh-vsep{flex:none;width:1px;height:var(--space-24);background:var(--border-default)}
+.sh-count{position:absolute;top:calc(var(--space-2) * -1);right:calc(var(--space-2) * -1);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+.dd-topbar .dd-breadcrumbs{margin:0;min-width:0;white-space:nowrap}
+.sh-crumb-current{color:var(--text-primary);font-weight:500}
+.dd-search-trigger>span:first-of-type{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-title{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* page */
+.sh-page{display:flex;flex-direction:column;gap:var(--space-24)}
+.sh-page-head{display:flex;flex-direction:column;gap:var(--space-16)}
+.sh-page-head .dd-page-header{margin:0}
+.sh-content-wide{padding:var(--space-32) var(--space-40)}
+/* POS frame */
+.sh-pos-bar{height:var(--control-pos-lg);padding:0 var(--space-12) 0 var(--space-16)}
+.sh-reg{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.sh-reg__icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--primary-subtle);color:var(--primary-text)}
+.sh-reg__title{display:block;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);white-space:nowrap}
+.sh-reg__meta{display:block;font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
+.sh-clock{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.sh-clock__time{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.sh-clock__date{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cashier{min-height:var(--touch-pos);height:var(--touch-pos);padding:0 var(--space-12) 0 var(--space-6)}
+.sh-catalog{padding:0;gap:0;overflow:hidden}
+.sh-catalog__tools{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-8)}
+.sh-catalog__scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--space-8) var(--space-16) var(--space-16)}
+.sh-hints{display:flex;align-items:center;gap:var(--space-6) var(--space-20);flex-wrap:wrap;padding:var(--space-8) var(--space-16);border-top:1px solid var(--border-default);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.sh-hints>span{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.sh-cart-meta{display:block;font-size:14px;line-height:20px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cart-customer{padding:var(--space-12) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.sh-cart-customer .dd-customer-chip{width:100%}
+.sh-cart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+/* phone */
+.sh-phone-bar{padding:0 var(--space-8) 0 var(--space-12);gap:var(--space-4)}
+.dd-bottomnav__item{position:relative}
+.sh-tabcount{position:absolute;top:var(--space-6);left:calc(50% + var(--space-4));box-shadow:0 0 0 2px var(--surface)}
+.sh-drawer-left{left:0;right:auto;width:calc(100% - var(--space-48));border-left:0;border-right:1px solid var(--border-default)}
+.sh-drawer-left>.dd-sidebar{width:100%;border-right:0;background:var(--surface-overlay)}
+/* SH:END */
+/* CT:BEGIN — «Товары» additions (cat/*.dc.html). Tokens only; layout helpers for catalog screens. */
+/* product identity in tables/lists: thumbnail + name + sub-line */
+.ct-thumb{display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--control-md);height:var(--control-md);border-radius:var(--radius-md);background:var(--surface-2);border:1px solid var(--border-subtle);color:var(--text-tertiary)}
+.ct-thumb .dd-icon{width:var(--icon-md);height:var(--icon-md)}
+.ct-thumb--sm{width:var(--avatar-md);height:var(--avatar-md);border-radius:var(--radius-sm)}
+.ct-thumb--sm .dd-icon{width:var(--icon-sm);height:var(--icon-sm)}
+.ct-thumb--lg{width:var(--avatar-xl);height:var(--avatar-xl);border-radius:var(--radius-lg)}
+.ct-thumb--lg .dd-icon{width:var(--icon-lg);height:var(--icon-lg)}
+.ct-thumb--xl{width:calc(var(--space-48) * 2);height:calc(var(--space-48) * 2);border-radius:var(--radius-lg)}
+.ct-thumb--xl .dd-icon{width:var(--icon-lg);height:var(--icon-lg)}
+.ct-prod{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.ct-prod__text{display:flex;flex-direction:column;min-width:0}
+.ct-prod__name{flex:0 1 auto;min-width:0;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-prod .dd-table__sub{margin-top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-prod__line{display:flex;align-items:center;gap:var(--space-6);min-width:0}
+.ct-prod__line .dd-badge{flex:none}
+.dd-table td.ct-td-fluid{max-width:0}
+.ct-code{font-family:var(--font-mono);font-size:13px;line-height:20px;color:var(--text-secondary);white-space:nowrap}
+.ct-code--sm{font-size:12px;line-height:16px}
+.ct-muted{color:var(--text-tertiary)}
+.ct-warn{color:var(--warning-text)}
+.ct-neg{color:var(--money-negative)}
+.ct-pos{color:var(--money-positive)}
+.ct-strong{font-weight:600;color:var(--text-primary)}
+.ct-nowrap{white-space:nowrap}
+.ct-flags{display:flex;align-items:center;gap:var(--space-4);flex-wrap:wrap}
+/* stock cell: number + word state */
+.ct-stock{display:inline-flex;flex-direction:column;align-items:flex-end;line-height:20px}
+.ct-stock__note{font-size:12px;line-height:16px;font-weight:500}
+/* quick-filter stat strip above a list (clickable cards, compact) */
+.ct-qf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-12)}
+.ct-qf__item{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-16);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface);color:var(--text-primary);font-family:inherit;text-align:left;cursor:pointer;min-width:0}
+.ct-qf__item:hover{border-color:var(--border-strong)}
+a.ct-qf__item{text-decoration:none}
+.ct-qf__item--active{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary);background:var(--primary-subtle)}
+.ct-qf__icon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--avatar-lg);height:var(--avatar-lg);border-radius:var(--radius-md);background:var(--surface-2);color:var(--text-secondary)}
+.ct-qf__icon--warning{background:var(--warning-subtle);color:var(--warning-text)}
+.ct-qf__icon--danger{background:var(--danger-subtle);color:var(--danger-text)}
+.ct-qf__icon--info{background:var(--info-subtle);color:var(--info-text)}
+.ct-qf__icon--primary{background:var(--primary-subtle);color:var(--primary-text)}
+.ct-qf__body{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+.ct-qf__label{font-size:13px;line-height:18px;font-weight:500;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-qf__value{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-0.01em;color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ct-qf__value small{font-size:13px;line-height:18px;font-weight:500;letter-spacing:0;color:var(--text-tertiary);margin-left:var(--space-4)}
+.ct-qf__hint{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* barcode artwork (EAN-13 drawn from the real bit pattern) */
+.ct-bc{display:block;width:100%;height:auto;color:var(--text-primary)}
+.ct-bc path{fill:currentColor}
+.ct-bc text{fill:currentColor;font-family:var(--font-mono);font-size:10px}
+/* two-pane layouts */
+.ct-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-16)}
+.ct-main-aside{display:grid;grid-template-columns:minmax(0,1fr) calc(var(--drawer-width) - var(--space-64));gap:var(--space-24);align-items:start}
+.ct-aside-main{display:grid;grid-template-columns:calc(var(--sidebar-width) + var(--space-64)) minmax(0,1fr);gap:var(--space-24);align-items:start}
+/* key-value rows inside cards */
+.ct-kv{display:flex;flex-direction:column}
+.ct-kv__row{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-12);padding:var(--space-8) 0;border-bottom:1px solid var(--border-subtle);font-size:14px;line-height:20px}
+.ct-kv__row:last-child{border-bottom:0}
+.ct-kv__row>span:first-child{color:var(--text-secondary)}
+.ct-kv__row>span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--text-primary)}
+/* mini stat tiles inside drawers/cards */
+.ct-mstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border:1px solid var(--border-default);border-radius:var(--radius-lg);overflow:hidden}
+.ct-mstats--4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ct-mstat{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-12) var(--space-16);background:var(--surface);border-right:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);min-width:0}
+.ct-mstat__label{font-size:12px;line-height:16px;font-weight:500;color:var(--text-tertiary);white-space:nowrap}
+.ct-mstat__value{font-size:18px;line-height:26px;font-weight:600;letter-spacing:-0.01em;color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ct-mstat__value small{font-size:13px;line-height:18px;font-weight:500;letter-spacing:0;color:var(--text-tertiary);margin-left:var(--space-4)}
+.ct-mstat__hint{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+/* section heading inside a card/drawer body */
+.ct-h{display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);margin-bottom:var(--space-8)}
+.ct-h__title{font-size:13px;line-height:18px;font-weight:600;color:var(--text-primary)}
+.ct-h__meta{font-size:12px;line-height:16px;color:var(--text-tertiary)}
+/* compact inner table (no card chrome) */
+.ct-mini{width:100%;border-collapse:collapse;font-size:13px;line-height:18px}
+.ct-mini th{height:var(--control-sm);padding:0 var(--space-8);text-align:left;font-size:12px;line-height:16px;font-weight:600;color:var(--text-tertiary);border-bottom:1px solid var(--border-default);white-space:nowrap}
+.ct-mini td{height:var(--row-compact);padding:var(--space-4) var(--space-8);border-bottom:1px solid var(--border-subtle);color:var(--text-primary);vertical-align:middle}
+.ct-mini th:first-child,.ct-mini td:first-child{padding-left:0}
+.ct-mini th:last-child,.ct-mini td:last-child{padding-right:0}
+.ct-mini tr:last-child td{border-bottom:0}
+.ct-mini .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ct-mini tfoot td{border-top:1px solid var(--border-default);border-bottom:0;font-weight:600}
+/* stock bar (share of total) */
+.ct-bar{position:relative;height:6px;border-radius:var(--radius-full);background:var(--surface-3);overflow:hidden;min-width:var(--space-48)}
+.ct-bar>span{position:absolute;inset:0 auto 0 0;border-radius:var(--radius-full);background:var(--primary)}
+/* grid view product cards */
+.ct-pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:var(--space-16);padding:var(--space-16)}
+.ct-pcard{position:relative;display:flex;flex-direction:column;min-width:0;border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface);overflow:hidden;cursor:pointer;font-family:inherit;text-align:left;color:var(--text-primary);padding:0}
+.ct-pcard:hover{border-color:var(--border-strong);box-shadow:var(--shadow-sm)}
+.ct-pcard--selected{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.ct-pcard__media{position:relative;display:grid;place-items:center;aspect-ratio:16/11;background:var(--surface-2);border-bottom:1px solid var(--border-subtle);color:var(--text-tertiary)}
+.ct-pcard__media .dd-icon{width:calc(var(--icon-lg) * 2);height:calc(var(--icon-lg) * 2);stroke-width:1.25}
+.ct-pcard__tl{position:absolute;top:var(--space-8);left:var(--space-8);display:flex;gap:var(--space-4)}
+.ct-pcard__tr{position:absolute;top:var(--space-8);right:var(--space-8)}
+.ct-pcard__body{display:flex;flex-direction:column;gap:var(--space-4);padding:var(--space-12) var(--space-12) var(--space-12)}
+.ct-pcard__name{font-size:14px;line-height:20px;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:40px}
+.ct-pcard__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-pcard__foot{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-8);margin-top:var(--space-4)}
+.ct-pcard__price{font-size:15px;line-height:22px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ct-pcard__stock{font-size:12px;line-height:16px;font-weight:500;color:var(--text-secondary);white-space:nowrap;font-variant-numeric:tabular-nums}
+/* record page header (product) */
+.ct-rec{display:flex;align-items:flex-start;gap:var(--space-20)}
+.ct-rec__main{display:flex;flex-direction:column;gap:var(--space-6);min-width:0;flex:1 1 auto}
+.ct-rec__title{display:flex;align-items:center;gap:var(--space-12);flex-wrap:wrap}
+.ct-rec__facts{display:flex;align-items:center;gap:var(--space-6) var(--space-16);flex-wrap:wrap;font-size:13px;line-height:18px;color:var(--text-secondary)}
+.ct-rec__facts>span{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.ct-rec__facts .dd-icon{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+/* form editor with section navigation */
+.ct-editor{display:grid;grid-template-columns:calc(var(--sidebar-width) - var(--space-24)) minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:0;flex:1 1 auto;border-top:1px solid var(--border-subtle)}
+.ct-dialog-xl{width:calc(var(--form-max) + var(--sidebar-width) + var(--space-24));height:92%;max-height:92%}
+.ct-dialog-xl .dd-dialog__header{padding-bottom:var(--space-16)}
+.ct-photo{display:flex;gap:var(--space-12);align-items:stretch}
+.ct-photo .dd-dropzone{flex:1 1 auto;padding:var(--space-16)}
+.ct-photo__item{position:relative;display:grid;padding-top:var(--space-16);place-items:center;width:calc(var(--space-48) * 2);border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface-2);color:var(--text-tertiary)}
+.ct-photo__item .dd-badge{position:absolute;left:var(--space-6);top:var(--space-6)}
+.ct-margin{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-16);border-radius:var(--radius-md);background:var(--surface-2);border:1px solid var(--border-subtle)}
+.ct-secnav{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-16) var(--space-12);border-right:1px solid var(--border-subtle);background:var(--surface-2);overflow:auto}
+.ct-secnav__item{display:flex;align-items:center;gap:var(--space-8);height:var(--control-md);padding:0 var(--space-8) 0 var(--space-12);border:0;border-radius:var(--radius-md);background:transparent;color:var(--text-secondary);font-family:inherit;font-size:14px;line-height:20px;font-weight:500;text-align:left;cursor:pointer;text-decoration:none}
+.ct-secnav__item:hover{background:var(--surface-3);color:var(--text-primary)}
+.ct-secnav__item--active{background:var(--surface);color:var(--text-primary);box-shadow:inset 2px 0 0 var(--primary),var(--shadow-xs)}
+.ct-secnav__item .dd-icon{width:var(--icon-sm);height:var(--icon-sm)}
+.ct-secnav__item>span:first-child{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-secnav__ok{color:var(--success-text)}
+.ct-secnav__err{color:var(--danger-text)}
+.ct-form-scroll{overflow:auto;padding:var(--space-24) var(--space-32) var(--space-32);display:flex;flex-direction:column;gap:var(--space-32);min-height:0}
+.ct-fsec{display:flex;flex-direction:column;gap:var(--space-16)}
+.ct-fsec__head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-12);padding-bottom:var(--space-8);border-bottom:1px solid var(--border-subtle)}
+.ct-fsec__title{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary)}
+.ct-fsec__hint{font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.ct-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-16)}
+.ct-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-16)}
+.ct-span2{grid-column:span 2}
+.ct-readout{display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);height:var(--control-md);padding:0 var(--space-12);border:1px dashed var(--border-default);border-radius:var(--radius-md);background:var(--surface-2);color:var(--text-primary);font-variant-numeric:tabular-nums}
+.ct-opt{display:flex;align-items:flex-start;gap:var(--space-12);padding:var(--space-12) var(--space-16);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface);cursor:pointer;min-width:0}
+.ct-opt--active{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary);background:var(--primary-subtle)}
+.ct-opt__title{display:block;font-size:14px;line-height:20px;font-weight:500;color:var(--text-primary)}
+.ct-opt__desc{display:block;font-size:12px;line-height:16px;color:var(--text-tertiary);margin-top:var(--space-2)}
+.ct-opt .dd-radio{padding:0}
+/* category tree */
+.ct-tree{display:flex;flex-direction:column;padding:var(--space-8)}
+.ct-tree__row{display:flex;align-items:center;gap:var(--space-8);height:var(--control-md);padding:0 var(--space-8);border-radius:var(--radius-md);color:var(--text-primary);font-size:14px;line-height:20px;cursor:pointer}
+.ct-tree__row:hover{background:var(--surface-3)}
+.ct-tree__row--active,.ct-tree__row--active:hover{background:var(--primary-subtle);color:var(--primary-text)}
+.ct-tree__row--drop{box-shadow:inset 0 -2px 0 var(--primary)}
+.ct-tree__row--drag{background:var(--surface-raised);box-shadow:var(--shadow-lg);opacity:var(--opacity-drag)}
+.ct-tree__grip{color:var(--text-disabled);width:var(--icon-sm);height:var(--icon-sm)}
+.ct-tree__chev{color:var(--text-tertiary);width:var(--icon-sm);height:var(--icon-sm)}
+.ct-tree__dot{width:10px;height:10px;border-radius:var(--radius-full);flex:none;background:var(--ct-dot,var(--border-strong))}
+.ct-tree__label{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-tree__count{font-size:12px;line-height:16px;font-weight:500;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+.ct-tree__row--active .ct-tree__count{color:var(--primary-text)}
+.ct-ind-1{padding-left:var(--space-32)}
+.ct-ind-2{padding-left:calc(var(--space-32) + var(--space-24))}
+.ct-c1{--ct-dot:var(--chart-1)}.ct-c2{--ct-dot:var(--chart-2)}.ct-c3{--ct-dot:var(--chart-3)}.ct-c4{--ct-dot:var(--chart-4)}
+.ct-c5{--ct-dot:var(--chart-5)}.ct-c6{--ct-dot:var(--chart-6)}.ct-c7{--ct-dot:var(--chart-7)}.ct-c8{--ct-dot:var(--chart-8)}
+.ct-c9{--ct-dot:var(--success-text)}.ct-c10{--ct-dot:var(--warning-text)}.ct-c11{--ct-dot:var(--danger-text)}.ct-c12{--ct-dot:var(--info-text)}
+.ct-colors{display:flex;flex-wrap:wrap;gap:var(--space-8)}
+.ct-color{display:inline-flex;align-items:center;justify-content:center;width:var(--control-sm);height:var(--control-sm);border-radius:var(--radius-full);border:1px solid var(--border-default);background:var(--surface);cursor:pointer;padding:0}
+.ct-color>span{width:var(--icon-md);height:var(--icon-md);border-radius:var(--radius-full);background:var(--ct-dot)}
+.ct-color--active{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+/* product colour samples = data of attribute values (theme-independent by design) */
+.ct-sw{display:inline-block;width:14px;height:14px;flex:none;border-radius:var(--radius-full);background:var(--sw);box-shadow:inset 0 0 0 1px var(--border-strong)}
+.ct-sw--lg{width:var(--icon-md);height:var(--icon-md)}
+[data-theme="dark"] .ct-sw{box-shadow:inset 0 0 0 1.5px var(--text-tertiary),0 0 0 1px var(--border-default)}
+/* DATA-COLOURS: product colour values entered by the merchant, not UI colours */
+[data-sw="black"]{--sw:#1c1c1e}[data-sw="white"]{--sw:#f4f4f2}[data-sw="blue"]{--sw:#4a6c8f}[data-sw="pink"]{--sw:#e8c4c4}[data-sw="green"]{--sw:#a9c2a6}[data-sw="yellow"]{--sw:#efe3a1}[data-sw="grey"]{--sw:#8e9196}[data-sw="red"]{--sw:#b8322f}[data-sw="titan"]{--sw:#b9b2a5}[data-sw="navy"]{--sw:#27324a}[data-sw="desert"]{--sw:#c4a98d}
+/* /DATA-COLOURS */
+/* variant matrix */
+.ct-matrix{border-collapse:separate;border-spacing:0;font-size:13px;line-height:18px}
+.ct-matrix th{height:var(--control-md);padding:0 var(--space-8);font-size:12px;line-height:16px;font-weight:600;color:var(--text-secondary);text-align:center;white-space:nowrap;background:var(--surface-2);border-bottom:1px solid var(--border-default)}
+.ct-matrix th:first-child{text-align:left;padding-left:var(--space-12);border-top-left-radius:var(--radius-md)}
+.ct-matrix th:last-child{border-top-right-radius:var(--radius-md)}
+.ct-matrix td{height:var(--control-lg);padding:var(--space-4);text-align:center;border-bottom:1px solid var(--border-subtle);vertical-align:middle}
+.ct-matrix td:first-child{text-align:left;padding-left:var(--space-12);white-space:nowrap}
+.ct-cell{display:inline-flex;align-items:center;justify-content:center;width:100%;min-width:var(--control-lg);height:var(--control-md);border:1px dashed var(--border-default);border-radius:var(--radius-md);background:transparent;color:var(--text-tertiary);font-family:inherit;font-size:12px;line-height:16px;cursor:pointer}
+.ct-cell--on{border:1px solid var(--primary-border);background:var(--primary-subtle);color:var(--primary-text);font-weight:600}
+.ct-cell--exists{border:1px solid var(--border-default);background:var(--surface-2);color:var(--text-secondary)}
+.ct-cell .dd-icon{width:var(--icon-sm);height:var(--icon-sm)}
+.ct-matrix .dd-input-group{min-width:0}
+.ct-matrix .dd-input-group input{min-width:0;width:100%;text-align:right}
+/* label paper (price tag / barcode label) — follows the theme surface like dd-receipt */
+.ct-paper{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border-default);border-radius:var(--radius-xs);box-shadow:var(--shadow-sm);color:var(--text-primary);overflow:hidden}
+.ct-tag{display:flex;flex-direction:column;justify-content:space-between;gap:var(--space-4);padding:var(--space-8) var(--space-12);min-width:0}
+.ct-tag__shop{font-size:12px;line-height:16px;font-weight:600;color:var(--text-secondary);display:flex;justify-content:space-between;gap:var(--space-8)}
+.ct-tag__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ct-tag__price{font-size:24px;line-height:28px;font-weight:700;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ct-tag__price small{font-size:13px;font-weight:600;letter-spacing:0;margin-left:var(--space-4)}
+.ct-tag__old{font-size:12px;line-height:16px;color:var(--text-tertiary);text-decoration:line-through;font-variant-numeric:tabular-nums}
+.ct-tag__foot{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-8)}
+.ct-tag__meta{font-family:var(--font-mono);font-size:12px;line-height:16px;color:var(--text-secondary)}
+/* stepper inside a page card (wizard) */
+.ct-wiz-steps{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-16) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+/* mapping arrows */
+.ct-map-arrow{color:var(--text-tertiary);width:var(--icon-sm);height:var(--icon-sm)}
+/* inline status text with icon */
+.ct-st{display:inline-flex;align-items:center;gap:var(--space-4);font-size:13px;line-height:18px;font-weight:500;white-space:nowrap}
+.ct-st .dd-icon{width:var(--icon-sm);height:var(--icon-sm)}
+.ct-st--ok{color:var(--success-text)}
+.ct-st--warn{color:var(--warning-text)}
+.ct-st--err{color:var(--danger-text)}
+.ct-st--info{color:var(--info-text)}
+.ct-st--muted{color:var(--text-tertiary)}
+/* row highlight for validation errors */
+.dd-table tbody tr.ct-row--err td{background:var(--danger-subtle)}
+.dd-table tbody tr.ct-row--warn td{background:var(--warning-subtle)}
+/* sticky footer bar on long documents */
+.ct-docbar{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-40);border-top:1px solid var(--border-default);background:var(--surface);flex:none}
+/* small inline input in table cells */
+.ct-cell-input{width:120px;margin-left:auto;text-align:right}
+.ct-cell-input input{text-align:right;font-variant-numeric:tabular-nums}
+.dd-drawer__body.dd-stack>*,.dd-dialog__body.dd-stack>*,.ct-form-scroll>*{flex:none}
+.dd-drawer>.dd-tabs,.dd-drawer>.dd-drawer__header,.dd-drawer>.dd-drawer__footer,.dd-dialog>.dd-tabs{flex:none}
+.ct-drawer-below{top:var(--topbar-height)}
+.dd-app--phone .dd-content>*{flex:none}
+a.dd-chip{text-decoration:none}
+.ct-opts3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-12)}
+.ct-opt--disabled{cursor:not-allowed;background:var(--surface-2);border-style:dashed;border-color:var(--border-default)}
+.ct-opt--disabled .ct-opt__title,.ct-opt--disabled .ct-opt__desc{color:var(--text-disabled)}
+.ct-opt--disabled .dd-radio{opacity:var(--opacity-disabled)}
+.ct-opt--disabled.ct-opt--active{border-style:solid;border-color:var(--primary-border);background:var(--surface-2);box-shadow:none}
+.ct-opt--disabled.ct-opt--active .ct-opt__title{color:var(--text-secondary)}
+.ct-suggest{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-8) var(--space-12);border:1px solid var(--info-border);border-radius:var(--radius-md);background:var(--info-subtle);font-size:13px;line-height:18px}
+.ct-suggest .dd-icon{color:var(--info-text);width:var(--icon-sm);height:var(--icon-sm)}
+.ct-attr{display:grid;grid-template-columns:120px minmax(0,1fr);gap:var(--space-12);align-items:start;padding:var(--space-12) 0;border-bottom:1px solid var(--border-subtle)}
+.ct-attr:last-child{border-bottom:0}
+.ct-attr__name{display:flex;flex-direction:column;gap:var(--space-2);padding-top:var(--space-4)}
+.ct-vals{display:flex;flex-wrap:wrap;gap:var(--space-6);align-items:center}
+.ct-val{display:inline-flex;align-items:center;gap:var(--space-6);height:var(--control-sm);padding:0 var(--space-12);border:1px solid var(--border-default);border-radius:var(--radius-sm);background:var(--surface);color:var(--text-secondary);font-family:inherit;font-size:13px;line-height:18px;font-weight:500;cursor:pointer;font-variant-numeric:tabular-nums}
+.ct-val--on{border-color:var(--primary-border);background:var(--primary-subtle);color:var(--primary-text)}
+.ct-val .dd-icon{width:var(--icon-xs);height:var(--icon-xs)}
+.ct-legend{display:flex;gap:var(--space-16);flex-wrap:wrap;font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.ct-legend>span{display:inline-flex;align-items:center;gap:var(--space-6)}
+.ct-legend i{display:inline-block;width:14px;height:14px;border-radius:var(--radius-xs)}
+.ct-nowrap-cells td{white-space:nowrap}
+.ct-ellipsis{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ct-tpl{display:flex;flex-direction:column;gap:var(--space-8);padding:var(--space-12);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface);cursor:pointer;text-align:left;font-family:inherit;color:var(--text-primary);min-width:0}
+.ct-tpl--active{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.ct-tpl__thumb{display:grid;place-items:center;height:56px;border-radius:var(--radius-sm);background:var(--surface-2)}
+.ct-tpl__thumb>span{display:block;border:1px solid var(--border-strong);border-radius:var(--radius-xs);background:var(--surface)}
+.ct-tpl__name{font-size:13px;line-height:18px;font-weight:500}
+.ct-tpl__meta{font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.ct-preview{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16);border-radius:var(--radius-lg);background:var(--surface-2);border:1px solid var(--border-subtle);min-height:0}
+.ct-labels{display:grid;grid-template-columns:repeat(2,max-content);gap:var(--space-16);justify-content:center}
+.ct-tag58{width:264px;height:182px}
+.ct-qty-sm .dd-qty__btn{width:var(--control-sm);height:var(--control-sm)}
+.ct-qty-sm .dd-qty__value{min-width:var(--space-40);font-size:14px;line-height:20px}
+.ct-st.ct-ellipsis{display:flex;gap:var(--space-4)}
+.ct-mstat__value--text{font-size:15px;line-height:22px;letter-spacing:0}
+.dd-table td.ct-wrap{white-space:normal}
+.ct-clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
+.ct-pcard__cur{font-size:13px;line-height:18px;font-weight:500;color:var(--text-tertiary)}
+.ct-print-white{background:var(--surface);color:var(--text-primary)}
+.ct-more-row td{color:var(--text-tertiary)}
+/* CT:END */
+.tb-tabs{display:flex;align-items:center;gap:var(--space-4)}
+.tb-tabs .dd-tab{min-height:var(--touch-min)}
+</style>
+</helmet>
+<div class="dd-screen" data-theme="{{theme}}">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-chevrons-up-down" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></symbol>
+<symbol id="i-cloud-check" viewBox="0 0 24 24"><path d="m17 15-5.5 5.5L9 18"/><path d="M5 17.743A7 7 0 1 1 15.71 10h1.79a4.5 4.5 0 0 1 1.5 8.742"/></symbol>
+<symbol id="i-dashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></symbol>
+<symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol>
+<symbol id="i-id-card" viewBox="0 0 24 24"><path d="M16 10h2"/><path d="M16 14h2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/><circle cx="9" cy="11" r="2"/><rect width="20" height="14" x="2" y="5" rx="2"/></symbol>
+<symbol id="i-more-horizontal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+<symbol id="i-package" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+<symbol id="i-panel-left-open" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></symbol>
+<symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+<symbol id="i-receipt-text" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M17 7v10"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-shopping-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+<symbol id="i-smartphone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+<symbol id="i-warehouse" viewBox="0 0 24 24"><path d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"/><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.13-1.8l7.95-3.98a2 2 0 0 1 1.84 0l7.95 3.98A2 2 0 0 1 22 8z"/><path d="M6 13h12"/><path d="M6 17h12"/></symbol>
+<symbol id="i-watch" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 10v2l1 1"/><path d="m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05"/><path d="m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05"/></symbol>
+<symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+</svg>
+<div class="dd-app dd-app--rail">
+
+  <nav class="dd-sidebar dd-sidebar--rail" aria-label="Главное меню, свёрнуто">
+    <div class="dd-sidebar__brand"><button class="dd-icon-btn dd-icon-btn--lg" type="button" aria-label="Развернуть меню"><svg class="dd-icon"><use href="#i-panel-left-open"/></svg></button></div>
+    <a class="dd-nav-item" href="#" aria-label="Обзор"><svg class="dd-icon" aria-hidden="true"><use href="#i-dashboard"/></svg></a>
+    <button class="dd-nav-item" type="button" aria-label="Продажи" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-receipt-text"/></svg></button>
+    <button class="dd-nav-item dd-nav-item--active" type="button" aria-label="Товары" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-package"/></svg></button>
+    <button class="dd-nav-item" type="button" aria-label="Склад" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-warehouse"/></svg></button>
+    <button class="dd-nav-item" type="button" aria-label="Закупки" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-shopping-bag"/></svg></button>
+    <button class="dd-nav-item" type="button" aria-label="Клиенты" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-users"/></svg></button>
+    <button class="dd-nav-item" type="button" aria-label="Финансы" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-wallet"/></svg></button>
+    <button class="dd-nav-item" type="button" aria-label="Персонал" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-id-card"/></svg></button>
+    <a class="dd-nav-item" href="#" aria-label="Аналитика"><svg class="dd-icon" aria-hidden="true"><use href="#i-chart"/></svg></a>
+    <button class="dd-nav-item" type="button" aria-label="Сервис" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-wrench"/></svg></button>
+    <a class="dd-nav-item" href="#" aria-label="Настройки"><svg class="dd-icon" aria-hidden="true"><use href="#i-settings"/></svg></a>
+    <div class="dd-sidebar__footer">
+      <button class="dd-nav-item" type="button" aria-label="Синхронизация: всё отправлено в 14:32"><svg class="dd-icon" aria-hidden="true" style="color: var(--success-text);"><use href="#i-cloud-check"/></svg></button>
+    </div>
+  </nav>
+
+  <div class="dd-main">
+    <header class="dd-topbar">
+      <button class="dd-switcher" type="button" aria-haspopup="menu" aria-label="Baraka Savdo, филиал Чиланзар. Сменить">
+        <span class="dd-avatar dd-avatar--neutral" style="border-radius: var(--radius-md);">BS</span>
+        <span><span class="dd-switcher__org">Baraka Savdo</span><span class="dd-switcher__branch">Филиал Чиланзар</span></span>
+        <svg class="dd-icon" aria-hidden="true"><use href="#i-chevrons-up-down"/></svg>
+      </button>
+      <span class="dd-topbar__spacer"></span>
+      <button class="dd-search-trigger" type="button" aria-label="Поиск и команды"><svg class="dd-icon dd-icon--sm" aria-hidden="true"><use href="#i-search"/></svg><span>Поиск и команды</span></button>
+      <span class="dd-sync dd-sync--synced" role="status"><svg class="dd-icon" aria-hidden="true"><use href="#i-cloud-check"/></svg>Синхронизировано</span>
+      <button class="dd-icon-btn dd-icon-btn--lg" type="button" aria-label="Уведомления: 5 непрочитанных"><svg class="dd-icon" aria-hidden="true"><use href="#i-bell"/></svg><span class="dd-badge dd-badge--count dd-badge--primary-solid sh-count">5</span></button>
+      <button class="dd-switcher" type="button" aria-haspopup="menu" aria-label="Профиль: Азиз Каримов" style="padding: 0 var(--space-4);"><span class="dd-avatar">АК</span></button>
+    </header>
+    <main class="dd-content dd-content--fill sh-page">
+      <div class="sh-page-head">
+        <div class="dd-page-header">
+          <div>
+            <h1 class="dd-page-header__title">Каталог товаров</h1>
+            <p class="dd-page-header__subtitle">2 418 товаров · склад «Торговый зал»</p>
+          </div>
+          <div class="dd-page-header__actions">
+            <button class="dd-btn dd-btn--secondary dd-btn--lg dd-btn--icon" type="button" aria-label="Ещё: импорт, ценники, экспорт" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button>
+            <button class="dd-btn dd-btn--primary dd-btn--lg" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-plus"/></svg>Новый товар</button>
+          </div>
+        </div>
+        <div class="dd-tabs tb-tabs" role="tablist" aria-label="Разделы каталога">
+          <button class="dd-tab dd-tab--active" role="tab" aria-selected="true" type="button">Товары<span class="dd-tab__count">2 418</span></button>
+          <button class="dd-tab" role="tab" aria-selected="false" type="button">Категории<span class="dd-tab__count">64</span></button>
+          <button class="dd-tab" role="tab" aria-selected="false" type="button">Характеристики</button>
+          <button class="dd-tab" role="tab" aria-selected="false" type="button">Серийные номера</button>
+          <button class="dd-tab" role="tab" aria-selected="false" type="button" aria-haspopup="menu">Ещё<svg class="dd-icon dd-icon--sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+        </div>
+      </div>
+
+      <section class="dd-card dd-fill" style="overflow: hidden;" aria-label="Список товаров">
+        <div class="dd-filterbar">
+          <label class="dd-input-group dd-filterbar__search" style="height: var(--touch-min);"><span class="dd-input-group__affix"><svg class="dd-icon" aria-hidden="true"><use href="#i-search"/></svg></span><input type="search" placeholder="Название, код, IMEI" aria-label="Поиск: название, артикул, штрихкод или IMEI"></label>
+          <button class="dd-btn dd-btn--secondary dd-btn--lg" type="button" aria-haspopup="dialog"><svg class="dd-icon" aria-hidden="true"><use href="#i-filter"/></svg>Фильтры · 1</button>
+          <span class="dd-grow"></span>
+          <button class="dd-btn dd-btn--secondary dd-btn--lg dd-btn--icon" type="button" aria-label="Сканировать штрихкод камерой"><svg class="dd-icon" aria-hidden="true"><use href="#i-scan"/></svg></button>
+        </div>
+        <div class="dd-table-wrap dd-table-wrap--fill">
+          <table class="dd-table">
+            <thead>
+              <tr>
+                <th style="width: 50%;">Товар</th>
+                <th class="dd-table__num">Цена, сум</th>
+                <th class="dd-table__num">Остаток</th>
+                <th class="dd-table__actions"><span class="dd-sr-only">Открыть</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="ct-td-fluid"><div class="ct-prod"><span class="ct-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-smartphone"/></svg></span><span class="ct-prod__text"><span class="ct-prod__name">iPhone 15 128GB</span><span class="ct-prod__line"><span class="dd-table__sub">Apple iPhone · 5 вариантов</span><span class="dd-badge">IMEI</span></span></span></div></td><td class="dd-table__num">11 890 000</td><td class="dd-table__num">11</td><td class="dd-table__actions"><svg class="dd-icon dd-icon--sm ct-muted" aria-hidden="true"><use href="#i-chevron-right"/></svg></td></tr>
+              <tr><td class="ct-td-fluid"><div class="ct-prod"><span class="ct-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-smartphone"/></svg></span><span class="ct-prod__text"><span class="ct-prod__name">iPhone 15 Pro 256GB</span><span class="ct-prod__line"><span class="dd-table__sub">Apple iPhone · 4 варианта</span><span class="dd-badge">IMEI</span></span></span></div></td><td class="dd-table__num">16 490 000</td><td class="dd-table__num"><span class="ct-stock"><span class="ct-warn">2</span><span class="ct-stock__note ct-warn">мало</span></span></td><td class="dd-table__actions"><svg class="dd-icon dd-icon--sm ct-muted" aria-hidden="true"><use href="#i-chevron-right"/></svg></td></tr>
+              <tr><td class="ct-td-fluid"><div class="ct-prod"><span class="ct-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-smartphone"/></svg></span><span class="ct-prod__text"><span class="ct-prod__name">Samsung Galaxy A55 8/256GB</span><span class="ct-prod__line"><span class="dd-table__sub">Samsung Galaxy · 3 варианта</span><span class="dd-badge">IMEI</span></span></span></div></td><td class="dd-table__num">5 290 000</td><td class="dd-table__num">7</td><td class="dd-table__actions"><svg class="dd-icon dd-icon--sm ct-muted" aria-hidden="true"><use href="#i-chevron-right"/></svg></td></tr>
+              <tr><td class="ct-td-fluid"><div class="ct-prod"><span class="ct-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-smartphone"/></svg></span><span class="ct-prod__text"><span class="ct-prod__name">Xiaomi Redmi Note 13 Pro 8/256GB</span><span class="ct-prod__line"><span class="dd-table__sub">Xiaomi и Redmi · 4 варианта</span><span class="dd-badge dd-badge--warning"><svg class="dd-icon" aria-hidden="true"><use href="#i-alert-triangle"/></svg>Нет ИКПУ</span></span></span></div></td><td class="dd-table__num">3 590 000</td><td class="dd-table__num"><span class="ct-stock"><span class="ct-warn">3</span><span class="ct-stock__note ct-warn">мало</span></span></td><td class="dd-table__actions"><svg class="dd-icon dd-icon--sm ct-muted" aria-hidden="true"><use href="#i-chevron-right"/></svg></td></tr>
+              <tr><td class="ct-td-fluid"><div class="ct-prod"><span class="ct-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-watch"/></svg></span><span class="ct-prod__text"><span class="ct-prod__name">Apple Watch SE 44 мм</span><span class="ct-prod__line"><span class="dd-table__sub">Смарт‑часы · 2 варианта</span><span class="dd-badge">Серийный</span></span></span></div></td><td class="dd-table__num">3 790 000</td><td class="dd-table__num"><span class="ct-stock"><span class="ct-warn">2</span><span class="ct-stock__note ct-warn">мало</span></span></td><td class="dd-table__actions"><svg class="dd-icon dd-icon--sm ct-muted" aria-hidden="true"><use href="#i-chevron-right"/></svg></td></tr>
+              <tr><td class="ct-td-fluid"><div class="ct-prod"><span class="ct-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-headphones"/></svg></span><span class="ct-prod__text"><span class="ct-prod__name">AirPods Pro 2 (USB‑C)</span><span class="ct-prod__line"><span class="dd-table__sub">Беспроводные</span><span class="dd-badge">Серийный</span></span></span></div></td><td class="dd-table__num">3 190 000</td><td class="dd-table__num"><span class="ct-stock"><span class="ct-warn">3</span><span class="ct-stock__note ct-warn">мало</span></span></td><td class="dd-table__actions"><svg class="dd-icon dd-icon--sm ct-muted" aria-hidden="true"><use href="#i-chevron-right"/></svg></td></tr>
+              <tr><td class="ct-td-fluid"><div class="ct-prod"><span class="ct-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-headphones"/></svg></span><span class="ct-prod__text"><span class="ct-prod__name">Наушники JBL Tune 520BT</span><span class="ct-prod__line"><span class="dd-table__sub">Беспроводные · 4 варианта</span></span></span></div></td><td class="dd-table__num">649 000</td><td class="dd-table__num">15</td><td class="dd-table__actions"><svg class="dd-icon dd-icon--sm ct-muted" aria-hidden="true"><use href="#i-chevron-right"/></svg></td></tr>
+              <tr><td class="ct-td-fluid"><div class="ct-prod"><span class="ct-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-package"/></svg></span><span class="ct-prod__text"><span class="ct-prod__name">Чехол Spigen Ultra Hybrid, iPhone 15</span><span class="ct-prod__line"><span class="dd-table__sub">Чехлы · 3 варианта</span></span></span></div></td><td class="dd-table__num">249 000</td><td class="dd-table__num">21</td><td class="dd-table__actions"><svg class="dd-icon dd-icon--sm ct-muted" aria-hidden="true"><use href="#i-chevron-right"/></svg></td></tr>
+              <tr><td class="ct-td-fluid"><div class="ct-prod"><span class="ct-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-plug"/></svg></span><span class="ct-prod__text"><span class="ct-prod__name">Зарядка Anker 20W USB‑C</span><span class="ct-prod__line"><span class="dd-table__sub">Сетевые зарядки</span></span></span></div></td><td class="dd-table__num">219 000</td><td class="dd-table__num">9</td><td class="dd-table__actions"><svg class="dd-icon dd-icon--sm ct-muted" aria-hidden="true"><use href="#i-chevron-right"/></svg></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="dd-pagination"><span class="dd-num">1–50 из 2 418</span><button class="dd-btn dd-btn--secondary" type="button">Следующие 50<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div>
+      </section>
+    </main>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1024,"height":768}}'>
+class Component extends DCLogic {
+  renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

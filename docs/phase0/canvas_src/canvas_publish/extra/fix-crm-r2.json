@@ -1,0 +1,258 @@
+{
+ "artboards": [
+  {
+   "path": "crm/CRM-02-customer-stoplist.dc.html",
+   "title": "CRM-02 · Клиент в стоп‑листе — чип с причиной и меню «Ещё»",
+   "screenIds": [
+    "SCR-CRM-02"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1340,
+   "interactive": false
+  },
+  {
+   "path": "crm/CRM-02-stoplist-dialog.dc.html",
+   "title": "CRM-02 · В стоп‑лист — нужна причина",
+   "screenIds": [
+    "SCR-CRM-02"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1000,
+   "interactive": false
+  },
+  {
+   "path": "crm/CRM-07-customer-edit-credit.dc.html",
+   "title": "CRM-07 · Изменить клиента — кредит и группы сверх прав",
+   "screenIds": [
+    "SCR-CRM-07"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1220,
+   "interactive": false
+  },
+  {
+   "path": "crm/CRM-08-advance.dc.html",
+   "title": "CRM-08 · Приём аванса — режим «Аванс»",
+   "screenIds": [
+    "SCR-CRM-08"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1080,
+   "interactive": false
+  },
+  {
+   "path": "crm/CRM-08-payment-cancel.dc.html",
+   "title": "CRM-08 · Отмена платежа — в кассе не хватает наличных",
+   "screenIds": [
+    "SCR-CRM-08",
+    "SCR-CRM-04"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1000,
+   "interactive": false
+  },
+  {
+   "path": "crm/CRM-04-row-menu.dc.html",
+   "title": "CRM-04 · Журнал — меню платежа: отменить или сторно",
+   "screenIds": [
+    "SCR-CRM-04"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1340,
+   "interactive": false
+  },
+  {
+   "path": "crm/CRM-04-payment-reverse.dc.html",
+   "title": "CRM-04 · Сторно приёма аванса — аванс уже использован",
+   "screenIds": [
+    "SCR-CRM-04"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1340,
+   "interactive": false
+  },
+  {
+   "path": "crm/CRM-18-advance-refund.dc.html",
+   "title": "CRM-18 · Возврат аванса клиенту",
+   "screenIds": [
+    "SCR-CRM-18"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1080,
+   "interactive": false
+  },
+  {
+   "path": "crm/CRM-18-advance-refund-errors.dc.html",
+   "title": "CRM-18 · Возврат аванса — больше остатка, мало наличных",
+   "screenIds": [
+    "SCR-CRM-18"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1080,
+   "interactive": false
+  },
+  {
+   "path": "crm/CRM-18-advance-refund-success.dc.html",
+   "title": "CRM-18 · Аванс возвращён — квитанция 80 мм",
+   "screenIds": [
+    "SCR-CRM-18"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1000,
+   "interactive": false
+  },
+  {
+   "path": "crm/CRM-19-groups.dc.html",
+   "title": "CRM-19 · Группы клиентов",
+   "screenIds": [
+    "SCR-CRM-19"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1000,
+   "interactive": false
+  },
+  {
+   "path": "crm/CRM-19-groups-empty.dc.html",
+   "title": "CRM-19 · Группы клиентов — групп нет",
+   "screenIds": [
+    "SCR-CRM-19"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "crm/CRM-19-group-editor.dc.html",
+   "title": "CRM-19 · Ручная группа — редактор",
+   "screenIds": [
+    "SCR-CRM-19"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1000,
+   "interactive": false
+  },
+  {
+   "path": "crm/CRM-19-group-editor-dynamic.dc.html",
+   "title": "CRM-19 · Динамическая группа — правило отбора",
+   "screenIds": [
+    "SCR-CRM-19"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1000,
+   "interactive": false
+  },
+  {
+   "path": "crm/CRM-19-group-editor-errors.dc.html",
+   "title": "CRM-19 · Группа — скидка и прайс‑лист сверх прав",
+   "screenIds": [
+    "SCR-CRM-19"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1000,
+   "interactive": false
+  },
+  {
+   "path": "crm/CRM-12-installment-opening.dc.html",
+   "title": "CRM-12 · Действующий договор рассрочки — клиент с операциями",
+   "screenIds": [
+    "SCR-CRM-12"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1180,
+   "interactive": false
+  },
+  {
+   "path": "crm/CRM-13-installment-menu.dc.html",
+   "title": "CRM-13 · Рассрочка — меню: пеня, списание, восстановление",
+   "screenIds": [
+    "SCR-CRM-13"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1220,
+   "interactive": false
+  },
+  {
+   "path": "crm/CRM-13-write-off.dc.html",
+   "title": "CRM-13 · Списание рассрочки — договор не в дефолте",
+   "screenIds": [
+    "SCR-CRM-13"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1220,
+   "interactive": false
+  },
+  {
+   "path": "crm/CRM-13-written-off.dc.html",
+   "title": "CRM-13 · Рассрочка списана — восстановить",
+   "screenIds": [
+    "SCR-CRM-13"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1220,
+   "interactive": false
+  },
+  {
+   "path": "crm/CRM-13-penalty-waive.dc.html",
+   "title": "CRM-13 · Отмена пени по рассрочке",
+   "screenIds": [
+    "SCR-CRM-13"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1040,
+   "interactive": false
+  },
+  {
+   "path": "crm/LOY-07-gift-card-opening.dc.html",
+   "title": "LOY-07 · Действующий сертификат — код уже есть",
+   "screenIds": [
+    "SCR-LOY-07"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 960,
+   "interactive": false
+  },
+  {
+   "path": "crm/LOY-09-gift-card-adjust.dc.html",
+   "title": "LOY-09 · Корректировка остатка сертификата — уход в минус",
+   "screenIds": [
+    "SCR-LOY-09"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 960,
+   "interactive": false
+  },
+  {
+   "path": "crm/LOY-09-gift-card-reactivate.dc.html",
+   "title": "LOY-09 · Истёкший сертификат — реактивация",
+   "screenIds": [
+    "SCR-LOY-09"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 960,
+   "interactive": false
+  }
+ ]
+}

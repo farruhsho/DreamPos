@@ -1,0 +1,99 @@
+{
+ "artboards": [
+  {
+   "path": "pos-m/POS-54-tablet-long-offline.dc.html",
+   "title": "Долгий офлайн — 2 суток без связи",
+   "screenIds": [
+    "SCR-POS-54",
+    "SCR-SYS-34"
+   ],
+   "kind": "tablet",
+   "w": 1024,
+   "h": 768,
+   "interactive": false
+  },
+  {
+   "path": "pos-m/POS-01-phone-catalog.dc.html",
+   "title": "Касса на телефоне — товары (раскладка на данных кассы C)",
+   "screenIds": [
+    "SCR-POS-01",
+    "SCR-POS-04"
+   ],
+   "kind": "phone",
+   "w": 390,
+   "h": 844,
+   "interactive": false
+  },
+  {
+   "path": "pos-m/POS-03-phone-camera-scan.dc.html",
+   "title": "Касса на телефоне — сканирование камерой (раскладка на данных кассы C)",
+   "screenIds": [
+    "SCR-POS-02",
+    "SCR-POS-03"
+   ],
+   "kind": "phone",
+   "w": 390,
+   "h": 844,
+   "interactive": false
+  },
+  {
+   "path": "pos-m/POS-13-phone-approval.dc.html",
+   "title": "Касса на телефоне — подтверждение менеджера по PIN (раскладка на данных кассы C)",
+   "screenIds": [
+    "SCR-POS-13"
+   ],
+   "kind": "phone",
+   "w": 390,
+   "h": 844,
+   "interactive": false
+  },
+  {
+   "path": "pos-m/POS-30-phone-success.dc.html",
+   "title": "Касса на телефоне — продажа завершена (раскладка на данных кассы C)",
+   "screenIds": [
+    "SCR-POS-30"
+   ],
+   "kind": "phone",
+   "w": 390,
+   "h": 844,
+   "interactive": false
+  },
+  {
+   "path": "pos-m/POS-42-phone-close-count.dc.html",
+   "title": "Закрытие смены на телефоне — пересчёт по купюрам (раскладка на данных кассы C)",
+   "screenIds": [
+    "SCR-POS-42",
+    "SCR-POS-58"
+   ],
+   "kind": "phone",
+   "w": 390,
+   "h": 844,
+   "interactive": false
+  },
+  {
+   "path": "pos-m/POS-43-phone-z-report.dc.html",
+   "title": "Z‑отчёт на телефоне — смена закрыта (раскладка на данных кассы C)",
+   "screenIds": [
+    "SCR-POS-43"
+   ],
+   "kind": "phone",
+   "w": 390,
+   "h": 844,
+   "interactive": false
+  },
+  {
+   "path": "pos-m/POS-45-phone-return.dc.html",
+   "title": "Возврат на телефоне — четыре шага (раскладка на данных кассы C)",
+   "screenIds": [
+    "SCR-POS-44",
+    "SCR-POS-45",
+    "SCR-POS-13",
+    "SCR-POS-49"
+   ],
+   "kind": "diagram",
+   "w": 1720,
+   "h": 960,
+   "interactive": false
+  }
+ ]
+}

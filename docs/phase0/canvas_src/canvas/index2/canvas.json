@@ -1,0 +1,4114 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-11-27T12:00:00Z"
+ },
+ "title": "DREAM DEV Universal POS & ERP — экраны II",
+ "launch": {
+  "view": "canvas",
+  "page": "overview"
+ },
+ "pages": [
+  {
+   "id": "overview",
+   "name": "Обзор и каркас"
+  },
+  {
+   "id": "crm",
+   "name": "Клиенты и лояльность"
+  },
+  {
+   "id": "fin",
+   "name": "Финансы"
+  },
+  {
+   "id": "stf",
+   "name": "Персонал"
+  },
+  {
+   "id": "anl",
+   "name": "Аналитика"
+  },
+  {
+   "id": "set",
+   "name": "Настройки и подписка"
+  },
+  {
+   "id": "srv",
+   "name": "Сервис и данные"
+  },
+  {
+   "id": "adm",
+   "name": "Console I"
+  },
+  {
+   "id": "adm-b",
+   "name": "Console II"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2790,
+   "title": "Обзор холста: продукт, приложения, страницы, принципы, основа, обозначения",
+   "page": "overview",
+   "expand": "fill"
+  },
+  "_shell/shell-backoffice-phone.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Каркас бэк‑офиса — телефон (меню‑шторка)",
+   "page": "overview"
+  },
+  "_shell/shell-backoffice-rail.dc.html": {
+   "x": 1990,
+   "y": 0,
+   "w": 1024,
+   "h": 768,
+   "title": "Каркас бэк‑офиса — планшет (rail и меню группы)",
+   "page": "overview"
+  },
+  "_shell/shell-backoffice.dc.html": {
+   "x": 3094,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Каркас бэк‑офиса — десктоп (меню, верхняя строка, страница‑список)",
+   "page": "overview",
+   "expand": "fill"
+  },
+  "_shell/shell-console.dc.html": {
+   "x": 4614,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Каркас DREAM DEV Console (тёмное меню, PROD)",
+   "page": "overview",
+   "expand": "fill"
+  },
+  "_shell/shell-mobile.dc.html": {
+   "x": 0,
+   "y": 2910,
+   "w": 390,
+   "h": 844,
+   "title": "Каркас владельца — телефон (нижняя навигация, сводка)",
+   "page": "overview"
+  },
+  "_shell/shell-pos-tablet.dc.html": {
+   "x": 470,
+   "y": 2910,
+   "w": 1024,
+   "h": 768,
+   "title": "Каркас кассы — планшет (офлайн‑индикатор)",
+   "page": "overview"
+  },
+  "_shell/shell-pos.dc.html": {
+   "x": 1574,
+   "y": 2910,
+   "w": 1440,
+   "h": 900,
+   "title": "Каркас кассы — ПК (полоса кассы, каталог, чек, подсказки клавиш)",
+   "page": "overview",
+   "expand": "fill"
+  },
+  "crm/CRM-01-customers-empty.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "CRM-01 · Клиенты — пока пусто",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-01-customers-masked.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "CRM-01 · Клиенты — персональные данные скрыты",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-01-customers-nofound.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "CRM-01 · Клиенты — ничего не найдено, RFM-сегменты",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-01-customers-phone.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "CRM-01 · Клиенты — телефон",
+   "page": "crm"
+  },
+  "crm/CRM-01-customers.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 1024,
+   "title": "CRM-01 · Клиенты",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-02-customer-card-phone.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 390,
+   "h": 844,
+   "title": "CRM-02 · Карточка клиента — телефон, данные скрыты",
+   "page": "crm"
+  },
+  "crm/CRM-02-customer-card.dc.html": {
+   "x": 1990,
+   "y": 1020,
+   "w": 1440,
+   "h": 1340,
+   "title": "CRM-02 · Карточка клиента",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-02-customer-delete-blocked.dc.html": {
+   "x": 3510,
+   "y": 1020,
+   "w": 1440,
+   "h": 960,
+   "title": "CRM-02 · Удаление клиента — нельзя, есть расчёты",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-02-customer-delete.dc.html": {
+   "x": 0,
+   "y": 2480,
+   "w": 1440,
+   "h": 900,
+   "title": "CRM-02 · Удаление клиента — подтверждение",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-02-customer-stoplist.dc.html": {
+   "x": 1520,
+   "y": 2480,
+   "w": 1440,
+   "h": 1340,
+   "title": "CRM-02 · Клиент в стоп‑листе — чип с причиной и меню «Ещё»",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-02-stoplist-dialog.dc.html": {
+   "x": 3040,
+   "y": 2480,
+   "w": 1440,
+   "h": 1000,
+   "title": "CRM-02 · В стоп‑лист — нужна причина",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-03-purchases-empty.dc.html": {
+   "x": 4560,
+   "y": 2480,
+   "w": 1440,
+   "h": 900,
+   "title": "CRM-03 · Клиент — покупок нет",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-03-purchases.dc.html": {
+   "x": 0,
+   "y": 3940,
+   "w": 1440,
+   "h": 1300,
+   "title": "CRM-03 · Клиент — история покупок",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-04-ledger.dc.html": {
+   "x": 1520,
+   "y": 3940,
+   "w": 1440,
+   "h": 1340,
+   "title": "CRM-04 · Клиент — журнал взаиморасчётов",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-04-payment-reverse.dc.html": {
+   "x": 3040,
+   "y": 3940,
+   "w": 1440,
+   "h": 1340,
+   "title": "CRM-04 · Сторно приёма аванса — аванс уже использован",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-04-row-menu.dc.html": {
+   "x": 4560,
+   "y": 3940,
+   "w": 1440,
+   "h": 1340,
+   "title": "CRM-04 · Журнал — меню платежа: отменить или сторно",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-05-debts-empty.dc.html": {
+   "x": 0,
+   "y": 5400,
+   "w": 1440,
+   "h": 900,
+   "title": "CRM-05 · Клиент — долгов нет",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-05-debts.dc.html": {
+   "x": 1520,
+   "y": 5400,
+   "w": 1440,
+   "h": 1220,
+   "title": "CRM-05 · Клиент — долги",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-06-bonuses-limit.dc.html": {
+   "x": 3040,
+   "y": 5400,
+   "w": 1440,
+   "h": 900,
+   "title": "CRM-06 · Клиент — бонусы не в тарифе «Старт»",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-06-bonuses.dc.html": {
+   "x": 4560,
+   "y": 5400,
+   "w": 1440,
+   "h": 1240,
+   "title": "CRM-06 · Клиент — бонусы и уровень",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-07-customer-edit-credit.dc.html": {
+   "x": 0,
+   "y": 6760,
+   "w": 1440,
+   "h": 1220,
+   "title": "CRM-07 · Изменить клиента — кредит и группы сверх прав",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-07-customer-edit.dc.html": {
+   "x": 1520,
+   "y": 6760,
+   "w": 1440,
+   "h": 1330,
+   "title": "CRM-07 · Новый клиент — дубль телефона",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-08-advance.dc.html": {
+   "x": 3040,
+   "y": 6760,
+   "w": 1440,
+   "h": 1080,
+   "title": "CRM-08 · Приём аванса — режим «Аванс»",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-08-debt-payment-errors.dc.html": {
+   "x": 4560,
+   "y": 6760,
+   "w": 1440,
+   "h": 1000,
+   "title": "CRM-08 · Оплата долга — смена закрыта, сумма больше долга",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-08-debt-payment-pos.dc.html": {
+   "x": 0,
+   "y": 8210,
+   "w": 1440,
+   "h": 900,
+   "title": "CRM-08 · Касса — оплата долга",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-08-debt-payment-success.dc.html": {
+   "x": 1520,
+   "y": 8210,
+   "w": 1440,
+   "h": 1000,
+   "title": "CRM-08 · Оплата долга принята — квитанция 80 мм",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-08-debt-payment.dc.html": {
+   "x": 3040,
+   "y": 8210,
+   "w": 1440,
+   "h": 1080,
+   "title": "CRM-08 · Принять оплату долга",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-08-payment-cancel.dc.html": {
+   "x": 4560,
+   "y": 8210,
+   "w": 1440,
+   "h": 1000,
+   "title": "CRM-08 · Отмена платежа — в кассе не хватает наличных",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-09-debt-reminder-offline.dc.html": {
+   "x": 0,
+   "y": 9410,
+   "w": 1440,
+   "h": 960,
+   "title": "CRM-09 · Напоминание о долге — офлайн, в очередь",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-09-debt-reminder.dc.html": {
+   "x": 1520,
+   "y": 9410,
+   "w": 1440,
+   "h": 960,
+   "title": "CRM-09 · Напоминание о долге",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-10-bonus-adjust.dc.html": {
+   "x": 3040,
+   "y": 9410,
+   "w": 1440,
+   "h": 900,
+   "title": "CRM-10 · Корректировка бонусов",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-11-receivables-tablet.dc.html": {
+   "x": 4560,
+   "y": 9410,
+   "w": 1024,
+   "h": 768,
+   "title": "CRM-11 · Долги и рассрочки — планшет",
+   "page": "crm"
+  },
+  "crm/CRM-11-receivables.dc.html": {
+   "x": 0,
+   "y": 10490,
+   "w": 1440,
+   "h": 1000,
+   "title": "CRM-11 · Долги и рассрочки",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-12-installment-opening.dc.html": {
+   "x": 1520,
+   "y": 10490,
+   "w": 1440,
+   "h": 1180,
+   "title": "CRM-12 · Действующий договор рассрочки — клиент с операциями",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-12-installments.dc.html": {
+   "x": 3040,
+   "y": 10490,
+   "w": 1440,
+   "h": 1180,
+   "title": "CRM-12 · Рассрочки",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-13-installment-menu.dc.html": {
+   "x": 4560,
+   "y": 10490,
+   "w": 1440,
+   "h": 1220,
+   "title": "CRM-13 · Рассрочка — меню: пеня, списание, восстановление",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-13-installment-plan.dc.html": {
+   "x": 0,
+   "y": 11830,
+   "w": 1440,
+   "h": 1220,
+   "title": "CRM-13 · Карточка рассрочки",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-13-penalty-waive.dc.html": {
+   "x": 1520,
+   "y": 11830,
+   "w": 1440,
+   "h": 1040,
+   "title": "CRM-13 · Отмена пени по рассрочке",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-13-write-off.dc.html": {
+   "x": 3040,
+   "y": 11830,
+   "w": 1440,
+   "h": 1220,
+   "title": "CRM-13 · Списание рассрочки — договор не в дефолте",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-13-written-off.dc.html": {
+   "x": 4560,
+   "y": 11830,
+   "w": 1440,
+   "h": 1220,
+   "title": "CRM-13 · Рассрочка списана — восстановить",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-14-installment-payment.dc.html": {
+   "x": 0,
+   "y": 13170,
+   "w": 1440,
+   "h": 960,
+   "title": "CRM-14 · Платёж по рассрочке",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-15-mailing-empty.dc.html": {
+   "x": 1520,
+   "y": 13170,
+   "w": 1440,
+   "h": 900,
+   "title": "CRM-15 · Рассылка — в сегменте никого",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-15-mailing-limit.dc.html": {
+   "x": 3040,
+   "y": 13170,
+   "w": 1440,
+   "h": 900,
+   "title": "CRM-15 · Рассылка — нет в тарифе «Старт»",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-15-mailing.dc.html": {
+   "x": 4560,
+   "y": 13170,
+   "w": 1440,
+   "h": 1000,
+   "title": "CRM-15 · Рассылка по сегменту",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-16-merge-duplicates.dc.html": {
+   "x": 0,
+   "y": 14290,
+   "w": 1440,
+   "h": 960,
+   "title": "CRM-16 · Объединение дублей",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-17-debt-adjust.dc.html": {
+   "x": 1520,
+   "y": 14290,
+   "w": 1440,
+   "h": 960,
+   "title": "CRM-17 · Корректировка долга — на согласование",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-18-advance-refund-errors.dc.html": {
+   "x": 3040,
+   "y": 14290,
+   "w": 1440,
+   "h": 1080,
+   "title": "CRM-18 · Возврат аванса — больше остатка, мало наличных",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-18-advance-refund-success.dc.html": {
+   "x": 4560,
+   "y": 14290,
+   "w": 1440,
+   "h": 1000,
+   "title": "CRM-18 · Аванс возвращён — квитанция 80 мм",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-18-advance-refund.dc.html": {
+   "x": 0,
+   "y": 15490,
+   "w": 1440,
+   "h": 1080,
+   "title": "CRM-18 · Возврат аванса клиенту",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-19-group-editor-dynamic.dc.html": {
+   "x": 1520,
+   "y": 15490,
+   "w": 1440,
+   "h": 1000,
+   "title": "CRM-19 · Динамическая группа — правило отбора",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-19-group-editor-errors.dc.html": {
+   "x": 3040,
+   "y": 15490,
+   "w": 1440,
+   "h": 1000,
+   "title": "CRM-19 · Группа — скидка и прайс‑лист сверх прав",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-19-group-editor.dc.html": {
+   "x": 4560,
+   "y": 15490,
+   "w": 1440,
+   "h": 1000,
+   "title": "CRM-19 · Ручная группа — редактор",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-19-groups-empty.dc.html": {
+   "x": 0,
+   "y": 16690,
+   "w": 1440,
+   "h": 900,
+   "title": "CRM-19 · Группы клиентов — групп нет",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/CRM-19-groups.dc.html": {
+   "x": 1520,
+   "y": 16690,
+   "w": 1440,
+   "h": 1000,
+   "title": "CRM-19 · Группы клиентов",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/LOY-01-promotions-empty.dc.html": {
+   "x": 3040,
+   "y": 16690,
+   "w": 1440,
+   "h": 900,
+   "title": "LOY-01 · Акции — пока нет",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/LOY-01-promotions-nofound.dc.html": {
+   "x": 4560,
+   "y": 16690,
+   "w": 1440,
+   "h": 900,
+   "title": "LOY-01 · Акции — ничего не найдено",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/LOY-01-promotions.dc.html": {
+   "x": 0,
+   "y": 17810,
+   "w": 1440,
+   "h": 900,
+   "title": "LOY-01 · Акции",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/LOY-02-promotion-editor.dc.html": {
+   "x": 1520,
+   "y": 17810,
+   "w": 1440,
+   "h": 1000,
+   "title": "LOY-02 · Редактор акции",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/LOY-03-promo-simulator.dc.html": {
+   "x": 3040,
+   "y": 17810,
+   "w": 1440,
+   "h": 960,
+   "title": "LOY-03 · Симулятор акций",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/LOY-04-promo-codes.dc.html": {
+   "x": 4560,
+   "y": 17810,
+   "w": 1440,
+   "h": 900,
+   "title": "LOY-04 · Промокоды и пачки кодов",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/LOY-05-loyalty-limit.dc.html": {
+   "x": 0,
+   "y": 18930,
+   "w": 1440,
+   "h": 900,
+   "title": "LOY-05 · Лояльность — нет в тарифе «Старт»",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/LOY-05-loyalty-program.dc.html": {
+   "x": 1520,
+   "y": 18930,
+   "w": 1440,
+   "h": 1120,
+   "title": "LOY-05 · Программа лояльности",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/LOY-06-loyalty-tiers.dc.html": {
+   "x": 3040,
+   "y": 18930,
+   "w": 1440,
+   "h": 960,
+   "title": "LOY-06 · Уровни лояльности",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/LOY-07-gift-card-opening.dc.html": {
+   "x": 4560,
+   "y": 18930,
+   "w": 1440,
+   "h": 960,
+   "title": "LOY-07 · Действующий сертификат — код уже есть",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/LOY-07-gift-cards-empty.dc.html": {
+   "x": 0,
+   "y": 20170,
+   "w": 1440,
+   "h": 900,
+   "title": "LOY-07 · Сертификаты — пока нет",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/LOY-07-gift-cards.dc.html": {
+   "x": 1520,
+   "y": 20170,
+   "w": 1440,
+   "h": 960,
+   "title": "LOY-07 · Сертификаты",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/LOY-08-gift-card-sales-empty.dc.html": {
+   "x": 3040,
+   "y": 20170,
+   "w": 1440,
+   "h": 900,
+   "title": "LOY-08 · Продажи сертификатов — пока нет",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/LOY-08-gift-card-sales.dc.html": {
+   "x": 4560,
+   "y": 20170,
+   "w": 1440,
+   "h": 900,
+   "title": "LOY-08 · Продажи сертификатов",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/LOY-09-gift-card-adjust.dc.html": {
+   "x": 0,
+   "y": 21250,
+   "w": 1440,
+   "h": 960,
+   "title": "LOY-09 · Корректировка остатка сертификата — уход в минус",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/LOY-09-gift-card-detail.dc.html": {
+   "x": 1520,
+   "y": 21250,
+   "w": 1440,
+   "h": 960,
+   "title": "LOY-09 · Карточка сертификата",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/LOY-09-gift-card-reactivate.dc.html": {
+   "x": 3040,
+   "y": 21250,
+   "w": 1440,
+   "h": 960,
+   "title": "LOY-09 · Истёкший сертификат — реактивация",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/LOY-10-gift-balance-check-blocked.dc.html": {
+   "x": 4560,
+   "y": 21250,
+   "w": 1440,
+   "h": 900,
+   "title": "LOY-10 · Проверка сертификата — заблокирован",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/LOY-10-gift-balance-check-notfound.dc.html": {
+   "x": 0,
+   "y": 22330,
+   "w": 1440,
+   "h": 900,
+   "title": "LOY-10 · Проверка сертификата — не найден",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "crm/LOY-10-gift-balance-check.dc.html": {
+   "x": 1520,
+   "y": 22330,
+   "w": 1440,
+   "h": 900,
+   "title": "LOY-10 · Проверка баланса сертификата",
+   "page": "crm",
+   "expand": "fill"
+  },
+  "fin/FIN-01-overview-empty.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 920,
+   "title": "Финансы — обзор, пусто (новая организация)",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-01-overview-limit.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Финансы — не в тарифе «Старт»",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-01-overview-phone.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Финансы — обзор на телефоне",
+   "page": "fin"
+  },
+  "fin/FIN-01-overview.dc.html": {
+   "x": 3510,
+   "y": 0,
+   "w": 1440,
+   "h": 1824,
+   "title": "Финансы — обзор",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-02-accounts.dc.html": {
+   "x": 0,
+   "y": 1944,
+   "w": 1440,
+   "h": 1600,
+   "title": "Счета и кассы",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-03-account-statement.dc.html": {
+   "x": 1520,
+   "y": 1944,
+   "w": 1440,
+   "h": 1880,
+   "title": "Выписка по счёту Kapitalbank",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-03-adjustment-correction.dc.html": {
+   "x": 3040,
+   "y": 1944,
+   "w": 1440,
+   "h": 1040,
+   "title": "Корректировка счёта — недостача в сейфе",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-03-adjustment-dialog.dc.html": {
+   "x": 4560,
+   "y": 1944,
+   "w": 1440,
+   "h": 1000,
+   "title": "Корректировка счёта — начальный остаток",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-03-adjustment-register-error.dc.html": {
+   "x": 0,
+   "y": 3944,
+   "w": 1440,
+   "h": 1000,
+   "title": "Корректировка счёта кассы — только через смену",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-04-account-dialog.dc.html": {
+   "x": 1520,
+   "y": 3944,
+   "w": 1440,
+   "h": 1000,
+   "title": "Новый счёт — диалог",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-05-operations.dc.html": {
+   "x": 3040,
+   "y": 3944,
+   "w": 1440,
+   "h": 1260,
+   "title": "Операции — журнал движений",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-06-transfers.dc.html": {
+   "x": 4560,
+   "y": 3944,
+   "w": 1440,
+   "h": 1240,
+   "title": "Переводы — журнал, меню сторно",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-07-fx-exchange-dialog.dc.html": {
+   "x": 0,
+   "y": 5324,
+   "w": 1440,
+   "h": 1000,
+   "title": "Новый перевод — обмен валюты",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-07-transfer-dialog.dc.html": {
+   "x": 1520,
+   "y": 5324,
+   "w": 1440,
+   "h": 1000,
+   "title": "Новый перевод — инкассация",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-07-transfer-error.dc.html": {
+   "x": 3040,
+   "y": 5324,
+   "w": 1440,
+   "h": 1000,
+   "title": "Новый перевод — не хватает денег",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-08-income-expense.dc.html": {
+   "x": 4560,
+   "y": 5324,
+   "w": 1440,
+   "h": 1340,
+   "title": "Доходы и расходы — журнал",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-08-recurring.dc.html": {
+   "x": 0,
+   "y": 6784,
+   "w": 1440,
+   "h": 1140,
+   "title": "Повторяющиеся расходы — шаблоны",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-09-expense-closed-period.dc.html": {
+   "x": 1520,
+   "y": 6784,
+   "w": 1440,
+   "h": 900,
+   "title": "Новый расход — закрытый период",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-09-expense-dialog.dc.html": {
+   "x": 3040,
+   "y": 6784,
+   "w": 1440,
+   "h": 1000,
+   "title": "Новый расход — диалог",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-12-chart-of-accounts.dc.html": {
+   "x": 4560,
+   "y": 6784,
+   "w": 1440,
+   "h": 1250,
+   "title": "Статьи и план счетов",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-13-receivables-payables.dc.html": {
+   "x": 0,
+   "y": 8154,
+   "w": 1440,
+   "h": 1240,
+   "title": "Взаиморасчёты — старение долгов",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-14-currencies-base-only.dc.html": {
+   "x": 1520,
+   "y": 8154,
+   "w": 1440,
+   "h": 900,
+   "title": "Валюты — только базовая (P0)",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-14-currencies-base-select.dc.html": {
+   "x": 3040,
+   "y": 8154,
+   "w": 1440,
+   "h": 900,
+   "title": "Валюты — выбор базовой до первой продажи (P0)",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-14-currencies.dc.html": {
+   "x": 4560,
+   "y": 8154,
+   "w": 1440,
+   "h": 900,
+   "title": "Валюты — дополнительные (P1)",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-15-exchange-rates-offline.dc.html": {
+   "x": 0,
+   "y": 9514,
+   "w": 1440,
+   "h": 1000,
+   "title": "Курсы валют — офлайн, ручной курс",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-15-exchange-rates.dc.html": {
+   "x": 1520,
+   "y": 9514,
+   "w": 1440,
+   "h": 1060,
+   "title": "Курсы валют",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-16-profit-loss-drilldown.dc.html": {
+   "x": 3040,
+   "y": 9514,
+   "w": 1440,
+   "h": 1000,
+   "title": "Прибыли и убытки — статья и проводки",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-16-profit-loss.dc.html": {
+   "x": 4560,
+   "y": 9514,
+   "w": 1440,
+   "h": 1480,
+   "title": "Прибыли и убытки",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-17-cash-flow.dc.html": {
+   "x": 0,
+   "y": 11114,
+   "w": 1440,
+   "h": 1540,
+   "title": "Движение денежных средств (ДДС)",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-20-period-close-confirm.dc.html": {
+   "x": 1520,
+   "y": 11114,
+   "w": 1440,
+   "h": 1000,
+   "title": "Закрытие периода — подтверждение PIN",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-20-period-close-offline.dc.html": {
+   "x": 3040,
+   "y": 11114,
+   "w": 1440,
+   "h": 1520,
+   "title": "Закрытие периода — офлайн",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-20-period-close.dc.html": {
+   "x": 4560,
+   "y": 11114,
+   "w": 1440,
+   "h": 1390,
+   "title": "Закрытие периода — проверка",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-22-tax-by-rates-empty.dc.html": {
+   "x": 0,
+   "y": 12774,
+   "w": 1440,
+   "h": 940,
+   "title": "Налоги: продажи по ставкам — нет продаж за период",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-22-tax-by-rates.dc.html": {
+   "x": 1520,
+   "y": 12774,
+   "w": 1440,
+   "h": 1300,
+   "title": "Налоги: продажи по ставкам НДС и налог с оборота по юрлицам",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-23-acquiring-reconciliation.dc.html": {
+   "x": 3040,
+   "y": 12774,
+   "w": 1440,
+   "h": 1320,
+   "title": "Сверка эквайринга — зачисления и комиссии",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-24-assign-drawer.dc.html": {
+   "x": 4560,
+   "y": 12774,
+   "w": 1440,
+   "h": 900,
+   "title": "Недостачи — отнесение на сотрудника (шторка)",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-24-cash-discrepancies.dc.html": {
+   "x": 0,
+   "y": 14214,
+   "w": 1440,
+   "h": 900,
+   "title": "Недостачи и излишки касс",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-26-manual-journal-empty.dc.html": {
+   "x": 1520,
+   "y": 14214,
+   "w": 1440,
+   "h": 900,
+   "title": "Ручной журнал — пусто",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-26-manual-journal-posted.dc.html": {
+   "x": 3040,
+   "y": 14214,
+   "w": 1440,
+   "h": 1000,
+   "title": "Ручной журнал — проведённая проводка, сторно",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "fin/FIN-26-manual-journal.dc.html": {
+   "x": 4560,
+   "y": 14214,
+   "w": 1440,
+   "h": 1000,
+   "title": "Ручной журнал — новая проводка, Дт ≠ Кт",
+   "page": "fin",
+   "expand": "fill"
+  },
+  "stf/STF-01-employees-empty.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Сотрудники — первый запуск",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-01-employees-limit.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Сотрудники — лимит тарифа (форма + SYS-25)",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-01-employees-phone.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 390,
+   "h": 1040,
+   "title": "Сотрудники — телефон",
+   "page": "stf"
+  },
+  "stf/STF-01-employees-tablet.dc.html": {
+   "x": 3510,
+   "y": 0,
+   "w": 1024,
+   "h": 900,
+   "title": "Сотрудники — планшет",
+   "page": "stf"
+  },
+  "stf/STF-01-employees.dc.html": {
+   "x": 4614,
+   "y": 0,
+   "w": 1440,
+   "h": 1120,
+   "title": "Сотрудники",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-02-employee-card-phone.dc.html": {
+   "x": 0,
+   "y": 1240,
+   "w": 390,
+   "h": 1180,
+   "title": "Карточка сотрудника — телефон",
+   "page": "stf"
+  },
+  "stf/STF-02-employee-card-tablet.dc.html": {
+   "x": 470,
+   "y": 1240,
+   "w": 1024,
+   "h": 1200,
+   "title": "Карточка сотрудника — планшет",
+   "page": "stf"
+  },
+  "stf/STF-02-employee-card.dc.html": {
+   "x": 1574,
+   "y": 1240,
+   "w": 1440,
+   "h": 1440,
+   "title": "Карточка сотрудника",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-02-employee-pin-reset.dc.html": {
+   "x": 3094,
+   "y": 1240,
+   "w": 1440,
+   "h": 900,
+   "title": "Сброс PIN сотрудника",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-03-employee-form-phone.dc.html": {
+   "x": 4614,
+   "y": 1240,
+   "w": 390,
+   "h": 844,
+   "title": "Новый сотрудник — телефон",
+   "page": "stf"
+  },
+  "stf/STF-03-employee-form.dc.html": {
+   "x": 0,
+   "y": 2800,
+   "w": 1440,
+   "h": 900,
+   "title": "Новый сотрудник",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-04-invite-offline.dc.html": {
+   "x": 1520,
+   "y": 2800,
+   "w": 1440,
+   "h": 900,
+   "title": "Приглашение — офлайн",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-04-invite-phone-busy.dc.html": {
+   "x": 3040,
+   "y": 2800,
+   "w": 390,
+   "h": 844,
+   "title": "Приглашение — отправка, телефон",
+   "page": "stf"
+  },
+  "stf/STF-04-invite.dc.html": {
+   "x": 3510,
+   "y": 2800,
+   "w": 1440,
+   "h": 900,
+   "title": "Приглашение сотрудника",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-05-invitations-phone.dc.html": {
+   "x": 5030,
+   "y": 2800,
+   "w": 390,
+   "h": 844,
+   "title": "Приглашения — телефон",
+   "page": "stf"
+  },
+  "stf/STF-05-invitations.dc.html": {
+   "x": 0,
+   "y": 3820,
+   "w": 1440,
+   "h": 900,
+   "title": "Приглашения",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-06-roles-matrix.dc.html": {
+   "x": 1520,
+   "y": 3820,
+   "w": 1440,
+   "h": 1500,
+   "title": "Матрица прав",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-06-roles-phone.dc.html": {
+   "x": 3040,
+   "y": 3820,
+   "w": 390,
+   "h": 1100,
+   "title": "Роли и права — телефон (чипы ролей по праву)",
+   "page": "stf"
+  },
+  "stf/STF-06-roles.dc.html": {
+   "x": 3510,
+   "y": 3820,
+   "w": 1440,
+   "h": 1220,
+   "title": "Роли и права",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-07-role-editor.dc.html": {
+   "x": 0,
+   "y": 5440,
+   "w": 1440,
+   "h": 1340,
+   "title": "Редактор роли",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-08-role-assignment-phone.dc.html": {
+   "x": 1520,
+   "y": 5440,
+   "w": 390,
+   "h": 844,
+   "title": "Назначение ролей — телефон",
+   "page": "stf"
+  },
+  "stf/STF-08-role-assignment.dc.html": {
+   "x": 1990,
+   "y": 5440,
+   "w": 1440,
+   "h": 900,
+   "title": "Назначение ролей по филиалам",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-09-my-timesheet-pos.dc.html": {
+   "x": 3510,
+   "y": 5440,
+   "w": 1440,
+   "h": 900,
+   "title": "Мой табель — касса",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-09-timesheet-phone.dc.html": {
+   "x": 5030,
+   "y": 5440,
+   "w": 390,
+   "h": 1000,
+   "title": "Табель — телефон",
+   "page": "stf"
+  },
+  "stf/STF-09-timesheet-tablet.dc.html": {
+   "x": 0,
+   "y": 6900,
+   "w": 1024,
+   "h": 900,
+   "title": "Табель — планшет",
+   "page": "stf"
+  },
+  "stf/STF-09-timesheet.dc.html": {
+   "x": 1104,
+   "y": 6900,
+   "w": 1440,
+   "h": 1060,
+   "title": "Табель",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-10-time-entry-phone.dc.html": {
+   "x": 2624,
+   "y": 6900,
+   "w": 390,
+   "h": 844,
+   "title": "Запись рабочего времени — телефон",
+   "page": "stf"
+  },
+  "stf/STF-10-time-entry.dc.html": {
+   "x": 3094,
+   "y": 6900,
+   "w": 1440,
+   "h": 900,
+   "title": "Запись рабочего времени",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-11-clock-in-out-phone.dc.html": {
+   "x": 4614,
+   "y": 6900,
+   "w": 390,
+   "h": 844,
+   "title": "Отметка прихода и ухода — телефон",
+   "page": "stf"
+  },
+  "stf/STF-11-clock-in-out-pos.dc.html": {
+   "x": 0,
+   "y": 8080,
+   "w": 1440,
+   "h": 900,
+   "title": "Отметка прихода и ухода — касса",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-11-clock-in-out.dc.html": {
+   "x": 1520,
+   "y": 8080,
+   "w": 1440,
+   "h": 1060,
+   "title": "Отметка прихода и ухода",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-12-schedule.dc.html": {
+   "x": 3040,
+   "y": 8080,
+   "w": 1440,
+   "h": 900,
+   "title": "Графики работы",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-13-motivation-empty.dc.html": {
+   "x": 4560,
+   "y": 8080,
+   "w": 1440,
+   "h": 900,
+   "title": "Мотивация — планов нет",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-13-motivation-loading.dc.html": {
+   "x": 0,
+   "y": 9260,
+   "w": 1440,
+   "h": 900,
+   "title": "Мотивация — загрузка",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-13-motivation-phone.dc.html": {
+   "x": 1520,
+   "y": 9260,
+   "w": 390,
+   "h": 1080,
+   "title": "Мотивация — телефон",
+   "page": "stf"
+  },
+  "stf/STF-13-motivation-tablet.dc.html": {
+   "x": 1990,
+   "y": 9260,
+   "w": 1024,
+   "h": 1000,
+   "title": "Мотивация — планшет",
+   "page": "stf"
+  },
+  "stf/STF-13-motivation.dc.html": {
+   "x": 3094,
+   "y": 9260,
+   "w": 1440,
+   "h": 960,
+   "title": "Мотивация",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-13-my-plan-pos-tablet.dc.html": {
+   "x": 4614,
+   "y": 9260,
+   "w": 1024,
+   "h": 768,
+   "title": "Мои продажи и план — касса на планшете",
+   "page": "stf"
+  },
+  "stf/STF-14-motivation-schemes.dc.html": {
+   "x": 0,
+   "y": 10460,
+   "w": 1440,
+   "h": 1000,
+   "title": "Схемы мотивации",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-15-payroll-no-access.dc.html": {
+   "x": 1520,
+   "y": 10460,
+   "w": 1440,
+   "h": 900,
+   "title": "Зарплата — нет доступа",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-15-payroll-runs.dc.html": {
+   "x": 3040,
+   "y": 10460,
+   "w": 1440,
+   "h": 1140,
+   "title": "Зарплата — ведомости",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-16-payroll-run.dc.html": {
+   "x": 4560,
+   "y": 10460,
+   "w": 1440,
+   "h": 1140,
+   "title": "Ведомость начисления",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-17-payout.dc.html": {
+   "x": 0,
+   "y": 11720,
+   "w": 1440,
+   "h": 900,
+   "title": "Выплата зарплаты",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-18-advances.dc.html": {
+   "x": 1520,
+   "y": 11720,
+   "w": 1440,
+   "h": 1000,
+   "title": "Подотчёт и долги сотрудников",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-18-repayment-success.dc.html": {
+   "x": 3040,
+   "y": 11720,
+   "w": 1440,
+   "h": 1000,
+   "title": "Подотчёт и долги — погашение принято",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-18-repayment.dc.html": {
+   "x": 4560,
+   "y": 11720,
+   "w": 1440,
+   "h": 1000,
+   "title": "Подотчёт и долги — принять погашение долга",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-19-audit-log-empty.dc.html": {
+   "x": 0,
+   "y": 12840,
+   "w": 1440,
+   "h": 900,
+   "title": "Журнал действий — нет записей",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-19-audit-log.dc.html": {
+   "x": 1520,
+   "y": 12840,
+   "w": 1440,
+   "h": 1000,
+   "title": "Журнал действий",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "stf/STF-20-audit-entry.dc.html": {
+   "x": 3040,
+   "y": 12840,
+   "w": 1440,
+   "h": 1000,
+   "title": "Запись журнала",
+   "page": "stf",
+   "expand": "fill"
+  },
+  "anl/ANL-01-catalog-limit.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "title": "Аналитика — тариф «Старт», расширенные отчёты закрыты",
+   "page": "anl",
+   "expand": "fill"
+  },
+  "anl/ANL-01-catalog-phone.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Аналитика — телефон владельца",
+   "page": "anl"
+  },
+  "anl/ANL-01-catalog.dc.html": {
+   "x": 1990,
+   "y": 0,
+   "w": 1440,
+   "h": 1220,
+   "title": "Аналитика — каталог отчётов",
+   "page": "anl",
+   "expand": "fill"
+  },
+  "anl/ANL-02-sales-breakdown.dc.html": {
+   "x": 3510,
+   "y": 0,
+   "w": 1440,
+   "h": 1300,
+   "title": "Продажи — разрезы (категории, кассы, кассиры)",
+   "page": "anl",
+   "expand": "fill"
+  },
+  "anl/ANL-02-sales-empty.dc.html": {
+   "x": 0,
+   "y": 1420,
+   "w": 1440,
+   "h": 900,
+   "title": "Продажи — нет продаж за период",
+   "page": "anl",
+   "expand": "fill"
+  },
+  "anl/ANL-02-sales-error.dc.html": {
+   "x": 1520,
+   "y": 1420,
+   "w": 1440,
+   "h": 900,
+   "title": "Продажи — ошибка загрузки",
+   "page": "anl",
+   "expand": "fill"
+  },
+  "anl/ANL-02-sales-offline.dc.html": {
+   "x": 3040,
+   "y": 1420,
+   "w": 1440,
+   "h": 900,
+   "title": "Продажи — офлайн, данные до 13:58",
+   "page": "anl",
+   "expand": "fill"
+  },
+  "anl/ANL-02-sales-phone.dc.html": {
+   "x": 4560,
+   "y": 1420,
+   "w": 390,
+   "h": 844,
+   "title": "Продажи — телефон владельца",
+   "page": "anl"
+  },
+  "anl/ANL-02-sales.dc.html": {
+   "x": 0,
+   "y": 2440,
+   "w": 1440,
+   "h": 1240,
+   "title": "Продажи — обзор (динамика, часы, филиалы)",
+   "page": "anl",
+   "expand": "fill"
+  },
+  "anl/ANL-03-profit-cost.dc.html": {
+   "x": 1520,
+   "y": 2440,
+   "w": 1440,
+   "h": 1080,
+   "title": "Прибыль и маржа — оценочная себестоимость и корректировки",
+   "page": "anl",
+   "expand": "fill"
+  },
+  "anl/ANL-03-profit-noaccess.dc.html": {
+   "x": 3040,
+   "y": 2440,
+   "w": 1440,
+   "h": 900,
+   "title": "Прибыль и маржа — нет доступа (своя роль, «Корпоративный»)",
+   "page": "anl",
+   "expand": "fill"
+  },
+  "anl/ANL-03-profit.dc.html": {
+   "x": 4560,
+   "y": 2440,
+   "w": 1440,
+   "h": 1340,
+   "title": "Прибыль и маржа — обзор",
+   "page": "anl",
+   "expand": "fill"
+  },
+  "anl/ANL-04-products-phone.dc.html": {
+   "x": 0,
+   "y": 3900,
+   "w": 390,
+   "h": 844,
+   "title": "Товары и категории — телефон владельца",
+   "page": "anl"
+  },
+  "anl/ANL-04-products.dc.html": {
+   "x": 470,
+   "y": 3900,
+   "w": 1440,
+   "h": 1380,
+   "title": "Товары и категории — кривая ABC и таблица",
+   "page": "anl",
+   "expand": "fill"
+  },
+  "anl/ANL-05-abc-xyz.dc.html": {
+   "x": 1990,
+   "y": 3900,
+   "w": 1440,
+   "h": 980,
+   "title": "ABC/XYZ‑анализ — матрица 3 × 3",
+   "page": "anl",
+   "expand": "fill"
+  },
+  "anl/ANL-06-stock-dead.dc.html": {
+   "x": 3510,
+   "y": 3900,
+   "w": 1440,
+   "h": 1160,
+   "title": "Склад — неликвид, массовая уценка",
+   "page": "anl",
+   "expand": "fill"
+  },
+  "anl/ANL-06-stock.dc.html": {
+   "x": 0,
+   "y": 5400,
+   "w": 1440,
+   "h": 1240,
+   "title": "Склад — обзор: стоимость, возраст, покрытие, оборачиваемость",
+   "page": "anl",
+   "expand": "fill"
+  },
+  "anl/ANL-07-forecast.dc.html": {
+   "x": 1520,
+   "y": 5400,
+   "w": 1440,
+   "h": 1000,
+   "title": "Прогноз спроса — к заказу поставщику",
+   "page": "anl",
+   "expand": "fill"
+  },
+  "anl/ANL-08-customers.dc.html": {
+   "x": 3040,
+   "y": 5400,
+   "w": 1440,
+   "h": 1320,
+   "title": "Клиенты — RFM, когорты, повторные покупки",
+   "page": "anl",
+   "expand": "fill"
+  },
+  "anl/ANL-09-staff.dc.html": {
+   "x": 4560,
+   "y": 5400,
+   "w": 1440,
+   "h": 1240,
+   "title": "Сотрудники — выручка в час, план, показатели кассиров",
+   "page": "anl",
+   "expand": "fill"
+  },
+  "anl/ANL-10-payments.dc.html": {
+   "x": 0,
+   "y": 6840,
+   "w": 1440,
+   "h": 1400,
+   "title": "Оплаты и авансы — способы оплаты, сертификаты, долги и рассрочка",
+   "page": "anl",
+   "expand": "fill"
+  },
+  "anl/ANL-11-branches.dc.html": {
+   "x": 1520,
+   "y": 6840,
+   "w": 1440,
+   "h": 1396,
+   "title": "Сравнение филиалов",
+   "page": "anl",
+   "expand": "fill"
+  },
+  "anl/ANL-12-recommendations-empty.dc.html": {
+   "x": 3040,
+   "y": 6840,
+   "w": 1440,
+   "h": 900,
+   "title": "Рекомендации — нет новых",
+   "page": "anl",
+   "expand": "fill"
+  },
+  "anl/ANL-12-recommendations-phone.dc.html": {
+   "x": 4560,
+   "y": 6840,
+   "w": 390,
+   "h": 844,
+   "title": "Рекомендации — телефон владельца",
+   "page": "anl"
+  },
+  "anl/ANL-12-recommendations.dc.html": {
+   "x": 0,
+   "y": 8360,
+   "w": 1440,
+   "h": 1360,
+   "title": "Рекомендации — лента с объяснениями",
+   "page": "anl",
+   "expand": "fill"
+  },
+  "anl/ANL-13-chart-states.dc.html": {
+   "x": 1520,
+   "y": 8360,
+   "w": 1440,
+   "h": 2080,
+   "title": "Интерактивный график — состояния компонента",
+   "page": "anl",
+   "expand": "fill"
+  },
+  "anl/ANL-14-period-phone.dc.html": {
+   "x": 3040,
+   "y": 8360,
+   "w": 390,
+   "h": 844,
+   "title": "Выбор периода — лист на телефоне",
+   "page": "anl"
+  },
+  "anl/ANL-14-period.dc.html": {
+   "x": 3510,
+   "y": 8360,
+   "w": 1440,
+   "h": 900,
+   "title": "Выбор периода и сравнения",
+   "page": "anl",
+   "expand": "fill"
+  },
+  "anl/ANL-15-export.dc.html": {
+   "x": 0,
+   "y": 10560,
+   "w": 1440,
+   "h": 960,
+   "title": "Экспорт и расписание отчёта",
+   "page": "anl",
+   "expand": "fill"
+  },
+  "anl/ANL-16-cashier-control-detail.dc.html": {
+   "x": 1520,
+   "y": 10560,
+   "w": 1440,
+   "h": 960,
+   "title": "Контроль кассиров — события кассира (панель)",
+   "page": "anl",
+   "expand": "fill"
+  },
+  "anl/ANL-16-cashier-control.dc.html": {
+   "x": 3040,
+   "y": 10560,
+   "w": 1440,
+   "h": 960,
+   "title": "Контроль кассиров — отклонения от медианы",
+   "page": "anl",
+   "expand": "fill"
+  },
+  "set/SET-01-home.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1440,
+   "title": "Настройки — разделы",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-01-phone.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Настройки — телефон",
+   "page": "set"
+  },
+  "set/SET-01-search.dc.html": {
+   "x": 1990,
+   "y": 0,
+   "w": 1440,
+   "h": 1190,
+   "title": "Настройки — поиск",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-02-organization.dc.html": {
+   "x": 3510,
+   "y": 0,
+   "w": 1440,
+   "h": 940,
+   "title": "Организация — профиль",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-03-legal-entities.dc.html": {
+   "x": 0,
+   "y": 1560,
+   "w": 1440,
+   "h": 900,
+   "title": "Юрлица организации",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-04-branches.dc.html": {
+   "x": 1520,
+   "y": 1560,
+   "w": 1440,
+   "h": 900,
+   "title": "Филиалы",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-05-branch-create.dc.html": {
+   "x": 3040,
+   "y": 1560,
+   "w": 1440,
+   "h": 1000,
+   "title": "Новый филиал — мастер создания",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-05-branch-restricted.dc.html": {
+   "x": 4560,
+   "y": 1560,
+   "w": 1440,
+   "h": 900,
+   "title": "Филиал — только чтение (подписка ограничена, 3 дек.)",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-05-branch.dc.html": {
+   "x": 0,
+   "y": 2680,
+   "w": 1440,
+   "h": 1240,
+   "title": "Филиал — настройки",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-06-warehouses.dc.html": {
+   "x": 1520,
+   "y": 2680,
+   "w": 1440,
+   "h": 900,
+   "title": "Склады",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-07-warehouse-edit.dc.html": {
+   "x": 3040,
+   "y": 2680,
+   "w": 1440,
+   "h": 900,
+   "title": "Склад — редактирование, тип заблокирован",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-07-warehouse-new.dc.html": {
+   "x": 4560,
+   "y": 2680,
+   "w": 1440,
+   "h": 960,
+   "title": "Новый склад — диалог",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-08-registers.dc.html": {
+   "x": 0,
+   "y": 4040,
+   "w": 1440,
+   "h": 900,
+   "title": "Кассы",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-08-tablet.dc.html": {
+   "x": 1520,
+   "y": 4040,
+   "w": 1024,
+   "h": 768,
+   "title": "Кассы — планшет",
+   "page": "set"
+  },
+  "set/SET-09-register-dialog.dc.html": {
+   "x": 2624,
+   "y": 4040,
+   "w": 1440,
+   "h": 900,
+   "title": "Новая касса — диалог",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-10-pairing-code.dc.html": {
+   "x": 4144,
+   "y": 4040,
+   "w": 1440,
+   "h": 900,
+   "title": "Код привязки устройства",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-10-pairing-confirm.dc.html": {
+   "x": 0,
+   "y": 5060,
+   "w": 1440,
+   "h": 900,
+   "title": "Код привязки — подтвердите устройство",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-10-pairing-offline.dc.html": {
+   "x": 1520,
+   "y": 5060,
+   "w": 1440,
+   "h": 900,
+   "title": "Код привязки — нет связи",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-10-pairing-success.dc.html": {
+   "x": 3040,
+   "y": 5060,
+   "w": 1440,
+   "h": 900,
+   "title": "Код привязки — устройство подключено",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-10-phone.dc.html": {
+   "x": 4560,
+   "y": 5060,
+   "w": 390,
+   "h": 844,
+   "title": "Код привязки устройства — телефон",
+   "page": "set"
+  },
+  "set/SET-11-devices.dc.html": {
+   "x": 0,
+   "y": 6080,
+   "w": 1440,
+   "h": 900,
+   "title": "Устройства организации",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-11-phone.dc.html": {
+   "x": 1520,
+   "y": 6080,
+   "w": 390,
+   "h": 844,
+   "title": "Устройства — телефон, действия с устройством",
+   "page": "set"
+  },
+  "set/SET-11-revoke-dialog.dc.html": {
+   "x": 1990,
+   "y": 6080,
+   "w": 1440,
+   "h": 960,
+   "title": "Отозвать устройство — утеряно или украдено",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-11-unbind-dialog.dc.html": {
+   "x": 3510,
+   "y": 6080,
+   "w": 1440,
+   "h": 900,
+   "title": "Отвязать устройство от кассы",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-12-sales.dc.html": {
+   "x": 0,
+   "y": 7160,
+   "w": 1440,
+   "h": 1460,
+   "title": "Продажи и касса — правила",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-13-payment-methods.dc.html": {
+   "x": 1520,
+   "y": 7160,
+   "w": 1440,
+   "h": 1060,
+   "title": "Способы оплаты",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-14-language.dc.html": {
+   "x": 3040,
+   "y": 7160,
+   "w": 1440,
+   "h": 900,
+   "title": "Язык и внешний вид",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-15-printer-error.dc.html": {
+   "x": 4560,
+   "y": 7160,
+   "w": 1440,
+   "h": 900,
+   "title": "Принтер не отвечает — поиск принтеров",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-15-receipt-printer.dc.html": {
+   "x": 0,
+   "y": 8740,
+   "w": 1440,
+   "h": 1240,
+   "title": "Принтер чеков и денежный ящик",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-16-scanner.dc.html": {
+   "x": 1520,
+   "y": 8740,
+   "w": 1440,
+   "h": 980,
+   "title": "Сканеры штрихкодов",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-17-weight-barcodes.dc.html": {
+   "x": 3040,
+   "y": 8740,
+   "w": 1440,
+   "h": 1000,
+   "title": "Весы и весовые штрихкоды",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-18-label-printer.dc.html": {
+   "x": 4560,
+   "y": 8740,
+   "w": 1440,
+   "h": 1340,
+   "title": "Принтер этикеток",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-21-receipt-template.dc.html": {
+   "x": 0,
+   "y": 10200,
+   "w": 1440,
+   "h": 1290,
+   "title": "Шаблон чека",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-22-taxes.dc.html": {
+   "x": 1520,
+   "y": 10200,
+   "w": 1440,
+   "h": 1000,
+   "title": "Налоги",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-23-fiscal-connect.dc.html": {
+   "x": 3040,
+   "y": 10200,
+   "w": 1440,
+   "h": 1400,
+   "title": "Фискализация — подключение провайдера",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-23-fiscal-limit.dc.html": {
+   "x": 4560,
+   "y": 10200,
+   "w": 1440,
+   "h": 900,
+   "title": "Фискализация — опция не подключена",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-23-fiscal.dc.html": {
+   "x": 0,
+   "y": 11720,
+   "w": 1440,
+   "h": 1300,
+   "title": "Фискализация",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-24-esf.dc.html": {
+   "x": 1520,
+   "y": 11720,
+   "w": 1440,
+   "h": 1640,
+   "title": "ЭСФ — подключение оператора",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-25-marking.dc.html": {
+   "x": 3040,
+   "y": 11720,
+   "w": 1440,
+   "h": 900,
+   "title": "Маркировка",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-26-integrations.dc.html": {
+   "x": 4560,
+   "y": 11720,
+   "w": 1440,
+   "h": 1160,
+   "title": "Интеграции",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-27-telegram.dc.html": {
+   "x": 0,
+   "y": 13480,
+   "w": 1440,
+   "h": 900,
+   "title": "Telegram‑бот",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-29-notifications.dc.html": {
+   "x": 1520,
+   "y": 13480,
+   "w": 1440,
+   "h": 1080,
+   "title": "Правила уведомлений",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-30-security.dc.html": {
+   "x": 3040,
+   "y": 13480,
+   "w": 1440,
+   "h": 1480,
+   "title": "Безопасность",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-31-grant-dialog.dc.html": {
+   "x": 4560,
+   "y": 13480,
+   "w": 1440,
+   "h": 980,
+   "title": "Выдать доступ поддержке — диалог владельца",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-31-support-access.dc.html": {
+   "x": 0,
+   "y": 15080,
+   "w": 1440,
+   "h": 1000,
+   "title": "Доступ поддержки — входящий запрос",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-31-support-active.dc.html": {
+   "x": 1520,
+   "y": 15080,
+   "w": 1440,
+   "h": 1000,
+   "title": "Доступ поддержки — активный сеанс",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-31-support-empty.dc.html": {
+   "x": 3040,
+   "y": 15080,
+   "w": 1440,
+   "h": 900,
+   "title": "Доступ поддержки — доступ не выдан",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-32-sync.dc.html": {
+   "x": 4560,
+   "y": 15080,
+   "w": 1440,
+   "h": 940,
+   "title": "Синхронизация",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-33-conflicts-empty.dc.html": {
+   "x": 0,
+   "y": 16200,
+   "w": 1440,
+   "h": 900,
+   "title": "Конфликты синхронизации — конфликтов нет",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-33-conflicts.dc.html": {
+   "x": 1520,
+   "y": 16200,
+   "w": 1440,
+   "h": 900,
+   "title": "Конфликты синхронизации",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-35-backups.dc.html": {
+   "x": 3040,
+   "y": 16200,
+   "w": 1440,
+   "h": 1100,
+   "title": "Резервные копии",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-35-no-password.dc.html": {
+   "x": 4560,
+   "y": 16200,
+   "w": 1440,
+   "h": 1000,
+   "title": "Резервные копии — пароль копий не задан",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-36-restore-dialog.dc.html": {
+   "x": 0,
+   "y": 17420,
+   "w": 1440,
+   "h": 900,
+   "title": "Восстановление из копии",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-36-restore-other-org.dc.html": {
+   "x": 1520,
+   "y": 17420,
+   "w": 1440,
+   "h": 900,
+   "title": "Восстановление — копия другой организации",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-36-restore-wrong-password.dc.html": {
+   "x": 3040,
+   "y": 17420,
+   "w": 1440,
+   "h": 900,
+   "title": "Восстановление — неверный пароль копии",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-37-import-mapping.dc.html": {
+   "x": 4560,
+   "y": 17420,
+   "w": 1440,
+   "h": 1100,
+   "title": "Импорт данных — колонки и лимит тарифа (организация на «Старте»)",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-37-import-start.dc.html": {
+   "x": 0,
+   "y": 18640,
+   "w": 1440,
+   "h": 1000,
+   "title": "Импорт данных — тип и файл",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-37-import.dc.html": {
+   "x": 1520,
+   "y": 18640,
+   "w": 1440,
+   "h": 900,
+   "title": "Импорт данных — проверка",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-38-export.dc.html": {
+   "x": 3040,
+   "y": 18640,
+   "w": 1440,
+   "h": 900,
+   "title": "Экспорт данных",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-39-cancelled.dc.html": {
+   "x": 4560,
+   "y": 18640,
+   "w": 1440,
+   "h": 960,
+   "title": "Подписка отменена (состояние на 10 февр. 2027)",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-39-past-due.dc.html": {
+   "x": 0,
+   "y": 19760,
+   "w": 1440,
+   "h": 960,
+   "title": "Подписка — счёт просрочен",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-39-phone.dc.html": {
+   "x": 1520,
+   "y": 19760,
+   "w": 390,
+   "h": 844,
+   "title": "Подписка и тариф — телефон",
+   "page": "set"
+  },
+  "set/SET-39-subscription.dc.html": {
+   "x": 1990,
+   "y": 19760,
+   "w": 1440,
+   "h": 960,
+   "title": "Подписка и тариф",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-39-suspended.dc.html": {
+   "x": 3510,
+   "y": 19760,
+   "w": 1440,
+   "h": 1000,
+   "title": "Подписка приостановлена (состояние на 10 дек.)",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-39-trialing.dc.html": {
+   "x": 0,
+   "y": 20880,
+   "w": 1440,
+   "h": 1000,
+   "title": "Подписка — пробный период заканчивается (другая организация)",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-40-usage.dc.html": {
+   "x": 1520,
+   "y": 20880,
+   "w": 1440,
+   "h": 1020,
+   "title": "Использование и лимиты",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-41-plans.dc.html": {
+   "x": 3040,
+   "y": 20880,
+   "w": 1440,
+   "h": 1160,
+   "title": "Смена тарифа и опций",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-42-invoices.dc.html": {
+   "x": 4560,
+   "y": 20880,
+   "w": 1440,
+   "h": 900,
+   "title": "Счета на оплату подписки",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-43-pay-dialog.dc.html": {
+   "x": 0,
+   "y": 22160,
+   "w": 1440,
+   "h": 900,
+   "title": "Оплата счёта подписки",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-43-phone.dc.html": {
+   "x": 1520,
+   "y": 22160,
+   "w": 390,
+   "h": 844,
+   "title": "Оплата счёта — телефон",
+   "page": "set"
+  },
+  "set/SET-44-over-limit.dc.html": {
+   "x": 1990,
+   "y": 22160,
+   "w": 1440,
+   "h": 1160,
+   "title": "Объекты вне лимита — выбор активных",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-45-about.dc.html": {
+   "x": 3510,
+   "y": 22160,
+   "w": 1440,
+   "h": 900,
+   "title": "О программе",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-46-quick-buttons-empty.dc.html": {
+   "x": 0,
+   "y": 23440,
+   "w": 1440,
+   "h": 900,
+   "title": "Быстрые кнопки кассы — страниц нет",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-46-quick-buttons.dc.html": {
+   "x": 1520,
+   "y": 23440,
+   "w": 1440,
+   "h": 1080,
+   "title": "Быстрые кнопки кассы",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-48-reasons-return.dc.html": {
+   "x": 3040,
+   "y": 23440,
+   "w": 1440,
+   "h": 900,
+   "title": "Справочники причин — возврат покупателя",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-48-reasons.dc.html": {
+   "x": 4560,
+   "y": 23440,
+   "w": 1440,
+   "h": 1300,
+   "title": "Справочники причин — списание",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-50-automations-empty.dc.html": {
+   "x": 0,
+   "y": 24860,
+   "w": 1440,
+   "h": 900,
+   "title": "Автоматизации — правил нет",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-50-automations-limit.dc.html": {
+   "x": 1520,
+   "y": 24860,
+   "w": 1440,
+   "h": 900,
+   "title": "Автоматизации — нет в тарифе",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SET-50-automations.dc.html": {
+   "x": 3040,
+   "y": 24860,
+   "w": 1440,
+   "h": 1530,
+   "title": "Автоматизации",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SYS-25-limit-reached.dc.html": {
+   "x": 4560,
+   "y": 24860,
+   "w": 1440,
+   "h": 900,
+   "title": "Лимит тарифа достигнут",
+   "page": "set",
+   "expand": "fill"
+  },
+  "set/SYS-25-limit-request.dc.html": {
+   "x": 0,
+   "y": 26510,
+   "w": 1440,
+   "h": 900,
+   "title": "Лимит тарифа — нет прав на подписку (управляющий)",
+   "page": "set",
+   "expand": "fill"
+  },
+  "srv/POS-51-pos-new-order.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Касса — заказ клиента с предоплатой",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/POS-52-pos-order-issue.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Касса — выдача заказа клиента",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/POS-65-customer-orders.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Заказы клиентов",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/POS-66-customer-order.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "title": "Заказ клиента ЗК‑000025",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SET-32-sync-data.dc.html": {
+   "x": 0,
+   "y": 1120,
+   "w": 1440,
+   "h": 1200,
+   "title": "Синхронизация (раздел «Сервис и данные»)",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SET-33-sync-conflicts-empty.dc.html": {
+   "x": 1520,
+   "y": 1120,
+   "w": 1440,
+   "h": 900,
+   "title": "Конфликты синхронизации — нет конфликтов",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SET-33-sync-conflicts.dc.html": {
+   "x": 3040,
+   "y": 1120,
+   "w": 1440,
+   "h": 1040,
+   "title": "Конфликты синхронизации",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SET-35-backups-data.dc.html": {
+   "x": 4560,
+   "y": 1120,
+   "w": 1440,
+   "h": 1040,
+   "title": "Резервные копии (раздел «Сервис и данные»)",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SET-35-backups-empty.dc.html": {
+   "x": 0,
+   "y": 2440,
+   "w": 1440,
+   "h": 1000,
+   "title": "Резервные копии — копий ещё нет",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SET-35-backups-no-password.dc.html": {
+   "x": 1520,
+   "y": 2440,
+   "w": 1440,
+   "h": 960,
+   "title": "Резервные копии — пароль не задан",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SET-36-restore-other-org-data.dc.html": {
+   "x": 3040,
+   "y": 2440,
+   "w": 1440,
+   "h": 900,
+   "title": "Восстановление — копия другой организации (раздел «Сервис и данные»)",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SET-36-restore-update-required.dc.html": {
+   "x": 4560,
+   "y": 2440,
+   "w": 1440,
+   "h": 900,
+   "title": "Восстановление — нужна новая версия",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SET-36-restore.dc.html": {
+   "x": 0,
+   "y": 3560,
+   "w": 1440,
+   "h": 900,
+   "title": "Восстановление из копии",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SET-37-import-check.dc.html": {
+   "x": 1520,
+   "y": 3560,
+   "w": 1440,
+   "h": 1000,
+   "title": "Импорт данных — проверка и лимит",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SET-37-import-mapping-data.dc.html": {
+   "x": 3040,
+   "y": 3560,
+   "w": 1440,
+   "h": 1000,
+   "title": "Импорт данных — колонки (раздел «Сервис и данные»)",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SET-37-import-result.dc.html": {
+   "x": 4560,
+   "y": 3560,
+   "w": 1440,
+   "h": 1000,
+   "title": "Импорт данных — итог",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SET-37-import-stock-result.dc.html": {
+   "x": 0,
+   "y": 4680,
+   "w": 1440,
+   "h": 1000,
+   "title": "Импорт данных — итог ввода остатков",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SET-38-export-data.dc.html": {
+   "x": 1520,
+   "y": 4680,
+   "w": 1440,
+   "h": 1000,
+   "title": "Экспорт данных (раздел «Сервис и данные»)",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SRV-01-warranty-claims-empty.dc.html": {
+   "x": 3040,
+   "y": 4680,
+   "w": 1440,
+   "h": 900,
+   "title": "Гарантийные заявки — пусто",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SRV-01-warranty-claims.dc.html": {
+   "x": 4560,
+   "y": 4680,
+   "w": 1440,
+   "h": 900,
+   "title": "Гарантийные заявки",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SRV-02-new-claim-duplicate.dc.html": {
+   "x": 0,
+   "y": 5800,
+   "w": 1440,
+   "h": 900,
+   "title": "Новая гарантийная заявка — уже есть открытая",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SRV-02-new-claim-expired.dc.html": {
+   "x": 1520,
+   "y": 5800,
+   "w": 1440,
+   "h": 900,
+   "title": "Новая гарантийная заявка — гарантия истекла",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SRV-02-new-claim.dc.html": {
+   "x": 3040,
+   "y": 5800,
+   "w": 1440,
+   "h": 900,
+   "title": "Новая гарантийная заявка",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SRV-03-claim-card.dc.html": {
+   "x": 4560,
+   "y": 5800,
+   "w": 1440,
+   "h": 980,
+   "title": "Гарантийная заявка ГР‑000056",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SRV-03-claim-closed.dc.html": {
+   "x": 0,
+   "y": 6900,
+   "w": 1440,
+   "h": 1000,
+   "title": "Гарантийная заявка ГР‑000044 — закрыта",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SRV-04-status-approval.dc.html": {
+   "x": 1520,
+   "y": 6900,
+   "w": 1440,
+   "h": 900,
+   "title": "Смена статуса заявки — подтверждение замены",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SRV-04-status-refund.dc.html": {
+   "x": 3040,
+   "y": 6900,
+   "w": 1440,
+   "h": 900,
+   "title": "Смена статуса заявки — возврат денег",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SRV-04-status-replace.dc.html": {
+   "x": 4560,
+   "y": 6900,
+   "w": 1440,
+   "h": 900,
+   "title": "Смена статуса заявки — замена",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SRV-05-repair-orders.dc.html": {
+   "x": 0,
+   "y": 8020,
+   "w": 1440,
+   "h": 900,
+   "title": "Заказы на ремонт",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SRV-06-repair-estimate.dc.html": {
+   "x": 1520,
+   "y": 8020,
+   "w": 1440,
+   "h": 1000,
+   "title": "Заказ‑наряд РМ‑000214 — смета",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SRV-06-repair-intake.dc.html": {
+   "x": 3040,
+   "y": 8020,
+   "w": 1440,
+   "h": 1120,
+   "title": "Приём в ремонт — РМ‑000222",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SRV-06-repair-ready.dc.html": {
+   "x": 4560,
+   "y": 8020,
+   "w": 1440,
+   "h": 1000,
+   "title": "Заказ‑наряд РМ‑000205 — готов к выдаче",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SRV-07-imei-check-phone.dc.html": {
+   "x": 0,
+   "y": 9260,
+   "w": 390,
+   "h": 844,
+   "title": "Проверка гарантии — телефон",
+   "page": "srv"
+  },
+  "srv/SRV-07-imei-check.dc.html": {
+   "x": 470,
+   "y": 9260,
+   "w": 1440,
+   "h": 900,
+   "title": "Проверка гарантии по IMEI",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SYS-08-sync-popover-error.dc.html": {
+   "x": 1990,
+   "y": 9260,
+   "w": 1440,
+   "h": 900,
+   "title": "Статус синхронизации — ошибка",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SYS-10-help-drawer.dc.html": {
+   "x": 3510,
+   "y": 9260,
+   "w": 1440,
+   "h": 900,
+   "title": "Помощь и поддержка",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SYS-11-support-ticket.dc.html": {
+   "x": 0,
+   "y": 10280,
+   "w": 1440,
+   "h": 900,
+   "title": "Обращение в поддержку",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "srv/SYS-12-ticket-chat.dc.html": {
+   "x": 1520,
+   "y": 10280,
+   "w": 1440,
+   "h": 960,
+   "title": "Обращение № 10482",
+   "page": "srv",
+   "expand": "fill"
+  },
+  "adm/ADM-00-no-access.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Console — нет доступа к разделу",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-01-sign-in-2fa.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Вход в Console — код 2FA, неверный код и блокировка",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-01-sign-in.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Вход в Console — e‑mail и пароль, окружение PROD",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-02-overview-error.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Обзор платформы — сбой агрегатов",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-02-overview-tablet.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1024,
+   "h": 768,
+   "title": "Обзор платформы — планшет",
+   "page": "adm"
+  },
+  "adm/ADM-02-overview.dc.html": {
+   "x": 1104,
+   "y": 1020,
+   "w": 1440,
+   "h": 1424,
+   "title": "Обзор платформы",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-03-orgs-analyst.dc.html": {
+   "x": 2624,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Организации — роль «Аналитик»",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-03-orgs-create.dc.html": {
+   "x": 4144,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Новая организация за клиента",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-03-orgs-tablet.dc.html": {
+   "x": 0,
+   "y": 2564,
+   "w": 1024,
+   "h": 768,
+   "title": "Организации — планшет",
+   "page": "adm"
+  },
+  "adm/ADM-03-orgs.dc.html": {
+   "x": 1104,
+   "y": 2564,
+   "w": 1440,
+   "h": 1000,
+   "title": "Организации",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-04-org-overview-analyst.dc.html": {
+   "x": 2624,
+   "y": 2564,
+   "w": 1440,
+   "h": 1140,
+   "title": "Организация — обзор, роль «Аналитик»",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-04-org-overview-tablet.dc.html": {
+   "x": 4144,
+   "y": 2564,
+   "w": 1024,
+   "h": 768,
+   "title": "Организация — обзор, планшет",
+   "page": "adm"
+  },
+  "adm/ADM-04-org-overview.dc.html": {
+   "x": 0,
+   "y": 3824,
+   "w": 1440,
+   "h": 1240,
+   "title": "Организация — обзор",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-05-org-subscription-tablet.dc.html": {
+   "x": 1520,
+   "y": 3824,
+   "w": 1024,
+   "h": 768,
+   "title": "Организация — подписка, планшет",
+   "page": "adm"
+  },
+  "adm/ADM-05-org-subscription.dc.html": {
+   "x": 2624,
+   "y": 3824,
+   "w": 1440,
+   "h": 1330,
+   "title": "Организация — подписка и счета",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-06-limit-override.dc.html": {
+   "x": 4144,
+   "y": 3824,
+   "w": 1440,
+   "h": 900,
+   "title": "Переопределение лимита",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-06-org-usage-loading.dc.html": {
+   "x": 0,
+   "y": 5274,
+   "w": 1440,
+   "h": 900,
+   "title": "Организация — использование, загрузка",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-06-org-usage-tablet.dc.html": {
+   "x": 1520,
+   "y": 5274,
+   "w": 1024,
+   "h": 768,
+   "title": "Организация — использование, планшет",
+   "page": "adm"
+  },
+  "adm/ADM-06-org-usage.dc.html": {
+   "x": 2624,
+   "y": 5274,
+   "w": 1440,
+   "h": 900,
+   "title": "Организация — использование и лимиты",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-07-org-devices-empty.dc.html": {
+   "x": 4144,
+   "y": 5274,
+   "w": 1440,
+   "h": 900,
+   "title": "Организация — устройств нет",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-07-org-devices-tablet.dc.html": {
+   "x": 0,
+   "y": 6294,
+   "w": 1024,
+   "h": 768,
+   "title": "Организация — устройства, планшет",
+   "page": "adm"
+  },
+  "adm/ADM-07-org-devices.dc.html": {
+   "x": 1104,
+   "y": 6294,
+   "w": 1440,
+   "h": 1120,
+   "title": "Организация — филиалы и устройства",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-08-org-users-empty.dc.html": {
+   "x": 2624,
+   "y": 6294,
+   "w": 1440,
+   "h": 900,
+   "title": "Организация — участников нет",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-08-org-users-tablet.dc.html": {
+   "x": 4144,
+   "y": 6294,
+   "w": 1024,
+   "h": 768,
+   "title": "Организация — пользователи, планшет",
+   "page": "adm"
+  },
+  "adm/ADM-08-org-users.dc.html": {
+   "x": 0,
+   "y": 7534,
+   "w": 1440,
+   "h": 950,
+   "title": "Организация — пользователи",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-09-org-sync.dc.html": {
+   "x": 1520,
+   "y": 7534,
+   "w": 1440,
+   "h": 1300,
+   "title": "Организация — здоровье синхронизации",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-10-org-support-empty.dc.html": {
+   "x": 3040,
+   "y": 7534,
+   "w": 1440,
+   "h": 900,
+   "title": "Организация — доступ поддержки не выдан",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-10-org-support.dc.html": {
+   "x": 4560,
+   "y": 7534,
+   "w": 1440,
+   "h": 930,
+   "title": "Организация — сеансы поддержки",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-11-org-notes.dc.html": {
+   "x": 0,
+   "y": 8954,
+   "w": 1440,
+   "h": 900,
+   "title": "Организация — заметки и журнал",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-12-archive.dc.html": {
+   "x": 1520,
+   "y": 8954,
+   "w": 1440,
+   "h": 900,
+   "title": "Перевести организацию в архив",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-12-change-plan.dc.html": {
+   "x": 3040,
+   "y": 8954,
+   "w": 1440,
+   "h": 1180,
+   "title": "Сменить тариф организации",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-12-org-actions-error.dc.html": {
+   "x": 4560,
+   "y": 8954,
+   "w": 1440,
+   "h": 1000,
+   "title": "Действия над организацией — ошибка",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-12-org-actions-success.dc.html": {
+   "x": 0,
+   "y": 10254,
+   "w": 1440,
+   "h": 900,
+   "title": "Действия над организацией — выполнено",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-12-org-actions.dc.html": {
+   "x": 1520,
+   "y": 10254,
+   "w": 1440,
+   "h": 900,
+   "title": "Действия над организацией — приостановка",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-12-purge-second.dc.html": {
+   "x": 3040,
+   "y": 10254,
+   "w": 1440,
+   "h": 900,
+   "title": "Удаление данных — второе подтверждение",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-14-subscriptions-empty.dc.html": {
+   "x": 4560,
+   "y": 10254,
+   "w": 1440,
+   "h": 900,
+   "title": "Подписки — пусто по фильтрам",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-14-subscriptions-loading.dc.html": {
+   "x": 0,
+   "y": 11274,
+   "w": 1440,
+   "h": 900,
+   "title": "Подписки — загрузка",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-14-subscriptions.dc.html": {
+   "x": 1520,
+   "y": 11274,
+   "w": 1440,
+   "h": 900,
+   "title": "Подписки",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-15-plans-publish.dc.html": {
+   "x": 3040,
+   "y": 11274,
+   "w": 1440,
+   "h": 900,
+   "title": "Тарифы — публикация версии",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-15-plans.dc.html": {
+   "x": 4560,
+   "y": 11274,
+   "w": 1440,
+   "h": 1240,
+   "title": "Тарифы — редактор плана",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-16-flags.dc.html": {
+   "x": 0,
+   "y": 12634,
+   "w": 1440,
+   "h": 900,
+   "title": "Модули и флаги функций",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-17-limits.dc.html": {
+   "x": 1520,
+   "y": 12634,
+   "w": 1440,
+   "h": 1080,
+   "title": "Тарифы — лимиты",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-offline-pattern.dc.html": {
+   "x": 3040,
+   "y": 12634,
+   "w": 1440,
+   "h": 1000,
+   "title": "Console без связи — баннер, кнопки изменений выключены, команда не отправлена (паттерн)",
+   "page": "adm",
+   "expand": "fill"
+  },
+  "adm/ADM-B-13-platform-users-empty.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Пользователи платформы — аккаунт не найден",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-13-platform-users.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Пользователи платформы (PA): поиск облачного аккаунта, карточка, действия по заявлению",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-18-payments-empty.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "title": "Платежи и счета — очередь пуста, фильтр без результатов",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-18-payments-loading.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 1240,
+   "title": "Платежи и счета — загрузка",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-18-payments.dc.html": {
+   "x": 0,
+   "y": 1360,
+   "w": 1440,
+   "h": 1320,
+   "title": "Платежи и счета: оплаты на проверке и реестр счетов (способ, статус и срок)",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-19-confirm-payment-done.dc.html": {
+   "x": 1520,
+   "y": 1360,
+   "w": 1440,
+   "h": 900,
+   "title": "Оплата подтверждена — итог",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-19-confirm-payment-overpaid.dc.html": {
+   "x": 3040,
+   "y": 1360,
+   "w": 1440,
+   "h": 960,
+   "title": "Подтверждение оплаты — переплата: зачесть как аванс (кредит)",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-19-confirm-payment.dc.html": {
+   "x": 4560,
+   "y": 1360,
+   "w": 1440,
+   "h": 900,
+   "title": "Подтверждение оплаты — недоплата, зачесть частично, 2FA",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-20-issue-invoice-confirm.dc.html": {
+   "x": 0,
+   "y": 2800,
+   "w": 1440,
+   "h": 900,
+   "title": "Выставление счёта — подтверждение с кодом 2FA",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-20-issue-invoice.dc.html": {
+   "x": 1520,
+   "y": 2800,
+   "w": 1440,
+   "h": 900,
+   "title": "Выставление счёта — опции в середине периода (черновик)",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-21-revenue-loading.dc.html": {
+   "x": 3040,
+   "y": 2800,
+   "w": 1440,
+   "h": 1400,
+   "title": "Доходы — загрузка",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-21-revenue.dc.html": {
+   "x": 4560,
+   "y": 2800,
+   "w": 1440,
+   "h": 1400,
+   "title": "Доходы DREAM DEV: водопад MRR, разрезы по тарифам и странам, события",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-22-churn.dc.html": {
+   "x": 0,
+   "y": 4320,
+   "w": 1440,
+   "h": 1220,
+   "title": "Отток: причины, когорты удержания, MRR под риском",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-23-trials-empty.dc.html": {
+   "x": 1520,
+   "y": 4320,
+   "w": 1440,
+   "h": 1100,
+   "title": "Триалы — нет по фильтрам",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-23-trials.dc.html": {
+   "x": 3040,
+   "y": 4320,
+   "w": 1440,
+   "h": 1160,
+   "title": "Триалы и активация: воронка, конверсия по неделям, список",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-24-support-tickets-empty.dc.html": {
+   "x": 4560,
+   "y": 4320,
+   "w": 1440,
+   "h": 900,
+   "title": "Обращения — моя очередь пуста",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-24-support-tickets.dc.html": {
+   "x": 0,
+   "y": 5660,
+   "w": 1440,
+   "h": 1010,
+   "title": "Поддержка: очередь обращений",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-25-ticket-access-request.dc.html": {
+   "x": 1520,
+   "y": 5660,
+   "w": 1440,
+   "h": 900,
+   "title": "Обращение — запрос доступа у владельца (разделы синхронизации)",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-25-ticket.dc.html": {
+   "x": 3040,
+   "y": 5660,
+   "w": 1440,
+   "h": 1020,
+   "title": "Обращение № 2417: переписка, диагностика, выданный доступ",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-26-support-session-error.dc.html": {
+   "x": 4560,
+   "y": 5660,
+   "w": 1440,
+   "h": 1080,
+   "title": "Сеанс поддержки — ошибка чтения данных",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-26-support-session-loading.dc.html": {
+   "x": 0,
+   "y": 6860,
+   "w": 1440,
+   "h": 1080,
+   "title": "Сеанс поддержки — загрузка",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-26-support-session-revoked.dc.html": {
+   "x": 1520,
+   "y": 6860,
+   "w": 1440,
+   "h": 900,
+   "title": "Сеанс поддержки — владелец отозвал доступ",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-26-support-session.dc.html": {
+   "x": 3040,
+   "y": 6860,
+   "w": 1440,
+   "h": 1080,
+   "title": "Сеанс поддержки: конфликты синхронизации (только чтение)",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-27-announcement-editor.dc.html": {
+   "x": 4560,
+   "y": 6860,
+   "w": 1440,
+   "h": 1110,
+   "title": "Новое объявление: тексты, аудитория, предпросмотр",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-27-announcement-publish-confirm.dc.html": {
+   "x": 0,
+   "y": 8090,
+   "w": 1440,
+   "h": 900,
+   "title": "Объявление — подтверждение публикации",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-27-announcements.dc.html": {
+   "x": 1520,
+   "y": 8090,
+   "w": 1440,
+   "h": 1040,
+   "title": "Объявления арендаторам: список",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-28-system-settings-confirm.dc.html": {
+   "x": 3040,
+   "y": 8090,
+   "w": 1440,
+   "h": 900,
+   "title": "Системные настройки — подтверждение с кодом 2FA",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-28-system-settings.dc.html": {
+   "x": 4560,
+   "y": 8090,
+   "w": 1440,
+   "h": 1720,
+   "title": "Системные настройки: версии и протокол, техработы, лицензия, контакты, курсы",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-29-monitoring-error.dc.html": {
+   "x": 0,
+   "y": 9930,
+   "w": 1440,
+   "h": 900,
+   "title": "Мониторинг — сбой и ошибка загрузки графиков",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-29-monitoring.dc.html": {
+   "x": 1520,
+   "y": 9930,
+   "w": 1440,
+   "h": 1720,
+   "title": "Мониторинг платформы: задержка, ошибки, Firestore, устройства, версии, функции",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-30-audit-log-empty.dc.html": {
+   "x": 3040,
+   "y": 9930,
+   "w": 1440,
+   "h": 900,
+   "title": "Журнал платформы — нет записей по фильтрам",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-30-audit-log-loading.dc.html": {
+   "x": 4560,
+   "y": 9930,
+   "w": 1440,
+   "h": 900,
+   "title": "Журнал платформы — загрузка",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-30-audit-log-no-access.dc.html": {
+   "x": 0,
+   "y": 11770,
+   "w": 1440,
+   "h": 900,
+   "title": "Журнал — нет доступа (поддержка)",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-30-audit-log.dc.html": {
+   "x": 1520,
+   "y": 11770,
+   "w": 1440,
+   "h": 900,
+   "title": "Журнал действий платформы с записью в боковой панели",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-31-platform-staff-invite.dc.html": {
+   "x": 3040,
+   "y": 11770,
+   "w": 1440,
+   "h": 900,
+   "title": "Приглашение сотрудника с кодом 2FA",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-31-platform-staff-role-confirm.dc.html": {
+   "x": 4560,
+   "y": 11770,
+   "w": 1440,
+   "h": 960,
+   "title": "Персонал — смена роли, подтверждение с кодом 2FA",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-31-platform-staff-role-guard.dc.html": {
+   "x": 0,
+   "y": 12850,
+   "w": 1440,
+   "h": 960,
+   "title": "Персонал — проверки «≥ 1 владелец» и «нельзя понизить себя»",
+   "page": "adm-b",
+   "expand": "fill"
+  },
+  "adm/ADM-B-31-platform-staff.dc.html": {
+   "x": 1520,
+   "y": 12850,
+   "w": 1440,
+   "h": 960,
+   "title": "Персонал платформы: сотрудники, роли, 2FA",
+   "page": "adm-b",
+   "expand": "fill"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "_shell/shell-backoffice-phone.dc.html",
+  "_shell/shell-backoffice-rail.dc.html",
+  "_shell/shell-backoffice.dc.html",
+  "_shell/shell-console.dc.html",
+  "_shell/shell-mobile.dc.html",
+  "_shell/shell-pos-tablet.dc.html",
+  "_shell/shell-pos.dc.html",
+  "crm/CRM-01-customers-empty.dc.html",
+  "crm/CRM-01-customers-masked.dc.html",
+  "crm/CRM-01-customers-nofound.dc.html",
+  "crm/CRM-01-customers-phone.dc.html",
+  "crm/CRM-01-customers.dc.html",
+  "crm/CRM-02-customer-card-phone.dc.html",
+  "crm/CRM-02-customer-card.dc.html",
+  "crm/CRM-02-customer-delete-blocked.dc.html",
+  "crm/CRM-02-customer-delete.dc.html",
+  "crm/CRM-02-customer-stoplist.dc.html",
+  "crm/CRM-02-stoplist-dialog.dc.html",
+  "crm/CRM-03-purchases-empty.dc.html",
+  "crm/CRM-03-purchases.dc.html",
+  "crm/CRM-04-ledger.dc.html",
+  "crm/CRM-04-payment-reverse.dc.html",
+  "crm/CRM-04-row-menu.dc.html",
+  "crm/CRM-05-debts-empty.dc.html",
+  "crm/CRM-05-debts.dc.html",
+  "crm/CRM-06-bonuses-limit.dc.html",
+  "crm/CRM-06-bonuses.dc.html",
+  "crm/CRM-07-customer-edit-credit.dc.html",
+  "crm/CRM-07-customer-edit.dc.html",
+  "crm/CRM-08-advance.dc.html",
+  "crm/CRM-08-debt-payment-errors.dc.html",
+  "crm/CRM-08-debt-payment-pos.dc.html",
+  "crm/CRM-08-debt-payment-success.dc.html",
+  "crm/CRM-08-debt-payment.dc.html",
+  "crm/CRM-08-payment-cancel.dc.html",
+  "crm/CRM-09-debt-reminder-offline.dc.html",
+  "crm/CRM-09-debt-reminder.dc.html",
+  "crm/CRM-10-bonus-adjust.dc.html",
+  "crm/CRM-11-receivables-tablet.dc.html",
+  "crm/CRM-11-receivables.dc.html",
+  "crm/CRM-12-installment-opening.dc.html",
+  "crm/CRM-12-installments.dc.html",
+  "crm/CRM-13-installment-menu.dc.html",
+  "crm/CRM-13-installment-plan.dc.html",
+  "crm/CRM-13-penalty-waive.dc.html",
+  "crm/CRM-13-write-off.dc.html",
+  "crm/CRM-13-written-off.dc.html",
+  "crm/CRM-14-installment-payment.dc.html",
+  "crm/CRM-15-mailing-empty.dc.html",
+  "crm/CRM-15-mailing-limit.dc.html",
+  "crm/CRM-15-mailing.dc.html",
+  "crm/CRM-16-merge-duplicates.dc.html",
+  "crm/CRM-17-debt-adjust.dc.html",
+  "crm/CRM-18-advance-refund-errors.dc.html",
+  "crm/CRM-18-advance-refund-success.dc.html",
+  "crm/CRM-18-advance-refund.dc.html",
+  "crm/CRM-19-group-editor-dynamic.dc.html",
+  "crm/CRM-19-group-editor-errors.dc.html",
+  "crm/CRM-19-group-editor.dc.html",
+  "crm/CRM-19-groups-empty.dc.html",
+  "crm/CRM-19-groups.dc.html",
+  "crm/LOY-01-promotions-empty.dc.html",
+  "crm/LOY-01-promotions-nofound.dc.html",
+  "crm/LOY-01-promotions.dc.html",
+  "crm/LOY-02-promotion-editor.dc.html",
+  "crm/LOY-03-promo-simulator.dc.html",
+  "crm/LOY-04-promo-codes.dc.html",
+  "crm/LOY-05-loyalty-limit.dc.html",
+  "crm/LOY-05-loyalty-program.dc.html",
+  "crm/LOY-06-loyalty-tiers.dc.html",
+  "crm/LOY-07-gift-card-opening.dc.html",
+  "crm/LOY-07-gift-cards-empty.dc.html",
+  "crm/LOY-07-gift-cards.dc.html",
+  "crm/LOY-08-gift-card-sales-empty.dc.html",
+  "crm/LOY-08-gift-card-sales.dc.html",
+  "crm/LOY-09-gift-card-adjust.dc.html",
+  "crm/LOY-09-gift-card-detail.dc.html",
+  "crm/LOY-09-gift-card-reactivate.dc.html",
+  "crm/LOY-10-gift-balance-check-blocked.dc.html",
+  "crm/LOY-10-gift-balance-check-notfound.dc.html",
+  "crm/LOY-10-gift-balance-check.dc.html",
+  "fin/FIN-01-overview-empty.dc.html",
+  "fin/FIN-01-overview-limit.dc.html",
+  "fin/FIN-01-overview-phone.dc.html",
+  "fin/FIN-01-overview.dc.html",
+  "fin/FIN-02-accounts.dc.html",
+  "fin/FIN-03-account-statement.dc.html",
+  "fin/FIN-03-adjustment-correction.dc.html",
+  "fin/FIN-03-adjustment-dialog.dc.html",
+  "fin/FIN-03-adjustment-register-error.dc.html",
+  "fin/FIN-04-account-dialog.dc.html",
+  "fin/FIN-05-operations.dc.html",
+  "fin/FIN-06-transfers.dc.html",
+  "fin/FIN-07-fx-exchange-dialog.dc.html",
+  "fin/FIN-07-transfer-dialog.dc.html",
+  "fin/FIN-07-transfer-error.dc.html",
+  "fin/FIN-08-income-expense.dc.html",
+  "fin/FIN-08-recurring.dc.html",
+  "fin/FIN-09-expense-closed-period.dc.html",
+  "fin/FIN-09-expense-dialog.dc.html",
+  "fin/FIN-12-chart-of-accounts.dc.html",
+  "fin/FIN-13-receivables-payables.dc.html",
+  "fin/FIN-14-currencies-base-only.dc.html",
+  "fin/FIN-14-currencies-base-select.dc.html",
+  "fin/FIN-14-currencies.dc.html",
+  "fin/FIN-15-exchange-rates-offline.dc.html",
+  "fin/FIN-15-exchange-rates.dc.html",
+  "fin/FIN-16-profit-loss-drilldown.dc.html",
+  "fin/FIN-16-profit-loss.dc.html",
+  "fin/FIN-17-cash-flow.dc.html",
+  "fin/FIN-20-period-close-confirm.dc.html",
+  "fin/FIN-20-period-close-offline.dc.html",
+  "fin/FIN-20-period-close.dc.html",
+  "fin/FIN-22-tax-by-rates-empty.dc.html",
+  "fin/FIN-22-tax-by-rates.dc.html",
+  "fin/FIN-23-acquiring-reconciliation.dc.html",
+  "fin/FIN-24-assign-drawer.dc.html",
+  "fin/FIN-24-cash-discrepancies.dc.html",
+  "fin/FIN-26-manual-journal-empty.dc.html",
+  "fin/FIN-26-manual-journal-posted.dc.html",
+  "fin/FIN-26-manual-journal.dc.html",
+  "stf/STF-01-employees-empty.dc.html",
+  "stf/STF-01-employees-limit.dc.html",
+  "stf/STF-01-employees-phone.dc.html",
+  "stf/STF-01-employees-tablet.dc.html",
+  "stf/STF-01-employees.dc.html",
+  "stf/STF-02-employee-card-phone.dc.html",
+  "stf/STF-02-employee-card-tablet.dc.html",
+  "stf/STF-02-employee-card.dc.html",
+  "stf/STF-02-employee-pin-reset.dc.html",
+  "stf/STF-03-employee-form-phone.dc.html",
+  "stf/STF-03-employee-form.dc.html",
+  "stf/STF-04-invite-offline.dc.html",
+  "stf/STF-04-invite-phone-busy.dc.html",
+  "stf/STF-04-invite.dc.html",
+  "stf/STF-05-invitations-phone.dc.html",
+  "stf/STF-05-invitations.dc.html",
+  "stf/STF-06-roles-matrix.dc.html",
+  "stf/STF-06-roles-phone.dc.html",
+  "stf/STF-06-roles.dc.html",
+  "stf/STF-07-role-editor.dc.html",
+  "stf/STF-08-role-assignment-phone.dc.html",
+  "stf/STF-08-role-assignment.dc.html",
+  "stf/STF-09-my-timesheet-pos.dc.html",
+  "stf/STF-09-timesheet-phone.dc.html",
+  "stf/STF-09-timesheet-tablet.dc.html",
+  "stf/STF-09-timesheet.dc.html",
+  "stf/STF-10-time-entry-phone.dc.html",
+  "stf/STF-10-time-entry.dc.html",
+  "stf/STF-11-clock-in-out-phone.dc.html",
+  "stf/STF-11-clock-in-out-pos.dc.html",
+  "stf/STF-11-clock-in-out.dc.html",
+  "stf/STF-12-schedule.dc.html",
+  "stf/STF-13-motivation-empty.dc.html",
+  "stf/STF-13-motivation-loading.dc.html",
+  "stf/STF-13-motivation-phone.dc.html",
+  "stf/STF-13-motivation-tablet.dc.html",
+  "stf/STF-13-motivation.dc.html",
+  "stf/STF-13-my-plan-pos-tablet.dc.html",
+  "stf/STF-14-motivation-schemes.dc.html",
+  "stf/STF-15-payroll-no-access.dc.html",
+  "stf/STF-15-payroll-runs.dc.html",
+  "stf/STF-16-payroll-run.dc.html",
+  "stf/STF-17-payout.dc.html",
+  "stf/STF-18-advances.dc.html",
+  "stf/STF-18-repayment-success.dc.html",
+  "stf/STF-18-repayment.dc.html",
+  "stf/STF-19-audit-log-empty.dc.html",
+  "stf/STF-19-audit-log.dc.html",
+  "stf/STF-20-audit-entry.dc.html",
+  "anl/ANL-01-catalog-limit.dc.html",
+  "anl/ANL-01-catalog-phone.dc.html",
+  "anl/ANL-01-catalog.dc.html",
+  "anl/ANL-02-sales-breakdown.dc.html",
+  "anl/ANL-02-sales-empty.dc.html",
+  "anl/ANL-02-sales-error.dc.html",
+  "anl/ANL-02-sales-offline.dc.html",
+  "anl/ANL-02-sales-phone.dc.html",
+  "anl/ANL-02-sales.dc.html",
+  "anl/ANL-03-profit-cost.dc.html",
+  "anl/ANL-03-profit-noaccess.dc.html",
+  "anl/ANL-03-profit.dc.html",
+  "anl/ANL-04-products-phone.dc.html",
+  "anl/ANL-04-products.dc.html",
+  "anl/ANL-05-abc-xyz.dc.html",
+  "anl/ANL-06-stock-dead.dc.html",
+  "anl/ANL-06-stock.dc.html",
+  "anl/ANL-07-forecast.dc.html",
+  "anl/ANL-08-customers.dc.html",
+  "anl/ANL-09-staff.dc.html",
+  "anl/ANL-10-payments.dc.html",
+  "anl/ANL-11-branches.dc.html",
+  "anl/ANL-12-recommendations-empty.dc.html",
+  "anl/ANL-12-recommendations-phone.dc.html",
+  "anl/ANL-12-recommendations.dc.html",
+  "anl/ANL-13-chart-states.dc.html",
+  "anl/ANL-14-period-phone.dc.html",
+  "anl/ANL-14-period.dc.html",
+  "anl/ANL-15-export.dc.html",
+  "anl/ANL-16-cashier-control-detail.dc.html",
+  "anl/ANL-16-cashier-control.dc.html",
+  "set/SET-01-home.dc.html",
+  "set/SET-01-phone.dc.html",
+  "set/SET-01-search.dc.html",
+  "set/SET-02-organization.dc.html",
+  "set/SET-03-legal-entities.dc.html",
+  "set/SET-04-branches.dc.html",
+  "set/SET-05-branch-create.dc.html",
+  "set/SET-05-branch-restricted.dc.html",
+  "set/SET-05-branch.dc.html",
+  "set/SET-06-warehouses.dc.html",
+  "set/SET-07-warehouse-edit.dc.html",
+  "set/SET-07-warehouse-new.dc.html",
+  "set/SET-08-registers.dc.html",
+  "set/SET-08-tablet.dc.html",
+  "set/SET-09-register-dialog.dc.html",
+  "set/SET-10-pairing-code.dc.html",
+  "set/SET-10-pairing-confirm.dc.html",
+  "set/SET-10-pairing-offline.dc.html",
+  "set/SET-10-pairing-success.dc.html",
+  "set/SET-10-phone.dc.html",
+  "set/SET-11-devices.dc.html",
+  "set/SET-11-phone.dc.html",
+  "set/SET-11-revoke-dialog.dc.html",
+  "set/SET-11-unbind-dialog.dc.html",
+  "set/SET-12-sales.dc.html",
+  "set/SET-13-payment-methods.dc.html",
+  "set/SET-14-language.dc.html",
+  "set/SET-15-printer-error.dc.html",
+  "set/SET-15-receipt-printer.dc.html",
+  "set/SET-16-scanner.dc.html",
+  "set/SET-17-weight-barcodes.dc.html",
+  "set/SET-18-label-printer.dc.html",
+  "set/SET-21-receipt-template.dc.html",
+  "set/SET-22-taxes.dc.html",
+  "set/SET-23-fiscal-connect.dc.html",
+  "set/SET-23-fiscal-limit.dc.html",
+  "set/SET-23-fiscal.dc.html",
+  "set/SET-24-esf.dc.html",
+  "set/SET-25-marking.dc.html",
+  "set/SET-26-integrations.dc.html",
+  "set/SET-27-telegram.dc.html",
+  "set/SET-29-notifications.dc.html",
+  "set/SET-30-security.dc.html",
+  "set/SET-31-grant-dialog.dc.html",
+  "set/SET-31-support-access.dc.html",
+  "set/SET-31-support-active.dc.html",
+  "set/SET-31-support-empty.dc.html",
+  "set/SET-32-sync.dc.html",
+  "set/SET-33-conflicts-empty.dc.html",
+  "set/SET-33-conflicts.dc.html",
+  "set/SET-35-backups.dc.html",
+  "set/SET-35-no-password.dc.html",
+  "set/SET-36-restore-dialog.dc.html",
+  "set/SET-36-restore-other-org.dc.html",
+  "set/SET-36-restore-wrong-password.dc.html",
+  "set/SET-37-import-mapping.dc.html",
+  "set/SET-37-import-start.dc.html",
+  "set/SET-37-import.dc.html",
+  "set/SET-38-export.dc.html",
+  "set/SET-39-cancelled.dc.html",
+  "set/SET-39-past-due.dc.html",
+  "set/SET-39-phone.dc.html",
+  "set/SET-39-subscription.dc.html",
+  "set/SET-39-suspended.dc.html",
+  "set/SET-39-trialing.dc.html",
+  "set/SET-40-usage.dc.html",
+  "set/SET-41-plans.dc.html",
+  "set/SET-42-invoices.dc.html",
+  "set/SET-43-pay-dialog.dc.html",
+  "set/SET-43-phone.dc.html",
+  "set/SET-44-over-limit.dc.html",
+  "set/SET-45-about.dc.html",
+  "set/SET-46-quick-buttons-empty.dc.html",
+  "set/SET-46-quick-buttons.dc.html",
+  "set/SET-48-reasons-return.dc.html",
+  "set/SET-48-reasons.dc.html",
+  "set/SET-50-automations-empty.dc.html",
+  "set/SET-50-automations-limit.dc.html",
+  "set/SET-50-automations.dc.html",
+  "set/SYS-25-limit-reached.dc.html",
+  "set/SYS-25-limit-request.dc.html",
+  "srv/POS-51-pos-new-order.dc.html",
+  "srv/POS-52-pos-order-issue.dc.html",
+  "srv/POS-65-customer-orders.dc.html",
+  "srv/POS-66-customer-order.dc.html",
+  "srv/SET-32-sync-data.dc.html",
+  "srv/SET-33-sync-conflicts-empty.dc.html",
+  "srv/SET-33-sync-conflicts.dc.html",
+  "srv/SET-35-backups-data.dc.html",
+  "srv/SET-35-backups-empty.dc.html",
+  "srv/SET-35-backups-no-password.dc.html",
+  "srv/SET-36-restore-other-org-data.dc.html",
+  "srv/SET-36-restore-update-required.dc.html",
+  "srv/SET-36-restore.dc.html",
+  "srv/SET-37-import-check.dc.html",
+  "srv/SET-37-import-mapping-data.dc.html",
+  "srv/SET-37-import-result.dc.html",
+  "srv/SET-37-import-stock-result.dc.html",
+  "srv/SET-38-export-data.dc.html",
+  "srv/SRV-01-warranty-claims-empty.dc.html",
+  "srv/SRV-01-warranty-claims.dc.html",
+  "srv/SRV-02-new-claim-duplicate.dc.html",
+  "srv/SRV-02-new-claim-expired.dc.html",
+  "srv/SRV-02-new-claim.dc.html",
+  "srv/SRV-03-claim-card.dc.html",
+  "srv/SRV-03-claim-closed.dc.html",
+  "srv/SRV-04-status-approval.dc.html",
+  "srv/SRV-04-status-refund.dc.html",
+  "srv/SRV-04-status-replace.dc.html",
+  "srv/SRV-05-repair-orders.dc.html",
+  "srv/SRV-06-repair-estimate.dc.html",
+  "srv/SRV-06-repair-intake.dc.html",
+  "srv/SRV-06-repair-ready.dc.html",
+  "srv/SRV-07-imei-check-phone.dc.html",
+  "srv/SRV-07-imei-check.dc.html",
+  "srv/SYS-08-sync-popover-error.dc.html",
+  "srv/SYS-10-help-drawer.dc.html",
+  "srv/SYS-11-support-ticket.dc.html",
+  "srv/SYS-12-ticket-chat.dc.html",
+  "adm/ADM-00-no-access.dc.html",
+  "adm/ADM-01-sign-in-2fa.dc.html",
+  "adm/ADM-01-sign-in.dc.html",
+  "adm/ADM-02-overview-error.dc.html",
+  "adm/ADM-02-overview-tablet.dc.html",
+  "adm/ADM-02-overview.dc.html",
+  "adm/ADM-03-orgs-analyst.dc.html",
+  "adm/ADM-03-orgs-create.dc.html",
+  "adm/ADM-03-orgs-tablet.dc.html",
+  "adm/ADM-03-orgs.dc.html",
+  "adm/ADM-04-org-overview-analyst.dc.html",
+  "adm/ADM-04-org-overview-tablet.dc.html",
+  "adm/ADM-04-org-overview.dc.html",
+  "adm/ADM-05-org-subscription-tablet.dc.html",
+  "adm/ADM-05-org-subscription.dc.html",
+  "adm/ADM-06-limit-override.dc.html",
+  "adm/ADM-06-org-usage-loading.dc.html",
+  "adm/ADM-06-org-usage-tablet.dc.html",
+  "adm/ADM-06-org-usage.dc.html",
+  "adm/ADM-07-org-devices-empty.dc.html",
+  "adm/ADM-07-org-devices-tablet.dc.html",
+  "adm/ADM-07-org-devices.dc.html",
+  "adm/ADM-08-org-users-empty.dc.html",
+  "adm/ADM-08-org-users-tablet.dc.html",
+  "adm/ADM-08-org-users.dc.html",
+  "adm/ADM-09-org-sync.dc.html",
+  "adm/ADM-10-org-support-empty.dc.html",
+  "adm/ADM-10-org-support.dc.html",
+  "adm/ADM-11-org-notes.dc.html",
+  "adm/ADM-12-archive.dc.html",
+  "adm/ADM-12-change-plan.dc.html",
+  "adm/ADM-12-org-actions-error.dc.html",
+  "adm/ADM-12-org-actions-success.dc.html",
+  "adm/ADM-12-org-actions.dc.html",
+  "adm/ADM-12-purge-second.dc.html",
+  "adm/ADM-14-subscriptions-empty.dc.html",
+  "adm/ADM-14-subscriptions-loading.dc.html",
+  "adm/ADM-14-subscriptions.dc.html",
+  "adm/ADM-15-plans-publish.dc.html",
+  "adm/ADM-15-plans.dc.html",
+  "adm/ADM-16-flags.dc.html",
+  "adm/ADM-17-limits.dc.html",
+  "adm/ADM-offline-pattern.dc.html",
+  "adm/ADM-B-13-platform-users-empty.dc.html",
+  "adm/ADM-B-13-platform-users.dc.html",
+  "adm/ADM-B-18-payments-empty.dc.html",
+  "adm/ADM-B-18-payments-loading.dc.html",
+  "adm/ADM-B-18-payments.dc.html",
+  "adm/ADM-B-19-confirm-payment-done.dc.html",
+  "adm/ADM-B-19-confirm-payment-overpaid.dc.html",
+  "adm/ADM-B-19-confirm-payment.dc.html",
+  "adm/ADM-B-20-issue-invoice-confirm.dc.html",
+  "adm/ADM-B-20-issue-invoice.dc.html",
+  "adm/ADM-B-21-revenue-loading.dc.html",
+  "adm/ADM-B-21-revenue.dc.html",
+  "adm/ADM-B-22-churn.dc.html",
+  "adm/ADM-B-23-trials-empty.dc.html",
+  "adm/ADM-B-23-trials.dc.html",
+  "adm/ADM-B-24-support-tickets-empty.dc.html",
+  "adm/ADM-B-24-support-tickets.dc.html",
+  "adm/ADM-B-25-ticket-access-request.dc.html",
+  "adm/ADM-B-25-ticket.dc.html",
+  "adm/ADM-B-26-support-session-error.dc.html",
+  "adm/ADM-B-26-support-session-loading.dc.html",
+  "adm/ADM-B-26-support-session-revoked.dc.html",
+  "adm/ADM-B-26-support-session.dc.html",
+  "adm/ADM-B-27-announcement-editor.dc.html",
+  "adm/ADM-B-27-announcement-publish-confirm.dc.html",
+  "adm/ADM-B-27-announcements.dc.html",
+  "adm/ADM-B-28-system-settings-confirm.dc.html",
+  "adm/ADM-B-28-system-settings.dc.html",
+  "adm/ADM-B-29-monitoring-error.dc.html",
+  "adm/ADM-B-29-monitoring.dc.html",
+  "adm/ADM-B-30-audit-log-empty.dc.html",
+  "adm/ADM-B-30-audit-log-loading.dc.html",
+  "adm/ADM-B-30-audit-log-no-access.dc.html",
+  "adm/ADM-B-30-audit-log.dc.html",
+  "adm/ADM-B-31-platform-staff-invite.dc.html",
+  "adm/ADM-B-31-platform-staff-role-confirm.dc.html",
+  "adm/ADM-B-31-platform-staff-role-guard.dc.html",
+  "adm/ADM-B-31-platform-staff.dc.html"
+ ],
+ "notes": {
+  "title-overview": {
+   "x": 0,
+   "y": -300,
+   "text": "Обзор и каркас",
+   "kind": "title1",
+   "maxW": 6054,
+   "page": "overview"
+  },
+  "title-crm": {
+   "x": 0,
+   "y": -300,
+   "text": "Клиенты и лояльность",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "crm"
+  },
+  "title-fin": {
+   "x": 0,
+   "y": -300,
+   "text": "Финансы",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "fin"
+  },
+  "title-stf": {
+   "x": 0,
+   "y": -300,
+   "text": "Персонал",
+   "kind": "title1",
+   "maxW": 6054,
+   "page": "stf"
+  },
+  "title-anl": {
+   "x": 0,
+   "y": -300,
+   "text": "Аналитика",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "anl"
+  },
+  "title-set": {
+   "x": 0,
+   "y": -300,
+   "text": "Настройки и подписка",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "set"
+  },
+  "title-srv": {
+   "x": 0,
+   "y": -300,
+   "text": "Сервис и данные",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "srv"
+  },
+  "title-adm": {
+   "x": 0,
+   "y": -300,
+   "text": "Console I",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "adm"
+  },
+  "title-adm-b": {
+   "x": 0,
+   "y": -300,
+   "text": "Console II",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "adm-b"
+  }
+ },
+ "designSystems": [
+  {
+   "title": "Dream UI — DREAM DEV",
+   "namespace": "dreamui",
+   "artifact": "https://claude.ai/artifact/PjGR5R7zNNCnLvF19WpaHA",
+   "version": null,
+   "copiedAt": "2026-11-27T12:00:00Z"
+  }
+ ]
+}

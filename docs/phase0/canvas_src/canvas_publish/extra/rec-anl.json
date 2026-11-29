@@ -1,0 +1,15 @@
+{
+ "artboards": [
+  {
+   "path": "anl/ANL-03-profit.dc.html",
+   "title": "Прибыль и маржа — обзор",
+   "screenIds": [
+    "SCR-ANL-03"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1400,
+   "interactive": false
+  }
+ ]
+}

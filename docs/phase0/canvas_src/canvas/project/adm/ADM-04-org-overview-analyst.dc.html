@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Организация — обзор, роль «Аналитик»</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds/dreamui/tokens.css">
+<link rel="stylesheet" href="../ds/dreamui/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+/* SH:BEGIN — Dream UI · shell additions v1 (_shell/SHELL.md §0). Tokens only. Copy this whole block into <helmet><style>. */
+/* sidebar: organization switcher, expandable groups, session row */
+.sh-org{width:100%;min-height:var(--touch-min);padding:var(--space-4) var(--space-8) var(--space-4) var(--space-6);border:1px solid var(--border-default);background:var(--surface);box-shadow:var(--shadow-xs)}
+.sh-org:hover{background:var(--surface);border-color:var(--border-strong)}
+.sh-org>span:nth-child(2){flex:1 1 auto;min-width:0}
+.sh-org .dd-switcher__org,.sh-org .dd-switcher__branch{overflow:hidden;text-overflow:ellipsis}
+.dd-nav-item[aria-expanded="true"]{color:var(--text-primary)}
+.sh-chev{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.sh-subnav{display:flex;flex-direction:column;gap:0;margin:var(--space-2) 0 var(--space-4) calc(var(--space-8) + var(--icon-md) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.sh-subnav .dd-nav-item{height:var(--control-sm);padding:0 var(--space-8) 0 var(--space-16);font-weight:400}
+.sh-subnav .dd-nav-item--active{font-weight:500}
+.sh-session{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) var(--space-4) 0 var(--space-8)}
+.dd-sidebar__footer>.dd-nav-item{height:var(--control-sm)}
+.sh-session__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.sh-session__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-session__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-touch .dd-nav-item,.sh-touch .sh-subnav .dd-nav-item{height:var(--touch-min)}
+/* topbar */
+.sh-vsep{flex:none;width:1px;height:var(--space-24);background:var(--border-default)}
+.sh-count{position:absolute;top:calc(var(--space-2) * -1);right:calc(var(--space-2) * -1);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+.dd-topbar .dd-breadcrumbs{margin:0;min-width:0;white-space:nowrap}
+.sh-crumb-current{color:var(--text-primary);font-weight:500}
+.dd-search-trigger>span:first-of-type{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-title{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* page */
+.sh-page{display:flex;flex-direction:column;gap:var(--space-24)}
+.sh-page-head{display:flex;flex-direction:column;gap:var(--space-16)}
+.sh-page-head .dd-page-header{margin:0}
+.sh-content-wide{padding:var(--space-32) var(--space-40)}
+/* POS frame */
+.sh-pos-bar{height:var(--control-pos-lg);padding:0 var(--space-12) 0 var(--space-16)}
+.sh-reg{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.sh-reg__icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--primary-subtle);color:var(--primary-text)}
+.sh-reg__title{display:block;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);white-space:nowrap}
+.sh-reg__meta{display:block;font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
+.sh-clock{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.sh-clock__time{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.sh-clock__date{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cashier{min-height:var(--touch-pos);height:var(--touch-pos);padding:0 var(--space-12) 0 var(--space-6)}
+.sh-catalog{padding:0;gap:0;overflow:hidden}
+.sh-catalog__tools{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-8)}
+.sh-catalog__scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--space-8) var(--space-16) var(--space-16)}
+.sh-hints{display:flex;align-items:center;gap:var(--space-6) var(--space-20);flex-wrap:wrap;padding:var(--space-8) var(--space-16);border-top:1px solid var(--border-default);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.sh-hints>span{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.sh-cart-meta{display:block;font-size:14px;line-height:20px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cart-customer{padding:var(--space-12) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.sh-cart-customer .dd-customer-chip{width:100%}
+.sh-cart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+/* phone */
+.sh-phone-bar{padding:0 var(--space-8) 0 var(--space-12);gap:var(--space-4)}
+.dd-bottomnav__item{position:relative}
+.sh-tabcount{position:absolute;top:var(--space-6);left:calc(50% + var(--space-4));box-shadow:0 0 0 2px var(--surface)}
+.sh-drawer-left{left:0;right:auto;width:calc(100% - var(--space-48));border-left:0;border-right:1px solid var(--border-default)}
+.sh-drawer-left>.dd-sidebar{width:100%;border-right:0;background:var(--surface-overlay)}
+/* SH:END */
+/* ADM1 — Console I page additions. Tokens only. */
+.adm-sq{border-radius:var(--radius-sm)}
+.adm-sq-md{border-radius:var(--radius-md)}
+.adm-sq-lg{border-radius:var(--radius-lg)}
+.adm-cell{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.adm-cell__text{display:flex;flex-direction:column;min-width:0}
+.adm-cell__title{font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-sub{display:block;font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-h{display:inline-flex;align-items:center;gap:var(--space-8);white-space:nowrap;font-variant-numeric:tabular-nums}
+.adm-h__score{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:22px;padding:0 var(--space-6);border:1px solid var(--border-default);border-radius:var(--radius-sm);font-size:12px;line-height:16px;font-weight:600;background:var(--surface-2);color:var(--text-secondary)}
+.adm-h--ok .adm-h__score{background:var(--success-subtle);border-color:var(--success-border);color:var(--success-text)}
+.adm-h--warn .adm-h__score{background:var(--warning-subtle);border-color:var(--warning-border);color:var(--warning-text)}
+.adm-h--bad .adm-h__score{background:var(--danger-subtle);border-color:var(--danger-border);color:var(--danger-text)}
+.adm-h__label{font-size:13px;line-height:18px;color:var(--text-secondary)}
+.adm-dot{display:inline-block;width:8px;height:8px;border-radius:var(--radius-full);background:currentColor;flex:none}
+.adm-ok{color:var(--success-text)} .adm-warn{color:var(--warning-text)} .adm-bad{color:var(--danger-text)} .adm-info{color:var(--info-text)} .adm-muted{color:var(--text-tertiary)}
+.adm-use{display:flex;flex-direction:column;gap:var(--space-4);min-width:72px}
+.adm-use__num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.adm-use .dd-progress{height:4px}
+.adm-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-12)}
+.adm-kpi-foot{display:flex;align-items:center;gap:var(--space-8);flex-wrap:wrap;min-height:16px}
+.adm-mini{display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
+.adm-mini__label{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.adm-mini__value{font-size:14px;line-height:20px;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.adm-div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,auto);align-items:center;column-gap:var(--space-16);row-gap:var(--space-12)}
+.adm-div__label{font-size:13px;line-height:18px;color:var(--text-primary);white-space:nowrap}
+.adm-div__label small{font-size:12px;color:var(--text-tertiary);margin-left:var(--space-6)}
+.adm-div__track{position:relative;height:12px}
+.adm-div__track::before{content:"";position:absolute;left:50%;top:calc(var(--space-4) * -1);bottom:calc(var(--space-4) * -1);width:1px;background:var(--chart-axis)}
+.adm-div__bar{position:absolute;top:0;bottom:0;border-radius:var(--radius-xs)}
+.adm-div__bar--pos{left:calc(50% + 1px);background:var(--chart-div-5)}
+.adm-div__bar--neg{right:calc(50% + 1px);background:var(--chart-div-1)}
+.adm-div__val{text-align:right;font-size:13px;line-height:18px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.adm-sum{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-12);font-variant-numeric:tabular-nums}
+.adm-stack{display:flex;height:10px;border-radius:var(--radius-full);overflow:hidden;gap:var(--space-2);background:var(--surface)}
+.adm-stack>span{display:block;height:100%}
+.adm-legend{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:var(--space-8);row-gap:var(--space-8);font-size:13px;line-height:18px}
+.adm-legend__sw{width:10px;height:10px;border-radius:var(--radius-xs)}
+.adm-alert{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:var(--space-12);align-items:start;padding:var(--space-12) 0;border-bottom:1px solid var(--border-subtle)}
+.adm-alert:first-child{padding-top:0}
+.adm-alert:last-child{border-bottom:0;padding-bottom:0}
+.adm-alert__icon{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:var(--radius-full)}
+.adm-alert__icon--bad{background:var(--danger-subtle);color:var(--danger-text)}
+.adm-alert__icon--warn{background:var(--warning-subtle);color:var(--warning-text)}
+.adm-alert__icon--info{background:var(--info-subtle);color:var(--info-text)}
+.adm-alert__title{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary)}
+.adm-alert__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);margin-top:var(--space-2)}
+.adm-steps{display:inline-flex;gap:var(--space-2);align-items:center}
+.adm-steps>span{width:12px;height:6px;border-radius:var(--radius-full);background:var(--surface-3)}
+.adm-steps>span.on{background:var(--primary)}
+.adm-card-table .dd-table td:first-child,.adm-card-table .dd-table th:first-child{padding-left:var(--space-20)}
+.adm-card-table .dd-table td:last-child,.adm-card-table .dd-table th:last-child{padding-right:var(--space-20)}
+.adm-card-foot{display:flex;align-items:center;justify-content:space-between;gap:var(--space-12);padding:var(--space-12) var(--space-20);border-top:1px solid var(--border-subtle);font-size:13px;line-height:18px;color:var(--text-tertiary)}
+.adm-chart-box{position:relative}
+.adm-tip{position:absolute;pointer-events:none}
+/* org card */
+.adm-orghead{display:flex;align-items:flex-start;gap:var(--space-16)}
+.adm-orghead__main{display:flex;flex-direction:column;gap:var(--space-4);flex:1 1 auto;min-width:0}
+.adm-orghead__title{display:flex;align-items:center;gap:var(--space-12);flex-wrap:wrap}
+.adm-orghead__facts{display:flex;align-items:center;gap:var(--space-6) var(--space-16);flex-wrap:wrap;font-size:13px;line-height:18px;color:var(--text-secondary)}
+.adm-orghead__facts>span{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.adm-orghead__facts .dd-icon{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.adm-2col{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:var(--space-16);align-items:start}
+.adm-2col--wide{grid-template-columns:minmax(0,1fr) 400px}
+.adm-kv{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:var(--space-8) var(--space-16);font-size:13px;line-height:20px}
+.adm-kv dt{color:var(--text-tertiary);white-space:nowrap}
+.adm-kv dd{color:var(--text-primary);min-width:0;text-align:right;font-variant-numeric:tabular-nums}
+.adm-row-between{display:flex;align-items:center;justify-content:space-between;gap:var(--space-12)}
+.adm-score{display:flex;align-items:center;gap:var(--space-16)}
+.adm-score__big{font-size:40px;line-height:48px;font-weight:600;letter-spacing:-0.02em;font-variant-numeric:tabular-nums}
+.adm-comp{display:grid;grid-template-columns:minmax(0,1fr) 96px 64px;align-items:center;column-gap:var(--space-12);row-gap:var(--space-12);font-size:13px;line-height:18px}
+.adm-comp__name{color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-comp__pts{text-align:right;font-variant-numeric:tabular-nums;color:var(--text-secondary);white-space:nowrap}
+.adm-comp .dd-progress{height:6px}
+.adm-mile{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-8)}
+.adm-mile__item{display:flex;flex-direction:column;gap:var(--space-4);padding:var(--space-12);border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:var(--surface-2)}
+.adm-mile__item .dd-icon{width:var(--icon-sm);height:var(--icon-sm)}
+.adm-mile__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary)}
+.adm-mile__date{font-size:12px;line-height:16px;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+.adm-meter-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,2fr) 144px;align-items:center;column-gap:var(--space-16)}
+.adm-note{padding:var(--space-12) var(--space-16);border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:var(--surface)}
+.adm-section-title{display:flex;align-items:center;justify-content:space-between;gap:var(--space-12)}
+.adm-callout{display:flex;align-items:flex-start;gap:var(--space-12);padding:var(--space-12) var(--space-16);border-radius:var(--radius-md);background:var(--surface-2);border:1px solid var(--border-subtle);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.adm-callout .dd-icon{width:var(--icon-sm);height:var(--icon-sm);margin-top:var(--space-2);flex:none}
+.adm-callout--danger{background:var(--danger-subtle);border-color:var(--danger-border);color:var(--text-primary)}
+.adm-callout--danger .dd-icon{color:var(--danger-text)}
+.adm-callout--warning{background:var(--warning-subtle);border-color:var(--warning-border);color:var(--text-primary)}
+.adm-callout--warning .dd-icon{color:var(--warning-text)}
+.adm-callout--info{background:var(--info-subtle);border-color:var(--info-border);color:var(--text-primary)}
+.adm-callout--info .dd-icon{color:var(--info-text)}
+.adm-actbar{position:sticky;bottom:0;z-index:var(--z-sticky);display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-16);background:var(--surface-raised);border:1px solid var(--border-default);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg)}
+.adm-tag{display:inline-flex;align-items:center;height:20px;padding:0 var(--space-6);border-radius:var(--radius-xs);background:var(--surface-2);border:1px solid var(--border-subtle);font-family:var(--font-mono);font-size:12px;line-height:16px;color:var(--text-secondary);white-space:nowrap}
+.adm-old{color:var(--text-tertiary);text-decoration:line-through}
+.adm-chg{background:var(--highlight);border-radius:var(--radius-xs);padding:0 var(--space-4)}
+.adm-dlist{display:flex;flex-direction:column}
+.adm-dlist__item{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.adm-dlist__item:last-child{border-bottom:0}
+.adm-nw{white-space:nowrap}
+.sh-page:not(.dd-content--fill)>*{flex-shrink:0}
+.dd-progress{display:block}
+.dd-progress__bar{display:block}
+.adm-kv .adm-sub{white-space:normal}
+.adm-mono{font-family:var(--font-mono);font-size:12px;line-height:16px;white-space:nowrap}
+.adm-nwt td{white-space:nowrap}
+.adm-split{display:grid;grid-template-columns:280px minmax(0,1fr);gap:var(--space-16);align-items:start}
+.adm-plan{display:flex;flex-direction:column;gap:var(--space-4);padding:var(--space-12) var(--space-16);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface);text-align:left;width:100%;font:inherit;color:inherit;cursor:pointer}
+.adm-plan--active{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary);background:var(--primary-subtle)}
+.adm-ver{display:flex;flex-direction:column;gap:0}
+.adm-ver__item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:var(--space-12);padding:var(--space-8) var(--space-12);border-radius:var(--radius-md)}
+.adm-ver__item--active{background:var(--surface-3)}
+.adm-price td .dd-input-group{height:var(--control-sm)}
+.dd-sidebar--rail .dd-nav-item{position:relative}
+.adm-rail-dot{position:absolute;top:var(--space-8);right:var(--space-8);width:8px;height:8px;border-radius:var(--radius-full);background:var(--primary);box-shadow:0 0 0 2px var(--surface-2)}
+.adm-tb .adm-tb-search{width:auto;min-width:0;flex:none;height:var(--touch-min);padding:0 var(--space-16) 0 var(--space-12)}
+.adm-tb .dd-grid--4.adm-tb-keep4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.adm-tb .adm-tb-stack{grid-template-columns:minmax(0,1fr)}
+.adm-tb .dd-grid--3{grid-template-columns:repeat(2,minmax(0,1fr))}
+.adm-tb .dd-grid--3>:last-child:nth-child(odd){grid-column:1/-1}
+.adm-tb .t-hide{display:none}
+.adm-health-body{display:grid;grid-template-columns:200px minmax(0,1fr);gap:var(--space-32);align-items:start}
+.adm-tb .adm-health-body{grid-template-columns:minmax(0,1fr);gap:var(--space-20)}
+.adm-tb .adm-health-body>.dd-stack:first-child{flex-direction:row;flex-wrap:wrap;align-items:center;gap:var(--space-12) var(--space-24)}
+.adm-tb .adm-2col,.adm-tb .adm-2col--wide{grid-template-columns:minmax(0,1fr) 300px}
+.adm-tb .adm-users td:nth-child(3),.adm-tb .adm-users th:nth-child(3){display:none}
+.adm-tb .adm-devices .adm-sub,.adm-tb .adm-devices .adm-cell__title{white-space:normal}
+.adm-tb .dd-btn .dd-kbd{display:none}
+.adm-tb .adm-meter-row{grid-template-columns:minmax(0,1.7fr) minmax(0,1.3fr) 128px}
+.t-show{display:none}
+.adm-tb .t-show{display:inline-flex}
+.adm-tb .dd-table__actions .dd-icon-btn{opacity:1;width:var(--touch-min);height:var(--touch-min)}
+.adm-tb .dd-tab{padding-left:var(--space-12);padding-right:var(--space-12)}
+.adm-tb .dd-grid--4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.adm-tb .dd-tabs{overflow-x:auto;scrollbar-width:none}
+.adm-tb .dd-tab{min-height:var(--touch-min)}
+.adm-tb .dd-topbar{gap:var(--space-8)}
+.dd-btn--primary .dd-kbd{background:transparent;border-color:currentColor;color:inherit;margin-left:var(--space-4)}
+.adm-ovr{color:var(--warning-text);font-weight:600;margin-left:var(--space-2)}
+.dd-screen[data-theme="dark"] .adm-float{background:var(--surface-3);border-color:var(--border-strong)}
+.adm-orgs .dd-badge{flex:none}
+.adm-seg-off{color:var(--text-disabled);cursor:not-allowed;gap:var(--space-4)}
+.adm-orgs td,.adm-orgs th{padding-left:var(--space-8);padding-right:var(--space-8)}
+.adm-orgs td:first-child,.adm-orgs th:first-child{padding-left:var(--space-16)}
+.adm-orgs td:last-child,.adm-orgs th:last-child{padding-right:var(--space-12)}
+.adm-choice{display:flex;gap:var(--space-12);align-items:flex-start;padding:var(--space-12) var(--space-16);border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface);cursor:pointer}
+.adm-choice--on{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary);background:var(--primary-subtle)}
+.adm-limits-cmp{display:grid;grid-template-columns:repeat(5,minmax(0,auto));justify-content:space-between;gap:var(--space-16);padding:var(--space-12) var(--space-16);border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:var(--surface-2)}
+.adm-limits-cmp>span{display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
+.adm-2fa{display:flex;align-items:flex-end;gap:var(--space-16);padding:var(--space-12) var(--space-16);border:1px solid var(--warning-border);border-radius:var(--radius-md);background:var(--warning-subtle)}
+.adm-2fa>span{padding-bottom:var(--space-8)}
+.adm-checks{display:flex;flex-direction:column;gap:var(--space-8);margin:0;padding:var(--space-12) var(--space-16);list-style:none;border:1px solid var(--border-subtle);border-radius:var(--radius-md);font-size:13px;line-height:18px;color:var(--text-primary)}
+.adm-checks li{display:flex;gap:var(--space-8);align-items:flex-start}
+.adm-checks .dd-icon{flex:none;margin-top:1px}
+.adm-invite{display:flex;align-items:center;gap:var(--space-16);padding:var(--space-16) var(--space-20);border-bottom:1px solid var(--border-subtle);background:var(--surface-2)}
+.adm-flagkey{font-family:var(--font-mono);font-size:13px;line-height:20px;font-weight:500;color:var(--text-primary)}
+
+</style>
+</helmet>
+<div class="dd-screen" data-theme="{{theme}}">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol>
+<symbol id="i-arrow-down-right" viewBox="0 0 24 24"><path d="m7 7 10 10"/><path d="M17 7v10H7"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+<symbol id="i-building" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></symbol>
+<symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-dashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+<symbol id="i-help-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-log-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+<symbol id="i-package" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+<symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-store" viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/></symbol>
+<symbol id="i-trending-down" viewBox="0 0 24 24"><path d="M22 17 13.5 8.5 8.5 13.5 2 7"/><path d="M16 17h6v-6"/></symbol>
+<symbol id="i-trending-up" viewBox="0 0 24 24"><path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/></symbol>
+</svg>
+<div class="dd-app">
+
+  <nav class="dd-sidebar" data-theme="dark" aria-label="Меню DREAM DEV Console">
+    <div class="dd-sidebar__brand">
+      <span class="dd-stack"><span class="dd-wordmark">DREAM DEV</span><span class="dd-wordmark__by">Console</span></span>
+      <span class="dd-grow"></span>
+      <span class="dd-pill dd-pill--danger" title="Рабочее окружение: изменения затрагивают арендаторов"><span class="dd-pill__dot"></span>PROD</span>
+    </div>
+
+    <div class="dd-sidebar__section">
+      <a class="dd-nav-item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-dashboard"/></svg><span class="dd-nav-item__label">Обзор</span></a>
+    </div>
+    <div class="dd-sidebar__label">Арендаторы</div>
+    <div class="dd-sidebar__section">
+      <a class="dd-nav-item dd-nav-item--active" href="#" aria-current="page"><svg class="dd-icon" aria-hidden="true"><use href="#i-building"/></svg><span class="dd-nav-item__label">Организации</span></a>
+      <a class="dd-nav-item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-repeat"/></svg><span class="dd-nav-item__label">Подписки</span></a>
+    </div>
+    <div class="dd-sidebar__label">Деньги</div>
+    <div class="dd-sidebar__section">
+      <a class="dd-nav-item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-trending-up"/></svg><span class="dd-nav-item__label">Доходы</span></a>
+      <a class="dd-nav-item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-trending-down"/></svg><span class="dd-nav-item__label">Отток</span></a>
+    </div>
+    <div class="dd-sidebar__label">Платформа</div>
+    <div class="dd-sidebar__section">
+      <a class="dd-nav-item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-activity"/></svg><span class="dd-nav-item__label">Мониторинг</span></a>
+    </div>
+
+    <div class="dd-sidebar__footer">
+      <div class="sh-session">
+        <span class="dd-avatar">ДХ</span>
+        <span class="sh-session__text"><span class="sh-session__name">Дильшод Хамидов</span><span class="sh-session__meta">Аналитик</span></span>
+        <button class="dd-icon-btn dd-icon-btn--sm" type="button" aria-label="Выйти из Console"><svg class="dd-icon"><use href="#i-log-out"/></svg></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="dd-main">
+    <header class="dd-topbar">
+      <nav class="dd-breadcrumbs" aria-label="Вы здесь">
+        <a href="#">Арендаторы</a><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><a href="#">Организации</a><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="sh-crumb-current" aria-current="page">Baraka Savdo</span>
+      </nav>
+      <span class="dd-topbar__spacer"></span>
+      <button class="dd-search-trigger" type="button" aria-label="Поиск по платформе, Ctrl+K"><svg class="dd-icon dd-icon--sm" aria-hidden="true"><use href="#i-search"/></svg><span>Организация, ИНН или счёт</span><span class="dd-kbd">Ctrl</span><span class="dd-kbd">K</span></button>
+      <span class="dd-sync dd-sync--synced" role="status"><svg class="dd-icon" aria-hidden="true"><use href="#i-activity"/></svg>Сервисы работают</span>
+      <span class="sh-vsep" aria-hidden="true"></span>
+      <button class="dd-icon-btn" type="button" aria-label="Уведомления: 4 непрочитанных"><svg class="dd-icon" aria-hidden="true"><use href="#i-bell"/></svg><span class="dd-badge dd-badge--count dd-badge--primary-solid sh-count">4</span></button>
+      <button class="dd-icon-btn" type="button" aria-label="Справка Console"><svg class="dd-icon" aria-hidden="true"><use href="#i-help-circle"/></svg></button>
+      <button class="dd-switcher" type="button" aria-haspopup="menu" aria-label="Профиль: Дильшод Хамидов" style="padding: 0 var(--space-4);"><span class="dd-avatar">ДХ</span></button>
+    </header>
+
+    <main class="dd-content sh-content-wide sh-page">
+      <div class="sh-page-head">
+        <div class="dd-page-header" style="align-items: flex-start;">
+          <div class="adm-orghead">
+            <span class="dd-avatar dd-avatar--xl dd-avatar--neutral adm-sq-lg" aria-hidden="true">BS</span>
+            <div class="adm-orghead__main">
+              <div class="adm-orghead__title">
+                <h1 class="dd-page-header__title">Baraka Savdo</h1>
+                <span class="dd-pill dd-pill--success"><span class="dd-pill__dot"></span>Активна</span>
+                <span class="dd-badge">Бизнес · месяц</span>
+              </div>
+              <div class="adm-orghead__facts">
+                <span><svg class="dd-icon" aria-hidden="true"><use href="#i-globe"/></svg>Узбекистан, Ташкент</span>
+                <span><svg class="dd-icon" aria-hidden="true"><use href="#i-package"/></svg>Электроника</span>
+                <span><svg class="dd-icon" aria-hidden="true"><use href="#i-store"/></svg>3 филиала · 5 касс</span>
+                <span class="adm-h adm-h--ok"><span class="adm-h__score">76</span><span class="adm-h__label">здоровье</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="dd-tabs" role="tablist" aria-label="Разделы карточки организации">
+      <button class="dd-tab dd-tab--active" role="tab" aria-selected="true" type="button">Обзор</button>
+      <button class="dd-tab" role="tab" aria-selected="false" type="button">Подписка</button>
+      <button class="dd-tab" role="tab" aria-selected="false" type="button">Филиалы и устройства<span class="dd-tab__count">8</span></button>
+      <button class="dd-tab" role="tab" aria-selected="false" type="button">Синхронизация</button>
+        </div>
+      </div>
+      <div class="adm-2col">
+        <div class="dd-stack dd-gap-16">
+          <section class="dd-card" aria-label="Здоровье организации">
+            <div class="dd-card__header">
+              <div><h2 class="dd-card__title">Здоровье организации</h2><p class="dd-card__subtitle">Пересчитано в 14:00 · ≥ 70 хорошее, 40–69 среднее, &lt; 40 плохое</p></div>
+              <a class="dd-link body-sm" href="#">Как считается</a>
+            </div>
+            <div class="dd-card__body adm-health-body">
+              <div class="dd-stack dd-gap-12">
+                <div class="adm-score"><span class="display adm-ok" style="font-variant-numeric: tabular-nums;">76</span><span class="dd-stack"><span class="body-strong">из 100</span><span class="body-sm dd-text-tertiary">хорошее</span></span></div>
+                <span class="dd-delta dd-delta--down"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-down-right"/></svg>−9 за 7 дн.</span>
+                <div class="dd-stack dd-gap-6">
+                  <span class="caption dd-text-tertiary">Причины</span>
+                  <span class="dd-row dd-gap-6 dd-wrap"><span class="dd-badge dd-badge--warning">Синхронизация</span><span class="dd-badge dd-badge--warning">Кассы</span><span class="dd-badge dd-badge--warning">Обращения</span></span>
+                </div>
+              </div>
+              <div class="adm-comp" role="group" aria-label="Составляющие оценки: сумма баллов 76 из 100">
+                <span class="caption dd-text-tertiary" aria-hidden="true">Составляющая · вес</span><span class="caption dd-text-tertiary" aria-hidden="true">Значение</span><span class="caption dd-text-tertiary" aria-hidden="true" style="text-align: right;">Баллы</span>
+                <span class="adm-comp__name">Продажи · 30<span class="adm-sub" style="display: block;">чеков за 7 дн. — 103 % от среднего за 4 нед.</span></span><span class="dd-progress"><span class="dd-progress__bar" style="width: 100%;"></span></span><span class="adm-comp__pts">30,0</span>
+                <span class="adm-comp__name">Синхронизация · 20<span class="adm-sub" style="display: block;">2 из 8 отстают · ноутбук — 27 дн. без связи</span></span><span class="dd-progress dd-progress--warning"><span class="dd-progress__bar" style="width: 50%;"></span></span><span class="adm-comp__pts">10,0</span>
+                <span class="adm-comp__name">Оплата · 20</span><span class="dd-progress"><span class="dd-progress__bar" style="width: 100%;"></span></span><span class="adm-comp__pts">20,0</span>
+                <span class="adm-comp__name">Конфликты · 10<span class="adm-sub" style="display: block;">2 открыто · сегодня</span></span><span class="dd-progress"><span class="dd-progress__bar" style="width: 60%;"></span></span><span class="adm-comp__pts">6,0</span>
+                <span class="adm-comp__name">Кассы · 10<span class="adm-sub" style="display: block;">касса D: 1.3.9, Z за 26 нояб. не принят</span></span><span class="dd-progress dd-progress--warning"><span class="dd-progress__bar" style="width: 50%;"></span></span><span class="adm-comp__pts">5,0</span>
+                <span class="adm-comp__name">Обращения · 10<span class="adm-sub" style="display: block;">2 за 30 дн. · 1 открыто</span></span><span class="dd-progress dd-progress--warning"><span class="dd-progress__bar" style="width: 50%;"></span></span><span class="adm-comp__pts">5,0</span>
+                <span class="adm-comp__name body-strong" style="border-top: 1px solid var(--border-subtle); padding-top: var(--space-8);">Итого</span><span style="border-top: 1px solid var(--border-subtle); padding-top: var(--space-8); align-self: stretch;"></span><span class="adm-comp__pts body-strong" style="border-top: 1px solid var(--border-subtle); padding-top: var(--space-8); color: var(--text-primary);">76,0</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="dd-card" aria-label="Активация">
+            <div class="dd-card__header">
+              <div><h2 class="dd-card__title">Активация</h2><p class="dd-card__subtitle">4 из 4 вех · пробный период с 14 марта 2026 (продлён на 4 дн.), оплата с 1 апр.</p></div>
+            </div>
+            <div class="dd-card__body">
+              <div class="adm-mile">
+                <div class="adm-mile__item"><span class="dd-row dd-gap-6 adm-ok"><svg class="dd-icon" aria-hidden="true"><use href="#i-check-circle"/></svg><span class="caption">Готово</span></span><span class="adm-mile__name">Первый товар</span><span class="adm-mile__date">14 марта 2026</span></div>
+                <div class="adm-mile__item"><span class="dd-row dd-gap-6 adm-ok"><svg class="dd-icon" aria-hidden="true"><use href="#i-check-circle"/></svg><span class="caption">Готово</span></span><span class="adm-mile__name">Первая продажа</span><span class="adm-mile__date">15 марта 2026</span></div>
+                <div class="adm-mile__item"><span class="dd-row dd-gap-6 adm-ok"><svg class="dd-icon" aria-hidden="true"><use href="#i-check-circle"/></svg><span class="caption">Готово</span></span><span class="adm-mile__name">Первый Z‑отчёт</span><span class="adm-mile__date">15 марта 2026</span></div>
+                <div class="adm-mile__item"><span class="dd-row dd-gap-6 adm-ok"><svg class="dd-icon" aria-hidden="true"><use href="#i-check-circle"/></svg><span class="caption">Готово</span></span><span class="adm-mile__name">Вторая касса</span><span class="adm-mile__date">2 апр. 2026</span></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="dd-card" aria-label="Последние события">
+            <div class="dd-card__header">
+              <div><h2 class="dd-card__title">Последние события</h2><p class="dd-card__subtitle">Без сумм и имён · роль «Аналитик»</p></div>
+            </div>
+            <div class="dd-card__body">
+              <ol class="dd-timeline">
+                <li class="dd-timeline__item"><span class="dd-timeline__dot dd-timeline__dot--warning"></span><span class="dd-timeline__title">Владелец выдал доступ поддержке до 18:32</span><span class="dd-timeline__time">сегодня, 14:32 · владелец</span><span class="dd-timeline__body">Только чтение, без персональных данных</span></li>
+                <li class="dd-timeline__item"><span class="dd-timeline__dot dd-timeline__dot--info"></span><span class="dd-timeline__title">Владелец сообщил об оплате счёта продления</span><span class="dd-timeline__time">26 нояб., 19:12 · банковский перевод</span></li>
+                <li class="dd-timeline__item"><span class="dd-timeline__dot dd-timeline__dot--primary"></span><span class="dd-timeline__title">Выставлен счёт за 1 дек. — 1 янв.</span><span class="dd-timeline__time">21 нояб., 00:00 · автоматически · срок оплаты — до конца 1 дек.</span></li>
+                <li class="dd-timeline__item"><span class="dd-timeline__dot"></span><span class="dd-timeline__title">Подключена касса E · Galaxy Tab A9</span><span class="dd-timeline__time">20 нояб., 11:47 · владелец · Самарканд · фискализация 4 → 5 касс</span></li>
+              </ol>
+            </div>
+          </section>
+        </div>
+
+        <div class="dd-stack dd-gap-16">
+          <section class="dd-card" aria-label="Подписка">
+            <div class="dd-card__header">
+              <h2 class="dd-card__title">Подписка</h2>
+              <a class="dd-link body-sm" href="#">Подписка</a>
+            </div>
+            <div class="dd-card__body dd-stack dd-gap-16">
+              <div class="dd-stack dd-gap-2"><span class="kpi-sm">Бизнес v1 · месяц</span><span class="body-sm dd-text-tertiary">активна с 1 апр. 2026 · пробный период 18 дн. (продлён)</span></div>
+              <dl class="adm-kv">
+                <dt>Статус</dt><dd>Активна</dd>
+                <dt>Опции</dt><dd>Фискализация × 5, маркировка, рассрочка, ЭСФ</dd>
+                <dt>Страна и валюта</dt><dd>UZ · сум</dd>
+              </dl>
+            </div>
+          </section>
+
+          <section class="dd-card" aria-label="Владелец">
+            <div class="dd-card__header"><h2 class="dd-card__title">Владелец</h2></div>
+            <div class="dd-card__body dd-stack dd-gap-12">
+              <div class="dd-row dd-gap-12"><span class="dd-avatar dd-avatar--lg dd-avatar--neutral" aria-hidden="true"><svg class="dd-icon"><use href="#i-lock"/></svg></span><span class="dd-stack"><span class="body-strong">Контакты скрыты</span><span class="body-sm dd-text-tertiary">роль «Аналитик» видит организацию без персональных данных</span></span></div>
+              <dl class="adm-kv">
+                <dt>Вход владельца</dt><dd>сегодня</dd>
+                <dt>2FA</dt><dd>включена</dd>
+                <dt>Язык</dt><dd>Русский</dd>
+              </dl>
+            </div>
+          </section>
+
+          <section class="dd-card" aria-label="Профиль организации">
+            <div class="dd-card__header"><h2 class="dd-card__title">Профиль</h2></div>
+            <div class="dd-card__body">
+              <dl class="adm-kv">
+                <dt>Юрлица</dt><dd>2 · ООО и ИП<span class="adm-sub">реквизиты скрыты</span></dd>
+                <dt>Базовая валюта</dt><dd>Сум, UZS</dd>
+                <dt>Часовой пояс</dt><dd>Asia/Tashkent</dd>
+                <dt>Окружение</dt><dd>Рабочее</dd>
+                <dt>Создана</dt><dd>14 марта 2026 · перенос из DreamPOS v7</dd>
+                <dt>ID</dt><dd class="adm-mono">org_7F3K2Q9D</dd>
+              </dl>
+            </div>
+          </section>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":1140}}'>
+class Component extends DCLogic {
+  renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+{
+ "artboards": [
+  {
+   "path": "pos/POS-44-return-search-all.dc.html",
+   "title": "Касса — возврат: поиск чека с правом «Все чеки»",
+   "screenIds": [
+    "SCR-POS-44"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "pos/POS-63-return-void.dc.html",
+   "title": "Продажи — возвраты: аннулирование наличного возврата",
+   "screenIds": [
+    "SCR-POS-63",
+    "SCR-POS-64"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "pos/POS-03-insufficient-stock.dc.html",
+   "title": "Касса — недостаточно товара",
+   "screenIds": [
+    "SCR-POS-03"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "pos/POS-03-insufficient-stock-offline.dc.html",
+   "title": "Касса — продажа в минус офлайн",
+   "screenIds": [
+    "SCR-POS-03"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "pos/POS-14-remote-waiting.dc.html",
+   "title": "Касса — ожидание удалённого согласования",
+   "screenIds": [
+    "SCR-POS-14"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "pos/POS-14-remote-states.dc.html",
+   "title": "Касса — удалённое согласование: состояния",
+   "screenIds": [
+    "SCR-POS-14"
+   ],
+   "kind": "overview",
+   "w": 1440,
+   "h": 960,
+   "interactive": false
+  },
+  {
+   "path": "pos/POS-34-parked-consultant.dc.html",
+   "title": "Касса — отложенные: корзина консультанта",
+   "screenIds": [
+    "SCR-POS-34"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  }
+ ]
+}

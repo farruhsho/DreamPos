@@ -1,0 +1,329 @@
+{
+ "findings": [
+  {
+   "id": "CMP-01",
+   "severity": "high",
+   "target": "BUSINESS_LOGIC.md",
+   "location": "Часть 4: M10, M11 (OP‑M11‑15…22), M12 (рассрочка, авансы), примерно строки 12261–15210",
+   "problem": "Round 1 moved COMPLETE_MODULE_MAP and FIN to the DB §5.6.1 chart of accounts. BL Part 4 still uses about 100 old map codes: 2030, 2020, 2040, 6070, 6010, 6060, 4070, 1200, 1210 = installments, 2080, 4040 and 1240. Code 1210 now means «Товары» in BL Parts 0–2, FIN and DB, so it has two meanings inside one document. A GL built from these examples would post installment receivables to inventory.",
+   "evidence": "BL:14793 «Дт 1210 4 800 000 / Кт 4010, 2060 … договор: Дт 1210 / Кт 2080»; BL:13924 «Кт 2030 500 000; Дт 6010 / Кт 1040»; BL:13859 «сгорание Дт 2040 / Кт 6070»; BL:12158 table row 6 itself says «Принято: Схема (4100, 2130, 2160…)»; FIN:448‑461 has the old→new mapping (1210 рассрочка→1120, 2030→2130, 2020→2120, 2040→2140, 6010→6310, 4070→7130, 1240→1190, 1200→1110, 2080→2310, 4040→4400); COMPLETE_MODULE_MAP was fixed (XDOC‑13), BL Part 4 was not.",
+   "fix": "Rewrite every GL line in M10/M11/M12 (and the other Part 4 examples) with the FIN §3.2 map: 1210(рассрочка)→1120, 2080→2310, 4040→4400, 2030→2130, 2020→2120, 2040→2140, 6070→6620, 6010→6310, 6060→6500/7390 per FIN 3.5.8, 4070→7130, 1200→1110, 1240→1190, 4010→4100, 2060→2160. Drop the line-12370 note «Эта часть пишет коды карты», and re-check the numbers in the examples."
+  },
+  {
+   "id": "CMP-02",
+   "severity": "high",
+   "target": "BUSINESS_LOGIC.md",
+   "location": "ОП‑M09‑02 (:10098), ОП‑M09‑04/05 (:10219), ОП‑M09‑06 (:10262), ОП‑M09‑08 (:10356), M23 гарантия (:11273)",
+   "problem": "POS asked BL to fix this in round 1 (needs-other); nobody applied it. The worked examples still key return stock movements with kind `stock` and the void with `void.stock`. BL §0.4, Р‑8, DB §5.1.5, POS, COMPLETE_MODULE_MAP and USER_FLOWS all use `return.in` / `void.return.in`. Two devices that follow different specs write different effectKeys for the same return, so the stock is posted twice.",
+   "evidence": "BL:10098 «`EK('returns', r_A3, 'stock', 1)`»; BL:10356 «`EK('returns', r_A5, 'void.stock', 1)`»; BL:1466 «`effectKey('returns', RT, 'return.in', 1)`»; POS:2349 «effectKey('returns', RT1, 'return.in', 1, 0)»; POS:3352 lists this conflict as open.",
+   "fix": "In ОП‑M09‑02/04/05/06/08 and M23 (:11273), replace `EK('returns', r, 'stock', n)` with `EK('returns', r, 'return.in', n[, sub])` and `void.stock` with `void.return.in`. Keep `stock_movements.type = 'return'` and `'return_void'`, which DB Б.1 accepted."
+  },
+  {
+   "id": "CMP-03",
+   "severity": "high",
+   "target": "BUSINESS_LOGIC.md",
+   "location": "OP‑M11‑22 (:14042‑14052), OP‑M11 reactivation (:13989, :14016), §0 реестр документов строка 10a (:2241)",
+   "problem": "The gift-card adjustment operation still has no document. It writes `gift_card_ledger` directly with a key built from a timestamp (`{момент в секундах}`), uses right `finance.manage` and posts to old accounts. BL §0 (ПР‑BL0‑20), FIN §2.5 (XDOC‑16), DB Б.1 and UR №190 now require document `gift_card_adjustments` with right `gift_cards.adjust`. The timestamp key is not deterministic, so two devices produce two effects.",
+   "evidence": "BL:14045 «**Право:** `finance.manage`»; BL:14046 «`id = effectKey('gift_cards', GC, 'adjust', {момент в секундах})`»; BL:2241 «`finance.manage` (`adjust`)»; FIN:607 «ключ `effectKey('gift_card_adjustments', id, 'adjust', 1)`; право `gift_cards.adjust`»; UR:665 №190.",
+   "fix": "Rewrite OP‑M11‑22 (and reactivation, :13989/:14016) as posting a `gift_card_adjustments` document: `kind` free_issue/adjust, key `effectKey('gift_card_adjustments', id, kind, 1)`, right `gift_cards.adjust`, GL per FIN 3.5.8 (7390/2130 and 2130/7190). Keep the `line_ref='conflict:{id}'` variant only for conflict resolution in SET‑33. Fix row 10a at :2241."
+  },
+  {
+   "id": "CMP-04",
+   "severity": "med",
+   "target": "BUSINESS_LOGIC.md",
+   "location": "M16 (:17302, :17630, :18518, :19060, :19121); M15 closing (:1751‑1873, :16796, :19054, :19094); :12810; :2694",
+   "problem": "Several names that DB rejected or replaced in round 1 survive in BL. (1) Payroll partition is called `org_hr` and is still only a proposal; :17630 still says payroll rows sit in partition `org` (that is, on every register). DB, SA and UR now use `org_restricted`. (2) Period-close checksums appear under three names: table `period_closings` in the M15 example, column `period_locks.control_json` (ПР‑BL5‑15), and the DB-accepted `period_locks.gl_checksums_json`. (3) `mailing_campaigns` should be `marketing_campaigns`. (4) The note «⚠ Нет в схеме» about `active_branches`/`active_members` is stale: DB §6.3.1 now has them.",
+   "evidence": "BL:17630 «лежат в разделе `org` — из локальных `payroll_items`»; DB:456 «`org_restricted` | всегда»; DB:7528 Б.2 «`org_hr` ↔ `org_restricted` → `org_restricted`»; BL:1794 «`period_closings` | naturalId(...)» vs BL:19054 «`period_locks.control_json`» vs DB Б.1 «`period_locks.gl_checksums_json` … **отклонено:** таблица `period_closings`»; DB:6445 `active_branches`/`active_members`.",
+   "fix": "Replace `org_hr` with `org_restricted` and state that payroll data never reaches `pos` devices (DB §1.11). Use `period_locks.gl_checksums_json`, `gl_rules_version` and `close_no` in M15 and its examples; remove `period_closings` and `control_json`. Rename `mailing_campaigns`. Remove the stale ⚠ at :2694."
+  },
+  {
+   "id": "CMP-05",
+   "severity": "low",
+   "target": "BUSINESS_LOGIC.md",
+   "location": "M08.13, M10.13, M12.13, M15.13 (screens) and the matching operations",
+   "problem": "Round 1 added four cards: SCR‑POS‑75 (wholesale invoice), SCR‑CRM‑18 (advance refund), SCR‑CRM‑19 (customer groups) and SCR‑FIN‑26 (manual journal). BL and COMPLETE_MODULE_MAP never mention them, so these screens are not linked to their logic (owner requirement: every screen linked to logic). CSI's needs-other «M08.13 add POS‑75; OP‑M15‑05 right and screen» was not applied.",
+   "evidence": "grep: «POS‑75|CRM‑18|CRM‑19|FIN‑26» → 0 hits in BUSINESS_LOGIC.md and COMPLETE_MODULE_MAP.md; CSI:189 lists them as new cards; CSI:2675 SCR‑POS‑75 cites «BUSINESS_LOGIC ОП‑M08‑12».",
+   "fix": "Add SCR‑POS‑75 to M08.13 and the header of ОП‑M08‑12. Add SCR‑CRM‑19 to M10.13 and the group operation (customer_groups, :13038). Add SCR‑CRM‑18 to M12.13 and the advance-refund operation (right `debts.advance.refund`). Add SCR‑FIN‑26 to M15.13 and OP‑M15‑05 (right `accounting.gl.journal.post`, UR №188). Mirror this in the COMPLETE_MODULE_MAP screen lists."
+  },
+  {
+   "id": "CMP-06",
+   "severity": "high",
+   "target": "INVENTORY_LOGIC.md",
+   "location": "§2.9 (:655, :680), §3 table (:756), note :207‑211, :466",
+   "problem": "POS asked INV to fix this in round 1 (needs-other); not applied. INV still keys returns as `returns:<id>:stock:<line>` and voided returns as `returns:<id>:void.stock`. The note at :207‑211 says `return.in` and `warranty.in` are not in the closed list and that INV adds no new types. DB Б.1 has since accepted `stock_movements.type` `return_void` and `warranty_in`, and every other document uses `return.in`. INV is the stock reference, so it would produce a second key for the same movement.",
+   "evidence": "INV:655 «возврат — `returns:<return_id>:stock:<line_no>[:<sub>]`»; INV:756 «`returns:<id>:void.stock:…`»; INV:210 «виды `return.in` … которых нет в закрытом списке»; DB:7524 «**принято:** `stock_movements.type` `return_void`, `warranty_in`»; POS:193, BL:1466, CMM:117 use `return.in`.",
+   "fix": "Use `returns:<id>:return.in:<line_no>[:<sub>]` and `void.return.in` in §2.9, §3 and the examples. Rewrite the :207‑211 note to match DB Б.1 (types `return_void`/`warranty_in` accepted; kinds `return.in`, `warranty.out`, `warranty.in`) and change ПР‑ИЛ‑11 accordingly. Check `returns:<id>:stock.trueup` (:466) against FIN `return.cost_trueup` naming."
+  },
+  {
+   "id": "CMP-07",
+   "severity": "high",
+   "target": "INVENTORY_LOGIC.md",
+   "location": "§10.3 (:1774‑1792), ПР‑ИЛ‑20 (:81), :2348",
+   "problem": "Goods with `track_stock = 0` are now posted differently in the two documents, because both fixers changed them in parallel. INV posts receipts to an expense subaccount (Дт 6990.<Товары без учёта> / Кт 2110) and credits 6990 on sale. FIN (ПР‑ФЛ‑28, расхождение 25) chose asset account 1290 with rules `receipt.stock_untracked`, `sale.cogs_untracked`, `return.restock_untracked` and `sret.stock_untracked`, and asks INV to switch to 1290. Under INV, unsold stock sits in operating expenses (PL17), so P&L is wrong.",
+   "evidence": "INV:1784‑1785 «Дт 6990.<Товары без учёта> / Кт 2110 … продажа — **Дт 5100 / Кт 6990.<Товары без учёта>**»; FIN:2555‑2559 «Принято (ПР‑ФЛ‑28): актив 1290 … INVENTORY ПР‑ИЛ‑20 и §10.3 — заменить 6090 на 1290»; FIN:395, 549, 585, 653, 660.",
+   "fix": "In INV §10.3, ПР‑ИЛ‑20 and :2348, replace 6990.<Товары без учёта> with 1290 and use the four FIN rule names. Periodic true-up is a manual journal (Дт 5300/Кт 1290 or the reverse; shortage Дт 6410/Кт 1290), as in FIN."
+  },
+  {
+   "id": "CMP-08",
+   "severity": "high",
+   "target": "FINANCIAL_LOGIC.md",
+   "location": "§3.4 rule registry (3.4.A returns, 3.4.C/H inventory), §15.2",
+   "problem": "Two GL rules that other documents rely on are missing. (1) `return.rounding`: BL RND‑14 (the RET‑19 fix) rounds the cash refund and stores the difference in `returns.rounding`, with the invariant Σ refunds + rounding = returns.total, but FIN has no rule. Every rounded cash return leaves GL unbalanced against the return total. (2) `count.fix`: INV §8 links a correction to a count posted late and posts it as Дт 1210 / Кт 6420, but FIN has no such rule. INV also writes `count.trueup` where FIN uses `count.cost_trueup`.",
+   "evidence": "BL:1917 «разница хранится в `returns.rounding` … (⚠ правила `return.rounding` нет в реестре FINANCIAL_LOGIC)»; grep «return.rounding|count.fix» FIN → 0; INV:1605 «правило `count.fix`»; FIN uses `count.cost_trueup` (5×) while INV:466 uses `count.trueup`.",
+   "fix": "Add `return.rounding` (cash return: Дт 1180 / Кт 4300 for the rounding difference, the mirror of `sale.rounding`, PL03) and `count.fix` (q>0: Дт 1210 / Кт 6420; q<0: Дт 6420 / Кт 1210; with liable employee also Дт 6420 / Кт 2150) to 3.4, with T‑FL test cases. Agree on one trueup rule name with INV and list both rules in §15.2 for DB."
+  },
+  {
+   "id": "CMP-09",
+   "severity": "low",
+   "target": "FINANCIAL_LOGIC.md",
+   "location": ":362, :761, :2460, :2601",
+   "problem": "FIN still says rights `gift_cards.adjust`, `debts.advance.refund` and the manual journal «нет в USER_ROLES», and calls the manual-journal right `accounting.gl.manual`. UR now defines №188 `accounting.gl.journal.post`, №189 `debts.advance.refund` and №190 `gift_cards.adjust`, and CSI has SCR‑FIN‑26. A developer reading FIN would create a key that does not exist.",
+   "evidence": "FIN:761 «`accounting.gl.manual` (риск К…)»; FIN:2601 «права `debts.advance.refund` … и `accounting.gl.manual` … нет в USER_ROLES_AND_PERMISSIONS.md»; UR:721 «188 | `accounting.gl.journal.post`»; UR:665, :680.",
+   "fix": "Replace `accounting.gl.manual` with `accounting.gl.journal.post`. Turn the «нет в USER_ROLES» notes into references to UR №188–190 and SCR‑FIN‑26/CRM‑18, and drop those rows from §15.2."
+  },
+  {
+   "id": "CMP-10",
+   "severity": "high",
+   "target": "DATABASE_SCHEMA.md",
+   "location": "Приложение Б (:7497‑7549), §3.4 (transfers, counts, receipts), §5.1.4 returns, §5.6.1/§5.6.5",
+   "problem": "Appendix B says it settles «every request with money or stock effects» and makes everything else non-normative. Many INV and FIN items with money or stock effects are missing from it, so under DB's own rule their logic is non-normative. Missing: `stock_transfer_items.loss_resolution`/`liable_user_id`/`qty_lost`/`discrepancy_note` and `document_line_units.recv_state`; `inventory_counts.kind` (count/spot/fix), `corrects_count_id`, `liable_amount`, `posted_counted_qty`; `goods_receipts.receipt_kind`; `goods_receipt_costs`; `cost_adjustment_items.expensed_amount`, `cost_adjustments.supplier_id/finance_account_id/offset_gl_account_id`, reason `estimate_confirm`; `write_offs.reason_code` `repair_parts`; `returns.rounding`; trueup effects for transfers, counts and returns; account 1290 and the rules `*.stock_untracked`, `trf.claim`, `claim.settle`, `claim.writeoff`; `incomes.claim_doc_*`; `payment_methods.refund_fee_policy`; legal-entity tax columns (`turnover_tax_base` …); settings `register_offline*`, `access_requests`. BL, INV and FIN fixers all listed these as needs-other.",
+   "evidence": "grep in DATABASE_SCHEMA.md → 0 for loss_resolution, receipt_kind, recv_state, liable_amount, goods_receipt_costs, estimate_confirm, repair_parts, corrects_count_id, expensed_amount, turnover_tax_base, refund_fee_policy, claim_doc_type, stock_untracked, «returns.rounding»; DB:7499‑7503 «решение по каждому запросу с денежными или складскими эффектами … не принятая … ненормативная»; INV §15.2 (:2308), FIN §15.2 (:2575‑2606); FIN:395 «1290 … ⚠ нет в схеме».",
+   "fix": "Extend Б.1 with one row per item: accept, rename or reject, with section, class and partition. At least accept: transfer loss-resolution columns plus `recv_state`; `inventory_counts.kind`/`corrects_count_id`/`liable_amount`; `receipt_kind`; `returns.rounding`; account 1290 in §5.6.1; the GL rules listed in FIN §15.2 in §5.6.5; trueup effects for `stock_transfers`/`inventory_counts`/`returns`; the legal-entity tax columns. Record the rejections explicitly so INV/FIN can be updated."
+  },
+  {
+   "id": "CMP-11",
+   "severity": "high",
+   "target": "DATABASE_SCHEMA.md",
+   "location": "§3.2.5, §3.2.7 approval_requests (:1225‑1262), §6.3.6 (:6579‑6620), §6.5 matrix (:6785‑6800), :156",
+   "problem": "SA asked DB in round 1 (needs-other) to add its security entities; DB did not. (1) `approval_decisions`: SA 5b makes a remote approval valid only through a separate `approval_decisions` row and ignores `status = approved` written in `approval_requests`. DB, UF J‑flow and POS §1.5 instead update `approval_requests` directly and take `decided_by_cloud_uid` from the envelope. The two documents give contradictory anti-forgery models. (2) `staff_pin_credentials`: SA 5c keeps per-branch PIN verifiers there; DB mentions it only as a possible future table. (3) Also missing: `pairing_throttle`, `devices.status = pending` (DB has active|revoked), `members.payroll_access`, `devices.last_push_seq`. (4) DB §6.5 forbids members and devices from reading `support_sessions`; SA needs it for the support banner and the level‑2 check. (5) `approval_requests.reason_code` lacks `over_limit_cumulative` (UR RET‑17/PRM‑15), and `users.deactivated_at` is missing (UR). (6) :156 still lists `sync_conflicts` as an autoincrement table.",
+   "evidence": "SA:1462‑1471 «5b … `approval_decisions` … статус `approved`/`rejected`, пришедший в payload `approval_requests` без … строки `approval_decisions`, **игнорируется**»; grep approval_decisions DB → 0; SA:1473 «5c … `staff_pin_credentials`»; DB:1188 mentions it only as future; DB:1234 «`reason_code` … `missing_permission, over_limit, policy`»; DB:6796 «`support_sessions` | — | — |»; SA:2748 С‑8 list.",
+   "fix": "Add `approval_decisions` (class, partition `org`, id = approval_request_id, fields per SA 5b) and write the receive rule into §3.2.7. Or, if DB's envelope-uid model is kept, get SA 5b changed: one model only, and update UF/POS to match. Add `staff_pin_credentials` (naturalId('spin', user_id, branch_id)), `pairing_throttle`, `devices.status` `pending`, `members.payroll_access`, `devices.last_push_seq`, `reason_code` `over_limit_cumulative` and `users.deactivated_at`. Grant read on their own org's `support_sessions` to members (banner) and devices (level‑2 check). Remove `sync_conflicts` from the :156 list."
+  },
+  {
+   "id": "CMP-12",
+   "severity": "high",
+   "target": "DATABASE_SCHEMA.md",
+   "location": "§5.3.15 gift_card_ledger invariants (:4618‑4623), Приложение Б.1 row gift_card_adjustments (:7510)",
+   "problem": "The same effect gets different keys in different documents, which risks double posting. DB keys a `gift_card_adjustments` effect with `line_no = 0` and defines the document without `kind`, with only the `adjust` effect. BL (ПР‑BL0‑20, :224) and FIN (§2.5, 3.4.D, :597, :607, :2583, :2603) use `line_no = 1` and `kind` ∈ free_issue/adjust, where `free_issue` writes `issue`. One device following DB and another following FIN would write two ledger rows for one adjustment.",
+   "evidence": "DB:4622‑4623 «Приложение Б: `doc_type = 'gift_card_adjustments'`, `line_no = 0`»; DB:7510 «эффект `gift_card_ledger` `adjust` (`effectKey('gift_card_adjustments', id, 'adjust', 0)`)» with no `kind`; FIN:359 «ключ `effectKey('gift_card_adjustments', id, 'issue' | 'adjust', 1)`»; BL:227 «с `line_no = 1`».",
+   "fix": "Align DB with BL/FIN: `line_no = 1`, add `kind` ENUM(`free_issue`,`adjust`) NN, effect `issue` for free_issue (only on a card with no movements) and `adjust` ± otherwise, rights `gift_cards.issue_free` / `gift_cards.adjust`. Keep `line_no = 0` with `doc_type = gift_cards` only for migration (§8.3 step 11)."
+  },
+  {
+   "id": "CMP-13",
+   "severity": "high",
+   "target": "DATABASE_SCHEMA.md",
+   "location": "§5.1.12 fiscal_receipts (:4127‑4128), §5.0.10 setting `fiscal_block_shift_close` (:3472)",
+   "problem": "DB forbids closing a shift whenever the register has `pending` or `failed` fiscal rows and the setting is 1 (the default). BL M25.8 п.9 (the binding override) always allows the DreamPOS Z, even offline: only `failed` rows with a permanent provider rejection block it, and `pending` gives the `fiscal_pending_on_close` warning. Under DB's rule a register offline at day end cannot close its shift. That breaks canon §4 («закрыть смену можно всегда») and the pos-m OFF‑3 boards that show closing with Z queued.",
+   "evidence": "DB:4127 «Закрытие смены при наличии `pending`/`failed` этой кассы запрещено, если `branch_settings.fiscal_block_shift_close = 1`»; DB:3472 «Запрет закрытия смены при нефискализированных чеках»; BL:11630‑11637 «Z DreamPOS … выполняется **всегда**, в том числе без связи … Блок ERR‑M25‑005 — **только** если … провайдер доступен и есть строки `failed` с **постоянной** ошибкой»; BL:8886 «**Переопределено**».",
+   "fix": "Rewrite §5.1.12 and the §5.0.10 description to match BL M25.8 п.9. The block applies only when the setting is 1, the provider is reachable, and there are `failed` rows with a permanent error. `pending` or offline → `shifts.fiscal_z_status = 'pending'` plus warning `fiscal_pending_on_close`; the fiscal Z is sent after the queue."
+  },
+  {
+   "id": "CMP-14",
+   "severity": "high",
+   "target": "POS_WORKFLOWS.md",
+   "location": "W34 «Закрытие смены» preconditions (:2781‑2782)",
+   "problem": "The cashier workflow repeats the old rule: non-fiscalized receipts block the Z when `fiscal_block_shift_close = 1`. That contradicts BL M25.8 п.9 (block only on permanent `failed` with the provider reachable; `pending`/offline → warning, fiscal Z queued) and the pos-m offline boards. A cashier offline at closing time would be stuck.",
+   "evidence": "POS:2781‑2782 «нефискализированные чеки кассы — блок при `branch_settings.fiscal_block_shift_close = 1`»; BL:11630‑11637; BL:16238 V13; BL:16264 «ERR‑M14‑016 → ERR‑M25‑005 … предупреждение `fiscal_pending_on_close`».",
+   "fix": "Change the W34 precondition and the step-1 pre-checks: block (ERR‑M25‑005) only for `failed` rows with a permanent provider error while the provider is reachable. Otherwise show warning `fiscal_pending_on_close`, close the DreamPOS Z and set `fiscal_z_status = pending`. Add the offline variant to the W34 flowchart and its «Офлайн» line."
+  },
+  {
+   "id": "CMP-15",
+   "severity": "med",
+   "target": "DATABASE_SCHEMA.md",
+   "location": "§5.0.3 «Реестр типов документов, счётчики и ключи эффектов» (:3213‑3262)",
+   "problem": "POS asked for this in round 1 (needs-other); not applied. The normative §5.0.3 formula is `effectKey(doc_type, doc_id, kind, line_no)` with no `[, sub]`, while §1.1/С‑1 and every logic document use `sub` for batches, kit components and serial units. The registry also lacks the documents accepted in Б.1 and their counters: `gift_card_adjustments` (`gift_adj`), `shift_shortage_assignments` (`shortage`), `shift_handovers`, `fx_revaluations`, `customer_merges`, `cost_adjustments`. Document numbering for these is undefined.",
+   "evidence": "DB:3215‑3216 «Ключ эффекта = `effectKey(doc_type, doc_id, kind, line_no)` … строкой `'{doc_type}:{doc_id}:{kind}:{line_no}'`»; DB:126/350/606 with «[, sub]»; DB:7510‑7514 accepted documents with counters `gift_adj`, `shortage`.",
+   "fix": "Change the §5.0.3 formula to `effectKey(doc_type, doc_id, kind, line_ref[, sub])` with the string `…:{line_ref}[:{sub}]`. Add rows for every document accepted in Б.1 (counter, module, partition, status) and the `void.`/antipode convention for each."
+  },
+  {
+   "id": "CMP-16",
+   "severity": "med",
+   "target": "DATABASE_SCHEMA.md",
+   "location": "§5.6.2 gl_entries (:5376‑5420)",
+   "problem": "BL asked for this in round 1 (needs-other «§5.6.2 GL replace instead of append»); not applied. GL rows are aggregated per document, keyed by an ordinal `n` over analytics sets, and rebuilt «после применения пакета синхронизации». Effects of a document can arrive in several batches (header first, then stock movements and late trueups). When the set of analytics rows changes, rows are overwritten by `n` and leftover higher-`n` rows survive. Nothing says to delete the document's earlier GL rows, so GL can double-count or keep stale lines.",
+   "evidence": "DB:5390‑5392 «Ключ — `effectKey(doc_type, doc_id, 'gl.' || rule_code, n)`, где `n` — порядковый номер набора аналитики»; DB:5385 «Пишет: … после применения пакета синхронизации»; only the full period rebuild deletes rows (DB:5414).",
+   "fix": "Add the rule: re-posting a document's GL (after posting or after a batch touches its effects) is a replace. In one transaction, DELETE gl_entries WHERE doc_type/doc_id = X, then INSERT the full recomputed set. Add invariant Σ Dt = Σ Kt per document and a test case where a sale's movements arrive in a later batch."
+  },
+  {
+   "id": "CMP-17",
+   "severity": "med",
+   "target": "SUBSCRIPTION_LOGIC.md",
+   "location": "§9.2 реестр операций Console (:2091‑2114), §9.1 audit actions (:2079‑2085)",
+   "problem": "BL asked for this in round 1 (needs-other). SUB has no Console operation to block or unblock an organization (`orgs.status = blocked/active`), even though BL OP‑M20‑04 and DB §6.3.1 depend on it. The number BL asked for (OP‑33) was used by the SUB fixer for coupons. SUB's audit list still has `org.suspend`, while DB and BL use `org.block`/`org.unblock` (`org.unblock` is missing everywhere in DB). The roles also disagree: BL allows only PO/PA, while the DB §6.5 matrix lets `billing_manager` change `orgs.status`.",
+   "evidence": "SUB:2091‑2114 lists OP‑05…OP‑34 with no block/unblock; SUB:2113 «OP‑33 | Создать / изменить / деактивировать купон»; SUB:2081 «`org.suspend`»; BL:4790 «`org.block`, `org.unblock` … только PO/PA»; BL:4869; DB:6787 «`status` — только через CF (`platform_admin`/`billing_manager`)»; DB:6751 action list has `org.block` but no `org.unblock`.",
+   "fix": "Add OP‑35 «Заблокировать / разблокировать организацию»: `platform.orgs.manage`, PO/PA only, 2FA, reason required, owner always notified, effect `orgs.status`, audit `org.block`/`org.unblock`, screen SCR‑ADM‑12, and the offline text from BL:4869. Rename `org.suspend` to `org.block` and add `org.unblock`. Point BL OP‑M20‑04 to OP‑35. Ask DB to restrict `orgs.status` writes to PO/PA and to add `org.unblock` to `platform_audit.action`."
+  },
+  {
+   "id": "CMP-18",
+   "severity": "low",
+   "target": "SUBSCRIPTION_LOGIC.md",
+   "location": "§2.5 (:519, :560‑567), §2 table (:809), §6.5 note (:1733)",
+   "problem": "Paths and fields that DB Б.1 rejected or has since added are still written as open. SUB still shows `entitlement.license_token` and the SA path `licenses/{orgId}/devices/{deviceId}`, which DB rejected in favour of `orgs/{o}/devices/{d}/license/current`. It also keeps «⚠ Нет в схеме» for `active_branches`/`active_members`, which DB §6.3.1 now defines.",
+   "evidence": "SUB:809 «Токен устройства | `entitlement.license_token` (⚠ §2.5) | — | `licenses/{orgId}/devices/{deviceId}`»; SUB:567; SUB:1733 «⚠ Нет в схеме: счётчики `orgs/{orgId}.active_branches`»; DB:7520 «**принято:** `orgs/{o}/devices/{d}/license/current` (§6.3.13); **отклонено:** `licenses/{orgId}/devices/{deviceId}`, `entitlement.license_token`»; DB:6445.",
+   "fix": "Use `orgs/{o}/devices/{d}/license/current` (DB §6.3.13) in §2.5 and the :809 table. Remove `license_token` from the entitlement field list. Turn the :1733 ⚠ into a reference to DB §6.3.1."
+  },
+  {
+   "id": "CMP-19",
+   "severity": "med",
+   "target": "SYSTEM_ARCHITECTURE.md",
+   "location": "§4 Firestore tree (:1341, :1369), access tables (:1405, :1538‑1539), §6.x support (:1930‑1931), PL‑5 (:908), conflict names, С‑8 (:2748)",
+   "problem": "DB asked SA for these in round 1 (needs-other); several remain. Support access is still modelled as top-level `support_sessions/{id}` plus `orgs/{org}/support_grants/{staffUid}`. DB §6.3.8 merged both into `orgs/{org}/support_sessions/{id}` and says it follows SA §5.1. The two documents now give different tenant-isolation rules for platform staff. PL‑5 still uses table `period_closings` (DB uses `period_locks.gl_checksums_json`). Conflict kinds `credit_over_limit` and `marking_reused` should be the registry names from DB §5.10.7. С‑8 still lists `active_branches`/`active_members` as missing, though DB now has them.",
+   "evidence": "SA:1369 «support_grants/{staffUid}»; SA:1538 «`support_sessions/{id}` (верхний уровень)»; SA:1930‑1931; DB:6636 «§6.3.8 `orgs/{orgId}/support_sessions/{sessionId}` (прежде `support_grants/{staffUid}`)»; DB:6742 top-level «перенесено»; SA:908 «PL‑5 … (`period_closings` …)»; DB Б.2 period_closings → `period_locks.gl_checksums_json`; SA:2748 С‑8.",
+   "fix": "Change the §4 tree, access tables and support procedure to `orgs/{org}/support_sessions/{id}` (grant and session in one document, as in DB §6.3.8). Rewrite PL‑5 with `period_locks.gl_checksums_json`/`gl_rules_version`/`close_no`. Rename conflict kinds to the DB §5.10.7 names. Mark the done С‑8 items as resolved."
+  },
+  {
+   "id": "CMP-20",
+   "severity": "med",
+   "target": "SYSTEM_ARCHITECTURE.md",
+   "location": "§5.2 [РЕШЕНИЕ ВЛАДЕЛЬЦА] pairing-code format (:1692‑1697), list item 15 (:2736)",
+   "problem": "The SA fix (SEC‑1) added an owner decision on manual pairing codes in mode B, offering only (a) a 4-character org code + 6 digits or (b) 8 digits. Every other document already specifies mode B as a 10-character base32 code `XXXXX‑XXXXX`, and the CSI round‑1 plan asks for AUTH‑10/SET‑10 to be redrawn that way. The artboards show 6 digits. Option (b) relies on «поиск функцией», which mode B (Spark, no functions) does not have. Three formats are now in play, and the redraw work may be thrown away.",
+   "evidence": "SA:1693‑1697 «(а) короткий код организации (4 символа base32 …) + 6 цифр … (б) 8 цифр … (поиск функцией …)»; DB:6619 «вариант B (группы `XXXXX‑XXXXX` + QR)», DB:6835 «код 10 символов base32»; BL:3052 «код **10 символов b…**»; CSI:1478, :4510, :208, :210; UF:2018 «на Spark — 10 символов»; canvas auth/AUTH-10-pairing-code «Введите 6 цифр», set/SET-10-pairing-code «4 8 2 9 1 7».",
+   "fix": "Add the 10-character base32 code (option c) to the decision and mark it as the working default until the owner decides, since DB, BL, CSI and UF already use it. Remove option (b) for mode B, or state that it needs Blaze. Ask the owner for one answer, then update the losing documents and redraw AUTH‑10/SET‑10 once."
+  },
+  {
+   "id": "CMP-21",
+   "severity": "high",
+   "target": "COMPLETE_SCREEN_INVENTORY.md",
+   "location": "SCR‑STK‑10 «Приёмка перемещения» (:3037), SCR‑FIN‑24 «Недостачи и излишки касс» (:3888)",
+   "problem": "Two card texts still use the old map chart. In the new chart 1220 means «Товары в пути», so «Дт 1220» for an employee now posts to goods in transit. FIN‑24 also charges the cashier with `employee_ledger +сумма`, kind `cash_shortage`. DB Б.1 `shift_shortage_assignments` defines `employee_ledger` `shortage` as negative with GL Дт 2150 / Кт 6500. A developer implementing from the card would get both the sign and the accounts wrong. STK‑10 also names columns DB does not have (`qty_late_received`, `qty_returned`, `keep_in_transit`).",
+   "evidence": "CSI:3037 «`employee_ledger` `shortage`, Дт 1220 … `carrier_claim` (претензия перевозчику, Дт 1240)»; CSI:3888 «**Дт 1220 / Кт 6060** … `employee_ledger +сумма` (вид `cash_shortage`)»; DB:7512 «эффект `employee_ledger` `shortage` (−…), GL Дт 2150 Кт 6500»; FIN:454‑455 «1220 расчёты с сотрудниками → 2150 … 1240 претензии → 1190»; FIN:672 `trf.claim` Дт 1190.",
+   "fix": "STK‑10: employee → `resolve_loss` Дт 6450 / Кт 1220, then Дт 2150 / Кт 6450, `employee_ledger shortage` (−). Carrier claim → `trf.claim` Дт 1190 / Кт 1220. Use the DB column names once CMP‑10 settles them. FIN‑24: document `shift_shortage_assignments`, `employee_ledger shortage` (−amount), GL Дт 2150 / Кт 6500; its reversal is the antipode (`void.shortage` +, Дт 6500 / Кт 2150). Grep the whole CSI for other «Дт/Кт 1100/1200/1220/1240/20x0/60x0» lines."
+  },
+  {
+   "id": "CMP-22",
+   "severity": "med",
+   "target": "COMPLETE_SCREEN_INVENTORY.md",
+   "location": "SCR‑POS‑44 card (:2550 area), SCR‑POS‑75 card (:2674), §0.7, «Макет» lines",
+   "problem": "(1) The pos fixer redrew POS‑44 (RET‑20) as the cashier screen: one exact search field (QR, number, IMEI, marking code) plus the current shift's receipts. Manager search over 30 days and all branches moved to the new board POS‑44‑return‑search‑all. The card still describes search by date, customer and product, and says «кассир видит не только текущую смену». The «телефон + дата» question (№81) is unresolved. (2) The new card SCR‑POS‑75 lists БХ under right `pos.sell`, which UR does not grant to БХ. (3) 34 new artboards (fix‑*‑r1 and gaps‑*) are on disk but not yet in artboards.json, the manifests or any «Макет» line. The published canvases are the 19:33 snapshot, from before all round‑1 canvas fixes.",
+   "evidence": "CSI SCR‑POS‑44 «Цель: найти … по номеру `A-15`, дате, клиенту, товару/IMEI» and «кассир видит не только текущую смену»; pos fixer report RET‑20; UR:1036 «`pos.sell` | ✔ | ✔ | ✔ | ✔ | ✔ | — | — | —» (БХ = last column); CSI:2678 «Кто: ВЛ, АД, УФ, БХ · `pos.sell`»; canvas_publish/extra/fix-*.json entries absent from artboards.json and manifests.json; canvas_publish/published_snapshot.json dated 19:33.",
+   "fix": "Rewrite the SCR‑POS‑44 card as two variants: the cashier variant (exact search, current shift; other branches online only) and the manager variant (30 days, all branches, link the new board). Decide №81 there. For POS‑75, remove БХ or create a back-office wholesale right such as `sales.wholesale.post` in UR. Run build_canvases.py with the extra manifests and --write-inventory, then republish both canvases."
+  },
+  {
+   "id": "CMP-23",
+   "severity": "high",
+   "target": "canvas:dash",
+   "location": "dash/DASH-01-owner-all-branches, DASH-01-period-picker, DASH-01-tablet/restricted/offline-stale, dash/SYS-07-approvals-inbox",
+   "problem": "The owner's main KPIs contradict the CSI glossary (ПР‑218), BL RPT‑05 and ANL. (1) Margin is computed from revenue including VAT: 16,3 %, where the glossary gives 18,3 % on net revenue without VAT. The average check is after returns (771 752), where the glossary gives 792 229 before returns. (2) For 1–27 Nov, DASH shows revenue 2 765 490 000, gross profit 451 881 100, 3 561 receipts and average check 776 604. ANL shows net revenue 2 379 900 000, gross profit 476 809 600 (20,0 %), 15 324 receipts and average check 155 310. The owner would see two different months. CSI §0.7 asked for a redraw; no fixer did it.",
+   "evidence": "dash/DASH-01-owner-all-branches: «Выручка 48 620 400 … Валовая прибыль 7 935 600 … маржа 16,3 % … Средний чек 771 752»; dash/DASH-01-period-picker: «2 765 490 000 … 451 881 100 … маржа 16,3 % … Чеков 3 561 … 776 604»; anl/ANL-02-sales: «Выручка нетто 2 379 900 000 … Чеков 15 324 … Средний чек 155 310»; CSI:1729‑1749 glossary «маржа 18,3 % (а не 16,3 % от выручки с НДС); средний чек … = 792 229»; CSI:222; BL:17912 «маржа % = валовая / чистая × 100».",
+   "fix": "Pick one internally consistent demo month (receipts × average check ≈ revenue; ANL's 155 k average check is implausible next to today's 771 k) and use it on DASH, ANL and MOB. Label tiles «с НДС» / «без НДС». Show margin = GP / net revenue without VAT (18,3 % today) and average check before returns (792 229). SYS‑07: the Чиланзар request should read 13,3 % → −5,7 % with the «ниже себестоимости» warning."
+  },
+  {
+   "id": "CMP-24",
+   "severity": "med",
+   "target": "canvas:anl",
+   "location": "anl/ANL-02-sales (+offline, breakdown), ANL-03-profit, ANL-05-abc-xyz",
+   "problem": "(1) The anl fixer set today's margin on ANL‑03 to 16,3 % «as on DASH», which is the base the KPI glossary rejects. (2) The month's 15 324 / 15 278 receipts with a 155 310 average check do not match ~770 k average checks on DASH/MOB/POS. (3) ANL‑05 shows «12 недель: 5 сент. — 27 нояб.», which includes the current partial week and starts on a Saturday, and excludes items «меньше 8 недель». The card specifies 12 full Monday-based weeks and a 4‑week minimum (`xyz_min_weeks`).",
+   "evidence": "anl/ANL-03-profit «16,3 %» series end; anl/ANL-02-sales «Чеков 15 324 … Средний чек 155 310»; anl/ANL-05-abc-xyz «12 недель: 5 сент. — 27 нояб. 2026 … продаются меньше 8 недель — в расчёт не вошли»; CSI SCR‑ANL‑05 «окно — `settings.xyz_weeks = 12` **полных** недель … ≥ {xyz_min_weeks} (4)».",
+   "fix": "Recompute ANL margins on net revenue without VAT (today 18,3 %) and label the base. Bring the receipts and average check in line with the reference month chosen in CMP‑23. Set ANL‑05 to the last 12 full weeks Mon 31 Aug – Sun 22 Nov 2026 (or whatever the rule gives) and to the 4‑week minimum."
+  },
+  {
+   "id": "CMP-25",
+   "severity": "med",
+   "target": "canvas:mob",
+   "location": "mob/MOB-01-summary, MOB-01-restricted, MOB-05-request, MOB-08-finance, MOB-10-push-settings",
+   "problem": "The owner's phone uses the same rejected KPI base: margin 16,3 % and average check 771 752. MOB‑05 says «Маржа упадёт до 5,6 % (сейчас 22,6 %)», computed with VAT. CSI §0.7 expects 13,3 % → −5,7 % with the «ниже себестоимости» warning. The variant of MOB‑08 without the P&L block (no `accounting.reports.view`, ПР‑219) and the MOB‑10 state `channels_unavailable` were not drawn.",
+   "evidence": "mob/MOB-01-summary «маржа 16,3 % | Чеков 63 | Средний чек 771 752»; mob/MOB-05-request «Маржа упадёт до 5,6 % (сейчас 22,6 %)»; CSI:221‑222 (§0.7 rows mob/MOB-08, MOB-10, MOB-05); CSI:1751 ПР‑219.",
+   "fix": "Redraw the MOB‑01 tiles with the glossary bases. Redraw MOB‑05‑request with the ex‑VAT price-vs-cost check (13,3 % → −5,7 %, warning). Add MOB‑08 for a manager without `accounting.reports.view` (no P&L block) and MOB‑10 with `channels_unavailable`."
+  },
+  {
+   "id": "CMP-26",
+   "severity": "high",
+   "target": "canvas:crm",
+   "location": "crm/CRM-07-customer-edit, CRM-02-customer-card, CRM-08, CRM-04, CRM-13, CRM-12, LOY-07, LOY-09; new CRM-18, CRM-19",
+   "problem": "None of the CRM artboards in the CSI §0.7 redraw list was drawn; there was no canvas:crm fixer. CRM‑07 still says «0 — без продажи в долг» and has no «Кредит» block (`credit_mode` none/limited/unlimited), which contradicts the schema's credit model (BL decision 8). CRM‑02 has no stop-list chip or menu. CRM‑08 lacks the debt/advance toggle. There are no row actions «Отменить платёж»/«Сторно» on CRM‑04, no «Списать/Восстановить/Отменить пеню» on CRM‑13, and no «Корректировка остатка/Реактивировать» on LOY‑09. New P1 screens CRM‑18 (advance refund with ERR‑M12‑018/034) and CRM‑19 (customer groups) have no artboard.",
+   "evidence": "grep «без продажи в долг» → crm/CRM-07-customer-edit.dc.html; grep «Кредит» in CRM-07 → 0; no «Стоп‑лист» in crm/CRM-02*; files crm/CRM-18*, CRM-19*, CRM-04-row-menu missing; CSI:197‑205 §0.7 rows; BL:12159 row 8 «Модель кредита … Схема».",
+   "fix": "Draw or redraw every crm row of CSI §0.7, in light and dark, with error, empty and success states. Register them in an extra manifest so the «Макет» lines regenerate."
+  },
+  {
+   "id": "CMP-27",
+   "severity": "med",
+   "target": "canvas:fin",
+   "location": "fin/FIN-03 (adjustment dialog), FIN-26 (manual journal), FIN-23 (acquiring reconciliation)",
+   "problem": "The FIN entries in CSI §0.7 were not drawn. Entering opening balances is P0 (№36), and the «Ввести остатки» button on FIN‑01‑overview‑empty leads to a FIN‑03 dialog that does not exist. FIN‑26 (manual journal, right №188) has no artboard. FIN‑23 (acquiring reconciliation, raised P2→P1) is pattern-only.",
+   "evidence": "fin/FIN-01-overview-empty contains «Ввести остатки»; files fin/FIN-03-adjustment-dialog*, fin/FIN-26-*, fin/FIN-23-* absent; CSI:195‑196 §0.7; coverage: SCR‑FIN‑23 «Макет (паттерн)», SCR‑FIN‑26 no artboard.",
+   "fix": "Draw FIN‑03‑adjustment‑dialog: opening balance or correction, ± amount, article, reason, error `register_account_via_shift`. Draw FIN‑26 as a list plus a Dt/Kt editor with a live balance check and «Сторно», with empty and posted states. Draw FIN‑23 showing matched, unmatched and fee rows."
+  },
+  {
+   "id": "CMP-28",
+   "severity": "med",
+   "target": "canvas:set",
+   "location": "set/SET-31-grant-dialog, SET-10 (pairing confirm), SET-46/48/50, SET-18, SET-24",
+   "problem": "SET‑31 still offers «Дежурный специалист»; CSI requires a named support employee. SET‑10 has no device-confirmation board with fingerprint, which SA step 3a makes mandatory. SET‑46/48/50 are linked from SET‑01 and SET‑29 but not drawn. SET‑18 (label printer) and SET‑24 (ЭСФ), both raised to P1, are pattern-only.",
+   "evidence": "grep «Дежурный специалист» → set/SET-31-grant-dialog.dc.html; set/SET-10-pairing-confirm, SET-46/48/50 files absent; CSI:206‑209 §0.7; SA:1685 step «3a. Подтверждение … «Подтвердите устройство»».",
+   "fix": "Redraw SET‑31 with a named support employee. Draw SET‑10‑pairing‑confirm (device name, profile, fingerprint, «Подтвердить»/«Отклонить», 15‑minute expiry). Draw SET‑46/48/50, or record the owner's choice to defer them to P2 with «скоро» on SET‑01. Draw SET‑18 and SET‑24."
+  },
+  {
+   "id": "CMP-29",
+   "severity": "med",
+   "target": "canvas:auth",
+   "location": "auth/AUTH-10-pairing-code, AUTH-10-pairing-wait, ONB-10-migrate-decisions, ONB-01-company",
+   "problem": "AUTH‑10 still asks for «6 цифр» (6 single-character inputs), which is mode C. Mode B, the default before Blaze, needs the device to wait for confirmation, and that board is missing. ONB‑10 has no «Решения перед переносом» step. ONB‑01 does not show KZ as unavailable with a caption.",
+   "evidence": "auth/AUTH-10-pairing-code «Введите 6 цифр из бэк‑офиса», 6× maxlength=\"1\"; files auth/AUTH-10-pairing-wait, auth/ONB-10-migrate-decisions absent; CSI:210‑212.",
+   "fix": "After the CMP‑20 decision, redraw AUTH‑10 for mode B (one field, auto-formatted, QR scan) and draw AUTH‑10‑pairing‑wait (fingerprint, «Ожидание подтверждения»). Add the ONB‑10 decision step and migration report, and the ONB‑01 KZ‑unavailable state."
+  },
+  {
+   "id": "CMP-30",
+   "severity": "med",
+   "target": "canvas:pos",
+   "location": "pos/POS-75 (new), POS-60 filters, POS-17, POS-72, POS-29 pattern, POS-46, POS-54-offline, POS-33-marking-offline",
+   "problem": "(1) There is no artboard for SCR‑POS‑75 (wholesale invoice, P1). POS‑60 lacks the `status`/`return_state`/`sale_type` filters and the «Новая накладная» button, and POS‑17 lacks «Выдать / заменить карту». POS‑72 (ЭСФ documents, raised to P1) and POS‑29 (advance offset; the pattern points at a cash payment where the advance is disabled) have no own board. (2) POS‑46's caption says «Возврат без чека — всегда с подтверждением менеджера» and «Нужна карта и RRN возврата». The card has the manager approving within their own limit, and BL defaults to cash only (`no_receipt_card_refund = 0`, ERR‑M09‑048). (3) POS‑54‑offline, POS‑33‑marking‑offline and POS‑46 show «Работа офлайн возможна до 04.12.2026» after 12 minutes offline on 27 Nov. SUB §6.3 gives valid_until = last fetch + 14 days, which is 11 Dec, with restriction after `grace_until`.",
+   "evidence": "pos/POS-46-return-no-receipt «Нужна карта и RRN возврата с терминала Возврат без чека — всегда с подтверждением менеджера»; CSI SCR‑POS‑46 «УФ … сами, в пределах лимита»; BL:10012 ERR‑M09‑048 `no_receipt_cash_only`; pos/POS-54-offline «Офлайн · 12 мин … Работа офлайн возможна до 04.12.2026»; SUB:1589‑1590 «`valid_until` = … последний забор + 14 дн»; CSI:213‑216 §0.7; pos-m fixer needs-other for POS‑54/33.",
+   "fix": "Draw POS‑75‑wholesale‑invoice, the POS‑60 filters and POS‑17 card issue, POS‑72 and POS‑29. Fix the POS‑46 captions: within the limit the manager approves alone, otherwise SCR‑POS‑13; refund in cash by default. Use one license-date template on all offline boards (12 minutes offline on 27.11 → «до 11.12.2026»)."
+  },
+  {
+   "id": "CMP-31",
+   "severity": "med",
+   "target": "canvas:stk",
+   "location": "stk/STK-02 (norms), STK-05-receipt-new and pur/PUR-04-receive (extra costs), STK-06 action, STK-18-reserves",
+   "problem": "Of the stk items in CSI §0.7, only the STK‑13/14 caption was done. No board has a «Нормы запаса» block. No «Доп. расходы» / «Добавить расходы к приходу» appears on receipts, although landed costs are mode Б of FIN ПР‑ФЛ‑29 and INV §2.7. STK‑18 has no «Новый резерв» action.",
+   "evidence": "grep «Нормы запаса» stk/* → 0; grep «Доп. расходы|Добавить расходы» stk/*, pur/PUR-04* → 0; grep «Новый резерв» stk/* → 0; CSI:218‑221 §0.7.",
+   "fix": "Draw an STK‑02 norms block per warehouse (min/max, reorder point). Add an extra-costs block to STK‑05 and PUR‑04 with allocation preview (by value/qty/weight) and «Добавить расходы к приходу» on posted receipts (STK‑06). Add a «Новый резерв» dialog to STK‑18 (item, qty, until, reason; `reservation_default_hours`)."
+  },
+  {
+   "id": "CMP-32",
+   "severity": "med",
+   "target": "canvas:sys",
+   "location": "sys/SYS-25-limit-dialog, sys/SYS-25-limit-non-owner, sys/SYS-45-clock-drift; manifests for sys/SYS-29-confirm-typed and srv/POS-52-pos-order-issue",
+   "problem": "(1) The sys and set fixers drew contradictory register-limit models for the same tenant. sys shows a shared pool «6 из 6», while set (following CANON §12) shows per branch «Чиланзар 2/2 · Юнусабад 2/2 · Самарканд 1/2», which is 5 registers. The adm fixer also gives Baraka Savdo registers A–E (5). (2) SYS‑45 still says «иначе синхронизация остановится». (3) The manifest fixes CSI asked for were not applied: SYS‑29‑confirm‑typed still has screenIds ['SCR-SYS-29'] (needs SCR‑SET‑49), and POS‑52‑pos‑order‑issue has ['SCR-POS-52'] (needs SCR‑POS‑29).",
+   "evidence": "sys/SYS-25-limit-dialog «общий пул организации — 6 касс … Используется 6 из 6»; set/SYS-25-limit-reached «до 2 касс на филиал: Чиланзар 2/2 · Юнусабад 2/2 · Самар…»; CANON §12 «2 кассы/филиал»; SUB:81 ПР‑СУБ‑03 pool [РЕШЕНИЕ ВЛАДЕЛЬЦА]; grep «иначе синхронизация остановится» → sys/SYS-45-clock-drift; manifests.json screenIds as quoted; CSI:226‑229.",
+   "fix": "Draw both SYS‑25 variants side by side, (а) per branch and (б) pool, using the real 5 registers, so that a branch at 2/2 hits the limit, and label them as the ПР‑СУБ‑03 owner decision. Remove the SYS‑45 sentence. Add SCR‑SET‑49 to sys/SYS‑29‑confirm‑typed and SCR‑POS‑29 to srv/POS‑52‑pos‑order‑issue in manifests.json, then regenerate the «Макет» lines."
+  },
+  {
+   "id": "CMP-33",
+   "severity": "low",
+   "target": "canvas:pos-m",
+   "location": "pos-m/POS-40 (cash in/out)",
+   "problem": "Repayment of an employee's debt into the register («Погашение долга сотрудника», with employee picker) is not drawn, although payroll flow J18 and FIN advances rely on it, and STF‑18 «Принять погашение» leads there.",
+   "evidence": "grep «Погашение долга сотрудника» pos-m/*, pos/* → 0; CSI:217 §0.7 «pos‑m/POS-40-employee-repayment».",
+   "fix": "Draw POS‑40‑employee‑repayment: cash in, kind «Погашение долга сотрудника», employee picker showing the current balance, amount ≤ debt, and the resulting `employee_ledger` + movement. Show the offline state."
+  },
+  {
+   "id": "CMP-34",
+   "severity": "low",
+   "target": "canvas:stf",
+   "location": "stf/STF-18-advances",
+   "problem": "STF‑18 has no «Принять погашение» action, so the advance repayment path in CSI §0.7 and J18 has no back-office entry point.",
+   "evidence": "grep «Принять погашение|Погашение» stf/STF-18* → 0; CSI:206 §0.7 «stf/STF-18-advances (действие) | «Принять погашение»».",
+   "fix": "Add the «Принять погашение» action and dialog to STF‑18 (cash from an open shift, or bank), with a success state and the link to POS‑40."
+  },
+  {
+   "id": "CMP-35",
+   "severity": "low",
+   "target": "canvas:cat",
+   "location": "cat/CAT-14 (kit composition)",
+   "problem": "SCR‑CAT‑14 «Комплект: состав» was raised P2→P1 (KM §9 №22) but has only a pattern link. Kit cost comes from component movements (INV §10.2), so the editor needs its own states (component out of stock, kit sold in minus).",
+   "evidence": "CSI §0.7 «№22 Комплекты | P1 | CAT‑14: P2 → **P1**»; coverage: SCR‑CAT‑14 «Макет (паттерн)»; no cat/CAT-14* file.",
+   "fix": "Draw CAT‑14: component list (variant, qty per kit), computed kit cost and availability, validation for circular or self-including kits, and empty and error states."
+  },
+  {
+   "id": "CMP-36",
+   "severity": "low",
+   "target": "canvas:flow",
+   "location": "flow/FLOW-03-return-exchange",
+   "problem": "The pos fixer flagged this as needs-other (RET‑23): the diagram still shows a receipt from 20 Nov with «осталось 7 дн.» on 27 Nov. Under the 10-day inclusive rule (BL T5, `return_days = 10` UZ) about 3 days remain.",
+   "evidence": "flow/FLOW-03-return-exchange «Чек A‑000415 найден от 20 нояб. · осталось 7 дн.»; BL:1994 T5; BL:1042 `return_days = 10`.",
+   "fix": "Change the label to the computed remainder («осталось 3 дн.», last day 30 Nov), or use a receipt dated 24 Nov with «осталось 7 дн.»."
+  }
+ ],
+ "checked": "Checked and correct:\n- **Links:** every «Макет» link in the docs resolves to an existing artboard on the right canvas (774 files, 0 broken, 0 on the wrong canvas). Canvas I is about 421 files, under the 512 limit.\n- **BL structure:** all 25 BL modules have the 14 required subsections.\n- **Gap boards:** the gap artboards (SYS‑03/08/09/13/14/15, ADM‑01) exist on disk. build_canvases.py reads canvas_publish/extra/*.json, so the new boards register on the next build.\n- **Applied correctly:** DB `orgs.status` (active/blocked/archived), `active_branches`/`active_members`, `orgs/{o}/devices/{d}/license/current`, `members.status` pending; FIN rules `trf.claim`, `claim.*`, `*.stock_untracked`; DB Б.1 `shift_shortage_assignments` sign.\n- **Consistent across docs:**\n  - fonts: Onest + IBM Plex Mono in both UI_UX and SA;\n  - transfer statuses (no `closed`);\n  - turnover tax as a monthly `tax_accrual`;\n  - `employee_ledger` shortage sign in INV, CMM and DB;\n  - FLOW‑04 GL codes;\n  - UR template for cashier discount (≤0 %);\n  - `return.in` in POS, CMM, DB and UF.\n- **CSI:** the KPI glossary matches BL RPT‑05.\n- **Not re-reported:** the [РЕШЕНИЕ ВЛАДЕЛЬЦА] markers.\n\nMost open problems are round‑1 needs-other requests that no fixer applied, because the fixers ran in parallel. This created new contradictions: INV vs FIN (untracked goods), DB vs FIN/BL (gift-card key), sys vs set (register pool), and SA vs DB (support sessions, approval model, pairing code)."
+}

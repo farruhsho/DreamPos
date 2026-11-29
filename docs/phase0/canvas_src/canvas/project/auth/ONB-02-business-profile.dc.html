@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Мастер — бизнес‑профиль</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds/dreamui/tokens.css">
+<link rel="stylesheet" href="../ds/dreamui/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+/* SH:BEGIN — Dream UI · shell additions v1 (_shell/SHELL.md §0). Tokens only. Copy this whole block into <helmet><style>. */
+/* sidebar: organization switcher, expandable groups, session row */
+.sh-org{width:100%;min-height:var(--touch-min);padding:var(--space-4) var(--space-8) var(--space-4) var(--space-6);border:1px solid var(--border-default);background:var(--surface);box-shadow:var(--shadow-xs)}
+.sh-org:hover{background:var(--surface);border-color:var(--border-strong)}
+.sh-org>span:nth-child(2){flex:1 1 auto;min-width:0}
+.sh-org .dd-switcher__org,.sh-org .dd-switcher__branch{overflow:hidden;text-overflow:ellipsis}
+.dd-nav-item[aria-expanded="true"]{color:var(--text-primary)}
+.sh-chev{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.sh-subnav{display:flex;flex-direction:column;gap:0;margin:var(--space-2) 0 var(--space-4) calc(var(--space-8) + var(--icon-md) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.sh-subnav .dd-nav-item{height:var(--control-sm);padding:0 var(--space-8) 0 var(--space-16);font-weight:400}
+.sh-subnav .dd-nav-item--active{font-weight:500}
+.sh-session{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) var(--space-4) 0 var(--space-8)}
+.dd-sidebar__footer>.dd-nav-item{height:var(--control-sm)}
+.sh-session__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.sh-session__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-session__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-touch .dd-nav-item,.sh-touch .sh-subnav .dd-nav-item{height:var(--touch-min)}
+/* topbar */
+.sh-vsep{flex:none;width:1px;height:var(--space-24);background:var(--border-default)}
+.sh-count{position:absolute;top:calc(var(--space-2) * -1);right:calc(var(--space-2) * -1);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+.dd-topbar .dd-breadcrumbs{margin:0;min-width:0;white-space:nowrap}
+.sh-crumb-current{color:var(--text-primary);font-weight:500}
+.dd-search-trigger>span:first-of-type{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-title{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* page */
+.sh-page{display:flex;flex-direction:column;gap:var(--space-24)}
+.sh-page-head{display:flex;flex-direction:column;gap:var(--space-16)}
+.sh-page-head .dd-page-header{margin:0}
+.sh-content-wide{padding:var(--space-32) var(--space-40)}
+/* POS frame */
+.sh-pos-bar{height:var(--control-pos-lg);padding:0 var(--space-12) 0 var(--space-16)}
+.sh-reg{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.sh-reg__icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--primary-subtle);color:var(--primary-text)}
+.sh-reg__title{display:block;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);white-space:nowrap}
+.sh-reg__meta{display:block;font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
+.sh-clock{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.sh-clock__time{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.sh-clock__date{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cashier{min-height:var(--touch-pos);height:var(--touch-pos);padding:0 var(--space-12) 0 var(--space-6)}
+.sh-catalog{padding:0;gap:0;overflow:hidden}
+.sh-catalog__tools{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-8)}
+.sh-catalog__scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--space-8) var(--space-16) var(--space-16)}
+.sh-hints{display:flex;align-items:center;gap:var(--space-6) var(--space-20);flex-wrap:wrap;padding:var(--space-8) var(--space-16);border-top:1px solid var(--border-default);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.sh-hints>span{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.sh-cart-meta{display:block;font-size:14px;line-height:20px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cart-customer{padding:var(--space-12) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.sh-cart-customer .dd-customer-chip{width:100%}
+.sh-cart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+/* phone */
+.sh-phone-bar{padding:0 var(--space-8) 0 var(--space-12);gap:var(--space-4)}
+.dd-bottomnav__item{position:relative}
+.sh-tabcount{position:absolute;top:var(--space-6);left:calc(50% + var(--space-4));box-shadow:0 0 0 2px var(--surface)}
+.sh-drawer-left{left:0;right:auto;width:calc(100% - var(--space-48));border-left:0;border-right:1px solid var(--border-default)}
+.sh-drawer-left>.dd-sidebar{width:100%;border-right:0;background:var(--surface-overlay)}
+/* SH:END */
+/* AU:BEGIN — группа «Вход и настройка» (auth/*). Только токены; классы au-* дополняют Dream UI, не заменяют dd-*. */
+/* pre-login frame: wordmark bar · centered content · footer with version and cloud status */
+.au-frame{display:flex;flex-direction:column;height:100%;background:var(--canvas)}
+.au-bar{display:flex;align-items:center;gap:var(--space-12);height:var(--topbar-height);padding:0 var(--space-32);flex:none}
+.au-center{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-20);padding:var(--space-24) var(--space-32)}
+.au-foot{display:flex;align-items:center;gap:var(--space-16);min-height:var(--topbar-height);padding:0 var(--space-32);flex:none;font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.au-foot a{color:var(--text-secondary);text-decoration:none}
+.au-card{width:440px;max-width:100%;display:flex;flex-direction:column;gap:var(--space-24);padding:var(--space-32) var(--space-40) var(--space-40);background:var(--surface);border:1px solid var(--border-default);border-radius:var(--radius-xl);box-shadow:var(--shadow-sm)}
+.au-card--wide{width:560px}
+.au-card--xl{width:960px}
+.au-head{display:flex;flex-direction:column;gap:var(--space-6)}
+.au-title{margin:0;font-size:24px;line-height:32px;font-weight:600;letter-spacing:-0.015em;color:var(--text-primary)}
+.au-lead{margin:0;font-size:14px;line-height:20px;color:var(--text-secondary)}
+.au-kicker{font-size:12px;line-height:16px;font-weight:600;letter-spacing:0.01em;color:var(--primary-text)}
+.au-meta{font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.au-note{font-size:13px;line-height:18px;color:var(--text-secondary);text-align:center}
+.au-disc{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-xl);height:var(--avatar-xl);border-radius:var(--radius-full);background:var(--primary-subtle);color:var(--primary-text);flex:none}
+.au-disc .dd-icon{width:var(--icon-lg);height:var(--icon-lg)}
+.au-disc--sm{width:var(--avatar-lg);height:var(--avatar-lg)}
+.au-disc--sm .dd-icon{width:var(--icon-md);height:var(--icon-md)}
+.au-disc--success{background:var(--success-subtle);color:var(--success-text)}
+.au-disc--danger{background:var(--danger-subtle);color:var(--danger-text)}
+.au-disc--warning{background:var(--warning-subtle);color:var(--warning-text)}
+.au-disc--neutral{background:var(--surface-3);color:var(--text-secondary)}
+.au-sep{display:flex;align-items:center;gap:var(--space-12);font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.au-sep::before,.au-sep::after{content:"";flex:1 1 auto;height:1px;background:var(--border-default)}
+.au-pwd{display:flex;align-items:center;justify-content:space-between;gap:var(--space-8)}
+.au-inset{display:flex;flex-direction:column;gap:var(--space-8);padding:var(--space-12) var(--space-16);border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:var(--surface-2)}
+.au-li{display:flex;align-items:flex-start;gap:var(--space-12);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.au-li>.dd-icon{flex:none;width:var(--icon-sm);height:var(--icon-sm);margin-top:var(--space-2);color:var(--text-tertiary)}
+.au-li b{font-weight:500;color:var(--text-primary)}
+/* static focus (drawn state of the field the user is typing in) */
+.au-focus{outline:1px solid var(--focus-ring);outline-offset:0;border-color:var(--focus-ring)}
+/* touch-friendly 44 px fields on auth cards (same screen serves desktop, tablet, phone) */
+.au-touch .dd-input-group,.au-touch .dd-select{height:var(--control-lg)}
+.au-touch .dd-input-group input,.au-touch .dd-select{font-size:16px;line-height:24px}
+/* split card: form + quiet facts pane */
+.au-split{display:grid;grid-template-columns:minmax(0,1fr) 352px;width:960px;max-width:100%;background:var(--surface);border:1px solid var(--border-default);border-radius:var(--radius-xl);box-shadow:var(--shadow-sm);overflow:hidden}
+.au-split__main{display:flex;flex-direction:column;gap:var(--space-24);min-width:0;padding:var(--space-32) var(--space-40) var(--space-40)}
+.au-split__side{display:flex;flex-direction:column;gap:var(--space-20);padding:var(--space-32);background:var(--surface-2);border-left:1px solid var(--border-subtle)}
+.au-num{margin-top:calc(var(--space-2) * -1);display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-sm);height:var(--avatar-sm);flex:none;border-radius:var(--radius-full);background:var(--surface);border:1px solid var(--border-default);font-size:12px;line-height:16px;font-weight:600;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+/* phone variant of the frame */
+.au-frame--phone .au-bar{padding:0 var(--space-8) 0 var(--space-16)}
+.au-frame--phone .au-center{justify-content:flex-start;align-items:stretch;padding:var(--space-16)}
+.au-frame--phone .au-foot{padding:var(--space-12) var(--space-16);min-height:0}
+.au-frame--phone .au-card{width:auto;padding:var(--space-24) var(--space-20);border-radius:var(--radius-lg);box-shadow:none;gap:var(--space-20)}
+
+/* option (radio) card — selection = primary border + 1px ring, never an outline */
+.au-opt{position:relative;display:flex;flex-direction:column;gap:var(--space-8);min-width:0;padding:var(--space-16) var(--space-20);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface);color:var(--text-primary);font-family:inherit;text-align:left;cursor:pointer;transition:border-color var(--dd-dur-fast) var(--dd-ease),box-shadow var(--dd-dur-fast) var(--dd-ease)}
+.au-opt:hover{border-color:var(--border-strong)}
+.au-opt--active,.au-opt--active:hover{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.au-opt--disabled{cursor:not-allowed;background:var(--surface-2);color:var(--text-tertiary)}
+.au-opt--disabled .au-opt__icon{background:var(--surface-3);color:var(--text-disabled)}
+.au-opt__head{display:flex;align-items:center;gap:var(--space-12)}
+.au-opt__title{flex:1 1 auto;min-width:0;font-size:15px;line-height:22px;font-weight:600;color:inherit}
+.au-opt__desc{font-size:13px;line-height:18px;color:var(--text-secondary)}
+.au-opt .dd-radio,.au-opt .dd-checkbox{padding:0;min-height:0}
+.au-opt__icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--surface-2);color:var(--text-secondary)}
+.au-opt--active .au-opt__icon{background:var(--primary-subtle);color:var(--primary-text)}
+.au-opt__list{display:flex;flex-direction:column;gap:var(--space-6);margin:0;padding:var(--space-12) 0 0;border-top:1px solid var(--border-subtle);list-style:none;font-size:13px;line-height:18px;color:var(--text-secondary)}
+.au-opt__list li{display:flex;align-items:flex-start;gap:var(--space-8)}
+.au-opt__list .dd-icon{flex:none;width:var(--icon-sm);height:var(--icon-sm);margin-top:var(--space-2);color:var(--success-text)}
+.au-opt__list .au-addon{align-items:center;color:var(--text-secondary)}
+.au-opt__list .au-addon .dd-icon{margin-top:0;color:var(--text-tertiary)}
+.au-addon .dd-badge{margin-left:auto;flex:none}
+
+/* setup wizard: steps rail · step body · sticky action bar */
+.au-wiz{display:grid;grid-template-columns:288px minmax(0,1fr);height:100%}
+.au-wiz__side{display:flex;flex-direction:column;gap:var(--space-20);min-height:0;overflow:auto;padding:var(--space-16) var(--space-12) var(--space-16);background:var(--surface-2);border-right:1px solid var(--border-default)}
+.au-wiz__main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.au-wiz__body{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--space-32) var(--space-40) var(--space-40)}
+.au-wiz__grid{display:grid;grid-template-columns:minmax(0,720px) minmax(240px,300px);gap:var(--space-32);align-items:start}
+.au-wiz__foot{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-12) var(--space-40);border-top:1px solid var(--border-default);background:var(--surface);flex:none}
+.au-wiz__foot .dd-btn{min-width:112px}
+.au-steps{display:flex;flex-direction:column;gap:var(--space-2)}
+.au-step{display:flex;align-items:center;gap:var(--space-12);min-height:var(--row-pos);padding:var(--space-6) var(--space-8);border:1px solid transparent;border-radius:var(--radius-md);color:var(--text-secondary);text-decoration:none}
+.au-step .dd-step__marker{flex:none}
+.au-step__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.au-step__name{font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.au-step__sub{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.au-step.dd-step--done{color:var(--text-primary)}
+.au-step--current{background:var(--surface);border-color:var(--border-default);box-shadow:var(--shadow-xs);color:var(--text-primary)}
+.au-step--current .au-step__name{font-weight:600}
+.au-stephead{display:flex;flex-direction:column;gap:var(--space-6);margin-bottom:var(--space-24)}
+.au-aside{display:flex;flex-direction:column;gap:var(--space-16);padding:var(--space-20);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface)}
+.au-aside__title{margin:0;font-size:13px;line-height:18px;font-weight:600;color:var(--text-primary)}
+
+/* code cells: pairing code, 2FA */
+.au-code{display:flex;align-items:center;gap:var(--space-8)}
+.au-code__cell{flex:1 1 0;min-width:0;max-width:var(--control-pos);height:var(--control-pos-lg);padding:0;border:1px solid var(--border-strong);border-radius:var(--radius-lg);background:var(--surface);color:var(--text-primary);font-family:var(--font-sans);font-size:28px;line-height:32px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
+.au-code__cell--focus{border-color:var(--focus-ring);box-shadow:0 0 0 1px var(--focus-ring)}
+.au-code__cell--error{border-color:var(--danger-text)}
+.au-code__cell:disabled{background:var(--surface-2);border-color:var(--border-default);cursor:not-allowed}
+.au-code__gap{width:var(--space-12);height:2px;border-radius:var(--radius-full);background:var(--border-strong);flex:none}
+
+/* PIN entry: only the digits typed so far are drawn — PIN is 4–8 digits and its length is never hinted (INV-11) */
+.au-pin{display:flex;align-items:center;justify-content:center;gap:var(--space-12);width:100%;height:var(--control-pos-lg);padding:0 var(--space-16);border:1px solid var(--focus-ring);border-radius:var(--radius-lg);background:var(--surface);box-shadow:0 0 0 1px var(--focus-ring)}
+.au-pin__dot{width:var(--space-12);height:var(--space-12);flex:none;border-radius:var(--radius-full);background:var(--text-primary)}
+.au-pin__caret{width:2px;height:var(--space-24);flex:none;border-radius:var(--radius-full);background:var(--primary)}
+.au-pin__ph{font-size:16px;line-height:24px;color:var(--text-tertiary)}
+.au-pin--error{border-color:var(--danger-text);box-shadow:0 0 0 1px var(--danger-text)}
+.au-pin--error .au-pin__dot{background:var(--danger-text)}
+.au-pin--idle{border-color:var(--border-strong);box-shadow:none}
+.au-pin--sm{width:auto;height:auto;padding:0;border:0;background:transparent;box-shadow:none;gap:var(--space-8)}
+.au-pin--sm .au-pin__dot{width:var(--space-8);height:var(--space-8)}
+.au-pin--sm.au-pin--error{box-shadow:none}
+.au-pinrow{display:flex;align-items:center;gap:var(--space-12);min-height:var(--control-pos);padding:0 var(--space-16);border:1px solid var(--border-strong);border-radius:var(--radius-lg);background:var(--surface)}
+.au-pinrow__label{flex:1 1 auto;min-width:0;font-size:14px;line-height:20px;font-weight:500;color:var(--text-secondary)}
+.au-pinrow--done{background:var(--surface-2);border-color:var(--border-default)}
+.au-pinrow--focus{border-color:var(--focus-ring);box-shadow:0 0 0 1px var(--focus-ring)}
+.au-pinrow--focus .au-pinrow__label{color:var(--text-primary)}
+.au-pinrow--error{border-color:var(--danger-text);box-shadow:0 0 0 1px var(--danger-text)}
+.au-pinrow--error .au-pinrow__label{color:var(--text-primary)}
+
+/* register lock / PIN sign-in */
+.au-lock{display:grid;grid-template-columns:minmax(0,1fr) var(--cart-width);flex:1 1 auto;min-height:0}
+.au-lock__staff{display:flex;flex-direction:column;gap:var(--space-24);min-height:0;overflow:auto;padding:var(--space-32) var(--space-40)}
+.au-lock__pin{display:flex;flex-direction:column;gap:var(--space-16);min-height:0;padding:var(--space-24);background:var(--surface);border-left:1px solid var(--border-default)}
+.au-people{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--space-12)}
+.au-people--phone{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-8)}
+.au-person{display:flex;align-items:center;gap:var(--space-16);min-height:calc(var(--control-pos-xl) + var(--space-16));padding:var(--space-12) var(--space-16);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface);color:var(--text-primary);font-family:inherit;text-align:left;cursor:pointer;box-shadow:var(--shadow-xs)}
+.au-person:hover{border-color:var(--border-strong)}
+.au-person--active,.au-person--active:hover{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary);background:var(--primary-subtle)}
+.au-person--stack{flex-direction:column;justify-content:center;gap:var(--space-8);min-height:0;padding:var(--space-12) var(--space-8);text-align:center}
+.au-person--stack .au-person__text{align-items:center;flex:none;max-width:100%}
+.au-person--locked{background:var(--surface-2);box-shadow:none;cursor:not-allowed}
+.au-person__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.au-person__name{font-size:16px;line-height:24px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.au-person__role{font-size:14px;line-height:20px;font-weight:500;color:var(--text-tertiary)}
+.au-person--active .au-person__role{color:var(--text-secondary)}
+
+/* «create new» card: same footprint as a record card, dashed edge, centred */
+.au-newcard{align-items:center;justify-content:center;gap:var(--space-8);padding:var(--space-20);border-style:dashed;border-color:var(--border-strong);background:transparent;box-shadow:none;text-align:center;text-decoration:none;color:inherit}
+/* lists of rows inside a card (registers, sync partitions, checklist) */
+.au-rows{display:flex;flex-direction:column}
+.au-row{display:flex;align-items:center;gap:var(--space-16);min-height:var(--row-pos);padding:var(--space-12) var(--space-20);border-top:1px solid var(--border-subtle)}
+.au-row:first-child{border-top:0}
+.au-row__main{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.au-row__title{font-size:14px;line-height:20px;font-weight:500;color:var(--text-primary)}
+.au-row__meta{font-size:13px;line-height:18px;color:var(--text-tertiary)}
+.au-slot{display:inline-flex;align-items:center;justify-content:center;width:var(--icon-md);flex:none;color:var(--text-tertiary)}
+.au-row--active{background:var(--primary-subtle)}
+.au-row--muted .au-row__title{color:var(--text-secondary)}
+.au-grouphead{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-8) var(--space-20);background:var(--surface-2);border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);font-size:12px;line-height:16px;font-weight:600;color:var(--text-secondary)}
+.au-grouphead .dd-icon{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+
+/* tree preview (organization → branch → warehouse / register) */
+.au-tree{display:flex;flex-direction:column;gap:var(--space-2);margin:0;padding:0;list-style:none}
+.au-tree li{display:flex;align-items:center;gap:var(--space-8);min-height:var(--control-sm);font-size:13px;line-height:18px;color:var(--text-primary)}
+.au-tree li .dd-icon{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary);flex:none}
+.au-tree__l2{padding-left:var(--space-20)}
+.au-tree__l3{padding-left:var(--space-40)}
+.au-tree__l4{padding-left:calc(var(--space-40) + var(--space-20))}
+
+/* camera viewfinder (QR on Android): always dark — put data-theme="dark" on it; a functional preview, not decoration */
+.au-viewfinder{position:relative;display:grid;place-items:center;aspect-ratio:1/1;border-radius:var(--radius-xl);background:var(--canvas);border:1px solid var(--border-default);overflow:hidden}
+.au-viewfinder__frame{width:60%;aspect-ratio:1/1;border:2px solid var(--text-primary);border-radius:var(--radius-lg)}
+.au-viewfinder__hint{position:absolute;left:var(--space-16);right:var(--space-16);bottom:var(--space-16);text-align:center;font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary)}
+/* 2FA setup: QR always dark-on-light (put data-theme="light" on the plate so scanners read it in dark theme too) · backup codes */
+.au-qrplate{flex:none;display:grid;place-items:center;padding:var(--space-8);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface);color:var(--text-primary)}
+.au-qr{display:block;width:152px;height:152px;fill:currentColor}
+.au-codes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-6) var(--space-24);margin:0;padding:var(--space-12) var(--space-16);border:1px dashed var(--border-strong);border-radius:var(--radius-md);background:var(--surface-2);list-style:none;font-family:var(--font-mono);font-size:15px;line-height:22px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums}
+/* AU:END */
+</style>
+</helmet>
+<div class="dd-screen" data-theme="{{theme}}">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-cloud-check" viewBox="0 0 24 24"><path d="m17 15-5.5 5.5L9 18"/><path d="M5 17.743A7 7 0 1 1 15.71 10h1.79a4.5 4.5 0 0 1 1.5 8.742"/></symbol>
+<symbol id="i-columns" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/></symbol>
+<symbol id="i-hammer" viewBox="0 0 24 24"><path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/></symbol>
+<symbol id="i-help-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-log-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+<symbol id="i-package" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+<symbol id="i-shirt" viewBox="0 0 24 24"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></symbol>
+<symbol id="i-shopping-basket" viewBox="0 0 24 24"><path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/></symbol>
+<symbol id="i-smartphone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></symbol>
+</svg>
+<div class="au-wiz">
+  <nav class="au-wiz__side" aria-label="Шаги настройки">
+    <div class="dd-sidebar__brand" style="padding: 0 var(--space-8); margin: 0;">
+      <span class="dd-stack"><span class="dd-wordmark">DreamPOS</span><span class="dd-wordmark__by">Настройка организации</span></span>
+    </div>
+    <div class="dd-stack dd-gap-8" style="padding: 0 var(--space-8);">
+      <div class="dd-row dd-between body-sm"><span class="body-strong">Шаг 2 из 8</span><span class="dd-num dd-text-tertiary">12 %</span></div>
+      <div class="dd-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="12" aria-label="Пройдено шагов настройки"><div class="dd-progress__bar" style="width: 12%;"></div></div>
+    </div>
+    <div class="au-steps">
+      <a class="au-step dd-step dd-step--done" href="#"><span class="dd-step__marker"><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg></span><span class="au-step__text"><span class="au-step__name">Предприятие</span><span class="au-step__sub">Nur Electronics · Узбекистан</span></span></a>
+      <a class="au-step dd-step dd-step--current au-step--current" href="#" aria-current="step"><span class="dd-step__marker">2</span><span class="au-step__text"><span class="au-step__name">Бизнес‑профиль</span><span class="au-step__sub">Что продаёте</span></span></a>
+      <a class="au-step dd-step" href="#"><span class="dd-step__marker">3</span><span class="au-step__text"><span class="au-step__name">Юрлицо и налоги</span><span class="au-step__sub">ИНН, режим налога, НДС</span></span></a>
+      <a class="au-step dd-step" href="#"><span class="dd-step__marker">4</span><span class="au-step__text"><span class="au-step__name">Валюта и цены</span><span class="au-step__sub">Базовая и доп. валюты</span></span></a>
+      <a class="au-step dd-step" href="#"><span class="dd-step__marker">5</span><span class="au-step__text"><span class="au-step__name">Филиал, склад и касса</span><span class="au-step__sub">Первая точка продаж</span></span></a>
+      <a class="au-step dd-step" href="#"><span class="dd-step__marker">6</span><span class="au-step__text"><span class="au-step__name">Владелец и PIN</span><span class="au-step__sub">PIN и лимиты сотрудников</span></span></a>
+      <a class="au-step dd-step" href="#"><span class="dd-step__marker">7</span><span class="au-step__text"><span class="au-step__name">Стартовые данные</span><span class="au-step__sub">Пусто, демо или импорт</span></span></a>
+      <a class="au-step dd-step" href="#"><span class="dd-step__marker">8</span><span class="au-step__text"><span class="au-step__name">Пробный период</span><span class="au-step__sub">14 дней функций «Бизнес»</span></span></a>
+    </div>
+    <div class="dd-sidebar__footer" style="margin-top: auto;">
+      <div class="sh-session" style="padding-top: var(--space-4);">
+        <span class="dd-avatar">УС</span>
+        <span class="sh-session__text"><span class="sh-session__name">Улугбек Саидов</span><span class="sh-session__meta">u.saidov@nurelectronics.uz</span></span>
+        <button class="dd-icon-btn dd-icon-btn--sm" type="button" aria-label="Выйти из аккаунта"><svg class="dd-icon"><use href="#i-log-out"/></svg></button>
+      </div>
+    </div>
+  </nav>
+  <div class="au-wiz__main">
+    <header class="dd-topbar">
+      <nav class="dd-breadcrumbs" aria-label="Вы здесь"><span>Новая организация</span><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="sh-crumb-current" aria-current="page">Бизнес‑профиль</span></nav>
+      <span class="dd-topbar__spacer"></span>
+      <span class="dd-sync dd-sync--synced" role="status"><svg class="dd-icon" aria-hidden="true"><use href="#i-cloud-check"/></svg>Черновик сохранён · 14:32</span>
+      <span class="sh-vsep" aria-hidden="true"></span>
+      <a class="dd-btn dd-btn--ghost" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-help-circle"/></svg>Помощь</a>
+      <button class="dd-btn dd-btn--secondary" type="button">Сохранить и выйти</button>
+    </header>
+    <main class="au-wiz__body">
+      <div class="dd-row dd-between" style="align-items: flex-end; gap: var(--space-24); margin-bottom: var(--space-24);">
+        <div class="au-stephead" style="margin: 0;">
+          <span class="au-kicker">Шаг 2 из 8</span>
+          <h1 class="au-title">Что вы продаёте?</h1>
+          <p class="au-lead">Профиль заранее включит нужные модули, характеристики и шаблоны. Цена тарифа от профиля не зависит.</p>
+        </div>
+        <button class="dd-btn dd-btn--secondary" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-columns"/></svg>Сравнить профили</button>
+      </div>
+
+      <div class="dd-grid dd-grid--3" role="radiogroup" aria-label="Бизнес‑профиль" style="max-width: 1072px;">
+        <label class="au-opt au-opt--active" style="padding: var(--space-20);">
+          <span class="au-opt__head"><span class="au-opt__icon"><svg class="dd-icon" aria-hidden="true"><use href="#i-smartphone"/></svg></span><span class="au-opt__title">Электроника и аксессуары</span><span class="dd-radio"><input type="radio" name="profile" checked><span class="dd-radio__dot"></span></span></span>
+          <span class="au-opt__desc">Смартфоны, гаджеты, бытовая техника, аксессуары</span>
+          <ul class="au-opt__list">
+            <li><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>IMEI и серийные номера в чеке</li>
+            <li><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>Гарантия и ремонт</li>
+            <li class="au-addon"><svg class="dd-icon" aria-hidden="true"><use href="#i-lock"/></svg><span>Маркировка техники</span><span class="dd-badge">доп. опция</span></li>
+            <li class="au-addon"><svg class="dd-icon" aria-hidden="true"><use href="#i-lock"/></svg><span>Рассрочка</span><span class="dd-badge">доп. опция</span></li>
+          </ul>
+        </label>
+        <label class="au-opt" style="padding: var(--space-20);">
+          <span class="au-opt__head"><span class="au-opt__icon"><svg class="dd-icon" aria-hidden="true"><use href="#i-shirt"/></svg></span><span class="au-opt__title">Одежда и обувь</span><span class="dd-radio"><input type="radio" name="profile"><span class="dd-radio__dot"></span></span></span>
+          <span class="au-opt__desc">Магазины одежды, обуви, сумок</span>
+          <ul class="au-opt__list">
+            <li><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>Размерные сетки и цвета</li>
+            <li><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>Варианты товара в одной карточке</li>
+            <li><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>Обмен на другой размер</li>
+          </ul>
+        </label>
+        <label class="au-opt" style="padding: var(--space-20);">
+          <span class="au-opt__head"><span class="au-opt__icon"><svg class="dd-icon" aria-hidden="true"><use href="#i-shopping-basket"/></svg></span><span class="au-opt__title">Продукты</span><span class="dd-radio"><input type="radio" name="profile"><span class="dd-radio__dot"></span></span></span>
+          <span class="au-opt__desc">Магазины у дома, мини‑маркеты</span>
+          <ul class="au-opt__list">
+            <li><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>Весовой товар и весы</li>
+            <li><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>Сроки годности и партии</li>
+            <li class="au-addon"><svg class="dd-icon" aria-hidden="true"><use href="#i-lock"/></svg><span>Маркировка воды и напитков</span><span class="dd-badge">доп. опция</span></li>
+          </ul>
+        </label>
+        <label class="au-opt" style="padding: var(--space-20);">
+          <span class="au-opt__head"><span class="au-opt__icon"><svg class="dd-icon" aria-hidden="true"><use href="#i-hammer"/></svg></span><span class="au-opt__title">Стройматериалы</span><span class="dd-radio"><input type="radio" name="profile"><span class="dd-radio__dot"></span></span></span>
+          <span class="au-opt__desc">Стройматериалы, хозтовары, сантехника</span>
+          <ul class="au-opt__list">
+            <li><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>Единицы и фасовки: м, м², кг, мешок</li>
+            <li><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>Продажа юрлицам: счёт и накладная</li>
+            <li><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>Заказы клиентов и резерв</li>
+            <li class="au-addon"><svg class="dd-icon" aria-hidden="true"><use href="#i-lock"/></svg><span>ЭСФ для юрлиц</span><span class="dd-badge">доп. опция</span></li>
+          </ul>
+        </label>
+        <label class="au-opt" style="padding: var(--space-20);">
+          <span class="au-opt__head"><span class="au-opt__icon"><svg class="dd-icon" aria-hidden="true"><use href="#i-package"/></svg></span><span class="au-opt__title">Универсальный</span><span class="dd-radio"><input type="radio" name="profile"><span class="dd-radio__dot"></span></span></span>
+          <span class="au-opt__desc">Смешанный ассортимент или другое</span>
+          <ul class="au-opt__list">
+            <li><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>Базовые модули без шаблонов</li>
+            <li><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>Нужное включите в настройках</li>
+          </ul>
+        </label>
+        <div class="au-aside" style="background: var(--surface-2); justify-content: center;">
+          <h2 class="au-aside__title">Не нашли свой вид торговли?</h2>
+          <p class="body-sm dd-text-secondary" style="margin: 0;">Выберите «Универсальный» — модули и характеристики можно включить позже: Настройки › Модули.</p>
+        </div>
+      </div>
+      <p class="au-li" style="margin: var(--space-20) 0 0; max-width: 1072px;"><svg class="dd-icon" aria-hidden="true"><use href="#i-lock"/></svg><span><b>Доп. опция</b> — платный модуль: в пробный период не входит, подключается отдельно в «Подписке». Остальное из списка включено в пробный период «Бизнес».</span></p>
+    </main>
+
+    <footer class="au-wiz__foot">
+      <button class="dd-btn dd-btn--secondary" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>Назад</button>
+      <span class="dd-grow"></span>
+      <span class="body-sm dd-text-secondary">Выбрано: <b class="body-strong" style="color: var(--text-primary);">Электроника и аксессуары</b></span>
+      <button class="dd-btn dd-btn--primary" type="button">Далее<svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+    </footer>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Касса — прототип быстрой продажи</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds/dreamui/tokens.css">
+<link rel="stylesheet" href="../ds/dreamui/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+/* SH:BEGIN — Dream UI · shell additions v1 (_shell/SHELL.md §0). Tokens only. Copy this whole block into <helmet><style>. */
+/* sidebar: organization switcher, expandable groups, session row */
+.sh-org{width:100%;min-height:var(--touch-min);padding:var(--space-4) var(--space-8) var(--space-4) var(--space-6);border:1px solid var(--border-default);background:var(--surface);box-shadow:var(--shadow-xs)}
+.sh-org:hover{background:var(--surface);border-color:var(--border-strong)}
+.sh-org>span:nth-child(2){flex:1 1 auto;min-width:0}
+.sh-org .dd-switcher__org,.sh-org .dd-switcher__branch{overflow:hidden;text-overflow:ellipsis}
+.dd-nav-item[aria-expanded="true"]{color:var(--text-primary)}
+.sh-chev{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.sh-subnav{display:flex;flex-direction:column;gap:0;margin:var(--space-2) 0 var(--space-4) calc(var(--space-8) + var(--icon-md) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.sh-subnav .dd-nav-item{height:var(--control-sm);padding:0 var(--space-8) 0 var(--space-16);font-weight:400}
+.sh-subnav .dd-nav-item--active{font-weight:500}
+.sh-session{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) var(--space-4) 0 var(--space-8)}
+.dd-sidebar__footer>.dd-nav-item{height:var(--control-sm)}
+.sh-session__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.sh-session__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-session__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-touch .dd-nav-item,.sh-touch .sh-subnav .dd-nav-item{height:var(--touch-min)}
+/* topbar */
+.sh-vsep{flex:none;width:1px;height:var(--space-24);background:var(--border-default)}
+.sh-count{position:absolute;top:calc(var(--space-2) * -1);right:calc(var(--space-2) * -1);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+.dd-topbar .dd-breadcrumbs{margin:0;min-width:0;white-space:nowrap}
+.sh-crumb-current{color:var(--text-primary);font-weight:500}
+.dd-search-trigger>span:first-of-type{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-title{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* page */
+.sh-page{display:flex;flex-direction:column;gap:var(--space-24)}
+.sh-page-head{display:flex;flex-direction:column;gap:var(--space-16)}
+.sh-page-head .dd-page-header{margin:0}
+.sh-content-wide{padding:var(--space-32) var(--space-40)}
+/* POS frame */
+.sh-pos-bar{height:var(--control-pos-lg);padding:0 var(--space-12) 0 var(--space-16)}
+.sh-reg{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.sh-reg__icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--primary-subtle);color:var(--primary-text)}
+.sh-reg__title{display:block;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);white-space:nowrap}
+.sh-reg__meta{display:block;font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
+.sh-clock{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.sh-clock__time{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.sh-clock__date{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cashier{min-height:var(--touch-pos);height:var(--touch-pos);padding:0 var(--space-12) 0 var(--space-6)}
+.sh-catalog{padding:0;gap:0;overflow:hidden}
+.sh-catalog__tools{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-8)}
+.sh-catalog__scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--space-8) var(--space-16) var(--space-16)}
+.sh-hints{display:flex;align-items:center;gap:var(--space-6) var(--space-20);flex-wrap:wrap;padding:var(--space-8) var(--space-16);border-top:1px solid var(--border-default);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.sh-hints>span{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.sh-cart-meta{display:block;font-size:14px;line-height:20px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cart-customer{padding:var(--space-12) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.sh-cart-customer .dd-customer-chip{width:100%}
+.sh-cart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+/* phone */
+.sh-phone-bar{padding:0 var(--space-8) 0 var(--space-12);gap:var(--space-4)}
+.dd-bottomnav__item{position:relative}
+.sh-tabcount{position:absolute;top:var(--space-6);left:calc(50% + var(--space-4));box-shadow:0 0 0 2px var(--surface)}
+.sh-drawer-left{left:0;right:auto;width:calc(100% - var(--space-48));border-left:0;border-right:1px solid var(--border-default)}
+.sh-drawer-left>.dd-sidebar{width:100%;border-right:0;background:var(--surface-overlay)}
+/* SH:END */
+/* PS:BEGIN — «Касса — ПК»: раскладка и состояния (только токены). Типографика — классы Dream UI. */
+.ps-ellipsis{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps-nowrap{white-space:nowrap}
+.ps-hint{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.ps-foot-hints{display:flex;align-items:center;gap:var(--space-16);flex-wrap:wrap;margin-right:auto}
+.ps-kv{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-12)}
+.ps-kv>:last-child{white-space:nowrap;text-align:right}
+.ps-kv--total{padding-top:var(--space-8);border-top:1px solid var(--border-default)}
+.ps-cols{display:grid;gap:var(--space-24);align-items:start}
+.ps-divide>*+*{border-top:1px solid var(--border-subtle)}
+.ps-chips{display:flex;flex-wrap:wrap;gap:var(--space-8)}
+.ps-bare{display:flex;align-items:center;gap:var(--space-12);flex:1 1 auto;min-width:0;padding:0;border:0;background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer;border-radius:var(--radius-full)}
+.dd-customer-chip>.ps-bare{align-self:stretch}
+/* dialogs on the register: header rule, roomier body */
+.ps-dlg{max-height:100%}
+.ps-dlg .dd-dialog__header{align-items:center;padding:var(--space-16) var(--space-16) var(--space-16) var(--space-24);border-bottom:1px solid var(--border-subtle)}
+.ps-dlg .dd-dialog__title{padding-top:0}
+.ps-dlg .dd-dialog__body{padding:var(--space-20) var(--space-24);color:var(--text-primary)}
+.ps-dlg .dd-dialog__footer{padding:var(--space-16) var(--space-24)}
+.ps-dlg .ps-dlg-body{display:flex;flex-direction:column;min-height:0;flex:1 1 auto;padding:0}
+.ps-dlg .dd-dialog__body p{margin:0}
+/* dd-list inside dd-card: buttons as items, selected / disabled states, radio rows */
+.ps-listcard{overflow:hidden}
+button.dd-list-item{width:100%;border-width:0 0 1px;border-style:solid;border-color:var(--border-subtle);background:var(--surface);color:inherit;font-family:inherit;text-align:left;cursor:pointer}
+.dd-list-item:last-child{border-bottom-width:0}
+.dd-list-item[aria-selected="true"],.dd-list-item:has(input:checked){background:var(--primary-subtle);box-shadow:inset 3px 0 0 var(--primary)}
+.dd-list-item[aria-disabled="true"],.dd-list-item[aria-disabled="true"]:hover{background:var(--surface-2);cursor:not-allowed}
+.dd-list-item--alert,.dd-list-item--alert:hover{background:var(--danger-subtle)}
+.dd-list-item>.dd-radio{flex:1 1 auto;min-width:0;align-items:center;gap:var(--space-12);padding:0;align-self:stretch}
+.ps-li-main{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+button.dd-list-item:focus-visible,.ps-tender:focus-visible,.ps-cell:focus-visible,.ps-mitem:focus-visible,.ps-bare:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+/* status words (colour only) */
+.ps-ok{color:var(--success-text)}
+.ps-warn{color:var(--warning-text)}
+.ps-bad{color:var(--danger-text)}
+/* quick tenders (Dream UI has no pressable amount key with a caption) */
+.ps-tenders{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--space-8)}
+.ps-tender{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--control-pos-lg);padding:var(--space-6) var(--space-8);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface);color:var(--text-primary);font-family:inherit;white-space:nowrap;cursor:pointer;box-shadow:var(--shadow-xs)}
+.ps-tender:hover{border-color:var(--border-strong);background:var(--surface-2)}
+.ps-tender>span:last-child{color:var(--text-tertiary)}
+.ps-tender[aria-pressed="true"]{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary);background:var(--primary-subtle);color:var(--primary-text)}
+.ps-tender[aria-pressed="true"]>span:last-child{color:var(--primary-text)}
+/* big figures and money panels */
+.ps-fig{display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
+.ps-fig .pos-total{white-space:nowrap}
+.ps-change{padding:var(--space-16) var(--space-20);border:1px solid var(--success-border);border-radius:var(--radius-lg);background:var(--success-subtle)}
+.ps-change .pos-total{color:var(--money-positive)}
+.ps-short{padding:var(--space-16) var(--space-20);border:1px solid var(--warning-border);border-radius:var(--radius-lg);background:var(--warning-subtle)}
+/* payment dialog: methods column */
+.ps-pay{display:grid;grid-template-columns:288px minmax(0,1fr);min-height:0;flex:1 1 auto}
+.ps-pay__methods{display:flex;flex-direction:column;gap:var(--space-6);padding:var(--space-16);border-right:1px solid var(--border-subtle);background:var(--surface-2);overflow:auto}
+.ps-pay__main{display:flex;flex-direction:column;gap:var(--space-20);padding:var(--space-20) var(--space-24);min-width:0;overflow:auto}
+.ps-pay__methods .dd-paymethod{min-height:var(--touch-pos);padding:var(--space-6) var(--space-12) var(--space-6) var(--space-8);gap:var(--space-12)}
+.ps-pay__methods .dd-paymethod__icon{width:var(--avatar-lg);height:var(--avatar-lg)}
+.ps-pay__methods .dd-paymethod--done .dd-paymethod__icon{background:var(--success-subtle);color:var(--success-text)}
+.ps-pay__methods .dd-paymethod--done{border-color:var(--success-border)}
+.ps-pay__methods .dd-paymethod .dd-kbd{margin-left:auto}
+/* cart helpers */
+.ps-line-flag{display:inline-flex;align-items:center;gap:var(--space-4)}
+.dd-cart-line--blocked,.dd-cart-line--blocked:hover{background:var(--warning-subtle)}
+.dd-cart-line--error,.dd-cart-line--error:hover{background:var(--danger-subtle)}
+.ps-empty-cart{flex:1 1 auto;display:flex;align-items:center;justify-content:center;padding:var(--space-24)}
+.ps-busy{display:flex;align-items:center;gap:var(--space-8)}
+/* variant matrix (size × colour) */
+.ps-matrix{display:grid;gap:var(--space-8);align-items:stretch}
+.ps-matrix__head{display:flex;align-items:center;justify-content:center;gap:var(--space-8);white-space:nowrap}
+.ps-matrix__row{display:flex;flex-direction:column;justify-content:center}
+.ps-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:var(--control-pos-lg);padding:var(--space-4);border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface);color:var(--text-primary);font-family:inherit;cursor:pointer}
+.ps-cell>span:last-child{color:var(--text-tertiary)}
+.ps-cell:hover{border-color:var(--border-strong);background:var(--surface-2)}
+.ps-cell--low>span:last-child{color:var(--warning-text)}
+.ps-cell--out{background:var(--surface-2);border-style:dashed;color:var(--text-disabled);cursor:not-allowed}
+.ps-cell[aria-pressed="true"]{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary);background:var(--primary-subtle);color:var(--primary-text)}
+.ps-cell[aria-pressed="true"]>span:last-child{color:var(--primary-text)}
+/* PIN dots */
+.ps-pin{display:flex;align-items:center;justify-content:center;gap:var(--space-16);height:var(--control-pos-lg);border:1px solid var(--focus-ring);box-shadow:0 0 0 1px var(--focus-ring);border-radius:var(--radius-lg);background:var(--surface)}
+.ps-pin i{width:var(--space-16);height:var(--space-16);border-radius:var(--radius-full);border:1.5px solid var(--border-strong);background:transparent}
+.ps-pin i.on{border-color:var(--text-primary);background:var(--text-primary)}
+/* focused field (the one that receives the scanner / keyboard) */
+.ps-focus{border-color:var(--focus-ring);box-shadow:0 0 0 1px var(--focus-ring)}
+/* QR mock + printable form */
+.ps-qr{display:block;width:100%;height:auto;color:var(--text-primary)}
+.ps-qrbox{padding:var(--space-16);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface)}
+[data-theme="dark"] .ps-qrbox{background:var(--text-primary)}
+[data-theme="dark"] .ps-qrbox .ps-qr{color:var(--canvas)}
+/* POS menu tiles */
+.ps-menu{display:grid;gap:var(--space-16)}
+.ps-mgroup{display:flex;flex-direction:column;gap:var(--space-6);min-width:0}
+.ps-mitem{display:flex;align-items:center;gap:var(--space-12);min-height:var(--touch-pos);padding:var(--space-6) var(--space-12);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface);color:var(--text-primary);font-family:inherit;text-align:left;cursor:pointer}
+.ps-mitem:hover{border-color:var(--border-strong);background:var(--surface-2)}
+.ps-mitem .dd-icon{color:var(--text-secondary)}
+.ps-mitem--focus{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary);background:var(--primary-subtle)}
+/* folders in the category drill-down */
+.ps-folder{display:flex;align-items:center;gap:var(--space-12);min-height:var(--control-pos-lg);padding:var(--space-8) var(--space-16);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface-2);color:var(--text-primary);font-family:inherit;text-align:left;cursor:pointer}
+.ps-folder:hover{border-color:var(--border-strong);background:var(--surface-3)}
+.ps-folder .dd-icon{color:var(--text-secondary)}
+/* exchange / return workspace */
+.ps-work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-16);padding:var(--space-16);min-height:0;overflow:auto}
+.ps-colhead{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-16) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.ps-steps{padding:var(--space-12) var(--space-24);border-bottom:1px solid var(--border-subtle);background:var(--surface-2)}
+.ps-bullets{display:flex;flex-direction:column;gap:var(--space-8);margin:0;padding:0;list-style:none}
+.ps-bullets li{display:flex;gap:var(--space-8);align-items:flex-start}
+.ps-bullets li .dd-icon{margin-top:var(--space-2);color:var(--text-secondary)}
+.dd-dialog__icon.ps-icon-success{background:var(--success-subtle);color:var(--success-text)}
+/* back office: fixed top bar, drawer that pushes the list instead of covering it */
+.dd-main>.dd-topbar{flex:none}
+.dd-main>.dd-content,.dd-main>.ps-split{flex:1 1 0;min-height:0}
+.ps-split{display:flex;min-width:0}
+.ps-split>.dd-content{flex:1 1 auto;min-width:0}
+.ps-split>.dd-drawer{position:relative;top:auto;right:auto;bottom:auto;flex:none;box-shadow:none;z-index:auto}
+.ps-kpis{display:grid;gap:var(--space-12)}
+.ps-kpis .dd-stat{padding:var(--space-12) var(--space-16)}
+.ps-skel-row td{height:var(--row-comfortable)}
+.ps-menu-pos .dd-menu__item{min-height:var(--touch-pos);padding:0 var(--space-12)}
+/* prototype only: template wrappers must not break grid/flex layouts */
+sc-for,sc-if{display:contents}
+/* PS:END */
+</style>
+</helmet>
+<div class="dd-screen" data-theme="{{theme}}">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-banknote" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol>
+<symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+<symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-cloud-check" viewBox="0 0 24 24"><path d="m17 15-5.5 5.5L9 18"/><path d="M5 17.743A7 7 0 1 1 15.71 10h1.79a4.5 4.5 0 0 1 1.5 8.742"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 12h16"/><path d="M4 6h16"/><path d="M4 18h16"/></symbol>
+<symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="i-more-horizontal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+<symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect width="12" height="8" x="6" y="14" rx="1"/></symbol>
+<symbol id="i-receipt-text" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M17 7v10"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M11.53 2.3a.53.53 0 0 1 .95 0l2.31 4.68a2.12 2.12 0 0 0 1.6 1.16l5.16.76a.53.53 0 0 1 .3.9l-3.74 3.64a2.12 2.12 0 0 0-.61 1.88l.88 5.14a.53.53 0 0 1-.77.56l-4.62-2.43a2.12 2.12 0 0 0-1.97 0L6.4 21.01a.53.53 0 0 1-.77-.56l.88-5.14a2.12 2.12 0 0 0-.61-1.88L2.16 9.8a.53.53 0 0 1 .3-.91l5.16-.75a2.12 2.12 0 0 0 1.6-1.16z"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></symbol>
+<symbol id="i-user-check" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></symbol>
+<symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+</svg>
+<div class="dd-pos-app">
+  <header class="dd-topbar sh-pos-bar">
+    <div class="sh-reg">
+      <span class="sh-reg__icon" aria-hidden="true"><svg class="dd-icon" aria-hidden="true"><use href="#i-cart"/></svg></span>
+      <span><span class="sh-reg__title">Касса A · Филиал Чиланзар</span><span class="sh-reg__meta">Baraka Savdo</span></span>
+    </div>
+    <span class="sh-vsep" aria-hidden="true"></span>
+    <span class="dd-pill dd-pill--success"><span class="dd-pill__dot"></span>Смена A‑3 открыта · с 09:00</span>
+    <span class="dd-pill dd-pill--neutral" title="Статус фискальных чеков кассы (макет интеграции)"><svg class="dd-icon" aria-hidden="true"><use href="#i-receipt-text"/></svg>Фискализация: ОК</span>
+    <span class="dd-topbar__spacer"></span>
+    <span class="dd-sync dd-sync--synced" role="status"><svg class="dd-icon" aria-hidden="true"><use href="#i-cloud-check"/></svg>Синхронизировано</span>
+    <span class="sh-vsep" aria-hidden="true"></span>
+    <span class="sh-clock" aria-label="Время 14:32, пятница, 27 ноября"><span class="sh-clock__time">14:32</span><span class="sh-clock__date">пт, 27 нояб.</span></span>
+    <button class="dd-switcher sh-cashier" type="button" aria-haspopup="menu" aria-label="Кассир Дилноза Юсупова. Сменить кассира или заблокировать, Ctrl+L">
+      <span class="dd-avatar dd-avatar--lg">ДЮ</span>
+      <span><span class="dd-switcher__org">Дилноза Юсупова</span><span class="dd-switcher__branch">Кассир</span></span>
+      <svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+    </button>
+    <button class="dd-btn dd-btn--secondary dd-btn--pos" type="button" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-menu"/></svg>Меню<span class="dd-btn__hint">Ctrl K</span></button>
+  </header>
+  <div class="dd-pos">
+    <section class="dd-pos__catalog sh-catalog" aria-label="Товары">
+      <div class="sh-catalog__tools">
+        <div class="dd-row dd-gap-12">
+          <label class="dd-input-group dd-input-group--pos dd-grow">
+            <span class="dd-input-group__affix"><svg class="dd-icon dd-icon--lg" aria-hidden="true"><use href="#i-scan"/></svg></span>
+            <input type="search" placeholder="Название, артикул или штрихкод" aria-label="Поиск товара или штрихкод, F2">
+            <span class="dd-input-group__affix"><span class="dd-kbd">F2</span></span>
+          </label>
+          <button class="dd-btn dd-btn--secondary dd-btn--pos" type="button" onClick="{{ scanNext }}" aria-label="Сымитировать скан следующего товара"><svg class="dd-icon" aria-hidden="true"><use href="#i-scan"/></svg>Скан товара</button>
+          <div class="dd-segmented dd-segmented--pos" role="group" aria-label="Режим кассы"><button class="dd-segmented__item dd-segmented__item--active" type="button" aria-pressed="true">Продажа</button><button class="dd-segmented__item" type="button" aria-pressed="false">Возврат<span class="dd-kbd">F7</span></button><button class="dd-segmented__item" type="button" aria-pressed="false">Обмен</button></div>
+        </div>
+        <div class="dd-chip-rail" role="group" aria-label="Категории">
+          <button class="dd-chip dd-chip--pos dd-chip--active" type="button" aria-pressed="true">Все</button>
+          <button class="dd-chip dd-chip--pos" type="button" aria-pressed="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-star"/></svg>Избранное</button>
+          <button class="dd-chip dd-chip--pos" type="button" aria-pressed="false">Чехлы и стёкла</button>
+          <button class="dd-chip dd-chip--pos" type="button" aria-pressed="false">Зарядки и кабели</button>
+          <button class="dd-chip dd-chip--pos" type="button" aria-pressed="false">Наушники и колонки</button>
+          <button class="dd-chip dd-chip--pos" type="button" aria-pressed="false">Услуги</button>
+        </div>
+      </div>
+      <div class="sh-catalog__scroll">
+        <p class="body dd-text-tertiary dd-row dd-gap-8" style="margin-bottom: var(--space-12);"><svg class="dd-icon dd-icon--sm" aria-hidden="true"><use href="#i-info"/></svg><span>{{ guide }}</span></p>
+        <div class="dd-pos__grid">
+          <sc-for list="{{ products }}" as="p" hint-placeholder-count="10">
+            <button class="{{ p.cls }}" type="button" onClick="{{ p.onAdd }}" aria-label="{{ p.aria }}"><span class="dd-tile__body"><span class="dd-tile__name">{{ p.name }}</span><span class="dd-tile__meta">{{ p.meta }}</span><span class="dd-tile__price">{{ p.priceText }}</span></span></button>
+          </sc-for>
+        </div>
+      </div>
+      <footer class="sh-hints" aria-label="Горячие клавиши">
+        <span><span class="dd-kbd">F2</span>поиск</span>
+        <span><span class="dd-kbd">F3</span>цена</span>
+        <span><span class="dd-kbd">F4</span>клиент</span>
+        <span><span class="dd-kbd">F7</span>возврат</span>
+        <span><span class="dd-kbd">F8</span>отложить</span>
+        <span><span class="dd-kbd">F9</span>отложенные</span>
+        <span><span class="dd-kbd">F12</span>оплата</span>
+        <span><span class="dd-kbd">Ctrl</span><span class="dd-kbd">K</span>меню</span>
+      </footer>
+    </section>
+    <aside class="dd-pos__cart" aria-label="Текущий чек" style="position: relative;">
+      <div class="dd-pos__cart-head">
+        <div class="dd-grow" style="min-width: 0;"><h2 class="pos-heading">Чек</h2><span class="sh-cart-meta">{{ cartMeta }}</span><span class="sh-cart-meta">Продавец: Дилноза Юсупова (кассир)</span></div>
+        <button class="dd-icon-btn dd-icon-btn--pos" type="button" aria-label="Отложенные чеки: 2, F9"><svg class="dd-icon" aria-hidden="true"><use href="#i-clock"/></svg><span class="dd-badge dd-badge--count dd-badge--primary-solid sh-count">2</span></button>
+        <button class="dd-icon-btn dd-icon-btn--pos" type="button" aria-label="Действия с чеком: очистить, комментарий, продавец" aria-haspopup="menu" aria-expanded="{{ menuExpanded }}" onClick="{{ toggleMenu }}"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button>
+      </div>
+      <sc-if value="{{ isMenu }}" hint-placeholder-val="{{ false }}">
+        <div class="dd-menu ps-menu-pos" role="menu" aria-label="Действия с чеком" style="position: absolute; top: calc(var(--space-64) + var(--space-24)); right: var(--space-16); width: 280px; z-index: var(--z-dialog);">
+          <button class="dd-menu__item pos-body" role="menuitem" type="button" onClick="{{ toggleMenu }}"><svg class="dd-icon" aria-hidden="true"><use href="#i-message"/></svg>Комментарий к чеку<span class="dd-menu__kbd">Ctrl M</span></button>
+          <button class="dd-menu__item pos-body" role="menuitem" type="button" onClick="{{ toggleMenu }}"><svg class="dd-icon" aria-hidden="true"><use href="#i-user-check"/></svg>Продавец</button>
+          <div class="dd-menu__sep" role="separator"></div>
+          <sc-if value="{{ hasLines }}" hint-placeholder-val="{{ true }}">
+            <button class="dd-menu__item dd-menu__item--danger pos-body" role="menuitem" type="button" onClick="{{ askClear }}"><svg class="dd-icon" aria-hidden="true"><use href="#i-trash"/></svg>Очистить чек…</button>
+          </sc-if>
+          <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+            <button class="dd-menu__item dd-menu__item--danger pos-body" role="menuitem" type="button" disabled><svg class="dd-icon" aria-hidden="true"><use href="#i-trash"/></svg>Очистить чек…</button>
+          </sc-if>
+        </div>
+      </sc-if>
+      <div class="sh-cart-customer">
+        <button class="dd-customer-chip dd-customer-chip--empty" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-user-plus"/></svg><span class="dd-customer-chip__name dd-grow">Добавить покупателя</span><span class="dd-kbd">F4</span></button>
+      </div>
+      <div class="dd-pos__lines" role="listbox" aria-label="Позиции чека">
+        <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ true }}">
+          <div class="dd-empty" style="padding: var(--space-48) var(--space-24);">
+            <span class="dd-empty__icon"><svg class="dd-icon dd-icon--lg" aria-hidden="true"><use href="#i-scan"/></svg></span>
+            <h3 class="dd-empty__title">Чек пуст</h3>
+            <p class="dd-empty__body">Отсканируйте штрихкод или выберите товар в каталоге</p>
+          </div>
+        </sc-if>
+        <sc-for list="{{ lines }}" as="l" hint-placeholder-count="3">
+          <div class="{{ l.cls }}" role="option" aria-selected="false">
+            <span class="dd-cart-line__name">{{ l.name }}</span>
+            <span class="dd-cart-line__total">{{ l.totalText }}</span>
+            <span class="dd-cart-line__meta">{{ l.meta }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div class="dd-totals">
+        <div class="dd-totals__row"><span>{{ countLabel }}</span><span>{{ subtotalText }}</span></div>
+        <div class="dd-totals__row dd-totals__row--muted"><span>В т. ч. НДС 12 %</span><span>{{ vatText }}</span></div>
+        <div class="dd-totals__due"><span class="dd-totals__due-label">К оплате</span><span class="dd-totals__due-value">{{ dueText }}<small>сум</small></span></div>
+        <sc-if value="{{ hasLines }}" hint-placeholder-val="{{ true }}">
+          <button class="dd-pay" type="button" onClick="{{ openPay }}"><span>Оплатить</span><span class="dd-pay__amount"><span class="dd-kbd">F12</span></span></button>
+        </sc-if>
+        <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+          <button class="dd-pay" type="button" disabled><span>Оплатить</span><span class="dd-pay__amount"><span class="dd-kbd">F12</span></span></button>
+        </sc-if>
+      </div>
+    </aside>
+  </div>
+</div>
+<sc-if value="{{ isConfirmClear }}" hint-placeholder-val="{{ false }}">
+  <div class="dd-scrim">
+    <div class="dd-dialog ps-dlg" role="alertdialog" aria-modal="true" aria-labelledby="clr-title" style="width: 520px;">
+      <div class="dd-dialog__header">
+        <span class="dd-dialog__icon dd-dialog__icon--danger" aria-hidden="true"><svg class="dd-icon" aria-hidden="true"><use href="#i-trash"/></svg></span>
+        <div class="dd-grow dd-stack dd-gap-2"><h2 class="dd-dialog__title" id="clr-title">Очистить чек?</h2><p class="body dd-text-tertiary">{{ clearMeta }}</p></div>
+      </div>
+      <div class="dd-dialog__body">
+        <p class="pos-body">Все позиции будут удалены из чека. Действие запишется в журнал кассы с вашим именем; восстановить чек будет нельзя — если покупатель вернётся, лучше отложить (F8).</p>
+      </div>
+      <div class="dd-dialog__footer">
+        <button class="dd-btn dd-btn--secondary dd-btn--pos" type="button" onClick="{{ cancelClear }}">Отмена<span class="dd-btn__hint">Esc</span></button>
+        <button class="dd-btn dd-btn--danger dd-btn--pos" type="button" onClick="{{ clearCart }}"><svg class="dd-icon" aria-hidden="true"><use href="#i-trash"/></svg>Очистить</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+<sc-if value="{{ isPay }}" hint-placeholder-val="{{ false }}">
+  <div class="dd-scrim">
+    <div class="dd-dialog ps-dlg" role="dialog" aria-modal="true" aria-labelledby="pay-title" style="width: 800px;">
+      <div class="dd-dialog__header">
+        <div class="dd-grow dd-stack dd-gap-2"><h2 class="dd-dialog__title" id="pay-title">Оплата наличными</h2><p class="body dd-text-tertiary">{{ payMeta }}</p></div>
+        <button class="dd-icon-btn dd-icon-btn--pos" type="button" aria-label="Закрыть, Esc" onClick="{{ closePay }}"><svg class="dd-icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="dd-dialog__body">
+        <div class="dd-stack dd-gap-20">
+          <div class="ps-fig"><span class="pos-label dd-text-secondary">К оплате</span><span class="pos-total">{{ dueText }}<span class="pos-heading dd-text-secondary">&nbsp;сум</span></span></div>
+          <div class="dd-field">
+            <label class="dd-field__label" for="pay-received">Получено наличными</label>
+            <span class="dd-input-group dd-input-group--pos dd-money ps-focus">
+              <svg class="dd-icon dd-icon--lg" aria-hidden="true" style="color: var(--text-tertiary);"><use href="#i-banknote"/></svg>
+              <input id="pay-received" type="text" inputmode="numeric" value="{{ receivedText }}" onInput="{{ typeReceived }}" onChange="{{ typeReceived }}" onFocus="{{ selectAll }}" autofocus>
+              <span class="dd-input-group__affix">сум</span>
+            </span>
+          </div>
+          <div class="ps-tenders" role="group" aria-label="Быстрые купюры">
+            <sc-for list="{{ tenders }}" as="t" hint-placeholder-count="5">
+              <button class="ps-tender" type="button" aria-pressed="{{ t.pressed }}" onClick="{{ t.onPick }}"><span class="pos-body-strong dd-num">{{ t.label }}</span><span class="caption">{{ t.sub }}</span></button>
+            </sc-for>
+          </div>
+          <sc-if value="{{ hasChange }}" hint-placeholder-val="{{ true }}">
+            <div class="ps-change dd-row dd-between" role="status">
+              <div class="ps-fig"><span class="pos-label ps-ok">Сдача</span><span class="pos-total">{{ changeText }}<span class="pos-heading dd-text-secondary">&nbsp;сум</span></span></div>
+              <span class="body dd-text-secondary">Получено {{ receivedSum }}</span>
+            </div>
+          </sc-if>
+          <sc-if value="{{ needTender }}" hint-placeholder-val="{{ false }}">
+            <div class="ps-short dd-row dd-gap-12" role="status"><svg class="dd-icon dd-icon--sm" aria-hidden="true"><use href="#i-info"/></svg><span class="pos-body">Получено меньше, чем к оплате: введите сумму или выберите купюру (Ctrl+1…5)</span></div>
+          </sc-if>
+        </div>
+      </div>
+      <div class="dd-dialog__footer">
+        <button class="dd-btn dd-btn--secondary dd-btn--pos" type="button" onClick="{{ closePay }}">Вернуться к чеку<span class="dd-btn__hint">Esc</span></button>
+        <sc-if value="{{ canConfirm }}" hint-placeholder-val="{{ true }}">
+          <button class="dd-btn dd-btn--primary dd-btn--pos-xl" type="button" onClick="{{ confirmPay }}" style="min-width: 320px; justify-content: space-between;"><span>Провести оплату</span><span class="dd-btn__hint">Enter</span></button>
+        </sc-if>
+        <sc-if value="{{ needTender }}" hint-placeholder-val="{{ false }}">
+          <button class="dd-btn dd-btn--primary dd-btn--pos-xl" type="button" disabled style="min-width: 320px; justify-content: space-between;"><span>Провести оплату</span><span class="dd-btn__hint">Enter</span></button>
+        </sc-if>
+      </div>
+    </div>
+  </div>
+</sc-if>
+<sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+  <div class="dd-scrim">
+    <div class="dd-dialog ps-dlg" role="dialog" aria-modal="true" aria-labelledby="done-title" style="width: 640px;">
+      <div class="dd-dialog__header">
+        <span class="dd-dialog__icon ps-icon-success" aria-hidden="true"><svg class="dd-icon" aria-hidden="true"><use href="#i-check-circle"/></svg></span>
+        <div class="dd-grow dd-stack dd-gap-2"><h2 class="dd-dialog__title" id="done-title">{{ doneTitle }}</h2><p class="body dd-text-tertiary">пт, 27 нояб. 2026 · Касса A · Дилноза Юсупова</p></div>
+      </div>
+      <div class="dd-dialog__body">
+        <div class="dd-stack dd-gap-16">
+          <div class="ps-change dd-stack dd-gap-4" role="status" style="padding: var(--space-24);">
+            <div class="ps-fig"><span class="pos-body-strong ps-ok">Сдача покупателю</span><span class="pos-total">{{ changeText }}<span class="pos-heading dd-text-secondary">&nbsp;сум</span></span></div>
+            <span class="body dd-text-secondary">Получено наличными {{ receivedSum }} · ящик открыт</span>
+          </div>
+          <div class="dd-card"><div class="dd-pad-16 dd-stack dd-gap-6">
+            <div class="ps-kv pos-body"><span class="dd-text-secondary">Итого по чеку</span><span class="dd-num">{{ dueSum }}</span></div>
+            <div class="ps-kv body"><span class="dd-text-secondary">В т. ч. НДС 12 %</span><span class="dd-num">{{ vatText }}</span></div>
+          </div></div>
+          <div class="dd-row dd-gap-8 dd-wrap">
+            <span class="dd-pill dd-pill--success"><svg class="dd-icon" aria-hidden="true"><use href="#i-printer"/></svg>Чек напечатан · Xprinter XP‑80</span>
+            <span class="dd-pill dd-pill--neutral"><svg class="dd-icon" aria-hidden="true"><use href="#i-receipt-text"/></svg>Фискальный чек отправлен</span>
+          </div>
+        </div>
+      </div>
+      <div class="dd-dialog__footer">
+        <button class="dd-btn dd-btn--primary dd-btn--pos-xl dd-btn--block" type="button" onClick="{{ newSale }}" style="justify-content: space-between;"><span>Новая продажа</span><span class="dd-btn__hint">Enter</span></button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":900}}'>
+const P = [{ id: 'case', name: 'Чехол Spigen Ultra Hybrid, iPhone 15', price: 249000, meta: 'Остаток 21 шт.' }, { id: 'glass', name: 'Защитное стекло 3D, iPhone 15', price: 149000, meta: 'Остаток 64 шт.' }, { id: 'cable', name: 'Кабель USB‑C — Lightning, 1 м', price: 89000, meta: 'Остаток 34 шт.' }, { id: 'charger', name: 'Зарядка Anker 20W USB‑C', price: 219000, meta: 'Остаток 9 шт.' }, { id: 'jbl', name: 'Наушники JBL Tune 520BT', price: 649000, meta: 'Остаток 15 шт.' }, { id: 'sd', name: 'Карта памяти SanDisk 128GB', price: 159000, meta: 'Остаток 18 шт.' }, { id: 'go3', name: 'Колонка JBL Go 3', price: 459000, meta: 'Остаток 11 шт.' }, { id: 'holder', name: 'Автодержатель магнитный', price: 119000, meta: 'Остаток 25 шт.' }, { id: 'bag', name: 'Пакет фирменный, большой', price: 3000, meta: 'Без учёта остатка' }, { id: 'data', name: 'Перенос данных на новый телефон', price: 50000, meta: 'Услуга' }];
+const SEQ = ['case', 'glass', 'cable', 'charger', 'jbl'];
+// UZS banknotes (currencies.banknotes_json; now the built-in list)
+const NOTES = [100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000];
+// digit groups: U+202F (narrow no-break space); before the unit: U+00A0 — as on the static boards
+const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const sum = (n) => fmt(n) + ' сум';
+const plural = (n) => (n % 10 === 1 && n % 100 !== 11) ? 'позиция' : ((n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 'позиции' : 'позиций');
+
+class Component extends DCLogic {
+  state = { lines: [], screen: 'sale', received: 0, no: 484, last: null, scanIdx: 0, menu: false };
+
+  set(patch) {
+    if (typeof this.setState === 'function') { this.setState(patch); return; }
+    Object.assign(this.state, patch);
+    if (typeof this.forceUpdate === 'function') this.forceUpdate();
+  }
+
+  add(id) {
+    if (this.state.screen !== 'sale') return;
+    const lines = this.state.lines.map((l) => ({ id: l.id, qty: l.qty }));
+    const found = lines.find((l) => l.id === id);
+    if (found) found.qty += 1; else lines.push({ id, qty: 1 });
+    this.set({ lines, last: id, menu: false });
+  }
+
+  scanNext = () => {
+    const id = SEQ[this.state.scanIdx % SEQ.length];
+    this.set({ scanIdx: this.state.scanIdx + 1 });
+    this.add(id);
+  };
+  toggleMenu = () => { if (this.state.screen === 'sale') this.set({ menu: !this.state.menu }); };
+  askClear = () => { if (this.state.lines.length) this.set({ menu: false, screen: 'confirmClear' }); };
+  cancelClear = () => this.set({ screen: 'sale' });
+  // in the product: audit entry pos.cart_clear {lines, total, cashier}
+  clearCart = () => this.set({ lines: [], last: null, scanIdx: 0, screen: 'sale', menu: false });
+  // the field opens prefilled with the amount due («Без сдачи» selected): exact cash = F12 → Enter; typing replaces the selected value
+  openPay = () => { if (this.state.lines.length) this.set({ screen: 'pay', received: this.total(), menu: false }); };
+  closePay = () => this.set({ screen: 'sale', received: 0 });
+  pick = (v) => this.set({ received: v });
+  typeReceived = (e) => {
+    const raw = e && e.target ? String(e.target.value) : '';
+    const v = parseInt(raw.replace(/\D/g, ''), 10) || 0;
+    if (v !== this.state.received) this.set({ received: v });
+  };
+  selectAll = (e) => { try { e.target.select(); } catch (err) { /* no selection API in this runtime */ } };
+  confirmPay = () => { if (this.state.received >= this.total()) this.set({ screen: 'done' }); };
+  newSale = () => this.set({ lines: [], screen: 'sale', received: 0, no: this.state.no + 1, last: null, scanIdx: 0, menu: false });
+
+  total() {
+    return this.state.lines.reduce((a, l) => a + P.find((p) => p.id === l.id).price * l.qty, 0);
+  }
+
+  // quickTenders(due), POS_WORKFLOWS W03 / ПР‑POS‑13: only notes >= due/1000, round up to each; if fewer than 4,
+  // add rounding to 5x and 50x the top note (UZS: 1 000 000, 10 000 000); show the first 4. Ctrl+1 = exact amount.
+  tenderValues(due) {
+    const out = [];
+    for (const note of NOTES) {
+      if (note < due / 1000) continue;
+      const v = Math.ceil(due / note) * note;
+      if (v > due && !out.includes(v)) out.push(v);
+    }
+    out.sort((a, b) => a - b);
+    const top = NOTES[NOTES.length - 1];
+    for (const step of [5 * top, 50 * top]) {
+      if (out.length >= 4) break;
+      const v = Math.ceil(due / step) * step;
+      if (v > due && !out.includes(v)) out.push(v);
+    }
+    return [due].concat(out.slice(0, 4));
+  }
+
+  renderVals() {
+    const st = this.state;
+    const due = this.total();
+    const qty = st.lines.reduce((a, l) => a + l.qty, 0);
+    const inCart = {};
+    st.lines.forEach((l) => { inCart[l.id] = l.qty; });
+    const products = P.map((p) => ({
+      name: p.name,
+      priceText: sum(p.price),
+      meta: inCart[p.id] ? ('В чеке: ' + inCart[p.id]) : p.meta,
+      cls: 'dd-tile dd-tile--compact' + (inCart[p.id] ? ' dd-tile--selected' : ''),
+      aria: 'Добавить «' + p.name + '», ' + sum(p.price),
+      onAdd: () => this.add(p.id),
+    }));
+    const lines = st.lines.map((l) => {
+      const p = P.find((x) => x.id === l.id);
+      return {
+        name: p.name,
+        totalText: fmt(p.price * l.qty),
+        meta: l.qty + ' × ' + fmt(p.price),
+        cls: 'dd-cart-line' + (l.id === st.last ? ' dd-cart-line--scanned' : ''),
+      };
+    });
+    const tenders = this.tenderValues(due).map((v, i) => ({
+      label: fmt(v),
+      sub: (i === 0 ? 'без сдачи' : 'купюры') + ' · Ctrl+' + (i + 1),
+      pressed: st.received === v ? 'true' : 'false',
+      onPick: () => this.pick(v),
+    }));
+    const n = st.lines.length;
+    const noText = 'A‑000' + st.no;
+    const paid = due > 0 && st.received >= due;
+    return {
+      theme: this.props.theme ?? 'light',
+      products, lines, tenders,
+      guide: n === 0 ? 'Прототип: добавьте 3 товара плиткой или кнопкой «Скан товара», затем «Оплатить»'
+        : (n < 3 ? 'Добавьте ещё товар — или сразу «Оплатить»' : 'Готово к оплате: нажмите «Оплатить»'),
+      // the sale number is assigned only when the sale is posted (shown on the success dialog)
+      cartMeta: 'Новый чек · ' + (n ? n + ' ' + plural(n) : 'пусто'),
+      countLabel: 'Товаров: ' + qty + ' шт.',
+      subtotalText: sum(due),
+      vatText: sum(Math.round(due * 12 / 112)),
+      dueText: fmt(due),
+      dueSum: sum(due),
+      isEmpty: n === 0,
+      hasLines: n > 0,
+      isMenu: st.menu && st.screen === 'sale',
+      menuExpanded: st.menu ? 'true' : 'false',
+      clearDisabled: n === 0,
+      isConfirmClear: st.screen === 'confirmClear',
+      clearMeta: 'Новый чек · ' + n + ' ' + plural(n) + ' на ' + sum(due),
+      isPay: st.screen === 'pay',
+      isDone: st.screen === 'done',
+      payMeta: 'Новый чек · ' + qty + ' шт. · Касса A',
+      receivedText: st.received ? fmt(st.received) : '0',
+      receivedSum: sum(st.received),
+      hasChange: paid,
+      needTender: !paid,
+      canConfirm: paid,
+      changeText: fmt(Math.max(0, st.received - due)),
+      doneTitle: 'Продажа № ' + noText + ' оплачена',
+      typeReceived: this.typeReceived, selectAll: this.selectAll,
+      scanNext: this.scanNext, toggleMenu: this.toggleMenu, askClear: this.askClear, cancelClear: this.cancelClear,
+      clearCart: this.clearCart, openPay: this.openPay, closePay: this.closePay, confirmPay: this.confirmPay, newSale: this.newSale,
+    };
+  }
+}
+</script>
+</body>
+</html>

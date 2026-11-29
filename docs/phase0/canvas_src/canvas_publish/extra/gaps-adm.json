@@ -1,0 +1,27 @@
+{
+ "artboards": [
+  {
+   "path": "adm/ADM-01-sign-in.dc.html",
+   "title": "Вход в Console — e‑mail и пароль, окружение PROD",
+   "screenIds": [
+    "SCR-ADM-01"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "adm/ADM-01-sign-in-2fa.dc.html",
+   "title": "Вход в Console — код 2FA, неверный код и блокировка",
+   "screenIds": [
+    "SCR-ADM-01",
+    "SCR-AUTH-17"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  }
+ ]
+}

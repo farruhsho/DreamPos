@@ -1,0 +1,59 @@
+{
+ "artboards": [
+  {
+   "path": "cat/CAT-14-kit-composition.dc.html",
+   "title": "Комплект: состав — себестоимость и доступность наборов",
+   "screenIds": [
+    "SCR-CAT-14"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1000,
+   "interactive": false
+  },
+  {
+   "path": "cat/CAT-14-kit-out-of-stock.dc.html",
+   "title": "Комплект: компонента нет, набор продан в минус",
+   "screenIds": [
+    "SCR-CAT-14"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1120,
+   "interactive": false
+  },
+  {
+   "path": "cat/CAT-14-kit-search.dc.html",
+   "title": "Комплект: что нельзя добавить в состав",
+   "screenIds": [
+    "SCR-CAT-14"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1000,
+   "interactive": false
+  },
+  {
+   "path": "cat/CAT-14-kit-errors.dc.html",
+   "title": "Комплект: ошибки состава",
+   "screenIds": [
+    "SCR-CAT-14"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1000,
+   "interactive": false
+  },
+  {
+   "path": "cat/CAT-14-kit-empty.dc.html",
+   "title": "Комплект: пустой состав нового набора",
+   "screenIds": [
+    "SCR-CAT-14"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1000,
+   "interactive": false
+  }
+ ]
+}

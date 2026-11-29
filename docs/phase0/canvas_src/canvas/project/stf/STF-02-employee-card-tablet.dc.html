@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Карточка сотрудника — планшет</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds/dreamui/tokens.css">
+<link rel="stylesheet" href="../ds/dreamui/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+/* SH:BEGIN — Dream UI · shell additions v1 (_shell/SHELL.md §0). Tokens only. Copy this whole block into <helmet><style>. */
+/* sidebar: organization switcher, expandable groups, session row */
+.sh-org{width:100%;min-height:var(--touch-min);padding:var(--space-4) var(--space-8) var(--space-4) var(--space-6);border:1px solid var(--border-default);background:var(--surface);box-shadow:var(--shadow-xs)}
+.sh-org:hover{background:var(--surface);border-color:var(--border-strong)}
+.sh-org>span:nth-child(2){flex:1 1 auto;min-width:0}
+.sh-org .dd-switcher__org,.sh-org .dd-switcher__branch{overflow:hidden;text-overflow:ellipsis}
+.dd-nav-item[aria-expanded="true"]{color:var(--text-primary)}
+.sh-chev{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.sh-subnav{display:flex;flex-direction:column;gap:0;margin:var(--space-2) 0 var(--space-4) calc(var(--space-8) + var(--icon-md) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.sh-subnav .dd-nav-item{height:var(--control-sm);padding:0 var(--space-8) 0 var(--space-16);font-weight:400}
+.sh-subnav .dd-nav-item--active{font-weight:500}
+.sh-session{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) var(--space-4) 0 var(--space-8)}
+.dd-sidebar__footer>.dd-nav-item{height:var(--control-sm)}
+.sh-session__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.sh-session__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-session__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-touch .dd-nav-item,.sh-touch .sh-subnav .dd-nav-item{height:var(--touch-min)}
+/* topbar */
+.sh-vsep{flex:none;width:1px;height:var(--space-24);background:var(--border-default)}
+.sh-count{position:absolute;top:calc(var(--space-2) * -1);right:calc(var(--space-2) * -1);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+.dd-topbar .dd-breadcrumbs{margin:0;min-width:0;white-space:nowrap}
+.sh-crumb-current{color:var(--text-primary);font-weight:500}
+.dd-search-trigger>span:first-of-type{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-title{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* page */
+.sh-page{display:flex;flex-direction:column;gap:var(--space-24)}
+.sh-page-head{display:flex;flex-direction:column;gap:var(--space-16)}
+.sh-page-head .dd-page-header{margin:0}
+.sh-content-wide{padding:var(--space-32) var(--space-40)}
+/* POS frame */
+.sh-pos-bar{height:var(--control-pos-lg);padding:0 var(--space-12) 0 var(--space-16)}
+.sh-reg{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.sh-reg__icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--primary-subtle);color:var(--primary-text)}
+.sh-reg__title{display:block;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);white-space:nowrap}
+.sh-reg__meta{display:block;font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
+.sh-clock{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.sh-clock__time{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.sh-clock__date{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cashier{min-height:var(--touch-pos);height:var(--touch-pos);padding:0 var(--space-12) 0 var(--space-6)}
+.sh-catalog{padding:0;gap:0;overflow:hidden}
+.sh-catalog__tools{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-8)}
+.sh-catalog__scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--space-8) var(--space-16) var(--space-16)}
+.sh-hints{display:flex;align-items:center;gap:var(--space-6) var(--space-20);flex-wrap:wrap;padding:var(--space-8) var(--space-16);border-top:1px solid var(--border-default);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.sh-hints>span{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.sh-cart-meta{display:block;font-size:14px;line-height:20px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cart-customer{padding:var(--space-12) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.sh-cart-customer .dd-customer-chip{width:100%}
+.sh-cart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+/* phone */
+.sh-phone-bar{padding:0 var(--space-8) 0 var(--space-12);gap:var(--space-4)}
+.dd-bottomnav__item{position:relative}
+.sh-tabcount{position:absolute;top:var(--space-6);left:calc(50% + var(--space-4));box-shadow:0 0 0 2px var(--surface)}
+.sh-drawer-left{left:0;right:auto;width:calc(100% - var(--space-48));border-left:0;border-right:1px solid var(--border-default)}
+.sh-drawer-left>.dd-sidebar{width:100%;border-right:0;background:var(--surface-overlay)}
+/* SH:END */
+/* STF:BEGIN — группа «Персонал» (stf/), дополнения к Dream UI. Только токены. */
+.stf-person{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.stf-person__text{display:flex;flex-direction:column;min-width:0}
+.stf-person__name{font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stf-person__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stf-tags{display:flex;flex-wrap:wrap;gap:var(--space-4)}
+.stf-meta{font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.stf-muted{color:var(--text-tertiary)}
+.stf-strong{font-weight:600;color:var(--text-primary)}
+.stf-nowrap{white-space:nowrap}
+.stf-ic{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.stf-ic .dd-icon{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.stf-head-row{display:flex;align-items:flex-start;gap:var(--space-16)}
+.stf-cols{display:grid;gap:var(--space-16);align-items:start}
+.stf-section{display:flex;flex-direction:column;gap:var(--space-12)}
+.stf-rowline{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) 0;border-bottom:1px solid var(--border-subtle)}
+.stf-rowline:last-child{border-bottom:0;padding-bottom:0}
+.stf-rowline:first-child{padding-top:0}
+.stf-bar{display:flex;align-items:center;gap:var(--space-8)}
+.stf-bar .dd-progress{flex:1 1 auto;min-width:var(--space-48)}
+.stf-pct{font-size:12px;line-height:16px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text-primary);min-width:calc(var(--space-40) + var(--space-4));text-align:right}
+.stf-check{width:var(--icon-sm);height:var(--icon-sm);color:var(--primary-text)}
+.stf-dash{color:var(--text-tertiary)}
+.stf-cell-sub{display:block;font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.stf-today{background:var(--primary-subtle) !important}
+.dd-table th.stf-today{color:var(--primary-text)}
+.stf-colsep{border-left:1px solid var(--border-subtle)}
+.stf-sub-row td{background:var(--surface-2)}
+.stf-sub-row:hover td{background:var(--surface-2) !important}
+.stf-group-row td{height:var(--row-header);background:var(--surface-2);font-size:12px;line-height:16px;font-weight:600;color:var(--text-secondary)}
+.stf-group-row:hover td{background:var(--surface-2) !important}
+.stf-shift{display:flex;flex-direction:column;gap:0;padding:var(--space-4) var(--space-8);border-radius:var(--radius-sm);border:1px solid var(--border-default);background:var(--surface);font-size:12px;line-height:16px;color:var(--text-secondary);white-space:nowrap;text-align:left}
+.stf-shift b{font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.stf-shift--new{background:var(--primary-subtle);border-color:var(--primary-border);color:var(--primary-text)}
+.stf-shift--new b{color:var(--primary-text)}
+.stf-shift--leave{background:var(--info-subtle);border-color:var(--info-border);color:var(--info-text)}
+.stf-shift--sick{background:var(--warning-subtle);border-color:var(--warning-border);color:var(--warning-text)}
+.stf-shift--leave b,.stf-shift--sick b{color:inherit}
+.stf-shift--off{border-style:solid;border-color:transparent;background:transparent;color:var(--text-tertiary)}
+.stf-perm{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-8) var(--space-20);min-height:var(--row-comfortable);border-bottom:1px solid var(--border-subtle)}
+.stf-perm:last-child{border-bottom:0}
+.stf-perm__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.stf-perm__name{font-size:14px;line-height:20px;font-weight:500;color:var(--text-primary)}
+.stf-perm__key{font-family:var(--font-mono);font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.stf-perm--changed{background:var(--primary-subtle)}
+.stf-perm__limit{display:flex;align-items:center;gap:var(--space-8);flex:none}
+.stf-limit-input{width:calc(var(--space-40) * 4);flex:none}
+.stf-risk{display:inline-flex;align-items:center;justify-content:center;width:var(--space-24);height:var(--space-20);border-radius:var(--radius-sm);font-size:12px;line-height:16px;font-weight:600;flex:none}
+.stf-risk--l{background:var(--surface-3);color:var(--text-secondary)}
+.stf-risk--m{background:var(--info-subtle);color:var(--info-text)}
+.stf-risk--h{background:var(--warning-subtle);color:var(--warning-text)}
+.stf-risk--c{background:var(--danger-subtle);color:var(--danger-text)}
+.stf-modnav{display:flex;flex-direction:column;gap:var(--space-2)}
+.stf-modnav .dd-nav-item{height:var(--control-md)}
+.stf-sticky-foot{position:sticky;bottom:0}
+.stf-kpi-mini{display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
+.stf-kpi-mini__label{font-size:12px;line-height:16px;font-weight:500;color:var(--text-tertiary);white-space:nowrap}
+.stf-kpi-mini__value{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-0.01em;color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stf-kpi-mini__value small{font-size:13px;line-height:18px;font-weight:500;color:var(--text-secondary);margin-left:var(--space-4);letter-spacing:0}
+.stf-divider-v{width:1px;align-self:stretch;background:var(--border-subtle);flex:none}
+.stf-qr{display:grid;place-items:center;width:calc(var(--space-48) * 2 + var(--space-16));height:calc(var(--space-48) * 2 + var(--space-16));flex:none;border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface-2);color:var(--text-secondary)}
+.stf-qr .dd-icon{width:var(--space-48);height:var(--space-48)}
+.stf-code{font-family:var(--font-mono);font-size:12px;line-height:16px;color:var(--text-secondary);word-break:break-all}
+.stf-diff td{vertical-align:top}
+.stf-was{color:var(--text-tertiary);text-decoration:line-through;text-decoration-color:var(--text-tertiary)}
+.stf-now{color:var(--text-primary);font-weight:500}
+.stf-legend{display:flex;align-items:center;gap:var(--space-16);flex-wrap:wrap;font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.stf-legend>span{display:inline-flex;align-items:center;gap:var(--space-6)}
+.stf-swatch{display:inline-block;width:var(--space-12);height:var(--space-12);border-radius:var(--radius-xs);border:1px solid var(--border-default);background:var(--surface)}
+.stf-swatch--new{background:var(--primary-subtle);border-color:var(--primary-border)}
+.stf-swatch--leave{background:var(--info-subtle);border-color:var(--info-border)}
+.stf-swatch--sick{background:var(--warning-subtle);border-color:var(--warning-border)}
+.stf-clock{display:inline-flex;align-items:center;gap:var(--space-8);height:var(--control-md);padding:0 var(--space-12) 0 var(--space-8);border:1px solid var(--success-border);border-radius:var(--radius-full);background:var(--success-subtle);color:var(--success-text);font-family:inherit;font-size:13px;line-height:18px;font-weight:500;white-space:nowrap;cursor:pointer;font-variant-numeric:tabular-nums}
+.stf-clock .dd-pill__dot{width:var(--space-8);height:var(--space-8)}
+.stf-big-time{font-size:32px;line-height:40px;font-weight:600;letter-spacing:-0.02em;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.stf-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-16)}
+.stf-rank{display:inline-flex;align-items:center;justify-content:center;width:var(--space-24);height:var(--space-24);border-radius:var(--radius-full);background:var(--surface-3);color:var(--text-secondary);font-size:12px;line-height:16px;font-weight:600;flex:none}
+.stf-rank--1{background:var(--primary);color:var(--on-primary)}
+.stf-formula{display:flex;flex-direction:column;gap:var(--space-8);padding:var(--space-16);border-radius:var(--radius-md);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.stf-formula__row{display:flex;justify-content:space-between;gap:var(--space-16)}
+.stf-formula__row b{color:var(--text-primary);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stf-formula__total{display:flex;justify-content:space-between;gap:var(--space-16);padding-top:var(--space-8);border-top:1px solid var(--border-default);color:var(--text-primary);font-weight:600;font-variant-numeric:tabular-nums}
+.stf-mx th{white-space:normal;line-height:16px;vertical-align:bottom;padding-top:var(--space-8);padding-bottom:var(--space-8)}
+.stf-mx th:not(:first-child),.stf-mx td:not(:first-child){text-align:center;padding-left:var(--space-6);padding-right:var(--space-6)}
+.stf-mx td{height:var(--row-compact)}
+.stf-mx .stf-col-legacy{background:var(--surface-2)}
+.stf-mx td.stf-wider{background:var(--warning-subtle) !important}
+.stf-mx td.stf-wider .stf-check{color:var(--warning-text)}
+.stf-perm{flex-wrap:wrap}
+.stf-perm__sub{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-8);padding-left:calc(var(--space-20) + var(--space-2) + var(--space-12));font-size:13px;line-height:18px;color:var(--text-secondary)}
+/* topbar: breadcrumbs never run into the search (min 24 px = two gaps), last crumb ellipsis + title; search yields first */
+.dd-topbar .dd-breadcrumbs{flex:0 0 auto;max-width:40%;overflow:hidden}
+.dd-topbar .dd-breadcrumbs>a,.dd-topbar .dd-breadcrumbs>.dd-icon{flex:none}
+.dd-topbar .sh-crumb-current{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-topbar .dd-search-trigger{flex:0 8 320px;min-width:calc(var(--space-40) * 4)}
+/* SCR-STF-11 clock widget: on = success pill with timer (h:mm); off = icon button i-clock */
+.stf-clock--lg{height:var(--touch-min);padding:0 var(--space-12)}
+.stf-clock--pos{height:var(--touch-pos);padding:0 var(--space-16) 0 var(--space-12);font-size:16px;line-height:24px;gap:var(--space-8)}
+.stf-late{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--warning-text);font-weight:600}
+.stf-late .dd-icon{width:var(--icon-xs);height:var(--icon-xs)}
+.stf-chip-sm{height:var(--control-sm)}
+/* phone & tablet helpers */
+.stf-phone-pad{padding:var(--space-16)}
+.stf-kv{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-12);font-size:14px;line-height:20px}
+.stf-kv>span:first-child{color:var(--text-secondary)}
+.stf-kv>span:last-child{font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;text-align:right}
+.stf-sheet-head{display:flex;align-items:flex-start;gap:var(--space-12)}
+.stf-sheet-foot{display:flex;gap:var(--space-8);padding-top:var(--space-12);border-top:1px solid var(--border-subtle)}
+.stf-sheet-foot .dd-btn{flex:1 1 0}
+.stf-perm-chips{display:flex;flex-direction:column;gap:var(--space-6);padding:var(--space-12) var(--space-16);border-bottom:1px solid var(--border-subtle)}
+.stf-perm-chips:last-child{border-bottom:0}
+.stf-day{display:grid;grid-template-columns:calc(var(--space-48) + var(--space-8)) minmax(0,1fr) auto;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-16);border-bottom:1px solid var(--border-subtle);min-height:var(--row-comfortable)}
+.stf-day:last-child{border-bottom:0}
+.stf-day__date{display:flex;flex-direction:column;font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.stf-day__date b{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.stf-day--today{background:var(--primary-subtle)}
+.stf-day--pos{min-height:var(--row-pos);padding:var(--space-12) var(--space-20)}
+.stf-pos-dialog{width:min(calc(var(--dialog-lg) + var(--space-40)),calc(100% - var(--space-48)))}
+.stf-phone-bar{display:flex;gap:var(--space-8);padding:var(--space-12) var(--space-16);background:var(--surface);border-top:1px solid var(--border-default)}
+.stf-phone-bar .dd-btn{flex:1 1 0}
+.stf-mini-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+.stf-mini-stats .dd-stat{padding:var(--space-12) var(--space-16)}
+.stf-mini-stats .dd-stat__value{font-size:22px;line-height:28px}
+.stf-section-label{font-size:12px;line-height:16px;font-weight:600;color:var(--text-tertiary);padding:0 var(--space-4)}
+.stf-sheet-full{top:var(--space-24);max-height:none}
+.stf-sheet-body{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:var(--space-16);padding-bottom:var(--space-16)}
+.stf-sheet-body > *{flex-shrink:0}
+.stf-list-wrap .dd-list-item__meta{white-space:normal}
+.dd-app--phone .dd-content > *,.dd-app--rail .dd-content.dd-stack > *{flex-shrink:0}
+.dd-app--rail .sh-content-wide{padding:var(--space-24)}
+.stf-pos-dialog .dd-dialog__body > *{flex-shrink:0}
+/* STF:END */
+</style>
+</helmet>
+<div class="dd-screen" data-theme="{{theme}}">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+<symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+<symbol id="i-chevrons-up-down" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></symbol>
+<symbol id="i-circle-dashed" viewBox="0 0 24 24"><path d="M10.1 2.182a10 10 0 0 1 3.8 0"/><path d="M13.9 21.818a10 10 0 0 1-3.8 0"/><path d="M17.609 3.721a10 10 0 0 1 2.69 2.7"/><path d="M2.182 13.9a10 10 0 0 1 0-3.8"/><path d="M20.279 17.609a10 10 0 0 1-2.7 2.69"/><path d="M21.818 10.1a10 10 0 0 1 0 3.8"/><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69"/><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-cloud-check" viewBox="0 0 24 24"><path d="m17 15-5.5 5.5L9 18"/><path d="M5 17.743A7 7 0 1 1 15.71 10h1.79a4.5 4.5 0 0 1 1.5 8.742"/></symbol>
+<symbol id="i-dashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+<symbol id="i-id-card" viewBox="0 0 24 24"><path d="M16 10h2"/><path d="M16 14h2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/><circle cx="9" cy="11" r="2"/><rect width="20" height="14" x="2" y="5" rx="2"/></symbol>
+<symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></symbol>
+<symbol id="i-more-horizontal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+<symbol id="i-package" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+<symbol id="i-panel-left-open" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+<symbol id="i-receipt-text" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-shopping-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+<symbol id="i-store" viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+<symbol id="i-timer" viewBox="0 0 24 24"><path d="M10 2h4"/><path d="m12 14 3-3"/><circle cx="12" cy="14" r="8"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+<symbol id="i-warehouse" viewBox="0 0 24 24"><path d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"/><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.13-1.8l7.95-3.98a2 2 0 0 1 1.84 0l7.95 3.98A2 2 0 0 1 22 8z"/><path d="M6 13h12"/><path d="M6 17h12"/></symbol>
+<symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+</svg>
+<div class="dd-app dd-app--rail">
+
+  <!-- ═══ RAIL 64 px (SCR-SYS-01, планшет) ═══ -->
+  <nav class="dd-sidebar dd-sidebar--rail" aria-label="Главное меню, свёрнуто">
+    <div class="dd-sidebar__brand"><button class="dd-icon-btn dd-icon-btn--lg" type="button" aria-label="Развернуть меню"><svg class="dd-icon"><use href="#i-panel-left-open"/></svg></button></div>
+    <a class="dd-nav-item" href="#" aria-label="Обзор"><svg class="dd-icon" aria-hidden="true"><use href="#i-dashboard"/></svg></a>
+    <button class="dd-nav-item" type="button" aria-label="Продажи" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-receipt-text"/></svg></button>
+    <button class="dd-nav-item" type="button" aria-label="Товары" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-package"/></svg></button>
+    <button class="dd-nav-item" type="button" aria-label="Склад" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-warehouse"/></svg></button>
+    <button class="dd-nav-item" type="button" aria-label="Закупки" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-shopping-bag"/></svg></button>
+    <button class="dd-nav-item" type="button" aria-label="Клиенты" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-users"/></svg></button>
+    <button class="dd-nav-item" type="button" aria-label="Финансы" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-wallet"/></svg></button>
+    <button class="dd-nav-item dd-nav-item--active" type="button" aria-label="Персонал" aria-haspopup="menu" aria-current="true"><svg class="dd-icon" aria-hidden="true"><use href="#i-id-card"/></svg></button>
+    <a class="dd-nav-item" href="#" aria-label="Аналитика"><svg class="dd-icon" aria-hidden="true"><use href="#i-chart"/></svg></a>
+    <button class="dd-nav-item" type="button" aria-label="Сервис" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-wrench"/></svg></button>
+    <a class="dd-nav-item" href="#" aria-label="Настройки"><svg class="dd-icon" aria-hidden="true"><use href="#i-settings"/></svg></a>
+    <div class="dd-sidebar__footer">
+      <button class="dd-nav-item" type="button" aria-label="Синхронизация: всё отправлено в 14:32"><svg class="dd-icon" aria-hidden="true" style="color: var(--success-text);"><use href="#i-cloud-check"/></svg></button>
+    </div>
+  </nav>
+
+  <div class="dd-main">
+    <!-- ═══ TOPBAR планшета: организация и филиал — один переключатель; цели 44 px ═══ -->
+    <header class="dd-topbar">
+      <button class="dd-switcher" type="button" aria-haspopup="menu" aria-label="Baraka Savdo, Все филиалы. Сменить">
+        <span class="dd-avatar dd-avatar--neutral" style="border-radius: var(--radius-md);">BS</span>
+        <span><span class="dd-switcher__org">Baraka Savdo</span><span class="dd-switcher__branch">Все филиалы</span></span>
+        <svg class="dd-icon" aria-hidden="true"><use href="#i-chevrons-up-down"/></svg>
+      </button>
+      <span class="dd-topbar__spacer"></span>
+      <button class="dd-search-trigger" type="button" aria-label="Поиск и команды"><svg class="dd-icon dd-icon--sm" aria-hidden="true"><use href="#i-search"/></svg><span>Поиск и команды</span></button>
+      <span class="dd-sync dd-sync--synced" role="status"><svg class="dd-icon" aria-hidden="true"><use href="#i-cloud-check"/></svg>Синхронизировано</span>
+      <span class="sh-vsep" aria-hidden="true"></span>
+      <button class="dd-icon-btn dd-icon-btn--lg" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Рабочее время: приход не отмечен. Отметить приход" title="Рабочее время: отметить приход"><svg class="dd-icon" aria-hidden="true"><use href="#i-clock"/></svg></button>
+      <button class="dd-icon-btn dd-icon-btn--lg" type="button" aria-label="Уведомления: 5 непрочитанных"><svg class="dd-icon" aria-hidden="true"><use href="#i-bell"/></svg><span class="dd-badge dd-badge--count dd-badge--primary-solid sh-count">5</span></button>
+      <button class="dd-switcher" type="button" aria-haspopup="menu" aria-label="Профиль: Азиз Каримов" style="padding: 0 var(--space-4);"><span class="dd-avatar">АК</span></button>
+    </header>
+<!-- ═══ SCR-STF-02 · Карточка сотрудника — планшет: колонки друг под другом, цели 44 px ═══ -->
+    <main class="dd-content sh-content-wide sh-page">
+      <div class="sh-page-head">
+        <div class="dd-page-header">
+          <div class="stf-head-row" style="align-items: center;">
+            <span class="dd-avatar dd-avatar--xl">ДЮ</span>
+            <div>
+              <div class="dd-row dd-gap-12 dd-wrap">
+                <h1 class="dd-page-header__title">Дилноза Юсупова</h1>
+                <span class="dd-pill dd-pill--success"><span class="dd-pill__dot"></span>На работе с 09:02 · Касса A</span>
+              </div>
+              <p class="dd-page-header__subtitle">Кассир · 2 филиала · +998 93 456‑12‑78 · в Baraka Savdo с 14 марта 2024</p>
+            </div>
+          </div>
+          <div class="dd-page-header__actions">
+                        <button class="dd-btn dd-btn--secondary" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-shield-check"/></svg>Назначить роль</button>
+            <button class="dd-btn dd-btn--secondary dd-btn--lg dd-btn--icon" type="button" aria-label="Ещё: сбросить PIN, разблокировать, деактивировать" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button>
+            <button class="dd-btn dd-btn--primary dd-btn--lg" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-pencil"/></svg>Изменить</button>
+          </div>
+        </div>
+        <div class="dd-tabs" role="tablist" aria-label="Разделы карточки">
+          <button class="dd-tab dd-tab--active" role="tab" aria-selected="true" type="button">Обзор</button>
+          <button class="dd-tab" role="tab" aria-selected="false" type="button">Доступ и лимиты</button>
+          <button class="dd-tab" role="tab" aria-selected="false" type="button">Рабочее время</button>
+          <button class="dd-tab" role="tab" aria-selected="false" type="button">Продажи и мотивация</button>
+          <button class="dd-tab" role="tab" aria-selected="false" type="button">Зарплата</button>
+          <button class="dd-tab" role="tab" aria-selected="false" type="button">Подотчёт и долги<span class="dd-tab__count">1</span></button>
+          <button class="dd-tab" role="tab" aria-selected="false" type="button">Журнал действий</button>
+        </div>
+      </div>
+
+      <!-- KPI ноября -->
+      <div class="dd-grid dd-grid--2">
+        <div class="dd-stat">
+          <div class="dd-stat__label">Нетто‑выручка, 1–27 нояб.<svg class="dd-icon" aria-hidden="true"><use href="#i-receipt-text"/></svg></div>
+          <div class="dd-stat__value">270 941 071<small>сум</small></div>
+          <div class="dd-stat__foot"><span class="dd-delta dd-delta--up"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>+8,2 %</span><span class="dd-stat__hint">к 1–27 окт. · 369 чеков</span></div>
+        </div>
+        <div class="dd-stat">
+          <div class="dd-stat__label">План продаж на ноябрь<svg class="dd-icon" aria-hidden="true"><use href="#i-target"/></svg></div>
+          <div class="dd-stat__value">95,1<small>%</small></div>
+          <div class="dd-stat__foot" style="flex-wrap: nowrap;">
+            <div class="dd-progress dd-grow" role="progressbar" aria-valuenow="95" aria-valuemin="0" aria-valuemax="100" aria-label="Выполнение плана 95,1 %"><div class="dd-progress__bar" style="width: 95.1%;"></div></div>
+            <span class="dd-stat__hint stf-nowrap">из 285 млн сум</span>
+          </div>
+        </div>
+        <div class="dd-stat">
+          <div class="dd-stat__label">Отработано в ноябре<svg class="dd-icon" aria-hidden="true"><use href="#i-timer"/></svg></div>
+          <div class="dd-stat__value">168<small>ч</small> 20<small>мин</small></div>
+          <div class="dd-stat__foot"><span class="dd-delta dd-delta--flat">по графику 184 ч</span><span class="dd-stat__hint">21 смена</span></div>
+        </div>
+        <div class="dd-stat">
+          <div class="dd-stat__label">К выплате за ноябрь<svg class="dd-icon" aria-hidden="true"><use href="#i-wallet"/></svg></div>
+          <div class="dd-stat__value">4 664 411<small>сум</small></div>
+          <div class="dd-stat__foot"><span class="dd-pill dd-pill--neutral"><svg class="dd-icon" aria-hidden="true"><use href="#i-circle-dashed"/></svg>Черновик ведомости</span></div>
+        </div>
+      </div>
+
+      <div class="stf-cols" style="grid-template-columns: minmax(0, 1fr);">
+        <!-- ЛЕВАЯ КОЛОНКА -->
+        <div class="dd-stack dd-gap-16">
+          <section class="dd-card" aria-labelledby="c-roles">
+            <header class="dd-card__header">
+              <div><h2 class="dd-card__title" id="c-roles">Роли по филиалам</h2><p class="dd-card__subtitle">Права действуют только в указанных филиалах</p></div>
+              <button class="dd-btn dd-btn--ghost dd-btn--sm" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-plus"/></svg>Назначить роль</button>
+            </header>
+            <div class="dd-card__body" style="padding: var(--space-12) 0 var(--space-4);">
+              <table class="dd-table">
+                <thead><tr><th>Филиал</th><th>Роль</th><th>Срок</th><th>Назначил</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><span class="stf-ic"><svg class="dd-icon" aria-hidden="true"><use href="#i-store"/></svg><span class="body-strong">Чиланзар</span></span></td>
+                    <td><a class="dd-link" href="#">Кассир</a><span class="dd-table__sub">шаблон · 34 права</span></td>
+                    <td><span class="stf-muted">Бессрочно</span></td>
+                    <td class="stf-nowrap">Азиз Каримов<span class="dd-table__sub">2 сент. 2026</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="stf-ic"><svg class="dd-icon" aria-hidden="true"><use href="#i-store"/></svg><span class="body-strong">Юнусабад</span></span></td>
+                    <td><a class="dd-link" href="#">Кассир</a><span class="dd-table__sub">шаблон · 34 права</span></td>
+                    <td><span class="stf-muted">Бессрочно</span></td>
+                    <td class="stf-nowrap">Камола Сафарова<span class="dd-table__sub">18 окт. 2026</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="dd-card" aria-labelledby="c-limits">
+            <header class="dd-card__header">
+              <div><h2 class="dd-card__title" id="c-limits">Лимиты операций</h2><p class="dd-card__subtitle">Личных исключений нет — действуют лимиты роли</p></div>
+              <div class="dd-segmented" role="group" aria-label="Филиал">
+                <button class="dd-segmented__item dd-segmented__item--active" type="button" aria-pressed="true">Чиланзар</button>
+                <button class="dd-segmented__item" type="button" aria-pressed="false">Юнусабад</button>
+              </div>
+            </header>
+            <div class="dd-card__body" style="padding: var(--space-12) 0 var(--space-4);">
+              <table class="dd-table">
+                <thead><tr><th>Операция</th><th class="dd-table__num">Без согласования</th><th>Источник</th></tr></thead>
+                <tbody>
+                  <tr><td>Ручная скидка на чек</td><td class="dd-table__num stf-strong">до 5 %</td><td><span class="stf-muted">Роль · шаблон поднят с 0 %</span></td></tr>
+                  <tr><td>Снижение цены в чеке</td><td class="dd-table__num"><span class="dd-badge"><svg class="dd-icon" aria-hidden="true"><use href="#i-shield-check"/></svg>Всегда согласование</span></td><td><span class="stf-muted">Роль</span></td></tr>
+                  <tr><td>Возврат по чеку</td><td class="dd-table__num"><span class="dd-badge"><svg class="dd-icon" aria-hidden="true"><use href="#i-shield-check"/></svg>Всегда согласование</span></td><td><span class="stf-muted">Роль</span></td></tr>
+                  <tr><td>Аннулирование чека</td><td class="dd-table__num"><span class="dd-badge"><svg class="dd-icon" aria-hidden="true"><use href="#i-shield-check"/></svg>Всегда согласование</span></td><td><span class="stf-muted">Роль</span></td></tr>
+                  <tr><td>Выплата из кассы</td><td class="dd-table__num">до 500 000 сум</td><td><span class="stf-muted">Роль · уровень Л1</span></td></tr>
+                  <tr><td>Расход из кассы</td><td class="dd-table__num"><span class="dd-badge"><svg class="dd-icon" aria-hidden="true"><use href="#i-shield-check"/></svg>Всегда согласование</span></td><td><span class="stf-muted">Роль</span></td></tr>
+                  <tr><td>Возврат без чека</td><td class="dd-table__num"><span class="dd-badge"><svg class="dd-icon" aria-hidden="true"><use href="#i-shield-check"/></svg>Всегда согласование</span></td><td><span class="stf-muted">Роль</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <footer class="dd-card__footer"><span class="stf-meta" style="margin-right: auto;">Уровни организации: Л1 500 000 · Л2 2 000 000 · Л3 10 000 000 сум</span><button class="dd-btn dd-btn--secondary dd-btn--sm" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-pencil"/></svg>Задать личный лимит</button></footer>
+          </section>
+
+          <section class="dd-card" aria-labelledby="c-time">
+            <header class="dd-card__header">
+              <div><h2 class="dd-card__title" id="c-time">Рабочее время</h2><p class="dd-card__subtitle">Последние 5 смен · по отметкам прихода и ухода</p></div>
+              <a class="dd-btn dd-btn--ghost dd-btn--sm" href="#">Открыть табель<svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+            </header>
+            <div class="dd-card__body" style="padding: var(--space-12) 0 var(--space-4);">
+              <table class="dd-table dd-table--compact">
+                <thead><tr><th>День</th><th>Приход</th><th>Уход</th><th>Где</th><th class="dd-table__num">Часы</th></tr></thead>
+                <tbody>
+                  <tr><td class="body-strong">пт, 27 нояб.</td><td class="dd-num">09:02</td><td><span class="dd-pill dd-pill--success"><span class="dd-pill__dot"></span>на работе</span></td><td>Касса A</td><td class="dd-table__num">5:30</td></tr>
+                  <tr><td>чт, 26 нояб.</td><td class="dd-num">08:58</td><td class="dd-num">21:06</td><td>Касса A</td><td class="dd-table__num">12:08</td></tr>
+                  <tr><td>ср, 25 нояб.</td><td class="dd-num">09:05</td><td class="dd-num">18:01</td><td>Касса A</td><td class="dd-table__num">8:56</td></tr>
+                  <tr><td>вт, 24 нояб.</td><td class="dd-num">10:00</td><td class="dd-num">19:00 <span class="dd-badge" title="Исправлено вручную: Камола Сафарова">правка</span></td><td>Касса C · Юнусабад</td><td class="dd-table__num">9:00</td></tr>
+                  <tr><td>пн, 23 нояб.</td><td class="dd-num">09:01</td><td class="dd-num">18:04</td><td>Касса A</td><td class="dd-table__num">9:03</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- ПРАВАЯ КОЛОНКА -->
+        <div class="dd-stack dd-gap-16">
+          <section class="dd-card" aria-labelledby="c-login">
+            <header class="dd-card__header"><h2 class="dd-card__title" id="c-login">Вход и PIN</h2></header>
+            <div class="dd-card__body">
+              <dl class="dd-dl">
+                <dt class="dd-dl__term">Способ входа</dt><dd class="dd-dl__desc">Только PIN<span class="stf-cell-sub">облачного аккаунта нет · <a class="dd-link" href="#">пригласить</a></span></dd>
+                <dt class="dd-dl__term">PIN</dt><dd class="dd-dl__desc">Задан, 4 цифры<span class="stf-cell-sub">сменён сотрудником 12 сент. 2026</span></dd>
+                <dt class="dd-dl__term">Неверные попытки</dt><dd class="dd-dl__desc dd-num">0 из 5</dd>
+                <dt class="dd-dl__term">Подтверждает операции</dt><dd class="dd-dl__desc">Нет<span class="stf-cell-sub">нет права в роли «Кассир»</span></dd>
+              </dl>
+            </div>
+            <div class="dd-divider"></div>
+            <div class="dd-card__body dd-stack dd-gap-8">
+              <span class="label">Активные сеансы</span>
+              <div class="stf-rowline">
+                <svg class="dd-icon dd-text-tertiary" aria-hidden="true"><use href="#i-monitor"/></svg>
+                <span class="dd-grow"><span class="body-strong">Касса A · Чиланзар</span><span class="stf-cell-sub">Windows · с 09:02, смена A‑3</span></span>
+                <button class="dd-btn dd-btn--ghost dd-btn--sm" type="button">Завершить</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="dd-card" aria-labelledby="c-pay">
+            <header class="dd-card__header">
+              <div><h2 class="dd-card__title" id="c-pay">Зарплата за ноябрь</h2><p class="dd-card__subtitle">Схема «Кассир: оклад + 1 % от продаж»</p></div>
+              <a class="dd-btn dd-btn--ghost dd-btn--sm" href="#">ЗП‑000011<svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+            </header>
+            <div class="dd-card__body">
+              <div class="stf-formula">
+                <div class="stf-formula__row"><span>Оклад</span><b>3 500 000 сум</b></div>
+                <div class="stf-formula__row"><span>Комиссия 1 % от 270 941 071</span><b>+2 709 411 сум</b></div>
+                <div class="stf-formula__row"><span>Аванс 15 нояб.</span><b class="dd-money--neg">−1 500 000 сум</b></div>
+                <div class="stf-formula__row"><span>Недостача смены A‑2, 26 нояб.</span><b class="dd-money--neg">−45 000 сум</b></div>
+                <div class="stf-formula__total"><span>К выплате</span><span>4 664 411 сум</span></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="dd-card" aria-labelledby="c-audit">
+            <header class="dd-card__header">
+              <h2 class="dd-card__title" id="c-audit">Последние действия</h2>
+              <a class="dd-btn dd-btn--ghost dd-btn--sm" href="#">Весь журнал<svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+            </header>
+            <div class="dd-card__body">
+              <ol class="dd-timeline">
+                <li class="dd-timeline__item"><span class="dd-timeline__dot dd-timeline__dot--warning"></span><span class="dd-timeline__title">Запросила скидку 18 % на чек A‑000484</span><span class="dd-timeline__time">сегодня, 14:31 · ждёт решения владельца</span></li>
+                <li class="dd-timeline__item"><span class="dd-timeline__dot dd-timeline__dot--danger"></span><span class="dd-timeline__title">Аннулировала чек A‑000481: 1 197 000 сум</span><span class="dd-timeline__time">сегодня, 14:12 · подтвердил Шахзод Алимов</span></li>
+                <li class="dd-timeline__item"><span class="dd-timeline__dot"></span><span class="dd-timeline__title">Вход по PIN</span><span class="dd-timeline__time">сегодня, 09:02 · Касса A</span></li>
+                <li class="dd-timeline__item"><span class="dd-timeline__dot dd-timeline__dot--warning"></span><span class="dd-timeline__title">Закрыла смену A‑2, недостача −45 000 сум</span><span class="dd-timeline__time">вчера, 21:04 · принял Шахзод Алимов</span></li>
+              </ol>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1024,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

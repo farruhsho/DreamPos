@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Касса — удалённое согласование: состояния</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds/dreamui/tokens.css">
+<link rel="stylesheet" href="../ds/dreamui/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+/* SH:BEGIN — Dream UI · shell additions v1 (_shell/SHELL.md §0). Tokens only. Copy this whole block into <helmet><style>. */
+/* sidebar: organization switcher, expandable groups, session row */
+.sh-org{width:100%;min-height:var(--touch-min);padding:var(--space-4) var(--space-8) var(--space-4) var(--space-6);border:1px solid var(--border-default);background:var(--surface);box-shadow:var(--shadow-xs)}
+.sh-org:hover{background:var(--surface);border-color:var(--border-strong)}
+.sh-org>span:nth-child(2){flex:1 1 auto;min-width:0}
+.sh-org .dd-switcher__org,.sh-org .dd-switcher__branch{overflow:hidden;text-overflow:ellipsis}
+.dd-nav-item[aria-expanded="true"]{color:var(--text-primary)}
+.sh-chev{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.sh-subnav{display:flex;flex-direction:column;gap:0;margin:var(--space-2) 0 var(--space-4) calc(var(--space-8) + var(--icon-md) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.sh-subnav .dd-nav-item{height:var(--control-sm);padding:0 var(--space-8) 0 var(--space-16);font-weight:400}
+.sh-subnav .dd-nav-item--active{font-weight:500}
+.sh-session{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) var(--space-4) 0 var(--space-8)}
+.dd-sidebar__footer>.dd-nav-item{height:var(--control-sm)}
+.sh-session__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.sh-session__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-session__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-touch .dd-nav-item,.sh-touch .sh-subnav .dd-nav-item{height:var(--touch-min)}
+/* topbar */
+.sh-vsep{flex:none;width:1px;height:var(--space-24);background:var(--border-default)}
+.sh-count{position:absolute;top:calc(var(--space-2) * -1);right:calc(var(--space-2) * -1);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+.dd-topbar .dd-breadcrumbs{margin:0;min-width:0;white-space:nowrap}
+.sh-crumb-current{color:var(--text-primary);font-weight:500}
+.dd-search-trigger>span:first-of-type{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-title{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* page */
+.sh-page{display:flex;flex-direction:column;gap:var(--space-24)}
+.sh-page-head{display:flex;flex-direction:column;gap:var(--space-16)}
+.sh-page-head .dd-page-header{margin:0}
+.sh-content-wide{padding:var(--space-32) var(--space-40)}
+/* POS frame */
+.sh-pos-bar{height:var(--control-pos-lg);padding:0 var(--space-12) 0 var(--space-16)}
+.sh-reg{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.sh-reg__icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--primary-subtle);color:var(--primary-text)}
+.sh-reg__title{display:block;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);white-space:nowrap}
+.sh-reg__meta{display:block;font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
+.sh-clock{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.sh-clock__time{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.sh-clock__date{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cashier{min-height:var(--touch-pos);height:var(--touch-pos);padding:0 var(--space-12) 0 var(--space-6)}
+.sh-catalog{padding:0;gap:0;overflow:hidden}
+.sh-catalog__tools{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-8)}
+.sh-catalog__scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--space-8) var(--space-16) var(--space-16)}
+.sh-hints{display:flex;align-items:center;gap:var(--space-6) var(--space-20);flex-wrap:wrap;padding:var(--space-8) var(--space-16);border-top:1px solid var(--border-default);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.sh-hints>span{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.sh-cart-meta{display:block;font-size:14px;line-height:20px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cart-customer{padding:var(--space-12) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.sh-cart-customer .dd-customer-chip{width:100%}
+.sh-cart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+/* phone */
+.sh-phone-bar{padding:0 var(--space-8) 0 var(--space-12);gap:var(--space-4)}
+.dd-bottomnav__item{position:relative}
+.sh-tabcount{position:absolute;top:var(--space-6);left:calc(50% + var(--space-4));box-shadow:0 0 0 2px var(--surface)}
+.sh-drawer-left{left:0;right:auto;width:calc(100% - var(--space-48));border-left:0;border-right:1px solid var(--border-default)}
+.sh-drawer-left>.dd-sidebar{width:100%;border-right:0;background:var(--surface-overlay)}
+/* SH:END */
+/* PS:BEGIN — «Касса — ПК»: раскладка и состояния (только токены). Типографика — классы Dream UI. */
+.ps-ellipsis{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps-nowrap{white-space:nowrap}
+.ps-hint{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.ps-foot-hints{display:flex;align-items:center;gap:var(--space-16);flex-wrap:wrap;margin-right:auto}
+.ps-kv{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-12)}
+.ps-kv>:last-child{white-space:nowrap;text-align:right}
+.ps-kv--total{padding-top:var(--space-8);border-top:1px solid var(--border-default)}
+.ps-cols{display:grid;gap:var(--space-24);align-items:start}
+.ps-divide>*+*{border-top:1px solid var(--border-subtle)}
+.ps-chips{display:flex;flex-wrap:wrap;gap:var(--space-8)}
+.ps-bare{display:flex;align-items:center;gap:var(--space-12);flex:1 1 auto;min-width:0;padding:0;border:0;background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer;border-radius:var(--radius-full)}
+.dd-customer-chip>.ps-bare{align-self:stretch}
+/* dialogs on the register: header rule, roomier body */
+.ps-dlg{max-height:100%}
+.ps-dlg .dd-dialog__header{align-items:center;padding:var(--space-16) var(--space-16) var(--space-16) var(--space-24);border-bottom:1px solid var(--border-subtle)}
+.ps-dlg .dd-dialog__title{padding-top:0}
+.ps-dlg .dd-dialog__body{padding:var(--space-20) var(--space-24);color:var(--text-primary)}
+.ps-dlg .dd-dialog__footer{padding:var(--space-16) var(--space-24)}
+.ps-dlg .ps-dlg-body{display:flex;flex-direction:column;min-height:0;flex:1 1 auto;padding:0}
+.ps-dlg .dd-dialog__body p{margin:0}
+/* dd-list inside dd-card: buttons as items, selected / disabled states, radio rows */
+.ps-listcard{overflow:hidden}
+button.dd-list-item{width:100%;border-width:0 0 1px;border-style:solid;border-color:var(--border-subtle);background:var(--surface);color:inherit;font-family:inherit;text-align:left;cursor:pointer}
+.dd-list-item:last-child{border-bottom-width:0}
+.dd-list-item[aria-selected="true"],.dd-list-item:has(input:checked){background:var(--primary-subtle);box-shadow:inset 3px 0 0 var(--primary)}
+.dd-list-item[aria-disabled="true"],.dd-list-item[aria-disabled="true"]:hover{background:var(--surface-2);cursor:not-allowed}
+.dd-list-item--alert,.dd-list-item--alert:hover{background:var(--danger-subtle)}
+.dd-list-item>.dd-radio{flex:1 1 auto;min-width:0;align-items:center;gap:var(--space-12);padding:0;align-self:stretch}
+.ps-li-main{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+button.dd-list-item:focus-visible,.ps-tender:focus-visible,.ps-cell:focus-visible,.ps-mitem:focus-visible,.ps-bare:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+/* status words (colour only) */
+.ps-ok{color:var(--success-text)}
+.ps-warn{color:var(--warning-text)}
+.ps-bad{color:var(--danger-text)}
+/* quick tenders (Dream UI has no pressable amount key with a caption) */
+.ps-tenders{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--space-8)}
+.ps-tender{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--control-pos-lg);padding:var(--space-6) var(--space-8);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface);color:var(--text-primary);font-family:inherit;white-space:nowrap;cursor:pointer;box-shadow:var(--shadow-xs)}
+.ps-tender:hover{border-color:var(--border-strong);background:var(--surface-2)}
+.ps-tender>span:last-child{color:var(--text-tertiary)}
+.ps-tender[aria-pressed="true"]{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary);background:var(--primary-subtle);color:var(--primary-text)}
+.ps-tender[aria-pressed="true"]>span:last-child{color:var(--primary-text)}
+/* big figures and money panels */
+.ps-fig{display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
+.ps-fig .pos-total{white-space:nowrap}
+.ps-change{padding:var(--space-16) var(--space-20);border:1px solid var(--success-border);border-radius:var(--radius-lg);background:var(--success-subtle)}
+.ps-change .pos-total{color:var(--money-positive)}
+.ps-short{padding:var(--space-16) var(--space-20);border:1px solid var(--warning-border);border-radius:var(--radius-lg);background:var(--warning-subtle)}
+/* payment dialog: methods column */
+.ps-pay{display:grid;grid-template-columns:288px minmax(0,1fr);min-height:0;flex:1 1 auto}
+.ps-pay__methods{display:flex;flex-direction:column;gap:var(--space-6);padding:var(--space-16);border-right:1px solid var(--border-subtle);background:var(--surface-2);overflow:auto}
+.ps-pay__main{display:flex;flex-direction:column;gap:var(--space-20);padding:var(--space-20) var(--space-24);min-width:0;overflow:auto}
+.ps-pay__methods .dd-paymethod{min-height:var(--touch-pos);padding:var(--space-6) var(--space-12) var(--space-6) var(--space-8);gap:var(--space-12)}
+.ps-pay__methods .dd-paymethod__icon{width:var(--avatar-lg);height:var(--avatar-lg)}
+.ps-pay__methods .dd-paymethod--done .dd-paymethod__icon{background:var(--success-subtle);color:var(--success-text)}
+.ps-pay__methods .dd-paymethod--done{border-color:var(--success-border)}
+.ps-pay__methods .dd-paymethod .dd-kbd{margin-left:auto}
+/* cart helpers */
+.ps-line-flag{display:inline-flex;align-items:center;gap:var(--space-4)}
+.dd-cart-line--blocked,.dd-cart-line--blocked:hover{background:var(--warning-subtle)}
+.dd-cart-line--error,.dd-cart-line--error:hover{background:var(--danger-subtle)}
+.ps-empty-cart{flex:1 1 auto;display:flex;align-items:center;justify-content:center;padding:var(--space-24)}
+.ps-busy{display:flex;align-items:center;gap:var(--space-8)}
+/* variant matrix (size × colour) */
+.ps-matrix{display:grid;gap:var(--space-8);align-items:stretch}
+.ps-matrix__head{display:flex;align-items:center;justify-content:center;gap:var(--space-8);white-space:nowrap}
+.ps-matrix__row{display:flex;flex-direction:column;justify-content:center}
+.ps-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:var(--control-pos-lg);padding:var(--space-4);border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface);color:var(--text-primary);font-family:inherit;cursor:pointer}
+.ps-cell>span:last-child{color:var(--text-tertiary)}
+.ps-cell:hover{border-color:var(--border-strong);background:var(--surface-2)}
+.ps-cell--low>span:last-child{color:var(--warning-text)}
+.ps-cell--out{background:var(--surface-2);border-style:dashed;color:var(--text-disabled);cursor:not-allowed}
+.ps-cell[aria-pressed="true"]{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary);background:var(--primary-subtle);color:var(--primary-text)}
+.ps-cell[aria-pressed="true"]>span:last-child{color:var(--primary-text)}
+/* PIN dots */
+.ps-pin{display:flex;align-items:center;justify-content:center;gap:var(--space-16);height:var(--control-pos-lg);border:1px solid var(--focus-ring);box-shadow:0 0 0 1px var(--focus-ring);border-radius:var(--radius-lg);background:var(--surface)}
+.ps-pin i{width:var(--space-16);height:var(--space-16);border-radius:var(--radius-full);border:1.5px solid var(--border-strong);background:transparent}
+.ps-pin i.on{border-color:var(--text-primary);background:var(--text-primary)}
+.ps-pin i.opt{border-style:dashed;border-color:var(--border-default)}
+/* focused field (the one that receives the scanner / keyboard) */
+.ps-focus{border-color:var(--focus-ring);box-shadow:0 0 0 1px var(--focus-ring)}
+/* QR mock + printable form */
+.ps-qr{display:block;width:100%;height:auto;color:var(--text-primary)}
+.ps-qrbox{padding:var(--space-16);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface)}
+[data-theme="dark"] .ps-qrbox{background:var(--text-primary)}
+[data-theme="dark"] .ps-qrbox .ps-qr{color:var(--canvas)}
+/* POS menu tiles */
+.ps-menu{display:grid;gap:var(--space-16)}
+.ps-mgroup{display:flex;flex-direction:column;gap:var(--space-6);min-width:0}
+.ps-mitem{display:flex;align-items:center;gap:var(--space-12);min-height:var(--touch-pos);padding:var(--space-6) var(--space-12);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface);color:var(--text-primary);font-family:inherit;text-align:left;cursor:pointer}
+.ps-mitem:hover{border-color:var(--border-strong);background:var(--surface-2)}
+.ps-mitem .dd-icon{color:var(--text-secondary)}
+.ps-mitem--focus{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary);background:var(--primary-subtle)}
+/* folders in the category drill-down */
+.ps-folder{display:flex;align-items:center;gap:var(--space-12);min-height:var(--control-pos-lg);padding:var(--space-8) var(--space-16);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface-2);color:var(--text-primary);font-family:inherit;text-align:left;cursor:pointer}
+.ps-folder:hover{border-color:var(--border-strong);background:var(--surface-3)}
+.ps-folder .dd-icon{color:var(--text-secondary)}
+/* exchange / return workspace */
+.ps-work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-16);padding:var(--space-16);min-height:0;overflow:auto}
+.ps-colhead{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-16) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.ps-steps{padding:var(--space-12) var(--space-24);border-bottom:1px solid var(--border-subtle);background:var(--surface-2)}
+.ps-bullets{display:flex;flex-direction:column;gap:var(--space-8);margin:0;padding:0;list-style:none}
+.ps-bullets li{display:flex;gap:var(--space-8);align-items:flex-start}
+.ps-bullets li .dd-icon{margin-top:var(--space-2);color:var(--text-secondary)}
+.dd-dialog__icon.ps-icon-success{background:var(--success-subtle);color:var(--success-text)}
+/* back office: fixed top bar, drawer that pushes the list instead of covering it */
+.dd-main>.dd-topbar{flex:none}
+.dd-main>.dd-content,.dd-main>.ps-split{flex:1 1 0;min-height:0}
+.ps-split{display:flex;min-width:0}
+.ps-split>.dd-content{flex:1 1 auto;min-width:0}
+.ps-split>.dd-drawer{position:relative;top:auto;right:auto;bottom:auto;flex:none;box-shadow:none;z-index:auto}
+.ps-kpis{display:grid;gap:var(--space-12)}
+.ps-kpis .dd-stat{padding:var(--space-12) var(--space-16)}
+.ps-skel-row td{height:var(--row-comfortable)}
+.ps-menu-pos .dd-menu__item{min-height:var(--touch-pos);padding:0 var(--space-12)}
+/* PS:END */
+/* POS-14 state sheet */
+.ps-board{display:flex;flex-direction:column;gap:var(--space-24);padding:var(--space-32) var(--space-40);background:var(--canvas)}
+.ps-board__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-24);align-items:start}
+.ps-state{display:flex;flex-direction:column;overflow:hidden}
+.ps-state__head{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-12) var(--space-16);border-bottom:1px solid var(--border-subtle);background:var(--surface-2)}
+.ps-state__body{display:flex;flex-direction:column;gap:var(--space-16);padding:var(--space-16)}
+.ps-state__foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:var(--space-8);padding:var(--space-12) var(--space-16);border-top:1px solid var(--border-subtle)}
+.ps-state .dd-stepper{gap:var(--space-6)}
+.ps-state .dd-step{gap:var(--space-6)}
+.ps-state .dd-step__line{min-width:var(--space-8)}
+.ps-state .dd-step__label{font-size:13px;line-height:18px}
+</style>
+</helmet>
+<div class="dd-screen dd-screen--flow" data-theme="{{theme}}">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></symbol>
+<symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="m2 2 20 20"/><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"/><path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+</svg>
+<div class="ps-board">
+  <div class="dd-page-header" style="margin: 0;"><div><h1 class="dd-page-header__title">Касса — удалённое согласование: состояния</h1><p class="dd-page-header__subtitle">SCR‑POS‑14 · окно «Подтверждение менеджера», вкладка «Запрос на телефон» · скидка 18 % на чек 2 140 000 сум (Чиланзар, Касса A, кассир Дилноза Юсупова) · ответ владельца — MOB‑05</p></div></div>
+  <div class="ps-board__grid">
+<section class="dd-card ps-state" aria-label="Отправлено"><div class="ps-state__head"><span class="dd-badge">1</span><span class="body-strong dd-grow">Отправлено</span><span class="caption dd-text-tertiary">основной артборд</span></div><div class="ps-state__body"><div class="dd-row dd-gap-12" style="align-items: center;"><span class="dd-avatar dd-avatar--lg">АК</span><div class="dd-stack dd-grow" style="min-width: 0;"><span class="pos-body-strong">Азиз Каримов</span><span class="body dd-text-tertiary ps-ellipsis">Владелец · запрос на телефон</span></div><div class="ps-fig" style="align-items: flex-end;"><span class="pos-heading dd-num" role="timer" aria-live="off">3:48</span><span class="caption dd-text-tertiary">до истечения</span></div></div><div class="dd-stepper" aria-label="Ход запроса"><div class="dd-step dd-step--done"><span class="dd-step__marker"><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg></span><span class="dd-step__label">Отправлено</span></div><span class="dd-step__line"></span><div class="dd-step dd-step--current" aria-current="step"><span class="dd-step__marker">2</span><span class="dd-step__label">Просмотр</span></div><span class="dd-step__line"></span><div class="dd-step"><span class="dd-step__marker">3</span><span class="dd-step__label">Решение</span></div></div><div class="ps-busy body" role="status"><span class="dd-spinner" aria-hidden="true"></span>Отправлено в 14:31 · ждём ответа</div></div><div class="ps-state__foot"><button class="dd-btn dd-btn--secondary dd-btn--pos" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-x"/></svg>Отменить запрос</button><button class="dd-btn dd-btn--primary dd-btn--pos" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-lock"/></svg>PIN на месте</button></div></section>
+<section class="dd-card ps-state" aria-label="Просмотрено"><div class="ps-state__head"><span class="dd-badge">2</span><span class="body-strong dd-grow">Просмотрено</span><span class="caption dd-text-tertiary">14:32</span></div><div class="ps-state__body"><div class="dd-row dd-gap-12" style="align-items: center;"><span class="dd-avatar dd-avatar--lg">АК</span><div class="dd-stack dd-grow" style="min-width: 0;"><span class="pos-body-strong">Азиз Каримов</span><span class="body dd-text-tertiary ps-ellipsis">Владелец · запрос на телефон</span></div><div class="ps-fig" style="align-items: flex-end;"><span class="pos-heading dd-num" role="timer" aria-live="off">3:12</span><span class="caption dd-text-tertiary">до истечения</span></div></div><div class="dd-stepper" aria-label="Ход запроса"><div class="dd-step dd-step--done"><span class="dd-step__marker"><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg></span><span class="dd-step__label">Отправлено</span></div><span class="dd-step__line"></span><div class="dd-step dd-step--done"><span class="dd-step__marker"><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg></span><span class="dd-step__label">Просмотрено</span></div><span class="dd-step__line"></span><div class="dd-step dd-step--current" aria-current="step"><span class="dd-step__marker">3</span><span class="dd-step__label">Решение</span></div></div><div class="ps-busy body" role="status"><span class="dd-spinner" aria-hidden="true"></span>Азиз Каримов открыл запрос в 14:32</div></div><div class="ps-state__foot"><button class="dd-btn dd-btn--secondary dd-btn--pos" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-x"/></svg>Отменить запрос</button><button class="dd-btn dd-btn--primary dd-btn--pos" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-lock"/></svg>PIN на месте</button></div></section>
+<section class="dd-card ps-state" aria-label="Отклонено"><div class="ps-state__head"><span class="dd-badge">3</span><span class="body-strong dd-grow">Отклонено</span><span class="caption dd-text-tertiary">14:33</span></div><div class="ps-state__body"><div class="dd-row dd-gap-12" style="align-items: center;"><span class="dd-avatar dd-avatar--lg">АК</span><div class="dd-stack dd-grow" style="min-width: 0;"><span class="pos-body-strong">Азиз Каримов</span><span class="body dd-text-tertiary ps-ellipsis">Владелец · запрос на телефон</span></div></div><div class="dd-stepper" aria-label="Ход запроса"><div class="dd-step dd-step--done"><span class="dd-step__marker"><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg></span><span class="dd-step__label">Отправлено</span></div><span class="dd-step__line"></span><div class="dd-step dd-step--done"><span class="dd-step__marker"><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg></span><span class="dd-step__label">Просмотрено</span></div><span class="dd-step__line"></span><div class="dd-step dd-step--current" aria-current="step"><span class="dd-step__marker" style="background: var(--danger-subtle); color: var(--danger-text); border-color: var(--danger-border);"><svg class="dd-icon" aria-hidden="true"><use href="#i-x"/></svg></span><span class="dd-step__label">Отклонено</span></div></div><div class="dd-banner dd-banner--danger" role="alert"><span class="dd-banner__icon"><svg class="dd-icon" aria-hidden="true"><use href="#i-x-circle"/></svg></span><div class="dd-banner__body"><b class="body-strong">Отклонено в 14:33: выше скидочной политики</b><br>«Можно 10 % по карте лояльности, больше — нет»</div></div><p class="body dd-text-secondary">Скидка не применена — чек остаётся 2 140 000 сум. Можно запросить меньшую скидку.</p></div><div class="ps-state__foot"><button class="dd-btn dd-btn--primary dd-btn--pos" type="button">Вернуться к чеку<span class="dd-btn__hint">Enter</span></button></div></section>
+<section class="dd-card ps-state" aria-label="Время ожидания вышло"><div class="ps-state__head"><span class="dd-badge">4</span><span class="body-strong dd-grow">Время ожидания вышло</span><span class="caption dd-text-tertiary">14:36</span></div><div class="ps-state__body"><div class="dd-row dd-gap-12" style="align-items: center;"><span class="dd-avatar dd-avatar--lg">АК</span><div class="dd-stack dd-grow" style="min-width: 0;"><span class="pos-body-strong">Азиз Каримов</span><span class="body dd-text-tertiary ps-ellipsis">Владелец · запрос на телефон</span></div><div class="ps-fig" style="align-items: flex-end;"><span class="pos-heading dd-num">0:00</span><span class="caption dd-text-tertiary">истекло</span></div></div><div class="dd-stepper" aria-label="Ход запроса"><div class="dd-step dd-step--done"><span class="dd-step__marker"><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg></span><span class="dd-step__label">Отправлено</span></div><span class="dd-step__line"></span><div class="dd-step dd-step--done"><span class="dd-step__marker"><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg></span><span class="dd-step__label">Просмотрено</span></div><span class="dd-step__line"></span><div class="dd-step dd-step--current" aria-current="step"><span class="dd-step__marker" style="background: var(--danger-subtle); color: var(--danger-text); border-color: var(--danger-border);"><svg class="dd-icon" aria-hidden="true"><use href="#i-x"/></svg></span><span class="dd-step__label">Нет ответа</span></div></div><div class="dd-banner dd-banner--warning" role="alert"><span class="dd-banner__icon"><svg class="dd-icon" aria-hidden="true"><use href="#i-hourglass"/></svg></span><div class="dd-banner__body"><b class="body-strong">Время ожидания вышло</b><br>5 мин без ответа — скидка не применена</div></div></div><div class="ps-state__foot"><button class="dd-btn dd-btn--secondary dd-btn--pos" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-lock"/></svg>PIN на месте</button><button class="dd-btn dd-btn--primary dd-btn--pos" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-refresh"/></svg>Повторить запрос</button></div></section>
+<section class="dd-card ps-state" aria-label="Нет связи"><div class="ps-state__head"><span class="dd-badge">5</span><span class="body-strong dd-grow">Нет связи</span><span class="caption dd-text-tertiary">офлайн</span></div><div class="ps-state__body"><div class="dd-segmented dd-segmented--pos" role="group" aria-label="Способ подтверждения"><button class="dd-segmented__item dd-segmented__item--active" type="button" aria-pressed="true">PIN на месте</button><button class="dd-segmented__item" type="button" aria-pressed="false" aria-disabled="true" title="Нет связи — подтвердите PIN на месте" style="color: var(--text-disabled); cursor: not-allowed;"><svg class="dd-icon" aria-hidden="true"><use href="#i-cloud-off"/></svg>Запрос на телефон</button></div><p class="body dd-text-secondary dd-row dd-gap-8" style="align-items: flex-start;"><svg class="dd-icon dd-icon--sm" aria-hidden="true" style="flex: none; margin-top: var(--space-2); color: var(--warning-text);"><use href="#i-cloud-off"/></svg><span>Нет связи — подтвердите PIN на месте. Запрос на телефон станет доступен, когда касса снова будет онлайн.</span></p><div class="dd-field"><span class="dd-field__label">PIN Шахзода Алимова</span><div class="ps-pin" role="img" aria-label="Введено 0 цифр"><i></i><i></i><i></i><i></i><i></i><i></i><i class="opt"></i><i class="opt"></i></div></div></div><div class="ps-state__foot"><button class="dd-btn dd-btn--secondary dd-btn--pos" type="button">Отмена</button><button class="dd-btn dd-btn--primary dd-btn--pos" type="button">Подтвердить<span class="dd-btn__hint">Enter</span></button></div></section>
+<section class="dd-card ps-state" aria-label="Одобрено"><div class="ps-state__head"><span class="dd-badge">6</span><span class="body-strong dd-grow">Одобрено</span><span class="caption dd-text-tertiary">14:33 · окно закрылось само</span></div><div class="ps-state__body"><div class="dd-toast dd-toast--success" role="status" style="width: 100%; max-width: none; box-shadow: var(--shadow-sm);"><svg class="dd-icon dd-toast__icon dd-icon--lg" aria-hidden="true"><use href="#i-check-circle"/></svg><div class="dd-grow"><div class="dd-toast__title pos-body-strong">Скидка 18 % одобрена</div><div class="dd-toast__body body">Азиз Каримов, 14:33 · к оплате 1 754 800 сум</div></div></div><div class="dd-card" style="background: var(--surface-2);"><div class="dd-pad-16 dd-stack dd-gap-6"><div class="ps-kv body"><span class="dd-text-secondary">Товаров: 4 шт.</span><span class="dd-num">2 140 000 сум</span></div><div class="ps-kv body"><span class="dd-text-secondary">Скидка 18 % · согласовал Азиз Каримов</span><span class="dd-num">−385 200 сум</span></div><div class="ps-kv pos-body ps-kv--total"><span class="pos-body-strong">К оплате</span><span class="dd-num pos-body-strong">1 754 800 сум</span></div></div></div><p class="body dd-text-tertiary">Касса вернулась к чеку; «Оплатить» — F12.</p></div></section>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

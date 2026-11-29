@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Вход в Console — код 2FA</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds/dreamui/tokens.css">
+<link rel="stylesheet" href="../ds/dreamui/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+/* SH:BEGIN — Dream UI · shell additions v1 (_shell/SHELL.md §0). Tokens only. Copy this whole block into <helmet><style>. */
+/* sidebar: organization switcher, expandable groups, session row */
+.sh-org{width:100%;min-height:var(--touch-min);padding:var(--space-4) var(--space-8) var(--space-4) var(--space-6);border:1px solid var(--border-default);background:var(--surface);box-shadow:var(--shadow-xs)}
+.sh-org:hover{background:var(--surface);border-color:var(--border-strong)}
+.sh-org>span:nth-child(2){flex:1 1 auto;min-width:0}
+.sh-org .dd-switcher__org,.sh-org .dd-switcher__branch{overflow:hidden;text-overflow:ellipsis}
+.dd-nav-item[aria-expanded="true"]{color:var(--text-primary)}
+.sh-chev{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.sh-subnav{display:flex;flex-direction:column;gap:0;margin:var(--space-2) 0 var(--space-4) calc(var(--space-8) + var(--icon-md) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.sh-subnav .dd-nav-item{height:var(--control-sm);padding:0 var(--space-8) 0 var(--space-16);font-weight:400}
+.sh-subnav .dd-nav-item--active{font-weight:500}
+.sh-session{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) var(--space-4) 0 var(--space-8)}
+.dd-sidebar__footer>.dd-nav-item{height:var(--control-sm)}
+.sh-session__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.sh-session__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-session__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-touch .dd-nav-item,.sh-touch .sh-subnav .dd-nav-item{height:var(--touch-min)}
+/* topbar */
+.sh-vsep{flex:none;width:1px;height:var(--space-24);background:var(--border-default)}
+.sh-count{position:absolute;top:calc(var(--space-2) * -1);right:calc(var(--space-2) * -1);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+.dd-topbar .dd-breadcrumbs{margin:0;min-width:0;white-space:nowrap}
+.sh-crumb-current{color:var(--text-primary);font-weight:500}
+.dd-search-trigger>span:first-of-type{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-title{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* page */
+.sh-page{display:flex;flex-direction:column;gap:var(--space-24)}
+.sh-page-head{display:flex;flex-direction:column;gap:var(--space-16)}
+.sh-page-head .dd-page-header{margin:0}
+.sh-content-wide{padding:var(--space-32) var(--space-40)}
+/* POS frame */
+.sh-pos-bar{height:var(--control-pos-lg);padding:0 var(--space-12) 0 var(--space-16)}
+.sh-reg{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.sh-reg__icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--primary-subtle);color:var(--primary-text)}
+.sh-reg__title{display:block;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);white-space:nowrap}
+.sh-reg__meta{display:block;font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
+.sh-clock{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.sh-clock__time{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.sh-clock__date{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cashier{min-height:var(--touch-pos);height:var(--touch-pos);padding:0 var(--space-12) 0 var(--space-6)}
+.sh-catalog{padding:0;gap:0;overflow:hidden}
+.sh-catalog__tools{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-8)}
+.sh-catalog__scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--space-8) var(--space-16) var(--space-16)}
+.sh-hints{display:flex;align-items:center;gap:var(--space-6) var(--space-20);flex-wrap:wrap;padding:var(--space-8) var(--space-16);border-top:1px solid var(--border-default);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.sh-hints>span{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.sh-cart-meta{display:block;font-size:14px;line-height:20px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cart-customer{padding:var(--space-12) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.sh-cart-customer .dd-customer-chip{width:100%}
+.sh-cart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+/* phone */
+.sh-phone-bar{padding:0 var(--space-8) 0 var(--space-12);gap:var(--space-4)}
+.dd-bottomnav__item{position:relative}
+.sh-tabcount{position:absolute;top:var(--space-6);left:calc(50% + var(--space-4));box-shadow:0 0 0 2px var(--surface)}
+.sh-drawer-left{left:0;right:auto;width:calc(100% - var(--space-48));border-left:0;border-right:1px solid var(--border-default)}
+.sh-drawer-left>.dd-sidebar{width:100%;border-right:0;background:var(--surface-overlay)}
+/* SH:END */
+/* AL:BEGIN — вход в Console (SCR-ADM-01). Только токены. Левая колонка всегда тёмная, как меню Console (data-theme="dark"). */
+.al-frame{display:grid;grid-template-columns:480px minmax(0,1fr);height:100%;background:var(--canvas)}
+.al-side{display:flex;flex-direction:column;gap:var(--space-24);min-height:0;overflow:auto;padding:var(--space-16) var(--space-32) var(--space-24);background:var(--surface-2);border-right:1px solid var(--border-default);color:var(--text-primary)}
+.al-brand{display:flex;align-items:center;gap:var(--space-12);min-height:var(--row-header);flex:none}
+.al-env{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-20) var(--space-24) var(--space-24);border:1px solid var(--danger-border);border-radius:var(--radius-xl);background:var(--danger-subtle)}
+.al-env__label{color:var(--text-secondary)}
+.al-env__mark{display:flex;align-items:center;gap:var(--space-12);color:var(--danger-text);letter-spacing:0.04em}
+.al-env__dot{width:var(--space-12);height:var(--space-12);flex:none;border-radius:var(--radius-full);background:currentColor;box-shadow:0 0 0 var(--space-4) var(--danger-border)}
+.al-env__text{margin:0;color:var(--text-primary)}
+.al-env__host{display:inline-flex;align-self:flex-start;align-items:center;gap:var(--space-8);padding:var(--space-4) var(--space-8);border:1px solid var(--danger-border);border-radius:var(--radius-md);background:var(--surface);color:var(--text-primary)}
+.al-env__host .dd-icon{color:var(--text-tertiary)}
+.al-facts{display:flex;flex-direction:column;gap:var(--space-16);margin:0;padding:0;list-style:none}
+.al-li{display:flex;align-items:flex-start;gap:var(--space-12);color:var(--text-secondary)}
+.al-li>.dd-icon{flex:none;margin-top:var(--space-2);color:var(--text-tertiary)}
+.al-li b{font-weight:600;color:var(--text-primary)}
+.al-alt{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-16);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface);color:var(--text-primary);text-decoration:none}
+.al-alt:hover{border-color:var(--border-strong)}
+.al-alt__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.al-alt .dd-icon{color:var(--text-tertiary);flex:none}
+.al-sidefoot{display:flex;align-items:center;gap:var(--space-8);color:var(--text-tertiary)}
+.al-main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.al-bar{display:flex;align-items:center;gap:var(--space-8);height:var(--topbar-height);padding:0 var(--space-32);flex:none}
+.al-center{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:var(--space-20);padding:var(--space-24) var(--space-32)}
+.al-card{width:448px;max-width:100%;display:flex;flex-direction:column;gap:var(--space-24);padding:var(--space-32) var(--space-40) var(--space-40);background:var(--surface);border:1px solid var(--border-default);border-radius:var(--radius-xl);box-shadow:var(--shadow-sm)}
+.al-head{display:flex;flex-direction:column;gap:var(--space-6)}
+.al-titlerow{display:flex;align-items:center;gap:var(--space-12)}
+.al-titlerow h1{margin:0}
+.al-lead{margin:0;color:var(--text-secondary)}
+.al-pwd{display:flex;align-items:center;justify-content:space-between;gap:var(--space-8)}
+.al-touch .dd-input-group{height:var(--control-lg)}
+.al-touch .dd-input-group input{font-size:16px;line-height:24px}
+.al-inset{display:flex;align-items:flex-start;gap:var(--space-12);padding:var(--space-12) var(--space-16);border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:var(--surface-2);color:var(--text-secondary)}
+.al-inset>.dd-icon{flex:none;margin-top:var(--space-2);color:var(--text-tertiary)}
+.al-inset b{font-weight:600;color:var(--text-primary)}
+.al-note{margin:0;color:var(--text-secondary);text-align:center}
+.al-foot{display:flex;align-items:center;gap:var(--space-16);min-height:var(--topbar-height);padding:0 var(--space-32);flex:none;color:var(--text-tertiary)}
+.al-foot a{color:var(--text-secondary);text-decoration:none}
+.al-who{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-8) var(--space-8) var(--space-8) var(--space-12);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface)}
+.al-who__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.al-code{display:flex;align-items:center;gap:var(--space-8)}
+.al-code__cell{flex:1 1 0;min-width:0;max-width:var(--control-pos);height:var(--control-pos-lg);padding:0;border:1px solid var(--border-strong);border-radius:var(--radius-lg);background:var(--surface);color:var(--text-primary);font-family:var(--font-sans);font-size:28px;line-height:32px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
+.al-code__cell--error{border-color:var(--danger-text);background:var(--danger-subtle)}
+.al-code__gap{width:var(--space-12);height:2px;border-radius:var(--radius-full);background:var(--border-strong);flex:none}
+.al-tries{display:inline-flex;align-items:center;gap:var(--space-8);color:var(--danger-text);font-weight:500;font-variant-numeric:tabular-nums}
+.al-tries__bar{display:inline-flex;gap:var(--space-2)}
+.al-tries__seg{width:var(--space-16);height:var(--space-6);border-radius:var(--radius-full);background:var(--border-default)}
+.al-tries__seg--used{background:var(--danger-text)}
+/* AL:END */
+</style>
+</helmet>
+<div class="dd-screen" data-theme="{{theme}}">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol>
+<symbol id="i-alert-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+<symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-external-link" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+<symbol id="i-help-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+<symbol id="i-id-card" viewBox="0 0 24 24"><path d="M16 10h2"/><path d="M16 14h2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/><circle cx="9" cy="11" r="2"/><rect width="20" height="14" x="2" y="5" rx="2"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></symbol>
+<symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-timer" viewBox="0 0 24 24"><path d="M10 2h4"/><path d="m12 14 3-3"/><circle cx="12" cy="14" r="8"/></symbol>
+</svg>
+<div class="al-frame">
+
+  <!-- ═══ ЛЕВАЯ КОЛОНКА: всегда тёмная, как меню Console; окружение — крупно ═══ -->
+  <aside class="al-side" data-theme="dark" aria-label="DREAM DEV Console: окружение и правила входа">
+    <div class="al-brand">
+      <span class="dd-stack"><span class="dd-wordmark">DREAM DEV</span><span class="dd-wordmark__by">Console</span></span>
+    </div>
+
+    <section class="al-env" aria-labelledby="al-env-mark">
+      <span class="caption al-env__label">Окружение</span>
+      <div class="al-env__mark display" id="al-env-mark"><span class="al-env__dot" aria-hidden="true"></span>PRODUCTION</div>
+      <p class="body al-env__text">Рабочие данные 1&#8239;284 организаций Узбекистана, Кыргызстана и Казахстана. Действия в Console сразу видны клиентам и пишутся в журнал платформы.</p>
+      <span class="al-env__host mono-sm"><svg class="dd-icon dd-icon--sm" aria-hidden="true"><use href="#i-globe"/></svg>console.dreamdev.uz</span>
+    </section>
+
+    <ul class="al-facts" aria-label="Правила входа">
+      <li class="al-li body-sm"><svg class="dd-icon" aria-hidden="true"><use href="#i-shield-check"/></svg><span><b>Вход только с 2FA.</b> После пароля — код из приложения‑аутентификатора; SMS не используется.</span></li>
+      <li class="al-li body-sm"><svg class="dd-icon" aria-hidden="true"><use href="#i-timer"/></svg><span><b>Короткий сеанс.</b> До 12&nbsp;ч; после 30&nbsp;мин бездействия — автоматический выход. Критичные действия просят код ещё раз.</span></li>
+      <li class="al-li body-sm"><svg class="dd-icon" aria-hidden="true"><use href="#i-id-card"/></svg><span><b>Только персонал DREAM DEV.</b> Роль в Console выдаёт владелец платформы. Владельцы магазинов входят в приложение DreamPOS.</span></li>
+      <li class="al-li body-sm"><svg class="dd-icon" aria-hidden="true"><use href="#i-history"/></svg><span><b>Входы в журнале.</b> Время, IP‑адрес и браузер каждого входа и каждой неудачной попытки.</span></li>
+    </ul>
+
+    <span class="dd-grow"></span>
+
+    <a class="al-alt" href="#">
+      <span class="dd-pill dd-pill--warning"><span class="dd-pill__dot"></span>TEST</span>
+      <span class="al-alt__text"><span class="label">Тестовое окружение</span><span class="caption dd-text-tertiary">console-test.dreamdev.uz · демо‑организации, ненастоящие данные</span></span>
+      <svg class="dd-icon dd-icon--sm" aria-hidden="true"><use href="#i-external-link"/></svg>
+    </a>
+    <div class="al-sidefoot caption"><span>Console 1.0.0 · веб</span><span class="dd-grow"></span><span>© 2026 DREAM DEV</span></div>
+  </aside>
+
+  <!-- ═══ ШАГ 2 ИЗ 2: код TOTP — третья ошибка подряд, подсказка о блокировке ═══ -->
+  <div class="al-main">
+    <header class="al-bar">
+      <span class="dd-grow"></span>
+      <button class="dd-btn dd-btn--ghost" type="button" aria-haspopup="listbox" aria-label="Язык интерфейса: русский. Сменить"><svg class="dd-icon" aria-hidden="true"><use href="#i-globe"/></svg>Русский<svg class="dd-icon" aria-hidden="true" style="color: var(--text-tertiary);"><use href="#i-chevron-down"/></svg></button>
+      <a class="dd-btn dd-btn--ghost" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-help-circle"/></svg>Справка</a>
+    </header>
+
+    <main class="al-center">
+      <section class="al-card al-touch" aria-labelledby="al-title">
+        <nav class="dd-stepper" aria-label="Шаги входа">
+          <div class="dd-step dd-step--done"><span class="dd-step__marker"><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg></span><span class="dd-step__label">Пароль</span></div>
+          <span class="dd-step__line"></span>
+          <div class="dd-step dd-step--current" aria-current="step"><span class="dd-step__marker">2</span><span class="dd-step__label">Код из приложения</span></div>
+        </nav>
+
+        <div class="al-head">
+          <div class="al-titlerow">
+            <h1 class="heading-1" id="al-title">Код из приложения</h1>
+            <span class="dd-pill dd-pill--danger" title="Рабочее окружение"><span class="dd-pill__dot"></span>PROD</span>
+          </div>
+          <p class="body al-lead">Откройте приложение‑аутентификатор, запись «DREAM DEV Console», и введите 6 цифр.</p>
+        </div>
+
+        <div class="al-who">
+          <span class="dd-avatar">ТР</span>
+          <span class="al-who__text"><span class="label">Тимур Рахимов</span><span class="caption dd-text-tertiary">t.rakhimov@dreamdev.uz</span></span>
+          <a class="dd-btn dd-btn--ghost dd-btn--sm" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>Другой аккаунт</a>
+        </div>
+
+        <div class="dd-banner dd-banner--danger" role="alert">
+          <svg class="dd-icon dd-banner__icon" aria-hidden="true"><use href="#i-alert-circle"/></svg>
+          <div class="dd-banner__body"><span class="dd-banner__title">Неверный код — осталось 2 попытки.</span> После 5‑й ошибки подряд вход закроется на 15&nbsp;минут.</div>
+        </div>
+
+        <div class="dd-field dd-field--error">
+          <div class="al-pwd">
+            <span class="dd-field__label" id="al-code-label">Код из приложения</span>
+            <span class="al-tries caption" aria-label="Использовано 3 попытки из 5">
+              <span class="al-tries__bar" aria-hidden="true"><span class="al-tries__seg al-tries__seg--used"></span><span class="al-tries__seg al-tries__seg--used"></span><span class="al-tries__seg al-tries__seg--used"></span><span class="al-tries__seg"></span><span class="al-tries__seg"></span></span>
+              3 из 5
+            </span>
+          </div>
+          <div class="al-code" role="group" aria-labelledby="al-code-label" aria-describedby="al-code-err">
+            <input class="al-code__cell al-code__cell--error" inputmode="numeric" maxlength="1" value="4" aria-label="Цифра 1" aria-invalid="true">
+            <input class="al-code__cell al-code__cell--error" inputmode="numeric" maxlength="1" value="8" aria-label="Цифра 2" aria-invalid="true">
+            <input class="al-code__cell al-code__cell--error" inputmode="numeric" maxlength="1" value="1" aria-label="Цифра 3" aria-invalid="true">
+            <span class="al-code__gap" aria-hidden="true"></span>
+            <input class="al-code__cell al-code__cell--error" inputmode="numeric" maxlength="1" value="2" aria-label="Цифра 4" aria-invalid="true">
+            <input class="al-code__cell al-code__cell--error" inputmode="numeric" maxlength="1" value="9" aria-label="Цифра 5" aria-invalid="true">
+            <input class="al-code__cell al-code__cell--error" inputmode="numeric" maxlength="1" value="0" aria-label="Цифра 6" aria-invalid="true">
+          </div>
+          <span class="dd-field__error" id="al-code-err"><svg class="dd-icon" aria-hidden="true"><use href="#i-alert-circle"/></svg>Код не подошёл. Дождитесь нового (он меняется каждые 30&nbsp;с) и проверьте, что время на телефоне — сетевое.</span>
+        </div>
+
+        <div class="dd-stack dd-gap-8">
+          <button class="dd-btn dd-btn--primary dd-btn--lg dd-btn--block" type="submit">Подтвердить<span class="dd-btn__hint">Enter</span></button>
+          <button class="dd-btn dd-btn--ghost dd-btn--lg dd-btn--block" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-key"/></svg>Использовать резервный код</button>
+        </div>
+
+      </section>
+
+      <p class="al-note body-sm">Нет телефона и резервных кодов? Сбросить 2FA может только владелец платформы.</p>
+    </main>
+
+    <footer class="al-foot caption">
+      <span class="dd-sync dd-sync--synced" role="status"><svg class="dd-icon" aria-hidden="true"><use href="#i-activity"/></svg>Сервисы работают</span>
+      <span class="dd-grow"></span>
+      <a href="#">Политика доступа сотрудников</a>
+    </footer>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

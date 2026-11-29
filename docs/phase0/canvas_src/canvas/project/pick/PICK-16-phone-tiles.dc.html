@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Подбор на телефоне — плитки</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds/dreamui/tokens.css">
+<link rel="stylesheet" href="../ds/dreamui/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+/* SH:BEGIN — Dream UI · shell additions v1 (_shell/SHELL.md §0). Tokens only. Copy this whole block into <helmet><style>. */
+/* sidebar: organization switcher, expandable groups, session row */
+.sh-org{width:100%;min-height:var(--touch-min);padding:var(--space-4) var(--space-8) var(--space-4) var(--space-6);border:1px solid var(--border-default);background:var(--surface);box-shadow:var(--shadow-xs)}
+.sh-org:hover{background:var(--surface);border-color:var(--border-strong)}
+.sh-org>span:nth-child(2){flex:1 1 auto;min-width:0}
+.sh-org .dd-switcher__org,.sh-org .dd-switcher__branch{overflow:hidden;text-overflow:ellipsis}
+.dd-nav-item[aria-expanded="true"]{color:var(--text-primary)}
+.sh-chev{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.sh-subnav{display:flex;flex-direction:column;gap:0;margin:var(--space-2) 0 var(--space-4) calc(var(--space-8) + var(--icon-md) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.sh-subnav .dd-nav-item{height:var(--control-sm);padding:0 var(--space-8) 0 var(--space-16);font-weight:400}
+.sh-subnav .dd-nav-item--active{font-weight:500}
+.sh-session{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) var(--space-4) 0 var(--space-8)}
+.dd-sidebar__footer>.dd-nav-item{height:var(--control-sm)}
+.sh-session__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.sh-session__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-session__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-touch .dd-nav-item,.sh-touch .sh-subnav .dd-nav-item{height:var(--touch-min)}
+/* topbar */
+.sh-vsep{flex:none;width:1px;height:var(--space-24);background:var(--border-default)}
+.sh-count{position:absolute;top:calc(var(--space-2) * -1);right:calc(var(--space-2) * -1);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+.dd-topbar .dd-breadcrumbs{margin:0;min-width:0;white-space:nowrap}
+.sh-crumb-current{color:var(--text-primary);font-weight:500}
+.dd-search-trigger>span:first-of-type{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-title{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* page */
+.sh-page{display:flex;flex-direction:column;gap:var(--space-24)}
+.sh-page-head{display:flex;flex-direction:column;gap:var(--space-16)}
+.sh-page-head .dd-page-header{margin:0}
+.sh-content-wide{padding:var(--space-32) var(--space-40)}
+/* POS frame */
+.sh-pos-bar{height:var(--control-pos-lg);padding:0 var(--space-12) 0 var(--space-16)}
+.sh-reg{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.sh-reg__icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--primary-subtle);color:var(--primary-text)}
+.sh-reg__title{display:block;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);white-space:nowrap}
+.sh-reg__meta{display:block;font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
+.sh-clock{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.sh-clock__time{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.sh-clock__date{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cashier{min-height:var(--touch-pos);height:var(--touch-pos);padding:0 var(--space-12) 0 var(--space-6)}
+.sh-catalog{padding:0;gap:0;overflow:hidden}
+.sh-catalog__tools{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-8)}
+.sh-catalog__scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--space-8) var(--space-16) var(--space-16)}
+.sh-hints{display:flex;align-items:center;gap:var(--space-6) var(--space-20);flex-wrap:wrap;padding:var(--space-8) var(--space-16);border-top:1px solid var(--border-default);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.sh-hints>span{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.sh-cart-meta{display:block;font-size:14px;line-height:20px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cart-customer{padding:var(--space-12) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.sh-cart-customer .dd-customer-chip{width:100%}
+.sh-cart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+/* phone */
+.sh-phone-bar{padding:0 var(--space-8) 0 var(--space-12);gap:var(--space-4)}
+.dd-bottomnav__item{position:relative}
+.sh-tabcount{position:absolute;top:var(--space-6);left:calc(50% + var(--space-4));box-shadow:0 0 0 2px var(--surface)}
+.sh-drawer-left{left:0;right:auto;width:calc(100% - var(--space-48));border-left:0;border-right:1px solid var(--border-default)}
+.sh-drawer-left>.dd-sidebar{width:100%;border-right:0;background:var(--surface-overlay)}
+/* SH:END */
+/* PS — из «Касса — ПК» (POS-01): покупатель в чеке */
+.ps-bare{display:flex;align-items:center;gap:var(--space-12);flex:1 1 auto;min-width:0;padding:0;border:0;background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer;border-radius:var(--radius-full)}
+.dd-customer-chip>.ps-bare{align-self:stretch}
+.ps-bare:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+/* PK:BEGIN — «Подбор товаров» SCR-SYS-48 (PICKER_SPEC §2.1, §3): раскладка и состояния. Только токены.
+   --picker-tree-width и --picker-col-* — предложенные токены (PICKER_SPEC §12, UI: picker-tree-width 200, ширины колонок §3.1).
+   Таблица = 1440 − 200 − 420 = 820: Товар 292 · Зал 56 · Склады филиала 64 · Др. 72 · Розница 104 · Опт 96 · Кол‑во 136. */
+.pk-catalog{--picker-tree-width:200px;--picker-col-hall:56px;--picker-col-branch:64px;--picker-col-other:72px;--picker-col-price:104px;--picker-col-price2:96px;--picker-col-qty:136px;display:grid;grid-template-columns:var(--picker-tree-width) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.pk-keys{display:inline-flex;align-items:center;gap:var(--space-2)}
+/* дерево групп */
+.pk-tree{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--border-default)}
+.pk-tree__head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);padding:var(--space-16) var(--space-12) var(--space-8) var(--space-16)}
+.pk-tree__title{font-size:13px;line-height:18px;font-weight:600;color:var(--text-secondary)}
+.pk-tree__list{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:auto;padding:0 var(--space-8) var(--space-8);-webkit-mask-image:linear-gradient(to bottom,black calc(100% - var(--space-32)),transparent);mask-image:linear-gradient(to bottom,black calc(100% - var(--space-32)),transparent)}
+.pk-node{display:flex;align-items:center;gap:var(--space-8);flex:none;width:100%;min-height:var(--touch-pos);padding:var(--space-4) var(--space-8);border:0;border-radius:var(--radius-md);background:transparent;color:var(--text-secondary);font-family:inherit;font-size:15px;line-height:20px;font-weight:500;text-align:left;cursor:pointer}
+.pk-node:hover{background:var(--surface-3);color:var(--text-primary)}
+.pk-node:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px}
+.pk-node>.dd-icon,.pk-node__spacer{flex:none;width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.pk-node__label{flex:1 1 auto;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pk-node__count{flex:none;font-size:13px;line-height:18px;font-weight:500;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+.pk-node--active,.pk-node--active:hover{background:var(--primary-subtle);color:var(--primary-text)}
+.pk-node--active>.dd-icon,.pk-node--active .pk-node__count{color:var(--primary-text)}
+.pk-node[aria-expanded="true"]{color:var(--text-primary)}
+/* раскрытый узел: отступ и линия как .sh-subnav */
+.pk-tree__group{display:flex;flex-direction:column;flex:none;margin:0 0 var(--space-4) calc(var(--space-8) + var(--icon-sm) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.pk-node--child{padding-left:var(--space-12);font-weight:400}
+.pk-tree__sep{flex:none;height:1px;margin:var(--space-8);background:var(--border-subtle)}
+.pk-tree__foot{padding:var(--space-8);border-top:1px solid var(--border-default)}
+.pk-tree__foot .dd-btn{justify-content:flex-start;padding:0 var(--space-12)}
+.pk-tree__foot .dd-btn__hint{margin-left:auto}
+/* центральная колонка */
+.pk-main{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--surface)}
+.pk-tools{display:flex;flex-direction:column;gap:var(--space-8);padding:var(--space-12) var(--space-16) var(--space-8)}
+.pk-toolrow{display:flex;align-items:center;gap:var(--space-8);min-width:0}
+.pk-toolrow .dd-segmented,.pk-toolrow .dd-chip,.pk-toolrow .dd-btn,.pk-toolrow .dd-icon-btn{flex:none}
+.pk-toolrow .dd-segmented--pos .dd-segmented__item{height:calc(var(--control-pos) - var(--space-6))}
+.pk-toolrow .dd-chip .dd-icon:last-child,.pk-toolrow .dd-btn .pk-chev{color:var(--text-tertiary)}
+.pk-toolrow .pk-chev{width:var(--icon-sm);height:var(--icon-sm)}
+.pk-toolrow .dd-breadcrumbs{margin:0 0 0 var(--space-8);white-space:nowrap;font-size:14px;line-height:20px}
+/* рамка таблицы — dd-table-wrap--fill без боковых рамок; низ гаснет: строк больше, чем видно (18 из 18 в «Избранном») */
+.pk-main>.dd-table-wrap{border-width:1px 0 0;border-radius:0;-webkit-mask-image:linear-gradient(to bottom,black calc(100% - var(--space-32)),transparent);mask-image:linear-gradient(to bottom,black calc(100% - var(--space-32)),transparent)}
+/* таблица */
+.pk-table{table-layout:fixed}
+.pk-col--hall{width:var(--picker-col-hall)}
+.pk-col--branch{width:var(--picker-col-branch)}
+.pk-col--other{width:var(--picker-col-other)}
+.pk-col--price{width:var(--picker-col-price)}
+.pk-col--price2{width:var(--picker-col-price2)}
+.pk-col--qty{width:var(--picker-col-qty)}
+.pk-table th{padding:0 var(--space-8)}
+.pk-table td{padding:0 var(--space-8)}
+.pk-table th:first-child,.pk-table td:first-child{padding-left:var(--space-16)}
+.pk-table td:first-child{padding-right:var(--space-4)}
+.pk-table th:last-child,.pk-table td:last-child{padding-right:var(--space-8)}
+.pk-th{display:inline-flex;flex-direction:column;align-items:flex-end;line-height:16px}
+.pk-th__sub{display:inline-flex;align-items:center;gap:var(--space-4);font-weight:500;color:var(--text-tertiary)}
+.pk-th__sub .dd-icon{width:var(--icon-xs);height:var(--icon-xs)}
+.dd-table th.pk-th--active{color:var(--primary-text);box-shadow:inset 0 -2px 0 var(--primary)}
+.dd-table th.pk-th--active .pk-th__sub{color:var(--primary-text)}
+.pk-qhead{text-align:center !important}
+.pk-prod{display:flex;align-items:center;gap:var(--space-8);min-width:0}
+/* место под фото 40 (§3.1): та же заглушка, что у плиток, — заливка без рамки */
+.pk-thumb{display:grid;place-items:center;flex:none;width:var(--avatar-lg);height:var(--avatar-lg);border-radius:var(--radius-md);background:var(--surface-3);color:var(--text-tertiary)}
+.pk-thumb .dd-icon{width:var(--icon-md);height:var(--icon-md)}
+.pk-prod__text{display:flex;flex-direction:column;gap:var(--space-2);flex:1 1 auto;min-width:0}
+/* название переносится на 2-ю строку, а не обрезается; метки учёта идут за ним */
+.pk-prod__l1{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:18px}
+.pk-prod__name{font-weight:500;letter-spacing:-0.01em;color:var(--text-primary)}
+.pk-prod__l1 .pk-tag{line-height:16px;vertical-align:top}
+/* бейдж состояния в строке названия: высота строки 18, чтобы перенос оставался в 56 */
+.pk-prod__l1 .dd-badge{height:calc(var(--space-16) + var(--space-2));vertical-align:top}
+.pk-prod__l2{display:flex;align-items:center;min-width:0}
+.pk-prod__meta{display:inline-flex;align-items:center;gap:var(--space-4);min-width:0;white-space:nowrap;font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.pk-prod__meta .dd-mono{font-size:12px}
+.pk-prod__meta .dd-icon{flex:none;width:var(--icon-xs);height:var(--icon-xs)}
+.pk-prod__meta--info{color:var(--text-secondary)}
+/* метка учёта: IMEI, S/N, DM — один вид для всех типов (Enter откроет свой диалог) */
+.pk-tag{display:inline-flex;align-items:center;padding:0 var(--space-4);border:1px solid var(--border-default);border-radius:var(--radius-xs);font-size:12px;line-height:14px;font-weight:600;letter-spacing:0.02em;color:var(--text-tertiary);white-space:nowrap}
+.pk-n{font-size:15px;line-height:20px;font-variant-numeric:tabular-nums;color:var(--text-secondary)}
+.pk-n--own{font-weight:500;color:var(--text-primary)}
+.pk-low,.pk-low .pk-n{color:var(--warning-text)}
+.pk-none,.pk-n.pk-none{color:var(--text-tertiary);font-weight:400}
+.pk-flag{display:inline-flex;align-items:center;gap:var(--space-4);vertical-align:middle}
+.pk-flag .dd-icon{width:var(--icon-xs);height:var(--icon-xs);color:var(--warning-text)}
+.pk-price{font-size:15px;line-height:20px;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.pk-price2{font-size:14px;line-height:20px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+/* количество в строке (DdQtyField с суффиксом): поле 64 + единица 56; цель касания — вся ячейка 56 */
+.pk-qcell{position:relative}
+.pk-qty{display:flex;align-items:center;width:100%;height:var(--control-lg);padding:0 0 0 var(--space-8);border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:var(--surface-2);cursor:text}
+.pk-qty::after{content:"";position:absolute;inset:0}
+.pk-qty input{flex:1 1 auto;min-width:0;width:100%;height:100%;padding:0;border:0;outline:0;background:transparent;color:var(--text-primary);font-family:inherit;font-size:18px;line-height:24px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.pk-qty input::placeholder{color:var(--text-tertiary);font-weight:500;opacity:1}
+/* одна единица — простой текст без разделителя; при нескольких единицах — ▾ и список (PICK-05) */
+.pk-qty__unit{flex:none;display:inline-flex;align-items:center;justify-content:center;align-self:stretch;min-width:var(--touch-pos);font-size:14px;line-height:20px;color:var(--text-tertiary)}
+.pk-qty--focus{background:var(--surface);border-color:var(--focus-ring);box-shadow:0 0 0 1px var(--focus-ring)}
+.pk-qty--focus .pk-qty__unit{color:var(--text-secondary)}
+.pk-caret{flex:none;width:2px;height:var(--space-24);margin-left:var(--space-2);background:var(--text-primary)}
+.pk-qty--off{background:var(--surface-2);border-color:transparent;cursor:not-allowed}
+.pk-qty--off .pk-qty__lock{flex:1 1 auto;display:inline-flex;justify-content:flex-end;color:var(--text-disabled)}
+.pk-qty--off .pk-qty__lock .dd-icon{width:var(--icon-sm);height:var(--icon-sm)}
+.pk-qty--off .pk-qty__unit{color:var(--text-disabled)}
+/* строка‑курсор = dd-row--selected + кольцо фокуса (UI §7.13) */
+.pk-table tbody tr.dd-row--selected td{box-shadow:inset 0 2px 0 var(--focus-ring),inset 0 -2px 0 var(--focus-ring)}
+.pk-table tbody tr.dd-row--selected td:first-child{box-shadow:inset 2px 0 0 var(--focus-ring),inset 0 2px 0 var(--focus-ring),inset 0 -2px 0 var(--focus-ring)}
+.pk-table tbody tr.dd-row--selected td:last-child{box-shadow:inset -2px 0 0 var(--focus-ring),inset 0 2px 0 var(--focus-ring),inset 0 -2px 0 var(--focus-ring)}
+/* заблокированная строка = dd-row--muted: серые название, остатки и цены */
+.pk-table tbody tr.dd-row--muted .pk-prod__name{color:var(--text-secondary)}
+.pk-table tbody tr.dd-row--muted .pk-n,.pk-table tbody tr.dd-row--muted .pk-price,.pk-table tbody tr.dd-row--muted .pk-price2{color:var(--text-tertiary);font-weight:400}
+/* строка подсказок: буфер; «Alt ←→ единица» — только у товара с несколькими единицами (у кабеля одна — шт) */
+.pk-buffer{color:var(--text-primary)}
+.pk-buffer b{font-weight:600;font-variant-numeric:tabular-nums}
+/* PK:END */
+/* PKP:BEGIN — «Подбор» на телефоне 390×844, iOS и Android (PICKER_SPEC §2.4, §4, §7, §8.2). Только токены.
+   Один интерфейс Dream UI (не Cupertino). Шапка 56 · поиск 56 · чипы 56 · контекст 40 · строки 88 · нижняя полоса 72.
+   Безопасные зоны (вырез, Dynamic Island, индикатор «домой», жестовая панель) — MediaQuery.padding, на артборде не рисуются. */
+.pkp-app .dd-main{background:var(--surface)}
+.pkp-bar{padding:0 var(--space-4) 0 0;gap:var(--space-4)}
+.pkp-bar__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.pkp-bar__text .sh-title{font-size:16px;line-height:22px}
+.pkp-bar__text .sh-reg__meta{overflow:hidden;text-overflow:ellipsis}
+/* вид «Список · Плитки» — выбор запоминается на устройстве (Р‑1) */
+.pkp-view{display:flex;flex:none;gap:0}
+.pkp-view .dd-icon-btn{color:var(--text-tertiary)}
+.pkp-view .dd-icon-btn[aria-pressed="true"]{background:var(--primary-subtle);color:var(--primary-text)}
+.pkp-tools{display:flex;flex-direction:column;gap:var(--space-8);flex:none;padding:var(--space-8) var(--space-16) var(--space-4);background:var(--surface)}
+.pkp-search{display:flex;align-items:center;gap:var(--space-8)}
+.pkp-search .dd-input-group{flex:1 1 auto;min-width:0}
+.pkp-search .dd-input-group .dd-icon{width:var(--icon-md);height:var(--icon-md)}
+/* BT‑сканер в режиме HID: скан принимается при любом фокусе, F2 не нужен (Р‑4, §7.1) */
+.pkp-bt{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);width:var(--space-24);height:var(--space-24);border-radius:var(--radius-full);background:var(--success-subtle);color:var(--success-text);font-size:12px;line-height:16px;font-weight:600}
+.pkp-search .pkp-bt .dd-icon{width:var(--icon-sm);height:var(--icon-sm)}
+.pkp-rail{-webkit-mask-image:linear-gradient(to right,black calc(100% - var(--space-40)),transparent);mask-image:linear-gradient(to right,black calc(100% - var(--space-40)),transparent)}
+.pkp-rail .dd-chip{flex:none}
+.pkp-rail .dd-chip .pkp-chev{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.pkp-rail .dd-chip--active .pkp-chev{color:var(--primary-text)}
+.pkp-ctx{display:flex;align-items:center;justify-content:space-between;gap:var(--space-12);flex:none;height:var(--space-40);padding:0 var(--space-16);border-bottom:1px solid var(--border-subtle);background:var(--surface);font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
+.pkp-ctx b{font-weight:600;color:var(--text-primary)}
+.pkp-ctx__price{display:inline-flex;align-items:center;gap:var(--space-4);min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--primary-text);font-weight:500}
+.pkp-ctx__price .dd-icon{flex:none;width:var(--icon-xs);height:var(--icon-xs)}
+/* список: строки 88 (фото 48, название в 2 строки, цена, остатки, «+» 56); низ гаснет — строк больше, чем видно */
+.pkp-list{flex:1 1 auto;min-height:0;margin:0;padding:0;list-style:none;overflow:auto;background:var(--surface);-webkit-mask-image:linear-gradient(to bottom,black calc(100% - var(--space-48)),transparent);mask-image:linear-gradient(to bottom,black calc(100% - var(--space-48)),transparent)}
+.pkp-row{display:flex;align-items:center;gap:var(--space-8);min-height:calc(var(--row-pos) + var(--space-32));padding:var(--space-6) var(--space-12) var(--space-6) var(--space-16);border-bottom:1px solid var(--border-subtle)}
+.pkp-row__hit{display:flex;align-items:center;gap:var(--space-12);flex:1 1 auto;min-width:0;align-self:stretch;padding:0;border:0;border-radius:var(--radius-md);background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer}
+.pkp-row__hit:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.pkp-thumb{display:grid;place-items:center;flex:none;width:calc(var(--avatar-lg) + var(--space-8));height:calc(var(--avatar-lg) + var(--space-8));border-radius:var(--radius-md);background:var(--surface-3);color:var(--text-tertiary)}
+.pkp-thumb .dd-icon{width:var(--icon-lg);height:var(--icon-lg)}
+.pkp-row__body{display:flex;flex-direction:column;gap:var(--space-2);flex:1 1 auto;min-width:0}
+.pkp-row__name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:20px;font-weight:500;letter-spacing:-0.01em;color:var(--text-primary)}
+.pkp-row__name .pk-tag{vertical-align:middle}
+.pkp-row__price{display:flex;align-items:baseline;gap:var(--space-8);white-space:nowrap}
+.pkp-price{font-size:16px;line-height:22px;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.pkp-price small{margin-left:var(--space-2);font-size:12px;line-height:16px;font-weight:500;color:var(--text-tertiary)}
+.pkp-price2{font-size:13px;line-height:18px;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+.pkp-stock{display:flex;align-items:center;gap:var(--space-4);min-width:0;font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pkp-stock b{font-weight:500;color:var(--text-secondary)}
+.pkp-stock .pkp-zero b{font-weight:400;color:var(--text-tertiary)}
+.pkp-stock .pkp-low,.pkp-stock .pkp-low b{color:var(--warning-text)}
+.pkp-add{flex:none}
+/* товар в корзине: вместо «+» — количество (касание — шторка SYS-50), полоса слева; «+» тогда в шторке */
+.pkp-row--in{box-shadow:inset var(--space-4) 0 0 var(--primary)}
+.pkp-inq{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;width:var(--touch-pos);height:var(--touch-pos);padding:0;border:0;border-radius:var(--radius-lg);background:var(--primary);color:var(--on-primary);font-family:inherit;cursor:pointer}
+.pkp-inq b{font-size:18px;line-height:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.pkp-inq small{font-size:12px;line-height:14px;font-weight:500}
+.pkp-inq:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+/* нижняя полоса 72: корзина/«Подобрано» + главное действие (всегда видна) */
+.pkp-note{display:flex;align-items:center;gap:var(--space-8);flex:none;padding:var(--space-8) var(--space-16);border-top:1px solid var(--border-subtle);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.pkp-note .dd-icon{flex:none;width:var(--icon-sm);height:var(--icon-sm);color:var(--info-text)}
+.pkp-cartbar{flex:none;display:flex;align-items:center;gap:var(--space-8);padding:var(--space-8) var(--space-12) var(--space-8) var(--space-8);background:var(--surface);border-top:1px solid var(--border-default)}
+.pkp-cartbar__cart{display:flex;align-items:center;gap:var(--space-12);flex:1 1 auto;min-width:0;height:var(--touch-pos);padding:0 var(--space-8);border:0;border-radius:var(--radius-lg);background:transparent;color:var(--text-primary);font-family:inherit;text-align:left;cursor:pointer}
+.pkp-cartbar__cart:hover{background:var(--surface-2)}
+.pkp-cartbar__icon{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--avatar-lg);height:var(--avatar-lg);border-radius:var(--radius-md);background:var(--primary-subtle);color:var(--primary-text)}
+.pkp-cartbar__text{display:flex;flex-direction:column;min-width:0}
+.pkp-cartbar__meta{font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pkp-cartbar__sum{font-size:18px;line-height:24px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pkp-cartbar__sum small{margin-left:var(--space-4);font-size:14px;font-weight:500;color:var(--text-secondary)}
+.pkp-cartbar .dd-btn--primary{flex:none}
+.pkp-cartbar__chev{flex:none;width:var(--icon-sm);height:var(--icon-sm);margin-left:auto;color:var(--text-tertiary)}
+/* шторки (SYS-50, дерево групп, неизвестный код) — поверх упрощённой подложки */
+.pkp-sheet{gap:0;padding:var(--space-8) 0 0}
+.pkp-sheet .dd-sheet__handle{flex:none}
+.pkp-sheet__head{display:flex;align-items:center;gap:var(--space-12);flex:none;min-height:var(--touch-pos);padding:0 var(--space-8) var(--space-8) var(--space-16)}
+.pkp-sheet__title{margin:0;font-size:18px;line-height:24px;font-weight:600;letter-spacing:-0.01em;color:var(--text-primary)}
+.pkp-sheet__sub{display:block;font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pkp-sheet__body{display:flex;flex-direction:column;gap:var(--space-12);flex:1 1 auto;min-height:0;padding:0 var(--space-16) var(--space-16)}
+.pkp-sheet__foot{display:flex;flex-direction:column;gap:var(--space-8);flex:none;padding:var(--space-12) var(--space-16) var(--space-16);border-top:1px solid var(--border-default);background:var(--surface-overlay)}
+.pkp-label{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-8);font-size:13px;line-height:18px;font-weight:600;color:var(--text-secondary)}
+.pkp-label span{font-weight:400;color:var(--text-tertiary)}
+.pkp-sheet--tall{top:var(--space-24);max-height:none}
+/* дерево групп в шторке: служебные узлы плитками 2×2, ниже — дерево categories.parent_id (узлы 56, как .pk-node) */
+.pkp-svc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8);flex:none;padding:0 var(--space-16) var(--space-8);border-bottom:1px solid var(--border-subtle)}
+.pkp-svc__item{display:flex;align-items:center;gap:var(--space-8);min-width:0;min-height:var(--touch-pos);padding:0 var(--space-12);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface);color:var(--text-secondary);font-family:inherit;font-size:15px;line-height:20px;font-weight:500;text-align:left;cursor:pointer}
+.pkp-svc__item>.dd-icon{flex:none;width:var(--icon-md);height:var(--icon-md);color:var(--text-tertiary)}
+.pkp-svc__item>span{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.pkp-svc__item .pk-node__label{font-size:14px;line-height:18px;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pkp-svc__item .pk-node__count{font-size:12px;line-height:16px;font-weight:400}
+.pkp-tree{padding-top:var(--space-4);-webkit-mask-image:linear-gradient(to bottom,black calc(100% - var(--space-24)),transparent);mask-image:linear-gradient(to bottom,black calc(100% - var(--space-24)),transparent)}
+.pkp-sheet--tall .pkp-sheet__head{padding-bottom:0}
+.pkp-sheet--tall .pkp-sheet__foot{padding:var(--space-8) var(--space-16) var(--space-12)}
+.pkp-tree .pk-node{font-size:16px;line-height:22px}
+.pkp-tree .pk-node__count{font-size:14px;line-height:20px}
+/* камера SYS-49 (непрерывный скан): видоискатель всегда тёмный — data-theme="dark" на секции; [НЕ ПРОВЕРЕНО] на устройствах */
+.pkp-cam{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:var(--space-12);height:calc(var(--space-64) * 7 - var(--space-8));padding:var(--space-8) var(--space-8) var(--space-12);background:radial-gradient(ellipse at 50% 46%,var(--surface-3),var(--canvas) 72%);color:var(--text-primary);overflow:hidden}
+.pkp-cam__tools{display:flex;align-items:center;gap:var(--space-8);align-self:stretch;flex:none}
+.pkp-cam__tools .dd-icon-btn{background:var(--surface-3);color:var(--text-primary)}
+.pkp-cam__tools .dd-icon-btn[aria-pressed="true"]{background:var(--warning);color:var(--on-warning)}
+.pkp-cam__title{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.pkp-cam__title b{font-size:16px;line-height:22px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pkp-cam__title span{font-size:13px;line-height:18px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pkp-cam__mode{flex:none;height:var(--control-lg);padding:0 var(--space-16);border-color:var(--border-default);border-radius:var(--radius-full);background:var(--surface-2);color:var(--text-primary)}
+.pkp-cam__mode .dd-icon{width:var(--icon-md);height:var(--icon-md)}
+.pkp-cam__view{position:relative;display:grid;place-items:center;flex:1 1 auto;min-height:0;align-self:stretch}
+.pkp-cam__frame{position:relative;width:calc(var(--space-64) * 4 + var(--space-8));height:calc(var(--space-64) * 2 + var(--space-48))}
+.pkp-cam__frame>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pkp-cam__label{fill:var(--surface-3)}
+.pkp-cam__bar{fill:var(--text-secondary)}
+.pkp-cam__digits{fill:var(--text-tertiary);font-family:var(--font-mono);font-size:11px;letter-spacing:0.12em}
+.pkp-cam__corner{fill:none;stroke:var(--text-primary);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.pkp-cam--ok .pkp-cam__corner{stroke:var(--success)}
+/* «рамка зеленеет» + короткая подпись прямо в кадре (глаза — на камере) */
+.pkp-cam__ok{position:absolute;left:50%;bottom:calc(var(--space-16) * -1);transform:translateX(-50%);display:inline-flex;align-items:center;gap:var(--space-6);height:var(--space-32);padding:0 var(--space-12) 0 var(--space-8);border:1px solid var(--success-border);border-radius:var(--radius-full);background:var(--success-subtle);color:var(--success-text);font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;box-shadow:var(--shadow-md)}
+.pkp-cam__ok .dd-icon{width:var(--icon-sm);height:var(--icon-sm)}
+.pkp-cam__hint{flex:none;margin:0;font-size:13px;line-height:18px;color:var(--text-secondary);text-align:center}
+.pkp-cam__ctrl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8);align-self:stretch;flex:none;padding:0 var(--space-8)}
+.pkp-cam__ctrl .dd-btn{background:var(--surface-3);border-color:var(--border-default);color:var(--text-primary)}
+/* «Последние» (5 строк): ±1 и отмена; повтор того же кода в кадре не считается 1,5 с */
+.pkp-recent{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;margin:0;padding:0;list-style:none;overflow:auto;background:var(--surface)}
+.pkp-recent__head{display:flex;align-items:center;gap:var(--space-8);flex:none;padding:0 var(--space-4) 0 var(--space-16);background:var(--surface);border-top:1px solid var(--border-default);border-bottom:1px solid var(--border-subtle)}
+.pkp-recent__title{font-size:15px;line-height:20px;font-weight:600;color:var(--text-primary)}
+.pkp-recent__count{flex:1 1 auto;min-width:0;font-size:13px;line-height:18px;color:var(--text-tertiary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pkp-scan{display:flex;align-items:flex-start;gap:var(--space-12);padding:var(--space-8) var(--space-12) var(--space-8) var(--space-16);border-bottom:1px solid var(--border-subtle)}
+.pkp-scan--new{background:var(--success-subtle)}
+.pkp-scan .pk-thumb{margin-top:var(--space-2)}
+.pkp-scan__body{display:flex;flex-direction:column;gap:var(--space-2);flex:1 1 auto;min-width:0}
+.pkp-scan__name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:18px;font-weight:500;color:var(--text-primary)}
+.pkp-scan__meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--space-6);font-size:13px;line-height:18px;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+.pkp-scan__meta b{font-size:14px;font-weight:600;color:var(--text-primary)}
+.pkp-scan__warn{display:flex;align-items:center;gap:var(--space-8);margin-top:var(--space-4)}
+.pkp-scan__warn .dd-badge{height:var(--space-24)}
+.pkp-pm{display:flex;flex:none;border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface);overflow:hidden}
+.pkp-pm button{width:calc(var(--control-lg) + var(--space-4));height:var(--touch-pos);padding:0;border:0;background:transparent;color:var(--text-primary);font-family:inherit;font-size:16px;line-height:24px;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}
+.pkp-pm button+button{border-left:1px solid var(--border-subtle)}
+.pkp-pm button:hover{background:var(--surface-2)}
+/* шторка SYS-50 «Количество, единица и остатки» (§6.2–6.4): единицы, ввод, округление до упаковки, остатки, цены, POS-58 */
+.pkp-qsheet{top:auto;max-height:none}
+.pkp-qsheet .pkp-sheet__body{gap:var(--space-8)}
+.pkp-units{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+.pkp-units .dd-segmented__item{flex-direction:column;gap:0;padding:0 var(--space-8);line-height:20px}
+.pkp-units .dd-segmented__item small{font-size:12px;line-height:16px;font-weight:500;color:var(--text-tertiary)}
+.pkp-units .dd-segmented__item--active small{color:var(--primary-text)}
+.pkp-qd{display:flex;align-items:center;gap:var(--space-4);height:var(--control-pos-lg);padding:0 var(--space-16);border:1px solid var(--focus-ring);border-radius:var(--radius-lg);background:var(--surface);box-shadow:0 0 0 1px var(--focus-ring)}
+.pkp-qd__label{flex:1 1 auto;font-size:14px;line-height:20px;font-weight:500;color:var(--text-tertiary)}
+.pkp-qd__val{font-size:32px;line-height:40px;font-weight:600;letter-spacing:-0.01em;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.pkp-qd__unit{margin-left:var(--space-4);font-size:18px;line-height:24px;font-weight:500;color:var(--text-secondary)}
+.pkp-round{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-6) var(--space-6) var(--space-6) var(--space-12);border:1px solid var(--info-border);border-radius:var(--radius-lg);background:var(--info-subtle)}
+.pkp-round>.dd-icon{flex:none;width:var(--icon-md);height:var(--icon-md);color:var(--info-text)}
+.pkp-round__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;font-size:13px;line-height:18px;color:var(--text-secondary)}
+.pkp-round__text b{font-size:14px;line-height:20px;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.pkp-round .dd-btn{flex:none;background:var(--surface)}
+.pkp-cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+.pkp-cells--3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pkp-cell{display:flex;flex-direction:column;gap:0;min-width:0;padding:var(--space-6) var(--space-12) var(--space-8);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface)}
+.pkp-cell__k{display:flex;align-items:center;gap:var(--space-4);font-size:12px;line-height:16px;font-weight:500;color:var(--text-tertiary);white-space:nowrap}
+.pkp-cell__k .dd-icon{width:var(--icon-xs);height:var(--icon-xs)}
+.pkp-cell__v{font-size:16px;line-height:22px;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pkp-cell__v small{margin-left:var(--space-2);font-size:12px;font-weight:500;color:var(--text-tertiary)}
+.pkp-cell__s{font-size:12px;line-height:16px;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+.pkp-cell--on{border-color:var(--primary);background:var(--primary-subtle);box-shadow:0 0 0 1px var(--primary)}
+.pkp-cell--on .pkp-cell__k,.pkp-cell--on .pkp-cell__s{color:var(--primary-text)}
+.pkp-calc{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-8);padding:var(--space-2) var(--space-4);font-size:14px;line-height:20px;color:var(--text-secondary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pkp-calc b{font-size:18px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.pkp-calc b small{margin-left:var(--space-4);font-size:14px;font-weight:500;color:var(--text-secondary)}
+/* POS-58 на телефоне: 4 колонки, цели 56; «В корзину» — высокая клавиша справа */
+.pkp-pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:var(--touch-pos);gap:var(--space-8)}
+.pkp-pad .dd-numpad__key{height:auto;font-size:24px;line-height:28px}
+.pkp-pad .dd-numpad__key--action{font-size:16px;line-height:24px}
+.pkp-pad__go{grid-column:4;grid-row:2 / span 3;flex-direction:column;gap:var(--space-4);padding:0 var(--space-4);text-align:center}
+.pkp-pad__go .dd-icon{width:var(--icon-lg);height:var(--icon-lg)}
+.pkp-pad__go span{font-size:14px;line-height:20px;font-weight:600;white-space:nowrap}
+.pkp-pad__go b{font-size:13px;line-height:18px;font-weight:600;font-variant-numeric:tabular-nums}
+/* камера на паузе под шторкой «Штрихкод не найден» */
+.pkp-cam--paused .pkp-cam__corner{stroke:var(--text-tertiary)}
+.pkp-cam--paused .pkp-cam__frame>svg{opacity:var(--opacity-dimmed)}
+.pkp-cam__paused{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:var(--space-6);height:var(--space-32);padding:0 var(--space-12) 0 var(--space-8);border-radius:var(--radius-full);background:var(--surface-3);color:var(--text-primary);font-size:14px;line-height:20px;font-weight:600;white-space:nowrap}
+.pkp-cam__paused .dd-icon{width:var(--icon-sm);height:var(--icon-sm)}
+/* шторка «Штрихкод не найден» (POS-59 в документе): привязать · создать · пропустить */
+.pkp-usheet{top:auto;max-height:none}
+.pkp-usheet .pkp-sheet__head{align-items:flex-start;padding-top:var(--space-4)}
+.pkp-usheet .dd-dialog__icon{flex:none}
+.pkp-code{font-family:var(--font-mono);font-size:13px;line-height:20px;color:var(--text-secondary);letter-spacing:0.02em}
+.pkp-opt{display:flex;align-items:center;gap:var(--space-12);min-height:calc(var(--touch-pos) + var(--space-8));padding:var(--space-8) var(--space-12);border:1px solid var(--primary);border-radius:var(--radius-lg);background:var(--primary-subtle);box-shadow:0 0 0 1px var(--primary);cursor:pointer}
+.pkp-opt__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.pkp-opt__name{font-size:14px;line-height:18px;font-weight:600;color:var(--text-primary)}
+.pkp-opt__meta{font-size:12px;line-height:16px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pkp-opt .dd-radio{flex:none;gap:0}
+.pkp-field-row{display:flex;align-items:center;gap:var(--space-12)}
+.pkp-field-row>.pkp-label{flex:none;width:calc(var(--space-64) + var(--space-12))}
+.pkp-field-row>.dd-segmented,.pkp-field-row>.dd-select{flex:1 1 auto;min-width:0}
+.pkp-kind{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.pkp-kind .dd-segmented__item{height:var(--control-lg);padding:0 var(--space-4);font-size:13px}
+.pkp-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+.pkp-fine{display:flex;align-items:flex-start;gap:var(--space-6);margin:0;font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.pkp-fine .dd-icon{flex:none;width:var(--icon-xs);height:var(--icon-xs);margin-top:var(--space-2)}
+.pkp-btn2>span{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.pkp-btn2>span>span{font-size:16px;line-height:20px}
+.pkp-btn2 small{font-size:12px;line-height:16px;font-weight:500;color:var(--text-tertiary);white-space:nowrap}
+.pkp-usheet .dd-field{min-width:0}
+/* плитки на телефоне — 2 колонки (tile-min 168 при ширине 173); фото 4:3 — здесь заглушки‑рисунки, не реальные фото */
+.pkp-tiles{flex:1 1 auto;min-height:0;overflow:auto;background:var(--canvas);-webkit-mask-image:linear-gradient(to bottom,black calc(100% - var(--space-48)),transparent);mask-image:linear-gradient(to bottom,black calc(100% - var(--space-48)),transparent)}
+.pkp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-12);align-content:start;margin:0;padding:var(--space-12) var(--space-16) var(--space-24);list-style:none}
+.pkp-tile{cursor:default}
+.pkp-tile:active{transform:none}
+.pkp-tile__hit{display:flex;flex-direction:column;align-items:stretch;flex:1 1 auto;width:100%;padding:0;border:0;background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer}
+.pkp-tile__hit:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px}
+.pkp-tile .dd-tile__media{width:100%}
+.pkp-tile .dd-tile__body{padding:var(--space-8) var(--space-12) var(--space-12)}
+.pkp-tile .dd-tile__name{font-size:15px;line-height:20px;min-height:var(--space-40)}
+.pkp-tile .dd-tile__meta{font-size:13px;line-height:18px}
+.pkp-tile .dd-tile__price{font-size:17px;line-height:24px}
+.pkp-tile__stock{font-size:12px;line-height:16px;color:var(--text-tertiary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pkp-tile__stock b{font-weight:600;color:var(--text-secondary)}
+.pkp-tile--low .pkp-tile__stock b{color:var(--warning-text)}
+.pkp-ph{width:100%;height:100%}
+.pkp-ph__body{fill:var(--surface);stroke:var(--border-strong);stroke-width:2}
+.pkp-ph__edge{fill:none;stroke:var(--text-secondary);stroke-width:3}
+.pkp-ph__soft{fill:var(--surface-3);stroke:var(--border-strong);stroke-width:2}
+.pkp-ph__line{fill:none;stroke:var(--border-default);stroke-width:2;stroke-linecap:round}
+.pkp-ph__lens{fill:var(--surface-3);stroke:var(--text-tertiary);stroke-width:2}
+.pkp-ph__ring{fill:none;stroke:var(--text-tertiary);stroke-width:2;stroke-dasharray:4 3}
+/* степпер «− 1 +»: 3 × 56 по ширине плитки (цель 56 соблюдена) */
+.pkp-step{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:none;border-top:1px solid var(--primary-border);background:var(--primary-subtle)}
+.pkp-step button{display:grid;place-items:center;height:var(--touch-pos);padding:0;border:0;background:transparent;color:var(--primary-text);cursor:pointer}
+.pkp-step button .dd-icon{width:var(--icon-lg);height:var(--icon-lg)}
+.pkp-step__val{display:grid;place-items:center;font-size:20px;line-height:28px;font-weight:600;color:var(--primary-text);font-variant-numeric:tabular-nums}
+.pkp-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-6)}
+.pkp-filters .dd-chip{justify-content:center;gap:var(--space-2);padding:0 var(--space-4);border-radius:var(--radius-lg);font-size:15px}
+.pkp-filters .dd-chip .pkp-chev{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.pkp-foot-row{display:flex;gap:var(--space-8)}
+</style>
+</helmet>
+<div class="dd-screen" data-theme="{{theme}}">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.64l-19 6.5a.5.5 0 0 0-.03.94l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/></symbol>
+<symbol id="i-shopping-basket" viewBox="0 0 24 24"><path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5"/></symbol>
+</svg>
+<!-- ═══ ПОДБОР НА ТЕЛЕФОНЕ — ПЛИТКИ С ФОТО (SCR-SYS-48 в корзине консультанта SCR-POS-74; PICKER_SPEC §4, §11 №16).
+     Baraka Savdo · Филиал Чиланзар (склад продаж Ч‑зал) · консультант Сардор Ахмедов · корзина К‑8. Группа «Чехлы и стёкла · 62»
+     (как POS-04). Касание плитки — +1; долгое касание — шторка SYS-50. В корзине: Spigen 249 000 + стекло 3D 149 000 = 398 000,
+     НДС 42 643. «Ещё» = другие склады филиала + другие филиалы (только положительные): Spigen 10 + 40 + 12 + 8 = 70; стекло 3D
+     50 + 200 + 40 + 25 = 315. Фото товаров — заглушки‑рисунки (в каталоге — products.image_path). ═══ -->
+<div class="dd-app dd-app--phone pkp-app">
+  <div class="dd-main">
+    <header class="dd-topbar pkp-bar">
+      <button class="dd-icon-btn dd-icon-btn--pos" type="button" aria-label="Назад к корзине К‑8"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
+      <span class="pkp-bar__text"><span class="sh-title">Подбор · корзина К‑8</span><span class="sh-reg__meta">Сардор Ахмедов · Чиланзар</span></span>
+      <div class="pkp-view" role="group" aria-label="Вид подбора">
+        <button class="dd-icon-btn dd-icon-btn--pos" type="button" aria-pressed="false" aria-label="Списком"><svg class="dd-icon" aria-hidden="true"><use href="#i-list"/></svg></button>
+        <button class="dd-icon-btn dd-icon-btn--pos" type="button" aria-pressed="true" aria-label="Плитками с фото"><svg class="dd-icon" aria-hidden="true"><use href="#i-grid"/></svg></button>
+      </div>
+    </header>
+    <div class="pkp-tools">
+      <div class="pkp-search">
+        <label class="dd-input-group dd-input-group--pos">
+          <span class="dd-input-group__affix"><svg class="dd-icon" aria-hidden="true"><use href="#i-search"/></svg></span>
+          <input type="search" placeholder="Название или штрихкод" aria-label="Поиск во всех группах: название, артикул, штрихкод, IMEI, QR">
+        </label>
+        <button class="dd-icon-btn dd-icon-btn--pos dd-icon-btn--outline" type="button" aria-label="Сканировать камерой подряд"><svg class="dd-icon" aria-hidden="true"><use href="#i-camera"/></svg></button>
+      </div>
+      <div class="dd-chip-rail pkp-rail" role="group" aria-label="Группа и фильтры">
+        <button class="dd-chip dd-chip--pos dd-chip--active" type="button" aria-haspopup="dialog" aria-label="Группа: Чехлы и стёкла. Открыть группы и фильтры"><svg class="dd-icon" aria-hidden="true"><use href="#i-folder"/></svg>Чехлы и стёкла<svg class="dd-icon pkp-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+        <button class="dd-chip dd-chip--pos" type="button" aria-pressed="false">В наличии</button>
+        <button class="dd-chip dd-chip--pos" type="button" aria-haspopup="listbox">Бренд<svg class="dd-icon pkp-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+        <button class="dd-chip dd-chip--pos" type="button" aria-haspopup="dialog">Цена<svg class="dd-icon pkp-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+      </div>
+    </div>
+    <div class="pkp-ctx" aria-live="polite">
+      <span><b>Чехлы и стёкла</b> · 62 товара</span>
+      <span class="pkp-ctx__price" title="Цена кассы: розничный прайс филиала Чиланзар"><svg class="dd-icon" aria-hidden="true"><use href="#i-tag"/></svg>Розница · Чиланзар</span>
+    </div>
+
+    <div class="pkp-tiles">
+      <ul class="pkp-grid" aria-label="Чехлы и стёкла: 62 товара">
+        <!-- в корзине 1 — степпер «− 1 +» -->
+        <li class="dd-tile dd-tile--selected pkp-tile">
+          <button class="pkp-tile__hit" type="button" aria-label="Чехол Spigen Ultra Hybrid, iPhone 15, 249 000 сум — в корзине 1. Добавить ещё 1">
+            <span class="dd-tile__media" aria-hidden="true">
+              <svg class="pkp-ph" viewBox="0 0 160 120"><rect class="pkp-ph__body" x="55" y="10" width="50" height="100" rx="11"/><rect class="pkp-ph__edge" x="55" y="10" width="50" height="100" rx="11"/><rect class="pkp-ph__soft" x="61" y="16" width="22" height="22" rx="6"/><circle class="pkp-ph__lens" cx="67" cy="22" r="4"/><circle class="pkp-ph__lens" cx="77" cy="32" r="4"/><path class="pkp-ph__line" d="M94 54 74 88"/><path class="pkp-ph__line" d="M97 70 86 88"/></svg>
+            </span>
+            <span class="dd-tile__body"><span class="dd-tile__name">Чехол Spigen Ultra Hybrid</span><span class="dd-tile__meta">iPhone 15</span><span class="pkp-tile__stock">Зал <b>21</b> · ещё 70</span><span class="dd-tile__price">249 000 сум</span></span>
+          </button>
+          <div class="pkp-step" role="group" aria-label="Чехол Spigen: количество в корзине"><button type="button" aria-label="Убрать 1"><svg class="dd-icon" aria-hidden="true"><use href="#i-minus"/></svg></button><span class="pkp-step__val">1</span><button type="button" aria-label="Добавить 1"><svg class="dd-icon" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+        </li>
+        <li class="dd-tile dd-tile--selected pkp-tile">
+          <button class="pkp-tile__hit" type="button" aria-label="Защитное стекло 3D, iPhone 15, 149 000 сум — в корзине 1. Добавить ещё 1">
+            <span class="dd-tile__media" aria-hidden="true">
+              <svg class="pkp-ph" viewBox="0 0 160 120"><rect class="pkp-ph__body" x="52" y="8" width="56" height="104" rx="13"/><rect class="pkp-ph__line" x="57" y="13" width="46" height="94" rx="9"/><rect class="pkp-ph__soft" x="70" y="18" width="20" height="7" rx="3.5"/><path class="pkp-ph__line" d="M64 64 88 36"/><path class="pkp-ph__line" d="M68 88 96 56"/></svg>
+            </span>
+            <span class="dd-tile__body"><span class="dd-tile__name">Защитное стекло 3D</span><span class="dd-tile__meta">iPhone 15</span><span class="pkp-tile__stock">Зал <b>64</b> · ещё 315</span><span class="dd-tile__price">149 000 сум</span></span>
+          </button>
+          <div class="pkp-step" role="group" aria-label="Защитное стекло 3D: количество в корзине"><button type="button" aria-label="Убрать 1"><svg class="dd-icon" aria-hidden="true"><use href="#i-minus"/></svg></button><span class="pkp-step__val">1</span><button type="button" aria-label="Добавить 1"><svg class="dd-icon" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+        </li>
+        <!-- мало в зале: бейдж словом, цвет — подсказка -->
+        <li class="dd-tile dd-tile--low pkp-tile pkp-tile--low">
+          <button class="pkp-tile__hit" type="button" aria-label="Чехол Apple MagSafe, силикон, iPhone 15, 590 000 сум — мало: 2 в зале. Добавить 1">
+            <span class="dd-tile__media" aria-hidden="true">
+              <svg class="pkp-ph" viewBox="0 0 160 120"><rect class="pkp-ph__soft" x="55" y="10" width="50" height="100" rx="12"/><rect class="pkp-ph__body" x="61" y="16" width="22" height="22" rx="6"/><circle class="pkp-ph__lens" cx="67" cy="22" r="4"/><circle class="pkp-ph__lens" cx="77" cy="32" r="4"/><circle class="pkp-ph__ring" cx="80" cy="68" r="15"/></svg>
+              <span class="dd-badge dd-badge--warning dd-tile__stock">Мало · 2</span>
+            </span>
+            <span class="dd-tile__body"><span class="dd-tile__name">Чехол Apple MagSafe, силикон</span><span class="dd-tile__meta">iPhone 15</span><span class="pkp-tile__stock">Зал <b>2</b> · ещё 6</span><span class="dd-tile__price">590 000 сум</span></span>
+          </button>
+        </li>
+        <li class="dd-tile pkp-tile">
+          <button class="pkp-tile__hit" type="button" aria-label="Чехол силиконовый, Galaxy A55, 99 000 сум. Добавить 1">
+            <span class="dd-tile__media" aria-hidden="true">
+              <svg class="pkp-ph" viewBox="0 0 160 120"><rect class="pkp-ph__soft" x="55" y="10" width="50" height="100" rx="10"/><circle class="pkp-ph__lens" cx="66" cy="22" r="4.5"/><circle class="pkp-ph__lens" cx="66" cy="35" r="4.5"/><circle class="pkp-ph__lens" cx="66" cy="48" r="4.5"/></svg>
+            </span>
+            <span class="dd-tile__body"><span class="dd-tile__name">Чехол силиконовый</span><span class="dd-tile__meta">Galaxy A55</span><span class="pkp-tile__stock">Зал <b>14</b> · ещё 31</span><span class="dd-tile__price">99 000 сум</span></span>
+          </button>
+        </li>
+        <li class="dd-tile pkp-tile">
+          <button class="pkp-tile__hit" type="button" aria-label="Чехол‑книжка, Galaxy A55, 189 000 сум. Добавить 1">
+            <span class="dd-tile__media" aria-hidden="true">
+              <svg class="pkp-ph" viewBox="0 0 160 120"><rect class="pkp-ph__soft" x="30" y="12" width="48" height="96" rx="8"/><rect class="pkp-ph__body" x="82" y="12" width="48" height="96" rx="8"/><path class="pkp-ph__line" d="M38 30h24M38 38h16"/><circle class="pkp-ph__lens" cx="92" cy="24" r="4"/><circle class="pkp-ph__lens" cx="92" cy="36" r="4"/><circle class="pkp-ph__lens" cx="92" cy="48" r="4"/></svg>
+            </span>
+            <span class="dd-tile__body"><span class="dd-tile__name">Чехол‑книжка</span><span class="dd-tile__meta">Galaxy A55</span><span class="pkp-tile__stock">Зал <b>9</b> · ещё 22</span><span class="dd-tile__price">189 000 сум</span></span>
+          </button>
+        </li>
+        <li class="dd-tile dd-tile--low pkp-tile pkp-tile--low">
+          <button class="pkp-tile__hit" type="button" aria-label="Стекло на камеру, iPhone 15, 79 000 сум — мало: 3 в зале. Добавить 1">
+            <span class="dd-tile__media" aria-hidden="true">
+              <svg class="pkp-ph" viewBox="0 0 160 120"><rect class="pkp-ph__body" x="56" y="36" width="48" height="48" rx="12"/><circle class="pkp-ph__lens" cx="69" cy="49" r="8"/><circle class="pkp-ph__lens" cx="91" cy="71" r="8"/></svg>
+              <span class="dd-badge dd-badge--warning dd-tile__stock">Мало · 3</span>
+            </span>
+            <span class="dd-tile__body"><span class="dd-tile__name">Стекло на камеру</span><span class="dd-tile__meta">iPhone 15</span><span class="pkp-tile__stock">Зал <b>3</b> · ещё 12</span><span class="dd-tile__price">79 000 сум</span></span>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ═══ Нижняя полоса 72: корзина К‑8 (2 поз. · 398 000 сум, НДС 42 643) + «На кассу» ═══ -->
+  <div class="pkp-cartbar">
+    <button class="pkp-cartbar__cart" type="button" aria-label="Открыть корзину К‑8: 2 позиции, 398 000 сум, в т. ч. НДС 42 643">
+      <span class="pkp-cartbar__icon"><svg class="dd-icon" aria-hidden="true"><use href="#i-shopping-basket"/></svg><span class="dd-badge dd-badge--count dd-badge--primary-solid sh-count">2</span></span>
+      <span class="pkp-cartbar__text"><span class="pkp-cartbar__meta">К‑8 · 2 позиции</span><span class="pkp-cartbar__sum">398 000<small>сум</small></span></span>
+      <svg class="dd-icon pkp-cartbar__chev" aria-hidden="true"><use href="#i-chevron-up"/></svg>
+    </button>
+    <button class="dd-btn dd-btn--primary dd-btn--pos" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-send"/></svg>На кассу</button>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

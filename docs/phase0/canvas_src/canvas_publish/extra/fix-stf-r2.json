@@ -1,0 +1,4 @@
+{"artboards":[
+ {"path":"stf/STF-18-repayment.dc.html","title":"Подотчёт и долги — принять погашение долга","screenIds":["SCR-STF-18"],"kind":"page","w":1440,"h":1000,"interactive":false},
+ {"path":"stf/STF-18-repayment-success.dc.html","title":"Подотчёт и долги — погашение принято","screenIds":["SCR-STF-18"],"kind":"page","w":1440,"h":1000,"interactive":false}
+]}

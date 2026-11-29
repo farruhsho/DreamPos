@@ -1,0 +1,40 @@
+{
+ "artboards": [
+  {
+   "path": "auth/AUTH-09-device-binding.dc.html",
+   "title": "AUTH-09 · Филиал и касса для этого устройства",
+   "screenIds": ["SCR-AUTH-09"],
+   "kind": "page",
+   "w": 1440,
+   "h": 1000,
+   "interactive": false
+  },
+  {
+   "path": "auth/AUTH-09-rebind-confirm.dc.html",
+   "title": "AUTH-09 · Перепривязка занятой кассы: подтверждение",
+   "screenIds": ["SCR-AUTH-09"],
+   "kind": "page",
+   "w": 1440,
+   "h": 1000,
+   "interactive": false
+  },
+  {
+   "path": "auth/AUTH-09-register-limit.dc.html",
+   "title": "AUTH-09 · Лимит касс тарифа: 6 из 6, общий пул (SYS-25)",
+   "screenIds": ["SCR-AUTH-09", "SCR-SYS-25"],
+   "kind": "page",
+   "w": 1440,
+   "h": 1000,
+   "interactive": false
+  },
+  {
+   "path": "auth/AUTH-10-pairing-paused.dc.html",
+   "title": "AUTH-10 · Код привязки: пауза после 5 ошибок (режим C, после Blaze)",
+   "screenIds": ["SCR-AUTH-10"],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  }
+ ]
+}

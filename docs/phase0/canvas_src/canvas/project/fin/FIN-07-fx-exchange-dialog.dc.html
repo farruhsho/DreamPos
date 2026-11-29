@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Новый перевод — обмен валюты</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds/dreamui/tokens.css">
+<link rel="stylesheet" href="../ds/dreamui/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+/* SH:BEGIN — Dream UI · shell additions v1 (_shell/SHELL.md §0). Tokens only. Copy this whole block into <helmet><style>. */
+/* sidebar: organization switcher, expandable groups, session row */
+.sh-org{width:100%;min-height:var(--touch-min);padding:var(--space-4) var(--space-8) var(--space-4) var(--space-6);border:1px solid var(--border-default);background:var(--surface);box-shadow:var(--shadow-xs)}
+.sh-org:hover{background:var(--surface);border-color:var(--border-strong)}
+.sh-org>span:nth-child(2){flex:1 1 auto;min-width:0}
+.sh-org .dd-switcher__org,.sh-org .dd-switcher__branch{overflow:hidden;text-overflow:ellipsis}
+.dd-nav-item[aria-expanded="true"]{color:var(--text-primary)}
+.sh-chev{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.sh-subnav{display:flex;flex-direction:column;gap:0;margin:var(--space-2) 0 var(--space-4) calc(var(--space-8) + var(--icon-md) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.sh-subnav .dd-nav-item{height:var(--control-sm);padding:0 var(--space-8) 0 var(--space-16);font-weight:400}
+.sh-subnav .dd-nav-item--active{font-weight:500}
+.sh-session{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) var(--space-4) 0 var(--space-8)}
+.dd-sidebar__footer>.dd-nav-item{height:var(--control-sm)}
+.sh-session__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.sh-session__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-session__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-touch .dd-nav-item,.sh-touch .sh-subnav .dd-nav-item{height:var(--touch-min)}
+/* topbar */
+.sh-vsep{flex:none;width:1px;height:var(--space-24);background:var(--border-default)}
+.sh-count{position:absolute;top:calc(var(--space-2) * -1);right:calc(var(--space-2) * -1);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+.dd-topbar .dd-breadcrumbs{margin:0;min-width:0;white-space:nowrap}
+.sh-crumb-current{color:var(--text-primary);font-weight:500}
+.dd-search-trigger>span:first-of-type{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-title{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* page */
+.sh-page{display:flex;flex-direction:column;gap:var(--space-24)}
+.sh-page-head{display:flex;flex-direction:column;gap:var(--space-16)}
+.sh-page-head .dd-page-header{margin:0}
+.sh-content-wide{padding:var(--space-32) var(--space-40)}
+/* POS frame */
+.sh-pos-bar{height:var(--control-pos-lg);padding:0 var(--space-12) 0 var(--space-16)}
+.sh-reg{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.sh-reg__icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--primary-subtle);color:var(--primary-text)}
+.sh-reg__title{display:block;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);white-space:nowrap}
+.sh-reg__meta{display:block;font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
+.sh-clock{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.sh-clock__time{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.sh-clock__date{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cashier{min-height:var(--touch-pos);height:var(--touch-pos);padding:0 var(--space-12) 0 var(--space-6)}
+.sh-catalog{padding:0;gap:0;overflow:hidden}
+.sh-catalog__tools{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-8)}
+.sh-catalog__scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--space-8) var(--space-16) var(--space-16)}
+.sh-hints{display:flex;align-items:center;gap:var(--space-6) var(--space-20);flex-wrap:wrap;padding:var(--space-8) var(--space-16);border-top:1px solid var(--border-default);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.sh-hints>span{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.sh-cart-meta{display:block;font-size:14px;line-height:20px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cart-customer{padding:var(--space-12) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.sh-cart-customer .dd-customer-chip{width:100%}
+.sh-cart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+/* phone */
+.sh-phone-bar{padding:0 var(--space-8) 0 var(--space-12);gap:var(--space-4)}
+.dd-bottomnav__item{position:relative}
+.sh-tabcount{position:absolute;top:var(--space-6);left:calc(50% + var(--space-4));box-shadow:0 0 0 2px var(--surface)}
+.sh-drawer-left{left:0;right:auto;width:calc(100% - var(--space-48));border-left:0;border-right:1px solid var(--border-default)}
+.sh-drawer-left>.dd-sidebar{width:100%;border-right:0;background:var(--surface-overlay)}
+/* SH:END */
+/* FN:BEGIN — «Финансы» group additions (fin/*). Tokens only; layout helpers around dd-* components (KPI = dd-stat, lists = dd-list, bars = dd-progress, type = type classes). Identical in every fin/ artboard. */
+.dd-main>.dd-topbar{flex:none}
+.fn-21{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:var(--space-16);align-items:start}
+.fn-11{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-16);align-items:start}
+.fn-stretch{align-items:stretch}
+.fn-share{flex:none;min-width:var(--space-48);text-align:right}
+.fn-card-head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-12);padding:var(--space-16) var(--space-20) var(--space-12)}
+.fn-card-head .dd-card__subtitle{margin:0}
+.fn-ico{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-md);height:var(--avatar-md);flex:none;border-radius:var(--radius-md);background:var(--surface-2);border:1px solid var(--border-subtle);color:var(--text-secondary)}
+.fn-ico .dd-icon{width:var(--icon-sm);height:var(--icon-sm)}
+.fn-ico--lg{width:var(--avatar-lg);height:var(--avatar-lg)}
+.fn-ico--lg .dd-icon{width:var(--icon-md);height:var(--icon-md)}
+.fn-cell{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.fn-cell>span:last-child{min-width:0}
+.fn-inset>.dd-list-item{padding-left:var(--space-20);padding-right:var(--space-20)}
+.fn-ruled{border-top:1px solid var(--border-subtle)}
+.fn-stack{display:flex;gap:var(--space-2);height:var(--space-8);border-radius:var(--radius-full);overflow:hidden;background:var(--surface-3)}
+.fn-stack>span{display:block;height:100%;background:var(--dd-series,var(--chart-1))}
+.fn-dot{display:inline-block;width:var(--space-8);height:var(--space-8);border-radius:var(--radius-xs);background:var(--dd-series,var(--chart-1));flex:none}
+.dd-table tr.fn-grp td{background:var(--surface-2);font-weight:600;color:var(--text-primary)}
+.dd-table tr.fn-sum td{font-weight:600}
+.dd-table tr.fn-key td{background:var(--surface-2);font-weight:600;border-top:1px solid var(--border-default)}
+.dd-table tr.fn-open td{background:var(--surface-2);color:var(--text-secondary)}
+.dd-table td.fn-l1{padding-left:calc(var(--space-16) + var(--space-24))}
+.dd-table td.fn-l2{padding-left:calc(var(--space-16) + var(--space-48))}
+.dd-table th.fn-cur,.dd-table td.fn-cur{background:var(--primary-subtle)}
+.dd-table th.fn-cur{color:var(--primary-text)}
+.dd-table tr.fn-grp td.fn-cur,.dd-table tr.fn-key td.fn-cur{background:var(--primary-subtle-hover)}
+.fn-tog{display:inline-flex;align-items:center;justify-content:center;width:var(--icon-md);height:var(--icon-md);margin-right:var(--space-4);padding:0;border:0;border-radius:var(--radius-xs);background:transparent;color:var(--text-tertiary);cursor:pointer;vertical-align:middle}
+.fn-tog .dd-icon{width:var(--icon-sm);height:var(--icon-sm)}
+.fn-tog--none{visibility:hidden}
+.fn-choice{display:flex;align-items:flex-start;gap:var(--space-12);padding:var(--space-12);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface);color:var(--text-primary);text-align:left;font-family:inherit;cursor:pointer;min-width:0}
+.fn-choice--on{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary);background:var(--primary-subtle)}
+.fn-choice--on .fn-ico{background:var(--surface);color:var(--primary-text);border-color:var(--primary-border)}
+.fn-choice--off{background:var(--surface-2);color:var(--text-disabled);cursor:not-allowed}
+.fn-choice--off .fn-ico{color:var(--text-disabled)}
+.fn-agecell{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-2);padding:var(--space-12);border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface);font-family:inherit;text-align:left;cursor:pointer;min-width:0}
+.fn-agecell:hover{border-color:var(--border-strong)}
+.fn-agecell--on{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary);background:var(--primary-subtle)}
+.fn-xfer{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:var(--space-12);align-items:stretch}
+.fn-acct{display:flex;flex-direction:column;gap:var(--space-4);padding:var(--space-12) var(--space-16);border:1px solid var(--border-strong);border-radius:var(--radius-md);background:var(--surface);text-align:left;font-family:inherit;color:var(--text-primary);min-width:0;cursor:pointer}
+.fn-arrow{display:flex;align-items:center;justify-content:center;color:var(--text-tertiary)}
+.fn-calc{display:flex;flex-direction:column;gap:var(--space-8);padding:var(--space-16);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);background:var(--surface-2)}
+.fn-calc__row{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-16);color:var(--text-secondary)}
+.fn-calc__row b{font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fn-calc__total{padding-top:var(--space-8);border-top:1px solid var(--border-default);color:var(--text-primary)}
+.fn-check{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--space-12);align-items:start;padding:var(--space-12) var(--space-20);border-top:1px solid var(--border-subtle)}
+.fn-status{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-sm);height:var(--avatar-sm);border-radius:var(--radius-full);flex:none}
+.fn-status .dd-icon{width:var(--icon-xs);height:var(--icon-xs);stroke-width:2.5}
+.fn-status--ok{background:var(--success-subtle);color:var(--success-text)}
+.fn-status--bad{background:var(--danger-subtle);color:var(--danger-text)}
+.fn-status--warn{background:var(--warning-subtle);color:var(--warning-text)}
+.fn-status--wait{background:var(--surface-3);color:var(--text-tertiary)}
+.fn-section__title{display:flex;align-items:center;gap:var(--space-8);color:var(--text-secondary)}
+.fn-box{padding:var(--space-16);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface-2)}
+.fn-narrow{width:100%;max-width:var(--dialog-md)}
+.fn-phone-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8);padding:var(--space-12) var(--space-16);border-top:1px solid var(--border-default);background:var(--surface)}
+.fn-num-strong{font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.fn-pos{color:var(--money-positive)}
+.fn-neg{color:var(--money-negative)}
+.fn-nowrap{white-space:nowrap}
+.fn-muted{color:var(--text-tertiary)}
+/* FN:END */
+</style>
+</helmet>
+<div class="dd-screen" data-theme="{{theme}}">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-arrow-left-right" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+<symbol id="i-arrow-up-down" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-chevrons-up-down" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></symbol>
+<symbol id="i-cloud-check" viewBox="0 0 24 24"><path d="m17 15-5.5 5.5L9 18"/><path d="M5 17.743A7 7 0 1 1 15.71 10h1.79a4.5 4.5 0 0 1 1.5 8.742"/></symbol>
+<symbol id="i-coins" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></symbol>
+<symbol id="i-dashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+<symbol id="i-help-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-id-card" viewBox="0 0 24 24"><path d="M16 10h2"/><path d="M16 14h2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/><circle cx="9" cy="11" r="2"/><rect width="20" height="14" x="2" y="5" rx="2"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="m2 12 8.58 3.91a2 2 0 0 0 1.66 0L21 12"/><path d="m2 17 8.58 3.91a2 2 0 0 0 1.66 0L21 17"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-more-horizontal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+<symbol id="i-package" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+<symbol id="i-panel-left-close" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+<symbol id="i-receipt-text" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-shopping-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-vault" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="12" cy="12" r="3"/><path d="m7.5 7.5 2.4 2.4"/><path d="m16.5 7.5-2.4 2.4"/><path d="m7.5 16.5 2.4-2.4"/><path d="m16.5 16.5-2.4-2.4"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+<symbol id="i-warehouse" viewBox="0 0 24 24"><path d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"/><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.13-1.8l7.95-3.98a2 2 0 0 1 1.84 0l7.95 3.98A2 2 0 0 1 22 8z"/><path d="M6 13h12"/><path d="M6 17h12"/></symbol>
+<symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+</svg>
+<div class="dd-app">
+
+  <!-- ═══ SIDEBAR (SCR-SYS-01) ═══ -->
+  <nav class="dd-sidebar" aria-label="Главное меню">
+    <div class="dd-sidebar__brand">
+      <span class="dd-stack"><span class="dd-wordmark">DreamPOS</span><span class="dd-wordmark__by">by Dream Dev</span></span>
+      <span class="dd-grow"></span>
+      <button class="dd-icon-btn dd-icon-btn--sm" type="button" aria-label="Свернуть меню"><svg class="dd-icon"><use href="#i-panel-left-close"/></svg></button>
+    </div>
+    <button class="dd-switcher sh-org" type="button" aria-haspopup="menu" aria-label="Организация Baraka Savdo, сменить организацию">
+      <span class="dd-avatar dd-avatar--sm dd-avatar--neutral" style="border-radius: var(--radius-sm);">BS</span>
+      <span><span class="dd-switcher__org">Baraka Savdo</span><span class="dd-switcher__branch">Бизнес · 3 филиала</span></span>
+      <svg class="dd-icon" aria-hidden="true"><use href="#i-chevrons-up-down"/></svg>
+    </button>
+
+    <div class="dd-sidebar__section" style="margin-top: var(--space-8);">
+      <a class="dd-nav-item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-dashboard"/></svg><span class="dd-nav-item__label">Обзор</span></a>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-receipt-text"/></svg><span class="dd-nav-item__label">Продажи</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-package"/></svg><span class="dd-nav-item__label">Товары</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-warehouse"/></svg><span class="dd-nav-item__label">Склад</span><span class="dd-nav-item__count" aria-label="2 перемещения ждут приёмки">2</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-shopping-bag"/></svg><span class="dd-nav-item__label">Закупки</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-users"/></svg><span class="dd-nav-item__label">Клиенты</span><span class="dd-nav-item__count" aria-label="7 просроченных долгов">7</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="dd-nav-item" type="button" aria-expanded="true" aria-controls="nav-fin"><svg class="dd-icon" aria-hidden="true"><use href="#i-wallet"/></svg><span class="dd-nav-item__label">Финансы</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+      <div class="sh-subnav" id="nav-fin">
+        <a class="dd-nav-item" href="#"><span class="dd-nav-item__label">Обзор</span></a>
+        <a class="dd-nav-item" href="#"><span class="dd-nav-item__label">Счета и кассы</span></a>
+        <a class="dd-nav-item" href="#"><span class="dd-nav-item__label">Операции</span></a>
+        <a class="dd-nav-item dd-nav-item--active" href="#" aria-current="page"><span class="dd-nav-item__label">Переводы</span></a>
+        <a class="dd-nav-item" href="#"><span class="dd-nav-item__label">Доходы и расходы</span></a>
+        <a class="dd-nav-item" href="#"><span class="dd-nav-item__label">Валюты</span></a>
+        <a class="dd-nav-item" href="#"><span class="dd-nav-item__label">Прибыли и убытки</span></a>
+        <a class="dd-nav-item" href="#"><span class="dd-nav-item__label">ДДС</span></a>
+      </div>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-id-card"/></svg><span class="dd-nav-item__label">Персонал</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <a class="dd-nav-item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-chart"/></svg><span class="dd-nav-item__label">Аналитика</span></a>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-wrench"/></svg><span class="dd-nav-item__label">Сервис</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <a class="dd-nav-item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-settings"/></svg><span class="dd-nav-item__label">Настройки</span></a>
+    </div>
+
+    <div class="dd-sidebar__footer">
+      <button class="dd-nav-item" type="button" aria-label="Синхронизация: всё отправлено в облако в 14:32. Открыть подробности">
+        <svg class="dd-icon" aria-hidden="true" style="color: var(--success-text);"><use href="#i-cloud-check"/></svg><span class="dd-nav-item__label">Синхронизация</span><span class="dd-nav-item__count">14:32</span>
+      </button>
+      <div class="sh-session">
+        <span class="dd-avatar">АК</span>
+        <span class="sh-session__text"><span class="sh-session__name">Азиз Каримов</span><span class="sh-session__meta">Владелец</span></span>
+        <button class="dd-icon-btn dd-icon-btn--sm" type="button" aria-label="Заблокировать, Ctrl+L"><svg class="dd-icon"><use href="#i-lock"/></svg></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="dd-main">
+    <!-- ═══ TOPBAR (SCR-SYS-02) ═══ -->
+    <header class="dd-topbar">
+      <nav class="dd-breadcrumbs" aria-label="Вы здесь">
+        <a href="#">Финансы</a><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="sh-crumb-current" aria-current="page">Переводы</span>
+      </nav>
+      <span class="dd-topbar__spacer"></span>
+      <button class="dd-search-trigger" type="button" aria-label="Поиск и команды, Ctrl+K"><svg class="dd-icon dd-icon--sm" aria-hidden="true"><use href="#i-search"/></svg><span>Поиск и команды</span><span class="dd-kbd">Ctrl</span><span class="dd-kbd">K</span></button>
+      <button class="dd-btn dd-btn--secondary" type="button" aria-haspopup="menu" aria-label="Все филиалы. Сменить филиал"><svg class="dd-icon" aria-hidden="true"><use href="#i-layers"/></svg>Все филиалы<svg class="dd-icon" aria-hidden="true" style="color: var(--text-tertiary);"><use href="#i-chevron-down"/></svg></button>
+      <span class="dd-sync dd-sync--synced" role="status"><svg class="dd-icon" aria-hidden="true"><use href="#i-cloud-check"/></svg>Синхронизировано</span>
+      <span class="sh-vsep" aria-hidden="true"></span>
+      <button class="dd-icon-btn" type="button" aria-label="Согласования: 3 ждут решения"><svg class="dd-icon" aria-hidden="true"><use href="#i-shield-check"/></svg><span class="dd-badge dd-badge--count dd-badge--primary-solid sh-count">3</span></button>
+      <button class="dd-icon-btn" type="button" aria-label="Уведомления: 5 непрочитанных"><svg class="dd-icon" aria-hidden="true"><use href="#i-bell"/></svg><span class="dd-badge dd-badge--count dd-badge--primary-solid sh-count">5</span></button>
+      <button class="dd-icon-btn" type="button" aria-label="Помощь и горячие клавиши"><svg class="dd-icon" aria-hidden="true"><use href="#i-help-circle"/></svg></button>
+      <button class="dd-switcher" type="button" aria-haspopup="menu" aria-label="Профиль: Азиз Каримов" style="padding: 0 var(--space-4);"><span class="dd-avatar">АК</span></button>
+    </header>
+
+    <main class="dd-content dd-content--fill sh-content-wide sh-page">
+      <div class="sh-page-head">
+        <div class="dd-page-header">
+          <div>
+            <div class="dd-row dd-gap-12"><h1 class="dd-page-header__title">Переводы</h1></div>
+            <p class="dd-page-header__subtitle">Между своими счетами, инкассация и обмен валюты · ноябрь 2026, по 27 нояб.</p>
+          </div>
+          <div class="dd-page-header__actions">
+            <button class="dd-btn dd-btn--secondary" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-coins"/></svg>Обмен валюты</button><button class="dd-btn dd-btn--secondary dd-btn--icon" type="button" aria-label="Ещё: экспорт, печать реестра инкассаций" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button><button class="dd-btn dd-btn--primary" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-plus"/></svg>Новый перевод<span class="dd-btn__hint">Ctrl N</span></button>
+          </div>
+        </div>
+        <div class="dd-tabs" role="tablist" aria-label="Виды переводов">
+          <button class="dd-tab dd-tab--active" role="tab" aria-selected="true" type="button">Все<span class="dd-tab__count">38</span></button>
+          <button class="dd-tab" role="tab" aria-selected="false" type="button">Между счетами<span class="dd-tab__count">15</span></button>
+          <button class="dd-tab" role="tab" aria-selected="false" type="button">Инкассация<span class="dd-tab__count">15</span></button>
+          <button class="dd-tab" role="tab" aria-selected="false" type="button">Обмен валюты<span class="dd-tab__count">2</span></button>
+          <button class="dd-tab" role="tab" aria-selected="false" type="button">Зачисления эквайринга<span class="dd-tab__count">6</span></button>
+        </div>
+      </div>
+      <div class="dd-grid dd-grid--4">
+        <div class="dd-stat"><span class="dd-stat__label">В пути</span><span class="dd-stat__value">9 990 000<small>сум</small></span><div class="dd-stat__foot"><span class="dd-stat__hint">1 инкассация ждёт выписки банка</span></div></div>
+        <div class="dd-stat"><span class="dd-stat__label">Инкассировано за ноябрь</span><span class="dd-stat__value">194 380 000<small>сум</small></span><div class="dd-stat__foot"><span class="dd-stat__hint">15 документов из 5 касс</span></div></div>
+        <div class="dd-stat"><span class="dd-stat__label">Комиссии банка</span><span class="dd-stat__value fn-neg">−162 400<small>сум</small></span><div class="dd-stat__foot"><span class="dd-stat__hint">статья «Банковские комиссии»</span></div></div>
+        <div class="dd-stat"><span class="dd-stat__label">Курсовые разницы</span><span class="dd-stat__value fn-neg">−199 000<small>сум</small></span><div class="dd-stat__foot"><span class="dd-stat__hint">2 обмена · попадут в P&amp;L</span></div></div>
+      </div>
+      <section class="dd-card dd-fill" style="overflow: hidden; display: flex; flex-direction: column;" aria-label="Журнал переводов">
+        <div class="dd-filterbar">
+          <label class="dd-input-group dd-input-group--sm dd-filterbar__search"><span class="dd-input-group__affix"><svg class="dd-icon" aria-hidden="true"><use href="#i-search"/></svg></span><input type="search" placeholder="Номер, счёт или сумма" aria-label="Поиск переводов"></label>
+          <button class="dd-btn dd-btn--secondary dd-btn--sm" type="button" aria-haspopup="dialog"><svg class="dd-icon" aria-hidden="true"><use href="#i-calendar"/></svg>Ноябрь 2026</button>
+          <button class="dd-chip" type="button" aria-haspopup="listbox">Откуда<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+          <button class="dd-chip" type="button" aria-haspopup="listbox">Куда<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+          <button class="dd-chip" type="button" aria-haspopup="listbox">Статус<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+          <span class="dd-grow"></span>
+          <span class="dd-filterbar__summary">38 документов</span>
+          <button class="dd-btn dd-btn--secondary dd-btn--sm dd-btn--icon" type="button" aria-label="Выгрузить в Excel"><svg class="dd-icon" aria-hidden="true"><use href="#i-download"/></svg></button>
+        </div>
+        <div class="dd-table-wrap dd-table-wrap--fill">
+          <table class="dd-table">
+            <thead>
+              <tr>
+                <th class="dd-table__sort" aria-sort="descending"><button type="button">Перевод<svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-up-down"/></svg></button></th>
+                <th>Откуда → куда</th>
+                <th class="dd-table__num">Сумма</th>
+                <th>Статус</th>
+                <th>Провёл</th>
+                <th class="dd-table__actions"><span class="dd-sr-only">Действия</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="dd-row--selected">
+                <td><span class="fn-cell"><span class="fn-ico"><svg class="dd-icon" aria-hidden="true"><use href="#i-vault"/></svg></span><span><a class="dd-link body-strong fn-nowrap" href="#">Инкассация</a><span class="dd-table__sub fn-nowrap">ПВ‑000342 · 27 нояб., 11:30</span></span></span></td>
+                <td class="fn-nowrap">Касса C · Юнусабад<span class="dd-table__sub">→ Kapitalbank · р/с в сум</span></td>
+                <td class="dd-table__num"><span class="fn-num-strong">9 990 000 сум</span><span class="dd-table__sub">комиссия 9 990 · ждёт выписки банка</span></td>
+                <td><span class="dd-row dd-gap-8"><span class="dd-pill dd-pill--warning"><span class="dd-pill__dot"></span>В пути</span><button class="dd-btn dd-btn--secondary dd-btn--sm" type="button">Подтвердить</button></span></td>
+                <td class="dd-text-secondary fn-nowrap">Шахноза Алимова</td>
+                <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия с переводом ПВ‑000342" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button></td>
+              </tr>
+              <tr>
+                <td><span class="fn-cell"><span class="fn-ico"><svg class="dd-icon" aria-hidden="true"><use href="#i-coins"/></svg></span><span><a class="dd-link body-strong fn-nowrap" href="#">Обмен валюты</a><span class="dd-table__sub fn-nowrap">ПВ‑000341 · 27 нояб., 10:45</span></span></span></td>
+                <td class="fn-nowrap">Сейф Чиланзар, USD<span class="dd-table__sub">→ Сейф Чиланзар</span></td>
+                <td class="dd-table__num"><span class="fn-num-strong">500,00 USD</span><span class="dd-table__sub">→ 6 375 000 сум · курс 12 750,00 · <span class="fn-neg">−55 000</span></span></td>
+                <td><span class="dd-pill dd-pill--success"><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>Проведён</span></td>
+                <td class="dd-text-secondary fn-nowrap">Азиз Каримов</td>
+                <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия с переводом ПВ‑000341" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button></td>
+              </tr>
+              <tr>
+                <td><span class="fn-cell"><span class="fn-ico"><svg class="dd-icon" aria-hidden="true"><use href="#i-vault"/></svg></span><span><a class="dd-link body-strong fn-nowrap" href="#">Инкассация</a><span class="dd-table__sub fn-nowrap">ПВ‑000340 · 26 нояб., 21:05</span></span></span></td>
+                <td class="fn-nowrap">Касса D · Самарканд<span class="dd-table__sub">→ Сейф Самарканд</span></td>
+                <td class="dd-table__num"><span class="fn-num-strong">7 960 000 сум</span></td>
+                <td><span class="dd-pill dd-pill--success"><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>Проведён</span></td>
+                <td class="dd-text-secondary fn-nowrap">Бобур Хамидов</td>
+                <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия с переводом ПВ‑000340" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button></td>
+              </tr>
+              <tr>
+                <td><span class="fn-cell"><span class="fn-ico"><svg class="dd-icon" aria-hidden="true"><use href="#i-card"/></svg></span><span><a class="dd-link body-strong fn-nowrap" href="#">Зачисление на банк</a><span class="dd-table__sub fn-nowrap">ПВ‑000339 · 26 нояб., 18:10</span></span></span></td>
+                <td class="fn-nowrap">Эквайринг · Чиланзар<span class="dd-table__sub">→ Kapitalbank · р/с в сум</span></td>
+                <td class="dd-table__num"><span class="fn-num-strong">48 905 100 сум</span></td>
+                <td><span class="dd-pill dd-pill--success"><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>Проведён</span></td>
+                <td class="dd-text-secondary fn-nowrap">Малика Ахмедова</td>
+                <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия с переводом ПВ‑000339" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button></td>
+              </tr>
+              <tr>
+                <td><span class="fn-cell"><span class="fn-ico"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-left-right"/></svg></span><span><a class="dd-link body-strong fn-nowrap" href="#">Между счетами</a><span class="dd-table__sub fn-nowrap">ПВ‑000338 · 24 нояб., 17:10</span></span></span></td>
+                <td class="fn-nowrap">Сейф Юнусабад<span class="dd-table__sub">→ Kapitalbank · р/с в сум</span></td>
+                <td class="dd-table__num"><span class="fn-num-strong">28 000 000 сум</span></td>
+                <td><span class="dd-pill dd-pill--success"><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>Проведён</span></td>
+                <td class="dd-text-secondary fn-nowrap">Камола Сафарова</td>
+                <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия с переводом ПВ‑000338" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button></td>
+              </tr>
+              <tr>
+                <td><span class="fn-cell"><span class="fn-ico"><svg class="dd-icon" aria-hidden="true"><use href="#i-vault"/></svg></span><span><a class="dd-link body-strong fn-nowrap" href="#">Инкассация</a><span class="dd-table__sub fn-nowrap">ПВ‑000337 · 24 нояб., 16:40</span></span></span></td>
+                <td class="fn-nowrap">Касса A · Чиланзар<span class="dd-table__sub">→ Сейф Чиланзар</span></td>
+                <td class="dd-table__num"><span class="fn-num-strong">15 600 000 сум</span></td>
+                <td><span class="dd-pill dd-pill--success"><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>Проведён</span></td>
+                <td class="dd-text-secondary fn-nowrap">Дилноза Юсупова</td>
+                <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия с переводом ПВ‑000337" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button></td>
+              </tr>
+              <tr>
+                <td><span class="fn-cell"><span class="fn-ico"><svg class="dd-icon" aria-hidden="true"><use href="#i-card"/></svg></span><span><a class="dd-link body-strong fn-nowrap" href="#">Зачисление на банк</a><span class="dd-table__sub fn-nowrap">ПВ‑000336 · 22 нояб., 17:55</span></span></span></td>
+                <td class="fn-nowrap">Эквайринг · Чиланзар<span class="dd-table__sub">→ Kapitalbank · р/с в сум</span></td>
+                <td class="dd-table__num"><span class="fn-num-strong">61 284 500 сум</span></td>
+                <td><span class="dd-pill dd-pill--success"><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>Проведён</span></td>
+                <td class="dd-text-secondary fn-nowrap">Малика Ахмедова</td>
+                <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия с переводом ПВ‑000336" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button></td>
+              </tr>
+              <tr>
+                <td><span class="fn-cell"><span class="fn-ico"><svg class="dd-icon" aria-hidden="true"><use href="#i-coins"/></svg></span><span><a class="dd-link body-strong fn-nowrap" href="#">Обмен валюты</a><span class="dd-table__sub fn-nowrap">ПВ‑000335 · 21 нояб., 15:30</span></span></span></td>
+                <td class="fn-nowrap">Kapitalbank · р/с в сум<span class="dd-table__sub">→ Kapitalbank · валютный</span></td>
+                <td class="dd-table__num"><span class="fn-num-strong">64 400 000 сум</span><span class="dd-table__sub">→ 5 000,00 USD · курс 12 880,00 · <span class="fn-neg">−144 000</span></span></td>
+                <td><span class="dd-pill dd-pill--success"><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>Проведён</span></td>
+                <td class="dd-text-secondary fn-nowrap">Малика Ахмедова</td>
+                <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия с переводом ПВ‑000335" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button></td>
+              </tr>
+              <tr>
+                <td><span class="fn-cell"><span class="fn-ico"><svg class="dd-icon" aria-hidden="true"><use href="#i-vault"/></svg></span><span><a class="dd-link body-strong fn-nowrap" href="#">Инкассация</a><span class="dd-table__sub fn-nowrap">ПВ‑000334 · 20 нояб., 21:05</span></span></span></td>
+                <td class="fn-nowrap">Касса D · Самарканд<span class="dd-table__sub">→ Сейф Самарканд</span></td>
+                <td class="dd-table__num"><span class="fn-num-strong">7 420 000 сум</span></td>
+                <td><span class="dd-pill dd-pill--success"><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>Проведён</span></td>
+                <td class="dd-text-secondary fn-nowrap">Бобур Хамидов</td>
+                <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия с переводом ПВ‑000334" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button></td>
+              </tr>
+              <tr>
+                <td><span class="fn-cell"><span class="fn-ico"><svg class="dd-icon" aria-hidden="true"><use href="#i-vault"/></svg></span><span><a class="dd-link body-strong fn-nowrap" href="#">Инкассация</a><span class="dd-table__sub fn-nowrap">ПВ‑000333 · 19 нояб., 21:10</span></span></span></td>
+                <td class="fn-nowrap">Касса C · Юнусабад<span class="dd-table__sub">→ Сейф Юнусабад</span></td>
+                <td class="dd-table__num"><span class="fn-num-strong">6 480 000 сум</span></td>
+                <td><span class="dd-pill dd-pill--success"><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>Проведён</span></td>
+                <td class="dd-text-secondary fn-nowrap">Шахноза Алимова</td>
+                <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия с переводом ПВ‑000333" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button></td>
+              </tr>
+              <tr>
+                <td><span class="fn-cell"><span class="fn-ico"><svg class="dd-icon" aria-hidden="true"><use href="#i-vault"/></svg></span><span><a class="dd-link body-strong fn-nowrap" href="#">Инкассация</a><span class="dd-table__sub fn-nowrap">ПВ‑000332 · 19 нояб., 20:30</span></span></span></td>
+                <td class="fn-nowrap">Касса B · Чиланзар<span class="dd-table__sub">→ Kapitalbank · р/с в сум</span></td>
+                <td class="dd-table__num"><span class="fn-num-strong">11 200 000 сум</span><span class="dd-table__sub">→ 11 188 800 сум · комиссия 11 200</span></td>
+                <td><span class="dd-pill dd-pill--success"><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>Проведён</span></td>
+                <td class="dd-text-secondary fn-nowrap">Ойбек Назаров</td>
+                <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия с переводом ПВ‑000332" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button></td>
+              </tr>
+              <tr>
+                <td><span class="fn-cell"><span class="fn-ico"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-left-right"/></svg></span><span><a class="dd-link body-strong fn-nowrap" href="#">Между счетами</a><span class="dd-table__sub fn-nowrap">ПВ‑000331 · 18 нояб., 12:00</span></span></span></td>
+                <td class="fn-nowrap">Click · мерчант<span class="dd-table__sub">→ Kapitalbank · р/с в сум</span></td>
+                <td class="dd-table__num"><span class="fn-num-strong">3 210 000 сум</span></td>
+                <td><span class="dd-pill dd-pill--success"><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>Проведён</span></td>
+                <td class="dd-text-secondary fn-nowrap">Малика Ахмедова</td>
+                <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия с переводом ПВ‑000331" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button></td>
+              </tr>
+              <tr class="dd-row--muted">
+                <td><span class="fn-cell"><span class="fn-ico"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-left-right"/></svg></span><span><a class="dd-link body-strong fn-nowrap" href="#">Между счетами</a><span class="dd-table__sub fn-nowrap">ПВ‑000330 · 17 нояб., 19:15</span></span></span></td>
+                <td class="fn-nowrap">Сейф Юнусабад<span class="dd-table__sub">→ Kapitalbank · р/с в сум</span></td>
+                <td class="dd-table__num"><span class="fn-num-strong">5 000 000 сум</span><span class="dd-table__sub">сторно 17 нояб.: ошибка в сумме</span></td>
+                <td><span class="dd-pill dd-pill--neutral"><span class="dd-pill__dot"></span>Сторнирован</span></td>
+                <td class="dd-text-secondary fn-nowrap">Камола Сафарова</td>
+                <td class="dd-table__actions"><button class="dd-icon-btn" type="button" aria-label="Действия с переводом ПВ‑000330" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<div class="dd-scrim">
+  <div class="dd-dialog dd-dialog--lg" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+    <div class="dd-dialog__header">
+      <h2 class="dd-dialog__title" id="dlg-t">Новый перевод</h2>
+      <button class="dd-icon-btn" type="button" aria-label="Закрыть"><svg class="dd-icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dd-dialog__body" style="color: var(--text-primary);">
+      <div class="dd-form" style="max-width: none;">
+        <div class="dd-segmented" role="group" aria-label="Вид перевода" style="align-self: flex-start;"><button class="dd-segmented__item" type="button" aria-pressed="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-left-right"/></svg>Между счетами</button><button class="dd-segmented__item" type="button" aria-pressed="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-vault"/></svg>Инкассация</button><button class="dd-segmented__item dd-segmented__item--active" type="button" aria-pressed="true"><svg class="dd-icon" aria-hidden="true"><use href="#i-coins"/></svg>Обмен валюты</button></div>
+        <div class="fn-xfer">
+          <button class="fn-acct" type="button" aria-haspopup="listbox"><span class="caption dd-text-tertiary">Продаёте со счёта</span><span class="dd-row dd-gap-8"><span class="body-strong dd-grow">Сейф Чиланзар, USD</span><svg class="dd-icon dd-icon--sm fn-muted" aria-hidden="true"><use href="#i-chevron-down"/></svg></span><span class="body-sm dd-text-secondary">Валютная наличность · Чиланзар</span><span class="body-sm"><span class="dd-text-tertiary">Остаток </span><span class="fn-num-strong">2 700,00 USD</span></span></button>
+          <span class="fn-arrow"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span>
+          <button class="fn-acct" type="button" aria-haspopup="listbox"><span class="caption dd-text-tertiary">Получаете на счёт</span><span class="dd-row dd-gap-8"><span class="body-strong dd-grow">Сейф Чиланзар</span><svg class="dd-icon dd-icon--sm fn-muted" aria-hidden="true"><use href="#i-chevron-down"/></svg></span><span class="body-sm dd-text-secondary">Наличные в сум · Чиланзар</span><span class="body-sm"><span class="dd-text-tertiary">Остаток </span><span class="fn-num-strong">26 975 000 сум</span></span></button>
+        </div>
+        <div class="dd-form-row" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+          <label class="dd-field "><span class="dd-field__label">Продаёте<span class="dd-field__req">*</span></span><span class="dd-input-group dd-money"><input value="300,00" aria-label="Продаёте"><span class="dd-input-group__affix">USD</span></span></label>
+          <label class="dd-field "><span class="dd-field__label">Курс сделки<span class="dd-field__req">*</span></span><span class="dd-input-group dd-money"><input value="12 800,00" aria-label="Курс сделки"><span class="dd-input-group__affix">сум за 1 USD</span></span></label>
+          <label class="dd-field "><span class="dd-field__label">Получаете<span class="dd-field__req">*</span></span><span class="dd-input-group dd-money"><input value="3 840 000" aria-label="Получаете"><span class="dd-input-group__affix">сум</span></span><span class="dd-field__help">Считается автоматически</span></label>
+        </div>
+        <div class="dd-row dd-gap-8 body-sm" style="margin-top: calc(var(--space-8) * -1);"><svg class="dd-icon dd-icon--sm fn-muted" aria-hidden="true"><use href="#i-info"/></svg><span class="dd-text-secondary">Курс ЦБ на 27 нояб.: <b class="fn-num-strong">12 860,00</b> · сделка ниже на 0,47 % — в пределах допустимых 2 %</span></div>
+        <div class="dd-form-row">
+          <label class="dd-field"><span class="dd-field__label">Где меняли</span><button class="dd-select" type="button"><span class="dd-select__value">Обменный пункт Kapitalbank, Чиланзар‑1</span><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></label>
+          <label class="dd-field"><span class="dd-field__label">Дата и время</span><span class="dd-input-group"><input value="27 нояб. 2026, 14:32" aria-label="Дата и время"><span class="dd-input-group__affix"><svg class="dd-icon" aria-hidden="true"><use href="#i-calendar"/></svg></span></span></label>
+        </div>
+        <div class="fn-calc" aria-label="Расчёт обмена">
+          <div class="fn-calc__row body-sm"><span>300,00 USD по учётному курсу ЦБ 12 860,00</span><b>3 858 000 сум</b></div>
+          <div class="fn-calc__row body-sm"><span>Получите по курсу сделки</span><b>3 840 000 сум</b></div>
+          <div class="fn-calc__row fn-calc__total body"><span class="body-strong">Курсовая разница → «Курсовые разницы» в P&amp;L</span><b class="heading-3 fn-neg">−18 000 сум</b></div>
+          <div class="fn-calc__row body-sm"><span>Останется в сейфе USD</span><b>2 400,00 USD</b></div>
+        </div>
+        <label class="dd-field"><span class="dd-field__label">Комментарий</span><input class="dd-input" value="Сумы на оплату местному поставщику аксессуаров"></label>
+      </div>
+    </div>
+    <div class="dd-dialog__footer">
+      <span class="body-sm dd-text-tertiary dd-grow">Разница с курсом ЦБ больше 2 % уйдёт на согласование</span>
+      <button class="dd-btn dd-btn--ghost" type="button">Отмена</button>
+      <button class="dd-btn dd-btn--primary" type="button">Провести<span class="dd-btn__hint">Ctrl Enter</span></button>
+    </div>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

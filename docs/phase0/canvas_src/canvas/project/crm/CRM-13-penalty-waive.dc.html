@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Отмена пени по рассрочке</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds/dreamui/tokens.css">
+<link rel="stylesheet" href="../ds/dreamui/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+/* SH:BEGIN — Dream UI · shell additions v1 (_shell/SHELL.md §0). Tokens only. Copy this whole block into <helmet><style>. */
+/* sidebar: organization switcher, expandable groups, session row */
+.sh-org{width:100%;min-height:var(--touch-min);padding:var(--space-4) var(--space-8) var(--space-4) var(--space-6);border:1px solid var(--border-default);background:var(--surface);box-shadow:var(--shadow-xs)}
+.sh-org:hover{background:var(--surface);border-color:var(--border-strong)}
+.sh-org>span:nth-child(2){flex:1 1 auto;min-width:0}
+.sh-org .dd-switcher__org,.sh-org .dd-switcher__branch{overflow:hidden;text-overflow:ellipsis}
+.dd-nav-item[aria-expanded="true"]{color:var(--text-primary)}
+.sh-chev{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.sh-subnav{display:flex;flex-direction:column;gap:0;margin:var(--space-2) 0 var(--space-4) calc(var(--space-8) + var(--icon-md) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.sh-subnav .dd-nav-item{height:var(--control-sm);padding:0 var(--space-8) 0 var(--space-16);font-weight:400}
+.sh-subnav .dd-nav-item--active{font-weight:500}
+.sh-session{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) var(--space-4) 0 var(--space-8)}
+.dd-sidebar__footer>.dd-nav-item{height:var(--control-sm)}
+.sh-session__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.sh-session__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-session__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-touch .dd-nav-item,.sh-touch .sh-subnav .dd-nav-item{height:var(--touch-min)}
+/* topbar */
+.sh-vsep{flex:none;width:1px;height:var(--space-24);background:var(--border-default)}
+.sh-count{position:absolute;top:calc(var(--space-2) * -1);right:calc(var(--space-2) * -1);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+.dd-topbar .dd-breadcrumbs{margin:0;min-width:0;white-space:nowrap}
+.sh-crumb-current{color:var(--text-primary);font-weight:500}
+.dd-search-trigger>span:first-of-type{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-title{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* page */
+.sh-page{display:flex;flex-direction:column;gap:var(--space-24)}
+.sh-page-head{display:flex;flex-direction:column;gap:var(--space-16)}
+.sh-page-head .dd-page-header{margin:0}
+.sh-content-wide{padding:var(--space-32) var(--space-40)}
+/* POS frame */
+.sh-pos-bar{height:var(--control-pos-lg);padding:0 var(--space-12) 0 var(--space-16)}
+.sh-reg{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.sh-reg__icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--primary-subtle);color:var(--primary-text)}
+.sh-reg__title{display:block;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);white-space:nowrap}
+.sh-reg__meta{display:block;font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
+.sh-clock{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.sh-clock__time{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.sh-clock__date{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cashier{min-height:var(--touch-pos);height:var(--touch-pos);padding:0 var(--space-12) 0 var(--space-6)}
+.sh-catalog{padding:0;gap:0;overflow:hidden}
+.sh-catalog__tools{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-8)}
+.sh-catalog__scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--space-8) var(--space-16) var(--space-16)}
+.sh-hints{display:flex;align-items:center;gap:var(--space-6) var(--space-20);flex-wrap:wrap;padding:var(--space-8) var(--space-16);border-top:1px solid var(--border-default);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.sh-hints>span{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.sh-cart-meta{display:block;font-size:14px;line-height:20px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cart-customer{padding:var(--space-12) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.sh-cart-customer .dd-customer-chip{width:100%}
+.sh-cart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+/* phone */
+.sh-phone-bar{padding:0 var(--space-8) 0 var(--space-12);gap:var(--space-4)}
+.dd-bottomnav__item{position:relative}
+.sh-tabcount{position:absolute;top:var(--space-6);left:calc(50% + var(--space-4));box-shadow:0 0 0 2px var(--surface)}
+.sh-drawer-left{left:0;right:auto;width:calc(100% - var(--space-48));border-left:0;border-right:1px solid var(--border-default)}
+.sh-drawer-left>.dd-sidebar{width:100%;border-right:0;background:var(--surface-overlay)}
+/* SH:END */
+/* CRM:BEGIN — «Клиенты и лояльность» additions (crm/*). Tokens only, spacing on the space-* scale. */
+/* frame fix: with tall page content the flex column shrank the topbar below 56 px */
+.dd-main>.dd-topbar,.dd-main>.dd-banner{flex:none}
+/* frame fix: in a scrolling (non-fill) page the flex column shrank overflow-x containers (tabs) to 0 */
+.sh-page:not(.dd-content--fill)>*{flex:none}
+.crm-head>.dd-page-header__actions{flex:none;flex-wrap:nowrap}
+.crm-person{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.crm-person>span:last-child{min-width:0}
+.crm-strong{font-weight:500;color:var(--text-primary)}
+.crm-rfm{display:inline-flex;gap:var(--space-2);vertical-align:middle}
+.crm-rfm>span{display:inline-flex;align-items:center;justify-content:center;width:var(--space-20);height:var(--space-20);border-radius:var(--radius-xs);background:var(--surface-2);border:1px solid var(--border-subtle);font-family:var(--font-mono);font-size:12px;line-height:16px;font-weight:500;color:var(--text-secondary)}
+.crm-rfm>span.is-hi{background:var(--primary-subtle);border-color:var(--primary-border);color:var(--primary-text)}
+.crm-rfm>span.is-lo{background:var(--warning-subtle);border-color:var(--warning-border);color:var(--warning-text)}
+.crm-sub-danger{color:var(--danger-text)}
+.crm-sub-warning{color:var(--warning-text)}
+.crm-kpi-action{display:inline-flex;align-items:center;gap:var(--space-4);font-size:12px;line-height:16px;font-weight:500;color:var(--primary-text);text-decoration:none;margin-left:auto}
+.crm-kpi-action .dd-icon{width:var(--icon-xs);height:var(--icon-xs)}
+.crm-tabs-row{display:flex;align-items:flex-end;gap:var(--space-16)}
+.crm-tabs-row>.dd-tabs{flex:1 1 auto;min-width:0}
+.crm-muted{color:var(--text-tertiary)}
+.crm-tag{display:inline-flex;align-items:center;height:var(--space-20);padding:0 var(--space-6);border-radius:var(--radius-sm);background:var(--surface-2);border:1px solid var(--border-subtle);font-size:12px;line-height:16px;font-weight:500;color:var(--text-secondary);white-space:nowrap}
+.crm-inline{display:inline-flex;align-items:center;gap:var(--space-6)}
+.crm-inline .dd-icon{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.crm-nowrap{white-space:nowrap}
+.crm-after-table{padding:var(--space-16);border-top:1px solid var(--border-subtle)}
+.crm-empty-ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--border-subtle)}
+.crm-way{display:flex;align-items:flex-start;gap:var(--space-12);padding:var(--space-20) var(--space-24)}
+.crm-way+.crm-way{border-left:1px solid var(--border-subtle)}
+.crm-way__icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--surface-2);color:var(--text-secondary)}
+.crm-head{display:flex;align-items:flex-start;gap:var(--space-20)}
+.crm-head__main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:var(--space-8)}
+.crm-head__title{display:flex;align-items:center;gap:var(--space-12);flex-wrap:wrap}
+.crm-facts{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-4) var(--space-20);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.crm-fact{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.crm-fact>.dd-icon{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.crm-copy{display:inline-flex;align-items:center;justify-content:center;width:var(--space-20);height:var(--space-20);padding:0;border:0;border-radius:var(--radius-xs);background:transparent;color:var(--text-tertiary);cursor:pointer}
+.crm-copy:hover{background:var(--surface-3);color:var(--text-primary)}
+.crm-copy .dd-icon{width:var(--icon-xs);height:var(--icon-xs)}
+.crm-kpistrip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--surface);border:1px solid var(--border-default);border-radius:var(--radius-lg)}
+.crm-kpistrip>div{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-16) var(--space-20);min-width:0}
+.crm-kpistrip>div+div{border-left:1px solid var(--border-subtle)}
+.crm-kpistrip__label{font-size:13px;line-height:18px;font-weight:500;color:var(--text-secondary);white-space:nowrap}
+.crm-kpistrip__value{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-0.01em;color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.crm-kpistrip__value small{font-size:13px;line-height:18px;font-weight:500;letter-spacing:0;color:var(--text-secondary);margin-left:var(--space-4)}
+.crm-kpistrip__hint{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crm-split{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:var(--space-16);align-items:start}
+.crm-col{display:flex;flex-direction:column;gap:var(--space-16);min-width:0}
+.crm-rows{display:flex;flex-direction:column;gap:var(--space-8)}
+.crm-kv{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-12);font-size:14px;line-height:20px;color:var(--text-secondary)}
+.crm-kv>span:last-child{color:var(--text-primary);font-variant-numeric:tabular-nums;text-align:right}
+.crm-kv--total{font-weight:600}
+.crm-kv--total>span:first-child{color:var(--text-primary)}
+.crm-big{font-size:24px;line-height:32px;font-weight:600;letter-spacing:-0.015em;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.crm-big small{font-size:14px;line-height:20px;font-weight:500;letter-spacing:0;color:var(--text-secondary);margin-left:var(--space-4)}
+.crm-card-foot-link{display:flex;align-items:center;justify-content:center;gap:var(--space-6);padding:var(--space-12);border-top:1px solid var(--border-subtle);font-size:13px;line-height:18px;font-weight:500;color:var(--primary-text);text-decoration:none}
+.crm-card-foot-link .dd-icon{width:var(--icon-sm);height:var(--icon-sm)}
+.crm-fav{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-8) 0}
+.crm-fav+.crm-fav{border-top:1px solid var(--border-subtle)}
+.crm-fav__rank{display:inline-flex;align-items:center;justify-content:center;width:var(--space-24);height:var(--space-24);flex:none;border-radius:var(--radius-sm);background:var(--surface-2);font-size:12px;line-height:16px;font-weight:600;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.crm-fav__name{flex:1 1 auto;min-width:0;font-size:14px;line-height:20px;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crm-fav__qty{flex:none;font-size:13px;line-height:18px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.crm-note{padding:var(--space-12);border-radius:var(--radius-md);background:var(--surface-2);border:1px solid var(--border-subtle);font-size:13px;line-height:18px;color:var(--text-primary)}
+.crm-note__meta{display:block;margin-top:var(--space-4);font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.dd-table tbody tr.crm-expand td{background:var(--surface-2);padding-top:0}
+.dd-table tbody tr.crm-expand:hover td{background:var(--surface-2)}
+.crm-lines{display:flex;flex-direction:column;padding:var(--space-4) 0 var(--space-4)}
+.crm-line{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(var(--space-64),auto);gap:var(--space-16);align-items:baseline;padding:var(--space-6) 0;font-size:13px;line-height:18px;color:var(--text-primary)}
+.crm-line+.crm-line{border-top:1px solid var(--border-subtle)}
+.crm-line__qty{color:var(--text-tertiary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.crm-line__sum{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.crm-line--muted{color:var(--text-secondary)}
+.crm-line--foot{color:var(--text-secondary)}
+.crm-line--foot .crm-line__sum,.crm-line--foot>a{text-align:right}
+.crm-share{display:grid;grid-template-columns:var(--space-64) minmax(0,1fr) var(--space-40);gap:var(--space-12);align-items:center;font-size:13px;line-height:18px;color:var(--text-secondary)}
+.crm-share>span:last-child{text-align:right;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.crm-share__bar{height:var(--space-8);border-radius:var(--radius-full);background:var(--surface-3);overflow:hidden}
+.crm-share__bar>span{display:block;height:100%;border-radius:var(--radius-full);background:var(--chart-1)}
+.crm-balances{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-16)}
+.crm-balance{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-12) var(--space-16);background:var(--surface);border:1px solid var(--border-default);border-radius:var(--radius-lg);min-width:0}
+.crm-balance__label{display:flex;align-items:center;gap:var(--space-6);font-size:13px;line-height:18px;font-weight:500;color:var(--text-secondary)}
+.crm-balance__label .dd-icon{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.crm-balance__value{font-size:18px;line-height:26px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text-primary)}
+.crm-balance__hint{font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.crm-acc{display:inline-flex;align-items:center;gap:var(--space-6);font-size:13px;line-height:18px;color:var(--text-secondary);white-space:nowrap}
+.crm-acc::before{content:"";width:var(--space-8);height:var(--space-8);border-radius:var(--radius-full);background:var(--text-tertiary);flex:none}
+.crm-acc--bonus::before{background:var(--chart-1)}
+.crm-acc--inst::before{background:var(--chart-2)}
+.crm-acc--debt::before{background:var(--chart-3)}
+.crm-acc--adv::before{background:var(--chart-5)}
+.crm-aging{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--space-16)}
+.crm-aging__cell{display:flex;flex-direction:column;gap:var(--space-4);min-width:0}
+.crm-aging__label{font-size:12px;line-height:16px;font-weight:500;color:var(--text-tertiary);white-space:nowrap}
+.crm-aging__value{font-size:16px;line-height:24px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text-primary);white-space:nowrap}
+.crm-aging__cell .dd-progress{margin-top:var(--space-4)}
+.crm-ladder{display:flex;flex-direction:column;gap:var(--space-8)}
+.crm-ladder__track{position:relative;height:var(--space-8);border-radius:var(--radius-full);background:var(--surface-3);overflow:hidden}
+.crm-ladder__fill{position:absolute;left:0;top:0;bottom:0;border-radius:var(--radius-full);background:var(--primary)}
+.crm-ladder__marks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-8)}
+.crm-ladder__mark{display:flex;flex-direction:column;font-size:12px;line-height:16px;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+.crm-ladder__mark b{font-size:13px;line-height:18px;font-weight:500;color:var(--text-secondary)}
+.crm-ladder__mark+.crm-ladder__mark{text-align:center}
+.crm-ladder__mark:last-child{text-align:right}
+.crm-ladder__mark--on b{color:var(--primary-text);font-weight:600}
+.crm-form-section{display:flex;flex-direction:column;gap:var(--space-12);padding-top:var(--space-16);border-top:1px solid var(--border-subtle)}
+.crm-form-section__head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-12);flex-wrap:wrap}
+.crm-sumrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--surface-2);border:1px solid var(--border-subtle);border-radius:var(--radius-lg)}
+.crm-sumrow>div{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-12) var(--space-16);min-width:0}
+.crm-sumrow>div+div{border-left:1px solid var(--border-subtle)}
+.crm-sumrow__label{font-size:12px;line-height:16px;font-weight:500;color:var(--text-tertiary)}
+.crm-sumrow__value{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.crm-rem{display:grid;grid-template-columns:minmax(0,1fr) calc(var(--sidebar-width) - var(--space-8));gap:var(--space-24)}
+.crm-rem__side{display:flex;flex-direction:column;gap:var(--space-12);padding-left:var(--space-24);border-left:1px solid var(--border-subtle)}
+.crm-after-balance{display:flex;flex-direction:column;gap:var(--space-6);padding:var(--space-12) var(--space-16);background:var(--surface-2);border:1px solid var(--border-subtle);border-radius:var(--radius-md)}
+.crm-after-balance .crm-kv--total{padding-top:var(--space-6);border-top:1px solid var(--border-subtle)}
+.crm-agingbar{display:grid;grid-template-columns:calc(var(--sidebar-width) + var(--space-16)) minmax(0,1fr);gap:var(--space-32);align-items:center;padding:var(--space-16) var(--space-20)}
+.crm-agingbar__total{display:flex;flex-direction:column;gap:var(--space-2);padding-right:var(--space-32);border-right:1px solid var(--border-subtle)}
+.crm-mini{display:flex;align-items:center;gap:var(--space-8);font-size:13px;line-height:18px;color:var(--text-secondary);white-space:nowrap;font-variant-numeric:tabular-nums}
+.crm-mini>.dd-progress{width:var(--space-64);flex:none}
+.crm-mail{display:grid;grid-template-columns:calc(var(--sidebar-width) + var(--space-24)) minmax(0,1fr) calc(var(--sidebar-width) + var(--space-64));gap:var(--space-16);align-items:start}
+.crm-seg{position:relative;display:block;cursor:pointer}
+.crm-seg>input{position:absolute;opacity:0;width:1px;height:1px}
+.crm-seg__body{display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);min-height:var(--control-lg);padding:0 var(--space-12);border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface)}
+.crm-seg:hover .crm-seg__body{border-color:var(--border-strong)}
+.crm-seg--on .crm-seg__body{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary);background:var(--primary-subtle)}
+.crm-seg__title{display:inline-flex;align-items:center;gap:var(--space-8);font-size:14px;line-height:20px;color:var(--text-primary);min-width:0}
+.crm-seg__title .dd-icon{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary);flex:none}
+.crm-seg--on .crm-seg__title{font-weight:500;color:var(--primary-text)}
+.crm-seg--on .crm-seg__title .dd-icon{color:var(--primary-text)}
+.crm-seg__count{font-size:13px;line-height:18px;font-weight:600;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.crm-funnel{display:flex;flex-direction:column;gap:var(--space-6);margin-top:var(--space-8);padding:var(--space-12);background:var(--surface-2);border-radius:var(--radius-md);border:1px solid var(--border-subtle)}
+.crm-funnel .crm-kv{font-size:13px;line-height:18px}
+.crm-funnel .crm-kv--total{padding-top:var(--space-6);border-top:1px solid var(--border-subtle);font-size:14px;line-height:20px}
+.crm-var{display:inline-flex;align-items:center;height:var(--space-24);padding:0 var(--space-6);border:1px solid var(--primary-border);border-radius:var(--radius-sm);background:var(--primary-subtle);color:var(--primary-text);font-family:var(--font-mono);font-size:12px;line-height:16px;cursor:pointer}
+.crm-chat{display:flex;flex-direction:column;gap:var(--space-6);padding:var(--space-16);border-radius:var(--radius-lg);background:var(--surface-2);border:1px solid var(--border-subtle)}
+.crm-chat__from{font-size:12px;line-height:16px;font-weight:600;color:var(--text-secondary)}
+.crm-bubble{display:flex;flex-direction:column;gap:var(--space-6);padding:var(--space-12);border-radius:var(--radius-lg);border-top-left-radius:var(--radius-xs);background:var(--surface);border:1px solid var(--border-default);font-size:13px;line-height:18px;color:var(--text-primary)}
+.crm-bubble__code{align-self:flex-start;padding:var(--space-2) var(--space-8);border-radius:var(--radius-sm);background:var(--surface-2);font-family:var(--font-mono);font-size:12px;line-height:16px}
+.crm-bubble__time{align-self:flex-end;font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.crm-merge{display:flex;flex-direction:column;border:1px solid var(--border-default);border-radius:var(--radius-lg);overflow:hidden}
+.crm-merge__head,.crm-merge__row{display:grid;grid-template-columns:calc(var(--sidebar-width) - var(--space-64)) minmax(0,1fr) minmax(0,1fr);align-items:stretch}
+.crm-merge__head{background:var(--surface-2);border-bottom:1px solid var(--border-default)}
+.crm-merge__row+.crm-merge__row{border-top:1px solid var(--border-subtle)}
+.crm-merge__col{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-4);padding:var(--space-12) var(--space-16);border-left:1px solid var(--border-subtle)}
+.crm-merge__label{display:flex;align-items:center;padding:var(--space-8) var(--space-16);font-size:13px;line-height:18px;font-weight:500;color:var(--text-secondary)}
+.crm-pick{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-8) var(--space-16);border-left:1px solid var(--border-subtle);font-size:14px;line-height:20px;color:var(--text-primary);min-width:0}
+.crm-pick.dd-radio{display:flex;align-items:center;min-height:0}
+.crm-pick .dd-radio__dot{margin-top:0}
+.crm-pick--on{background:var(--primary-subtle)}
+.crm-pick--same{color:var(--text-secondary)}
+.crm-pick--empty{color:var(--text-tertiary)}
+.crm-promos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-16)}
+.crm-promo{gap:var(--space-8);padding:var(--space-16) var(--space-20)}
+.crm-promo__top{display:flex;align-items:center;justify-content:space-between;gap:var(--space-8)}
+.crm-promo__type{display:inline-flex;align-items:center;gap:var(--space-6);font-size:12px;line-height:16px;font-weight:500;color:var(--text-secondary)}
+.crm-promo__type .dd-icon{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.crm-promo__title{margin:var(--space-4) 0 0;font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary)}
+.crm-promo__desc{font-size:13px;line-height:18px;color:var(--text-secondary)}
+.crm-promo__meta{display:flex;flex-wrap:wrap;gap:var(--space-4) var(--space-16);font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.crm-promo__meta>span{display:inline-flex;align-items:center;gap:var(--space-4)}
+.crm-promo__meta .dd-icon{width:var(--icon-xs);height:var(--icon-xs)}
+.crm-promo__foot{display:flex;align-items:center;gap:var(--space-8);margin-top:auto;padding-top:var(--space-12);border-top:1px solid var(--border-subtle)}
+.crm-promo__stat{flex:1 1 auto;min-width:0;font-size:12px;line-height:16px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.crm-promo--off .crm-promo__title,.crm-promo--off .crm-promo__desc{color:var(--text-tertiary)}
+.crm-editor{display:grid;grid-template-columns:minmax(0,1fr) calc(var(--sidebar-width) + var(--space-48));gap:var(--space-24);align-items:start}
+.crm-editor__side{display:flex;flex-direction:column;gap:var(--space-12);padding-left:var(--space-24);border-left:1px solid var(--border-subtle)}
+.crm-day{min-width:var(--control-md);justify-content:center}
+.crm-simbar{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) minmax(0,4fr) minmax(0,2fr);gap:var(--space-12)}
+.crm-simres{display:grid;grid-template-columns:minmax(0,1fr) calc(var(--sidebar-width) + var(--space-64));gap:var(--space-24);align-items:start}
+.crm-simtot{display:flex;flex-direction:column;gap:var(--space-8);padding:var(--space-16);background:var(--surface-2);border:1px solid var(--border-subtle);border-radius:var(--radius-lg)}
+.crm-simtot .crm-kv--total{align-items:center;padding:var(--space-8) 0;border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle)}
+.crm-codes{display:grid;grid-template-columns:minmax(0,1fr) calc(var(--drawer-width) - var(--space-64));gap:var(--space-16);align-items:start;min-height:0}
+.crm-gc{display:flex;flex-direction:column;gap:var(--space-6);padding:var(--space-16);background:var(--surface-2);border:1px solid var(--border-subtle);border-radius:var(--radius-lg)}
+.crm-gccheck{display:flex;flex-direction:column;gap:var(--space-6);padding:var(--space-16);border:1px solid var(--success-border);background:var(--success-subtle);border-radius:var(--radius-lg)}
+.crm-gccheck .crm-rows{margin-top:var(--space-8);padding-top:var(--space-12);border-top:1px solid var(--success-border)}
+/* r2 additions */
+.crm-branch-fixed{display:inline-flex;align-items:center;gap:var(--space-6);padding:0 var(--space-8);font-size:14px;line-height:20px;font-weight:500;color:var(--text-secondary);white-space:nowrap}
+.crm-branch-fixed .dd-icon{color:var(--text-tertiary)}
+/* drawn keyboard focus of a text field = bundle.css `.dd-input-group:focus-within` (1px focus-ring outline + border) */
+.crm-focused{outline:1px solid var(--focus-ring);outline-offset:0;border-color:var(--focus-ring)}
+/* amount set in a DS type style (.display / .kpi-sm / .heading-1) with a unit in <small> */
+.crm-amt{color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.crm-amt small{font-size:14px;line-height:20px;font-weight:500;letter-spacing:0;color:var(--text-secondary);margin-left:var(--space-4)}
+.crm-amt.dd-money--neg{color:var(--danger-text)}
+.crm-cake{color:var(--warning-text);flex:none}
+.crm-namerow{display:inline-flex;align-items:center;gap:var(--space-4)}
+.dd-field--warning .dd-input,.dd-field--warning .dd-input-group{border-color:var(--warning-text)}
+.crm-receipt-wrap{display:flex;justify-content:center;padding:var(--space-16);background:var(--surface-2);border:1px solid var(--border-subtle);border-radius:var(--radius-lg)}
+.crm-success-head{display:flex;flex-direction:column;align-items:center;gap:var(--space-8);text-align:center;padding:var(--space-8) 0 var(--space-4)}
+.crm-success-icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-xl);height:var(--avatar-xl);border-radius:var(--radius-full);background:var(--success-subtle);color:var(--success-text)}
+.crm-success-icon .dd-icon{width:var(--icon-lg);height:var(--icon-lg)}
+.crm-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-12);padding:var(--space-48) var(--space-24);text-align:center}
+.crm-empty__icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-xl);height:var(--avatar-xl);border-radius:var(--radius-full);background:var(--surface-2);color:var(--text-tertiary)}
+.crm-empty__icon .dd-icon{width:var(--icon-lg);height:var(--icon-lg)}
+.crm-empty__title{margin:0;font-size:18px;line-height:26px;font-weight:600;letter-spacing:-0.01em;color:var(--text-primary)}
+.crm-empty__text{margin:0;max-width:calc(var(--dialog-sm) + var(--space-32));font-size:14px;line-height:20px;color:var(--text-secondary)}
+.crm-checklist{display:flex;flex-direction:column;border:1px solid var(--border-default);border-radius:var(--radius-lg);overflow:hidden}
+.crm-check{display:flex;align-items:flex-start;gap:var(--space-12);padding:var(--space-12) var(--space-16);font-size:14px;line-height:20px;color:var(--text-primary)}
+.crm-check+.crm-check{border-top:1px solid var(--border-subtle)}
+.crm-check>.dd-icon{flex:none;margin-top:var(--space-2)}
+.crm-check__body{display:flex;flex-direction:column;gap:var(--space-2);min-width:0;flex:1 1 auto}
+.crm-check__hint{font-size:13px;line-height:18px;color:var(--text-secondary)}
+.crm-check--block>.dd-icon{color:var(--danger-text)}
+.crm-check--warn>.dd-icon{color:var(--warning-text)}
+.crm-check--ok>.dd-icon{color:var(--success-text)}
+.crm-backlink{align-self:flex-start;min-height:var(--touch-min);margin:calc(-1 * var(--space-8)) 0 calc(-1 * var(--space-8)) calc(-1 * var(--space-12))}
+.crm-person .dd-table__sub{white-space:nowrap}
+.crm-mini--sm>.dd-progress{width:var(--space-40)}
+.crm-mail-foot{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:var(--space-12)}
+.crm-gccheck--blocked{border-color:var(--danger-border);background:var(--danger-subtle)}
+.crm-gccheck--blocked .crm-rows{border-top-color:var(--danger-border)}
+.crm-way--btn{width:100%;margin:0;border:0;border-radius:0;background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer}
+.crm-way--btn:hover{background:var(--surface-2)}
+.crm-way--btn:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px}
+.crm-amt.dd-text-tertiary{color:var(--text-tertiary)}
+.crm-empty-card{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.crm-menu-check .dd-checkbox{align-items:center;gap:var(--space-12);min-width:0}
+.crm-menu-check .dd-checkbox__box .dd-icon{color:inherit;width:var(--icon-xs);height:var(--icon-xs)}
+.crm-empty--left{align-items:flex-start;justify-content:flex-start;text-align:left;padding:var(--space-48) var(--space-48)}
+.crm-empty--left .crm-empty__text{max-width:calc(var(--sidebar-width) + var(--space-64))}
+.crm-radio-card{display:flex;align-items:flex-start;gap:var(--space-12);padding:var(--space-12) var(--space-16);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface);cursor:pointer}
+.crm-radio-card .dd-radio__dot{margin-top:var(--space-2)}
+.crm-radio-card--on{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.crm-phone-cta{flex:none;padding:var(--space-12) var(--space-16);border-top:1px solid var(--border-subtle);background:var(--surface)}
+.crm-phone-rail{margin:0 calc(-1 * var(--space-16));padding:var(--space-4) var(--space-16);scroll-padding-inline:var(--space-16)}
+.crm-phone-main{min-height:0}
+.crm-tabsum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--surface);border:1px solid var(--border-default);border-radius:var(--radius-lg);flex:none}
+.crm-tabsum>div{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-12) var(--space-16);min-width:0}
+.crm-tabsum>div+div{border-left:1px solid var(--border-subtle)}
+.crm-tab-list{flex:1 1 auto;min-height:0;overflow:auto}
+.crm-tab-list .dd-list-item{gap:var(--space-16)}
+.crm-tab-amt{display:flex;flex-direction:column;align-items:flex-end;min-width:calc(var(--space-64) * 2)}
+/* r3 additions — self-check r2 (credit, stop-list, groups, row menus) */
+.crm-group{display:inline-flex;align-items:center;gap:var(--space-4);height:var(--space-24);padding:0 var(--space-8);border-radius:var(--radius-full);background:var(--info-subtle);border:1px solid var(--info-border);font-size:12px;line-height:16px;font-weight:500;color:var(--info-text);white-space:nowrap}
+.crm-group .dd-icon{width:var(--icon-xs);height:var(--icon-xs)}
+.crm-group__x{display:inline-flex;align-items:center;justify-content:center;width:var(--space-16);height:var(--space-16);margin-right:calc(-1 * var(--space-4));padding:0;border:0;border-radius:var(--radius-full);background:transparent;color:inherit;cursor:pointer}
+.crm-stop{display:inline-flex;align-items:center;gap:var(--space-4);height:var(--space-24);padding:0 var(--space-8);border-radius:var(--radius-full);background:var(--danger-subtle);border:1px solid var(--danger-border);font-size:12px;line-height:16px;font-weight:600;color:var(--danger-text);white-space:nowrap}
+.crm-stop .dd-icon{width:var(--icon-xs);height:var(--icon-xs)}
+.crm-anchor{position:relative;display:inline-flex}
+.crm-tip{position:absolute;top:calc(100% + var(--space-8));left:0;display:block;width:max-content;max-width:calc(var(--dialog-sm) - var(--space-40));white-space:normal}
+.crm-tip--left{left:auto;right:0}
+.dd-field--error .dd-textarea{border-color:var(--danger-text)}
+.crm-credit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-12)}
+.crm-credit .crm-radio-card{min-width:0}
+.crm-radio-card--off{background:var(--surface-2);cursor:not-allowed}
+.crm-radio-card--off .body-strong,.crm-radio-card--off .crm-check__hint{color:var(--text-disabled)}
+.crm-radio-card--err{border-color:var(--danger-text);box-shadow:0 0 0 1px var(--danger-text)}
+.crm-chipinput{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-4);min-height:var(--control-md);padding:var(--space-4) var(--space-8);border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface)}
+.crm-chipinput>input{flex:1 1 var(--space-64);min-width:var(--space-64);height:var(--space-24);border:0;outline:0;background:transparent;font:inherit;font-size:14px;color:var(--text-primary)}
+.crm-chipinput--error{border-color:var(--danger-text)}
+.crm-rule{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,1fr) minmax(0,4fr) minmax(0,3fr) auto;gap:var(--space-8);align-items:center}
+.crm-rule__and{font-size:12px;line-height:16px;font-weight:600;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.04em}
+.crm-menu-pop{position:absolute;z-index:var(--z-dropdown)}
+.crm-menu-pop .dd-menu__item{gap:var(--space-8)}
+.crm-menu-pop .dd-menu__item:has(.crm-menu-hint){align-items:flex-start;white-space:normal;padding-top:var(--space-6);padding-bottom:var(--space-6)}
+.crm-menu-pop .dd-menu__item:has(.crm-menu-hint)>.dd-icon{margin-top:var(--space-2)}
+.crm-menu-hint{display:block;font-size:12px;line-height:16px;font-weight:400;color:var(--text-tertiary)}
+.crm-menu-pop .dd-menu__item[aria-disabled="true"] .dd-icon{color:var(--text-disabled)}
+.crm-row-open td{background:var(--primary-subtle)}
+.crm-pin{display:flex;gap:var(--space-8)}
+.crm-pin>span{display:inline-flex;align-items:center;justify-content:center;width:var(--control-lg);height:var(--control-lg);border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface);font-size:20px;line-height:28px;color:var(--text-primary)}
+.crm-pin>span.is-on{border-color:var(--focus-ring);outline:1px solid var(--focus-ring)}
+.crm-statusline{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-8)}
+/* CRM:END */
+</style>
+</helmet>
+<div class="dd-screen" data-theme="{{theme}}">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-banknote" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+<symbol id="i-calendar-clock" viewBox="0 0 24 24"><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h5"/><path d="M17.5 17.5 16 16.3V14"/><circle cx="16" cy="16" r="6"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-chevrons-up-down" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-cloud-check" viewBox="0 0 24 24"><path d="m17 15-5.5 5.5L9 18"/><path d="M5 17.743A7 7 0 1 1 15.71 10h1.79a4.5 4.5 0 0 1 1.5 8.742"/></symbol>
+<symbol id="i-dashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+<symbol id="i-help-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-id-card" viewBox="0 0 24 24"><path d="M16 10h2"/><path d="M16 14h2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/><circle cx="9" cy="11" r="2"/><rect width="20" height="14" x="2" y="5" rx="2"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="m2 12 8.58 3.91a2 2 0 0 0 1.66 0L21 12"/><path d="m2 17 8.58 3.91a2 2 0 0 0 1.66 0L21 17"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-more-horizontal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+<symbol id="i-package" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+<symbol id="i-panel-left-close" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></symbol>
+<symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect width="12" height="8" x="6" y="14" rx="1"/></symbol>
+<symbol id="i-receipt-text" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-shopping-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+<symbol id="i-smartphone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></symbol>
+<symbol id="i-store" viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+<symbol id="i-warehouse" viewBox="0 0 24 24"><path d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"/><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.13-1.8l7.95-3.98a2 2 0 0 1 1.84 0l7.95 3.98A2 2 0 0 1 22 8z"/><path d="M6 13h12"/><path d="M6 17h12"/></symbol>
+<symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+</svg>
+<div class="dd-app">
+
+  <!-- ═══ SIDEBAR (SCR-SYS-01) ═══ -->
+  <nav class="dd-sidebar" aria-label="Главное меню">
+    <div class="dd-sidebar__brand">
+      <span class="dd-stack"><span class="dd-wordmark">DreamPOS</span><span class="dd-wordmark__by">by Dream Dev</span></span>
+      <span class="dd-grow"></span>
+      <button class="dd-icon-btn dd-icon-btn--sm" type="button" aria-label="Свернуть меню"><svg class="dd-icon"><use href="#i-panel-left-close"/></svg></button>
+    </div>
+    <button class="dd-switcher sh-org" type="button" aria-haspopup="menu" aria-label="Организация Baraka Savdo, сменить организацию">
+      <span class="dd-avatar dd-avatar--sm dd-avatar--neutral" style="border-radius: var(--radius-sm);">BS</span>
+      <span><span class="dd-switcher__org">Baraka Savdo</span><span class="dd-switcher__branch">Бизнес · 3 филиала</span></span>
+      <svg class="dd-icon" aria-hidden="true"><use href="#i-chevrons-up-down"/></svg>
+    </button>
+
+    <div class="dd-sidebar__section" style="margin-top: var(--space-8);">
+      <a class="dd-nav-item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-dashboard"/></svg><span class="dd-nav-item__label">Обзор</span></a>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-receipt-text"/></svg><span class="dd-nav-item__label">Продажи</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-package"/></svg><span class="dd-nav-item__label">Товары</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-warehouse"/></svg><span class="dd-nav-item__label">Склад</span><span class="dd-nav-item__count" aria-label="2 перемещения ждут приёмки">2</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-shopping-bag"/></svg><span class="dd-nav-item__label">Закупки</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="dd-nav-item" type="button" aria-expanded="true" aria-controls="nav-clients"><svg class="dd-icon" aria-hidden="true"><use href="#i-users"/></svg><span class="dd-nav-item__label">Клиенты</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+      <div class="sh-subnav" id="nav-clients">
+        <a class="dd-nav-item" href="#"><span class="dd-nav-item__label">Клиенты</span></a>
+        <a class="dd-nav-item dd-nav-item--active" href="#" aria-current="page"><span class="dd-nav-item__label">Долги и рассрочки</span><span class="dd-nav-item__count" aria-label="7 клиентов с просроченным долгом">7</span></a>
+        <a class="dd-nav-item" href="#"><span class="dd-nav-item__label">Лояльность</span></a>
+        <a class="dd-nav-item" href="#"><span class="dd-nav-item__label">Акции</span></a>
+        <a class="dd-nav-item" href="#"><span class="dd-nav-item__label">Сертификаты</span></a>
+      </div>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-wallet"/></svg><span class="dd-nav-item__label">Финансы</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-id-card"/></svg><span class="dd-nav-item__label">Персонал</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <a class="dd-nav-item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-chart"/></svg><span class="dd-nav-item__label">Аналитика</span></a>
+      <button class="dd-nav-item" type="button" aria-expanded="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-wrench"/></svg><span class="dd-nav-item__label">Сервис</span><svg class="dd-icon sh-chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <a class="dd-nav-item" href="#"><svg class="dd-icon" aria-hidden="true"><use href="#i-settings"/></svg><span class="dd-nav-item__label">Настройки</span></a>
+    </div>
+
+    <div class="dd-sidebar__footer">
+      <button class="dd-nav-item" type="button" aria-label="Синхронизация: всё отправлено в облако в 14:32. Открыть подробности">
+        <svg class="dd-icon" aria-hidden="true" style="color: var(--success-text);"><use href="#i-cloud-check"/></svg><span class="dd-nav-item__label">Синхронизация</span><span class="dd-nav-item__count">14:32</span>
+      </button>
+      <div class="sh-session">
+        <span class="dd-avatar">АК</span>
+        <span class="sh-session__text"><span class="sh-session__name">Азиз Каримов</span><span class="sh-session__meta">Владелец</span></span>
+        <button class="dd-icon-btn dd-icon-btn--sm" type="button" aria-label="Заблокировать, Ctrl+L"><svg class="dd-icon"><use href="#i-lock"/></svg></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="dd-main">
+    <!-- ═══ TOPBAR (SCR-SYS-02) ═══ -->
+    <header class="dd-topbar">
+      <nav class="dd-breadcrumbs" aria-label="Вы здесь">
+        <a href="#">Клиенты</a><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><a href="#">Долги и рассрочки</a><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="sh-crumb-current" aria-current="page">РС‑000032</span>
+      </nav>
+      <span class="dd-topbar__spacer"></span>
+      <button class="dd-search-trigger" type="button" aria-label="Поиск и команды, Ctrl+K"><svg class="dd-icon dd-icon--sm" aria-hidden="true"><use href="#i-search"/></svg><span>Поиск и команды</span><span class="dd-kbd">Ctrl</span><span class="dd-kbd">K</span></button>
+      <button class="dd-btn dd-btn--secondary" type="button" aria-haspopup="menu" aria-label="Все филиалы. Выбрать филиал"><svg class="dd-icon" aria-hidden="true"><use href="#i-layers"/></svg>Все филиалы<svg class="dd-icon" aria-hidden="true" style="color: var(--text-tertiary);"><use href="#i-chevron-down"/></svg></button>
+      <span class="dd-sync dd-sync--synced" role="status"><svg class="dd-icon" aria-hidden="true"><use href="#i-cloud-check"/></svg>Синхронизировано</span>
+      <span class="sh-vsep" aria-hidden="true"></span>
+      <button class="dd-icon-btn" type="button" aria-label="Согласования: 3 ждут решения"><svg class="dd-icon" aria-hidden="true"><use href="#i-shield-check"/></svg><span class="dd-badge dd-badge--count dd-badge--primary-solid sh-count">3</span></button>
+      <button class="dd-icon-btn" type="button" aria-label="Уведомления: 5 непрочитанных"><svg class="dd-icon" aria-hidden="true"><use href="#i-bell"/></svg><span class="dd-badge dd-badge--count dd-badge--primary-solid sh-count">5</span></button>
+      <button class="dd-icon-btn" type="button" aria-label="Помощь и горячие клавиши"><svg class="dd-icon" aria-hidden="true"><use href="#i-help-circle"/></svg></button>
+      <button class="dd-switcher" type="button" aria-haspopup="menu" aria-label="Профиль: Азиз Каримов" style="padding: 0 var(--space-4);"><span class="dd-avatar">АК</span></button>
+    </header>
+    <main class="dd-content sh-content-wide sh-page">
+      <div class="crm-head">
+        <span class="crm-way__icon" style="width: var(--avatar-xl); height: var(--avatar-xl); border-radius: var(--radius-lg);"><svg class="dd-icon dd-icon--lg" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+        <div class="crm-head__main">
+          <div class="crm-head__title">
+            <h1 class="dd-page-header__title">Рассрочка РС‑000032</h1>
+            <span class="dd-pill dd-pill--danger"><svg class="dd-icon"><use href="#i-alert-triangle"/></svg>Дефолт</span>
+            <span class="dd-pill dd-pill--danger"><svg class="dd-icon"><use href="#i-alert-triangle"/></svg>2 платежа просрочены, 46 дн.</span>
+          </div>
+          <div class="crm-facts">
+            <span class="crm-fact"><svg class="dd-icon" aria-hidden="true"><use href="#i-user"/></svg><a class="dd-link" href="#">Нодира Юлдашева</a> · +998 93 517‑40‑22</span>
+            <span class="crm-fact"><svg class="dd-icon" aria-hidden="true"><use href="#i-calendar"/></svg>от 12 июля 2026 · 6 платежей до 12 янв.</span>
+            <span class="crm-fact"><svg class="dd-icon" aria-hidden="true"><use href="#i-store"/></svg>Юнусабад · чек C‑000173</span>
+          </div>
+        </div>
+        <div class="dd-page-header__actions">
+          <button class="dd-btn dd-btn--secondary" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-printer"/></svg>Договор и график</button>
+          <button class="dd-btn dd-btn--secondary dd-btn--icon" type="button" aria-label="Ещё: реструктуризация, отменить пеню, списать, отменить договор" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button>
+          <button class="dd-btn dd-btn--primary" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-banknote"/></svg>Принять платёж</button>
+        </div>
+      </div>
+
+      <div class="crm-kpistrip" role="list" aria-label="Сумма договора">
+        <div role="listitem"><span class="crm-kpistrip__label">Цена товара</span><span class="crm-kpistrip__value">4 500 000<small>сум</small></span><span class="crm-kpistrip__hint">Huawei MatePad 11.5</span></div>
+        <div role="listitem"><span class="crm-kpistrip__label">Первый взнос</span><span class="crm-kpistrip__value">900 000<small>сум</small></span><span class="crm-kpistrip__hint">20 % · наличные</span></div>
+        <div role="listitem"><span class="crm-kpistrip__label">Наценка 10 %</span><span class="crm-kpistrip__value">360 000<small>сум</small></span><span class="crm-kpistrip__hint">на 3 600 000</span></div>
+        <div role="listitem"><span class="crm-kpistrip__label">К оплате по графику</span><span class="crm-kpistrip__value">3 960 000<small>сум</small></span><span class="crm-kpistrip__hint">6 × 660 000</span></div>
+        <div role="listitem"><span class="crm-kpistrip__label">Оплачено</span><span class="crm-kpistrip__value dd-money--pos">1 320 000<small>сум</small></span><span class="crm-kpistrip__hint">2 платежа</span></div>
+        <div role="listitem"><span class="crm-kpistrip__label">Осталось</span><span class="crm-kpistrip__value dd-money--neg">2 650 560<small>сум</small></span><span class="crm-kpistrip__hint crm-sub-danger">в т. ч. пеня 10 560</span></div>
+      </div>
+
+      <div class="crm-split">
+        <div class="crm-col">
+          <section class="dd-card" style="overflow: hidden;" aria-labelledby="h-sched">
+            <header class="dd-card__header"><h2 class="dd-card__title" id="h-sched">График платежей</h2><span class="caption dd-text-tertiary">оплата гасит: пеню → наценку → основной долг</span></header>
+            <div class="dd-table-wrap" style="margin-top: var(--space-16);">
+              <table class="dd-table">
+                <thead><tr><th>№</th><th>Срок</th><th class="dd-table__num">Платёж, сум</th><th class="dd-table__num">Оплачено</th><th class="dd-table__num">Остаток</th><th>Статус</th></tr></thead>
+                <tbody>
+                  <tr class="dd-row--muted"><td>1</td><td>12 авг. 2026</td><td class="dd-table__num">660 000</td><td class="dd-table__num">660 000</td><td class="dd-table__num">0</td><td><span class="dd-pill dd-pill--success"><svg class="dd-icon"><use href="#i-check"/></svg>Оплачен 12 авг.</span></td></tr>
+                  <tr class="dd-row--muted"><td>2</td><td>12 сент. 2026</td><td class="dd-table__num">660 000</td><td class="dd-table__num">660 000</td><td class="dd-table__num">0</td><td><span class="dd-pill dd-pill--success"><svg class="dd-icon"><use href="#i-check"/></svg>Оплачен 11 сент.</span></td></tr>
+                  <tr><td class="crm-strong">3</td><td class="crm-strong">12 окт. 2026</td><td class="dd-table__num">660 000</td><td class="dd-table__num crm-muted">—</td><td class="dd-table__num dd-money--neg">660 000</td><td><span class="dd-pill dd-pill--danger"><svg class="dd-icon"><use href="#i-alert-triangle"/></svg>Просрочен 46 дн.</span></td></tr>
+                  <tr><td class="crm-strong">4</td><td class="crm-strong">12 нояб. 2026</td><td class="dd-table__num">660 000</td><td class="dd-table__num crm-muted">—</td><td class="dd-table__num dd-money--neg">660 000</td><td><span class="dd-pill dd-pill--danger"><svg class="dd-icon"><use href="#i-alert-triangle"/></svg>Просрочен 15 дн.</span></td></tr>
+                  <tr><td>5</td><td>12 дек. 2026</td><td class="dd-table__num">660 000</td><td class="dd-table__num crm-muted">—</td><td class="dd-table__num">660 000</td><td><span class="dd-pill dd-pill--neutral"><svg class="dd-icon"><use href="#i-clock"/></svg>Ожидается</span></td></tr>
+                  <tr><td>6</td><td>12 янв. 2027</td><td class="dd-table__num">660 000</td><td class="dd-table__num crm-muted">—</td><td class="dd-table__num">660 000</td><td><span class="dd-pill dd-pill--neutral"><svg class="dd-icon"><use href="#i-clock"/></svg>Ожидается</span></td></tr>
+                </tbody>
+                <tfoot><tr><td></td><td>Итого</td><td class="dd-table__num">3 960 000</td><td class="dd-table__num">1 320 000</td><td class="dd-table__num">2 640 000</td><td></td></tr></tfoot>
+              </table>
+            </div>
+          </section>
+          <section class="dd-card" style="overflow: hidden;" aria-labelledby="h-pen">
+            <header class="dd-card__header"><h2 class="dd-card__title" id="h-pen">Пени</h2><span class="caption dd-text-tertiary">0,1 % в день после 3 дней · начисляются в конце месяца</span></header>
+            <div class="dd-table-wrap" style="margin-top: var(--space-16);">
+              <table class="dd-table dd-table--compact">
+                <thead><tr><th>Месяц</th><th>Начислена</th><th>Расчёт</th><th class="dd-table__num">Сумма, сум</th></tr></thead>
+                <tbody>
+                  <tr><td>Октябрь 2026</td><td>31 окт., 23:30</td><td>660 000 × 0,1 % × 16 дн.</td><td class="dd-table__num">10 560</td></tr>
+                  <tr><td class="crm-muted">Ноябрь 2026</td><td class="crm-muted">начислится 30 нояб.</td><td class="crm-muted">2 платежа в просрочке</td><td class="dd-table__num crm-muted">—</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div class="crm-col">
+          <section class="dd-card" aria-labelledby="h-goods">
+            <header class="dd-card__header"><h2 class="dd-card__title" id="h-goods">Товар</h2><span class="dd-pill dd-pill--success"><svg class="dd-icon"><use href="#i-check"/></svg>Выдан</span></header>
+            <div class="dd-card__body">
+              <div class="crm-fav" style="padding-top: 0;"><span class="crm-way__icon"><svg class="dd-icon" aria-hidden="true"><use href="#i-smartphone"/></svg></span><span class="dd-stack" style="min-width: 0;"><span class="crm-strong">Huawei MatePad 11.5, 8/256GB</span><span class="caption dd-text-tertiary">SN <span class="dd-mono">HMP115K24091187</span> · гарантия до 12 июля 2027</span></span></div>
+            </div>
+          </section>
+          <section class="dd-card" aria-labelledby="h-terms">
+            <header class="dd-card__header"><h2 class="dd-card__title" id="h-terms">Условия договора</h2></header>
+            <div class="dd-card__body crm-rows">
+              <div class="crm-kv"><span>Наценка</span><span>10 % · 60 000 в платеже</span></div>
+              <div class="crm-kv"><span>Пеня за просрочку</span><span>0,1 % в день после 3 дней</span></div>
+              <div class="crm-kv"><span>Досрочное погашение</span><span>без комиссии и наценки за остаток</span></div>
+              <div class="crm-kv"><span>Дефолт</span><span>после 30 дней просрочки</span></div>
+            </div>
+          </section>
+          <section class="dd-card" aria-labelledby="h-hist">
+            <header class="dd-card__header"><h2 class="dd-card__title" id="h-hist">История</h2></header>
+            <div class="dd-card__body">
+              <ol class="dd-timeline">
+                <li class="dd-timeline__item"><span class="dd-timeline__dot dd-timeline__dot--danger"></span><span class="dd-timeline__title">Договор перешёл в «Дефолт»</span><span class="dd-timeline__time">11 нояб. · 30 дней просрочки · уведомление владельцу</span></li>
+                <li class="dd-timeline__item"><span class="dd-timeline__dot dd-timeline__dot--warning"></span><span class="dd-timeline__title">Начислена пеня за октябрь 10 560 сум</span><span class="dd-timeline__time">31 окт., 23:30 · автоматически</span></li>
+                <li class="dd-timeline__item"><span class="dd-timeline__dot dd-timeline__dot--info"></span><span class="dd-timeline__title">Напоминание в Telegram</span><span class="dd-timeline__time">13 окт. · через 1 день после срока</span></li>
+              </ol>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<div class="dd-scrim">
+  <div class="dd-dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-pen" style="width: var(--dialog-md);">
+    <div class="dd-dialog__header">
+      <div class="dd-grow"><h2 class="dd-dialog__title" id="dlg-pen">Отменить пеню</h2><span class="body-sm dd-text-tertiary">РС‑000032 · Нодира Юлдашева · пеня 0,1 % в день после 3 дней</span></div>
+      <button class="dd-icon-btn" type="button" aria-label="Закрыть"><svg class="dd-icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dd-dialog__body dd-stack dd-gap-16">
+      <div class="dd-stack dd-gap-8" role="radiogroup" aria-label="Какую пеню отменить">
+        <span class="dd-field__label">Какую пеню отменить</span>
+        <label class="dd-radio crm-radio-card crm-radio-card--on"><input type="radio" name="pen" checked><span class="dd-radio__dot"></span><span class="crm-check__body"><span class="dd-row dd-between"><span class="body-strong">Октябрь 2026</span><span class="body-strong dd-num">10 560 сум</span></span><span class="crm-check__hint">Начислена 31 окт. · платёж 3 просрочен: 660 000 × 0,1 % × 16 дн.</span></span></label>
+        <label class="dd-radio crm-radio-card crm-radio-card--off"><input type="radio" name="pen" disabled><span class="dd-radio__dot"></span><span class="crm-check__body"><span class="dd-row dd-between"><span class="body-strong">Ноябрь 2026</span><span class="body-strong">—</span></span><span class="crm-check__hint">Ещё не начислена: расчёт 30 нояб.</span></span></label>
+      </div>
+      <div class="crm-after-balance">
+        <div class="crm-kv"><span>Долг по договору сейчас</span><span>2 650 560 сум</span></div>
+        <div class="crm-kv"><span>Пеня за октябрь сторнируется целиком</span><span class="dd-money--pos">−10 560 сум</span></div>
+        <div class="crm-kv crm-kv--total"><span>Долг после отмены</span><span>2 640 000 сум</span></div>
+      </div>
+      <label class="dd-field"><span class="dd-field__label">Причина<span class="dd-field__req">*</span></span><input class="dd-input" value="Клиентка была в больнице, справка в заметках"></label>
+      <span class="caption dd-text-tertiary">Отмена пени — в журнале аудита. Ноябрьская пеня начислится по правилам договора, если платежи не поступят.</span>
+    </div>
+    <div class="dd-dialog__footer">
+      <button class="dd-btn dd-btn--ghost" type="button">Отмена</button>
+      <button class="dd-btn dd-btn--primary" type="button">Отменить пеню 10 560 сум</button>
+    </div>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

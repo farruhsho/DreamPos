@@ -1,0 +1,48 @@
+{
+ "artboards": [
+  {
+   "path": "cat/SET-37-import-type.dc.html",
+   "title": "Импорт данных — 1. Тип (из «Настройки → Импорт данных»)",
+   "screenIds": [
+    "SCR-SET-37"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1000,
+   "interactive": false
+  },
+  {
+   "path": "cat/SET-37-import-mapping.dc.html",
+   "title": "Импорт товаров из каталога — 2. Колонки",
+   "screenIds": [
+    "SCR-SET-37"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1080,
+   "interactive": false
+  },
+  {
+   "path": "cat/SET-37-import-validation.dc.html",
+   "title": "Импорт товаров из каталога — 3. Проверка, ошибки по строкам",
+   "screenIds": [
+    "SCR-SET-37"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1110,
+   "interactive": false
+  },
+  {
+   "path": "cat/SET-37-import-progress.dc.html",
+   "title": "Импорт товаров из каталога — 4. Загрузка",
+   "screenIds": [
+    "SCR-SET-37"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  }
+ ]
+}

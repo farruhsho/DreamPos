@@ -1,0 +1,115 @@
+{
+ "artboards": [
+  {
+   "path": "set/SET-10-pairing-confirm.dc.html",
+   "title": "Код привязки — подтвердите устройство",
+   "screenIds": [
+    "SCR-SET-10"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "set/SET-18-label-printer.dc.html",
+   "title": "Принтер этикеток",
+   "screenIds": [
+    "SCR-SET-18"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1340,
+   "interactive": false
+  },
+  {
+   "path": "set/SET-24-esf.dc.html",
+   "title": "ЭСФ — подключение оператора",
+   "screenIds": [
+    "SCR-SET-24"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1640,
+   "interactive": false
+  },
+  {
+   "path": "set/SET-46-quick-buttons.dc.html",
+   "title": "Быстрые кнопки кассы",
+   "screenIds": [
+    "SCR-SET-46"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1080,
+   "interactive": false
+  },
+  {
+   "path": "set/SET-46-quick-buttons-empty.dc.html",
+   "title": "Быстрые кнопки кассы — страниц нет",
+   "screenIds": [
+    "SCR-SET-46"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "set/SET-48-reasons.dc.html",
+   "title": "Справочники причин — списание",
+   "screenIds": [
+    "SCR-SET-48"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1300,
+   "interactive": false
+  },
+  {
+   "path": "set/SET-48-reasons-return.dc.html",
+   "title": "Справочники причин — возврат покупателя",
+   "screenIds": [
+    "SCR-SET-48"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "set/SET-50-automations.dc.html",
+   "title": "Автоматизации",
+   "screenIds": [
+    "SCR-SET-50"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1530,
+   "interactive": false
+  },
+  {
+   "path": "set/SET-50-automations-empty.dc.html",
+   "title": "Автоматизации — правил нет",
+   "screenIds": [
+    "SCR-SET-50"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "set/SET-50-automations-limit.dc.html",
+   "title": "Автоматизации — нет в тарифе",
+   "screenIds": [
+    "SCR-SET-50",
+    "SCR-SYS-26"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  }
+ ]
+}

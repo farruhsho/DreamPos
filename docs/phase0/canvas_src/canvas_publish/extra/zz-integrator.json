@@ -1,0 +1,16 @@
+{
+ "artboards": [
+  {
+   "path": "sys/SYS-29-confirm-typed.dc.html",
+   "title": "Критичное подтверждение — отмена подписки",
+   "screenIds": [
+    "SCR-SET-49",
+    "SCR-SYS-29"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  }
+ ]
+}
