@@ -5,6 +5,8 @@ import '../../../core/db/database.dart';
 import '../../../core/permissions.dart';
 import 'pin.dart';
 import '../../../domain/errors.dart';
+import '../../../core/registries/audit_codes.g.dart';
+import '../../../core/registries/error_codes.g.dart';
 
 class AuthService {
   AuthService(this.db);
@@ -53,7 +55,7 @@ class AuthService {
             commissionPercent: Value(commissionPercent),
           ));
       await db.markDirty('users', id);
-      await db.audit('user.create', userId: actorId, entity: 'user', entityId: id,
+      await db.audit(AuditCodes.userCreate, userId: actorId, entity: 'user', entityId: id,
           details: '${role.name} $name');
       return (db.select(db.users)..where((u) => u.id.equals(id))).getSingle();
     });
@@ -77,7 +79,7 @@ class AuthService {
         failedPinAttempts: const Value(0),
         lockedUntil: const Value(null),
         updatedAt: Value(DateTime.now())));
-    await db.audit('user.pin_change', userId: actorId ?? userId, entity: 'user', entityId: userId);
+    await db.audit(AuditCodes.userPinChange, userId: actorId ?? userId, entity: 'user', entityId: userId);
   }
 
   /// PIN-only login (fast cashier switching). PINs are unique per active
@@ -91,7 +93,7 @@ class AuthService {
     final now = DateTime.now();
     if (await isThrottled()) {
       throw BusinessException(L.current.errTooManyAttempts('$lockMinutes'),
-          code: 'throttle');
+          code: LegacyErrorCodes.throttle);
     }
     final users = await (db.select(db.users)
           ..where((u) => u.deletedAt.isNull() & u.isActive.equals(true)))
@@ -101,8 +103,8 @@ class AuthService {
         if (PinHasher.verify(pin, u.pinSalt, u.pinHash)) u,
     ];
     if (matches.length > 1) {
-      await db.audit('auth.pin_conflict', details: matches.map((u) => u.name).join(', '));
-      throw BusinessException(L.current.errPinAmbiguous, code: 'pin_conflict');
+      await db.audit(AuditCodes.authPinConflict, details: matches.map((u) => u.name).join(', '));
+      throw BusinessException(L.current.errPinAmbiguous, code: ErrorCodes.pinConflict);
     }
     if (matches.isNotEmpty) {
       final u = matches.single;
@@ -114,20 +116,20 @@ class AuthService {
           lastLoginAt: Value(now),
           failedPinAttempts: const Value(0),
           lockedUntil: const Value(null)));
-      await db.audit('auth.login', userId: u.id);
+      await db.audit(AuditCodes.authLogin, userId: u.id);
       return u;
     }
     // global throttle: count recent failures in audit
-    await db.audit('auth.fail');
+    await db.audit(AuditCodes.authFail);
     final recent = await (db.select(db.auditLog)
-          ..where((a) => a.action.equals('auth.fail') &
+          ..where((a) => a.action.equals(AuditCodes.authFail) &
               a.at.isBiggerThanValue(now.subtract(const Duration(minutes: lockMinutes)))))
         .get();
     if (recent.length >= maxAttempts * 2) {
       throw BusinessException(L.current.errTooManyAttempts('$lockMinutes'),
-          code: 'throttle');
+          code: LegacyErrorCodes.throttle);
     }
-    throw BusinessException(L.current.errWrongPin, code: 'bad_pin');
+    throw BusinessException(L.current.errWrongPin, code: ErrorCodes.badPin);
   }
 
   /// Verifies a supervisor PIN for an approval (discount over limit, etc.)
@@ -137,11 +139,11 @@ class AuthService {
     final now = DateTime.now();
     final since = now.subtract(const Duration(minutes: lockMinutes));
     final fails = await (db.select(db.auditLog)
-          ..where((a) => a.action.equals('auth.approve_fail') & a.at.isBiggerThanValue(since)))
+          ..where((a) => a.action.equals(AuditCodes.authApproveFail) & a.at.isBiggerThanValue(since)))
         .get();
     if (fails.length >= maxAttempts) {
       throw BusinessException(L.current.errTooManyAttempts('$lockMinutes'),
-          code: 'throttle');
+          code: LegacyErrorCodes.throttle);
     }
     final users = await (db.select(db.users)
           ..where((u) => u.deletedAt.isNull() & u.isActive.equals(true)))
@@ -154,14 +156,14 @@ class AuthService {
         return u;
       }
     }
-    await db.audit('auth.approve_fail');
-    throw BusinessException(L.current.errWrongPin, code: 'bad_pin');
+    await db.audit(AuditCodes.authApproveFail);
+    throw BusinessException(L.current.errWrongPin, code: ErrorCodes.badPin);
   }
 
   Future<bool> isThrottled() async {
     final now = DateTime.now();
     final recent = await (db.select(db.auditLog)
-          ..where((a) => a.action.equals('auth.fail') &
+          ..where((a) => a.action.equals(AuditCodes.authFail) &
               a.at.isBiggerThanValue(now.subtract(const Duration(minutes: lockMinutes)))))
         .get();
     return recent.length >= maxAttempts * 2;

@@ -5,6 +5,9 @@ import '../../../core/db/database.dart';
 import '../../../core/doc_number.dart';
 import '../../../core/money.dart';
 import '../../../domain/errors.dart';
+import '../../../core/registries/audit_codes.g.dart';
+import '../../../core/registries/effect_kinds.g.dart';
+import '../../../core/registries/error_codes.g.dart';
 
 /// All stock changes go through here so the ledger and cached stock agree.
 class StockService {
@@ -32,7 +35,7 @@ class StockService {
       // A one-time effect already pulled from another register whose
       // document header has not arrived yet (it is pushed after the effect
       // rows, possibly in a later batch or sync): never applied twice.
-      throw BusinessException(L.current.errEffectDoneElsewhere, code: 'effect_done');
+      throw BusinessException(L.current.errEffectDoneElsewhere, code: ErrorCodes.effectDone);
     }
     final p = await (db.select(db.products)..where((t) => t.id.equals(productId)))
         .getSingle();
@@ -43,7 +46,7 @@ class StockService {
       if (!globalAllow) {
         throw BusinessException(
             L.current.errInsufficientStock(p.name, Qty.format(p.stockQty, p.unit)),
-            code: 'stock');
+            code: ErrorCodes.stock);
       }
     }
     await (db.update(db.products)..where((t) => t.id.equals(productId))).write(
@@ -123,7 +126,7 @@ class StockService {
           userId: userId,
           reason: reason,
           enforce: true);
-      await db.audit('stock.writeoff',
+      await db.audit(AuditCodes.stockWriteoff,
           userId: userId, entity: 'product', entityId: productId,
           details: '$qty; $reason');
     });
@@ -154,7 +157,7 @@ class StockService {
           refId: refId,
           userId: userId,
           reason: reason);
-      await db.audit('stock.adjust',
+      await db.audit(AuditCodes.stockAdjust,
           userId: userId, entity: 'product', entityId: productId,
           details: '${p.stockQty} → $newQty; $reason');
     });
@@ -175,15 +178,15 @@ class StockService {
           .get();
       for (final it in items) {
         // Completed on another register, its header not here yet.
-        if (await _movementExists(effectId('inventory_count', it.id))) {
-          throw BusinessException(L.current.errEffectDoneElsewhere, code: 'effect_done');
+        if (await _movementExists(effectId(LegacyEffectKinds.inventoryCount, it.id))) {
+          throw BusinessException(L.current.errEffectDoneElsewhere, code: ErrorCodes.effectDone);
         }
       }
       for (final it in items) {
         await setStock(
           // Same id on every register (D-025): one count completed on two
           // registers offline corrects the stock once, not twice.
-          id: effectId('inventory_count', it.id),
+          id: effectId(LegacyEffectKinds.inventoryCount, it.id),
           productId: it.productId,
           newQty: it.countedQty!,
           reason: 'Инвентаризация №${docNo(count.number, count.deviceCode)}',
@@ -198,7 +201,7 @@ class StockService {
               status: const Value('completed'),
               completedAt: Value(DateTime.now()),
               updatedAt: Value(DateTime.now())));
-      await db.audit('inventory.complete',
+      await db.audit(AuditCodes.inventoryComplete,
           userId: userId, entity: 'inventory_count', entityId: countId);
     });
   }

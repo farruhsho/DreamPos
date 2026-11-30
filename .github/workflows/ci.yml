@@ -48,6 +48,10 @@ jobs:
       - name: Design tokens are up to date
         run: dart run tool/gen_tokens.dart --check
 
+      # docs/phase0/registries/*.json -> lib/core/registries/*.g.dart (DEVELOPMENT_ROADMAP §3.1)
+      - name: Registry constants are up to date
+        run: dart run tool/gen_registries.dart --check
+
       - name: ARB fragments are valid
         run: dart run tool/l10n_merge.dart --check
 

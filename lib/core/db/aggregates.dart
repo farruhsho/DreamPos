@@ -44,6 +44,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'database.dart';
 import '../money.dart';
+import '../registries/conflict_kinds.g.dart';
 
 /// Note of the v5 normalisation rows. Stored DB text stays Russian (D-024),
 /// like the v3 «Начальный остаток» opening rows (D-022).
@@ -263,14 +264,14 @@ abstract final class SyncAggregates {
             final details = '${m.column}: cached=${m.cached}; derived=${m.derived}';
             final dup = await (db.select(db.syncConflicts)
                   ..where((c) =>
-                      c.kind.equals('normalize') &
+                      c.kind.equals(ConflictKinds.normalize) &
                       c.entity.equals(m.table) &
                       c.entityId.equals(m.id) &
                       c.details.equals(details)))
                 .get();
             if (dup.isEmpty) {
               await db.into(db.syncConflicts).insert(SyncConflictsCompanion.insert(
-                    kind: 'normalize',
+                    kind: ConflictKinds.normalize,
                     entity: Value(m.table),
                     entityId: Value(m.id),
                     details: Value(details),

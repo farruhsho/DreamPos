@@ -1,0 +1,178 @@
+{
+ "schema": 1,
+ "doc": "Effect keys and effect kinds. effectKey = UUIDv5(namespace, '<doc_type>:<doc_id>:<kind>:<line_ref>[:<sub>]') (DB §1.1, §1.9, §5.0.3; SA ПР-104); reversalId = UUIDv5(namespace, 'reversal:<table>:<id>'); mirror kind = 'void.' + kind (DB §1.18 С-3; no void.void.). doc_type = table name of the document (С-2) from DB §5.0.3, a base row for document-less effects, or a legacy source. The 4 legacy kinds keep effectId(kind, sourceId) forever. journals.*.kinds are the kinds as they appear in the key; column enums that differ from the key kind are listed separately (key_kind_overrides, column_kinds, types). Writers of v8 journals exist only behind build.posting_ek. Generated: lib/core/registries/effect_kinds.g.dart; API lib/core/ids/effect_key.dart.",
+ "sources": [
+  "DATABASE_SCHEMA.md §1.1, §1.8, §1.9, §1.18, §5.0.3, §5.0.6, §5.3.x, §5.5.6", "BUSINESS_LOGIC.md §0.4.2a-§0.4.4",
+  "INVENTORY_LOGIC.md §1.4", "SYSTEM_ARCHITECTURE.md ПР-104"
+ ],
+ "namespace": "6b1f9a52-3c4e-4d8b-9e57-2f0c8d1a7b33",
+ "mirror_prefix": "void.",
+ "reversal_prefix": "reversal",
+ "doc_types": [
+  {"table": "sales", "counter": "sale", "module": "M08", "cancel": "void"},
+  {"table": "returns", "counter": "return", "module": "M09", "cancel": "void"},
+  {"table": "exchanges", "counter": "exchange", "module": "M09", "cancel": "void"},
+  {"table": "customer_orders", "counter": "order", "module": "M24", "cancel": "none"},
+  {"table": "customer_order_payments", "counter": "order_pay", "module": "M24", "cancel": "void"},
+  {"table": "fiscal_receipts", "counter": null, "module": "M25", "cancel": "none"},
+  {"table": "shifts", "counter": "shift", "module": "M14", "cancel": "none"},
+  {"table": "cash_movements", "counter": "cash_op", "module": "M14", "cancel": "void"},
+  {"table": "customer_payments", "counter": "cust_pay", "module": "M12", "cancel": "void"},
+  {"table": "customer_adjustments", "counter": "cust_adj", "module": "M10", "cancel": "antipode"},
+  {"table": "gift_card_sales", "counter": "gift_sale", "module": "M11", "cancel": "void"},
+  {"table": "gift_card_adjustments", "counter": "gift_adj", "module": "M11", "cancel": "antipode"},
+  {"table": "installment_plans", "counter": "installment", "module": "M12", "cancel": "none"},
+  {"table": "installment_payments", "counter": "inst_pay", "module": "M12", "cancel": "void"},
+  {"table": "cash_transfers", "counter": "transfer_money", "module": "M13", "cancel": "antipode"},
+  {"table": "account_adjustments", "counter": "acc_adj", "module": "M13", "cancel": "antipode"},
+  {"table": "expenses", "counter": "expense", "module": "M13", "cancel": "antipode"},
+  {"table": "incomes", "counter": "income", "module": "M13", "cancel": "antipode"},
+  {"table": "gl_journals", "counter": "gl", "module": "M15", "cancel": "antipode"},
+  {"table": "fx_revaluations", "counter": null, "module": "M15", "cancel": "antipode"},
+  {"table": "payroll_runs", "counter": "payroll", "module": "M16", "cancel": "antipode"},
+  {"table": "employee_payouts", "counter": "emp_pay", "module": "M16", "cancel": "void"},
+  {"table": "timesheets", "counter": "timesheet", "module": "M16", "cancel": "none"},
+  {"table": "shift_shortage_assignments", "counter": "shortage_assign", "module": "M14", "cancel": "antipode"},
+  {"table": "shift_handovers", "counter": "handover", "module": "M14", "cancel": "none"},
+  {"table": "customer_merges", "counter": "cust_merge", "module": "M10", "cancel": "antipode"},
+  {"table": "warranty_claims", "counter": "warranty", "module": "M23", "cancel": "none"},
+  {"table": "repair_orders", "counter": "repair", "module": "M23", "cancel": "none"},
+  {"table": "goods_receipts", "part": 1, "cancel": "antipode"},
+  {"table": "supplier_payments", "part": 1, "cancel": "antipode"},
+  {"table": "supplier_returns", "part": 1, "cancel": "antipode"},
+  {"table": "stock_transfers", "part": 1, "cancel": "antipode"},
+  {"table": "write_offs", "part": 1, "cancel": "antipode"},
+  {"table": "inventory_counts", "part": 1, "cancel": "antipode"},
+  {"table": "price_revaluations", "part": 1, "cancel": "antipode"},
+  {"table": "purchase_orders", "part": 1, "cancel": "none"},
+  {"table": "cost_adjustments", "part": 1, "cancel": "antipode"},
+  {"table": "supplier_adjustments", "part": 1, "cancel": "antipode", "note": "DB §3.5.10; missing in the part-1 row of §5.0.3 (keys effectKey('supplier_adjustments', ..., 'supplier', ...) in BL)"}
+ ],
+ "base_rows": ["customer_ledger", "customers", "gift_cards", "gift_card_ledger"],
+ "legacy_doc_types": ["legacy_manual", "sync_opening", "legacy_opening", "migration"],
+ "legacy_kinds": ["receipt_reversal", "inventory_count", "payment_cancel", "warranty_replacement"],
+ "journals": {
+  "stock_movements": {
+   "anchor": {"doc": "INVENTORY_LOGIC.md", "heading": "### 1.4 "},
+   "kinds": [
+    "stock", "cost_trueup", "return.in", "ship_out", "ship_in", "recv_out", "recv_in", "surplus",
+    "resolve_return_out", "resolve_return_in", "resolve_recv_out", "resolve_recv_in", "resolve_loss",
+    "resolve_claim", "count", "cost", "replacement", "warranty.in", "recv_in.trueup", "count.trueup",
+    "return.in.trueup"
+   ],
+   "types": [
+    "receipt", "receipt_reversal", "sale", "sale_void", "return", "supplier_return", "supplier_return_reversal",
+    "transfer_out", "transfer_in", "transfer_surplus", "transfer_loss", "transfer_reversal", "writeoff",
+    "writeoff_reversal", "inventory", "inventory_reversal", "cost_adjustment", "cost_adjustment_reversal",
+    "adjustment", "return_void", "warranty_in"
+   ],
+   "types_v7": ["sale", "return", "receipt", "receipt_reversal", "writeoff", "adjustment", "inventory", "transfer"]
+  },
+  "money_movements": {
+   "anchor": {"doc": "DATABASE_SCHEMA.md", "heading": "##### §5.5.6."},
+   "v8_only": true,
+   "kinds": [
+    "sale.pay", "sale.change", "sale.fee", "refund.pay", "refund.fee", "gift_sale.pay", "gift_sale.fee",
+    "order.prepay", "order.refund", "customer.pay", "customer.advance", "customer.advance_refund", "installment.pay",
+    "supplier.pay", "supplier.pay_cancel", "receipt.cost_pay", "cadj.pay", "cash.pay_in", "cash.pay_out",
+    "cash.expense", "cash.collection", "transfer.out", "transfer.in", "transfer.fee", "expense.pay",
+    "income.receive", "adjust.opening", "adjust.correction", "payroll.pay", "employee.advance", "shift.open_diff",
+    "shift.close_diff", "shift.handover_diff", "migration.opening"
+   ],
+   "doc_type_of": {
+    "sale.pay": "sales",
+    "sale.change": "sales",
+    "sale.fee": "sales",
+    "refund.pay": "returns",
+    "refund.fee": "returns",
+    "gift_sale.pay": "gift_card_sales",
+    "gift_sale.fee": "gift_card_sales",
+    "order.prepay": "customer_order_payments",
+    "order.refund": "customer_order_payments",
+    "customer.pay": "customer_payments",
+    "customer.advance": "customer_payments",
+    "customer.advance_refund": "customer_payments",
+    "installment.pay": "installment_payments",
+    "supplier.pay": "supplier_payments",
+    "supplier.pay_cancel": "supplier_payments",
+    "receipt.cost_pay": "goods_receipts",
+    "cadj.pay": "cost_adjustments",
+    "cash.pay_in": "cash_movements",
+    "cash.pay_out": "cash_movements",
+    "cash.expense": "cash_movements",
+    "cash.collection": "cash_movements",
+    "transfer.out": "cash_transfers",
+    "transfer.in": "cash_transfers",
+    "transfer.fee": "cash_transfers",
+    "expense.pay": "expenses",
+    "income.receive": "incomes",
+    "adjust.opening": "account_adjustments",
+    "adjust.correction": "account_adjustments",
+    "payroll.pay": "employee_payouts",
+    "employee.advance": "employee_payouts",
+    "shift.open_diff": "shifts",
+    "shift.close_diff": "shifts",
+    "shift.handover_diff": "shift_handovers",
+    "migration.opening": "migration"
+   }
+  },
+  "customer_ledger": {
+   "anchor": {"doc": "DATABASE_SCHEMA.md", "heading": "**Знаки и виды по счетам"},
+   "kinds": [
+    "debt_sale", "debt_opening", "debt_adjust", "debt_payment", "debt_return", "debt_writeoff", "bonus_earn",
+    "bonus_grant", "bonus_refund", "bonus_opening", "bonus_adjust", "bonus_spend", "bonus_clawback", "bonus_expire",
+    "advance_in", "advance_from_return", "advance_opening", "advance_adjust", "advance_use", "advance_refund",
+    "inst_principal", "inst_markup", "inst_penalty", "inst_payment", "inst_return", "inst_markup_cancel",
+    "inst_writeoff", "inst_restructure_out"
+   ],
+   "kinds_v7": ["debt_sale", "debt_payment", "debt_adjust", "bonus_earn", "bonus_spend", "bonus_adjust"]
+  },
+  "gift_card_ledger": {
+   "anchor": {"doc": "DATABASE_SCHEMA.md", "heading": "##### §5.3.15."},
+   "v8_only": true,
+   "kinds": ["issue", "opening", "redeem", "refund", "expire", "adjust"]
+  },
+  "supplier_ledger": {
+   "anchor": {"doc": "DATABASE_SCHEMA.md", "heading": "##### 3.5.8 "},
+   "kinds": ["supplier", "cost_supplier"],
+   "column_kinds": [
+    "opening", "receipt", "receipt_reversal", "payment", "payment_cancel", "adjustment", "supplier_return",
+    "supplier_return_reversal", "adjustment_reversal", "fx_revaluation", "expense", "expense_reversal"
+   ],
+   "column_kinds_v7": ["opening", "receipt", "receipt_reversal", "payment", "payment_cancel", "adjustment"]
+  },
+  "employee_ledger": {
+   "anchor": {"doc": "DATABASE_SCHEMA.md", "heading": "##### §5.7.3."},
+   "v8_only": true,
+   "kinds": [
+    "accrual_salary", "accrual_hourly", "accrual_commission", "accrual_bonus", "accrual_other", "payout", "advance",
+    "shortage", "deduction", "adjustment", "opening", "repayment"
+   ]
+  },
+  "gl_entries": {"anchor": {"doc": "FINANCIAL_LOGIC.md", "heading": "#### 3.3.3 "}, "v8_only": true, "kinds_from_gl_rules": "gl."},
+  "other": {
+   "kinds": [
+    "price", "vat", "mark", "money", "cost_money", "cost_vat", "mark_ship", "mark_recv", "mark_move", "reserve",
+    "reserve.rest", "allocate", "gl.journal"
+   ],
+   "note": "key kinds of other effect rows: price list, VAT registers, marking codes, stock reservations, installment allocation, manual GL journal lines; each is cited in an effectKey(...) of the docs or in DB §1.9"
+  }
+ },
+ "key_kind_overrides": [
+  {"doc_type": "cost_adjustments", "column_kind": "cadj.pay", "key_kind": "money", "journal": "money_movements", "note": "DB §5.5.6 row cadj.pay, OQ-R3"},
+  {"doc_type": "goods_receipts", "column_kind": "receipt.cost_pay", "key_kind": "cost_money", "journal": "money_movements", "note": "DB §5.5.6 row receipt.cost_pay"},
+  {"doc_type": "goods_receipts", "column_kind": "receipt", "key_kind": "cost_supplier", "journal": "supplier_ledger", "note": "DB §3.5.8"},
+  {"doc_type": "warranty_claims", "column_kind": "warranty.out", "key_kind": "replacement", "journal": "stock_movements", "note": "DB §5.8.1, INV ПР-ИЛ-11"}
+ ],
+ "doc_variants": [
+  {"kind": "gift.redeem", "use": "redeem", "journal": "gift_card_ledger", "note": "BL ОП-M08 «Ключи эффектов» writes EK('sales', id, 'gift.redeem', n); DB §5.3.15 kind is `redeem` (gift_card_ledger, doc_type sales). Registry follows DB; doc tail OQ-R14"}
+ ],
+ "pending": [
+  {"kind": "purchase", "journal": "turnover", "stage": "E5", "note": "BL §0.4.3 lists it under customer_ledger; DB account turnover (OQ-R4)"},
+  {"kind": "purchase_return", "journal": "turnover", "stage": "E5", "note": "same (OQ-R4)"},
+  {"kind": "order.fee", "journal": "money_movements", "stage": "schema", "note": "BL M24.5 ПР-БЛ3-28, POS W24: not in DB §5.5.6 yet (DB Прил. Б, «ненормативно»)"},
+  {"kind": "customer.fee", "journal": "money_movements", "stage": "schema", "note": "same"},
+  {"kind": "installment.fee", "journal": "money_movements", "stage": "schema", "note": "same"},
+  {"kind": "advance_release", "journal": "customer_ledger", "stage": "schema", "note": "BL ОП-M08-11 ПР-БЛ3-19: pair ±R reserving an advance for a customer order; DB Прил. Б «ненормативно»"}
+ ]
+}

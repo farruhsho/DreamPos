@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../../../l10n/l10n.dart';
 import '../../../core/db/database.dart';
 import '../../../domain/errors.dart';
+import '../../../core/registries/audit_codes.g.dart';
 
 class CustomerService {
   CustomerService(this.db);
@@ -44,7 +45,7 @@ class CustomerService {
           CustomersCompanion(debtBalance: Value(after), updatedAt: Value(DateTime.now())));
       await db.markDirty('customers', customerId);
       await db.markDirty('customer_ledger', ledgerId);
-      await db.audit('debt.payment', userId: userId, entity: 'customer', entityId: customerId,
+      await db.audit(AuditCodes.debtPayment, userId: userId, entity: 'customer', entityId: customerId,
           details: '$amount $method');
     });
   }
@@ -75,7 +76,7 @@ class CustomerService {
           .write(CustomersCompanion(bonusBalance: Value(after), updatedAt: Value(DateTime.now())));
       await db.markDirty('customers', customerId);
       await db.markDirty('customer_ledger', ledgerId);
-      await db.audit('bonus.adjust', userId: userId, entity: 'customer', entityId: customerId,
+      await db.audit(AuditCodes.bonusAdjust, userId: userId, entity: 'customer', entityId: customerId,
           details: '$delta; $reason');
     });
   }

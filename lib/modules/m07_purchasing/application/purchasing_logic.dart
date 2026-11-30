@@ -18,6 +18,7 @@ import '../domain/supplier_service.dart';
 import '../../../l10n/l10n.dart';
 import '../../m06_stock/application/providers.dart';
 import 'providers.dart';
+import '../../../core/registries/audit_codes.g.dart';
 
 export '../domain/supplier_service.dart' show SupplierLedgerKind;
 
@@ -605,7 +606,7 @@ class PurchasingRepo {
         db.suppliers,
       )..where((t) => t.id.equals(id))).write(SuppliersCompanion(deletedAt: Value(now), updatedAt: Value(now)));
       await db.markDirty('suppliers', id, op: 'delete');
-      await db.audit('supplier.delete', userId: userId, entity: 'supplier', entityId: id, details: s.name);
+      await db.audit(AuditCodes.supplierDelete, userId: userId, entity: 'supplier', entityId: id, details: s.name);
     });
   }
 
@@ -742,7 +743,7 @@ class PurchasingRepo {
       );
       await db.markDirty('purchase_orders', orderId);
       await db.audit(
-        'po.ordered',
+        AuditCodes.poOrdered,
         userId: userId,
         entity: 'purchase_order',
         entityId: orderId,
@@ -772,7 +773,7 @@ class PurchasingRepo {
       );
       await db.markDirty('purchase_orders', orderId);
       await db.audit(
-        anyReceived ? 'po.close' : 'po.cancel',
+        anyReceived ? AuditCodes.poClose : AuditCodes.poCancel,
         userId: userId,
         entity: 'purchase_order',
         entityId: orderId,
@@ -857,7 +858,7 @@ class PurchasingRepo {
       );
       await db.markDirty('purchase_orders', orderId);
       await db.audit(
-        'po.receive',
+        AuditCodes.poReceive,
         userId: userId,
         entity: 'purchase_order',
         entityId: orderId,

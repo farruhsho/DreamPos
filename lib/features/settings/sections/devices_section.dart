@@ -15,6 +15,7 @@ import '../../../l10n/l10n.dart';
 import '../../../modules/m01_tenancy/domain/settings_logic.dart';
 import '../settings_providers.dart';
 import '../settings_widgets.dart';
+import '../../../core/registries/audit_codes.g.dart';
 
 /// «Кассы и устройства».
 class DevicesSection extends ConsumerWidget {
@@ -295,7 +296,7 @@ class _ThisDeviceCard extends ConsumerWidget {
                       await ref.read(deviceRegisterProvider.notifier).set(id);
                       await ref
                           .read(databaseProvider)
-                          .audit('register.bind_device', userId: currentUserId(ref), entity: 'registers', entityId: id);
+                          .audit(AuditCodes.registerBindDevice, userId: currentUserId(ref), entity: 'registers', entityId: id);
                     }, success: l.settingsDeviceRegisterSet),
                   ),
                 ),

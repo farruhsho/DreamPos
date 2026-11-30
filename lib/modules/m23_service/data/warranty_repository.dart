@@ -12,6 +12,8 @@ import '../../../l10n/l10n.dart';
 import '../../../core/db/doc_number_sql.dart';
 import '../../m08_pos/data/sales_queries.dart' show findSaleByNumber;
 import '../domain/warranty_logic.dart';
+import '../../../core/registries/audit_codes.g.dart';
+import '../../../core/registries/effect_kinds.g.dart';
 
 class ClaimRow {
   ClaimRow({
@@ -241,7 +243,7 @@ class WarrantyRepository {
           );
       await db.markDirty('warranty_claims', id);
       await db.audit(
-        'warranty.create',
+        AuditCodes.warrantyCreate,
         userId: userId,
         entity: 'warranty_claim',
         entityId: id,
@@ -283,7 +285,7 @@ class WarrantyRepository {
       // register (D-025), so a replacement done on two registers offline
       // writes the unit off once; when the write-off of this claim is
       // already here (pulled from another register) it is not repeated.
-      final writeOffId = effectId('warranty_replacement', claimId);
+      final writeOffId = effectId(LegacyEffectKinds.warrantyReplacement, claimId);
       final alreadyWrittenOff = writeOff &&
           await (db.select(db.stockMovements)..where((m) => m.id.equals(writeOffId))).getSingleOrNull() != null;
       if (writeOff && !alreadyWrittenOff) {
@@ -309,7 +311,7 @@ class WarrantyRepository {
       );
       await db.markDirty('warranty_claims', claimId);
       await db.audit(
-        'warranty.status',
+        AuditCodes.warrantyStatus,
         userId: userId,
         entity: 'warranty_claim',
         entityId: claimId,

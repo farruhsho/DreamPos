@@ -7,6 +7,7 @@ import '../../../core/db/database.dart';
 import '../../../core/money.dart';
 import '../../../core/format.dart' show formatDateTime;
 import '../../../l10n/l10n.dart';
+import '../../../core/registries/audit_codes.g.dart';
 
 /// Application version shown in «О программе» (keep in sync with pubspec).
 const appVersion = '1.0.0';
@@ -403,7 +404,7 @@ Future<int> saveSettings(AppDatabase db, Map<String, String> values, {String? us
       if (old == e.value) continue;
       await db.setSetting(e.key, e.value);
       await db.audit(
-        'settings.change',
+        AuditCodes.settingsChange,
         userId: userId,
         entity: 'settings',
         entityId: e.key,
@@ -560,7 +561,7 @@ Future<String> upsertRegister(
     }
     await db.markDirty('registers', rid);
     await db.audit(
-      id == null ? 'register.create' : 'register.update',
+      id == null ? AuditCodes.registerCreate : AuditCodes.registerUpdate,
       userId: userId,
       entity: 'registers',
       entityId: rid,
@@ -592,6 +593,6 @@ Future<void> deleteRegister(AppDatabase db, Register r, {String? userId}) async 
       RegistersCompanion(deletedAt: Value(now), isActive: const Value(false), updatedAt: Value(now)),
     );
     await db.markDirty('registers', r.id, op: 'delete');
-    await db.audit('register.delete', userId: userId, entity: 'registers', entityId: r.id, details: r.name);
+    await db.audit(AuditCodes.registerDelete, userId: userId, entity: 'registers', entityId: r.id, details: r.name);
   });
 }

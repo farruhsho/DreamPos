@@ -13,6 +13,7 @@ import '../../m08_pos/domain/sale_service.dart' show normalizeGiftCode;
 import '../domain/gift_card_service.dart';
 import '../../../l10n/l10n.dart';
 import '../domain/promotion_logic.dart';
+import '../../../core/registries/audit_codes.g.dart';
 
 // Single source of truth lives in the domain (checkout uses the same rule).
 export '../../m08_pos/domain/sale_service.dart' show normalizeGiftCode;
@@ -116,12 +117,12 @@ class MarketingRepo {
       if (d.id == null) {
         id = newId();
         await db.into(db.promotions).insert(comp.copyWith(id: Value(id), createdAt: Value(now)));
-        await db.audit('promotion.create', userId: userId, entity: 'promotion', entityId: id,
+        await db.audit(AuditCodes.promotionCreate, userId: userId, entity: 'promotion', entityId: id,
             details: '${d.type}; ${d.storedValue}; ${d.name.trim()}');
       } else {
         id = d.id!;
         await (db.update(db.promotions)..where((p) => p.id.equals(id))).write(comp);
-        await db.audit('promotion.update', userId: userId, entity: 'promotion', entityId: id,
+        await db.audit(AuditCodes.promotionUpdate, userId: userId, entity: 'promotion', entityId: id,
             details: '${d.type}; ${d.storedValue}; active=${d.isActive}');
       }
       await db.markDirty('promotions', id);
@@ -136,7 +137,7 @@ class MarketingRepo {
     await (db.update(db.promotions)..where((t) => t.id.equals(p.id)))
         .write(PromotionsCompanion(isActive: Value(active), updatedAt: Value(DateTime.now())));
     await db.markDirty('promotions', p.id);
-    await db.audit(active ? 'promotion.enable' : 'promotion.disable',
+    await db.audit(active ? AuditCodes.promotionEnable : AuditCodes.promotionDisable,
         userId: userId, entity: 'promotion', entityId: p.id, details: p.name);
   }
 
@@ -145,7 +146,7 @@ class MarketingRepo {
     await (db.update(db.promotions)..where((t) => t.id.equals(p.id)))
         .write(PromotionsCompanion(deletedAt: Value(now), isActive: const Value(false), updatedAt: Value(now)));
     await db.markDirty('promotions', p.id, op: 'delete');
-    await db.audit('promotion.delete', userId: userId, entity: 'promotion', entityId: p.id, details: p.name);
+    await db.audit(AuditCodes.promotionDelete, userId: userId, entity: 'promotion', entityId: p.id, details: p.name);
   }
 
   // ---------------------------------------------------------------- gift cards
@@ -201,7 +202,7 @@ class MarketingRepo {
     await (db.update(db.giftCards)..where((t) => t.id.equals(g.id)))
         .write(GiftCardsCompanion(status: Value(status), updatedAt: Value(DateTime.now())));
     await db.markDirty('gift_cards', g.id);
-    await db.audit(blocked ? 'gift_card.block' : 'gift_card.unblock',
+    await db.audit(blocked ? AuditCodes.giftCardBlock : AuditCodes.giftCardUnblock,
         userId: userId, entity: 'gift_card', entityId: g.id, details: '${g.code}; ${reason ?? ''}');
   }
 }

@@ -15,6 +15,7 @@ import '../domain/stock_service.dart';
 import '../../../l10n/l10n.dart';
 import 'providers.dart';
 import '../../m07_purchasing/application/providers.dart';
+import '../../../core/registries/audit_codes.g.dart';
 
 export '../../m07_purchasing/domain/receipt_service.dart' show PostedReceipt, ReceiptLineInput, ReceiptStatus;
 
@@ -577,7 +578,7 @@ class InventoryRepo {
       });
       await db.markDirty('inventory_counts', id);
       await db.audit(
-        'inventory.create',
+        AuditCodes.inventoryCreate,
         userId: userId,
         entity: 'inventory_count',
         entityId: id,
@@ -648,7 +649,7 @@ class InventoryRepo {
       );
       await db.markDirty('inventory_counts', countId);
       await db.audit(
-        'inventory.cancel',
+        AuditCodes.inventoryCancel,
         userId: userId,
         entity: 'inventory_count',
         entityId: countId,

@@ -13,6 +13,8 @@ import '../../m06_stock/domain/stock_service.dart';
 import '../../../l10n/l10n.dart';
 import '../domain/product_logic.dart';
 import '../../m06_stock/application/providers.dart';
+import '../../../core/registries/audit_codes.g.dart';
+import '../../../core/registries/error_codes.g.dart';
 
 /// Editable product fields (one form state -> one write).
 class ProductDraft {
@@ -370,7 +372,7 @@ class ProductsRepo {
     if (barcode != null) {
       final owner = await barcodeOwner(barcode, excludeId: existing?.id);
       if (owner != null) {
-        throw BusinessException(l.prodErrBarcodeUsedBy(barcode, owner.name), code: 'barcode');
+        throw BusinessException(l.prodErrBarcodeUsedBy(barcode, owner.name), code: LegacyErrorCodes.barcode);
       }
     }
     if (existing == null && d.trackStock && !Qty.isFractional(d.unit) &&
@@ -382,7 +384,7 @@ class ProductsRepo {
           d.costPrice != existing.costPrice ||
           d.wholesalePrice != existing.wholesalePrice ||
           d.vatPercent != existing.vatPercent) {
-        throw BusinessException(l.prodNoPricePerm, code: 'perm');
+        throw BusinessException(l.prodNoPricePerm, code: ErrorCodeSynonyms.perm);
       }
     }
     final now = DateTime.now();
@@ -390,7 +392,7 @@ class ProductsRepo {
       // Re-check inside the transaction: another register may have saved the
       // same barcode a moment ago.
       if (barcode != null && await barcodeOwner(barcode, excludeId: existing?.id) != null) {
-        throw BusinessException(l.prodErrBarcodeUsedOther(barcode), code: 'barcode');
+        throw BusinessException(l.prodErrBarcodeUsedOther(barcode), code: LegacyErrorCodes.barcode);
       }
       if (existing == null) {
         final id = newId();
@@ -417,7 +419,7 @@ class ProductsRepo {
               updatedAt: Value(now),
             ));
         await db.markDirty('products', id);
-        await db.audit('product.create',
+        await db.audit(AuditCodes.productCreate,
             userId: userId,
             entity: 'product',
             entityId: id,
@@ -495,20 +497,20 @@ class ProductsRepo {
           .write(c.copyWith(updatedAt: Value(now)));
       await db.markDirty('products', cur.id);
       if (priceChanged) {
-        await db.audit('product.price',
+        await db.audit(AuditCodes.productPrice,
             userId: userId,
             entity: 'product',
             entityId: cur.id,
             details: '${Money.format(cur.price)} → ${Money.format(d.price)}');
       }
       if (costChanged) {
-        await db.audit('product.cost',
+        await db.audit(AuditCodes.productCost,
             userId: userId,
             entity: 'product',
             entityId: cur.id,
             details: '${Money.format(cur.costPrice)} → ${Money.format(d.costPrice)}');
       }
-      await db.audit('product.update',
+      await db.audit(AuditCodes.productUpdate,
           userId: userId, entity: 'product', entityId: cur.id, details: changes.join(', '));
       return cur.id;
     });
@@ -525,7 +527,7 @@ class ProductsRepo {
       for (final id in list) {
         await db.markDirty('products', id);
       }
-      await db.audit(active ? 'product.unarchive' : 'product.archive',
+      await db.audit(active ? AuditCodes.productUnarchive : AuditCodes.productArchive,
           userId: userId,
           entity: 'product',
           entityId: list.length == 1 ? list.first : null,
@@ -545,13 +547,13 @@ class ProductsRepo {
       // Checked inside the transaction so a sale made meanwhile blocks it.
       if (await hasHistory(id)) {
         throw BusinessException(L.current.prodErrHasHistory,
-            code: 'has_history');
+            code: ErrorCodes.hasHistory);
       }
       final p = await (db.select(db.products)..where((t) => t.id.equals(id))).getSingle();
       await (db.update(db.products)..where((t) => t.id.equals(id))).write(ProductsCompanion(
           deletedAt: Value(DateTime.now()), isActive: const Value(false), updatedAt: Value(DateTime.now())));
       await db.markDirty('products', id, op: 'delete');
-      await db.audit('product.delete', userId: userId, entity: 'product', entityId: id, details: p.name);
+      await db.audit(AuditCodes.productDelete, userId: userId, entity: 'product', entityId: id, details: p.name);
     });
   }
 
@@ -566,7 +568,7 @@ class ProductsRepo {
       for (final id in list) {
         await db.markDirty('products', id);
       }
-      await db.audit('product.bulk_category',
+      await db.audit(AuditCodes.productBulkCategory,
           userId: userId, entity: 'category', entityId: categoryId, details: '${list.length} товаров'); // l10n-ignore
     });
   }
@@ -584,14 +586,14 @@ class ProductsRepo {
         await (db.update(db.products)..where((t) => t.id.equals(p.id)))
             .write(ProductsCompanion(price: Value(np), updatedAt: Value(now)));
         await db.markDirty('products', p.id);
-        await db.audit('product.price',
+        await db.audit(AuditCodes.productPrice,
             userId: userId,
             entity: 'product',
             entityId: p.id,
             details: '${Money.format(p.price)} → ${Money.format(np)}${note == null ? '' : '; $note'}');
         changed++;
       }
-      await db.audit('product.bulk_price',
+      await db.audit(AuditCodes.productBulkPrice,
           userId: userId, details: '${note ?? ''}; изменено $changed из ${newPrices.length}'); // l10n-ignore
     });
     return changed;
@@ -652,7 +654,7 @@ class ProductsRepo {
     final count = await categoryProductCount(id);
     if (count > 0 && moveTo == null && !moveToNone) {
       throw BusinessException(L.current.prodErrCategoryInUse('$count'),
-          code: 'category_in_use');
+          code: ErrorCodes.categoryInUse);
     }
     if (moveTo == id) throw BusinessException(L.current.prodErrPickOtherCategory);
     await db.transaction(() async {
@@ -674,7 +676,7 @@ class ProductsRepo {
       await (db.update(db.categories)..where((c) => c.id.equals(id)))
           .write(CategoriesCompanion(deletedAt: Value(now), updatedAt: Value(now)));
       await db.markDirty('categories', id, op: 'delete');
-      await db.audit('category.delete',
+      await db.audit(AuditCodes.categoryDelete,
           userId: userId, entity: 'category', entityId: id, details: 'перенесено товаров: ${ids.length}'); // l10n-ignore
     });
   }
@@ -760,7 +762,7 @@ class ProductsRepo {
             res.updated++;
         }
       }
-      await db.audit('product.import',
+      await db.audit(AuditCodes.productImport,
           userId: userId,
           details: 'создано ${res.created}, обновлено ${res.updated}, пропущено ${res.skipped}'); // l10n-ignore
     });

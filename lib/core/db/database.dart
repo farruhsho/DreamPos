@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:uuid/uuid.dart';
 
+import '../registries/effect_kinds.g.dart';
 import 'aggregates.dart';
 import 'sync_tables.dart';
 import 'db_location.dart';
@@ -15,8 +16,9 @@ part 'database.g.dart';
 const _uuid = Uuid();
 String newId() => _uuid.v4();
 
-/// Namespace of [effectId] (a fixed random UUID).
-const _effectNamespace = '6b1f9a52-3c4e-4d8b-9e57-2f0c8d1a7b33';
+/// Namespace of [effectId] (a fixed random UUID; the effect key registry,
+/// lib/core/registries/effect_kinds.g.dart, holds the same value).
+const _effectNamespace = EffectKeyFormat.namespace;
 
 /// Deterministic id (UUID v5) of a one-time effect row, e.g. the reversal
 /// stock movement of one receipt line. Two registers that finalise the same

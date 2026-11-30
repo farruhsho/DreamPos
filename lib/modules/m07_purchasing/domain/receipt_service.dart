@@ -10,6 +10,8 @@ import '../../../core/db/aggregates.dart' show syncOpeningNote;
 import '../../../domain/errors.dart';
 import '../../m06_stock/domain/stock_service.dart';
 import 'supplier_service.dart';
+import '../../../core/registries/audit_codes.g.dart';
+import '../../../core/registries/effect_kinds.g.dart';
 
 /// One line of a goods receipt document.
 class ReceiptLineInput {
@@ -171,7 +173,7 @@ class ReceiptService {
             await (db.update(db.products)..where((p) => p.id.equals(cur.id)))
                 .write(ProductsCompanion(price: Value(l.newPrice!), updatedAt: Value(DateTime.now())));
             await db.markDirty('products', cur.id);
-            await db.audit('product.price',
+            await db.audit(AuditCodes.productPrice,
                 userId: userId,
                 entity: 'product',
                 entityId: cur.id,
@@ -205,7 +207,7 @@ class ReceiptService {
         );
       }
       await db.markDirty('goods_receipts', id);
-      await db.audit('receipt.post',
+      await db.audit(AuditCodes.receiptPost,
           userId: userId,
           entity: 'goods_receipt',
           entityId: id,
@@ -247,7 +249,7 @@ class ReceiptService {
         await stock.move(
           // Same id on every register (D-025): the same receipt reversed on
           // two registers offline takes the goods off once, not twice.
-          id: effectId('receipt_reversal', it.id),
+          id: effectId(LegacyEffectKinds.receiptReversal, it.id),
           productId: it.productId,
           delta: -it.qty,
           type: 'receipt_reversal',
@@ -264,7 +266,7 @@ class ReceiptService {
         var price = p.price;
         if (it.newPrice != null && it.oldPrice != null && p.price == it.newPrice) {
           price = it.oldPrice!;
-          await db.audit('product.price',
+          await db.audit(AuditCodes.productPrice,
               userId: userId,
               entity: 'product',
               entityId: p.id,
@@ -316,7 +318,7 @@ class ReceiptService {
       // ---- supplier debt
       if (r.supplierId != null && r.total != 0) {
         await ledger.post(
-          id: effectId('receipt_reversal', r.id),
+          id: effectId(LegacyEffectKinds.receiptReversal, r.id),
           supplierId: r.supplierId!,
           kind: SupplierLedgerKind.receiptReversal,
           amount: -r.total,
@@ -334,7 +336,7 @@ class ReceiptService {
         updatedAt: Value(now),
       ));
       await db.markDirty('goods_receipts', r.id);
-      await db.audit('receipt.reverse',
+      await db.audit(AuditCodes.receiptReverse,
           userId: userId,
           entity: 'goods_receipt',
           entityId: r.id,

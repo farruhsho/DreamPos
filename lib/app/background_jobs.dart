@@ -8,6 +8,7 @@ import '../core/db/database.dart';
 import '../core/providers.dart';
 import '../modules/m22_data/application/backup_service.dart';
 import '../modules/m01_tenancy/domain/settings_logic.dart';
+import '../core/registries/audit_codes.g.dart';
 
 /// Daily automatic backup (setting `auto_backup_daily` = '1').
 /// Checked 10 s after the shell starts and then hourly, because a till often
@@ -21,7 +22,7 @@ Future<bool> runAutoBackupIfDue(AppDatabase db, {DateTime? now, BackupService? s
   }
   final svc = service ?? BackupService(db, getApplicationDocumentsDirectory);
   await svc.create(now: t);
-  await db.audit('backup.auto');
+  await db.audit(AuditCodes.backupAuto);
   return true;
 }
 

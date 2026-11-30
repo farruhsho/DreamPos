@@ -51,6 +51,8 @@ import '../../../core/db/aggregates.dart';
 import 'conflict_text.dart';
 import '../../../core/db/sync_tables.dart';
 import 'transport.dart';
+import '../../../core/registries/audit_codes.g.dart';
+import '../../../core/registries/conflict_kinds.g.dart';
 
 const _uuid = Uuid();
 
@@ -158,44 +160,44 @@ const _uniqueColumns = <String, ({String column, bool partial})>{
 
 /// Kinds written to `sync_conflicts` by the engine.
 abstract final class SyncConflictKind {
-  static const uniqueBarcode = 'unique_barcode';
-  static const uniqueCard = 'unique_card';
-  static const uniqueGiftCode = 'unique_gift_code';
-  static const negativeStock = 'negative_stock';
-  static const negativeGiftBalance = 'negative_gift_balance';
-  static const negativeBonus = 'negative_bonus';
+  static const uniqueBarcode = ConflictKinds.uniqueBarcode;
+  static const uniqueCard = ConflictKinds.uniqueCard;
+  static const uniqueGiftCode = ConflictKinds.uniqueGiftCode;
+  static const negativeStock = ConflictKinds.negativeStock;
+  static const negativeGiftBalance = ConflictKinds.negativeGiftBalance;
+  static const negativeBonus = ConflictKinds.negativeBonus;
 
   /// Two documents with the same register code and number (a restored
   /// backup or a copied database): the newer one gets a suffixed code.
-  static const uniqueNumber = 'unique_number';
+  static const uniqueNumber = ConflictKinds.uniqueNumber;
 
   /// A sale voided on one register and returned on another.
-  static const voidReturn = 'void_return';
+  static const voidReturn = ConflictKinds.voidReturn;
 
   /// More returned on several registers than was sold.
-  static const overReturn = 'over_return';
+  static const overReturn = ConflictKinds.overReturn;
 
   /// This database turned out to be a copy (restored backup / cloned file)
   /// of a register already working in the store: it got a new device id
   /// and code.
-  static const identity = 'identity';
+  static const identity = ConflictKinds.identity;
 
   /// One gift card sale voided on two registers offline: both gave the
   /// money back, only one void is kept.
-  static const doubleVoid = 'double_void';
+  static const doubleVoid = ConflictKinds.doubleVoid;
 
   /// A change from the server that this database cannot store (a value of
   /// the wrong type, a missing required column, a broken constraint, an
   /// impossible version): skipped, so it never blocks the sync.
-  static const rejected = 'rejected';
+  static const rejected = ConflictKinds.rejected;
 
   /// A gift card spent on one register while its sale was voided (money
   /// refunded) on another.
-  static const voidRedeem = 'void_redeem';
+  static const voidRedeem = ConflictKinds.voidRedeem;
 
   /// The users this database had before it joined a store were deactivated
   /// (their PINs could collide with the store's users).
-  static const joinUsers = 'join_users';
+  static const joinUsers = ConflictKinds.joinUsers;
 }
 
 enum SyncPhase {
@@ -1058,7 +1060,7 @@ class SyncService {
             ..where((w) => w.userId.isIn(localIds) & w.endedAt.isNull() & w.deletedAt.isNull()))
           .write(WorkSessionsCompanion(endedAt: Value(now), updatedAt: Value(now)));
       for (final u in local) {
-        await db.audit('user.deactivate', entity: 'user', entityId: u.id, details: SyncConflictKind.joinUsers);
+        await db.audit(AuditCodes.userDeactivate, entity: 'user', entityId: u.id, details: SyncConflictKind.joinUsers);
       }
       await _record(_Conflict(SyncConflictKind.joinUsers, 'users', local.first.id,
           SyncConflictPayload.joinUsers(names: [for (final u in local) u.name])));

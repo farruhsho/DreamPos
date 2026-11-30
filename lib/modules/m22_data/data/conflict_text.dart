@@ -15,6 +15,7 @@ import '../../../core/db/database.dart';
 import '../../../core/doc_number.dart';
 import '../../../core/money.dart';
 import 'sync_service.dart' show SyncConflictKind;
+import '../../../core/registries/conflict_kinds.g.dart';
 
 /// Language-neutral description of one conflict ([message] = a
 /// [SyncConflictKind] value, [args] = raw data).
@@ -130,7 +131,7 @@ abstract final class ConflictText {
         SyncConflictKind.voidRedeem => l.syncConflictKindVoidRedeem,
         SyncConflictKind.joinUsers => l.syncConflictKindJoinUsers,
         SyncConflictKind.rejected => l.syncConflictKindRejected,
-        'normalize' => l.syncConflictKindNormalize,
+        ConflictKinds.normalize => l.syncConflictKindNormalize,
         _ => l.syncConflictKindOther,
       };
 

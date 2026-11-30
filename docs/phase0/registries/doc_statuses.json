@@ -1,0 +1,76 @@
+{
+ "schema": 1,
+ "doc": "Document statuses. generic = DB §1.8 lifecycle (DdStatus of the design system mirrors it; DdStatus stays hand-written because it carries UI tone/icon, a test keeps the codes equal). v7 = values the v7 code writes (tables.dart), v8 = target enums of DATABASE_SCHEMA (data only until E5, with v7 -> v8 mapping). Statuses are stored strings: they never change in E4. Generated: lib/core/registries/doc_statuses.g.dart.",
+ "sources": ["DATABASE_SCHEMA.md §1.8, per-table status enums", "BUSINESS_LOGIC.md §0.3.3", "UI_UX_DESIGN_SYSTEM.md ПР-UI-12"],
+ "generic": ["draft", "pending_approval", "rejected", "cancelled", "posted", "reversed", "voided"],
+ "tables": [
+  {
+   "table": "sales",
+   "v7": ["completed", "voided", "partially_returned", "returned", "held"],
+   "v8": ["draft", "posted", "voided"],
+   "anchor": {"doc": "DATABASE_SCHEMA.md", "heading": "##### §5.1.1."},
+   "v7_to_v8": {"completed": "posted", "partially_returned": "posted", "returned": "posted", "held": "parked_carts (E5)"},
+   "sticky": "voided",
+   "stat": ["completed", "partially_returned", "returned"]
+  },
+  {
+   "table": "gift_card_sales",
+   "v7": ["completed", "voided"],
+   "v8": ["posted", "voided"],
+   "anchor": {"doc": "DATABASE_SCHEMA.md", "heading": "##### §5.3.16."},
+   "v7_to_v8": {"completed": "posted"},
+   "sticky": "voided"
+  },
+  {
+   "table": "goods_receipts",
+   "v7": ["posted", "reversed"],
+   "v8": ["draft", "posted", "reversed", "cancelled"],
+   "anchor": {"doc": "DATABASE_SCHEMA.md", "heading": "##### 3.5.5 "},
+   "sticky": "reversed"
+  },
+  {
+   "table": "inventory_counts",
+   "v7": ["draft", "completed", "cancelled"],
+   "v8": ["draft", "pending_approval", "rejected", "completed", "cancelled", "reversed"],
+   "anchor": {"doc": "DATABASE_SCHEMA.md", "heading": "##### 3.4.11 "},
+   "sticky": "completed",
+   "initial": "draft"
+  },
+  {
+   "table": "purchase_orders",
+   "v7": ["draft", "ordered", "received", "cancelled"],
+   "v8": ["draft", "pending_approval", "rejected", "ordered", "received", "closed", "cancelled"],
+   "anchor": {"doc": "DATABASE_SCHEMA.md", "heading": "##### 3.5.3 "},
+   "initial": "draft",
+   "stat": ["ordered", "received"]
+  },
+  {
+   "table": "supplier_payments",
+   "v7": [],
+   "v8": ["posted", "cancelled"],
+   "anchor": {"doc": "DATABASE_SCHEMA.md", "heading": "##### 3.5.9 "},
+   "note": "v7 has cancelled_at instead of a status column"
+  },
+  {
+   "table": "shifts",
+   "v7": ["open", "closed"],
+   "v8": ["open", "closed"],
+   "anchor": {"doc": "DATABASE_SCHEMA.md", "heading": "##### §5.2.1."}
+  },
+  {
+   "table": "cash_movements",
+   "v7": [],
+   "v8": ["posted", "voided"],
+   "anchor": {"doc": "DATABASE_SCHEMA.md", "heading": "##### §5.2.3."},
+   "note": "v7 has no status column"
+  },
+  {
+   "table": "gift_cards",
+   "v7": ["active", "used", "expired", "blocked"],
+   "v8": ["active", "used", "expired", "blocked"],
+   "anchor": {"doc": "DATABASE_SCHEMA.md", "heading": "##### §5.3.14."},
+   "stat": ["active", "used"]
+  },
+  {"table": "warranty_claims", "v7": ["received", "in_repair", "replaced", "refunded", "rejected", "returned_to_client"], "v8": [], "note": "v8 lifecycle: DB §5.8 (stage E9)"}
+ ]
+}

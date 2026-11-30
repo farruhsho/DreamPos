@@ -8,6 +8,7 @@ import '../../../core/providers.dart';
 import '../../../domain/errors.dart';
 import '../../../l10n/l10n.dart';
 import '../domain/customer_logic.dart';
+import '../../../core/registries/audit_codes.g.dart';
 
 /// Editable customer fields.
 class CustomerDraft {
@@ -150,9 +151,9 @@ class CustomerRepo {
         final id = newId();
         await db.into(db.customers).insert(comp.copyWith(id: Value(id), createdAt: Value(now)));
         await db.markDirty('customers', id);
-        await db.audit('customer.create', userId: userId, entity: 'customer', entityId: id, details: name);
+        await db.audit(AuditCodes.customerCreate, userId: userId, entity: 'customer', entityId: id, details: name);
         if (d.discountPercent > 0 || d.debtLimit > 0) {
-          await db.audit('customer.terms', userId: userId, entity: 'customer', entityId: id,
+          await db.audit(AuditCodes.customerTerms, userId: userId, entity: 'customer', entityId: id,
               details: 'discount=${d.discountPercent}; debtLimit=${d.debtLimit}');
         }
         return id;
@@ -168,7 +169,7 @@ class CustomerRepo {
       await (db.update(db.customers)..where((c) => c.id.equals(d.id!))).write(comp);
       await db.markDirty('customers', d.id!);
       if (old.discountPercent != d.discountPercent || old.debtLimit != d.debtLimit) {
-        await db.audit('customer.terms', userId: userId, entity: 'customer', entityId: d.id,
+        await db.audit(AuditCodes.customerTerms, userId: userId, entity: 'customer', entityId: d.id,
             details: 'discount ${old.discountPercent}→${d.discountPercent}; '
                 'debtLimit ${old.debtLimit}→${d.debtLimit}');
       }
@@ -190,7 +191,7 @@ class CustomerRepo {
       await (db.update(db.customers)..where((t) => t.id.equals(id)))
           .write(CustomersCompanion(deletedAt: Value(now), updatedAt: Value(now)));
       await db.markDirty('customers', id, op: 'delete');
-      await db.audit('customer.delete', userId: userId, entity: 'customer', entityId: id,
+      await db.audit(AuditCodes.customerDelete, userId: userId, entity: 'customer', entityId: id,
           details: '${c.name}; bonus=${c.bonusBalance}');
     });
   }

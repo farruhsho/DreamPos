@@ -19,6 +19,7 @@ import 'widgets/payment_dialog.dart';
 import 'widgets/pos_dialogs.dart';
 import 'widgets/sale_success_dialog.dart';
 import '../../modules/m08_pos/application/providers.dart';
+import '../../core/registries/audit_codes.g.dart';
 
 /// Whether selling is currently possible (open shift or shift not required).
 bool posCanSell(WidgetRef ref) => ref.read(posCanSellProvider);
@@ -148,7 +149,7 @@ class PosActions {
         _err(err);
       } else {
         // Audit details are stored DB text: kept in Russian (spec «Not translated»).
-        await _db.audit('pos.price_edit',
+        await _db.audit(AuditCodes.posPriceEdit,
             userId: s.user.id,
             entity: 'product',
             entityId: line.productId,
@@ -194,7 +195,7 @@ class PosActions {
         await askManagerApproval(context, cashier: s.user, percent: need, what: what(_l));
     if (approver == null) return (false, null);
     // Audit details are stored DB text: kept in Russian (spec «Not translated»).
-    await _db.audit('discount.approve',
+    await _db.audit(LegacyAuditCodes.discountApprove,
         userId: approver.id,
         entity: 'user',
         entityId: s.user.id,
@@ -304,7 +305,7 @@ class PosActions {
     if (ok) {
       _cart.clear();
       final s = _session;
-      if (s != null) await _db.audit('pos.cart_clear', userId: s.user.id);
+      if (s != null) await _db.audit(AuditCodes.posCartClear, userId: s.user.id);
     }
     _done();
   }

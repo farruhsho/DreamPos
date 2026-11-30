@@ -5,6 +5,7 @@ import '../core/db/database.dart';
 import '../core/db/db_location.dart';
 import '../core/money.dart';
 import '../core/providers.dart';
+import '../core/registries/audit_codes.g.dart';
 
 /// What [bootstrap] prepared before the first frame: the open database and
 /// the UI language, handed to the root `ProviderScope` as [overrides].
@@ -44,7 +45,7 @@ Future<Bootstrap> bootstrap({
   // Must run before the DB is opened (see DbLocation docs).
   final restored = await (applyRestore ?? DbLocation.applyPendingRestore)();
   final db = (openDb ?? AppDatabase.new)();
-  if (restored) await db.audit('backup.restore_applied');
+  if (restored) await db.audit(AuditCodes.backupRestoreApplied);
   final settings = await db.select(db.settings).get();
   Money.currency = CurrencyConfig.fromSettings({for (final s in settings) s.key: s.value});
   String? uiLocale;

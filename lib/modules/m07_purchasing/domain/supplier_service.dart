@@ -7,6 +7,9 @@ import '../../../core/db/database.dart';
 import '../../../core/doc_number.dart';
 import '../../../core/money.dart';
 import '../../../domain/errors.dart';
+import '../../../core/registries/audit_codes.g.dart';
+import '../../../core/registries/effect_kinds.g.dart';
+import '../../../core/registries/error_codes.g.dart';
 
 /// Supplier payment methods accepted by [SupplierLedgerService.pay].
 const supplierPaymentMethods = <String>{'cash', 'card', 'transfer'};
@@ -56,7 +59,7 @@ class SupplierLedgerService {
           await (db.select(db.supplierLedger)..where((l) => l.id.equals(id))).getSingleOrNull() != null) {
         // A one-time effect pulled from another register before its
         // document header (see StockService.move).
-        throw BusinessException(L.current.errEffectDoneElsewhere, code: 'effect_done');
+        throw BusinessException(L.current.errEffectDoneElsewhere, code: ErrorCodes.effectDone);
       }
       final after = s.balance + amount;
       final rowId = id ?? newId();
@@ -96,7 +99,7 @@ class SupplierLedgerService {
     if (amount <= 0) throw BusinessException(L.current.errPaymentMustBePositive);
     if (!supplierPaymentMethods.contains(method)) throw BusinessException(L.current.errUnknownPaymentMethod);
     if (method == 'cash' && shiftId == null) {
-      throw BusinessException(L.current.errOpenShiftForCashPayout, code: 'shift');
+      throw BusinessException(L.current.errOpenShiftForCashPayout, code: LegacyErrorCodes.shift);
     }
     final id = newId();
     await db.transaction(() async {
@@ -105,7 +108,7 @@ class SupplierLedgerService {
       if (amount > s.balance && !allowOverpay) {
         throw BusinessException(
           L.current.errOverpaySupplier(Money.format(math.max(0, s.balance))),
-          code: 'overpay',
+          code: ErrorCodes.overpay,
         );
       }
       PurchaseOrder? order;
@@ -150,7 +153,7 @@ class SupplierLedgerService {
       }
       await db.markDirty('supplier_payments', id);
       await db.audit(
-        'supplier.payment',
+        AuditCodes.supplierPayment,
         userId: userId,
         entity: 'supplier',
         entityId: supplierId,
@@ -196,7 +199,7 @@ class SupplierLedgerService {
         SupplierPaymentsCompanion(cancelledAt: Value(now), cancelReason: Value(why), updatedAt: Value(now)),
       );
       final after = await post(
-        id: effectId('payment_cancel', p.id),
+        id: effectId(LegacyEffectKinds.paymentCancel, p.id),
         supplierId: p.supplierId,
         kind: SupplierLedgerKind.paymentCancel,
         amount: p.amount,
@@ -216,7 +219,7 @@ class SupplierLedgerService {
       }
       await db.markDirty('supplier_payments', p.id);
       await db.audit(
-        'supplier.payment_cancel',
+        AuditCodes.supplierPaymentCancel,
         userId: userId,
         entity: 'supplier',
         entityId: p.supplierId,
@@ -242,7 +245,7 @@ class SupplierLedgerService {
         note: why,
       );
       await db.audit(
-        'supplier.adjust',
+        AuditCodes.supplierAdjust,
         userId: userId,
         entity: 'supplier',
         entityId: supplierId,

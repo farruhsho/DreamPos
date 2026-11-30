@@ -9,6 +9,7 @@ import '../../../core/db/database.dart';
 import '../../../core/doc_number.dart';
 import '../../../domain/errors.dart';
 import '../../m08_pos/domain/sale_service.dart' show normalizeGiftCode;
+import '../../../core/registries/audit_codes.g.dart';
 
 /// Methods a certificate can be paid with. Bonus, debt and gift_card are not
 /// money received and are refused.
@@ -262,7 +263,7 @@ class GiftCardService {
             ));
         await db.markDirty('gift_card_sale_payments', pid);
       }
-      await db.audit('gift_card.sell',
+      await db.audit(AuditCodes.giftCardSell,
           userId: r.cashierId,
           entity: 'gift_card_sale',
           entityId: saleId,
@@ -340,7 +341,7 @@ class GiftCardService {
           ));
       await db.markDirty('gift_cards', card.id);
       final refunds = await _byMethod(db, [sale.id]);
-      await db.audit('gift_card.void_sale',
+      await db.audit(AuditCodes.giftCardVoidSale,
           userId: userId,
           entity: 'gift_card_sale',
           entityId: sale.id,

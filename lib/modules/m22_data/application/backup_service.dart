@@ -7,6 +7,7 @@ import '../../../core/db/db_location.dart';
 import '../../../core/money.dart';
 import '../../../l10n/l10n.dart';
 import '../../m01_tenancy/domain/settings_logic.dart';
+import '../../../core/registries/audit_codes.g.dart';
 
 /// File name of the live database (see core `DbLocation`).
 const databaseFileName = DbLocation.fileName;
@@ -66,7 +67,7 @@ class BackupService {
     }
     await _scrubSecrets(path);
     await db.setSetting(SettingKeys.lastBackupAt, t.toUtc().toIso8601String());
-    await db.audit('backup.create', userId: userId, entity: 'backup', details: name);
+    await db.audit(AuditCodes.backupCreate, userId: userId, entity: 'backup', details: name);
     final st = await f.stat();
     return BackupInfo(f, st.size, st.modified);
   }
@@ -112,7 +113,7 @@ class BackupService {
 
   Future<void> delete(BackupInfo b, {String? userId}) async {
     if (await b.file.exists()) await b.file.delete();
-    await db.audit('backup.delete', userId: userId, entity: 'backup', details: b.name);
+    await db.audit(AuditCodes.backupDelete, userId: userId, entity: 'backup', details: b.name);
   }
 
   Future<bool> isValidBackup(File f) async {
@@ -138,7 +139,7 @@ class BackupService {
     await backup.file.copy(tmp.path);
     if (await target.exists()) await target.delete();
     await tmp.rename(target.path);
-    await db.audit('backup.restore_scheduled', userId: userId, entity: 'backup', details: backup.name);
+    await db.audit(AuditCodes.backupRestoreScheduled, userId: userId, entity: 'backup', details: backup.name);
     return target;
   }
 
@@ -148,7 +149,7 @@ class BackupService {
     final f = await pendingRestoreFile();
     if (await f.exists()) {
       await f.delete();
-      await db.audit('backup.restore_cancelled', userId: userId, entity: 'backup');
+      await db.audit(AuditCodes.backupRestoreCancelled, userId: userId, entity: 'backup');
     }
   }
 
@@ -200,7 +201,7 @@ class BackupService {
         ]),
     ];
     final f = await _writeCsv('products', lines, now ?? DateTime.now());
-    await db.audit('data.export', userId: userId, entity: 'products', details: '${rows.length} строк'); // l10n-ignore
+    await db.audit(AuditCodes.dataExport, userId: userId, entity: 'products', details: '${rows.length} строк'); // l10n-ignore
     return f;
   }
 
@@ -237,7 +238,7 @@ class BackupService {
         ]),
     ];
     final f = await _writeCsv('customers', lines, now ?? DateTime.now());
-    await db.audit('data.export', userId: userId, entity: 'customers', details: '${rows.length} строк'); // l10n-ignore
+    await db.audit(AuditCodes.dataExport, userId: userId, entity: 'customers', details: '${rows.length} строк'); // l10n-ignore
     return f;
   }
 }

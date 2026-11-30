@@ -24,6 +24,7 @@ import '../../platform/platform_screen.dart' show openPlatform;
 import '../settings_widgets.dart';
 import '../sync_widgets.dart';
 import '../../../modules/m22_data/application/providers.dart';
+import '../../../core/registries/conflict_kinds.g.dart';
 
 /// «Синхронизация».
 class SyncSection extends ConsumerStatefulWidget {
@@ -623,7 +624,7 @@ DdIconData _conflictIcon(String kind) => switch (kind) {
   SyncConflictKind.identity => DdIcons.copy,
   SyncConflictKind.doubleVoid || SyncConflictKind.voidRedeem => DdIcons.gift,
   SyncConflictKind.rejected => DdIcons.ban,
-  'normalize' => DdIcons.sliders,
+  ConflictKinds.normalize => DdIcons.sliders,
   _ => DdIcons.alertTriangle,
 };
 

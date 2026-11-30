@@ -9,6 +9,7 @@ import '../../m03_access/domain/pin.dart';
 import '../../../domain/errors.dart';
 import '../../m03_access/domain/auth_service.dart';
 import '../../../l10n/l10n.dart';
+import '../../../core/registries/audit_codes.g.dart';
 
 export '../../../core/format.dart' show pluralRu;
 export '../../../core/permissions.dart' show permLabel;
@@ -158,7 +159,7 @@ class StaffService {
       ];
       if (beforeRole != i.role) {
         await db.audit(
-          'user.role',
+          AuditCodes.userRole,
           userId: actor.id,
           entity: 'user',
           entityId: userId,
@@ -166,7 +167,7 @@ class StaffService {
         );
       }
       if (changes.isNotEmpty) {
-        await db.audit('user.update', userId: actor.id, entity: 'user', entityId: userId, details: changes.join('; '));
+        await db.audit(AuditCodes.userUpdate, userId: actor.id, entity: 'user', entityId: userId, details: changes.join('; '));
       }
     });
     return _get(userId);
@@ -213,7 +214,7 @@ class StaffService {
         }
       }
       await db.audit(
-        active ? 'user.activate' : 'user.deactivate',
+        active ? AuditCodes.userActivate : AuditCodes.userDeactivate,
         userId: actor.id,
         entity: 'user',
         entityId: userId,
@@ -274,7 +275,7 @@ class TimeClock {
       final t = at ?? DateTime.now();
       await db.into(db.workSessions).insert(WorkSessionsCompanion.insert(id: id, userId: userId, startedAt: t));
       await db.markDirty('work_sessions', id);
-      await db.audit('time.clock_in', userId: userId, entity: 'work_session', entityId: id);
+      await db.audit(AuditCodes.timeClockIn, userId: userId, entity: 'work_session', entityId: id);
       return (db.select(db.workSessions)..where((w) => w.id.equals(id))).getSingle();
     });
   }
@@ -292,7 +293,7 @@ class TimeClock {
       );
       await db.markDirty('work_sessions', open.id);
       await db.audit(
-        'time.clock_out',
+        AuditCodes.timeClockOut,
         userId: userId,
         entity: 'work_session',
         entityId: open.id,
@@ -355,7 +356,7 @@ class TimeClock {
             );
         await db.markDirty('work_sessions', nid);
         await db.audit(
-          'time.add',
+          AuditCodes.timeAdd,
           userId: actorId,
           entity: 'work_session',
           entityId: nid,
@@ -373,7 +374,7 @@ class TimeClock {
         );
         await db.markDirty('work_sessions', id);
         await db.audit(
-          'time.edit',
+          AuditCodes.timeEdit,
           userId: actorId,
           entity: 'work_session',
           entityId: id,
@@ -395,7 +396,7 @@ class TimeClock {
       )..where((w) => w.id.equals(id))).write(WorkSessionsCompanion(deletedAt: Value(now), updatedAt: Value(now)));
       await db.markDirty('work_sessions', id, op: 'delete');
       await db.audit(
-        'time.delete',
+        AuditCodes.timeDelete,
         userId: actorId,
         entity: 'work_session',
         entityId: id,
@@ -503,77 +504,77 @@ Future<List<MotivationRow>> computeMotivation(AppDatabase db, DateTime from, Dat
 // ------------------------------------------------------------ labels
 
 Map<String, String> _auditLabels(AppLocalizations l) => {
-  'auth.login': l.staffAuditAuthLogin,
-  'auth.fail': l.staffAuditAuthFail,
-  'auth.logout': l.staffAuditAuthLogout,
-  'sale.discount': l.staffAuditSaleDiscount,
-  'sale.return': l.staffAuditSaleReturn,
-  'sale.void': l.staffAuditSaleVoid,
-  'sale.create': l.staffAuditSaleCreate,
-  'shift.open': l.staffAuditShiftOpen,
-  'shift.close': l.staffAuditShiftClose,
-  'cash.pay_in': l.staffAuditCashPayIn,
-  'cash.pay_out': l.staffAuditCashPayOut,
-  'cash.expense': l.staffAuditCashExpense,
-  'cash.collection': l.staffAuditCashCollection,
-  'stock.receive': l.staffAuditStockReceive,
-  'stock.writeoff': l.staffAuditStockWriteoff,
-  'stock.adjust': l.staffAuditStockAdjust,
-  'stock.set': l.staffAuditStockSet,
-  'user.create': l.staffAuditUserCreate,
-  'user.update': l.staffAuditUserUpdate,
-  'user.role': l.staffAuditUserRole,
-  'user.pin_change': l.staffAuditUserPinChange,
-  'user.activate': l.staffAuditUserActivate,
-  'user.deactivate': l.staffAuditUserDeactivate,
-  'product.price': l.staffAuditProductPrice,
-  'debt.payment': l.staffAuditDebtPayment,
-  'bonus.adjust': l.staffAuditBonusAdjust,
-  'inventory.complete': l.staffAuditInventoryComplete,
-  'discount.override': l.staffAuditDiscountOverride,
-  'discount.approve': l.staffAuditDiscountApprove,
-  'auth.approve_fail': l.staffAuditAuthApproveFail,
-  'backup.auto': l.staffAuditBackupAuto,
-  'time.clock_in': l.staffAuditTimeClockIn,
-  'time.clock_out': l.staffAuditTimeClockOut,
-  'time.add': l.staffAuditTimeAdd,
-  'time.edit': l.staffAuditTimeEdit,
-  'time.delete': l.staffAuditTimeDelete,
-  'stock.receipt': l.staffAuditStockReceipt,
-  'product.create': l.staffAuditProductCreate,
-  'product.update': l.staffAuditProductUpdate,
-  'product.delete': l.staffAuditProductDelete,
-  'product.cost': l.staffAuditProductCost,
-  'product.import': l.staffAuditProductImport,
-  'product.bulk_price': l.staffAuditProductBulkPrice,
-  'product.bulk_category': l.staffAuditProductBulkCategory,
-  'category.delete': l.staffAuditCategoryDelete,
-  'customer.create': l.staffAuditCustomerCreate,
-  'customer.delete': l.staffAuditCustomerDelete,
-  'customer.terms': l.staffAuditCustomerTerms,
-  'supplier.payment': l.staffAuditSupplierPayment,
-  'supplier.delete': l.staffAuditSupplierDelete,
-  'po.ordered': l.staffAuditPoOrdered,
-  'po.receive': l.staffAuditPoReceive,
-  'promotion.create': l.staffAuditPromotionCreate,
-  'promotion.update': l.staffAuditPromotionUpdate,
-  'promotion.delete': l.staffAuditPromotionDelete,
-  'gift_card.issue': l.staffAuditGiftCardIssue,
-  'warranty.create': l.staffAuditWarrantyCreate,
-  'warranty.status': l.staffAuditWarrantyStatus,
-  'inventory.create': l.staffAuditInventoryCreate,
-  'inventory.cancel': l.staffAuditInventoryCancel,
-  'pos.price_edit': l.staffAuditPosPriceEdit,
-  'pos.cart_clear': l.staffAuditPosCartClear,
-  'settings.change': l.staffAuditSettingsChange,
-  'register.delete': l.staffAuditRegisterDelete,
-  'register.bind_device': l.staffAuditRegisterBindDevice,
-  'data.export': l.staffAuditDataExport,
-  'backup.create': l.staffAuditBackupCreate,
-  'backup.delete': l.staffAuditBackupDelete,
-  'backup.restore_scheduled': l.staffAuditBackupRestoreScheduled,
-  'backup.restore_cancelled': l.staffAuditBackupRestoreCancelled,
-  'backup.restore_applied': l.staffAuditBackupRestoreApplied,
+  AuditCodes.authLogin: l.staffAuditAuthLogin,
+  AuditCodes.authFail: l.staffAuditAuthFail,
+  AuditCodes.authLogout: l.staffAuditAuthLogout,
+  AuditCodes.saleDiscount: l.staffAuditSaleDiscount,
+  AuditCodes.saleReturn: l.staffAuditSaleReturn,
+  AuditCodes.saleVoid: l.staffAuditSaleVoid,
+  LegacyAuditCodes.saleCreate: l.staffAuditSaleCreate,
+  AuditCodes.shiftOpen: l.staffAuditShiftOpen,
+  AuditCodes.shiftClose: l.staffAuditShiftClose,
+  AuditCodes.cashPayIn: l.staffAuditCashPayIn,
+  AuditCodes.cashPayOut: l.staffAuditCashPayOut,
+  AuditCodes.cashExpense: l.staffAuditCashExpense,
+  AuditCodes.cashCollection: l.staffAuditCashCollection,
+  AuditCodes.stockReceive: l.staffAuditStockReceive,
+  AuditCodes.stockWriteoff: l.staffAuditStockWriteoff,
+  AuditCodes.stockAdjust: l.staffAuditStockAdjust,
+  AuditCodes.stockSet: l.staffAuditStockSet,
+  AuditCodes.userCreate: l.staffAuditUserCreate,
+  AuditCodes.userUpdate: l.staffAuditUserUpdate,
+  AuditCodes.userRole: l.staffAuditUserRole,
+  AuditCodes.userPinChange: l.staffAuditUserPinChange,
+  AuditCodes.userActivate: l.staffAuditUserActivate,
+  AuditCodes.userDeactivate: l.staffAuditUserDeactivate,
+  AuditCodes.productPrice: l.staffAuditProductPrice,
+  AuditCodes.debtPayment: l.staffAuditDebtPayment,
+  AuditCodes.bonusAdjust: l.staffAuditBonusAdjust,
+  AuditCodes.inventoryComplete: l.staffAuditInventoryComplete,
+  LegacyAuditCodes.discountOverride: l.staffAuditDiscountOverride,
+  LegacyAuditCodes.discountApprove: l.staffAuditDiscountApprove,
+  AuditCodes.authApproveFail: l.staffAuditAuthApproveFail,
+  AuditCodes.backupAuto: l.staffAuditBackupAuto,
+  AuditCodes.timeClockIn: l.staffAuditTimeClockIn,
+  AuditCodes.timeClockOut: l.staffAuditTimeClockOut,
+  AuditCodes.timeAdd: l.staffAuditTimeAdd,
+  AuditCodes.timeEdit: l.staffAuditTimeEdit,
+  AuditCodes.timeDelete: l.staffAuditTimeDelete,
+  AuditCodes.stockReceipt: l.staffAuditStockReceipt,
+  AuditCodes.productCreate: l.staffAuditProductCreate,
+  AuditCodes.productUpdate: l.staffAuditProductUpdate,
+  AuditCodes.productDelete: l.staffAuditProductDelete,
+  AuditCodes.productCost: l.staffAuditProductCost,
+  AuditCodes.productImport: l.staffAuditProductImport,
+  AuditCodes.productBulkPrice: l.staffAuditProductBulkPrice,
+  AuditCodes.productBulkCategory: l.staffAuditProductBulkCategory,
+  AuditCodes.categoryDelete: l.staffAuditCategoryDelete,
+  AuditCodes.customerCreate: l.staffAuditCustomerCreate,
+  AuditCodes.customerDelete: l.staffAuditCustomerDelete,
+  AuditCodes.customerTerms: l.staffAuditCustomerTerms,
+  AuditCodes.supplierPayment: l.staffAuditSupplierPayment,
+  AuditCodes.supplierDelete: l.staffAuditSupplierDelete,
+  AuditCodes.poOrdered: l.staffAuditPoOrdered,
+  AuditCodes.poReceive: l.staffAuditPoReceive,
+  AuditCodes.promotionCreate: l.staffAuditPromotionCreate,
+  AuditCodes.promotionUpdate: l.staffAuditPromotionUpdate,
+  AuditCodes.promotionDelete: l.staffAuditPromotionDelete,
+  AuditCodes.giftCardIssue: l.staffAuditGiftCardIssue,
+  AuditCodes.warrantyCreate: l.staffAuditWarrantyCreate,
+  AuditCodes.warrantyStatus: l.staffAuditWarrantyStatus,
+  AuditCodes.inventoryCreate: l.staffAuditInventoryCreate,
+  AuditCodes.inventoryCancel: l.staffAuditInventoryCancel,
+  AuditCodes.posPriceEdit: l.staffAuditPosPriceEdit,
+  AuditCodes.posCartClear: l.staffAuditPosCartClear,
+  AuditCodes.settingsChange: l.staffAuditSettingsChange,
+  AuditCodes.registerDelete: l.staffAuditRegisterDelete,
+  AuditCodes.registerBindDevice: l.staffAuditRegisterBindDevice,
+  AuditCodes.dataExport: l.staffAuditDataExport,
+  AuditCodes.backupCreate: l.staffAuditBackupCreate,
+  AuditCodes.backupDelete: l.staffAuditBackupDelete,
+  AuditCodes.backupRestoreScheduled: l.staffAuditBackupRestoreScheduled,
+  AuditCodes.backupRestoreCancelled: l.staffAuditBackupRestoreCancelled,
+  AuditCodes.backupRestoreApplied: l.staffAuditBackupRestoreApplied,
 };
 
 /// Action groups for the journal filter (prefix -> label).
@@ -613,20 +614,20 @@ String auditLabel(String action, [AppLocalizations? loc]) {
 }
 /// Sensitive actions highlighted in the journal.
 bool auditIsWarning(String action) => const {
-  'auth.fail',
-  'sale.void',
-  'discount.override',
-  'discount.approve',
-  'auth.approve_fail',
-  'user.role',
-  'user.deactivate',
-  'time.edit',
-  'time.delete',
-  'stock.adjust',
-  'stock.writeoff',
-  'pos.price_edit',
-  'product.bulk_price',
-  'backup.restore_applied',
+  AuditCodes.authFail,
+  AuditCodes.saleVoid,
+  LegacyAuditCodes.discountOverride,
+  LegacyAuditCodes.discountApprove,
+  AuditCodes.authApproveFail,
+  AuditCodes.userRole,
+  AuditCodes.userDeactivate,
+  AuditCodes.timeEdit,
+  AuditCodes.timeDelete,
+  AuditCodes.stockAdjust,
+  AuditCodes.stockWriteoff,
+  AuditCodes.posPriceEdit,
+  AuditCodes.productBulkPrice,
+  AuditCodes.backupRestoreApplied,
 }.contains(action);
 
 // ------------------------------------------------------------ audit details

@@ -4,6 +4,7 @@ import '../../../l10n/l10n.dart';
 import '../../../core/db/database.dart';
 import '../../../core/doc_number.dart';
 import '../../../domain/errors.dart';
+import '../../../core/registries/audit_codes.g.dart';
 
 /// X/Z report figures for a shift.
 class ShiftReport {
@@ -123,7 +124,7 @@ class ShiftService {
             openedAt: DateTime.now(),
             openingCash: Value(openingCash),
           ));
-      await db.audit('shift.open', userId: userId, entity: 'shift', entityId: id,
+      await db.audit(AuditCodes.shiftOpen, userId: userId, entity: 'shift', entityId: id,
           details: 'opening=$openingCash');
       return (db.select(db.shifts)..where((s) => s.id.equals(id))).getSingle();
     });
@@ -276,7 +277,7 @@ class ShiftService {
             note: Value(note),
             updatedAt: Value(DateTime.now()),
           ));
-      await db.audit('shift.close', userId: userId, entity: 'shift', entityId: shiftId,
+      await db.audit(AuditCodes.shiftClose, userId: userId, entity: 'shift', entityId: shiftId,
           details: 'expected=${rep.expectedCash}; counted=$countedCash');
       return report(shiftId);
     });

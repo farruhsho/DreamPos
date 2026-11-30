@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/l10n.dart';
 import '../providers.dart';
 import '../design/design.dart';
+import '../registries/audit_codes.g.dart';
 
 /// Choice chips with the native language names; switches the UI at once.
 class UiLanguagePicker extends ConsumerWidget {
@@ -92,7 +93,7 @@ class ReceiptLanguageTile extends ConsumerWidget {
                 final old = await db.getSetting('receipt_locale');
                 await db.transaction(() async {
                   await db.setSetting('receipt_locale', code);
-                  await db.audit('settings.change',
+                  await db.audit(AuditCodes.settingsChange,
                       userId: ref.read(sessionProvider)?.user.id,
                       entity: 'settings',
                       entityId: 'receipt_locale',

@@ -9,6 +9,8 @@ import '../../../l10n/l10n.dart';
 import '../../../domain/errors.dart';
 import '../../m11_marketing/domain/pricing.dart';
 import '../../m06_stock/domain/stock_service.dart';
+import '../../../core/registries/audit_codes.g.dart';
+import '../../../core/registries/error_codes.g.dart';
 
 const paymentMethods = ['cash', 'card', 'transfer', 'bonus', 'debt', 'gift_card'];
 
@@ -272,10 +274,10 @@ class SaleService {
         if (pct > limit + 0.01) {
           throw BusinessException(
               L.current.errManualDiscountLimit(pct.toStringAsFixed(1), limit.toStringAsFixed(0)),
-              code: 'discount_limit');
+              code: ErrorCodes.discountLimit);
         }
         if (r.discountApprovedBy != null) {
-          await db.audit('discount.override',
+          await db.audit(LegacyAuditCodes.discountOverride,
               userId: r.discountApprovedBy, entity: 'cashier', entityId: r.cashierId,
               details: 'manual=${pct.toStringAsFixed(1)}%');
         }
@@ -494,7 +496,7 @@ class SaleService {
       }
 
       if (priced.discountTotal > 0) {
-        await db.audit('sale.discount',
+        await db.audit(AuditCodes.saleDiscount,
             userId: r.cashierId,
             entity: 'sale',
             entityId: saleId,
@@ -673,7 +675,7 @@ class SaleService {
                 updatedAt: Value(at)));
       }
 
-      await db.audit('sale.return',
+      await db.audit(AuditCodes.saleReturn,
           userId: userId, entity: 'sale', entityId: saleId,
           details: 'return #$number total=$total method=$refundMethod; $reason');
       await db.markDirty('returns', returnId);
@@ -780,7 +782,7 @@ class SaleService {
           voidReason: Value(reason),
           refundedTotal: Value(sale.total),
           updatedAt: Value(DateTime.now())));
-      await db.audit('sale.void', userId: userId, entity: 'sale', entityId: saleId, details: reason);
+      await db.audit(AuditCodes.saleVoid, userId: userId, entity: 'sale', entityId: saleId, details: reason);
     });
   }
 }
