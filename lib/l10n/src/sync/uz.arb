@@ -162,5 +162,16 @@
   "syncNewAccountNoStores": "Yangi hisobda hali doʻkonlar yoʻq. «Yangi doʻkon yaratish» tugmasini bosing, doʻkonni sozlang, soʻng Sozlamalar › Sinxronlash boʻlimida shu hisob bilan kirib, «Bulutda doʻkon yaratish»ni tanlang.",
   "syncErrPasswordPolicy": "Parol Firebase loyihangizning parol talablariga mos kelmaydi (Authentication › Settings › Password policy): masalan, bosh harflar, raqamlar yoki belgilar kerak. Shu talablarga mos parol oʻylab toping.",
   "syncSignUpDisableHint": "Ega hisobi yaratildi. Endi Firebase konsolida mustaqil roʻyxatdan oʻtishni yoping: Authentication › Settings › User actions — «Enable create (sign-up)» belgisini olib tashlang. Aks holda Web API key kalitini bilgan har kim hisob ochishi mumkin.",
-  "syncSignInWithThisEmail": "Shu email bilan kirish"
+  "syncSignInWithThisEmail": "Shu email bilan kirish",
+  "syncErrStoreBlocked": "Doʻkon platforma administratori tomonidan bloklangan. Sinxronlash toʻxtatildi, bu kassada ish bulutsiz davom etadi. DreamPOS qoʻllab-quvvatlash xizmatiga murojaat qiling.",
+  "syncErrAccountBlocked": "Akkaunt platforma administratori tomonidan bloklangan. Sinxronlash toʻxtatildi, bu kassada ish bulutsiz davom etadi. DreamPOS qoʻllab-quvvatlash xizmatiga murojaat qiling.",
+  "syncErrPlatformCodeInvalid": "Platforma egasi kodi notoʻgʻri.",
+  "syncErrPlatformClaimed": "Platformaning egasi allaqachon bor.",
+  "syncErrNotPlatformAdmin": "Ruxsat yoʻq: bu akkaunt platforma administratori emas.",
+  "syncErrProfileNotFound": "Bu email bilan akkaunt topilmadi. Foydalanuvchi DreamPOS bulutiga shu email bilan kamida bir marta kirishi kerak.",
+  "syncErrPlatformSelf": "Bu amalni oʻz akkauntingizga qoʻllab boʻlmaydi.",
+  "syncErrPlatformAdminProtected": "Platforma administratorini bloklab boʻlmaydi.",
+  "syncErrProfileUnverified": "Bu akkaunt emailini tasdiqlamagan. Akkaunt egasi “DreamPOS platformasi”ga kirib, oʻziga tasdiqlash xatini yuborsin va undagi havolani ochsin.",
+  "syncErrProfileAmbiguous": "Bu email bir nechta bulut akkauntida yozilgan, birini tanlab boʻlmaydi. Kerakli akkaunt egasi DreamPOS’ga qayta kirsin (maʼlumotlar yangilanadi), soʻng qayta urinib koʻring.",
+  "syncErrProfileBlocked": "Akkaunt bloklangan. Avval uni “Foydalanuvchilar” boʻlimida blokdan chiqaring."
 }

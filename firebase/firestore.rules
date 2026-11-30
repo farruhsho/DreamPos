@@ -1,7 +1,8 @@
 rules_version = '2';
 
-// DreamPOS multi-register sync: Firestore security rules (D-026,
-// docs/specs/firebase-sync.md). Deploy:
+// DreamPOS multi-register sync and platform administration: Firestore
+// security rules (D-026, D-027; docs/specs/firebase-sync.md,
+// docs/specs/platform-admin.md). Deploy:
 //   firebase deploy --only firestore --project <project id>
 //
 // Principles
@@ -13,8 +14,42 @@ rules_version = '2';
 //     `stores/{store}.nextSeq` forward (the transport does this in a
 //     transaction), and `nextSeq` / `nextCode` only grow.
 //   * A store's environment ('test' / 'production') is fixed at creation.
-//   * Nothing may be deleted. Members other than the creator are added by the
-//     project owner in the Firebase console (docs/SYNC_SETUP.md).
+//   * Nothing may be deleted, anywhere: a removed member is marked
+//     `removed: true`, a super admin is deactivated (`active: false`).
+//
+// Platform (D-027)
+//   * `platform/config` is claimed ONCE by the platform owner with a
+//     one-time code; only the code's SHA-256 is here. Immutable afterwards.
+//   * The owner appoints super admins (`platformAdmins/{uid}`); super admins
+//     cannot appoint, change or deactivate admins.
+//   * Platform admins (owner + active super admins) read every store, its
+//     members and devices (not the change log contents), add / remove
+//     members, create a store for a client and block / unblock stores and
+//     accounts. They cannot be blocked: an account is appointed (or
+//     reactivated) only while it is not blocked, and nobody blocks the owner
+//     or an active super admin (unblocking is always allowed). A deactivated
+//     super admin is an ordinary account again and can be blocked.
+//   * A super admin is appointed only with a profile whose e-mail the ID
+//     token says is verified (`profiles/{uid}.emailVerified`, written from
+//     `request.auth.token.email_verified`): an address someone else signed
+//     up with first is never made a super admin.
+//   * A blocked account (`profiles/{uid}.blocked`) or a blocked store
+//     (`stores/{store}.blocked`) cannot push, pull, register devices or
+//     create stores. An account WITHOUT a profile cannot either: the app
+//     writes its profile on sign-in and before it syncs, so a client that
+//     skips it cannot dodge an account block.
+//
+// Read cost (each get()/exists() of another document is a billed read; the
+// same document within one request is read once):
+//   * pull (query on changes): member + store + profile = 3 reads per query;
+//   * push commit: member + store + device + profile = 4 reads per commit
+//     (the profile check adds the profile read; the store is read anyway;
+//     exists() and get() of one document are one read);
+//   * the app writes its own profile once per session before it syncs (one
+//     write per app start, FirebaseRestClient.ensureProfile);
+//   * platform admin checks (`platform/config`, `platformAdmins/{uid}`) are
+//     only evaluated after the member checks fail, so they cost nothing on
+//     the registers' hot path.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -30,8 +65,90 @@ service cloud.firestore {
       return /databases/$(database)/documents/stores/$(storeId)/members/$(uid);
     }
 
+    function profilePath(uid) {
+      return /databases/$(database)/documents/profiles/$(uid);
+    }
+
+    function configPath() {
+      return /databases/$(database)/documents/platform/config;
+    }
+
+    function adminPath(uid) {
+      return /databases/$(database)/documents/platformAdmins/$(uid);
+    }
+
+    // A member document that was not removed by a platform admin.
     function isMember(storeId) {
-      return signedIn() && exists(memberPath(storeId, request.auth.uid));
+      return signedIn()
+        && exists(memberPath(storeId, request.auth.uid))
+        && get(memberPath(storeId, request.auth.uid)).data.get('removed', false) != true;
+    }
+
+    function tokenEmail() {
+      return request.auth.token.get('email', '');
+    }
+
+    // Whether Firebase Auth verified the token's e-mail (the account opened
+    // the link of a verification letter).
+    function tokenEmailVerified() {
+      return request.auth.token.get('email_verified', false) == true;
+    }
+
+    // ------------------------------------------------------------ platform
+
+    // SHA-256 (hex) of the one-time platform owner code. The code itself is
+    // never in the repository.
+    function ownerCodeHash() {
+      return '0ef1107954e825aaabb1907ebf7f04d3da1b3485b7a8f99dfdee868f791b3f6f';
+    }
+
+    function isPlatformOwner() {
+      return signedIn()
+        && exists(configPath())
+        && get(configPath()).data.ownerUid == request.auth.uid;
+    }
+
+    function isSuperAdmin() {
+      return signedIn()
+        && exists(adminPath(request.auth.uid))
+        && get(adminPath(request.auth.uid)).data.active == true;
+    }
+
+    function isPlatformAdmin() {
+      return isPlatformOwner() || isSuperAdmin();
+    }
+
+    // uid is the platform owner or an ACTIVE super admin (protected from
+    // blocking). A deactivated super admin is not.
+    function isPlatformStaff(uid) {
+      return (exists(adminPath(uid)) && get(adminPath(uid)).data.get('active', false) == true)
+        || (exists(configPath()) && get(configPath()).data.ownerUid == uid);
+    }
+
+    // The caller's account has its profile (written by the app on sign-in
+    // and before it syncs) and was not blocked by a platform admin. Without
+    // a profile there would be nothing to block, so a missing profile does
+    // not count as active.
+    function accountActive() {
+      return exists(profilePath(request.auth.uid))
+        && get(profilePath(request.auth.uid)).data.get('blocked', false) != true;
+    }
+
+    // The account uid may be appointed (or reactivated) as a super admin:
+    // its profile exists, its e-mail is verified and it is not blocked.
+    function appointable(uid) {
+      return exists(profilePath(uid))
+        && get(profilePath(uid)).data.get('emailVerified', false) == true
+        && get(profilePath(uid)).data.get('blocked', false) != true;
+    }
+
+    function storeBlocked(storeId) {
+      return get(storePath(storeId)).data.get('blocked', false) == true;
+    }
+
+    // A member that may push / pull / register now.
+    function activeMember(storeId) {
+      return isMember(storeId) && !storeBlocked(storeId) && accountActive();
     }
 
     function validId(id) {
@@ -42,68 +159,254 @@ service cloud.firestore {
       return env in ['test', 'production'];
     }
 
+    function validReason(r) {
+      return r is string && r.size() >= 1 && r.size() <= 500;
+    }
+
     // Highest change version (2200-01-01 in ms), see maxSyncVersion in
     // lib/core/sync/sync_service.dart.
     function maxSyncVersion() {
       return 7258118400000;
     }
 
+    match /platform/config {
+      // Missing: anyone signed in may see that the platform is unclaimed.
+      // The claimed document (it holds the used code) only for the platform
+      // admins.
+      allow get: if signedIn()
+        && (resource == null
+            || resource.data.ownerUid == request.auth.uid
+            || isSuperAdmin());
+      allow list: if false;
+      // Claimed once, with the right code, by the account itself.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['ownerUid', 'ownerEmail', 'claimedAt', 'code'])
+        && request.resource.data.keys().hasAll(['ownerUid', 'ownerEmail', 'claimedAt', 'code'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerEmail == tokenEmail()
+        && request.resource.data.claimedAt == request.time
+        && request.resource.data.code is string
+        && request.resource.data.code.size() >= 8
+        && request.resource.data.code.size() <= 200
+        && hashing.sha256(request.resource.data.code).toHexString().lower() == ownerCodeHash();
+      allow update, delete: if false;
+    }
+
+    match /platformAdmins/{uid} {
+      allow get: if signedIn() && (uid == request.auth.uid || isPlatformAdmin());
+      allow list: if isPlatformAdmin();
+      // Only the platform owner appoints (never itself), only an account
+      // with a verified e-mail that is not blocked; the e-mail is the
+      // profile's.
+      allow create: if isPlatformOwner()
+        && validId(uid)
+        && uid != request.auth.uid
+        && appointable(uid)
+        && request.resource.data.email == get(profilePath(uid)).data.email
+        && request.resource.data.keys().hasOnly(['role', 'email', 'name', 'createdAt', 'createdBy', 'active'])
+        && request.resource.data.keys().hasAll(['role', 'email', 'name', 'createdAt', 'createdBy', 'active'])
+        && request.resource.data.role == 'super_admin'
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 320
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 200
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.active == true;
+      // Deactivate (always with a reason), reactivate (like appointing:
+      // verified, not blocked) and rename: the owner only.
+      allow update: if isPlatformOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+             ['active', 'name', 'updatedAt', 'updatedBy', 'deactivatedReason'])
+        && request.resource.data.active is bool
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 200
+        && (!('deactivatedReason' in request.resource.data)
+            || validReason(request.resource.data.deactivatedReason))
+        && (!('active' in request.resource.data.diff(resource.data).affectedKeys())
+            || (request.resource.data.active == false
+                && validReason(request.resource.data.get('deactivatedReason', '')))
+            || (request.resource.data.active == true && appointable(uid)))
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow delete: if false;
+    }
+
+    match /profiles/{uid} {
+      allow get: if signedIn() && (uid == request.auth.uid || isPlatformAdmin());
+      allow list: if isPlatformAdmin();
+      // Written by the account itself on sign-in / sign-up and before it
+      // syncs; the e-mail and whether it is verified come from the ID token;
+      // it can never set `blocked`.
+      allow create: if signedIn()
+        && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['email', 'emailVerified', 'displayName', 'createdAt', 'lastSeenAt'])
+        && request.resource.data.keys().hasAll(['email', 'createdAt', 'lastSeenAt'])
+        && request.resource.data.email == tokenEmail()
+        && request.resource.data.get('emailVerified', false) == tokenEmailVerified()
+        && (!('displayName' in request.resource.data)
+            || (request.resource.data.displayName is string && request.resource.data.displayName.size() <= 200))
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.lastSeenAt == request.time;
+      allow update: if signedIn()
+        && (
+          (uid == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'emailVerified', 'displayName', 'lastSeenAt'])
+            && request.resource.data.email == tokenEmail()
+            && request.resource.data.get('emailVerified', false) == tokenEmailVerified()
+            && (!('displayName' in request.resource.data)
+                || (request.resource.data.displayName is string && request.resource.data.displayName.size() <= 200))
+            && request.resource.data.lastSeenAt == request.time)
+          ||
+          // Block / unblock by a platform admin, always with a reason. Not
+          // itself; the owner and active super admins can only be unblocked.
+          (uid != request.auth.uid
+            && isPlatformAdmin()
+            && (!isPlatformStaff(uid) || request.resource.data.blocked == false)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['blocked', 'blockedReason', 'blockedBy', 'blockedAt'])
+            && request.resource.data.blocked is bool
+            && validReason(request.resource.data.blockedReason)
+            && request.resource.data.blockedBy == request.auth.uid
+            && request.resource.data.blockedAt == request.time)
+        );
+      allow delete: if false;
+    }
+
     match /stores/{storeId} {
       // A missing store may be "read" (404) so the client can tell
-      // «not found» from «not a member».
-      allow get: if signedIn() && (resource == null || isMember(storeId));
-      allow list: if false;
+      // «not found» from «not a member». A blocked store stays readable for
+      // its members (the register shows why sync stopped).
+      allow get: if signedIn() && (resource == null || isMember(storeId) || isPlatformAdmin());
+      allow list: if isPlatformAdmin();
 
-      // Created together with the creator's member document and their
-      // store index entry (one commit).
-      allow create: if signedIn()
-        && validId(storeId)
-        && request.resource.data.keys().hasOnly(
+      allow create: if signedIn() && (
+        // By a register: created together with the creator's member document
+        // and their store index entry (one commit).
+        (request.resource.data.keys().hasOnly(
              ['name', 'environment', 'createdBy', 'createdAt', 'nextSeq', 'nextCode', 'hasData'])
-        && request.resource.data.keys().hasAll(
+          && request.resource.data.keys().hasAll(
              ['name', 'environment', 'createdBy', 'createdAt', 'nextSeq', 'nextCode', 'hasData'])
-        && request.resource.data.name is string
-        && request.resource.data.name.size() >= 1
-        && request.resource.data.name.size() <= 200
-        && validEnv(request.resource.data.environment)
-        && request.resource.data.createdBy == request.auth.uid
-        && request.resource.data.createdAt == request.time
-        && request.resource.data.nextSeq == 0
-        && request.resource.data.nextCode == 0
-        && request.resource.data.hasData == false
-        && existsAfter(memberPath(storeId, request.auth.uid))
-        && existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)/stores/$(storeId));
+          && validId(storeId)
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1
+          && request.resource.data.name.size() <= 200
+          && validEnv(request.resource.data.environment)
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.nextSeq == 0
+          && request.resource.data.nextCode == 0
+          && request.resource.data.hasData == false
+          && accountActive()
+          && existsAfter(memberPath(storeId, request.auth.uid))
+          && existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)/stores/$(storeId)))
+        ||
+        // By a platform admin for a client: the client (createdBy) is the
+        // owner member and gets the index entry in the same commit.
+        (request.resource.data.keys().hasOnly(
+             ['name', 'environment', 'createdBy', 'createdAt', 'nextSeq', 'nextCode', 'hasData',
+              'createdByAdmin', 'plan', 'notes'])
+          && request.resource.data.keys().hasAll(
+             ['name', 'environment', 'createdBy', 'createdAt', 'nextSeq', 'nextCode', 'hasData', 'createdByAdmin'])
+          && validId(storeId)
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1
+          && request.resource.data.name.size() <= 200
+          && validEnv(request.resource.data.environment)
+          && validId(request.resource.data.createdBy)
+          && request.resource.data.createdByAdmin == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.nextSeq == 0
+          && request.resource.data.nextCode == 0
+          && request.resource.data.hasData == false
+          && (!('plan' in request.resource.data)
+              || (request.resource.data.plan is string && request.resource.data.plan.size() <= 100))
+          && (!('notes' in request.resource.data)
+              || (request.resource.data.notes is string && request.resource.data.notes.size() <= 2000))
+          && isPlatformAdmin()
+          && existsAfter(memberPath(storeId, request.resource.data.createdBy))
+          && existsAfter(/databases/$(database)/documents/users/$(request.resource.data.createdBy)/stores/$(storeId)))
+      );
 
-      // Only the counters and the has-data flag change; they only grow.
-      allow update: if isMember(storeId)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nextSeq', 'nextCode', 'hasData'])
-        && request.resource.data.nextSeq is int
-        && request.resource.data.nextSeq >= resource.data.nextSeq
-        && request.resource.data.nextCode is int
-        && request.resource.data.nextCode >= resource.data.nextCode
-        && request.resource.data.hasData is bool
-        && (request.resource.data.hasData == true || resource.data.hasData == false);
+      allow update: if signedIn() && (
+        // Registers: only the counters and the has-data flag change; they
+        // only grow. Not while the store or the account is blocked.
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nextSeq', 'nextCode', 'hasData'])
+          && request.resource.data.nextSeq is int
+          && request.resource.data.nextSeq >= resource.data.nextSeq
+          && request.resource.data.nextCode is int
+          && request.resource.data.nextCode >= resource.data.nextCode
+          && request.resource.data.hasData is bool
+          && (request.resource.data.hasData == true || resource.data.hasData == false)
+          && isMember(storeId)
+          && resource.data.get('blocked', false) != true
+          && accountActive())
+        ||
+        // Platform admins: the admin fields only. Any change of the block
+        // fields (blocking, unblocking, or only the reason / who / when)
+        // carries a valid reason, the caller and the request time.
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+             ['blocked', 'blockedReason', 'blockedBy', 'blockedAt', 'plan', 'notes'])
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(
+                 ['blocked', 'blockedReason', 'blockedBy', 'blockedAt'])
+              || (request.resource.data.blocked is bool
+                  && validReason(request.resource.data.blockedReason)
+                  && request.resource.data.blockedBy == request.auth.uid
+                  && request.resource.data.blockedAt == request.time))
+          && (!('plan' in request.resource.data)
+              || (request.resource.data.plan is string && request.resource.data.plan.size() <= 100))
+          && (!('notes' in request.resource.data)
+              || (request.resource.data.notes is string && request.resource.data.notes.size() <= 2000))
+          && isPlatformAdmin())
+      );
 
       allow delete: if false;
 
       match /members/{uid} {
-        allow read: if isMember(storeId);
-        // Only the creator's own owner entry, in the store-creating commit.
-        allow create: if signedIn()
-          && uid == request.auth.uid
-          && !exists(storePath(storeId))
-          && getAfter(storePath(storeId)).data.createdBy == request.auth.uid
-          && request.resource.data.keys().hasOnly(['role', 'addedAt'])
-          && request.resource.data.role == 'owner'
-          && request.resource.data.addedAt == request.time;
-        allow update, delete: if false;
+        allow read: if isMember(storeId) || isPlatformAdmin();
+        allow create: if signedIn() && (
+          // The creator's own owner entry, in the store-creating commit.
+          (uid == request.auth.uid
+            && !exists(storePath(storeId))
+            && getAfter(storePath(storeId)).data.createdBy == request.auth.uid
+            && request.resource.data.keys().hasOnly(['role', 'addedAt'])
+            && request.resource.data.role == 'owner'
+            && request.resource.data.addedAt == request.time)
+          ||
+          // Added by a platform admin (also in createStoreForClient).
+          (validId(uid)
+            && request.resource.data.keys().hasOnly(['role', 'addedAt', 'addedBy'])
+            && request.resource.data.role in ['owner', 'admin']
+            && request.resource.data.addedAt == request.time
+            && request.resource.data.addedBy == request.auth.uid
+            && existsAfter(storePath(storeId))
+            && isPlatformAdmin())
+        );
+        // Removed (marked, never deleted), added again or given another
+        // role by a platform admin. The role is always 'owner' / 'admin'; a
+        // removal changes only the removal fields.
+        allow update: if isPlatformAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+               ['role', 'addedAt', 'addedBy', 'removed', 'removedAt', 'removedBy', 'removedReason'])
+          && request.resource.data.removed is bool
+          && request.resource.data.role in ['owner', 'admin']
+          && ((request.resource.data.removed == true
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+                     ['removed', 'removedAt', 'removedBy', 'removedReason'])
+                && request.resource.data.removedBy == request.auth.uid
+                && request.resource.data.removedAt == request.time
+                && validReason(request.resource.data.removedReason))
+              || (request.resource.data.removed == false
+                && request.resource.data.role in ['owner', 'admin']
+                && request.resource.data.addedBy == request.auth.uid
+                && request.resource.data.addedAt == request.time));
+        allow delete: if false;
       }
 
       match /devices/{deviceId} {
-        allow read: if isMember(storeId);
+        allow read: if isMember(storeId) || isPlatformAdmin();
         // The code is reserved in codes/{code} by the same commit, which
         // also moves nextCode forward.
-        allow create: if isMember(storeId)
+        allow create: if activeMember(storeId)
           && validId(deviceId)
           && request.resource.data.keys().hasOnly(['code', 'name', 'createdAt', 'lastSeenAt'])
           && request.resource.data.code is string
@@ -114,15 +417,15 @@ service cloud.firestore {
           && request.resource.data.lastSeenAt == request.time
           && getAfter(/databases/$(database)/documents/stores/$(storeId)/codes/$(request.resource.data.code)).data.deviceId == deviceId;
         // lastSeenAt is informational (the register's clock).
-        allow update: if isMember(storeId)
+        allow update: if activeMember(storeId)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeenAt'])
           && request.resource.data.lastSeenAt is timestamp;
         allow delete: if false;
       }
 
       match /codes/{code} {
-        allow read: if isMember(storeId);
-        allow create: if isMember(storeId)
+        allow read: if isMember(storeId) || isPlatformAdmin();
+        allow create: if activeMember(storeId)
           && code.matches('^[A-Z]{1,4}$')
           && request.resource.data.keys().hasOnly(['deviceId'])
           && validId(request.resource.data.deviceId)
@@ -132,10 +435,13 @@ service cloud.firestore {
       }
 
       match /changes/{changeId} {
-        allow read: if isMember(storeId);
+        // Pull: members of a store that is not blocked, with an account that
+        // is not blocked. Platform admins see the log only as counters on
+        // the store document (nextSeq), never its contents.
+        allow read: if activeMember(storeId);
         // Append-only. seq lies in the range this commit allocated:
         // old nextSeq < seq <= new nextSeq.
-        allow create: if isMember(storeId)
+        allow create: if activeMember(storeId)
           && validId(changeId)
           && request.resource.data.keys().hasOnly(
                ['seq', 'deviceId', 'entity', 'entityId', 'op', 'version', 'payload', 'receivedAt'])
@@ -162,12 +468,13 @@ service cloud.firestore {
       }
     }
 
-    // Index for the store list of an account: written by that account only
-    // (with its membership), or by the project owner in the console.
+    // Index for the store list of an account: written by that account (with
+    // its membership), or by a platform admin who adds the account to a
+    // store. Platform admins read it («stores of this account»).
     match /users/{uid}/stores/{storeId} {
-      allow read: if signedIn() && uid == request.auth.uid;
+      allow read: if signedIn() && (uid == request.auth.uid || isPlatformAdmin());
       allow create: if signedIn()
-        && uid == request.auth.uid
+        && (uid == request.auth.uid || isPlatformAdmin())
         && existsAfter(memberPath(storeId, uid))
         && request.resource.data.keys().hasOnly(['name', 'environment'])
         && request.resource.data.name is string

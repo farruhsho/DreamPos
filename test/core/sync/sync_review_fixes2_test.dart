@@ -43,6 +43,8 @@ class _FlakyRegister implements SyncTransport {
   @override
   Future<void> signOut() => inner.signOut();
   @override
+  Future<void> touchProfile() => inner.touchProfile();
+  @override
   Future<List<StoreInfo>> listStores() => inner.listStores();
   @override
   Future<StoreInfo> createStore({required String name, required StoreEnvironment environment, String? storeId}) =>

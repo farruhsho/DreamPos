@@ -240,6 +240,44 @@ enum SyncErrorKind {
 
   /// createStore/join on a database that is already connected.
   alreadyConnected,
+
+  /// A platform admin blocked this cloud account ([SyncException.detail]
+  /// `account`) or this store (`store`) (D-027): push, pull, registering a
+  /// register and creating stores are refused. Local work continues offline.
+  blocked,
+
+  /// Claiming the platform: the one-time owner code is wrong.
+  platformCodeInvalid,
+
+  /// Claiming the platform: it already has an owner.
+  platformClaimed,
+
+  /// Platform console: this account is not a platform admin (or no longer).
+  notPlatformAdmin,
+
+  /// Platform console: no cloud account with this e-mail has signed in yet
+  /// (it has no profile to find it by).
+  profileNotFound,
+
+  /// Platform console: the action cannot target the signed-in account
+  /// itself (appointing or blocking oneself).
+  platformSelf,
+
+  /// Platform console: platform admins (the owner, super admins) cannot be
+  /// blocked.
+  platformAdminProtected,
+
+  /// Platform console: the account's e-mail is not verified, so it cannot be
+  /// made a super admin (anyone may have signed up with that address).
+  profileUnverified,
+
+  /// Platform console: more than one cloud account carries this e-mail; the
+  /// lookup refuses to pick one.
+  profileAmbiguous,
+
+  /// Platform console: the account is blocked; unblock it before appointing
+  /// (or reactivating) it as a super admin.
+  profileBlocked,
 }
 
 /// Sync failure with a localized message (resolved on access, so it follows
@@ -281,9 +319,36 @@ class SyncException implements Exception {
       SyncErrorKind.invalidProject => l.syncErrInvalidProject,
       SyncErrorKind.storeNotFound => l.syncErrStoreNotFound,
       SyncErrorKind.alreadyConnected => l.syncErrAlreadyConnected,
+      SyncErrorKind.blocked => blockedStore ? l.syncErrStoreBlocked : l.syncErrAccountBlocked,
+      SyncErrorKind.platformCodeInvalid => l.syncErrPlatformCodeInvalid,
+      SyncErrorKind.platformClaimed => l.syncErrPlatformClaimed,
+      SyncErrorKind.notPlatformAdmin => l.syncErrNotPlatformAdmin,
+      SyncErrorKind.profileNotFound => l.syncErrProfileNotFound,
+      SyncErrorKind.platformSelf => l.syncErrPlatformSelf,
+      SyncErrorKind.platformAdminProtected => l.syncErrPlatformAdminProtected,
+      SyncErrorKind.profileUnverified => l.syncErrProfileUnverified,
+      SyncErrorKind.profileAmbiguous => l.syncErrProfileAmbiguous,
+      SyncErrorKind.profileBlocked => l.syncErrProfileBlocked,
     };
     final d = detail;
     return d == null || d.isEmpty || !_showDetail ? base : '$base ($d)';
+  }
+
+  /// [SyncErrorKind.blocked] of the store (not of the account).
+  bool get blockedStore => kind == SyncErrorKind.blocked && detail == 'store';
+
+  /// Value kept in `sync_state.last_error`: the kind name, plus `.store` /
+  /// `.account` for [SyncErrorKind.blocked]. See [SyncException.fromStored].
+  String get stored => kind == SyncErrorKind.blocked ? '${kind.name}.${blockedStore ? 'store' : 'account'}' : kind.name;
+
+  /// The exception [stored] describes, or null for an unknown value.
+  static SyncException? fromStored(String? value) {
+    if (value == null) return null;
+    final dot = value.indexOf('.');
+    final name = dot < 0 ? value : value.substring(0, dot);
+    final kind = SyncErrorKind.values.where((k) => k.name == name).firstOrNull;
+    if (kind == null) return null;
+    return SyncException(kind, detail: kind == SyncErrorKind.blocked && dot >= 0 ? value.substring(dot + 1) : null);
   }
 
   bool get _showDetail => kind == SyncErrorKind.server || kind == SyncErrorKind.protocol;
@@ -321,6 +386,11 @@ abstract class SyncTransport {
 
   /// Drops the tokens (local; best effort on the server).
   Future<void> signOut();
+
+  /// Writes the signed-in account's `profiles/{uid}` (e-mail, last seen;
+  /// D-027) so platform admins can find it by e-mail. Called by the engine
+  /// after sign-in / sign-up; best effort (the caller ignores failures).
+  Future<void> touchProfile();
 
   /// Stores the signed-in user is a member of (for «Подключить к существующему»).
   Future<List<StoreInfo>> listStores();

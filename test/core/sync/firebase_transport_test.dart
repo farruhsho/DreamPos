@@ -4,11 +4,11 @@
 // the REST requests of every operation, transactions (idempotent push,
 // contention retry, chunking), and contract tests: the real SyncService on
 // in-memory databases talks through FirebaseTransport to an in-memory
-// Firestore REST emulator (below) that also enforces the semantics of
-// firebase/firestore.rules. No real server is ever contacted.
+// Firestore REST emulator (test/support/firestore_emulator.dart) that also
+// enforces the semantics of firebase/firestore.rules. No real server is ever
+// contacted.
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math' as math;
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:dreampos/core/db/database.dart';
@@ -27,46 +27,22 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 import '../../helpers.dart';
+import '../../support/firestore_emulator.dart';
 import 'sync_harness.dart' show dump, dumpDiff;
 
-const _project = 'dreampos-unit-test';
-const _apiKey = 'AIzaUnitTestKey_0123456789';
+const _project = emuProject;
+const _apiKey = emuApiKey;
 const _endpoint = SyncEndpoint(projectId: _project, apiKey: _apiKey);
 const _email = 'owner@example.test';
 const _password = 'pw-never-stored';
-const _root = 'projects/$_project/databases/(default)/documents';
+const _root = emuRoot;
 const _fsBase = 'https://firestore.googleapis.com/v1/$_root';
 
-http.Response _json(Object? body, [int status = 200]) =>
-    http.Response(jsonEncode(body), status, headers: {'content-type': 'application/json'});
-
-/// Google API error body.
-http.Response _gerr(int code, String status, {String message = '', List<String> reasons = const []}) => _json({
-      'error': {
-        'code': code,
-        'message': message,
-        'status': status,
-        'details': [
-          for (final r in reasons) {'@type': 'type.googleapis.com/google.rpc.ErrorInfo', 'reason': r},
-        ],
-      },
-    }, code);
-
-/// Identity Toolkit error body (`message` is the error code).
-http.Response _authErr(String message, [int code = 400]) => _json({
-      'error': {
-        'code': code,
-        'message': message,
-        'errors': [
-          {'message': message, 'domain': 'global', 'reason': 'invalid'},
-        ],
-      },
-    }, code);
-
-String _jwt(Map<String, Object?> claims) {
-  String part(Object o) => base64Url.encode(utf8.encode(jsonEncode(o))).replaceAll('=', '');
-  return '${part({'alg': 'RS256'})}.${part(claims)}.sig';
-}
+typedef _FirestoreEmulator = FirestoreEmulator;
+const _json = fsJson;
+const _gerr = googleErr;
+const _authErr = identityErr;
+const _jwt = fakeJwt;
 
 TypeMatcher<SyncException> _kind(SyncErrorKind k) => isA<SyncException>().having((e) => e.kind, 'kind', k);
 
@@ -309,7 +285,29 @@ void main() {
       emu = _FirestoreEmulator()..addUser(_email, _password);
       t = _transport(emu.client);
       await t.signIn(email: _email, password: _password);
+      // The engine writes the profile on sign-in (ensureProfile then sends
+      // nothing more in this session).
+      await t.touchProfile();
       emu.requests.clear();
+    });
+
+    test('ensureProfile: the first sync operation of a session writes the profile once', () async {
+      final fresh = _transport(emu.client);
+      await fresh.signIn(email: _email, password: _password);
+      emu.requests.clear();
+      final s = await fresh.createStore(name: 'M', environment: StoreEnvironment.test);
+      await fresh.registerDevice(storeId: s.id, deviceId: 'dev-a', name: 'A');
+      await fresh.pull(storeId: s.id, since: 0);
+      final commits = [for (final r in emu.requests) if (r.url.path.endsWith(':commit')) jsonDecode(r.body) as Map];
+      final profileWrites = [
+        for (final c in commits)
+          for (final w in c['writes'] as List)
+            if ((w['update']['name'] as String).endsWith('/profiles/${fresh.session!.userId}')) w,
+      ];
+      expect(profileWrites, hasLength(1), reason: 'once per session, before the first operation');
+      expect(emu.requests.first.url.path, endsWith(':commit'));
+      expect(emu.fields('profiles/${fresh.session!.userId}')['email'], _email);
+      expect(emu.fields('profiles/${fresh.session!.userId}')['emailVerified'], true);
     });
 
     test('createStore: one commit of store + member + index, all create-only', () async {
@@ -1148,6 +1146,7 @@ void main() {
       final emu = _FirestoreEmulator()..addUser(_email, _password);
       final t = _transport(emu.client);
       await t.signIn(email: _email, password: _password);
+      await t.touchProfile();
       emu.loseNextCommitAnswer = true;
       await expectLater(t.createStore(name: 'M', environment: StoreEnvironment.test, storeId: 'store-1'),
           throwsA(_kind(SyncErrorKind.network)));
@@ -1210,430 +1209,4 @@ void main() {
       expect(emu.docIds('stores'), {info.id, second.id});
     });
   });
-}
-
-// ===========================================================================
-// In-memory Firestore REST + Identity Toolkit + Secure Token emulator.
-//
-// Implements what FirebaseTransport uses: signInWithPassword, token refresh
-// (rotating refresh tokens), GET document, list collection (paged),
-// beginTransaction / batchGet / commit / rollback (optimistic: a commit
-// whose read documents changed since the read is ABORTED), runQuery
-// (single field filter + order + limit). Preconditions (exists) and update
-// masks / REQUEST_TIME transforms are applied, and every read and write is
-// checked against the semantics of firebase/firestore.rules.
-// ===========================================================================
-
-class _Doc {
-  _Doc(this.fields, this.version);
-  final Map<String, Object?> fields; // encoded Firestore values
-  final int version;
-}
-
-class _Tx {
-  final reads = <String, int>{}; // path -> version read (0 = missing)
-}
-
-class _Denied implements Exception {}
-
-class _BadRequest implements Exception {}
-
-class _FirestoreEmulator {
-  final _docs = <String, _Doc>{};
-  final _users = <String, ({String uid, String password})>{}; // email ->
-  final _refresh = <String, String>{}; // refresh token -> uid
-  final _idTokens = <String, String>{}; // ID token -> uid
-  final _tx = <String, _Tx>{};
-  final requests = <http.Request>[];
-  var _n = 0;
-  var _version = 0;
-  var refreshes = 0;
-  bool emailSignInEnabled = true;
-  bool rejectAllTokens = false;
-
-  /// Project that issues the ID tokens (`aud` claim): another one simulates
-  /// a Web API key of a different project.
-  String tokenProject = _project;
-
-  /// Page size of collection lists.
-  int pageSize = 300;
-
-  /// The next N commits answer 409 ABORTED.
-  int abortCommits = 0;
-
-  /// The next commit is applied but its answer is lost (network error).
-  bool loseNextCommitAnswer = false;
-
-  /// Operations answering 503: 'commit', 'batchGet', 'beginTransaction',
-  /// 'runQuery', 'get', 'list'.
-  final failOps = <String>{};
-  Duration? delay;
-
-  /// Called at the start of every commit (simulate a concurrent writer).
-  Future<void> Function()? beforeCommit;
-
-  late final MockClient client = MockClient((r) async {
-    requests.add(r);
-    if (delay != null) await Future<void>.delayed(delay!);
-    return handle(r);
-  });
-
-  void addUser(String email, String password) => _users[email] = (uid: 'uid${_users.length + 1}x', password: password);
-  String uidOf(String email) => _users[email]!.uid;
-
-  void expireAccessTokens() => _idTokens.clear();
-  void revokeRefreshTokens() => _refresh.clear();
-  bool refreshTokenValid(String t) => _refresh.containsKey(t);
-
-  Map<String, Object?> fields(String path) => _dec(_docs[path]!.fields);
-  Set<String> docIds(String collection) => {
-        for (final p in _docs.keys)
-          if (p.startsWith('$collection/') && !p.substring(collection.length + 1).contains('/'))
-            p.substring(collection.length + 1),
-      };
-  List<int> changeSeqs(String storeId) =>
-      [for (final id in docIds('stores/$storeId/changes')) fields('stores/$storeId/changes/$id')['seq']! as int]..sort();
-
-  void patch(String path, Map<String, Object?> values) => _docs[path] = _Doc(
-      {..._docs[path]!.fields, for (final e in values.entries) e.key: FirebaseTransport.encodeValue(e.value)}, ++_version);
-  void removeDoc(String path) => _docs.remove(path);
-
-  /// What the owner does in the console to add another account.
-  void addMember(String storeId, String uid) {
-    final store = fields('stores/$storeId');
-    _docs['stores/$storeId/members/$uid'] = _Doc({'role': FirebaseTransport.encodeValue('admin')}, ++_version);
-    _docs['users/$uid/stores/$storeId'] = _Doc({
-      'name': FirebaseTransport.encodeValue(store['name']),
-      'environment': FirebaseTransport.encodeValue(store['environment']),
-    }, ++_version);
-  }
-
-  static Map<String, Object?> _dec(Map<String, Object?> f) =>
-      {for (final e in f.entries) e.key: FirebaseTransport.decodeValue(e.value)};
-
-  String _issue(String uid, String email) {
-    final id = _jwt({
-      'iss': 'https://securetoken.google.com/$tokenProject',
-      'aud': tokenProject,
-      'user_id': uid,
-      'email': email,
-      'n': ++_n,
-    });
-    _idTokens[id] = uid;
-    return id;
-  }
-
-  String _emailOf(String uid) => _users.entries.firstWhere((e) => e.value.uid == uid).key;
-
-  Future<http.Response> handle(http.Request r) async {
-    switch (r.url.host) {
-      case 'identitytoolkit.googleapis.com':
-        if (r.url.queryParameters['key'] != _apiKey) {
-          return _gerr(400, 'INVALID_ARGUMENT',
-              message: 'API key not valid. Please pass a valid API key.', reasons: ['API_KEY_INVALID']);
-        }
-        if (!emailSignInEnabled) return _authErr('OPERATION_NOT_ALLOWED');
-        final body = jsonDecode(r.body) as Map;
-        final u = _users[body['email']];
-        if (u == null || u.password != body['password']) return _authErr('INVALID_LOGIN_CREDENTIALS');
-        final refresh = 'rt-${++_n}';
-        _refresh[refresh] = u.uid;
-        return _json({
-          'kind': 'identitytoolkit#VerifyPasswordResponse',
-          'localId': u.uid,
-          'email': body['email'],
-          'idToken': _issue(u.uid, body['email'] as String),
-          'refreshToken': refresh,
-          'expiresIn': '3600',
-          'registered': true,
-        });
-      case 'securetoken.googleapis.com':
-        if (r.url.queryParameters['key'] != _apiKey) {
-          return _gerr(400, 'INVALID_ARGUMENT',
-              message: 'API key not valid. Please pass a valid API key.', reasons: ['API_KEY_INVALID']);
-        }
-        refreshes++;
-        final form = Uri.splitQueryString(r.body);
-        final uid = _refresh.remove(form['refresh_token']); // rotating
-        if (form['grant_type'] != 'refresh_token' || uid == null) return _authErr('INVALID_REFRESH_TOKEN');
-        final next = 'rt-${++_n}';
-        _refresh[next] = uid;
-        return _json({
-          'access_token': 'ignored',
-          'expires_in': '3600',
-          'token_type': 'Bearer',
-          'refresh_token': next,
-          'id_token': _issue(uid, _emailOf(uid)),
-          'user_id': uid,
-          'project_id': '123',
-        });
-      case 'firestore.googleapis.com':
-        return _firestore(r);
-    }
-    return _json({}, 404);
-  }
-
-  Future<http.Response> _firestore(http.Request r) async {
-    const prefix = '/v1/$_root';
-    final path = r.url.path;
-    if (!path.startsWith(prefix)) return _gerr(404, 'NOT_FOUND', message: 'The database (default) does not exist');
-    final auth = (r.headers['Authorization'] ?? '').replaceFirst('Bearer ', '');
-    final uid = rejectAllTokens ? null : _idTokens[auth];
-    if (uid == null) return _gerr(401, 'UNAUTHENTICATED', message: 'Request had invalid authentication credentials.');
-    final rest = path.substring(prefix.length);
-    try {
-      if (r.method == 'GET') {
-        final rel = rest.substring(1);
-        final depth = rel.split('/').length;
-        if (depth.isEven) {
-          if (failOps.contains('get')) return _gerr(503, 'UNAVAILABLE');
-          if (!_canRead(uid, rel)) throw _Denied();
-          final d = _docs[rel];
-          if (d == null) return _gerr(404, 'NOT_FOUND', message: 'Document "$rel" not found.');
-          return _json(_wire(rel, d));
-        }
-        if (failOps.contains('list')) return _gerr(503, 'UNAVAILABLE');
-        if (!_canList(uid, rel)) throw _Denied();
-        final ids = docIds(rel).toList()..sort();
-        final start = int.tryParse(r.url.queryParameters['pageToken'] ?? '') ?? 0;
-        final size = math.min(pageSize, int.tryParse(r.url.queryParameters['pageSize'] ?? '') ?? pageSize);
-        final page = ids.skip(start).take(size).toList();
-        return _json({
-          if (page.isNotEmpty) 'documents': [for (final id in page) _wire('$rel/$id', _docs['$rel/$id']!)],
-          if (start + size < ids.length) 'nextPageToken': '${start + size}',
-        });
-      }
-      final body = jsonDecode(r.body) as Map;
-      if (rest == ':beginTransaction') {
-        if (failOps.contains('beginTransaction')) return _gerr(503, 'UNAVAILABLE');
-        final id = base64.encode(utf8.encode('tx-${++_n}'));
-        _tx[id] = _Tx();
-        return _json({'transaction': id});
-      }
-      if (rest == ':rollback') {
-        _tx.remove(body['transaction']);
-        return _json({});
-      }
-      if (rest == ':batchGet') {
-        if (failOps.contains('batchGet')) return _gerr(503, 'UNAVAILABLE');
-        final tx = _tx[body['transaction']];
-        if (tx == null) return _gerr(400, 'INVALID_ARGUMENT');
-        final out = <Object?>[];
-        for (final name in body['documents'] as List) {
-          final rel = (name as String).substring(_root.length + 1);
-          if (!_canRead(uid, rel)) throw _Denied();
-          final d = _docs[rel];
-          tx.reads[rel] = d?.version ?? 0;
-          out.add(d == null ? {'missing': name, 'readTime': 't'} : {'found': _wire(rel, d), 'readTime': 't'});
-        }
-        return _json(out);
-      }
-      if (rest == ':commit') return await _commit(uid, body);
-      if (rest.endsWith(':runQuery')) {
-        if (failOps.contains('runQuery')) return _gerr(503, 'UNAVAILABLE');
-        final parent = rest.substring(1, rest.length - ':runQuery'.length);
-        final q = body['structuredQuery'] as Map;
-        final coll = '$parent/${(q['from'] as List).single['collectionId']}';
-        if (!_canList(uid, coll)) throw _Denied();
-        final filter = (q['where'] as Map)['fieldFilter'] as Map;
-        expect(filter['op'], 'GREATER_THAN');
-        final value = filter['value'] as Map;
-        if (value['integerValue'] is! String) throw _BadRequest();
-        final since = FirebaseTransport.decodeValue(value)! as int;
-        final field = (filter['field'] as Map)['fieldPath'] as String;
-        final docs = [
-          for (final id in docIds(coll))
-            if ((fields('$coll/$id')[field] as int) > since) '$coll/$id',
-        ]..sort((a, b) => (fields(a)[field] as int).compareTo(fields(b)[field] as int));
-        final limited = docs.take(q['limit'] as int).toList();
-        if (limited.isEmpty) {
-          return _json([
-            {'readTime': 't'},
-          ]);
-        }
-        return _json([
-          for (final p in limited) {'document': _wire(p, _docs[p]!), 'readTime': 't'},
-        ]);
-      }
-      return _gerr(400, 'INVALID_ARGUMENT');
-    } on _Denied {
-      return _gerr(403, 'PERMISSION_DENIED', message: 'Missing or insufficient permissions.');
-    } on _BadRequest {
-      return _gerr(400, 'INVALID_ARGUMENT', message: 'Invalid value');
-    }
-  }
-
-  Map<String, Object?> _wire(String rel, _Doc d) =>
-      {'name': '$_root/$rel', 'fields': d.fields, 'createTime': 't', 'updateTime': 't${d.version}'};
-
-  static void _checkEncoding(Object? v) {
-    if (v is! Map) throw _BadRequest();
-    if (v.containsKey('integerValue') && v['integerValue'] is! String) throw _BadRequest();
-  }
-
-  Future<http.Response> _commit(String uid, Map body) async {
-    final hook = beforeCommit;
-    if (hook != null) await hook();
-    if (failOps.contains('commit')) return _gerr(503, 'UNAVAILABLE');
-    final txId = body['transaction'] as String?;
-    _Tx? tx;
-    if (txId != null) {
-      tx = _tx.remove(txId);
-      if (tx == null) return _gerr(400, 'INVALID_ARGUMENT', message: 'transaction');
-    }
-    if (abortCommits > 0) {
-      abortCommits--;
-      return _gerr(409, 'ABORTED', message: 'Transaction lock timeout.');
-    }
-    if (tx != null) {
-      for (final e in tx.reads.entries) {
-        if ((_docs[e.key]?.version ?? 0) != e.value) return _gerr(409, 'ABORTED', message: 'contention');
-      }
-    }
-    final after = Map<String, _Doc>.of(_docs);
-    final written = <String>[];
-    for (final w in body['writes'] as List) {
-      final u = (w as Map)['update'] as Map;
-      final rel = (u['name'] as String).substring(_root.length + 1);
-      final pre = w['currentDocument'] as Map?;
-      if (pre?['exists'] == false && after.containsKey(rel)) return _gerr(409, 'ALREADY_EXISTS');
-      if (pre?['exists'] == true && !after.containsKey(rel)) return _gerr(404, 'NOT_FOUND');
-      final f = Map<String, Object?>.from(u['fields'] as Map? ?? const {});
-      for (final v in f.values) {
-        _checkEncoding(v);
-      }
-      final mask = w['updateMask'] as Map?;
-      final Map<String, Object?> next;
-      if (mask != null) {
-        next = Map.of(after[rel]?.fields ?? const {});
-        for (final p in (mask['fieldPaths'] as List? ?? const [])) {
-          if (f.containsKey(p)) {
-            next[p as String] = f[p];
-          } else {
-            next.remove(p);
-          }
-        }
-      } else {
-        next = f;
-      }
-      for (final t in (w['updateTransforms'] as List? ?? const [])) {
-        expect((t as Map)['setToServerValue'], 'REQUEST_TIME');
-        next[t['fieldPath'] as String] = {'timestampValue': '2026-11-26T10:00:00.000000Z'};
-      }
-      after[rel] = _Doc(next, ++_version);
-      written.add(rel);
-    }
-    try {
-      for (final rel in written) {
-        _checkWrite(uid, rel, after);
-      }
-    } on _Denied {
-      return _gerr(403, 'PERMISSION_DENIED', message: 'Missing or insufficient permissions.');
-    }
-    _docs
-      ..clear()
-      ..addAll(after);
-    if (loseNextCommitAnswer) {
-      loseNextCommitAnswer = false;
-      throw http.ClientException('connection reset after commit');
-    }
-    return _json({
-      'writeResults': [for (final _ in written) {'updateTime': 't'}],
-      'commitTime': 't',
-    });
-  }
-
-  // ------------------------------------------------- firestore.rules (Dart)
-
-  bool _member(String storeId, String uid, [Map<String, _Doc>? state]) =>
-      (state ?? _docs).containsKey('stores/$storeId/members/$uid');
-
-  bool _canRead(String uid, String rel) {
-    final s = rel.split('/');
-    if (s[0] == 'stores' && s.length == 2) return !_docs.containsKey(rel) || _member(s[1], uid);
-    if (s[0] == 'stores' && s.length == 4) return _member(s[1], uid);
-    if (s[0] == 'users' && s.length == 4 && s[2] == 'stores') return s[1] == uid;
-    return false;
-  }
-
-  bool _canList(String uid, String coll) {
-    final s = coll.split('/');
-    if (s[0] == 'stores' && s.length == 3) return _member(s[1], uid);
-    if (s[0] == 'users' && s.length == 3 && s[2] == 'stores') return s[1] == uid;
-    return false;
-  }
-
-  static bool _isTime(Object? v) => v is String && DateTime.tryParse(v) != null;
-
-  void _checkWrite(String uid, String rel, Map<String, _Doc> after) {
-    void need(bool ok) {
-      if (!ok) throw _Denied();
-    }
-
-    Map<String, Object?>? before(String p) => _docs[p] == null ? null : _dec(_docs[p]!.fields);
-    Map<String, Object?>? post(String p) => after[p] == null ? null : _dec(after[p]!.fields);
-    final s = rel.split('/');
-    final old = before(rel);
-    final now = post(rel)!;
-    Set<String> changed() => {
-          for (final k in {...old!.keys, ...now.keys})
-            if (jsonEncode(old[k]) != jsonEncode(now[k])) k,
-        };
-    if (s[0] == 'users') {
-      need(s.length == 4 && s[2] == 'stores' && old == null && s[1] == uid);
-      need(after.containsKey('stores/${s[3]}/members/$uid'));
-      need(now['environment'] == post('stores/${s[3]}')?['environment']);
-      return;
-    }
-    need(s[0] == 'stores');
-    final storeId = s[1];
-    final store = 'stores/$storeId';
-    if (s.length == 2) {
-      if (old == null) {
-        need(now.keys.toSet().containsAll(
-                ['name', 'environment', 'createdBy', 'createdAt', 'nextSeq', 'nextCode', 'hasData']) &&
-            now.length == 7);
-        need(now['createdBy'] == uid && now['nextSeq'] == 0 && now['nextCode'] == 0 && now['hasData'] == false);
-        need(['test', 'production'].contains(now['environment']) && _isTime(now['createdAt']));
-        need(after.containsKey('$store/members/$uid') && after.containsKey('users/$uid/stores/$storeId'));
-      } else {
-        need(_member(storeId, uid));
-        need({'nextSeq', 'nextCode', 'hasData'}.containsAll(changed()));
-        need((now['nextSeq'] as int) >= (old['nextSeq'] as int));
-        need((now['nextCode'] as int) >= (old['nextCode'] as int));
-        need(now['hasData'] == true || old['hasData'] == false);
-      }
-      return;
-    }
-    final kind = s[2];
-    final id = s[3];
-    switch (kind) {
-      case 'members':
-        need(old == null && id == uid && before(store) == null && post(store)?['createdBy'] == uid);
-        need(now['role'] == 'owner' && _isTime(now['addedAt']));
-      case 'devices':
-        need(_member(storeId, uid));
-        if (old == null) {
-          need(RegExp(r'^[A-Z]{1,4}$').hasMatch(now['code'] as String) && _isTime(now['lastSeenAt']));
-          need(post('$store/codes/${now['code']}')?['deviceId'] == id);
-        } else {
-          need(changed().every((k) => k == 'lastSeenAt') && _isTime(now['lastSeenAt']));
-        }
-      case 'codes':
-        need(old == null && _member(storeId, uid));
-        need(post('$store/devices/${now['deviceId']}')?['code'] == id);
-        need(post(store)!['nextCode'] == (before(store)!['nextCode'] as int) + 1);
-      case 'changes':
-        need(old == null && _member(storeId, uid));
-        final seq = now['seq'];
-        need(seq is int && seq > (before(store)!['nextSeq'] as int) && seq <= (post(store)!['nextSeq'] as int));
-        need(_docs.containsKey('$store/devices/${now['deviceId']}'));
-        final version = now['version'];
-        need(version is int && version >= 0 && version <= maxSyncVersion);
-        need((now['op'] == 'upsert' && now['payload'] is String) || (now['op'] == 'delete' && now['payload'] == null));
-        need(_isTime(now['receivedAt']));
-      default:
-        need(false);
-    }
-  }
 }

@@ -20,6 +20,7 @@ import '../../../core/sync/transport.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
+import '../../platform/platform_screen.dart' show openPlatform;
 import '../settings_widgets.dart';
 import '../sync_widgets.dart';
 
@@ -116,6 +117,17 @@ class _SyncSectionState extends ConsumerState<SyncSection> {
         ),
         const _IntegrityCard(),
         const _ConflictsCard(),
+        // D-027: the platform console (owner / super admins of DreamPOS).
+        Card(
+          child: ListTile(
+            key: const ValueKey('sync-platform-link'),
+            leading: const Icon(Icons.admin_panel_settings_outlined),
+            title: Text(l.platformEntryLink),
+            subtitle: Text(l.platformEntryHint),
+            trailing: const Icon(Icons.open_in_new),
+            onTap: () => openPlatform(context),
+          ),
+        ),
       ],
     );
   }
@@ -203,7 +215,11 @@ class _StatusCard extends StatelessWidget {
               const SizedBox(height: Gap.m),
               InfoBanner(
                 key: const ValueKey('sync-last-error'),
-                icon: s.phase == SyncPhase.offline ? Icons.cloud_off_outlined : Icons.error_outline,
+                icon: err.kind == SyncErrorKind.blocked
+                    ? Icons.block
+                    : s.phase == SyncPhase.offline
+                        ? Icons.cloud_off_outlined
+                        : Icons.error_outline,
                 color: s.phase == SyncPhase.offline ? AppColors.warning : AppColors.danger,
                 text: s.nextRetryAt == null
                     ? err.messageIn(l)

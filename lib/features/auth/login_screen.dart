@@ -9,6 +9,7 @@ import '../../core/theme.dart';
 import '../../core/widgets/widgets.dart';
 import '../../domain/errors.dart';
 import '../../l10n/l10n.dart';
+import '../platform/platform_screen.dart' show openPlatform;
 import '../settings/sync_widgets.dart';
 
 /// PIN login / lock screen. PINs are unique per user, so PIN alone
@@ -147,6 +148,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ],
                         const SizedBox(height: Gap.m),
                         const UiLanguageChip(),
+                        const SizedBox(height: Gap.xs),
+                        // D-027: the platform console (owner / super admins).
+                        TextButton.icon(
+                          key: const ValueKey('login-platform'),
+                          onPressed: _busy ? null : () => openPlatform(context),
+                          icon: const Icon(Icons.admin_panel_settings_outlined, size: 18),
+                          label: Text(context.l10n.platformEntryLink),
+                          style: TextButton.styleFrom(
+                            foregroundColor: t.colorScheme.onSurfaceVariant,
+                            textStyle: t.textTheme.bodySmall,
+                          ),
+                        ),
                       ],
                     ),
                   ),

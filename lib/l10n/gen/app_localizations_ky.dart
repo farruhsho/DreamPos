@@ -4126,6 +4126,591 @@ class AppLocalizationsKy extends AppLocalizations {
   String get notifMarkRead => 'Окулган деп белгилөө';
 
   @override
+  String get platformTitle => 'DreamPOS платформасы';
+
+  @override
+  String get platformEntryLink => 'DreamPOS платформасы';
+
+  @override
+  String get platformEntryHint =>
+      'Платформа ээсинин жана супер-администраторлордун консолу: бардык дүкөндөр жана булут аккаунттары.';
+
+  @override
+  String get platformLeave => 'Консолдон чыгуу';
+
+  @override
+  String get platformSignOut => 'Чыгуу';
+
+  @override
+  String get platformSignInOther => 'Башка аккаунт менен кирүү';
+
+  @override
+  String get platformRefresh => 'Жаңылоо';
+
+  @override
+  String get platformSignInTitle => 'Платформа консолуна кирүү';
+
+  @override
+  String get platformSignInIntro =>
+      'DreamPOS платформасынын ээси жана супер-администраторлору үчүн. Булут аккаунту (Firebase) менен кириңиз — кассаларды синхрондоо үчүн колдонулган ошол эле долбоор. Бул кассадагы дүкөндүн иши токтобойт.';
+
+  @override
+  String get platformSignUpMode => 'Аккаунт түзүү';
+
+  @override
+  String get platformSignUpIntro =>
+      'Жаңы булут аккаунту түзүлөт. Андан кийин платформанын ээси бир жолку кодду киргизет, супер-администраторду ээси дайындайт.';
+
+  @override
+  String get platformAccessError => 'Уруксатты текшерүү мүмкүн болбоду';
+
+  @override
+  String get platformNoAccessTitle => 'Уруксат жок';
+
+  @override
+  String platformNoAccessMessage(String email) {
+    return '$email аккаунту платформанын администратору эмес. Платформанын ээсинен сизди супер-администратор кылып дайындоону сураныңыз, андан соң «Кайра текшерүү» баскычын басыңыз.';
+  }
+
+  @override
+  String platformNoAccessDeactivated(String email) {
+    return '$email үчүн супер-администратордун уруксатын платформанын ээси токтоткон.';
+  }
+
+  @override
+  String get platformCheckAgain => 'Кайра текшерүү';
+
+  @override
+  String get platformClaimTitle => 'Платформанын ээсин каттоо';
+
+  @override
+  String platformClaimIntro(String email) {
+    return 'Платформанын азырынча ээси жок. Иштеп чыгуучудан алган бир жолку ээсинин кодун киргизиңиз: $email аккаунту DreamPOS платформасынын ээси болот.';
+  }
+
+  @override
+  String get platformClaimOnce =>
+      'Бул бир жолу жасалат жана жокко чыгарылбайт. Ээси супер-администраторлорду дайындайт жана бардык дүкөндөрдү башкарат.';
+
+  @override
+  String get platformCode => 'Бир жолку ээсинин коду';
+
+  @override
+  String get platformCodeHelp =>
+      'Кодду толугу менен коюуга болот: боштуктар жана сап которуулар алынат, 5 белгиден турган топтор өзү коюлат.';
+
+  @override
+  String get platformCodePaste => 'Коюу';
+
+  @override
+  String get platformCodeTooShort => 'Код өтө кыска.';
+
+  @override
+  String get platformClaimSubmit => 'Ээси болуу';
+
+  @override
+  String get platformClaimConfirmTitle => 'Платформанын ээси болосузбу?';
+
+  @override
+  String platformClaimConfirmMessage(String email) {
+    return '$email аккаунту DreamPOS платформасынын жалгыз ээси болот. Муну жокко чыгарууга болбойт, код мындан ары иштебейт.';
+  }
+
+  @override
+  String get platformClaimDone => 'Сиз DreamPOS платформасынын ээсисиз.';
+
+  @override
+  String get platformTabOverview => 'Жалпы';
+
+  @override
+  String get platformTabStores => 'Дүкөндөр';
+
+  @override
+  String get platformTabUsers => 'Колдонуучулар';
+
+  @override
+  String get platformTabAdmins => 'Администраторлор';
+
+  @override
+  String platformSignedInAsOwner(String email) {
+    return 'Сиз платформанын ээси катары кирдиңиз: $email.';
+  }
+
+  @override
+  String platformSignedInAsAdmin(String email) {
+    return 'Сиз супер-администратор катары кирдиңиз: $email.';
+  }
+
+  @override
+  String get platformStatStores => 'Дүкөндөр';
+
+  @override
+  String get platformStatBlockedStores => 'Бөгөттөлгөн дүкөндөр';
+
+  @override
+  String get platformStatProfiles => 'Булут аккаунттары';
+
+  @override
+  String get platformStatBlockedProfiles => 'Бөгөттөлгөн аккаунттар';
+
+  @override
+  String get platformStatAdmins => 'Активдүү супер-администраторлор';
+
+  @override
+  String get platformOverviewHint =>
+      'Аккаунт кассадан же консолго биринчи киргенден кийин «Колдонуучуларда» пайда болот.';
+
+  @override
+  String get platformStoresSearch => 'Аталышы же ID боюнча издөө';
+
+  @override
+  String get platformOnlyBlocked => 'Бөгөттөлгөндөр гана';
+
+  @override
+  String get platformCreateStore => 'Кардар үчүн дүкөн түзүү';
+
+  @override
+  String get platformStoresEmpty => 'Азырынча дүкөндөр жок';
+
+  @override
+  String get platformStoresEmptyHint =>
+      'Дүкөн касса аны булутта түзгөндө же сиз аны кардар үчүн түзгөндө пайда болот.';
+
+  @override
+  String platformSearchLoadedOnly(String count) {
+    return 'Жүктөлгөн дүкөндөр ($count) боюнча изделүүдө. Андан ары издөө үчүн дагы жүктөңүз.';
+  }
+
+  @override
+  String get platformLoadMore => 'Дагы жүктөө';
+
+  @override
+  String get platformStoreNoName => 'Аталышы жок';
+
+  @override
+  String platformStoreFacts(String devices, String changes, String date) {
+    return 'Кассалар: $devices · Өзгөрүүлөр: $changes · Түзүлгөн: $date';
+  }
+
+  @override
+  String get platformStore => 'Дүкөн';
+
+  @override
+  String get platformStoreId => 'Дүкөндүн ID';
+
+  @override
+  String get platformStoreOwner => 'Ээси';
+
+  @override
+  String get platformCreatedAt => 'Түзүлгөн';
+
+  @override
+  String get platformLastActivity => 'Акыркы активдүүлүк';
+
+  @override
+  String get platformDevicesCount => 'Катталган кассалар';
+
+  @override
+  String get platformChangesCount => 'Журналдагы өзгөрүүлөр';
+
+  @override
+  String get platformPlan => 'Тариф';
+
+  @override
+  String get platformNotes => 'Эскертмелер';
+
+  @override
+  String get platformEditPlan => 'Тарифти өзгөртүү';
+
+  @override
+  String get platformEditNotes => 'Эскертмелерди өзгөртүү';
+
+  @override
+  String get platformPlanTitle => 'Дүкөндүн тарифи';
+
+  @override
+  String get platformNotesTitle => 'Дүкөн жөнүндө эскертмелер';
+
+  @override
+  String get platformSaved => 'Сакталды';
+
+  @override
+  String get platformBlock => 'Бөгөттөө';
+
+  @override
+  String get platformUnblock => 'Бөгөттөн чыгаруу';
+
+  @override
+  String get platformBlocked => 'Бөгөттөлгөн';
+
+  @override
+  String get platformStoreIsBlocked =>
+      'Дүкөн бөгөттөлгөн: анын кассалары синхрондолбойт жана туташа албайт.';
+
+  @override
+  String platformLastUnblock(String date) {
+    return 'Бөгөттөн чыгарылган: $date';
+  }
+
+  @override
+  String platformReasonValue(String reason) {
+    return 'Себеби: $reason';
+  }
+
+  @override
+  String platformBlockedAt(String date) {
+    return 'Качан: $date';
+  }
+
+  @override
+  String get platformBlockStoreTitle => 'Дүкөндү бөгөттөйсүзбү?';
+
+  @override
+  String platformBlockStoreMessage(String name) {
+    return '«$name» дүкөнүнүн кассалары синхрондолбой калат жана булутка туташа албайт. Кассалардагы иш булутсуз уланат. Маалыматтар өчүрүлбөйт.';
+  }
+
+  @override
+  String get platformUnblockStoreTitle => 'Дүкөндү бөгөттөн чыгарасызбы?';
+
+  @override
+  String platformUnblockStoreMessage(String name) {
+    return '«$name» дүкөнүнүн кассалары кайра синхрондоло алат.';
+  }
+
+  @override
+  String platformStoreBlockedToast(String name) {
+    return '«$name» дүкөнү бөгөттөлдү';
+  }
+
+  @override
+  String platformStoreUnblockedToast(String name) {
+    return '«$name» дүкөнү бөгөттөн чыгарылды';
+  }
+
+  @override
+  String get platformReason => 'Себеби *';
+
+  @override
+  String get platformReasonHelp =>
+      'Булутта сакталат жана платформанын администраторлоруна көрүнөт.';
+
+  @override
+  String get platformMembers => 'Катышуучулар';
+
+  @override
+  String get platformMembersHint => 'Дүкөнгө уруксаты бар булут аккаунттары';
+
+  @override
+  String get platformMembersEmpty => 'Катышуучулар жок.';
+
+  @override
+  String get platformMemberOwner => 'Ээси';
+
+  @override
+  String get platformMemberAdmin => 'Администратор';
+
+  @override
+  String get platformMemberRole => 'Булуттагы ролу';
+
+  @override
+  String platformMemberAddedAt(String date) {
+    return 'Кошулган: $date';
+  }
+
+  @override
+  String platformMemberRemovedInfo(String date, String reason) {
+    return 'Алынып салынган: $date · Себеби: $reason';
+  }
+
+  @override
+  String get platformMemberRemovedBadge => 'Алынып салынган';
+
+  @override
+  String get platformAccountBlockedBadge => 'Аккаунт бөгөттөлгөн';
+
+  @override
+  String get platformAddMember => 'Катышуучу кошуу';
+
+  @override
+  String get platformAddMemberTitle => 'Катышуучу кошуу';
+
+  @override
+  String get platformAddMemberHint =>
+      'Бул e-mail менен аккаунт DreamPOS’ко жок дегенде бир жолу кирген болушу керек (кассадан же консолго).';
+
+  @override
+  String platformMemberAdded(String email) {
+    return '$email дүкөнгө кошулду';
+  }
+
+  @override
+  String get platformRemoveMember => 'Алып салуу';
+
+  @override
+  String get platformRemoveMemberTitle => 'Катышуучуну алып саласызбы?';
+
+  @override
+  String platformRemoveMemberMessage(String email, String store) {
+    return '$email «$store» дүкөнүнө уруксатын жоготот. Катышуучунун жазуусу «Алынган» белгиси менен сакталат, аны кайтарууга болот.';
+  }
+
+  @override
+  String platformMemberRemoved(String email) {
+    return '$email дүкөндөн алынып салынды';
+  }
+
+  @override
+  String get platformRestoreMember => 'Кайтаруу';
+
+  @override
+  String get platformRestoreMemberTitle => 'Катышуучуну кайтарасызбы?';
+
+  @override
+  String platformRestoreMemberMessage(String email) {
+    return '$email кайра дүкөнгө уруксат алат.';
+  }
+
+  @override
+  String get platformDevices => 'Кассалар';
+
+  @override
+  String get platformDevicesEmpty => 'Азырынча кассалар жок.';
+
+  @override
+  String get platformDeviceNoName => 'Касса';
+
+  @override
+  String platformDeviceLastSeen(String date) {
+    return 'Акыркы синхрондоо: $date';
+  }
+
+  @override
+  String platformDeviceRegistered(String date) {
+    return 'Катталган: $date';
+  }
+
+  @override
+  String get platformCreateStoreTitle => 'Кардар үчүн дүкөн';
+
+  @override
+  String get platformCreateStoreHint =>
+      'Кардар дүкөндүн ээси болот жана кассаны туташтырганда («Бар дүкөнгө туташуу») аны тизмеден көрөт. Кардардын аккаунту DreamPOS’ко жок дегенде бир жолу кирген болушу керек.';
+
+  @override
+  String get platformClientEmail => 'Кардардын e-mail *';
+
+  @override
+  String get platformStoreName => 'Дүкөндүн аталышы *';
+
+  @override
+  String get platformEnvironment => 'Дүкөндүн түрү';
+
+  @override
+  String platformStoreCreated(String name) {
+    return '«$name» дүкөнү түзүлдү';
+  }
+
+  @override
+  String get platformUsersSearch => 'E-mail башы боюнча издөө';
+
+  @override
+  String get platformUsersEmpty => 'Азырынча аккаунттар жок';
+
+  @override
+  String get platformUsersEmptyHint =>
+      'Аккаунт кассадан же консолго биринчи киргенден кийин бул жерде пайда болот.';
+
+  @override
+  String platformLastSeen(String date) {
+    return 'Акыркы кирүү: $date';
+  }
+
+  @override
+  String get platformAccount => 'Булут аккаунту';
+
+  @override
+  String get platformEmail => 'E-mail';
+
+  @override
+  String get platformDisplayName => 'Аты';
+
+  @override
+  String get platformRegisteredAt => 'Катталган';
+
+  @override
+  String get platformLastSeenLabel => 'Акыркы кирүү';
+
+  @override
+  String get platformUserIsBlocked =>
+      'Аккаунт бөгөттөлгөн: анын кассалары синхрондолбойт, ал дүкөн түзө албайт.';
+
+  @override
+  String get platformSelfHint =>
+      'Бул сиздин аккаунтуңуз: аны бөгөттөөгө болбойт.';
+
+  @override
+  String get platformBlockUserTitle => 'Аккаунтту бөгөттөйсүзбү?';
+
+  @override
+  String platformBlockUserMessage(String email) {
+    return '$email менен кирген кассалар синхрондолбой калат, аккаунт дүкөн түзө албайт. Кассалардагы иш булутсуз уланат. Маалыматтар өчүрүлбөйт.';
+  }
+
+  @override
+  String get platformUnblockUserTitle => 'Аккаунтту бөгөттөн чыгарасызбы?';
+
+  @override
+  String platformUnblockUserMessage(String email) {
+    return '$email менен кирген кассалар кайра синхрондоло алат.';
+  }
+
+  @override
+  String platformUserBlockedToast(String email) {
+    return '$email аккаунту бөгөттөлдү';
+  }
+
+  @override
+  String platformUserUnblockedToast(String email) {
+    return '$email аккаунту бөгөттөн чыгарылды';
+  }
+
+  @override
+  String get platformUserStores => 'Аккаунттун дүкөндөрү';
+
+  @override
+  String get platformUserStoresEmpty =>
+      'Аккаунт эч бир дүкөндүн катышуучусу эмес.';
+
+  @override
+  String get platformAdminsIntro =>
+      'Супер-администраторлор бардык дүкөндөрдү жана аккаунттарды көрөт жана башкарат, бирок башка администраторлорду эмес. Аларды платформанын ээси гана дайындайт жана токтотот.';
+
+  @override
+  String get platformAppoint => 'Супер-администратор дайындоо';
+
+  @override
+  String get platformAppointTitle => 'Жаңы супер-администратор';
+
+  @override
+  String get platformAppointHint =>
+      'Бул e-mail менен аккаунт DreamPOS’ко жок дегенде бир жолу кирип, e-mail’ин ырастаган болушу керек (мисалы, ушул консолдо). Токтотулган администратор кайра күйгүзүлөт.';
+
+  @override
+  String get platformAdminName => 'Аты (милдеттүү эмес)';
+
+  @override
+  String get platformAppointSubmit => 'Дайындоо';
+
+  @override
+  String platformAdminAppointed(String email) {
+    return '$email — супер-администратор';
+  }
+
+  @override
+  String get platformRoleOwnerYou => 'Платформанын ээси (сиз)';
+
+  @override
+  String get platformAdminsEmpty => 'Азырынча супер-администраторлор жок';
+
+  @override
+  String get platformAdminsEmptyHint =>
+      'Дүкөндөрдү башкарууга жардам бере турган кызматкерди дайындаңыз.';
+
+  @override
+  String get platformAdminActive => 'Активдүү';
+
+  @override
+  String get platformAdminInactive => 'Токтотулган';
+
+  @override
+  String platformAppointedAt(String date) {
+    return 'Дайындалган: $date';
+  }
+
+  @override
+  String get platformAdminDeactivate => 'Токтотуу';
+
+  @override
+  String get platformAdminReactivate => 'Күйгүзүү';
+
+  @override
+  String get platformAdminDeactivateTitle =>
+      'Супер-администраторду токтотосузбу?';
+
+  @override
+  String platformAdminDeactivateMessage(String email) {
+    return '$email дароо платформанын консолуна уруксатын жоготот. Жазуу сакталат, уруксатты кайра күйгүзүүгө болот.';
+  }
+
+  @override
+  String get platformAdminReactivateTitle =>
+      'Супер-администраторду күйгүзөсүзбү?';
+
+  @override
+  String platformAdminReactivateMessage(String email) {
+    return '$email кайра платформанын консолуна уруксат алат.';
+  }
+
+  @override
+  String platformAdminDeactivated(String email) {
+    return '$email токтотулду';
+  }
+
+  @override
+  String platformAdminReactivated(String email) {
+    return '$email кайра активдүү';
+  }
+
+  @override
+  String get platformTitleShort => 'Платформа';
+
+  @override
+  String platformAdminDeactivatedAt(String date) {
+    return 'Токтотулган: $date';
+  }
+
+  @override
+  String platformVerifyHint(String email) {
+    return '$email e-mail’и ырасталган эмес. Супер-администратор кылып e-mail’и ырасталган аккаунт гана дайындалат. Өзүңүзгө кат жөнөтүп, андагы шилтемени ачып, «Кайра текшерүү» баскычын басыңыз.';
+  }
+
+  @override
+  String get platformVerifySend => 'Ырастоо катын жөнөтүү';
+
+  @override
+  String platformVerifySent(String email) {
+    return 'Кат $email дарегине жөнөтүлдү';
+  }
+
+  @override
+  String get platformEmailUnverified => 'E-mail ырасталган эмес';
+
+  @override
+  String get platformEmailVerified => 'Ырасталган';
+
+  @override
+  String get platformEmailStatus => 'E-mail ырастоо';
+
+  @override
+  String platformUnverifiedMessage(String email, String uid) {
+    return '$email аккаунту (UID: $uid) e-mail’ин ырастаган эмес: бул даректи каалаган адам каттап алышы мүмкүн. Бул кардарыңыздын аккаунту экенине ишенсеңиз гана улантыңыз.';
+  }
+
+  @override
+  String get platformUnverifiedOk => 'Баары бир улантуу';
+
+  @override
+  String platformMemberRoleChanged(String email) {
+    return '$email дүкөндөгү ролу өзгөртүлдү';
+  }
+
+  @override
+  String platformMemberAlready(String email) {
+    return '$email буга чейин эле ушул ролу менен дүкөндүн катышуучусу';
+  }
+
+  @override
   String posNotFound(String code) {
     return 'Табылган жок: $code';
   }
@@ -11109,6 +11694,48 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get syncSignInWithThisEmail => 'Ушул email менен кирүү';
+
+  @override
+  String get syncErrStoreBlocked =>
+      'Дүкөн платформанын администратору тарабынан бөгөттөлдү. Синхрондоо токтотулду, бул кассада иш булутсуз уланат. DreamPOS колдоо кызматына кайрылыңыз.';
+
+  @override
+  String get syncErrAccountBlocked =>
+      'Аккаунт платформанын администратору тарабынан бөгөттөлдү. Синхрондоо токтотулду, бул кассада иш булутсуз уланат. DreamPOS колдоо кызматына кайрылыңыз.';
+
+  @override
+  String get syncErrPlatformCodeInvalid => 'Платформа ээсинин коду туура эмес.';
+
+  @override
+  String get syncErrPlatformClaimed => 'Платформанын ээси мурунтан эле бар.';
+
+  @override
+  String get syncErrNotPlatformAdmin =>
+      'Кирүүгө уруксат жок: бул аккаунт платформанын администратору эмес.';
+
+  @override
+  String get syncErrProfileNotFound =>
+      'Бул email менен аккаунт табылган жок. Колдонуучу DreamPOS булутуна ушул email менен жок дегенде бир жолу кириши керек.';
+
+  @override
+  String get syncErrPlatformSelf =>
+      'Бул аракетти өз аккаунтуңузга колдонууга болбойт.';
+
+  @override
+  String get syncErrPlatformAdminProtected =>
+      'Платформанын администраторун бөгөттөөгө болбойт.';
+
+  @override
+  String get syncErrProfileUnverified =>
+      'Бул аккаунт email’ин ырастаган эмес. Аккаунттун ээси «DreamPOS платформасына» кирип, өзүнө ырастоо катын жөнөтүп, андагы шилтемени ачсын.';
+
+  @override
+  String get syncErrProfileAmbiguous =>
+      'Бул email бир нече булут аккаунтунда жазылган, бирин тандоого болбойт. Керектүү аккаунттун ээси DreamPOS’ко кайра кирсин (маалыматтар жаңыланат), андан кийин кайталаңыз.';
+
+  @override
+  String get syncErrProfileBlocked =>
+      'Аккаунт бөгөттөлгөн. Адегенде аны «Колдонуучулар» бөлүмүндө бөгөттөн чыгарыңыз.';
 
   @override
   String get warrantyTitle => 'Кепилдик';

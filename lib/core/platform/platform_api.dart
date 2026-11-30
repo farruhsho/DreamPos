@@ -1,0 +1,597 @@
+// Platform console API (D-027, docs/specs/platform-admin.md): the platform
+// owner and super admins manage all stores and cloud accounts.
+//
+// Same REST plumbing as the sync transport ([FirebaseRestClient]: sign-in /
+// sign-up, token refresh, Value coding, transactions); access is decided by
+// firebase/firestore.rules (platform/config, platformAdmins, profiles and
+// the platform-admin branches of stores / members / users). The console
+// session lives in memory only: nothing is stored on the device, never the
+// password.
+//
+// Every method throws [SyncException]. A refusal by the rules is
+// [SyncErrorKind.notPlatformAdmin] (the account is not, or no longer, a
+// platform admin); claiming adds [SyncErrorKind.platformCodeInvalid] /
+// [SyncErrorKind.platformClaimed].
+//
+// Nothing is ever deleted: a member is removed by marking it (`removed`), a
+// super admin is deactivated. Blocking is a Firestore flag enforced by the
+// rules (a Firebase Auth account cannot be disabled from a client).
+import 'package:uuid/uuid.dart';
+
+import '../sync/firebase_rest.dart';
+import '../sync/transport.dart';
+import 'platform_models.dart';
+
+export 'platform_models.dart';
+
+const _uuid = Uuid();
+
+typedef PlatformApiFactory = PlatformApi Function(SyncEndpoint endpoint);
+
+class PlatformApi extends FirebaseRestClient {
+  /// [client], [timeout], [clock] and [retryDelay] are for tests.
+  PlatformApi(
+    super.endpoint, {
+    super.client,
+    super.timeout,
+    super.clock,
+    super.retryDelay,
+  });
+
+  /// Default page size of [listStores] / [listProfiles].
+  static const defaultPageSize = 50;
+
+  /// Highest page size.
+  static const maxPageSize = 300;
+
+  /// Longest reason / plan / notes the rules accept.
+  static const maxReasonLength = 500;
+  static const maxPlanLength = 100;
+  static const maxNotesLength = 2000;
+
+  static String _id(String id) => FirebaseRestClient.checkId(id);
+  static String _idOf(String name) => FirebaseRestClient.idOf(name);
+  static Map<String, Object?> _fields(Object? doc) => FirebaseRestClient.fieldsOf(doc);
+  static Map<String, Object?> _value(Object? v) => FirebaseRestClient.encodeValue(v);
+
+  /// Runs a console operation: Firestore failures are mapped, and a refusal
+  /// by the rules means «not a platform admin».
+  static Future<T> _op<T>(String what, Future<T> Function() body) async {
+    try {
+      return await FirebaseRestClient.guard(what, body);
+    } on SyncException catch (e) {
+      if (e.kind == SyncErrorKind.forbidden) throw SyncException(SyncErrorKind.notPlatformAdmin, detail: e.detail);
+      rethrow;
+    }
+  }
+
+  static String _reason(String reason) {
+    final r = reason.trim();
+    if (r.isEmpty || r.length > maxReasonLength) throw ArgumentError.value(reason, 'reason', '1..$maxReasonLength');
+    return r;
+  }
+
+  static int _pageSize(int n) => n.clamp(1, maxPageSize);
+
+  // ------------------------------------------------------------- access
+
+  /// Whether the platform is claimed and the signed-in account's role.
+  /// 1–2 reads.
+  Future<PlatformAccess> myPlatformRole() => FirebaseRestClient.guard('platform_role', () async {
+        final uid = requireSession();
+        var claimed = true;
+        try {
+          final config = await getFields('platform/config');
+          if (config == null) return const PlatformAccess(claimed: false, role: PlatformRole.none);
+          if (config['ownerUid'] == uid) return const PlatformAccess(claimed: true, role: PlatformRole.owner);
+        } on FsFailure catch (f) {
+          // Claimed by someone else, readable only by the platform admins.
+          if (!f.denied) rethrow;
+          claimed = true;
+        }
+        final admin = await getFields('platformAdmins/$uid');
+        if (admin == null) return PlatformAccess(claimed: claimed, role: PlatformRole.none);
+        if (admin['active'] == true) return PlatformAccess(claimed: claimed, role: PlatformRole.superAdmin);
+        final reason = admin['deactivatedReason'];
+        return PlatformAccess(
+            claimed: claimed,
+            role: PlatformRole.none,
+            deactivated: true,
+            deactivatedReason: reason is String && reason.isNotEmpty ? reason : null);
+      });
+
+  /// «Регистрация владельца платформы»: claims the platform for the signed-in
+  /// account with the one-time [code] (checked by the rules against its
+  /// SHA-256; the code is sent once and never kept here). Works once:
+  /// afterwards [SyncErrorKind.platformClaimed]. A wrong code:
+  /// [SyncErrorKind.platformCodeInvalid].
+  Future<PlatformAccess> claimPlatform(String code) => FirebaseRestClient.guard('claim_platform', () async {
+        final uid = requireSession();
+        final c = code.trim();
+        if (c.length < 8 || c.length > 200) throw SyncException(SyncErrorKind.platformCodeInvalid);
+        try {
+          await commit([
+            FirebaseRestClient.createWrite(
+                doc('platform/config'), {'ownerUid': uid, 'ownerEmail': session!.email, 'code': c},
+                timeFields: ['claimedAt']),
+          ]);
+        } on FsFailure catch (f) {
+          if (f.code == 409) throw SyncException(SyncErrorKind.platformClaimed);
+          if (!f.denied) rethrow;
+          // Refused: claimed already (the document exists; it is readable
+          // only by its owner) or a wrong code (still missing).
+          try {
+            final config = await getFields('platform/config');
+            if (config == null) throw SyncException(SyncErrorKind.platformCodeInvalid);
+            if (config['ownerUid'] == uid) return const PlatformAccess(claimed: true, role: PlatformRole.owner);
+          } on FsFailure catch (g) {
+            if (!g.denied) rethrow;
+          }
+          throw SyncException(SyncErrorKind.platformClaimed);
+        }
+        return const PlatformAccess(claimed: true, role: PlatformRole.owner);
+      });
+
+  // ------------------------------------------------------------- admins
+
+  /// Super admins, ordered by e-mail.
+  Future<List<PlatformAdmin>> listAdmins() => _op('list_admins', () async {
+        requireSession();
+        final docs = await listAll('platformAdmins');
+        return [for (final d in docs) PlatformAdmin.fromFields(_idOf(d['name'] as String), _fields(d))]
+          ..sort((a, b) => a.email.compareTo(b.email));
+      });
+
+  /// Platform owner only: makes the account with [email] a super admin (or
+  /// reactivates it). The account must have signed in once
+  /// ([SyncErrorKind.profileNotFound] otherwise) with a verified e-mail
+  /// ([SyncErrorKind.profileUnverified]: anyone could have signed up with an
+  /// address first) and must not be blocked ([SyncErrorKind.profileBlocked]);
+  /// not the owner itself ([SyncErrorKind.platformSelf]). The rules check
+  /// the same.
+  Future<PlatformAdmin> appointAdmin(String email, {String name = ''}) => _op('appoint_admin', () async {
+        final me = requireSession();
+        final profile = await _profileByEmail(email);
+        if (profile == null) throw SyncException(SyncErrorKind.profileNotFound);
+        if (profile.uid == me) throw SyncException(SyncErrorKind.platformSelf);
+        _checkAppointable(profile);
+        final n = name.trim().length > 200 ? name.trim().substring(0, 200) : name.trim();
+        final path = 'platformAdmins/${profile.uid}';
+        final existing = await getFields(path);
+        if (existing == null) {
+          await commit([
+            FirebaseRestClient.createWrite(
+                doc(path),
+                {'role': 'super_admin', 'email': profile.email, 'name': n, 'createdBy': me, 'active': true},
+                timeFields: ['createdAt']),
+          ]);
+        } else {
+          await commit([
+            FirebaseRestClient.patchWrite(
+                doc(path),
+                {'active': true, if (n.isNotEmpty) 'name': n, 'updatedBy': me},
+                timeFields: ['updatedAt']),
+          ]);
+        }
+        return PlatformAdmin.fromFields(profile.uid, (await getFields(path)) ?? const {});
+      });
+
+  static void _checkAppointable(PlatformProfile p) {
+    if (p.blocked) throw SyncException(SyncErrorKind.profileBlocked);
+    if (!p.emailVerified) throw SyncException(SyncErrorKind.profileUnverified);
+  }
+
+  /// Platform owner only: deactivates a super admin with a [reason]
+  /// (required, 1–500 characters; kept in the record and shown to the
+  /// admin), or reactivates it (like [appointAdmin]: the account must be
+  /// verified and not blocked).
+  Future<void> setAdminActive(String uid, bool active, {String reason = ''}) => _op('set_admin_active', () async {
+        final me = requireSession();
+        final u = _id(uid);
+        final r = active ? null : _reason(reason);
+        if (active) {
+          final p = await getFields('profiles/$u');
+          if (p == null) throw SyncException(SyncErrorKind.profileNotFound);
+          _checkAppointable(PlatformProfile.fromFields(u, p));
+        }
+        await commit([
+          FirebaseRestClient.patchWrite(
+              doc('platformAdmins/$u'), {'active': active, 'updatedBy': me, 'deactivatedReason': ?r},
+              timeFields: ['updatedAt']),
+        ]);
+      });
+
+  // ------------------------------------------------------------- stores
+
+  /// All stores of the platform, one page (ordered by id). Pass the
+  /// previous page's [PlatformPage.nextPageToken] for the next one.
+  Future<PlatformPage<PlatformStore>> listStores({int pageSize = defaultPageSize, String? pageToken}) =>
+      _op('list_stores', () async {
+        requireSession();
+        final (docs, next) = await listPage('stores', pageSize: _pageSize(pageSize), pageToken: pageToken);
+        return PlatformPage(
+            [for (final d in docs) PlatformStore.fromFields(_idOf(d['name'] as String), _fields(d))], next);
+      });
+
+  /// A store with its members (and their profiles) and registers.
+  /// [SyncErrorKind.storeNotFound] for an unknown id.
+  Future<PlatformStoreDetail> storeDetail(String storeId) => _op('store_detail', () async {
+        requireSession();
+        final id = _id(storeId);
+        final storeFields = await getFields('stores/$id');
+        if (storeFields == null) throw SyncException(SyncErrorKind.storeNotFound);
+        final lists = await Future.wait([listAll('stores/$id/members'), listAll('stores/$id/devices')]);
+        final memberDocs = lists[0], deviceDocs = lists[1];
+        final uids = [for (final d in memberDocs) _idOf(d['name'] as String)];
+        final profiles = await _profiles(uids);
+        final members = [
+          for (final d in memberDocs)
+            PlatformMember.fromFields(_idOf(d['name'] as String), _fields(d),
+                profile: profiles[_idOf(d['name'] as String)]),
+        ]..sort((a, b) {
+            if (a.removed != b.removed) return a.removed ? 1 : -1;
+            return (a.email ?? a.uid).compareTo(b.email ?? b.uid);
+          });
+        final devices = [for (final d in deviceDocs) PlatformDevice.fromFields(_idOf(d['name'] as String), _fields(d))]
+          ..sort((a, b) => a.code.length != b.code.length ? a.code.length - b.code.length : a.code.compareTo(b.code));
+        return PlatformStoreDetail(store: PlatformStore.fromFields(id, storeFields), members: members, devices: devices);
+      });
+
+  /// Blocks / unblocks a store with a [reason] (required, 1–500
+  /// characters): its registers can no longer push, pull or register.
+  Future<void> setStoreBlocked(String storeId, {required bool blocked, required String reason}) =>
+      _op('set_store_blocked', () async {
+        final me = requireSession();
+        await commit([
+          FirebaseRestClient.patchWrite(
+              doc('stores/${_id(storeId)}'), {'blocked': blocked, 'blockedReason': _reason(reason), 'blockedBy': me},
+              timeFields: ['blockedAt']),
+        ]);
+      });
+
+  /// Free-text plan of a store (up to 100 characters; '' clears it).
+  Future<void> setStorePlan(String storeId, String plan) => _op('set_store_plan', () async {
+        requireSession();
+        final p = plan.trim();
+        if (p.length > maxPlanLength) throw ArgumentError.value(plan, 'plan', 'max $maxPlanLength');
+        await commit([FirebaseRestClient.patchWrite(doc('stores/${_id(storeId)}'), {'plan': p})]);
+      });
+
+  /// Admin notes of a store (up to 2000 characters; '' clears them).
+  Future<void> setStoreNotes(String storeId, String notes) => _op('set_store_notes', () async {
+        requireSession();
+        final n = notes.trim();
+        if (n.length > maxNotesLength) throw ArgumentError.value(notes, 'notes', 'max $maxNotesLength');
+        await commit([FirebaseRestClient.patchWrite(doc('stores/${_id(storeId)}'), {'notes': n})]);
+      });
+
+  /// Adds the account [uid] to [storeId] (cloud role `admin` or `owner`),
+  /// adds a removed member back, or gives an active member the requested
+  /// [role]; also writes the account's store index so the store shows in its
+  /// list. Idempotent: an active member that already has [role] is left as
+  /// it is ([MemberAddResult.unchanged]).
+  Future<MemberAddResult> addMember(String storeId, String uid, {String role = 'admin'}) =>
+      _op('add_member', () async {
+        final me = requireSession();
+        if (role != 'admin' && role != 'owner') throw ArgumentError.value(role, 'role');
+        final sid = _id(storeId);
+        final u = _id(uid);
+        final storeDoc = doc('stores/$sid');
+        final memberDoc = doc('stores/$sid/members/$u');
+        final indexDoc = doc('users/$u/stores/$sid');
+        return transaction('add_member', (tx) async {
+          final docs = await batchGet([storeDoc, memberDoc, indexDoc], tx);
+          final store = docs[storeDoc];
+          if (store == null) throw SyncException(SyncErrorKind.storeNotFound);
+          final member = docs[memberDoc];
+          final m = member == null ? null : _fields(member);
+          final result = m == null || m['removed'] == true
+              ? MemberAddResult.added
+              : (m['role'] == role ? MemberAddResult.unchanged : MemberAddResult.roleChanged);
+          final writes = <Map<String, Object?>>[
+            if (m == null)
+              FirebaseRestClient.createWrite(memberDoc, {'role': role, 'addedBy': me}, timeFields: ['addedAt'])
+            else if (result != MemberAddResult.unchanged)
+              // Added back, or another role: the rules' «removed == false»
+              // branch (who and when are recorded again).
+              FirebaseRestClient.patchWrite(memberDoc, {'removed': false, 'role': role, 'addedBy': me},
+                  timeFields: ['addedAt']),
+            if (docs[indexDoc] == null)
+              FirebaseRestClient.createWrite(indexDoc, {
+                'name': _fields(store)['name'],
+                'environment': _fields(store)['environment'],
+              }),
+          ];
+          return (result, writes);
+        });
+      });
+
+  /// Removes the account [uid] from [storeId] with a [reason]: the member
+  /// document is marked `removed` (never deleted); its registers lose
+  /// access.
+  Future<void> removeMember(String storeId, String uid, {required String reason}) =>
+      _op('remove_member', () async {
+        final me = requireSession();
+        await commit([
+          FirebaseRestClient.patchWrite(doc('stores/${_id(storeId)}/members/${_id(uid)}'),
+              {'removed': true, 'removedBy': me, 'removedReason': _reason(reason)},
+              timeFields: ['removedAt']),
+        ]);
+      });
+
+  /// Creates a store for a client: the account [clientUid] is its owner
+  /// member and finds it in its store list («Подключить к существующему» on
+  /// its register). [storeId] (optional) makes a retry idempotent.
+  Future<PlatformStore> createStoreForClient({
+    required String clientUid,
+    required String name,
+    required StoreEnvironment environment,
+    String plan = '',
+    String notes = '',
+    String? storeId,
+  }) =>
+      _op('create_store_for_client', () async {
+        final me = requireSession();
+        final client = _id(clientUid);
+        final id = storeId == null ? _uuid.v4() : _id(storeId);
+        final n = name.trim();
+        if (n.isEmpty || n.length > 200) throw ArgumentError.value(name, 'name', '1..200');
+        final p = plan.trim(), no = notes.trim();
+        if (p.length > maxPlanLength) throw ArgumentError.value(plan, 'plan');
+        if (no.length > maxNotesLength) throw ArgumentError.value(notes, 'notes');
+        try {
+          await commit([
+            FirebaseRestClient.createWrite(
+                doc('stores/$id'),
+                {
+                  'name': n,
+                  'environment': environment.wire,
+                  'createdBy': client,
+                  'createdByAdmin': me,
+                  'nextSeq': 0,
+                  'nextCode': 0,
+                  'hasData': false,
+                  if (p.isNotEmpty) 'plan': p,
+                  if (no.isNotEmpty) 'notes': no,
+                },
+                timeFields: ['createdAt']),
+            FirebaseRestClient.createWrite(doc('stores/$id/members/$client'), {'role': 'owner', 'addedBy': me},
+                timeFields: ['addedAt']),
+            FirebaseRestClient.createWrite(doc('users/$client/stores/$id'), {'name': n, 'environment': environment.wire}),
+          ]);
+        } on FsFailure catch (f) {
+          // A retry whose first answer was lost: the same store is the result.
+          if (f.code == 409 && storeId != null) {
+            final existing = await getFields('stores/$id');
+            if (existing != null && existing['createdBy'] == client && existing['name'] == n) {
+              return PlatformStore.fromFields(id, existing);
+            }
+          }
+          rethrow;
+        }
+        return PlatformStore.fromFields(id, (await getFields('stores/$id')) ?? const {});
+      });
+
+  // ----------------------------------------------------------- accounts
+
+  /// Cloud accounts ordered by e-mail, one page; with [emailPrefix] only
+  /// those whose e-mail starts with it (case-insensitive: e-mails are kept
+  /// in lower case).
+  Future<PlatformPage<PlatformProfile>> listProfiles(
+          {String emailPrefix = '', int pageSize = defaultPageSize, String? pageToken}) =>
+      _op('list_profiles', () async {
+        requireSession();
+        final prefix = emailPrefix.trim().toLowerCase();
+        final size = _pageSize(pageSize);
+        Map<String, Object?> filter(String op, String v) => {
+              'fieldFilter': {
+                'field': {'fieldPath': 'email'},
+                'op': op,
+                'value': _value(v),
+              },
+            };
+        final cursor = _decodeCursor(pageToken);
+        final docs = await runQuery('', {
+          'from': [
+            {'collectionId': 'profiles'},
+          ],
+          if (prefix.isNotEmpty)
+            'where': {
+              'compositeFilter': {
+                'op': 'AND',
+                'filters': [filter('GREATER_THAN_OR_EQUAL', prefix), filter('LESS_THAN', '$prefix')],
+              },
+            },
+          'orderBy': [
+            {
+              'field': {'fieldPath': 'email'},
+              'direction': 'ASCENDING',
+            },
+            {
+              'field': {'fieldPath': '__name__'},
+              'direction': 'ASCENDING',
+            },
+          ],
+          if (cursor != null)
+            'startAt': {
+              'values': [
+                _value(cursor.$1),
+                {'referenceValue': cursor.$2},
+              ],
+              'before': false,
+            },
+          // One more than a page: only when it comes back is there a next
+          // page (an exactly full last page has no «load more»).
+          'limit': size + 1,
+        });
+        final page = docs.length > size ? docs.sublist(0, size) : docs;
+        final items = [for (final d in page) PlatformProfile.fromFields(_idOf(d['name'] as String), _fields(d))];
+        final next = docs.length > size ? _encodeCursor(items.last.email, page.last['name'] as String) : null;
+        return PlatformPage(items, next);
+      });
+
+  static String _encodeCursor(String email, String name) => '${Uri.encodeComponent(email)}|$name';
+
+  static (String, String)? _decodeCursor(String? token) {
+    if (token == null || token.isEmpty) return null;
+    final bar = token.indexOf('|');
+    if (bar < 0) throw ArgumentError.value(token, 'pageToken');
+    return (Uri.decodeComponent(token.substring(0, bar)), token.substring(bar + 1));
+  }
+
+  /// The account with exactly this e-mail (case-insensitive), or null when
+  /// it never signed in. [SyncErrorKind.profileAmbiguous] when more than one
+  /// profile carries it (an account changed its e-mail and another signed up
+  /// with the old one): no account is picked at random. The caller checks
+  /// [PlatformProfile.emailVerified] before handing anything to it.
+  Future<PlatformProfile?> findProfileByEmail(String email) => _op('find_profile', () => _profileByEmail(email));
+
+  Future<PlatformProfile?> _profileByEmail(String email) async {
+    requireSession();
+    final e = email.trim().toLowerCase();
+    if (e.isEmpty) return null;
+    final docs = await runQuery('', {
+      'from': [
+        {'collectionId': 'profiles'},
+      ],
+      'where': {
+        'fieldFilter': {
+          'field': {'fieldPath': 'email'},
+          'op': 'EQUAL',
+          'value': _value(e),
+        },
+      },
+      'limit': 2,
+    });
+    if (docs.isEmpty) return null;
+    if (docs.length > 1) throw SyncException(SyncErrorKind.profileAmbiguous);
+    return PlatformProfile.fromFields(_idOf(docs.first['name'] as String), _fields(docs.first));
+  }
+
+  /// Profiles of [uids] (uid -> fields; missing / unreadable ones absent).
+  Future<Map<String, Map<String, Object?>>> _profiles(List<String> uids) async {
+    if (uids.isEmpty) return const {};
+    try {
+      final names = [for (final u in uids) doc('profiles/${_id(u)}')];
+      final docs = await batchGet(names);
+      return {for (final e in docs.entries) _idOf(e.key): _fields(e.value)};
+    } on FsFailure {
+      return const {};
+    }
+  }
+
+  /// Blocks / unblocks a cloud account with a [reason] (1–500 characters):
+  /// it can no longer push, pull, register registers or create stores in
+  /// any store. Not oneself ([SyncErrorKind.platformSelf]); the platform
+  /// owner and active super admins cannot be blocked
+  /// ([SyncErrorKind.platformAdminProtected]) but can always be unblocked; a
+  /// deactivated super admin is an ordinary account.
+  /// [SyncErrorKind.profileNotFound] for an account without a profile (it
+  /// cannot sync either: the rules require the profile).
+  Future<void> setProfileBlocked(String uid, {required bool blocked, required String reason}) =>
+      _op('set_profile_blocked', () async {
+        final me = requireSession();
+        final u = _id(uid);
+        if (u == me) throw SyncException(SyncErrorKind.platformSelf);
+        final r = _reason(reason);
+        if (blocked) {
+          final admin = await getFields('platformAdmins/$u');
+          if (admin?['active'] == true) throw SyncException(SyncErrorKind.platformAdminProtected);
+          final config = await getFields('platform/config');
+          if (config?['ownerUid'] == u) throw SyncException(SyncErrorKind.platformAdminProtected);
+        }
+        try {
+          await commit([
+            FirebaseRestClient.patchWrite(doc('profiles/$u'), {'blocked': blocked, 'blockedReason': r, 'blockedBy': me},
+                timeFields: ['blockedAt']),
+          ]);
+        } on FsFailure catch (f) {
+          if (f.notFound) throw SyncException(SyncErrorKind.profileNotFound);
+          rethrow;
+        }
+      });
+
+  /// Stores the account [uid] belongs to (its store index), with its
+  /// membership role and whether it was removed.
+  Future<List<PlatformMembership>> profileStores(String uid) => _op('profile_stores', () async {
+        requireSession();
+        final u = _id(uid);
+        final index = await listAll('users/$u/stores');
+        final ids = [for (final d in index) _idOf(d['name'] as String)];
+        final members = ids.isEmpty
+            ? const <String, Object?>{}
+            : await batchGet([for (final id in ids) doc('stores/${_id(id)}/members/$u')]);
+        return [
+          for (final d in index)
+            () {
+              final id = _idOf(d['name'] as String);
+              final f = _fields(d);
+              final m = members[doc('stores/$id/members/$u')];
+              final mf = m == null ? null : _fields(m);
+              return PlatformMembership(
+                storeId: id,
+                storeName: f['name'] is String ? f['name'] as String : '',
+                environment: StoreEnvironment.parse(f['environment'] is String ? f['environment'] as String : null),
+                role: mf?['role'] is String ? mf!['role'] as String : null,
+                removed: mf?['removed'] == true,
+              );
+            }(),
+        ]..sort((a, b) => a.storeName.compareTo(b.storeName));
+      });
+
+  // ----------------------------------------------------------- overview
+
+  /// Counts for «Обзор» (aggregation queries: about one read per 1000
+  /// documents counted).
+  Future<PlatformOverview> overview() => _op('overview', () async {
+        requireSession();
+        // Future.wait (not a record's .wait): the first failure itself is
+        // thrown, so the usual error mapping applies.
+        final n = await Future.wait([
+          _count('stores'),
+          _count('stores', field: 'blocked', equals: true),
+          _count('profiles'),
+          _count('profiles', field: 'blocked', equals: true),
+          _count('platformAdmins', field: 'active', equals: true),
+        ]);
+        return PlatformOverview(
+          stores: n[0],
+          blockedStores: n[1],
+          profiles: n[2],
+          blockedProfiles: n[3],
+          activeAdmins: n[4],
+        );
+      });
+
+  Future<int> _count(String collection, {String? field, Object? equals}) async {
+    final j = await fs('$root:runAggregationQuery', body: {
+      'structuredAggregationQuery': {
+        'structuredQuery': {
+          'from': [
+            {'collectionId': collection},
+          ],
+          if (field != null)
+            'where': {
+              'fieldFilter': {
+                'field': {'fieldPath': field},
+                'op': 'EQUAL',
+                'value': _value(equals),
+              },
+            },
+        },
+        'aggregations': [
+          {'alias': 'n', 'count': <String, Object?>{}},
+        ],
+      },
+    });
+    for (final e in j as List) {
+      FirebaseRestClient.throwStreamError(e);
+      final result = (e as Map)['result'];
+      if (result is Map) {
+        final v = FirebaseRestClient.decodeValue((result['aggregateFields'] as Map)['n']);
+        if (v is int) return v;
+      }
+    }
+    throw const FormatException('count');
+  }
+}

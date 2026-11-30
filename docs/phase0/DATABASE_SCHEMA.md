@@ -5167,7 +5167,7 @@ ref→installment_payments NN; `plan_id` fk NN; `schedule_id` fk→installment_s
 | `code` | TEXT `^[A-Z]{3}$` | NN | — | ISO 4217 |
 | `numeric_code` | TEXT | — | — | `860` (UZS) и т. п. |
 | `name` | TEXT | NN | — | |
-| `symbol` | TEXT | NN | — | `сум`, `$`, `тг`; шрифты интерфейса — Onest + IBM Plex Mono (решение владельца РВ‑15, новая запись D‑027 вместо D‑016); знак валюты КЗ «₸» или «тенге» — **[РЕШЕНИЕ ВЛАДЕЛЬЦА]** РВ‑29, до решения — `тг` |
+| `symbol` | TEXT | NN | — | `сум`, `$`, `тг`; шрифты интерфейса — Onest + IBM Plex Mono (решение владельца РВ‑15, новая запись D‑028 вместо D‑016); знак валюты КЗ «₸» или «тенге» — **[РЕШЕНИЕ ВЛАДЕЛЬЦА]** РВ‑29, до решения — `тг` |
 | `decimals` | INTEGER 0..3 | NN | — | Минорные разряды (пресеты `CurrencyConfig`: UZS 0, KZT 0, KGS 2, TJS 2, RUB 2, USD 2) |
 | `symbol_before` | bool | NN | 0 | |
 | `is_base` | bool | NN | 0 | Базовая валюта организации |
