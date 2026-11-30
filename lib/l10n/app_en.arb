@@ -357,6 +357,8 @@
   "errApproverInactive": "{name}: the employee is not active, cannot approve",
   "errApproverLocked": "{name}: the account is temporarily locked, cannot approve",
   "errUserInactive": "The employee account is not active. Sign in again",
+  "errReverseBlocked": "This document is itself a reversal and cannot be reversed",
+  "errAlreadyPosted": "This document was already posted by another employee",
   "authEnterPin": "Enter PIN",
   "authDemoMode": "Demo mode",
   "setupDefaultReceiptFooter": "Thank you for your purchase!",

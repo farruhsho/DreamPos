@@ -1293,6 +1293,14 @@ class AppLocalizationsUz extends AppLocalizations {
   String get errUserInactive => 'Xodim hisobi faol emas. Qaytadan kiring';
 
   @override
+  String get errReverseBlocked =>
+      'Bu hujjatning oʻzi storno — uni stornolab boʻlmaydi';
+
+  @override
+  String get errAlreadyPosted =>
+      'Bu hujjat boshqa xodim tomonidan allaqachon oʻtkazilgan';
+
+  @override
   String get authEnterPin => 'PIN-kodni kiriting';
 
   @override

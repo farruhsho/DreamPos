@@ -2,9 +2,10 @@
 //
 // Every published event name must be one of these (test/architecture/
 // events_catalog_test.dart checks that this file is a subset of MM §7.2 and
-// that no event is published as a raw string). Schema v7 has no events yet:
-// EventOutbox, the dispatcher and subscribers come with schema v8.
-// TODO(E4): publish through EventOutbox with these constants.
+// that no event is published as a raw string). Documents publish through
+// EventOutbox (lib/domain/posting/event_outbox.dart) with these constants;
+// on schema v7 events are in-memory and dispatched after the commit, the
+// persistent outbox_events table comes with schema v8 (TODO(E5)).
 abstract final class EventNames {
   static const orgRegistered = 'org.registered';
   static const branchCreated = 'branch.created';

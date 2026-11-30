@@ -878,6 +878,8 @@
     }
   },
   "errUserInactive": "Учётная запись сотрудника не активна. Войдите заново",
+  "errReverseBlocked": "Этот документ сам является сторно — сторнировать его нельзя",
+  "errAlreadyPosted": "Этот документ уже проведён другим сотрудником",
   "authEnterPin": "Введите PIN-код",
   "authDemoMode": "Демо-режим",
   "setupDefaultReceiptFooter": "Спасибо за покупку!",

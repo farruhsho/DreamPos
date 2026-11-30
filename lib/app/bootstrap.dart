@@ -6,6 +6,8 @@ import '../core/db/db_location.dart';
 import '../core/money.dart';
 import '../core/providers.dart';
 import '../core/registries/audit_codes.g.dart';
+import '../domain/posting/flags.dart';
+import 'posting_setup.dart';
 
 /// What [bootstrap] prepared before the first frame: the open database and
 /// the UI language, handed to the root `ProviderScope` as [overrides].
@@ -29,7 +31,8 @@ class Bootstrap {
 /// Composition root (SA §2.4 RP‑4, §2.6): everything that must happen before
 /// the first frame, in this order:
 /// 1. apply a pending backup restore (before the database is opened);
-/// 2. open the database and audit the applied restore;
+/// 2. register the posting kernel, open the database (build.posting_ek
+///    refuses a database below v8) and audit the applied restore;
 /// 3. load the currency, so amounts never flash in the wrong format;
 /// 4. read the UI language.
 ///
@@ -44,7 +47,9 @@ Future<Bootstrap> bootstrap({
 }) async {
   // Must run before the DB is opened (see DbLocation docs).
   final restored = await (applyRestore ?? DbLocation.applyPendingRestore)();
+  installPosting();
   final db = (openDb ?? AppDatabase.new)();
+  assertPostingEkSupported(db.schemaVersion);
   if (restored) await db.audit(AuditCodes.backupRestoreApplied);
   final settings = await db.select(db.settings).get();
   Money.currency = CurrencyConfig.fromSettings({for (final s in settings) s.key: s.value});

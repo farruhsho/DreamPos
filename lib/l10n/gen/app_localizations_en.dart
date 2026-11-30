@@ -1297,6 +1297,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'The employee account is not active. Sign in again';
 
   @override
+  String get errReverseBlocked =>
+      'This document is itself a reversal and cannot be reversed';
+
+  @override
+  String get errAlreadyPosted =>
+      'This document was already posted by another employee';
+
+  @override
   String get authEnterPin => 'Enter PIN';
 
   @override

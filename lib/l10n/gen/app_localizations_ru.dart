@@ -1309,6 +1309,14 @@ class AppLocalizationsRu extends AppLocalizations {
       'Учётная запись сотрудника не активна. Войдите заново';
 
   @override
+  String get errReverseBlocked =>
+      'Этот документ сам является сторно — сторнировать его нельзя';
+
+  @override
+  String get errAlreadyPosted =>
+      'Этот документ уже проведён другим сотрудником';
+
+  @override
   String get authEnterPin => 'Введите PIN-код';
 
   @override

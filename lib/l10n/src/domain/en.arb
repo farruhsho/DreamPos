@@ -118,5 +118,7 @@
   "errApproverLimit": "{name}’s limit for “{permission}” is {limit}, requested {requested}",
   "errApproverInactive": "{name}: the employee is not active, cannot approve",
   "errApproverLocked": "{name}: the account is temporarily locked, cannot approve",
-  "errUserInactive": "The employee account is not active. Sign in again"
+  "errUserInactive": "The employee account is not active. Sign in again",
+  "errReverseBlocked": "This document is itself a reversal and cannot be reversed",
+  "errAlreadyPosted": "This document was already posted by another employee"
 }

@@ -357,6 +357,8 @@
   "errApproverInactive": "{name}: xodim faol emas — tasdiqlab boʻlmaydi",
   "errApproverLocked": "{name}: hisob vaqtincha bloklangan — tasdiqlab boʻlmaydi",
   "errUserInactive": "Xodim hisobi faol emas. Qaytadan kiring",
+  "errReverseBlocked": "Bu hujjatning oʻzi storno — uni stornolab boʻlmaydi",
+  "errAlreadyPosted": "Bu hujjat boshqa xodim tomonidan allaqachon oʻtkazilgan",
   "authEnterPin": "PIN-kodni kiriting",
   "authDemoMode": "Demo rejim",
   "setupDefaultReceiptFooter": "Xaridingiz uchun rahmat!",

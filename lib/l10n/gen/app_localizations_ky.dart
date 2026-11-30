@@ -1290,6 +1290,14 @@ class AppLocalizationsKy extends AppLocalizations {
       'Кызматкердин эсеби активдүү эмес. Кайра кириңиз';
 
   @override
+  String get errReverseBlocked =>
+      'Бул документтин өзү сторно — аны сторнолоого болбойт';
+
+  @override
+  String get errAlreadyPosted =>
+      'Бул документ башка кызматкер тарабынан мурда эле өткөрүлгөн';
+
+  @override
   String get authEnterPin => 'PIN-кодду киргизиңиз';
 
   @override

@@ -2249,6 +2249,18 @@ abstract class AppLocalizations {
   /// **'Учётная запись сотрудника не активна. Войдите заново'**
   String get errUserInactive;
 
+  /// No description provided for @errReverseBlocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Этот документ сам является сторно — сторнировать его нельзя'**
+  String get errReverseBlocked;
+
+  /// No description provided for @errAlreadyPosted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Этот документ уже проведён другим сотрудником'**
+  String get errAlreadyPosted;
+
   /// No description provided for @authEnterPin.
   ///
   /// In ru, this message translates to:

@@ -97,11 +97,12 @@ final class CommandContext {
     this.registerId,
     this.now,
     this.approvalIds = const [],
+    this.commandId,
   });
 
   /// Context of a legacy call that only passes a user id.
-  factory CommandContext.of(String? userId, {String? registerId, DateTime? now}) =>
-      CommandContext(Actor.of(userId), registerId: registerId, now: now);
+  factory CommandContext.of(String? userId, {String? registerId, DateTime? now, String? commandId}) =>
+      CommandContext(Actor.of(userId), registerId: registerId, now: now, commandId: commandId);
 
   /// Context of a system rule or replay.
   factory CommandContext.system(String ruleCode, {DateTime? now}) =>
@@ -119,9 +120,20 @@ final class CommandContext {
   /// several grants, one per basis (RET-08).
   final List<String> approvalIds;
 
+  /// Id of the command (SA §2.3, ПР-104): created by the UI before the first
+  /// press and kept across retries. For a create-and-post command it is the
+  /// id of the document, so a repeat finds the posted document instead of
+  /// posting it again (plan_engine §7). Null: the service makes a new id
+  /// (every legacy call site).
+  final String? commandId;
+
   /// The same context for another actor (e.g. the user who edited a price).
-  CommandContext withActor(Actor a) =>
-      CommandContext(a, branchId: branchId, registerId: registerId, now: now, approvalIds: approvalIds);
+  CommandContext withActor(Actor a) => CommandContext(a,
+      branchId: branchId, registerId: registerId, now: now, approvalIds: approvalIds, commandId: commandId);
+
+  /// The same context with [id] as the command id.
+  CommandContext withCommandId(String id) => CommandContext(actor,
+      branchId: branchId, registerId: registerId, now: now, approvalIds: approvalIds, commandId: id);
 }
 
 /// Context of a service command: [ctx] when the caller passes one (approval
