@@ -11,8 +11,19 @@ import '../../../core/registries/audit_codes.g.dart';
 import '../../../core/registries/effect_kinds.g.dart';
 import '../../../core/registries/error_codes.g.dart';
 import '../../../core/registries/permission_catalog.g.dart';
+import '../../../core/events/event_names.dart';
+import '../../../domain/posting/audit_writer.dart';
 import '../../../domain/posting/command_context.dart';
+import '../../../domain/posting/document_poster.dart';
+import '../../../domain/posting/effects.dart';
+import '../../../domain/posting/event_outbox.dart';
+import '../../../domain/posting/posting_guard.dart';
+import '../../../domain/posting/posting_plan.dart';
+import '../../../domain/posting/reversal.dart';
 import '../../m03_access/domain/permission_guard.dart';
+import 'supplier_ledger_writer.dart';
+
+part 'supplier_posters.dart';
 
 /// Supplier payment methods accepted by [SupplierLedgerService.pay].
 const supplierPaymentMethods = <String>{'cash', 'card', 'transfer'};
@@ -38,8 +49,9 @@ class SupplierLedgerService {
 
   /// Applies a signed [amount] (positive = store owes the supplier more) and
   /// writes a ledger row. Runs in its own transaction which nests into the
-  /// caller's. A port of the commands below and of
-  /// ReceiptService (no guard of its own: the calling command checked its key).
+  /// caller's. A port of the supplier journal writer of the posting engine
+  /// (supplier_ledger_writer.dart), used by the commands below and by the
+  /// goods receipt (no guard of its own: the calling command checked its key).
   /// Returns the new balance. [id] is the ledger row id (default:
   /// a new one; a one-time effect passes `effectId`, D-025).
   Future<int> post({
@@ -88,10 +100,11 @@ class SupplierLedgerService {
     });
   }
 
-  /// Records a payment to a supplier and decreases the balance.
-  /// Cash payments require an open shift ([shiftId]); paying more than the
-  /// balance requires [allowOverpay] (creates a prepayment / credit).
-  /// Returns the payment id.
+  /// Records a payment to a supplier and decreases the balance
+  /// ([SupplierPaymentPoster]). Cash payments require an open shift
+  /// ([shiftId]); paying more than the balance requires [allowOverpay]
+  /// (creates a prepayment / credit). Returns the payment id ([ctx] may carry
+  /// the command id of the dialog: a repeat returns the posted payment).
   Future<String> pay({
     required String supplierId,
     required int amount,
@@ -108,178 +121,45 @@ class SupplierLedgerService {
     if (method == 'cash' && shiftId == null) {
       throw BusinessException(L.current.errOpenShiftForCashPayout, code: LegacyErrorCodes.shift);
     }
-    final id = newId();
-    final c = commandContext(ctx, userId);
-    await guard.transaction(() async {
-      await guard.require(c, PermKeys.purchasingPayment,
-          values: {'max_amount': amount}, docType: DocTypes.supplierPayments, docId: supplierId);
-      // UR §3.26 operation check: cash leaves the drawer.
-      if (method == 'cash') {
-        await guard.require(c, PermKeys.cashInOut,
-            values: {'max_payout': amount}, docType: DocTypes.supplierPayments, docId: supplierId);
-      }
-      final s = await (db.select(db.suppliers)..where((t) => t.id.equals(supplierId))).getSingleOrNull();
-      if (s == null || s.deletedAt != null) throw BusinessException(L.current.errSupplierNotFound);
-      if (amount > s.balance && !allowOverpay) {
-        throw BusinessException(
-          L.current.errOverpaySupplier(Money.format(math.max(0, s.balance))),
-          code: ErrorCodes.overpay,
-        );
-      }
-      PurchaseOrder? order;
-      if (orderId != null) {
-        order = await (db.select(db.purchaseOrders)..where((t) => t.id.equals(orderId))).getSingleOrNull();
-        if (order == null || order.supplierId != supplierId) {
-          throw BusinessException(L.current.errOrderOtherSupplier);
-        }
-        if (order.status == 'cancelled') {
-          throw BusinessException(L.current.errOrderCancelled(docNo(order.number, order.deviceCode)));
-        }
-      }
-      if (shiftId != null && method == 'cash') {
-        final sh = await (db.select(db.shifts)..where((t) => t.id.equals(shiftId))).getSingleOrNull();
-        if (sh == null || sh.status != 'open') throw BusinessException(L.current.errShiftClosedOpenShift);
-      }
-      final now = DateTime.now();
-      final cleanNote = _clean(note);
-      await db.into(db.supplierPayments).insert(SupplierPaymentsCompanion.insert(
-            id: id,
+    return PostingEngine(db).post(
+        const SupplierPaymentPoster(),
+        SupplierPaymentCommand(
             supplierId: supplierId,
             amount: amount,
-            method: Value(method),
-            orderId: Value(orderId),
-            shiftId: Value(method == 'cash' ? shiftId : null),
-            userId: Value(userId),
-            note: Value(cleanNote),
-          ));
-      final after = await post(
-        supplierId: supplierId,
-        kind: SupplierLedgerKind.payment,
-        amount: -amount,
-        refType: 'supplier_payment',
-        refId: id,
-        userId: userId,
-        note: cleanNote,
-      );
-      if (order != null) {
-        await (db.update(db.purchaseOrders)..where((t) => t.id.equals(order!.id)))
-            .write(PurchaseOrdersCompanion(paid: Value(order.paid + amount), updatedAt: Value(now)));
-        await db.markDirty('purchase_orders', order.id);
-      }
-      await db.markDirty('supplier_payments', id);
-      await db.audit(
-        AuditCodes.supplierPayment,
-        userId: userId,
-        entity: 'supplier',
-        entityId: supplierId,
-        details: '$amount; $method; баланс ${s.balance} → $after',
-      );
-    });
-    return id;
+            method: method,
+            shiftId: shiftId,
+            userId: userId,
+            orderId: orderId,
+            note: note,
+            allowOverpay: allowOverpay),
+        commandContext(ctx, userId));
   }
 
-  /// Cancels a payment: the payment row is kept (marked cancelled) and a
-  /// `payment_cancel` entry restores the balance. A cash payment can only be
-  /// cancelled while its shift is still open and belongs to this register
-  /// (with sync other registers' open shifts are here too, D-025: the cash
-  /// would go back into THAT drawer). The `payment_cancel` row has the same
-  /// id on every register, so a payment cancelled on two registers offline
-  /// restores the balance once.
+  /// Cancels a payment ([SupplierPaymentCancelPoster]): the payment row is
+  /// kept (marked cancelled) and a `payment_cancel` entry restores the
+  /// balance. A cash payment can only be cancelled while its shift is still
+  /// open and belongs to this register (with sync other registers' open
+  /// shifts are here too, D-025: the cash would go back into THAT drawer).
+  /// The `payment_cancel` row has the same id on every register, so a
+  /// payment cancelled on two registers offline restores the balance once.
   Future<void> cancelPayment(String paymentId, {required String reason, String? userId, CommandContext? ctx}) async {
     final why = reason.trim();
     if (why.isEmpty) throw BusinessException(L.current.errCancelReasonRequired);
     final c = commandContext(ctx, userId);
-    await guard.transaction(() async {
-      await guard.require(c, PermKeys.purchasingPaymentCancel,
-          docType: DocTypes.supplierPayments, docId: paymentId);
-      final p = await (db.select(db.supplierPayments)..where((t) => t.id.equals(paymentId))).getSingleOrNull();
-      if (p == null || p.deletedAt != null) throw BusinessException(L.current.errPaymentNotFound);
-      // UR §3.26 operation check: cancelling a cash payment puts cash back
-      // into the drawer (supplierPaymentCancelAllowed, `Perm.cashInOut`).
-      if (p.method == 'cash') {
-        await guard.require(c, PermKeys.cashInOut, docType: DocTypes.supplierPayments, docId: paymentId);
-      }
-      if (p.cancelledAt != null) throw BusinessException(L.current.errPaymentAlreadyCancelled);
-      if (p.method == 'cash') {
-        final sh = p.shiftId == null
-            ? null
-            : await (db.select(db.shifts)..where((t) => t.id.equals(p.shiftId!))).getSingleOrNull();
-        if (sh == null || sh.status != 'open') {
-          throw BusinessException(L.current.errPaymentShiftClosed);
-        }
-        // Same rule as ShiftService.currentShift: with a device code only
-        // shifts with this code (or kept as own after a code change) are
-        // this register's; without sync every shift is.
-        final code = await db.deviceCode();
-        if (code != null &&
-            sh.deviceCode != code &&
-            !AppDatabase.parseOwnShifts(await db.getSetting(AppDatabase.ownShiftsSettingKey)).contains(sh.id)) {
-          throw BusinessException(L.current.errPaymentOtherRegisterShift);
-        }
-      }
-      final now = DateTime.now();
-      await (db.update(db.supplierPayments)..where((t) => t.id.equals(paymentId))).write(
-        SupplierPaymentsCompanion(cancelledAt: Value(now), cancelReason: Value(why), updatedAt: Value(now)),
-      );
-      final after = await post(
-        id: effectId(LegacyEffectKinds.paymentCancel, p.id),
-        supplierId: p.supplierId,
-        kind: SupplierLedgerKind.paymentCancel,
-        amount: p.amount,
-        refType: 'supplier_payment',
-        refId: p.id,
-        userId: userId,
-        note: why,
-      );
-      if (p.orderId != null) {
-        final o = await (db.select(db.purchaseOrders)..where((t) => t.id.equals(p.orderId!))).getSingleOrNull();
-        if (o != null) {
-          await (db.update(db.purchaseOrders)..where((t) => t.id.equals(o.id))).write(
-            PurchaseOrdersCompanion(paid: Value(math.max(0, o.paid - p.amount)), updatedAt: Value(now)),
-          );
-          await db.markDirty('purchase_orders', o.id);
-        }
-      }
-      await db.markDirty('supplier_payments', p.id);
-      await db.audit(
-        AuditCodes.supplierPaymentCancel,
-        userId: userId,
-        entity: 'supplier',
-        entityId: p.supplierId,
-        details: 'оплата ${p.id}; ${p.amount}; ${p.method}; баланс → $after; $why',
-      );
-    });
+    await PostingEngine(db).post(SupplierPaymentCancelPoster(this),
+        SupplierPaymentCancelCommand(paymentId: paymentId, reason: why, userId: userId), c);
   }
 
-  /// Manual balance correction (owner/admin; UI gates it with
-  /// `Perm.manageSettings`). Returns the new balance.
+  /// Manual balance correction ([SupplierAdjustPoster]; owner/admin, UI
+  /// gates it with `Perm.manageSettings`). Returns the new balance.
   Future<int> adjust(String supplierId, int amount,
       {required String reason, String? userId, CommandContext? ctx}) async {
     if (amount == 0) throw BusinessException(L.current.errAdjustmentZero);
     final why = reason.trim();
     if (why.isEmpty) throw BusinessException(L.current.errAdjustmentReasonRequired);
     final c = commandContext(ctx, userId);
-    return guard.transaction(() async {
-      await guard.require(c, PermKeys.purchasingLedgerAdjust,
-          docType: DocTypes.supplierAdjustments, docId: supplierId);
-      final s = await (db.select(db.suppliers)..where((t) => t.id.equals(supplierId))).getSingleOrNull();
-      if (s == null || s.deletedAt != null) throw BusinessException(L.current.errSupplierNotFound);
-      final after = await post(
-        supplierId: supplierId,
-        kind: SupplierLedgerKind.adjustment,
-        amount: amount,
-        userId: userId,
-        note: why,
-      );
-      await db.audit(
-        AuditCodes.supplierAdjust,
-        userId: userId,
-        entity: 'supplier',
-        entityId: supplierId,
-        details: '$amount; баланс ${s.balance} → $after; $why',
-      );
-      return after;
-    });
+    return PostingEngine(db).post(const SupplierAdjustPoster(),
+        SupplierAdjustCommand(supplierId: supplierId, amount: amount, reason: why, userId: userId), c);
   }
 }
 

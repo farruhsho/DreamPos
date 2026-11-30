@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/db/database.dart';
 import '../../../core/providers.dart';
 import '../../../domain/errors.dart';
+import '../../../domain/posting/document_poster.dart';
 import '../../m06_stock/domain/stock_service.dart';
 import '../../../l10n/l10n.dart';
 import '../../../core/db/doc_number_sql.dart';
@@ -277,7 +278,8 @@ class WarrantyRepository {
       if (c.productId == null) throw BusinessException(l.warrantyNoProductInClaim);
       if (stock == null) throw BusinessException(l.warrantyStockUnavailable);
     }
-    await db.transaction(() async {
+    // One posting scope: the write-off (posted through the engine) joins it.
+    await PostingEngine(db).scope(() async {
       // re-check inside the transaction (another terminal may have moved it)
       final fresh = await (db.select(db.warrantyClaims)..where((w) => w.id.equals(claimId))).getSingle();
       if (fresh.status != c.status) throw BusinessException(l.warrantyChangedByOther);
@@ -289,7 +291,8 @@ class WarrantyRepository {
       final alreadyWrittenOff = writeOff &&
           await (db.select(db.stockMovements)..where((m) => m.id.equals(writeOffId))).getSingleOrNull() != null;
       if (writeOff && !alreadyWrittenOff) {
-        // nested transaction (savepoint): rolled back together with the status.
+        // Posted through the engine in a nested transaction (savepoint) of
+        // this scope: rolled back together with the status.
         // The movement reason is stored in the DB and stays Russian (spec «Not translated»).
         await stock!.writeOff(
           id: writeOffId,

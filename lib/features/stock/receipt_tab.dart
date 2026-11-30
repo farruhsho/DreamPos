@@ -8,6 +8,7 @@ import '../../core/providers.dart';
 import '../../core/design/design.dart';
 import '../../core/widgets/pickers.dart';
 import '../../core/widgets/widgets.dart';
+import '../../domain/posting/command_context.dart';
 import '../../modules/m06_stock/application/inventory_logic.dart';
 import 'receipt_document.dart';
 import 'receipt_documents_view.dart';
@@ -93,6 +94,9 @@ class _ReceiptForm extends ConsumerStatefulWidget {
 }
 
 class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
+  /// Command id of this form (plan_engine §7): kept across retries until it
+  /// posts, so a repeated press finds the document the first one posted.
+  String _commandId = newId();
   final _formKey = GlobalKey<FormState>();
   final _lines = <_Line>[];
   final _scan = TextEditingController();
@@ -215,6 +219,7 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
             note: _note.text,
             supplierInvoice: invoice.isEmpty ? null : invoice,
             canEditPrices: canPrices,
+            ctx: CommandContext.of(ref.read(sessionProvider)?.user.id, commandId: _commandId),
           ),
     );
     if (!mounted) return;
@@ -224,6 +229,8 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
     setState(() {
       _busy = false;
       if (done) {
+        // The next receipt of this form is a new command.
+        _commandId = newId();
         for (final l in _lines) {
           l.dispose();
         }

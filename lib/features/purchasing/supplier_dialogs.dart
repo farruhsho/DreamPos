@@ -8,6 +8,7 @@ import '../../core/permissions.dart';
 import '../../core/providers.dart';
 import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
+import '../../domain/posting/command_context.dart';
 import '../stock/stock_ui.dart';
 import '../../modules/m07_purchasing/application/purchasing_logic.dart';
 import '../../l10n/l10n.dart';
@@ -179,6 +180,9 @@ class _PaymentForm extends ConsumerStatefulWidget {
 }
 
 class _PaymentFormState extends ConsumerState<_PaymentForm> {
+  /// Command id of this form (plan_engine §7): kept across retries, so a
+  /// repeated press finds the document the first one posted.
+  final _commandId = newId();
   final _key = GlobalKey<FormState>();
   late int? _amount = widget.suggested ?? (widget.s.balance > 0 ? widget.s.balance : null);
   String _method = 'transfer';
@@ -222,6 +226,7 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
             userId: ref.read(sessionProvider)?.user.id,
             note: _note.text,
             allowOverpay: overpay,
+            ctx: CommandContext.of(ref.read(sessionProvider)?.user.id, commandId: _commandId),
           );
       if (!mounted) return;
       showSuccess(context, l.purPaymentDone(Money.format(amount)));

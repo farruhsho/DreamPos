@@ -12,6 +12,8 @@ import '../../../core/db/database.dart';
 import '../../../core/money.dart';
 import '../../../core/providers.dart';
 import '../../../domain/errors.dart';
+import '../../../domain/posting/document_poster.dart';
+import '../../../domain/posting/command_context.dart';
 import '../domain/receipt_service.dart';
 import '../../m06_stock/domain/stock_service.dart';
 import '../domain/supplier_service.dart';
@@ -613,7 +615,9 @@ class PurchasingRepo {
   /// Records a payment to a supplier and decreases the balance
   /// (delegates to [SupplierLedgerService.pay]). Cash payments require an
   /// open shift ([shiftId]); paying more than the balance requires
-  /// [allowOverpay] (creates a prepayment / credit). Returns the payment id.
+  /// [allowOverpay] (creates a prepayment / credit). Returns the payment id
+  /// ([ctx] may carry the command id of the dialog: a repeat returns the
+  /// posted payment).
   Future<String> paySupplier({
     required String supplierId,
     required int amount,
@@ -623,6 +627,7 @@ class PurchasingRepo {
     String? orderId,
     String? note,
     bool allowOverpay = false,
+    CommandContext? ctx,
   }) => ledger.pay(
     supplierId: supplierId,
     amount: amount,
@@ -632,6 +637,7 @@ class PurchasingRepo {
     orderId: orderId,
     note: note,
     allowOverpay: allowOverpay,
+    ctx: ctx,
   );
 
   /// Cancels a supplier payment (reason required; cash only while its shift
@@ -640,9 +646,10 @@ class PurchasingRepo {
       ledger.cancelPayment(paymentId, reason: reason, userId: userId);
 
   /// Manual supplier balance correction (UI: `Perm.manageSettings` only).
-  /// Returns the new balance.
-  Future<int> adjustSupplierBalance(String supplierId, int amount, {required String reason, String? userId}) =>
-      ledger.adjust(supplierId, amount, reason: reason, userId: userId);
+  /// Returns the new balance ([ctx] may carry the command id of the dialog).
+  Future<int> adjustSupplierBalance(String supplierId, int amount,
+          {required String reason, String? userId, CommandContext? ctx}) =>
+      ledger.adjust(supplierId, amount, reason: reason, userId: userId, ctx: ctx);
 
   // ---- purchase orders
 
@@ -800,7 +807,9 @@ class PurchasingRepo {
   }) async {
     final active = lines.where((l) => l.qty > 0).toList();
     if (active.isEmpty) throw BusinessException(L.current.purErrEnterQtyOneLine);
-    return db.transaction(() async {
+    // One posting scope: the receipt joins it, its events go out after the
+    // order caches are written and everything commits.
+    return PostingEngine(db).scope(() async {
       final o = await _order(orderId);
       if (o.status != 'ordered' && o.status != 'draft') {
         throw BusinessException(

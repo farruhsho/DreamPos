@@ -9,8 +9,19 @@ import '../../../core/registries/audit_codes.g.dart';
 import '../../../core/registries/effect_kinds.g.dart';
 import '../../../core/registries/error_codes.g.dart';
 import '../../../core/registries/permission_catalog.g.dart';
+import '../../../core/events/event_names.dart';
+import '../../../domain/posting/audit_writer.dart';
 import '../../../domain/posting/command_context.dart';
+import '../../../domain/posting/document_poster.dart';
+import '../../../domain/posting/effects.dart';
+import '../../../domain/posting/event_outbox.dart';
+import '../../../domain/posting/posting_guard.dart';
+import '../../../domain/posting/posting_plan.dart';
+import '../../../domain/posting/reversal.dart';
 import '../../m03_access/domain/permission_guard.dart';
+import 'stock_ledger_writer.dart';
+
+part 'stock_posters.dart';
 
 /// All stock changes go through here so the ledger and cached stock agree.
 class StockService {
@@ -19,8 +30,10 @@ class StockService {
   final PermissionGuard guard;
 
   // [move] and [receive] are ports used inside other commands' transactions
-  // (sale, return, void, receipt, product creation): no guard of their own,
-  // the calling command checked its key.
+  // (sale, return, void, receipt, product creation) and by the stock journal
+  // writer of the posting engine (stock_ledger_writer.dart): no guard of
+  // their own, the calling command checked its key. The commands below post
+  // through the engine (stock_posters.dart).
 
   /// Applies a signed [delta] to a product and writes a ledger row.
   /// Must be called inside a transaction by multi-row operations.
@@ -57,9 +70,7 @@ class StockService {
             code: ErrorCodes.stock);
       }
     }
-    await (db.update(db.products)..where((t) => t.id.equals(productId))).write(
-        ProductsCompanion(
-            stockQty: Value(after), updatedAt: Value(DateTime.now())));
+    await _writeProduct(productId, ProductsCompanion(stockQty: Value(after), updatedAt: Value(DateTime.now())));
     await db.into(db.stockMovements).insert(StockMovementsCompanion.insert(
           id: id ?? newId(),
           productId: productId,
@@ -94,8 +105,7 @@ class StockService {
       final newCost = (oldQty + qty) <= 0
           ? unitCost
           : ((p.costPrice * oldQty + unitCost * qty) / (oldQty + qty)).round();
-      await (db.update(db.products)..where((t) => t.id.equals(productId)))
-          .write(ProductsCompanion(costPrice: Value(newCost)));
+      await _writeProduct(productId, ProductsCompanion(costPrice: Value(newCost)));
       await move(
         productId: productId,
         delta: qty,
@@ -109,10 +119,17 @@ class StockService {
     });
   }
 
+  /// The stock caches of a product (`stock_qty`, receipt `cost_price`): the
+  /// single `products` write of M06 (owner M04, D-005 cache).
+  Future<void> _writeProduct(String id, ProductsCompanion values) =>
+      (db.update(db.products)..where((t) => t.id.equals(id))).write(values);
+
   Future<bool> _movementExists(String id) async =>
       (await (db.select(db.stockMovements)..where((m) => m.id.equals(id))).getSingleOrNull()) != null;
 
-  /// [id]: see [move] (a one-time write-off passes `effectId`).
+  /// Writes [qty] off (`stock.writeoff`) through [WriteOffPoster]. [id]: see
+  /// [move] (a one-time write-off passes `effectId`); [ctx] may carry the
+  /// command id of the dialog (a repeat finds the movement it posted).
   Future<void> writeOff({
     String? id,
     required String productId,
@@ -125,27 +142,15 @@ class StockService {
   }) async {
     if (qty <= 0) throw BusinessException(L.current.errQtyMustBePositive);
     final c = commandContext(ctx, userId);
-    await guard.transaction(() async {
-      final p = await (db.select(db.products)..where((t) => t.id.equals(productId))).getSingleOrNull();
-      await guard.require(c, PermKeys.stockWriteoff,
-          values: {'max_value': ((p?.costPrice ?? 0) * qty).round()}, docType: DocTypes.writeOffs, docId: id);
-      await move(
-          id: id,
-          productId: productId,
-          delta: -qty,
-          type: 'writeoff',
-          refType: refType ?? 'manual',
-          refId: refId,
-          userId: userId,
-          reason: reason,
-          enforce: true);
-      await db.audit(AuditCodes.stockWriteoff,
-          userId: userId, entity: 'product', entityId: productId,
-          details: '$qty; $reason');
-    });
+    await PostingEngine(db).post(
+        const WriteOffPoster(),
+        WriteOffCommand(
+            productId: productId, qty: qty, reason: reason, userId: userId, refType: refType, refId: refId, id: id),
+        c);
   }
 
-  /// Sets stock to an absolute value (manual correction, `stock.adjust`).
+  /// Sets stock to an absolute value (manual correction, `stock.adjust`)
+  /// through [SetStockPoster].
   Future<void> setStock({
     String? id,
     required String productId,
@@ -158,101 +163,25 @@ class StockService {
     CommandContext? ctx,
   }) async {
     final c = commandContext(ctx, userId);
-    await guard.transaction(() async {
-      final p = await (db.select(db.products)..where((t) => t.id.equals(productId))).getSingle();
-      final delta = Qty.round(newQty - p.stockQty);
-      await guard.require(c, PermKeys.stockAdjust,
-          values: {'max_value': (p.costPrice * delta.abs()).round()}, docType: DocTypes.writeOffs, docId: id);
-      if (delta == 0) return;
-      await _setStock(p,
-          id: id, newQty: newQty, delta: delta, reason: reason, userId: userId, type: type, refType: refType, refId: refId);
-    });
+    await PostingEngine(db).post(
+        const SetStockPoster(),
+        SetStockCommand(
+            productId: productId,
+            newQty: newQty,
+            reason: reason,
+            userId: userId,
+            type: type,
+            refType: refType,
+            refId: refId,
+            id: id),
+        c);
   }
 
-  /// The effect of [setStock] without its permission check: also a line of an
-  /// inventory count, which [completeCount] checks as `stock.count.post`.
-  Future<void> _setStock(
-    Product p, {
-    String? id,
-    required double newQty,
-    required double delta,
-    required String reason,
-    String? userId,
-    required String type,
-    String? refType,
-    String? refId,
-  }) async {
-    await move(
-        id: id,
-        productId: p.id,
-        delta: delta,
-        type: type,
-        refType: refType ?? 'manual',
-        refId: refId,
-        userId: userId,
-        reason: reason);
-    await db.audit(AuditCodes.stockAdjust,
-        userId: userId, entity: 'product', entityId: p.id,
-        details: '${p.stockQty} → $newQty; $reason');
-  }
-
-  /// Completes an inventory count: every counted line becomes an
-  /// 'inventory' movement equal to the difference counted - current stock.
+  /// Completes an inventory count through [CountPoster]: every counted line
+  /// becomes an 'inventory' movement equal to the difference counted -
+  /// current stock.
   Future<void> completeCount(String countId, {String? userId, CommandContext? ctx}) async {
     final cx = commandContext(ctx, userId);
-    await guard.transaction(() async {
-      final count = await (db.select(db.inventoryCounts)
-            ..where((c) => c.id.equals(countId)))
-          .getSingle();
-      if (count.status != 'draft') {
-        throw BusinessException(L.current.errCountClosed);
-      }
-      final items = await (db.select(db.inventoryCountItems)
-            ..where((i) => i.countId.equals(countId) & i.countedQty.isNotNull()))
-          .get();
-      for (final it in items) {
-        // Completed on another register, its header not here yet.
-        if (await _movementExists(effectId(LegacyEffectKinds.inventoryCount, it.id))) {
-          throw BusinessException(L.current.errEffectDoneElsewhere, code: ErrorCodes.effectDone);
-        }
-      }
-      final products = {
-        for (final p in await (db.select(db.products)..where((t) => t.id.isIn(items.map((i) => i.productId)))).get())
-          p.id: p
-      };
-      var shortage = 0.0;
-      for (final it in items) {
-        final p = products[it.productId];
-        if (p != null && it.countedQty! < p.stockQty) shortage += (p.stockQty - it.countedQty!) * p.costPrice;
-      }
-      await guard.require(cx, PermKeys.stockCountPost,
-          values: {'max_shortage_value': shortage.round()}, docType: DocTypes.inventoryCounts, docId: countId);
-      for (final it in items) {
-        // Re-read: a product may be counted on two lines.
-        final p = await (db.select(db.products)..where((t) => t.id.equals(it.productId))).getSingle();
-        final delta = Qty.round(it.countedQty! - p.stockQty);
-        if (delta == 0) continue;
-        await _setStock(
-          p,
-          // Same id on every register (D-025): one count completed on two
-          // registers offline corrects the stock once, not twice.
-          id: effectId(LegacyEffectKinds.inventoryCount, it.id),
-          newQty: it.countedQty!,
-          delta: delta,
-          reason: 'Инвентаризация №${docNo(count.number, count.deviceCode)}',
-          userId: userId,
-          type: 'inventory',
-          refType: 'count',
-          refId: countId,
-        );
-      }
-      await (db.update(db.inventoryCounts)..where((c) => c.id.equals(countId)))
-          .write(InventoryCountsCompanion(
-              status: const Value('completed'),
-              completedAt: Value(DateTime.now()),
-              updatedAt: Value(DateTime.now())));
-      await db.audit(AuditCodes.inventoryComplete,
-          userId: userId, entity: 'inventory_count', entityId: countId);
-    });
+    await PostingEngine(db).post(const CountPoster(), CountCommand(countId: countId, userId: userId), cx);
   }
 }

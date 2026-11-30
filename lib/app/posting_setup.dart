@@ -8,6 +8,7 @@ import '../domain/posting/posting_registry.dart';
 import '../core/registries/effect_kinds.g.dart' show DocTypes;
 import '../modules/m03_access/domain/permission_guard.dart';
 import '../modules/m06_stock/domain/stock_ledger_writer.dart';
+import '../modules/m07_purchasing/domain/supplier_ledger_writer.dart';
 import '../modules/m08_pos/domain/sale_caches.dart';
 import '../modules/m09_returns/domain/return_poster.dart';
 import '../modules/m11_marketing/domain/gift_card_writer.dart';
@@ -25,9 +26,10 @@ PostingRegistry registerPosting(AppDatabase db) {
     guards: GuardChain(permission: permission),
     transaction: permission.transaction,
     writers: const [
-      StockLedgerWriter(), // M06: stock_movements + products.stock_qty
+      StockLedgerWriter(), // M06: stock_movements + products.stock_qty/cost_price
       GiftCardWriter(), // M11: gift_cards (v7: no gift_card_ledger)
       CustomerLedgerWriter(), // M12: customer_ledger + M10 customers caches
+      SupplierLedgerWriter(), // M07: supplier_ledger + suppliers.balance
       SaleCachesWriter(), // M08: sale_items.returned_qty, sales.refunded_total/status
     ],
   )

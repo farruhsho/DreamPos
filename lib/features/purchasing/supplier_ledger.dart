@@ -11,6 +11,7 @@ import '../../core/permissions.dart';
 import '../../core/providers.dart';
 import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
+import '../../domain/posting/command_context.dart';
 import '../../modules/m06_stock/application/inventory_logic.dart' show goodsReceiptNumbersProvider;
 import '../stock/stock_ui.dart';
 import '../reports/widgets/report_table_view.dart' show showSavedDialog;
@@ -200,6 +201,9 @@ class _AdjustFormState extends ConsumerState<_AdjustForm> {
   int _sign = 1;
   int? _amount;
   bool _busy = false;
+  /// Command id of this form (plan_engine §7): kept across retries, so a
+  /// repeated press finds the document the first one posted.
+  final _commandId = newId();
 
   @override
   void dispose() {
@@ -219,6 +223,7 @@ class _AdjustFormState extends ConsumerState<_AdjustForm> {
             delta,
             reason: _reason.text.trim(),
             userId: ref.read(sessionProvider)?.user.id,
+            ctx: CommandContext.of(ref.read(sessionProvider)?.user.id, commandId: _commandId),
           );
       if (!mounted) return;
       showSuccess(context, context.l10n.purAdjustDone('${delta > 0 ? '+' : '−'}${Money.format(delta.abs())}'));

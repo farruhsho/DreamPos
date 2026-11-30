@@ -10,6 +10,8 @@ import '../../../core/db/doc_number_sql.dart';
 import '../../../core/money.dart';
 import '../../../core/providers.dart';
 import '../../../domain/errors.dart';
+import '../../../domain/posting/document_poster.dart';
+import '../../../domain/posting/command_context.dart';
 import '../../m07_purchasing/domain/receipt_service.dart';
 import '../domain/stock_service.dart';
 import '../../../l10n/l10n.dart';
@@ -485,6 +487,7 @@ class InventoryRepo {
     String? note,
     String? supplierInvoice,
     bool canEditPrices = true,
+    CommandContext? ctx,
   }) async => (await postReceiptDoc(
     lines: lines,
     supplierId: supplierId,
@@ -492,9 +495,12 @@ class InventoryRepo {
     note: note,
     supplierInvoice: supplierInvoice,
     canEditPrices: canEditPrices,
+    ctx: ctx,
   )).id;
 
   /// Same as [postReceipt] but returns id, number and total of the document.
+  /// [ctx] may carry the command id of the form (a repeat returns the posted
+  /// receipt).
   Future<PostedReceipt> postReceiptDoc({
     required List<ReceiptLine> lines,
     String? supplierId,
@@ -502,6 +508,7 @@ class InventoryRepo {
     String? note,
     String? supplierInvoice,
     bool canEditPrices = true,
+    CommandContext? ctx,
   }) async {
     if (lines.isEmpty) throw BusinessException(L.current.invAddAtLeastOneLine);
     for (final l in lines) {
@@ -519,6 +526,7 @@ class InventoryRepo {
       note: note,
       userId: userId,
       canEditPrices: canEditPrices,
+      ctx: ctx,
     );
   }
 
@@ -658,9 +666,10 @@ class InventoryRepo {
     });
   }
 
-  /// Saves pending values and posts the count through StockService.
+  /// Saves pending values and posts the count through StockService, in one
+  /// posting scope (the count's events go out after this commits).
   Future<void> completeCount(String countId, {String? userId, Map<String, double?> pending = const {}}) async {
-    await db.transaction(() async {
+    await PostingEngine(db).scope(() async {
       await saveCounted(countId, pending);
       final counted = await (db.select(
         db.inventoryCountItems,

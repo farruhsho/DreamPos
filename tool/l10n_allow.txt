@@ -16,16 +16,16 @@ lib/core/money.dart | 'тг'
 # Text stored in the DB (ledger notes, stock movement reasons, audit details)
 # stays as written; it is user data afterwards (spec «Not translated»).
 lib/core/db/database.dart | Начальный остаток
-lib/modules/m07_purchasing/domain/receipt_service.dart | Приход №
-lib/modules/m07_purchasing/domain/receipt_service.dart | Поставщик: ${sup.name}
-lib/modules/m07_purchasing/domain/receipt_service.dart | Заказ поставщику №
-lib/modules/m07_purchasing/domain/receipt_service.dart | приход №$number
-lib/modules/m07_purchasing/domain/receipt_service.dart | позиций ${lines.length}
-lib/modules/m07_purchasing/domain/receipt_service.dart | '; поставщик ${sup.name}'
-lib/modules/m07_purchasing/domain/receipt_service.dart | '; заказ №${order.number}'
-lib/modules/m07_purchasing/domain/receipt_service.dart | Сторно прихода №
-lib/modules/m07_purchasing/domain/receipt_service.dart | сторно прихода №
-lib/modules/m07_purchasing/domain/receipt_service.dart | сумма ${r.total}; $why
+lib/modules/m07_purchasing/domain/receipt_posters.dart | Приход №
+lib/modules/m07_purchasing/domain/receipt_posters.dart | Поставщик: ${sup.name}
+lib/modules/m07_purchasing/domain/receipt_posters.dart | Заказ поставщику №
+lib/modules/m07_purchasing/domain/receipt_posters.dart | приход №$number
+lib/modules/m07_purchasing/domain/receipt_posters.dart | позиций ${lines.length}
+lib/modules/m07_purchasing/domain/receipt_posters.dart | '; поставщик ${sup.name}'
+lib/modules/m07_purchasing/domain/receipt_posters.dart | '; заказ №${order.number}'
+lib/modules/m07_purchasing/domain/receipt_posters.dart | Сторно прихода №
+lib/modules/m07_purchasing/domain/receipt_posters.dart | сторно прихода №
+lib/modules/m07_purchasing/domain/receipt_posters.dart | сумма ${r.total}; $why
 lib/modules/m08_pos/domain/void_poster.dart | Аннулирование чека №
-lib/modules/m06_stock/domain/stock_service.dart | Инвентаризация №${docNo(count.number
-lib/modules/m07_purchasing/domain/supplier_service.dart | баланс
+lib/modules/m06_stock/domain/stock_posters.dart | Инвентаризация №${docNo(count.number
+lib/modules/m07_purchasing/domain/supplier_posters.dart | баланс

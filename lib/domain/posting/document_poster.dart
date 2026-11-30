@@ -115,6 +115,14 @@ final class PostingEngine {
         return poster.result(cmd, state, plan, run);
       }, transaction: registry.transaction, bus: registry.bus);
 
+  /// Runs a composite operation (several commands in one transaction, e.g.
+  /// receiving a purchase order, completing a count with pending values, a
+  /// warranty replacement) in one posting scope: postings inside it join
+  /// its transaction, and their events are dispatched once, after it
+  /// commits (posting_scope.dart: never under a bare `db.transaction`).
+  Future<T> scope<T>(Future<T> Function() body) =>
+      PostingScope.run(db, (_) => body(), transaction: registry.transaction, bus: registry.bus);
+
   /// Applies [plan] in its apply order and buffers its events. Must run
   /// inside the scope of [run].
   Future<void> apply(PostingPlan plan, DocumentPoster<Object?, Object?, Object?> poster, PostingRun run) async {

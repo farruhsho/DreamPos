@@ -11,6 +11,7 @@ import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/widgets.dart';
+import '../../domain/posting/command_context.dart';
 import '../../modules/m06_stock/application/inventory_logic.dart';
 import 'receipt_document.dart';
 import 'stock_ui.dart';
@@ -54,6 +55,9 @@ class _QuickReceiptState extends ConsumerState<_QuickReceipt> {
   final _qty = TextEditingController();
   late int? _cost = widget.p.costPrice;
   bool _busy = false;
+  /// Command id of this form (plan_engine §7): kept across retries, so a
+  /// repeated press finds the document the first one posted.
+  final _commandId = newId();
 
   @override
   void dispose() {
@@ -73,6 +77,7 @@ class _QuickReceiptState extends ConsumerState<_QuickReceipt> {
           .postReceiptDoc(
             lines: [ReceiptLine(product: widget.p, qty: q, unitCost: _cost ?? widget.p.costPrice)],
             userId: _uid(ref),
+            ctx: CommandContext.of(_uid(ref), commandId: _commandId),
           ),
     );
     if (!mounted) return;
@@ -180,6 +185,9 @@ class _WriteOffFormState extends ConsumerState<WriteOffForm> {
   /// Index into [writeOffReasonsOf]; the last reason is «Другое».
   int? _reason;
   bool _busy = false;
+  /// Command id of this form (plan_engine §7): kept across retries until it
+  /// posts, so a repeated press finds the document the first one posted.
+  String _commandId = newId();
 
   @override
   void dispose() {
@@ -230,13 +238,20 @@ class _WriteOffFormState extends ConsumerState<WriteOffForm> {
     final reason = [_reasonText(l)!, if (_comment.text.trim().isNotEmpty) _comment.text.trim()].join(': ');
     final done = await runGuarded(
       context,
-      () => ref.read(stockServiceProvider).writeOff(productId: p.id, qty: q, reason: reason, userId: _uid(ref)),
+      () => ref.read(stockServiceProvider).writeOff(
+          productId: p.id,
+          qty: q,
+          reason: reason,
+          userId: _uid(ref),
+          ctx: CommandContext.of(_uid(ref), commandId: _commandId)),
       success: l.invWrittenOff(Qty.format(q, p.unit), p.name),
     );
     if (!mounted) return;
     setState(() {
       _busy = false;
       if (done) {
+        // The next write-off of this form is a new command.
+        _commandId = newId();
         _qty.clear();
         _comment.clear();
         _reason = null;
@@ -362,6 +377,8 @@ Future<void> showAdjustDialog(BuildContext context, WidgetRef ref, Product p) as
   final reason = TextEditingController();
   final l = context.l10n;
   var busy = false;
+  // Command id of this dialog (plan_engine §7): kept across retries.
+  final commandId = newId();
   Future<void> submit(BuildContext c) async {
     if (busy || !key.currentState!.validate()) return;
     final n = QtyField.parse(qty.text)!;
@@ -374,7 +391,12 @@ Future<void> showAdjustDialog(BuildContext context, WidgetRef ref, Product p) as
       c,
       () => ref
           .read(stockServiceProvider)
-          .setStock(productId: p.id, newQty: n, reason: reason.text.trim(), userId: ref.read(sessionProvider)?.user.id),
+          .setStock(
+              productId: p.id,
+              newQty: n,
+              reason: reason.text.trim(),
+              userId: ref.read(sessionProvider)?.user.id,
+              ctx: CommandContext.of(ref.read(sessionProvider)?.user.id, commandId: commandId)),
       success: l.invStockCorrected,
     );
     busy = false;
