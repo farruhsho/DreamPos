@@ -10,7 +10,11 @@ import '../../../domain/errors.dart';
 import '../../m11_marketing/domain/pricing.dart';
 import '../../m06_stock/domain/stock_service.dart';
 import '../../../core/registries/audit_codes.g.dart';
+import '../../../core/registries/effect_kinds.g.dart' show DocTypes;
 import '../../../core/registries/error_codes.g.dart';
+import '../../../core/registries/permission_catalog.g.dart';
+import '../../../domain/posting/command_context.dart';
+import '../../m03_access/domain/permission_guard.dart';
 
 const paymentMethods = ['cash', 'card', 'transfer', 'bonus', 'debt', 'gift_card'];
 
@@ -39,12 +43,25 @@ class CheckoutLine {
     required this.qty,
     required this.unitPrice,
     this.manualDiscount = 0,
+    this.basePrice,
+    this.priceEditedBy,
   });
   final String productId;
   final double qty;
   /// Price used at the till (may be edited by users with editPrices).
   final int unitPrice;
   final int manualDiscount;
+
+  /// Catalogue price when the line was added (the cart's `basePrice`); null
+  /// for callers that do not track it. Together with [priceEditedBy] it lets
+  /// the service check `pos.price.override` of the user who edited the price
+  /// (OQ-P6: compared with the cart's own base price, not with today's
+  /// catalogue price, which sync may have changed meanwhile).
+  final int? basePrice;
+
+  /// User who edited [unitPrice] away from [basePrice] (null: not edited, or
+  /// a cart saved before E4).
+  final String? priceEditedBy;
 }
 
 class PaymentInput {
@@ -124,9 +141,12 @@ class LoyaltyConfig {
 }
 
 class SaleService {
-  SaleService(this.db) : stock = StockService(db);
+  SaleService(this.db, {PermissionGuard? guard})
+      : stock = StockService(db),
+        guard = guard ?? PermissionGuard.forDb(db);
   final AppDatabase db;
   final StockService stock;
+  final PermissionGuard guard;
 
   /// Sum actually refunded for a sale line (all registers' returns).
   Future<int> _refundedOf(String saleItemId) async => (await db.customSelect(
@@ -210,7 +230,12 @@ class SaleService {
 
   /// The single entry point that records a sale. Everything happens in one
   /// transaction: either the whole sale is stored or nothing is.
-  Future<CheckoutResult> checkout(CheckoutRequest r) async {
+  ///
+  /// Permissions (E4): `pos.sell`; a debt payment `pos.sell.debt`; an edited
+  /// line price `pos.price.override` of its editor; a manual discount over
+  /// the cashier's `pos.discount.manual.max_pct` needs an approval grant in
+  /// [ctx] or the legacy [CheckoutRequest.discountApprovedBy], re-checked here.
+  Future<CheckoutResult> checkout(CheckoutRequest r, {CommandContext? ctx}) async {
     if (r.lines.isEmpty) throw BusinessException(L.current.errCartEmpty);
     for (final l in r.lines) {
       if (l.qty <= 0 || l.qty.isNaN) {
@@ -225,8 +250,21 @@ class SaleService {
       }
     }
     final now = r.now ?? DateTime.now();
+    final c = commandContext(ctx, r.cashierId, registerId: r.registerId, now: r.now);
 
-    return db.transaction(() async {
+    return guard.transaction(() async {
+      await guard.require(c, PermKeys.posSell, docType: DocTypes.sales);
+      for (final l in r.lines) {
+        final base = l.basePrice;
+        final editor = l.priceEditedBy;
+        if (base == null || editor == null || l.unitPrice == base) continue;
+        await guard.require(c.withActor(Actor.user(editor)), PermKeys.posPriceOverride,
+            values: {
+              if (l.unitPrice < base && base > 0) 'max_decrease_pct': (base - l.unitPrice) * 100 / base,
+              'allow_increase': l.unitPrice > base,
+            },
+            docType: DocTypes.sales);
+      }
       // --- shift
       final requireShift = (await db.getSetting('require_shift')) != '0';
       if (requireShift) {
@@ -262,20 +300,7 @@ class SaleService {
       final manualTotal = withManual.discountTotal - automatic.discountTotal;
       if (manualTotal > 0 && priced.subtotal > 0) {
         final pct = manualTotal * 100 / priced.subtotal;
-        Future<double> limitOf(String id) async =>
-            (await (db.select(db.users)..where((u) => u.id.equals(id))).getSingleOrNull())
-                ?.maxDiscountPercent ??
-            0;
-        var limit = await limitOf(r.cashierId);
-        if (r.discountApprovedBy != null) {
-          final a = await limitOf(r.discountApprovedBy!);
-          if (a > limit) limit = a;
-        }
-        if (pct > limit + 0.01) {
-          throw BusinessException(
-              L.current.errManualDiscountLimit(pct.toStringAsFixed(1), limit.toStringAsFixed(0)),
-              code: ErrorCodes.discountLimit);
-        }
+        await _requireManualDiscount(c, r, pct, manualTotal);
         if (r.discountApprovedBy != null) {
           await db.audit(LegacyAuditCodes.discountOverride,
               userId: r.discountApprovedBy, entity: 'cashier', entityId: r.cashierId,
@@ -327,6 +352,7 @@ class SaleService {
       }
       final debtPay = byMethod['debt'] ?? 0;
       if (debtPay > 0) {
+        await guard.require(c, PermKeys.posSellDebt, values: {'max_amount': debtPay}, docType: DocTypes.sales);
         if (customer == null) throw BusinessException(L.current.errDebtNeedsCustomer);
         if (customer.debtLimit > 0 && customer.debtBalance + debtPay > customer.debtLimit) {
           throw BusinessException(
@@ -508,6 +534,39 @@ class SaleService {
     });
   }
 
+  /// Manual discount of [pct] % ([amount] minor units) by the actor of [c]
+  /// (UR §6.2, canon §22 #1). Within the actor's own `max_pct` it passes;
+  /// above it needs (a) an approval grant in [c] (PIN verified for this
+  /// command, ApprovalService.verifyOnSite) or (b) the legacy
+  /// `discountApprovedBy` id of the cart (OQ-P4: parked carts keep it across
+  /// restarts), re-checked now: the approver exists, is active, holds
+  /// `approvals.approve` and `pos.discount.manual`, covers [pct] and is not
+  /// the actor. An approver who is the actor himself (a manager approved, then
+  /// checked the cart out) is ignored and his own limit decides, as before E4.
+  Future<void> _requireManualDiscount(CommandContext c, CheckoutRequest r, double pct, int amount) async {
+    const key = PermKeys.posDiscountManual;
+    final d = await guard.decide(c, key, values: {'max_pct': pct});
+    if (d is Allowed) return;
+    if (d is Denied || c.approvalIds.isNotEmpty) {
+      await guard.require(c, key, values: {'max_pct': pct, 'manual_amount': amount}, docType: DocTypes.sales);
+      return;
+    }
+    final approver = r.discountApprovedBy;
+    if (approver != null && approver != r.cashierId) {
+      await guard.requireApprover(c,
+          approverId: approver,
+          key: key,
+          values: {'max_pct': pct},
+          limitMessage: (a, v) => L.current
+              .posApproverLimit(a.name, (v.limit as num).toStringAsFixed(0), pct.toStringAsFixed(1)));
+      return;
+    }
+    final limit = d is NeedsApproval ? d.violation?.limit : null;
+    throw BusinessException(
+        L.current.errManualDiscountLimit(pct.toStringAsFixed(1), ((limit as num?) ?? 0).toStringAsFixed(0)),
+        code: ErrorCodes.discountLimit);
+  }
+
   /// Partial or full return. Refund amount per line is proportional to the
   /// line's paid total; the last unit returned takes the rounding remainder.
   Future<Return> returnItems({
@@ -519,11 +578,16 @@ class SaleService {
     String? reason,
     bool restock = true,
     DateTime? now,
+    CommandContext? ctx,
   }) async {
     final at = now ?? DateTime.now();
     final wanted = lines.where((l) => l.qty > 0).toList();
     if (wanted.isEmpty) throw BusinessException(L.current.errSelectReturnItems);
-    return db.transaction(() async {
+    final c = commandContext(ctx, userId, now: now);
+    return guard.transaction(() async {
+      // Key first (UR §11.2 p.1); the amount limit and a grant are checked
+      // below, once the refund total is known.
+      await guard.requireKey(c, PermKeys.posReturnReceipt);
       final sale = await (db.select(db.sales)..where((s) => s.id.equals(saleId)))
           .getSingleOrNull();
       if (sale == null) throw BusinessException(L.current.errSaleNotFound);
@@ -540,6 +604,7 @@ class SaleService {
       final returnId = newId();
       var total = 0;
       final rows = <ReturnItemsCompanion>[];
+      final restocks = <({String productId, double qty, int unitCost})>[];
       for (final l in wanted) {
         final it = byId[l.saleItemId];
         if (it == null) throw BusinessException(L.current.errLineNotInSale);
@@ -566,20 +631,7 @@ class SaleService {
           createdAt: Value(at),
           updatedAt: Value(at),
         ));
-        await (db.update(db.saleItems)..where((t) => t.id.equals(it.id))).write(
-            SaleItemsCompanion(returnedQty: Value(Qty.round(it.returnedQty + l.qty)), updatedAt: Value(at)));
-        if (restock) {
-          await stock.move(
-            productId: it.productId,
-            delta: l.qty,
-            type: 'return',
-            refType: 'return',
-            refId: returnId,
-            userId: userId,
-            unitCost: it.unitCost,
-            reason: reason,
-          );
-        }
+        restocks.add((productId: it.productId, qty: l.qty, unitCost: it.unitCost));
       }
 
       // validate refund method against what was paid
@@ -587,6 +639,35 @@ class SaleService {
       final paidBy = <String, int>{};
       for (final p in payments) {
         paidBy[p.method] = (paidBy[p.method] ?? 0) + p.amount;
+      }
+
+      // Permissions with the values (cumulative per sale, UR §2.5 p.6: every
+      // earlier return of this sale counts) and the refund-method override.
+      await guard.require(c, PermKeys.posReturnReceipt,
+          values: {'max_amount': sale.refundedTotal + total}, docType: DocTypes.returns, docId: saleId);
+      if (!paidBy.containsKey(refundMethod)) {
+        await guard.require(c, PermKeys.posReturnMethodOverride, docType: DocTypes.returns, docId: saleId);
+      }
+
+      // Writes start here (the loop above only computed the lines).
+      for (var i = 0; i < wanted.length; i++) {
+        final l = wanted[i];
+        final it = byId[l.saleItemId]!;
+        await (db.update(db.saleItems)..where((t) => t.id.equals(it.id))).write(
+            SaleItemsCompanion(returnedQty: Value(Qty.round(it.returnedQty + l.qty)), updatedAt: Value(at)));
+        if (restock) {
+          final r = restocks[i];
+          await stock.move(
+            productId: r.productId,
+            delta: r.qty,
+            type: 'return',
+            refType: 'return',
+            refId: returnId,
+            userId: userId,
+            unitCost: r.unitCost,
+            reason: reason,
+          );
+        }
       }
       Customer? customer;
       if (sale.customerId != null) {
@@ -686,10 +767,13 @@ class SaleService {
   /// Cancels a whole sale (e.g. cashier mistake) by returning everything
   /// with the original payment split. Only allowed in the same open shift.
   Future<void> voidSale(String saleId,
-      {required String userId, required String reason, String? shiftId}) async {
+      {required String userId, required String reason, String? shiftId, CommandContext? ctx}) async {
     if (reason.trim().isEmpty) throw BusinessException(L.current.errVoidReasonRequired);
-    await db.transaction(() async {
+    final c = commandContext(ctx, userId);
+    await guard.transaction(() async {
       final sale = await (db.select(db.sales)..where((s) => s.id.equals(saleId))).getSingle();
+      await guard.require(c, PermKeys.posVoid,
+          values: {'max_amount': sale.total}, docType: DocTypes.sales, docId: saleId);
       if (sale.status != 'completed') {
         throw BusinessException(L.current.errVoidOnlyWithoutReturns);
       }

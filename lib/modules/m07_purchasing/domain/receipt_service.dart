@@ -12,6 +12,9 @@ import '../../m06_stock/domain/stock_service.dart';
 import 'supplier_service.dart';
 import '../../../core/registries/audit_codes.g.dart';
 import '../../../core/registries/effect_kinds.g.dart';
+import '../../../core/registries/permission_catalog.g.dart';
+import '../../../domain/posting/command_context.dart';
+import '../../m03_access/domain/permission_guard.dart';
 
 /// One line of a goods receipt document.
 class ReceiptLineInput {
@@ -54,14 +57,19 @@ abstract final class ReceiptStatus {
 /// Stock goes through [StockService], supplier debt through
 /// [SupplierLedgerService]; everything inside one transaction.
 class ReceiptService {
-  ReceiptService(this.db, [StockService? stock, SupplierLedgerService? ledger])
+  ReceiptService(this.db, [StockService? stock, SupplierLedgerService? ledger, PermissionGuard? guard])
       : stock = stock ?? StockService(db),
-        ledger = ledger ?? SupplierLedgerService(db);
+        ledger = ledger ?? SupplierLedgerService(db),
+        guard = guard ?? PermissionGuard.forDb(db);
   final AppDatabase db;
   final StockService stock;
   final SupplierLedgerService ledger;
+  final PermissionGuard guard;
 
-  /// Posts a receipt document. All-or-nothing.
+  /// Posts a receipt document (`stock.receive`). All-or-nothing. New retail
+  /// prices are applied only when [canEditPrices] (the caller's UI flag, as
+  /// before E4) and the actor holds `catalog.price.edit`; otherwise they are
+  /// ignored, as they were when the flag was false.
   Future<PostedReceipt> post({
     required List<ReceiptLineInput> lines,
     String? supplierId,
@@ -70,6 +78,7 @@ class ReceiptService {
     String? note,
     String? userId,
     bool canEditPrices = true,
+    CommandContext? ctx,
   }) async {
     if (lines.isEmpty) throw BusinessException(L.current.errAddLine);
     for (final l in lines) {
@@ -78,7 +87,12 @@ class ReceiptService {
         throw BusinessException(L.current.errRetailPricePositive);
       }
     }
-    return db.transaction(() async {
+    final c = commandContext(ctx, userId);
+    return guard.transaction(() async {
+      await guard.require(c, PermKeys.stockReceive, docType: DocTypes.goodsReceipts);
+      final applyPrices = canEditPrices &&
+          lines.any((l) => l.newPrice != null) &&
+          await guard.allows(c, PermKeys.catalogPriceEdit);
       // ---- validation (before any write)
       final products = <String, Product>{};
       final seen = <String>{};
@@ -165,7 +179,7 @@ class ReceiptService {
           reason: reason,
         );
         int? oldPrice, newPrice;
-        if (canEditPrices && l.newPrice != null) {
+        if (applyPrices && l.newPrice != null) {
           final cur = await (db.select(db.products)..where((p) => p.id.equals(l.productId))).getSingle();
           if (cur.price != l.newPrice) {
             oldPrice = cur.price;
@@ -220,10 +234,12 @@ class ReceiptService {
 
   /// Reverses («сторно») a posted receipt: stock, average cost, retail price,
   /// purchase order received quantities and supplier debt. All-or-nothing.
-  Future<void> reverse(String receiptId, {required String reason, String? userId}) async {
+  Future<void> reverse(String receiptId, {required String reason, String? userId, CommandContext? ctx}) async {
     final why = reason.trim();
     if (why.isEmpty) throw BusinessException(L.current.errReversalReasonRequired);
-    await db.transaction(() async {
+    final c = commandContext(ctx, userId);
+    await guard.transaction(() async {
+      await guard.require(c, PermKeys.stockReceiveReverse, docType: DocTypes.goodsReceipts, docId: receiptId);
       final r = await (db.select(db.goodsReceipts)..where((t) => t.id.equals(receiptId))).getSingleOrNull();
       if (r == null || r.deletedAt != null) throw BusinessException(L.current.errReceiptNotFound);
       final rNo = docNo(r.number, r.deviceCode);

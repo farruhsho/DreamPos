@@ -1226,6 +1226,73 @@ class AppLocalizationsUz extends AppLocalizations {
       'Bu hujjat boshqa kassada allaqachon oʻtkazilgan, lekin uning barcha oʻzgarishlari hali kelmagan. Kassani sinxronlang va hujjatni qayta oching.';
 
   @override
+  String errNoPermission(String permission) {
+    return 'Huquq yetarli emas: «$permission». Boshqaruvchiga murojaat qiling';
+  }
+
+  @override
+  String errApprovalNeeded(String permission) {
+    return 'Tasdiqlash kerak: «$permission»';
+  }
+
+  @override
+  String errApprovalRequired(
+    String permission,
+    String limit,
+    String requested,
+  ) {
+    return 'Tasdiqlash kerak: «$permission». Sizning limitingiz: $limit, soʻralgan: $requested';
+  }
+
+  @override
+  String errLimitExceeded(String permission, String limit, String requested) {
+    return '«$permission» limiti oshdi: $limit, soʻralgan: $requested';
+  }
+
+  @override
+  String get errApprovalInvalid =>
+      'Tasdiqlash yaroqsiz. Yangi tasdiqlash kerak';
+
+  @override
+  String get errApprovalExpired =>
+      'Tasdiqlash muddati tugadi. Yangi tasdiqlash kerak';
+
+  @override
+  String get errApprovalChanged =>
+      'Tasdiqlangandan keyin operatsiya oʻzgardi. Yangi tasdiqlash kerak';
+
+  @override
+  String get errApproverSelf => 'Oʻz operatsiyangizni tasdiqlab boʻlmaydi';
+
+  @override
+  String errApproverNoPerm(String name, String permission) {
+    return '$name: «$permission» huquqi yoʻq — bu operatsiyani tasdiqlab boʻlmaydi';
+  }
+
+  @override
+  String errApproverLimit(
+    String name,
+    String permission,
+    String limit,
+    String requested,
+  ) {
+    return '$name limiti «$permission» boʻyicha — $limit, soʻralgan $requested';
+  }
+
+  @override
+  String errApproverInactive(String name) {
+    return '$name: xodim faol emas — tasdiqlab boʻlmaydi';
+  }
+
+  @override
+  String errApproverLocked(String name) {
+    return '$name: hisob vaqtincha bloklangan — tasdiqlab boʻlmaydi';
+  }
+
+  @override
+  String get errUserInactive => 'Xodim hisobi faol emas. Qaytadan kiring';
+
+  @override
   String get authEnterPin => 'PIN-kodni kiriting';
 
   @override

@@ -5,6 +5,10 @@ import '../../../core/db/database.dart';
 import '../../../core/doc_number.dart';
 import '../../../domain/errors.dart';
 import '../../../core/registries/audit_codes.g.dart';
+import '../../../core/registries/effect_kinds.g.dart' show DocTypes;
+import '../../../core/registries/permission_catalog.g.dart';
+import '../../../domain/posting/command_context.dart';
+import '../../m03_access/domain/permission_guard.dart';
 
 /// X/Z report figures for a shift.
 class ShiftReport {
@@ -91,8 +95,9 @@ class ShiftReport {
 }
 
 class ShiftService {
-  ShiftService(this.db);
+  ShiftService(this.db, {PermissionGuard? guard}) : guard = guard ?? PermissionGuard.forDb(db);
   final AppDatabase db;
+  final PermissionGuard guard;
 
   /// The open shift of THIS register. With sync on (a device code is set)
   /// other registers' open shifts are synced here too, so the shift is the
@@ -106,9 +111,12 @@ class ShiftService {
     return db.currentShiftQuery(code, own, registerId: registerId).getSingleOrNull();
   }
 
-  Future<Shift> open({required String userId, required int openingCash, String? registerId}) async {
+  Future<Shift> open(
+      {required String userId, required int openingCash, String? registerId, CommandContext? ctx}) async {
     if (openingCash < 0) throw BusinessException(L.current.errAmountNegative);
-    return db.transaction(() async {
+    final c = commandContext(ctx, userId, registerId: registerId);
+    return guard.transaction(() async {
+      await guard.require(c, PermKeys.shiftOpen, docType: DocTypes.shifts);
       final existing = await currentShift(registerId: registerId);
       if (existing != null) {
         throw BusinessException(L.current.errShiftAlreadyOpen(docNo(existing.number, existing.deviceCode)));
@@ -137,12 +145,40 @@ class ShiftService {
     required String userId,
     String? reason,
     String? expenseCategory,
+    CommandContext? ctx,
   }) async {
     if (amount <= 0) throw BusinessException(L.current.errAmountMustBePositive);
     if (!const ['pay_in', 'pay_out', 'expense', 'collection'].contains(kind)) {
       throw BusinessException(L.current.errUnknownOperation);
     }
-    await db.transaction(() async {
+    final c = commandContext(ctx, userId);
+    await guard.transaction(() async {
+      switch (kind) {
+        case 'pay_in':
+          await guard.require(c, PermKeys.cashInOut, docType: DocTypes.cashMovements, docId: shiftId);
+        case 'pay_out':
+          // max_payout_per_shift is cumulative (UR §2.5 p.6): this user's
+          // payouts in the shift so far plus this one.
+          final paid = await (db.selectOnly(db.cashMovements)
+                ..addColumns([db.cashMovements.amount.sum()])
+                ..where(db.cashMovements.shiftId.equals(shiftId) &
+                    db.cashMovements.kind.equals('pay_out') &
+                    db.cashMovements.userId.equals(userId) &
+                    db.cashMovements.deletedAt.isNull()))
+              .getSingle();
+          await guard.require(c, PermKeys.cashInOut,
+              values: {
+                'max_payout': amount,
+                'max_payout_per_shift': (paid.read(db.cashMovements.amount.sum()) ?? 0) + amount,
+              },
+              docType: DocTypes.cashMovements,
+              docId: shiftId);
+        case 'expense':
+          await guard.require(c, PermKeys.cashExpense,
+              values: {'max_amount': amount}, docType: DocTypes.cashMovements, docId: shiftId);
+        case 'collection':
+          await guard.require(c, PermKeys.cashCollection, docType: DocTypes.cashMovements, docId: shiftId);
+      }
       final shift = await (db.select(db.shifts)..where((s) => s.id.equals(shiftId))).getSingle();
       if (shift.status != 'open') throw BusinessException(L.current.errShiftClosed);
       if (kind != 'pay_in') {
@@ -262,12 +298,21 @@ class ShiftService {
     required String userId,
     required int countedCash,
     String? note,
+    CommandContext? ctx,
   }) async {
     if (countedCash < 0) throw BusinessException(L.current.errAmountNegative);
-    return db.transaction(() async {
+    final c = commandContext(ctx, userId);
+    return guard.transaction(() async {
+      // `shift.close` only: closing the register's shift opened by another
+      // user stays allowed as before E4 (`shift.close.other`, OQ-P3).
+      await guard.requireKey(c, PermKeys.shiftClose);
       final shift = await (db.select(db.shifts)..where((s) => s.id.equals(shiftId))).getSingle();
       if (shift.status != 'open') throw BusinessException(L.current.errShiftAlreadyClosed);
       final rep = await report(shiftId);
+      await guard.require(c, PermKeys.shiftClose,
+          values: {'max_discrepancy': (countedCash - rep.expectedCash).abs()},
+          docType: DocTypes.shifts,
+          docId: shiftId);
       await (db.update(db.shifts)..where((s) => s.id.equals(shiftId))).write(ShiftsCompanion(
             status: const Value('closed'),
             closedBy: Value(userId),

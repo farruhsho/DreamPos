@@ -785,6 +785,99 @@
     }
   },
   "errEffectDoneElsewhere": "Этот документ уже проведён на другой кассе, но его изменения ещё не все пришли. Синхронизируйте кассу и откройте документ снова.",
+  "errNoPermission": "Недостаточно прав: «{permission}». Обратитесь к управляющему",
+  "@errNoPermission": {
+    "placeholders": {
+      "permission": {
+        "type": "String"
+      }
+    }
+  },
+  "errApprovalNeeded": "Нужно подтверждение: «{permission}»",
+  "@errApprovalNeeded": {
+    "placeholders": {
+      "permission": {
+        "type": "String"
+      }
+    }
+  },
+  "errApprovalRequired": "Нужно подтверждение: «{permission}». Ваш лимит: {limit}, запрошено: {requested}",
+  "@errApprovalRequired": {
+    "placeholders": {
+      "permission": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      },
+      "requested": {
+        "type": "String"
+      }
+    }
+  },
+  "errLimitExceeded": "Превышен лимит «{permission}»: {limit}, запрошено: {requested}",
+  "@errLimitExceeded": {
+    "placeholders": {
+      "permission": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      },
+      "requested": {
+        "type": "String"
+      }
+    }
+  },
+  "errApprovalInvalid": "Подтверждение недействительно. Нужно новое подтверждение",
+  "errApprovalExpired": "Срок подтверждения истёк. Нужно новое подтверждение",
+  "errApprovalChanged": "Операция изменилась после подтверждения. Нужно новое подтверждение",
+  "errApproverSelf": "Нельзя подтверждать собственную операцию",
+  "errApproverNoPerm": "{name}: нет права «{permission}» — подтверждать эту операцию нельзя",
+  "@errApproverNoPerm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "permission": {
+        "type": "String"
+      }
+    }
+  },
+  "errApproverLimit": "Лимит {name} по «{permission}» — {limit}, запрошено {requested}",
+  "@errApproverLimit": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "permission": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      },
+      "requested": {
+        "type": "String"
+      }
+    }
+  },
+  "errApproverInactive": "{name}: сотрудник не активен — подтверждать нельзя",
+  "@errApproverInactive": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errApproverLocked": "{name}: учётная запись временно заблокирована — подтверждать нельзя",
+  "@errApproverLocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errUserInactive": "Учётная запись сотрудника не активна. Войдите заново",
   "authEnterPin": "Введите PIN-код",
   "authDemoMode": "Демо-режим",
   "setupDefaultReceiptFooter": "Спасибо за покупку!",

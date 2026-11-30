@@ -10,6 +10,9 @@ import '../../../domain/errors.dart';
 import '../../../core/registries/audit_codes.g.dart';
 import '../../../core/registries/effect_kinds.g.dart';
 import '../../../core/registries/error_codes.g.dart';
+import '../../../core/registries/permission_catalog.g.dart';
+import '../../../domain/posting/command_context.dart';
+import '../../m03_access/domain/permission_guard.dart';
 
 /// Supplier payment methods accepted by [SupplierLedgerService.pay].
 const supplierPaymentMethods = <String>{'cash', 'card', 'transfer'};
@@ -29,12 +32,15 @@ abstract final class SupplierLedgerKind {
 /// equals Σ ledger amounts (D-025: with several registers `balanceAfter` is the
 /// writing register's view, so "balance == last balanceAfter" is not kept).
 class SupplierLedgerService {
-  SupplierLedgerService(this.db);
+  SupplierLedgerService(this.db, {PermissionGuard? guard}) : guard = guard ?? PermissionGuard.forDb(db);
   final AppDatabase db;
+  final PermissionGuard guard;
 
   /// Applies a signed [amount] (positive = store owes the supplier more) and
   /// writes a ledger row. Runs in its own transaction which nests into the
-  /// caller's. Returns the new balance. [id] is the ledger row id (default:
+  /// caller's. A port of the commands below and of
+  /// ReceiptService (no guard of its own: the calling command checked its key).
+  /// Returns the new balance. [id] is the ledger row id (default:
   /// a new one; a one-time effect passes `effectId`, D-025).
   Future<int> post({
     String? id,
@@ -95,6 +101,7 @@ class SupplierLedgerService {
     String? orderId,
     String? note,
     bool allowOverpay = false,
+    CommandContext? ctx,
   }) async {
     if (amount <= 0) throw BusinessException(L.current.errPaymentMustBePositive);
     if (!supplierPaymentMethods.contains(method)) throw BusinessException(L.current.errUnknownPaymentMethod);
@@ -102,7 +109,15 @@ class SupplierLedgerService {
       throw BusinessException(L.current.errOpenShiftForCashPayout, code: LegacyErrorCodes.shift);
     }
     final id = newId();
-    await db.transaction(() async {
+    final c = commandContext(ctx, userId);
+    await guard.transaction(() async {
+      await guard.require(c, PermKeys.purchasingPayment,
+          values: {'max_amount': amount}, docType: DocTypes.supplierPayments, docId: supplierId);
+      // UR §3.26 operation check: cash leaves the drawer.
+      if (method == 'cash') {
+        await guard.require(c, PermKeys.cashInOut,
+            values: {'max_payout': amount}, docType: DocTypes.supplierPayments, docId: supplierId);
+      }
       final s = await (db.select(db.suppliers)..where((t) => t.id.equals(supplierId))).getSingleOrNull();
       if (s == null || s.deletedAt != null) throw BusinessException(L.current.errSupplierNotFound);
       if (amount > s.balance && !allowOverpay) {
@@ -170,12 +185,20 @@ class SupplierLedgerService {
   /// would go back into THAT drawer). The `payment_cancel` row has the same
   /// id on every register, so a payment cancelled on two registers offline
   /// restores the balance once.
-  Future<void> cancelPayment(String paymentId, {required String reason, String? userId}) async {
+  Future<void> cancelPayment(String paymentId, {required String reason, String? userId, CommandContext? ctx}) async {
     final why = reason.trim();
     if (why.isEmpty) throw BusinessException(L.current.errCancelReasonRequired);
-    await db.transaction(() async {
+    final c = commandContext(ctx, userId);
+    await guard.transaction(() async {
+      await guard.require(c, PermKeys.purchasingPaymentCancel,
+          docType: DocTypes.supplierPayments, docId: paymentId);
       final p = await (db.select(db.supplierPayments)..where((t) => t.id.equals(paymentId))).getSingleOrNull();
       if (p == null || p.deletedAt != null) throw BusinessException(L.current.errPaymentNotFound);
+      // UR §3.26 operation check: cancelling a cash payment puts cash back
+      // into the drawer (supplierPaymentCancelAllowed, `Perm.cashInOut`).
+      if (p.method == 'cash') {
+        await guard.require(c, PermKeys.cashInOut, docType: DocTypes.supplierPayments, docId: paymentId);
+      }
       if (p.cancelledAt != null) throw BusinessException(L.current.errPaymentAlreadyCancelled);
       if (p.method == 'cash') {
         final sh = p.shiftId == null
@@ -230,11 +253,15 @@ class SupplierLedgerService {
 
   /// Manual balance correction (owner/admin; UI gates it with
   /// `Perm.manageSettings`). Returns the new balance.
-  Future<int> adjust(String supplierId, int amount, {required String reason, String? userId}) async {
+  Future<int> adjust(String supplierId, int amount,
+      {required String reason, String? userId, CommandContext? ctx}) async {
     if (amount == 0) throw BusinessException(L.current.errAdjustmentZero);
     final why = reason.trim();
     if (why.isEmpty) throw BusinessException(L.current.errAdjustmentReasonRequired);
-    return db.transaction(() async {
+    final c = commandContext(ctx, userId);
+    return guard.transaction(() async {
+      await guard.require(c, PermKeys.purchasingLedgerAdjust,
+          docType: DocTypes.supplierAdjustments, docId: supplierId);
       final s = await (db.select(db.suppliers)..where((t) => t.id.equals(supplierId))).getSingleOrNull();
       if (s == null || s.deletedAt != null) throw BusinessException(L.current.errSupplierNotFound);
       final after = await post(

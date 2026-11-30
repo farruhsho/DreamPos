@@ -27,6 +27,7 @@ class CartLine {
     this.discountAmount = 0,
     this.discountPercent = 0,
     this.discountApprovedBy,
+    this.priceEditedBy,
   });
 
   final String key;
@@ -49,6 +50,11 @@ class CartLine {
   /// User id of the manager who approved a discount over the cashier limit.
   final String? discountApprovedBy;
 
+  /// User who set [unitPrice] (checkout re-checks `pos.price.override` of
+  /// this user, OQ-P6). Null when the price is the catalogue one or the line
+  /// comes from a cart parked before E4.
+  final String? priceEditedBy;
+
   bool get fractional => Qty.isFractional(unit);
   bool get priceEdited => unitPrice != basePrice;
   int get gross => (unitPrice * qty).round();
@@ -65,6 +71,7 @@ class CartLine {
     int? discountAmount,
     double? discountPercent,
     Object? discountApprovedBy = _keep,
+    Object? priceEditedBy = _keep,
   }) =>
       CartLine(
         key: key,
@@ -80,6 +87,7 @@ class CartLine {
         discountApprovedBy: identical(discountApprovedBy, _keep)
             ? this.discountApprovedBy
             : discountApprovedBy as String?,
+        priceEditedBy: identical(priceEditedBy, _keep) ? this.priceEditedBy : priceEditedBy as String?,
       );
 
   Map<String, dynamic> toJson() => {
@@ -94,6 +102,7 @@ class CartLine {
         'discountAmount': discountAmount,
         'discountPercent': discountPercent,
         'discountApprovedBy': discountApprovedBy,
+        if (priceEditedBy != null) 'priceEditedBy': priceEditedBy,
       };
 
   static CartLine fromJson(Map<String, dynamic> j) => CartLine(
@@ -108,6 +117,7 @@ class CartLine {
         discountAmount: (j['discountAmount'] as num?)?.toInt() ?? 0,
         discountPercent: (j['discountPercent'] as num?)?.toDouble() ?? 0,
         discountApprovedBy: j['discountApprovedBy'] as String?,
+        priceEditedBy: j['priceEditedBy'] as String?,
       );
 }
 
@@ -289,6 +299,8 @@ class CartState {
               qty: Qty.round(l.qty),
               unitPrice: l.unitPrice,
               manualDiscount: l.manualDiscount,
+              basePrice: l.basePrice,
+              priceEditedBy: l.priceEdited ? l.priceEditedBy : null,
             ),
         ],
         payments: payments,
@@ -496,10 +508,12 @@ class CartController extends Notifier<CartState> {
     state = state.copyWith(selectedKey: state.lines[next].key);
   }
 
-  String? setPrice(String key, int price) {
+  /// [by]: the user who edits the price (the session user); checkout checks
+  /// that user's `pos.price.override`.
+  String? setPrice(String key, int price, {String? by}) {
     if (price < 0) return L.current.errPriceNegative;
     if (state.line(key) == null) return L.current.posLineNotFound;
-    _replace(key, (l) => l.copyWith(unitPrice: price));
+    _replace(key, (l) => l.copyWith(unitPrice: price, priceEditedBy: price == l.basePrice ? null : by));
     return null;
   }
 

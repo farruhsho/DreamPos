@@ -144,7 +144,7 @@ class PosActions {
     }
     final price = await askPrice(context, line);
     if (price != null && price != line.unitPrice) {
-      final err = _cart.setPrice(line.key, price);
+      final err = _cart.setPrice(line.key, price, by: s.user.id);
       if (err != null) {
         _err(err);
       } else {

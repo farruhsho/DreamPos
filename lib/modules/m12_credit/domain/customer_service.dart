@@ -4,10 +4,15 @@ import '../../../l10n/l10n.dart';
 import '../../../core/db/database.dart';
 import '../../../domain/errors.dart';
 import '../../../core/registries/audit_codes.g.dart';
+import '../../../core/registries/effect_kinds.g.dart' show DocTypes;
+import '../../../core/registries/permission_catalog.g.dart';
+import '../../../domain/posting/command_context.dart';
+import '../../m03_access/domain/permission_guard.dart';
 
 class CustomerService {
-  CustomerService(this.db);
+  CustomerService(this.db, {PermissionGuard? guard}) : guard = guard ?? PermissionGuard.forDb(db);
   final AppDatabase db;
+  final PermissionGuard guard;
 
   /// Customer pays off debt. Cash payments are counted in the shift's cash.
   Future<void> payDebt({
@@ -17,9 +22,12 @@ class CustomerService {
     required String userId,
     String? shiftId,
     String? note,
+    CommandContext? ctx,
   }) async {
     if (amount <= 0) throw BusinessException(L.current.errAmountMustBePositive);
-    await db.transaction(() async {
+    final cx = commandContext(ctx, userId);
+    await guard.transaction(() async {
+      await guard.require(cx, PermKeys.debtsPaymentAccept, docType: DocTypes.customerPayments, docId: customerId);
       final c = await (db.select(db.customers)..where((t) => t.id.equals(customerId))).getSingle();
       if (c.debtBalance <= 0) throw BusinessException(L.current.errNoDebt);
       if (amount > c.debtBalance) {
@@ -50,15 +58,19 @@ class CustomerService {
     });
   }
 
-  /// Manual bonus correction (requires managePromotions/editCustomers).
+  /// Manual bonus correction (`loyalty.bonus.adjust`; UI: `Perm.managePromotions`).
   Future<void> adjustBonus({
     required String customerId,
     required int delta,
     required String userId,
     required String reason,
+    CommandContext? ctx,
   }) async {
     if (delta == 0) return;
-    await db.transaction(() async {
+    final cx = commandContext(ctx, userId);
+    await guard.transaction(() async {
+      await guard.require(cx, PermKeys.loyaltyBonusAdjust,
+          values: {'max_amount': delta.abs()}, docType: DocTypes.customerAdjustments, docId: customerId);
       final c = await (db.select(db.customers)..where((t) => t.id.equals(customerId))).getSingle();
       final after = c.bonusBalance + delta;
       if (after < 0) throw BusinessException(L.current.errBonusNegative);

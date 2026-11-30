@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../domain/posting/session_snapshots.dart';
 import '../l10n/l10n.dart';
 import 'db/database.dart';
 import 'money.dart';
@@ -89,8 +90,18 @@ class SessionNotifier extends Notifier<Session?> {
   @override
   Session? build() => null;
 
-  void login(User u) => state = Session(u);
-  void logout() => state = null;
+  void login(User u) {
+    final prev = state;
+    if (prev != null) SessionSnapshots.signOut(prev.user.id);
+    SessionSnapshots.signIn(u.id, u.role);
+    state = Session(u);
+  }
+
+  void logout() {
+    final prev = state;
+    if (prev != null) SessionSnapshots.signOut(prev.user.id);
+    state = null;
+  }
 }
 
 final sessionProvider = NotifierProvider<SessionNotifier, Session?>(SessionNotifier.new);

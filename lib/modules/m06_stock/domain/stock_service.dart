@@ -8,11 +8,19 @@ import '../../../domain/errors.dart';
 import '../../../core/registries/audit_codes.g.dart';
 import '../../../core/registries/effect_kinds.g.dart';
 import '../../../core/registries/error_codes.g.dart';
+import '../../../core/registries/permission_catalog.g.dart';
+import '../../../domain/posting/command_context.dart';
+import '../../m03_access/domain/permission_guard.dart';
 
 /// All stock changes go through here so the ledger and cached stock agree.
 class StockService {
-  StockService(this.db);
+  StockService(this.db, {PermissionGuard? guard}) : guard = guard ?? PermissionGuard.forDb(db);
   final AppDatabase db;
+  final PermissionGuard guard;
+
+  // [move] and [receive] are ports used inside other commands' transactions
+  // (sale, return, void, receipt, product creation): no guard of their own,
+  // the calling command checked its key.
 
   /// Applies a signed [delta] to a product and writes a ledger row.
   /// Must be called inside a transaction by multi-row operations.
@@ -113,9 +121,14 @@ class StockService {
     String? userId,
     String? refType,
     String? refId,
+    CommandContext? ctx,
   }) async {
     if (qty <= 0) throw BusinessException(L.current.errQtyMustBePositive);
-    await db.transaction(() async {
+    final c = commandContext(ctx, userId);
+    await guard.transaction(() async {
+      final p = await (db.select(db.products)..where((t) => t.id.equals(productId))).getSingleOrNull();
+      await guard.require(c, PermKeys.stockWriteoff,
+          values: {'max_value': ((p?.costPrice ?? 0) * qty).round()}, docType: DocTypes.writeOffs, docId: id);
       await move(
           id: id,
           productId: productId,
@@ -132,7 +145,7 @@ class StockService {
     });
   }
 
-  /// Sets stock to an absolute value (manual correction).
+  /// Sets stock to an absolute value (manual correction, `stock.adjust`).
   Future<void> setStock({
     String? id,
     required String productId,
@@ -142,31 +155,52 @@ class StockService {
     String type = 'adjustment',
     String? refType,
     String? refId,
+    CommandContext? ctx,
   }) async {
-    await db.transaction(() async {
-      final p = await (db.select(db.products)..where((t) => t.id.equals(productId)))
-          .getSingle();
+    final c = commandContext(ctx, userId);
+    await guard.transaction(() async {
+      final p = await (db.select(db.products)..where((t) => t.id.equals(productId))).getSingle();
       final delta = Qty.round(newQty - p.stockQty);
+      await guard.require(c, PermKeys.stockAdjust,
+          values: {'max_value': (p.costPrice * delta.abs()).round()}, docType: DocTypes.writeOffs, docId: id);
       if (delta == 0) return;
-      await move(
-          id: id,
-          productId: productId,
-          delta: delta,
-          type: type,
-          refType: refType ?? 'manual',
-          refId: refId,
-          userId: userId,
-          reason: reason);
-      await db.audit(AuditCodes.stockAdjust,
-          userId: userId, entity: 'product', entityId: productId,
-          details: '${p.stockQty} → $newQty; $reason');
+      await _setStock(p,
+          id: id, newQty: newQty, delta: delta, reason: reason, userId: userId, type: type, refType: refType, refId: refId);
     });
+  }
+
+  /// The effect of [setStock] without its permission check: also a line of an
+  /// inventory count, which [completeCount] checks as `stock.count.post`.
+  Future<void> _setStock(
+    Product p, {
+    String? id,
+    required double newQty,
+    required double delta,
+    required String reason,
+    String? userId,
+    required String type,
+    String? refType,
+    String? refId,
+  }) async {
+    await move(
+        id: id,
+        productId: p.id,
+        delta: delta,
+        type: type,
+        refType: refType ?? 'manual',
+        refId: refId,
+        userId: userId,
+        reason: reason);
+    await db.audit(AuditCodes.stockAdjust,
+        userId: userId, entity: 'product', entityId: p.id,
+        details: '${p.stockQty} → $newQty; $reason');
   }
 
   /// Completes an inventory count: every counted line becomes an
   /// 'inventory' movement equal to the difference counted - current stock.
-  Future<void> completeCount(String countId, {String? userId}) async {
-    await db.transaction(() async {
+  Future<void> completeCount(String countId, {String? userId, CommandContext? ctx}) async {
+    final cx = commandContext(ctx, userId);
+    await guard.transaction(() async {
       final count = await (db.select(db.inventoryCounts)
             ..where((c) => c.id.equals(countId)))
           .getSingle();
@@ -182,13 +216,29 @@ class StockService {
           throw BusinessException(L.current.errEffectDoneElsewhere, code: ErrorCodes.effectDone);
         }
       }
+      final products = {
+        for (final p in await (db.select(db.products)..where((t) => t.id.isIn(items.map((i) => i.productId)))).get())
+          p.id: p
+      };
+      var shortage = 0.0;
       for (final it in items) {
-        await setStock(
+        final p = products[it.productId];
+        if (p != null && it.countedQty! < p.stockQty) shortage += (p.stockQty - it.countedQty!) * p.costPrice;
+      }
+      await guard.require(cx, PermKeys.stockCountPost,
+          values: {'max_shortage_value': shortage.round()}, docType: DocTypes.inventoryCounts, docId: countId);
+      for (final it in items) {
+        // Re-read: a product may be counted on two lines.
+        final p = await (db.select(db.products)..where((t) => t.id.equals(it.productId))).getSingle();
+        final delta = Qty.round(it.countedQty! - p.stockQty);
+        if (delta == 0) continue;
+        await _setStock(
+          p,
           // Same id on every register (D-025): one count completed on two
           // registers offline corrects the stock once, not twice.
           id: effectId(LegacyEffectKinds.inventoryCount, it.id),
-          productId: it.productId,
           newQty: it.countedQty!,
+          delta: delta,
           reason: 'Инвентаризация №${docNo(count.number, count.deviceCode)}',
           userId: userId,
           type: 'inventory',

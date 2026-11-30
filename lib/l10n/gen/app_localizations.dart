@@ -2166,6 +2166,89 @@ abstract class AppLocalizations {
   /// **'Этот документ уже проведён на другой кассе, но его изменения ещё не все пришли. Синхронизируйте кассу и откройте документ снова.'**
   String get errEffectDoneElsewhere;
 
+  /// No description provided for @errNoPermission.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недостаточно прав: «{permission}». Обратитесь к управляющему'**
+  String errNoPermission(String permission);
+
+  /// No description provided for @errApprovalNeeded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужно подтверждение: «{permission}»'**
+  String errApprovalNeeded(String permission);
+
+  /// No description provided for @errApprovalRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужно подтверждение: «{permission}». Ваш лимит: {limit}, запрошено: {requested}'**
+  String errApprovalRequired(String permission, String limit, String requested);
+
+  /// No description provided for @errLimitExceeded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Превышен лимит «{permission}»: {limit}, запрошено: {requested}'**
+  String errLimitExceeded(String permission, String limit, String requested);
+
+  /// No description provided for @errApprovalInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтверждение недействительно. Нужно новое подтверждение'**
+  String get errApprovalInvalid;
+
+  /// No description provided for @errApprovalExpired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок подтверждения истёк. Нужно новое подтверждение'**
+  String get errApprovalExpired;
+
+  /// No description provided for @errApprovalChanged.
+  ///
+  /// In ru, this message translates to:
+  /// **'Операция изменилась после подтверждения. Нужно новое подтверждение'**
+  String get errApprovalChanged;
+
+  /// No description provided for @errApproverSelf.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нельзя подтверждать собственную операцию'**
+  String get errApproverSelf;
+
+  /// No description provided for @errApproverNoPerm.
+  ///
+  /// In ru, this message translates to:
+  /// **'{name}: нет права «{permission}» — подтверждать эту операцию нельзя'**
+  String errApproverNoPerm(String name, String permission);
+
+  /// No description provided for @errApproverLimit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лимит {name} по «{permission}» — {limit}, запрошено {requested}'**
+  String errApproverLimit(
+    String name,
+    String permission,
+    String limit,
+    String requested,
+  );
+
+  /// No description provided for @errApproverInactive.
+  ///
+  /// In ru, this message translates to:
+  /// **'{name}: сотрудник не активен — подтверждать нельзя'**
+  String errApproverInactive(String name);
+
+  /// No description provided for @errApproverLocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'{name}: учётная запись временно заблокирована — подтверждать нельзя'**
+  String errApproverLocked(String name);
+
+  /// No description provided for @errUserInactive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учётная запись сотрудника не активна. Войдите заново'**
+  String get errUserInactive;
+
   /// No description provided for @authEnterPin.
   ///
   /// In ru, this message translates to:

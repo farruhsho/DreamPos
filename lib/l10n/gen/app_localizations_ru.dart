@@ -1241,6 +1241,74 @@ class AppLocalizationsRu extends AppLocalizations {
       'Этот документ уже проведён на другой кассе, но его изменения ещё не все пришли. Синхронизируйте кассу и откройте документ снова.';
 
   @override
+  String errNoPermission(String permission) {
+    return 'Недостаточно прав: «$permission». Обратитесь к управляющему';
+  }
+
+  @override
+  String errApprovalNeeded(String permission) {
+    return 'Нужно подтверждение: «$permission»';
+  }
+
+  @override
+  String errApprovalRequired(
+    String permission,
+    String limit,
+    String requested,
+  ) {
+    return 'Нужно подтверждение: «$permission». Ваш лимит: $limit, запрошено: $requested';
+  }
+
+  @override
+  String errLimitExceeded(String permission, String limit, String requested) {
+    return 'Превышен лимит «$permission»: $limit, запрошено: $requested';
+  }
+
+  @override
+  String get errApprovalInvalid =>
+      'Подтверждение недействительно. Нужно новое подтверждение';
+
+  @override
+  String get errApprovalExpired =>
+      'Срок подтверждения истёк. Нужно новое подтверждение';
+
+  @override
+  String get errApprovalChanged =>
+      'Операция изменилась после подтверждения. Нужно новое подтверждение';
+
+  @override
+  String get errApproverSelf => 'Нельзя подтверждать собственную операцию';
+
+  @override
+  String errApproverNoPerm(String name, String permission) {
+    return '$name: нет права «$permission» — подтверждать эту операцию нельзя';
+  }
+
+  @override
+  String errApproverLimit(
+    String name,
+    String permission,
+    String limit,
+    String requested,
+  ) {
+    return 'Лимит $name по «$permission» — $limit, запрошено $requested';
+  }
+
+  @override
+  String errApproverInactive(String name) {
+    return '$name: сотрудник не активен — подтверждать нельзя';
+  }
+
+  @override
+  String errApproverLocked(String name) {
+    return '$name: учётная запись временно заблокирована — подтверждать нельзя';
+  }
+
+  @override
+  String get errUserInactive =>
+      'Учётная запись сотрудника не активна. Войдите заново';
+
+  @override
   String get authEnterPin => 'Введите PIN-код';
 
   @override

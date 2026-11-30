@@ -10,6 +10,10 @@ import '../../../core/doc_number.dart';
 import '../../../domain/errors.dart';
 import '../../m08_pos/domain/sale_service.dart' show normalizeGiftCode;
 import '../../../core/registries/audit_codes.g.dart';
+import '../../../core/registries/effect_kinds.g.dart' show DocTypes;
+import '../../../core/registries/permission_catalog.g.dart';
+import '../../../domain/posting/command_context.dart';
+import '../../m03_access/domain/permission_guard.dart';
 
 /// Methods a certificate can be paid with. Bonus, debt and gift_card are not
 /// money received and are refused.
@@ -160,8 +164,9 @@ Future<Map<String, int>> _byMethod(AppDatabase db, Iterable<String> saleIds) asy
 
 /// The only writer of `gift_card_sales` / `gift_card_sale_payments`.
 class GiftCardService {
-  GiftCardService(this.db);
+  GiftCardService(this.db, {PermissionGuard? guard}) : guard = guard ?? PermissionGuard.forDb(db);
   final AppDatabase db;
+  final PermissionGuard guard;
 
   /// Validates and normalises a certificate code; throws on a bad one.
   static String validateCode(String raw) {
@@ -175,7 +180,7 @@ class GiftCardService {
   }
 
   /// Sells a certificate: card + numbered document + payments, one transaction.
-  Future<GiftSaleResult> sell(GiftCardSaleRequest r) async {
+  Future<GiftSaleResult> sell(GiftCardSaleRequest r, {CommandContext? ctx}) async {
     final now = r.now ?? DateTime.now();
     final code = validateCode(r.code);
     if (r.amount <= 0) throw BusinessException(L.current.errFaceValuePositive);
@@ -205,8 +210,11 @@ class GiftCardService {
       }
     }
     final note = (r.note ?? '').trim().isEmpty ? null : r.note!.trim();
+    final c = commandContext(ctx, r.cashierId, registerId: r.registerId, now: r.now);
 
-    return db.transaction(() async {
+    return guard.transaction(() async {
+      await guard.require(c, PermKeys.giftCardsSell,
+          values: {'max_nominal': r.amount}, docType: DocTypes.giftCardSales);
       final shift = await (db.select(db.shifts)..where((s) => s.id.equals(r.shiftId!))).getSingleOrNull();
       if (shift == null || shift.status != 'open') {
         throw BusinessException(L.current.errOpenShiftToSellGift);
@@ -306,12 +314,15 @@ class GiftCardService {
     required String userId,
     required String? shiftId,
     DateTime? now,
+    CommandContext? ctx,
   }) async {
     final why = reason.trim();
     if (why.isEmpty) throw BusinessException(L.current.errVoidReasonRequired);
     if (shiftId == null) throw BusinessException(L.current.errOpenShiftToVoid);
     final at = now ?? DateTime.now();
-    await db.transaction(() async {
+    final c = commandContext(ctx, userId, now: now);
+    await guard.transaction(() async {
+      await guard.require(c, PermKeys.giftCardsVoidSale, docType: DocTypes.giftCardSales, docId: giftSaleId);
       final shift = await (db.select(db.shifts)..where((s) => s.id.equals(shiftId))).getSingleOrNull();
       if (shift == null || shift.status != 'open') {
         throw BusinessException(L.current.errOpenShiftToVoid);

@@ -1229,6 +1229,74 @@ class AppLocalizationsEn extends AppLocalizations {
       'This document has already been processed on another register, but not all of its changes have arrived yet. Sync this register and open the document again.';
 
   @override
+  String errNoPermission(String permission) {
+    return 'Not enough rights: “$permission”. Contact your manager';
+  }
+
+  @override
+  String errApprovalNeeded(String permission) {
+    return 'Approval needed: “$permission”';
+  }
+
+  @override
+  String errApprovalRequired(
+    String permission,
+    String limit,
+    String requested,
+  ) {
+    return 'Approval needed: “$permission”. Your limit: $limit, requested: $requested';
+  }
+
+  @override
+  String errLimitExceeded(String permission, String limit, String requested) {
+    return 'The “$permission” limit is $limit, requested: $requested';
+  }
+
+  @override
+  String get errApprovalInvalid =>
+      'The approval is not valid. A new approval is needed';
+
+  @override
+  String get errApprovalExpired =>
+      'The approval has expired. A new approval is needed';
+
+  @override
+  String get errApprovalChanged =>
+      'The operation changed after it was approved. A new approval is needed';
+
+  @override
+  String get errApproverSelf => 'You cannot approve your own operation';
+
+  @override
+  String errApproverNoPerm(String name, String permission) {
+    return '$name: no “$permission” permission, cannot approve this operation';
+  }
+
+  @override
+  String errApproverLimit(
+    String name,
+    String permission,
+    String limit,
+    String requested,
+  ) {
+    return '$name’s limit for “$permission” is $limit, requested $requested';
+  }
+
+  @override
+  String errApproverInactive(String name) {
+    return '$name: the employee is not active, cannot approve';
+  }
+
+  @override
+  String errApproverLocked(String name) {
+    return '$name: the account is temporarily locked, cannot approve';
+  }
+
+  @override
+  String get errUserInactive =>
+      'The employee account is not active. Sign in again';
+
+  @override
   String get authEnterPin => 'Enter PIN';
 
   @override

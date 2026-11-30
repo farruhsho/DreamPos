@@ -1,0 +1,39 @@
+{
+ "doc": "UR §11.2 p.1 / ROADMAP §7 «Э4»: every mutating public method of these domain services calls PermissionGuard.require (or requireKey + require) inside its transaction with the listed keys (PermKeys constants). 'ports' are mutating methods used only inside other commands' transactions (the calling command checked its key); 'reads' do not write. A public method of these classes that writes and is in none of the lists fails services_require_guard_test.dart. Other writers (InventoryRepo, PurchasingRepo, StaffService, settings, backup, data repos) are deferred to their module stages (OQ-P9).",
+ "services": [
+  {"file": "lib/modules/m08_pos/domain/sale_service.dart", "class": "SaleService",
+   "commands": {
+    "checkout": ["posSell", "posSellDebt", "posPriceOverride"],
+    "returnItems": ["posReturnReceipt", "posReturnMethodOverride"],
+    "voidSale": ["posVoid"]
+   },
+   "helpers": {"_requireManualDiscount": ["posDiscountManual"]},
+   "ports": [], "reads": ["activePromotions", "quote"]},
+  {"file": "lib/modules/m07_purchasing/domain/receipt_service.dart", "class": "ReceiptService",
+   "commands": {"post": ["stockReceive"], "reverse": ["stockReceiveReverse"]},
+   "ports": [], "reads": []},
+  {"file": "lib/modules/m07_purchasing/domain/supplier_service.dart", "class": "SupplierLedgerService",
+   "commands": {
+    "pay": ["purchasingPayment", "cashInOut"],
+    "cancelPayment": ["purchasingPaymentCancel", "cashInOut"],
+    "adjust": ["purchasingLedgerAdjust"]
+   },
+   "ports": ["post"], "reads": []},
+  {"file": "lib/modules/m06_stock/domain/stock_service.dart", "class": "StockService",
+   "commands": {"writeOff": ["stockWriteoff"], "setStock": ["stockAdjust"], "completeCount": ["stockCountPost"]},
+   "ports": ["move", "receive"], "reads": []},
+  {"file": "lib/modules/m11_marketing/domain/gift_card_service.dart", "class": "GiftCardService",
+   "commands": {"sell": ["giftCardsSell"], "voidSale": ["giftCardsVoidSale"]},
+   "ports": [], "reads": ["voidBlockReason"]},
+  {"file": "lib/modules/m12_credit/domain/customer_service.dart", "class": "CustomerService",
+   "commands": {"payDebt": ["debtsPaymentAccept"], "adjustBonus": ["loyaltyBonusAdjust"]},
+   "ports": [], "reads": []},
+  {"file": "lib/modules/m14_shifts/domain/shift_service.dart", "class": "ShiftService",
+   "commands": {
+    "open": ["shiftOpen"],
+    "cashMovement": ["cashInOut", "cashExpense", "cashCollection"],
+    "close": ["shiftClose"]
+   },
+   "ports": [], "reads": ["currentShift", "report"]}
+ ]
+}

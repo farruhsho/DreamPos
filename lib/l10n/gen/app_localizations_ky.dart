@@ -1223,6 +1223,73 @@ class AppLocalizationsKy extends AppLocalizations {
       'Бул документ башка кассада мурунтан эле өткөрүлгөн, бирок анын бардык өзгөртүүлөрү азырынча келе элек. Кассаны синхрондоп, документти кайра ачыңыз.';
 
   @override
+  String errNoPermission(String permission) {
+    return 'Укук жетишсиз: «$permission». Башкаруучуга кайрылыңыз';
+  }
+
+  @override
+  String errApprovalNeeded(String permission) {
+    return 'Ырастоо керек: «$permission»';
+  }
+
+  @override
+  String errApprovalRequired(
+    String permission,
+    String limit,
+    String requested,
+  ) {
+    return 'Ырастоо керек: «$permission». Сиздин лимит: $limit, суралган: $requested';
+  }
+
+  @override
+  String errLimitExceeded(String permission, String limit, String requested) {
+    return '«$permission» лимити ашты: $limit, суралган: $requested';
+  }
+
+  @override
+  String get errApprovalInvalid => 'Ырастоо жараксыз. Жаңы ырастоо керек';
+
+  @override
+  String get errApprovalExpired =>
+      'Ырастоонун мөөнөтү бүттү. Жаңы ырастоо керек';
+
+  @override
+  String get errApprovalChanged =>
+      'Ырастагандан кийин операция өзгөрдү. Жаңы ырастоо керек';
+
+  @override
+  String get errApproverSelf => 'Өз операцияңызды ырастоого болбойт';
+
+  @override
+  String errApproverNoPerm(String name, String permission) {
+    return '$name: «$permission» укугу жок — бул операцияны ырастоого болбойт';
+  }
+
+  @override
+  String errApproverLimit(
+    String name,
+    String permission,
+    String limit,
+    String requested,
+  ) {
+    return '$name лимити «$permission» боюнча — $limit, суралган $requested';
+  }
+
+  @override
+  String errApproverInactive(String name) {
+    return '$name: кызматкер активдүү эмес — ырастоого болбойт';
+  }
+
+  @override
+  String errApproverLocked(String name) {
+    return '$name: эсеп убактылуу бөгөттөлгөн — ырастоого болбойт';
+  }
+
+  @override
+  String get errUserInactive =>
+      'Кызматкердин эсеби активдүү эмес. Кайра кириңиз';
+
+  @override
   String get authEnterPin => 'PIN-кодду киргизиңиз';
 
   @override

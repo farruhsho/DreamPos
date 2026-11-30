@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 import '../../../core/db/database.dart';
 import '../../../core/money.dart';
 import 'shift_service.dart';
+import '../../../domain/posting/command_context.dart';
 import '../../../l10n/l10n.dart';
 
 export '../../../core/format.dart' show pluralRu;
@@ -99,9 +100,13 @@ Future<ShiftReport> closeShiftWithCollection(
   required int counted,
   int collection = 0,
   String? note,
+  CommandContext? ctx,
 }) {
   final svc = ShiftService(db);
-  return db.transaction(() async {
+  // One command with one context: the collection needs `cash.collection`
+  // (every role with `openCloseShift` has `cashInOut` today) and the close
+  // `shift.close`; both are checked by the service methods.
+  return svc.guard.transaction(() async {
     if (collection > 0) {
       await svc.cashMovement(
         shiftId: shiftId,
@@ -110,9 +115,10 @@ Future<ShiftReport> closeShiftWithCollection(
         userId: userId,
         // Stored in the DB as the movement reason: not translated.
         reason: 'Инкассация при закрытии смены', // l10n-ignore
+        ctx: ctx,
       );
     }
-    return svc.close(shiftId: shiftId, userId: userId, countedCash: counted - collection, note: note);
+    return svc.close(shiftId: shiftId, userId: userId, countedCash: counted - collection, note: note, ctx: ctx);
   });
 }
 
