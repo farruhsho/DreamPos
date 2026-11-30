@@ -4,21 +4,15 @@
 //
 // Families loaded:
 // - 'Onest' and 'IBMPlexMono' (DdTokens.fontSans / DdTokens.fontMono): from
-//   assets/fonts/Onest-*.ttf and assets/fonts/IBMPlexMono-*.ttf when those
-//   files are bundled. Until then (owner consent for the fonts is pending)
-//   the Roboto / RobotoMono TTFs are registered UNDER the names 'Onest' and
-//   'IBMPlexMono' as stand-ins, so goldens render with real glyphs. When the
-//   real TTFs land, goldens must be regenerated (--update-goldens).
-// - 'Roboto' and 'RobotoMono' (the temporary fontFamilyFallback and the old
-//   AppFonts), plus 'MaterialIcons' from $FLUTTER_ROOT.
+//   assets/fonts/Onest-*.ttf and assets/fonts/IBMPlexMono-*.ttf (D-028,
+//   bundled since 2026-11-30; provenance in tool/fonts/README.md).
+// - 'Roboto' and 'RobotoMono' (old AppFonts, still used by PDF/raster until
+//   UI §13.4 step 5), plus 'MaterialIcons' from $FLUTTER_ROOT.
 import 'dart:io';
 
 import 'package:flutter/services.dart';
 
 bool _loaded = false;
-
-/// True when the real Onest TTFs were found and loaded (not the stand-ins).
-bool ddRealFontsLoaded = false;
 
 const _roboto = ['assets/fonts/Roboto-Regular.ttf', 'assets/fonts/Roboto-Bold.ttf'];
 const _robotoMono = ['assets/fonts/RobotoMono-Regular.ttf', 'assets/fonts/RobotoMono-Bold.ttf'];
@@ -28,9 +22,11 @@ Future<void> loadDdFonts() async {
   if (_loaded) return;
   final onest = _bundled('Onest');
   final plexMono = _bundled('IBMPlexMono');
-  ddRealFontsLoaded = onest.isNotEmpty;
-  await _load('Onest', onest.isNotEmpty ? onest : _roboto);
-  await _load('IBMPlexMono', plexMono.isNotEmpty ? plexMono : _robotoMono);
+  if (onest.isEmpty || plexMono.isEmpty) {
+    throw StateError('Dream UI fonts missing in assets/fonts (see tool/fonts/README.md)');
+  }
+  await _load('Onest', onest);
+  await _load('IBMPlexMono', plexMono);
   await _load('Roboto', _roboto);
   await _load('RobotoMono', _robotoMono);
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? r'C:\dev\flutter';

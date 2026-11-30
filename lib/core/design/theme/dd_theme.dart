@@ -35,7 +35,6 @@ ThemeData _build(Brightness brightness, DdDensity density) {
     brightness: brightness,
     colorScheme: scheme,
     fontFamily: DdTokens.fontSans,
-    fontFamilyFallback: DdTokens.fontSansFallback,
     // Heights come from DdDensity. Without this line Material uses `compact`
     // on Windows/macOS/Linux and silently shrinks controls by 8 px.
     visualDensity: VisualDensity.standard,

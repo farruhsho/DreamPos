@@ -16,13 +16,6 @@ const int ddTokensFormatVersion = 1;
 abstract final class DdTokens {
   static const String fontSans = 'Onest';
   static const String fontMono = 'IBMPlexMono';
-
-  /// TEMPORARY: Onest / IBM Plex Mono TTFs are not bundled yet; until they
-  /// are, text renders with these families. Remove once fonts ship.
-  static const List<String> fontSansFallback = <String>['Roboto'];
-
-  /// TEMPORARY: see [fontSansFallback].
-  static const List<String> fontMonoFallback = <String>['RobotoMono'];
 }
 
 /// Colour tokens (UI §2.1, §4): 72 colours = 54 fields +
@@ -640,32 +633,32 @@ class DdType extends ThemeExtension<DdType> {
   final TextStyle receipt;
 
   static const DdType standard = DdType(
-    display: TextStyle(fontFamily: DdTokens.fontSans, fontFamilyFallback: DdTokens.fontSansFallback, fontSize: 32.0, height: 1.25, fontWeight: FontWeight.w600, letterSpacing: -0.64, leadingDistribution: TextLeadingDistribution.even),
-    heading1: TextStyle(fontFamily: DdTokens.fontSans, fontFamilyFallback: DdTokens.fontSansFallback, fontSize: 24.0, height: 1.333333, fontWeight: FontWeight.w600, letterSpacing: -0.36, leadingDistribution: TextLeadingDistribution.even),
-    heading2: TextStyle(fontFamily: DdTokens.fontSans, fontFamilyFallback: DdTokens.fontSansFallback, fontSize: 18.0, height: 1.444444, fontWeight: FontWeight.w600, letterSpacing: -0.18, leadingDistribution: TextLeadingDistribution.even),
-    heading3: TextStyle(fontFamily: DdTokens.fontSans, fontFamilyFallback: DdTokens.fontSansFallback, fontSize: 15.0, height: 1.466667, fontWeight: FontWeight.w600, letterSpacing: -0.075, leadingDistribution: TextLeadingDistribution.even),
-    body: TextStyle(fontFamily: DdTokens.fontSans, fontFamilyFallback: DdTokens.fontSansFallback, fontSize: 14.0, height: 1.428571, fontWeight: FontWeight.w400, leadingDistribution: TextLeadingDistribution.even),
-    bodyStrong: TextStyle(fontFamily: DdTokens.fontSans, fontFamilyFallback: DdTokens.fontSansFallback, fontSize: 14.0, height: 1.428571, fontWeight: FontWeight.w500, leadingDistribution: TextLeadingDistribution.even),
-    bodySm: TextStyle(fontFamily: DdTokens.fontSans, fontFamilyFallback: DdTokens.fontSansFallback, fontSize: 13.0, height: 1.384615, fontWeight: FontWeight.w400, leadingDistribution: TextLeadingDistribution.even),
-    label: TextStyle(fontFamily: DdTokens.fontSans, fontFamilyFallback: DdTokens.fontSansFallback, fontSize: 13.0, height: 1.384615, fontWeight: FontWeight.w500, leadingDistribution: TextLeadingDistribution.even),
-    tableHead: TextStyle(fontFamily: DdTokens.fontSans, fontFamilyFallback: DdTokens.fontSansFallback, fontSize: 12.0, height: 1.333333, fontWeight: FontWeight.w600, letterSpacing: 0.12, leadingDistribution: TextLeadingDistribution.even),
-    caption: TextStyle(fontFamily: DdTokens.fontSans, fontFamilyFallback: DdTokens.fontSansFallback, fontSize: 12.0, height: 1.333333, fontWeight: FontWeight.w500, letterSpacing: 0.12, leadingDistribution: TextLeadingDistribution.even),
-    kpi: TextStyle(fontFamily: DdTokens.fontSans, fontFamilyFallback: DdTokens.fontSansFallback, fontSize: 28.0, height: 1.285714, fontWeight: FontWeight.w600, letterSpacing: -0.56, leadingDistribution: TextLeadingDistribution.even, fontFeatures: <FontFeature>[FontFeature.tabularFigures()]),
-    kpiSm: TextStyle(fontFamily: DdTokens.fontSans, fontFamilyFallback: DdTokens.fontSansFallback, fontSize: 20.0, height: 1.4, fontWeight: FontWeight.w600, letterSpacing: -0.2, leadingDistribution: TextLeadingDistribution.even, fontFeatures: <FontFeature>[FontFeature.tabularFigures()]),
-    numeric: TextStyle(fontFamily: DdTokens.fontSans, fontFamilyFallback: DdTokens.fontSansFallback, fontSize: 14.0, height: 1.428571, fontWeight: FontWeight.w400, leadingDistribution: TextLeadingDistribution.even, fontFeatures: <FontFeature>[FontFeature.tabularFigures()]),
-    numericStrong: TextStyle(fontFamily: DdTokens.fontSans, fontFamilyFallback: DdTokens.fontSansFallback, fontSize: 14.0, height: 1.428571, fontWeight: FontWeight.w600, leadingDistribution: TextLeadingDistribution.even, fontFeatures: <FontFeature>[FontFeature.tabularFigures()]),
-    delta: TextStyle(fontFamily: DdTokens.fontSans, fontFamilyFallback: DdTokens.fontSansFallback, fontSize: 12.0, height: 1.333333, fontWeight: FontWeight.w600, leadingDistribution: TextLeadingDistribution.even, fontFeatures: <FontFeature>[FontFeature.tabularFigures()]),
-    posTotal: TextStyle(fontFamily: DdTokens.fontSans, fontFamilyFallback: DdTokens.fontSansFallback, fontSize: 40.0, height: 1.2, fontWeight: FontWeight.w700, letterSpacing: -0.8, leadingDistribution: TextLeadingDistribution.even, fontFeatures: <FontFeature>[FontFeature.tabularFigures()]),
-    posHeading: TextStyle(fontFamily: DdTokens.fontSans, fontFamilyFallback: DdTokens.fontSansFallback, fontSize: 20.0, height: 1.4, fontWeight: FontWeight.w600, letterSpacing: -0.2, leadingDistribution: TextLeadingDistribution.even),
-    posPrice: TextStyle(fontFamily: DdTokens.fontSans, fontFamilyFallback: DdTokens.fontSansFallback, fontSize: 18.0, height: 1.333333, fontWeight: FontWeight.w600, leadingDistribution: TextLeadingDistribution.even, fontFeatures: <FontFeature>[FontFeature.tabularFigures()]),
-    posBody: TextStyle(fontFamily: DdTokens.fontSans, fontFamilyFallback: DdTokens.fontSansFallback, fontSize: 16.0, height: 1.5, fontWeight: FontWeight.w400, leadingDistribution: TextLeadingDistribution.even),
-    posBodyStrong: TextStyle(fontFamily: DdTokens.fontSans, fontFamilyFallback: DdTokens.fontSansFallback, fontSize: 16.0, height: 1.5, fontWeight: FontWeight.w600, leadingDistribution: TextLeadingDistribution.even),
-    posLabel: TextStyle(fontFamily: DdTokens.fontSans, fontFamilyFallback: DdTokens.fontSansFallback, fontSize: 14.0, height: 1.428571, fontWeight: FontWeight.w500, leadingDistribution: TextLeadingDistribution.even),
-    posKey: TextStyle(fontFamily: DdTokens.fontSans, fontFamilyFallback: DdTokens.fontSansFallback, fontSize: 28.0, height: 1.142857, fontWeight: FontWeight.w500, leadingDistribution: TextLeadingDistribution.even, fontFeatures: <FontFeature>[FontFeature.tabularFigures()]),
-    posButton: TextStyle(fontFamily: DdTokens.fontSans, fontFamilyFallback: DdTokens.fontSansFallback, fontSize: 18.0, height: 1.333333, fontWeight: FontWeight.w600, leadingDistribution: TextLeadingDistribution.even),
-    mono: TextStyle(fontFamily: DdTokens.fontMono, fontFamilyFallback: DdTokens.fontMonoFallback, fontSize: 13.0, height: 1.538462, fontWeight: FontWeight.w400, leadingDistribution: TextLeadingDistribution.even),
-    monoSm: TextStyle(fontFamily: DdTokens.fontMono, fontFamilyFallback: DdTokens.fontMonoFallback, fontSize: 12.0, height: 1.333333, fontWeight: FontWeight.w400, leadingDistribution: TextLeadingDistribution.even),
-    receipt: TextStyle(fontFamily: DdTokens.fontMono, fontFamilyFallback: DdTokens.fontMonoFallback, fontSize: 12.0, height: 1.333333, fontWeight: FontWeight.w400, leadingDistribution: TextLeadingDistribution.even),
+    display: TextStyle(fontFamily: DdTokens.fontSans, fontSize: 32.0, height: 1.25, fontWeight: FontWeight.w600, letterSpacing: -0.64, leadingDistribution: TextLeadingDistribution.even),
+    heading1: TextStyle(fontFamily: DdTokens.fontSans, fontSize: 24.0, height: 1.333333, fontWeight: FontWeight.w600, letterSpacing: -0.36, leadingDistribution: TextLeadingDistribution.even),
+    heading2: TextStyle(fontFamily: DdTokens.fontSans, fontSize: 18.0, height: 1.444444, fontWeight: FontWeight.w600, letterSpacing: -0.18, leadingDistribution: TextLeadingDistribution.even),
+    heading3: TextStyle(fontFamily: DdTokens.fontSans, fontSize: 15.0, height: 1.466667, fontWeight: FontWeight.w600, letterSpacing: -0.075, leadingDistribution: TextLeadingDistribution.even),
+    body: TextStyle(fontFamily: DdTokens.fontSans, fontSize: 14.0, height: 1.428571, fontWeight: FontWeight.w400, leadingDistribution: TextLeadingDistribution.even),
+    bodyStrong: TextStyle(fontFamily: DdTokens.fontSans, fontSize: 14.0, height: 1.428571, fontWeight: FontWeight.w500, leadingDistribution: TextLeadingDistribution.even),
+    bodySm: TextStyle(fontFamily: DdTokens.fontSans, fontSize: 13.0, height: 1.384615, fontWeight: FontWeight.w400, leadingDistribution: TextLeadingDistribution.even),
+    label: TextStyle(fontFamily: DdTokens.fontSans, fontSize: 13.0, height: 1.384615, fontWeight: FontWeight.w500, leadingDistribution: TextLeadingDistribution.even),
+    tableHead: TextStyle(fontFamily: DdTokens.fontSans, fontSize: 12.0, height: 1.333333, fontWeight: FontWeight.w600, letterSpacing: 0.12, leadingDistribution: TextLeadingDistribution.even),
+    caption: TextStyle(fontFamily: DdTokens.fontSans, fontSize: 12.0, height: 1.333333, fontWeight: FontWeight.w500, letterSpacing: 0.12, leadingDistribution: TextLeadingDistribution.even),
+    kpi: TextStyle(fontFamily: DdTokens.fontSans, fontSize: 28.0, height: 1.285714, fontWeight: FontWeight.w600, letterSpacing: -0.56, leadingDistribution: TextLeadingDistribution.even, fontFeatures: <FontFeature>[FontFeature.tabularFigures()]),
+    kpiSm: TextStyle(fontFamily: DdTokens.fontSans, fontSize: 20.0, height: 1.4, fontWeight: FontWeight.w600, letterSpacing: -0.2, leadingDistribution: TextLeadingDistribution.even, fontFeatures: <FontFeature>[FontFeature.tabularFigures()]),
+    numeric: TextStyle(fontFamily: DdTokens.fontSans, fontSize: 14.0, height: 1.428571, fontWeight: FontWeight.w400, leadingDistribution: TextLeadingDistribution.even, fontFeatures: <FontFeature>[FontFeature.tabularFigures()]),
+    numericStrong: TextStyle(fontFamily: DdTokens.fontSans, fontSize: 14.0, height: 1.428571, fontWeight: FontWeight.w600, leadingDistribution: TextLeadingDistribution.even, fontFeatures: <FontFeature>[FontFeature.tabularFigures()]),
+    delta: TextStyle(fontFamily: DdTokens.fontSans, fontSize: 12.0, height: 1.333333, fontWeight: FontWeight.w600, leadingDistribution: TextLeadingDistribution.even, fontFeatures: <FontFeature>[FontFeature.tabularFigures()]),
+    posTotal: TextStyle(fontFamily: DdTokens.fontSans, fontSize: 40.0, height: 1.2, fontWeight: FontWeight.w700, letterSpacing: -0.8, leadingDistribution: TextLeadingDistribution.even, fontFeatures: <FontFeature>[FontFeature.tabularFigures()]),
+    posHeading: TextStyle(fontFamily: DdTokens.fontSans, fontSize: 20.0, height: 1.4, fontWeight: FontWeight.w600, letterSpacing: -0.2, leadingDistribution: TextLeadingDistribution.even),
+    posPrice: TextStyle(fontFamily: DdTokens.fontSans, fontSize: 18.0, height: 1.333333, fontWeight: FontWeight.w600, leadingDistribution: TextLeadingDistribution.even, fontFeatures: <FontFeature>[FontFeature.tabularFigures()]),
+    posBody: TextStyle(fontFamily: DdTokens.fontSans, fontSize: 16.0, height: 1.5, fontWeight: FontWeight.w400, leadingDistribution: TextLeadingDistribution.even),
+    posBodyStrong: TextStyle(fontFamily: DdTokens.fontSans, fontSize: 16.0, height: 1.5, fontWeight: FontWeight.w600, leadingDistribution: TextLeadingDistribution.even),
+    posLabel: TextStyle(fontFamily: DdTokens.fontSans, fontSize: 14.0, height: 1.428571, fontWeight: FontWeight.w500, leadingDistribution: TextLeadingDistribution.even),
+    posKey: TextStyle(fontFamily: DdTokens.fontSans, fontSize: 28.0, height: 1.142857, fontWeight: FontWeight.w500, leadingDistribution: TextLeadingDistribution.even, fontFeatures: <FontFeature>[FontFeature.tabularFigures()]),
+    posButton: TextStyle(fontFamily: DdTokens.fontSans, fontSize: 18.0, height: 1.333333, fontWeight: FontWeight.w600, leadingDistribution: TextLeadingDistribution.even),
+    mono: TextStyle(fontFamily: DdTokens.fontMono, fontSize: 13.0, height: 1.538462, fontWeight: FontWeight.w400, leadingDistribution: TextLeadingDistribution.even),
+    monoSm: TextStyle(fontFamily: DdTokens.fontMono, fontSize: 12.0, height: 1.333333, fontWeight: FontWeight.w400, leadingDistribution: TextLeadingDistribution.even),
+    receipt: TextStyle(fontFamily: DdTokens.fontMono, fontSize: 12.0, height: 1.333333, fontWeight: FontWeight.w400, leadingDistribution: TextLeadingDistribution.even),
   );
 
   @override

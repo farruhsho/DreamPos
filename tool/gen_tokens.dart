@@ -120,13 +120,6 @@ class _Gen {
     w('abstract final class DdTokens {');
     w("  static const String fontSans = 'Onest';");
     w("  static const String fontMono = 'IBMPlexMono';");
-    w();
-    w('  /// TEMPORARY: Onest / IBM Plex Mono TTFs are not bundled yet; until they');
-    w('  /// are, text renders with these families. Remove once fonts ship.');
-    w("  static const List<String> fontSansFallback = <String>['Roboto'];");
-    w();
-    w('  /// TEMPORARY: see [fontSansFallback].');
-    w("  static const List<String> fontMonoFallback = <String>['RobotoMono'];");
     w('}');
     w();
   }
@@ -248,9 +241,9 @@ class _Gen {
     final styles = <(String field, String token, String code, String usage)>[];
     for (final gr in groups) {
       final family = gr['family'] as String;
-      final (fam, fb) = switch (family) {
-        'sans' => ('DdTokens.fontSans', 'DdTokens.fontSansFallback'),
-        'mono' => ('DdTokens.fontMono', 'DdTokens.fontMonoFallback'),
+      final fam = switch (family) {
+        'sans' => 'DdTokens.fontSans',
+        'mono' => 'DdTokens.fontMono',
         _ => throw FormatException('unknown font family $family'),
       };
       final groupTnum = gr['name'] == _numbersGroup;
@@ -266,7 +259,6 @@ class _Gen {
         final tnum = groupTnum || _tnumStyles.contains(name);
         final parts = <String>[
           'fontFamily: $fam',
-          'fontFamilyFallback: $fb',
           'fontSize: ${dnum(size)}',
           'height: ${dnum(lh / size, 6)}',
           'fontWeight: FontWeight.w$weight',

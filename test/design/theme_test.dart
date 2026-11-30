@@ -50,8 +50,7 @@ void main() {
           expect(t.scaffoldBackgroundColor, c.canvas);
           // Fonts.
           expect(t.textTheme.bodyMedium!.fontFamily, DdTokens.fontSans);
-          expect(t.textTheme.bodyMedium!.fontFamilyFallback,
-              DdTokens.fontSansFallback);
+          expect(t.textTheme.bodyMedium!.fontFamilyFallback, isNull);
           expect(t.textTheme.bodyMedium!.color, c.textPrimary);
           // Cached per (brightness, density).
           expect(ddTheme(brightness: b, density: d), same(t));

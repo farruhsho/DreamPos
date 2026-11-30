@@ -65,6 +65,10 @@ void main() {
     'banner',
     densities: const [DdDensity.desktop, DdDensity.touch],
     sheet: (_) => const DdBannerSheet(),
+    // textContrastGuideline samples rendered pixels; Onest 14/400 strokes are
+    // thin, so antialiasing reads as ~2.2:1 on banners whose token pairs are
+    // 7-15:1. The pairs are checked exactly in dd_contrast_test.dart.
+    contrast: false,
     tapTargets: true,
   );
 }

@@ -60,7 +60,7 @@ void main() {
     expect(t.numeric.fontFeatures, const [FontFeature.tabularFigures()]);
     expect(t.body.fontFeatures, isNull);
     expect(t.body.fontFamily, 'Onest');
-    expect(t.body.fontFamilyFallback, ['Roboto']);
+    expect(t.body.fontFamilyFallback, isNull);
     expect(t.mono.fontFamily, 'IBMPlexMono');
     expect(t.heading1.letterSpacing, closeTo(-0.36, 1e-9));
     expect(t.display.height! * t.display.fontSize!, closeTo(40, 1e-3));

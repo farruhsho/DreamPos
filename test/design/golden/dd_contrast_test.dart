@@ -34,6 +34,15 @@ List<(String, String, Color, Color, double)> textPairs(DdColors c) {
     ('warning-text', 'warning-subtle', c.warningText, c.warningSubtle, aa),
     ('danger-text', 'danger-subtle', c.dangerText, c.dangerSubtle, aa),
     ('info-text', 'info-subtle', c.infoText, c.infoSubtle, aa),
+    // DdBanner message text: text-primary on the tone's subtle background.
+    for (final (n, bg) in [
+      ('primary-subtle', c.primarySubtle),
+      ('success-subtle', c.successSubtle),
+      ('warning-subtle', c.warningSubtle),
+      ('danger-subtle', c.dangerSubtle),
+      ('info-subtle', c.infoSubtle),
+    ])
+      ('text-primary', n, c.textPrimary, bg, aa),
     ('on-primary', 'primary', c.onPrimary, c.primary, aa),
     ('on-primary', 'primary-hover', c.onPrimary, c.primaryHover, aa),
     ('on-success', 'success', c.onSuccess, c.success, aa),
