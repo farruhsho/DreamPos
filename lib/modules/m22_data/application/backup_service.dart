@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:path/path.dart' as p;
 
 import '../../../core/db/database.dart';
@@ -30,11 +31,67 @@ class BackupInfo {
 /// exports live in `<Documents>/DreamPOS/...`) and [dbPath] (the live DB in
 /// the app-support dir, see `DbLocation`) are injected so tests can use a
 /// temp directory instead of path_provider.
+///
+/// Product photos (M04, files in `DbLocation.photosDirFor(db)`) go into a
+/// sibling folder of the backup file, `<backup name>.photos/`, and are staged
+/// for restore as `product_photos.restore` next to the DB. A backup without
+/// that folder (made before photos existed) restores the DB only and keeps
+/// the current photos.
+///
+/// Photos are not essential: a photo that cannot be copied into a backup is
+/// skipped (and logged), it never fails the DB backup. Staging a restore is
+/// all or nothing: if the photos cannot be staged, nothing new is staged.
 class BackupService {
-  BackupService(this.db, this.documentsDir, {Future<String> Function()? dbPath}) : dbPath = dbPath ?? DbLocation.dbPath;
+  BackupService(this.db, this.documentsDir,
+      {Future<String> Function()? dbPath, Future<void> Function(File from, String to)? copyFile})
+      : dbPath = dbPath ?? DbLocation.dbPath,
+        _copyFile = copyFile ?? _defaultCopy;
   final AppDatabase db;
   final Future<Directory> Function() documentsDir;
   final Future<String> Function() dbPath;
+
+  /// File copy used for photos (injected in tests to simulate IO errors).
+  final Future<void> Function(File from, String to) _copyFile;
+  static Future<void> _defaultCopy(File from, String to) => from.copy(to);
+
+  /// Live photo folder (next to the DB).
+  Future<Directory> photosDir() async => DbLocation.photosDirFor(await dbPath());
+
+  /// Photo folder of [backup] (may not exist: old backups, no photos).
+  Directory backupPhotosDir(BackupInfo backup) =>
+      Directory(p.join(p.dirname(backup.file.path), '${p.basenameWithoutExtension(backup.file.path)}.photos'));
+
+  /// Photo folder staged for restore (`DbLocation.applyPendingRestore`).
+  Future<Directory> pendingPhotosDir() async =>
+      Directory('${(await photosDir()).path}${DbLocation.photosRestoreSuffix}');
+
+  /// Copies the files of [from] (flat folder) into a fresh [to]; returns the
+  /// number of files. With [bestEffort] a file that cannot be copied (locked,
+  /// deleted meanwhile) is skipped and logged; otherwise the error escapes.
+  Future<int> _copyFlat(Directory from, Directory to, {bool bestEffort = false}) async {
+    if (await to.exists()) await to.delete(recursive: true);
+    await to.create(recursive: true);
+    var n = 0;
+    if (!await from.exists()) return 0;
+    await for (final e in from.list(followLinks: false)) {
+      if (e is File && !e.path.endsWith('.tmp')) {
+        try {
+          await _copyFile(e, p.join(to.path, p.basename(e.path)));
+          n++;
+        } catch (err) {
+          if (!bestEffort) rethrow;
+          debugPrint('Backup: photo ${p.basename(e.path)} skipped: $err');
+        }
+      }
+    }
+    return n;
+  }
+
+  static Future<void> _deleteQuietly(FileSystemEntity e) async {
+    try {
+      if (await e.exists()) await e.delete(recursive: true);
+    } catch (_) {/* best effort cleanup */}
+  }
 
   Future<Directory> _sub(List<String> parts) async {
     final d = Directory(p.joinAll([(await documentsDir()).path, ...parts]));
@@ -66,6 +123,18 @@ class BackupService {
       throw Exception(L.current.settingsErrBackupFailed);
     }
     await _scrubSecrets(path);
+    // the photo folder is written even when empty: it marks a backup that
+    // knows about photos, so restoring it also restores "no photos". Photos
+    // are best effort: a photo problem never fails the DB backup. If the
+    // folder itself cannot be written, the backup has no folder and restores
+    // like an old backup (DB only, current photos kept).
+    final photoCopy = backupPhotosDir(BackupInfo(f, 0, t));
+    try {
+      await _copyFlat(await photosDir(), photoCopy, bestEffort: true);
+    } catch (err) {
+      debugPrint('Backup: photos not copied: $err');
+      await _deleteQuietly(photoCopy);
+    }
     await db.setSetting(SettingKeys.lastBackupAt, t.toUtc().toIso8601String());
     await db.audit(AuditCodes.backupCreate, userId: userId, entity: 'backup', details: name);
     final st = await f.stat();
@@ -113,6 +182,8 @@ class BackupService {
 
   Future<void> delete(BackupInfo b, {String? userId}) async {
     if (await b.file.exists()) await b.file.delete();
+    final photos = backupPhotosDir(b);
+    if (await photos.exists()) await photos.delete(recursive: true);
     await db.audit(AuditCodes.backupDelete, userId: userId, entity: 'backup', details: b.name);
   }
 
@@ -129,6 +200,12 @@ class BackupService {
 
   /// Copies [backup] to the pending-restore slot next to the DB. The data is
   /// replaced on next app start (by main.dart).
+  ///
+  /// The DB and its photos are staged together: both are copied to temporary
+  /// names first, and only then swapped in. If any copy fails, an earlier
+  /// staged restore (DB and photos) is left as it was; if the final swap
+  /// fails, nothing is left staged, so a DB is never applied with the photos
+  /// of another backup.
   Future<File> stageRestore(BackupInfo backup, {String? userId}) async {
     if (!await isValidBackup(backup.file)) {
       throw Exception(L.current.settingsErrNotBackup(backup.name));
@@ -136,9 +213,32 @@ class BackupService {
     final target = await pendingRestoreFile();
     await target.parent.create(recursive: true);
     final tmp = File('${target.path}.tmp');
-    await backup.file.copy(tmp.path);
-    if (await target.exists()) await target.delete();
-    await tmp.rename(target.path);
+    final staged = await pendingPhotosDir();
+    final tmpDir = Directory('${staged.path}.tmp');
+    final photos = backupPhotosDir(backup);
+    final hasPhotos = await photos.exists();
+    // 1. copy everything to temporary names (earlier staging untouched)
+    try {
+      if (hasPhotos) await _copyFlat(photos, tmpDir);
+      await backup.file.copy(tmp.path);
+    } catch (_) {
+      await _deleteQuietly(tmp);
+      await _deleteQuietly(tmpDir);
+      rethrow;
+    }
+    // 2. swap: drop the earlier staging, then put the new one in place
+    try {
+      if (await staged.exists()) await staged.delete(recursive: true);
+      if (await target.exists()) await target.delete();
+      if (hasPhotos) await tmpDir.rename(staged.path);
+      await tmp.rename(target.path);
+    } catch (_) {
+      await _deleteQuietly(target);
+      await _deleteQuietly(staged);
+      await _deleteQuietly(tmp);
+      await _deleteQuietly(tmpDir);
+      rethrow;
+    }
     await db.audit(AuditCodes.backupRestoreScheduled, userId: userId, entity: 'backup', details: backup.name);
     return target;
   }
@@ -147,6 +247,8 @@ class BackupService {
 
   Future<void> cancelPendingRestore({String? userId}) async {
     final f = await pendingRestoreFile();
+    final staged = await pendingPhotosDir();
+    if (await staged.exists()) await staged.delete(recursive: true);
     if (await f.exists()) {
       await f.delete();
       await db.audit(AuditCodes.backupRestoreCancelled, userId: userId, entity: 'backup');

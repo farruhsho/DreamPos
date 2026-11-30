@@ -21,6 +21,7 @@ import '../theme.dart';
 export '../format.dart';
 export 'language_picker.dart';
 export 'pin_pad.dart';
+export 'product_photo.dart';
 
 bool _isPhone(BuildContext context) =>
     MediaQuery.sizeOf(context).width < DdBreakpoints.tablet;

@@ -2,8 +2,11 @@
 // with Lucide icons, dd-chips, thumbnails, icon tiles, key-value lists, mini
 // stat grids and compact inner tables. Tokens only.
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/design/design.dart';
+import '../../core/widgets/product_photo.dart';
+import '../../modules/m04_catalog/application/product_photo_store.dart';
 
 // ------------------------------------------------------------------ buttons
 
@@ -299,33 +302,22 @@ ChoiceChip pChoiceChip(
 
 // ------------------------------------------------------------ identity bits
 
-/// `ct-thumb`: product placeholder (no photos in the app).
-class ProdThumb extends StatelessWidget {
-  const ProdThumb({super.key, this.size = DdSizesTokens.controlMd, this.icon = DdIcons.package});
+/// `ct-thumb` / `pk-thumb`: the product photo or its placeholder (§3.1).
+class ProdThumb extends ConsumerWidget {
+  const ProdThumb({super.key, this.size = DdSizesTokens.avatarLg, this.productId, this.dimmed = false});
   final double size;
-  final DdIconData icon;
+
+  /// Shows the product's photo when it has one (M04 photo store).
+  final String? productId;
+
+  /// `opacity-dimmed` (archived product).
+  final bool dimmed;
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.dd.colors;
-    final r = size >= DdSizesTokens.avatarXl
-        ? DdRadius.borderLg
-        : size <= DdSizesTokens.avatarMd
-            ? DdRadius.borderSm
-            : DdRadius.borderMd;
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(color: c.surface2, borderRadius: r, border: Border.all(color: c.borderSubtle)),
-      child: DdIcon(icon,
-          size: size >= DdSizesTokens.avatarXl
-              ? DdSizesTokens.iconLg
-              : size <= DdSizesTokens.avatarMd
-                  ? DdSizesTokens.iconSm
-                  : DdSizesTokens.iconMd,
-          color: c.textTertiary),
-    );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final id = productId;
+    final image = id == null ? null : ref.watch(productPhotosProvider.select((s) => s.imageOf(id)));
+    return DdProductThumb(image: image, size: size, dimmed: dimmed);
   }
 }
 

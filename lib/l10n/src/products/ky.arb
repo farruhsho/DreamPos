@@ -306,5 +306,13 @@
   "prodImpStepData": "Маалыматтар",
   "prodImpStepCheck": "Текшерүү",
   "prodImpColLine": "Сап",
-  "prodImpColIssue": "Эмне туура эмес"
+  "prodImpColIssue": "Эмне туура эмес",
+  "prodPhoto": "Сүрөт",
+  "prodPhotoAdd": "Сүрөт кошуу",
+  "prodPhotoReplace": "Алмаштыруу",
+  "prodPhotoHint": "JPG, PNG же WebP. Сүрөт 400 px чейин кичирейтилет",
+  "prodPhotoErrRead": "«{name}» сүрөтүн ачуу мүмкүн болгон жок",
+  "prodPhotoFileTypes": "Сүрөттөр",
+  "prodPhotoErrPick": "Файл тандоо терезесин ачуу мүмкүн болгон жок",
+  "prodPhotoErrSave": "«{name}» товары сакталды, бирок сүрөт сакталган жок. Товарды ачып, сүрөттү кайра кошуңуз"
 }

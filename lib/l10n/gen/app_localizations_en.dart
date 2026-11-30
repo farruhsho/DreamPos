@@ -7036,6 +7036,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prodImpColIssue => 'Issue';
 
   @override
+  String get prodPhoto => 'Photo';
+
+  @override
+  String get prodPhotoAdd => 'Add photo';
+
+  @override
+  String get prodPhotoReplace => 'Replace';
+
+  @override
+  String get prodPhotoHint =>
+      'JPG, PNG or WebP. The photo is scaled down to 400 px';
+
+  @override
+  String prodPhotoErrRead(String name) {
+    return 'Could not open the image “$name”';
+  }
+
+  @override
+  String get prodPhotoFileTypes => 'Images';
+
+  @override
+  String get prodPhotoErrPick => 'Could not open the file dialog';
+
+  @override
+  String prodPhotoErrSave(String name) {
+    return 'Product “$name” is saved, but the photo was not. Open the product and add the photo again';
+  }
+
+  @override
   String get purActCopied =>
       'Reconciliation statement copied — paste it into Excel';
 

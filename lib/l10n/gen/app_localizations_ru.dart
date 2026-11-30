@@ -7051,6 +7051,34 @@ class AppLocalizationsRu extends AppLocalizations {
   String get prodImpColIssue => 'Что не так';
 
   @override
+  String get prodPhoto => 'Фото';
+
+  @override
+  String get prodPhotoAdd => 'Добавить фото';
+
+  @override
+  String get prodPhotoReplace => 'Заменить';
+
+  @override
+  String get prodPhotoHint => 'JPG, PNG или WebP. Фото уменьшается до 400 px';
+
+  @override
+  String prodPhotoErrRead(String name) {
+    return 'Не удалось открыть изображение «$name»';
+  }
+
+  @override
+  String get prodPhotoFileTypes => 'Изображения';
+
+  @override
+  String get prodPhotoErrPick => 'Не удалось открыть выбор файла';
+
+  @override
+  String prodPhotoErrSave(String name) {
+    return 'Товар «$name» сохранён, но фото не сохранено. Откройте товар и добавьте фото ещё раз';
+  }
+
+  @override
   String get purActCopied => 'Акт сверки скопирован — вставьте в Excel';
 
   @override

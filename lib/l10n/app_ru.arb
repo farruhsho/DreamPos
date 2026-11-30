@@ -5614,6 +5614,28 @@
   "prodImpStepCheck": "Проверка",
   "prodImpColLine": "Строка",
   "prodImpColIssue": "Что не так",
+  "prodPhoto": "Фото",
+  "prodPhotoAdd": "Добавить фото",
+  "prodPhotoReplace": "Заменить",
+  "prodPhotoHint": "JPG, PNG или WebP. Фото уменьшается до 400 px",
+  "prodPhotoErrRead": "Не удалось открыть изображение «{name}»",
+  "@prodPhotoErrRead": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prodPhotoFileTypes": "Изображения",
+  "prodPhotoErrPick": "Не удалось открыть выбор файла",
+  "prodPhotoErrSave": "Товар «{name}» сохранён, но фото не сохранено. Откройте товар и добавьте фото ещё раз",
+  "@prodPhotoErrSave": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "purActCopied": "Акт сверки скопирован — вставьте в Excel",
   "purActCopyCsv": "Копировать CSV",
   "purActFilePrefix": "Акт_сверки",
