@@ -60,11 +60,19 @@ _Обновлено: 2026-11-30_
 - Независимое ревью: 13 подтверждённых дефектов исправлены с регрессионными тестами (захват e‑mail при назначении супер‑админа — только подтверждённый e‑mail; аккаунт без профиля больше не обходит блокировку; отключённого админа можно заблокировать; подмена полей аудита блокировки; причина отключения админа; смена роли участника; пагинация; вкладки и подписи на телефоне, формулировки uz/ky).
 - Правила загружены 2026‑11‑30, анонимное чтение `platform/config` → 403. Инструкция — `docs/SYNC_SETUP.md`, раздел «Платформа: владелец и супер‑админы».
 
+### Этап 8 — Phase Zero и дизайн‑система Dream UI (Э1 ✅, Э2 шаги 0–2 частично) — ветка `claude/dream-dev-phase-zero-125e21`
+- Документы Phase Zero (`docs/phase0`: BL, DB v8, SA, UI_UX, CSI, RM Э0–Э18, DESIGN_REVIEW), холсты I и II опубликованы; Э1 закрыт.
+- Э2: токены `design/tokens.json` (release 1.0.0) → `tool/gen_tokens.dart` (`--check`) → `lib/core/design/tokens/dd_tokens.g.dart` (DdColors 72 цвета светлая/тёмная, DdType 26 стилей, DdShadows, DdSpace, DdRadius, размеры, брейкпоинты 600/1024/1440); DdMotion (с режимом «без анимации»).
+- `lib/core/design/` (префикс `Dd`, только Flutter): `ddTheme(brightness, density)` с явной схемой цветов (без `fromSeed`), плотности desktop/touch/pos, DdLayout, DdFocusRing; словари DdStatus (статусы документов, «Не определён» для неизвестных) и DdSyncState (10 состояний ПР‑UI‑28) с подписями ru/uz/ky/en (модуль l10n `design`); маска ПДн, строка кода ошибки; компоненты DdButton, DdIconButton, DdBadge, DdStatusPill, DdCard, DdStatCard, DdEmptyState, DdSkeleton, DdBanner, DdSyncChip, DdToastHost, DdDialog/showDdDialog, ddConfirm (уровни, критичное — ввод имени, фокус на «Отмена»), DdTextField, DdNumPad (PIN подтверждающего ≥ 6, точки растут), DdPage/DdPageHeader, DdDataTable.
+- Шаг 1: `buildTheme` делегирует `ddTheme` (новые цвета Dream Indigo, радиусы, высоты кнопок по плотности); `AppColors`/`Gap`/`Breakpoints`/`AppFonts` помечены `@Deprecated` без смены значений; `Gap.*` → `DdSpace.s*` механически (1314 замен).
+- Проверки: golden‑тесты (тег `golden`, 24 листа: палитра, кнопки, бейджи, плашки, баннеры, пустые состояния × светлая/тёмная × плотность), тест‑линтер дизайна с храповиком (`tool/design_allow.txt`), сверка токенов; скриншоты /pos, /dashboard, /products, /sales в ru и uz — без переполнений.
+- **Ждёт:** файлы шрифтов Onest и IBM Plex Mono (нужно согласие владельца на загрузку; пока — Roboto под именами семейств), обёртка кассы в плотность `pos`, переход брейкпоинтов оболочки на 1024/1440, адаптеры `core/widgets` → `Dd*`, иконки Lucide, оболочка (шаг 3), задания CI (`gen_tokens --check`, golden на Windows).
+
 Каждый модуль: сборка → независимый аудит → визуальная проверка по скриншотам (3 размера) → повторная проверка свежим взглядом. Исправлено 194 визуальных дефекта.
 
 ### Метрики
 - `flutter analyze`: 0 замечаний.
-- Тесты: 776 (доменные, модульные, виджет‑тесты, эмулятор Firestore REST, сквозные продажа → склад) + 34 пропускаемых без `SCREENSHOTS=1` / живого сервера.
+- Тесты: 861 (доменные, модульные, виджет‑тесты, эмулятор Firestore REST, сквозные продажа → склад) + 24 golden (тег `golden`, `flutter test --exclude-tags golden` для обычного прогона) + 34 пропускаемых без `SCREENSHOTS=1` / живого сервера.
 - ~40 000 строк Dart (без сгенерированного кода).
 
 ## Не проверено
