@@ -3,6 +3,7 @@
 // bootstrap.dart for the app and by test/flutter_test_config.dart for tests,
 // so both run the same wiring.
 import '../core/db/database.dart';
+import '../core/db/invariants.dart';
 import '../domain/posting/posting_guard.dart';
 import '../domain/posting/posting_registry.dart';
 import '../core/registries/effect_kinds.g.dart' show DocTypes;
@@ -13,6 +14,7 @@ import '../modules/m08_pos/domain/sale_caches.dart';
 import '../modules/m09_returns/domain/return_poster.dart';
 import '../modules/m11_marketing/domain/gift_card_writer.dart';
 import '../modules/m12_credit/domain/customer_ledger_writer.dart';
+import '../modules/m14_shifts/domain/shift_invariants.dart';
 
 /// The posting registry of [db]: M03 PermissionGuard as the permission
 /// guard (its transaction also restores approval grants consumed by a
@@ -37,5 +39,14 @@ PostingRegistry registerPosting(AppDatabase db) {
     ..registerPoster(DocTypes.returns, const ReturnPoster());
 }
 
-/// Installs [registerPosting] as the registry factory.
-void installPosting() => PostingRegistry.defaultFactory = registerPosting;
+/// Invariants of modules (lib/core/db/invariants.dart cannot import them):
+/// M14 I-2b (expected cash at close). Read-only checks; nothing runs them
+/// at app start.
+void registerInvariants() => Invariants.register(const ShiftCashInvariant());
+
+/// Installs [registerPosting] as the registry factory and registers the
+/// module invariants.
+void installPosting() {
+  PostingRegistry.defaultFactory = registerPosting;
+  registerInvariants();
+}
