@@ -171,8 +171,12 @@ ThemeData ddApplyComponentThemes(
         overlayColor: _focusOff,
       ),
     ),
+    // `dd-icon-btn`: square with `radius-md`, not the M3 circle.
     iconButtonTheme: IconButtonThemeData(
-      style: ButtonStyle(overlayColor: _focusOff),
+      style: ButtonStyle(
+        overlayColor: _focusOff,
+        shape: const WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: DdRadius.borderMd)),
+      ),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
@@ -325,6 +329,9 @@ ThemeData ddApplyComponentThemes(
         if (states.contains(WidgetState.disabled)) return null;
         return states.contains(WidgetState.selected) ? c.primary : c.borderStrong;
       }),
+      // `dd-switch`: an even round thumb and no track outline.
+      thumbIcon: const WidgetStatePropertyAll(Icon(null)),
+      trackOutlineWidth: const WidgetStatePropertyAll(0),
       overlayColor: _focusOff,
     ),
     menuTheme: MenuThemeData(

@@ -19,6 +19,9 @@ export 'status/dd_tone.dart';
 export 'format/dd_error_code.dart';
 export 'format/dd_mask.dart';
 
+export 'icons/dd_icon.dart';
+export 'icons/dd_icons.g.dart';
+
 export 'components/dd_badge.dart';
 export 'components/dd_banner.dart';
 export 'components/dd_button.dart';
@@ -33,6 +36,7 @@ export 'components/dd_num_pad.dart';
 export 'components/dd_skeleton.dart';
 export 'components/dd_stat_card.dart';
 export 'components/dd_status_pill.dart';
+export 'components/dd_switch.dart';
 export 'components/dd_sync_chip.dart';
 export 'components/dd_text_field.dart';
 export 'components/dd_toast.dart';

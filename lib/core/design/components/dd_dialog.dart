@@ -94,12 +94,14 @@ class DdDialog extends StatelessWidget {
     );
     final Widget footer = actions.isEmpty
         ? const SizedBox(height: DdSpace.s24)
-        : Padding(
-            padding: const EdgeInsets.fromLTRB(
-              DdSpace.s24,
-              DdSpace.s16,
-              DdSpace.s24,
-              DdSpace.s20,
+        // `dd-dialog__footer`: `border-subtle` top rule on `surface-overlay`.
+        : Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: DdSpace.s24,
+              vertical: DdSpace.s16,
+            ),
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: c.borderSubtle)),
             ),
             child: OverflowBar(
               alignment: MainAxisAlignment.end,
@@ -116,7 +118,12 @@ class DdDialog extends StatelessWidget {
         header,
         Flexible(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: DdSpace.s24),
+            padding: EdgeInsets.fromLTRB(
+              DdSpace.s24,
+              0,
+              DdSpace.s24,
+              actions.isEmpty ? 0 : DdSpace.s20,
+            ),
             child: child,
           ),
         ),

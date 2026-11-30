@@ -65,6 +65,7 @@ class DdPageHeader extends StatelessWidget {
     final Widget actionBar = Wrap(
       spacing: DdSpace.s8,
       runSpacing: DdSpace.s8,
+      alignment: phone ? WrapAlignment.start : WrapAlignment.end,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: actions,
     );
@@ -80,12 +81,15 @@ class DdPageHeader extends StatelessWidget {
               ],
             ],
           )
+        // `.dd-page-header`: align-items flex-end, actions at the right edge.
         : Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: <Widget>[
               Expanded(child: titles),
               const SizedBox(width: DdSpace.s16),
-              Flexible(child: actionBar),
+              Flexible(
+                child: Align(alignment: AlignmentDirectional.bottomEnd, child: actionBar),
+              ),
             ],
           );
     if (leading == null) return main;
