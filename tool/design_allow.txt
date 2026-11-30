@@ -1,0 +1,43 @@
+# Design lint baselines and exceptions (UI §12.7; test/design/design_lint_test.dart).
+#
+# Scope: lib/**/*.dart except lib/core/design/**, *.g.dart, *_pdf.dart,
+# lib/core/printing/** and price_labels.dart. Comment lines and trailing
+# // comments are not counted.
+#
+# Line formats (blank lines and lines starting with # are ignored):
+#
+#   baseline <rule> <count>            enforced: the test fails if <rule> finds more than <count>
+#   baseline <rule> <count> tracked    tracked, not enforced yet: counted and printed, never fails
+#   <path>: <pattern> — <reason>       exception: a line of <path> that contains the literal
+#                                      text <pattern> is not counted by any rule. <path> is a
+#                                      repo-relative file, or a folder ending with '/'.
+#                                      '--' may be used instead of '—'.
+#
+# Ratchet: counts may only go down. When the test prints "Lower it", put the
+# new number here in the same change. Raising a baseline needs a design review.
+# Per-file counts: DESIGN_LINT_VERBOSE=1 flutter test test/design/design_lint_test.dart
+#
+# Rules (regexes in test/design/design_lint_test.dart, impl.md §6):
+#   raw-color        Color\(0x[0-9A-Fa-f]+\)
+#   material-colors  \bColors\.(?!transparent\b)\w+
+#   app-colors       \bAppColors\.                 tracked until migration step 2
+#   alpha            \.withValues\(alpha:
+#   font-size        fontSize:\s*[0-9]
+#   radius           BorderRadius\.circular\(\s*[0-9]
+#   weight           FontWeight\.(w700|w800|w900|bold)
+#   icons            \bIcons\.\w+                   tracked until the icon migration
+#   from-seed        fromSeed\(
+
+# Baselines (set from the scanner on 2026-11-30)
+baseline raw-color 14
+baseline material-colors 31
+baseline app-colors 474 tracked   # tracked, not enforced yet (enabled after migration step 2)
+baseline alpha 69
+baseline font-size 56
+baseline radius 57
+baseline weight 110
+baseline icons 844 tracked       # tracked, not enforced yet (enabled after the icon migration)
+baseline from-seed 0
+
+# Exceptions (none yet). Example:
+#   lib/features/auth/login_screen.dart: Colors.black -- brand splash shadow

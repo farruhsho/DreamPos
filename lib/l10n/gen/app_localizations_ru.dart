@@ -2107,6 +2107,97 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get designStatusDraft => 'Черновик';
+
+  @override
+  String get designStatusPendingApproval => 'На согласовании';
+
+  @override
+  String get designStatusRejected => 'Отклонён';
+
+  @override
+  String get designStatusCancelled => 'Отменён';
+
+  @override
+  String get designStatusPosted => 'Проведён';
+
+  @override
+  String get designStatusReversed => 'Сторнирован';
+
+  @override
+  String get designStatusVoided => 'Аннулирован';
+
+  @override
+  String get designStatusUnknown => 'Не определён';
+
+  @override
+  String get designSyncSynced => 'Синхронизировано';
+
+  @override
+  String designSyncPending(int count) {
+    return 'В очереди · $count';
+  }
+
+  @override
+  String designSyncSending(int count) {
+    return 'Отправка · $count';
+  }
+
+  @override
+  String get designSyncReceiving => 'Получение';
+
+  @override
+  String designSyncOffline(int count) {
+    return 'Офлайн · $count в очереди';
+  }
+
+  @override
+  String designSyncLicenseGrace(String date) {
+    return 'Лицензия · до $date';
+  }
+
+  @override
+  String get designSyncLicenseRestricted => 'Лицензия не подтверждена';
+
+  @override
+  String get designSyncError => 'Ошибка синхронизации';
+
+  @override
+  String get designSyncStopped => 'Синхронизация остановлена';
+
+  @override
+  String designSyncConflict(int count) {
+    return 'Конфликт: $count';
+  }
+
+  @override
+  String get designSyncCheckConnection => 'Проверить подключение';
+
+  @override
+  String designSyncStripOffline(String time, int count) {
+    return 'Нет связи с $time · $count в очереди';
+  }
+
+  @override
+  String designSyncStripLongOffline(int count) {
+    return 'Данные не отправлялись больше суток · $count в очереди';
+  }
+
+  @override
+  String get designSyncDetails => 'Подробнее';
+
+  @override
+  String designSyncReconnected(int count) {
+    return 'Связь восстановлена · отправлено $count';
+  }
+
+  @override
+  String get designErrCodeWord => 'Код';
+
+  @override
+  String get designErrRequestWord => 'запрос';
+
+  @override
   String get invReceipt => 'Приход';
 
   @override

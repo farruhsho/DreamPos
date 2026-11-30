@@ -3588,6 +3588,156 @@ abstract class AppLocalizations {
   /// **'вчера к этому часу: {value}'**
   String dashYesterdaySoFar(String value);
 
+  /// Document status pill (UI §7.10, code draft).
+  ///
+  /// In ru, this message translates to:
+  /// **'Черновик'**
+  String get designStatusDraft;
+
+  /// No description provided for @designStatusPendingApproval.
+  ///
+  /// In ru, this message translates to:
+  /// **'На согласовании'**
+  String get designStatusPendingApproval;
+
+  /// No description provided for @designStatusRejected.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отклонён'**
+  String get designStatusRejected;
+
+  /// No description provided for @designStatusCancelled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменён'**
+  String get designStatusCancelled;
+
+  /// No description provided for @designStatusPosted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проведён'**
+  String get designStatusPosted;
+
+  /// No description provided for @designStatusReversed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сторнирован'**
+  String get designStatusReversed;
+
+  /// No description provided for @designStatusVoided.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аннулирован'**
+  String get designStatusVoided;
+
+  /// Status pill for a value this build does not know (from a newer version).
+  ///
+  /// In ru, this message translates to:
+  /// **'Не определён'**
+  String get designStatusUnknown;
+
+  /// Sync indicator (UI §7.7, ПР-UI-28): exact texts, N is documents in the queue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Синхронизировано'**
+  String get designSyncSynced;
+
+  /// No description provided for @designSyncPending.
+  ///
+  /// In ru, this message translates to:
+  /// **'В очереди · {count}'**
+  String designSyncPending(int count);
+
+  /// No description provided for @designSyncSending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправка · {count}'**
+  String designSyncSending(int count);
+
+  /// No description provided for @designSyncReceiving.
+  ///
+  /// In ru, this message translates to:
+  /// **'Получение'**
+  String get designSyncReceiving;
+
+  /// Both offline and long offline (≥ 24 h) states.
+  ///
+  /// In ru, this message translates to:
+  /// **'Офлайн · {count} в очереди'**
+  String designSyncOffline(int count);
+
+  /// date: already formatted date, e.g. «5 дек. 2026».
+  ///
+  /// In ru, this message translates to:
+  /// **'Лицензия · до {date}'**
+  String designSyncLicenseGrace(String date);
+
+  /// No description provided for @designSyncLicenseRestricted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лицензия не подтверждена'**
+  String get designSyncLicenseRestricted;
+
+  /// No description provided for @designSyncError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибка синхронизации'**
+  String get designSyncError;
+
+  /// No description provided for @designSyncStopped.
+  ///
+  /// In ru, this message translates to:
+  /// **'Синхронизация остановлена'**
+  String get designSyncStopped;
+
+  /// No description provided for @designSyncConflict.
+  ///
+  /// In ru, this message translates to:
+  /// **'Конфликт: {count}'**
+  String designSyncConflict(int count);
+
+  /// The only label of the reconnect action (banner, popover, POS strip).
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить подключение'**
+  String get designSyncCheckConnection;
+
+  /// POS offline strip (UI §9.9); time: HH:MM of the first failed attempt. Followed by the designSyncDetails link.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет связи с {time} · {count} в очереди'**
+  String designSyncStripOffline(String time, int count);
+
+  /// POS long-offline strip (UI §9.9). Followed by the designSyncCheckConnection action.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные не отправлялись больше суток · {count} в очереди'**
+  String designSyncStripLongOffline(int count);
+
+  /// No description provided for @designSyncDetails.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подробнее'**
+  String get designSyncDetails;
+
+  /// Toast on reconnect; count: documents sent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Связь восстановлена · отправлено {count}'**
+  String designSyncReconnected(int count);
+
+  /// Prefix of the error support line: «Код ERR-M19-202 · key · запрос … · time» (UI §10.7).
+  ///
+  /// In ru, this message translates to:
+  /// **'Код'**
+  String get designErrCodeWord;
+
+  /// Word before the cloud request id in the error support line (lower case, mid-line).
+  ///
+  /// In ru, this message translates to:
+  /// **'запрос'**
+  String get designErrRequestWord;
+
   /// No description provided for @invReceipt.
   ///
   /// In ru, this message translates to:

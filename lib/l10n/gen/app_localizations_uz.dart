@@ -2100,6 +2100,97 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String get designStatusDraft => 'Qoralama';
+
+  @override
+  String get designStatusPendingApproval => 'Tasdiqlashda';
+
+  @override
+  String get designStatusRejected => 'Rad etilgan';
+
+  @override
+  String get designStatusCancelled => 'Bekor qilingan';
+
+  @override
+  String get designStatusPosted => 'Oʻtkazilgan';
+
+  @override
+  String get designStatusReversed => 'Storno qilingan';
+
+  @override
+  String get designStatusVoided => 'Annulyatsiya qilingan';
+
+  @override
+  String get designStatusUnknown => 'Aniqlanmagan';
+
+  @override
+  String get designSyncSynced => 'Sinxronlangan';
+
+  @override
+  String designSyncPending(int count) {
+    return 'Navbatda · $count';
+  }
+
+  @override
+  String designSyncSending(int count) {
+    return 'Yuborilmoqda · $count';
+  }
+
+  @override
+  String get designSyncReceiving => 'Qabul qilinmoqda';
+
+  @override
+  String designSyncOffline(int count) {
+    return 'Oflayn · navbatda $count';
+  }
+
+  @override
+  String designSyncLicenseGrace(String date) {
+    return 'Litsenziya · $date gacha';
+  }
+
+  @override
+  String get designSyncLicenseRestricted => 'Litsenziya tasdiqlanmagan';
+
+  @override
+  String get designSyncError => 'Sinxronlash xatosi';
+
+  @override
+  String get designSyncStopped => 'Sinxronlash toʻxtatilgan';
+
+  @override
+  String designSyncConflict(int count) {
+    return 'Ziddiyat: $count';
+  }
+
+  @override
+  String get designSyncCheckConnection => 'Ulanishni tekshirish';
+
+  @override
+  String designSyncStripOffline(String time, int count) {
+    return '$time dan beri aloqa yoʻq · navbatda $count';
+  }
+
+  @override
+  String designSyncStripLongOffline(int count) {
+    return 'Maʼlumotlar bir kundan ortiq yuborilmagan · navbatda $count';
+  }
+
+  @override
+  String get designSyncDetails => 'Batafsil';
+
+  @override
+  String designSyncReconnected(int count) {
+    return 'Aloqa tiklandi · yuborildi: $count';
+  }
+
+  @override
+  String get designErrCodeWord => 'Kod';
+
+  @override
+  String get designErrRequestWord => 'soʻrov';
+
+  @override
   String get invReceipt => 'Kirim';
 
   @override

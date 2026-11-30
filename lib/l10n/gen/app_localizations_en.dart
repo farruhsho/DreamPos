@@ -2102,6 +2102,97 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get designStatusDraft => 'Draft';
+
+  @override
+  String get designStatusPendingApproval => 'Pending approval';
+
+  @override
+  String get designStatusRejected => 'Rejected';
+
+  @override
+  String get designStatusCancelled => 'Cancelled';
+
+  @override
+  String get designStatusPosted => 'Posted';
+
+  @override
+  String get designStatusReversed => 'Reversed';
+
+  @override
+  String get designStatusVoided => 'Voided';
+
+  @override
+  String get designStatusUnknown => 'Unknown';
+
+  @override
+  String get designSyncSynced => 'Synced';
+
+  @override
+  String designSyncPending(int count) {
+    return 'Queued · $count';
+  }
+
+  @override
+  String designSyncSending(int count) {
+    return 'Sending · $count';
+  }
+
+  @override
+  String get designSyncReceiving => 'Receiving';
+
+  @override
+  String designSyncOffline(int count) {
+    return 'Offline · $count queued';
+  }
+
+  @override
+  String designSyncLicenseGrace(String date) {
+    return 'License · until $date';
+  }
+
+  @override
+  String get designSyncLicenseRestricted => 'License not confirmed';
+
+  @override
+  String get designSyncError => 'Sync error';
+
+  @override
+  String get designSyncStopped => 'Sync stopped';
+
+  @override
+  String designSyncConflict(int count) {
+    return 'Conflicts: $count';
+  }
+
+  @override
+  String get designSyncCheckConnection => 'Check connection';
+
+  @override
+  String designSyncStripOffline(String time, int count) {
+    return 'No connection since $time · $count queued';
+  }
+
+  @override
+  String designSyncStripLongOffline(int count) {
+    return 'Data not sent for over a day · $count queued';
+  }
+
+  @override
+  String get designSyncDetails => 'Details';
+
+  @override
+  String designSyncReconnected(int count) {
+    return 'Connection restored · $count sent';
+  }
+
+  @override
+  String get designErrCodeWord => 'Code';
+
+  @override
+  String get designErrRequestWord => 'request';
+
+  @override
   String get invReceipt => 'Goods receipt';
 
   @override

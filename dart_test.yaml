@@ -1,0 +1,7 @@
+# Test tags (UI §12.6). Goldens are compared in one CI job on Windows only:
+#   flutter test --tags golden                      # compare goldens
+#   flutter test --tags golden --update-goldens     # regenerate, review PNGs in the PR
+#   flutter test --exclude-tags golden              # everything else, any OS
+tags:
+  golden:
+    description: Pixel goldens of Dream UI components; rendered on Windows.

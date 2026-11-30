@@ -1,0 +1,74 @@
+{
+  "designStatusDraft": "Черновик",
+  "@designStatusDraft": {
+    "description": "Document status pill (UI §7.10, code draft)."
+  },
+  "designStatusPendingApproval": "На согласовании",
+  "designStatusRejected": "Отклонён",
+  "designStatusCancelled": "Отменён",
+  "designStatusPosted": "Проведён",
+  "designStatusReversed": "Сторнирован",
+  "designStatusVoided": "Аннулирован",
+  "designStatusUnknown": "Не определён",
+  "@designStatusUnknown": {
+    "description": "Status pill for a value this build does not know (from a newer version)."
+  },
+  "designSyncSynced": "Синхронизировано",
+  "@designSyncSynced": {
+    "description": "Sync indicator (UI §7.7, ПР-UI-28): exact texts, N is documents in the queue."
+  },
+  "designSyncPending": "В очереди · {count}",
+  "@designSyncPending": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "designSyncSending": "Отправка · {count}",
+  "@designSyncSending": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "designSyncReceiving": "Получение",
+  "designSyncOffline": "Офлайн · {count} в очереди",
+  "@designSyncOffline": {
+    "description": "Both offline and long offline (≥ 24 h) states.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "designSyncLicenseGrace": "Лицензия · до {date}",
+  "@designSyncLicenseGrace": {
+    "description": "date: already formatted date, e.g. «5 дек. 2026».",
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "designSyncLicenseRestricted": "Лицензия не подтверждена",
+  "designSyncError": "Ошибка синхронизации",
+  "designSyncStopped": "Синхронизация остановлена",
+  "designSyncConflict": "Конфликт: {count}",
+  "@designSyncConflict": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "designSyncCheckConnection": "Проверить подключение",
+  "@designSyncCheckConnection": {
+    "description": "The only label of the reconnect action (banner, popover, POS strip)."
+  },
+  "designSyncStripOffline": "Нет связи с {time} · {count} в очереди",
+  "@designSyncStripOffline": {
+    "description": "POS offline strip (UI §9.9); time: HH:MM of the first failed attempt. Followed by the designSyncDetails link.",
+    "placeholders": {"time": {"type": "String"}, "count": {"type": "int"}}
+  },
+  "designSyncStripLongOffline": "Данные не отправлялись больше суток · {count} в очереди",
+  "@designSyncStripLongOffline": {
+    "description": "POS long-offline strip (UI §9.9). Followed by the designSyncCheckConnection action.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "designSyncDetails": "Подробнее",
+  "designSyncReconnected": "Связь восстановлена · отправлено {count}",
+  "@designSyncReconnected": {
+    "description": "Toast on reconnect; count: documents sent.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "designErrCodeWord": "Код",
+  "@designErrCodeWord": {
+    "description": "Prefix of the error support line: «Код ERR-M19-202 · key · запрос … · time» (UI §10.7)."
+  },
+  "designErrRequestWord": "запрос",
+  "@designErrRequestWord": {
+    "description": "Word before the cloud request id in the error support line (lower case, mid-line)."
+  }
+}

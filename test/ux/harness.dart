@@ -33,6 +33,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../design/support/load_dd_fonts.dart';
 import '../helpers.dart';
 
 /// Screenshot tests run only with env SCREENSHOTS=1.
@@ -85,6 +86,7 @@ class UxHarness {
   /// [locale] defaults to [screenshotsLocale] (env SCREENSHOTS_LOCALE, else ru).
   static Future<UxHarness> start(WidgetTester tester, {String size = 'desktop', String? locale}) async {
     await tester.runAsync(loadUxFonts);
+    await tester.runAsync(loadDdFonts); // Dream UI families (Onest/IBMPlexMono)
     final lang = L.normalize(locale ?? screenshotsLocale);
     L.reset(); // seed data and services start in ru like a real first run
     SharedPreferences.setMockInitialValues({'ui_locale': lang});
