@@ -1305,6 +1305,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'This document was already posted by another employee';
 
   @override
+  String errAccountLockedFor(String minutes) {
+    return 'The account is temporarily locked. Try again in $minutes min';
+  }
+
+  @override
+  String errWrongPinAttemptsLeft(String n) {
+    return 'Wrong PIN. Attempts left: $n';
+  }
+
+  @override
+  String get errUserInactiveLogin =>
+      'The employee is deactivated. Contact the manager';
+
+  @override
   String get authEnterPin => 'Enter PIN';
 
   @override
@@ -1442,6 +1456,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupWizardTitle => 'Store setup';
+
+  @override
+  String get authWhoWorks => 'Who is at the till?';
+
+  @override
+  String get authPickYourself => 'Pick yourself and enter your PIN';
+
+  @override
+  String get authStaffMissingHint =>
+      'Not on the list? You have not reached this till yet: wait for sync or ask the manager.';
+
+  @override
+  String authLockedUntil(String time) {
+    return 'Locked until $time';
+  }
+
+  @override
+  String get authOtherEmployee => 'Another employee';
+
+  @override
+  String get authHintPickStaff => 'choose employee';
+
+  @override
+  String get authHintResetPin => 'clear PIN';
+
+  @override
+  String get authStaffListLabel => 'Employees';
 
   @override
   String get custCreated => 'Customer created';
@@ -4560,6 +4601,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifMarkRead => 'Mark as read';
+
+  @override
+  String notifUserLockedTitle(String name) {
+    return '$name: sign-in locked';
+  }
+
+  @override
+  String notifUserLockedBody(String count, String time) {
+    return 'Wrong PIN $count times in a row, sign-in closed until $time. Unlock it in Staff';
+  }
 
   @override
   String get platformTitle => 'DreamPOS platform';
@@ -10436,6 +10487,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsGroupProfile => 'Profile';
 
   @override
+  String get settingsLoginGroup => 'PIN and till sign-in';
+
+  @override
+  String get settingsLoginPinOnly => 'PIN-only sign-in';
+
+  @override
+  String get settingsLoginPinOnlyHint =>
+      'The PIN identifies the employee; failures are counted per device. Turn off to show employee tiles on the sign-in screen and count failures per employee';
+
+  @override
+  String get settingsLoginPinOnlyBanner =>
+      'Employee lockout after wrong PINs is off while PIN-only sign-in is on';
+
+  @override
+  String get settingsLoginLockTitle => 'After 5 wrong PINs';
+
+  @override
+  String get settingsLoginLockHint =>
+      'The pause grows: 5, then 15, then 60 minutes. On the third time the manager is notified';
+
+  @override
+  String get settingsLoginLockSteps => '5 → 15 → 60 min';
+
+  @override
   String get shiftClosingTitle => 'Close shift';
 
   @override
@@ -11832,6 +11907,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get staffPlanFactTitle => 'Plan vs actual by seller';
+
+  @override
+  String staffLockedUntil(String time) {
+    return 'Locked until $time';
+  }
+
+  @override
+  String get staffUnlock => 'Unlock';
+
+  @override
+  String staffUnlocked(String name) {
+    return '$name: unlocked';
+  }
 
   @override
   String get syncErrNetwork =>

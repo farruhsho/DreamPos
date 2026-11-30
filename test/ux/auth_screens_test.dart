@@ -13,6 +13,18 @@ void main() {
       await h.settle(8);
       await h.shot('login');
     }
+    // AUTH-12 tile mode (login_pin_only = 0), one employee locked (W01)
+    await tester.runAsync(() => h.db.setSetting('login_pin_only', '0'));
+    await tester.runAsync(() => h.db.customStatement(
+        "UPDATE users SET failed_pin_attempts = 5, locked_until = ? WHERE role = 'cashier'",
+        [DateTime.now().add(const Duration(minutes: 5)).millisecondsSinceEpoch ~/ 1000]));
+    await h.settle(8);
+    for (final size in uxSizes.keys) {
+      h.setSize(size);
+      await h.settle(8);
+      await h.shot('login_tiles');
+    }
+    await tester.runAsync(() => h.db.setSetting('login_pin_only', '1'));
     // setup wizard: pretend setup not done
     await tester.runAsync(() => h.db.setSetting('setup_done', '0'));
     h.container.invalidate(setupDoneProvider);

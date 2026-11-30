@@ -880,6 +880,23 @@
   "errUserInactive": "Учётная запись сотрудника не активна. Войдите заново",
   "errReverseBlocked": "Этот документ сам является сторно — сторнировать его нельзя",
   "errAlreadyPosted": "Этот документ уже проведён другим сотрудником",
+  "errAccountLockedFor": "Учётная запись временно заблокирована. Попробуйте через {minutes} мин",
+  "@errAccountLockedFor": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "errWrongPinAttemptsLeft": "Неверный PIN. Осталось попыток: {n}",
+  "@errWrongPinAttemptsLeft": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "errUserInactiveLogin": "Сотрудник отключён. Обратитесь к управляющему",
   "authEnterPin": "Введите PIN-код",
   "authDemoMode": "Демо-режим",
   "setupDefaultReceiptFooter": "Спасибо за покупку!",
@@ -939,6 +956,21 @@
   "setupStepCurrencySub": "Валюта цен и отчётов",
   "setupStepOwnerSub": "Имя и PIN владельца",
   "setupWizardTitle": "Настройка магазина",
+  "authWhoWorks": "Кто работает за кассой?",
+  "authPickYourself": "Выберите себя и введите PIN",
+  "authStaffMissingHint": "Нет себя в списке — значит, вы ещё не появились на этой кассе: дождитесь синхронизации или обратитесь к управляющему.",
+  "authLockedUntil": "Заблокирован до {time}",
+  "@authLockedUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "authOtherEmployee": "Другой сотрудник",
+  "authHintPickStaff": "выбор сотрудника",
+  "authHintResetPin": "сбросить PIN",
+  "authStaffListLabel": "Сотрудники",
   "custCreated": "Клиент создан",
   "custNoneToExport": "Нет клиентов для экспорта",
   "custCsvCopied": "Скопировано {count} клиентов в формате CSV — вставьте в Excel",
@@ -3636,6 +3668,25 @@
   "notifGoTo": "Перейти",
   "notifMarkUnread": "Отметить непрочитанным",
   "notifMarkRead": "Отметить прочитанным",
+  "notifUserLockedTitle": "{name}: вход заблокирован",
+  "@notifUserLockedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifUserLockedBody": "Неверный PIN {count} раз подряд, вход закрыт до {time}. Снять блокировку можно в разделе «Персонал»",
+  "@notifUserLockedBody": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "platformTitle": "Платформа DreamPOS",
   "platformEntryLink": "Платформа DreamPOS",
   "platformEntryHint": "Консоль владельца платформы и супер-администраторов: все магазины и облачные аккаунты.",
@@ -8378,6 +8429,13 @@
   "settingsSecSync": "Синхронизация",
   "settingsSecSyncHint": "Несколько касс, облако",
   "settingsGroupProfile": "Профиль",
+  "settingsLoginGroup": "PIN и вход на кассе",
+  "settingsLoginPinOnly": "Вход только по PIN",
+  "settingsLoginPinOnlyHint": "PIN сам определяет сотрудника, ошибки считаются по устройству. Выключите — на экране входа появятся плитки сотрудников, ошибки будут считаться по сотруднику",
+  "settingsLoginPinOnlyBanner": "Блокировка сотрудника после неверных PIN выключена, пока включён вход только по PIN",
+  "settingsLoginLockTitle": "После 5 неверных PIN",
+  "settingsLoginLockHint": "Пауза растёт: 5, затем 15, затем 60 минут. На третий раз управляющий получит уведомление",
+  "settingsLoginLockSteps": "5 → 15 → 60 мин",
   "shiftClosingTitle": "Закрытие смены",
   "shiftClosed": "Смена закрыта",
   "shiftCloseConfirmTitle": "Закрыть смену?",
@@ -9176,6 +9234,23 @@
   "staffColPlan": "План",
   "staffColCompletion": "Выполнение",
   "staffPlanFactTitle": "План и факт по продавцам",
+  "staffLockedUntil": "Заблокирован до {time}",
+  "@staffLockedUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "staffUnlock": "Разблокировать",
+  "staffUnlocked": "{name}: блокировка снята",
+  "@staffUnlocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "syncErrNetwork": "Нет связи с сервером синхронизации. Проверьте интернет.",
   "syncErrAuth": "Неверный email или пароль, либо сессия истекла. Войдите снова.",
   "syncErrForbidden": "Нет доступа к этому магазину.",

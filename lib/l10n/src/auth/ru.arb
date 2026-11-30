@@ -40,5 +40,13 @@
   "setupStepStoreSub": "Название, адрес, телефон",
   "setupStepCurrencySub": "Валюта цен и отчётов",
   "setupStepOwnerSub": "Имя и PIN владельца",
-  "setupWizardTitle": "Настройка магазина"
+  "setupWizardTitle": "Настройка магазина",
+  "authWhoWorks": "Кто работает за кассой?",
+  "authPickYourself": "Выберите себя и введите PIN",
+  "authStaffMissingHint": "Нет себя в списке — значит, вы ещё не появились на этой кассе: дождитесь синхронизации или обратитесь к управляющему.",
+  "authLockedUntil": "Заблокирован до {time}",
+  "authOtherEmployee": "Другой сотрудник",
+  "authHintPickStaff": "выбор сотрудника",
+  "authHintResetPin": "сбросить PIN",
+  "authStaffListLabel": "Сотрудники"
 }

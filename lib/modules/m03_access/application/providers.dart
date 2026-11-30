@@ -3,5 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers.dart';
 import '../domain/auth_service.dart';
+import '../../../core/db/database.dart';
+import 'package:drift/drift.dart';
 
 final authServiceProvider = Provider((ref) => AuthService(ref.watch(databaseProvider)));
+
+/// Active employees for the sign-in tiles (AUTH-12), by name; re-emits when a
+/// lock is set or lifted.
+final loginUsersProvider = StreamProvider<List<User>>((ref) {
+  final db = ref.watch(databaseProvider);
+  return (db.select(db.users)
+        ..where((u) => u.deletedAt.isNull() & u.isActive.equals(true))
+        ..orderBy([(u) => OrderingTerm.asc(u.name)]))
+      .watch();
+});

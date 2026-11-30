@@ -263,5 +263,12 @@
   "settingsReceiptSample": "Чектин үлгүсү",
   "settingsSecSync": "Синхрондоо",
   "settingsSecSyncHint": "Бир нече касса, булут",
-  "settingsGroupProfile": "Профиль"
+  "settingsGroupProfile": "Профиль",
+  "settingsLoginGroup": "PIN жана кассага кирүү",
+  "settingsLoginPinOnly": "PIN менен гана кирүү",
+  "settingsLoginPinOnlyHint": "PIN кызматкерди өзү аныктайт, каталар түзмөк боюнча эсептелет. Өчүрсөңүз, кирүү экранында кызматкерлердин плиткалары чыгат жана каталар кызматкер боюнча эсептелет",
+  "settingsLoginPinOnlyBanner": "PIN менен гана кирүү күйүк турганда, туура эмес PINден кийин кызматкерди бөгөттөө өчүк",
+  "settingsLoginLockTitle": "5 туура эмес PINден кийин",
+  "settingsLoginLockHint": "Тыным өсөт: 5, андан кийин 15, андан кийин 60 мүнөт. Үчүнчү жолу башкаруучуга билдирүү келет",
+  "settingsLoginLockSteps": "5 → 15 → 60 мүн"
 }

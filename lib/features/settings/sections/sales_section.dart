@@ -99,6 +99,42 @@ class _SalesSectionState extends ConsumerState<SalesSection> with SettingsFormMi
             ],
           ),
         ),
+        // SET-30-security «PIN и вход на кассе»: the sign-in mode (UR §7.1
+        // ПР-U07, AUTH-12) and the lock steps of INV-12. Absent = PIN-only.
+        SettingsGroup(
+          title: l.settingsLoginGroup,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (isLoginPinOnly(settings[SettingKeys.loginPinOnly])) ...[
+                InfoBanner(
+                  key: const ValueKey('login-pin-only-banner'),
+                  text: l.settingsLoginPinOnlyBanner,
+                  tone: DdTone.warning,
+                  lucide: DdIcons.shieldAlert,
+                ),
+                const SizedBox(height: DdSpace.s12),
+              ],
+              TileCard(
+                children: [
+                  SettingSwitch(
+                    key: const ValueKey('login-pin-only-switch'),
+                    settingKey: SettingKeys.loginPinOnly,
+                    defaultOn: true,
+                    title: l.settingsLoginPinOnly,
+                    subtitle: l.settingsLoginPinOnlyHint,
+                  ),
+                  SettingRow(
+                    title: l.settingsLoginLockTitle,
+                    help: l.settingsLoginLockHint,
+                    control: Text(l.settingsLoginLockSteps,
+                        style: dd.type.bodyStrong.copyWith(color: dd.colors.textSecondary)),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
         SettingsGroup(
           title: l.settingsReturns,
           child: SettingsCard(

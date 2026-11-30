@@ -263,5 +263,12 @@
   "settingsReceiptSample": "Образец чека",
   "settingsSecSync": "Синхронизация",
   "settingsSecSyncHint": "Несколько касс, облако",
-  "settingsGroupProfile": "Профиль"
+  "settingsGroupProfile": "Профиль",
+  "settingsLoginGroup": "PIN и вход на кассе",
+  "settingsLoginPinOnly": "Вход только по PIN",
+  "settingsLoginPinOnlyHint": "PIN сам определяет сотрудника, ошибки считаются по устройству. Выключите — на экране входа появятся плитки сотрудников, ошибки будут считаться по сотруднику",
+  "settingsLoginPinOnlyBanner": "Блокировка сотрудника после неверных PIN выключена, пока включён вход только по PIN",
+  "settingsLoginLockTitle": "После 5 неверных PIN",
+  "settingsLoginLockHint": "Пауза растёт: 5, затем 15, затем 60 минут. На третий раз управляющий получит уведомление",
+  "settingsLoginLockSteps": "5 → 15 → 60 мин"
 }

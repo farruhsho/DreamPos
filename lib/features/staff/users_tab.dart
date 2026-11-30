@@ -8,6 +8,7 @@ import '../../core/providers.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import '../../modules/m16_staff/domain/staff_logic.dart';
+import '../../modules/m03_access/application/providers.dart';
 import 'staff_providers.dart';
 import 'staff_widgets.dart';
 import 'user_form_dialog.dart';
@@ -202,6 +203,17 @@ class _UserRow extends ConsumerWidget {
     }
   }
 
+  /// Lifts the PIN lock (INV-12, `staff.manage`).
+  Future<void> _unlock(BuildContext context, WidgetRef ref) async {
+    final actor = ref.read(sessionProvider)?.user;
+    if (actor == null) return;
+    await runGuarded(
+      context,
+      () => ref.read(authServiceProvider).unlock(user.id, actorId: actor.id),
+      success: context.l10n.staffUnlocked(user.name),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final dd = context.dd;
@@ -213,6 +225,8 @@ class _UserRow extends ConsumerWidget {
     final editable = canEditUserWithRole(actorRole, role);
     final isMe = session?.user.id == user.id;
     final active = user.isActive;
+    final lockedUntil = user.lockedUntil != null && user.lockedUntil!.isAfter(DateTime.now()) ? user.lockedUntil : null;
+    final canUnlock = lockedUntil != null && (session?.can(Perm.manageStaff) ?? false);
     final phone = (user.phone ?? '').trim();
     final lastLogin = user.lastLoginAt == null ? l.staffNeverLoggedIn : formatDateTime(user.lastLoginAt!);
     const tabular = [FontFeature.tabularFigures()];
@@ -224,9 +238,13 @@ class _UserRow extends ConsumerWidget {
       onSelected: (v) {
         if (v == 'edit') showUserFormDialog(context, user: user);
         if (v == 'toggle') _toggleActive(context, ref);
+        if (v == 'unlock') _unlock(context, ref);
       },
       itemBuilder: (_) => [
         PopupMenuItem(value: 'edit', child: StaffMenuRow(DdIcons.pencil, l.staffEditAction)),
+        if (canUnlock)
+          PopupMenuItem(
+              key: const ValueKey('staff-unlock'), value: 'unlock', child: StaffMenuRow(DdIcons.unlock, l.staffUnlock)),
         const PopupMenuDivider(),
         PopupMenuItem(
           value: 'toggle',
@@ -255,6 +273,12 @@ class _UserRow extends ConsumerWidget {
     );
     final status = !active
         ? DdStatusPill(label: l.staffInactiveChip, tone: DdTone.neutral)
+        : lockedUntil != null
+        ? DdStatusPill(
+            key: const ValueKey('staff-locked'),
+            label: l.staffLockedUntil(formatTime(lockedUntil)),
+            tone: DdTone.warning,
+          )
         : onShift
         ? DdStatusPill(label: l.staffAtWork, tone: DdTone.success)
         : null;

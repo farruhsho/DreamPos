@@ -1,4 +1,6 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:dreampos/core/db/database.dart';
+import 'package:dreampos/core/format.dart' show formatTime;
 import 'package:dreampos/core/permissions.dart';
 import 'package:dreampos/core/providers.dart';
 import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
@@ -185,6 +187,43 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('add_user')));
     await _settle(tester);
     expect(find.byKey(const ValueKey('user_save')), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await _settle(tester);
+  });
+
+  // Э0 §7.1 row 4: a locked employee shows «Заблокирован до HH:MM»; a
+  // staff.manage holder lifts the lock from the row menu (auth.unlock).
+  testWidgets('locked employee: badge and «Разблокировать»', (tester) async {
+    tester.view.physicalSize = const Size(1400, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final f = await Fixture.create();
+    addTearDown(f.db.close);
+    final u = await AuthService(f.db).createUser(name: 'Алина', role: Role.cashier, pin: '4826');
+    final until = DateTime.now().add(const Duration(minutes: 15));
+    await (f.db.update(f.db.users)..where((t) => t.id.equals(u.id)))
+        .write(UsersCompanion(failedPinAttempts: const Value(10), lockedUntil: Value(until)));
+
+    await tester.pumpWidget(_app(f.db, f.owner));
+    await _settle(tester);
+    expect(find.byKey(const ValueKey('staff-locked')), findsOneWidget);
+    expect(find.text('Заблокирован до ${formatTime(until)}'), findsOneWidget);
+
+    final row = find.ancestor(of: find.text('Алина'), matching: find.byType(InkWell)).first;
+    await tester.tap(find.descendant(of: row, matching: find.byType(PopupMenuButton<String>)));
+    await _settle(tester);
+    await tester.tap(find.byKey(const ValueKey('staff-unlock')));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await _settle(tester);
+
+    final after = await (f.db.select(f.db.users)..where((t) => t.id.equals(u.id))).getSingle();
+    expect(after.lockedUntil, isNull);
+    expect(after.failedPinAttempts, 0);
+    expect(find.byKey(const ValueKey('staff-locked')), findsNothing);
+    final audit = await f.db.select(f.db.auditLog).get();
+    expect(audit.any((a) => a.action == 'auth.unlock' && a.entityId == u.id), isTrue);
 
     await tester.pumpWidget(const SizedBox());
     await _settle(tester);

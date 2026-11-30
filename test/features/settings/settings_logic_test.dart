@@ -380,4 +380,21 @@ void main() {
       expect(await cf.readAsString(), contains('Иван'));
     });
   });
+
+  // Э0 §7.1 row 4 (UR §7.1 ПР-U07, UF §4 p.4): sign-in mode defaults.
+  group('login_pin_only', () {
+    test('an existing database without the key stays PIN-only', () async {
+      final db = memoryDb();
+      addTearDown(db.close);
+      expect(await db.getSetting(SettingKeys.loginPinOnly), isNull);
+      expect(isLoginPinOnly(await db.getSetting(SettingKeys.loginPinOnly)), isTrue);
+      expect(isLoginPinOnly('1'), isTrue);
+      expect(isLoginPinOnly('0'), isFalse);
+    });
+
+    test('a new store (setup wizard) signs in through employee tiles', () {
+      expect(newStoreSettings[SettingKeys.loginPinOnly], '0');
+      expect(isLoginPinOnly(newStoreSettings[SettingKeys.loginPinOnly]), isFalse);
+    });
+  });
 }

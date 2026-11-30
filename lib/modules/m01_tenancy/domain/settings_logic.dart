@@ -49,7 +49,20 @@ abstract final class SettingKeys {
 
   static const demoMode = 'demo_mode';
   static const installedAt = 'installed_at'; // ISO-8601
+
+  /// Sign-in mode (UR §7.1 ПР-U07, AUTH-12): '1' = PIN alone identifies the
+  /// employee (device throttle only); '0' = employee tiles + PIN with the
+  /// per-employee lock. Absent = '1' (existing shops keep PIN-only, UF §4
+  /// p.4); the setup wizard of a new store writes '0'.
+  static const loginPinOnly = 'login_pin_only';
 }
+
+/// True when [stored] (the `login_pin_only` value) means PIN-only sign-in.
+bool isLoginPinOnly(String? stored) => stored != '0';
+
+/// Settings the setup wizard writes for a NEW store only (a joined or an
+/// existing store keeps its values; absent `login_pin_only` = PIN-only).
+const newStoreSettings = <String, String>{SettingKeys.loginPinOnly: '0'};
 
 /// Device-local (shared_preferences) key of the register bound to this device.
 const deviceRegisterPrefKey = 'register_id';

@@ -5,6 +5,7 @@ import '../../modules/m02_onboarding/data/demo_seed.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
+import '../../modules/m01_tenancy/domain/settings_logic.dart' show newStoreSettings;
 import '../../modules/m03_access/domain/pin.dart';
 import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
@@ -71,6 +72,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         // receipts start in the language chosen in the wizard (footer matches)
         'receipt_locale': L.current.localeName,
         'demo_mode': _demo ? '1' : '0',
+        // A new store signs in through employee tiles (UR §7.1 ПР-U07).
+        ...newStoreSettings,
       };
       for (final e in s.entries) {
         await db.setSetting(e.key, e.value);

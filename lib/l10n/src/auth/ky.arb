@@ -40,5 +40,13 @@
   "setupStepStoreSub": "Аталышы, дареги, телефону",
   "setupStepCurrencySub": "Баалардын жана отчеттордун валютасы",
   "setupStepOwnerSub": "Ээсинин аты жана PIN-коду",
-  "setupWizardTitle": "Дүкөндү жөндөө"
+  "setupWizardTitle": "Дүкөндү жөндөө",
+  "authWhoWorks": "Кассада ким иштейт?",
+  "authPickYourself": "Өзүңүздү тандап, PIN киргизиңиз",
+  "authStaffMissingHint": "Тизмеде өзүңүз жок болсо, сиз бул кассада али пайда боло элексиз: синхрондоштурууну күтүңүз же башкаруучуга кайрылыңыз.",
+  "authLockedUntil": "{time} чейин бөгөттөлгөн",
+  "authOtherEmployee": "Башка кызматкер",
+  "authHintPickStaff": "кызматкерди тандоо",
+  "authHintResetPin": "PINди тазалоо",
+  "authStaffListLabel": "Кызматкерлер"
 }

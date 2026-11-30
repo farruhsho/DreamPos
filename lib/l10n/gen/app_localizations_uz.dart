@@ -1301,6 +1301,20 @@ class AppLocalizationsUz extends AppLocalizations {
       'Bu hujjat boshqa xodim tomonidan allaqachon oʻtkazilgan';
 
   @override
+  String errAccountLockedFor(String minutes) {
+    return 'Hisob vaqtincha bloklangan. $minutes daqiqadan keyin urinib koʻring';
+  }
+
+  @override
+  String errWrongPinAttemptsLeft(String n) {
+    return 'PIN notoʻgʻri. Qolgan urinishlar: $n';
+  }
+
+  @override
+  String get errUserInactiveLogin =>
+      'Xodim oʻchirilgan. Boshqaruvchiga murojaat qiling';
+
+  @override
   String get authEnterPin => 'PIN-kodni kiriting';
 
   @override
@@ -1438,6 +1452,33 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get setupWizardTitle => 'Doʻkonni sozlash';
+
+  @override
+  String get authWhoWorks => 'Kassada kim ishlaydi?';
+
+  @override
+  String get authPickYourself => 'Oʻzingizni tanlang va PIN kiriting';
+
+  @override
+  String get authStaffMissingHint =>
+      'Roʻyxatda oʻzingizni topmasangiz, siz hali bu kassada paydo boʻlmagansiz: sinxronlashni kuting yoki boshqaruvchiga murojaat qiling.';
+
+  @override
+  String authLockedUntil(String time) {
+    return '$time gacha bloklangan';
+  }
+
+  @override
+  String get authOtherEmployee => 'Boshqa xodim';
+
+  @override
+  String get authHintPickStaff => 'xodimni tanlash';
+
+  @override
+  String get authHintResetPin => 'PINni tozalash';
+
+  @override
+  String get authStaffListLabel => 'Xodimlar';
 
   @override
   String get custCreated => 'Mijoz yaratildi';
@@ -4561,6 +4602,16 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get notifMarkRead => 'Oʻqilgan deb belgilash';
+
+  @override
+  String notifUserLockedTitle(String name) {
+    return '$name: kirish bloklandi';
+  }
+
+  @override
+  String notifUserLockedBody(String count, String time) {
+    return 'PIN ketma-ket $count marta notoʻgʻri kiritildi, kirish $time gacha yopiq. Blokni «Xodimlar» boʻlimida olib tashlash mumkin';
+  }
 
   @override
   String get platformTitle => 'DreamPOS platformasi';
@@ -10467,6 +10518,30 @@ class AppLocalizationsUz extends AppLocalizations {
   String get settingsGroupProfile => 'Profil';
 
   @override
+  String get settingsLoginGroup => 'PIN va kassaga kirish';
+
+  @override
+  String get settingsLoginPinOnly => 'Faqat PIN orqali kirish';
+
+  @override
+  String get settingsLoginPinOnlyHint =>
+      'PIN xodimni oʻzi aniqlaydi, xatolar qurilma boʻyicha hisoblanadi. Oʻchirsangiz, kirish ekranida xodimlar plitkalari chiqadi va xatolar xodim boʻyicha hisoblanadi';
+
+  @override
+  String get settingsLoginPinOnlyBanner =>
+      'Faqat PIN orqali kirish yoqilgan ekan, notoʻgʻri PINdan keyin xodimni bloklash oʻchirilgan';
+
+  @override
+  String get settingsLoginLockTitle => '5 ta notoʻgʻri PINdan keyin';
+
+  @override
+  String get settingsLoginLockHint =>
+      'Pauza oshib boradi: 5, keyin 15, keyin 60 daqiqa. Uchinchi marta boshqaruvchiga bildirishnoma keladi';
+
+  @override
+  String get settingsLoginLockSteps => '5 → 15 → 60 daq';
+
+  @override
   String get shiftClosingTitle => 'Smenani yopish';
 
   @override
@@ -11864,6 +11939,19 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get staffPlanFactTitle => 'Sotuvchilar boʻyicha reja va fakt';
+
+  @override
+  String staffLockedUntil(String time) {
+    return '$time gacha bloklangan';
+  }
+
+  @override
+  String get staffUnlock => 'Blokdan chiqarish';
+
+  @override
+  String staffUnlocked(String name) {
+    return '$name: blok olib tashlandi';
+  }
 
   @override
   String get syncErrNetwork =>

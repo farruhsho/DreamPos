@@ -40,5 +40,7 @@
   "notifNoneOfKind": "Bu turdagi bildirishnomalar yoʻq",
   "notifGoTo": "Oʻtish",
   "notifMarkUnread": "Oʻqilmagan deb belgilash",
-  "notifMarkRead": "Oʻqilgan deb belgilash"
+  "notifMarkRead": "Oʻqilgan deb belgilash",
+  "notifUserLockedTitle": "{name}: kirish bloklandi",
+  "notifUserLockedBody": "PIN ketma-ket {count} marta notoʻgʻri kiritildi, kirish {time} gacha yopiq. Blokni «Xodimlar» boʻlimida olib tashlash mumkin"
 }

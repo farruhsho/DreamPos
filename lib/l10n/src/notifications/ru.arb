@@ -40,5 +40,7 @@
   "notifNoneOfKind": "Нет уведомлений этого типа",
   "notifGoTo": "Перейти",
   "notifMarkUnread": "Отметить непрочитанным",
-  "notifMarkRead": "Отметить прочитанным"
+  "notifMarkRead": "Отметить прочитанным",
+  "notifUserLockedTitle": "{name}: вход заблокирован",
+  "notifUserLockedBody": "Неверный PIN {count} раз подряд, вход закрыт до {time}. Снять блокировку можно в разделе «Персонал»"
 }

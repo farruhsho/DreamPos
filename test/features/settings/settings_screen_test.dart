@@ -140,6 +140,28 @@ void main() {
     await dispose(tester, f, c);
   });
 
+  // Э0 §7.1 row 4 (UR §7.1, SET-30): absent login_pin_only = PIN-only with the
+  // banner; turning it off writes '0' with a settings.change audit row.
+  testWidgets('sales: sign-in mode switch, PIN-only banner, audit', (tester) async {
+    final (f, c) = await pumpScreen(tester);
+    await tester.tap(find.byKey(const ValueKey('nav-sales')));
+    await settle(tester);
+    expect(find.text('Вход только по PIN'), findsOneWidget);
+    expect(find.byKey(const ValueKey('login-pin-only-banner')), findsOneWidget);
+    expect(find.text('Блокировка сотрудника после неверных PIN выключена, пока включён вход только по PIN'),
+        findsOneWidget);
+
+    final sw = find.descendant(of: find.byKey(const ValueKey('login-pin-only-switch')), matching: find.byType(Switch));
+    await tester.ensureVisible(sw);
+    await tester.tap(sw);
+    await settle(tester);
+    expect(c.read(settingsProvider).value?['login_pin_only'], '0');
+    expect(find.byKey(const ValueKey('login-pin-only-banner')), findsNothing);
+    final audit = (await tester.runAsync(() => f.db.select(f.db.auditLog).get()))!;
+    expect(audit.any((a) => a.action == 'settings.change' && a.entityId == 'login_pin_only'), isTrue);
+    await dispose(tester, f, c);
+  });
+
   testWidgets('narrow layout pushes a section page', (tester) async {
     final (f, c) = await pumpScreen(tester, size: const Size(390, 800));
     expect(find.byIcon(Icons.chevron_right), findsWidgets);

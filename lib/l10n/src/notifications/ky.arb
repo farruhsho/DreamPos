@@ -40,5 +40,7 @@
   "notifNoneOfKind": "Бул түрдөгү билдирме жок",
   "notifGoTo": "Өтүү",
   "notifMarkUnread": "Окулбаган деп белгилөө",
-  "notifMarkRead": "Окулган деп белгилөө"
+  "notifMarkRead": "Окулган деп белгилөө",
+  "notifUserLockedTitle": "{name}: кирүү бөгөттөлдү",
+  "notifUserLockedBody": "PIN катары менен {count} жолу туура эмес, кирүү {time} чейин жабык. Бөгөттү «Кызматкерлер» бөлүмүндө алса болот"
 }

@@ -92,8 +92,11 @@ final class ApprovalService {
     String branchId = kSingleBranchId,
     String? registerId,
   }) async {
-    // Same throttle and audit as today's discount dialog.
-    final u = await AuthService(db).verifyApprover(pin);
+    // An approver chosen from a list: that user's PIN only, with the per-user
+    // lock (UR §7.1 ПР-U07, CANON §22 #4). PIN alone: the same throttle and
+    // audit as today's discount dialog.
+    final auth = AuthService(db, clock: _clock);
+    final u = approverId != null ? await auth.verifyApproverAs(approverId, pin) : await auth.verifyApprover(pin);
     if (approverId != null && u.id != approverId) {
       throw AccessDeniedException(L.current.errWrongPin, code: ErrorCodes.badPin, key: PermKeys.approvalsApprove);
     }

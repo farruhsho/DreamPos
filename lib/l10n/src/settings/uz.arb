@@ -263,5 +263,12 @@
   "settingsReceiptSample": "Chek namunasi",
   "settingsSecSync": "Sinxronlash",
   "settingsSecSyncHint": "Bir nechta kassa, bulut",
-  "settingsGroupProfile": "Profil"
+  "settingsGroupProfile": "Profil",
+  "settingsLoginGroup": "PIN va kassaga kirish",
+  "settingsLoginPinOnly": "Faqat PIN orqali kirish",
+  "settingsLoginPinOnlyHint": "PIN xodimni oʻzi aniqlaydi, xatolar qurilma boʻyicha hisoblanadi. Oʻchirsangiz, kirish ekranida xodimlar plitkalari chiqadi va xatolar xodim boʻyicha hisoblanadi",
+  "settingsLoginPinOnlyBanner": "Faqat PIN orqali kirish yoqilgan ekan, notoʻgʻri PINdan keyin xodimni bloklash oʻchirilgan",
+  "settingsLoginLockTitle": "5 ta notoʻgʻri PINdan keyin",
+  "settingsLoginLockHint": "Pauza oshib boradi: 5, keyin 15, keyin 60 daqiqa. Uchinchi marta boshqaruvchiga bildirishnoma keladi",
+  "settingsLoginLockSteps": "5 → 15 → 60 daq"
 }

@@ -1298,6 +1298,20 @@ class AppLocalizationsKy extends AppLocalizations {
       'Бул документ башка кызматкер тарабынан мурда эле өткөрүлгөн';
 
   @override
+  String errAccountLockedFor(String minutes) {
+    return 'Эсеп убактылуу бөгөттөлгөн. $minutes мүнөттөн кийин аракет кылыңыз';
+  }
+
+  @override
+  String errWrongPinAttemptsLeft(String n) {
+    return 'PIN туура эмес. Калган аракеттер: $n';
+  }
+
+  @override
+  String get errUserInactiveLogin =>
+      'Кызматкер өчүрүлгөн. Башкаруучуга кайрылыңыз';
+
+  @override
   String get authEnterPin => 'PIN-кодду киргизиңиз';
 
   @override
@@ -1435,6 +1449,33 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get setupWizardTitle => 'Дүкөндү жөндөө';
+
+  @override
+  String get authWhoWorks => 'Кассада ким иштейт?';
+
+  @override
+  String get authPickYourself => 'Өзүңүздү тандап, PIN киргизиңиз';
+
+  @override
+  String get authStaffMissingHint =>
+      'Тизмеде өзүңүз жок болсо, сиз бул кассада али пайда боло элексиз: синхрондоштурууну күтүңүз же башкаруучуга кайрылыңыз.';
+
+  @override
+  String authLockedUntil(String time) {
+    return '$time чейин бөгөттөлгөн';
+  }
+
+  @override
+  String get authOtherEmployee => 'Башка кызматкер';
+
+  @override
+  String get authHintPickStaff => 'кызматкерди тандоо';
+
+  @override
+  String get authHintResetPin => 'PINди тазалоо';
+
+  @override
+  String get authStaffListLabel => 'Кызматкерлер';
 
   @override
   String get custCreated => 'Кардар түзүлдү';
@@ -4555,6 +4596,16 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get notifMarkRead => 'Окулган деп белгилөө';
+
+  @override
+  String notifUserLockedTitle(String name) {
+    return '$name: кирүү бөгөттөлдү';
+  }
+
+  @override
+  String notifUserLockedBody(String count, String time) {
+    return 'PIN катары менен $count жолу туура эмес, кирүү $time чейин жабык. Бөгөттү «Кызматкерлер» бөлүмүндө алса болот';
+  }
 
   @override
   String get platformTitle => 'DreamPOS платформасы';
@@ -10449,6 +10500,30 @@ class AppLocalizationsKy extends AppLocalizations {
   String get settingsGroupProfile => 'Профиль';
 
   @override
+  String get settingsLoginGroup => 'PIN жана кассага кирүү';
+
+  @override
+  String get settingsLoginPinOnly => 'PIN менен гана кирүү';
+
+  @override
+  String get settingsLoginPinOnlyHint =>
+      'PIN кызматкерди өзү аныктайт, каталар түзмөк боюнча эсептелет. Өчүрсөңүз, кирүү экранында кызматкерлердин плиткалары чыгат жана каталар кызматкер боюнча эсептелет';
+
+  @override
+  String get settingsLoginPinOnlyBanner =>
+      'PIN менен гана кирүү күйүк турганда, туура эмес PINден кийин кызматкерди бөгөттөө өчүк';
+
+  @override
+  String get settingsLoginLockTitle => '5 туура эмес PINден кийин';
+
+  @override
+  String get settingsLoginLockHint =>
+      'Тыным өсөт: 5, андан кийин 15, андан кийин 60 мүнөт. Үчүнчү жолу башкаруучуга билдирүү келет';
+
+  @override
+  String get settingsLoginLockSteps => '5 → 15 → 60 мүн';
+
+  @override
   String get shiftClosingTitle => 'Сменаны жабуу';
 
   @override
@@ -11844,6 +11919,19 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get staffPlanFactTitle => 'Сатуучулар боюнча план жана факт';
+
+  @override
+  String staffLockedUntil(String time) {
+    return '$time чейин бөгөттөлгөн';
+  }
+
+  @override
+  String get staffUnlock => 'Бөгөттөн чыгаруу';
+
+  @override
+  String staffUnlocked(String name) {
+    return '$name: бөгөт алынды';
+  }
 
   @override
   String get syncErrNetwork =>

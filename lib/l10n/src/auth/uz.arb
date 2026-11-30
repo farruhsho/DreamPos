@@ -40,5 +40,13 @@
   "setupStepStoreSub": "Nomi, manzil, telefon",
   "setupStepCurrencySub": "Narx va hisobotlar valyutasi",
   "setupStepOwnerSub": "Egasining ismi va PIN-kodi",
-  "setupWizardTitle": "Doʻkonni sozlash"
+  "setupWizardTitle": "Doʻkonni sozlash",
+  "authWhoWorks": "Kassada kim ishlaydi?",
+  "authPickYourself": "Oʻzingizni tanlang va PIN kiriting",
+  "authStaffMissingHint": "Roʻyxatda oʻzingizni topmasangiz, siz hali bu kassada paydo boʻlmagansiz: sinxronlashni kuting yoki boshqaruvchiga murojaat qiling.",
+  "authLockedUntil": "{time} gacha bloklangan",
+  "authOtherEmployee": "Boshqa xodim",
+  "authHintPickStaff": "xodimni tanlash",
+  "authHintResetPin": "PINni tozalash",
+  "authStaffListLabel": "Xodimlar"
 }

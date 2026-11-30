@@ -286,5 +286,8 @@
   "staffColSeller": "Сатуучу",
   "staffColPlan": "План",
   "staffColCompletion": "Аткарылышы",
-  "staffPlanFactTitle": "Сатуучулар боюнча план жана факт"
+  "staffPlanFactTitle": "Сатуучулар боюнча план жана факт",
+  "staffLockedUntil": "{time} чейин бөгөттөлгөн",
+  "staffUnlock": "Бөгөттөн чыгаруу",
+  "staffUnlocked": "{name}: бөгөт алынды"
 }

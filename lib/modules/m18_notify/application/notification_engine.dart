@@ -13,6 +13,7 @@ import '../../../core/money.dart';
 import '../../../core/providers.dart';
 import '../../../core/format.dart' show formatDate, formatTime;
 import '../../m17_analytics/data/insights.dart' show loadOverdueDebtors;
+import '../../m03_access/domain/auth_service.dart' show AuthService;
 import '../../../l10n/l10n.dart';
 
 /// Notification kinds produced by the engine (plus 'system' / 'task' from elsewhere).
@@ -147,6 +148,22 @@ Future<NotificationCheckResult> runNotificationChecksDetailed(AppDatabase db, {D
     candidates.add(_Candidate(NotificationKind.shift, 'shift', s.id,
         l.notifShiftTitle(docNo(s.number, s.deviceCode), '$h'),
         l.notifShiftBody(formatDate(s.openedAt), formatTime(s.openedAt))));
+  }
+
+  // ---- employees locked for the third time and later (INV-12, CANON §22 #4,
+  // OQ-E0-06): a `system` notice for the managers (`staff.manage` holders see
+  // «Персонал», where the lock is lifted). The lock itself is written by
+  // AuthService (M03); the notice is raised here, in its owning module.
+  final locked = await (db.select(db.users)
+        ..where((u) =>
+            u.deletedAt.isNull() &
+            u.isActive.equals(true) &
+            u.lockedUntil.isBiggerThanValue(at) &
+            u.failedPinAttempts.isBiggerOrEqualValue(AuthService.lockStep * AuthService.notifyLockLevel)))
+      .get();
+  for (final u in locked) {
+    candidates.add(_Candidate(NotificationKind.system, 'user', u.id, l.notifUserLockedTitle(u.name),
+        l.notifUserLockedBody('${u.failedPinAttempts}', formatTime(u.lockedUntil!))));
   }
 
   return db.transaction(() async {

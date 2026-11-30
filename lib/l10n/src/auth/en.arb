@@ -40,5 +40,13 @@
   "setupStepStoreSub": "Name, address, phone",
   "setupStepCurrencySub": "Currency of prices and reports",
   "setupStepOwnerSub": "Owner name and PIN",
-  "setupWizardTitle": "Store setup"
+  "setupWizardTitle": "Store setup",
+  "authWhoWorks": "Who is at the till?",
+  "authPickYourself": "Pick yourself and enter your PIN",
+  "authStaffMissingHint": "Not on the list? You have not reached this till yet: wait for sync or ask the manager.",
+  "authLockedUntil": "Locked until {time}",
+  "authOtherEmployee": "Another employee",
+  "authHintPickStaff": "choose employee",
+  "authHintResetPin": "clear PIN",
+  "authStaffListLabel": "Employees"
 }

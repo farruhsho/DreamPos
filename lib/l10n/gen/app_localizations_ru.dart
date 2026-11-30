@@ -1317,6 +1317,20 @@ class AppLocalizationsRu extends AppLocalizations {
       'Этот документ уже проведён другим сотрудником';
 
   @override
+  String errAccountLockedFor(String minutes) {
+    return 'Учётная запись временно заблокирована. Попробуйте через $minutes мин';
+  }
+
+  @override
+  String errWrongPinAttemptsLeft(String n) {
+    return 'Неверный PIN. Осталось попыток: $n';
+  }
+
+  @override
+  String get errUserInactiveLogin =>
+      'Сотрудник отключён. Обратитесь к управляющему';
+
+  @override
   String get authEnterPin => 'Введите PIN-код';
 
   @override
@@ -1453,6 +1467,33 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get setupWizardTitle => 'Настройка магазина';
+
+  @override
+  String get authWhoWorks => 'Кто работает за кассой?';
+
+  @override
+  String get authPickYourself => 'Выберите себя и введите PIN';
+
+  @override
+  String get authStaffMissingHint =>
+      'Нет себя в списке — значит, вы ещё не появились на этой кассе: дождитесь синхронизации или обратитесь к управляющему.';
+
+  @override
+  String authLockedUntil(String time) {
+    return 'Заблокирован до $time';
+  }
+
+  @override
+  String get authOtherEmployee => 'Другой сотрудник';
+
+  @override
+  String get authHintPickStaff => 'выбор сотрудника';
+
+  @override
+  String get authHintResetPin => 'сбросить PIN';
+
+  @override
+  String get authStaffListLabel => 'Сотрудники';
 
   @override
   String get custCreated => 'Клиент создан';
@@ -4567,6 +4608,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get notifMarkRead => 'Отметить прочитанным';
+
+  @override
+  String notifUserLockedTitle(String name) {
+    return '$name: вход заблокирован';
+  }
+
+  @override
+  String notifUserLockedBody(String count, String time) {
+    return 'Неверный PIN $count раз подряд, вход закрыт до $time. Снять блокировку можно в разделе «Персонал»';
+  }
 
   @override
   String get platformTitle => 'Платформа DreamPOS';
@@ -10448,6 +10499,30 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsGroupProfile => 'Профиль';
 
   @override
+  String get settingsLoginGroup => 'PIN и вход на кассе';
+
+  @override
+  String get settingsLoginPinOnly => 'Вход только по PIN';
+
+  @override
+  String get settingsLoginPinOnlyHint =>
+      'PIN сам определяет сотрудника, ошибки считаются по устройству. Выключите — на экране входа появятся плитки сотрудников, ошибки будут считаться по сотруднику';
+
+  @override
+  String get settingsLoginPinOnlyBanner =>
+      'Блокировка сотрудника после неверных PIN выключена, пока включён вход только по PIN';
+
+  @override
+  String get settingsLoginLockTitle => 'После 5 неверных PIN';
+
+  @override
+  String get settingsLoginLockHint =>
+      'Пауза растёт: 5, затем 15, затем 60 минут. На третий раз управляющий получит уведомление';
+
+  @override
+  String get settingsLoginLockSteps => '5 → 15 → 60 мин';
+
+  @override
   String get shiftClosingTitle => 'Закрытие смены';
 
   @override
@@ -11842,6 +11917,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get staffPlanFactTitle => 'План и факт по продавцам';
+
+  @override
+  String staffLockedUntil(String time) {
+    return 'Заблокирован до $time';
+  }
+
+  @override
+  String get staffUnlock => 'Разблокировать';
+
+  @override
+  String staffUnlocked(String name) {
+    return '$name: блокировка снята';
+  }
 
   @override
   String get syncErrNetwork =>

@@ -2261,6 +2261,24 @@ abstract class AppLocalizations {
   /// **'Этот документ уже проведён другим сотрудником'**
   String get errAlreadyPosted;
 
+  /// No description provided for @errAccountLockedFor.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учётная запись временно заблокирована. Попробуйте через {minutes} мин'**
+  String errAccountLockedFor(String minutes);
+
+  /// No description provided for @errWrongPinAttemptsLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный PIN. Осталось попыток: {n}'**
+  String errWrongPinAttemptsLeft(String n);
+
+  /// No description provided for @errUserInactiveLogin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сотрудник отключён. Обратитесь к управляющему'**
+  String get errUserInactiveLogin;
+
   /// No description provided for @authEnterPin.
   ///
   /// In ru, this message translates to:
@@ -2512,6 +2530,54 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Настройка магазина'**
   String get setupWizardTitle;
+
+  /// No description provided for @authWhoWorks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кто работает за кассой?'**
+  String get authWhoWorks;
+
+  /// No description provided for @authPickYourself.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите себя и введите PIN'**
+  String get authPickYourself;
+
+  /// No description provided for @authStaffMissingHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет себя в списке — значит, вы ещё не появились на этой кассе: дождитесь синхронизации или обратитесь к управляющему.'**
+  String get authStaffMissingHint;
+
+  /// No description provided for @authLockedUntil.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заблокирован до {time}'**
+  String authLockedUntil(String time);
+
+  /// No description provided for @authOtherEmployee.
+  ///
+  /// In ru, this message translates to:
+  /// **'Другой сотрудник'**
+  String get authOtherEmployee;
+
+  /// No description provided for @authHintPickStaff.
+  ///
+  /// In ru, this message translates to:
+  /// **'выбор сотрудника'**
+  String get authHintPickStaff;
+
+  /// No description provided for @authHintResetPin.
+  ///
+  /// In ru, this message translates to:
+  /// **'сбросить PIN'**
+  String get authHintResetPin;
+
+  /// No description provided for @authStaffListLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сотрудники'**
+  String get authStaffListLabel;
 
   /// No description provided for @custCreated.
   ///
@@ -7702,6 +7768,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Отметить прочитанным'**
   String get notifMarkRead;
+
+  /// No description provided for @notifUserLockedTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'{name}: вход заблокирован'**
+  String notifUserLockedTitle(String name);
+
+  /// No description provided for @notifUserLockedBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный PIN {count} раз подряд, вход закрыт до {time}. Снять блокировку можно в разделе «Персонал»'**
+  String notifUserLockedBody(String count, String time);
 
   /// No description provided for @platformTitle.
   ///
@@ -17468,6 +17546,48 @@ abstract class AppLocalizations {
   /// **'Профиль'**
   String get settingsGroupProfile;
 
+  /// No description provided for @settingsLoginGroup.
+  ///
+  /// In ru, this message translates to:
+  /// **'PIN и вход на кассе'**
+  String get settingsLoginGroup;
+
+  /// No description provided for @settingsLoginPinOnly.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход только по PIN'**
+  String get settingsLoginPinOnly;
+
+  /// No description provided for @settingsLoginPinOnlyHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'PIN сам определяет сотрудника, ошибки считаются по устройству. Выключите — на экране входа появятся плитки сотрудников, ошибки будут считаться по сотруднику'**
+  String get settingsLoginPinOnlyHint;
+
+  /// No description provided for @settingsLoginPinOnlyBanner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Блокировка сотрудника после неверных PIN выключена, пока включён вход только по PIN'**
+  String get settingsLoginPinOnlyBanner;
+
+  /// No description provided for @settingsLoginLockTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'После 5 неверных PIN'**
+  String get settingsLoginLockTitle;
+
+  /// No description provided for @settingsLoginLockHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пауза растёт: 5, затем 15, затем 60 минут. На третий раз управляющий получит уведомление'**
+  String get settingsLoginLockHint;
+
+  /// No description provided for @settingsLoginLockSteps.
+  ///
+  /// In ru, this message translates to:
+  /// **'5 → 15 → 60 мин'**
+  String get settingsLoginLockSteps;
+
   /// No description provided for @shiftClosingTitle.
   ///
   /// In ru, this message translates to:
@@ -20023,6 +20143,24 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'План и факт по продавцам'**
   String get staffPlanFactTitle;
+
+  /// No description provided for @staffLockedUntil.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заблокирован до {time}'**
+  String staffLockedUntil(String time);
+
+  /// No description provided for @staffUnlock.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разблокировать'**
+  String get staffUnlock;
+
+  /// No description provided for @staffUnlocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'{name}: блокировка снята'**
+  String staffUnlocked(String name);
 
   /// No description provided for @syncErrNetwork.
   ///

@@ -40,5 +40,7 @@
   "notifNoneOfKind": "No notifications of this type",
   "notifGoTo": "Open",
   "notifMarkUnread": "Mark as unread",
-  "notifMarkRead": "Mark as read"
+  "notifMarkRead": "Mark as read",
+  "notifUserLockedTitle": "{name}: sign-in locked",
+  "notifUserLockedBody": "Wrong PIN {count} times in a row, sign-in closed until {time}. Unlock it in Staff"
 }

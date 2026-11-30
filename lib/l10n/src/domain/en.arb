@@ -120,5 +120,8 @@
   "errApproverLocked": "{name}: the account is temporarily locked, cannot approve",
   "errUserInactive": "The employee account is not active. Sign in again",
   "errReverseBlocked": "This document is itself a reversal and cannot be reversed",
-  "errAlreadyPosted": "This document was already posted by another employee"
+  "errAlreadyPosted": "This document was already posted by another employee",
+  "errAccountLockedFor": "The account is temporarily locked. Try again in {minutes} min",
+  "errWrongPinAttemptsLeft": "Wrong PIN. Attempts left: {n}",
+  "errUserInactiveLogin": "The employee is deactivated. Contact the manager"
 }

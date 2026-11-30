@@ -286,5 +286,8 @@
   "staffColSeller": "Seller",
   "staffColPlan": "Plan",
   "staffColCompletion": "Completion",
-  "staffPlanFactTitle": "Plan vs actual by seller"
+  "staffPlanFactTitle": "Plan vs actual by seller",
+  "staffLockedUntil": "Locked until {time}",
+  "staffUnlock": "Unlock",
+  "staffUnlocked": "{name}: unlocked"
 }

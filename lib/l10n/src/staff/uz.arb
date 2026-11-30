@@ -286,5 +286,8 @@
   "staffColSeller": "Sotuvchi",
   "staffColPlan": "Reja",
   "staffColCompletion": "Bajarilishi",
-  "staffPlanFactTitle": "Sotuvchilar boʻyicha reja va fakt"
+  "staffPlanFactTitle": "Sotuvchilar boʻyicha reja va fakt",
+  "staffLockedUntil": "{time} gacha bloklangan",
+  "staffUnlock": "Blokdan chiqarish",
+  "staffUnlocked": "{name}: blok olib tashlandi"
 }

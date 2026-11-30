@@ -120,5 +120,8 @@
   "errApproverLocked": "{name}: hisob vaqtincha bloklangan — tasdiqlab boʻlmaydi",
   "errUserInactive": "Xodim hisobi faol emas. Qaytadan kiring",
   "errReverseBlocked": "Bu hujjatning oʻzi storno — uni stornolab boʻlmaydi",
-  "errAlreadyPosted": "Bu hujjat boshqa xodim tomonidan allaqachon oʻtkazilgan"
+  "errAlreadyPosted": "Bu hujjat boshqa xodim tomonidan allaqachon oʻtkazilgan",
+  "errAccountLockedFor": "Hisob vaqtincha bloklangan. {minutes} daqiqadan keyin urinib koʻring",
+  "errWrongPinAttemptsLeft": "PIN notoʻgʻri. Qolgan urinishlar: {n}",
+  "errUserInactiveLogin": "Xodim oʻchirilgan. Boshqaruvchiga murojaat qiling"
 }
