@@ -427,12 +427,13 @@ Future<String?> promptText(BuildContext context,
           key: key,
           child: SizedBox(
             width: DdSizesTokens.dialogSm - 2 * DdSpace.s24,
-            child: TextFormField(
+            child: DdTextField(
               controller: ctl,
               autofocus: true,
-              decoration: InputDecoration(labelText: label),
+              label: label,
+              required: required && label != null,
               validator: (v) => required && (v == null || v.trim().isEmpty) ? c.l10n.commonRequired : null,
-              onFieldSubmitted: (_) => submit(),
+              onSubmitted: (_) => submit(),
             ),
           ),
         ),
@@ -449,8 +450,6 @@ Future<String?> promptText(BuildContext context,
 }
 
 // ------------------------------------------------------------------ inputs
-
-const List<FontFeature> _tabular = [FontFeature.tabularFigures()];
 
 /// Money input bound to minor units.
 class MoneyField extends StatefulWidget {
@@ -498,25 +497,21 @@ class _MoneyFieldState extends State<MoneyField> {
 
   @override
   Widget build(BuildContext context) {
-    final DdColors c = context.dd.colors;
-    return TextFormField(
+    return DdTextField(
       controller: _c,
+      label: widget.label,
+      helper: widget.helper,
       enabled: widget.enabled,
       autofocus: widget.autofocus,
+      numeric: true,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       inputFormatters: [
         FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\s]')),
         const MoneyGroupingFormatter(),
       ],
-      style: const TextStyle(fontFeatures: _tabular),
-      decoration: InputDecoration(
-        labelText: widget.label,
-        suffixText: Money.currency.symbol,
-        suffixStyle: TextStyle(color: c.textSecondary),
-        helperText: widget.helper,
-      ),
+      suffixText: Money.currency.symbol,
       onChanged: (v) => widget.onChanged?.call(Money.parse(v)),
-      onFieldSubmitted: (v) => widget.onSubmitted?.call(Money.parse(v)),
+      onSubmitted: (v) => widget.onSubmitted?.call(Money.parse(v)),
       validator: (v) {
         final parsed = (v == null || v.trim().isEmpty) ? null : Money.parse(v);
         final l = context.l10n;
@@ -554,17 +549,15 @@ class QtyField extends StatelessWidget {
   static double? parse(String s) => double.tryParse(s.replaceAll(',', '.').replaceAll(' ', ''));
 
   @override
-  Widget build(BuildContext context) => TextFormField(
+  Widget build(BuildContext context) => DdTextField(
         controller: controller,
+        label: label ?? context.l10n.commonQty,
         autofocus: autofocus,
+        numeric: true,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-        style: const TextStyle(fontFeatures: _tabular),
-        decoration: InputDecoration(
-            labelText: label ?? context.l10n.commonQty,
-            suffixText: unit == null ? null : Qty.unitLabel(unit!, context.l10n),
-            suffixStyle: TextStyle(color: context.dd.colors.textSecondary)),
-        onFieldSubmitted: onSubmitted,
+        suffixText: unit == null ? null : Qty.unitLabel(unit!, context.l10n),
+        onSubmitted: onSubmitted,
         validator: (v) {
           final q = parse(v ?? '');
           final l = context.l10n;
@@ -627,20 +620,25 @@ class _SearchFieldState extends State<SearchField> {
     final DdTheme dd = context.dd;
     final DdColors c = dd.colors;
     final bool dense = widget.dense;
+    // Canvas search inputs: `--control-sm` (32 on desktop) in filter bars,
+    // the density's default control height (36 on desktop) elsewhere.
+    final double h = dense ? dd.sizes.controlSm : dd.sizes.controlDefault;
+    final double clearSize = h - DdSpace.s8;
     return TextField(
       controller: _c,
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
       style: dense ? dd.type.bodySm.copyWith(color: c.textPrimary) : null,
-      textAlignVertical: dense ? TextAlignVertical.center : null,
+      textAlignVertical: TextAlignVertical.center,
       decoration: InputDecoration(
-        isDense: dense ? true : null,
-        constraints: dense ? BoxConstraints.tightFor(height: dd.sizes.controlSm) : null,
-        contentPadding: dense ? const EdgeInsets.symmetric(horizontal: DdSpace.s8) : null,
+        isDense: true,
+        constraints: BoxConstraints.tightFor(height: h),
+        contentPadding: EdgeInsets.symmetric(horizontal: dense ? DdSpace.s8 : DdSpace.s12),
         hintStyle: dense ? dd.type.bodySm.copyWith(color: c.textTertiary) : null,
         hintText: widget.hint ?? context.l10n.commonSearch,
         prefixIcon: DdIcon(DdIcons.search, size: DdSizesTokens.iconSm, color: c.textTertiary),
-        prefixIconConstraints: const BoxConstraints(minWidth: 40, minHeight: 32),
+        prefixIconConstraints: const BoxConstraints(minWidth: 40),
+        suffixIconConstraints: BoxConstraints(minWidth: h),
         suffixIcon: ListenableBuilder(
           listenable: _c,
           builder: (_, _) => _c.text.isEmpty
@@ -649,7 +647,8 @@ class _SearchFieldState extends State<SearchField> {
                   tooltip: context.l10n.commonClear,
                   iconSize: DdSizesTokens.iconSm,
                   color: c.textTertiary,
-                  visualDensity: VisualDensity.compact,
+                  padding: EdgeInsets.zero,
+                  constraints: BoxConstraints.tightFor(width: clearSize, height: clearSize),
                   icon: const DdIcon(DdIcons.x),
                   onPressed: () {
                     _c.clear();
@@ -866,7 +865,7 @@ Future<T?> showFormDialog<T>(BuildContext context,
             color: col.surfaceOverlay,
             borderRadius: DdRadius.borderXl,
             border: Border.all(color: col.borderDefault),
-            boxShadow: dd.shadows.overlay,
+            boxShadow: ddOverlayShadows(dd.shadows.overlay),
           ),
           child: Material(
             type: MaterialType.transparency,

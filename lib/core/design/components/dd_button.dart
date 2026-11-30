@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../icons/dd_icon.dart';
 import '../tokens/dd_tokens.g.dart';
 import 'dd_focus_ring.dart';
 import '../theme/dd_theme.dart';
@@ -110,6 +111,7 @@ class DdButton extends StatelessWidget {
     this.variant = DdButtonVariant.primary,
     this.size,
     this.icon,
+    this.ddIcon,
     this.trailingIcon,
     this.loading = false,
     this.block = false,
@@ -129,6 +131,9 @@ class DdButton extends StatelessWidget {
   /// `null` follows the density default.
   final DdButtonSize? size;
   final IconData? icon;
+
+  /// Leading Lucide icon (`DdIcons`); takes the place of [icon].
+  final DdIconData? ddIcon;
   final IconData? trailingIcon;
 
   /// Shows a spinner left of the unchanged label and ignores presses.
@@ -171,9 +176,11 @@ class DdButton extends StatelessWidget {
           dimension: m.icon - 2,
           child: CircularProgressIndicator(strokeWidth: 2, color: fg),
         )
+      else if (ddIcon != null)
+        DdIcon(ddIcon!, size: m.icon)
       else if (icon != null)
         Icon(icon, size: m.icon),
-      if (loading || icon != null) SizedBox(width: m.gap),
+      if (loading || icon != null || ddIcon != null) SizedBox(width: m.gap),
       Flexible(child: Text(label, textAlign: TextAlign.center, softWrap: true)),
       if (hotkey != null) ...<Widget>[
         SizedBox(width: m.gap + DdSpace.s4),

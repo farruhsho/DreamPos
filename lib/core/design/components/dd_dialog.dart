@@ -3,6 +3,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/dd_layout.dart';
+import '../theme/dd_shadow.dart';
 import '../theme/dd_theme.dart';
 import '../tokens/dd_tokens.g.dart';
 import 'dd_icon_button.dart';
@@ -164,7 +165,7 @@ class DdDialog extends StatelessWidget {
           color: c.surfaceOverlay,
           borderRadius: DdRadius.borderXl,
           border: Border.all(color: c.borderDefault),
-          boxShadow: dd.shadows.overlay,
+          boxShadow: ddOverlayShadows(dd.shadows.overlay),
         ),
         child: Material(type: MaterialType.transparency, child: content),
       ),

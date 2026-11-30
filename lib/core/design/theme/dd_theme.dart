@@ -50,7 +50,7 @@ ThemeData _build(Brightness brightness, DdDensity density) {
           bodyColor: c.textPrimary,
           displayColor: c.textPrimary,
         ),
-    iconTheme: IconThemeData(size: sizes.icon),
+    iconTheme: IconThemeData(size: sizes.icon, color: c.textSecondary),
     extensions: <ThemeExtension<dynamic>>[
       c,
       type,

@@ -117,7 +117,13 @@ class DdStatCard extends StatelessWidget {
     return DdCard(
       onTap: onTap,
       semanticLabel: onTap == null ? null : label,
-      padding: const EdgeInsets.all(DdSpace.s16),
+      // Phone artboards (DASH-01 phone): 12 × 16; wider: 16.
+      padding: phone
+          ? const EdgeInsets.symmetric(
+              vertical: DdSpace.s12,
+              horizontal: DdSpace.s16,
+            )
+          : const EdgeInsets.all(DdSpace.s16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,

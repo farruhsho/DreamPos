@@ -168,16 +168,16 @@ class _CustomerPickerState extends ConsumerState<_CustomerPicker> {
           child: SizedBox(
             width: 360,
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              TextFormField(
+              DdTextField(
                   controller: name,
                   autofocus: true,
-                  decoration: InputDecoration(labelText: c.l10n.coreNameRequiredLabel),
+                  label: c.l10n.coreNameRequiredLabel,
                   validator: (v) => (v ?? '').trim().isEmpty ? c.l10n.commonEnterName : null),
-              const SizedBox(height: DdSpace.s12),
-              TextFormField(
+              const SizedBox(height: DdSpace.s16),
+              DdTextField(
                   controller: phone,
                   keyboardType: TextInputType.phone,
-                  decoration: InputDecoration(labelText: c.l10n.commonPhone)),
+                  label: c.l10n.commonPhone),
             ]),
           ),
         ),

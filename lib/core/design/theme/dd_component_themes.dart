@@ -99,12 +99,24 @@ ThemeData ddApplyComponentThemes(
       isDense: true,
       contentPadding: EdgeInsets.symmetric(
           horizontal: fieldPaddingH, vertical: fieldPaddingV),
-      border: field(c.borderStrong),
-      enabledBorder: field(c.borderStrong),
-      disabledBorder: field(c.borderDefault),
-      focusedBorder: field(c.focusRing, 2),
-      errorBorder: field(c.dangerText),
-      focusedErrorBorder: field(c.dangerText, 2),
+      // `.dd-input` states (UI §7.4) from one resolver: border-strong,
+      // hover text-tertiary, focus ring 2 px, error danger-text, disabled
+      // border-default. The per-state borders stay unset so a field that
+      // overrides only `enabledBorder` still gets the rest from here.
+      border: WidgetStateInputBorder.resolveWith((states) {
+        final bool error = states.contains(WidgetState.error);
+        if (states.contains(WidgetState.disabled)) {
+          return field(error ? c.dangerText : c.borderDefault);
+        }
+        if (states.contains(WidgetState.focused)) {
+          return field(error ? c.dangerText : c.focusRing, 2);
+        }
+        if (error) return field(c.dangerText);
+        if (states.contains(WidgetState.hovered)) return field(c.textTertiary);
+        return field(c.borderStrong);
+      }),
+      // No hover fill: `.dd-input:hover` changes only the border.
+      hoverColor: _transparent,
       hintStyle: TextStyle(color: c.textTertiary),
       labelStyle: TextStyle(color: c.textSecondary),
       floatingLabelStyle: WidgetStateTextStyle.resolveWith((states) {

@@ -10,6 +10,7 @@ export 'tokens/dd_tokens.g.dart';
 export 'theme/dd_component_themes.dart';
 export 'theme/dd_density.dart';
 export 'theme/dd_layout.dart';
+export 'theme/dd_shadow.dart';
 export 'theme/dd_theme.dart';
 
 export 'status/dd_status.dart';

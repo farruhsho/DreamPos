@@ -21,8 +21,12 @@ import 'package:dreampos/core/design/status/dd_tone.dart';
 import 'package:dreampos/core/design/theme/dd_density.dart';
 import 'package:dreampos/core/design/theme/dd_theme.dart';
 import 'package:dreampos/core/design/tokens/dd_tokens.g.dart';
+import 'package:dreampos/core/design/theme/dd_shadow.dart';
+import 'package:dreampos/core/widgets/widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/dd_finders.dart';
 
 // Test strings are plain ASCII stand-ins: lib/ texts come in as parameters.
 
@@ -814,6 +818,377 @@ void main() {
         ),
       );
       expect(gutter, 40);
+    });
+  });
+
+  group('DdField / DdTextField frame', () {
+    testWidgets('a label ending in " *" draws a danger star once', (tester) async {
+      await tester.pumpWidget(
+        _app(const Column(children: <Widget>[DdTextField(label: 'Name *', required: true)])),
+      );
+      final RichText label = tester.widget<RichText>(find.text('Name *', findRichText: true));
+      final TextSpan root = label.text as TextSpan;
+      final List<InlineSpan> star = (root.children!.first as TextSpan).children!;
+      expect(star, hasLength(1));
+      final BuildContext ctx = tester.element(find.byType(DdTextField));
+      expect((star.single as TextSpan).style!.color, ctx.dd.colors.dangerText);
+    });
+
+    testWidgets('counter shares the help row; helperColor; label tap focuses', (tester) async {
+      final TextEditingController ctl = TextEditingController(text: 'abc');
+      addTearDown(ctl.dispose);
+      await tester.pumpWidget(
+        _app(
+          Column(
+            children: <Widget>[
+              DdTextField(
+                label: 'Code',
+                controller: ctl,
+                maxLength: 8,
+                counterText: null,
+                helper: 'Help',
+                helperColor: const Color(0xFF123456),
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(find.text('3/8'), findsOneWidget);
+      expect(tester.getCenter(find.text('3/8')).dy, tester.getCenter(find.text('Help')).dy);
+      expect(tester.widget<Text>(find.text('Help')).style!.color, const Color(0xFF123456));
+      ctl.text = 'abcd';
+      await tester.pump();
+      expect(find.text('4/8'), findsOneWidget);
+      await tester.tap(find.text('Code'));
+      await tester.pump();
+      expect(tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus, isTrue);
+    });
+
+    testWidgets('validator error replaces errorText and the help text', (tester) async {
+      final GlobalKey<FormState> form = GlobalKey<FormState>();
+      await tester.pumpWidget(
+        _app(
+          Form(
+            key: form,
+            child: DdTextField(
+              label: 'Gift code',
+              helper: 'Help',
+              errorText: 'Server error',
+              validator: (v) => (v ?? '').isEmpty ? 'Required' : null,
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Server error'), findsOneWidget);
+      expect(find.text('Help'), findsNothing);
+      form.currentState!.validate();
+      await tester.pump();
+      expect(find.text('Required'), findsOneWidget);
+      expect(find.text('Server error'), findsNothing, reason: 'one error at a time');
+      expect(find.text('Help'), findsNothing);
+    });
+
+    testWidgets('DdField labels a non-text control for screen readers', (tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        _app(
+          DdField(
+            label: 'Category',
+            child: DropdownButtonFormField<int>(
+              items: const <DropdownMenuItem<int>>[DropdownMenuItem<int>(value: 1, child: Text('One'))],
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      expect(find.bySemanticsLabel(RegExp('Category')), findsWidgets);
+      semantics.dispose();
+    });
+  });
+
+  group('DdTextField migration params', () {
+    testWidgets('fieldKey, label semantics and the ddField finder', (
+      tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      const Key k = ValueKey<String>('name-field');
+      await tester.pumpWidget(
+        _app(const DdTextField(fieldKey: k, label: 'Name', required: true)),
+      );
+      expect(tester.widget(find.byKey(k)), isA<TextFormField>());
+      expect(ddField('Name'), findsOneWidget);
+      expect(
+        find.descendant(of: find.byKey(k), matching: find.byType(TextField)),
+        findsOneWidget,
+      );
+      expect(ddFormField('Name'), findsOneWidget);
+      // The label is announced once, on the field, without the asterisk.
+      expect(find.bySemanticsLabel('Name'), findsOneWidget);
+      final node = tester.getSemantics(find.byType(EditableText));
+      expect(node.label, 'Name');
+      expect(node.flagsCollection.isTextField, isTrue);
+      final TextField inner = tester.widget<TextField>(ddField('Name'));
+      expect(inner.decoration!.semanticCounterText, '');
+      expect(inner.decoration!.labelText, isNull);
+      await tester.enterText(ddField('Name'), 'Coffee');
+      expect(find.text('Coffee'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('passes widget params through to the TextField', (
+      tester,
+    ) async {
+      int taps = 0;
+      int completes = 0;
+      String? submitted;
+      final FocusNode node = FocusNode();
+      addTearDown(node.dispose);
+      await tester.pumpWidget(
+        _app(
+          DdTextField(
+            label: 'Note',
+            focusNode: node,
+            onTap: () => taps++,
+            onEditingComplete: () => completes++,
+            onSubmitted: (v) => submitted = v,
+            maxLength: 10,
+            textCapitalization: TextCapitalization.sentences,
+            autofillHints: const <String>[AutofillHints.email],
+            autocorrect: false,
+            enableSuggestions: false,
+            textInputAction: TextInputAction.done,
+            textAlignVertical: TextAlignVertical.top,
+            scrollPadding: const EdgeInsets.all(40),
+            style: const TextStyle(fontWeight: FontWeight.w600),
+            prefix: const Text('pre'),
+            suffix: const Text('suf'),
+          ),
+        ),
+      );
+      final TextField f = tester.widget<TextField>(ddField('Note'));
+      expect(f.maxLength, 10);
+      expect(f.textCapitalization, TextCapitalization.sentences);
+      expect(f.autofillHints, <String>[AutofillHints.email]);
+      expect(f.autocorrect, isFalse);
+      expect(f.enableSuggestions, isFalse);
+      expect(f.textAlignVertical, TextAlignVertical.top);
+      expect(f.scrollPadding, const EdgeInsets.all(40));
+      expect(f.style!.fontWeight, FontWeight.w600);
+      expect(f.decoration!.counterText, '');
+      expect(f.decoration!.prefix, isNotNull);
+      expect(f.decoration!.suffix, isNotNull);
+      await tester.tap(ddField('Note'));
+      await tester.pump();
+      expect(taps, 1);
+      expect(node.hasFocus, isTrue);
+      await tester.enterText(ddField('Note'), 'abc');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(completes, 1);
+      expect(submitted, 'abc');
+    });
+
+    testWidgets('minLines / maxLines; counterText null shows the counter', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          const Column(
+            children: <Widget>[
+              DdTextField(label: 'Comment', minLines: 2, maxLines: 4),
+              DdTextField(label: 'Code', maxLength: 8, counterText: null),
+            ],
+          ),
+        ),
+      );
+      final TextField f = tester.widget<TextField>(ddField('Comment'));
+      // minLines is raised to fill the `.dd-textarea` minimum (88 px: three
+      // 20 px lines plus padding on desktop); maxLines passes through.
+      expect(f.minLines, 3);
+      expect(f.maxLines, 4);
+      expect(
+        tester.getSize(ddField('Comment')).height,
+        moreOrLessEquals(DdSizesTokens.controlMd * 2 + DdSpace.s16, epsilon: 0.01),
+      );
+      expect(find.text('0/8'), findsOneWidget);
+    });
+
+    testWidgets('autovalidateMode and validator, onSaved', (tester) async {
+      final GlobalKey<FormState> form = GlobalKey<FormState>();
+      String? saved;
+      await tester.pumpWidget(
+        _app(
+          Form(
+            key: form,
+            child: DdTextField(
+              label: 'Phone',
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              validator: (v) => (v ?? '').length < 3 ? 'Too short' : null,
+              onSaved: (v) => saved = v,
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Too short'), findsNothing);
+      await tester.enterText(ddField('Phone'), 'ab');
+      await tester.pump();
+      expect(find.text('Too short'), findsOneWidget);
+      await tester.enterText(ddField('Phone'), 'abcd');
+      await tester.pump();
+      expect(form.currentState!.validate(), isTrue);
+      form.currentState!.save();
+      expect(saved, 'abcd');
+    });
+
+    testWidgets('dense uses the small control height; expands fills', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          const Column(
+            children: <Widget>[
+              DdTextField(label: 'Qty', dense: true),
+              DdTextField(label: 'Price'),
+              SizedBox(height: 120, child: DdTextField(expands: true)),
+            ],
+          ),
+        ),
+      );
+      expect(tester.getSize(ddField('Qty')).height, DdSizesTokens.controlSm);
+      expect(tester.getSize(ddField('Price')).height, DdSizesTokens.controlMd);
+      final TextField expanding = tester.widget<TextField>(
+        find.byType(TextField).last,
+      );
+      expect(expanding.expands, isTrue);
+      expect(expanding.maxLines, isNull);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('helper and error max lines; disabled label', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          const Column(
+            children: <Widget>[
+              DdTextField(label: 'A', helper: 'help', helperMaxLines: 1),
+              DdTextField(label: 'B', errorText: 'bad', errorMaxLines: 2),
+              DdTextField(label: 'C', enabled: false),
+            ],
+          ),
+        ),
+      );
+      expect(tester.widget<Text>(find.text('help')).maxLines, 1);
+      expect(tester.widget<Text>(find.text('bad')).maxLines, 2);
+      final Text label = tester.widget<Text>(
+        find.byWidgetPredicate(
+          (w) => w is Text && w.textSpan?.toPlainText() == 'C',
+        ),
+      );
+      expect(label.style!.color, DdColors.light.textDisabled);
+    });
+
+    testWidgets('DdField frames another control', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          const DdField(
+            label: 'Unit',
+            required: true,
+            helper: 'Pieces or kg',
+            child: SizedBox(height: 36, child: Placeholder()),
+          ),
+        ),
+      );
+      expect(find.text('Unit *', findRichText: true), findsOneWidget);
+      expect(find.text('Pieces or kg'), findsOneWidget);
+    });
+  });
+
+  group('review polish', () {
+    testWidgets('SearchField heights follow the canvas (32 dense, 36)', (
+      tester,
+    ) async {
+      final TextEditingController text = TextEditingController(text: 'x');
+      addTearDown(text.dispose);
+      await tester.pumpWidget(
+        _app(
+          Column(
+            children: <Widget>[
+              SearchField(onChanged: (_) {}, dense: true, controller: text),
+              SearchField(onChanged: (_) {}, hint: 'Find'),
+            ],
+          ),
+        ),
+      );
+      await tester.pump();
+      final Finder fields = find.byType(TextField);
+      expect(tester.getSize(fields.at(0)).height, DdSizesTokens.controlSm);
+      expect(tester.getSize(fields.at(1)).height, DdSizesTokens.controlMd);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('DdStatCard phone padding is 12 x 16', (tester) async {
+      await _setSize(tester, const Size(390, 800));
+      await tester.pumpWidget(
+        _app(const DdStatCard(label: 'Revenue', value: '1 000')),
+      );
+      final Iterable<Padding> paddings = tester.widgetList<Padding>(
+        find.descendant(of: find.byType(DdCard), matching: find.byType(Padding)),
+      );
+      expect(
+        paddings.map((p) => p.padding),
+        contains(const EdgeInsets.symmetric(vertical: 12, horizontal: 16)),
+      );
+    });
+
+    test('overlay shadows drop blurred layers under debugDisableShadows', () {
+      final bool was = debugDisableShadows;
+      debugDisableShadows = true;
+      try {
+        expect(ddOverlayShadows(DdShadows.light.overlay), isEmpty);
+        // The dark theme's 1 px ring has no blur and stays.
+        expect(ddOverlayShadows(DdShadows.dark.overlay), hasLength(1));
+      } finally {
+        debugDisableShadows = was;
+      }
+      if (!was) {
+        expect(
+          ddOverlayShadows(DdShadows.light.overlay),
+          DdShadows.light.overlay,
+        );
+      }
+    });
+
+    test('input theme: .dd-input borders, no hover fill', () {
+      final ThemeData theme = ddTheme(
+        brightness: Brightness.light,
+        density: DdDensity.desktop,
+      );
+      final InputDecorationThemeData idt = theme.inputDecorationTheme;
+      final DdColors c = DdColors.light;
+      expect(idt.enabledBorder, isNull);
+      expect(idt.focusedBorder, isNull);
+      expect(idt.hoverColor, const Color(0x00000000));
+      InputBorder at(Set<WidgetState> s) =>
+          WidgetStateProperty.resolveAs<InputBorder?>(idt.border, s)!;
+      expect(at(<WidgetState>{}).borderSide.color, c.borderStrong);
+      expect(
+        at(<WidgetState>{WidgetState.hovered}).borderSide.color,
+        c.textTertiary,
+      );
+      final InputBorder focused = at(<WidgetState>{WidgetState.focused});
+      expect(focused.borderSide.color, c.focusRing);
+      expect(focused.borderSide.width, 2);
+      expect(
+        at(<WidgetState>{WidgetState.error}).borderSide.color,
+        c.dangerText,
+      );
+      expect(
+        at(<WidgetState>{WidgetState.disabled}).borderSide.color,
+        c.borderDefault,
+      );
+      expect(
+        (at(<WidgetState>{}) as OutlineInputBorder).borderRadius,
+        DdRadius.borderMd,
+      );
     });
   });
 }

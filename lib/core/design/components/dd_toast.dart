@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../status/dd_tone.dart';
 import '../theme/dd_density.dart';
+import '../theme/dd_shadow.dart';
 import '../theme/dd_theme.dart';
 import '../tokens/dd_tokens.g.dart';
 
@@ -339,7 +340,7 @@ class DdToast extends StatelessWidget {
             color: c.surfaceRaised,
             border: Border.all(color: c.borderDefault),
             borderRadius: DdRadius.borderMd,
-            boxShadow: dd.shadows.lg,
+            boxShadow: ddOverlayShadows(dd.shadows.lg),
           ),
           padding: const EdgeInsetsDirectional.fromSTEB(
             DdSpace.s12,
