@@ -1,0 +1,97 @@
+# DreamPOS CI: static checks + tests on Linux, Dream UI pixel goldens on Windows
+# (goldens are generated on Windows, see dart_test.yaml).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Same Flutter as the repo (flutter --version: 3.38.7 stable, Dart 3.10.7;
+  # pubspec environment sdk ^3.10.7). Keep in sync when upgrading Flutter.
+  FLUTTER_VERSION: '3.38.7'
+
+jobs:
+  checks:
+    name: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      # drift tests open sqlite through package:sqlite3 2.x, which loads the
+      # unversioned libsqlite3.so on Linux (shipped by libsqlite3-dev).
+      - name: Install sqlite3
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: flutter --version
+        run: flutter --version
+
+      - name: pub get
+        run: flutter pub get
+
+      - name: Design tokens are up to date
+        run: dart run tool/gen_tokens.dart --check
+
+      - name: ARB fragments are valid
+        run: dart run tool/l10n_merge.dart --check
+
+      - name: No Cyrillic literals in lib/
+        run: dart run tool/l10n_check.dart
+
+      # Merged ARBs and lib/l10n/gen must match the fragments in lib/l10n/src.
+      - name: Merged l10n files are committed
+        run: |
+          dart run tool/l10n_merge.dart
+          git diff --exit-code -- lib/l10n
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+      # Screenshot tests skip without SCREENSHOTS=1; the live Firebase test
+      # skips without DREAMPOS_FB_* secrets; goldens run in the Windows job.
+      - name: Tests
+        run: flutter test --exclude-tags golden
+
+  golden:
+    name: golden
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: pub get
+        run: flutter pub get
+
+      - name: Golden tests
+        run: flutter test --tags golden test/design/golden test/design/icons_test.dart
+
+      - name: Upload golden failures
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-failures
+          path: test/**/failures/
+          if-no-files-found: ignore
+          retention-days: 14
