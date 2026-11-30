@@ -66,15 +66,15 @@ class _QuickReceiptState extends ConsumerState<_QuickReceipt> {
     return Form(
       key: _key,
       child: Padding(
-        padding: const EdgeInsets.all(Gap.xl),
+        padding: const EdgeInsets.all(DdSpace.s24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(l.invCurrentStock(Qty.format(widget.p.stockQty, widget.p.unit))),
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             QtyField(controller: _qty, unit: widget.p.unit, autofocus: true, onSubmitted: (_) => _save()),
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             if (canCost)
               MoneyField(
                 label: l.invUnitCostRequired,
@@ -83,7 +83,7 @@ class _QuickReceiptState extends ConsumerState<_QuickReceipt> {
                 onChanged: (v) => _cost = v,
                 onSubmitted: (_) => _save(),
               ),
-            const SizedBox(height: Gap.l),
+            const SizedBox(height: DdSpace.s16),
             FilledButton.icon(
               onPressed: _busy ? null : _save,
               icon: const Icon(Icons.add_box_outlined),
@@ -201,7 +201,7 @@ class _WriteOffFormState extends ConsumerState<WriteOffForm> {
               ),
             ),
           if (live != null) ...[
-            const SizedBox(height: Gap.s),
+            const SizedBox(height: DdSpace.s8),
             Text(
               canCost
                   ? l.invStockLineWithCost(Qty.format(live.stockQty, live.unit), Money.format(live.costPrice))
@@ -209,31 +209,31 @@ class _WriteOffFormState extends ConsumerState<WriteOffForm> {
               style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
             ),
           ],
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           QtyField(
             controller: _qty,
             unit: live?.unit,
             autofocus: widget.pickProduct == null,
             onSubmitted: (_) => _save(),
           ),
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           Text(l.commonReason, style: t.textTheme.labelLarge),
-          const SizedBox(height: Gap.s),
+          const SizedBox(height: DdSpace.s8),
           Wrap(
-            spacing: Gap.s,
-            runSpacing: Gap.s,
+            spacing: DdSpace.s8,
+            runSpacing: DdSpace.s8,
             children: [
               for (final (i, r) in reasons.indexed)
                 ChoiceChip(label: Text(r), selected: _reason == i, onSelected: (_) => setState(() => _reason = i)),
             ],
           ),
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           TextField(
             controller: _comment,
             decoration: InputDecoration(labelText: _isOther ? l.invCommentRequired : l.commonComment),
             onSubmitted: (_) => _save(),
           ),
-          const SizedBox(height: Gap.l),
+          const SizedBox(height: DdSpace.s16),
           ListenableBuilder(
             listenable: _qty,
             builder: (_, _) {
@@ -273,7 +273,7 @@ Future<void> showWriteOffDialog(BuildContext context, Product p) => showFormDial
   width: 520,
   child: Builder(
     builder: (c) => SingleChildScrollView(
-      padding: const EdgeInsets.all(Gap.xl),
+      padding: const EdgeInsets.all(DdSpace.s24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -319,14 +319,14 @@ Future<void> showAdjustDialog(BuildContext context, WidgetRef ref, Product p) as
       builder: (c) => Form(
         key: key,
         child: Padding(
-          padding: const EdgeInsets.all(Gap.xl),
+          padding: const EdgeInsets.all(DdSpace.s24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(p.name, style: Theme.of(c).textTheme.titleMedium),
               Text(l.invBookStock(Qty.format(p.stockQty, p.unit))),
-              const SizedBox(height: Gap.m),
+              const SizedBox(height: DdSpace.s12),
               QtyField(
                 controller: qty,
                 label: l.invActualStock,
@@ -335,16 +335,16 @@ Future<void> showAdjustDialog(BuildContext context, WidgetRef ref, Product p) as
                 autofocus: true,
                 onSubmitted: (_) => submit(c),
               ),
-              const SizedBox(height: Gap.m),
+              const SizedBox(height: DdSpace.s12),
               TextFormField(
                 controller: reason,
                 decoration: InputDecoration(labelText: l.invReasonRequired),
                 validator: (v) => (v ?? '').trim().isEmpty ? l.invSpecifyAdjustReason : null,
                 onFieldSubmitted: (_) => submit(c),
               ),
-              const SizedBox(height: Gap.s),
+              const SizedBox(height: DdSpace.s8),
               Text(l.invUseCountHint, style: Theme.of(c).textTheme.bodySmall),
-              const SizedBox(height: Gap.l),
+              const SizedBox(height: DdSpace.s16),
               FilledButton(onPressed: () => submit(c), child: Text(l.commonSave)),
             ],
           ),
@@ -385,7 +385,7 @@ class _ProductHistory extends ConsumerWidget {
               )
             : ListView.separated(
                 shrinkWrap: true,
-                padding: const EdgeInsets.all(Gap.s),
+                padding: const EdgeInsets.all(DdSpace.s8),
                 itemCount: list.length,
                 separatorBuilder: (_, _) => const Divider(),
                 itemBuilder: (context, i) => _refTile(context, numbers, list[i], p.unit),

@@ -129,11 +129,11 @@ class ProductRow extends StatelessWidget {
                 decoration: p.isActive ? null : TextDecoration.lineThrough)),
       ),
       if (p.isFavorite) ...[
-        const SizedBox(width: Gap.xs),
+        const SizedBox(width: DdSpace.s4),
         const Icon(Icons.star_rounded, size: 16, color: AppColors.warning),
       ],
       if (!p.isActive) ...[
-        const SizedBox(width: Gap.xs),
+        const SizedBox(width: DdSpace.s4),
         StatusChip(l.prodArchive, color: t.colorScheme.outline),
       ],
     ]);
@@ -160,10 +160,10 @@ class ProductRow extends StatelessWidget {
           final wide = c.maxWidth >= 680;
           if (!wide) {
             return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Gap.m, vertical: Gap.s),
+              padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: DdSpace.s8),
               child: Row(children: [
                 SizedBox(width: 40, child: Center(child: leading)),
-                const SizedBox(width: Gap.s),
+                const SizedBox(width: DdSpace.s8),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     title,
@@ -171,7 +171,7 @@ class ProductRow extends StatelessWidget {
                     Text(codes, style: muted, maxLines: 1, overflow: TextOverflow.ellipsis),
                   ]),
                 ),
-                const SizedBox(width: Gap.s),
+                const SizedBox(width: DdSpace.s8),
                 Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                   Text(Money.format(p.price), style: const TextStyle(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 2),
@@ -182,10 +182,10 @@ class ProductRow extends StatelessWidget {
           }
           final cols = _TableCols.of(c.maxWidth);
           return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Gap.m, vertical: Gap.s + 2),
+            padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: DdSpace.s8 + 2),
             child: Row(children: [
               SizedBox(width: 40, child: Center(child: leading)),
-              const SizedBox(width: Gap.s),
+              const SizedBox(width: DdSpace.s8),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   title,
@@ -244,10 +244,10 @@ class ProductTableHeader extends StatelessWidget {
       if (c.maxWidth < 680) return const SizedBox.shrink();
       final cols = _TableCols.of(c.maxWidth);
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Gap.m, vertical: Gap.s),
+        padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: DdSpace.s8),
         child: Row(children: [
           SizedBox(width: 40, child: Center(child: leading)),
-          const SizedBox(width: Gap.s),
+          const SizedBox(width: DdSpace.s8),
           Expanded(child: Text(l.commonProduct, style: s)),
           SizedBox(width: cols.price, child: Text(l.commonPrice, textAlign: TextAlign.right, style: s)),
           if (showCost) ...[
@@ -281,14 +281,14 @@ class FieldRow extends StatelessWidget {
         if (c.maxWidth < breakpoint) {
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             for (var i = 0; i < children.length; i++) ...[
-              if (i > 0) const SizedBox(height: Gap.m),
+              if (i > 0) const SizedBox(height: DdSpace.s12),
               children[i],
             ],
           ]);
         }
         return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const SizedBox(width: Gap.m),
+            if (i > 0) const SizedBox(width: DdSpace.s12),
             Expanded(child: children[i]),
           ],
         ]);
@@ -307,12 +307,12 @@ class FormSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: Gap.l),
+      padding: const EdgeInsets.only(bottom: DdSpace.s16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           if (icon != null) ...[
             Icon(icon, size: 18, color: t.colorScheme.primary),
-            const SizedBox(width: Gap.s),
+            const SizedBox(width: DdSpace.s8),
           ],
           Expanded(
             child: Text(title,
@@ -321,9 +321,9 @@ class FormSection extends StatelessWidget {
           ),
           ?trailing,
         ]),
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         for (var i = 0; i < children.length; i++) ...[
-          if (i > 0) const SizedBox(height: Gap.m),
+          if (i > 0) const SizedBox(height: DdSpace.s12),
           children[i],
         ],
       ]),

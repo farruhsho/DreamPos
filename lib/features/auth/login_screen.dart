@@ -78,15 +78,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ),
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(Gap.l),
+            padding: const EdgeInsets.all(DdSpace.s16),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 440),
                 child: Card(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: Gap.xxl,
-                      vertical: Gap.xl,
+                      horizontal: DdSpace.s32,
+                      vertical: DdSpace.s24,
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -110,7 +110,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: Gap.m),
+                        const SizedBox(height: DdSpace.s12),
                         Text(
                           store,
                           textAlign: TextAlign.center,
@@ -118,23 +118,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        const SizedBox(height: Gap.xs),
+                        const SizedBox(height: DdSpace.s4),
                         Text(
                           '${formatTime(_now)} · ${formatDate(_now)}',
                           style: t.textTheme.bodyMedium?.copyWith(
                             color: t.colorScheme.onSurfaceVariant,
                           ),
                         ),
-                        const SizedBox(height: Gap.xl),
+                        const SizedBox(height: DdSpace.s24),
                         Text(context.l10n.authEnterPin, style: t.textTheme.titleMedium),
-                        const SizedBox(height: Gap.m),
+                        const SizedBox(height: DdSpace.s12),
                         PinPad(onCompleted: _login, error: _error, busy: _busy),
                         if (demo || testStore) ...[
-                          const SizedBox(height: Gap.m),
+                          const SizedBox(height: DdSpace.s12),
                           Wrap(
                             alignment: WrapAlignment.center,
-                            spacing: Gap.s,
-                            runSpacing: Gap.xs,
+                            spacing: DdSpace.s8,
+                            runSpacing: DdSpace.s4,
                             children: [
                               if (demo)
                                 StatusChip(
@@ -146,9 +146,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             ],
                           ),
                         ],
-                        const SizedBox(height: Gap.m),
+                        const SizedBox(height: DdSpace.s12),
                         const UiLanguageChip(),
-                        const SizedBox(height: Gap.xs),
+                        const SizedBox(height: DdSpace.s4),
                         // D-027: the platform console (owner / super admins).
                         TextButton.icon(
                           key: const ValueKey('login-platform'),

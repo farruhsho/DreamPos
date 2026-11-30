@@ -123,7 +123,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
           ),
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(Gap.l),
+            padding: const EdgeInsets.all(DdSpace.s16),
             child: _StatusRow(
               status: Row(
                 children: [
@@ -132,7 +132,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
                     color: stale ? AppColors.warning : AppColors.success,
                     size: 32,
                   ),
-                  const SizedBox(width: Gap.m),
+                  const SizedBox(width: DdSpace.s12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -200,7 +200,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
             onRetry: _refresh,
             data: (list) => list.isEmpty
                 ? Padding(
-                    padding: const EdgeInsets.symmetric(vertical: Gap.m),
+                    padding: const EdgeInsets.symmetric(vertical: DdSpace.s12),
                     child: Text(l.settingsNoBackups),
                   )
                 : Column(
@@ -265,14 +265,14 @@ class _StatusRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               status,
-              const SizedBox(height: Gap.m),
+              const SizedBox(height: DdSpace.s12),
               action,
             ],
           )
         : Row(
             children: [
               Expanded(child: status),
-              const SizedBox(width: Gap.l),
+              const SizedBox(width: DdSpace.s16),
               action,
             ],
           ),

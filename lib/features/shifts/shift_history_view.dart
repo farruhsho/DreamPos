@@ -33,8 +33,8 @@ class _ShiftHistoryViewState extends ConsumerState<ShiftHistoryView> {
     final period = ref.watch(historyPeriodProvider);
 
     final filters = Wrap(
-      spacing: Gap.s,
-      runSpacing: Gap.s,
+      spacing: DdSpace.s8,
+      runSpacing: DdSpace.s8,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         for (final (d, l) in [
@@ -50,7 +50,7 @@ class _ShiftHistoryViewState extends ConsumerState<ShiftHistoryView> {
           ),
         if (!all)
           Padding(
-            padding: const EdgeInsets.only(left: Gap.s),
+            padding: const EdgeInsets.only(left: DdSpace.s8),
             child: StatusChip(loc.shiftOnlyMine, color: AppColors.info),
           ),
       ],
@@ -103,7 +103,7 @@ class _ShiftHistoryViewState extends ConsumerState<ShiftHistoryView> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             filters,
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             Expanded(child: list),
           ],
         );
@@ -112,12 +112,12 @@ class _ShiftHistoryViewState extends ConsumerState<ShiftHistoryView> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(flex: 5, child: left),
-            const SizedBox(width: Gap.m),
+            const SizedBox(width: DdSpace.s12),
             Expanded(
               flex: 4,
               child: Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(Gap.l),
+                  padding: const EdgeInsets.all(DdSpace.s16),
                   child: _selected == null
                       ? EmptyState(
                           icon: Icons.receipt_long_outlined,
@@ -188,7 +188,7 @@ class _HistoryTile extends StatelessWidget {
       title: Row(
         children: [
           Flexible(child: Text(l.shiftNumber(docNo(s.number, s.deviceCode)), overflow: TextOverflow.ellipsis)),
-          const SizedBox(width: Gap.s),
+          const SizedBox(width: DdSpace.s8),
           if (open) StatusChip(l.shiftStatusOpen, color: AppColors.success),
         ],
       ),

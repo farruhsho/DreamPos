@@ -52,7 +52,7 @@ class _Body extends ConsumerWidget {
     final history = ref.watch(claimHistoryProvider(c.id)).value ?? const [];
 
     return ListView(
-      padding: const EdgeInsets.all(Gap.l),
+      padding: const EdgeInsets.all(DdSpace.s16),
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,7 +76,7 @@ class _Body extends ConsumerWidget {
             StatusChip(warrantyStatusLabel(c.status, l), color: warrantyStatusColor(c.status)),
           ],
         ),
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         _ActionGrid(
           children: [
             for (final (i, s) in next.indexed)
@@ -99,8 +99,8 @@ class _Body extends ConsumerWidget {
             ),
           ],
         ),
-        if (c.status == WStatus.refunded) ...[const SizedBox(height: Gap.m), _RefundHint(row: row)],
-        const SizedBox(height: Gap.m),
+        if (c.status == WStatus.refunded) ...[const SizedBox(height: DdSpace.s12), _RefundHint(row: row)],
+        const SizedBox(height: DdSpace.s12),
         SectionCard(
           title: l.commonProduct,
           child: Column(
@@ -139,7 +139,7 @@ class _Body extends ConsumerWidget {
             ],
           ),
         ),
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         SectionCard(
           title: l.commonCustomer,
           child: Column(
@@ -149,14 +149,14 @@ class _Body extends ConsumerWidget {
             ],
           ),
         ),
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         SectionCard(title: l.warrantyProblem, child: SelectableText(c.problem)),
         if ((c.resolution ?? '').isNotEmpty) ...[
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           SectionCard(title: l.warrantyResolution, child: SelectableText(c.resolution!)),
         ],
         if (history.isNotEmpty) ...[
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           SectionCard(
             title: l.warrantyHistory,
             child: Column(
@@ -232,7 +232,7 @@ class _RefundHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(Gap.m),
+    padding: const EdgeInsets.all(DdSpace.s12),
     decoration: BoxDecoration(
       color: AppColors.info.withValues(alpha: 0.08),
       borderRadius: BorderRadius.circular(10),
@@ -241,7 +241,7 @@ class _RefundHint extends StatelessWidget {
     child: Row(
       children: [
         const Icon(Icons.info_outline, color: AppColors.info),
-        const SizedBox(width: Gap.m),
+        const SizedBox(width: DdSpace.s12),
         Expanded(child: Text(context.l10n.warrantyRefundHint)),
         TextButton(
           onPressed: () => context.go(row.saleNumber == null ? '/sales' : '/sales?receipt=${row.saleNo}'),
@@ -315,7 +315,7 @@ class _StatusDialogState extends State<_StatusDialog> {
                     warrantyStatusLabel(to, l),
                   ),
                 ),
-                const SizedBox(height: Gap.m),
+                const SizedBox(height: DdSpace.s12),
                 TextFormField(
                   controller: _note,
                   autofocus: true,
@@ -329,7 +329,7 @@ class _StatusDialogState extends State<_StatusDialog> {
                   validator: (v) => required && (v ?? '').trim().isEmpty ? l.warrantyEnterResolution : null,
                 ),
                 if (to == WStatus.replaced) ...[
-                  const SizedBox(height: Gap.s),
+                  const SizedBox(height: DdSpace.s8),
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
                     value: _writeOff,
@@ -339,7 +339,7 @@ class _StatusDialogState extends State<_StatusDialog> {
                   ),
                 ],
                 if (to == WStatus.refunded) ...[
-                  const SizedBox(height: Gap.s),
+                  const SizedBox(height: DdSpace.s8),
                   Text(l.warrantyRefundNote, style: const TextStyle(color: AppColors.info)),
                 ],
               ],
@@ -392,7 +392,7 @@ class _ActionGrid extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, c) {
       if (c.maxWidth >= 860 || children.length < 3) {
-        return Wrap(spacing: Gap.s, runSpacing: Gap.s, children: children);
+        return Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: children);
       }
       final rest = children.sublist(1);
       return Column(
@@ -400,11 +400,11 @@ class _ActionGrid extends StatelessWidget {
         children: [
           children.first,
           for (var i = 0; i < rest.length; i += 2) ...[
-            const SizedBox(height: Gap.s),
+            const SizedBox(height: DdSpace.s8),
             Row(
               children: [
                 Expanded(child: rest[i]),
-                const SizedBox(width: Gap.s),
+                const SizedBox(width: DdSpace.s8),
                 Expanded(child: i + 1 < rest.length ? rest[i + 1] : const SizedBox.shrink()),
               ],
             ),

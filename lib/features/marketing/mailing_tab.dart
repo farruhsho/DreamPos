@@ -99,10 +99,10 @@ class _MailingTabState extends ConsumerState<MailingTab> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(l.mktSegment, style: t.textTheme.labelLarge),
-            const SizedBox(height: Gap.s),
+            const SizedBox(height: DdSpace.s8),
             Wrap(
-              spacing: Gap.xs,
-              runSpacing: Gap.xs,
+              spacing: DdSpace.s4,
+              runSpacing: DdSpace.s4,
               children: [
                 for (final s in mailingSegments)
                   Tooltip(
@@ -117,7 +117,7 @@ class _MailingTabState extends ConsumerState<MailingTab> {
                   ),
               ],
             ),
-            const SizedBox(height: Gap.l),
+            const SizedBox(height: DdSpace.s16),
             TextField(
               controller: _template,
               minLines: 3,
@@ -125,12 +125,12 @@ class _MailingTabState extends ConsumerState<MailingTab> {
               decoration: InputDecoration(labelText: l.mktMessageText, alignLabelWithHint: true),
               onChanged: (_) => setState(() {}),
             ),
-            const SizedBox(height: Gap.xs),
+            const SizedBox(height: DdSpace.s4),
             Text(
               l.mktTemplateVars('{name}', '{fullname}', '{store}', '{debt}', '{bonus}', '{discount}'),
               style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
             ),
-            const SizedBox(height: Gap.l),
+            const SizedBox(height: DdSpace.s16),
             // Narrow column (phone, desktop side panel): full-width buttons
             // instead of two ragged ones.
             LayoutBuilder(
@@ -159,20 +159,20 @@ class _MailingTabState extends ConsumerState<MailingTab> {
                     label: Text(l.mktCopyMessages),
                   ),
                 ];
-                if (bx.maxWidth >= 480) return Wrap(spacing: Gap.s, runSpacing: Gap.s, children: buttons);
+                if (bx.maxWidth >= 480) return Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: buttons);
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     buttons[0],
-                    const SizedBox(height: Gap.s),
+                    const SizedBox(height: DdSpace.s8),
                     buttons[1],
                   ],
                 );
               },
             ),
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             Container(
-              padding: const EdgeInsets.all(Gap.m),
+              padding: const EdgeInsets.all(DdSpace.s12),
               decoration: BoxDecoration(
                 color: t.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(10),
@@ -225,14 +225,14 @@ class _MailingTabState extends ConsumerState<MailingTab> {
                     children: [
                       SizedBox(
                         width: 420,
-                        child: SingleChildScrollView(padding: const EdgeInsets.all(Gap.l), child: controls),
+                        child: SingleChildScrollView(padding: const EdgeInsets.all(DdSpace.s16), child: controls),
                       ),
                       const VerticalDivider(width: 1),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Padding(padding: const EdgeInsets.all(Gap.l), child: header),
+                            Padding(padding: const EdgeInsets.all(DdSpace.s16), child: header),
                             Expanded(
                               child: list.isEmpty
                                   ? empty
@@ -251,13 +251,13 @@ class _MailingTabState extends ConsumerState<MailingTab> {
               );
             }
             return ListView.builder(
-              padding: const EdgeInsets.only(bottom: Gap.l),
+              padding: const EdgeInsets.only(bottom: DdSpace.s16),
               itemCount: list.length + 2,
               itemBuilder: (_, i) {
-                if (i == 0) return Padding(padding: const EdgeInsets.all(Gap.l), child: controls);
+                if (i == 0) return Padding(padding: const EdgeInsets.all(DdSpace.s16), child: controls);
                 if (i == 1) {
                   return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Gap.l),
+                    padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16),
                     child: list.isEmpty ? empty : header,
                   );
                 }

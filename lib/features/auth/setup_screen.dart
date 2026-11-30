@@ -101,12 +101,12 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     return Scaffold(
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(Gap.l),
+          padding: const EdgeInsets.all(DdSpace.s16),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
             child: Card(
               child: Padding(
-                padding: const EdgeInsets.all(Gap.xl),
+                padding: const EdgeInsets.all(DdSpace.s24),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -114,19 +114,19 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                       context.l10n.setupWelcome,
                       style: t.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
                     ),
-                    const SizedBox(height: Gap.xs),
+                    const SizedBox(height: DdSpace.s4),
                     Text(
                       context.l10n.setupIntro,
                       style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
                     ),
-                    const SizedBox(height: Gap.l),
+                    const SizedBox(height: DdSpace.s16),
                     if (ref.watch(syncConnectedProvider).value ?? false)
                       SetupJoinPanel(resume: true, onBack: () {})
                     else if (_joining)
                       SetupJoinPanel(onBack: () => setState(() => _joining = false))
                     else ...[
                       _Steps(step: _step),
-                      const SizedBox(height: Gap.xl),
+                      const SizedBox(height: DdSpace.s24),
                       AnimatedSwitcher(
                         duration: const Duration(milliseconds: 200),
                         child: switch (_step) {
@@ -135,7 +135,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                           _ => _ownerStep(),
                         },
                       ),
-                      const SizedBox(height: Gap.xl),
+                      const SizedBox(height: DdSpace.s24),
                       Row(
                         children: [
                           if (_step > 0)
@@ -178,25 +178,25 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: Gap.l),
+        const SizedBox(height: DdSpace.s16),
         Row(
           children: [
             const Expanded(child: Divider()),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Gap.m),
+              padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12),
               child: Text(l.setupOr, style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
             ),
             const Expanded(child: Divider()),
           ],
         ),
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         OutlinedButton.icon(
           key: const ValueKey('setup-join'),
           onPressed: _busy ? null : () => setState(() => _joining = true),
           icon: const Icon(Icons.cloud_download_outlined),
           label: Text(l.setupJoinStore, textAlign: TextAlign.center),
         ),
-        const SizedBox(height: Gap.xs),
+        const SizedBox(height: DdSpace.s4),
         Text(
           l.setupJoinStoreHint,
           textAlign: TextAlign.center,
@@ -213,21 +213,21 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(context.l10n.coreUiLanguage, style: Theme.of(context).textTheme.titleSmall),
-        const SizedBox(height: Gap.s),
+        const SizedBox(height: DdSpace.s8),
         const UiLanguagePicker(),
-        const SizedBox(height: Gap.l),
+        const SizedBox(height: DdSpace.s16),
         TextFormField(
           controller: _store,
           autofocus: true,
           decoration: InputDecoration(labelText: context.l10n.setupStoreName),
           validator: (v) => (v ?? '').trim().isEmpty ? context.l10n.setupEnterStoreName : null,
         ),
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         TextFormField(
           controller: _address,
           decoration: InputDecoration(labelText: context.l10n.commonAddress),
         ),
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         Row(
           children: [
             Expanded(
@@ -237,7 +237,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                 decoration: InputDecoration(labelText: context.l10n.commonPhone),
               ),
             ),
-            const SizedBox(width: Gap.m),
+            const SizedBox(width: DdSpace.s12),
             Expanded(
               child: TextFormField(
                 controller: _taxId,
@@ -255,10 +255,10 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Text(context.l10n.setupCurrency, style: Theme.of(context).textTheme.titleMedium),
-      const SizedBox(height: Gap.s),
+      const SizedBox(height: DdSpace.s8),
       Wrap(
-        spacing: Gap.s,
-        runSpacing: Gap.s,
+        spacing: DdSpace.s8,
+        runSpacing: DdSpace.s8,
         children: [
           for (final c in CurrencyConfig.presets)
             ChoiceChip(
@@ -268,12 +268,12 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
             ),
         ],
       ),
-      const SizedBox(height: Gap.m),
+      const SizedBox(height: DdSpace.s12),
       Text(
         context.l10n.setupCurrencyExample(Money.format(1234500 * _currency.factor ~/ 1, c: _currency)),
         style: Theme.of(context).textTheme.bodyLarge,
       ),
-      const SizedBox(height: Gap.s),
+      const SizedBox(height: DdSpace.s8),
       Text(
         context.l10n.setupCurrencyWarning,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.warning),
@@ -292,7 +292,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
           decoration: InputDecoration(labelText: context.l10n.setupOwnerName),
           validator: (v) => (v ?? '').trim().isEmpty ? context.l10n.commonEnterName : null,
         ),
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -306,7 +306,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                 validator: (v) => PinHasher.validate(v ?? ''),
               ),
             ),
-            const SizedBox(width: Gap.m),
+            const SizedBox(width: DdSpace.s12),
             Expanded(
               child: TextFormField(
                 controller: _pin2,
@@ -319,7 +319,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
             ),
           ],
         ),
-        const SizedBox(height: Gap.s),
+        const SizedBox(height: DdSpace.s8),
         CheckboxListTile(
           value: _demo,
           onChanged: (v) => setState(() => _demo = v ?? false),
@@ -353,12 +353,12 @@ class _Steps extends StatelessWidget {
                     style: TextStyle(fontSize: 12, color: i <= step ? Colors.white : t.colorScheme.onSurfaceVariant),
                   ),
           ),
-          const SizedBox(width: Gap.s),
+          const SizedBox(width: DdSpace.s8),
           Text(labels[i], style: t.textTheme.labelLarge),
           if (i < labels.length - 1)
             const Expanded(
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: Gap.s),
+                padding: EdgeInsets.symmetric(horizontal: DdSpace.s8),
                 child: Divider(),
               ),
             ),

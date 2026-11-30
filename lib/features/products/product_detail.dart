@@ -177,16 +177,16 @@ class _Detail extends ConsumerWidget {
     String? fmtQty(double q) => Qty.format(q, p.unit, l);
     final margin = marginPercent(p.price, p.costPrice);
 
-    return ListView(padding: const EdgeInsets.all(Gap.l), children: [
+    return ListView(padding: const EdgeInsets.all(DdSpace.s16), children: [
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(p.name, style: t.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: Gap.xs),
-            Wrap(spacing: Gap.s, runSpacing: Gap.xs, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            const SizedBox(height: DdSpace.s4),
+            Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s4, crossAxisAlignment: WrapCrossAlignment.center, children: [
               Row(mainAxisSize: MainAxisSize.min, children: [
                 CategoryDot(color: cat?.color),
-                const SizedBox(width: Gap.xs),
+                const SizedBox(width: DdSpace.s4),
                 Text(cat?.name ?? l.prodNoCategory, style: muted),
               ]),
               if (!p.isActive) StatusChip(l.prodArchive, color: t.colorScheme.outline),
@@ -198,12 +198,12 @@ class _Detail extends ConsumerWidget {
         if (onClose != null)
           IconButton(onPressed: onClose, icon: const Icon(Icons.close), tooltip: l.commonClose),
       ]),
-      const SizedBox(height: Gap.m),
-      Wrap(spacing: Gap.s, runSpacing: Gap.s, crossAxisAlignment: WrapCrossAlignment.center, children: actions),
-      const SizedBox(height: Gap.l),
+      const SizedBox(height: DdSpace.s12),
+      Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, crossAxisAlignment: WrapCrossAlignment.center, children: actions),
+      const SizedBox(height: DdSpace.s16),
       LayoutBuilder(builder: (context, c) {
         final cols = c.maxWidth >= 560 ? 3 : 2;
-        final w = (c.maxWidth - Gap.s * (cols - 1)) / cols;
+        final w = (c.maxWidth - DdSpace.s8 * (cols - 1)) / cols;
         // Narrow cards: the icon tile would eat the label ("Продано за …").
         final showIcons = w >= 230;
         final s = stats.value;
@@ -268,12 +268,12 @@ class _Detail extends ConsumerWidget {
           ),
         ];
         return Wrap(
-          spacing: Gap.s,
-          runSpacing: Gap.s,
+          spacing: DdSpace.s8,
+          runSpacing: DdSpace.s8,
           children: [for (final card in cards) SizedBox(width: w, child: card)],
         );
       }),
-      const SizedBox(height: Gap.l),
+      const SizedBox(height: DdSpace.s16),
       SectionCard(
         title: l.prodSpecs,
         child: Column(children: [
@@ -287,12 +287,12 @@ class _Detail extends ConsumerWidget {
           _kv(l.commonSupplier, supplier?.name ?? '—'),
           _kv(l.prodUpdatedAt, formatDateTime(p.updatedAt)),
           if (p.description != null) ...[
-            const SizedBox(height: Gap.s),
+            const SizedBox(height: DdSpace.s8),
             Align(alignment: Alignment.centerLeft, child: Text(p.description!)),
           ],
         ]),
       ),
-      const SizedBox(height: Gap.l),
+      const SizedBox(height: DdSpace.s16),
       SectionCard(
         title: l.prodMovements,
         trailing: Text(l.prodLast50, style: muted),
@@ -301,7 +301,7 @@ class _Detail extends ConsumerWidget {
           data: (list) {
             if (list.isEmpty) {
               return Padding(
-                padding: const EdgeInsets.symmetric(vertical: Gap.l),
+                padding: const EdgeInsets.symmetric(vertical: DdSpace.s16),
                 child: Text(l.prodNoMovements,
                     style: muted, textAlign: TextAlign.center),
               );

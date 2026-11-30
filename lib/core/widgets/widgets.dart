@@ -25,7 +25,7 @@ class PageScaffold extends StatelessWidget {
     this.fab,
     this.subtitle,
     this.bottom,
-    this.padding = const EdgeInsets.all(Gap.l),
+    this.padding = const EdgeInsets.all(DdSpace.s16),
     this.leading,
   });
 
@@ -54,7 +54,7 @@ class PageScaffold extends StatelessWidget {
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant)),
               ]),
-        actions: [...actions, const SizedBox(width: Gap.s)],
+        actions: [...actions, const SizedBox(width: DdSpace.s8)],
         bottom: bottom,
       ),
       floatingActionButton: fab,
@@ -84,25 +84,25 @@ class EmptyState extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 380),
         child: Padding(
-          padding: const EdgeInsets.all(Gap.xl),
+          padding: const EdgeInsets.all(DdSpace.s24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Container(
-              padding: const EdgeInsets.all(Gap.l),
+              padding: const EdgeInsets.all(DdSpace.s16),
               decoration: BoxDecoration(
                 color: t.colorScheme.primaryContainer.withValues(alpha: 0.5),
                 shape: BoxShape.circle,
               ),
               child: Icon(icon, size: 40, color: t.colorScheme.primary),
             ),
-            const SizedBox(height: Gap.l),
+            const SizedBox(height: DdSpace.s16),
             Text(title, style: t.textTheme.titleMedium, textAlign: TextAlign.center),
             if (message != null) ...[
-              const SizedBox(height: Gap.s),
+              const SizedBox(height: DdSpace.s8),
               Text(message!,
                   style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
                   textAlign: TextAlign.center),
             ],
-            if (action != null) ...[const SizedBox(height: Gap.l), action!],
+            if (action != null) ...[const SizedBox(height: DdSpace.s16), action!],
           ]),
         ),
       ),
@@ -170,7 +170,7 @@ void showSuccess(BuildContext context, String message) {
     ..showSnackBar(SnackBar(
       content: Row(children: [
         const Icon(Icons.check_circle, color: Colors.white),
-        const SizedBox(width: Gap.m),
+        const SizedBox(width: DdSpace.s12),
         Expanded(child: Text(message)),
       ]),
       backgroundColor: AppColors.success,
@@ -183,7 +183,7 @@ void showError(BuildContext context, Object error) {
     ..showSnackBar(SnackBar(
       content: Row(children: [
         const Icon(Icons.error_outline, color: Colors.white),
-        const SizedBox(width: Gap.m),
+        const SizedBox(width: DdSpace.s12),
         Expanded(child: Text(errorText(error))),
       ]),
       backgroundColor: AppColors.danger,
@@ -489,7 +489,7 @@ class StatCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: EdgeInsets.all(dense ? Gap.m : Gap.l),
+          padding: EdgeInsets.all(dense ? DdSpace.s12 : DdSpace.s16),
           child: Row(children: [
             if (showIcon) ...[
               Container(
@@ -498,7 +498,7 @@ class StatCard extends StatelessWidget {
                     color: c.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
                 child: Icon(icon, color: c),
               ),
-              const SizedBox(width: Gap.m),
+              const SizedBox(width: DdSpace.s12),
             ],
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -563,7 +563,7 @@ class SectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Card(
         child: Padding(
-          padding: const EdgeInsets.all(Gap.l),
+          padding: const EdgeInsets.all(DdSpace.s16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 40),
@@ -584,7 +584,7 @@ class SectionCard extends StatelessWidget {
                 ?trailing,
               ]),
             ),
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             child,
           ]),
         ),
@@ -604,12 +604,12 @@ Future<T?> showFormDialog<T>(BuildContext context,
   return showDialog<T>(
     context: context,
     builder: (c) => Dialog(
-      insetPadding: const EdgeInsets.all(Gap.l),
+      insetPadding: const EdgeInsets.all(DdSpace.s16),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: width, maxHeight: MediaQuery.sizeOf(c).height * 0.9),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.l, Gap.s, 0),
+            padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s16, DdSpace.s8, 0),
             child: Row(children: [
               Expanded(child: Text(title, style: Theme.of(c).textTheme.titleLarge)),
               IconButton(onPressed: () => Navigator.pop(c), icon: const Icon(Icons.close), tooltip: c.l10n.commonClose),

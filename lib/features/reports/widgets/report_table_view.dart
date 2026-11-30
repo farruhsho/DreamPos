@@ -89,7 +89,7 @@ class _ReportTableCardState extends State<ReportTableCard> {
           ?widget.header,
           if (table.isEmpty)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: Gap.xl),
+              padding: const EdgeInsets.symmetric(vertical: DdSpace.s24),
               child: Center(
                 child: Text(
                   widget.emptyText ?? context.l10n.repNoDataForPeriod,
@@ -114,7 +114,7 @@ class _ReportTableCardState extends State<ReportTableCard> {
                   child: SingleChildScrollView(
                     controller: _hScroll,
                     scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.only(bottom: Gap.s),
+                    padding: const EdgeInsets.only(bottom: DdSpace.s8),
                     child: ConstrainedBox(
                       constraints: BoxConstraints(minWidth: c.maxWidth),
                       child: DataTable(
@@ -171,7 +171,7 @@ class _ReportTableCardState extends State<ReportTableCard> {
             ),
           if (rows.length > _shown)
             Padding(
-              padding: const EdgeInsets.only(top: Gap.s),
+              padding: const EdgeInsets.only(top: DdSpace.s8),
               child: Center(
                 child: TextButton.icon(
                   onPressed: () => setState(() => _shown += 200),
@@ -231,7 +231,7 @@ class _ReportTableCardState extends State<ReportTableCard> {
       final strong = TextStyle(fontWeight: total ? FontWeight.w700 : FontWeight.w600);
       return Container(
         color: total ? t.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5) : null,
-        padding: const EdgeInsets.symmetric(horizontal: Gap.s, vertical: Gap.s + 2),
+        padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8, vertical: DdSpace.s8 + 2),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -247,7 +247,7 @@ class _ReportTableCardState extends State<ReportTableCard> {
                   ),
                 ),
                 if (primary != null && primary < r.length) ...[
-                  const SizedBox(width: Gap.s),
+                  const SizedBox(width: DdSpace.s8),
                   Text(
                     r[primary].text,
                     style: strong.copyWith(
@@ -257,9 +257,9 @@ class _ReportTableCardState extends State<ReportTableCard> {
                 ],
               ],
             ),
-            const SizedBox(height: Gap.xs),
+            const SizedBox(height: DdSpace.s4),
             Wrap(
-              spacing: Gap.m,
+              spacing: DdSpace.s12,
               runSpacing: 2,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
@@ -309,12 +309,12 @@ class _ReportTableCardState extends State<ReportTableCard> {
             // 44px high: a comfortable thumb target on phones.
             child: Container(
               constraints: const BoxConstraints(minHeight: 44),
-              padding: const EdgeInsets.symmetric(horizontal: Gap.s),
+              padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.sort, size: 18, color: t.colorScheme.primary),
-                  const SizedBox(width: Gap.xs),
+                  const SizedBox(width: DdSpace.s4),
                   Flexible(
                     child: Text(
                       l.repSortBy(sortLabel),
@@ -334,7 +334,7 @@ class _ReportTableCardState extends State<ReportTableCard> {
             ),
           ),
         ),
-        const Divider(height: Gap.s),
+        const Divider(height: DdSpace.s8),
         for (var i = 0; i < visible.length; i++) ...[
           if (i > 0) const Divider(height: 1),
           item(visible[i]),

@@ -43,7 +43,7 @@ class InventoryScreen extends ConsumerWidget {
       length: tabList.length,
       child: PageScaffold(
         title: l.navInventory,
-        padding: EdgeInsets.all(context.isCompact ? Gap.m : Gap.l),
+        padding: EdgeInsets.all(context.isCompact ? DdSpace.s12 : DdSpace.s16),
         bottom: TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: tabList),
         body: const TabBarView(
           physics: NeverScrollableScrollPhysics(),

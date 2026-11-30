@@ -88,7 +88,7 @@ Future<GiftSaleResult?> showGiftSaleDialog(BuildContext context) => showDialog<G
   context: context,
   barrierDismissible: false,
   builder: (c) => Dialog(
-    insetPadding: const EdgeInsets.all(Gap.l),
+    insetPadding: const EdgeInsets.all(DdSpace.s16),
     child: ConstrainedBox(
       constraints: BoxConstraints(maxWidth: 560, maxHeight: MediaQuery.sizeOf(c).height * 0.92),
       child: const GiftSaleForm(),
@@ -329,7 +329,7 @@ class _GiftSaleFormState extends ConsumerState<GiftSaleForm> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.l, Gap.s, 0),
+              padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s16, DdSpace.s8, 0),
               child: Row(
                 children: [
                   Expanded(child: Text(l.mktGiftSaleTitle, style: t.textTheme.titleLarge)),
@@ -343,7 +343,7 @@ class _GiftSaleFormState extends ConsumerState<GiftSaleForm> {
             ),
             Flexible(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.s, Gap.xl, Gap.l),
+                padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s16),
                 child: LayoutBuilder(
                   builder: (context, box) {
                     final twoCol = box.maxWidth >= 440;
@@ -356,7 +356,7 @@ class _GiftSaleFormState extends ConsumerState<GiftSaleForm> {
                               : l.mktShiftAdvanceNote(docNo(shift.number, shift.deviceCode)),
                           style: shift == null ? const TextStyle(color: AppColors.danger, fontSize: 12) : muted,
                         ),
-                        const SizedBox(height: Gap.m),
+                        const SizedBox(height: DdSpace.s12),
                         MoneyField(
                           key: const Key('gift-sale-amount'),
                           label: l.mktFaceValueRequired,
@@ -367,10 +367,10 @@ class _GiftSaleFormState extends ConsumerState<GiftSaleForm> {
                           onChanged: (_) => setState(() {}),
                           onSubmitted: (_) => _submit(),
                         ),
-                        const SizedBox(height: Gap.s),
+                        const SizedBox(height: DdSpace.s8),
                         Wrap(
-                          spacing: Gap.xs,
-                          runSpacing: Gap.xs,
+                          spacing: DdSpace.s4,
+                          runSpacing: DdSpace.s4,
                           children: [
                             for (final v in nominals)
                               ChoiceChip(
@@ -380,7 +380,7 @@ class _GiftSaleFormState extends ConsumerState<GiftSaleForm> {
                               ),
                           ],
                         ),
-                        const SizedBox(height: Gap.m),
+                        const SizedBox(height: DdSpace.s12),
                         TextFormField(
                           key: const Key('gift-sale-code'),
                           controller: _code,
@@ -417,26 +417,26 @@ class _GiftSaleFormState extends ConsumerState<GiftSaleForm> {
                             if (_codeError != null) setState(() => _codeError = null);
                           },
                         ),
-                        const SizedBox(height: Gap.m),
+                        const SizedBox(height: DdSpace.s12),
                         if (twoCol)
                           Row(
                             children: [
                               Expanded(child: expiry),
-                              const SizedBox(width: Gap.m),
+                              const SizedBox(width: DdSpace.s12),
                               Expanded(child: customer),
                             ],
                           )
                         else ...[
                           expiry,
-                          const SizedBox(height: Gap.m),
+                          const SizedBox(height: DdSpace.s12),
                           customer,
                         ],
-                        const SizedBox(height: Gap.l),
+                        const SizedBox(height: DdSpace.s16),
                         Text(l.commonPayment, style: t.textTheme.labelLarge),
-                        const SizedBox(height: Gap.s),
+                        const SizedBox(height: DdSpace.s8),
                         Wrap(
-                          spacing: Gap.xs,
-                          runSpacing: Gap.xs,
+                          spacing: DdSpace.s4,
+                          runSpacing: DdSpace.s4,
                           children: [
                             for (final e in _modes(l).entries)
                               ChoiceChip(
@@ -446,16 +446,16 @@ class _GiftSaleFormState extends ConsumerState<GiftSaleForm> {
                               ),
                           ],
                         ),
-                        const SizedBox(height: Gap.m),
+                        const SizedBox(height: DdSpace.s12),
                         ..._paymentFields(twoCol),
-                        const SizedBox(height: Gap.m),
+                        const SizedBox(height: DdSpace.s12),
                         _Summary(
                           nominal: _nominal,
                           cash: _mode == 'mixed' ? _cash : null,
                           change: _change,
                           error: payErr,
                         ),
-                        const SizedBox(height: Gap.l),
+                        const SizedBox(height: DdSpace.s16),
                         FilledButton.icon(
                           key: const Key('gift-sale-submit'),
                           onPressed: _busy || shift == null ? null : _submit,
@@ -521,16 +521,16 @@ class _GiftSaleFormState extends ConsumerState<GiftSaleForm> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(child: card),
-            const SizedBox(width: Gap.m),
+            const SizedBox(width: DdSpace.s12),
             Expanded(child: transfer),
           ],
         )
       else ...[
         card,
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         transfer,
       ],
-      if (_takesCash) ...[const SizedBox(height: Gap.m), tendered],
+      if (_takesCash) ...[const SizedBox(height: DdSpace.s12), tendered],
     ];
   }
 }
@@ -559,7 +559,7 @@ class _Summary extends StatelessWidget {
     );
     final big = t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700);
     return Container(
-      padding: const EdgeInsets.all(Gap.m),
+      padding: const EdgeInsets.all(DdSpace.s12),
       decoration: BoxDecoration(
         color: t.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(10),
@@ -572,7 +572,7 @@ class _Summary extends StatelessWidget {
           if (change > 0) line(l.commonChange, Money.format(change), style: big?.copyWith(color: AppColors.warning)),
           if (error != null)
             Padding(
-              padding: const EdgeInsets.only(top: Gap.xs),
+              padding: const EdgeInsets.only(top: DdSpace.s4),
               child: Text(
                 error!,
                 style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600),
@@ -632,7 +632,7 @@ class _GiftSaleSuccessDialogState extends ConsumerState<GiftSaleSuccessDialog> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(l.coreGiftSlipTitle(docNo(r.number, deviceCodeOf(ref.watch(settingsProvider).value))), style: t.textTheme.titleMedium),
-              const SizedBox(height: Gap.m),
+              const SizedBox(height: DdSpace.s12),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: SelectableText(
@@ -645,17 +645,17 @@ class _GiftSaleSuccessDialogState extends ConsumerState<GiftSaleSuccessDialog> {
                   ),
                 ),
               ),
-              const SizedBox(height: Gap.xs),
+              const SizedBox(height: DdSpace.s4),
               Text(
                 '${Money.format(g.initialAmount)} · '
                 '${g.expiresAt == null ? l.coreGiftNoExpiry : l.mktUntil(formatDate(g.expiresAt!))}',
                 style: t.textTheme.bodyMedium,
               ),
               if (r.changeDue > 0) ...[
-                const SizedBox(height: Gap.l),
+                const SizedBox(height: DdSpace.s16),
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(Gap.m),
+                  padding: const EdgeInsets.all(DdSpace.s12),
                   decoration: BoxDecoration(
                     color: AppColors.warning.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),

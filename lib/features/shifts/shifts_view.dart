@@ -33,8 +33,8 @@ class ShiftsView extends ConsumerWidget {
         ),
         body: const TabBarView(
           children: [
-            Padding(padding: EdgeInsets.all(Gap.l), child: CurrentShiftView()),
-            Padding(padding: EdgeInsets.all(Gap.l), child: ShiftHistoryView()),
+            Padding(padding: EdgeInsets.all(DdSpace.s16), child: CurrentShiftView()),
+            Padding(padding: EdgeInsets.all(DdSpace.s16), child: ShiftHistoryView()),
           ],
         ),
       ),

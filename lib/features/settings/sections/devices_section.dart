@@ -88,7 +88,7 @@ class _RegistersCard extends ConsumerWidget {
         onRetry: () => ref.invalidate(registersProvider),
         data: (list) => list.isEmpty
             ? Padding(
-                padding: const EdgeInsets.symmetric(vertical: Gap.m),
+                padding: const EdgeInsets.symmetric(vertical: DdSpace.s12),
                 child: Text(l.settingsNoRegisters),
               )
             : Column(
@@ -104,10 +104,10 @@ class _RegistersCard extends ConsumerWidget {
                       subtitle: r.isActive && r.id != deviceId
                           ? null
                           : Padding(
-                              padding: const EdgeInsets.only(top: Gap.xs),
+                              padding: const EdgeInsets.only(top: DdSpace.s4),
                               child: Wrap(
-                                spacing: Gap.s,
-                                runSpacing: Gap.xs,
+                                spacing: DdSpace.s8,
+                                runSpacing: DdSpace.s4,
                                 children: [
                                   if (!r.isActive) StatusChip(l.settingsRegisterDisabled, color: AppColors.warning),
                                   if (r.id == deviceId) StatusChip(l.settingsThisDevice, color: AppColors.success),
@@ -181,7 +181,7 @@ class _RegisterDialogState extends State<_RegisterDialog> {
               validator: (v) => validateRegisterName(v, widget.existing, selfId: widget.register?.id),
               onFieldSubmitted: (_) => _submit(),
             ),
-            const SizedBox(height: Gap.s),
+            const SizedBox(height: DdSpace.s8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(context.l10n.settingsRegisterActive),
@@ -222,7 +222,7 @@ class _ThisDeviceCard extends ConsumerWidget {
               context,
             ).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           if (device.isLoading)
             const LinearProgressIndicator()
           else if (active.isEmpty)
@@ -245,7 +245,7 @@ class _ThisDeviceCard extends ConsumerWidget {
               ),
             ),
           if (current != null && !valid && active.isNotEmpty) ...[
-            const SizedBox(height: Gap.s),
+            const SizedBox(height: DdSpace.s8),
             InfoBanner(color: AppColors.warning, icon: Icons.warning_amber, text: l.settingsDeviceRegisterGone),
           ],
         ],
@@ -318,7 +318,7 @@ class _PrinterCardState extends ConsumerState<_PrinterCard> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(l.settingsPrinterHint(w), style: Theme.of(context).textTheme.bodyMedium),
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           Align(
             alignment: Alignment.centerLeft,
             child: OutlinedButton.icon(
@@ -356,7 +356,7 @@ class _ScannerTipsCard extends StatelessWidget {
         children: [
           for (final (i, s) in tips.indexed)
             Padding(
-              padding: const EdgeInsets.only(bottom: Gap.s),
+              padding: const EdgeInsets.only(bottom: DdSpace.s8),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -365,7 +365,7 @@ class _ScannerTipsCard extends StatelessWidget {
                     backgroundColor: t.colorScheme.primaryContainer,
                     child: Text('${i + 1}', style: TextStyle(fontSize: 11, color: t.colorScheme.onPrimaryContainer)),
                   ),
-                  const SizedBox(width: Gap.m),
+                  const SizedBox(width: DdSpace.s12),
                   Expanded(child: Text(s)),
                 ],
               ),

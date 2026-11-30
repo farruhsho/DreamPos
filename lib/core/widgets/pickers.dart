@@ -64,7 +64,7 @@ class _ProductPickerState extends ConsumerState<_ProductPicker> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Gap.l, Gap.s, Gap.l, Gap.l),
+      padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s8, DdSpace.s16, DdSpace.s16),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         SearchField(
           autofocus: true,
@@ -78,7 +78,7 @@ class _ProductPickerState extends ConsumerState<_ProductPicker> {
             if (p != null && context.mounted) Navigator.pop(context, p);
           },
         ),
-        const SizedBox(height: Gap.s),
+        const SizedBox(height: DdSpace.s8),
         SizedBox(
           height: 420,
           child: FutureBuilder<List<Product>>(
@@ -169,7 +169,7 @@ class _CustomerPickerState extends ConsumerState<_CustomerPicker> {
                   autofocus: true,
                   decoration: InputDecoration(labelText: c.l10n.coreNameRequiredLabel),
                   validator: (v) => (v ?? '').trim().isEmpty ? c.l10n.commonEnterName : null),
-              const SizedBox(height: Gap.m),
+              const SizedBox(height: DdSpace.s12),
               TextFormField(
                   controller: phone,
                   keyboardType: TextInputType.phone,
@@ -201,7 +201,7 @@ class _CustomerPickerState extends ConsumerState<_CustomerPicker> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Gap.l, Gap.s, Gap.l, Gap.l),
+      padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s8, DdSpace.s16, DdSpace.s16),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Expanded(
@@ -214,11 +214,11 @@ class _CustomerPickerState extends ConsumerState<_CustomerPicker> {
               }),
             ),
           ),
-          const SizedBox(width: Gap.s),
+          const SizedBox(width: DdSpace.s8),
           FilledButton.tonalIcon(
               onPressed: _create, icon: const Icon(Icons.person_add_alt), label: Text(context.l10n.commonNew)),
         ]),
-        const SizedBox(height: Gap.s),
+        const SizedBox(height: DdSpace.s8),
         SizedBox(
           height: 400,
           child: FutureBuilder<List<Customer>>(

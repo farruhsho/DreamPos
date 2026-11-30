@@ -52,7 +52,7 @@ class SectionView extends StatelessWidget {
       children: [
         Expanded(
           child: ListView(
-            padding: EdgeInsets.all(context.isCompact ? Gap.m : Gap.xl),
+            padding: EdgeInsets.all(context.isCompact ? DdSpace.s12 : DdSpace.s24),
             children: [
               Center(
                 child: ConstrainedBox(
@@ -63,14 +63,14 @@ class SectionView extends StatelessWidget {
                       if (showTitle)
                         Text(title, style: t.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w600)),
                       if (description != null) ...[
-                        if (showTitle) const SizedBox(height: Gap.xs),
+                        if (showTitle) const SizedBox(height: DdSpace.s4),
                         Text(
                           description!,
                           style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
                         ),
                       ],
-                      if (showTitle || description != null) const SizedBox(height: Gap.l),
-                      for (final (i, c) in children.indexed) ...[if (i > 0) const SizedBox(height: Gap.l), c],
+                      if (showTitle || description != null) const SizedBox(height: DdSpace.s16),
+                      for (final (i, c) in children.indexed) ...[if (i > 0) const SizedBox(height: DdSpace.s16), c],
                     ],
                   ),
                 ),
@@ -103,14 +103,14 @@ class SaveBar extends StatelessWidget {
             child: SafeArea(
               top: false,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Gap.l, vertical: Gap.s),
+                padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s8),
                 // On phones the buttons take the whole bar (no icon/hint) so
                 // nothing overflows at 360px.
                 child: Row(
                   children: [
                     if (!compact) ...[
                       Icon(Icons.edit_note, color: t.colorScheme.primary),
-                      const SizedBox(width: Gap.s),
+                      const SizedBox(width: DdSpace.s8),
                     ],
                     Expanded(
                       child: compact
@@ -118,7 +118,7 @@ class SaveBar extends StatelessWidget {
                           : Text(context.l10n.settingsUnsavedBar, overflow: TextOverflow.ellipsis),
                     ),
                     TextButton(onPressed: saving ? null : onReset, child: Text(context.l10n.settingsCancelVerb)),
-                    const SizedBox(width: Gap.s),
+                    const SizedBox(width: DdSpace.s8),
                     FilledButton.icon(
                       onPressed: saving ? null : onSave,
                       icon: saving
@@ -329,10 +329,10 @@ class TileCard extends StatelessWidget {
       children: [
         if (title != null)
           Padding(
-            padding: const EdgeInsets.fromLTRB(Gap.l, Gap.l, Gap.l, Gap.xs),
+            padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s16, DdSpace.s16, DdSpace.s4),
             child: Text(title!, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
           ),
-        for (final (i, c) in children.indexed) ...[if (i > 0) const Divider(indent: Gap.l, endIndent: Gap.l), c],
+        for (final (i, c) in children.indexed) ...[if (i > 0) const Divider(indent: DdSpace.s16, endIndent: DdSpace.s16), c],
       ],
     ),
   );
@@ -367,7 +367,7 @@ class InfoBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = color ?? AppColors.info;
     return Container(
-      padding: const EdgeInsets.all(Gap.m),
+      padding: const EdgeInsets.all(DdSpace.s12),
       decoration: BoxDecoration(
         color: c.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(10),
@@ -377,9 +377,9 @@ class InfoBanner extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, color: c, size: 20),
-          const SizedBox(width: Gap.m),
+          const SizedBox(width: DdSpace.s12),
           Expanded(child: Text(text)),
-          if (action != null) ...[const SizedBox(width: Gap.s), action!],
+          if (action != null) ...[const SizedBox(width: DdSpace.s8), action!],
         ],
       ),
     );

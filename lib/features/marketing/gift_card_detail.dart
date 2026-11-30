@@ -96,15 +96,15 @@ class _GiftCardDetailState extends ConsumerState<GiftCardDetail> {
         final l = context.l10n;
         if (g == null) return EmptyState(icon: Icons.search_off, title: l.errGiftNotFound);
         return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.s, Gap.xl, Gap.l),
+          padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _CardHeader(card: g),
-              const SizedBox(height: Gap.m),
+              const SizedBox(height: DdSpace.s12),
               Wrap(
-                spacing: Gap.s,
-                runSpacing: Gap.s,
+                spacing: DdSpace.s8,
+                runSpacing: DdSpace.s8,
                 children: [
                   OutlinedButton.icon(
                     onPressed: _busy ? null : () => _printBlank(g),
@@ -121,9 +121,9 @@ class _GiftCardDetailState extends ConsumerState<GiftCardDetail> {
                   ),
                 ],
               ),
-              const SizedBox(height: Gap.l),
+              const SizedBox(height: DdSpace.s16),
               Text(l.mktSaleDocument, style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: Gap.s),
+              const SizedBox(height: DdSpace.s8),
               _saleSection(g),
             ],
           ),
@@ -135,7 +135,7 @@ class _GiftCardDetailState extends ConsumerState<GiftCardDetail> {
   Widget _saleSection(GiftCard g) {
     final async = ref.watch(giftSaleRowByCardProvider(g.id));
     return async.when(
-      loading: () => const Padding(padding: EdgeInsets.all(Gap.l), child: LinearProgressIndicator()),
+      loading: () => const Padding(padding: EdgeInsets.all(DdSpace.s16), child: LinearProgressIndicator()),
       error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(giftSaleRowByCardProvider(g.id))),
       data: (row) {
         if (row == null) {
@@ -177,7 +177,7 @@ class _CardHeader extends ConsumerWidget {
             StatusChip(st.labelIn(l), color: giftStatusColor(st)),
           ],
         ),
-        const SizedBox(height: Gap.s),
+        const SizedBox(height: DdSpace.s8),
         Text(Money.format(g.balance), style: t.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
         Text(
           [
@@ -242,7 +242,7 @@ class _SaleDocument extends ConsumerWidget {
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(Gap.l),
+        padding: const EdgeInsets.all(DdSpace.s16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -257,7 +257,7 @@ class _SaleDocument extends ConsumerWidget {
                 StatusChip(giftSaleStatusLabel(s.status, l), color: giftSaleStatusColor(s.status)),
               ],
             ),
-            const SizedBox(height: Gap.s),
+            const SizedBox(height: DdSpace.s8),
             line(l.commonDate, formatDateTime(s.createdAt)),
             line(l.commonCashier, row.cashierName ?? '—'),
             line(l.commonAmount, Money.format(s.amount)),
@@ -269,17 +269,17 @@ class _SaleDocument extends ConsumerWidget {
             if (s.changeDue > 0) line(l.commonChange, Money.format(s.changeDue)),
             if (s.note != null && s.note!.isNotEmpty) line(l.commonComment, s.note!),
             if (voided) ...[
-              const SizedBox(height: Gap.s),
+              const SizedBox(height: DdSpace.s8),
               Text(
                 '${l.mktVoidedAt(s.voidedAt == null ? '' : formatDateTime(s.voidedAt!))}'
                 '${s.voidReason == null ? '' : ' · ${s.voidReason}'}',
                 style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600),
               ),
             ],
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             Wrap(
-              spacing: Gap.s,
-              runSpacing: Gap.s,
+              spacing: DdSpace.s8,
+              runSpacing: DdSpace.s8,
               children: [
                 OutlinedButton.icon(
                   key: const Key('gift-sale-reprint'),
@@ -302,7 +302,7 @@ class _SaleDocument extends ConsumerWidget {
             ),
             if (!voided && blocked != null && !checking)
               Padding(
-                padding: const EdgeInsets.only(top: Gap.xs),
+                padding: const EdgeInsets.only(top: DdSpace.s4),
                 child: Text(blocked, style: meta),
               ),
           ],

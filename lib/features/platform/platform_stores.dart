@@ -97,7 +97,7 @@ class _PlatformStoresTabState extends ConsumerState<PlatformStoresTab> {
     } else {
       body = ListView(
         key: const ValueKey('platform-stores-list'),
-        padding: EdgeInsets.fromLTRB(compact ? Gap.m : Gap.l, 0, compact ? Gap.m : Gap.l, Gap.l),
+        padding: EdgeInsets.fromLTRB(compact ? DdSpace.s12 : DdSpace.s16, 0, compact ? DdSpace.s12 : DdSpace.s16, DdSpace.s16),
         children: [
           PlatformColumn(
             child: Column(
@@ -105,7 +105,7 @@ class _PlatformStoresTabState extends ConsumerState<PlatformStoresTab> {
               children: [
                 if (filtering && last.value?.hasMore == true)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: Gap.s),
+                    padding: const EdgeInsets.only(bottom: DdSpace.s8),
                     child: Text(l.platformSearchLoadedOnly('${loaded.length}'),
                         style: Theme.of(context).textTheme.bodySmall),
                   ),
@@ -132,7 +132,7 @@ class _PlatformStoresTabState extends ConsumerState<PlatformStoresTab> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: EdgeInsets.all(compact ? Gap.m : Gap.l),
+          padding: EdgeInsets.all(compact ? DdSpace.s12 : DdSpace.s16),
           child: PlatformColumn(
             child: PlatformToolbar(
               search: SearchField(
@@ -302,7 +302,7 @@ class _PlatformStoreDetailPageState extends ConsumerState<PlatformStoreDetailPag
             icon: const Icon(Icons.refresh),
             onPressed: () => ref.invalidate(platformStoreDetailProvider(_id)),
           ),
-          const SizedBox(width: Gap.s),
+          const SizedBox(width: DdSpace.s8),
         ],
       ),
       body: AsyncView<PlatformStoreDetail>(
@@ -320,7 +320,7 @@ class _PlatformStoreDetailPageState extends ConsumerState<PlatformStoreDetailPag
     final owner = d.members.where((m) => m.role == 'owner' && !m.removed).map((m) => m.email ?? m.uid).firstOrNull;
     return ListView(
       key: const ValueKey('platform-store-detail'),
-      padding: EdgeInsets.all(compact ? Gap.m : Gap.l),
+      padding: EdgeInsets.all(compact ? DdSpace.s12 : DdSpace.s16),
       children: [
         PlatformColumn(
           maxWidth: 960,
@@ -329,7 +329,7 @@ class _PlatformStoreDetailPageState extends ConsumerState<PlatformStoreDetailPag
             children: [
               SectionCard(
                 title: _storeName(s, l),
-                trailing: Wrap(spacing: Gap.s, runSpacing: Gap.xs, children: [
+                trailing: Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s4, children: [
                   SyncEnvBadge(s.environment),
                   if (s.blocked) const PlatformBlockedBadge(),
                 ]),
@@ -338,17 +338,17 @@ class _PlatformStoreDetailPageState extends ConsumerState<PlatformStoreDetailPag
                   children: [
                     if (s.blocked) ...[
                       PlatformBlockedBanner(text: l.platformStoreIsBlocked, reason: s.blockedReason, at: s.blockedAt),
-                      const SizedBox(height: Gap.m),
+                      const SizedBox(height: DdSpace.s12),
                     ] else if ((s.blockedReason ?? '').isNotEmpty) ...[
                       InfoBanner(
                         icon: Icons.history,
                         text: '${l.platformLastUnblock(platformDate(s.blockedAt))}\n${l.platformReasonValue(s.blockedReason!)}',
                       ),
-                      const SizedBox(height: Gap.m),
+                      const SizedBox(height: DdSpace.s12),
                     ],
                     Wrap(
-                      spacing: Gap.xl,
-                      runSpacing: Gap.m,
+                      spacing: DdSpace.s24,
+                      runSpacing: DdSpace.s12,
                       children: [
                         PlatformFact(l.platformStoreId, s.id, selectable: true),
                         PlatformFact(l.platformStoreOwner, owner ?? '—'),
@@ -359,12 +359,12 @@ class _PlatformStoreDetailPageState extends ConsumerState<PlatformStoreDetailPag
                         PlatformFact(l.platformPlan, (s.plan ?? '').isEmpty ? '—' : s.plan!),
                       ],
                     ),
-                    const SizedBox(height: Gap.m),
+                    const SizedBox(height: DdSpace.s12),
                     PlatformFact(l.platformNotes, (s.notes ?? '').isEmpty ? '—' : s.notes!),
-                    const SizedBox(height: Gap.l),
+                    const SizedBox(height: DdSpace.s16),
                     Wrap(
-                      spacing: Gap.s,
-                      runSpacing: Gap.s,
+                      spacing: DdSpace.s8,
+                      runSpacing: DdSpace.s8,
                       alignment: WrapAlignment.end,
                       children: [
                         OutlinedButton.icon(
@@ -399,7 +399,7 @@ class _PlatformStoreDetailPageState extends ConsumerState<PlatformStoreDetailPag
                   ],
                 ),
               ),
-              const SizedBox(height: Gap.m),
+              const SizedBox(height: DdSpace.s12),
               SectionCard(
                 title: l.platformMembers,
                 subtitle: l.platformMembersHint,
@@ -423,7 +423,7 @@ class _PlatformStoreDetailPageState extends ConsumerState<PlatformStoreDetailPag
                         children: [for (final m in d.members) _memberRow(context, s, m)],
                       ),
               ),
-              const SizedBox(height: Gap.m),
+              const SizedBox(height: DdSpace.s12),
               SectionCard(
                 title: l.platformDevices,
                 child: d.devices.isEmpty
@@ -461,12 +461,12 @@ class _PlatformStoreDetailPageState extends ConsumerState<PlatformStoreDetailPag
     ];
     return Padding(
       key: ValueKey('platform-member-${m.uid}'),
-      padding: const EdgeInsets.symmetric(vertical: Gap.xs),
+      padding: const EdgeInsets.symmetric(vertical: DdSpace.s4),
       child: Container(
         decoration: BoxDecoration(
           border: Border(bottom: BorderSide(color: t.dividerColor.withValues(alpha: 0.4))),
         ),
-        padding: const EdgeInsets.only(bottom: Gap.s),
+        padding: const EdgeInsets.only(bottom: DdSpace.s8),
         child: Flex(
           direction: context.isCompact ? Axis.vertical : Axis.horizontal,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -568,7 +568,7 @@ class _AddMemberDialogState extends State<_AddMemberDialog> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(l.platformAddMemberHint),
-                const SizedBox(height: Gap.l),
+                const SizedBox(height: DdSpace.s16),
                 TextFormField(
                   key: const ValueKey('platform-member-email'),
                   controller: _email,
@@ -581,9 +581,9 @@ class _AddMemberDialogState extends State<_AddMemberDialog> {
                   validator: (v) => validateSyncEmail(v, l),
                   onFieldSubmitted: (_) => _submit(),
                 ),
-                const SizedBox(height: Gap.m),
+                const SizedBox(height: DdSpace.s12),
                 Text(l.platformMemberRole, style: Theme.of(context).textTheme.labelLarge),
-                const SizedBox(height: Gap.xs),
+                const SizedBox(height: DdSpace.s4),
                 SegmentedButton<String>(
                   key: const ValueKey('platform-member-role'),
                   showSelectedIcon: false,
@@ -596,7 +596,7 @@ class _AddMemberDialogState extends State<_AddMemberDialog> {
                   onSelectionChanged: (v) => setState(() => _role = v.first),
                 ),
                 if (error != null) ...[
-                  const SizedBox(height: Gap.m),
+                  const SizedBox(height: DdSpace.s12),
                   SyncErrorBox(error),
                 ],
               ],
@@ -699,7 +699,7 @@ class _CreateStoreDialogState extends State<_CreateStoreDialog> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(l.platformCreateStoreHint),
-                const SizedBox(height: Gap.l),
+                const SizedBox(height: DdSpace.s16),
                 TextFormField(
                   key: const ValueKey('platform-client-email'),
                   controller: _email,
@@ -712,7 +712,7 @@ class _CreateStoreDialogState extends State<_CreateStoreDialog> {
                   validator: (v) => validateSyncEmail(v, l),
                   onFieldSubmitted: (_) => _nameFocus.requestFocus(),
                 ),
-                const SizedBox(height: Gap.m),
+                const SizedBox(height: DdSpace.s12),
                 TextFormField(
                   key: const ValueKey('platform-store-name'),
                   controller: _name,
@@ -723,9 +723,9 @@ class _CreateStoreDialogState extends State<_CreateStoreDialog> {
                   decoration: InputDecoration(labelText: l.platformStoreName),
                   validator: (v) => (v ?? '').trim().isEmpty ? l.commonRequired : null,
                 ),
-                const SizedBox(height: Gap.s),
+                const SizedBox(height: DdSpace.s8),
                 Text(l.platformEnvironment, style: Theme.of(context).textTheme.labelLarge),
-                const SizedBox(height: Gap.xs),
+                const SizedBox(height: DdSpace.s4),
                 SegmentedButton<StoreEnvironment>(
                   key: const ValueKey('platform-store-env'),
                   showSelectedIcon: false,
@@ -737,7 +737,7 @@ class _CreateStoreDialogState extends State<_CreateStoreDialog> {
                   selected: {_env},
                   onSelectionChanged: (v) => setState(() => _env = v.first),
                 ),
-                const SizedBox(height: Gap.m),
+                const SizedBox(height: DdSpace.s12),
                 TextFormField(
                   key: const ValueKey('platform-store-plan-field'),
                   controller: _plan,
@@ -756,7 +756,7 @@ class _CreateStoreDialogState extends State<_CreateStoreDialog> {
                   decoration: InputDecoration(labelText: l.platformNotes),
                 ),
                 if (error != null) ...[
-                  const SizedBox(height: Gap.s),
+                  const SizedBox(height: DdSpace.s8),
                   SyncErrorBox(error),
                 ],
               ],

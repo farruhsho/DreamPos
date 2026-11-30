@@ -78,7 +78,7 @@ class _GiftCardsTabState extends ConsumerState<GiftCardsTab> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(Gap.l, Gap.m, Gap.l, 0),
+              padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s12, DdSpace.s16, 0),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: SegmentedButton<bool>(
@@ -147,7 +147,7 @@ class _GiftCardsTabState extends ConsumerState<GiftCardsTab> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(Gap.l, Gap.m, Gap.l, 0),
+                      padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s12, DdSpace.s16, 0),
                       // Phones: two cards side by side without icons instead of
                       // two full-width cards (~170px) above the list.
                       child: IntrinsicHeight(
@@ -155,7 +155,7 @@ class _GiftCardsTabState extends ConsumerState<GiftCardsTab> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             SizedBox(
-                              width: narrow ? (box.maxWidth - Gap.l * 2 - Gap.s) / 2 : 260,
+                              width: narrow ? (box.maxWidth - DdSpace.s16 * 2 - DdSpace.s8) / 2 : 260,
                               child: StatCard(
                                 label: narrow ? l.mktStatActiveShort : l.mktStatActive,
                                 value: '${active.length}',
@@ -164,9 +164,9 @@ class _GiftCardsTabState extends ConsumerState<GiftCardsTab> {
                                 color: AppColors.success,
                               ),
                             ),
-                            const SizedBox(width: Gap.s),
+                            const SizedBox(width: DdSpace.s8),
                             SizedBox(
-                              width: narrow ? (box.maxWidth - Gap.l * 2 - Gap.s) / 2 : 260,
+                              width: narrow ? (box.maxWidth - DdSpace.s16 * 2 - DdSpace.s8) / 2 : 260,
                               child: StatCard(
                                 label: narrow ? l.mktStatOutstandingShort : l.mktStatOutstanding,
                                 value: Money.format(outstanding),
@@ -180,10 +180,10 @@ class _GiftCardsTabState extends ConsumerState<GiftCardsTab> {
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(Gap.l, Gap.m, Gap.l, 0),
+                      padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s12, DdSpace.s16, 0),
                       child: Wrap(
-                        spacing: Gap.s,
-                        runSpacing: Gap.s,
+                        spacing: DdSpace.s8,
+                        runSpacing: DdSpace.s8,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           SizedBox(
@@ -211,7 +211,7 @@ class _GiftCardsTabState extends ConsumerState<GiftCardsTab> {
                       height: 52,
                       child: ListView(
                         scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(horizontal: Gap.l, vertical: Gap.s),
+                        padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s8),
                         children: [
                           ChoiceChip(
                             label: Text(l.mktChipAll('${all.length}')),
@@ -219,7 +219,7 @@ class _GiftCardsTabState extends ConsumerState<GiftCardsTab> {
                             onSelected: (_) => setState(() => _filter = null),
                           ),
                           for (final s in GiftStatus.values) ...[
-                            const SizedBox(width: Gap.xs),
+                            const SizedBox(width: DdSpace.s4),
                             ChoiceChip(
                               label: Text('${s.labelIn(l)} ${all.where((g) => giftStatusOf(g, now) == s).length}'),
                               selected: _filter == s,
@@ -250,9 +250,9 @@ class _GiftCardsTabState extends ConsumerState<GiftCardsTab> {
                           : list.isEmpty
                           ? EmptyState(icon: Icons.search_off, title: l.commonNothingFound)
                           : ListView.separated(
-                              padding: const EdgeInsets.fromLTRB(Gap.l, 0, Gap.l, Gap.l),
+                              padding: const EdgeInsets.fromLTRB(DdSpace.s16, 0, DdSpace.s16, DdSpace.s16),
                               itemCount: list.length,
-                              separatorBuilder: (_, _) => const SizedBox(height: Gap.s),
+                              separatorBuilder: (_, _) => const SizedBox(height: DdSpace.s8),
                               itemBuilder: (_, i) {
                                 final g = list[i];
                                 final st = giftStatusOf(g, now);
@@ -319,7 +319,7 @@ class _GiftRow extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(Gap.l, Gap.m, Gap.xs, Gap.m),
+          padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s12, DdSpace.s4, DdSpace.s12),
           child: Row(
             children: [
               Expanded(
@@ -329,7 +329,7 @@ class _GiftRow extends StatelessWidget {
                     Row(
                       children: [
                         Icon(Icons.card_giftcard, size: 20, color: giftStatusColor(status)),
-                        const SizedBox(width: Gap.s),
+                        const SizedBox(width: DdSpace.s8),
                         Expanded(
                           child: Text(
                             g.code,
@@ -341,7 +341,7 @@ class _GiftRow extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const SizedBox(width: Gap.s),
+                        const SizedBox(width: DdSpace.s8),
                         Text(
                           Money.format(g.balance),
                           style: t.textTheme.titleMedium?.copyWith(
@@ -351,11 +351,11 @@ class _GiftRow extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: Gap.xs),
+                    const SizedBox(height: DdSpace.s4),
                     Row(
                       children: [
                         StatusChip(status.labelIn(l), color: giftStatusColor(status)),
-                        const SizedBox(width: Gap.s),
+                        const SizedBox(width: DdSpace.s8),
                         Expanded(
                           child: Text(
                             g.balance != g.initialAmount ? l.mktOfAmount(Money.format(g.initialAmount)) : l.mktFaceValueLower,
@@ -367,7 +367,7 @@ class _GiftRow extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: Gap.xs),
+                    const SizedBox(height: DdSpace.s4),
                     Text(
                       [
                         l.mktIssuedOn(formatDate(g.createdAt)),
@@ -444,7 +444,7 @@ class _BalanceCheckState extends ConsumerState<_BalanceCheck> {
     final g = _card;
     final st = g == null ? null : giftStatusOf(g, DateTime.now());
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.m, Gap.xl, Gap.l),
+      padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s12, DdSpace.s24, DdSpace.s16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -460,7 +460,7 @@ class _BalanceCheckState extends ConsumerState<_BalanceCheck> {
             ),
             onSubmitted: (_) => _find(),
           ),
-          const SizedBox(height: Gap.l),
+          const SizedBox(height: DdSpace.s16),
           if (_searched && g == null)
             Text(
               l.errGiftNotFound,
@@ -469,7 +469,7 @@ class _BalanceCheckState extends ConsumerState<_BalanceCheck> {
           if (g != null && st != null)
             Card(
               child: Padding(
-                padding: const EdgeInsets.all(Gap.l),
+                padding: const EdgeInsets.all(DdSpace.s16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -484,7 +484,7 @@ class _BalanceCheckState extends ConsumerState<_BalanceCheck> {
                         StatusChip(st.labelIn(l), color: giftStatusColor(st)),
                       ],
                     ),
-                    const SizedBox(height: Gap.s),
+                    const SizedBox(height: DdSpace.s8),
                     Text(
                       Money.format(g.balance),
                       style: t.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700),

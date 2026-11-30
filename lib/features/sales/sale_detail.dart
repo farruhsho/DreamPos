@@ -118,7 +118,7 @@ class _DetailBody extends ConsumerWidget {
     );
 
     return ListView(
-      padding: const EdgeInsets.all(Gap.l),
+      padding: const EdgeInsets.all(DdSpace.s16),
       children: [
         // ---------------- header
         Row(
@@ -140,14 +140,14 @@ class _DetailBody extends ConsumerWidget {
             StatusChip(saleStatusLabel(s.status, l), color: saleStatusColor(s.status)),
           ],
         ),
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         actions,
         if (s.status == 'voided' && s.voidReason != null) ...[
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           InfoBanner(color: AppColors.danger, icon: Icons.block, text: l.salesVoidedReason(s.voidReason!)),
         ],
-        if (returnsFirst) ...[const SizedBox(height: Gap.m), returns],
-        const SizedBox(height: Gap.m),
+        if (returnsFirst) ...[const SizedBox(height: DdSpace.s12), returns],
+        const SizedBox(height: DdSpace.s12),
         // ---------------- people
         SectionCard(
           title: l.salesParticipants,
@@ -164,7 +164,7 @@ class _DetailBody extends ConsumerWidget {
             ],
           ),
         ),
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         // ---------------- items
         SectionCard(
           title: l.salesItemsSection('${d.items.length}'),
@@ -172,12 +172,12 @@ class _DetailBody extends ConsumerWidget {
             children: [
               for (final it in d.items) ...[
                 _ItemRow(item: it, unit: d.unitOf(it)),
-                if (it != d.items.last) const Divider(height: Gap.l),
+                if (it != d.items.last) const Divider(height: DdSpace.s16),
               ],
             ],
           ),
         ),
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         // ---------------- totals & payments
         SectionCard(
           title: l.commonPayment,
@@ -189,7 +189,7 @@ class _DetailBody extends ConsumerWidget {
               ],
               _kv(context, l.commonTotal, Money.format(s.total), bold: true),
               if (s.vatTotal > 0) _kv(context, l.salesVatIncluded, Money.format(s.vatTotal)),
-              const Divider(height: Gap.l),
+              const Divider(height: DdSpace.s16),
               for (final p in d.payments)
                 _kv(
                   context,
@@ -204,7 +204,7 @@ class _DetailBody extends ConsumerWidget {
             ],
           ),
         ),
-        if (d.returns.isNotEmpty && !returnsFirst) ...[const SizedBox(height: Gap.m), returns],
+        if (d.returns.isNotEmpty && !returnsFirst) ...[const SizedBox(height: DdSpace.s12), returns],
       ],
     );
   }
@@ -224,7 +224,7 @@ class _DetailBody extends ConsumerWidget {
       await showDialog<void>(
         context: context,
         builder: (c) => AlertDialog(
-          insetPadding: const EdgeInsets.symmetric(horizontal: Gap.l, vertical: Gap.xl),
+          insetPadding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s24),
           title: Text(l.salesReceiptNo(docNo(d.sale.number, d.sale.deviceCode))),
           content: SizedBox(
             width: 420,
@@ -232,7 +232,7 @@ class _DetailBody extends ConsumerWidget {
               // "paper" look; the fixed-width receipt is scaled down on
               // narrow phones instead of wrapping its columns
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: Gap.m, vertical: Gap.l),
+                padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: DdSpace.s16),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(6),
@@ -313,7 +313,7 @@ Future<void> showReturnDone(BuildContext context, WidgetRef ref, Return ret, Str
             style: Theme.of(c).textTheme.titleMedium,
           ),
           if (!ret.restock) ...[
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             Text(
               l.salesNotRestockedHint,
               textAlign: TextAlign.center,
@@ -351,7 +351,7 @@ Widget _kv(BuildContext context, String k, String v, {Color? color, bool bold = 
         Expanded(
           child: Text(k, style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
         ),
-        const SizedBox(width: Gap.m),
+        const SizedBox(width: DdSpace.s12),
         Expanded(
           child: Text(
             v,
@@ -414,8 +414,8 @@ class _ReturnBlock extends StatelessWidget {
     final l = context.l10n;
     final muted = t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant);
     return Container(
-      margin: const EdgeInsets.only(bottom: Gap.s),
-      padding: const EdgeInsets.all(Gap.m),
+      margin: const EdgeInsets.only(bottom: DdSpace.s8),
+      padding: const EdgeInsets.all(DdSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.danger.withValues(alpha: focused ? 0.09 : 0.05),
         borderRadius: BorderRadius.circular(10),
@@ -447,7 +447,7 @@ class _ReturnBlock extends StatelessWidget {
             style: muted,
           ),
           if ((r.ret.reason ?? '').isNotEmpty) Text(l.salesReasonValue(r.ret.reason!), style: muted),
-          const SizedBox(height: Gap.xs),
+          const SizedBox(height: DdSpace.s4),
           for (final (ri, name) in r.items)
             Text(
               '• $name — ${Qty.format(ri.qty, units[ri.productId])} = ${Money.format(ri.amount)}',
@@ -512,16 +512,16 @@ class _ActionGrid extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, c) {
       if (c.maxWidth >= 600 || children.length < 3) {
-        return Wrap(spacing: Gap.s, runSpacing: Gap.s, children: children);
+        return Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: children);
       }
       return Column(
         children: [
           for (var i = 0; i < children.length; i += 2) ...[
-            if (i > 0) const SizedBox(height: Gap.s),
+            if (i > 0) const SizedBox(height: DdSpace.s8),
             Row(
               children: [
                 Expanded(child: children[i]),
-                const SizedBox(width: Gap.s),
+                const SizedBox(width: DdSpace.s8),
                 Expanded(child: i + 1 < children.length ? children[i + 1] : const SizedBox.shrink()),
               ],
             ),

@@ -169,18 +169,18 @@ class _StatusCard extends StatelessWidget {
     return Card(
       key: const ValueKey('sync-status-card'),
       child: Padding(
-        padding: const EdgeInsets.all(Gap.l),
+        padding: const EdgeInsets.all(DdSpace.s16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
                 Icon(icon, color: color, size: 32),
-                const SizedBox(width: Gap.m),
+                const SizedBox(width: DdSpace.s12),
                 Expanded(
                   child: Wrap(
-                    spacing: Gap.m,
-                    runSpacing: Gap.xs,
+                    spacing: DdSpace.s12,
+                    runSpacing: DdSpace.s4,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
@@ -194,13 +194,13 @@ class _StatusCard extends StatelessWidget {
               ],
             ),
             if (!s.configured) ...[
-              const SizedBox(height: Gap.s),
+              const SizedBox(height: DdSpace.s8),
               Text(l.syncOffMessage, style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
             ],
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             Wrap(
-              spacing: Gap.xl,
-              runSpacing: Gap.m,
+              spacing: DdSpace.s24,
+              runSpacing: DdSpace.s12,
               children: [
                 if (s.configured) _Fact(l.syncStoreLabel, s.storeName ?? '—'),
                 if (code != null) _Fact(l.syncDeviceCode, code, hint: l.syncDeviceCodeExample(docNo(15, code))),
@@ -212,7 +212,7 @@ class _StatusCard extends StatelessWidget {
               ],
             ),
             if (s.configured && err != null) ...[
-              const SizedBox(height: Gap.m),
+              const SizedBox(height: DdSpace.s12),
               InfoBanner(
                 key: const ValueKey('sync-last-error'),
                 icon: err.kind == SyncErrorKind.blocked
@@ -226,10 +226,10 @@ class _StatusCard extends StatelessWidget {
                     : '${err.messageIn(l)}\n${l.syncNextRetry(formatTime(s.nextRetryAt!))}',
               ),
             ],
-            const SizedBox(height: Gap.l),
+            const SizedBox(height: DdSpace.s16),
             Wrap(
-              spacing: Gap.s,
-              runSpacing: Gap.s,
+              spacing: DdSpace.s8,
+              runSpacing: DdSpace.s8,
               alignment: WrapAlignment.end,
               children: [
                 if (!s.configured)
@@ -437,7 +437,7 @@ class _IntegrityCardState extends ConsumerState<_IntegrityCard> {
       title: l.syncIntegrityTitle,
       subtitle: l.syncIntegrityDesc,
       trailing: Padding(
-        padding: const EdgeInsetsDirectional.only(start: Gap.s),
+        padding: const EdgeInsetsDirectional.only(start: DdSpace.s8),
         child: OutlinedButton.icon(
           key: const ValueKey('sync-integrity-run'),
           onPressed: _running ? null : _run,
@@ -450,7 +450,7 @@ class _IntegrityCardState extends ConsumerState<_IntegrityCard> {
       child: _error != null
           ? SyncErrorBox(_error!, action: TextButton(onPressed: _run, child: Text(l.commonRetry)))
           : _running && r == null
-              ? const Padding(padding: EdgeInsets.all(Gap.m), child: Center(child: CircularProgressIndicator()))
+              ? const Padding(padding: EdgeInsets.all(DdSpace.s12), child: Center(child: CircularProgressIndicator()))
               : r == null
                   ? Text(l.syncIntegrityNotRun,
                       style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant))
@@ -464,7 +464,7 @@ class _IntegrityCardState extends ConsumerState<_IntegrityCard> {
                               color: AppColors.warning,
                               text: l.syncIntegrityFound('${r.length}'),
                             ),
-                            const SizedBox(height: Gap.s),
+                            const SizedBox(height: DdSpace.s8),
                             for (final m in r.take(100))
                               ListTile(
                                 contentPadding: EdgeInsets.zero,
@@ -548,11 +548,11 @@ class _ConflictsCardState extends ConsumerState<_ConflictsCard> {
             children: [
               if (shown.isEmpty)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: Gap.s),
+                  padding: const EdgeInsets.symmetric(vertical: DdSpace.s8),
                   child: Row(
                     children: [
                       const Icon(Icons.check_circle_outline, color: AppColors.success),
-                      const SizedBox(width: Gap.m),
+                      const SizedBox(width: DdSpace.s12),
                       Expanded(child: Text(l.syncConflictsEmpty)),
                     ],
                   ),
@@ -767,7 +767,7 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
     return PopScope(
       canPop: _canClose,
       child: Dialog(
-        insetPadding: const EdgeInsets.all(Gap.l),
+        insetPadding: const EdgeInsets.all(DdSpace.s16),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 540),
           child: Column(
@@ -775,11 +775,11 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.l, Gap.s, 0),
+                padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s16, DdSpace.s8, 0),
                 child: Row(
                   children: [
                     const Icon(Icons.cloud_outlined),
-                    const SizedBox(width: Gap.m),
+                    const SizedBox(width: DdSpace.s12),
                     Expanded(
                       child: Text(
                         widget.reauthOnly ? l.syncSignInAgain : l.syncConnectTitle,
@@ -797,7 +797,7 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
               ),
               Flexible(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.m, Gap.xl, Gap.xl),
+                  padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s12, DdSpace.s24, DdSpace.s24),
                   child: _step == 0
                       ? Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -808,7 +808,7 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
                               Text(l.syncSignInIntro,
                                   key: const ValueKey('sync-sign-in-intro'),
                                   style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-                              const SizedBox(height: Gap.l),
+                              const SizedBox(height: DdSpace.s16),
                             ],
                             switch (prefill) {
                               AsyncData(:final value) => SyncSignInForm(
@@ -858,7 +858,7 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
         Row(
           children: [
             const Icon(Icons.check_circle, color: AppColors.success, size: 20),
-            const SizedBox(width: Gap.s),
+            const SizedBox(width: DdSpace.s8),
             Expanded(
               child: Text(
                 _newAccount ? l.syncAccountCreated(_email ?? '') : l.syncSignedInAs(_email ?? ''),
@@ -868,7 +868,7 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
           ],
         ),
         if (_newAccount) ...[
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           InfoBanner(
             key: const ValueKey('sync-sign-up-disable-hint'),
             icon: Icons.lock_outline,
@@ -876,7 +876,7 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
             text: l.syncSignUpDisableHint,
           ),
         ],
-        const SizedBox(height: Gap.l),
+        const SizedBox(height: DdSpace.s16),
         Text(l.syncChooseAction, style: t.textTheme.titleSmall),
         RadioGroup<_Mode>(
           groupValue: _mode,
@@ -909,7 +909,7 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
             ],
           ),
         ),
-        const Divider(height: Gap.xl),
+        const Divider(height: DdSpace.s24),
         if (_mode == _Mode.create)
           Form(
             key: _createForm,
@@ -925,7 +925,7 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
                   decoration: InputDecoration(labelText: l.syncStoreName),
                   validator: (v) => (v ?? '').trim().isEmpty ? l.commonRequired : null,
                 ),
-                const SizedBox(height: Gap.m),
+                const SizedBox(height: DdSpace.s12),
                 Text(l.syncEnvironment, style: t.textTheme.titleSmall),
                 RadioGroup<StoreEnvironment>(
                   groupValue: _env,
@@ -959,7 +959,7 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
           )
         else ...[
           Text(l.syncChooseStore, style: t.textTheme.titleSmall),
-          const SizedBox(height: Gap.s),
+          const SizedBox(height: DdSpace.s8),
           SyncStorePicker(
             stores: _stores,
             selected: _storeId,
@@ -970,14 +970,14 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
         ],
         if (_busy) SyncProgress(_mode == _Mode.create ? l.syncUploading : l.syncDownloading),
         if (_error != null) ...[
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           SyncErrorBox(_error!),
         ],
-        const SizedBox(height: Gap.l),
+        const SizedBox(height: DdSpace.s16),
         Wrap(
           alignment: WrapAlignment.end,
-          spacing: Gap.s,
-          runSpacing: Gap.s,
+          spacing: DdSpace.s8,
+          runSpacing: DdSpace.s8,
           children: [
             TextButton(
               onPressed: _busy ? null : () => Navigator.of(context).pop(),

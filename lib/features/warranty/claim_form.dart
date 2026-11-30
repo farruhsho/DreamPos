@@ -195,7 +195,7 @@ class _NewClaimFormState extends ConsumerState<NewClaimForm> {
             Flexible(
               child: ListView(
                 shrinkWrap: true,
-                padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.s, Gap.xl, Gap.l),
+                padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s16),
                 children: [
                   SegmentedButton<int>(
                     segments: [
@@ -209,11 +209,11 @@ class _NewClaimFormState extends ConsumerState<NewClaimForm> {
                     selected: {_mode},
                     onSelectionChanged: (s) => setState(() => _mode = s.first),
                   ),
-                  const SizedBox(height: Gap.l),
+                  const SizedBox(height: DdSpace.s16),
                   if (_mode == 0) ..._receiptSection(t, muted) else ..._manualSection(),
-                  const SizedBox(height: Gap.m),
+                  const SizedBox(height: DdSpace.s12),
                   _customerTile(muted),
-                  const SizedBox(height: Gap.m),
+                  const SizedBox(height: DdSpace.s12),
                   TextFormField(
                     controller: _serial,
                     decoration: InputDecoration(
@@ -221,7 +221,7 @@ class _NewClaimFormState extends ConsumerState<NewClaimForm> {
                       prefixIcon: const Icon(Icons.qr_code_2),
                     ),
                   ),
-                  const SizedBox(height: Gap.m),
+                  const SizedBox(height: DdSpace.s12),
                   TextFormField(
                     key: const Key('claim-problem'),
                     controller: _problem,
@@ -238,11 +238,11 @@ class _NewClaimFormState extends ConsumerState<NewClaimForm> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(Gap.xl, 0, Gap.xl, Gap.l),
+              padding: const EdgeInsets.fromLTRB(DdSpace.s24, 0, DdSpace.s24, DdSpace.s16),
               child: OverflowBar(
                 alignment: MainAxisAlignment.end,
-                spacing: Gap.s,
-                overflowSpacing: Gap.s,
+                spacing: DdSpace.s8,
+                overflowSpacing: DdSpace.s8,
                 children: [
                   TextButton(onPressed: () => Navigator.of(context).maybePop(), child: Text(l.commonCancel)),
                   FilledButton.icon(
@@ -289,7 +289,7 @@ class _NewClaimFormState extends ConsumerState<NewClaimForm> {
               onSubmitted: (_) => _lookup(),
             ),
           ),
-          const SizedBox(width: Gap.s),
+          const SizedBox(width: DdSpace.s8),
           FilledButton.tonal(
             onPressed: _looking ? null : _lookup,
             child: _looking
@@ -299,19 +299,19 @@ class _NewClaimFormState extends ConsumerState<NewClaimForm> {
         ],
       ),
       if (s != null) ...[
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         Text(
           l.warrantyReceiptPickItem(docNo(s.sale.number, s.sale.deviceCode), formatDateTime(s.sale.createdAt)),
           style: t.textTheme.titleSmall,
         ),
-        const SizedBox(height: Gap.xs),
+        const SizedBox(height: DdSpace.s4),
         if (s.sale.status == 'voided')
           Padding(
-            padding: const EdgeInsets.only(bottom: Gap.xs),
+            padding: const EdgeInsets.only(bottom: DdSpace.s4),
             child: Text(l.warrantyReceiptVoided, style: TextStyle(color: AppColors.danger)),
           ),
         for (final it in s.items) _itemTile(s, it, muted),
-        if (_item != null) ...[const SizedBox(height: Gap.s), _warrantyBanner(_item!.warrantyUntil)],
+        if (_item != null) ...[const SizedBox(height: DdSpace.s8), _warrantyBanner(_item!.warrantyUntil)],
       ],
     ];
   }
@@ -327,7 +327,7 @@ class _NewClaimFormState extends ConsumerState<NewClaimForm> {
       WarrantyState.expired => (l.warrantyChipExpired(formatDate(it.warrantyUntil!)), AppColors.danger),
     };
     return Card(
-      margin: const EdgeInsets.only(bottom: Gap.xs),
+      margin: const EdgeInsets.only(bottom: DdSpace.s4),
       color: sel ? Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.5) : null,
       child: ListTile(
         enabled: block == null,
@@ -342,10 +342,10 @@ class _NewClaimFormState extends ConsumerState<NewClaimForm> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('${Qty.format(it.qty)} × ${Money.format(it.unitPrice)}', style: muted),
-            const SizedBox(height: Gap.xs),
+            const SizedBox(height: DdSpace.s4),
             Wrap(
-              spacing: Gap.xs,
-              runSpacing: Gap.xs,
+              spacing: DdSpace.s4,
+              runSpacing: DdSpace.s4,
               children: [
                 StatusChip(label, color: color),
                 if (block != null) StatusChip(block, color: AppColors.danger),
@@ -366,7 +366,7 @@ class _NewClaimFormState extends ConsumerState<NewClaimForm> {
       WarrantyState.none => (AppColors.warning, Icons.info_outline, l.warrantyBannerNone),
     };
     return Container(
-      padding: const EdgeInsets.all(Gap.m),
+      padding: const EdgeInsets.all(DdSpace.s12),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(10),
@@ -375,7 +375,7 @@ class _NewClaimFormState extends ConsumerState<NewClaimForm> {
       child: Row(
         children: [
           Icon(icon, color: color),
-          const SizedBox(width: Gap.m),
+          const SizedBox(width: DdSpace.s12),
           Expanded(child: Text(text)),
         ],
       ),

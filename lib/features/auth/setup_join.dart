@@ -157,11 +157,11 @@ class _SetupJoinPanelState extends ConsumerState<SetupJoinPanel> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(l.coreUiLanguage, style: t.textTheme.titleSmall),
-        const SizedBox(height: Gap.s),
+        const SizedBox(height: DdSpace.s8),
         const UiLanguagePicker(),
-        const SizedBox(height: Gap.l),
+        const SizedBox(height: DdSpace.s16),
         Text(l.setupJoinTitle, style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-        const SizedBox(height: Gap.xs),
+        const SizedBox(height: DdSpace.s4),
         // Registration has its own intro (what the wizard does next); the
         // join intro («войдите и выберите магазин») would contradict it.
         // (also after the registration: the new account has nothing to pick).
@@ -169,7 +169,7 @@ class _SetupJoinPanelState extends ConsumerState<SetupJoinPanel> {
           Text(l.setupJoinIntro,
               key: const ValueKey('setup-join-intro'),
               style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-        const SizedBox(height: Gap.l),
+        const SizedBox(height: DdSpace.s16),
         if (!signedIn)
           switch (prefill) {
             AsyncData(:final value) => SyncSignInForm(
@@ -195,7 +195,7 @@ class _SetupJoinPanelState extends ConsumerState<SetupJoinPanel> {
           Row(
             children: [
               const Icon(Icons.check_circle, color: AppColors.success, size: 20),
-              const SizedBox(width: Gap.s),
+              const SizedBox(width: DdSpace.s8),
               Expanded(
                 child: Text(
                   _newAccount ? l.syncAccountCreated(_email!) : l.syncSignedInAs(_email!),
@@ -204,7 +204,7 @@ class _SetupJoinPanelState extends ConsumerState<SetupJoinPanel> {
               ),
             ],
           ),
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           if (noStores) ...[
             // Nothing to choose or join: the next step is a new local store.
             InfoBanner(
@@ -212,7 +212,7 @@ class _SetupJoinPanelState extends ConsumerState<SetupJoinPanel> {
               icon: Icons.storefront_outlined,
               text: l.syncNewAccountNoStores,
             ),
-            const SizedBox(height: Gap.l),
+            const SizedBox(height: DdSpace.s16),
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: FilledButton.icon(
@@ -222,7 +222,7 @@ class _SetupJoinPanelState extends ConsumerState<SetupJoinPanel> {
                 label: Text(l.setupJoinNewStore),
               ),
             ),
-            const SizedBox(height: Gap.l),
+            const SizedBox(height: DdSpace.s16),
             InfoBanner(
               key: const ValueKey('sync-sign-up-disable-hint'),
               icon: Icons.lock_outline,
@@ -231,7 +231,7 @@ class _SetupJoinPanelState extends ConsumerState<SetupJoinPanel> {
             ),
           ] else ...[
             Text(l.syncChooseStore, style: t.textTheme.titleSmall),
-            const SizedBox(height: Gap.s),
+            const SizedBox(height: DdSpace.s8),
             SyncStorePicker(
               stores: _stores,
               selected: _storeId,
@@ -241,14 +241,14 @@ class _SetupJoinPanelState extends ConsumerState<SetupJoinPanel> {
             ),
             if (_busy) SyncProgress(l.syncDownloading),
             if (_partial && !_busy) ...[
-              const SizedBox(height: Gap.m),
+              const SizedBox(height: DdSpace.s12),
               InfoBanner(icon: Icons.cloud_off_outlined, color: AppColors.warning, text: l.setupJoinPartial),
             ],
             if (_error != null) ...[
-              const SizedBox(height: Gap.m),
+              const SizedBox(height: DdSpace.s12),
               SyncErrorBox(_error!),
             ],
-            const SizedBox(height: Gap.l),
+            const SizedBox(height: DdSpace.s16),
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: FilledButton.icon(
@@ -261,7 +261,7 @@ class _SetupJoinPanelState extends ConsumerState<SetupJoinPanel> {
           ],
         ],
         if (!noStores) ...[
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
@@ -289,14 +289,14 @@ class _SetupJoinPanelState extends ConsumerState<SetupJoinPanel> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(l.coreUiLanguage, style: t.textTheme.titleSmall),
-        const SizedBox(height: Gap.s),
+        const SizedBox(height: DdSpace.s8),
         const UiLanguagePicker(),
-        const SizedBox(height: Gap.l),
+        const SizedBox(height: DdSpace.s16),
         Text(l.setupJoinTitle, style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         InfoBanner(icon: Icons.cloud_off_outlined, color: AppColors.warning, text: l.setupJoinPartial),
         if (_needSignIn) ...[
-          const SizedBox(height: Gap.l),
+          const SizedBox(height: DdSpace.s16),
           switch (prefill) {
             AsyncData(:final value) =>
               SyncSignInForm(prefill: value, lockEndpoint: value.projectId != null, onSignIn: _signIn),
@@ -306,11 +306,11 @@ class _SetupJoinPanelState extends ConsumerState<SetupJoinPanel> {
         ],
         if (_busy) SyncProgress(l.syncDownloading),
         if (_error != null) ...[
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           SyncErrorBox(_error!),
         ],
         if (!_needSignIn) ...[
-          const SizedBox(height: Gap.l),
+          const SizedBox(height: DdSpace.s16),
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: FilledButton.icon(

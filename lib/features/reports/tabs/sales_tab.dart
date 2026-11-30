@@ -34,10 +34,10 @@ class SalesTab extends ConsumerWidget {
     return AsyncView<SalesSummary>(
       value: summary,
       onRetry: () => ref.invalidate(summaryProvider(period)),
-      data: (s) => ListView(padding: const EdgeInsets.all(Gap.l), children: [
+      data: (s) => ListView(padding: const EdgeInsets.all(DdSpace.s16), children: [
         if (s.isEmpty)
           Padding(
-            padding: const EdgeInsets.only(bottom: Gap.m),
+            padding: const EdgeInsets.only(bottom: DdSpace.s12),
             child: Card(
               child: ListTile(
                 leading: const Icon(Icons.info_outline),
@@ -47,9 +47,9 @@ class SalesTab extends ConsumerWidget {
             ),
           ),
         _SummaryGrid(s: s, prev: prev, withCost: cost),
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         _ByDaySection(period: period, withCost: cost),
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         _ByHourSection(period: period),
       ]),
     );
@@ -223,7 +223,7 @@ class _ByDaySection extends ConsumerWidget {
                 ],
               ),
             ),
-          if (list.length > 1) const SizedBox(height: Gap.m),
+          if (list.length > 1) const SizedBox(height: DdSpace.s12),
           ReportTableCard(table: table, initialSort: 0),
         ]);
       },
@@ -294,7 +294,7 @@ class _ByHourSection extends ConsumerWidget {
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
-              const SizedBox(height: Gap.m),
+              const SizedBox(height: DdSpace.s12),
               SimpleBarChart(
                 height: 120,
                 data: [
@@ -309,9 +309,9 @@ class _ByHourSection extends ConsumerWidget {
                     ),
                 ],
               ),
-              const SizedBox(height: Gap.l),
+              const SizedBox(height: DdSpace.s16),
               Text(l.repByWeekday, style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: Gap.s),
+              const SizedBox(height: DdSpace.s8),
               HourHeatmap(
                 values: grid,
                 tooltip: (wd, h, v) =>
@@ -319,7 +319,7 @@ class _ByHourSection extends ConsumerWidget {
               ),
             ]),
           ),
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           ReportTableCard(table: table, initialSort: 0, initialAscending: true),
         ]);
       },

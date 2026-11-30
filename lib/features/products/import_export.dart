@@ -164,7 +164,7 @@ class _ImportDialogState extends ConsumerState<_ImportDialog> {
   Widget build(BuildContext context) {
     final plan = _plan;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.s, Gap.xl, Gap.l),
+      padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s16),
       child: plan == null ? _input() : _preview(plan),
     );
   }
@@ -177,7 +177,7 @@ class _ImportDialogState extends ConsumerState<_ImportDialog> {
         l.prodImpIntro,
         style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
       ),
-      const SizedBox(height: Gap.m),
+      const SizedBox(height: DdSpace.s12),
       Flexible(
         child: TextField(
           controller: _text,
@@ -191,7 +191,7 @@ class _ImportDialogState extends ConsumerState<_ImportDialog> {
           ),
         ),
       ),
-      const SizedBox(height: Gap.m),
+      const SizedBox(height: DdSpace.s12),
       LayoutBuilder(builder: (context, c) {
         final field = TextField(
           controller: _path,
@@ -207,13 +207,13 @@ class _ImportDialogState extends ConsumerState<_ImportDialog> {
           // Phone: a path field squeezed next to the button is unreadable.
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             field,
-            const SizedBox(height: Gap.s),
+            const SizedBox(height: DdSpace.s8),
             Align(alignment: Alignment.centerRight, child: load),
           ]);
         }
-        return Row(children: [Expanded(child: field), const SizedBox(width: Gap.s), load]);
+        return Row(children: [Expanded(child: field), const SizedBox(width: DdSpace.s8), load]);
       }),
-      const SizedBox(height: Gap.s),
+      const SizedBox(height: DdSpace.s8),
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
         value: _update,
@@ -221,8 +221,8 @@ class _ImportDialogState extends ConsumerState<_ImportDialog> {
         title: Text(l.prodImpUpdateExisting),
         subtitle: Text(l.prodImpUpdateExistingHint),
       ),
-      const SizedBox(height: Gap.s),
-      Wrap(alignment: WrapAlignment.end, spacing: Gap.s, runSpacing: Gap.s, children: [
+      const SizedBox(height: DdSpace.s8),
+      Wrap(alignment: WrapAlignment.end, spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: [
         TextButton.icon(
           onPressed: () => setState(() => _text.text = _sample),
           icon: const Icon(Icons.article_outlined),
@@ -256,7 +256,7 @@ class _ImportDialogState extends ConsumerState<_ImportDialog> {
     final l = context.l10n;
 
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Wrap(spacing: Gap.s, runSpacing: Gap.s, children: [
+      Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: [
         StatusChip(l.prodImpRows('${plan.length}')),
         StatusChip(l.prodImpNew('$create'), color: AppColors.success),
         StatusChip(l.prodImpUpdateCount('$update'), color: AppColors.info),
@@ -270,10 +270,10 @@ class _ImportDialogState extends ConsumerState<_ImportDialog> {
       ]),
       if (update > 0 && !canPrice)
         Padding(
-          padding: const EdgeInsets.only(top: Gap.s),
+          padding: const EdgeInsets.only(top: DdSpace.s8),
           child: Text(l.prodImpNoPricePerm, style: const TextStyle(color: AppColors.warning)),
         ),
-      const SizedBox(height: Gap.m),
+      const SizedBox(height: DdSpace.s12),
       Flexible(
         child: Container(
           constraints: const BoxConstraints(maxHeight: 460),
@@ -323,8 +323,8 @@ class _ImportDialogState extends ConsumerState<_ImportDialog> {
           ),
         ),
       ),
-      const SizedBox(height: Gap.l),
-      Wrap(alignment: WrapAlignment.end, spacing: Gap.s, runSpacing: Gap.s, children: [
+      const SizedBox(height: DdSpace.s16),
+      Wrap(alignment: WrapAlignment.end, spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: [
         TextButton.icon(
           onPressed: _busy ? null : () => setState(() => _plan = null),
           icon: const Icon(Icons.arrow_back),
@@ -388,10 +388,10 @@ Future<void> exportProductsCsv(BuildContext context, WidgetRef ref, ProductQuery
         width: 460,
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(l.prodExpCopied),
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           if (path != null) ...[
             Text(l.prodExpSaved),
-            const SizedBox(height: Gap.xs),
+            const SizedBox(height: DdSpace.s4),
             SelectableText(path, style: const TextStyle(fontWeight: FontWeight.w600)),
           ] else
             Text(l.prodExpSaveFailed(errorText(saveError ?? '')),

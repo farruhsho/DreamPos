@@ -21,7 +21,7 @@ class RolesTab extends StatelessWidget {
           l.staffRolesHint,
           style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
         ),
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         if (MediaQuery.sizeOf(context).width < 600)
           // Phone: a 6-column matrix only shows one role at a time, so list
           // each permission with the roles that have it.
@@ -33,15 +33,15 @@ class RolesTab extends StatelessWidget {
                 for (final (i, p) in Perm.values.indexed) ...[
                   if (i > 0) const Divider(height: 1),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Gap.l, vertical: Gap.s),
+                    padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s8),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(permLabel(p, l), style: t.textTheme.bodyMedium),
-                        const SizedBox(height: Gap.xs),
+                        const SizedBox(height: DdSpace.s4),
                         Wrap(
-                          spacing: Gap.xs,
-                          runSpacing: Gap.xs,
+                          spacing: DdSpace.s4,
+                          runSpacing: DdSpace.s4,
                           children: [
                             for (final r in Role.values)
                               if (r.can(p)) StatusChip(r.labelIn(l), color: roleColor(r)),
@@ -67,7 +67,7 @@ class RolesTab extends StatelessWidget {
                   headingRowHeight: 48,
                   dataRowMinHeight: 36,
                   dataRowMaxHeight: 40,
-                  columnSpacing: Gap.xl,
+                  columnSpacing: DdSpace.s24,
                   columns: [
                     DataColumn(label: Text(l.staffPermColumn)),
                     for (final r in Role.values) DataColumn(label: StatusChip(r.labelIn(l), color: roleColor(r))),

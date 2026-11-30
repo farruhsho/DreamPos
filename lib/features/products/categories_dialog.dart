@@ -71,10 +71,10 @@ class _CategoryEditDialogState extends ConsumerState<_CategoryEditDialog> {
               validator: (v) => (v ?? '').trim().isEmpty ? l.prodErrEnterNameShort : null,
               onFieldSubmitted: (_) => _save(),
             ),
-            const SizedBox(height: Gap.l),
+            const SizedBox(height: DdSpace.s16),
             Text(l.prodColor, style: Theme.of(context).textTheme.bodySmall),
-            const SizedBox(height: Gap.s),
-            Wrap(spacing: Gap.s, runSpacing: Gap.s, children: [
+            const SizedBox(height: DdSpace.s8),
+            Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: [
               for (final c in categoryPalette)
                 Semantics(
                   label: l.prodColor,
@@ -155,7 +155,7 @@ class _CategoriesManagerState extends ConsumerState<_CategoriesManager> {
             width: 400,
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(l.prodCategoryMoveQ('$count')),
-              const SizedBox(height: Gap.l),
+              const SizedBox(height: DdSpace.s16),
               DropdownButtonFormField<String?>(
                 initialValue: target,
                 isExpanded: true,
@@ -167,7 +167,7 @@ class _CategoriesManagerState extends ConsumerState<_CategoriesManager> {
                       value: o.id,
                       child: Row(children: [
                         CategoryDot(color: o.color),
-                        const SizedBox(width: Gap.s),
+                        const SizedBox(width: DdSpace.s8),
                         Flexible(child: Text(o.name, overflow: TextOverflow.ellipsis)),
                       ]),
                     ),
@@ -201,7 +201,7 @@ class _CategoriesManagerState extends ConsumerState<_CategoriesManager> {
     final counts = ref.watch(categoryCountsProvider).value ?? const {};
     final l = context.l10n;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Gap.l, Gap.s, Gap.l, Gap.l),
+      padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s8, DdSpace.s16, DdSpace.s16),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (canEdit)
           Align(
@@ -212,7 +212,7 @@ class _CategoriesManagerState extends ConsumerState<_CategoriesManager> {
               label: Text(l.prodNewCategory),
             ),
           ),
-        const SizedBox(height: Gap.s),
+        const SizedBox(height: DdSpace.s8),
         Flexible(
           child: AsyncView<List<Category>>(
             value: cats,
@@ -248,7 +248,7 @@ class _CategoriesManagerState extends ConsumerState<_CategoriesManager> {
                     final c = list[i];
                     return ListTile(
                       key: ValueKey(c.id),
-                      contentPadding: const EdgeInsets.only(left: Gap.s, right: 0),
+                      contentPadding: const EdgeInsets.only(left: DdSpace.s8, right: 0),
                       leading: canEdit
                           ? ReorderableDragStartListener(
                               index: i,
@@ -258,7 +258,7 @@ class _CategoriesManagerState extends ConsumerState<_CategoriesManager> {
                               ))
                           : CategoryDot(color: c.color, size: 14),
                       title: Row(children: [
-                        if (canEdit) ...[CategoryDot(color: c.color, size: 14), const SizedBox(width: Gap.s)],
+                        if (canEdit) ...[CategoryDot(color: c.color, size: 14), const SizedBox(width: DdSpace.s8)],
                         Flexible(child: Text(c.name, maxLines: 2, overflow: TextOverflow.ellipsis)),
                       ]),
                       subtitle: Text(l.prodCountLabel('${counts[c.id] ?? 0}')),
@@ -283,7 +283,7 @@ class _CategoriesManagerState extends ConsumerState<_CategoriesManager> {
         ),
         if (canEdit)
           Padding(
-            padding: const EdgeInsets.only(top: Gap.s),
+            padding: const EdgeInsets.only(top: DdSpace.s8),
             child: Text(l.prodCategoriesFooter('${counts[null] ?? 0}'),
                 style: Theme.of(context).textTheme.bodySmall),
           ),

@@ -76,7 +76,7 @@ class _StaffTabState extends ConsumerState<StaffTab> {
           rows: [for (final r in list) cells(r)],
           totals: list.isEmpty ? null : cells(total),
         );
-        return ListView(padding: const EdgeInsets.all(Gap.l), children: [
+        return ListView(padding: const EdgeInsets.all(DdSpace.s16), children: [
           Align(
             alignment: Alignment.centerLeft,
             child: SegmentedButton<StaffGrouping>(
@@ -94,7 +94,7 @@ class _StaffTabState extends ConsumerState<StaffTab> {
               onSelectionChanged: (s) => setState(() => _g = s.first),
             ),
           ),
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           if (list.isNotEmpty) ...[
             SectionCard(
               title: l.repNetRevenueByStaff,
@@ -103,7 +103,7 @@ class _StaffTabState extends ConsumerState<StaffTab> {
                   ShareItem(r.name, r.net, trailing: Money.format(r.net)),
               ]),
             ),
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
           ],
           ReportTableCard(table: table, initialSort: 2),
         ]);
@@ -158,13 +158,13 @@ class PaymentsTab extends ConsumerWidget {
                   const RCell('100%'),
                 ],
         );
-        return ListView(padding: const EdgeInsets.all(Gap.l), children: [
+        return ListView(padding: const EdgeInsets.all(DdSpace.s16), children: [
           TwoPane(
             left: SectionCard(
               title: l.repPaymentsStructure,
               child: list.isEmpty
                   ? Padding(
-                      padding: const EdgeInsets.symmetric(vertical: Gap.l),
+                      padding: const EdgeInsets.symmetric(vertical: DdSpace.s16),
                       child: Center(child: Text(l.repNoPayments)),
                     )
                   : ShareBars(items: [
@@ -194,17 +194,17 @@ class PaymentsTab extends ConsumerWidget {
                       color: AppColors.success,
                     ),
                   ]),
-                  const SizedBox(height: Gap.m),
+                  const SizedBox(height: DdSpace.s12),
                   _line(context, l.repDebtAdjusted, Money.format(d.adjusted)),
                   _line(context, l.repDebtChange, Money.format(d.netChange)),
-                  const Divider(height: Gap.l),
+                  const Divider(height: DdSpace.s16),
                   _line(context, l.repDebtOutstanding('${d.debtors}'), Money.format(d.outstanding),
                       bold: true),
                 ]),
               ),
             ),
           ),
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           ReportTableCard(table: table, initialSort: 4),
           _GiftSalesBlock(period: period),
         ]);
@@ -234,7 +234,7 @@ class _GiftSalesBlock extends ConsumerWidget {
     return gifts.when(
       loading: () => const SizedBox.shrink(),
       error: (e, _) => Padding(
-        padding: const EdgeInsets.only(top: Gap.m),
+        padding: const EdgeInsets.only(top: DdSpace.s12),
         child: SectionCard(
           title: l.repGiftSalesTitle,
           child: ErrorView(error: e, onRetry: () => ref.invalidate(giftSalesReportProvider(period))),
@@ -244,18 +244,18 @@ class _GiftSalesBlock extends ConsumerWidget {
         if (g.isEmpty) return const SizedBox.shrink();
         final t = Theme.of(context);
         return Padding(
-          padding: const EdgeInsets.only(top: Gap.m),
+          padding: const EdgeInsets.only(top: DdSpace.s12),
           child: ReportTableCard(
             key: const ValueKey('gift-sales-report'),
             table: giftSalesTable(g, period, l),
             pageSize: 10,
             header: Padding(
-              padding: const EdgeInsets.only(bottom: Gap.s),
+              padding: const EdgeInsets.only(bottom: DdSpace.s8),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(Icons.info_outline, size: 16, color: t.colorScheme.onSurfaceVariant),
-                  const SizedBox(width: Gap.xs),
+                  const SizedBox(width: DdSpace.s4),
                   Expanded(
                     child: Text(
                       l.repGiftSalesHint,

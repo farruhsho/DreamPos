@@ -104,7 +104,7 @@ class CategoryChips extends ConsumerWidget {
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.only(right: 32),
           itemCount: chips.length,
-          separatorBuilder: (_, _) => const SizedBox(width: Gap.s),
+          separatorBuilder: (_, _) => const SizedBox(width: DdSpace.s8),
           itemBuilder: (_, i) => chips[i],
         ),
       ),
@@ -142,12 +142,12 @@ class ProductGrid extends ConsumerWidget {
           );
         }
         return GridView.builder(
-          padding: const EdgeInsets.only(bottom: Gap.l),
+          padding: const EdgeInsets.only(bottom: DdSpace.s16),
           gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: 190,
             mainAxisExtent: 118,
-            crossAxisSpacing: Gap.s,
-            mainAxisSpacing: Gap.s,
+            crossAxisSpacing: DdSpace.s8,
+            mainAxisSpacing: DdSpace.s8,
           ),
           itemCount: list.length,
           itemBuilder: (_, i) => ProductTile(product: list[i], onTap: () => onTap(list[i])),
@@ -182,7 +182,7 @@ class ProductTile extends StatelessWidget {
         // keep keyboard focus on the scanner field
         canRequestFocus: false,
         child: Padding(
-          padding: const EdgeInsets.all(Gap.m),
+          padding: const EdgeInsets.all(DdSpace.s12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(
@@ -208,7 +208,7 @@ class ProductTile extends StatelessWidget {
                 ),
               ),
             ]),
-            const SizedBox(height: Gap.xs),
+            const SizedBox(height: DdSpace.s4),
             if (sc != null)
               StatusChip(Qty.format(p.stockQty, p.unit), color: sc)
             else

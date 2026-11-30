@@ -182,7 +182,7 @@ class _ReturnWizardState extends ConsumerState<ReturnWizard> {
     }
 
     final body = ListView(
-      padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.s, Gap.xl, Gap.l),
+      padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s16),
       shrinkWrap: true,
       children: [
         if (expired != null)
@@ -207,12 +207,12 @@ class _ReturnWizardState extends ConsumerState<ReturnWizard> {
           ],
         ),
         for (final it in _items) _line(it),
-        const Divider(height: Gap.xl),
+        const Divider(height: DdSpace.s24),
         Text(l.salesHowToRefund, style: t.textTheme.titleSmall),
-        const SizedBox(height: Gap.s),
+        const SizedBox(height: DdSpace.s8),
         Wrap(
-          spacing: Gap.s,
-          runSpacing: Gap.s,
+          spacing: DdSpace.s8,
+          runSpacing: DdSpace.s8,
           children: [
             for (final m in options)
               ChoiceChip(
@@ -222,7 +222,7 @@ class _ReturnWizardState extends ConsumerState<ReturnWizard> {
               ),
           ],
         ),
-        const SizedBox(height: Gap.xs),
+        const SizedBox(height: DdSpace.s4),
         Text(
           cashBlocked
               ? l.salesNoShiftNoCash
@@ -238,7 +238,7 @@ class _ReturnWizardState extends ConsumerState<ReturnWizard> {
         ),
         if (d.payments.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: Gap.xs),
+            padding: const EdgeInsets.only(top: DdSpace.s4),
             child: Text(
               l.salesPaidList(
                 d.payments.map((p) => '${paymentMethodLabel(p.method, l)} ${Money.format(p.amount)}').join(', '),
@@ -246,7 +246,7 @@ class _ReturnWizardState extends ConsumerState<ReturnWizard> {
               style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
             ),
           ),
-        const Divider(height: Gap.xl),
+        const Divider(height: DdSpace.s24),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           value: _restock,
@@ -258,12 +258,12 @@ class _ReturnWizardState extends ConsumerState<ReturnWizard> {
                 : l.salesRestockOff,
           ),
         ),
-        const SizedBox(height: Gap.s),
+        const SizedBox(height: DdSpace.s8),
         Text(l.commonReason, style: t.textTheme.titleSmall),
-        const SizedBox(height: Gap.s),
+        const SizedBox(height: DdSpace.s8),
         Wrap(
-          spacing: Gap.s,
-          runSpacing: Gap.s,
+          spacing: DdSpace.s8,
+          runSpacing: DdSpace.s8,
           children: [
             for (final (i, r) in quickReturnReasons(l).indexed)
               ActionChip(
@@ -275,7 +275,7 @@ class _ReturnWizardState extends ConsumerState<ReturnWizard> {
               ),
           ],
         ),
-        const SizedBox(height: Gap.s),
+        const SizedBox(height: DdSpace.s8),
         TextField(
           controller: _reason,
           decoration: InputDecoration(
@@ -288,7 +288,7 @@ class _ReturnWizardState extends ConsumerState<ReturnWizard> {
         ),
         if (claw > 0)
           Padding(
-            padding: const EdgeInsets.only(top: Gap.m),
+            padding: const EdgeInsets.only(top: DdSpace.s12),
             child: InfoBanner(
               color: AppColors.info,
               icon: Icons.stars_outlined,
@@ -299,7 +299,7 @@ class _ReturnWizardState extends ConsumerState<ReturnWizard> {
     );
 
     final footer = Container(
-      padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.m, Gap.xl, Gap.l),
+      padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s12, DdSpace.s24, DdSpace.s16),
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: t.dividerColor)),
       ),
@@ -414,7 +414,7 @@ class _ReturnWizardState extends ConsumerState<ReturnWizard> {
     );
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Gap.xs),
+      padding: const EdgeInsets.symmetric(vertical: DdSpace.s4),
       child: LayoutBuilder(
         builder: (context, c) {
           if (c.maxWidth < 520) {
@@ -447,8 +447,8 @@ class InfoBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: Gap.m),
-    padding: const EdgeInsets.all(Gap.m),
+    margin: const EdgeInsets.only(bottom: DdSpace.s12),
+    padding: const EdgeInsets.all(DdSpace.s12),
     decoration: BoxDecoration(
       color: color.withValues(alpha: 0.1),
       borderRadius: BorderRadius.circular(10),
@@ -457,7 +457,7 @@ class InfoBanner extends StatelessWidget {
     child: Row(
       children: [
         Icon(icon, color: color),
-        const SizedBox(width: Gap.m),
+        const SizedBox(width: DdSpace.s12),
         Expanded(child: Text(text)),
       ],
     ),

@@ -35,7 +35,7 @@ class _SuppliersTabState extends ConsumerState<SuppliersTab> {
           builder: (_) => Scaffold(
             appBar: AppBar(title: Text(context.l10n.commonSupplier)),
             body: Padding(
-              padding: const EdgeInsets.all(Gap.m),
+              padding: const EdgeInsets.all(DdSpace.s12),
               child: SupplierDetail(supplierId: id),
             ),
           ),
@@ -77,7 +77,7 @@ class _SuppliersTabState extends ConsumerState<SuppliersTab> {
                     Expanded(
                       child: SearchField(hint: l.commonSearch, onChanged: (v) => setState(() => _q = v)),
                     ),
-                    const SizedBox(width: Gap.s),
+                    const SizedBox(width: DdSpace.s8),
                     FilledButton.icon(
                       onPressed: () => _create(wide),
                       icon: const Icon(Icons.add),
@@ -85,12 +85,12 @@ class _SuppliersTabState extends ConsumerState<SuppliersTab> {
                     ),
                   ],
                 ),
-                const SizedBox(height: Gap.s),
+                const SizedBox(height: DdSpace.s8),
                 Wrap(
                   alignment: WrapAlignment.spaceBetween,
                   crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: Gap.s,
-                  runSpacing: Gap.xs,
+                  spacing: DdSpace.s8,
+                  runSpacing: DdSpace.s4,
                   children: [
                     FilterChip(
                       label: Text(l.purDebtOnly),
@@ -103,7 +103,7 @@ class _SuppliersTabState extends ConsumerState<SuppliersTab> {
                     ),
                   ],
                 ),
-                const SizedBox(height: Gap.s),
+                const SizedBox(height: DdSpace.s8),
                 Expanded(
                   child: all.isEmpty
                       ? EmptyState(
@@ -146,7 +146,7 @@ class _SuppliersTabState extends ConsumerState<SuppliersTab> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SizedBox(width: 400, child: list),
-            const VerticalDivider(width: Gap.xl),
+            const VerticalDivider(width: DdSpace.s24),
             Expanded(
               child: _selected == null
                   ? EmptyState(icon: Icons.storefront_outlined, title: l.purSelectSupplier)
@@ -251,16 +251,16 @@ class SupplierDetail extends ConsumerWidget {
           ),
           for (final (icon, text) in info)
             Padding(
-              padding: const EdgeInsets.only(top: Gap.xs),
+              padding: const EdgeInsets.only(top: DdSpace.s4),
               child: Row(
                 children: [
                   Icon(icon, size: 18, color: t.colorScheme.onSurfaceVariant),
-                  const SizedBox(width: Gap.s),
+                  const SizedBox(width: DdSpace.s8),
                   Expanded(child: Text(text)),
                 ],
               ),
             ),
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           Builder(
             builder: (context) {
               final debt = StatCard(
@@ -289,11 +289,11 @@ class SupplierDetail extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     debt,
-                    const SizedBox(height: Gap.s),
+                    const SizedBox(height: DdSpace.s8),
                     Row(
                       children: [
                         Expanded(child: pay),
-                        const SizedBox(width: Gap.s),
+                        const SizedBox(width: DdSpace.s8),
                         Expanded(child: order),
                       ],
                     ),
@@ -301,8 +301,8 @@ class SupplierDetail extends ConsumerWidget {
                 );
               }
               return Wrap(
-                spacing: Gap.m,
-                runSpacing: Gap.m,
+                spacing: DdSpace.s12,
+                runSpacing: DdSpace.s12,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   SizedBox(width: 260, child: debt),
@@ -312,7 +312,7 @@ class SupplierDetail extends ConsumerWidget {
               );
             },
           ),
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
         ];
         final tabBar = TabBar(
           isScrollable: true,
@@ -343,7 +343,7 @@ class SupplierDetail extends ConsumerWidget {
                 SliverPersistentHeader(pinned: true, delegate: _PinnedTabBar(tabBar, t.scaffoldBackgroundColor)),
               ],
               body: Padding(
-                padding: const EdgeInsets.only(top: Gap.s),
+                padding: const EdgeInsets.only(top: DdSpace.s8),
                 child: views,
               ),
             ),
@@ -356,7 +356,7 @@ class SupplierDetail extends ConsumerWidget {
             children: [
               ...head,
               tabBar,
-              const SizedBox(height: Gap.s),
+              const SizedBox(height: DdSpace.s8),
               Expanded(child: views),
             ],
           ),
@@ -394,7 +394,7 @@ class _Payments extends ConsumerWidget {
                     color: cancelled ? muted : AppColors.success,
                   ),
                   title: Wrap(
-                    spacing: Gap.s,
+                    spacing: DdSpace.s8,
                     runSpacing: 2,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
@@ -458,7 +458,7 @@ class _Orders extends ConsumerWidget {
                         Money.format(o.total),
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                       ),
-                      const SizedBox(width: Gap.m),
+                      const SizedBox(width: DdSpace.s12),
                       poStatusChip(poDisplayStatus(o.status, anyReceived: partly.contains(o.id))),
                     ],
                   ),

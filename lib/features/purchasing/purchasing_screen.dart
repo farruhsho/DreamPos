@@ -41,7 +41,7 @@ class PurchasingScreen extends ConsumerWidget {
       length: tabs.length,
       child: PageScaffold(
         title: l.purTitle,
-        padding: EdgeInsets.all(context.isCompact ? Gap.m : Gap.l),
+        padding: EdgeInsets.all(context.isCompact ? DdSpace.s12 : DdSpace.s16),
         bottom: TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: tabs),
         body: const TabBarView(
           physics: NeverScrollableScrollPhysics(),

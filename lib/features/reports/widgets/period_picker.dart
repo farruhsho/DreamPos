@@ -46,7 +46,7 @@ class PeriodButton extends ConsumerWidget {
               }
             },
             child: Padding(
-              padding: const EdgeInsets.only(right: Gap.l),
+              padding: const EdgeInsets.only(right: DdSpace.s16),
               child: Text(p == PeriodPreset.custom ? l.repPeriodCustomMenu : p.labelIn(l)),
             ),
           ),

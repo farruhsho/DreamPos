@@ -153,7 +153,7 @@ class _UserFormState extends ConsumerState<UserForm> {
           children: [
             Flexible(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.s, Gap.xl, Gap.s),
+                padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -166,7 +166,7 @@ class _UserFormState extends ConsumerState<UserForm> {
                       validator: (v) => (v ?? '').trim().isEmpty ? l.commonEnterName : null,
                       onFieldSubmitted: (_) => _submit(),
                     ),
-                    const SizedBox(height: Gap.m),
+                    const SizedBox(height: DdSpace.s12),
                     TextFormField(
                       controller: _phone,
                       keyboardType: TextInputType.phone,
@@ -178,7 +178,7 @@ class _UserFormState extends ConsumerState<UserForm> {
                       },
                       onFieldSubmitted: (_) => _submit(),
                     ),
-                    const SizedBox(height: Gap.m),
+                    const SizedBox(height: DdSpace.s12),
                     Tooltip(
                       message: roleLocked ? (ownerGuard ?? l.staffOwnerRoleLocked) : '',
                       child: DropdownButtonFormField<Role>(
@@ -194,7 +194,7 @@ class _UserFormState extends ConsumerState<UserForm> {
                         onChanged: roleLocked ? null : (r) => _onRole(r ?? _role),
                       ),
                     ),
-                    const SizedBox(height: Gap.l),
+                    const SizedBox(height: DdSpace.s16),
                     Text(l.staffPinSection, style: t.textTheme.titleSmall?.copyWith(color: t.colorScheme.primary)),
                     if (!_creating)
                       SwitchListTile(
@@ -205,11 +205,11 @@ class _UserFormState extends ConsumerState<UserForm> {
                         onChanged: (v) => setState(() => _changePin = v),
                       ),
                     if (_changePin) ...[
-                      const SizedBox(height: Gap.s),
+                      const SizedBox(height: DdSpace.s8),
                       Row(
                         children: [
                           Expanded(child: _pinField(_pin, l.staffPinLabel, key: const ValueKey('user_pin'))),
-                          const SizedBox(width: Gap.m),
+                          const SizedBox(width: DdSpace.s12),
                           Expanded(
                             child: _pinField(
                               _pin2,
@@ -221,16 +221,16 @@ class _UserFormState extends ConsumerState<UserForm> {
                         ],
                       ),
                       Padding(
-                        padding: const EdgeInsets.only(top: Gap.xs),
+                        padding: const EdgeInsets.only(top: DdSpace.s4),
                         child: Text(l.staffPinHint, style: t.textTheme.bodySmall),
                       ),
                     ],
-                    const SizedBox(height: Gap.l),
+                    const SizedBox(height: DdSpace.s16),
                     Text(
                       l.staffLimitsSection,
                       style: t.textTheme.titleSmall?.copyWith(color: t.colorScheme.primary),
                     ),
-                    const SizedBox(height: Gap.s),
+                    const SizedBox(height: DdSpace.s8),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -248,7 +248,7 @@ class _UserFormState extends ConsumerState<UserForm> {
                             onFieldSubmitted: (_) => _submit(),
                           ),
                         ),
-                        const SizedBox(width: Gap.m),
+                        const SizedBox(width: DdSpace.s12),
                         Expanded(
                           child: TextFormField(
                             controller: _commission,
@@ -265,7 +265,7 @@ class _UserFormState extends ConsumerState<UserForm> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: Gap.m),
+                    const SizedBox(height: DdSpace.s12),
                     MoneyField(
                       label: l.staffSalesPlan,
                       initial: _plan == 0 ? null : _plan,
@@ -278,11 +278,11 @@ class _UserFormState extends ConsumerState<UserForm> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.m, Gap.xl, Gap.l),
+              padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s12, DdSpace.s24, DdSpace.s16),
               child: OverflowBar(
                 alignment: MainAxisAlignment.end,
                 overflowAlignment: OverflowBarAlignment.end,
-                spacing: Gap.s,
+                spacing: DdSpace.s8,
                 children: [
                   TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: Text(l.commonCancel)),
                   FilledButton(
@@ -348,12 +348,12 @@ class _PinFormState extends State<_PinForm> {
     return Form(
       key: _form,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.s, Gap.xl, Gap.l),
+        padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (widget.message != null) ...[Text(widget.message!), const SizedBox(height: Gap.m)],
+            if (widget.message != null) ...[Text(widget.message!), const SizedBox(height: DdSpace.s12)],
             TextFormField(
               controller: _a,
               autofocus: true,
@@ -363,7 +363,7 @@ class _PinFormState extends State<_PinForm> {
               decoration: dec(l.staffNewPin),
               validator: (v) => (v ?? '').length < 4 ? l.staffPin4to8 : null,
             ),
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             TextFormField(
               controller: _b,
               obscureText: true,
@@ -373,11 +373,11 @@ class _PinFormState extends State<_PinForm> {
               validator: (v) => v != _a.text ? l.staffPinMismatch : null,
               onFieldSubmitted: (_) => _ok(),
             ),
-            const SizedBox(height: Gap.l),
+            const SizedBox(height: DdSpace.s16),
             OverflowBar(
               alignment: MainAxisAlignment.end,
               overflowAlignment: OverflowBarAlignment.end,
-              spacing: Gap.s,
+              spacing: DdSpace.s8,
               children: [
                 TextButton(onPressed: () => Navigator.pop(context), child: Text(l.commonCancel)),
                 FilledButton(onPressed: _ok, child: Text(l.commonOk)),

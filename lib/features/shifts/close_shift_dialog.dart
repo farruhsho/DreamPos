@@ -140,7 +140,7 @@ class _CloseShiftFormState extends ConsumerState<_CloseShiftForm> {
         children: [
           Flexible(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.s, Gap.xl, Gap.s),
+              padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -148,7 +148,7 @@ class _CloseShiftFormState extends ConsumerState<_CloseShiftForm> {
                     l.shiftCountCashHint,
                     style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
                   ),
-                  const SizedBox(height: Gap.m),
+                  const SizedBox(height: DdSpace.s12),
                   SegmentedButton<bool>(
                     segments: [
                       ButtonSegment(
@@ -165,15 +165,15 @@ class _CloseShiftFormState extends ConsumerState<_CloseShiftForm> {
                       }
                     }),
                   ),
-                  const SizedBox(height: Gap.m),
+                  const SizedBox(height: DdSpace.s12),
                   if (_byDenomination)
                     LayoutBuilder(
                       builder: (context, c) {
                         final cols = c.maxWidth >= 480 ? 2 : 1;
-                        final w = (c.maxWidth - Gap.m * (cols - 1)) / cols;
+                        final w = (c.maxWidth - DdSpace.s12 * (cols - 1)) / cols;
                         return Wrap(
-                          spacing: Gap.m,
-                          runSpacing: Gap.s,
+                          spacing: DdSpace.s12,
+                          runSpacing: DdSpace.s8,
                           children: [
                             for (final (i, d) in dens.indexed)
                               SizedBox(
@@ -199,11 +199,11 @@ class _CloseShiftFormState extends ConsumerState<_CloseShiftForm> {
                       onChanged: (v) => setState(() => _total = v),
                       onSubmitted: (_) => _submit(expected),
                     ),
-                  const SizedBox(height: Gap.l),
+                  const SizedBox(height: DdSpace.s16),
                   Card(
                     color: diffColor.withValues(alpha: 0.06),
                     child: Padding(
-                      padding: const EdgeInsets.all(Gap.l),
+                      padding: const EdgeInsets.all(DdSpace.s16),
                       child: Column(
                         children: [
                           _kv(context, l.shiftExpectedInDrawer, Money.format(expected)),
@@ -214,7 +214,7 @@ class _CloseShiftFormState extends ConsumerState<_CloseShiftForm> {
                               '${giftCashNet < 0 ? '−' : '+'}${Money.format(giftCashNet.abs())}',
                             ),
                           _kv(context, l.shiftCounted, counted == null ? '—' : Money.format(counted), bold: true),
-                          const Divider(height: Gap.l),
+                          const Divider(height: DdSpace.s16),
                           _kv(
                             context,
                             switch (kind) {
@@ -230,7 +230,7 @@ class _CloseShiftFormState extends ConsumerState<_CloseShiftForm> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: Gap.l),
+                  const SizedBox(height: DdSpace.s16),
                   TextField(
                     controller: _note,
                     minLines: 1,
@@ -242,7 +242,7 @@ class _CloseShiftFormState extends ConsumerState<_CloseShiftForm> {
                       if (_error != null) setState(() => _error = null);
                     },
                   ),
-                  const SizedBox(height: Gap.m),
+                  const SizedBox(height: DdSpace.s12),
                   ExpansionTile(
                     tilePadding: EdgeInsets.zero,
                     title: Text(l.shiftCollectionAtClose),
@@ -260,7 +260,7 @@ class _CloseShiftFormState extends ConsumerState<_CloseShiftForm> {
                         controller: _collectionCtl,
                         onChanged: (v) => setState(() => _collection = v ?? 0),
                       ),
-                      const SizedBox(height: Gap.s),
+                      const SizedBox(height: DdSpace.s8),
                       Align(
                         alignment: Alignment.centerLeft,
                         child: TextButton(
@@ -277,7 +277,7 @@ class _CloseShiftFormState extends ConsumerState<_CloseShiftForm> {
                   ),
                   if (_error != null)
                     Padding(
-                      padding: const EdgeInsets.only(top: Gap.s),
+                      padding: const EdgeInsets.only(top: DdSpace.s8),
                       child: Text(_error!, style: const TextStyle(color: AppColors.danger)),
                     ),
                 ],
@@ -289,14 +289,14 @@ class _CloseShiftFormState extends ConsumerState<_CloseShiftForm> {
           if (MediaQuery.sizeOf(context).height < 900 || MediaQuery.sizeOf(context).width < 600)
             Container(
               key: const ValueKey('close_sticky_total'),
-              padding: const EdgeInsets.symmetric(horizontal: Gap.xl, vertical: Gap.s),
+              padding: const EdgeInsets.symmetric(horizontal: DdSpace.s24, vertical: DdSpace.s8),
               decoration: BoxDecoration(
                 border: Border(top: BorderSide(color: t.colorScheme.outlineVariant)),
               ),
               child: Wrap(
                 alignment: WrapAlignment.spaceBetween,
                 crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: Gap.m,
+                spacing: DdSpace.s12,
                 runSpacing: 2,
                 children: [
                   Text(l.shiftCountedValue(counted == null ? '—' : Money.format(counted)),
@@ -312,11 +312,11 @@ class _CloseShiftFormState extends ConsumerState<_CloseShiftForm> {
               ),
             ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.s, Gap.xl, Gap.l),
+            padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s16),
             child: OverflowBar(
               alignment: MainAxisAlignment.end,
               overflowAlignment: OverflowBarAlignment.end,
-              spacing: Gap.s,
+              spacing: DdSpace.s8,
               children: [
                 TextButton(onPressed: _busy ? null : () => Navigator.pop(context, false), child: Text(l.commonCancel)),
                 FilledButton.icon(
@@ -382,7 +382,7 @@ class _DenominationRow extends StatelessWidget {
           child: Text(Money.format(denomination, withSymbol: false), textAlign: TextAlign.right, style: t.titleSmall),
         ),
         const Padding(
-          padding: EdgeInsets.symmetric(horizontal: Gap.s),
+          padding: EdgeInsets.symmetric(horizontal: DdSpace.s8),
           child: Text('×'),
         ),
         SizedBox(
@@ -401,7 +401,7 @@ class _DenominationRow extends StatelessWidget {
             onChanged: (v) => onChanged(int.tryParse(v) ?? 0),
           ),
         ),
-        const SizedBox(width: Gap.s),
+        const SizedBox(width: DdSpace.s8),
         Expanded(
           child: Text(
             n == 0 ? '' : '= ${Money.format(denomination * n, withSymbol: false)}',

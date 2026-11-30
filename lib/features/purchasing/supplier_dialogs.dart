@@ -75,7 +75,7 @@ class _SupplierFormState extends ConsumerState<_SupplierForm> {
       String? Function(String?)? v,
       int lines = 1,
     }) => Padding(
-      padding: const EdgeInsets.only(bottom: Gap.m),
+      padding: const EdgeInsets.only(bottom: DdSpace.s12),
       child: TextFormField(
         controller: c,
         autofocus: autofocus,
@@ -90,7 +90,7 @@ class _SupplierFormState extends ConsumerState<_SupplierForm> {
     return Form(
       key: _key,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(Gap.xl),
+        padding: const EdgeInsets.all(DdSpace.s24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -220,7 +220,7 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
     return Form(
       key: _key,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(Gap.xl),
+        padding: const EdgeInsets.all(DdSpace.s24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -235,7 +235,7 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
                 fontWeight: FontWeight.w600,
               ),
             ),
-            const SizedBox(height: Gap.l),
+            const SizedBox(height: DdSpace.s16),
             MoneyField(
               label: l.purAmountRequired,
               initial: _amount,
@@ -245,12 +245,12 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
               onChanged: (v) => _amount = v,
               onSubmitted: (_) => _submit(),
             ),
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             Text(l.commonPaymentMethod, style: t.textTheme.labelLarge),
-            const SizedBox(height: Gap.s),
+            const SizedBox(height: DdSpace.s8),
             Wrap(
-              spacing: Gap.s,
-              runSpacing: Gap.xs,
+              spacing: DdSpace.s8,
+              runSpacing: DdSpace.s4,
               children: [
                 for (final e in paymentMethodLabelsOf(l).entries)
                   Tooltip(
@@ -265,7 +265,7 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
             ),
             if (_method == 'cash')
               Padding(
-                padding: const EdgeInsets.only(top: Gap.s),
+                padding: const EdgeInsets.only(top: DdSpace.s8),
                 child: Text(
                   shift == null
                       ? l.purShiftClosedNoCash
@@ -273,13 +273,13 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
                   style: t.textTheme.bodySmall?.copyWith(color: shift == null ? AppColors.danger : null),
                 ),
               ),
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             TextField(
               controller: _note,
               decoration: InputDecoration(labelText: l.purPaymentCommentLabel),
               onSubmitted: (_) => _submit(),
             ),
-            const SizedBox(height: Gap.l),
+            const SizedBox(height: DdSpace.s16),
             FilledButton.icon(
               onPressed: _busy ? null : _submit,
               icon: const Icon(Icons.payments_outlined),

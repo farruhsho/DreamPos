@@ -57,7 +57,7 @@ class _LoyaltySectionState extends ConsumerState<LoyaltySection> with SettingsFo
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (!enabled) ...[InfoBanner(text: l.settingsLoyaltyOff), const SizedBox(height: Gap.m)],
+              if (!enabled) ...[InfoBanner(text: l.settingsLoyaltyOff), const SizedBox(height: DdSpace.s12)],
               LayoutBuilder(
                 builder: (context, c) {
                   final earnField = TextFormField(
@@ -88,7 +88,7 @@ class _LoyaltySectionState extends ConsumerState<LoyaltySection> with SettingsFo
                     return Column(
                       children: [
                         earnField,
-                        const SizedBox(height: Gap.m),
+                        const SizedBox(height: DdSpace.s12),
                         redeemField,
                       ],
                     );
@@ -97,19 +97,19 @@ class _LoyaltySectionState extends ConsumerState<LoyaltySection> with SettingsFo
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(child: earnField),
-                      const SizedBox(width: Gap.m),
+                      const SizedBox(width: DdSpace.s12),
                       Expanded(child: redeemField),
                     ],
                   );
                 },
               ),
-              const SizedBox(height: Gap.m),
+              const SizedBox(height: DdSpace.s12),
               InfoBanner(
                 icon: Icons.calculate_outlined,
                 color: valid ? AppColors.success : AppColors.warning,
                 text: valid ? loyaltyExample(earn, redeem, Money.currency, l) : l.settingsLoyaltyEnterPercents,
               ),
-              const SizedBox(height: Gap.s),
+              const SizedBox(height: DdSpace.s8),
               Text(l.settingsLoyaltyReturnInfo, style: Theme.of(context).textTheme.bodySmall),
             ],
           ),

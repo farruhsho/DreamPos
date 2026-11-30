@@ -32,8 +32,8 @@ class MarketingScreen extends StatelessWidget {
         bottom: TabBar(
           isScrollable: true,
           tabAlignment: TabAlignment.start,
-          padding: const EdgeInsets.symmetric(horizontal: Gap.s),
-          labelPadding: const EdgeInsets.symmetric(horizontal: Gap.l),
+          padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8),
+          labelPadding: const EdgeInsets.symmetric(horizontal: DdSpace.s16),
           tabs: tabs,
         ),
         body: const TabBarView(children: [

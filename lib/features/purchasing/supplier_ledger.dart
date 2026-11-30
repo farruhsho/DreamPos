@@ -129,7 +129,7 @@ class _ReasonActionDialogState extends State<ReasonActionDialog> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(widget.message),
-                const SizedBox(height: Gap.m),
+                const SizedBox(height: DdSpace.s12),
                 TextFormField(
                   controller: _reason,
                   autofocus: true,
@@ -140,7 +140,7 @@ class _ReasonActionDialogState extends State<ReasonActionDialog> {
                 ),
                 if (_error != null)
                   Padding(
-                    padding: const EdgeInsets.only(top: Gap.s),
+                    padding: const EdgeInsets.only(top: DdSpace.s8),
                     child: Text(
                       _error!,
                       style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600),
@@ -231,13 +231,13 @@ class _AdjustFormState extends ConsumerState<_AdjustForm> {
     return Form(
       key: _key,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(Gap.xl),
+        padding: const EdgeInsets.all(DdSpace.s24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(live.name, style: t.textTheme.titleMedium),
             Text(l.purNowValue(bal(live.balance)), style: t.textTheme.bodyMedium),
-            const SizedBox(height: Gap.l),
+            const SizedBox(height: DdSpace.s16),
             SegmentedButton<int>(
               showSelectedIcon: false,
               segments: [
@@ -247,7 +247,7 @@ class _AdjustFormState extends ConsumerState<_AdjustForm> {
               selected: {_sign},
               onSelectionChanged: (v) => setState(() => _sign = v.first),
             ),
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             MoneyField(
               label: l.purAmountRequired,
               required: true,
@@ -255,7 +255,7 @@ class _AdjustFormState extends ConsumerState<_AdjustForm> {
               autofocus: true,
               onChanged: (v) => setState(() => _amount = v),
             ),
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             TextFormField(
               controller: _reason,
               maxLength: 200,
@@ -263,12 +263,12 @@ class _AdjustFormState extends ConsumerState<_AdjustForm> {
               validator: (v) => (v ?? '').trim().isEmpty ? l.purEnterAdjustReason : null,
               onFieldSubmitted: (_) => _submit(),
             ),
-            const SizedBox(height: Gap.s),
+            const SizedBox(height: DdSpace.s8),
             Text(
               l.purAfterAdjust(bal(after)),
               style: TextStyle(fontWeight: FontWeight.w600, color: after > 0 ? AppColors.danger : AppColors.success),
             ),
-            const SizedBox(height: Gap.l),
+            const SizedBox(height: DdSpace.s16),
             FilledButton.icon(
               onPressed: _busy ? null : _submit,
               icon: const Icon(Icons.tune),
@@ -372,10 +372,10 @@ class _SupplierLedgerViewState extends ConsumerState<SupplierLedgerView> {
             range: _range,
             onSelect: (p) => p == LedgerPeriod.custom ? _pickRange() : setState(() => _period = p),
           ),
-          const SizedBox(height: Gap.s),
+          const SizedBox(height: DdSpace.s8),
           Wrap(
-            spacing: Gap.s,
-            runSpacing: Gap.s,
+            spacing: DdSpace.s8,
+            runSpacing: DdSpace.s8,
             children: [
               if (canAdjust && supplier != null)
                 OutlinedButton.icon(
@@ -407,9 +407,9 @@ class _SupplierLedgerViewState extends ConsumerState<SupplierLedgerView> {
               ),
             ],
           ),
-          const SizedBox(height: Gap.s),
+          const SizedBox(height: DdSpace.s8),
           _Totals(st: st),
-          const SizedBox(height: Gap.s),
+          const SizedBox(height: DdSpace.s8),
         ];
         if (entries.isEmpty || (st.rows.isEmpty && st.opening == 0)) {
           return ListView(
@@ -485,7 +485,7 @@ class _PeriodBar extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          for (var i = 0; i < chips.length; i++) ...[if (i > 0) const SizedBox(width: Gap.s), chips[i]],
+          for (var i = 0; i < chips.length; i++) ...[if (i > 0) const SizedBox(width: DdSpace.s8), chips[i]],
         ],
       ),
     );
@@ -503,7 +503,7 @@ class _Totals extends StatelessWidget {
     Widget cell(String label, String value, {Color? color}) => Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Gap.m, vertical: Gap.s),
+        padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: DdSpace.s8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -534,10 +534,10 @@ class _Totals extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, c) {
         final perRow = c.maxWidth >= 640 ? 4 : 2;
-        final w = (c.maxWidth - Gap.s * (perRow - 1)) / perRow;
+        final w = (c.maxWidth - DdSpace.s8 * (perRow - 1)) / perRow;
         return Wrap(
-          spacing: Gap.s,
-          runSpacing: Gap.s,
+          spacing: DdSpace.s8,
+          runSpacing: DdSpace.s8,
           children: [for (final x in cells) SizedBox(width: w, child: x)],
         );
       },
@@ -565,7 +565,7 @@ class _ColumnTitles extends StatelessWidget {
       child: Text(x, style: s, textAlign: TextAlign.right),
     );
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Gap.s, vertical: Gap.xs),
+      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8, vertical: DdSpace.s4),
       child: Row(
         children: [
           SizedBox(
@@ -595,7 +595,7 @@ class _BalanceRow extends StatelessWidget {
     final style = t.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700);
     return Container(
       color: t.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-      padding: const EdgeInsets.symmetric(horizontal: Gap.s, vertical: Gap.s),
+      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8, vertical: DdSpace.s8),
       child: Row(
         children: [
           if (wide) const SizedBox(width: _wDate),
@@ -634,7 +634,7 @@ class _LedgerRow extends StatelessWidget {
     final upColor = cancelled ? t.colorScheme.onSurfaceVariant : AppColors.danger;
     final downColor = cancelled ? t.colorScheme.onSurfaceVariant : AppColors.success;
     final title = Wrap(
-      spacing: Gap.s,
+      spacing: DdSpace.s8,
       runSpacing: 2,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
@@ -703,7 +703,7 @@ class _LedgerRow extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: Gap.s),
+          const SizedBox(width: DdSpace.s8),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -726,7 +726,7 @@ class _LedgerRow extends StatelessWidget {
         border: Border(bottom: BorderSide(color: t.dividerColor.withValues(alpha: 0.4))),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Gap.s, vertical: Gap.s),
+        padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8, vertical: DdSpace.s8),
         child: body,
       ),
     );

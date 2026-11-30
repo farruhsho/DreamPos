@@ -183,15 +183,15 @@ class _TimeTabState extends ConsumerState<TimeTab> {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    for (final (i, chip) in chips.indexed) ...[if (i > 0) const SizedBox(width: Gap.s), chip],
+                    for (final (i, chip) in chips.indexed) ...[if (i > 0) const SizedBox(width: DdSpace.s8), chip],
                   ],
                 ),
               ),
-              const SizedBox(height: Gap.s),
+              const SizedBox(height: DdSpace.s8),
               Row(
                 children: [
                   Expanded(child: userPicker),
-                  if (canManage) ...[const SizedBox(width: Gap.s), addButton(true)],
+                  if (canManage) ...[const SizedBox(width: DdSpace.s8), addButton(true)],
                 ],
               ),
             ],
@@ -202,8 +202,8 @@ class _TimeTabState extends ConsumerState<TimeTab> {
           children: [
             Expanded(
               child: Wrap(
-                spacing: Gap.s,
-                runSpacing: Gap.s,
+                spacing: DdSpace.s8,
+                runSpacing: DdSpace.s8,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   ...chips,
@@ -211,7 +211,7 @@ class _TimeTabState extends ConsumerState<TimeTab> {
                 ],
               ),
             ),
-            if (canManage) ...[const SizedBox(width: Gap.m), addButton(false)],
+            if (canManage) ...[const SizedBox(width: DdSpace.s12), addButton(false)],
           ],
         );
       },
@@ -241,16 +241,16 @@ class _TimeTabState extends ConsumerState<TimeTab> {
             // Phone: a compact totals table instead of a column of tall cards.
             return Card(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Gap.l, vertical: Gap.s),
+                padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s8),
                 child: Column(
                   children: [
                     for (final e in sorted)
                       Padding(
-                        padding: const EdgeInsets.symmetric(vertical: Gap.xs),
+                        padding: const EdgeInsets.symmetric(vertical: DdSpace.s4),
                         child: Row(
                           children: [
                             Icon(Icons.timer_outlined, size: 18, color: t.colorScheme.onSurfaceVariant),
-                            const SizedBox(width: Gap.s),
+                            const SizedBox(width: DdSpace.s8),
                             Expanded(
                               child: Text(
                                 byId[e.key]?.name ?? '—',
@@ -262,7 +262,7 @@ class _TimeTabState extends ConsumerState<TimeTab> {
                               count(e.value.$2),
                               style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
                             ),
-                            const SizedBox(width: Gap.m),
+                            const SizedBox(width: DdSpace.s12),
                             SizedBox(
                               width: 92,
                               // Longer unit names (uz/ky) scale down instead of wrapping.
@@ -287,8 +287,8 @@ class _TimeTabState extends ConsumerState<TimeTab> {
             );
           }
           return Wrap(
-            spacing: Gap.m,
-            runSpacing: Gap.m,
+            spacing: DdSpace.s12,
+            runSpacing: DdSpace.s12,
             children: [
               for (final e in sorted)
                 SizedBox(
@@ -306,7 +306,7 @@ class _TimeTabState extends ConsumerState<TimeTab> {
       );
       return [
         summary,
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         Card(
           clipBehavior: Clip.antiAlias,
           child: Column(
@@ -342,13 +342,13 @@ class _TimeTabState extends ConsumerState<TimeTab> {
     return ListView(
       children: [
         filters,
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         ...switch (sessions) {
           AsyncData(:final value) => content(value),
           AsyncError(:final error) => [
             ErrorView(error: error, onRetry: () => ref.invalidate(workSessionsProvider(_period))),
           ],
-          _ => const [Padding(padding: EdgeInsets.all(Gap.xl), child: LoadingView())],
+          _ => const [Padding(padding: EdgeInsets.all(DdSpace.s24), child: LoadingView())],
         },
       ],
     );
@@ -463,7 +463,7 @@ class _SessionFormState extends ConsumerState<_SessionForm> {
     final l = context.l10n;
     final dur = _end?.difference(_start);
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.s, Gap.xl, Gap.l),
+      padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -481,7 +481,7 @@ class _SessionFormState extends ConsumerState<_SessionForm> {
             ],
             onChanged: widget.session == null ? (v) => setState(() => _userId = v) : null,
           ),
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.login),
@@ -520,18 +520,18 @@ class _SessionFormState extends ConsumerState<_SessionForm> {
               dur.isNegative ? l.staffEndBeforeStartShort : l.staffDurationLabel(formatDuration(dur, l)),
               style: TextStyle(color: dur.isNegative ? AppColors.danger : null),
             ),
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           TextField(
             controller: _note,
             decoration: InputDecoration(labelText: l.staffEntryNote),
             onSubmitted: (_) => _save(),
           ),
-          const SizedBox(height: Gap.xl),
+          const SizedBox(height: DdSpace.s24),
           OverflowBar(
             alignment: MainAxisAlignment.end,
             overflowAlignment: OverflowBarAlignment.end,
-            spacing: Gap.s,
-            overflowSpacing: Gap.xs,
+            spacing: DdSpace.s8,
+            overflowSpacing: DdSpace.s4,
             children: [
               if (widget.session != null)
                 TextButton.icon(

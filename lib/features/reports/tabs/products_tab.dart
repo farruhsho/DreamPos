@@ -87,9 +87,9 @@ class _ProductsTabState extends ConsumerState<ProductsTab> {
                 ],
             ],
           );
-          return ListView(padding: const EdgeInsets.all(Gap.l), children: [
+          return ListView(padding: const EdgeInsets.all(DdSpace.s16), children: [
             switcher,
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             if (list.isNotEmpty)
               SectionCard(
                 title: withCost ? l.repProfitByCategory : l.repRevenueByCategory,
@@ -99,7 +99,7 @@ class _ProductsTabState extends ConsumerState<ProductsTab> {
                         trailing: Money.format(withCost ? c.profit : c.revenue)),
                 ]),
               ),
-            if (list.isNotEmpty) const SizedBox(height: Gap.m),
+            if (list.isNotEmpty) const SizedBox(height: DdSpace.s12),
             ReportTableCard(key: const ValueKey('categories-table'), table: table, initialSort: 3),
           ]);
         },
@@ -163,9 +163,9 @@ class _ProductsTabState extends ConsumerState<ProductsTab> {
               ],
           ],
         );
-        return ListView(padding: const EdgeInsets.all(Gap.l), children: [
+        return ListView(padding: const EdgeInsets.all(DdSpace.s16), children: [
           switcher,
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           ResponsiveGrid(minTile: 220, maxColumns: 3, children: [
             for (final c in AbcClass.values)
               KpiTile(
@@ -178,15 +178,15 @@ class _ProductsTabState extends ConsumerState<ProductsTab> {
                 onTap: () => setState(() => _abc = _abc == c ? null : c),
               ),
           ]),
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           ReportTableCard(
             key: const ValueKey('products-table'),
             table: table,
             initialSort: 3,
             emptyText: list.isEmpty ? l.repNoSales : l.commonNothingFound,
             header: Padding(
-              padding: const EdgeInsets.only(bottom: Gap.m),
-              child: Wrap(spacing: Gap.s, runSpacing: Gap.s, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              padding: const EdgeInsets.only(bottom: DdSpace.s12),
+              child: Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 SizedBox(
                   // full width on phones, a compact field next to the chips otherwise
                   width: context.isCompact ? double.infinity : 260,

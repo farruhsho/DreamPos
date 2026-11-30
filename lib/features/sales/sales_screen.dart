@@ -189,10 +189,10 @@ class _SalesTabState extends ConsumerState<_SalesTab> with AutomaticKeepAliveCli
     final list = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(padding: const EdgeInsets.fromLTRB(Gap.l, Gap.l, Gap.l, Gap.s), child: _filters(session, restricted)),
+        Padding(padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s16, DdSpace.s16, DdSpace.s8), child: _filters(session, restricted)),
         if (restricted)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Gap.l),
+            padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16),
             child: Text(
               shift.value == null
                   ? l.salesNoShiftReceipts
@@ -268,13 +268,13 @@ class _SalesTabState extends ConsumerState<_SalesTab> with AutomaticKeepAliveCli
     }
     final more = rows.length >= f.limit;
     return ListView.separated(
-      padding: const EdgeInsets.only(bottom: Gap.xl),
+      padding: const EdgeInsets.only(bottom: DdSpace.s24),
       itemCount: rows.length + (more ? 1 : 0),
       separatorBuilder: (_, _) => const Divider(height: 1),
       itemBuilder: (_, i) {
         if (i == rows.length) {
           return Padding(
-            padding: const EdgeInsets.all(Gap.l),
+            padding: const EdgeInsets.all(DdSpace.s16),
             child: Center(
               child: OutlinedButton.icon(
                 onPressed: () =>
@@ -301,8 +301,8 @@ class _SalesTabState extends ConsumerState<_SalesTab> with AutomaticKeepAliveCli
       onChanged: (v) => setState(() => _filter = _filter.copyWith(query: v)),
     );
     final chips = Wrap(
-      spacing: Gap.s,
-      runSpacing: Gap.s,
+      spacing: DdSpace.s8,
+      runSpacing: DdSpace.s8,
       children: [
         if (!restricted)
           PeriodMenu(
@@ -335,7 +335,7 @@ class _SalesTabState extends ConsumerState<_SalesTab> with AutomaticKeepAliveCli
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         search,
-        const SizedBox(height: Gap.s),
+        const SizedBox(height: DdSpace.s8),
         chips,
       ],
     );
@@ -381,13 +381,13 @@ class _TotalsStrip extends StatelessWidget {
       ],
     );
     return Container(
-      margin: const EdgeInsets.fromLTRB(Gap.l, Gap.s, Gap.l, Gap.s),
-      padding: const EdgeInsets.symmetric(horizontal: Gap.m, vertical: Gap.s),
+      margin: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s8, DdSpace.s16, DdSpace.s8),
+      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: DdSpace.s8),
       decoration: BoxDecoration(
         color: t.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Wrap(spacing: Gap.xl, runSpacing: Gap.s, children: [for (final (k, v, c) in items) item(k, v, c)]),
+      child: Wrap(spacing: DdSpace.s24, runSpacing: DdSpace.s8, children: [for (final (k, v, c) in items) item(k, v, c)]),
     );
   }
 }
@@ -418,7 +418,7 @@ class _SaleTile extends StatelessWidget {
       title: Row(
         children: [
           Text('№${docNo(s.number, s.deviceCode)}', style: const TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(width: Gap.s),
+          const SizedBox(width: DdSpace.s8),
           Flexible(
             child: Text(
               sameDay ? formatTime(s.createdAt) : formatDateTime(s.createdAt),
@@ -510,13 +510,13 @@ class _ReturnsTabState extends ConsumerState<_ReturnsTab> with AutomaticKeepAliv
     } else {
       final more = rows.length >= f.limit;
       body = ListView.separated(
-        padding: const EdgeInsets.only(bottom: Gap.xl),
+        padding: const EdgeInsets.only(bottom: DdSpace.s24),
         itemCount: rows.length + (more ? 1 : 0),
         separatorBuilder: (_, _) => const Divider(height: 1),
         itemBuilder: (_, i) {
           if (i == rows.length) {
             return Padding(
-              padding: const EdgeInsets.all(Gap.l),
+              padding: const EdgeInsets.all(DdSpace.s16),
               child: Center(
                 child: OutlinedButton.icon(
                   onPressed: () =>
@@ -577,7 +577,7 @@ class _ReturnsTabState extends ConsumerState<_ReturnsTab> with AutomaticKeepAliv
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(Gap.l, Gap.l, Gap.l, Gap.s),
+          padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s16, DdSpace.s16, DdSpace.s8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -585,10 +585,10 @@ class _ReturnsTabState extends ConsumerState<_ReturnsTab> with AutomaticKeepAliv
                 hint: l.salesReturnsSearchHint,
                 onChanged: (v) => setState(() => _filter = _filter.copyWith(query: v)),
               ),
-              const SizedBox(height: Gap.s),
+              const SizedBox(height: DdSpace.s8),
               Wrap(
-                spacing: Gap.s,
-                runSpacing: Gap.s,
+                spacing: DdSpace.s8,
+                runSpacing: DdSpace.s8,
                 children: [
                   if (!restricted)
                     PeriodMenu(
@@ -612,7 +612,7 @@ class _ReturnsTabState extends ConsumerState<_ReturnsTab> with AutomaticKeepAliv
         ),
         if (restricted)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Gap.l),
+            padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16),
             child: Text(
               shift.value == null
                   ? l.salesNoShiftReturns

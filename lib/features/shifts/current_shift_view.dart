@@ -96,22 +96,22 @@ class _OpenShiftPanelState extends ConsumerState<OpenShiftPanel> {
           constraints: const BoxConstraints(maxWidth: 460),
           child: Card(
             child: Padding(
-              padding: const EdgeInsets.all(Gap.xl),
+              padding: const EdgeInsets.all(DdSpace.s24),
               child: Form(
                 key: _form,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Icon(Icons.lock_open_rounded, size: 48, color: t.colorScheme.primary),
-                    const SizedBox(height: Gap.m),
+                    const SizedBox(height: DdSpace.s12),
                     Text(l.shiftClosed, textAlign: TextAlign.center, style: t.textTheme.headlineSmall),
-                    const SizedBox(height: Gap.s),
+                    const SizedBox(height: DdSpace.s8),
                     Text(
                       l.shiftOpenHint,
                       textAlign: TextAlign.center,
                       style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
                     ),
-                    const SizedBox(height: Gap.xl),
+                    const SizedBox(height: DdSpace.s24),
                     MoneyField(
                       key: const ValueKey('opening_cash'),
                       label: l.shiftOpeningCash,
@@ -123,7 +123,7 @@ class _OpenShiftPanelState extends ConsumerState<OpenShiftPanel> {
                       onChanged: (v) => _value = v,
                       onSubmitted: (_) => _open(),
                     ),
-                    const SizedBox(height: Gap.xl),
+                    const SizedBox(height: DdSpace.s24),
                     Tooltip(
                       message: can ? '' : l.shiftNoRightOpen,
                       child: FilledButton.icon(
@@ -180,7 +180,7 @@ class OpenShiftDashboard extends ConsumerWidget {
                 : c.maxWidth >= 520
                 ? 2
                 : 1;
-            final w = (c.maxWidth - Gap.m * (cols - 1)) / cols;
+            final w = (c.maxWidth - DdSpace.s12 * (cols - 1)) / cols;
             final cards = [
               StatCard(
                 label: l.shiftSales,
@@ -211,8 +211,8 @@ class OpenShiftDashboard extends ConsumerWidget {
               ),
             ];
             return Wrap(
-              spacing: Gap.m,
-              runSpacing: Gap.m,
+              spacing: DdSpace.s12,
+              runSpacing: DdSpace.s12,
               children: [for (final card in cards) SizedBox(width: w, child: card)],
             );
           },
@@ -237,7 +237,7 @@ class OpenShiftDashboard extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   header,
-                  const SizedBox(height: Gap.m),
+                  const SizedBox(height: DdSpace.s12),
                   Expanded(
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -249,13 +249,13 @@ class OpenShiftDashboard extends ConsumerWidget {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 stats,
-                                const SizedBox(height: Gap.m),
+                                const SizedBox(height: DdSpace.s12),
                                 report,
                               ],
                             ),
                           ),
                         ),
-                        const SizedBox(width: Gap.m),
+                        const SizedBox(width: DdSpace.s12),
                         Expanded(flex: 2, child: SingleChildScrollView(child: cash)),
                       ],
                     ),
@@ -266,11 +266,11 @@ class OpenShiftDashboard extends ConsumerWidget {
             return ListView(
               children: [
                 header,
-                const SizedBox(height: Gap.m),
+                const SizedBox(height: DdSpace.s12),
                 stats,
-                const SizedBox(height: Gap.m),
+                const SizedBox(height: DdSpace.s12),
                 cash,
-                const SizedBox(height: Gap.m),
+                const SizedBox(height: DdSpace.s12),
                 report,
               ],
             );
@@ -324,8 +324,8 @@ class _ShiftHeaderState extends State<_ShiftHeader> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Wrap(
-          spacing: Gap.s,
-          runSpacing: Gap.xs,
+          spacing: DdSpace.s8,
+          runSpacing: DdSpace.s4,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(l.shiftNumber(docNo(shift.number, shift.deviceCode)), style: t.textTheme.titleLarge),
@@ -352,14 +352,14 @@ class _ShiftHeaderState extends State<_ShiftHeader> {
     );
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(Gap.l),
+        padding: const EdgeInsets.all(DdSpace.s16),
         child: LayoutBuilder(
           builder: (context, c) => c.maxWidth < 520
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     info,
-                    const SizedBox(height: Gap.m),
+                    const SizedBox(height: DdSpace.s12),
                     btn,
                   ],
                 )
@@ -394,10 +394,10 @@ class _CashPanel extends ConsumerWidget {
         children: [
           LayoutBuilder(
             builder: (context, c) {
-              final w = (c.maxWidth - Gap.s) / 2;
+              final w = (c.maxWidth - DdSpace.s8) / 2;
               return Wrap(
-                spacing: Gap.s,
-                runSpacing: Gap.s,
+                spacing: DdSpace.s8,
+                runSpacing: DdSpace.s8,
                 children: [
                   for (final k in cashKinds)
                     SizedBox(
@@ -424,14 +424,14 @@ class _CashPanel extends ConsumerWidget {
               );
             },
           ),
-          const SizedBox(height: Gap.l),
+          const SizedBox(height: DdSpace.s16),
           Text(l.shiftOperationsList, style: t.textTheme.labelLarge),
-          const SizedBox(height: Gap.s),
+          const SizedBox(height: DdSpace.s8),
           AsyncView(
             value: moves,
             data: (list) => list.isEmpty
                 ? Padding(
-                    padding: const EdgeInsets.symmetric(vertical: Gap.l),
+                    padding: const EdgeInsets.symmetric(vertical: DdSpace.s16),
                     child: Text(
                       l.shiftNoOperations,
                       textAlign: TextAlign.center,

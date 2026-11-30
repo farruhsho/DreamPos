@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'design/theme/dd_density.dart';
 import 'design/theme/dd_theme.dart';
+export 'design/tokens/dd_tokens.g.dart' show DdSpace;
 
 /// Legacy DreamPOS tokens. The Dream UI design system (lib/core/design,
 /// `context.dd`) replaces them; migration is UI §13. Values stay unchanged

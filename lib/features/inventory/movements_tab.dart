@@ -155,17 +155,17 @@ class _MovementsTabState extends ConsumerState<MovementsTab> {
               Row(
                 children: [
                   Expanded(child: typeField),
-                  const SizedBox(width: Gap.s),
+                  const SizedBox(width: DdSpace.s8),
                   Flexible(child: productChip),
                 ],
               ),
-              const SizedBox(height: Gap.s),
+              const SizedBox(height: DdSpace.s8),
               InvChipBar(children: periods),
             ],
           )
         : Wrap(
-            spacing: Gap.s,
-            runSpacing: Gap.s,
+            spacing: DdSpace.s8,
+            runSpacing: DdSpace.s8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               SizedBox(width: 220, child: typeField),
@@ -178,10 +178,10 @@ class _MovementsTabState extends ConsumerState<MovementsTab> {
       children: [
         // Top inset keeps the floating «Тип» label inside the tab's clip.
         Padding(
-          padding: const EdgeInsets.only(top: Gap.s),
+          padding: const EdgeInsets.only(top: DdSpace.s8),
           child: filters,
         ),
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         Expanded(
           child: AsyncView(
             value: ref.watch(movementsProvider(q)),
@@ -214,7 +214,7 @@ class _MovementsTabState extends ConsumerState<MovementsTab> {
                     ].join(' · '),
                     style: t.textTheme.bodySmall,
                   ),
-                  const SizedBox(height: Gap.s),
+                  const SizedBox(height: DdSpace.s8),
                   Expanded(
                     child: Card(
                       child: ListView.separated(
@@ -243,7 +243,7 @@ class _MovementsTabState extends ConsumerState<MovementsTab> {
         ),
         if (_product != null)
           Padding(
-            padding: const EdgeInsets.only(top: Gap.s),
+            padding: const EdgeInsets.only(top: DdSpace.s8),
             child: Text(
               l.invCurrentStockOf(
                 _product!.name,

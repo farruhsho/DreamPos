@@ -152,15 +152,15 @@ class _ReceiptDocumentsViewState extends ConsumerState<ReceiptDocumentsView> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               search,
-              const SizedBox(height: Gap.s),
+              const SizedBox(height: DdSpace.s8),
               Row(
                 children: [
                   Expanded(flex: 3, child: supplier),
-                  const SizedBox(width: Gap.s),
+                  const SizedBox(width: DdSpace.s8),
                   Expanded(flex: 2, child: status),
                 ],
               ),
-              const SizedBox(height: Gap.s),
+              const SizedBox(height: DdSpace.s8),
               InvChipBar(children: periods),
             ],
           )
@@ -170,22 +170,22 @@ class _ReceiptDocumentsViewState extends ConsumerState<ReceiptDocumentsView> {
               Row(
                 children: [
                   Expanded(flex: 3, child: search),
-                  const SizedBox(width: Gap.m),
+                  const SizedBox(width: DdSpace.s12),
                   Expanded(flex: 3, child: supplier),
-                  const SizedBox(width: Gap.m),
+                  const SizedBox(width: DdSpace.s12),
                   Expanded(flex: 2, child: status),
                 ],
               ),
-              const SizedBox(height: Gap.s),
-              Wrap(spacing: Gap.s, runSpacing: Gap.s, children: periods),
+              const SizedBox(height: DdSpace.s8),
+              Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: periods),
             ],
           );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(padding: const EdgeInsets.only(top: Gap.s), child: filters),
-        const SizedBox(height: Gap.m),
+        Padding(padding: const EdgeInsets.only(top: DdSpace.s8), child: filters),
+        const SizedBox(height: DdSpace.s12),
         Expanded(
           child: AsyncView(
             value: ref.watch(goodsReceiptsProvider(f)),
@@ -208,7 +208,7 @@ class _ReceiptDocumentsViewState extends ConsumerState<ReceiptDocumentsView> {
                     ' · ${l.invPostedFor(Money.format(sum))}',
                     style: t.textTheme.bodySmall,
                   ),
-                  const SizedBox(height: Gap.s),
+                  const SizedBox(height: DdSpace.s8),
                   Expanded(
                     child: LayoutBuilder(
                       builder: (context, c) => c.maxWidth >= 820
@@ -257,11 +257,11 @@ class _ReceiptsTable extends StatelessWidget {
         SizedBox(width: 72, child: no),
         SizedBox(width: 128, child: date),
         Expanded(flex: 3, child: supplier),
-        const SizedBox(width: Gap.s),
+        const SizedBox(width: DdSpace.s8),
         Expanded(flex: 2, child: invoice),
         SizedBox(width: 72, child: Align(alignment: Alignment.centerRight, child: lines)),
         SizedBox(width: 136, child: Align(alignment: Alignment.centerRight, child: total)),
-        const SizedBox(width: Gap.l),
+        const SizedBox(width: DdSpace.s16),
         SizedBox(width: 108, child: Align(alignment: Alignment.centerLeft, child: status)),
         SizedBox(width: 96, child: source),
       ],
@@ -275,7 +275,7 @@ class _ReceiptsTable extends StatelessWidget {
         children: [
           Container(
             color: t.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-            padding: const EdgeInsets.symmetric(horizontal: Gap.l, vertical: Gap.m),
+            padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s12),
             child: cells(
               no: txt(l.invNoHeader, style: head),
               date: txt(l.commonDate, style: head),
@@ -300,7 +300,7 @@ class _ReceiptsTable extends StatelessWidget {
                   key: ValueKey('receipt-row-${r.id}'),
                   onTap: () => showReceiptDocument(context, r.id),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Gap.l, vertical: Gap.m),
+                    padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s12),
                     child: cells(
                       no: txt(l.invNumber(docNo(r.number, r.deviceCode)), style: const TextStyle(fontWeight: FontWeight.w700)),
                       date: txt(formatDateTime(r.createdAt)),
@@ -351,12 +351,12 @@ class _ReceiptsCards extends StatelessWidget {
         ].join(' · ');
         return Card(
           key: ValueKey('receipt-row-${r.id}'),
-          margin: const EdgeInsets.only(bottom: Gap.s),
+          margin: const EdgeInsets.only(bottom: DdSpace.s8),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () => showReceiptDocument(context, r.id),
             child: Padding(
-              padding: const EdgeInsets.all(Gap.m),
+              padding: const EdgeInsets.all(DdSpace.s12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -371,7 +371,7 @@ class _ReceiptsCards extends StatelessWidget {
                       ReceiptStatusChip(r.status),
                     ],
                   ),
-                  const SizedBox(height: Gap.xs),
+                  const SizedBox(height: DdSpace.s4),
                   Text(
                     '${formatDateTime(r.createdAt)} · ${_supplierOf(r, suppliers, l)}',
                     maxLines: 2,
@@ -379,7 +379,7 @@ class _ReceiptsCards extends StatelessWidget {
                     style: sub,
                   ),
                   if (extra.isNotEmpty) Text(extra, maxLines: 1, overflow: TextOverflow.ellipsis, style: sub),
-                  const SizedBox(height: Gap.xs),
+                  const SizedBox(height: DdSpace.s4),
                   Row(
                     children: [
                       Expanded(

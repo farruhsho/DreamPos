@@ -197,10 +197,10 @@ class _CustomerEditorState extends ConsumerState<CustomerEditor> {
     Widget pair(Widget a, Widget b) => wide
         ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: a),
-            const SizedBox(width: Gap.m),
+            const SizedBox(width: DdSpace.s12),
             Expanded(child: b),
           ])
-        : Column(children: [a, const SizedBox(height: Gap.m), b]);
+        : Column(children: [a, const SizedBox(height: DdSpace.s12), b]);
 
     return CallbackShortcuts(
       bindings: {
@@ -212,7 +212,7 @@ class _CustomerEditorState extends ConsumerState<CustomerEditor> {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Flexible(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.m, Gap.xl, Gap.m),
+              padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s12, DdSpace.s24, DdSpace.s12),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 TextFormField(
                   controller: _name,
@@ -224,7 +224,7 @@ class _CustomerEditorState extends ConsumerState<CustomerEditor> {
                   validator: (v) => (v ?? '').trim().isEmpty ? l.custEnterName : null,
                   onFieldSubmitted: (_) => _save(),
                 ),
-                const SizedBox(height: Gap.m),
+                const SizedBox(height: DdSpace.s12),
                 pair(
                   TextFormField(
                     controller: _phone,
@@ -257,7 +257,7 @@ class _CustomerEditorState extends ConsumerState<CustomerEditor> {
                     onFieldSubmitted: (_) => _save(),
                   ),
                 ),
-                const SizedBox(height: Gap.m),
+                const SizedBox(height: DdSpace.s12),
                 pair(
                   TextFormField(
                     controller: _card,
@@ -296,7 +296,7 @@ class _CustomerEditorState extends ConsumerState<CustomerEditor> {
                     ),
                   ),
                 ),
-                const SizedBox(height: Gap.m),
+                const SizedBox(height: DdSpace.s12),
                 pair(
                   _tip(!canDiscount, l.custNoDiscountPerm,
                     TextFormField(
@@ -334,7 +334,7 @@ class _CustomerEditorState extends ConsumerState<CustomerEditor> {
                           ),
                   ),
                 ),
-                const SizedBox(height: Gap.m),
+                const SizedBox(height: DdSpace.s12),
                 TextFormField(
                   controller: _tags,
                   decoration: InputDecoration(
@@ -345,8 +345,8 @@ class _CustomerEditorState extends ConsumerState<CustomerEditor> {
                   onFieldSubmitted: (_) => _save(),
                 ),
                 if (existingTags.any((t) => !currentTags.contains(t))) ...[
-                  const SizedBox(height: Gap.s),
-                  Wrap(spacing: Gap.xs, runSpacing: Gap.xs, children: [
+                  const SizedBox(height: DdSpace.s8),
+                  Wrap(spacing: DdSpace.s4, runSpacing: DdSpace.s4, children: [
                     for (final t in existingTags.where((t) => !currentTags.contains(t)).take(12))
                       ActionChip(
                           avatar: const Icon(Icons.add, size: 16),
@@ -355,7 +355,7 @@ class _CustomerEditorState extends ConsumerState<CustomerEditor> {
                           onPressed: () => _addTag(t)),
                   ]),
                 ],
-                const SizedBox(height: Gap.m),
+                const SizedBox(height: DdSpace.s12),
                 TextFormField(
                   controller: _note,
                   minLines: 2,
@@ -366,12 +366,12 @@ class _CustomerEditorState extends ConsumerState<CustomerEditor> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.s, Gap.xl, Gap.l),
+            padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s16),
             // OverflowBar stacks the buttons instead of overflowing at 360px.
             child: OverflowBar(
                 alignment: MainAxisAlignment.end,
-                spacing: Gap.s,
-                overflowSpacing: Gap.s,
+                spacing: DdSpace.s8,
+                overflowSpacing: DdSpace.s8,
                 overflowAlignment: OverflowBarAlignment.end,
                 children: [
               TextButton(onPressed: () => Navigator.pop(context), child: Text(l.commonCancel)),

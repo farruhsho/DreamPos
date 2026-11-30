@@ -47,7 +47,7 @@ class StaffScreen extends ConsumerWidget {
         actions: [ClockButton(short: context.isCompact)],
         bottom: TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [for (final t in tabs) t.$1]),
         body: TabBarView(
-          children: [for (final t in tabs) Padding(padding: const EdgeInsets.all(Gap.l), child: t.$2)],
+          children: [for (final t in tabs) Padding(padding: const EdgeInsets.all(DdSpace.s16), child: t.$2)],
         ),
       ),
     );

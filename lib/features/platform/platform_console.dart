@@ -52,7 +52,7 @@ class PlatformConsole extends ConsumerWidget {
           TabBar(
             key: const ValueKey('platform-tabs'),
             tabAlignment: TabAlignment.fill,
-            labelPadding: compact ? const EdgeInsets.symmetric(horizontal: Gap.xs) : null,
+            labelPadding: compact ? const EdgeInsets.symmetric(horizontal: DdSpace.s4) : null,
             tabs: [
               for (final t in tabs)
                 compact
@@ -73,7 +73,7 @@ class PlatformConsole extends ConsumerWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(t.icon, size: 20),
-                            const SizedBox(width: Gap.s),
+                            const SizedBox(width: DdSpace.s8),
                             Flexible(child: Text(t.label, maxLines: 1, overflow: TextOverflow.ellipsis)),
                           ],
                         ),
@@ -117,7 +117,7 @@ class _OverviewTab extends ConsumerWidget {
     void goTab(int i) => DefaultTabController.of(context).animateTo(i);
     return ListView(
       key: const ValueKey('platform-overview'),
-      padding: EdgeInsets.all(compact ? Gap.m : Gap.l),
+      padding: EdgeInsets.all(compact ? DdSpace.s12 : DdSpace.s16),
       children: [
         PlatformColumn(
           child: Column(
@@ -127,11 +127,11 @@ class _OverviewTab extends ConsumerWidget {
                 icon: access.isOwner ? Icons.workspace_premium_outlined : Icons.admin_panel_settings_outlined,
                 text: access.isOwner ? l.platformSignedInAsOwner(email) : l.platformSignedInAsAdmin(email),
               ),
-              const SizedBox(height: Gap.l),
+              const SizedBox(height: DdSpace.s16),
               switch (overview) {
                 AsyncData(:final value) => LayoutBuilder(builder: (context, c) {
                     final cols = c.maxWidth >= 900 ? 3 : 2;
-                    final w = (c.maxWidth - Gap.m * (cols - 1)) / cols;
+                    final w = (c.maxWidth - DdSpace.s12 * (cols - 1)) / cols;
                     Widget card(String key, String label, int n, IconData icon, Color? color, int tab) => SizedBox(
                           width: w,
                           child: StatCard(
@@ -145,8 +145,8 @@ class _OverviewTab extends ConsumerWidget {
                           ),
                         );
                     return Wrap(
-                      spacing: Gap.m,
-                      runSpacing: Gap.m,
+                      spacing: DdSpace.s12,
+                      runSpacing: DdSpace.s12,
                       children: [
                         card('stores', l.platformStatStores, value.stores, Icons.storefront_outlined, null, 1),
                         card('blocked-stores', l.platformStatBlockedStores, value.blockedStores, Icons.block,
@@ -166,9 +166,9 @@ class _OverviewTab extends ConsumerWidget {
                       child: Text(l.commonRetry),
                     ),
                   ),
-                _ => const Padding(padding: EdgeInsets.all(Gap.xl), child: Center(child: CircularProgressIndicator())),
+                _ => const Padding(padding: EdgeInsets.all(DdSpace.s24), child: Center(child: CircularProgressIndicator())),
               },
-              const SizedBox(height: Gap.l),
+              const SizedBox(height: DdSpace.s16),
               Text(
                 l.platformOverviewHint,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
@@ -244,14 +244,14 @@ class _AdminsTabState extends ConsumerState<_AdminsTab> with PlatformBusy {
     final t = Theme.of(context);
     return ListView(
       key: const ValueKey('platform-admins'),
-      padding: EdgeInsets.all(compact ? Gap.m : Gap.l),
+      padding: EdgeInsets.all(compact ? DdSpace.s12 : DdSpace.s16),
       children: [
         PlatformColumn(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               InfoBanner(text: l.platformAdminsIntro),
-              const SizedBox(height: Gap.m),
+              const SizedBox(height: DdSpace.s12),
               Align(
                 alignment: AlignmentDirectional.centerEnd,
                 child: FilledButton.icon(
@@ -261,7 +261,7 @@ class _AdminsTabState extends ConsumerState<_AdminsTab> with PlatformBusy {
                   label: Text(l.platformAppoint),
                 ),
               ),
-              const SizedBox(height: Gap.m),
+              const SizedBox(height: DdSpace.s12),
               PlatformRowCard(
                 leading: Icon(Icons.workspace_premium_outlined, color: t.colorScheme.primary),
                 content: PlatformItemText(title: email, lines: [l.platformRoleOwnerYou]),
@@ -317,14 +317,14 @@ class _AdminsTabState extends ConsumerState<_AdminsTab> with PlatformBusy {
                     ],
                   ),
                 AsyncError(:final error) => Padding(
-                    padding: const EdgeInsets.only(top: Gap.m),
+                    padding: const EdgeInsets.only(top: DdSpace.s12),
                     child: SyncErrorBox(
                       error,
                       action: TextButton(
                           onPressed: () => ref.invalidate(platformAdminsProvider), child: Text(l.commonRetry)),
                     ),
                   ),
-                _ => const Padding(padding: EdgeInsets.all(Gap.xl), child: Center(child: CircularProgressIndicator())),
+                _ => const Padding(padding: EdgeInsets.all(DdSpace.s24), child: Center(child: CircularProgressIndicator())),
               },
             ],
           ),
@@ -391,7 +391,7 @@ class _AppointDialogState extends State<_AppointDialog> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(l.platformAppointHint),
-                const SizedBox(height: Gap.l),
+                const SizedBox(height: DdSpace.s16),
                 TextFormField(
                   key: const ValueKey('platform-appoint-email'),
                   controller: _email,
@@ -403,7 +403,7 @@ class _AppointDialogState extends State<_AppointDialog> {
                   decoration: InputDecoration(labelText: l.syncEmail),
                   validator: (v) => validateSyncEmail(v, l),
                 ),
-                const SizedBox(height: Gap.m),
+                const SizedBox(height: DdSpace.s12),
                 TextFormField(
                   key: const ValueKey('platform-appoint-name'),
                   controller: _name,
@@ -414,7 +414,7 @@ class _AppointDialogState extends State<_AppointDialog> {
                   onFieldSubmitted: (_) => _submit(),
                 ),
                 if (error != null) ...[
-                  const SizedBox(height: Gap.s),
+                  const SizedBox(height: DdSpace.s8),
                   SyncErrorBox(error),
                 ],
               ],

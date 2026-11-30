@@ -217,13 +217,13 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
   /// Due date of the debt part: quick chips (+7/14/30 days) and a calendar.
   Widget _debtDueRow(ThemeData t) => Padding(
         key: const Key('pay-debt-due'),
-        padding: const EdgeInsets.fromLTRB(Gap.l, Gap.s, 0, 0),
+        padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s8, 0, 0),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(context.l10n.posDebtDue, style: t.textTheme.labelLarge),
-          const SizedBox(height: Gap.xs),
+          const SizedBox(height: DdSpace.s4),
           Wrap(
-            spacing: Gap.s,
-            runSpacing: Gap.xs,
+            spacing: DdSpace.s8,
+            runSpacing: DdSpace.s4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               for (final d in debtDueChoices)
@@ -397,10 +397,10 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
       Widget? extra,
     }) =>
         Padding(
-          padding: const EdgeInsets.only(top: Gap.m),
+          padding: const EdgeInsets.only(top: DdSpace.s12),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Padding(
-              padding: const EdgeInsets.only(top: 12, right: Gap.s),
+              padding: const EdgeInsets.only(top: 12, right: DdSpace.s8),
               child: Icon(icon, color: t.colorScheme.primary),
             ),
             Expanded(
@@ -410,14 +410,14 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
                 // instead of being cut off with an ellipsis
                 if (helper != null)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(Gap.l, Gap.xs, 0, 0),
+                    padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s4, 0, 0),
                     child: Text(helper,
                         style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
                   ),
                 ?extra,
               ]),
             ),
-            const SizedBox(width: Gap.s),
+            const SizedBox(width: DdSpace.s8),
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: SizedBox(
@@ -453,13 +453,13 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
         return KeyEventResult.ignored;
       },
       child: Dialog(
-      insetPadding: const EdgeInsets.all(Gap.l),
+      insetPadding: const EdgeInsets.all(DdSpace.s16),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: 560, maxHeight: MediaQuery.sizeOf(context).height * 0.95),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           // ---- header with the big total
           Container(
-            padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.l, Gap.s, Gap.l),
+            padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s16, DdSpace.s8, DdSpace.s16),
             decoration: BoxDecoration(
               color: t.colorScheme.primaryContainer,
               borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
@@ -494,7 +494,7 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
           ),
           Flexible(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.m, Gap.xl, Gap.m),
+              padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s12, DdSpace.s24, DdSpace.s12),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 // ---- cash
                 TextFormField(
@@ -518,13 +518,13 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
                   },
                   onFieldSubmitted: (_) => _confirm(),
                 ),
-                const SizedBox(height: Gap.s),
+                const SizedBox(height: DdSpace.s8),
                 // Quick tenders: the chip matching the typed cash is shown as
                 // selected (a permanent check mark on "Без сдачи" read as
                 // "selected" even when another amount was typed). Amounts go
                 // without the currency: the field already shows it, and short
                 // chips fit in one row on desktop and two on phones.
-                Wrap(spacing: Gap.s, runSpacing: Gap.s, children: [
+                Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: [
                   ChoiceChip(
                     key: const Key('pay-exact'),
                     label: Text(l.posNoChange),
@@ -538,13 +538,13 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
                       onSelected: (_) => _setCash(v),
                     ),
                 ]),
-                const SizedBox(height: Gap.m),
+                const SizedBox(height: DdSpace.s12),
                 // ---- change / missing
                 _ChangeBox(split: s),
-                const SizedBox(height: Gap.s),
+                const SizedBox(height: DdSpace.s8),
                 // ---- other methods
                 if (!_showMore && !hasNonCash)
-                  Wrap(spacing: Gap.s, runSpacing: Gap.s, children: [
+                  Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: [
                     FilledButton.tonalIcon(
                       onPressed: () {
                         _payAllBy(_card);
@@ -577,7 +577,7 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
                     c: _transfer,
                     extra: _v(_transfer) > 0
                         ? Padding(
-                            padding: const EdgeInsets.only(top: Gap.s),
+                            padding: const EdgeInsets.only(top: DdSpace.s8),
                             child: TextField(
                               controller: _transferRef,
                               decoration: InputDecoration(labelText: l.posTransferRef),
@@ -608,7 +608,7 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
                     )
                   else
                     Padding(
-                      padding: const EdgeInsets.only(top: Gap.m),
+                      padding: const EdgeInsets.only(top: DdSpace.s12),
                       child: Text(
                           compact
                               ? l.posSelectCustomerForDebt
@@ -618,10 +618,10 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
                     ),
                   // ---- gift card
                   Padding(
-                    padding: const EdgeInsets.only(top: Gap.m),
+                    padding: const EdgeInsets.only(top: DdSpace.s12),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Padding(
-                        padding: const EdgeInsets.only(top: 12, right: Gap.s),
+                        padding: const EdgeInsets.only(top: 12, right: DdSpace.s8),
                         child: Icon(Icons.card_giftcard, color: t.colorScheme.primary),
                       ),
                       Expanded(
@@ -649,7 +649,7 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
                           onSubmitted: (_) => _checkGift(),
                         ),
                       ),
-                      const SizedBox(width: Gap.s),
+                      const SizedBox(width: DdSpace.s8),
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
                         child: SizedBox(
@@ -676,11 +676,11 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
           // ---- footer (divider: the methods above scroll under it)
           const Divider(height: 1),
           Padding(
-            padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.m, Gap.xl, Gap.l),
+            padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s12, DdSpace.s24, DdSpace.s16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               if ((_serverError ?? extrasError) != null)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: Gap.s),
+                  padding: const EdgeInsets.only(bottom: DdSpace.s8),
                   child: Text(_serverError ?? extrasError!,
                       key: const Key('pay-error'),
                       style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600)),
@@ -732,7 +732,7 @@ class _ChangeBox extends StatelessWidget {
             ? split.missing
             : split.change;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Gap.l, vertical: Gap.m),
+      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s12),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(10),

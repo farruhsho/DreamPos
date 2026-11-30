@@ -53,7 +53,7 @@ class _CountsTabState extends ConsumerState<CountsTab> {
           builder: (_) => Scaffold(
             appBar: AppBar(title: Text(context.l10n.invCount)),
             body: Padding(
-              padding: const EdgeInsets.all(Gap.m),
+              padding: const EdgeInsets.all(DdSpace.s12),
               child: CountEditor(countId: id),
             ),
           ),
@@ -77,7 +77,7 @@ class _CountsTabState extends ConsumerState<CountsTab> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SizedBox(width: 340, child: list),
-            const VerticalDivider(width: Gap.xl),
+            const VerticalDivider(width: DdSpace.s24),
             Expanded(
               child: _selected == null
                   ? EmptyState(
@@ -118,7 +118,7 @@ class _CountList extends ConsumerWidget {
             return c.maxWidth > 560 ? Align(alignment: Alignment.centerLeft, child: btn) : btn;
           },
         ),
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         Expanded(
           child: AsyncView(
             value: ref.watch(inventoryCountsProvider),
@@ -211,7 +211,7 @@ class _CreateCountState extends ConsumerState<_CreateCount> {
     final cats = ref.watch(invCategoriesProvider).value ?? const <Category>[];
     final l = context.l10n;
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(Gap.xl),
+      padding: const EdgeInsets.all(DdSpace.s24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -226,7 +226,7 @@ class _CreateCountState extends ConsumerState<_CreateCount> {
             selected: {_scope},
             onSelectionChanged: (s) => setState(() => _scope = s.first),
           ),
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           if (_scope == CountScope.category)
             DropdownButtonFormField<String>(
               initialValue: _categoryId,
@@ -253,18 +253,18 @@ class _CreateCountState extends ConsumerState<_CreateCount> {
               label: Text(l.invAddProduct),
             ),
           ],
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           TextField(
             controller: _note,
             decoration: InputDecoration(labelText: l.commonComment, hintText: l.invCountNoteHint),
             onSubmitted: (_) => _submit(),
           ),
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           Text(
             l.invCountCreateInfo,
             style: Theme.of(context).textTheme.bodySmall,
           ),
-          const SizedBox(height: Gap.l),
+          const SizedBox(height: DdSpace.s16),
           FilledButton(onPressed: _busy ? null : _submit, child: Text(l.commonCreate)),
         ],
       ),
@@ -539,8 +539,8 @@ class _CountEditorState extends ConsumerState<CountEditor> {
                 _header(count, s, canCost, draft),
                 if (draft && s.changedSinceStart > 0)
                   Container(
-                    margin: const EdgeInsets.only(top: Gap.s),
-                    padding: const EdgeInsets.all(Gap.m),
+                    margin: const EdgeInsets.only(top: DdSpace.s8),
+                    padding: const EdgeInsets.all(DdSpace.s12),
                     decoration: BoxDecoration(
                       color: AppColors.warning.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
@@ -548,20 +548,20 @@ class _CountEditorState extends ConsumerState<CountEditor> {
                     child: Row(
                       children: [
                         const Icon(Icons.info_outline, color: AppColors.warning),
-                        const SizedBox(width: Gap.s),
+                        const SizedBox(width: DdSpace.s8),
                         Expanded(
                           child: Text(l.invChangedWarning('${s.changedSinceStart}')),
                         ),
                       ],
                     ),
                   ),
-                const SizedBox(height: Gap.m),
+                const SizedBox(height: DdSpace.s12),
                 LayoutBuilder(
                   builder: (context, c) {
                     final fieldW = c.maxWidth < 640 ? c.maxWidth : 300.0;
                     return Wrap(
-                      spacing: Gap.m,
-                      runSpacing: Gap.s,
+                      spacing: DdSpace.s12,
+                      runSpacing: DdSpace.s8,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         if (draft)
@@ -600,7 +600,7 @@ class _CountEditorState extends ConsumerState<CountEditor> {
                     );
                   },
                 ),
-                const SizedBox(height: Gap.s),
+                const SizedBox(height: DdSpace.s8),
                 if (shown.isNotEmpty) _columnsHeader(draft),
                 Expanded(
                   child: shown.isEmpty
@@ -629,7 +629,7 @@ class _CountEditorState extends ConsumerState<CountEditor> {
         Row(
           children: [
             Flexible(child: Text(l.invCountTitle(docNo(count.number, count.deviceCode)), style: t.textTheme.titleLarge)),
-            const SizedBox(width: Gap.s),
+            const SizedBox(width: DdSpace.s8),
             StatusChip(countStatusLabelsOf(l)[count.status] ?? count.status, color: countStatusColor(count.status)),
           ],
         ),
@@ -642,10 +642,10 @@ class _CountEditorState extends ConsumerState<CountEditor> {
           ].join(' · '),
           style: t.textTheme.bodySmall,
         ),
-        const SizedBox(height: Gap.s),
+        const SizedBox(height: DdSpace.s8),
         Wrap(
-          spacing: Gap.s,
-          runSpacing: Gap.xs,
+          spacing: DdSpace.s8,
+          runSpacing: DdSpace.s4,
           children: [
             StatusChip(l.invCountedChip('${s.counted}', '${s.lines}'), color: AppColors.info),
             if (draft) ...[
@@ -674,8 +674,8 @@ class _CountEditorState extends ConsumerState<CountEditor> {
       label: Text(l.invPost),
     );
     final actions = Wrap(
-      spacing: Gap.s,
-      runSpacing: Gap.s,
+      spacing: DdSpace.s8,
+      runSpacing: DdSpace.s8,
       children: [
         OutlinedButton.icon(
           onPressed: () => _print(count),
@@ -714,7 +714,7 @@ class _CountEditorState extends ConsumerState<CountEditor> {
             onPressed: _busy ? null : () => _cancel(count),
             icon: const Icon(Icons.block),
           ),
-          const SizedBox(width: Gap.s),
+          const SizedBox(width: DdSpace.s8),
           Expanded(child: complete),
         ],
       ],
@@ -726,7 +726,7 @@ class _CountEditorState extends ConsumerState<CountEditor> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               title,
-              const SizedBox(height: Gap.s),
+              const SizedBox(height: DdSpace.s8),
               c.maxWidth < 480 ? compactActions : actions,
             ],
           );
@@ -737,7 +737,7 @@ class _CountEditorState extends ConsumerState<CountEditor> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(child: title),
-            const SizedBox(width: Gap.m),
+            const SizedBox(width: DdSpace.s12),
             actions,
           ],
         );
@@ -754,19 +754,19 @@ class _CountEditorState extends ConsumerState<CountEditor> {
     final st = t.textTheme.labelMedium?.copyWith(color: t.colorScheme.onSurfaceVariant);
     final l = context.l10n;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Gap.s, vertical: Gap.xs),
+      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8, vertical: DdSpace.s4),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: t.dividerColor)),
       ),
       child: Row(
         children: [
           Expanded(child: Text(context.isCompact ? l.commonProduct : l.invProductBookStock, style: st)),
-          const SizedBox(width: Gap.s),
+          const SizedBox(width: DdSpace.s8),
           SizedBox(
             width: draft ? _factW : 90,
             child: Text(l.invFact, textAlign: TextAlign.right, style: st),
           ),
-          const SizedBox(width: Gap.s),
+          const SizedBox(width: DdSpace.s8),
           SizedBox(
             width: _diffW,
             child: Text(l.invDiff, textAlign: TextAlign.right, style: st),
@@ -829,7 +829,7 @@ class _CountEditorState extends ConsumerState<CountEditor> {
             ),
           );
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Gap.xs, horizontal: Gap.s),
+      padding: const EdgeInsets.symmetric(vertical: DdSpace.s4, horizontal: DdSpace.s8),
       child: Row(
         children: [
           Expanded(
@@ -848,9 +848,9 @@ class _CountEditorState extends ConsumerState<CountEditor> {
               ],
             ),
           ),
-          const SizedBox(width: Gap.s),
+          const SizedBox(width: DdSpace.s8),
           field,
-          const SizedBox(width: Gap.s),
+          const SizedBox(width: DdSpace.s8),
           SizedBox(
             width: _diffW,
             // Scale long amounts down instead of wrapping «сум» onto a new line.

@@ -176,7 +176,7 @@ class _PromotionEditorState extends ConsumerState<PromotionEditor> {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Flexible(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.m, Gap.xl, Gap.m),
+              padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s12, DdSpace.s24, DdSpace.s12),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 TextFormField(
                   controller: _name,
@@ -185,7 +185,7 @@ class _PromotionEditorState extends ConsumerState<PromotionEditor> {
                   validator: (v) => (v ?? '').trim().isEmpty ? l.mktEnterName : null,
                   onFieldSubmitted: (_) => _save(),
                 ),
-                const SizedBox(height: Gap.m),
+                const SizedBox(height: DdSpace.s12),
                 DropdownButtonFormField<String>(
                   initialValue: d.type,
                   isExpanded: true,
@@ -195,29 +195,29 @@ class _PromotionEditorState extends ConsumerState<PromotionEditor> {
                   ],
                   onChanged: (v) => _setType(v!),
                 ),
-                const SizedBox(height: Gap.s),
+                const SizedBox(height: DdSpace.s8),
                 Container(
-                  padding: const EdgeInsets.all(Gap.m),
+                  padding: const EdgeInsets.all(DdSpace.s12),
                   decoration: BoxDecoration(
                     color: t.colorScheme.primaryContainer.withValues(alpha: 0.35),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Icon(Icons.info_outline, size: 18, color: t.colorScheme.primary),
-                    const SizedBox(width: Gap.s),
+                    const SizedBox(width: DdSpace.s8),
                     Expanded(child: Text(promoTypeHelp(d.type, l), style: t.textTheme.bodySmall)),
                   ]),
                 ),
-                const SizedBox(height: Gap.m),
+                const SizedBox(height: DdSpace.s12),
                 ..._typeFields(t),
-                const SizedBox(height: Gap.m),
+                const SizedBox(height: DdSpace.s12),
                 Text(l.mktValidityPeriod, style: t.textTheme.labelLarge),
-                const SizedBox(height: Gap.s),
+                const SizedBox(height: DdSpace.s8),
                 _pair(
                   _dateBox(l.mktDateFrom, d.startDay, () => _pickDate(true), () => setState(() => d.startDay = null)),
                   _dateBox(l.mktDateTo, d.endDay, () => _pickDate(false), () => setState(() => d.endDay = null)),
                 ),
-                const SizedBox(height: Gap.s),
+                const SizedBox(height: DdSpace.s8),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   value: d.isActive,
@@ -227,19 +227,19 @@ class _PromotionEditorState extends ConsumerState<PromotionEditor> {
                 ),
                 if (_error != null)
                   Padding(
-                    padding: const EdgeInsets.only(top: Gap.s),
+                    padding: const EdgeInsets.only(top: DdSpace.s8),
                     child: Text(_error!, style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600)),
                   ),
               ]),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.s, Gap.xl, Gap.l),
+            padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s16),
             // OverflowBar stacks the buttons instead of overflowing at 360px.
             child: OverflowBar(
                 alignment: MainAxisAlignment.end,
-                spacing: Gap.s,
-                overflowSpacing: Gap.s,
+                spacing: DdSpace.s8,
+                overflowSpacing: DdSpace.s8,
                 overflowAlignment: OverflowBarAlignment.end,
                 children: [
               TextButton(onPressed: () => Navigator.pop(context), child: Text(l.commonCancel)),
@@ -259,10 +259,10 @@ class _PromotionEditorState extends ConsumerState<PromotionEditor> {
   Widget _pair(Widget a, Widget b) => MediaQuery.sizeOf(context).width >= 560
       ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(child: a),
-          const SizedBox(width: Gap.m),
+          const SizedBox(width: DdSpace.s12),
           Expanded(child: b),
         ])
-      : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [a, const SizedBox(height: Gap.m), b]);
+      : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [a, const SizedBox(height: DdSpace.s12), b]);
 
   Widget _dateBox(String label, DateTime? value, VoidCallback onTap, VoidCallback onClear) => InkWell(
         onTap: onTap,
@@ -299,8 +299,8 @@ class _PromotionEditorState extends ConsumerState<PromotionEditor> {
           validator: (v) => (v ?? '').trim().length < 3 ? l.mktMin3Chars : null,
           onFieldSubmitted: (_) => _save(),
         ),
-        const SizedBox(height: Gap.m),
-        Wrap(spacing: Gap.m, runSpacing: Gap.s, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        const SizedBox(height: DdSpace.s12),
+        Wrap(spacing: DdSpace.s12, runSpacing: DdSpace.s8, crossAxisAlignment: WrapCrossAlignment.center, children: [
           Text(l.mktDiscountColon, style: t.textTheme.bodyMedium),
           SegmentedButton<bool>(
             showSelectedIcon: false,
@@ -312,7 +312,7 @@ class _PromotionEditorState extends ConsumerState<PromotionEditor> {
             onSelectionChanged: (s) => setState(() => d.percentMode = s.first),
           ),
         ]),
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
       ]);
     }
 
@@ -346,7 +346,7 @@ class _PromotionEditorState extends ConsumerState<PromotionEditor> {
           ),
         ));
       }
-      fields.add(const SizedBox(height: Gap.m));
+      fields.add(const SizedBox(height: DdSpace.s12));
     }
 
     if (type == 'buy_x_get_y') {
@@ -364,7 +364,7 @@ class _PromotionEditorState extends ConsumerState<PromotionEditor> {
               onChanged: (_) => setState(() {}),
             ),
           ),
-          const SizedBox(width: Gap.m),
+          const SizedBox(width: DdSpace.s12),
           Expanded(
             child: TextFormField(
               controller: _get,
@@ -378,7 +378,7 @@ class _PromotionEditorState extends ConsumerState<PromotionEditor> {
         ]),
         if (buy > 0 && get > 0)
           Padding(
-            padding: const EdgeInsets.only(top: Gap.s),
+            padding: const EdgeInsets.only(top: DdSpace.s8),
             child: Text(l.mktBuyGetPreview('${buy + get}', '$get'),
                 style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
           ),

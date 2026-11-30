@@ -91,7 +91,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
               onPressed: () => _export(filtered),
               icon: const Icon(Icons.file_download_outlined),
             ),
-            const SizedBox(width: Gap.xs),
+            const SizedBox(width: DdSpace.s4),
             if (canEdit)
               box.maxWidth < 480
                   ? IconButton.filled(
@@ -217,14 +217,14 @@ class _ListPane extends StatelessWidget {
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(Gap.l, Gap.l, Gap.l, 0),
+        padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s16, DdSpace.s16, 0),
         // Three StatCards need ~240px each; in a phone or in the master pane
         // of the desktop layout a compact strip keeps all three visible.
         child: LayoutBuilder(
           builder: (context, box) => box.maxWidth >= 720
               ? Row(children: [
                   for (var i = 0; i < stats.length; i++) ...[
-                    if (i > 0) const SizedBox(width: Gap.s),
+                    if (i > 0) const SizedBox(width: DdSpace.s8),
                     Expanded(child: stats[i]),
                   ],
                 ])
@@ -241,7 +241,7 @@ class _ListPane extends StatelessWidget {
         ),
       ),
       Padding(
-        padding: const EdgeInsets.fromLTRB(Gap.l, Gap.m, Gap.l, 0),
+        padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s12, DdSpace.s16, 0),
         child: Row(children: [
           Expanded(
             child: SearchField(
@@ -254,7 +254,7 @@ class _ListPane extends StatelessWidget {
               },
             ),
           ),
-          const SizedBox(width: Gap.s),
+          const SizedBox(width: DdSpace.s8),
           PopupMenuButton<CustomerSort>(
             tooltip: l.custSortTooltip(query.sort.labelIn(l)),
             icon: const Icon(Icons.sort),
@@ -301,16 +301,16 @@ class _ListPane extends StatelessWidget {
             height: 52,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: Gap.l, vertical: Gap.s),
+              padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s8),
               itemCount: chips.length,
-              separatorBuilder: (_, _) => const SizedBox(width: Gap.xs),
+              separatorBuilder: (_, _) => const SizedBox(width: DdSpace.s4),
               itemBuilder: (_, i) => chips[i],
             ),
           );
         }
         return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Gap.l, vertical: Gap.s),
-          child: Wrap(spacing: Gap.xs, runSpacing: Gap.xs, children: chips),
+          padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s8),
+          child: Wrap(spacing: DdSpace.s4, runSpacing: DdSpace.s4, children: chips),
         );
       }),
       const Divider(),
@@ -374,7 +374,7 @@ class _SummaryStrip extends StatelessWidget {
                 child: InkWell(
                   onTap: items[i].$4,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Gap.m, vertical: Gap.m),
+                    padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: DdSpace.s12),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(items[i].$1,
                           maxLines: 1,
@@ -398,7 +398,7 @@ class _SummaryStrip extends StatelessWidget {
         if (footnote != null)
           Container(
             color: AppColors.danger.withValues(alpha: 0.08),
-            padding: const EdgeInsets.symmetric(horizontal: Gap.m, vertical: Gap.xs),
+            padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: DdSpace.s4),
             child: Text(footnote!, style: const TextStyle(color: AppColors.danger, fontSize: 12)),
           ),
       ]),
@@ -449,7 +449,7 @@ class _CustomerTile extends StatelessWidget {
       title: Row(children: [
         Flexible(child: Text(c.name, overflow: TextOverflow.ellipsis)),
         if (bday != null && bday < birthdayWindowDays) ...[
-          const SizedBox(width: Gap.xs),
+          const SizedBox(width: DdSpace.s4),
           Tooltip(
             message: bday == 0 ? l.custBirthdayToday : l.custBirthdayIn('$bday'),
             child: const Icon(Icons.cake, size: 16, color: AppColors.warning),

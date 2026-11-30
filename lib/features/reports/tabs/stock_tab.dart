@@ -25,7 +25,7 @@ class StockTab extends ConsumerWidget {
     final dead = ref.watch(deadStockProvider);
     final writeOffs = ref.watch(writeOffsProvider(period));
 
-    return ListView(padding: const EdgeInsets.all(Gap.l), children: [
+    return ListView(padding: const EdgeInsets.all(DdSpace.s16), children: [
       AsyncView<List<StockValueRow>>(
         value: value,
         data: (list) {
@@ -96,7 +96,7 @@ class StockTab extends ConsumerWidget {
                       : l.repAvgMarkup(cost == 0 ? '—' : '${((retail - cost) * 100 / cost).toStringAsFixed(0)}%'),
                 ),
             ]),
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             ReportTableCard(
                 table: table,
                 initialSort: 3,
@@ -104,7 +104,7 @@ class StockTab extends ConsumerWidget {
           ]);
         },
       ),
-      const SizedBox(height: Gap.m),
+      const SizedBox(height: DdSpace.s12),
       AsyncView<List<DeadStockRow>>(
         value: dead,
         data: (list) {
@@ -132,7 +132,7 @@ class StockTab extends ConsumerWidget {
             initialSort: withCost ? 2 : 1,
             emptyText: l.repNoDeadStock,
             header: Padding(
-              padding: const EdgeInsets.only(bottom: Gap.s),
+              padding: const EdgeInsets.only(bottom: DdSpace.s8),
               child: Text(
                 l.repDeadStockHint('$deadStockDays'),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -142,7 +142,7 @@ class StockTab extends ConsumerWidget {
           );
         },
       ),
-      const SizedBox(height: Gap.m),
+      const SizedBox(height: DdSpace.s12),
       AsyncView<List<WriteOffRow>>(
         value: writeOffs,
         data: (list) => ReportTableCard(

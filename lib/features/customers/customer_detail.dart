@@ -128,23 +128,23 @@ class _CustomerDetailViewState extends ConsumerState<CustomerDetailView> {
         ];
 
         return ListView(
-          padding: const EdgeInsets.all(Gap.l),
+          padding: const EdgeInsets.all(DdSpace.s16),
           children: [
             // ---- header
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 CircleAvatar(radius: 28, child: Text(initials(c.name), style: t.textTheme.titleLarge)),
-                const SizedBox(width: Gap.l),
+                const SizedBox(width: DdSpace.s16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SelectableText(c.name, style: t.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w600)),
-                      const SizedBox(height: Gap.xs),
+                      const SizedBox(height: DdSpace.s4),
                       Wrap(
-                        spacing: Gap.m,
-                        runSpacing: Gap.xs,
+                        spacing: DdSpace.s12,
+                        runSpacing: DdSpace.s4,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           if (c.phone != null) _InfoChip(icon: Icons.phone_outlined, text: c.phone!, copy: true),
@@ -166,7 +166,7 @@ class _CustomerDetailViewState extends ConsumerState<CustomerDetailView> {
                         ],
                       ),
                       if (c.note != null) ...[
-                        const SizedBox(height: Gap.s),
+                        const SizedBox(height: DdSpace.s8),
                         Text(c.note!, style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
                       ],
                     ],
@@ -194,7 +194,7 @@ class _CustomerDetailViewState extends ConsumerState<CustomerDetailView> {
                   ),
               ],
             ),
-            const SizedBox(height: Gap.l),
+            const SizedBox(height: DdSpace.s16),
             // ---- actions
             if (shortTabs)
               _PhoneActions(
@@ -228,8 +228,8 @@ class _CustomerDetailViewState extends ConsumerState<CustomerDetailView> {
               )
             else
               Wrap(
-                spacing: Gap.s,
-                runSpacing: Gap.s,
+                spacing: DdSpace.s8,
+                runSpacing: DdSpace.s8,
                 children: [
                   if (c.debtBalance > 0)
                     _perm(
@@ -267,13 +267,13 @@ class _CustomerDetailViewState extends ConsumerState<CustomerDetailView> {
                   ),
                 ],
               ),
-            const SizedBox(height: Gap.l),
+            const SizedBox(height: DdSpace.s16),
             // ---- KPIs
             if (!wideKpis)
               _KpiGrid(c: c, avg: avg, overdue: overdue, cols: box.maxWidth >= 520 ? 3 : 2)
             else
               for (var r = 0; r < kpis.length; r += 3) ...[
-                if (r > 0) const SizedBox(height: Gap.s),
+                if (r > 0) const SizedBox(height: DdSpace.s8),
                 // Equal-height rows: a card with a hint line no longer sticks
                 // out next to its neighbours.
                 IntrinsicHeight(
@@ -281,14 +281,14 @@ class _CustomerDetailViewState extends ConsumerState<CustomerDetailView> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       for (var i = r; i < r + 3; i++) ...[
-                        if (i > r) const SizedBox(width: Gap.s),
+                        if (i > r) const SizedBox(width: DdSpace.s8),
                         Expanded(child: i < kpis.length ? kpis[i] : const SizedBox()),
                       ],
                     ],
                   ),
                 ),
               ],
-            const SizedBox(height: Gap.l),
+            const SizedBox(height: DdSpace.s16),
             // Narrow panes: full-width segments with short labels, so the third
             // tab is never cut off behind a horizontal scroll.
             Align(
@@ -336,7 +336,7 @@ class _CustomerDetailViewState extends ConsumerState<CustomerDetailView> {
                 ),
               ),
             ),
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             switch (_tab) {
               _DetailTab.sales => _SalesHistory(customerId: c.id),
               _DetailTab.ledger => _LedgerHistory(customerId: c.id),
@@ -363,18 +363,18 @@ class _PhoneActions extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (primary != null) ...[SizedBox(height: 48, child: primary), const SizedBox(height: Gap.s)],
+        if (primary != null) ...[SizedBox(height: 48, child: primary), const SizedBox(height: DdSpace.s8)],
         Row(
           children: [
             for (var i = 0; i < actions.length; i++) ...[
-              if (i > 0) const SizedBox(width: Gap.s),
+              if (i > 0) const SizedBox(width: DdSpace.s8),
               Expanded(
                 child: Tooltip(
                   message: actions[i].$4 ?? actions[i].$2,
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(0, 60),
-                      padding: const EdgeInsets.symmetric(horizontal: Gap.xs, vertical: Gap.s),
+                      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s4, vertical: DdSpace.s8),
                     ),
                     onPressed: actions[i].$3,
                     child: Column(
@@ -430,7 +430,7 @@ class _KpiGrid extends StatelessWidget {
       (l.commonBonuses, Money.format(c.bonusBalance), AppColors.success, null),
     ];
     Widget cell((String, String, Color?, String?) e) => Padding(
-      padding: const EdgeInsets.all(Gap.m),
+      padding: const EdgeInsets.all(DdSpace.s12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -593,13 +593,13 @@ class _SaleTile extends ConsumerWidget {
           StatusChip(saleStatusLabel(s.status, l), color: color),
         ],
       ),
-      childrenPadding: const EdgeInsets.fromLTRB(Gap.l, 0, Gap.l, Gap.m),
+      childrenPadding: const EdgeInsets.fromLTRB(DdSpace.s16, 0, DdSpace.s16, DdSpace.s12),
       children: [
         Consumer(
           builder: (context, ref, _) {
             final items = ref.watch(saleItemsProvider(s.id));
             return items.when(
-              loading: () => const Padding(padding: EdgeInsets.all(Gap.m), child: LinearProgressIndicator()),
+              loading: () => const Padding(padding: EdgeInsets.all(DdSpace.s12), child: LinearProgressIndicator()),
               error: (e, _) => Text(errorText(e), style: const TextStyle(color: AppColors.danger)),
               data: (list) => Column(
                 children: [
@@ -629,7 +629,7 @@ class _SaleTile extends ConsumerWidget {
                               ],
                             ),
                           ),
-                          const SizedBox(width: Gap.m),
+                          const SizedBox(width: DdSpace.s12),
                           Text(Money.format(i.total), style: const TextStyle(fontWeight: FontWeight.w600)),
                         ],
                       ),

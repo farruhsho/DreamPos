@@ -94,7 +94,7 @@ class _ForecastTabState extends ConsumerState<ForecastTab> {
           ],
         );
 
-        return ListView(padding: const EdgeInsets.all(Gap.l), children: [
+        return ListView(padding: const EdgeInsets.all(DdSpace.s16), children: [
           ResponsiveGrid(minTile: 160, maxColumns: 4, children: [
             KpiTile(
               label: l.repRunOutIn7,
@@ -121,7 +121,7 @@ class _ForecastTabState extends ConsumerState<ForecastTab> {
                 color: AppColors.info,
               ),
           ]),
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           // Formula help: open on wide screens, collapsed on phones where it
           // would push the table a whole screen down.
           Card(
@@ -133,7 +133,7 @@ class _ForecastTabState extends ConsumerState<ForecastTab> {
               collapsedShape: const Border(),
               leading: Icon(Icons.lightbulb_outline, color: t.colorScheme.primary),
               title: Text(l.repForecastHow, style: t.textTheme.titleSmall),
-              childrenPadding: const EdgeInsets.fromLTRB(Gap.l, 0, Gap.l, Gap.l),
+              childrenPadding: const EdgeInsets.fromLTRB(DdSpace.s16, 0, DdSpace.s16, DdSpace.s16),
               expandedAlignment: Alignment.centerLeft,
               children: [
                 Text(
@@ -143,7 +143,7 @@ class _ForecastTabState extends ConsumerState<ForecastTab> {
               ],
             ),
           ),
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           ReportTableCard(
             table: table,
             initialSort: 4,
@@ -152,8 +152,8 @@ class _ForecastTabState extends ConsumerState<ForecastTab> {
                 ? l.repNothingToOrder('$_horizon')
                 : l.repNoTrackedProducts,
             header: Padding(
-              padding: const EdgeInsets.only(bottom: Gap.m),
-              child: Wrap(spacing: Gap.m, runSpacing: Gap.s, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              padding: const EdgeInsets.only(bottom: DdSpace.s12),
+              child: Wrap(spacing: DdSpace.s12, runSpacing: DdSpace.s8, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 SegmentedButton<int>(
                   segments: [
                     ButtonSegment(value: 7, label: Text(l.repDaysShort('7'))),

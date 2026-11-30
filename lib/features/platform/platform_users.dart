@@ -60,7 +60,7 @@ class _PlatformUsersTabState extends ConsumerState<PlatformUsersTab> {
     } else {
       body = ListView(
         key: const ValueKey('platform-users-list'),
-        padding: EdgeInsets.fromLTRB(compact ? Gap.m : Gap.l, 0, compact ? Gap.m : Gap.l, Gap.l),
+        padding: EdgeInsets.fromLTRB(compact ? DdSpace.s12 : DdSpace.s16, 0, compact ? DdSpace.s12 : DdSpace.s16, DdSpace.s16),
         children: [
           PlatformColumn(
             child: Column(
@@ -87,7 +87,7 @@ class _PlatformUsersTabState extends ConsumerState<PlatformUsersTab> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: EdgeInsets.all(compact ? Gap.m : Gap.l),
+          padding: EdgeInsets.all(compact ? DdSpace.s12 : DdSpace.s16),
           child: PlatformColumn(
             child: PlatformToolbar(
               search: SearchField(
@@ -203,12 +203,12 @@ class _PlatformProfilePageState extends ConsumerState<PlatformProfilePage> with 
             icon: const Icon(Icons.refresh),
             onPressed: () => ref.invalidate(platformProfileStoresProvider(p.uid)),
           ),
-          const SizedBox(width: Gap.s),
+          const SizedBox(width: DdSpace.s8),
         ],
       ),
       body: ListView(
         key: const ValueKey('platform-user-detail'),
-        padding: EdgeInsets.all(compact ? Gap.m : Gap.l),
+        padding: EdgeInsets.all(compact ? DdSpace.s12 : DdSpace.s16),
         children: [
           PlatformColumn(
             maxWidth: 960,
@@ -223,11 +223,11 @@ class _PlatformProfilePageState extends ConsumerState<PlatformProfilePage> with 
                     children: [
                       if (p.blocked) ...[
                         PlatformBlockedBanner(text: l.platformUserIsBlocked, reason: p.blockedReason, at: p.blockedAt),
-                        const SizedBox(height: Gap.m),
+                        const SizedBox(height: DdSpace.s12),
                       ],
                       Wrap(
-                        spacing: Gap.xl,
-                        runSpacing: Gap.m,
+                        spacing: DdSpace.s24,
+                        runSpacing: DdSpace.s12,
                         children: [
                           PlatformFact(l.platformEmail, p.email.isEmpty ? '—' : p.email, selectable: true),
                           PlatformFact(l.platformEmailStatus,
@@ -238,7 +238,7 @@ class _PlatformProfilePageState extends ConsumerState<PlatformProfilePage> with 
                           PlatformFact(l.platformLastSeenLabel, platformDate(p.lastSeenAt)),
                         ],
                       ),
-                      const SizedBox(height: Gap.l),
+                      const SizedBox(height: DdSpace.s16),
                       if (self)
                         InfoBanner(text: l.platformSelfHint)
                       else
@@ -262,7 +262,7 @@ class _PlatformProfilePageState extends ConsumerState<PlatformProfilePage> with 
                     ],
                   ),
                 ),
-                const SizedBox(height: Gap.m),
+                const SizedBox(height: DdSpace.s12),
                 SectionCard(
                   title: l.platformUserStores,
                   child: switch (stores) {
@@ -277,8 +277,8 @@ class _PlatformProfilePageState extends ConsumerState<PlatformProfilePage> with 
                               leading: const Icon(Icons.storefront_outlined),
                               title: Text(m.storeName.isEmpty ? l.platformStoreNoName : m.storeName),
                               subtitle: Padding(
-                                padding: const EdgeInsets.only(top: Gap.xs),
-                                child: Wrap(spacing: Gap.s, runSpacing: Gap.xs, children: [
+                                padding: const EdgeInsets.only(top: DdSpace.s4),
+                                child: Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s4, children: [
                                   SyncEnvBadge(m.environment),
                                   if (m.role != null)
                                     StatusChip(
@@ -300,7 +300,7 @@ class _PlatformProfilePageState extends ConsumerState<PlatformProfilePage> with 
                           child: Text(l.commonRetry),
                         ),
                       ),
-                    _ => const Padding(padding: EdgeInsets.all(Gap.l), child: Center(child: CircularProgressIndicator())),
+                    _ => const Padding(padding: EdgeInsets.all(DdSpace.s16), child: Center(child: CircularProgressIndicator())),
                   },
                 ),
               ],

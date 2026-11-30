@@ -85,7 +85,7 @@ class _Rail extends StatelessWidget {
                 labelType: NavigationRailLabelType.all,
                 minWidth: 84,
                 leading: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: Gap.m),
+                  padding: const EdgeInsets.symmetric(vertical: DdSpace.s12),
                   child: _Logo(),
                 ),
                 onDestinationSelected: (i) => context.go(items[i].path),
@@ -164,7 +164,7 @@ class _NavDrawer extends StatelessWidget {
           child: Row(
             children: [
               _Logo(),
-              const SizedBox(width: Gap.m),
+              const SizedBox(width: DdSpace.s12),
               Text('DreamPOS', style: Theme.of(context).textTheme.titleLarge),
             ],
           ),
@@ -193,7 +193,7 @@ class _TopStatusBar extends ConsumerWidget {
         bottom: false,
         child: Container(
           height: 48,
-          padding: const EdgeInsets.symmetric(horizontal: Gap.s),
+          padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8),
           decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: t.colorScheme.outlineVariant.withValues(alpha: 0.6))),
           ),
@@ -205,7 +205,7 @@ class _TopStatusBar extends ConsumerWidget {
                   tooltip: context.l10n.appMenu,
                   onPressed: () => Scaffold.of(context).openDrawer(),
                 ),
-              const SizedBox(width: Gap.s),
+              const SizedBox(width: DdSpace.s8),
               // Store name takes what the shift chip leaves; the chip itself is capped
               // to the free width and ellipsized (long uz/ky labels on phones).
               Expanded(
@@ -219,10 +219,10 @@ class _TopStatusBar extends ConsumerWidget {
                           style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                         ),
                       ),
-                      const SizedBox(width: Gap.m),
+                      const SizedBox(width: DdSpace.s12),
                       ConstrainedBox(
                         constraints: BoxConstraints(
-                          maxWidth: (c.maxWidth - Gap.m).clamp(0.0, double.infinity),
+                          maxWidth: (c.maxWidth - DdSpace.s12).clamp(0.0, double.infinity),
                         ),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(6),
@@ -230,7 +230,7 @@ class _TopStatusBar extends ConsumerWidget {
                           child: shift == null
                               ? StatusChip(context.l10n.appShiftClosed, color: AppColors.warning)
                               : StatusChip(
-                                  shiftChipLabel(context, shift, (c.maxWidth - Gap.m).clamp(0.0, double.infinity)),
+                                  shiftChipLabel(context, shift, (c.maxWidth - DdSpace.s12).clamp(0.0, double.infinity)),
                                   color: AppColors.success,
                                 ),
                         ),
@@ -241,7 +241,7 @@ class _TopStatusBar extends ConsumerWidget {
               ),
               const _SyncIndicator(),
               const ClockButton(compact: true),
-              const SizedBox(width: Gap.xs),
+              const SizedBox(width: DdSpace.s4),
               IconButton(
                 tooltip: context.l10n.navNotifications,
                 onPressed: () => context.go('/notifications'),
@@ -251,7 +251,7 @@ class _TopStatusBar extends ConsumerWidget {
                   child: const Icon(Icons.notifications_outlined),
                 ),
               ),
-              const SizedBox(width: Gap.xs),
+              const SizedBox(width: DdSpace.s4),
               PopupMenuButton<String>(
                 tooltip: context.l10n.appProfile,
                 onSelected: (v) {
@@ -273,7 +273,7 @@ class _TopStatusBar extends ConsumerWidget {
                   ),
                 ],
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Gap.s),
+                  padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8),
                   child: Row(
                     children: [
                       CircleAvatar(
@@ -285,7 +285,7 @@ class _TopStatusBar extends ConsumerWidget {
                         ),
                       ),
                       if (MediaQuery.sizeOf(context).width > 700) ...[
-                        const SizedBox(width: Gap.s),
+                        const SizedBox(width: DdSpace.s8),
                         Text(session.user.name, style: t.textTheme.bodyMedium),
                       ],
                       const Icon(Icons.arrow_drop_down),

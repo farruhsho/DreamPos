@@ -101,7 +101,7 @@ class _PlatformScreenState extends ConsumerState<PlatformScreen> {
             onPressed: _signOut,
           ),
         ],
-        const SizedBox(width: Gap.s),
+        const SizedBox(width: DdSpace.s8),
       ],
       bottom: bottom,
     );
@@ -143,13 +143,13 @@ class PlatformCenterCard extends StatelessWidget {
     final t = Theme.of(context);
     final compact = context.isCompact;
     return SingleChildScrollView(
-      padding: EdgeInsets.all(compact ? Gap.m : Gap.xl),
+      padding: EdgeInsets.all(compact ? DdSpace.s12 : DdSpace.s24),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
           child: Card(
             child: Padding(
-              padding: EdgeInsets.all(compact ? Gap.l : Gap.xl),
+              padding: EdgeInsets.all(compact ? DdSpace.s16 : DdSpace.s24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
@@ -157,20 +157,20 @@ class PlatformCenterCard extends StatelessWidget {
                   Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(Gap.s),
+                        padding: const EdgeInsets.all(DdSpace.s8),
                         decoration: BoxDecoration(
                           color: t.colorScheme.primary.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Icon(icon, color: t.colorScheme.primary),
                       ),
-                      const SizedBox(width: Gap.m),
+                      const SizedBox(width: DdSpace.s12),
                       Expanded(
                         child: Text(title, style: t.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600)),
                       ),
                     ],
                   ),
-                  const SizedBox(height: Gap.l),
+                  const SizedBox(height: DdSpace.s16),
                   ...children,
                 ],
               ),
@@ -196,13 +196,13 @@ class _SignInView extends ConsumerWidget {
       title: l.platformSignInTitle,
       children: [
         Text(l.platformSignInIntro),
-        const SizedBox(height: Gap.l),
+        const SizedBox(height: DdSpace.s16),
         if (!available) ...[
           InfoBanner(color: AppColors.warning, text: l.syncUnavailable),
-          const SizedBox(height: Gap.l),
+          const SizedBox(height: DdSpace.s16),
         ],
         if (prefill.isLoading)
-          const Padding(padding: EdgeInsets.all(Gap.l), child: Center(child: CircularProgressIndicator()))
+          const Padding(padding: EdgeInsets.all(DdSpace.s16), child: Center(child: CircularProgressIndicator()))
         else
           SyncSignInForm(
             key: const ValueKey('platform-sign-in-form'),
@@ -262,8 +262,8 @@ class _AccessGateState extends ConsumerState<_AccessGate> {
       title: l.platformAccessError,
       message: errorText(error),
       action: Wrap(
-        spacing: Gap.s,
-        runSpacing: Gap.s,
+        spacing: DdSpace.s8,
+        runSpacing: DdSpace.s8,
         alignment: WrapAlignment.center,
         children: [
           OutlinedButton.icon(
@@ -315,20 +315,20 @@ class _NoAccessViewState extends ConsumerState<_NoAccessView> with PlatformBusy 
             ? l.platformNoAccessDeactivated(widget.email)
             : l.platformNoAccessMessage(widget.email)),
         if (widget.access.deactivated && (reason ?? '').isNotEmpty) ...[
-          const SizedBox(height: Gap.s),
+          const SizedBox(height: DdSpace.s8),
           Text(l.platformReasonValue(reason!), key: const ValueKey('platform-no-access-reason')),
         ],
         // A super admin is appointed only with a verified e-mail (the rules
         // check it): the account sends itself the letter here.
         if (!verified) ...[
-          const SizedBox(height: Gap.l),
+          const SizedBox(height: DdSpace.s16),
           InfoBanner(
             key: const ValueKey('platform-verify-banner'),
             icon: Icons.mark_email_unread_outlined,
             color: AppColors.warning,
             text: l.platformVerifyHint(widget.email),
           ),
-          const SizedBox(height: Gap.s),
+          const SizedBox(height: DdSpace.s8),
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: OutlinedButton.icon(
@@ -339,10 +339,10 @@ class _NoAccessViewState extends ConsumerState<_NoAccessView> with PlatformBusy 
             ),
           ),
         ],
-        const SizedBox(height: Gap.xl),
+        const SizedBox(height: DdSpace.s24),
         Wrap(
-          spacing: Gap.s,
-          runSpacing: Gap.s,
+          spacing: DdSpace.s8,
+          runSpacing: DdSpace.s8,
           alignment: WrapAlignment.end,
           children: [
             OutlinedButton.icon(

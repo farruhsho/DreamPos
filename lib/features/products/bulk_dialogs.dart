@@ -36,7 +36,7 @@ Future<bool> showBulkCategoryDialog(BuildContext context, WidgetRef ref, Set<Str
                   value: cat.id,
                   child: Row(children: [
                     CategoryDot(color: cat.color),
-                    const SizedBox(width: Gap.s),
+                    const SizedBox(width: DdSpace.s8),
                     Flexible(child: Text(cat.name, overflow: TextOverflow.ellipsis)),
                   ]),
                 ),
@@ -148,7 +148,7 @@ class _BulkPriceDialogState extends ConsumerState<_BulkPriceDialog> {
     final steps = roundingStepsMinor(Money.currency);
     if (!steps.contains(_step)) _step = steps.first;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.s, Gap.xl, Gap.l),
+      padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s16),
       child: FutureBuilder<List<Product>>(
         future: _products,
         builder: (context, s) {
@@ -191,21 +191,21 @@ class _BulkPriceDialogState extends ConsumerState<_BulkPriceDialog> {
                 onChanged: (v) => setState(() => _step = v ?? 1),
               ),
             ]),
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             if (_step > 1)
               SegmentedButton<RoundMode>(
                 segments: [for (final m in RoundMode.values) ButtonSegment(value: m, label: Text(m.labelIn(l)))],
                 selected: {_mode},
                 onSelectionChanged: (v) => setState(() => _mode = v.first),
               ),
-            const SizedBox(height: Gap.m),
-            Wrap(spacing: Gap.s, runSpacing: Gap.s, children: [
+            const SizedBox(height: DdSpace.s12),
+            Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: [
               StatusChip(l.prodSelectedCount('${products.length}')),
               StatusChip(l.prodWillChange('$changed'), color: AppColors.info),
               if (canCost && belowCost > 0)
                 StatusChip(l.prodBelowCostCount('$belowCost'), color: AppColors.danger),
             ]),
-            const SizedBox(height: Gap.s),
+            const SizedBox(height: DdSpace.s8),
             Flexible(
               child: Container(
                 constraints: const BoxConstraints(maxHeight: 340),
@@ -246,10 +246,10 @@ class _BulkPriceDialogState extends ConsumerState<_BulkPriceDialog> {
                 ),
               ),
             ),
-            const SizedBox(height: Gap.l),
+            const SizedBox(height: DdSpace.s16),
             Row(mainAxisAlignment: MainAxisAlignment.end, children: [
               TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.commonCancel)),
-              const SizedBox(width: Gap.s),
+              const SizedBox(width: DdSpace.s8),
               FilledButton.icon(
                 onPressed: _busy || pct == null || changed == 0 ? null : () => _apply(products),
                 icon: const Icon(Icons.price_change_outlined),

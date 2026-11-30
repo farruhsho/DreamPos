@@ -92,11 +92,11 @@ class _AuditTabState extends ConsumerState<AuditTab> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               rangeButton,
-              const SizedBox(height: Gap.s),
+              const SizedBox(height: DdSpace.s8),
               Row(
                 children: [
                   Expanded(child: pickers[0]),
-                  const SizedBox(width: Gap.s),
+                  const SizedBox(width: DdSpace.s8),
                   Expanded(child: pickers[1]),
                 ],
               ),
@@ -104,8 +104,8 @@ class _AuditTabState extends ConsumerState<AuditTab> {
           );
         }
         return Wrap(
-          spacing: Gap.m,
-          runSpacing: Gap.s,
+          spacing: DdSpace.s12,
+          runSpacing: DdSpace.s8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             rangeButton,
@@ -119,7 +119,7 @@ class _AuditTabState extends ConsumerState<AuditTab> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         filters,
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         Expanded(
           child: AsyncView(
             value: entries,
@@ -139,7 +139,7 @@ class _AuditTabState extends ConsumerState<AuditTab> {
                 children: [
                   if (list.length >= auditLimit)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: Gap.s),
+                      padding: const EdgeInsets.only(bottom: DdSpace.s8),
                       child: Text(
                         l.staffAuditLimit('$auditLimit'),
                         style: t.textTheme.bodySmall?.copyWith(color: AppColors.warning),

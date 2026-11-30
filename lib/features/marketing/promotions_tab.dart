@@ -85,10 +85,10 @@ class _PromotionsTabState extends ConsumerState<PromotionsTab> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(Gap.l, Gap.l, Gap.l, 0),
+                  padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s16, DdSpace.s16, 0),
                   child: Wrap(
-                    spacing: Gap.s,
-                    runSpacing: Gap.s,
+                    spacing: DdSpace.s8,
+                    runSpacing: DdSpace.s8,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       SizedBox(
@@ -115,7 +115,7 @@ class _PromotionsTabState extends ConsumerState<PromotionsTab> {
                   height: 52,
                   child: ListView(
                     scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: Gap.l, vertical: Gap.s),
+                    padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s8),
                     children: [
                       ChoiceChip(
                         label: Text(l.mktChipAll('${all.length}')),
@@ -123,7 +123,7 @@ class _PromotionsTabState extends ConsumerState<PromotionsTab> {
                         onSelected: (_) => setState(() => _status = null),
                       ),
                       for (final s in PromoStatus.values) ...[
-                        const SizedBox(width: Gap.xs),
+                        const SizedBox(width: DdSpace.s4),
                         ChoiceChip(
                           label: Text('${s.labelIn(l)} ${count(s)}'),
                           selected: _status == s,
@@ -148,9 +148,9 @@ class _PromotionsTabState extends ConsumerState<PromotionsTab> {
                       : list.isEmpty
                       ? EmptyState(icon: Icons.filter_alt_off_outlined, title: l.mktPromosNoMatch)
                       : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(Gap.l, 0, Gap.l, Gap.l),
+                          padding: const EdgeInsets.fromLTRB(DdSpace.s16, 0, DdSpace.s16, DdSpace.s16),
                           itemCount: list.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: Gap.s),
+                          separatorBuilder: (_, _) => const SizedBox(height: DdSpace.s8),
                           itemBuilder: (_, i) {
                             final p = list[i];
                             final target = p.type == 'percent_category' ? cats[p.targetId] : prods[p.targetId];
@@ -211,7 +211,7 @@ class _PromoCard extends StatelessWidget {
       child: InkWell(
         onTap: onEdit,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(Gap.l, Gap.m, Gap.s, Gap.m),
+          padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s12, DdSpace.s8, DdSpace.s12),
           child: LayoutBuilder(
             builder: (context, box) => Row(
               children: [
@@ -233,15 +233,15 @@ class _PromoCard extends StatelessWidget {
                       _ => Icons.receipt_long_outlined,
                     }, color: promoStatusColor(status)),
                   ),
-                  const SizedBox(width: Gap.m),
+                  const SizedBox(width: DdSpace.s12),
                 ],
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Wrap(
-                        spacing: Gap.s,
-                        runSpacing: Gap.xs,
+                        spacing: DdSpace.s8,
+                        runSpacing: DdSpace.s4,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(p.name, style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),

@@ -175,7 +175,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         ),
       menu,
       if (canEdit && !compact) ...[
-        const SizedBox(width: Gap.s),
+        const SizedBox(width: DdSpace.s8),
         Tooltip(
           message: 'Ctrl+N',
           child: FilledButton.icon(
@@ -330,23 +330,23 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         ),
     ];
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Gap.l, Gap.m, Gap.l, Gap.s),
+      padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s12, DdSpace.s16, DdSpace.s8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         search,
-        const SizedBox(height: Gap.s),
+        const SizedBox(height: DdSpace.s8),
         // Phones: one swipeable row (vertical space is scarce). Wider panes
         // (incl. the tablet master-detail list) wrap, so no chip hides off-edge.
         if (compact)
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(children: [
-              for (final c in chips) ...[c, const SizedBox(width: Gap.s)],
+              for (final c in chips) ...[c, const SizedBox(width: DdSpace.s8)],
             ]),
           )
         else
           Wrap(
-            spacing: Gap.s,
-            runSpacing: Gap.s,
+            spacing: DdSpace.s8,
+            runSpacing: DdSpace.s8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: chips,
           ),
@@ -361,7 +361,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     final l = context.l10n;
     if (!_selectionMode) {
       return Padding(
-        padding: const EdgeInsets.fromLTRB(Gap.l, 0, Gap.s, Gap.xs),
+        padding: const EdgeInsets.fromLTRB(DdSpace.s16, 0, DdSpace.s8, DdSpace.s4),
         child: Row(children: [
           Expanded(
             child: Text(count == null ? l.commonLoading : l.prodCountLabel('$count'),
@@ -391,11 +391,11 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     ];
     return Container(
       color: t.colorScheme.primaryContainer.withValues(alpha: 0.5),
-      padding: const EdgeInsets.symmetric(horizontal: Gap.s, vertical: Gap.xs),
+      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8, vertical: DdSpace.s4),
       child: Row(children: [
         IconButton(tooltip: l.prodCancelSelection, onPressed: _exitSelection, icon: const Icon(Icons.close)),
         Text(l.prodSelectedCount('${ids.length}'), style: const TextStyle(fontWeight: FontWeight.w600)),
-        const SizedBox(width: Gap.s),
+        const SizedBox(width: DdSpace.s8),
         Expanded(
           child: LayoutBuilder(builder: (context, c) {
             if (c.maxWidth < 560) {
@@ -480,7 +480,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         message: canEdit ? l.prodEmptyHintEditor : l.prodEmptyHintViewer,
         action: !canEdit
             ? null
-            : Wrap(spacing: Gap.s, runSpacing: Gap.s, alignment: WrapAlignment.center, children: [
+            : Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, alignment: WrapAlignment.center, children: [
                 FilledButton.icon(onPressed: _create, icon: const Icon(Icons.add), label: Text(l.prodNewProduct)),
                 OutlinedButton.icon(
                   onPressed: () => showImportDialog(context),
@@ -499,7 +499,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
           if (i >= list.length) {
             _loadMore();
             return const Padding(
-              padding: EdgeInsets.all(Gap.l),
+              padding: EdgeInsets.all(DdSpace.s16),
               child: Center(child: CircularProgressIndicator.adaptive()),
             );
           }
@@ -520,7 +520,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
               }),
               onCheck: (v) => _toggle(p.id, v),
             ),
-            const Divider(indent: Gap.l, endIndent: Gap.l),
+            const Divider(indent: DdSpace.s16, endIndent: DdSpace.s16),
           ]);
         },
       ),

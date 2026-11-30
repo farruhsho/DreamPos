@@ -46,12 +46,12 @@ class KpiTile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(Gap.l),
+          padding: const EdgeInsets.all(DdSpace.s16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               if (icon != null) ...[
                 Icon(icon, size: 18, color: c),
-                const SizedBox(width: Gap.s),
+                const SizedBox(width: DdSpace.s8),
               ],
               // Two lines so labels like «Сумма заказа (по себестоимости)»
               // stay readable in narrow (phone) tiles.
@@ -62,7 +62,7 @@ class KpiTile extends StatelessWidget {
                     style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
               ),
             ]),
-            const SizedBox(height: Gap.s),
+            const SizedBox(height: DdSpace.s8),
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
@@ -79,7 +79,7 @@ class KpiTile extends StatelessWidget {
                     WidgetSpan(
                       alignment: PlaceholderAlignment.middle,
                       child: Padding(
-                        padding: const EdgeInsets.only(right: Gap.xs),
+                        padding: const EdgeInsets.only(right: DdSpace.s4),
                         child: DeltaBadge(current: current!, previous: previous!, inverse: inverse),
                       ),
                     ),
@@ -106,7 +106,7 @@ class ResponsiveGrid extends StatelessWidget {
     super.key,
     required this.children,
     this.minTile = 200,
-    this.spacing = Gap.m,
+    this.spacing = DdSpace.s12,
     this.maxColumns = 6,
     this.stretchLast = false,
   });
@@ -154,13 +154,13 @@ class TwoPane extends StatelessWidget {
         if (c.maxWidth < breakpoint) {
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             left,
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             right,
           ]);
         }
         return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(flex: flexLeft, child: left),
-          const SizedBox(width: Gap.m),
+          const SizedBox(width: DdSpace.s12),
           Expanded(flex: flexRight, child: right),
         ]);
       });

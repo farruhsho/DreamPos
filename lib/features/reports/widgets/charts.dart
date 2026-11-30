@@ -46,7 +46,7 @@ class SimpleBarChart extends StatelessWidget {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (formatAxis != null)
           Text(maxV > 0 ? formatAxis!(maxV) : '', style: labelStyle, maxLines: 1),
-        const SizedBox(height: Gap.xs),
+        const SizedBox(height: DdSpace.s4),
         SizedBox(
           height: height,
           child: DecoratedBox(
@@ -91,7 +91,7 @@ class SimpleBarChart extends StatelessWidget {
             ]),
           ),
         ),
-        const SizedBox(height: Gap.xs),
+        const SizedBox(height: DdSpace.s4),
         Row(children: [
           for (var i = 0; i < data.length; i++)
             Expanded(
@@ -146,7 +146,7 @@ class ShareBars extends StatelessWidget {
                 Expanded(
                     child: Text(it.label,
                         maxLines: 1, overflow: TextOverflow.ellipsis, style: t.textTheme.bodyMedium)),
-                const SizedBox(width: Gap.s),
+                const SizedBox(width: DdSpace.s8),
                 Text(it.trailing ?? '${it.value}',
                     style: t.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
               ]),

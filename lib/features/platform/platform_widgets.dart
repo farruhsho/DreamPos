@@ -105,7 +105,7 @@ class _ReasonDialogState extends State<_ReasonDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(widget.message),
-              const SizedBox(height: Gap.l),
+              const SizedBox(height: DdSpace.s16),
               TextFormField(
                 key: const ValueKey('platform-reason'),
                 controller: _reason,
@@ -305,7 +305,7 @@ class PlatformPageFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Gap.m),
+      padding: const EdgeInsets.symmetric(vertical: DdSpace.s12),
       child: switch (last) {
         AsyncData(:final value) when value.hasMore => Center(
             child: OutlinedButton.icon(
@@ -339,8 +339,8 @@ class PlatformToolbar extends StatelessWidget {
         children: [
           search,
           if (actions.isNotEmpty) ...[
-            const SizedBox(height: Gap.s),
-            Wrap(spacing: Gap.s, runSpacing: Gap.s, alignment: WrapAlignment.end, children: actions),
+            const SizedBox(height: DdSpace.s8),
+            Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, alignment: WrapAlignment.end, children: actions),
           ],
         ],
       );
@@ -348,9 +348,9 @@ class PlatformToolbar extends StatelessWidget {
     return Row(
       children: [
         Expanded(child: search),
-        const SizedBox(width: Gap.m),
+        const SizedBox(width: DdSpace.s12),
         for (final (i, a) in actions.indexed) ...[
-          if (i > 0) const SizedBox(width: Gap.s),
+          if (i > 0) const SizedBox(width: DdSpace.s8),
           a,
         ],
       ],
@@ -374,9 +374,9 @@ class PlatformRowCard extends StatelessWidget {
     final main = Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        if (leading != null) ...[leading!, const SizedBox(width: Gap.m)],
+        if (leading != null) ...[leading!, const SizedBox(width: DdSpace.s12)],
         Expanded(child: content),
-        if (!compact && trailing != null) ...[const SizedBox(width: Gap.m), trailing!],
+        if (!compact && trailing != null) ...[const SizedBox(width: DdSpace.s12), trailing!],
       ],
     );
     return Card(
@@ -384,13 +384,13 @@ class PlatformRowCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Gap.l, vertical: Gap.m),
+          padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s12),
           child: compact && trailing != null
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     main,
-                    const SizedBox(height: Gap.s),
+                    const SizedBox(height: DdSpace.s8),
                     Align(alignment: AlignmentDirectional.centerEnd, child: trailing),
                   ],
                 )
@@ -416,8 +416,8 @@ class PlatformItemText extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Wrap(
-          spacing: Gap.s,
-          runSpacing: Gap.xs,
+          spacing: DdSpace.s8,
+          runSpacing: DdSpace.s4,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(title, style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),

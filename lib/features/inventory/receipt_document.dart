@@ -50,7 +50,7 @@ void showReceiptPosted(BuildContext context, PostedReceipt r, {String? details})
         content: Row(
           children: [
             const Icon(Icons.check_circle, color: Colors.white),
-            const SizedBox(width: Gap.m),
+            const SizedBox(width: DdSpace.s12),
             Expanded(
               child: Text(
                 details == null ? l.invReceiptPostedToast(no) : l.invReceiptPostedToastDetails(no, details),
@@ -135,7 +135,7 @@ class _ReverseDialogState extends State<_ReverseDialog> {
                 ].join('\n\n'),
                 style: t.textTheme.bodyMedium,
               ),
-              const SizedBox(height: Gap.l),
+              const SizedBox(height: DdSpace.s16),
               TextFormField(
                 controller: _reason,
                 autofocus: true,
@@ -225,8 +225,8 @@ class _ReceiptDocumentViewState extends ConsumerState<ReceiptDocumentView> {
     final compact = context.isCompact;
 
     final info = Wrap(
-      spacing: Gap.xl,
-      runSpacing: Gap.m,
+      spacing: DdSpace.s24,
+      runSpacing: DdSpace.s12,
       children: [
         _Info(l.commonDate, formatDateTime(r.createdAt)),
         _Info(l.commonSupplier, supplierName ?? l.invNoSupplier),
@@ -259,7 +259,7 @@ class _ReceiptDocumentViewState extends ConsumerState<ReceiptDocumentView> {
     final reversal = reversed
         ? Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(Gap.m),
+            padding: const EdgeInsets.all(DdSpace.s12),
             decoration: BoxDecoration(
               color: AppColors.danger.withValues(alpha: 0.08),
               border: Border.all(color: AppColors.danger.withValues(alpha: 0.4)),
@@ -269,7 +269,7 @@ class _ReceiptDocumentViewState extends ConsumerState<ReceiptDocumentView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Icon(Icons.undo, color: AppColors.danger),
-                const SizedBox(width: Gap.m),
+                const SizedBox(width: DdSpace.s12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -295,8 +295,8 @@ class _ReceiptDocumentViewState extends ConsumerState<ReceiptDocumentView> {
     final totals = Wrap(
       alignment: WrapAlignment.spaceBetween,
       crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: Gap.m,
-      runSpacing: Gap.xs,
+      spacing: DdSpace.s12,
+      runSpacing: DdSpace.s4,
       children: [
         Text(
           l.invTotalsLine('${lines.length}', Qty.format(qtyTotal)),
@@ -311,25 +311,25 @@ class _ReceiptDocumentViewState extends ConsumerState<ReceiptDocumentView> {
 
     final body = ListView(
       shrinkWrap: !widget.fullPage,
-      padding: EdgeInsets.fromLTRB(compact ? Gap.m : Gap.xl, Gap.m, compact ? Gap.m : Gap.xl, Gap.m),
+      padding: EdgeInsets.fromLTRB(compact ? DdSpace.s12 : DdSpace.s24, DdSpace.s12, compact ? DdSpace.s12 : DdSpace.s24, DdSpace.s12),
       children: [
         header,
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         info,
-        if (reversal != null) ...[const SizedBox(height: Gap.m), reversal],
-        const SizedBox(height: Gap.l),
+        if (reversal != null) ...[const SizedBox(height: DdSpace.s12), reversal],
+        const SizedBox(height: DdSpace.s16),
         Text(l.invPositionsTitle, style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-        const SizedBox(height: Gap.s),
+        const SizedBox(height: DdSpace.s8),
         if (lines.isEmpty)
           Padding(
-            padding: const EdgeInsets.all(Gap.l),
+            padding: const EdgeInsets.all(DdSpace.s16),
             child: Text(l.invNoLinesInDoc),
           )
         else
           LayoutBuilder(
             builder: (context, c) => c.maxWidth >= _linesTableMinWidth ? _LinesTable(lines) : _LinesCards(lines),
           ),
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         totals,
       ],
     );
@@ -358,19 +358,19 @@ class _ReceiptDocumentViewState extends ConsumerState<ReceiptDocumentView> {
           )
         : null;
     final actions = Padding(
-      padding: EdgeInsets.fromLTRB(compact ? Gap.m : Gap.xl, Gap.m, compact ? Gap.m : Gap.xl, Gap.l),
+      padding: EdgeInsets.fromLTRB(compact ? DdSpace.s12 : DdSpace.s24, DdSpace.s12, compact ? DdSpace.s12 : DdSpace.s24, DdSpace.s16),
       child: compact
           ? Row(
               children: [
                 Expanded(child: printBtn),
-                if (reverseBtn != null) ...[const SizedBox(width: Gap.s), Expanded(child: reverseBtn)],
+                if (reverseBtn != null) ...[const SizedBox(width: DdSpace.s8), Expanded(child: reverseBtn)],
               ],
             )
           : Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 printBtn,
-                if (reverseBtn != null) ...[const SizedBox(width: Gap.s), reverseBtn],
+                if (reverseBtn != null) ...[const SizedBox(width: DdSpace.s8), reverseBtn],
               ],
             ),
     );
@@ -478,7 +478,7 @@ class _LinesTable extends StatelessWidget {
     final l = context.l10n;
     Widget row(List<Widget> cells, {Color? color}) => Container(
       color: color,
-      padding: const EdgeInsets.symmetric(horizontal: Gap.m, vertical: Gap.s),
+      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: DdSpace.s8),
       child: Row(children: cells),
     );
     Widget num(String s, double w, {TextStyle? style}) =>
@@ -549,14 +549,14 @@ class _LinesCards extends StatelessWidget {
       children: [
         for (var i = 0; i < lines.length; i++)
           Card(
-            margin: const EdgeInsets.only(bottom: Gap.s),
+            margin: const EdgeInsets.only(bottom: DdSpace.s8),
             child: Padding(
-              padding: const EdgeInsets.all(Gap.m),
+              padding: const EdgeInsets.all(DdSpace.s12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('${i + 1}. ${lines[i].name}', maxLines: 2, overflow: TextOverflow.ellipsis, style: t.textTheme.bodyLarge),
-                  const SizedBox(height: Gap.xs),
+                  const SizedBox(height: DdSpace.s4),
                   Row(
                     children: [
                       Expanded(

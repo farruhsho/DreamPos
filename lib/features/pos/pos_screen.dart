@@ -340,20 +340,20 @@ class _ProductArea extends StatelessWidget {
     final t = Theme.of(context);
     final compact = context.isCompact;
     return Padding(
-      padding: EdgeInsets.fromLTRB(compact ? Gap.m : Gap.l, Gap.m, compact ? Gap.m : Gap.l, 0),
+      padding: EdgeInsets.fromLTRB(compact ? DdSpace.s12 : DdSpace.s16, DdSpace.s12, compact ? DdSpace.s12 : DdSpace.s16, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           search,
-          const SizedBox(height: Gap.s),
+          const SizedBox(height: DdSpace.s8),
           CategoryChips(selected: filter.categoryId, onSelected: onCategory),
-          const SizedBox(height: Gap.s),
+          const SizedBox(height: DdSpace.s8),
           Expanded(
             child: ProductGrid(filter: filter, onTap: onTapProduct),
           ),
           if (showHints)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: Gap.s),
+              padding: const EdgeInsets.symmetric(vertical: DdSpace.s8),
               child: Text(
                 context.l10n.posHints,
                 style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
@@ -378,11 +378,11 @@ class _ShiftBanner extends StatelessWidget {
     return Material(
       color: AppColors.warning.withValues(alpha: 0.12),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Gap.l, vertical: Gap.m),
+        padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s12),
         child: Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: Gap.m,
-          runSpacing: Gap.s,
+          spacing: DdSpace.s12,
+          runSpacing: DdSpace.s8,
           children: [
             const Icon(Icons.lock_clock, color: AppColors.warning),
             Text(
@@ -422,7 +422,7 @@ class _CartBottomBar extends ConsumerWidget {
         child: InkWell(
           onTap: onOpen,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(Gap.l, Gap.s, Gap.m, Gap.s),
+            padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s8, DdSpace.s12, DdSpace.s8),
             child: Row(
               children: [
                 Badge(
@@ -430,7 +430,7 @@ class _CartBottomBar extends ConsumerWidget {
                   label: Text('${cart.lines.length}'),
                   child: const Icon(Icons.shopping_cart_outlined, size: 28),
                 ),
-                const SizedBox(width: Gap.m),
+                const SizedBox(width: DdSpace.s12),
                 Expanded(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,

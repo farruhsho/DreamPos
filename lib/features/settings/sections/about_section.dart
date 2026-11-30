@@ -26,18 +26,18 @@ class AboutSection extends ConsumerWidget {
       children: [
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(Gap.l),
+            padding: const EdgeInsets.all(DdSpace.s16),
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(Gap.m),
+                  padding: const EdgeInsets.all(DdSpace.s12),
                   decoration: BoxDecoration(
                     color: t.colorScheme.primaryContainer,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Icon(Icons.point_of_sale, size: 32, color: t.colorScheme.onPrimaryContainer),
                 ),
-                const SizedBox(width: Gap.l),
+                const SizedBox(width: DdSpace.s16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,13 +75,13 @@ class AboutSection extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: Gap.m),
+                  const SizedBox(height: DdSpace.s12),
                   LinearProgressIndicator(
                     value: (trialPeriodDays - left) / trialPeriodDays,
                     minHeight: 6,
                     borderRadius: BorderRadius.circular(3),
                   ),
-                  const SizedBox(height: Gap.s),
+                  const SizedBox(height: DdSpace.s8),
                   Text(
                     expired
                         ? l.settingsTrialEnded
@@ -98,7 +98,7 @@ class AboutSection extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(l.settingsSupportHint),
-              const SizedBox(height: Gap.m),
+              const SizedBox(height: DdSpace.s12),
               AsyncView(
                 value: diag,
                 onRetry: () => ref.invalidate(diagnosticsProvider),
@@ -113,7 +113,7 @@ class AboutSection extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(Gap.m),
+                        padding: const EdgeInsets.all(DdSpace.s12),
                         decoration: BoxDecoration(
                           color: t.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
                           borderRadius: BorderRadius.circular(8),
@@ -123,10 +123,10 @@ class AboutSection extends ConsumerWidget {
                           style: const TextStyle(fontFamily: 'RobotoMono', fontSize: 12, height: 1.4),
                         ),
                       ),
-                      const SizedBox(height: Gap.m),
+                      const SizedBox(height: DdSpace.s12),
                       Wrap(
-                        spacing: Gap.s,
-                        runSpacing: Gap.s,
+                        spacing: DdSpace.s8,
+                        runSpacing: DdSpace.s8,
                         children: [
                           FilledButton.tonalIcon(
                             onPressed: () => copyToClipboard(context, text, message: l.settingsInfoCopied),

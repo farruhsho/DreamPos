@@ -92,7 +92,7 @@ class _WarrantyScreenState extends ConsumerState<WarrantyScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(Gap.l, Gap.l, Gap.l, Gap.s),
+          padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s16, DdSpace.s16, DdSpace.s8),
           child: SearchField(
             autofocus: wide,
             hint: wide ? l.warrantySearchHintWide : l.warrantySearchHint,
@@ -101,12 +101,12 @@ class _WarrantyScreenState extends ConsumerState<WarrantyScreen> {
         ),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: Gap.l),
+          padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16),
           child: Row(
             children: [
               for (final g in ClaimGroup.values)
                 Padding(
-                  padding: const EdgeInsets.only(right: Gap.s),
+                  padding: const EdgeInsets.only(right: DdSpace.s8),
                   child: ChoiceChip(
                     label: Text(g.labelIn(l)),
                     selected: _filter.group == g,
@@ -116,7 +116,7 @@ class _WarrantyScreenState extends ConsumerState<WarrantyScreen> {
             ],
           ),
         ),
-        const SizedBox(height: Gap.s),
+        const SizedBox(height: DdSpace.s8),
         if (async.isLoading && _last != null) const LinearProgressIndicator(minHeight: 2),
         Expanded(child: _listBody(async)),
       ],
@@ -195,7 +195,7 @@ class _WarrantyScreenState extends ConsumerState<WarrantyScreen> {
       itemBuilder: (context, i) {
         if (i == rows.length) {
           return Padding(
-            padding: const EdgeInsets.all(Gap.l),
+            padding: const EdgeInsets.all(DdSpace.s16),
             child: Center(
               child: OutlinedButton.icon(
                 onPressed: () =>

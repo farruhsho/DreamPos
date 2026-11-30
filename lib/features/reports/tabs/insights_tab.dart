@@ -45,11 +45,11 @@ class InsightsTab extends ConsumerWidget {
       onRetry: () => ref.invalidate(insightsDataProvider),
       data: (d) {
         final list = buildInsights(d, withCost: withCost, l: l);
-        return ListView(padding: const EdgeInsets.all(Gap.l), children: [
+        return ListView(padding: const EdgeInsets.all(DdSpace.s16), children: [
           LayoutBuilder(builder: (context, c) {
             final intro = Row(children: [
               Icon(Icons.auto_awesome, color: t.colorScheme.primary),
-              const SizedBox(width: Gap.s),
+              const SizedBox(width: DdSpace.s8),
               Expanded(
                 child: Text(
                   l.repInsightsIntro,
@@ -65,15 +65,15 @@ class InsightsTab extends ConsumerWidget {
             );
             // wide: refresh button at the right edge; phone: under the text
             if (c.maxWidth >= 600) {
-              return Row(children: [Expanded(child: intro), const SizedBox(width: Gap.m), refresh]);
+              return Row(children: [Expanded(child: intro), const SizedBox(width: DdSpace.s12), refresh]);
             }
             return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               intro,
-              const SizedBox(height: Gap.s),
+              const SizedBox(height: DdSpace.s8),
               refresh,
             ]);
           }),
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           if (list.isEmpty)
             EmptyState(
               icon: Icons.auto_awesome,
@@ -108,21 +108,21 @@ class InsightCard extends StatelessWidget {
           Container(width: 4, color: st.color),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(Gap.l),
+              padding: const EdgeInsets.all(DdSpace.s16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   Icon(st.icon, color: st.color, size: 20),
-                  const SizedBox(width: Gap.s),
+                  const SizedBox(width: DdSpace.s8),
                   StatusChip(st.label, color: st.color),
                 ]),
-                const SizedBox(height: Gap.s),
+                const SizedBox(height: DdSpace.s8),
                 Text(insight.title,
                     style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-                const SizedBox(height: Gap.xs),
+                const SizedBox(height: DdSpace.s4),
                 Text(insight.explanation,
                     style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
                 if (insight.action != null && canOpen) ...[
-                  const SizedBox(height: Gap.s),
+                  const SizedBox(height: DdSpace.s8),
                   // Cards in one grid row share a height: keep every action
                   // link on the same baseline at the bottom of its card.
                   const Spacer(),

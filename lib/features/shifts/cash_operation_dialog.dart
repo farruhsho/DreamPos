@@ -118,7 +118,7 @@ class _CashOpFormState extends ConsumerState<_CashOpForm> {
         children: [
           Flexible(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.s, Gap.xl, Gap.s),
+              padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s8),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -129,10 +129,10 @@ class _CashOpFormState extends ConsumerState<_CashOpForm> {
                   ),
                   if (_isOut)
                     Padding(
-                      padding: const EdgeInsets.only(top: Gap.xs),
+                      padding: const EdgeInsets.only(top: DdSpace.s4),
                       child: Text(l.shiftCashInDrawerNow(Money.format(widget.cashInDrawer)), style: t.textTheme.bodySmall),
                     ),
-                  const SizedBox(height: Gap.l),
+                  const SizedBox(height: DdSpace.s16),
                   MoneyField(
                     key: const ValueKey('cash_amount'),
                     label: l.commonAmount,
@@ -150,12 +150,12 @@ class _CashOpFormState extends ConsumerState<_CashOpForm> {
                     },
                   ),
                   if (_isExpense) ...[
-                    const SizedBox(height: Gap.l),
+                    const SizedBox(height: DdSpace.s16),
                     Text(l.shiftExpenseCategory, style: t.textTheme.labelLarge),
-                    const SizedBox(height: Gap.s),
+                    const SizedBox(height: DdSpace.s8),
                     Wrap(
-                      spacing: Gap.s,
-                      runSpacing: Gap.s,
+                      spacing: DdSpace.s8,
+                      runSpacing: DdSpace.s8,
                       children: [
                         for (final c in expenseCategories)
                           ChoiceChip(
@@ -166,7 +166,7 @@ class _CashOpFormState extends ConsumerState<_CashOpForm> {
                       ],
                     ),
                   ],
-                  const SizedBox(height: Gap.l),
+                  const SizedBox(height: DdSpace.s16),
                   TextFormField(
                     controller: _reason,
                     decoration: InputDecoration(
@@ -181,11 +181,11 @@ class _CashOpFormState extends ConsumerState<_CashOpForm> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.m, Gap.xl, Gap.l),
+            padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s12, DdSpace.s24, DdSpace.s16),
             child: OverflowBar(
               alignment: MainAxisAlignment.end,
               overflowAlignment: OverflowBarAlignment.end,
-              spacing: Gap.s,
+              spacing: DdSpace.s8,
               children: [
                 TextButton(onPressed: _busy ? null : () => Navigator.pop(context, false), child: Text(l.commonCancel)),
                 FilledButton(

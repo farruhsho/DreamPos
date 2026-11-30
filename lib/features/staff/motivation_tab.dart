@@ -73,8 +73,8 @@ class _MotivationTabState extends ConsumerState<MotivationTab> {
       ],
     );
     final header = Wrap(
-      spacing: Gap.l,
-      runSpacing: Gap.xs,
+      spacing: DdSpace.s16,
+      runSpacing: DdSpace.s4,
       crossAxisAlignment: WrapCrossAlignment.center,
       alignment: WrapAlignment.spaceBetween,
       children: [
@@ -89,7 +89,7 @@ class _MotivationTabState extends ConsumerState<MotivationTab> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         header,
-        const SizedBox(height: Gap.s),
+        const SizedBox(height: DdSpace.s8),
         Expanded(
           child: AsyncView(
             value: rows,
@@ -114,8 +114,8 @@ class _MotivationTabState extends ConsumerState<MotivationTab> {
                       // Full-width cards on phones instead of a ragged 260px column.
                       final w = c.maxWidth < 600 ? c.maxWidth : 260.0;
                       return Wrap(
-                        spacing: Gap.m,
-                        runSpacing: Gap.m,
+                        spacing: DdSpace.s12,
+                        runSpacing: DdSpace.s12,
                         children: [
                           SizedBox(
                             width: w,
@@ -139,10 +139,10 @@ class _MotivationTabState extends ConsumerState<MotivationTab> {
                       );
                     },
                   ),
-                  const SizedBox(height: Gap.m),
+                  const SizedBox(height: DdSpace.s12),
                   for (final (i, r) in list.indexed) ...[
                     _MotivationCard(rank: i + 1, row: r),
-                    const SizedBox(height: Gap.s),
+                    const SizedBox(height: DdSpace.s8),
                   ],
                 ],
               );
@@ -184,10 +184,10 @@ class _MotivationCard extends StatelessWidget {
     final metrics = LayoutBuilder(
       builder: (context, box) {
         final cols = box.maxWidth < 420 ? 2 : (box.maxWidth < 760 ? 3 : 5);
-        final w = cols == 5 ? 170.0 : (box.maxWidth - Gap.l * (cols - 1)) / cols;
+        final w = cols == 5 ? 170.0 : (box.maxWidth - DdSpace.s16 * (cols - 1)) / cols;
         return Wrap(
-          spacing: Gap.l,
-          runSpacing: Gap.s,
+          spacing: DdSpace.s16,
+          runSpacing: DdSpace.s8,
           children: [
             for (final (k, v) in [
               (l.staffRevenue, Money.format(row.netRevenue)),
@@ -203,7 +203,7 @@ class _MotivationCard extends StatelessWidget {
     );
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(Gap.l),
+        padding: const EdgeInsets.all(DdSpace.s16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -217,10 +217,10 @@ class _MotivationCard extends StatelessWidget {
                     style: TextStyle(color: medal, fontWeight: FontWeight.w800),
                   ),
                 ),
-                const SizedBox(width: Gap.m),
+                const SizedBox(width: DdSpace.s12),
                 Expanded(
                   child: Wrap(
-                    spacing: Gap.s,
+                    spacing: DdSpace.s8,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(row.user.name, style: t.textTheme.titleMedium),
@@ -242,7 +242,7 @@ class _MotivationCard extends StatelessWidget {
               ],
             ),
             if (c != null) ...[
-              const SizedBox(height: Gap.s),
+              const SizedBox(height: DdSpace.s8),
               ClipRRect(
                 borderRadius: BorderRadius.circular(6),
                 child: LinearProgressIndicator(
@@ -252,7 +252,7 @@ class _MotivationCard extends StatelessWidget {
                   backgroundColor: color.withValues(alpha: 0.12),
                 ),
               ),
-              const SizedBox(height: Gap.xs),
+              const SizedBox(height: DdSpace.s4),
               Text(
                 c < 1
                     ? l.staffPlanLeft(
@@ -264,7 +264,7 @@ class _MotivationCard extends StatelessWidget {
                 style: t.textTheme.bodySmall,
               ),
             ],
-            const SizedBox(height: Gap.s),
+            const SizedBox(height: DdSpace.s8),
             metrics,
           ],
         ),

@@ -75,9 +75,9 @@ class _DataSectionState extends ConsumerState<DataSection> {
             children: [
               Text(demo ? l.settingsDemoText : l.settingsLiveText),
               if (demo) ...[
-                const SizedBox(height: Gap.m),
+                const SizedBox(height: DdSpace.s12),
                 InfoBanner(color: AppColors.warning, icon: Icons.warning_amber, text: l.settingsDemoWarning),
-                const SizedBox(height: Gap.s),
+                const SizedBox(height: DdSpace.s8),
                 for (final (i, s) in [
                   l.settingsDemoStep1,
                   l.settingsDemoStep2,
@@ -85,11 +85,11 @@ class _DataSectionState extends ConsumerState<DataSection> {
                   l.settingsDemoStep4,
                 ].indexed)
                   Padding(
-                    padding: const EdgeInsets.only(top: Gap.xs),
+                    padding: const EdgeInsets.only(top: DdSpace.s4),
                     child: Text('${i + 1}. $s'),
                   ),
                 if (dbPath != null) ...[
-                  const SizedBox(height: Gap.s),
+                  const SizedBox(height: DdSpace.s8),
                   Align(
                     alignment: Alignment.centerLeft,
                     child: TextButton.icon(
@@ -109,7 +109,7 @@ class _DataSectionState extends ConsumerState<DataSection> {
             exportTile('products', Icons.inventory_2_outlined, l.commonProducts, l.settingsExportProductsHint),
             exportTile('customers', Icons.people_outline, l.commonCustomers, l.settingsExportCustomersHint),
             Padding(
-              padding: const EdgeInsets.fromLTRB(Gap.l, Gap.s, Gap.l, Gap.l),
+              padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s8, DdSpace.s16, DdSpace.s16),
               child: Text(l.settingsExportInfo, style: t.textTheme.bodySmall),
             ),
             if (_lastExport != null)

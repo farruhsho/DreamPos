@@ -19,12 +19,12 @@ class InvChipBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!context.isCompact) return Wrap(spacing: Gap.s, runSpacing: Gap.s, children: children);
+    if (!context.isCompact) return Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: children);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          for (var i = 0; i < children.length; i++) ...[if (i > 0) const SizedBox(width: Gap.s), children[i]],
+          for (var i = 0; i < children.length; i++) ...[if (i > 0) const SizedBox(width: DdSpace.s8), children[i]],
         ],
       ),
     );
@@ -89,7 +89,7 @@ class _StockTabState extends ConsumerState<StockTab> {
                     _StockRow(p: shown[i], category: catNames[shown[i].categoryId], canCost: canCost),
               ),
             ],
-            const SliverToBoxAdapter(child: SizedBox(height: Gap.xl)),
+            const SliverToBoxAdapter(child: SizedBox(height: DdSpace.s24)),
           ],
         );
       },
@@ -108,7 +108,7 @@ class _StockTabState extends ConsumerState<StockTab> {
           child: Text(s, textAlign: TextAlign.right, style: st),
         );
         return Padding(
-          padding: const EdgeInsets.fromLTRB(Gap.s, Gap.xs, Gap.s, Gap.xs),
+          padding: const EdgeInsets.fromLTRB(DdSpace.s8, DdSpace.s4, DdSpace.s8, DdSpace.s4),
           child: Row(
             children: [
               Expanded(child: Text(l.commonProduct, style: st)),
@@ -171,17 +171,17 @@ class _StockTabState extends ConsumerState<StockTab> {
         return Column(
           children: [
             for (final (i, row) in rows.indexed) ...[
-              if (i > 0) const SizedBox(height: Gap.m),
+              if (i > 0) const SizedBox(height: DdSpace.s12),
               IntrinsicHeight(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (final (j, card) in row.indexed) ...[
-                      if (j > 0) const SizedBox(width: Gap.m),
+                      if (j > 0) const SizedBox(width: DdSpace.s12),
                       Expanded(child: card),
                     ],
                     for (var k = row.length; k < cols; k++) ...[
-                      const SizedBox(width: Gap.m),
+                      const SizedBox(width: DdSpace.s12),
                       const Expanded(child: SizedBox()),
                     ],
                   ],
@@ -219,7 +219,7 @@ class _StockTabState extends ConsumerState<StockTab> {
     );
     final search = SearchField(hint: l.invSearchHint, onChanged: (v) => setState(() => _q = v));
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Gap.m),
+      padding: const EdgeInsets.symmetric(vertical: DdSpace.s12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -229,7 +229,7 @@ class _StockTabState extends ConsumerState<StockTab> {
                 return Column(
                   children: [
                     search,
-                    const SizedBox(height: Gap.s),
+                    const SizedBox(height: DdSpace.s8),
                     catField,
                   ],
                 );
@@ -237,13 +237,13 @@ class _StockTabState extends ConsumerState<StockTab> {
               return Row(
                 children: [
                   Expanded(flex: 3, child: search),
-                  const SizedBox(width: Gap.m),
+                  const SizedBox(width: DdSpace.s12),
                   Expanded(flex: 2, child: catField),
                 ],
               );
             },
           ),
-          const SizedBox(height: Gap.s),
+          const SizedBox(height: DdSpace.s8),
           InvChipBar(
             children: [
               for (final f in StockFilter.values)
@@ -334,7 +334,7 @@ class _StockRow extends ConsumerWidget {
         return InkWell(
           onTap: () => showProductHistoryDialog(context, p),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Gap.s, vertical: Gap.s),
+            padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8, vertical: DdSpace.s8),
             child: Row(
               children: [
                 Expanded(
@@ -351,7 +351,7 @@ class _StockRow extends ConsumerWidget {
                               style: t.textTheme.bodyLarge,
                             ),
                           ),
-                          if (status != null) ...[const SizedBox(width: Gap.s), status],
+                          if (status != null) ...[const SizedBox(width: DdSpace.s8), status],
                         ],
                       ),
                       if (sub.isNotEmpty)
@@ -391,7 +391,7 @@ class _StockRow extends ConsumerWidget {
                         child: Align(alignment: Alignment.centerRight, child: qty),
                       )
                     : Padding(
-                        padding: const EdgeInsets.only(left: Gap.s),
+                        padding: const EdgeInsets.only(left: DdSpace.s8),
                         child: qty,
                       ),
                 menu,
@@ -417,7 +417,7 @@ class _CompactSummary extends StatelessWidget {
       child: InkWell(
         onTap: s.onTap,
         child: Padding(
-          padding: const EdgeInsets.all(Gap.m),
+          padding: const EdgeInsets.all(DdSpace.s12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -425,7 +425,7 @@ class _CompactSummary extends StatelessWidget {
                 children: [
                   if (s.icon != null) ...[
                     Icon(s.icon, size: 18, color: s.color ?? t.colorScheme.primary),
-                    const SizedBox(width: Gap.xs),
+                    const SizedBox(width: DdSpace.s4),
                   ],
                   Expanded(
                     child: Text(
@@ -437,7 +437,7 @@ class _CompactSummary extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: Gap.xs),
+              const SizedBox(height: DdSpace.s4),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
@@ -451,13 +451,13 @@ class _CompactSummary extends StatelessWidget {
     return Column(
       children: [
         for (var i = 0; i < cards.length; i += 2) ...[
-          if (i > 0) const SizedBox(height: Gap.s),
+          if (i > 0) const SizedBox(height: DdSpace.s8),
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(child: tile(cards[i])),
-                const SizedBox(width: Gap.s),
+                const SizedBox(width: DdSpace.s8),
                 Expanded(child: i + 1 < cards.length ? tile(cards[i + 1]) : const SizedBox()),
               ],
             ),

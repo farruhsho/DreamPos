@@ -157,8 +157,8 @@ class _ReorderTabState extends ConsumerState<ReorderTab> {
     final names = {for (final s in suppliers) s.id: s.name};
     final canCost = ref.watch(sessionProvider)?.can(Perm.viewCost) ?? false;
     final toolbar = Wrap(
-      spacing: Gap.m,
-      runSpacing: Gap.s,
+      spacing: DdSpace.s12,
+      runSpacing: DdSpace.s8,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         SizedBox(
@@ -210,7 +210,7 @@ class _ReorderTabState extends ConsumerState<ReorderTab> {
           Expanded(child: ListView(children: [for (final k in keys) _group(k, groups[k]!, suppliers, names, canCost)])),
           const Divider(),
           Padding(
-            padding: const EdgeInsets.only(top: Gap.s),
+            padding: const EdgeInsets.only(top: DdSpace.s8),
             child: Row(
               children: [
                 Expanded(child: Text(l.purSelectedCount('$selectedCount'), style: t.textTheme.titleSmall)),
@@ -230,10 +230,10 @@ class _ReorderTabState extends ConsumerState<ReorderTab> {
       children: [
         // Top inset keeps the floating field label inside the tab's clip.
         Padding(
-          padding: const EdgeInsets.only(top: Gap.s),
+          padding: const EdgeInsets.only(top: DdSpace.s8),
           child: toolbar,
         ),
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         Expanded(child: body),
       ],
     );
@@ -245,9 +245,9 @@ class _ReorderTabState extends ConsumerState<ReorderTab> {
     final total = rows.where((r) => r.selected).fold<int>(0, (s, r) => s + (r.q * r.s.product.costPrice).round());
     final allSel = rows.every((r) => r.selected);
     return Card(
-      margin: const EdgeInsets.only(bottom: Gap.m),
+      margin: const EdgeInsets.only(bottom: DdSpace.s12),
       child: Padding(
-        padding: const EdgeInsets.all(Gap.m),
+        padding: const EdgeInsets.all(DdSpace.s12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -274,7 +274,7 @@ class _ReorderTabState extends ConsumerState<ReorderTab> {
             ),
             if (key == _noSupplier)
               Padding(
-                padding: const EdgeInsets.fromLTRB(Gap.s, 0, Gap.s, Gap.s),
+                padding: const EdgeInsets.fromLTRB(DdSpace.s8, 0, DdSpace.s8, DdSpace.s8),
                 child: DropdownButtonFormField<String>(
                   key: ValueKey('assign${suppliers.length}'),
                   isExpanded: true,
@@ -313,7 +313,7 @@ class _ReorderTabState extends ConsumerState<ReorderTab> {
         Row(
           children: [
             Flexible(child: Text(p.name, maxLines: 2, overflow: TextOverflow.ellipsis)),
-            if (urgent) ...[const SizedBox(width: Gap.s), StatusChip(l.purUrgent, color: AppColors.danger)],
+            if (urgent) ...[const SizedBox(width: DdSpace.s8), StatusChip(l.purUrgent, color: AppColors.danger)],
           ],
         ),
         Text(
@@ -349,7 +349,7 @@ class _ReorderTabState extends ConsumerState<ReorderTab> {
         : null;
     final check = Checkbox(value: r.selected, onChanged: (v) => setState(() => r.selected = v ?? false));
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Gap.xs),
+      padding: const EdgeInsets.symmetric(vertical: DdSpace.s4),
       child: LayoutBuilder(
         builder: (context, c) {
           if (c.maxWidth >= 560) {
@@ -357,7 +357,7 @@ class _ReorderTabState extends ConsumerState<ReorderTab> {
               children: [
                 check,
                 Expanded(child: info),
-                const SizedBox(width: Gap.s),
+                const SizedBox(width: DdSpace.s8),
                 qty,
                 ?cost,
               ],
@@ -372,7 +372,7 @@ class _ReorderTabState extends ConsumerState<ReorderTab> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     info,
-                    const SizedBox(height: Gap.xs),
+                    const SizedBox(height: DdSpace.s4),
                     Row(children: [qty, const Spacer(), ?cost]),
                   ],
                 ),

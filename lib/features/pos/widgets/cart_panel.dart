@@ -77,7 +77,7 @@ class _CartHeader extends ConsumerWidget {
       if (u.id == cart.sellerId) sellerName = u.name;
     }
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Gap.l, Gap.s, Gap.xs, Gap.xs),
+      padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s8, DdSpace.s4, DdSpace.s4),
       child: Row(
         children: [
           // Left group takes the free width; the item-count chip shrinks first so long
@@ -87,7 +87,7 @@ class _CartHeader extends ConsumerWidget {
               children: [
                 Text(l.commonReceipt,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-                const SizedBox(width: Gap.s),
+                const SizedBox(width: DdSpace.s8),
                 if (cart.isNotEmpty) Flexible(child: StatusChip(l.posPositions('${cart.lines.length}'))),
               ],
             ),
@@ -182,7 +182,7 @@ class _CustomerBox extends ConsumerWidget {
     final l = context.l10n;
     if (id == null) {
       return Padding(
-        padding: const EdgeInsets.fromLTRB(Gap.l, 0, Gap.l, Gap.s),
+        padding: const EdgeInsets.fromLTRB(DdSpace.s16, 0, DdSpace.s16, DdSpace.s8),
         child: OutlinedButton.icon(
           onPressed: actions.attachCustomer,
           icon: const Icon(Icons.person_add_alt),
@@ -195,14 +195,14 @@ class _CustomerBox extends ConsumerWidget {
     final loyalty = ref.watch(settingProvider('loyalty_enabled')) == '1';
     final name = c?.name ?? ref.watch(cartProvider.select((s) => s.customerName)) ?? '…';
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Gap.l, 0, Gap.xs, Gap.s),
+      padding: const EdgeInsets.fromLTRB(DdSpace.s16, 0, DdSpace.s4, DdSpace.s8),
       child: Row(
         children: [
           CircleAvatar(
             backgroundColor: t.colorScheme.primaryContainer,
             child: Text(name.characters.first.toUpperCase()),
           ),
-          const SizedBox(width: Gap.m),
+          const SizedBox(width: DdSpace.s12),
           Expanded(
             child: InkWell(
               onTap: actions.attachCustomer,
@@ -217,7 +217,7 @@ class _CustomerBox extends ConsumerWidget {
                   ),
                   if (c != null)
                     Wrap(
-                      spacing: Gap.s,
+                      spacing: DdSpace.s8,
                       children: [
                         if (c.discountPercent > 0)
                           Text(
@@ -270,9 +270,9 @@ class _Lines extends ConsumerWidget {
     // quote lines are keyed by index, valid only for the same line count
     final priced = quote != null && quote!.lines.length == cart.lines.length ? quote : null;
     return ListView.separated(
-      padding: const EdgeInsets.symmetric(vertical: Gap.xs),
+      padding: const EdgeInsets.symmetric(vertical: DdSpace.s4),
       itemCount: cart.lines.length,
-      separatorBuilder: (_, _) => const Divider(indent: Gap.l, endIndent: Gap.l),
+      separatorBuilder: (_, _) => const Divider(indent: DdSpace.s16, endIndent: DdSpace.s16),
       itemBuilder: (_, i) {
         final l = cart.lines[i];
         // a quote still computing for an older cart must not paint its
@@ -358,7 +358,7 @@ class CartLineTile extends ConsumerWidget {
         canRequestFocus: false,
         onTap: () => ctl.select(l.key),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(Gap.l, Gap.s, Gap.s, Gap.s),
+          padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s8, DdSpace.s8, DdSpace.s8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -390,10 +390,10 @@ class CartLineTile extends ConsumerWidget {
                         ),
                     ],
                   ),
-                  const SizedBox(width: Gap.s),
+                  const SizedBox(width: DdSpace.s8),
                 ],
               ),
-              const SizedBox(height: Gap.xs),
+              const SizedBox(height: DdSpace.s4),
               Row(
                 children: [
                   _StepButton(
@@ -407,7 +407,7 @@ class CartLineTile extends ConsumerWidget {
                     onTap: () => actions.editQty(l),
                     child: Container(
                       constraints: const BoxConstraints(minWidth: 56),
-                      padding: const EdgeInsets.symmetric(horizontal: Gap.s, vertical: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8, vertical: 6),
                       decoration: BoxDecoration(
                         border: Border.all(color: t.colorScheme.outlineVariant),
                         borderRadius: BorderRadius.circular(8),
@@ -425,7 +425,7 @@ class CartLineTile extends ConsumerWidget {
                     tooltip: tr.posMore,
                     onPressed: () => ctl.changeQty(l.key, 1),
                   ),
-                  const SizedBox(width: Gap.s),
+                  const SizedBox(width: DdSpace.s8),
                   Expanded(
                     child: Align(
                       alignment: Alignment.centerLeft,
@@ -436,7 +436,7 @@ class CartLineTile extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(6),
                           onTap: canEditPrice ? () => actions.editPrice(l) : null,
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: Gap.xs, vertical: 6),
+                            padding: const EdgeInsets.symmetric(horizontal: DdSpace.s4, vertical: 6),
                             child: Text(
                               '× ${Money.format(l.unitPrice)}${l.priceEdited ? ' *' : ''}',
                               maxLines: 1,
@@ -537,14 +537,14 @@ class _Totals extends ConsumerWidget {
 
     final promoValid = q?.promoCodeValid;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Gap.l, Gap.s, Gap.l, Gap.l),
+      padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s8, DdSpace.s16, DdSpace.s16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // ---- adjustments
           Wrap(
-            spacing: Gap.s,
-            runSpacing: Gap.xs,
+            spacing: DdSpace.s8,
+            runSpacing: DdSpace.s4,
             children: [
               if (cart.promoCode == null)
                 ActionChip(
@@ -593,7 +593,7 @@ class _Totals extends ConsumerWidget {
                 ),
             ],
           ),
-          const SizedBox(height: Gap.s),
+          const SizedBox(height: DdSpace.s8),
           row(l.posSubtotal, Money.format(subtotal)),
           if (discount > 0)
             row(
@@ -603,16 +603,16 @@ class _Totals extends ConsumerWidget {
               hint: (q?.appliedPromotions.isNotEmpty ?? false) ? q!.appliedPromotions.join(', ') : null,
             ),
           if (vat > 0) row(l.posVatIncluded, Money.format(vat)),
-          const SizedBox(height: Gap.xs),
+          const SizedBox(height: DdSpace.s4),
           Row(
             children: [
               Text(l.commonTotal, style: t.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
               if (quote.isLoading)
                 const Padding(
-                  padding: EdgeInsets.only(left: Gap.s),
+                  padding: EdgeInsets.only(left: DdSpace.s8),
                   child: SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),
                 ),
-              const SizedBox(width: Gap.m),
+              const SizedBox(width: DdSpace.s12),
               Expanded(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
@@ -631,7 +631,7 @@ class _Totals extends ConsumerWidget {
               l.posDiscountCalcFailed(errorText(quote.error!)),
               style: t.textTheme.bodySmall?.copyWith(color: AppColors.danger),
             ),
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           Tooltip(
             message: !canSell
                 ? l.posOpenShiftToSell

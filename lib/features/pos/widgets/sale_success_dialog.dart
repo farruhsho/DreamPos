@@ -110,10 +110,10 @@ class _SaleSuccessDialogState extends ConsumerState<SaleSuccessDialog> {
           if (sale.bonusEarned > 0)
             Text(l.posBonusEarned(Money.format(sale.bonusEarned)),
                 style: t.textTheme.bodyMedium?.copyWith(color: AppColors.success)),
-          const SizedBox(height: Gap.l),
+          const SizedBox(height: DdSpace.s16),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(Gap.l),
+            padding: const EdgeInsets.all(DdSpace.s16),
             decoration: BoxDecoration(
               color: (change > 0 ? AppColors.warning : AppColors.success).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),

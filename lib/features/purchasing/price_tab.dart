@@ -31,8 +31,8 @@ class _PriceControlTabState extends ConsumerState<PriceControlTab> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Wrap(
-          spacing: Gap.m,
-          runSpacing: Gap.s,
+          spacing: DdSpace.s12,
+          runSpacing: DdSpace.s8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             SizedBox(
@@ -57,7 +57,7 @@ class _PriceControlTabState extends ConsumerState<PriceControlTab> {
             ),
           ],
         ),
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         Expanded(
           child: AsyncView(
             value: ref.watch(purReceiptMovementsProvider(_days)),
@@ -91,7 +91,7 @@ class _PriceControlTabState extends ConsumerState<PriceControlTab> {
                     l.purPricesSummary('${hist.length}', '$spikes'),
                     style: t.textTheme.bodySmall?.copyWith(color: spikes > 0 ? AppColors.danger : null),
                   ),
-                  const SizedBox(height: Gap.s),
+                  const SizedBox(height: DdSpace.s8),
                   Expanded(
                     child: entries.isEmpty
                         ? EmptyState(icon: Icons.search_off, title: l.purNoProductsForFilter)
@@ -130,7 +130,7 @@ class _ProductHistory extends StatelessWidget {
       title: Row(
         children: [
           Flexible(child: Text(product?.name ?? l.purDeletedProduct, maxLines: 1, overflow: TextOverflow.ellipsis)),
-          if (last.isSpike) ...[const SizedBox(width: Gap.s), StatusChip(l.purPriceRiseChip, color: AppColors.danger)],
+          if (last.isSpike) ...[const SizedBox(width: DdSpace.s8), StatusChip(l.purPriceRiseChip, color: AppColors.danger)],
         ],
       ),
       subtitle: Text(
@@ -157,7 +157,7 @@ class _ProductHistory extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(width: Gap.s),
+          const SizedBox(width: DdSpace.s8),
           Icon(Icons.expand_more, color: t.colorScheme.onSurfaceVariant),
         ],
       ),

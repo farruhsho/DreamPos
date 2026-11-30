@@ -143,9 +143,9 @@ class _PriceDialogState extends State<_PriceDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(line.name, style: t.textTheme.titleSmall),
-              const SizedBox(height: Gap.xs),
+              const SizedBox(height: DdSpace.s4),
               Text(l.posListPrice(Money.format(line.basePrice)), style: t.textTheme.bodySmall),
-              const SizedBox(height: Gap.m),
+              const SizedBox(height: DdSpace.s12),
               MoneyField(
                 label: l.posNewPrice,
                 controller: _ctl,
@@ -290,7 +290,7 @@ class _DiscountDialogState extends State<_DiscountDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(l.posAmountValue(Money.format(widget.base)), style: t.textTheme.bodyMedium),
-              const SizedBox(height: Gap.m),
+              const SizedBox(height: DdSpace.s12),
               SegmentedButton<bool>(
                 segments: [
                   ButtonSegment(value: true, label: Text(l.posPercentSeg)),
@@ -302,7 +302,7 @@ class _DiscountDialogState extends State<_DiscountDialog> {
                   _ctl.clear();
                 }),
               ),
-              const SizedBox(height: Gap.m),
+              const SizedBox(height: DdSpace.s12),
               TextFormField(
                 controller: _ctl,
                 autofocus: true,
@@ -316,13 +316,13 @@ class _DiscountDialogState extends State<_DiscountDialog> {
                 onChanged: (_) => setState(() {}),
                 onFieldSubmitted: (_) => _submit(),
               ),
-              const SizedBox(height: Gap.m),
+              const SizedBox(height: DdSpace.s12),
               Text(
                 l.posDiscountSummary(
                     Money.format(_discount), _fmtPct(_effectivePct), Money.format(widget.base - _discount)),
                 style: t.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
               ),
-              const SizedBox(height: Gap.xs),
+              const SizedBox(height: DdSpace.s4),
               Text(
                 over
                     ? l.posOverLimit(_fmtPct(widget.limitPercent))
@@ -440,7 +440,7 @@ class _ApprovalDialogState extends ConsumerState<_ApprovalDialog> {
               style: t.textTheme.bodyMedium,
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: Gap.l),
+            const SizedBox(height: DdSpace.s16),
             PinPad(onCompleted: _verify, error: _error, busy: _busy),
           ],
         ),
@@ -503,7 +503,7 @@ class _OpenShiftDialogState extends ConsumerState<_OpenShiftDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(l.posOpenShiftHint),
-              const SizedBox(height: Gap.l),
+              const SizedBox(height: DdSpace.s16),
               MoneyField(
                 label: l.posOpeningCash,
                 initial: 0,
@@ -594,7 +594,7 @@ class _ParkedList extends ConsumerWidget {
     final t = Theme.of(context);
     final l = context.l10n;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Gap.l, 0, Gap.s, Gap.l),
+      padding: const EdgeInsets.fromLTRB(DdSpace.s16, 0, DdSpace.s8, DdSpace.s16),
       child: AsyncView(
         value: parked,
         data: (list) {
@@ -614,7 +614,7 @@ class _ParkedList extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(Gap.s, Gap.xs, Gap.s, Gap.s),
+                padding: const EdgeInsets.fromLTRB(DdSpace.s8, DdSpace.s4, DdSpace.s8, DdSpace.s8),
                 child: Text(
                   l.posParkedTapHint,
                   style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
@@ -632,7 +632,7 @@ class _ParkedList extends ConsumerWidget {
                     final more = n > 3 ? ' ${l.posAndMore('${n - 3}')}' : '';
                     return ListTile(
                       autofocus: i == 0,
-                      contentPadding: const EdgeInsets.only(left: Gap.s),
+                      contentPadding: const EdgeInsets.only(left: DdSpace.s8),
                       // phones: the room is better spent on the name and total
                       leading: context.isCompact ? null : const CircleAvatar(child: Icon(Icons.receipt_long)),
                       title: Row(
@@ -646,7 +646,7 @@ class _ParkedList extends ConsumerWidget {
                               style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                             ),
                           ),
-                          const SizedBox(width: Gap.s),
+                          const SizedBox(width: DdSpace.s8),
                           Text(
                             Money.format(p.grossTotal),
                             style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),

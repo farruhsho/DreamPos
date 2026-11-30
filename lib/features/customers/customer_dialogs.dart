@@ -127,17 +127,17 @@ class _PayDebtFormState extends ConsumerState<_PayDebtForm> {
     return Form(
       key: _form,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.m, Gap.xl, Gap.l),
+        padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s12, DdSpace.s24, DdSpace.s16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(live.name, style: t.textTheme.titleMedium),
-          const SizedBox(height: Gap.xs),
+          const SizedBox(height: DdSpace.s4),
           Text.rich(TextSpan(children: [
             TextSpan(text: '${l.custCurrentDebt} '),
             TextSpan(
                 text: Money.format(debt),
                 style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w700)),
           ])),
-          const SizedBox(height: Gap.l),
+          const SizedBox(height: DdSpace.s16),
           LayoutBuilder(builder: (context, box) {
             final field = MoneyField(
               label: l.custPayAmount,
@@ -154,7 +154,7 @@ class _PayDebtFormState extends ConsumerState<_PayDebtForm> {
             if (box.maxWidth < 380) {
               return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 field,
-                const SizedBox(height: Gap.xs),
+                const SizedBox(height: DdSpace.s4),
                 Align(
                   alignment: Alignment.centerLeft,
                   child: TextButton.icon(
@@ -167,16 +167,16 @@ class _PayDebtFormState extends ConsumerState<_PayDebtForm> {
             }
             return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(child: field),
-              const SizedBox(width: Gap.s),
+              const SizedBox(width: DdSpace.s8),
               Padding(
                 padding: const EdgeInsets.only(top: 2),
                 child: OutlinedButton(onPressed: fill, child: Text(l.custFullAmount)),
               ),
             ]);
           }),
-          const SizedBox(height: Gap.l),
+          const SizedBox(height: DdSpace.s16),
           Text(l.commonPaymentMethod, style: t.textTheme.labelLarge),
-          const SizedBox(height: Gap.s),
+          const SizedBox(height: DdSpace.s8),
           // On phones (dialog content < 380px) three segments with icons do
           // not fit: drop the icons, keep one full-width control.
           LayoutBuilder(
@@ -203,14 +203,14 @@ class _PayDebtFormState extends ConsumerState<_PayDebtForm> {
             ),
           ),
           if (noShiftForCash) ...[
-            const SizedBox(height: Gap.s),
+            const SizedBox(height: DdSpace.s8),
             Text(l.custShiftClosedCash, style: const TextStyle(color: AppColors.danger)),
           ] else if (_method == 'cash' && shift != null) ...[
-            const SizedBox(height: Gap.s),
+            const SizedBox(height: DdSpace.s8),
             Text(l.custCashToShift(docNo(shift.number, shift.deviceCode)),
                 style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
           ],
-          const SizedBox(height: Gap.l),
+          const SizedBox(height: DdSpace.s16),
           TextFormField(
             controller: _note,
             decoration: InputDecoration(labelText: l.commonComment),
@@ -223,7 +223,7 @@ class _PayDebtFormState extends ConsumerState<_PayDebtForm> {
             title: Text(l.custPrintSlip),
             onChanged: (v) => setState(() => _print = v ?? false),
           ),
-          const SizedBox(height: Gap.s),
+          const SizedBox(height: DdSpace.s8),
           FilledButton.icon(
             onPressed: _busy || noShiftForCash || debt <= 0 ? null : () => _submit(debt),
             icon: const Icon(Icons.check),
@@ -349,10 +349,10 @@ class _BonusFormState extends ConsumerState<_BonusForm> {
     return Form(
       key: _form,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.m, Gap.xl, Gap.l),
+        padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s12, DdSpace.s24, DdSpace.s16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(l.custBonusHeader(live.name, Money.format(balance))),
-          const SizedBox(height: Gap.l),
+          const SizedBox(height: DdSpace.s16),
           SegmentedButton<bool>(
             segments: [
               ButtonSegment(value: true, label: Text(l.custBonusAdd), icon: const Icon(Icons.add)),
@@ -361,7 +361,7 @@ class _BonusFormState extends ConsumerState<_BonusForm> {
             selected: {_add},
             onSelectionChanged: (s) => setState(() => _add = s.first),
           ),
-          const SizedBox(height: Gap.l),
+          const SizedBox(height: DdSpace.s16),
           MoneyField(
             label: l.custBonusAmount,
             controller: _amount,
@@ -372,14 +372,14 @@ class _BonusFormState extends ConsumerState<_BonusForm> {
                 !_add && v != null && v > balance ? l.custBonusOnlyOnBalance(Money.format(balance)) : null,
             onSubmitted: (_) => _submit(balance),
           ),
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           TextFormField(
             controller: _reason,
             decoration: InputDecoration(labelText: l.custReasonRequired, hintText: l.custReasonHint),
             validator: (v) => (v ?? '').trim().length < 3 ? l.custReasonError : null,
             onFieldSubmitted: (_) => _submit(balance),
           ),
-          const SizedBox(height: Gap.l),
+          const SizedBox(height: DdSpace.s16),
           FilledButton(onPressed: _busy ? null : () => _submit(balance), child: Text(l.commonApply)),
         ]),
       ),
@@ -458,16 +458,16 @@ class _ReminderFormState extends State<_ReminderForm> {
     final phone = widget.phone;
     final l = context.l10n;
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.m, Gap.xl, Gap.l),
+      padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s12, DdSpace.s24, DdSpace.s16),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (phone != null) Text(l.custPhoneValue(phone), style: Theme.of(context).textTheme.bodyMedium),
-        const SizedBox(height: Gap.s),
+        const SizedBox(height: DdSpace.s8),
         TextField(controller: _ctl, minLines: 4, maxLines: 8, autofocus: true),
-        const SizedBox(height: Gap.s),
+        const SizedBox(height: DdSpace.s8),
         Text(l.custReminderSendHint,
             style: Theme.of(context).textTheme.bodySmall),
-        const SizedBox(height: Gap.l),
-        Wrap(alignment: WrapAlignment.end, spacing: Gap.s, runSpacing: Gap.s, children: [
+        const SizedBox(height: DdSpace.s16),
+        Wrap(alignment: WrapAlignment.end, spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: [
           if (phone != null)
             OutlinedButton.icon(
               onPressed: () => _copyPhone(phone),

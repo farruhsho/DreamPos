@@ -30,7 +30,7 @@ Future<String?> openProductEditor(BuildContext context,
     context: context,
     barrierDismissible: false,
     builder: (c) => Dialog(
-      insetPadding: const EdgeInsets.all(Gap.l),
+      insetPadding: const EdgeInsets.all(DdSpace.s16),
       clipBehavior: Clip.antiAlias,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: 820, maxHeight: MediaQuery.sizeOf(c).height * 0.92),
@@ -259,7 +259,7 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
       key: _form,
       onChanged: _touch,
       child: ListView(
-        padding: EdgeInsets.fromLTRB(compact ? Gap.l : Gap.xl, Gap.s, compact ? Gap.l : Gap.xl, Gap.l),
+        padding: EdgeInsets.fromLTRB(compact ? DdSpace.s16 : DdSpace.s24, DdSpace.s8, compact ? DdSpace.s16 : DdSpace.s24, DdSpace.s16),
         children: [
           _basicSection(),
           _pricesSection(canPrice, canCost),
@@ -296,12 +296,12 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
                 ),
                 body: body,
                 bottomNavigationBar: SafeArea(
-                  child: Padding(padding: const EdgeInsets.all(Gap.m), child: saveBtn),
+                  child: Padding(padding: const EdgeInsets.all(DdSpace.s12), child: saveBtn),
                 ),
               )
             : Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.l, Gap.s, Gap.s),
+                  padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s16, DdSpace.s8, DdSpace.s8),
                   child: Row(children: [
                     Expanded(child: Text(title, style: Theme.of(context).textTheme.titleLarge)),
                     IconButton(onPressed: _close, icon: const Icon(Icons.close), tooltip: l.prodCloseEsc),
@@ -310,7 +310,7 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
                 Flexible(child: body),
                 const Divider(),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Gap.xl, vertical: Gap.m),
+                  padding: const EdgeInsets.symmetric(horizontal: DdSpace.s24, vertical: DdSpace.s12),
                   child: Row(children: [
                     Expanded(
                       child: Text(l.prodEditorShortcuts,
@@ -318,7 +318,7 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
                               color: Theme.of(context).colorScheme.onSurfaceVariant)),
                     ),
                     TextButton(onPressed: _close, child: Text(l.commonCancel)),
-                    const SizedBox(width: Gap.s),
+                    const SizedBox(width: DdSpace.s8),
                     saveBtn,
                   ]),
                 ),
@@ -359,7 +359,7 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
                     value: c.id,
                     child: Row(children: [
                       CategoryDot(color: c.color),
-                      const SizedBox(width: Gap.s),
+                      const SizedBox(width: DdSpace.s8),
                       Flexible(child: Text(c.name, overflow: TextOverflow.ellipsis)),
                     ]),
                   ),
@@ -394,7 +394,7 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
         maxLines: 4,
         decoration: InputDecoration(labelText: l.prodDescription),
       ),
-      Wrap(spacing: Gap.l, runSpacing: Gap.s, children: [
+      Wrap(spacing: DdSpace.s16, runSpacing: DdSpace.s8, children: [
         _switch(l.prodActiveSwitch, d.isActive, (v) => d.isActive = v),
         _switch(l.prodFavoriteSwitch, d.isFavorite, (v) => d.isFavorite = v),
       ]),
@@ -410,7 +410,7 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
                     set(v);
                     _dirty = true;
                   })),
-          const SizedBox(width: Gap.xs),
+          const SizedBox(width: DdSpace.s4),
           // Flexible: long labels wrap on 360px phones instead of overflowing.
           Flexible(child: Text(label)),
         ],
@@ -460,12 +460,12 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
       ]),
       if (canCost)
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: Gap.m, vertical: Gap.s + 2),
+          padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: DdSpace.s8 + 2),
           decoration: BoxDecoration(
             color: (below ? AppColors.danger : t.colorScheme.primary).withValues(alpha: 0.07),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Wrap(spacing: Gap.xl, runSpacing: Gap.xs, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          child: Wrap(spacing: DdSpace.s24, runSpacing: DdSpace.s4, crossAxisAlignment: WrapCrossAlignment.center, children: [
             Text.rich(TextSpan(children: [
               TextSpan(text: l.prodMarginColon),
               TextSpan(text: formatPercent(margin), style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -483,7 +483,7 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
             if (below)
               Row(mainAxisSize: MainAxisSize.min, children: [
                 const Icon(Icons.warning_amber_rounded, color: AppColors.danger, size: 18),
-                const SizedBox(width: Gap.xs),
+                const SizedBox(width: DdSpace.s4),
                 Flexible(
                   child: Text(l.prodPriceBelowCost,
                       style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600)),
@@ -493,8 +493,8 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
         ),
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(l.prodVatIncluded, style: t.textTheme.bodySmall),
-        const SizedBox(height: Gap.xs),
-        Wrap(spacing: Gap.s, runSpacing: Gap.s, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        const SizedBox(height: DdSpace.s4),
+        Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, crossAxisAlignment: WrapCrossAlignment.center, children: [
           for (final v in vatPresets)
             ChoiceChip(
               label: Text(v == 0 ? l.prodNoVat : '${v.toStringAsFixed(0)}%'),
@@ -614,7 +614,7 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
     final p = widget.product;
     final l = context.l10n;
     return FormSection(title: l.prodSectionStock, icon: Icons.warehouse_outlined, children: [
-      Wrap(spacing: Gap.l, runSpacing: Gap.s, children: [
+      Wrap(spacing: DdSpace.s16, runSpacing: DdSpace.s8, children: [
         _switch(l.prodTrackStock, d.trackStock, (v) => d.trackStock = v),
         if (d.trackStock) _switch(l.prodAllowNegative, d.allowNegativeStock, (v) => d.allowNegativeStock = v),
       ]),

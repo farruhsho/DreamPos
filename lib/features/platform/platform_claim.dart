@@ -139,9 +139,9 @@ class _PlatformClaimViewState extends ConsumerState<PlatformClaimView> {
       title: l.platformClaimTitle,
       children: [
         Text(l.platformClaimIntro(email)),
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         InfoBanner(icon: Icons.warning_amber_rounded, color: AppColors.warning, text: l.platformClaimOnce),
-        const SizedBox(height: Gap.l),
+        const SizedBox(height: DdSpace.s16),
         Form(
           key: _form,
           child: TextFormField(
@@ -180,10 +180,10 @@ class _PlatformClaimViewState extends ConsumerState<PlatformClaimView> {
           ),
         ),
         if (error != null) ...[
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           SyncErrorBox(error),
         ],
-        const SizedBox(height: Gap.l),
+        const SizedBox(height: DdSpace.s16),
         Align(
           alignment: AlignmentDirectional.centerEnd,
           child: FilledButton.icon(

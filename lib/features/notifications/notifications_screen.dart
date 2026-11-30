@@ -214,7 +214,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 label: Text(l.notifCheckNow),
                 style: FilledButton.styleFrom(minimumSize: const Size(0, 40)),
               ),
-            const SizedBox(width: Gap.xs),
+            const SizedBox(width: DdSpace.s4),
             IconButton(
               tooltip: l.notifReadAll,
               onPressed: unread == 0
@@ -285,7 +285,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         constraints: const BoxConstraints(maxWidth: 920),
         child: CustomScrollView(slivers: [
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(Gap.l, Gap.l, Gap.l, Gap.s),
+            padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s16, DdSpace.s16, DdSpace.s8),
             sliver: SliverToBoxAdapter(
               child: _filterBar(context, [
                 ChoiceChip(
@@ -320,7 +320,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             ),
           for (final e in groups.entries) ...[
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(Gap.l, Gap.m, Gap.l, Gap.xs),
+              padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s12, DdSpace.s16, DdSpace.s4),
               sliver: SliverToBoxAdapter(
                 child: Text(e.key,
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
@@ -328,15 +328,15 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               ),
             ),
             SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: Gap.l),
+              padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16),
               sliver: SliverList.separated(
                 itemCount: e.value.length,
-                separatorBuilder: (_, _) => const SizedBox(height: Gap.xs),
+                separatorBuilder: (_, _) => const SizedBox(height: DdSpace.s4),
                 itemBuilder: (_, i) => _tile(context, e.value[i]),
               ),
             ),
           ],
-          const SliverToBoxAdapter(child: SizedBox(height: Gap.xl)),
+          const SliverToBoxAdapter(child: SizedBox(height: DdSpace.s24)),
         ]),
       ),
     );
@@ -345,13 +345,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   /// Filter chips: wrap on wide screens; one horizontally scrolling line on
   /// phones (two rows of chips pushed the list down).
   Widget _filterBar(BuildContext context, List<Widget> chips) {
-    if (!context.isCompact) return Wrap(spacing: Gap.s, runSpacing: Gap.s, children: chips);
+    if (!context.isCompact) return Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: chips);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       clipBehavior: Clip.none,
       child: Row(children: [
         for (var i = 0; i < chips.length; i++) ...[
-          if (i > 0) const SizedBox(width: Gap.s),
+          if (i > 0) const SizedBox(width: DdSpace.s8),
           chips[i],
         ],
       ]),
@@ -393,7 +393,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       direction: DismissDirection.endToStart,
       background: Container(
         alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: Gap.xl),
+        padding: const EdgeInsets.only(right: DdSpace.s24),
         decoration: BoxDecoration(
             color: AppColors.danger.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
         child: const Icon(Icons.delete_outline, color: AppColors.danger),
@@ -405,8 +405,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         clipBehavior: Clip.antiAlias,
         child: ListTile(
           onTap: () => _open(n),
-          contentPadding: EdgeInsets.fromLTRB(compact ? Gap.m : Gap.l, Gap.xs, Gap.xs, 0),
-          horizontalTitleGap: compact ? Gap.m : null,
+          contentPadding: EdgeInsets.fromLTRB(compact ? DdSpace.s12 : DdSpace.s16, DdSpace.s4, DdSpace.s4, 0),
+          horizontalTitleGap: compact ? DdSpace.s12 : null,
           leading: CircleAvatar(
             backgroundColor: info.color.withValues(alpha: 0.12),
             child: Icon(info.icon, color: info.color),
@@ -419,7 +419,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 margin: const EdgeInsets.only(top: 7),
                 decoration: BoxDecoration(color: t.colorScheme.primary, shape: BoxShape.circle),
               ),
-              const SizedBox(width: Gap.s),
+              const SizedBox(width: DdSpace.s8),
             ],
             Expanded(
               child: Text(n.title,
@@ -437,7 +437,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             else ...[
               const SizedBox(height: 2),
               time,
-              const SizedBox(height: Gap.xs),
+              const SizedBox(height: DdSpace.s4),
             ],
           ]),
           titleAlignment: ListTileTitleAlignment.top,

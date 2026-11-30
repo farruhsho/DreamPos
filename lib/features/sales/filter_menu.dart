@@ -45,7 +45,7 @@ class FilterMenu<T> extends StatelessWidget {
           CheckedPopupMenuItem<_Opt<T>>(value: _Opt(o.$1), checked: o.$1 == value, child: Text(o.$2)),
       ],
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: Gap.m, vertical: 9),
+        padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: 9),
         decoration: BoxDecoration(
           color: active ? t.colorScheme.secondaryContainer : t.colorScheme.surface,
           borderRadius: BorderRadius.circular(10),

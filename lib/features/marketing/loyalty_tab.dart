@@ -38,7 +38,7 @@ class LoyaltyTab extends ConsumerWidget {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1100),
                 child: ListView(
-                  padding: const EdgeInsets.all(Gap.l),
+                  padding: const EdgeInsets.all(DdSpace.s16),
                   children: [
                     SectionCard(
                       title: l.mktLoyaltyProgram,
@@ -57,12 +57,12 @@ class LoyaltyTab extends ConsumerWidget {
                           ),
                           _kv(t, narrowKv, l.mktLoyaltyRedeem, l.mktLoyaltyRedeemValue(pct(redeem))),
                           _kv(t, narrowKv, l.mktLoyaltyRate, l.mktLoyaltyRateValue(Money.format(Money.currency.factor))),
-                          const SizedBox(height: Gap.s),
+                          const SizedBox(height: DdSpace.s8),
                           Text(
                             l.mktLoyaltyNote,
                             style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
                           ),
-                          const SizedBox(height: Gap.m),
+                          const SizedBox(height: DdSpace.s12),
                           Align(
                             alignment: Alignment.centerLeft,
                             child: Tooltip(
@@ -77,7 +77,7 @@ class LoyaltyTab extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(height: Gap.l),
+                    const SizedBox(height: DdSpace.s16),
                     AsyncView<LoyaltyStats>(
                       value: stats,
                       onRetry: () => ref.invalidate(loyaltyStatsProvider),
@@ -117,17 +117,17 @@ class LoyaltyTab extends ConsumerWidget {
                               icon: icons ? Icons.tune : null,
                             ),
                           ];
-                          final w = (box.maxWidth - Gap.s * (cols - 1)) / cols;
+                          final w = (box.maxWidth - DdSpace.s8 * (cols - 1)) / cols;
                           return Column(
                             children: [
                               for (var r = 0; r < cards.length; r += cols) ...[
-                                if (r > 0) const SizedBox(height: Gap.s),
+                                if (r > 0) const SizedBox(height: DdSpace.s8),
                                 IntrinsicHeight(
                                   child: Row(
                                     crossAxisAlignment: CrossAxisAlignment.stretch,
                                     children: [
                                       for (var i = r; i < r + cols && i < cards.length; i++) ...[
-                                        if (i > r) const SizedBox(width: Gap.s),
+                                        if (i > r) const SizedBox(width: DdSpace.s8),
                                         SizedBox(width: w, child: cards[i]),
                                       ],
                                     ],

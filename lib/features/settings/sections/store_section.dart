@@ -39,7 +39,7 @@ class _StoreSectionState extends ConsumerState<StoreSection> with SettingsFormMi
 
     final fields = Card(
       child: Padding(
-        padding: const EdgeInsets.all(Gap.l),
+        padding: const EdgeInsets.all(DdSpace.s16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -57,14 +57,14 @@ class _StoreSectionState extends ConsumerState<StoreSection> with SettingsFormMi
               textInputAction: TextInputAction.next,
               onFieldSubmitted: (_) => save(),
             ),
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             TextFormField(
               controller: ctl(SettingKeys.storeAddress),
               maxLength: 160,
               decoration: InputDecoration(labelText: l.commonAddress, hintText: l.settingsAddressHint),
               onFieldSubmitted: (_) => save(),
             ),
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             TextFormField(
               controller: ctl(SettingKeys.storePhone),
               keyboardType: TextInputType.phone,
@@ -72,7 +72,7 @@ class _StoreSectionState extends ConsumerState<StoreSection> with SettingsFormMi
               validator: validatePhone,
               onFieldSubmitted: (_) => save(),
             ),
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             TextFormField(
               controller: ctl(SettingKeys.storeTaxId),
               keyboardType: TextInputType.number,
@@ -84,7 +84,7 @@ class _StoreSectionState extends ConsumerState<StoreSection> with SettingsFormMi
               validator: validateTaxId,
               onFieldSubmitted: (_) => save(),
             ),
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             TextFormField(
               controller: ctl(SettingKeys.receiptFooter),
               minLines: 2,
@@ -113,7 +113,7 @@ class _StoreSectionState extends ConsumerState<StoreSection> with SettingsFormMi
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(l.settingsPaperWidthHint),
-              const SizedBox(height: Gap.s),
+              const SizedBox(height: DdSpace.s8),
               SegmentedButton<String>(
                 showSelectedIcon: false,
                 segments: [
@@ -157,12 +157,12 @@ class _StoreSectionState extends ConsumerState<StoreSection> with SettingsFormMi
                     child: Column(
                       children: [
                         fields,
-                        const SizedBox(height: Gap.l),
+                        const SizedBox(height: DdSpace.s16),
                         receiptOptions,
                       ],
                     ),
                   ),
-                  const SizedBox(width: Gap.l),
+                  const SizedBox(width: DdSpace.s16),
                   SizedBox(width: 370, child: previewCard),
                 ],
               );
@@ -171,9 +171,9 @@ class _StoreSectionState extends ConsumerState<StoreSection> with SettingsFormMi
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 fields,
-                const SizedBox(height: Gap.l),
+                const SizedBox(height: DdSpace.s16),
                 receiptOptions,
-                const SizedBox(height: Gap.l),
+                const SizedBox(height: DdSpace.s16),
                 previewCard,
               ],
             );
@@ -194,7 +194,7 @@ class _ReceiptPreview extends StatelessWidget {
     final t = Theme.of(context);
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(Gap.l),
+        padding: const EdgeInsets.all(DdSpace.s16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -209,10 +209,10 @@ class _ReceiptPreview extends StatelessWidget {
                 Text(context.l10n.settingsMm(widthMm), style: t.textTheme.bodySmall),
               ],
             ),
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             Center(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: Gap.m, vertical: Gap.l),
+                padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: DdSpace.s16),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(4),

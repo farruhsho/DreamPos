@@ -136,17 +136,17 @@ class _SalesSectionState extends ConsumerState<SalesSection> with SettingsFormMi
                 validator: (v) => parseBanknotes(v ?? '', _cur).error,
                 onFieldSubmitted: (_) => save(),
               ),
-              const SizedBox(height: Gap.m),
+              const SizedBox(height: DdSpace.s12),
               Text(
                 l.settingsPosButtons,
                 style: Theme.of(
                   context,
                 ).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
-              const SizedBox(height: Gap.xs),
+              const SizedBox(height: DdSpace.s4),
               Wrap(
-                spacing: Gap.s,
-                runSpacing: Gap.s,
+                spacing: DdSpace.s8,
+                runSpacing: DdSpace.s8,
                 children: [for (final v in shown) Chip(label: Text(Money.format(v, withSymbol: false, c: _cur)))],
               ),
             ],
@@ -177,7 +177,7 @@ class _SalesSectionState extends ConsumerState<SalesSection> with SettingsFormMi
                   },
                 ),
               ),
-              const SizedBox(height: Gap.s),
+              const SizedBox(height: DdSpace.s8),
               InfoBanner(
                 text: rounding == 'none'
                     ? l.settingsRoundingOff

@@ -47,7 +47,7 @@ void pushOrderPage(BuildContext context, String orderId) {
       builder: (_) => Scaffold(
         appBar: AppBar(title: Text(context.l10n.purPoShort)),
         body: Padding(
-          padding: const EdgeInsets.all(Gap.m),
+          padding: const EdgeInsets.all(DdSpace.s12),
           child: OrderDetail(orderId: orderId),
         ),
       ),
@@ -93,7 +93,7 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
                 Expanded(
                   child: SearchField(hint: l.purSearchOrder, onChanged: (v) => setState(() => _q = v)),
                 ),
-                const SizedBox(width: Gap.s),
+                const SizedBox(width: DdSpace.s8),
                 FilledButton.icon(
                   onPressed: () => _create(wide),
                   icon: const Icon(Icons.add),
@@ -101,7 +101,7 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
                 ),
               ],
             ),
-            const SizedBox(height: Gap.s),
+            const SizedBox(height: DdSpace.s8),
             _ChipBar(
               children: [
                 ChoiceChip(
@@ -131,7 +131,7 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
                 ),
               ],
             ),
-            const SizedBox(height: Gap.s),
+            const SizedBox(height: DdSpace.s8),
             Expanded(
               child: AsyncView(
                 value: ref.watch(purOrdersProvider),
@@ -190,7 +190,7 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SizedBox(width: 400, child: list),
-            const VerticalDivider(width: Gap.xl),
+            const VerticalDivider(width: DdSpace.s24),
             Expanded(
               child: _selected == null
                   ? EmptyState(
@@ -325,11 +325,11 @@ class OrderDetail extends ConsumerWidget {
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (primary != null) ...[primary, const SizedBox(height: Gap.s)],
+                      if (primary != null) ...[primary, const SizedBox(height: DdSpace.s8)],
                       Row(
                         children: [
                           for (var i = 0; i < secondary.length; i++) ...[
-                            if (i > 0) const SizedBox(width: Gap.s),
+                            if (i > 0) const SizedBox(width: DdSpace.s8),
                             Expanded(child: secondary[i]),
                           ],
                           if (secondary.isEmpty) const Spacer(),
@@ -339,8 +339,8 @@ class OrderDetail extends ConsumerWidget {
                     ],
                   )
                 : Wrap(
-                    spacing: Gap.s,
-                    runSpacing: Gap.s,
+                    spacing: DdSpace.s8,
+                    runSpacing: DdSpace.s8,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [?primary, ...secondary, menu],
                   );
@@ -356,7 +356,7 @@ class OrderDetail extends ConsumerWidget {
                           Row(
                             children: [
                               Flexible(child: Text(l.purOrderNumber(docNo(o.number, o.deviceCode)), style: t.textTheme.headlineSmall)),
-                              const SizedBox(width: Gap.s),
+                              const SizedBox(width: DdSpace.s8),
                               poStatusChip(shownStatus),
                             ],
                           ),
@@ -374,13 +374,13 @@ class OrderDetail extends ConsumerWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: Gap.m),
+                const SizedBox(height: DdSpace.s12),
                 actionBar,
-                const SizedBox(height: Gap.m),
+                const SizedBox(height: DdSpace.s12),
                 if (canCost)
                   Wrap(
-                    spacing: Gap.m,
-                    runSpacing: Gap.s,
+                    spacing: DdSpace.s12,
+                    runSpacing: DdSpace.s8,
                     children: [
                       StatusChip(l.purOrderAmount(Money.format(ordered)), color: AppColors.info),
                       StatusChip(l.purReceivedAmount(Money.format(receivedEst)), color: AppColors.success),
@@ -389,10 +389,10 @@ class OrderDetail extends ConsumerWidget {
                   ),
                 if (o.note != null)
                   Padding(
-                    padding: const EdgeInsets.only(top: Gap.s),
+                    padding: const EdgeInsets.only(top: DdSpace.s8),
                     child: Text(o.note!),
                   ),
-                const SizedBox(height: Gap.m),
+                const SizedBox(height: DdSpace.s12),
                 Card(
                   child: Column(
                     children: [
@@ -401,11 +401,11 @@ class OrderDetail extends ConsumerWidget {
                         _ItemRow(it: items[i], p: products[items[i].productId], canCost: canCost),
                       ],
                       if (items.isEmpty)
-                        Padding(padding: const EdgeInsets.all(Gap.l), child: Text(l.purNoLinesAdded)),
+                        Padding(padding: const EdgeInsets.all(DdSpace.s16), child: Text(l.purNoLinesAdded)),
                     ],
                   ),
                 ),
-                if (!draft) ...[const SizedBox(height: Gap.m), OrderReceipts(orderId: o.id, canCost: canCost)],
+                if (!draft) ...[const SizedBox(height: DdSpace.s12), OrderReceipts(orderId: o.id, canCost: canCost)],
               ],
             );
           },
@@ -467,7 +467,7 @@ class OrderReceipts extends ConsumerWidget {
             ],
           ],
         ),
-        _ => const Padding(padding: EdgeInsets.all(Gap.m), child: LoadingView()),
+        _ => const Padding(padding: EdgeInsets.all(DdSpace.s12), child: LoadingView()),
       },
     );
   }
@@ -506,7 +506,7 @@ class _ReceiptTile extends StatelessWidget {
                 color: reversed ? t.colorScheme.onSurfaceVariant : null,
               ),
             ),
-            const SizedBox(width: Gap.m),
+            const SizedBox(width: DdSpace.s12),
           ],
           StatusChip(receiptStatusLabels[r.status] ?? r.status, color: reversed ? AppColors.danger : AppColors.success),
         ],
@@ -532,7 +532,7 @@ class _ItemRow extends StatelessWidget {
     // Custom row instead of ListTile: the progress bar spans the full row
     // width, so bars line up regardless of the amount column's width.
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Gap.l, Gap.m, Gap.l, Gap.m),
+      padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s12, DdSpace.s16, DdSpace.s12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -554,7 +554,7 @@ class _ItemRow extends StatelessWidget {
                 ),
               ),
               if (canCost) ...[
-                const SizedBox(width: Gap.m),
+                const SizedBox(width: DdSpace.s12),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
@@ -571,7 +571,7 @@ class _ItemRow extends StatelessWidget {
               ],
             ],
           ),
-          const SizedBox(height: Gap.s),
+          const SizedBox(height: DdSpace.s8),
           ClipRRect(
             borderRadius: BorderRadius.circular(2),
             child: LinearProgressIndicator(
@@ -594,12 +594,12 @@ class _ChipBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!context.isCompact) return Wrap(spacing: Gap.s, runSpacing: Gap.xs, children: children);
+    if (!context.isCompact) return Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s4, children: children);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          for (var i = 0; i < children.length; i++) ...[if (i > 0) const SizedBox(width: Gap.s), children[i]],
+          for (var i = 0; i < children.length; i++) ...[if (i > 0) const SizedBox(width: DdSpace.s8), children[i]],
         ],
       ),
     );
@@ -783,9 +783,9 @@ class _PoEditorState extends ConsumerState<PoEditor> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               supField,
-              const SizedBox(height: Gap.s),
+              const SizedBox(height: DdSpace.s8),
               noteField,
-              const SizedBox(height: Gap.s),
+              const SizedBox(height: DdSpace.s8),
               dateBtn,
             ],
           );
@@ -793,9 +793,9 @@ class _PoEditorState extends ConsumerState<PoEditor> {
         return Row(
           children: [
             Expanded(flex: 3, child: supField),
-            const SizedBox(width: Gap.m),
+            const SizedBox(width: DdSpace.s12),
             dateBtn,
-            const SizedBox(width: Gap.m),
+            const SizedBox(width: DdSpace.s12),
             Expanded(flex: 3, child: noteField),
           ],
         );
@@ -804,13 +804,13 @@ class _PoEditorState extends ConsumerState<PoEditor> {
     return Form(
       key: _key,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.m, Gap.xl, Gap.xl),
+        padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s12, DdSpace.s24, DdSpace.s24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             header,
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             Row(
               children: [
                 Expanded(
@@ -822,7 +822,7 @@ class _PoEditorState extends ConsumerState<PoEditor> {
                     onSubmitted: _onScan,
                   ),
                 ),
-                const SizedBox(width: Gap.s),
+                const SizedBox(width: DdSpace.s8),
                 FilledButton.tonalIcon(
                   onPressed: () async {
                     final p = await pickProduct(context, title: loc.purAddToOrder);
@@ -833,11 +833,11 @@ class _PoEditorState extends ConsumerState<PoEditor> {
                 ),
               ],
             ),
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             Flexible(
               child: _lines.isEmpty
                   ? Padding(
-                      padding: const EdgeInsets.all(Gap.xl),
+                      padding: const EdgeInsets.all(DdSpace.s24),
                       child: Text(loc.purEditorEmptyHint, textAlign: TextAlign.center),
                     )
                   : ListView.separated(
@@ -871,7 +871,7 @@ class _PoEditorState extends ConsumerState<PoEditor> {
                         );
                         return Padding(
                           key: l.key,
-                          padding: const EdgeInsets.symmetric(vertical: Gap.s),
+                          padding: const EdgeInsets.symmetric(vertical: DdSpace.s8),
                           child: _LineLayout(
                             title: Text(l.product.name, maxLines: 2, overflow: TextOverflow.ellipsis),
                             subtitle: Text(
@@ -895,7 +895,7 @@ class _PoEditorState extends ConsumerState<PoEditor> {
                     ),
             ),
             const Divider(),
-            const SizedBox(height: Gap.s),
+            const SizedBox(height: DdSpace.s8),
             if (context.isCompact)
               // Phones: full-width buttons, primary first (closest to the total).
               Column(
@@ -905,13 +905,13 @@ class _PoEditorState extends ConsumerState<PoEditor> {
                     loc.purEditorTotal(Money.format(total), '${_lines.length}'),
                     style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                   ),
-                  const SizedBox(height: Gap.s),
+                  const SizedBox(height: DdSpace.s8),
                   FilledButton.icon(
                     onPressed: _busy ? null : () => _save(send: true),
                     icon: const Icon(Icons.send_outlined),
                     label: Text(loc.purSaveAndSend),
                   ),
-                  const SizedBox(height: Gap.s),
+                  const SizedBox(height: DdSpace.s8),
                   OutlinedButton(onPressed: _busy ? null : () => _save(), child: Text(loc.purSaveDraft)),
                 ],
               )
@@ -919,16 +919,16 @@ class _PoEditorState extends ConsumerState<PoEditor> {
               Wrap(
                 alignment: WrapAlignment.spaceBetween,
                 crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: Gap.m,
-                runSpacing: Gap.s,
+                spacing: DdSpace.s12,
+                runSpacing: DdSpace.s8,
                 children: [
                   Text(
                     loc.purEditorTotal(Money.format(total), '${_lines.length}'),
                     style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                   ),
                   Wrap(
-                    spacing: Gap.s,
-                    runSpacing: Gap.s,
+                    spacing: DdSpace.s8,
+                    runSpacing: DdSpace.s8,
                     children: [
                       OutlinedButton(onPressed: _busy ? null : () => _save(), child: Text(loc.purSaveDraft)),
                       FilledButton.icon(
@@ -1063,13 +1063,13 @@ class _ReceiveFormState extends ConsumerState<_ReceiveForm> {
     final lines = _lines;
     if (lines == null) return const SizedBox(height: 200, child: LoadingView());
     if (lines.isEmpty) {
-      return Padding(padding: const EdgeInsets.all(Gap.xl), child: Text(loc.purAllReceived));
+      return Padding(padding: const EdgeInsets.all(DdSpace.s24), child: Text(loc.purAllReceived));
     }
     final value = lines.fold<int>(0, (s, l) => s + (l.q * l.c).round());
     return Form(
       key: _key,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.s, Gap.xl, Gap.xl),
+        padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1083,9 +1083,9 @@ class _ReceiveFormState extends ConsumerState<_ReceiveForm> {
                 counterText: '',
               ),
             ),
-            const SizedBox(height: Gap.xs),
+            const SizedBox(height: DdSpace.s4),
             Wrap(
-              spacing: Gap.s,
+              spacing: DdSpace.s8,
               children: [
                 TextButton.icon(
                   onPressed: () => setState(() {
@@ -1144,7 +1144,7 @@ class _ReceiveFormState extends ConsumerState<_ReceiveForm> {
                   );
                   return Padding(
                     // Room for the floating field labels below the divider.
-                    padding: const EdgeInsets.symmetric(vertical: Gap.s),
+                    padding: const EdgeInsets.symmetric(vertical: DdSpace.s8),
                     child: _LineLayout(
                       title: Text(l.product?.name ?? '—', maxLines: 2, overflow: TextOverflow.ellipsis),
                       subtitle: Text(
@@ -1164,7 +1164,7 @@ class _ReceiveFormState extends ConsumerState<_ReceiveForm> {
               ),
             ),
             const Divider(),
-            const SizedBox(height: Gap.s),
+            const SizedBox(height: DdSpace.s8),
             Row(
               children: [
                 Expanded(
@@ -1217,16 +1217,16 @@ class _LineLayout extends StatelessWidget {
           return Row(
             children: [
               Expanded(child: info),
-              const SizedBox(width: Gap.s),
+              const SizedBox(width: DdSpace.s8),
               SizedBox(width: 130, child: qty),
-              const SizedBox(width: Gap.s),
+              const SizedBox(width: DdSpace.s8),
               SizedBox(width: costWidth, child: cost),
-              const SizedBox(width: Gap.s),
+              const SizedBox(width: DdSpace.s8),
               SizedBox(
                 width: 120,
                 child: Align(alignment: Alignment.centerRight, child: total),
               ),
-              trailing ?? const SizedBox(width: Gap.s),
+              trailing ?? const SizedBox(width: DdSpace.s8),
             ],
           );
         }
@@ -1239,16 +1239,16 @@ class _LineLayout extends StatelessWidget {
                 ?trailing,
               ],
             ),
-            const SizedBox(height: Gap.s),
+            const SizedBox(height: DdSpace.s8),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(child: qty),
-                const SizedBox(width: Gap.s),
+                const SizedBox(width: DdSpace.s8),
                 Expanded(child: cost),
               ],
             ),
-            const SizedBox(height: Gap.xs),
+            const SizedBox(height: DdSpace.s4),
             Align(alignment: Alignment.centerRight, child: total),
           ],
         );

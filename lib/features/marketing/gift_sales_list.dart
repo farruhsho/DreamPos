@@ -114,11 +114,11 @@ class _GiftSalesListState extends ConsumerState<GiftSalesList> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(Gap.l, Gap.s, Gap.l, Gap.s),
+          padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s8, DdSpace.s16, DdSpace.s8),
           // Wrap, not a horizontal list: on a phone every filter stays visible.
           child: Wrap(
-            spacing: Gap.xs,
-            runSpacing: Gap.xs,
+            spacing: DdSpace.s4,
+            runSpacing: DdSpace.s4,
             children: [
               for (final p in GiftSalesPeriod.values)
                 ChoiceChip(
@@ -126,7 +126,7 @@ class _GiftSalesListState extends ConsumerState<GiftSalesList> {
                   selected: _period == p,
                   onSelected: (_) => _set(period: p),
                 ),
-              const SizedBox(width: Gap.m, height: 1),
+              const SizedBox(width: DdSpace.s12, height: 1),
               ChoiceChip(
                 label: Text(l.commonAll),
                 selected: _status == null,
@@ -157,9 +157,9 @@ class _GiftSalesListState extends ConsumerState<GiftSalesList> {
               final total = completed.fold<int>(0, (s, r) => s + r.sale.amount);
               final voided = rows.length - completed.length;
               return ListView.separated(
-                padding: const EdgeInsets.fromLTRB(Gap.l, 0, Gap.l, Gap.l),
+                padding: const EdgeInsets.fromLTRB(DdSpace.s16, 0, DdSpace.s16, DdSpace.s16),
                 itemCount: rows.length + 1,
-                separatorBuilder: (_, _) => const SizedBox(height: Gap.s),
+                separatorBuilder: (_, _) => const SizedBox(height: DdSpace.s8),
                 itemBuilder: (_, i) {
                   if (i == 0) {
                     return Text(
@@ -201,14 +201,14 @@ class _SaleRow extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(Gap.l, Gap.m, Gap.l, Gap.m),
+          padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s12, DdSpace.s16, DdSpace.s12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 children: [
                   Text('№${docNo(s.number, s.deviceCode)}', style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                  const SizedBox(width: Gap.s),
+                  const SizedBox(width: DdSpace.s8),
                   Expanded(
                     child: Text(
                       row.code,
@@ -217,7 +217,7 @@ class _SaleRow extends StatelessWidget {
                       style: t.textTheme.bodyMedium?.copyWith(fontFamily: AppFonts.mono, letterSpacing: 0.5),
                     ),
                   ),
-                  const SizedBox(width: Gap.s),
+                  const SizedBox(width: DdSpace.s8),
                   Text(
                     Money.format(s.amount),
                     style: t.textTheme.titleMedium?.copyWith(
@@ -228,11 +228,11 @@ class _SaleRow extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: Gap.xs),
+              const SizedBox(height: DdSpace.s4),
               Row(
                 children: [
                   StatusChip(giftSaleStatusLabel(s.status, l), color: giftSaleStatusColor(s.status)),
-                  const SizedBox(width: Gap.s),
+                  const SizedBox(width: DdSpace.s8),
                   Expanded(
                     child: Text(
                       giftPaymentsText(row.payments, l),
@@ -244,7 +244,7 @@ class _SaleRow extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: Gap.xs),
+              const SizedBox(height: DdSpace.s4),
               Text(
                 [
                   formatDateTime(s.createdAt),

@@ -160,7 +160,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           child: Material(
             color: t.cardTheme.color,
             child: ListView(
-              padding: const EdgeInsets.symmetric(vertical: Gap.m, horizontal: Gap.s),
+              padding: const EdgeInsets.symmetric(vertical: DdSpace.s12, horizontal: DdSpace.s8),
               children: [
                 for (final s in SettingsSection.values)
                   Padding(
@@ -192,7 +192,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Widget _narrow(BuildContext context) => ListView(
-    padding: const EdgeInsets.symmetric(vertical: Gap.s),
+    padding: const EdgeInsets.symmetric(vertical: DdSpace.s8),
     children: [
       for (final s in SettingsSection.values) ...[
         ListTile(

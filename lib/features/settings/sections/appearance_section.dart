@@ -58,7 +58,7 @@ class AppearanceSection extends ConsumerWidget {
                   );
                 },
               ),
-              const SizedBox(height: Gap.m),
+              const SizedBox(height: DdSpace.s12),
               Text(
                 l.settingsThemeHint,
                 style: Theme.of(

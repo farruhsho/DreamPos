@@ -76,12 +76,12 @@ class ReportSectionsView extends StatelessWidget {
       children: [
         for (final sec in data.sections(loc)) ...[
           Padding(
-            padding: const EdgeInsets.only(top: Gap.m, bottom: Gap.xs),
+            padding: const EdgeInsets.only(top: DdSpace.s12, bottom: DdSpace.s4),
             child: Text(sec.title, style: t.textTheme.titleSmall?.copyWith(color: t.colorScheme.primary)),
           ),
           for (final l in sec.lines)
             Padding(
-              padding: EdgeInsets.only(left: l.indent ? Gap.l : 0, top: 2, bottom: 2),
+              padding: EdgeInsets.only(left: l.indent ? DdSpace.s16 : 0, top: 2, bottom: 2),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -94,7 +94,7 @@ class ReportSectionsView extends StatelessWidget {
                           : t.textTheme.bodyMedium?.copyWith(fontWeight: l.bold ? FontWeight.w600 : null),
                     ),
                   ),
-                  const SizedBox(width: Gap.m),
+                  const SizedBox(width: DdSpace.s12),
                   Expanded(
                     flex: 4,
                     child: Text(
@@ -173,7 +173,7 @@ Future<void> showZReportDialog(BuildContext context, String shiftId, {String? ti
     title: title ?? context.l10n.shiftReportTitle,
     width: 560,
     child: Padding(
-      padding: const EdgeInsets.fromLTRB(Gap.xl, 0, Gap.xl, Gap.l),
+      padding: const EdgeInsets.fromLTRB(DdSpace.s24, 0, DdSpace.s24, DdSpace.s16),
       child: ZReportPanel(shiftId: shiftId),
     ),
   );

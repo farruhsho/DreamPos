@@ -134,7 +134,7 @@ class _PromoSimulatorState extends ConsumerState<PromoSimulator> {
     final s = context.l10n;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.s, Gap.xl, Gap.l),
+      padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -142,7 +142,7 @@ class _PromoSimulatorState extends ConsumerState<PromoSimulator> {
             s.mktSimIntro('${_rules!.length}'),
             style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
           ),
-          const SizedBox(height: Gap.m),
+          const SizedBox(height: DdSpace.s12),
           LayoutBuilder(
             builder: (context, box) {
               final addBtn = FilledButton.tonalIcon(
@@ -175,12 +175,12 @@ class _PromoSimulatorState extends ConsumerState<PromoSimulator> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     addBtn,
-                    const SizedBox(height: Gap.m),
+                    const SizedBox(height: DdSpace.s12),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(child: pct),
-                        const SizedBox(width: Gap.s),
+                        const SizedBox(width: DdSpace.s8),
                         Expanded(child: code),
                       ],
                     ),
@@ -188,8 +188,8 @@ class _PromoSimulatorState extends ConsumerState<PromoSimulator> {
                 );
               }
               return Wrap(
-                spacing: Gap.m,
-                runSpacing: Gap.m,
+                spacing: DdSpace.s12,
+                runSpacing: DdSpace.s12,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   addBtn,
@@ -199,7 +199,7 @@ class _PromoSimulatorState extends ConsumerState<PromoSimulator> {
               );
             },
           ),
-          const SizedBox(height: Gap.l),
+          const SizedBox(height: DdSpace.s16),
           if (_lines.isEmpty)
             EmptyState(
               icon: Icons.shopping_cart_outlined,
@@ -214,7 +214,7 @@ class _PromoSimulatorState extends ConsumerState<PromoSimulator> {
                 ],
               ),
             ),
-            if (res != null) ...[const SizedBox(height: Gap.m), _summary(t, res)],
+            if (res != null) ...[const SizedBox(height: DdSpace.s12), _summary(t, res)],
           ],
         ],
       ),
@@ -268,7 +268,7 @@ class _PromoSimulatorState extends ConsumerState<PromoSimulator> {
     );
     final remove = IconButton(tooltip: s.mktRemove, icon: const Icon(Icons.close), onPressed: () => _removeLine(l));
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Gap.m, vertical: Gap.s),
+      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: DdSpace.s8),
       child: LayoutBuilder(
         builder: (context, box) {
           if (box.maxWidth >= 520) {
@@ -276,7 +276,7 @@ class _PromoSimulatorState extends ConsumerState<PromoSimulator> {
               children: [
                 Expanded(child: info),
                 qty,
-                const SizedBox(width: Gap.m),
+                const SizedBox(width: DdSpace.s12),
                 SizedBox(width: 120, child: total),
                 remove,
               ],
@@ -293,7 +293,7 @@ class _PromoSimulatorState extends ConsumerState<PromoSimulator> {
                   remove,
                 ],
               ),
-              const SizedBox(height: Gap.xs),
+              const SizedBox(height: DdSpace.s4),
               Row(children: [qty, const Spacer(), total]),
             ],
           );
@@ -322,7 +322,7 @@ class _PromoSimulatorState extends ConsumerState<PromoSimulator> {
     final s = context.l10n;
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(Gap.l),
+        padding: const EdgeInsets.all(DdSpace.s16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -330,20 +330,20 @@ class _PromoSimulatorState extends ConsumerState<PromoSimulator> {
             row(s.commonDiscount, '−${Money.format(res.discountTotal)}', color: AppColors.success),
             const Divider(),
             row(s.mktSimToPay, Money.format(res.total), strong: true),
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             if (code != null)
               Text(
                 code ? s.mktSimCodeAccepted : s.mktSimCodeRejected,
                 style: TextStyle(color: code ? AppColors.success : AppColors.danger),
               ),
-            const SizedBox(height: Gap.xs),
+            const SizedBox(height: DdSpace.s4),
             Text(s.mktSimApplied, style: t.textTheme.labelLarge),
             if (res.appliedPromotions.isEmpty)
               Text(s.mktSimNone, style: t.textTheme.bodySmall)
             else
               Wrap(
-                spacing: Gap.xs,
-                runSpacing: Gap.xs,
+                spacing: DdSpace.s4,
+                runSpacing: DdSpace.s4,
                 children: [for (final a in res.appliedPromotions) StatusChip(a, color: AppColors.success)],
               ),
           ],

@@ -109,7 +109,7 @@ class _CurrencySectionState extends ConsumerState<CurrencySection> with Settings
             children: [
               if (hasSales.hasValue && locked) ...[
                 InfoBanner(icon: Icons.lock_outline, color: AppColors.warning, text: l.settingsCurLockedBanner),
-                const SizedBox(height: Gap.m),
+                const SizedBox(height: DdSpace.s12),
               ],
               if (hasSales.hasError) ...[
                 InfoBanner(
@@ -117,7 +117,7 @@ class _CurrencySectionState extends ConsumerState<CurrencySection> with Settings
                   color: AppColors.danger,
                   text: l.settingsCurCheckFailed(errorText(hasSales.error!)),
                 ),
-                const SizedBox(height: Gap.m),
+                const SizedBox(height: DdSpace.s12),
               ],
               for (final c in CurrencyConfig.presets)
                 ListTile(
@@ -165,16 +165,16 @@ class _CurrencySectionState extends ConsumerState<CurrencySection> with Settings
                   onFieldSubmitted: (_) => save(),
                 ),
               ),
-              const SizedBox(height: Gap.s),
+              const SizedBox(height: DdSpace.s8),
               Wrap(
-                spacing: Gap.s,
-                runSpacing: Gap.s,
+                spacing: DdSpace.s8,
+                runSpacing: DdSpace.s8,
                 children: [
                   for (final v in const ['0', '12', '15', '20'])
                     ActionChip(label: Text('$v %'), onPressed: () => ctl(SettingKeys.defaultVatPercent).text = v),
                 ],
               ),
-              const SizedBox(height: Gap.m),
+              const SizedBox(height: DdSpace.s12),
               InfoBanner(text: l.settingsVatInfo),
             ],
           ),

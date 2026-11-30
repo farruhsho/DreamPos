@@ -42,7 +42,7 @@ class WriteOffTab extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(child: SingleChildScrollView(child: form)),
-              const SizedBox(width: Gap.l),
+              const SizedBox(width: DdSpace.s16),
               Expanded(child: SingleChildScrollView(child: recent)),
             ],
           );
@@ -50,7 +50,7 @@ class WriteOffTab extends ConsumerWidget {
         return ListView(
           children: [
             form,
-            const SizedBox(height: Gap.l),
+            const SizedBox(height: DdSpace.s16),
             recent,
           ],
         );
@@ -70,7 +70,7 @@ class _Recent extends ConsumerWidget {
       value: ref.watch(_recentWriteOffsProvider),
       data: (list) {
         if (list.isEmpty) {
-          return Padding(padding: const EdgeInsets.all(Gap.l), child: Text(context.l10n.invNoWriteoffs30));
+          return Padding(padding: const EdgeInsets.all(DdSpace.s16), child: Text(context.l10n.invNoWriteoffs30));
         }
         final total = list.fold<int>(0, (s, m) => s + lineValue(-m.qty, m.unitCost));
         return Column(
@@ -81,7 +81,7 @@ class _Recent extends ConsumerWidget {
                 context.l10n.invTotalAtCost(Money.format(total)),
                 style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.danger),
               ),
-            const SizedBox(height: Gap.s),
+            const SizedBox(height: DdSpace.s8),
             for (final m in list.take(100))
               MovementTile(
                 m: m,

@@ -58,7 +58,7 @@ class _ReceiptTabState extends State<ReceiptTab> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: Gap.s),
+          padding: const EdgeInsets.only(top: DdSpace.s8),
           child: Align(
             alignment: compact ? Alignment.center : Alignment.centerLeft,
             child: SegmentedButton<_ReceiptView>(
@@ -80,7 +80,7 @@ class _ReceiptTabState extends State<ReceiptTab> {
             ),
           ),
         ),
-        const SizedBox(height: Gap.s),
+        const SizedBox(height: DdSpace.s8),
         Expanded(
           child: IndexedStack(
             index: _view.index,
@@ -259,14 +259,14 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
             Text(l.invPositionsLower('${_lines.length}'), style: t.textTheme.bodyMedium),
           ],
         ),
-        const SizedBox(height: Gap.s),
+        const SizedBox(height: DdSpace.s8),
         Row(
           children: [
             Expanded(
               flex: 2,
               child: OutlinedButton(onPressed: _lines.isEmpty || _busy ? null : _clear, child: Text(l.commonClear)),
             ),
-            const SizedBox(width: Gap.s),
+            const SizedBox(width: DdSpace.s8),
             Expanded(
               flex: 3,
               child: FilledButton.icon(
@@ -353,19 +353,19 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               sup,
-              const SizedBox(height: Gap.s),
+              const SizedBox(height: DdSpace.s8),
               Row(
                 children: [
                   Expanded(child: invoice),
-                  const SizedBox(width: Gap.s),
+                  const SizedBox(width: DdSpace.s8),
                   Expanded(child: note),
                 ],
               ),
-              const SizedBox(height: Gap.m),
+              const SizedBox(height: DdSpace.s12),
               Row(
                 children: [
                   Expanded(child: scan),
-                  const SizedBox(width: Gap.s),
+                  const SizedBox(width: DdSpace.s8),
                   compactPick,
                 ],
               ),
@@ -378,17 +378,17 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(flex: 3, child: sup),
-                const SizedBox(width: Gap.m),
+                const SizedBox(width: DdSpace.s12),
                 Expanded(flex: 2, child: invoice),
-                const SizedBox(width: Gap.m),
+                const SizedBox(width: DdSpace.s12),
                 Expanded(flex: 3, child: note),
               ],
             ),
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             Row(
               children: [
                 Expanded(child: scan),
-                const SizedBox(width: Gap.m),
+                const SizedBox(width: DdSpace.s12),
                 pick,
               ],
             ),
@@ -404,10 +404,10 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
         children: [
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.only(top: Gap.s),
+              padding: const EdgeInsets.only(top: DdSpace.s8),
               children: [
                 header,
-                const SizedBox(height: Gap.l),
+                const SizedBox(height: DdSpace.s16),
                 if (_lines.isEmpty)
                   EmptyState(
                     icon: Icons.move_to_inbox_outlined,
@@ -429,21 +429,21 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
           ),
           const Divider(),
           Padding(
-            padding: const EdgeInsets.only(top: Gap.m),
+            padding: const EdgeInsets.only(top: DdSpace.s12),
             child: context.isCompact
                 ? _compactFooter(t, suppliers)
                 : Wrap(
                     alignment: WrapAlignment.spaceBetween,
                     crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: Gap.m,
-                    runSpacing: Gap.s,
+                    spacing: DdSpace.s12,
+                    runSpacing: DdSpace.s8,
                     children: [
                       Text(
                         '${l.invTotalLine(Money.format(_total))}  ·  ${l.invPositionsLower('${_lines.length}')}',
                         style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                       ),
                       Wrap(
-                        spacing: Gap.s,
+                        spacing: DdSpace.s8,
                         children: [
                           OutlinedButton(
                             onPressed: _lines.isEmpty || _busy ? null : _clear,
@@ -548,9 +548,9 @@ class _LineRow extends StatelessWidget {
       ],
     );
     return Card(
-      margin: const EdgeInsets.only(bottom: Gap.s),
+      margin: const EdgeInsets.only(bottom: DdSpace.s8),
       child: Padding(
-        padding: const EdgeInsets.all(Gap.m),
+        padding: const EdgeInsets.all(DdSpace.s12),
         child: LayoutBuilder(
           builder: (context, c) {
             if (c.maxWidth >= 900) {
@@ -558,13 +558,13 @@ class _LineRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(flex: 4, child: title),
-                  const SizedBox(width: Gap.m),
+                  const SizedBox(width: DdSpace.s12),
                   SizedBox(width: 120, child: qty),
-                  const SizedBox(width: Gap.m),
+                  const SizedBox(width: DdSpace.s12),
                   SizedBox(width: 150, child: cost),
-                  const SizedBox(width: Gap.m),
+                  const SizedBox(width: DdSpace.s12),
                   SizedBox(width: 160, child: price),
-                  const SizedBox(width: Gap.m),
+                  const SizedBox(width: DdSpace.s12),
                   SizedBox(
                     width: 130,
                     child: Padding(
@@ -587,16 +587,16 @@ class _LineRow extends StatelessWidget {
                       remove,
                     ],
                   ),
-                  const SizedBox(height: Gap.s),
+                  const SizedBox(height: DdSpace.s8),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(flex: 2, child: qty),
-                      const SizedBox(width: Gap.s),
+                      const SizedBox(width: DdSpace.s8),
                       Expanded(flex: 3, child: cost),
-                      const SizedBox(width: Gap.s),
+                      const SizedBox(width: DdSpace.s8),
                       Expanded(flex: 3, child: price),
-                      const SizedBox(width: Gap.m),
+                      const SizedBox(width: DdSpace.s12),
                       SizedBox(
                         width: 120,
                         child: Padding(
@@ -618,20 +618,20 @@ class _LineRow extends StatelessWidget {
                     remove,
                   ],
                 ),
-                const SizedBox(height: Gap.s),
+                const SizedBox(height: DdSpace.s8),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(child: qty),
-                    const SizedBox(width: Gap.s),
+                    const SizedBox(width: DdSpace.s8),
                     Expanded(child: cost),
                   ],
                 ),
-                const SizedBox(height: Gap.s),
+                const SizedBox(height: DdSpace.s8),
                 Row(
                   children: [
                     Expanded(child: price),
-                    const SizedBox(width: Gap.m),
+                    const SizedBox(width: DdSpace.s12),
                     total,
                   ],
                 ),

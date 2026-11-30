@@ -282,7 +282,7 @@ class _SyncSignInFormState extends State<SyncSignInForm> {
           children: [
             if (_canRegister && widget.authSwitch == SyncAuthSwitch.segmented) ...[
               _modeSwitch(l),
-              const SizedBox(height: Gap.l),
+              const SizedBox(height: DdSpace.s16),
             ],
             if (register) ...[
               InfoBanner(
@@ -290,7 +290,7 @@ class _SyncSignInFormState extends State<SyncSignInForm> {
                 icon: Icons.person_add_alt_1_outlined,
                 text: widget.signUpIntro ?? l.syncSignUpIntro,
               ),
-              const SizedBox(height: Gap.l),
+              const SizedBox(height: DdSpace.s16),
             ],
             TextFormField(
               key: const ValueKey('sync-project-id'),
@@ -311,7 +311,7 @@ class _SyncSignInFormState extends State<SyncSignInForm> {
               ),
               validator: (v) => validateSyncProjectId(v, l),
             ),
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             TextFormField(
               key: const ValueKey('sync-api-key'),
               controller: _key,
@@ -330,7 +330,7 @@ class _SyncSignInFormState extends State<SyncSignInForm> {
               ),
               validator: (v) => validateSyncApiKey(v, l),
             ),
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             TextFormField(
               key: const ValueKey('sync-email'),
               controller: _email,
@@ -344,7 +344,7 @@ class _SyncSignInFormState extends State<SyncSignInForm> {
               decoration: InputDecoration(labelText: l.syncEmail),
               validator: (v) => validateSyncEmail(v, l),
             ),
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             TextFormField(
               key: const ValueKey('sync-password'),
               controller: _password,
@@ -376,7 +376,7 @@ class _SyncSignInFormState extends State<SyncSignInForm> {
               onFieldSubmitted: register ? null : (_) => _submit(),
             ),
             if (register) ...[
-              const SizedBox(height: Gap.m),
+              const SizedBox(height: DdSpace.s12),
               TextFormField(
                 key: const ValueKey('sync-password-repeat'),
                 controller: _repeat,
@@ -397,7 +397,7 @@ class _SyncSignInFormState extends State<SyncSignInForm> {
               ),
             ],
             if (error != null) ...[
-              const SizedBox(height: Gap.m),
+              const SizedBox(height: DdSpace.s12),
               SyncErrorBox(error),
               // Under the box, not beside it: a long message on a phone
               // would otherwise be squeezed into a narrow column.
@@ -412,7 +412,7 @@ class _SyncSignInFormState extends State<SyncSignInForm> {
                   ),
                 ),
             ],
-            const SizedBox(height: Gap.l),
+            const SizedBox(height: DdSpace.s16),
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: FilledButton.icon(
@@ -425,7 +425,7 @@ class _SyncSignInFormState extends State<SyncSignInForm> {
               ),
             ),
             if (_canRegister && widget.authSwitch == SyncAuthSwitch.link) ...[
-              const SizedBox(height: Gap.s),
+              const SizedBox(height: DdSpace.s8),
               Align(
                 alignment: AlignmentDirectional.centerEnd,
                 child: TextButton(
@@ -493,7 +493,7 @@ class SyncStorePicker extends StatelessWidget {
           action: TextButton(onPressed: onRetry, child: Text(l.commonRetry)),
         ),
       _ => const Padding(
-          padding: EdgeInsets.all(Gap.l),
+          padding: EdgeInsets.all(DdSpace.s16),
           child: Center(child: CircularProgressIndicator()),
         ),
     };
@@ -507,11 +507,11 @@ class SyncProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: Gap.l),
+        padding: const EdgeInsets.symmetric(vertical: DdSpace.s16),
         child: Row(
           children: [
             const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5)),
-            const SizedBox(width: Gap.m),
+            const SizedBox(width: DdSpace.s12),
             Expanded(child: Text(text)),
           ],
         ),

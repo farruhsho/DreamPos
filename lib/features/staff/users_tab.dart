@@ -62,11 +62,11 @@ class _UsersTabState extends ConsumerState<UsersTab> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   search,
-                  const SizedBox(height: Gap.s),
+                  const SizedBox(height: DdSpace.s8),
                   Row(
                     children: [
                       inactive,
-                      const SizedBox(width: Gap.s),
+                      const SizedBox(width: DdSpace.s8),
                       Expanded(child: add),
                     ],
                   ),
@@ -81,18 +81,18 @@ class _UsersTabState extends ConsumerState<UsersTab> {
                       Flexible(
                         child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 360), child: search),
                       ),
-                      const SizedBox(width: Gap.m),
+                      const SizedBox(width: DdSpace.s12),
                       inactive,
                     ],
                   ),
                 ),
-                const SizedBox(width: Gap.m),
+                const SizedBox(width: DdSpace.s12),
                 add,
               ],
             );
           },
         ),
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         Expanded(
           child: AsyncView(
             value: users,
@@ -203,8 +203,8 @@ class _UserTile extends ConsumerWidget {
         ),
       ),
       title: Wrap(
-        spacing: Gap.s,
-        runSpacing: Gap.xs,
+        spacing: DdSpace.s8,
+        runSpacing: DdSpace.s4,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Text(

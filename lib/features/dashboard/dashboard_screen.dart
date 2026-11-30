@@ -68,7 +68,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           ),
         if (session?.can(Perm.sell) ?? false)
           Padding(
-            padding: const EdgeInsets.only(left: Gap.s),
+            padding: const EdgeInsets.only(left: DdSpace.s8),
             child: FilledButton.icon(
               onPressed: () => context.go('/pos'),
               icon: const Icon(Icons.point_of_sale, size: 18),
@@ -133,37 +133,37 @@ class _Onboarding extends ConsumerWidget {
       ),
     ];
     final next = steps.indexWhere((s) => !s.done);
-    return ListView(padding: const EdgeInsets.all(Gap.l), children: [
+    return ListView(padding: const EdgeInsets.all(DdSpace.s16), children: [
       Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const SizedBox(height: Gap.l),
+            const SizedBox(height: DdSpace.s16),
             Icon(Icons.rocket_launch_outlined, size: 48, color: t.colorScheme.primary),
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             Text(l.dashWelcome,
                 textAlign: TextAlign.center, style: t.textTheme.headlineSmall),
-            const SizedBox(height: Gap.s),
+            const SizedBox(height: DdSpace.s8),
             Text(
               l.dashWelcomeText,
               textAlign: TextAlign.center,
               style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
             ),
-            const SizedBox(height: Gap.l),
+            const SizedBox(height: DdSpace.s16),
             LinearProgressIndicator(
               value: progress.stepsDone / 3,
               minHeight: 6,
               borderRadius: BorderRadius.circular(3),
             ),
-            const SizedBox(height: Gap.xs),
+            const SizedBox(height: DdSpace.s4),
             Text(l.dashStepsDone('${progress.stepsDone}', '3'),
                 textAlign: TextAlign.end, style: t.textTheme.labelSmall),
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             for (var i = 0; i < steps.length; i++) ...[
               Card(
                 key: ValueKey('onboarding-step-$i'),
                 child: Padding(
-                  padding: const EdgeInsets.all(Gap.l),
+                  padding: const EdgeInsets.all(DdSpace.s16),
                   child: Row(children: [
                     CircleAvatar(
                       backgroundColor: steps[i].done
@@ -175,7 +175,7 @@ class _Onboarding extends ConsumerWidget {
                               style: TextStyle(
                                   color: t.colorScheme.primary, fontWeight: FontWeight.w700)),
                     ),
-                    const SizedBox(width: Gap.l),
+                    const SizedBox(width: DdSpace.s16),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(steps[i].title,
@@ -187,7 +187,7 @@ class _Onboarding extends ConsumerWidget {
                                 ?.copyWith(color: t.colorScheme.onSurfaceVariant)),
                       ]),
                     ),
-                    const SizedBox(width: Gap.m),
+                    const SizedBox(width: DdSpace.s12),
                     _StepButton(
                       label: steps[i].button,
                       primary: i == next,
@@ -196,7 +196,7 @@ class _Onboarding extends ConsumerWidget {
                   ]),
                 ),
               ),
-              const SizedBox(height: Gap.m),
+              const SizedBox(height: DdSpace.s12),
             ],
           ]),
         ),
@@ -236,14 +236,14 @@ class _DashboardBody extends ConsumerWidget {
     final chart = _RevenueChart(now: now);
     final side = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _ShiftCard(now: now),
-      const SizedBox(height: Gap.m),
+      const SizedBox(height: DdSpace.s12),
       const _Alerts(),
     ]);
     final top = _TopProducts(now: now);
     final pays = _PaymentSplit(now: now);
     const recent = _RecentReceipts();
-    const gapV = SizedBox(height: Gap.m);
-    const gapH = SizedBox(width: Gap.m);
+    const gapV = SizedBox(height: DdSpace.s12);
+    const gapH = SizedBox(width: DdSpace.s12);
 
     return LayoutBuilder(builder: (context, c) {
       // content width (without the navigation rail), not the window width
@@ -285,7 +285,7 @@ class _DashboardBody extends ConsumerWidget {
       } else {
         sections = [side, gapV, chart, gapV, top, gapV, pays, gapV, recent];
       }
-      return ListView(padding: const EdgeInsets.all(Gap.l), children: [
+      return ListView(padding: const EdgeInsets.all(DdSpace.s16), children: [
         Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1600),
@@ -420,7 +420,7 @@ class _RevenueChart extends ConsumerWidget {
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
-            const SizedBox(height: Gap.m),
+            const SizedBox(height: DdSpace.s12),
             SimpleBarChart(
               height: 170,
               formatAxis: (v) => Money.format(v),
@@ -476,18 +476,18 @@ class _ShiftCard extends ConsumerWidget {
           child: InkWell(
             onTap: _nav(context, session, '/shifts'),
             child: Padding(
-              padding: const EdgeInsets.all(Gap.l),
+              padding: const EdgeInsets.all(DdSpace.s16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   Icon(Icons.schedule, color: long ? AppColors.warning : AppColors.success),
-                  const SizedBox(width: Gap.s),
+                  const SizedBox(width: DdSpace.s8),
                   Expanded(
                       child: Text(l.dashShiftOpen(docNo(s.number, s.deviceCode)),
                           style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600))),
                   StatusChip(long ? l.dashShiftLong : l.dashShiftRunning,
                       color: long ? AppColors.warning : AppColors.success),
                 ]),
-                const SizedBox(height: Gap.s),
+                const SizedBox(height: DdSpace.s8),
                 Text(
                   '${l.dashShiftSince(formatTime(s.openedAt))}'
                   '${dayKey(s.openedAt) != dayKey(now) ? ' (${formatDate(s.openedAt)})' : ''}'
@@ -496,11 +496,11 @@ class _ShiftCard extends ConsumerWidget {
                   style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
                 ),
                 if (totals != null) ...[
-                  const SizedBox(height: Gap.s),
+                  const SizedBox(height: DdSpace.s8),
                   Text(l.dashShiftTotals('${totals.receipts}', Money.format(totals.revenue))),
                 ],
                 if (long) ...[
-                  const SizedBox(height: Gap.s),
+                  const SizedBox(height: DdSpace.s8),
                   Text(l.dashShiftLongText,
                       style: t.textTheme.bodySmall?.copyWith(color: AppColors.warning)),
                 ],
@@ -535,7 +535,7 @@ class _Alerts extends ConsumerWidget {
         subtitle: l.dashStockSubtitle,
         onTap: _nav(context, session, '/inventory'),
       ),
-      const SizedBox(height: Gap.m),
+      const SizedBox(height: DdSpace.s12),
       _AlertTile(
         key: const ValueKey('alert-debt'),
         icon: Icons.account_balance_wallet_outlined,
@@ -743,7 +743,7 @@ class _Muted extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: Gap.l),
+        padding: const EdgeInsets.symmetric(vertical: DdSpace.s16),
         child: Center(
           child: Text(text,
               style: Theme.of(context)

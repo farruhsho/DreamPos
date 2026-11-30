@@ -185,11 +185,11 @@ class _LabelsDialogState extends ConsumerState<_LabelsDialog> {
     final pages = (total / _layout.perPage).ceil();
     final l = context.l10n;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.s, Gap.xl, Gap.l),
+      padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s16),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(l.prodLabelsIntro('${widget.ids.length}'),
             style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         Text(l.prodLabelSize, style: Theme.of(context).textTheme.titleSmall),
         RadioGroup<LabelLayout>(
           groupValue: _layout,
@@ -204,7 +204,7 @@ class _LabelsDialogState extends ConsumerState<_LabelsDialog> {
               ),
           ]),
         ),
-        const SizedBox(height: Gap.s),
+        const SizedBox(height: DdSpace.s8),
         Row(children: [
           SizedBox(
             width: 160,
@@ -217,7 +217,7 @@ class _LabelsDialogState extends ConsumerState<_LabelsDialog> {
               onSubmitted: (_) => _print(),
             ),
           ),
-          const SizedBox(width: Gap.l),
+          const SizedBox(width: DdSpace.s16),
           Expanded(
             child: Text(l.prodLabelsTotal('$total', '$pages'),
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
@@ -229,10 +229,10 @@ class _LabelsDialogState extends ConsumerState<_LabelsDialog> {
           onChanged: (v) => setState(() => _barcode = v),
           title: Text(l.prodPrintBarcode),
         ),
-        const SizedBox(height: Gap.m),
+        const SizedBox(height: DdSpace.s12),
         Row(mainAxisAlignment: MainAxisAlignment.end, children: [
           TextButton(onPressed: () => Navigator.pop(context), child: Text(l.commonCancel)),
-          const SizedBox(width: Gap.s),
+          const SizedBox(width: DdSpace.s8),
           FilledButton.icon(
             autofocus: true,
             onPressed: _busy || total == 0 ? null : _print,
@@ -244,7 +244,7 @@ class _LabelsDialogState extends ConsumerState<_LabelsDialog> {
         ]),
         if (_busy)
           Padding(
-            padding: const EdgeInsets.only(top: Gap.s),
+            padding: const EdgeInsets.only(top: DdSpace.s8),
             child: Text(l.prodPreparingPdf, style: const TextStyle(color: AppColors.info)),
           ),
       ]),
