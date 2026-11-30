@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers.dart';
+import 'package:dreampos/modules/m08_pos/application/providers.dart';
 
 void main() {
   late Fixture f;

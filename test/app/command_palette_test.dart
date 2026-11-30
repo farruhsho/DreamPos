@@ -8,6 +8,7 @@ import 'package:dreampos/core/db/database.dart' show User;
 import 'package:dreampos/core/permissions.dart';
 import 'package:dreampos/core/providers.dart';
 import 'package:dreampos/features/catalog/product_editor.dart';
+import 'package:dreampos/features/marketing/promotion_editor.dart';
 import 'package:dreampos/l10n/l10n.dart';
 import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
 import 'package:flutter/material.dart';
@@ -173,6 +174,24 @@ void main() {
     await h.settle(10);
     expect(_path(h), AppRoutes.catalogProducts);
     expect(find.byType(ProductEditor), findsOneWidget);
+    await h.finish();
+  });
+
+  testWidgets('«Новая акция» from another marketing tab switches to promotions and opens the editor', (tester) async {
+    final h = await UxHarness.start(tester);
+    await h.go(AppRoutes.promotions);
+    await tester.tap(find.text(L.current.mktTabGiftCards));
+    await h.settle();
+    expect(find.byType(PromotionEditor), findsNothing);
+    await _ctrl(tester, LogicalKeyboardKey.keyK);
+    await h.settle();
+    final item = find.byKey(const Key('cmd-palette-new-promotion'));
+    await tester.ensureVisible(item);
+    await h.settle();
+    await tester.tap(item);
+    await h.settle(10);
+    expect(_path(h), AppRoutes.promotions);
+    expect(find.byType(PromotionEditor), findsOneWidget);
     await h.finish();
   });
 

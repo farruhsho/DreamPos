@@ -5,7 +5,7 @@ import 'package:drift/drift.dart';
 
 import '../../../core/db/database.dart';
 import '../../../core/money.dart';
-import '../../../core/widgets/widgets.dart' show formatDateTime;
+import '../../../core/format.dart' show formatDateTime;
 import '../../../l10n/l10n.dart';
 
 /// Application version shown in «О программе» (keep in sync with pubspec).

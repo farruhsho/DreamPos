@@ -21,6 +21,7 @@ import '../customers/crm_ui.dart';
 import 'gift_cards_tab.dart' show printGiftCard;
 import '../../modules/m11_marketing/application/gift_sales_logic.dart';
 import '../../modules/m11_marketing/data/marketing_repo.dart';
+import '../../modules/m11_marketing/application/providers.dart';
 
 /// Setting: quick nominals in major units, comma separated ("50000,100000").
 const giftQuickNominalsKey = 'gift_quick_nominals';

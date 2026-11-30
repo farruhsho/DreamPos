@@ -2,7 +2,6 @@ import '../core/design/design.dart' show DdIcons, DdIconData;
 import '../core/permissions.dart';
 import '../core/providers.dart' show Session;
 import '../l10n/l10n.dart';
-import '../modules/m16_staff/domain/staff_logic.dart' show permLabel;
 
 /// Route tree, route metadata and the redirects from the pre-E3 paths
 /// (SA §2.5, CSI §22.4, ПР‑202).

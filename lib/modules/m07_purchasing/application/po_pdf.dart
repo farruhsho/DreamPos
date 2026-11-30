@@ -10,7 +10,7 @@ import 'package:drift/drift.dart' show BooleanExpressionOperators;
 import '../../../core/db/database.dart';
 import '../../../core/money.dart';
 import '../../../core/hardware/pdf_fonts.dart';
-import '../../../core/widgets/widgets.dart' show formatDate;
+import '../../../core/format.dart' show formatDate;
 import 'purchasing_logic.dart';
 import '../../../l10n/l10n.dart';
 

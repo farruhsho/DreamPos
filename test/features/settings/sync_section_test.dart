@@ -21,6 +21,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/sync/sync_harness.dart' show testEmail, testPassword, testEndpoint;
 import '../../helpers.dart';
 import '../../support/fake_sync_server.dart';
+import 'package:dreampos/modules/m22_data/application/providers.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));

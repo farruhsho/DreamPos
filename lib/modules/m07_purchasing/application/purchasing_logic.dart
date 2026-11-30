@@ -16,6 +16,8 @@ import '../domain/receipt_service.dart';
 import '../../m06_stock/domain/stock_service.dart';
 import '../domain/supplier_service.dart';
 import '../../../l10n/l10n.dart';
+import '../../m06_stock/application/providers.dart';
+import 'providers.dart';
 
 export '../domain/supplier_service.dart' show SupplierLedgerKind;
 

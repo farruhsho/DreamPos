@@ -418,7 +418,7 @@ abstract class SyncTransport {
 }
 
 /// Creates the transport for an endpoint. The Firebase implementation is
-/// provided through `syncTransportFactoryProvider` (core/providers.dart).
+/// provided through `syncTransportFactoryProvider` (m22_data/application/providers.dart).
 typedef SyncTransportFactory = SyncTransport Function(SyncEndpoint endpoint);
 
 /// Letter code of the [index]-th device (0 → `A`, 25 → `Z`, 26 → `AA`, 27 →

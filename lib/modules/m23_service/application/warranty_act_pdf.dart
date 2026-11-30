@@ -7,7 +7,7 @@ import 'package:printing/printing.dart';
 import '../../../core/db/database.dart';
 import '../../../core/doc_number.dart';
 import '../../../core/hardware/pdf_fonts.dart';
-import '../../../core/widgets/widgets.dart' show formatDate, formatDateTime;
+import '../../../core/format.dart' show formatDate, formatDateTime;
 import '../../../l10n/l10n.dart';
 import '../domain/warranty_logic.dart';
 import '../data/warranty_repository.dart';

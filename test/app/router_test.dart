@@ -23,6 +23,7 @@ import 'package:dreampos/features/shifts/shifts_screen.dart';
 import 'package:dreampos/features/staff/staff_screen.dart';
 import 'package:dreampos/features/stock/inventory_screen.dart';
 import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
+import 'package:dreampos/modules/m17_analytics/data/insights.dart' show InsightRoutes;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -107,6 +108,14 @@ void main() {
       expect(legacyRedirect(Uri.parse('/pos')), isNull, reason: '/pos keeps its path');
       expect(legacyRedirect(Uri.parse('/app/dashboard')), isNull);
       expect(legacyRedirect(Uri.parse('/salesX')), isNull, reason: 'exact path match only');
+    });
+
+    test('insight actions open target-tree screens (no redirect hop)', () {
+      final paths = {for (final m in routeMetas) m.path};
+      for (final r in InsightRoutes.all) {
+        expect(paths, contains(r), reason: r);
+        expect(legacyRedirect(Uri.parse(r)), isNull, reason: r);
+      }
     });
 
     test('the query (receipt ids) is kept', () {

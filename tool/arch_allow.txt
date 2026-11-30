@@ -13,45 +13,50 @@
 #                            "<file> writes <sql table>" for table-ownership.
 #                            A key that is not listed is allowed 0 times.
 #   tracked <rule> <count>   tracked rule (not enforced yet): total is printed, never fails.
+#                            (no rule is tracked since the E3 review fixes; SA §2.7 asks
+#                            for listed exceptions)
 #
 # Ratchet: counts may only go down. When a test prints "Lower or remove these
 # lines", update this file in the same change. Adding a line or raising a count
 # needs an architecture review and a reason in the commit message.
 #
 # Where the frozen violations get fixed:
-#   core-no-upward          split lib/core/providers.dart, add lib/app/bootstrap.dart (later E3 step);
-#                           lib/core/platform/* waits for the Console app (Э14, owner question Q12)
+#   core-no-upward          lib/core/platform/* waits for the Console app (Э14, owner question Q12).
+#                           (E3 review fixes: module service/sync providers moved out of
+#                           lib/core/providers.dart into lib/modules/<m>/application/providers.dart,
+#                           SA §2.4 RP‑2; -11)
 #   module-calls,
-#   data-core-only          split sale_service / gift_card_service / stock_service along MM §4 (Э4+)
-#   domain-pure,
-#   application-no-widgets  formatting helpers out of lib/core/widgets/widgets.dart into a Flutter-free
-#                           core library (later E3 step)
+#   data-core-only          split sale_service / gift_card_service / stock_service along MM §4 (Э4+).
+#                           products_repo -> m06 application/providers and inventory_logic -> m07
+#                           application/providers were added by the RP‑2 provider move (E3 review
+#                           fixes): the same module edges as the frozen domain imports next to them,
+#                           which they replace when those services split (Э4+).
+#   domain-pure             sales_logic / warranty_logic status colours move to the UI (Э4).
+#                           (E3 review fixes: formatting helpers moved to the Flutter-free
+#                           lib/core/format.dart; domain-pure -4, application-no-widgets -9,
+#                           data-core-only -2)
+#   features-no-module-data UI reads module data (repos, report queries) directly; SA §2.2 allows
+#                           read-queries, the rest moves behind application in Э7/Э8/Э11 (Q13).
+#   features-isolation      cross-feature imports (SA §2.7); listed per feature pair. They go with
+#                           the file splits of Q13 (Э7/Э8/Э11): shared widgets move to
+#                           lib/core/widgets or to the owning module.
 #   table-ownership         owner services (Э4+); demo_seed goes through module services (Э4)
 
-# core-no-upward: 16
+# core-no-upward: 5
 core-no-upward 1 lib/core/platform/platform_api.dart -> lib/modules/m22_data/data/firebase_rest.dart
 core-no-upward 1 lib/core/platform/platform_api.dart -> lib/modules/m22_data/data/transport.dart
 core-no-upward 1 lib/core/platform/platform_models.dart -> lib/modules/m22_data/data/transport.dart
 core-no-upward 1 lib/core/platform/platform_providers.dart -> lib/modules/m22_data/data/sync_service.dart
 core-no-upward 1 lib/core/platform/platform_providers.dart -> lib/modules/m22_data/data/transport.dart
-core-no-upward 1 lib/core/providers.dart -> lib/modules/m03_access/domain/auth_service.dart
-core-no-upward 1 lib/core/providers.dart -> lib/modules/m06_stock/domain/stock_service.dart
-core-no-upward 1 lib/core/providers.dart -> lib/modules/m07_purchasing/domain/receipt_service.dart
-core-no-upward 1 lib/core/providers.dart -> lib/modules/m07_purchasing/domain/supplier_service.dart
-core-no-upward 1 lib/core/providers.dart -> lib/modules/m08_pos/domain/sale_service.dart
-core-no-upward 1 lib/core/providers.dart -> lib/modules/m11_marketing/domain/gift_card_service.dart
-core-no-upward 1 lib/core/providers.dart -> lib/modules/m12_credit/domain/customer_service.dart
-core-no-upward 1 lib/core/providers.dart -> lib/modules/m14_shifts/domain/shift_service.dart
-core-no-upward 1 lib/core/providers.dart -> lib/modules/m22_data/data/firebase_transport.dart
-core-no-upward 1 lib/core/providers.dart -> lib/modules/m22_data/data/sync_service.dart
-core-no-upward 1 lib/core/providers.dart -> lib/modules/m22_data/data/transport.dart
 
 # domain-root-no-upward: 0
 
 # modules-no-ui: 0
 
-# module-calls: 13
+# module-calls: 15
+module-calls 1 lib/modules/m04_catalog/data/products_repo.dart -> lib/modules/m06_stock/application/providers.dart
 module-calls 1 lib/modules/m04_catalog/data/products_repo.dart -> lib/modules/m06_stock/domain/stock_service.dart
+module-calls 1 lib/modules/m06_stock/application/inventory_logic.dart -> lib/modules/m07_purchasing/application/providers.dart
 module-calls 2 lib/modules/m06_stock/application/inventory_logic.dart -> lib/modules/m07_purchasing/domain/receipt_service.dart
 module-calls 1 lib/modules/m07_purchasing/application/statement_pdf.dart -> lib/modules/m17_analytics/data/report_table.dart
 module-calls 1 lib/modules/m08_pos/data/sales_queries.dart -> lib/modules/m09_returns/domain/sales_logic.dart
@@ -62,29 +67,17 @@ module-calls 1 lib/modules/m14_shifts/domain/report_data.dart -> lib/modules/m08
 module-calls 1 lib/modules/m17_analytics/data/gift_sales_report.dart -> lib/modules/m08_pos/domain/sale_service.dart
 module-calls 2 lib/modules/m17_analytics/data/gift_sales_report.dart -> lib/modules/m11_marketing/domain/gift_card_service.dart
 
-# domain-pure: 7
-domain-pure 1 lib/modules/m01_tenancy/domain/settings_logic.dart -> lib/core/widgets/widgets.dart
+# domain-pure: 3
 domain-pure 1 lib/modules/m09_returns/domain/sales_logic.dart -> lib/core/design/design.dart
-domain-pure 1 lib/modules/m14_shifts/domain/report_data.dart -> lib/core/widgets/widgets.dart
-domain-pure 1 lib/modules/m14_shifts/domain/shift_logic.dart -> lib/core/widgets/widgets.dart
-domain-pure 1 lib/modules/m16_staff/domain/staff_logic.dart -> lib/core/widgets/widgets.dart
 domain-pure 1 lib/modules/m23_service/domain/warranty_logic.dart -> lib/core/design/design.dart
 domain-pure 1 lib/modules/m23_service/domain/warranty_logic.dart -> package:flutter/material.dart
 
-# application-no-widgets: 9
-application-no-widgets 1 lib/modules/m06_stock/application/inventory_pdf.dart -> lib/core/widgets/widgets.dart
-application-no-widgets 1 lib/modules/m07_purchasing/application/po_pdf.dart -> lib/core/widgets/widgets.dart
-application-no-widgets 1 lib/modules/m07_purchasing/application/statement_pdf.dart -> lib/core/widgets/widgets.dart
-application-no-widgets 1 lib/modules/m08_pos/application/receipt.dart -> lib/core/widgets/widgets.dart
-application-no-widgets 1 lib/modules/m09_returns/application/return_slip.dart -> lib/core/widgets/widgets.dart
-application-no-widgets 1 lib/modules/m11_marketing/application/gift_receipt.dart -> lib/core/widgets/widgets.dart
-application-no-widgets 1 lib/modules/m14_shifts/application/z_report_pdf.dart -> lib/core/widgets/widgets.dart
-application-no-widgets 1 lib/modules/m18_notify/application/notification_engine.dart -> lib/core/widgets/widgets.dart
-application-no-widgets 1 lib/modules/m23_service/application/warranty_act_pdf.dart -> lib/core/widgets/widgets.dart
+# application-no-widgets: 0
 
-# data-core-only: 17
+# data-core-only: 16
 data-core-only 1 lib/modules/m02_onboarding/data/demo_seed.dart -> lib/modules/m03_access/domain/auth_service.dart
 data-core-only 1 lib/modules/m04_catalog/data/products_repo.dart -> lib/modules/m04_catalog/domain/product_logic.dart
+data-core-only 1 lib/modules/m04_catalog/data/products_repo.dart -> lib/modules/m06_stock/application/providers.dart
 data-core-only 1 lib/modules/m04_catalog/data/products_repo.dart -> lib/modules/m06_stock/domain/stock_service.dart
 data-core-only 1 lib/modules/m08_pos/data/sales_queries.dart -> lib/modules/m09_returns/domain/sales_logic.dart
 data-core-only 1 lib/modules/m10_crm/data/customer_repo.dart -> lib/modules/m10_crm/domain/customer_logic.dart
@@ -93,15 +86,89 @@ data-core-only 1 lib/modules/m11_marketing/data/marketing_repo.dart -> lib/modul
 data-core-only 1 lib/modules/m11_marketing/data/marketing_repo.dart -> lib/modules/m11_marketing/domain/promotion_logic.dart
 data-core-only 1 lib/modules/m17_analytics/data/gift_sales_report.dart -> lib/modules/m08_pos/domain/sale_service.dart
 data-core-only 2 lib/modules/m17_analytics/data/gift_sales_report.dart -> lib/modules/m11_marketing/domain/gift_card_service.dart
-data-core-only 1 lib/modules/m17_analytics/data/period.dart -> lib/core/widgets/widgets.dart
 data-core-only 1 lib/modules/m17_analytics/data/report_table.dart -> lib/core/design/status/dd_tone.dart
-data-core-only 1 lib/modules/m17_analytics/data/report_table.dart -> lib/core/widgets/widgets.dart
 data-core-only 1 lib/modules/m23_service/data/warranty_repository.dart -> lib/modules/m06_stock/domain/stock_service.dart
 data-core-only 1 lib/modules/m23_service/data/warranty_repository.dart -> lib/modules/m23_service/domain/warranty_logic.dart
 
-tracked features-no-module-data 60
+# features-no-module-data: 60
+# until Э7/Э8/Э11 (Q13): UI -> module data (read-queries; SA §2.2)
+features-no-module-data 1 lib/features/auth/login_screen.dart -> lib/modules/m22_data/data/transport.dart
+features-no-module-data 1 lib/features/catalog/bulk_dialogs.dart -> lib/modules/m04_catalog/data/products_repo.dart
+features-no-module-data 1 lib/features/catalog/categories_dialog.dart -> lib/modules/m04_catalog/data/products_repo.dart
+features-no-module-data 1 lib/features/catalog/import_export.dart -> lib/modules/m04_catalog/data/products_repo.dart
+features-no-module-data 1 lib/features/catalog/price_labels.dart -> lib/modules/m04_catalog/data/products_repo.dart
+features-no-module-data 1 lib/features/catalog/product_detail.dart -> lib/modules/m04_catalog/data/products_repo.dart
+features-no-module-data 1 lib/features/catalog/product_editor.dart -> lib/modules/m04_catalog/data/products_repo.dart
+features-no-module-data 1 lib/features/catalog/products_screen.dart -> lib/modules/m04_catalog/data/products_repo.dart
+features-no-module-data 1 lib/features/customers/customer_detail.dart -> lib/modules/m10_crm/data/customer_repo.dart
+features-no-module-data 1 lib/features/customers/customer_dialogs.dart -> lib/modules/m10_crm/data/customer_repo.dart
+features-no-module-data 1 lib/features/customers/customer_editor.dart -> lib/modules/m10_crm/data/customer_repo.dart
+features-no-module-data 1 lib/features/customers/customers_screen.dart -> lib/modules/m10_crm/data/customer_repo.dart
+features-no-module-data 1 lib/features/dashboard/dashboard_screen.dart -> lib/modules/m17_analytics/data/period.dart
+features-no-module-data 1 lib/features/dashboard/dashboard_screen.dart -> lib/modules/m17_analytics/data/report_queries.dart
+features-no-module-data 1 lib/features/marketing/gift_card_detail.dart -> lib/modules/m11_marketing/data/marketing_repo.dart
+features-no-module-data 1 lib/features/marketing/gift_cards_tab.dart -> lib/modules/m11_marketing/data/marketing_repo.dart
+features-no-module-data 1 lib/features/marketing/gift_sale_dialog.dart -> lib/modules/m11_marketing/data/marketing_repo.dart
+features-no-module-data 1 lib/features/marketing/loyalty_tab.dart -> lib/modules/m11_marketing/data/marketing_repo.dart
+features-no-module-data 1 lib/features/marketing/mailing_tab.dart -> lib/modules/m10_crm/data/customer_repo.dart
+features-no-module-data 1 lib/features/marketing/promotion_editor.dart -> lib/modules/m11_marketing/data/marketing_repo.dart
+features-no-module-data 1 lib/features/marketing/promotions_tab.dart -> lib/modules/m11_marketing/data/marketing_repo.dart
+features-no-module-data 1 lib/features/onboarding/setup_join.dart -> lib/modules/m22_data/data/sync_service.dart
+features-no-module-data 1 lib/features/onboarding/setup_join.dart -> lib/modules/m22_data/data/transport.dart
+features-no-module-data 1 lib/features/onboarding/setup_screen.dart -> lib/modules/m02_onboarding/data/demo_seed.dart
+features-no-module-data 1 lib/features/platform/platform_claim.dart -> lib/modules/m22_data/data/transport.dart
+features-no-module-data 1 lib/features/platform/platform_stores.dart -> lib/modules/m22_data/data/transport.dart
+features-no-module-data 1 lib/features/reports/report_providers.dart -> lib/modules/m17_analytics/data/analytics.dart
+features-no-module-data 1 lib/features/reports/report_providers.dart -> lib/modules/m17_analytics/data/gift_sales_report.dart
+features-no-module-data 1 lib/features/reports/report_providers.dart -> lib/modules/m17_analytics/data/insights.dart
+features-no-module-data 1 lib/features/reports/report_providers.dart -> lib/modules/m17_analytics/data/period.dart
+features-no-module-data 1 lib/features/reports/report_providers.dart -> lib/modules/m17_analytics/data/report_queries.dart
+features-no-module-data 1 lib/features/reports/tabs/forecast_tab.dart -> lib/modules/m17_analytics/data/analytics.dart
+features-no-module-data 1 lib/features/reports/tabs/forecast_tab.dart -> lib/modules/m17_analytics/data/report_table.dart
+features-no-module-data 1 lib/features/reports/tabs/insights_tab.dart -> lib/modules/m17_analytics/data/insights.dart
+features-no-module-data 1 lib/features/reports/tabs/products_tab.dart -> lib/modules/m17_analytics/data/analytics.dart
+features-no-module-data 1 lib/features/reports/tabs/products_tab.dart -> lib/modules/m17_analytics/data/report_queries.dart
+features-no-module-data 1 lib/features/reports/tabs/products_tab.dart -> lib/modules/m17_analytics/data/report_table.dart
+features-no-module-data 1 lib/features/reports/tabs/sales_tab.dart -> lib/modules/m17_analytics/data/period.dart
+features-no-module-data 1 lib/features/reports/tabs/sales_tab.dart -> lib/modules/m17_analytics/data/report_queries.dart
+features-no-module-data 1 lib/features/reports/tabs/sales_tab.dart -> lib/modules/m17_analytics/data/report_table.dart
+features-no-module-data 1 lib/features/reports/tabs/staff_payments_tabs.dart -> lib/modules/m17_analytics/data/gift_sales_report.dart
+features-no-module-data 1 lib/features/reports/tabs/staff_payments_tabs.dart -> lib/modules/m17_analytics/data/period.dart
+features-no-module-data 1 lib/features/reports/tabs/staff_payments_tabs.dart -> lib/modules/m17_analytics/data/report_queries.dart
+features-no-module-data 1 lib/features/reports/tabs/staff_payments_tabs.dart -> lib/modules/m17_analytics/data/report_table.dart
+features-no-module-data 1 lib/features/reports/tabs/stock_tab.dart -> lib/modules/m17_analytics/data/report_queries.dart
+features-no-module-data 1 lib/features/reports/tabs/stock_tab.dart -> lib/modules/m17_analytics/data/report_table.dart
+features-no-module-data 1 lib/features/reports/widgets/period_picker.dart -> lib/modules/m17_analytics/data/period.dart
+features-no-module-data 1 lib/features/reports/widgets/report_table_view.dart -> lib/modules/m17_analytics/data/report_table.dart
+features-no-module-data 1 lib/features/sales/return_wizard.dart -> lib/modules/m08_pos/data/sales_queries.dart
+features-no-module-data 1 lib/features/sales/sale_detail.dart -> lib/modules/m08_pos/data/sales_queries.dart
+features-no-module-data 1 lib/features/sales/sales_screen.dart -> lib/modules/m08_pos/data/sales_queries.dart
+features-no-module-data 1 lib/features/service/claim_detail.dart -> lib/modules/m23_service/data/warranty_repository.dart
+features-no-module-data 1 lib/features/service/claim_form.dart -> lib/modules/m23_service/data/warranty_repository.dart
+features-no-module-data 1 lib/features/service/warranty_screen.dart -> lib/modules/m23_service/data/warranty_repository.dart
+features-no-module-data 1 lib/features/settings/sections/sync_section.dart -> lib/modules/m22_data/data/conflict_text.dart
+features-no-module-data 1 lib/features/settings/sections/sync_section.dart -> lib/modules/m22_data/data/sync_service.dart
+features-no-module-data 1 lib/features/settings/sections/sync_section.dart -> lib/modules/m22_data/data/transport.dart
+features-no-module-data 1 lib/features/settings/sync_widgets.dart -> lib/modules/m22_data/data/firebase_transport.dart
+features-no-module-data 1 lib/features/settings/sync_widgets.dart -> lib/modules/m22_data/data/sync_service.dart
+features-no-module-data 1 lib/features/settings/sync_widgets.dart -> lib/modules/m22_data/data/transport.dart
 
-tracked features-isolation 39
+# features-isolation: 39
+# until Э7/Э8/Э11 (Q13): <feature folder> -> <feature folder>, count = import lines
+features-isolation 1 features/auth -> features/platform
+features-isolation 1 features/auth -> features/settings
+features-isolation 4 features/dashboard -> features/reports
+features-isolation 10 features/marketing -> features/customers
+features-isolation 1 features/marketing -> features/pos
+features-isolation 1 features/notifications -> features/reports
+features-isolation 2 features/onboarding -> features/settings
+features-isolation 4 features/platform -> features/settings
+features-isolation 1 features/pos -> features/marketing
+features-isolation 1 features/purchasing -> features/reports
+features-isolation 7 features/purchasing -> features/stock
+features-isolation 3 features/service -> features/customers
+features-isolation 1 features/settings -> features/platform
+features-isolation 2 features/stock -> features/catalog
 
 # table-ownership: 33
 table-ownership 1 lib/core/widgets/pickers.dart writes customers

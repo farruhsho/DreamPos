@@ -29,6 +29,7 @@ import '../../core/sync/sync_harness.dart' show testEmail, testPassword, testEnd
 import '../../helpers.dart';
 import '../../support/fake_sync_server.dart';
 import '../../ux/harness.dart' show loadUxFonts, screenshotsEnabled, screenshotsLocale, seedDemoStore, uxSizes;
+import 'package:dreampos/modules/m22_data/application/providers.dart';
 
 class _Ux {
   _Ux(this.tester, this.db, this.container, this.dir, this.locale);

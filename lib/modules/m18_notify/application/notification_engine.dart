@@ -11,7 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/db/database.dart';
 import '../../../core/money.dart';
 import '../../../core/providers.dart';
-import '../../../core/widgets/widgets.dart' show formatDate, formatTime;
+import '../../../core/format.dart' show formatDate, formatTime;
 import '../../m17_analytics/data/insights.dart' show loadOverdueDebtors;
 import '../../../l10n/l10n.dart';
 

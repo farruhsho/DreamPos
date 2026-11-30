@@ -14,6 +14,7 @@ import '../../modules/m22_data/data/transport.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import 'settings_widgets.dart';
+import '../../modules/m22_data/application/providers.dart';
 
 /// Client-side check of the Firebase project id (`dreampos-test-uz26`).
 /// Returns a localized error or null.

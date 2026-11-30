@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers.dart';
 import '../../support/dd_finders.dart';
+import 'package:dreampos/modules/m14_shifts/application/providers.dart';
 
 class _TestSession extends SessionNotifier {
   _TestSession(this.user);

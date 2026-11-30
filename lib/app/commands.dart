@@ -25,11 +25,18 @@ class PendingCommandNotifier extends Notifier<PendingCommand?> {
   void post(ShellCommand c) => state = PendingCommand(c, DateTime.now());
 
   /// True (and clears it) when [c] is pending and fresh.
+  /// A stale command is cleared by any read, so it can never fire later.
   bool take(ShellCommand c) {
     final p = state;
-    if (p == null || p.command != c) return false;
+    if (p == null) return false;
+    final fresh = DateTime.now().difference(p.at) <= ttl;
+    if (!fresh) {
+      state = null;
+      return false;
+    }
+    if (p.command != c) return false;
     state = null;
-    return DateTime.now().difference(p.at) <= ttl;
+    return true;
   }
 }
 

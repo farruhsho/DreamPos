@@ -18,6 +18,7 @@ import 'pos_providers.dart';
 import 'widgets/payment_dialog.dart';
 import 'widgets/pos_dialogs.dart';
 import 'widgets/sale_success_dialog.dart';
+import '../../modules/m08_pos/application/providers.dart';
 
 /// Whether selling is currently possible (open shift or shift not required).
 bool posCanSell(WidgetRef ref) => ref.read(posCanSellProvider);

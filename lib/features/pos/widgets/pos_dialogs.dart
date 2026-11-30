@@ -16,6 +16,8 @@ import '../../../modules/m08_pos/application/cart_controller.dart';
 import '../../../modules/m08_pos/application/parked_carts.dart';
 import '../pos_providers.dart';
 import 'pos_ui.dart';
+import '../../../modules/m03_access/application/providers.dart';
+import '../../../modules/m14_shifts/application/providers.dart';
 
 /// Footer buttons of the small till dialogs (`DdButtonSize.pos`).
 Widget _cancelButton(BuildContext context, VoidCallback onPressed) => DdButton(

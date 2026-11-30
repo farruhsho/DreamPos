@@ -12,6 +12,21 @@ import 'analytics.dart';
 import 'period.dart';
 import 'report_queries.dart';
 
+/// Screens an insight action opens. The values are the `AppRoutes` paths of
+/// lib/app/routes.dart (modules may not import lib/app, rule modules-no-ui);
+/// test/app/router_test.dart checks they match.
+abstract final class InsightRoutes {
+  static const salesReceipts = '/app/sales/receipts';
+  static const catalogProducts = '/app/catalog/products';
+  static const stockBalances = '/app/stock/balances';
+  static const purchasing = '/app/purchasing';
+  static const customers = '/app/customers';
+  static const promotions = '/app/customers/promotions';
+  static const staff = '/app/staff/employees';
+
+  static const all = [salesReceipts, catalogProducts, stockBalances, purchasing, customers, promotions, staff];
+}
+
 enum InsightSeverity { critical, warning, info, positive }
 
 class Insight {
@@ -97,7 +112,7 @@ List<Insight> buildInsights(InsightData d, {bool withCost = true, AppLocalizatio
           title: t.repInsRevenueDownTitle(_pct(ch)),
           explanation: t.repInsRevenueDownExpl(expl),
           action: t.repInsActLaunchPromo,
-          route: '/marketing'));
+          route: InsightRoutes.promotions));
     }
   }
 
@@ -113,7 +128,7 @@ List<Insight> buildInsights(InsightData d, {bool withCost = true, AppLocalizatio
             : t.repInsOutOfStockMany(t.commonProductsCount(outWithDemand.length)),
         explanation: t.repInsOutOfStockExpl(names),
         action: t.repInsActOrderSupplier,
-        route: '/purchasing'));
+        route: InsightRoutes.purchasing));
   }
   final soon = d.forecasts
       .where((f) => f.atRisk && !f.outOfStock)
@@ -132,7 +147,7 @@ List<Insight> buildInsights(InsightData d, {bool withCost = true, AppLocalizatio
             Qty.format(f.reorderQty, f.row.unit, t),
             t.commonDaysCount(f.horizonDays)),
         action: t.repInsActPurchase,
-        route: '/purchasing'));
+        route: InsightRoutes.purchasing));
   }
   if (soon.length > 3) {
     out.add(Insight(
@@ -143,7 +158,7 @@ List<Insight> buildInsights(InsightData d, {bool withCost = true, AppLocalizatio
             : t.repInsStockoutMoreMany(t.commonProductsCount(soon.length - 3)),
         explanation: t.repInsStockoutMoreExpl,
         action: t.repInsActPurchase,
-        route: '/purchasing'));
+        route: InsightRoutes.purchasing));
   }
 
   // 3. Category profit concentration.
@@ -162,7 +177,7 @@ List<Insight> buildInsights(InsightData d, {bool withCost = true, AppLocalizatio
             explanation:
                 t.repInsCategoryExpl(Money.format(top.profit), Money.format(totalProfit)),
             action: t.repInsActOpenProducts,
-            route: '/products'));
+            route: InsightRoutes.catalogProducts));
       }
     }
   }
@@ -182,7 +197,7 @@ List<Insight> buildInsights(InsightData d, {bool withCost = true, AppLocalizatio
           explanation: t.repInsMarginExpl(Money.format(p.revenue), Money.format(p.cost),
               p.marginPct.toStringAsFixed(1).replaceAll('.', ',')),
           action: t.repInsActChangePrice,
-          route: '/products'));
+          route: InsightRoutes.catalogProducts));
     }
   }
 
@@ -194,7 +209,7 @@ List<Insight> buildInsights(InsightData d, {bool withCost = true, AppLocalizatio
         title: t.repInsInactiveTitle(t.commonCustomersCount(d.inactiveCustomers)),
         explanation: t.repInsInactiveExpl,
         action: t.repInsActCreatePromo,
-        route: '/marketing'));
+        route: InsightRoutes.promotions));
   }
 
   // 6. Discounts eating revenue.
@@ -206,7 +221,7 @@ List<Insight> buildInsights(InsightData d, {bool withCost = true, AppLocalizatio
         explanation:
             t.repInsDiscountsExpl(Money.format(d.month.discounts), Money.format(d.month.subtotal)),
         action: t.repInsActCheckPromos,
-        route: '/marketing'));
+        route: InsightRoutes.promotions));
   }
 
   // 7. Returns rate.
@@ -218,7 +233,7 @@ List<Insight> buildInsights(InsightData d, {bool withCost = true, AppLocalizatio
         explanation: t.repInsReturnsExpl(
             t.commonReturnsCount(d.month.returnsCount), Money.format(d.month.returnsTotal)),
         action: t.repInsActOpenReceipts,
-        route: '/sales'));
+        route: InsightRoutes.salesReceipts));
   }
 
   // 8. Peak hours (staffing).
@@ -244,7 +259,7 @@ List<Insight> buildInsights(InsightData d, {bool withCost = true, AppLocalizatio
           title: t.repInsPeakTitle('$best', '${best + 2}'),
           explanation: t.repInsPeakExpl('$best', '${best + 2}', _pct(share)),
           action: t.repInsActStaff,
-          route: '/staff'));
+          route: InsightRoutes.staff));
     }
   }
 
@@ -257,7 +272,7 @@ List<Insight> buildInsights(InsightData d, {bool withCost = true, AppLocalizatio
         title: t.repInsDeadTitle(t.commonProductsCount(d.deadStock.length)),
         explanation: withCost ? t.repInsDeadExplCost(Money.format(frozen)) : t.repInsDeadExpl,
         action: t.repInsActOpenInventory,
-        route: '/inventory'));
+        route: InsightRoutes.stockBalances));
   }
 
   // 10. Overdue debts.
@@ -268,7 +283,7 @@ List<Insight> buildInsights(InsightData d, {bool withCost = true, AppLocalizatio
         title: t.repInsOverdueTitle(t.commonCustomersCount(d.overdueDebtors)),
         explanation: t.repInsOverdueExpl(Money.format(d.overdueDebt)),
         action: t.repInsActOpenCustomers,
-        route: '/customers'));
+        route: InsightRoutes.customers));
   }
 
   // 11. Best seller of the week.
@@ -282,7 +297,7 @@ List<Insight> buildInsights(InsightData d, {bool withCost = true, AppLocalizatio
         title: t.repInsTopTitle(top.name),
         explanation: t.repInsTopExpl(Money.format(top.revenue), _pct(top.revenue * 100 / total)),
         action: t.repInsActCheckStock,
-        route: '/inventory'));
+        route: InsightRoutes.stockBalances));
   }
 
   const order = {

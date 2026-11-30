@@ -354,7 +354,7 @@ void main() {
           now: now);
       final list = buildInsights(InsightData(now: now, forecasts: [fc]));
       expect(list.single.title, 'Товар Хлеб закончится через 3 дня');
-      expect(list.single.route, '/purchasing');
+      expect(list.single.route, '/app/purchasing');
     });
 
     test('loadInsightData runs against the database', () async {

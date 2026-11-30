@@ -14,6 +14,7 @@ import 'crm_ui.dart';
 import '../../modules/m10_crm/domain/customer_logic.dart';
 import '../../modules/m10_crm/data/customer_repo.dart';
 import 'debt_receipt_pdf.dart';
+import '../../modules/m12_credit/application/providers.dart';
 
 export 'debt_receipt_pdf.dart';
 

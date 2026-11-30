@@ -15,6 +15,7 @@ import '../../modules/m06_stock/application/inventory_logic.dart';
 import 'receipt_document.dart';
 import 'stock_ui.dart';
 import '../../l10n/l10n.dart';
+import '../../modules/m06_stock/application/providers.dart';
 
 String? _uid(WidgetRef ref) => ref.read(sessionProvider)?.user.id;
 

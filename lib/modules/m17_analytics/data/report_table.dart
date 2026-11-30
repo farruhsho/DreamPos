@@ -12,7 +12,7 @@ import 'package:pdf/widgets.dart' as pw;
 import '../../../core/design/status/dd_tone.dart';
 import '../../../core/money.dart';
 import '../../../core/hardware/pdf_fonts.dart';
-import '../../../core/widgets/widgets.dart' show formatDateTime;
+import '../../../core/format.dart' show formatDateTime;
 import '../../../l10n/l10n.dart';
 
 class RCol {

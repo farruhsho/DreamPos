@@ -4,13 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
 import '../../core/money.dart';
-import '../../core/providers.dart';
 import '../../core/design/design.dart';
 import '../../core/widgets/pickers.dart';
 import '../../core/widgets/widgets.dart';
 import '../../modules/m11_marketing/domain/pricing.dart';
 import '../../l10n/l10n.dart';
 import '../customers/crm_ui.dart';
+import '../../modules/m08_pos/application/providers.dart';
 
 Future<void> showPromoSimulator(BuildContext context) {
   final size = MediaQuery.sizeOf(context);

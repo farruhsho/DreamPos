@@ -10,7 +10,8 @@ import '../../../domain/errors.dart';
 import '../../m03_access/domain/auth_service.dart';
 import '../../../l10n/l10n.dart';
 
-export '../../../core/widgets/widgets.dart' show pluralRu;
+export '../../../core/format.dart' show pluralRu;
+export '../../../core/permissions.dart' show permLabel;
 
 // ------------------------------------------------------------ owner guard
 
@@ -500,33 +501,6 @@ Future<List<MotivationRow>> computeMotivation(AppDatabase db, DateTime from, Dat
 }
 
 // ------------------------------------------------------------ labels
-
-String permLabel(Perm p, [AppLocalizations? loc]) {
-  final l = loc ?? L.current;
-  return switch (p) {
-    Perm.sell => l.staffPermSell,
-    Perm.applyDiscount => l.staffPermApplyDiscount,
-    Perm.voidSale => l.staffPermVoidSale,
-    Perm.refund => l.staffPermRefund,
-    Perm.openCloseShift => l.staffPermOpenCloseShift,
-    Perm.cashInOut => l.staffPermCashInOut,
-    Perm.viewProducts => l.staffPermViewProducts,
-    Perm.editProducts => l.staffPermEditProducts,
-    Perm.editPrices => l.staffPermEditPrices,
-    Perm.viewCost => l.staffPermViewCost,
-    Perm.stockOps => l.staffPermStockOps,
-    Perm.purchasing => l.staffPermPurchasing,
-    Perm.viewCustomers => l.staffPermViewCustomers,
-    Perm.editCustomers => l.staffPermEditCustomers,
-    Perm.manageDebts => l.staffPermManageDebts,
-    Perm.managePromotions => l.staffPermManagePromotions,
-    Perm.viewReports => l.staffPermViewReports,
-    Perm.viewAllShifts => l.staffPermViewAllShifts,
-    Perm.manageStaff => l.staffPermManageStaff,
-    Perm.manageSettings => l.staffPermManageSettings,
-    Perm.viewAudit => l.staffPermViewAudit,
-  };
-}
 
 Map<String, String> _auditLabels(AppLocalizations l) => {
   'auth.login': l.staffAuditAuthLogin,

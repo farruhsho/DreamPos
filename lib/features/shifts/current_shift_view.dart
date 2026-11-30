@@ -17,6 +17,7 @@ import '../../modules/m14_shifts/domain/shift_logic.dart';
 import 'shift_providers.dart';
 import 'shift_widgets.dart';
 import 'z_report.dart';
+import '../../modules/m14_shifts/application/providers.dart';
 
 class CurrentShiftView extends ConsumerWidget {
   const CurrentShiftView({super.key});

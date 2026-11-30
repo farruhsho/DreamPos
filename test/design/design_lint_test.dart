@@ -1,7 +1,7 @@
 // Design lint with a ratchet (UI §12.7, ПР‑UI‑15; impl.md §6).
 //
 // Walks lib/**/*.dart (except lib/core/design/**, *.g.dart, *_pdf.dart,
-// lib/core/printing/**, lib/core/hardware/**, the receipt and gift receipt
+// lib/core/printing/**, lib/core/hardware/pdf_fonts.dart, the receipt and gift receipt
 // renderers in lib/modules/, price_labels.dart) and counts direct design values
 // that should come from Dream UI tokens. Per-rule baselines and per-line
 // exceptions live in tool/design_allow.txt (format at the top of that file).
@@ -98,7 +98,7 @@ AllowFile parseAllowFile(String text) {
 /// Print renderers (ESC/POS, receipt PDFs) are not Dream UI and are not scanned.
 const _printRenderers = [
   'lib/core/printing/',
-  'lib/core/hardware/',
+  'lib/core/hardware/pdf_fonts.dart',
   'lib/modules/m08_pos/application/receipt.dart',
   'lib/modules/m11_marketing/application/gift_receipt.dart',
 ];
@@ -233,6 +233,8 @@ void main() {
       expect(isScanned('lib/core/db/database.g.dart'), isFalse);
       expect(isScanned('lib/features/x/receipt_pdf.dart'), isFalse);
       expect(isScanned('lib/core/printing/escpos.dart'), isFalse);
+      expect(isScanned('lib/core/hardware/pdf_fonts.dart'), isFalse);
+      expect(isScanned('lib/core/hardware/scale_panel.dart'), isTrue);
       expect(isScanned('lib/features/catalog/price_labels.dart'), isFalse);
       expect(isScanned('lib/modules/m11_marketing/application/gift_receipt.dart'), isFalse);
       expect(isScanned('lib/modules/m09_returns/application/return_slip.dart'), isTrue);

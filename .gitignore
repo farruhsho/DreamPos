@@ -44,3 +44,6 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 graphify-out/
+
+# Golden test failure images (flutter test writes them on a mismatch)
+test/design/golden/failures/

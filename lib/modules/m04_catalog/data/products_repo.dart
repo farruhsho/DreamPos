@@ -12,6 +12,7 @@ import '../../../domain/errors.dart';
 import '../../m06_stock/domain/stock_service.dart';
 import '../../../l10n/l10n.dart';
 import '../domain/product_logic.dart';
+import '../../m06_stock/application/providers.dart';
 
 /// Editable product fields (one form state -> one write).
 class ProductDraft {

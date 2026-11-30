@@ -19,6 +19,7 @@ import '../../../modules/m08_pos/application/cart_controller.dart';
 import '../pos_providers.dart';
 import '../../../modules/m08_pos/domain/tender.dart';
 import 'pos_ui.dart';
+import '../../../modules/m08_pos/application/providers.dart';
 
 /// Pure payment math (unit-tested). Amounts in minor units.
 class PaymentSplit {

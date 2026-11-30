@@ -8,7 +8,7 @@ import '../../../core/db/database.dart';
 import '../../../core/doc_number.dart';
 import '../../../core/money.dart';
 import '../../../core/hardware/pdf_fonts.dart';
-import '../../../core/widgets/widgets.dart' show formatDateTime;
+import '../../../core/format.dart' show formatDateTime;
 import '../../m08_pos/domain/sale_service.dart' show paymentMethodLabel;
 import '../../../l10n/l10n.dart';
 

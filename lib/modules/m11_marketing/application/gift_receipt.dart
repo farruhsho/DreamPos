@@ -9,7 +9,7 @@ import '../../../l10n/l10n.dart';
 import '../../../core/db/database.dart';
 import '../../../core/doc_number.dart';
 import '../../../core/money.dart';
-import '../../../core/widgets/widgets.dart' show formatDateTime;
+import '../../../core/format.dart' show formatDateTime;
 import '../../../core/hardware/pdf_fonts.dart';
 
 /// Footer printed on gift card slips unless setting `gift_receipt_note` = '0'

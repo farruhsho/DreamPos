@@ -8,7 +8,7 @@ import 'package:printing/printing.dart';
 import '../../../core/db/database.dart';
 import '../../../core/money.dart';
 import '../../../core/hardware/pdf_fonts.dart';
-import '../../../core/widgets/widgets.dart' show formatDate, formatDateTime;
+import '../../../core/format.dart' show formatDate, formatDateTime;
 import 'inventory_logic.dart';
 import '../../../l10n/l10n.dart';
 

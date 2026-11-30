@@ -7,6 +7,7 @@ import '../../../core/db/database.dart';
 import '../../../core/providers.dart';
 import '../domain/gift_card_service.dart';
 import '../../../l10n/l10n.dart';
+import 'providers.dart';
 
 export '../domain/gift_card_service.dart'
     show

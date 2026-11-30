@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../helpers.dart';
 import '../../support/fake_sync_server.dart';
 import 'sync_harness.dart';
+import 'package:dreampos/modules/m22_data/application/providers.dart';
 
 const _fast = SyncSchedule(
   period: Duration(milliseconds: 300),

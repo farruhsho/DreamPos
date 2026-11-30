@@ -11,6 +11,8 @@ import '../../domain/errors.dart';
 import '../../l10n/l10n.dart';
 import '../platform/platform_screen.dart' show openPlatform;
 import '../settings/sync_widgets.dart';
+import '../../modules/m03_access/application/providers.dart';
+import '../../modules/m22_data/application/providers.dart';
 
 /// PIN login / lock screen. PINs are unique per user, so PIN alone
 /// identifies the cashier (fast shift change at the till).

@@ -18,6 +18,7 @@ import '../../modules/m23_service/application/warranty_act.dart';
 import '../../modules/m23_service/domain/warranty_logic.dart';
 import '../../modules/m23_service/data/warranty_repository.dart';
 import '../../app/routes.dart' show AppRoutes;
+import '../../modules/m06_stock/application/providers.dart';
 
 class ClaimDetailPage extends StatelessWidget {
   const ClaimDetailPage({super.key, required this.claimId});

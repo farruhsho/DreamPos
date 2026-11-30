@@ -13,6 +13,8 @@ import '../../../domain/errors.dart';
 import '../../m07_purchasing/domain/receipt_service.dart';
 import '../domain/stock_service.dart';
 import '../../../l10n/l10n.dart';
+import 'providers.dart';
+import '../../m07_purchasing/application/providers.dart';
 
 export '../../m07_purchasing/domain/receipt_service.dart' show PostedReceipt, ReceiptLineInput, ReceiptStatus;
 

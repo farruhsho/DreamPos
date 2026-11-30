@@ -15,6 +15,7 @@ import '../../l10n/l10n.dart';
 import '../../modules/m09_returns/domain/sales_logic.dart';
 import '../../modules/m08_pos/data/sales_queries.dart';
 import 'sales_ui.dart';
+import '../../modules/m08_pos/application/providers.dart';
 
 /// Opens the wizard (dialog on wide screens, full-screen page on phones).
 /// Returns the created [Return] or null if cancelled.

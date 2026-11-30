@@ -36,6 +36,7 @@ import '../../support/firestore_emulator.dart';
 import '../../support/platform_fixture.dart';
 import '../../design/support/load_dd_fonts.dart';
 import '../../ux/harness.dart' show loadUxFonts, screenshotsEnabled, screenshotsLocale, seedDemoStore, uxSizes;
+import 'package:dreampos/modules/m22_data/application/providers.dart';
 
 class _Ux {
   _Ux(this.tester, this.container, this.dir, this.locale);

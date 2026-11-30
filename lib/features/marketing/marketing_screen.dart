@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../app/commands.dart';
 
 import '../../core/design/design.dart';
 import '../../l10n/l10n.dart';
@@ -51,12 +54,44 @@ class MarketingScreen extends StatelessWidget {
                 tabs: tabs,
               ),
             ),
-            const Expanded(child: TabBarView(children: [PromotionsTab(), GiftCardsTab(), LoyaltyTab(), MailingTab()])),
+            const Expanded(
+              child: _NewPromotionTabSwitch(
+                child: TabBarView(children: [PromotionsTab(), GiftCardsTab(), LoyaltyTab(), MailingTab()]),
+              ),
+            ),
           ],
         ),
       ),
     );
   }
+}
+
+/// «Новая акция» from the command palette (SCR-SYS-04) while another tab is
+/// open: switches to the promotions tab, whose own listener then opens the
+/// editor (the command stays pending for it).
+class _NewPromotionTabSwitch extends ConsumerStatefulWidget {
+  const _NewPromotionTabSwitch({required this.child});
+  final Widget child;
+  @override
+  ConsumerState<_NewPromotionTabSwitch> createState() => _NewPromotionTabSwitchState();
+}
+
+class _NewPromotionTabSwitchState extends ConsumerState<_NewPromotionTabSwitch> {
+  @override
+  void initState() {
+    super.initState();
+    ref.listenManual<PendingCommand?>(pendingCommandProvider, (_, next) {
+      if (next?.command != ShellCommand.newPromotion) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final tabs = DefaultTabController.maybeOf(context);
+        if (tabs != null && tabs.index != 0) tabs.animateTo(0);
+      });
+    }, fireImmediately: true);
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// Toolbar at the top of a marketing tab: facts on the left (`body-sm`,

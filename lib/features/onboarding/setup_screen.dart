@@ -11,6 +11,8 @@ import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import '../settings/sync_widgets.dart' show syncConnectedProvider, syncHasBusinessDataProvider;
 import 'setup_join.dart';
+import '../../modules/m03_access/application/providers.dart';
+import '../../modules/m22_data/application/providers.dart';
 
 /// First-run wizard: store → currency → owner account → finish.
 class SetupScreen extends ConsumerStatefulWidget {

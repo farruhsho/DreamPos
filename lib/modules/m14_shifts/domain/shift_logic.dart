@@ -7,7 +7,7 @@ import '../../../core/money.dart';
 import 'shift_service.dart';
 import '../../../l10n/l10n.dart';
 
-export '../../../core/widgets/widgets.dart' show pluralRu;
+export '../../../core/format.dart' show pluralRu;
 
 // ------------------------------------------------------------ denominations
 

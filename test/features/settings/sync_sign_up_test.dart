@@ -23,6 +23,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/sync/sync_harness.dart' show testEmail, testPassword, testEndpoint;
 import '../../helpers.dart';
 import '../../support/fake_sync_server.dart';
+import 'package:dreampos/modules/m22_data/application/providers.dart';
 
 const _newEmail = 'boss@example.test';
 const _newPassword = 'Owner-pass-2026';

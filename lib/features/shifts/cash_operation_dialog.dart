@@ -8,6 +8,7 @@ import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import '../../modules/m14_shifts/domain/shift_logic.dart';
 import 'shift_widgets.dart';
+import '../../modules/m14_shifts/application/providers.dart';
 
 /// Lucide icon of a cash operation kind (POS-68 header actions).
 DdIconData cashKindIcon(String k) => switch (k) {

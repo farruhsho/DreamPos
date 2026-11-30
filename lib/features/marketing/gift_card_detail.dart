@@ -17,6 +17,7 @@ import 'gift_cards_tab.dart' show giftStatusPill, printGiftCard;
 import '../customers/crm_ui.dart';
 import '../../modules/m11_marketing/application/gift_sales_logic.dart';
 import '../../modules/m11_marketing/data/marketing_repo.dart';
+import '../../modules/m11_marketing/application/providers.dart';
 
 Future<void> showGiftCardDetail(BuildContext context, String giftCardId) => showFormDialog<void>(
   context,

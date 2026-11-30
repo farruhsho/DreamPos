@@ -21,6 +21,7 @@ import '../../modules/m09_returns/domain/sales_logic.dart';
 import '../../modules/m08_pos/data/sales_queries.dart';
 import 'sales_ui.dart';
 import '../../app/routes.dart' show AppRoutes;
+import '../../modules/m08_pos/application/providers.dart';
 
 /// Full-page detail for narrow screens.
 class SaleDetailPage extends StatelessWidget {

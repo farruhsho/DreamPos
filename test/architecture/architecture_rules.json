@@ -45,10 +45,10 @@
   {"id": "data-core-only", "enforced": true, "from_glob": "lib/modules/*/data/",
    "deny": ["lib/modules/*/domain/", "lib/modules/*/application/", "package:flutter/material.dart", "package:flutter/widgets.dart", "lib/core/design/", "lib/core/widgets/"],
    "src": "SA §2.2 data: may import core only, no business rules (same-module data -> data allowed)"},
-  {"id": "features-no-module-data", "enforced": false, "from": ["lib/features/"], "deny": ["lib/modules/*/data/"],
-   "src": "MM §8.1 p.5 (UI calls application, not data); tracked until data/queries split (SA §2.2 allows read-queries)"},
-  {"id": "features-isolation", "enforced": false, "kind": "feature_cross_imports", "from": ["lib/features/"],
-   "src": "SA §2.7 'запрет импорта features/<a> из features/<b>'; tracked (ratchet)"}
+  {"id": "features-no-module-data", "enforced": true, "from": ["lib/features/"], "deny": ["lib/modules/*/data/"],
+   "src": "MM §8.1 p.5 (UI calls application, not data); per-line exceptions until the data/queries split (SA §2.2 allows read-queries)"},
+  {"id": "features-isolation", "enforced": true, "kind": "feature_cross_imports", "from": ["lib/features/"],
+   "src": "SA §2.7 'запрет импорта features/<a> из features/<b>'; listed exceptions in tool/arch_allow.txt"}
  ],
  "tables": {
   "doc": "MM §3.1 'Проверка полноты' — owners of the 38 v7 tables. accessor = drift getter on AppDatabase.",
@@ -81,7 +81,7 @@
  },
  "events": {
   "catalog_source": "docs/phase0/COMPLETE_MODULE_MAP.md §7.2 (names in backticks in column 1)",
-  "code_catalog": "lib/core/events/event_names.dart (const strings; does not exist on v7: created in Э4 with EventOutbox, until then the catalog is empty)",
+  "code_catalog": "lib/core/events/event_names.dart (const strings of the whole MM §7.2 table since E3; publishers through EventOutbox from Э4)",
   "publisher_pattern": "\\b(?:DomainEvent|EventOutbox\\s*\\.\\s*\\w+|outbox\\s*\\.\\s*(?:add|publish|emit))\\s*\\(\\s*(?:name\\s*:\\s*)?(['\"])([^'\"\\n]*)\\1",
   "rule": "every event-name literal published in lib/ (EventOutbox.add / DomainEvent(name)) is a constant of event_names.dart; every constant is in §7.2; names match ^[a-z_]+(\\.[a-z_]+)+$",
   "deferred": "outbox_events table, EventOutbox, dispatcher and subscribers need schema v8 (Э4/Э5): in E3 the test checks only catalog <-> doc consistency and that no raw event-name string is published outside the catalog (currently zero publishers)"

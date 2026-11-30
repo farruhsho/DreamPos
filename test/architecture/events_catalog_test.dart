@@ -3,12 +3,11 @@
 // The catalog is the table of MM §7.2; in code it becomes constants in
 // lib/core/events/event_names.dart, and every published event name must be
 // one of them. Schema v7 has no events yet: the outbox table, EventOutbox,
-// the dispatcher and subscribers come with schema v8 in Э4/Э5, so the code
-// catalog is empty and there are no publishers. This test already checks the
-// document side and that nobody publishes a raw event-name string.
+// the dispatcher and subscribers come with schema v8 in Э4/Э5, so there are
+// no publishers. The constants exist since E3 and cover the whole table.
 //
-// TODO(E4): when lib/core/events/event_names.dart and EventOutbox land, keep
-// this test as is; it starts checking the constants and the publishers.
+// TODO(E4): when EventOutbox lands, keep this test as is; it starts checking
+// the publishers.
 @TestOn('vm')
 library;
 
@@ -36,7 +35,7 @@ List<String> docCatalog(String text) {
   return out;
 }
 
-/// String constants of the code catalog (empty until Э4 creates the file).
+/// String constants of the code catalog.
 Map<String, String> codeCatalog(String? text) {
   if (text == null) return const {};
   return {
@@ -72,7 +71,7 @@ void main() {
   });
 
   test('code catalog ($catalogPath) is a subset of MM §7.2', () {
-    // TODO(E4): empty on v7 (file does not exist yet); passes trivially.
+    expect(catalogFile.existsSync(), isTrue, reason: '$catalogPath is missing');
     final problems = [
       for (final e in code.entries)
         if (!_eventName.hasMatch(e.value))
@@ -85,6 +84,8 @@ void main() {
       if (values.where((x) => x == v).length > 1) problems.add('"$v" is defined twice');
     }
     expect(problems, isEmpty, reason: problems.join('\n'));
+    final missing = doc.where((n) => !values.contains(n)).toList();
+    expect(missing, isEmpty, reason: 'MM §7.2 events without a constant in $catalogPath: ${missing.join(', ')}');
   });
 
   test('events are published through catalog constants only', () {

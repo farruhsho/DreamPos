@@ -1,4 +1,4 @@
-import '../../../core/widgets/widgets.dart' show formatDate;
+import '../../../core/format.dart' show formatDate;
 import '../../../l10n/l10n.dart';
 
 /// Report period presets shown in the period picker.

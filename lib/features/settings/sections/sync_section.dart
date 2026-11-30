@@ -23,6 +23,7 @@ import '../../../l10n/l10n.dart';
 import '../../platform/platform_screen.dart' show openPlatform;
 import '../settings_widgets.dart';
 import '../sync_widgets.dart';
+import '../../../modules/m22_data/application/providers.dart';
 
 /// «Синхронизация».
 class SyncSection extends ConsumerStatefulWidget {

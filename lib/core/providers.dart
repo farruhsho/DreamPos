@@ -5,89 +5,16 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../modules/m03_access/domain/auth_service.dart';
-import '../modules/m12_credit/domain/customer_service.dart';
-import '../modules/m11_marketing/domain/gift_card_service.dart';
-import '../modules/m07_purchasing/domain/receipt_service.dart';
-import '../modules/m08_pos/domain/sale_service.dart';
-import '../modules/m14_shifts/domain/shift_service.dart';
-import '../modules/m06_stock/domain/stock_service.dart';
-import '../modules/m07_purchasing/domain/supplier_service.dart';
 import '../l10n/l10n.dart';
 import 'db/database.dart';
 import 'money.dart';
 import 'permissions.dart';
-import '../modules/m22_data/data/firebase_transport.dart';
 import 'db/sync_tables.dart' show deviceCodeSettingKey;
-import '../modules/m22_data/data/sync_service.dart';
-import '../modules/m22_data/data/transport.dart';
 
 /// Overridden in main() with the real database (and in tests with memory).
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError());
 
-final saleServiceProvider = Provider((ref) => SaleService(ref.watch(databaseProvider)));
-final stockServiceProvider = Provider((ref) => StockService(ref.watch(databaseProvider)));
-final shiftServiceProvider = Provider((ref) => ShiftService(ref.watch(databaseProvider)));
-final customerServiceProvider = Provider((ref) => CustomerService(ref.watch(databaseProvider)));
-final authServiceProvider = Provider((ref) => AuthService(ref.watch(databaseProvider)));
-final supplierLedgerServiceProvider = Provider((ref) => SupplierLedgerService(ref.watch(databaseProvider)));
-final receiptServiceProvider = Provider((ref) => ReceiptService(
-      ref.watch(databaseProvider),
-      ref.watch(stockServiceProvider),
-      ref.watch(supplierLedgerServiceProvider),
-    ));
-
-final giftCardServiceProvider = Provider((ref) => GiftCardService(ref.watch(databaseProvider)));
-
-// ------------------------------------------------------------ sync (D-025, D-026)
-
-/// Creates the server transport for a configured endpoint: the Firebase
-/// transport (Identity Toolkit + Firestore REST, `sync/firebase_transport.dart`)
-/// in the app. Null inside `flutter test`, so no test can ever reach a real
-/// server unless it overrides this provider (tests pass a fake server:
-/// `(endpoint) => server.client()`, or a MockClient-backed
-/// `FirebaseTransport`).
-final syncTransportFactoryProvider =
-    Provider<SyncTransportFactory?>((ref) => runningInFlutterTest ? null : FirebaseTransport.new);
-
-/// Periodic/debounced sync. Off inside `flutter test` unless overridden.
-final syncSchedulerEnabledProvider = Provider<bool>((ref) => !runningInFlutterTest);
-
-/// The sync engine (one per database). Not configured = does nothing.
-final syncServiceProvider = Provider<SyncService>((ref) {
-  final s = SyncService(
-    ref.watch(databaseProvider),
-    transportFactory: ref.watch(syncTransportFactoryProvider),
-    schedulerEnabled: ref.watch(syncSchedulerEnabledProvider),
-  );
-  ref.onDispose(s.dispose);
-  return s;
-});
-
-/// Live sync status (off / idle / syncing / error / offline, pending count,
-/// last sync, last error, store name, environment, device code). Building it
-/// runs `SyncService.init()` (loads state; starts the scheduler only when
-/// connected).
-class SyncStatusNotifier extends Notifier<SyncStatus> {
-  @override
-  SyncStatus build() {
-    final s = ref.watch(syncServiceProvider);
-    final sub = s.statusStream.listen((v) {
-      if (ref.mounted) state = v;
-    });
-    ref.onDispose(sub.cancel);
-    unawaited(s.init());
-    return s.status;
-  }
-}
-
-final syncStatusProvider = NotifierProvider<SyncStatusNotifier, SyncStatus>(SyncStatusNotifier.new);
-
-/// Transport of the configured endpoint, null until signed in / configured.
-final syncTransportProvider = Provider<SyncTransport?>((ref) {
-  ref.watch(syncStatusProvider);
-  return ref.watch(syncServiceProvider).transport;
-});
+// Module service and sync providers live in lib/modules/<m>/application/providers.dart (SA §2.4 RP‑2).
 
 /// All settings as a live map.
 final settingsProvider = StreamProvider<Map<String, String>>((ref) {

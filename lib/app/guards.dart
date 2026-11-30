@@ -148,7 +148,8 @@ String? resolveRedirect(GuardState s, Uri loc) {
 /// Start screen of a role (G8, USER_ROLES §4.1): owner / admin /
 /// branch_manager → «Обзор», cashier → the till, storekeeper → stock.
 ///
-/// v7 `manager` is treated as `branch_manager` (owner question Q2).
+/// v7 `manager` is treated as `branch_manager` (owner question Q2). Before
+/// E3 owner/admin/manager started on the till (owner question Q18).
 // TODO(E7 devices): «касса привязана» — v7 binding is optional and selling
 // works unbound, so the till counts as bound (owner question Q7).
 // TODO(MOB, P1): width < 600 + cloud account → `/m/summary`.
@@ -168,7 +169,8 @@ String allowedOrFallback(Session s, String target) {
 /// Where a session goes from a screen it may not open (G9): the role's
 /// start screen, then «Обзор» → stock → products → notifications (SA
 /// §2.5) — the first one it may open that is not [current] (no loop;
-/// notifications are open to everyone).
+/// notifications are open to everyone). The start screen first is kept
+/// from v7 `homeFor` (owner question Q19).
 String fallbackFor(Session s, String current) {
   final chain = [
     startFor(s),
