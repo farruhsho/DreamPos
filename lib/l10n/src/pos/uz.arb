@@ -204,5 +204,13 @@
   "posReceiptTotalLabel": "Chek boʻyicha jami",
   "posBonusEarnedLabel": "Bonus hisoblandi",
   "posPayMethods": "Toʻlov usuli",
-  "posPriceDeviation": "Farq {percent} % · {amount}"
+  "posPriceDeviation": "Farq {percent} % · {amount}",
+  "posItemsCount": "Tovarlar: {count} dona",
+  "posVatIncludedRate": "Shu jumladan QQS {percent} %",
+  "posMenuTitle": "Kassa menyusi",
+  "posMenuTooltip": "Kassa menyusi (Ctrl+K)",
+  "posMenuSearchHint": "Amal yoki boʻlimni topish",
+  "posMenuShift": "Smena",
+  "posMenuOther": "Boshqa",
+  "posHintMenu": "menyu"
 }

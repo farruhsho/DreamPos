@@ -51,7 +51,14 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   };
 
   @override
+  void initState() {
+    super.initState();
+    PosActions.scannerRefocus = _refocus;
+  }
+
+  @override
   void dispose() {
+    if (PosActions.scannerRefocus == _refocus) PosActions.scannerRefocus = null;
     _debounce?.cancel();
     _errorTimer?.cancel();
     _search.dispose();
@@ -255,7 +262,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       child: LayoutBuilder(
         builder: (context, c) {
           // Side-by-side from ~900px of content: a 1024px landscape tablet
-          // (minus the navigation rail) still gets the cart next to the grid.
+          // (the till is full screen, no rail) gets the cart next to the grid.
           final wide = c.maxWidth >= _kSideCartMinWidth;
           final productArea = _ProductArea(
             search: PosSearchBar(
@@ -294,9 +301,10 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                           children: [
                             Expanded(child: productArea),
                             // cart aside: surface with a border-default rule
-                            // (`dd-pos__cart`); 420 from 1100 px of content
+                            // (`dd-pos__cart`); 420 wide, also on a 1024
+                            // tablet (shell-pos-tablet: three tile columns)
                             Container(
-                              width: c.maxWidth >= 1100 ? DdSizesTokens.cartWidth : 380,
+                              width: DdSizesTokens.cartWidth,
                               decoration: BoxDecoration(border: Border(left: BorderSide(color: dc.borderDefault))),
                               child: CartPanel(refocus: _refocus),
                             ),
@@ -388,6 +396,7 @@ class _ProductArea extends StatelessWidget {
                 PosKeyHint(keys: const ['↑↓'], label: l.posHintSelect),
                 PosKeyHint(keys: const ['Esc'], label: l.posHintClear),
                 PosKeyHint(keys: [l.posHintMultiplyKey], label: l.posHintMultiply),
+                PosKeyHint(keys: const ['Ctrl+K'], label: l.posHintMenu),
               ],
             ),
           ),

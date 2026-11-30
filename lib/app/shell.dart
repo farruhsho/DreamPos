@@ -12,17 +12,24 @@ import '../core/providers.dart';
 import '../core/sync/sync_service.dart';
 import '../core/widgets/widgets.dart' show formatDate, formatTime, showError;
 import '../features/notifications/notification_engine.dart';
+import '../features/pos/widgets/pos_menu.dart';
+import '../features/pos/widgets/pos_ui.dart' show PosIconButton, posIsDesktop;
 import '../features/staff/time_tab.dart' show ClockButton;
 import '../l10n/l10n.dart';
 import '../l10n/status_labels.dart' show syncStateLabel;
 import 'background_jobs.dart';
 import 'nav.dart';
 
+/// The till content (inside the POS density theme): the till menu and the
+/// dialogs its actions open are shown from here.
+final GlobalKey _posContentKey = GlobalKey(debugLabel: 'pos-content');
+
 /// App chrome (SHELL §1–§3, SCR-SYS-01/02): sidebar 248 (desktop ≥ 1024),
-/// icon rail 64 (tablet 600–1023 and the till), burger + drawer (phone);
-/// top bar with page title, shift, sync, notifications and profile; global
-/// shortcuts (F1 касса, F2 чеки, Ctrl+L блокировка). The /pos page gets the
-/// till bar and the POS density (ПР-UI-14).
+/// icon rail 64 (tablet 600–1023), burger + drawer (phone); top bar with page
+/// title, shift, sync, notifications and profile; global shortcuts (F1
+/// касса, F2 чеки, Ctrl+L блокировка). The /pos page is full screen
+/// (shell-pos): no sidebar or rail, its own till bar with the «Меню» button
+/// (Ctrl+K, POS-37) and the POS density (ПР-UI-14).
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.location, required this.child});
   final String location;
@@ -47,18 +54,20 @@ class AppShell extends ConsumerWidget {
         : (idx < 0 ? '' : items[idx].labelOf(l));
 
     void lock() => ref.read(sessionProvider.notifier).logout();
+    void openMenu() => _openPosMenu(context, ref, items: items, onLock: lock);
 
     final shortcuts = <ShortcutActivator, VoidCallback>{
       const SingleActivator(LogicalKeyboardKey.keyL, control: true): lock,
       const SingleActivator(LogicalKeyboardKey.f1): () => context.go('/pos'),
       const SingleActivator(LogicalKeyboardKey.f2): () => context.go('/sales'),
+      if (pos) const SingleActivator(LogicalKeyboardKey.keyK, control: true): openMenu,
     };
 
     final Widget bar;
     if (phone) {
-      bar = _PhoneBar(title: title, onLock: lock);
+      bar = _PhoneBar(title: title, onLock: lock, onMenu: pos ? openMenu : null);
     } else if (pos) {
-      bar = _PosBar(onLock: lock);
+      bar = _PosBar(onLock: lock, onMenu: openMenu);
     } else {
       bar = _TopBar(title: title, onLock: lock, touch: !desktop);
     }
@@ -68,7 +77,7 @@ class AppShell extends ConsumerWidget {
     final content = pos
         ? Theme(
             data: ddTheme(brightness: Theme.of(context).brightness, density: DdDensity.pos),
-            child: child,
+            child: KeyedSubtree(key: _posContentKey, child: child),
           )
         : child;
 
@@ -85,10 +94,11 @@ class AppShell extends ConsumerWidget {
       child: Scaffold(
         backgroundColor: context.dd.colors.canvas,
         // Phone: the burger opens it; rail: «Развернуть меню» shows the labels.
-        drawer: sidebar
+        // The till has its own menu instead (POS-37).
+        drawer: sidebar || pos
             ? null
             : _ShellDrawer(items: items, selected: idx, onLock: lock),
-        body: phone
+        body: phone || pos
             ? body
             : Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -608,10 +618,13 @@ class _TopBar extends ConsumerWidget {
 }
 
 /// `sh-phone-bar`: burger, title over the shift line, icon-only actions.
+/// On the till the burger opens the till menu ([onMenu]) instead of the
+/// drawer.
 class _PhoneBar extends ConsumerWidget {
-  const _PhoneBar({required this.title, required this.onLock});
+  const _PhoneBar({required this.title, required this.onLock, this.onMenu});
   final String title;
   final VoidCallback onLock;
+  final VoidCallback? onMenu;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -626,7 +639,7 @@ class _PhoneBar extends ConsumerWidget {
           icon: DdIcons.menu,
           tooltip: l.appMenu,
           box: DdSizesTokens.touchMin,
-          onPressed: () => Scaffold.of(context).openDrawer(),
+          onPressed: onMenu ?? () => Scaffold.of(context).openDrawer(),
         ),
         const SizedBox(width: DdSpace.s4),
         Expanded(
@@ -668,11 +681,17 @@ class _PhoneBar extends ConsumerWidget {
   }
 }
 
-/// `sh-pos-bar` (64 px): register, shift · · · sync | clock, cashier,
-/// notifications.
+/// Width from which the till bar shows the full `shell-pos` layout (shift
+/// pill, cashier name and role, labelled «Меню» button); below it the
+/// `shell-pos-tablet` layout (shift in the meta line, avatar, icon menu).
+const double _kPosBarFull = 1200;
+
+/// `sh-pos-bar` (64 px): register, shift · · · sync | clock, time clock,
+/// notifications, cashier, «Меню» (Ctrl K).
 class _PosBar extends ConsumerWidget {
-  const _PosBar({required this.onLock});
+  const _PosBar({required this.onLock, required this.onMenu});
   final VoidCallback onLock;
+  final VoidCallback onMenu;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -681,7 +700,73 @@ class _PosBar extends ConsumerWidget {
     final l = context.l10n;
     final store = ref.watch(settingProvider('store_name')) ?? 'DreamPOS';
     final code = ref.watch(syncStatusProvider.select((s) => s.deviceCode));
-    final wideBar = MediaQuery.sizeOf(context).width >= DdBreakpoints.desktop;
+    final width = MediaQuery.sizeOf(context).width;
+    final full = width >= _kPosBarFull;
+    final keys = posIsDesktop;
+
+    Widget title(String text) => Text(
+          text,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: ty.heading3.copyWith(color: c.textPrimary),
+        );
+    Widget meta(String text, {Color? color}) => Text(
+          text,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: ty.bodySm.copyWith(color: color ?? c.textTertiary),
+        );
+
+    final Widget reg;
+    if (full) {
+      reg = LayoutBuilder(
+        builder: (context, box) {
+          final regMax = box.maxWidth * 0.45;
+          return Row(
+            children: [
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: regMax),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    title(store),
+                    if (code != null) meta(l.settingsRegisterDefaultName(code)),
+                  ],
+                ),
+              ),
+              const _VSep(gap: DdSpace.s12),
+              Flexible(child: _ShiftPill(maxWidth: box.maxWidth - regMax - DdSpace.s24 - 1)),
+            ],
+          );
+        },
+      );
+    } else {
+      // shell-pos-tablet: the shift goes to the meta line (→ /shifts).
+      final shift = ref.watch(currentShiftProvider).value;
+      reg = LayoutBuilder(
+        builder: (context, box) => Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: InkWell(
+            borderRadius: DdRadius.borderSm,
+            onTap: () => context.go('/shifts'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                title(code == null ? store : '$store · ${l.settingsRegisterDefaultName(code)}'),
+                meta(
+                  shift == null ? l.appShiftClosed : shiftChipLabel(context, shift, box.maxWidth),
+                  color: shift == null ? c.textTertiary : c.successText,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     return _BarFrame(
       height: DdSizesTokens.controlPosLg,
       padding: const EdgeInsets.fromLTRB(DdSpace.s16, 0, DdSpace.s12, 0),
@@ -695,53 +780,113 @@ class _PosBar extends ConsumerWidget {
           child: DdIcon(DdIcons.cart, size: DdSizesTokens.iconMd, color: c.primaryText),
         ),
         const SizedBox(width: DdSpace.s12),
-        Expanded(
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final regMax = box.maxWidth * 0.45;
-              return Row(
-                children: [
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: regMax),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          store,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: ty.heading3.copyWith(color: c.textPrimary),
-                        ),
-                        if (code != null)
-                          Text(
-                            l.settingsRegisterDefaultName(code),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: ty.bodySm.copyWith(color: c.textTertiary),
-                          ),
-                      ],
-                    ),
-                  ),
-                  const _VSep(gap: DdSpace.s12),
-                  Flexible(child: _ShiftPill(maxWidth: box.maxWidth - regMax - DdSpace.s24 - 1)),
-                ],
-              );
-            },
-          ),
-        ),
+        Expanded(child: reg),
         const SizedBox(width: DdSpace.s8),
-        _SyncIndicator(chip: wideBar),
+        _SyncIndicator(chip: width >= DdBreakpoints.desktop),
         const _VSep(gap: DdSpace.s8),
-        if (wideBar) ...[const _Clock(), const SizedBox(width: DdSpace.s8)],
+        if (width >= DdBreakpoints.desktop) ...[const _Clock(), const SizedBox(width: DdSpace.s8)],
         const ClockButton(compact: true),
         const SizedBox(width: DdSpace.s4),
         const _BellButton(box: DdSizesTokens.touchMin),
         const SizedBox(width: DdSpace.s4),
-        _ProfileMenu(onLock: onLock, cashier: wideBar),
+        _ProfileMenu(onLock: onLock, cashier: full, avatarSize: DdSizesTokens.avatarLg),
+        const SizedBox(width: DdSpace.s8),
+        if (full)
+          DdButton(
+            key: const Key('pos-menu'),
+            ddIcon: DdIcons.menu,
+            label: l.appMenu,
+            tooltip: l.posMenuTooltip,
+            variant: DdButtonVariant.secondary,
+            size: DdButtonSize.pos,
+            hotkey: keys ? 'Ctrl K' : null,
+            onPressed: onMenu,
+          )
+        else
+          PosIconButton(
+            key: const Key('pos-menu'),
+            icon: DdIcons.menu,
+            tooltip: l.posMenuTooltip,
+            outline: true,
+            onPressed: onMenu,
+          ),
       ],
     );
   }
+}
+
+/// Opens the till menu (POS-37) with every destination the back-office
+/// navigation offers to this session ([items] are already filtered by the
+/// nav.dart permissions), notifications and the lock.
+Future<void> _openPosMenu(
+  BuildContext context,
+  WidgetRef ref, {
+  required List<NavItem> items,
+  required VoidCallback onLock,
+}) async {
+  final posContext = _posContentKey.currentContext;
+  if (posContext == null) return;
+  final l = context.l10n;
+  final session = ref.read(sessionProvider);
+  if (session == null) return;
+  final shift = ref.read(currentShiftProvider).value;
+  final code = ref.read(syncStatusProvider).deviceCode;
+  final unread = ref.read(unreadNotificationsProvider).value ?? 0;
+
+  PosMenuEntry dest(NavItem n, {String? sub}) => PosMenuEntry(
+        id: 'nav${n.path.replaceAll('/', '-')}',
+        icon: n.icon,
+        label: n.labelOf(l),
+        sub: sub,
+        onSelected: () => context.go(n.path),
+      );
+
+  PosMenuEntry? shifts;
+  final sections = <PosMenuSection>[];
+  for (final n in items) {
+    if (n.path == '/pos') continue;
+    if (n.path == '/shifts') {
+      shifts = dest(
+        n,
+        sub: shift == null ? l.appShiftClosed : l.appShiftChipShort(docNo(shift.number, shift.deviceCode)),
+      );
+      continue;
+    }
+    final title = navGroupLabel(l, n.group);
+    if (sections.isEmpty || sections.last.title != title) {
+      sections.add(PosMenuSection(title: title, entries: []));
+    }
+    sections.last.entries.add(dest(n));
+  }
+  sections.add(
+    PosMenuSection(
+      title: l.posMenuOther,
+      entries: [
+        PosMenuEntry(
+          id: 'notifications',
+          icon: DdIcons.bell,
+          label: l.navNotifications,
+          badge: unread,
+          onSelected: () => context.go('/notifications'),
+        ),
+        PosMenuEntry(
+          id: 'lock',
+          icon: DdIcons.lock,
+          label: l.appLockSwitch,
+          hotkey: posIsDesktop ? 'Ctrl L' : null,
+          onSelected: onLock,
+        ),
+      ],
+    ),
+  );
+
+  final subtitle = [
+    if (code != null) l.settingsRegisterDefaultName(code),
+    if (shift != null) l.appShiftChipShort(docNo(shift.number, shift.deviceCode)),
+    session.user.name,
+  ].join(' · ');
+
+  await showPosMenu(posContext, ref, subtitle: subtitle, sections: sections, shift: shifts);
 }
 
 /// Bar background, bottom border, safe area.
@@ -857,9 +1002,13 @@ class _BellButton extends ConsumerWidget {
 /// сменить кассира» with the Ctrl L hint. [cashier] = the till switcher
 /// (`sh-cashier`: avatar 40, name, role, chevron).
 class _ProfileMenu extends ConsumerWidget {
-  const _ProfileMenu({required this.onLock, this.cashier = false});
+  const _ProfileMenu({required this.onLock, this.cashier = false, this.avatarSize = DdSizesTokens.avatarMd});
   final VoidCallback onLock;
   final bool cashier;
+
+  /// Avatar of the compact (avatar-only) trigger; the till bar uses
+  /// `avatar-lg` in a 56 px touch box (`dd-avatar--lg`).
+  final double avatarSize;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -900,10 +1049,15 @@ class _ProfileMenu extends ConsumerWidget {
         ),
       );
     } else {
-      child = Padding(
-        padding: const EdgeInsets.symmetric(horizontal: DdSpace.s4, vertical: DdSpace.s4),
-        child: _Avatar(initials, size: DdSizesTokens.avatarMd),
-      );
+      child = avatarSize > DdSizesTokens.avatarMd
+          ? SizedBox.square(
+              dimension: DdSizesTokens.touchPos,
+              child: Center(child: _Avatar(initials, size: avatarSize)),
+            )
+          : Padding(
+              padding: const EdgeInsets.symmetric(horizontal: DdSpace.s4, vertical: DdSpace.s4),
+              child: _Avatar(initials, size: avatarSize),
+            );
     }
 
     return PopupMenuButton<String>(

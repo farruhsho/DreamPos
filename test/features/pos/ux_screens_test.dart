@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/dd_finders.dart';
 import '../../ux/harness.dart';
 
 void main() {
@@ -74,12 +75,12 @@ void main() {
       await tap(find.byKey(const Key('pos-pay')));
       await shot('pay_simple');
       await tap(find.text(l.posMixed));
-      await tester.enterText(find.widgetWithText(TextField, l.payCard), '50000');
+      await tester.enterText(ddField(l.payCard), '50000');
       await h.settle();
       await shot('pay_split');
-      final debtField = find.widgetWithText(TextField, l.payDebt);
+      final debtField = ddField(l.payDebt);
       if (debtField.evaluate().isNotEmpty) {
-        await tester.enterText(find.widgetWithText(TextField, l.payCard), '');
+        await tester.enterText(ddField(l.payCard), '');
         await tester.enterText(debtField, '20000');
         await h.settle();
         await tester.ensureVisible(find.byKey(const Key('pay-debt-due')));

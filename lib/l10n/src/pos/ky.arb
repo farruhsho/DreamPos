@@ -204,5 +204,13 @@
   "posReceiptTotalLabel": "Чек боюнча жыйынтык",
   "posBonusEarnedLabel": "Бонус кошулду",
   "posPayMethods": "Төлөө ыкмасы",
-  "posPriceDeviation": "Айырма {percent} % · {amount}"
+  "posPriceDeviation": "Айырма {percent} % · {amount}",
+  "posItemsCount": "Товарлар: {count} даана",
+  "posVatIncludedRate": "Анын ичинде КНС {percent} %",
+  "posMenuTitle": "Касса менюсу",
+  "posMenuTooltip": "Касса менюсу (Ctrl+K)",
+  "posMenuSearchHint": "Аракетти же бөлүмдү табуу",
+  "posMenuShift": "Смена",
+  "posMenuOther": "Башка",
+  "posHintMenu": "меню"
 }

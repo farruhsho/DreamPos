@@ -12,6 +12,9 @@ import '../cart_controller.dart';
 import '../pos_providers.dart';
 import 'pos_ui.dart';
 
+/// Line height of the till body text (`pos-body`, 16/24).
+double _posLine(DdType t) => (t.posBody.fontSize ?? 16) * (t.posBody.height ?? 1.5);
+
 class PosSearchBar extends StatelessWidget {
   const PosSearchBar({
     super.key,
@@ -117,7 +120,13 @@ class CategoryChips extends ConsumerWidget {
           onSelected: (_) => onTap(),
           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           visualDensity: VisualDensity.standard,
-          padding: EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: compact ? DdSpace.s8 : DdSpace.s12),
+          // `dd-chip--pos`: 56 tall (control-pos) with 20 px sides (16 + the
+          // 4 px label padding); the vertical padding is what is left of 56
+          // after the 24 px label line and the 1 px border.
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? DdSpace.s12 : DdSpace.s16,
+            vertical: compact ? DdSpace.s8 : (DdSizesTokens.controlPos - _posLine(dd.type) - 2) / 2,
+          ),
           labelPadding: const EdgeInsets.symmetric(horizontal: DdSpace.s4),
           shape: const StadiumBorder(),
           side: BorderSide(color: sel ? c.primary : c.borderDefault),
@@ -167,7 +176,9 @@ class CategoryChips extends ConsumerWidget {
           padding: const EdgeInsets.only(right: 32),
           itemCount: chips.length,
           separatorBuilder: (_, _) => const SizedBox(width: DdSpace.s8),
-          itemBuilder: (_, i) => Center(child: chips[i]),
+          // 56 px chips on the till (`control-pos`), centred on phones.
+          itemBuilder: (_, i) =>
+              compact ? Center(child: chips[i]) : SizedBox(height: DdSizesTokens.controlPos, child: chips[i]),
         ),
       ),
     );

@@ -204,5 +204,13 @@
   "posReceiptTotalLabel": "Итого по чеку",
   "posBonusEarnedLabel": "Начислено бонусов",
   "posPayMethods": "Способ оплаты",
-  "posPriceDeviation": "Отклонение {percent} % · {amount}"
+  "posPriceDeviation": "Отклонение {percent} % · {amount}",
+  "posItemsCount": "Товаров: {count} шт.",
+  "posVatIncludedRate": "В т. ч. НДС {percent} %",
+  "posMenuTitle": "Меню кассы",
+  "posMenuTooltip": "Меню кассы (Ctrl+K)",
+  "posMenuSearchHint": "Найти действие или раздел",
+  "posMenuShift": "Смена",
+  "posMenuOther": "Прочее",
+  "posHintMenu": "меню"
 }

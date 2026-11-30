@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers.dart';
+import '../../support/dd_finders.dart';
 
 class _TestSession extends SessionNotifier {
   _TestSession(this.user);
@@ -165,7 +166,7 @@ void main() {
     await _settle(tester);
     await tester.tap(find.byTooltip('Скидка на позицию'));
     await _settle(tester);
-    await tester.enterText(find.widgetWithText(TextFormField, 'Скидка, %'), '10');
+    await tester.enterText(ddField('Скидка, %'), '10');
     await tester.pump();
     expect(find.textContaining('потребуется PIN менеджера'), findsOneWidget);
     await tester.tap(find.text('Применить'));

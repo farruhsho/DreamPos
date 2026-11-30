@@ -96,21 +96,21 @@ class _QtyDialogState extends State<_QtyDialog> {
       ),
       body: Form(
         key: _key,
-        child: TextFormField(
+        child: DdTextField(
           controller: _ctl,
+          label: fractional ? l.posQtyWeight : l.commonQty,
+          suffixText: Qty.unitLabel(unit, l),
+          helper: fractional ? l.posQtyExample : null,
+          helperMaxLines: 2,
+          errorMaxLines: 2,
           autofocus: true,
           textAlign: TextAlign.right,
           style: dd.type.posHeading.copyWith(color: dd.colors.textPrimary, fontFeatures: _tab),
+          height: DdSizesTokens.controlPosLg,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-          decoration: posInputDecoration(
-            context,
-            label: fractional ? l.posQtyWeight : l.commonQty,
-            suffixText: Qty.unitLabel(unit, l),
-            helper: fractional ? l.posQtyExample : null,
-          ),
           validator: (v) => validateQty(QtyField.parse(v ?? ''), unit, l),
-          onFieldSubmitted: (_) => _submit(),
+          onSubmitted: (_) => _submit(),
         ),
       ),
       footer: PosDialogFooter(
@@ -399,21 +399,20 @@ class _DiscountDialogState extends State<_DiscountDialog> {
               }),
             ),
             const SizedBox(height: DdSpace.s16),
-            TextFormField(
+            DdTextField(
               controller: _ctl,
+              label: _percent ? l.posDiscountPct : l.posDiscountAmount,
+              suffixText: _percent ? '%' : Money.currency.symbol,
+              errorMaxLines: 2,
               autofocus: true,
               textAlign: TextAlign.right,
               style: dd.type.posHeading.copyWith(color: c.textPrimary, fontFeatures: _tab),
+              height: DdSizesTokens.controlPosLg,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\s]'))],
-              decoration: posInputDecoration(
-                context,
-                label: _percent ? l.posDiscountPct : l.posDiscountAmount,
-                suffixText: _percent ? '%' : Money.currency.symbol,
-              ),
               validator: _validate,
               onChanged: (_) => setState(() {}),
-              onFieldSubmitted: (_) => _submit(),
+              onSubmitted: (_) => _submit(),
             ),
             const SizedBox(height: DdSpace.s16),
             Row(

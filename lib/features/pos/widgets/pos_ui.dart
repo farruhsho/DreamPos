@@ -405,11 +405,11 @@ class PosAlertDialog extends StatelessWidget {
   }
 }
 
-/// 64 px till input decoration (`dd-input-group--pos`): radius lg, strong
-/// border, focus ring. Label stays inside the field (tests find fields by it).
+/// 64 px till input group decoration (`dd-input-group--pos`: the scanner
+/// field, the cash field): radius lg, strong border, focus ring. Labelled
+/// till fields use [DdTextField] (label above the field) instead.
 InputDecoration posInputDecoration(
   BuildContext context, {
-  String? label,
   String? hint,
   String? helper,
   String? error,
@@ -423,7 +423,6 @@ InputDecoration posInputDecoration(
     borderSide: BorderSide(color: color, width: w),
   );
   return InputDecoration(
-    labelText: label,
     hintText: hint,
     helperText: helper,
     helperMaxLines: 2,

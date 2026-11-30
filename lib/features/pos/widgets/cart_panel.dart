@@ -18,6 +18,9 @@ import '../pos_actions.dart';
 import '../pos_providers.dart';
 import 'pos_ui.dart';
 
+/// Narrowest park button that still fits its F8 hint on one line.
+const double _kParkHintMinWidth = 176;
+
 class CartPanel extends ConsumerWidget {
   const CartPanel({super.key, this.refocus, this.showHeader = true, this.onSold});
   final VoidCallback? refocus;
@@ -825,6 +828,11 @@ class _Totals extends ConsumerWidget {
     final discount = q?.discountTotal ?? 0;
     final total = q?.total ?? cart.grossTotal;
     final vat = q?.vatTotal ?? 0;
+    // «В т. ч. НДС 12 %» when every taxed line has the same rate.
+    final vatRates = {
+      for (final pl in q?.lines ?? const <PricedLine>[])
+        if (pl.vat > 0) pl.line.vatPercent,
+    };
     final l = context.l10n;
     final compact = context.isCompact;
     final keys = posIsDesktop && !compact;
@@ -964,7 +972,9 @@ class _Totals extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: DdSpace.s8),
-          row(l.posSubtotal, Money.format(subtotal)),
+          // `dd-totals__row`: «Товаров: N шт.» (piece goods by quantity,
+          // weighed goods as one each) with the amount before discounts
+          row(l.posItemsCount('${cart.unitCount.round()}'), Money.format(subtotal)),
           if (discount > 0) ...[
             const SizedBox(height: DdSpace.s6),
             row(
@@ -973,7 +983,14 @@ class _Totals extends ConsumerWidget {
               hint: (q?.appliedPromotions.isNotEmpty ?? false) ? q!.appliedPromotions.join(', ') : null,
             ),
           ],
-          if (vat > 0) ...[const SizedBox(height: DdSpace.s6), row(l.posVatIncluded, Money.format(vat), muted: true)],
+          if (vat > 0) ...[
+            const SizedBox(height: DdSpace.s6),
+            row(
+              vatRates.length == 1 ? l.posVatIncludedRate(_fmtRate(vatRates.first)) : l.posVatIncluded,
+              Money.format(vat),
+              muted: true,
+            ),
+          ],
           // ---- due (`dd-totals__due`)
           Container(
             margin: const EdgeInsets.only(top: DdSpace.s8, bottom: DdSpace.s12),
@@ -984,7 +1001,7 @@ class _Totals extends ConsumerWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Text(l.commonTotal, style: dd.type.posHeading.copyWith(color: c.textPrimary)),
+                Text(l.posToPay, style: dd.type.posHeading.copyWith(color: c.textPrimary)),
                 const SizedBox(width: DdSpace.s12),
                 Expanded(
                   child: recalculating
@@ -1045,18 +1062,24 @@ class _Totals extends ConsumerWidget {
           Row(
             children: [
               Expanded(
-                child: DdButton(
-                  label: l.posPark,
-                  variant: DdButtonVariant.secondary,
-                  size: DdButtonSize.pos,
-                  hotkey: keys ? 'F8' : null,
-                  block: true,
-                  onPressed: cart.isEmpty ? null : actions.park,
+                // The F8 hint is dropped when the half-width button is too
+                // narrow for label + hint (tablet-width cart), so the label
+                // stays on one line; F8 itself keeps working.
+                child: LayoutBuilder(
+                  builder: (context, box) => DdButton(
+                    label: l.posPark,
+                    variant: DdButtonVariant.secondary,
+                    size: DdButtonSize.pos,
+                    hotkey: keys && box.maxWidth >= _kParkHintMinWidth ? 'F8' : null,
+                    block: true,
+                    onPressed: cart.isEmpty ? null : actions.park,
+                  ),
                 ),
               ),
               const SizedBox(width: DdSpace.s8),
               Expanded(
                 child: DdButton(
+                  ddIcon: DdIcons.percent,
                   label: l.posOrderDiscount,
                   variant: DdButtonVariant.secondary,
                   size: DdButtonSize.pos,
@@ -1111,6 +1134,9 @@ class _Totals extends ConsumerWidget {
     );
   }
 }
+
+/// VAT rate without a needless fraction: 12 → «12», 12.5 → «12.5».
+String _fmtRate(double v) => v % 1 == 0 ? v.toStringAsFixed(0) : '$v';
 
 /// Dashed stadium outline of `dd-customer-chip--empty` (1 px, 4 on / 4 off).
 class _DashedStadiumPainter extends CustomPainter {

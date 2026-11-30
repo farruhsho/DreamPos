@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
+import '../../support/dd_finders.dart';
 
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 8; i++) {
@@ -127,7 +128,7 @@ void main() {
 
     await tester.tap(find.text('Смешанная оплата'));
     await tester.pump();
-    final codeField = find.widgetWithText(TextField, 'Код сертификата');
+    final codeField = ddField('Код сертификата');
 
     await tester.enterText(codeField, 'GC-OLD');
     await tester.tap(find.text('Проверить'));
@@ -185,7 +186,7 @@ void main() {
 
     await tester.tap(find.text('Смешанная оплата'));
     await tester.pump();
-    await tester.enterText(find.widgetWithText(TextField, 'Карта'), '5000');
+    await tester.enterText(ddField('Карта'), '5000');
     await tester.pump();
     expect(text(tester, 'pay-total'), contains(Money.format(12500, withSymbol: false)));
     expect(find.byKey(const Key('pay-rounding')), findsNothing);
@@ -194,10 +195,10 @@ void main() {
         Money.toInput(7500));
 
     // card removed again -> back to the rounded cash total
-    await tester.enterText(find.widgetWithText(TextField, 'Карта'), '');
+    await tester.enterText(ddField('Карта'), '');
     await tester.pump();
     expect(text(tester, 'pay-total'), contains(Money.format(12000, withSymbol: false)));
-    await tester.enterText(find.widgetWithText(TextField, 'Карта'), '5000');
+    await tester.enterText(ddField('Карта'), '5000');
     await tester.pump();
 
     await tester.tap(find.byKey(const Key('pay-confirm')));
@@ -268,7 +269,7 @@ void main() {
     await tester.tap(find.text('Смешанная оплата'));
     await tester.pump();
     expect(find.byKey(const Key('pay-debt-due')), findsNothing);
-    await tester.enterText(find.widgetWithText(TextField, 'В долг'), '20000');
+    await tester.enterText(ddField('В долг'), '20000');
     await tester.pump();
     expect(find.byKey(const Key('pay-debt-due')), findsOneWidget);
     final now = DateTime.now();

@@ -204,5 +204,13 @@
   "posReceiptTotalLabel": "Receipt total",
   "posBonusEarnedLabel": "Bonus earned",
   "posPayMethods": "Payment method",
-  "posPriceDeviation": "Deviation {percent}% · {amount}"
+  "posPriceDeviation": "Deviation {percent}% · {amount}",
+  "posItemsCount": "Items: {count} pcs",
+  "posVatIncludedRate": "Incl. VAT {percent}%",
+  "posMenuTitle": "Till menu",
+  "posMenuTooltip": "Till menu (Ctrl+K)",
+  "posMenuSearchHint": "Find an action or section",
+  "posMenuShift": "Shift",
+  "posMenuOther": "Other",
+  "posHintMenu": "menu"
 }

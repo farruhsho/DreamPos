@@ -40,6 +40,11 @@ class PosActions {
   final WidgetRef ref;
   final VoidCallback? refocus;
 
+  /// Puts focus back on the till's scanner field; set by the open till
+  /// screen (null when none is open). Used by the till menu, which is opened
+  /// from the shell bar and has no direct handle on the screen.
+  static VoidCallback? scannerRefocus;
+
   /// Called after a completed sale (the phone cart page closes itself).
   final VoidCallback? onSold;
 

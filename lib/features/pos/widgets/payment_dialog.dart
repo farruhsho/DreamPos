@@ -565,9 +565,9 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
         extra: _v(_transfer) > 0
             ? Padding(
                 padding: const EdgeInsets.only(top: DdSpace.s8),
-                child: TextField(
+                child: DdTextField(
                   controller: _transferRef,
-                  decoration: InputDecoration(labelText: l.posTransferRef),
+                  label: l.posTransferRef,
                 ),
               )
             : null,
@@ -608,21 +608,21 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s12),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          // icon and button line up with the field under its label
+          // (`dd-field__label` 18 + 6 gap)
           if (!compact) ...[
-            const Padding(padding: EdgeInsets.only(top: DdSpace.s8), child: _IconTile(icon: DdIcons.gift)),
+            const Padding(padding: EdgeInsets.only(top: DdSpace.s32), child: _IconTile(icon: DdIcons.gift)),
             const SizedBox(width: DdSpace.s12),
           ],
           Expanded(
-            child: TextField(
+            child: DdTextField(
               controller: _giftCode,
-              decoration: InputDecoration(
-                labelText: l.posGiftCode,
-                errorText: _giftError,
-                helperText: _giftCard == null
-                    ? null
-                    : l.posGiftBalance(Money.format(_giftCard!.balance)) +
-                        (_giftCard!.expiresAt == null ? '' : ' · ${l.posUntil(formatDate(_giftCard!.expiresAt!))}'),
-              ),
+              label: l.posGiftCode,
+              errorText: _giftError,
+              helper: _giftCard == null
+                  ? null
+                  : l.posGiftBalance(Money.format(_giftCard!.balance)) +
+                      (_giftCard!.expiresAt == null ? '' : ' · ${l.posUntil(formatDate(_giftCard!.expiresAt!))}'),
               onChanged: (_) {
                 if (_giftCard != null || _giftError != null) {
                   setState(() {
@@ -637,7 +637,8 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
           ),
           const SizedBox(width: DdSpace.s8),
           // own width: the check label is wider than the "all" column
-          ConstrainedBox(
+          Container(
+            padding: const EdgeInsets.only(top: DdSpace.s24),
             constraints: BoxConstraints(minWidth: _trailingWidth(context)),
             child: IntrinsicWidth(
               child: DdButton(
