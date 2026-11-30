@@ -692,6 +692,149 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appExpandMenu => 'Expand menu';
 
   @override
+  String appNeedPermission(String perm) {
+    return 'Requires the “$perm” permission';
+  }
+
+  @override
+  String get appPaletteTitle => 'Search and commands';
+
+  @override
+  String get appPaletteHint => 'Section or action';
+
+  @override
+  String get appPaletteRecent => 'Recent';
+
+  @override
+  String get appPaletteSections => 'Sections';
+
+  @override
+  String get appPaletteActions => 'Actions';
+
+  @override
+  String appPaletteNothing(String query) {
+    return 'Nothing found for “$query”';
+  }
+
+  @override
+  String get appPaletteNothingHint =>
+      'Among the sections and actions available to you';
+
+  @override
+  String get appPaletteKeySelect => 'select';
+
+  @override
+  String get appPaletteKeyOpen => 'open';
+
+  @override
+  String get appPaletteKeyNextGroup => 'next group';
+
+  @override
+  String get appPaletteKeyActions => 'actions only';
+
+  @override
+  String get appOpenPos => 'Open the till';
+
+  @override
+  String get appKeyHelp => 'Keyboard shortcuts';
+
+  @override
+  String get appKeysModeBackOffice => 'Back office';
+
+  @override
+  String get appKeysGroupCart => 'Receipt and products';
+
+  @override
+  String get appKeysGroupOps => 'Operations';
+
+  @override
+  String get appKeysGroupPayment => 'Payment and result';
+
+  @override
+  String get appKeysGroupGlobal => 'Everywhere';
+
+  @override
+  String get appKeysGroupLists => 'Lists';
+
+  @override
+  String get appKeysGroupForms => 'Forms and dialogs';
+
+  @override
+  String get appKeysSearchScan => 'Product search, scanner';
+
+  @override
+  String get appKeysCustomer => 'Customer';
+
+  @override
+  String get appKeysSelectLine => 'Select a line';
+
+  @override
+  String get appKeysQty => 'Quantity ±1';
+
+  @override
+  String get appKeysDeleteLine => 'Delete the line';
+
+  @override
+  String get appKeysMultiply => 'Several units per scan';
+
+  @override
+  String get appKeysAndScan => 'and scan';
+
+  @override
+  String get appKeysClearSearch => 'Clear the search';
+
+  @override
+  String get appKeysPay => 'Payment';
+
+  @override
+  String get appKeysPark => 'Park the receipt';
+
+  @override
+  String get appKeysParked => 'Parked receipts';
+
+  @override
+  String get appKeysPayConfirm => 'Complete the payment';
+
+  @override
+  String get appKeysNewSale => 'After payment: new sale';
+
+  @override
+  String get appKeysOr => 'or';
+
+  @override
+  String get appKeysTillMenu => 'Till menu';
+
+  @override
+  String get appKeysLock => 'Lock, switch cashier';
+
+  @override
+  String get appKeysHelp => 'This help';
+
+  @override
+  String get appKeysCloseWindow => 'Close the window';
+
+  @override
+  String get appKeysF1OnTill => 'Does nothing in the till';
+
+  @override
+  String get appKeysListSearch => 'Search the list';
+
+  @override
+  String get appKeysNewItem => 'New record';
+
+  @override
+  String get appKeysCloseCard => 'Clear the selection, close the card';
+
+  @override
+  String get appKeysRefreshNotifications => 'Check notifications';
+
+  @override
+  String get appKeysSave => 'Save';
+
+  @override
+  String get appKeysMainAction => 'Main action of the dialog: save, post';
+
+  @override
   String get domCustomerDiscount => 'Customer discount';
 
   @override

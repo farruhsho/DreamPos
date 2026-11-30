@@ -2,6 +2,7 @@ import '../core/design/design.dart' show DdIcons, DdIconData;
 import '../core/permissions.dart';
 import '../core/providers.dart' show Session;
 import '../l10n/l10n.dart';
+import '../modules/m16_staff/domain/staff_logic.dart' show permLabel;
 
 /// Route tree, route metadata and the redirects from the pre-E3 paths
 /// (SA §2.5, CSI §22.4, ПР‑202).
@@ -337,6 +338,16 @@ bool routeAllowed(Session? s, String route) {
   if (uri == null) return true;
   final meta = metaFor(uri.path);
   return meta == null || meta.allows(s);
+}
+
+/// Why [s] may not open [route] (ПР‑211, UI §8.11.6): «Нужно право «…»» with
+/// the permission of the screen; null when it may. For the tooltip of an
+/// action that is shown disabled.
+String? routeDeniedReason(AppLocalizations l, Session? s, String route) {
+  if (routeAllowed(s, route)) return null;
+  final uri = Uri.tryParse(normalizeLocation(route));
+  final perm = uri == null ? null : metaFor(uri.path)?.permission;
+  return perm == null ? null : l.appNeedPermission(permLabel(perm, l));
 }
 
 // Const tear-offs so routeMetas can stay const.

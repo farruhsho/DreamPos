@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/commands.dart';
 import '../../core/db/database.dart';
+import '../../core/permissions.dart';
 import '../../core/design/design.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/widgets.dart';
@@ -50,6 +52,16 @@ class PromotionsTab extends ConsumerStatefulWidget {
 class _PromotionsTabState extends ConsumerState<PromotionsTab> {
   PromoStatus? _status;
   String _search = '';
+
+  @override
+  void initState() {
+    super.initState();
+    // «Новая акция» from the command palette (SCR-SYS-04): same as the
+    // «Новая акция» button.
+    listenShellCommand(ref, ShellCommand.newPromotion, mounted: () => mounted, run: () {
+      if (ref.read(sessionProvider)?.can(Perm.managePromotions) ?? false) _create();
+    });
+  }
 
   Future<void> _create() async {
     final id = await showPromotionEditor(context);

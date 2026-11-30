@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/commands.dart';
 import '../../core/db/database.dart';
 import '../../core/design/design.dart';
 import '../../core/money.dart';
@@ -32,6 +33,18 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
   final _search = TextEditingController();
 
   static const _wideBreakpoint = 900.0;
+
+  /// Layout of the last build, for commands that arrive outside build.
+  bool _wide = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // «Новый клиент» from the command palette (SCR-SYS-04): same as Ctrl+N.
+    listenShellCommand(ref, ShellCommand.newCustomer, mounted: () => mounted, run: () {
+      if (ref.read(sessionProvider)?.can(Perm.editCustomers) ?? false) _create(_wide);
+    });
+  }
 
   @override
   void dispose() {
@@ -82,6 +95,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
       builder: (context, box) {
         final content = box.maxWidth - 2 * g;
         final wide = content >= _wideBreakpoint;
+        _wide = wide;
         final overdueTotal = overdue.values.fold<int>(0, (s, v) => s + v);
         final subtitle = !all.hasValue
             ? null

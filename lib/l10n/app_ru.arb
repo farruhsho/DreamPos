@@ -404,6 +404,66 @@
   "appGroupAdmin": "Администрирование",
   "appCloseMenu": "Закрыть меню",
   "appExpandMenu": "Развернуть меню",
+  "appNeedPermission": "Нужно право «{perm}»",
+  "@appNeedPermission": {
+    "placeholders": {
+      "perm": {
+        "type": "String"
+      }
+    }
+  },
+  "appPaletteTitle": "Поиск и команды",
+  "appPaletteHint": "Раздел или действие",
+  "appPaletteRecent": "Недавние",
+  "appPaletteSections": "Разделы",
+  "appPaletteActions": "Действия",
+  "appPaletteNothing": "Ничего не найдено по «{query}»",
+  "@appPaletteNothing": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "appPaletteNothingHint": "Среди разделов и действий, доступных вам",
+  "appPaletteKeySelect": "выбрать",
+  "appPaletteKeyOpen": "открыть",
+  "appPaletteKeyNextGroup": "следующая группа",
+  "appPaletteKeyActions": "только действия",
+  "appOpenPos": "Открыть кассу",
+  "appKeyHelp": "Горячие клавиши",
+  "appKeysModeBackOffice": "Бэк-офис",
+  "appKeysGroupCart": "Чек и товары",
+  "appKeysGroupOps": "Операции",
+  "appKeysGroupPayment": "Оплата и итог",
+  "appKeysGroupGlobal": "Везде",
+  "appKeysGroupLists": "Списки",
+  "appKeysGroupForms": "Формы и диалоги",
+  "appKeysSearchScan": "Поиск товара, сканер",
+  "appKeysCustomer": "Покупатель",
+  "appKeysSelectLine": "Выбрать позицию",
+  "appKeysQty": "Количество ±1",
+  "appKeysDeleteLine": "Удалить позицию",
+  "appKeysMultiply": "Несколько штук при скане",
+  "appKeysAndScan": "и скан",
+  "appKeysClearSearch": "Очистить поиск",
+  "appKeysPay": "Оплата",
+  "appKeysPark": "Отложить чек",
+  "appKeysParked": "Отложенные чеки",
+  "appKeysPayConfirm": "Провести оплату",
+  "appKeysNewSale": "После оплаты: новая продажа",
+  "appKeysOr": "или",
+  "appKeysTillMenu": "Меню кассы",
+  "appKeysLock": "Блокировка, смена кассира",
+  "appKeysHelp": "Эта справка",
+  "appKeysCloseWindow": "Закрыть окно",
+  "appKeysF1OnTill": "В кассе не действует",
+  "appKeysListSearch": "Поиск в списке",
+  "appKeysNewItem": "Новая запись",
+  "appKeysCloseCard": "Снять выделение, закрыть карточку",
+  "appKeysRefreshNotifications": "Проверить уведомления",
+  "appKeysSave": "Сохранить",
+  "appKeysMainAction": "Главное действие окна: сохранить, провести",
   "domCustomerDiscount": "Скидка клиента",
   "errPinInUse": "Этот PIN уже используется другим сотрудником",
   "errTooManyAttempts": "Слишком много неверных попыток. Подождите {minutes} минут",

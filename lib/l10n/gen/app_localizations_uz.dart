@@ -684,6 +684,149 @@ class AppLocalizationsUz extends AppLocalizations {
   String get appExpandMenu => 'Menyuni yoyish';
 
   @override
+  String appNeedPermission(String perm) {
+    return '«$perm» huquqi kerak';
+  }
+
+  @override
+  String get appPaletteTitle => 'Qidiruv va buyruqlar';
+
+  @override
+  String get appPaletteHint => 'Boʻlim yoki amal';
+
+  @override
+  String get appPaletteRecent => 'Soʻnggilar';
+
+  @override
+  String get appPaletteSections => 'Boʻlimlar';
+
+  @override
+  String get appPaletteActions => 'Amallar';
+
+  @override
+  String appPaletteNothing(String query) {
+    return '«$query» boʻyicha hech narsa topilmadi';
+  }
+
+  @override
+  String get appPaletteNothingHint =>
+      'Sizga ochiq boʻlimlar va amallar orasida';
+
+  @override
+  String get appPaletteKeySelect => 'tanlash';
+
+  @override
+  String get appPaletteKeyOpen => 'ochish';
+
+  @override
+  String get appPaletteKeyNextGroup => 'keyingi guruh';
+
+  @override
+  String get appPaletteKeyActions => 'faqat amallar';
+
+  @override
+  String get appOpenPos => 'Kassani ochish';
+
+  @override
+  String get appKeyHelp => 'Tezkor tugmalar';
+
+  @override
+  String get appKeysModeBackOffice => 'Bek-ofis';
+
+  @override
+  String get appKeysGroupCart => 'Chek va mahsulotlar';
+
+  @override
+  String get appKeysGroupOps => 'Operatsiyalar';
+
+  @override
+  String get appKeysGroupPayment => 'Toʻlov va yakun';
+
+  @override
+  String get appKeysGroupGlobal => 'Hamma joyda';
+
+  @override
+  String get appKeysGroupLists => 'Roʻyxatlar';
+
+  @override
+  String get appKeysGroupForms => 'Shakllar va oynalar';
+
+  @override
+  String get appKeysSearchScan => 'Mahsulot qidirish, skaner';
+
+  @override
+  String get appKeysCustomer => 'Xaridor';
+
+  @override
+  String get appKeysSelectLine => 'Pozitsiyani tanlash';
+
+  @override
+  String get appKeysQty => 'Miqdor ±1';
+
+  @override
+  String get appKeysDeleteLine => 'Pozitsiyani oʻchirish';
+
+  @override
+  String get appKeysMultiply => 'Skanerlashda bir necha dona';
+
+  @override
+  String get appKeysAndScan => 'va skan';
+
+  @override
+  String get appKeysClearSearch => 'Qidiruvni tozalash';
+
+  @override
+  String get appKeysPay => 'Toʻlov';
+
+  @override
+  String get appKeysPark => 'Chekni kechiktirish';
+
+  @override
+  String get appKeysParked => 'Kechiktirilgan cheklar';
+
+  @override
+  String get appKeysPayConfirm => 'Toʻlovni oʻtkazish';
+
+  @override
+  String get appKeysNewSale => 'Toʻlovdan keyin: yangi sotuv';
+
+  @override
+  String get appKeysOr => 'yoki';
+
+  @override
+  String get appKeysTillMenu => 'Kassa menyusi';
+
+  @override
+  String get appKeysLock => 'Bloklash, kassirni almashtirish';
+
+  @override
+  String get appKeysHelp => 'Ushbu maʼlumotnoma';
+
+  @override
+  String get appKeysCloseWindow => 'Oynani yopish';
+
+  @override
+  String get appKeysF1OnTill => 'Kassada ishlamaydi';
+
+  @override
+  String get appKeysListSearch => 'Roʻyxatda qidirish';
+
+  @override
+  String get appKeysNewItem => 'Yangi yozuv';
+
+  @override
+  String get appKeysCloseCard => 'Belgilashni bekor qilish, kartani yopish';
+
+  @override
+  String get appKeysRefreshNotifications => 'Bildirishnomalarni tekshirish';
+
+  @override
+  String get appKeysSave => 'Saqlash';
+
+  @override
+  String get appKeysMainAction => 'Oynaning asosiy amali: saqlash, oʻtkazish';
+
+  @override
   String get domCustomerDiscount => 'Mijoz chegirmasi';
 
   @override

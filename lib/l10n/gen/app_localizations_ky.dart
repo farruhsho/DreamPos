@@ -683,6 +683,149 @@ class AppLocalizationsKy extends AppLocalizations {
   String get appExpandMenu => 'Менюну жайуу';
 
   @override
+  String appNeedPermission(String perm) {
+    return '«$perm» укугу керек';
+  }
+
+  @override
+  String get appPaletteTitle => 'Издөө жана буйруктар';
+
+  @override
+  String get appPaletteHint => 'Бөлүм же аракет';
+
+  @override
+  String get appPaletteRecent => 'Акыркылар';
+
+  @override
+  String get appPaletteSections => 'Бөлүмдөр';
+
+  @override
+  String get appPaletteActions => 'Аракеттер';
+
+  @override
+  String appPaletteNothing(String query) {
+    return '«$query» боюнча эч нерсе табылган жок';
+  }
+
+  @override
+  String get appPaletteNothingHint =>
+      'Сизге жеткиликтүү бөлүмдөр жана аракеттер арасында';
+
+  @override
+  String get appPaletteKeySelect => 'тандоо';
+
+  @override
+  String get appPaletteKeyOpen => 'ачуу';
+
+  @override
+  String get appPaletteKeyNextGroup => 'кийинки топ';
+
+  @override
+  String get appPaletteKeyActions => 'аракеттер гана';
+
+  @override
+  String get appOpenPos => 'Кассаны ачуу';
+
+  @override
+  String get appKeyHelp => 'Ыкчам баскычтар';
+
+  @override
+  String get appKeysModeBackOffice => 'Бэк-офис';
+
+  @override
+  String get appKeysGroupCart => 'Чек жана товарлар';
+
+  @override
+  String get appKeysGroupOps => 'Операциялар';
+
+  @override
+  String get appKeysGroupPayment => 'Төлөм жана жыйынтык';
+
+  @override
+  String get appKeysGroupGlobal => 'Бардык жерде';
+
+  @override
+  String get appKeysGroupLists => 'Тизмелер';
+
+  @override
+  String get appKeysGroupForms => 'Формалар жана терезелер';
+
+  @override
+  String get appKeysSearchScan => 'Товар издөө, сканер';
+
+  @override
+  String get appKeysCustomer => 'Сатып алуучу';
+
+  @override
+  String get appKeysSelectLine => 'Позицияны тандоо';
+
+  @override
+  String get appKeysQty => 'Саны ±1';
+
+  @override
+  String get appKeysDeleteLine => 'Позицияны өчүрүү';
+
+  @override
+  String get appKeysMultiply => 'Скандоодо бир нече даана';
+
+  @override
+  String get appKeysAndScan => 'жана скан';
+
+  @override
+  String get appKeysClearSearch => 'Издөөнү тазалоо';
+
+  @override
+  String get appKeysPay => 'Төлөм';
+
+  @override
+  String get appKeysPark => 'Чекти кийинкиге калтыруу';
+
+  @override
+  String get appKeysParked => 'Калтырылган чектер';
+
+  @override
+  String get appKeysPayConfirm => 'Төлөмдү өткөрүү';
+
+  @override
+  String get appKeysNewSale => 'Төлөмдөн кийин: жаңы сатуу';
+
+  @override
+  String get appKeysOr => 'же';
+
+  @override
+  String get appKeysTillMenu => 'Касса менюсу';
+
+  @override
+  String get appKeysLock => 'Бөгөттөө, кассирди алмаштыруу';
+
+  @override
+  String get appKeysHelp => 'Ушул маалымдама';
+
+  @override
+  String get appKeysCloseWindow => 'Терезени жабуу';
+
+  @override
+  String get appKeysF1OnTill => 'Кассада иштебейт';
+
+  @override
+  String get appKeysListSearch => 'Тизмеден издөө';
+
+  @override
+  String get appKeysNewItem => 'Жаңы жазуу';
+
+  @override
+  String get appKeysCloseCard => 'Белгилөөнү алып салуу, карточканы жабуу';
+
+  @override
+  String get appKeysRefreshNotifications => 'Билдирмелерди текшерүү';
+
+  @override
+  String get appKeysSave => 'Сактоо';
+
+  @override
+  String get appKeysMainAction => 'Терезенин негизги аракети: сактоо, өткөрүү';
+
+  @override
   String get domCustomerDiscount => 'Кардардын арзандатуусу';
 
   @override

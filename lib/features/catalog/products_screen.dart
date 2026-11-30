@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/commands.dart';
 import '../../core/db/database.dart';
 import '../../core/design/design.dart';
 import '../../core/permissions.dart';
@@ -40,6 +41,15 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
   String? _openId;
   List<Product>? _last;
   int _requestedLimit = _pageSize;
+
+  @override
+  void initState() {
+    super.initState();
+    // «Новый товар» from the command palette (SCR-SYS-04): same as Ctrl+N.
+    listenShellCommand(ref, ShellCommand.newProduct, mounted: () => mounted, run: () {
+      if (ref.read(sessionProvider)?.can(Perm.editProducts) ?? false) _create();
+    });
+  }
 
   @override
   void dispose() {

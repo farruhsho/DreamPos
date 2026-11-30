@@ -8,18 +8,24 @@ import 'package:go_router/go_router.dart';
 import '../core/db/database.dart' show Shift;
 import '../core/design/design.dart';
 import '../core/doc_number.dart';
+import '../core/permissions.dart';
 import '../core/providers.dart';
 import '../modules/m22_data/data/sync_service.dart';
 import '../core/widgets/widgets.dart' show formatDate, formatTime, showError;
 import '../modules/m18_notify/application/notification_engine.dart';
+import '../features/pos/pos_actions.dart' show PosActions;
 import '../features/pos/widgets/pos_menu.dart';
 import '../features/pos/widgets/pos_ui.dart' show PosIconButton, posIsDesktop;
 import '../features/staff/time_tab.dart' show ClockButton;
 import '../l10n/l10n.dart';
 import '../l10n/status_labels.dart' show syncStateLabel;
 import 'background_jobs.dart';
+import 'command_palette.dart';
+import 'commands.dart';
+import 'key_help.dart';
 import 'nav.dart';
 import 'routes.dart';
+import 'shell_kbd.dart';
 
 /// The till content (inside the POS density theme): the till menu and the
 /// dialogs its actions open are shown from here.
@@ -48,7 +54,9 @@ class SessionScope extends ConsumerWidget {
 /// profile. [AppShell.pos] is the till shell (shell-pos, ПР‑203), its own
 /// ShellRoute outside the back office: no sidebar or rail, its own till bar
 /// with the «Меню» button (Ctrl+K, POS-37) and the POS density (ПР-UI-14).
-/// Both bind F1 касса, F2 чеки, Ctrl+L блокировка.
+/// Both bind F1 касса, F2 чеки, Ctrl+L блокировка, Ctrl+/ справка по
+/// клавишам (SYS-13); Ctrl+K is the till menu on the till and the command
+/// palette (SYS-04) in the back office.
 class AppShell extends ConsumerWidget {
   const AppShell.pos({super.key, required this.location, required this.child}) : mode = AppMode.pos;
   const AppShell.backOffice({super.key, required this.location, required this.child})
@@ -72,13 +80,17 @@ class AppShell extends ConsumerWidget {
     final title = meta == null || !meta.allows(session) ? '' : meta.labelOf(l);
 
     void lock() => ref.read(sessionProvider.notifier).logout();
-    void openMenu() => _openPosMenu(context, ref, items: items, onLock: lock);
+    void openKeys() => _openKeyHelp(context, ref, pos: pos);
+    void openMenu() => _openPosMenu(context, ref, items: items, onLock: lock, onKeys: openKeys);
+    void openPalette() => _openPalette(context, ref, onLock: lock, onKeys: openKeys);
 
     final shortcuts = <ShortcutActivator, VoidCallback>{
       const SingleActivator(LogicalKeyboardKey.keyL, control: true): lock,
       const SingleActivator(LogicalKeyboardKey.f1): () => context.go(AppRoutes.pos),
       const SingleActivator(LogicalKeyboardKey.f2): () => context.go(AppRoutes.salesReceipts),
-      if (pos) const SingleActivator(LogicalKeyboardKey.keyK, control: true): openMenu,
+      const SingleActivator(LogicalKeyboardKey.keyK, control: true): pos ? openMenu : openPalette,
+      const SingleActivator(LogicalKeyboardKey.slash, control: true): openKeys,
+      const SingleActivator(LogicalKeyboardKey.numpadDivide, control: true): openKeys,
     };
 
     final Widget bar;
@@ -87,7 +99,7 @@ class AppShell extends ConsumerWidget {
     } else if (pos) {
       bar = _PosBar(onLock: lock, onMenu: openMenu);
     } else {
-      bar = _TopBar(title: title, onLock: lock, touch: !desktop);
+      bar = _TopBar(title: title, onLock: lock, onSearch: openPalette, touch: !desktop);
     }
 
     // ПР-UI-14: the till runs in the POS density (56 px controls), the rest of
@@ -582,9 +594,12 @@ class _Rail extends StatelessWidget {
 /// `dd-topbar` (back office): page title · shift · · · sync, clock |
 /// notifications, profile. [touch] = 44 px targets (tablet).
 class _TopBar extends ConsumerWidget {
-  const _TopBar({required this.title, required this.onLock, required this.touch});
+  const _TopBar({required this.title, required this.onLock, required this.onSearch, required this.touch});
   final String title;
   final VoidCallback onLock;
+
+  /// «Поиск и команды» (SYS-04).
+  final VoidCallback onSearch;
   final bool touch;
 
   @override
@@ -622,6 +637,8 @@ class _TopBar extends ConsumerWidget {
             },
           ),
         ),
+        const SizedBox(width: DdSpace.s8),
+        _SearchTrigger(onTap: onSearch, touch: touch),
         const SizedBox(width: DdSpace.s8),
         _SyncIndicator(chip: !touch),
         const SizedBox(width: DdSpace.s4),
@@ -841,6 +858,7 @@ Future<void> _openPosMenu(
   WidgetRef ref, {
   required List<RouteMeta> items,
   required VoidCallback onLock,
+  required VoidCallback onKeys,
 }) async {
   final posContext = _posContentKey.currentContext;
   if (posContext == null) return;
@@ -888,6 +906,13 @@ Future<void> _openPosMenu(
           onSelected: () => context.go(AppRoutes.notifications),
         ),
         PosMenuEntry(
+          id: 'keys',
+          icon: DdIcons.keyboard,
+          label: l.appKeyHelp,
+          hotkey: posIsDesktop ? 'Ctrl /' : null,
+          onSelected: onKeys,
+        ),
+        PosMenuEntry(
           id: 'lock',
           icon: DdIcons.lock,
           label: l.appLockSwitch,
@@ -906,6 +931,157 @@ Future<void> _openPosMenu(
 
   await showPosMenu(posContext, ref, subtitle: subtitle, sections: sections, shift: shifts);
 }
+
+/// Opens the command palette (SYS-04) with what this session may open and
+/// do: the destinations of the menu plus notifications, and the actions
+/// that exist in the app (open the till, new product / customer / promotion
+/// through the screens' own handlers, keyboard help, lock).
+Future<void> _openPalette(
+  BuildContext context,
+  WidgetRef ref, {
+  required VoidCallback onLock,
+  required VoidCallback onKeys,
+}) async {
+  final session = ref.read(sessionProvider);
+  if (session == null) return;
+  final l = context.l10n;
+  final router = GoRouter.of(context);
+  final commands = ref.read(pendingCommandProvider.notifier);
+  bool may(String route) => routeAllowed(session, route);
+
+  PaletteEntry command(String id, DdIconData icon, String label, ShellCommand c, String route) => PaletteEntry(
+        id: id,
+        group: PaletteGroup.actions,
+        icon: icon,
+        label: label,
+        run: () {
+          commands.post(c);
+          router.go(route);
+        },
+      );
+
+  final entries = <PaletteEntry>[
+    for (final m in routeMetas)
+      if ((m.showInNav || m.id == 'notifications') && m.id != 'pos' && m.allows(session))
+        PaletteEntry(
+          id: 'nav-${m.id}',
+          group: PaletteGroup.sections,
+          icon: m.icon,
+          label: m.labelOf(l),
+          hotkey: m.id == 'sales' ? 'F2' : null,
+          run: () => router.go(m.path),
+        ),
+    if (may(AppRoutes.pos))
+      PaletteEntry(
+        id: 'open-pos',
+        group: PaletteGroup.actions,
+        icon: DdIcons.cart,
+        label: l.appOpenPos,
+        hotkey: 'F1',
+        run: () => router.go(AppRoutes.pos),
+      ),
+    if (session.can(Perm.editProducts) && may(AppRoutes.catalogProducts))
+      command('new-product', DdIcons.packagePlus, l.prodNewProduct, ShellCommand.newProduct, AppRoutes.catalogProducts),
+    if (session.can(Perm.editCustomers) && may(AppRoutes.customers))
+      command('new-customer', DdIcons.userPlus, l.custNew, ShellCommand.newCustomer, AppRoutes.customers),
+    if (session.can(Perm.managePromotions) && may(AppRoutes.promotions))
+      command('new-promotion', DdIcons.megaphone, l.mktNewPromo, ShellCommand.newPromotion, AppRoutes.promotions),
+    PaletteEntry(
+      id: 'keys',
+      group: PaletteGroup.actions,
+      icon: DdIcons.keyboard,
+      label: l.appKeyHelp,
+      hotkey: 'Ctrl /',
+      run: onKeys,
+    ),
+    PaletteEntry(
+      id: 'lock',
+      group: PaletteGroup.actions,
+      icon: DdIcons.lock,
+      label: l.appLockSwitch,
+      hotkey: 'Ctrl L',
+      run: onLock,
+    ),
+  ];
+  await showCommandPalette(context, ref, entries: entries);
+}
+
+/// Opens the keyboard help (SYS-13) on the till's or the back office's keys;
+/// on the till the scanner field gets the focus back afterwards.
+Future<void> _openKeyHelp(BuildContext context, WidgetRef ref, {required bool pos}) async {
+  await showKeyHelp(
+    context,
+    mode: pos ? AppMode.pos : AppMode.backOffice,
+    session: ref.read(sessionProvider),
+  );
+  if (pos) PosActions.scannerRefocus?.call();
+}
+
+/// `dd-search-trigger` «Поиск и команды» in the top bar (SHELL §1.4): opens
+/// the palette; the Ctrl K caps on desktop only (SHELL §1.3).
+class _SearchTrigger extends StatefulWidget {
+  const _SearchTrigger({required this.onTap, required this.touch});
+  final VoidCallback onTap;
+  final bool touch;
+
+  @override
+  State<_SearchTrigger> createState() => _SearchTriggerState();
+}
+
+class _SearchTriggerState extends State<_SearchTrigger> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dd.colors;
+    final l = context.l10n;
+    return Tooltip(
+      message: widget.touch ? l.appPaletteTitle : '${l.appPaletteTitle} (Ctrl+K)',
+      child: Material(
+        key: const Key('shell-search'),
+        color: c.surface2,
+        shape: RoundedRectangleBorder(
+          borderRadius: DdRadius.borderMd,
+          side: BorderSide(color: _hover ? c.borderStrong : c.borderDefault),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: widget.onTap,
+          onHover: (v) => setState(() => _hover = v),
+          hoverColor: Colors.transparent,
+          child: Container(
+            width: widget.touch ? _kSearchTouchWidth : _kSearchWidth,
+            height: widget.touch ? DdSizesTokens.touchMin : DdSizesTokens.controlMd,
+            padding: const EdgeInsets.fromLTRB(DdSpace.s12, 0, DdSpace.s6, 0),
+            child: Row(
+              children: [
+                DdIcon(DdIcons.search, size: DdSizesTokens.iconSm, color: c.textTertiary),
+                const SizedBox(width: DdSpace.s8),
+                Expanded(
+                  child: Text(
+                    l.appPaletteTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.dd.type.body.copyWith(color: c.textTertiary),
+                  ),
+                ),
+                if (!widget.touch) ...[
+                  const SizedBox(width: DdSpace.s8),
+                  const ShellKeys(['Ctrl', 'K']),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Width of the top bar search trigger: desktop (with the Ctrl K caps) and
+/// tablet. Fixed, so the page title and the shift pill keep the rest.
+const double _kSearchWidth = 280;
+const double _kSearchTouchWidth = 200;
 
 /// Bar background, bottom border, safe area.
 class _BarFrame extends StatelessWidget {

@@ -707,6 +707,149 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appExpandMenu => 'Развернуть меню';
 
   @override
+  String appNeedPermission(String perm) {
+    return 'Нужно право «$perm»';
+  }
+
+  @override
+  String get appPaletteTitle => 'Поиск и команды';
+
+  @override
+  String get appPaletteHint => 'Раздел или действие';
+
+  @override
+  String get appPaletteRecent => 'Недавние';
+
+  @override
+  String get appPaletteSections => 'Разделы';
+
+  @override
+  String get appPaletteActions => 'Действия';
+
+  @override
+  String appPaletteNothing(String query) {
+    return 'Ничего не найдено по «$query»';
+  }
+
+  @override
+  String get appPaletteNothingHint =>
+      'Среди разделов и действий, доступных вам';
+
+  @override
+  String get appPaletteKeySelect => 'выбрать';
+
+  @override
+  String get appPaletteKeyOpen => 'открыть';
+
+  @override
+  String get appPaletteKeyNextGroup => 'следующая группа';
+
+  @override
+  String get appPaletteKeyActions => 'только действия';
+
+  @override
+  String get appOpenPos => 'Открыть кассу';
+
+  @override
+  String get appKeyHelp => 'Горячие клавиши';
+
+  @override
+  String get appKeysModeBackOffice => 'Бэк-офис';
+
+  @override
+  String get appKeysGroupCart => 'Чек и товары';
+
+  @override
+  String get appKeysGroupOps => 'Операции';
+
+  @override
+  String get appKeysGroupPayment => 'Оплата и итог';
+
+  @override
+  String get appKeysGroupGlobal => 'Везде';
+
+  @override
+  String get appKeysGroupLists => 'Списки';
+
+  @override
+  String get appKeysGroupForms => 'Формы и диалоги';
+
+  @override
+  String get appKeysSearchScan => 'Поиск товара, сканер';
+
+  @override
+  String get appKeysCustomer => 'Покупатель';
+
+  @override
+  String get appKeysSelectLine => 'Выбрать позицию';
+
+  @override
+  String get appKeysQty => 'Количество ±1';
+
+  @override
+  String get appKeysDeleteLine => 'Удалить позицию';
+
+  @override
+  String get appKeysMultiply => 'Несколько штук при скане';
+
+  @override
+  String get appKeysAndScan => 'и скан';
+
+  @override
+  String get appKeysClearSearch => 'Очистить поиск';
+
+  @override
+  String get appKeysPay => 'Оплата';
+
+  @override
+  String get appKeysPark => 'Отложить чек';
+
+  @override
+  String get appKeysParked => 'Отложенные чеки';
+
+  @override
+  String get appKeysPayConfirm => 'Провести оплату';
+
+  @override
+  String get appKeysNewSale => 'После оплаты: новая продажа';
+
+  @override
+  String get appKeysOr => 'или';
+
+  @override
+  String get appKeysTillMenu => 'Меню кассы';
+
+  @override
+  String get appKeysLock => 'Блокировка, смена кассира';
+
+  @override
+  String get appKeysHelp => 'Эта справка';
+
+  @override
+  String get appKeysCloseWindow => 'Закрыть окно';
+
+  @override
+  String get appKeysF1OnTill => 'В кассе не действует';
+
+  @override
+  String get appKeysListSearch => 'Поиск в списке';
+
+  @override
+  String get appKeysNewItem => 'Новая запись';
+
+  @override
+  String get appKeysCloseCard => 'Снять выделение, закрыть карточку';
+
+  @override
+  String get appKeysRefreshNotifications => 'Проверить уведомления';
+
+  @override
+  String get appKeysSave => 'Сохранить';
+
+  @override
+  String get appKeysMainAction => 'Главное действие окна: сохранить, провести';
+
+  @override
   String get domCustomerDiscount => 'Скидка клиента';
 
   @override

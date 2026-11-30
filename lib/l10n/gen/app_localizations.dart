@@ -1248,6 +1248,282 @@ abstract class AppLocalizations {
   /// **'Развернуть меню'**
   String get appExpandMenu;
 
+  /// No description provided for @appNeedPermission.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужно право «{perm}»'**
+  String appNeedPermission(String perm);
+
+  /// No description provided for @appPaletteTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск и команды'**
+  String get appPaletteTitle;
+
+  /// No description provided for @appPaletteHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Раздел или действие'**
+  String get appPaletteHint;
+
+  /// No description provided for @appPaletteRecent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недавние'**
+  String get appPaletteRecent;
+
+  /// No description provided for @appPaletteSections.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разделы'**
+  String get appPaletteSections;
+
+  /// No description provided for @appPaletteActions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действия'**
+  String get appPaletteActions;
+
+  /// No description provided for @appPaletteNothing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не найдено по «{query}»'**
+  String appPaletteNothing(String query);
+
+  /// No description provided for @appPaletteNothingHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Среди разделов и действий, доступных вам'**
+  String get appPaletteNothingHint;
+
+  /// No description provided for @appPaletteKeySelect.
+  ///
+  /// In ru, this message translates to:
+  /// **'выбрать'**
+  String get appPaletteKeySelect;
+
+  /// No description provided for @appPaletteKeyOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'открыть'**
+  String get appPaletteKeyOpen;
+
+  /// No description provided for @appPaletteKeyNextGroup.
+  ///
+  /// In ru, this message translates to:
+  /// **'следующая группа'**
+  String get appPaletteKeyNextGroup;
+
+  /// No description provided for @appPaletteKeyActions.
+  ///
+  /// In ru, this message translates to:
+  /// **'только действия'**
+  String get appPaletteKeyActions;
+
+  /// No description provided for @appOpenPos.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть кассу'**
+  String get appOpenPos;
+
+  /// No description provided for @appKeyHelp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Горячие клавиши'**
+  String get appKeyHelp;
+
+  /// No description provided for @appKeysModeBackOffice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бэк-офис'**
+  String get appKeysModeBackOffice;
+
+  /// No description provided for @appKeysGroupCart.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чек и товары'**
+  String get appKeysGroupCart;
+
+  /// No description provided for @appKeysGroupOps.
+  ///
+  /// In ru, this message translates to:
+  /// **'Операции'**
+  String get appKeysGroupOps;
+
+  /// No description provided for @appKeysGroupPayment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплата и итог'**
+  String get appKeysGroupPayment;
+
+  /// No description provided for @appKeysGroupGlobal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Везде'**
+  String get appKeysGroupGlobal;
+
+  /// No description provided for @appKeysGroupLists.
+  ///
+  /// In ru, this message translates to:
+  /// **'Списки'**
+  String get appKeysGroupLists;
+
+  /// No description provided for @appKeysGroupForms.
+  ///
+  /// In ru, this message translates to:
+  /// **'Формы и диалоги'**
+  String get appKeysGroupForms;
+
+  /// No description provided for @appKeysSearchScan.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск товара, сканер'**
+  String get appKeysSearchScan;
+
+  /// No description provided for @appKeysCustomer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Покупатель'**
+  String get appKeysCustomer;
+
+  /// No description provided for @appKeysSelectLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать позицию'**
+  String get appKeysSelectLine;
+
+  /// No description provided for @appKeysQty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Количество ±1'**
+  String get appKeysQty;
+
+  /// No description provided for @appKeysDeleteLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить позицию'**
+  String get appKeysDeleteLine;
+
+  /// No description provided for @appKeysMultiply.
+  ///
+  /// In ru, this message translates to:
+  /// **'Несколько штук при скане'**
+  String get appKeysMultiply;
+
+  /// No description provided for @appKeysAndScan.
+  ///
+  /// In ru, this message translates to:
+  /// **'и скан'**
+  String get appKeysAndScan;
+
+  /// No description provided for @appKeysClearSearch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очистить поиск'**
+  String get appKeysClearSearch;
+
+  /// No description provided for @appKeysPay.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплата'**
+  String get appKeysPay;
+
+  /// No description provided for @appKeysPark.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отложить чек'**
+  String get appKeysPark;
+
+  /// No description provided for @appKeysParked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отложенные чеки'**
+  String get appKeysParked;
+
+  /// No description provided for @appKeysPayConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Провести оплату'**
+  String get appKeysPayConfirm;
+
+  /// No description provided for @appKeysNewSale.
+  ///
+  /// In ru, this message translates to:
+  /// **'После оплаты: новая продажа'**
+  String get appKeysNewSale;
+
+  /// No description provided for @appKeysOr.
+  ///
+  /// In ru, this message translates to:
+  /// **'или'**
+  String get appKeysOr;
+
+  /// No description provided for @appKeysTillMenu.
+  ///
+  /// In ru, this message translates to:
+  /// **'Меню кассы'**
+  String get appKeysTillMenu;
+
+  /// No description provided for @appKeysLock.
+  ///
+  /// In ru, this message translates to:
+  /// **'Блокировка, смена кассира'**
+  String get appKeysLock;
+
+  /// No description provided for @appKeysHelp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Эта справка'**
+  String get appKeysHelp;
+
+  /// No description provided for @appKeysCloseWindow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть окно'**
+  String get appKeysCloseWindow;
+
+  /// No description provided for @appKeysF1OnTill.
+  ///
+  /// In ru, this message translates to:
+  /// **'В кассе не действует'**
+  String get appKeysF1OnTill;
+
+  /// No description provided for @appKeysListSearch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск в списке'**
+  String get appKeysListSearch;
+
+  /// No description provided for @appKeysNewItem.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая запись'**
+  String get appKeysNewItem;
+
+  /// No description provided for @appKeysCloseCard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Снять выделение, закрыть карточку'**
+  String get appKeysCloseCard;
+
+  /// No description provided for @appKeysRefreshNotifications.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить уведомления'**
+  String get appKeysRefreshNotifications;
+
+  /// No description provided for @appKeysSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get appKeysSave;
+
+  /// No description provided for @appKeysMainAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Главное действие окна: сохранить, провести'**
+  String get appKeysMainAction;
+
   /// No description provided for @domCustomerDiscount.
   ///
   /// In ru, this message translates to:

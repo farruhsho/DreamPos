@@ -21,7 +21,7 @@ import '../reports/widgets/charts.dart';
 import '../reports/widgets/kpi.dart';
 import '../../modules/m17_analytics/application/dashboard_providers.dart';
 import '../../l10n/l10n.dart';
-import '../../app/routes.dart' show AppRoutes;
+import '../../app/routes.dart' show AppRoutes, routeDeniedReason;
 
 /// Обзор — home screen for the owner/manager: today's KPIs vs yesterday,
 /// 14-day revenue, top products, payment split, alerts and recent receipts.
@@ -150,6 +150,9 @@ class _Page extends StatelessWidget {
 VoidCallback? _nav(BuildContext context, Session? s, String route) =>
     canOpenRoute(s, route) ? () => context.go(route) : null;
 
+/// Tooltip of a [_nav] action shown disabled: «Нужно право «…»» (ПР‑211).
+String? _denied(BuildContext context, Session? s, String route) => routeDeniedReason(context.l10n, s, route);
+
 // ------------------------------------------------------------------ shared bits
 
 /// Card body for an async value: skeleton rows while loading, the shared
@@ -200,10 +203,12 @@ class _Muted extends StatelessWidget {
 }
 
 /// Ghost sm «… →» link for a card head.
-Widget _headLink(String label, VoidCallback? onPressed) => DdButton(
+/// [reason] is the tooltip while it is disabled (ПР‑211).
+Widget _headLink(String label, VoidCallback? onPressed, {String? reason}) => DdButton(
       variant: DdButtonVariant.ghost,
       size: DdButtonSize.sm,
       onPressed: onPressed,
+      tooltip: onPressed == null ? reason : null,
       trailingIcon: Icons.arrow_forward, // lucide: arrow-right
       label: label,
     );
@@ -340,6 +345,7 @@ class _Onboarding extends ConsumerWidget {
                 label: steps[i].button,
                 primary: i == next,
                 onPressed: _nav(context, session, steps[i].route),
+                reason: _denied(context, session, steps[i].route),
               ),
             ]),
           ),
@@ -354,10 +360,13 @@ class _Onboarding extends ConsumerWidget {
 }
 
 class _StepButton extends StatelessWidget {
-  const _StepButton({required this.label, required this.primary, required this.onPressed});
+  const _StepButton({required this.label, required this.primary, required this.onPressed, this.reason});
   final String label;
   final bool primary;
   final VoidCallback? onPressed;
+
+  /// Why it is disabled (shown as the tooltip).
+  final String? reason;
 
   @override
   Widget build(BuildContext context) {
@@ -376,7 +385,7 @@ class _StepButton extends StatelessWidget {
             onPressed: onPressed,
             label: label,
           );
-    return onPressed == null ? Tooltip(message: context.l10n.dashNoAccess, child: b) : b;
+    return onPressed == null ? Tooltip(message: reason ?? context.l10n.dashNoAccess, child: b) : b;
   }
 }
 
@@ -564,7 +573,11 @@ class _RevenueChart extends ConsumerWidget {
     return DdCard(
       title: l.dashRevenue14,
       subtitle: summary,
-      trailing: _headLink(l.commonDetails, _nav(context, session, AppRoutes.analytics)),
+      trailing: _headLink(
+        l.commonDetails,
+        _nav(context, session, AppRoutes.analytics),
+        reason: _denied(context, session, AppRoutes.analytics),
+      ),
       padding: const EdgeInsets.fromLTRB(DdSpace.s20, DdSpace.s12, DdSpace.s20, DdSpace.s16),
       child: _cardAsync<List<DayPoint>>(
         days,
@@ -619,6 +632,7 @@ class _ShiftCard extends ConsumerWidget {
               variant: DdButtonVariant.secondary,
               size: DdButtonSize.sm,
               onPressed: _nav(context, session, AppRoutes.salesShifts),
+              tooltip: _denied(context, session, AppRoutes.salesShifts),
               label: l.commonOpen,
             ),
           ]),
@@ -719,6 +733,7 @@ class _Alerts extends ConsumerWidget {
                   : l.dashStockLow('${stock.low}', '${stock.out}'),
           subtitle: l.dashStockSubtitle,
           onTap: _nav(context, session, AppRoutes.stockBalances),
+          reason: _denied(context, session, AppRoutes.stockBalances),
         ),
         _AlertTile(
           key: const ValueKey('alert-debt'),
@@ -735,6 +750,7 @@ class _Alerts extends ConsumerWidget {
                   : l.dashDebtTotal(Money.format(debt.total)),
           subtitle: debt == null || debt.total == 0 ? l.dashDebtAllPaid : l.dashDebtors('${debt.customers}'),
           onTap: _nav(context, session, AppRoutes.customers),
+          reason: _denied(context, session, AppRoutes.customers),
         ),
       ]),
     );
@@ -748,12 +764,16 @@ class _AlertTile extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
+    this.reason,
     this.last = false,
   });
   final DdTone tone;
   final String title;
   final String subtitle;
   final VoidCallback? onTap;
+
+  /// Why it is not clickable (shown as the tooltip).
+  final String? reason;
   final bool last;
 
   @override
@@ -802,7 +822,7 @@ class _AlertTile extends StatelessWidget {
         ),
       ),
     );
-    return onTap == null ? Tooltip(message: context.l10n.dashNoAccess, child: row) : row;
+    return onTap == null ? Tooltip(message: reason ?? context.l10n.dashNoAccess, child: row) : row;
   }
 }
 
@@ -950,7 +970,7 @@ class _RecentReceipts extends ConsumerWidget {
     final open = _nav(context, session, AppRoutes.salesReceipts);
     return DdCard(
       title: l.dashRecentReceipts,
-      trailing: _headLink(l.dashAllReceipts, open),
+      trailing: _headLink(l.dashAllReceipts, open, reason: _denied(context, session, AppRoutes.salesReceipts)),
       padding: const EdgeInsets.fromLTRB(DdSpace.s12, DdSpace.s8, DdSpace.s12, DdSpace.s12),
       child: _cardAsync<List<RecentSale>>(
         rows,
