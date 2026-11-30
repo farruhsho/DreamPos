@@ -68,9 +68,9 @@ void main() {
       await h.settle();
       final session = h.container.read(sessionProvider)!;
       for (final n in navItems) {
-        if (n.path == '/pos') continue;
-        final entry = find.byKey(Key('pos-menu-nav${n.path.replaceAll('/', '-')}'), skipOffstage: false);
-        expect(entry, session.can(n.perm) ? findsOneWidget : findsNothing, reason: n.path);
+        if (n.id == 'pos') continue;
+        final entry = find.byKey(Key('pos-menu-nav-${n.id}'), skipOffstage: false);
+        expect(entry, n.allows(session) ? findsOneWidget : findsNothing, reason: n.path);
       }
       // Perm.sell is required for /pos itself, so the gift card entry is
       // always enabled here (its disabled state cannot be reached on /pos).

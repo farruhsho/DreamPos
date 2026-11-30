@@ -21,6 +21,7 @@ import '../reports/widgets/charts.dart';
 import '../reports/widgets/kpi.dart';
 import 'dashboard_providers.dart';
 import '../../l10n/l10n.dart';
+import '../../app/routes.dart' show AppRoutes;
 
 /// Обзор — home screen for the owner/manager: today's KPIs vs yesterday,
 /// 14-day revenue, top products, payment split, alerts and recent receipts.
@@ -66,11 +67,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             outline: true,
             tooltip: l.dashReports,
             icon: Icons.insights_outlined, // lucide: chart-line
-            onPressed: () => context.go('/reports'),
+            onPressed: () => context.go(AppRoutes.analytics),
           ),
         if (session?.can(Perm.sell) ?? false)
           DdButton(
-            onPressed: () => context.go('/pos'),
+            onPressed: () => context.go(AppRoutes.pos),
             icon: Icons.shopping_cart_outlined, // lucide: shopping-cart
             label: l.dashPos,
             // F1 opens the till (app/shell.dart)
@@ -252,7 +253,7 @@ class _Onboarding extends ConsumerWidget {
         text: progress.products > 0
             ? l.dashOnbProductsDone('${progress.products}')
             : l.dashOnbProductsText,
-        route: '/products',
+        route: AppRoutes.catalogProducts,
         button: l.dashOnbProductsButton,
       ),
       (
@@ -261,14 +262,14 @@ class _Onboarding extends ConsumerWidget {
         text: shift != null
             ? l.dashOnbShiftDone(docNo(shift.number, shift.deviceCode))
             : l.dashOnbShiftText,
-        route: '/shifts',
+        route: AppRoutes.salesShifts,
         button: l.dashOnbShiftButton,
       ),
       (
         done: progress.sales > 0,
         title: l.dashOnbSaleTitle,
         text: l.dashOnbSaleText,
-        route: '/pos',
+        route: AppRoutes.pos,
         button: l.dashOnbSaleButton,
       ),
     ];
@@ -563,7 +564,7 @@ class _RevenueChart extends ConsumerWidget {
     return DdCard(
       title: l.dashRevenue14,
       subtitle: summary,
-      trailing: _headLink(l.commonDetails, _nav(context, session, '/reports')),
+      trailing: _headLink(l.commonDetails, _nav(context, session, AppRoutes.analytics)),
       padding: const EdgeInsets.fromLTRB(DdSpace.s20, DdSpace.s12, DdSpace.s20, DdSpace.s16),
       child: _cardAsync<List<DayPoint>>(
         days,
@@ -617,7 +618,7 @@ class _ShiftCard extends ConsumerWidget {
             DdButton(
               variant: DdButtonVariant.secondary,
               size: DdButtonSize.sm,
-              onPressed: _nav(context, session, '/shifts'),
+              onPressed: _nav(context, session, AppRoutes.salesShifts),
               label: l.commonOpen,
             ),
           ]),
@@ -636,7 +637,7 @@ class _ShiftCard extends ConsumerWidget {
     final meta = '${l.dashShiftSince(formatTime(s.openedAt))}'
         '${dayKey(s.openedAt) != dayKey(now) ? ' (${formatDate(s.openedAt)})' : ''}'
         ' · ${l.dashDuration('${dur.inHours}', '${dur.inMinutes % 60}')}';
-    final onTap = _nav(context, session, '/shifts');
+    final onTap = _nav(context, session, AppRoutes.salesShifts);
     return DdCard(
       title: l.dashShiftOpen(docNo(s.number, s.deviceCode)),
       trailing: onTap == null
@@ -717,7 +718,7 @@ class _Alerts extends ConsumerWidget {
                   ? l.dashStockOk
                   : l.dashStockLow('${stock.low}', '${stock.out}'),
           subtitle: l.dashStockSubtitle,
-          onTap: _nav(context, session, '/inventory'),
+          onTap: _nav(context, session, AppRoutes.stockBalances),
         ),
         _AlertTile(
           key: const ValueKey('alert-debt'),
@@ -733,7 +734,7 @@ class _Alerts extends ConsumerWidget {
                   ? l.dashDebtNone
                   : l.dashDebtTotal(Money.format(debt.total)),
           subtitle: debt == null || debt.total == 0 ? l.dashDebtAllPaid : l.dashDebtors('${debt.customers}'),
-          onTap: _nav(context, session, '/customers'),
+          onTap: _nav(context, session, AppRoutes.customers),
         ),
       ]),
     );
@@ -946,7 +947,7 @@ class _RecentReceipts extends ConsumerWidget {
     final session = ref.watch(sessionProvider);
     final rows = ref.watch(recentSalesProvider);
     final l = context.l10n;
-    final open = _nav(context, session, '/sales');
+    final open = _nav(context, session, AppRoutes.salesReceipts);
     return DdCard(
       title: l.dashRecentReceipts,
       trailing: _headLink(l.dashAllReceipts, open),

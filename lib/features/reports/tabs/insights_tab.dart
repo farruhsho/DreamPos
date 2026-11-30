@@ -1,9 +1,8 @@
-import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/nav.dart';
+import '../../../app/routes.dart' show routeAllowed;
 import '../../../core/permissions.dart';
 import '../../../core/providers.dart';
 import '../../../core/design/design.dart';
@@ -13,12 +12,9 @@ import '../data/insights.dart';
 import '../report_providers.dart';
 import '../widgets/kpi.dart';
 
-/// True when the current user may open [route] (respects nav permissions).
-bool canOpenRoute(Session? s, String route) {
-  if (s == null) return false;
-  final item = navItems.firstWhereOrNull((n) => route.startsWith(n.path));
-  return item == null || s.can(item.perm);
-}
+/// True when the current user may open [route] (a target or pre-E3 path;
+/// the screen's [RouteMeta] permission, longest path match).
+bool canOpenRoute(Session? s, String route) => routeAllowed(s, route);
 
 /// Severity as a status pill: critical = danger, warning = warning, info =
 /// info, positive = success.

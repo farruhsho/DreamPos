@@ -13,6 +13,7 @@ import '../../core/widgets/widgets.dart';
 import '../reports/tabs/insights_tab.dart' show canOpenRoute;
 import 'notification_engine.dart';
 import '../../l10n/l10n.dart';
+import '../../app/routes.dart' show AppRoutes;
 
 /// Kind metadata for display and navigation ([l] defaults to the UI
 /// language): label, Lucide icon, the tone of its disc (`dash-disc`) and the
@@ -23,13 +24,13 @@ import '../../l10n/l10n.dart';
 ({String label, DdIconData icon, DdTone tone, String? route}) _kindInfo(String kind, AppLocalizations l) =>
     switch (kind) {
       NotificationKind.lowStock =>
-        (label: l.notifKindLowStock, icon: DdIcons.package, tone: DdTone.warning, route: '/inventory'),
+        (label: l.notifKindLowStock, icon: DdIcons.package, tone: DdTone.warning, route: AppRoutes.stockBalances),
       NotificationKind.outOfStock =>
-        (label: l.notifKindOutOfStock, icon: DdIcons.packageX, tone: DdTone.danger, route: '/inventory'),
-      NotificationKind.debtDue => (label: l.notifKindDebt, icon: DdIcons.wallet, tone: DdTone.danger, route: '/customers'),
+        (label: l.notifKindOutOfStock, icon: DdIcons.packageX, tone: DdTone.danger, route: AppRoutes.stockBalances),
+      NotificationKind.debtDue => (label: l.notifKindDebt, icon: DdIcons.wallet, tone: DdTone.danger, route: AppRoutes.customers),
       NotificationKind.birthday =>
-        (label: l.notifKindBirthday, icon: DdIcons.gift, tone: DdTone.info, route: '/customers'),
-      NotificationKind.shift => (label: l.notifKindShift, icon: DdIcons.clock, tone: DdTone.warning, route: '/shifts'),
+        (label: l.notifKindBirthday, icon: DdIcons.gift, tone: DdTone.info, route: AppRoutes.customers),
+      NotificationKind.shift => (label: l.notifKindShift, icon: DdIcons.clock, tone: DdTone.warning, route: AppRoutes.salesShifts),
       NotificationKind.task => (label: l.notifKindTask, icon: DdIcons.checkCircle, tone: DdTone.primary, route: null),
       _ => (label: l.notifKindSystem, icon: DdIcons.info, tone: DdTone.neutral, route: null),
     };

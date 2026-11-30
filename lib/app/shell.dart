@@ -19,19 +19,41 @@ import '../l10n/l10n.dart';
 import '../l10n/status_labels.dart' show syncStateLabel;
 import 'background_jobs.dart';
 import 'nav.dart';
+import 'routes.dart';
 
 /// The till content (inside the POS density theme): the till menu and the
 /// dialogs its actions open are shown from here.
 final GlobalKey _posContentKey = GlobalKey(debugLabel: 'pos-content');
 
-/// App chrome (SHELL §1–§3, SCR-SYS-01/02): sidebar 248 (desktop ≥ 1024),
-/// icon rail 64 (tablet 600–1023), burger + drawer (phone); top bar with page
-/// title, shift, sync, notifications and profile; global shortcuts (F1
-/// касса, F2 чеки, Ctrl+L блокировка). The /pos page is full screen
-/// (shell-pos): no sidebar or rail, its own till bar with the «Меню» button
-/// (Ctrl+K, POS-37) and the POS density (ПР-UI-14).
+/// Session scope of the signed-in routes (outer ShellRoute around the till
+/// and the back office): the background engines live as long as someone is
+/// logged in, across switches between the two shells (SA RP‑10).
+class SessionScope extends ConsumerWidget {
+  const SessionScope({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(sessionProvider) != null) {
+      ref.watch(notificationEngineProvider);
+      ref.watch(backgroundJobsProvider);
+    }
+    return child;
+  }
+}
+
+/// App chrome (SHELL §1–§3, SCR-SYS-01/02). [AppShell.backOffice]: sidebar
+/// 248 (desktop ≥ 1024), icon rail 64 (tablet 600–1023), burger + drawer
+/// (phone); top bar with page title, shift, sync, notifications and
+/// profile. [AppShell.pos] is the till shell (shell-pos, ПР‑203), its own
+/// ShellRoute outside the back office: no sidebar or rail, its own till bar
+/// with the «Меню» button (Ctrl+K, POS-37) and the POS density (ПР-UI-14).
+/// Both bind F1 касса, F2 чеки, Ctrl+L блокировка.
 class AppShell extends ConsumerWidget {
-  const AppShell({super.key, required this.location, required this.child});
+  const AppShell.pos({super.key, required this.location, required this.child}) : mode = AppMode.pos;
+  const AppShell.backOffice({super.key, required this.location, required this.child})
+      : mode = AppMode.backOffice;
+  final AppMode mode;
   final String location;
   final Widget child;
 
@@ -39,27 +61,23 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(sessionProvider);
     if (session == null) return const SizedBox.shrink();
-    // background engines live as long as someone is logged in
-    ref.watch(notificationEngineProvider);
-    ref.watch(backgroundJobsProvider);
-    final items = navItems.where((n) => session.can(n.perm)).toList();
-    final idx = items.indexWhere((n) => location.startsWith(n.path));
+    final items = navItems.where((n) => n.allows(session)).toList();
+    final meta = metaFor(location);
+    final idx = meta == null ? -1 : items.indexWhere((n) => n.id == meta.id);
     final width = MediaQuery.sizeOf(context).width;
     final phone = width < DdBreakpoints.tablet;
     final desktop = width >= DdBreakpoints.desktop;
-    final pos = location.startsWith('/pos');
+    final pos = mode == AppMode.pos;
     final l = context.l10n;
-    final title = location.startsWith('/notifications')
-        ? l.navNotifications
-        : (idx < 0 ? '' : items[idx].labelOf(l));
+    final title = meta == null || !meta.allows(session) ? '' : meta.labelOf(l);
 
     void lock() => ref.read(sessionProvider.notifier).logout();
     void openMenu() => _openPosMenu(context, ref, items: items, onLock: lock);
 
     final shortcuts = <ShortcutActivator, VoidCallback>{
       const SingleActivator(LogicalKeyboardKey.keyL, control: true): lock,
-      const SingleActivator(LogicalKeyboardKey.f1): () => context.go('/pos'),
-      const SingleActivator(LogicalKeyboardKey.f2): () => context.go('/sales'),
+      const SingleActivator(LogicalKeyboardKey.f1): () => context.go(AppRoutes.pos),
+      const SingleActivator(LogicalKeyboardKey.f2): () => context.go(AppRoutes.salesReceipts),
       if (pos) const SingleActivator(LogicalKeyboardKey.keyK, control: true): openMenu,
     };
 
@@ -128,7 +146,7 @@ class _Sidebar extends ConsumerWidget {
     required this.onLock,
     this.drawer = false,
   });
-  final List<NavItem> items;
+  final List<RouteMeta> items;
   final int selected;
   final VoidCallback onLock;
   final bool drawer;
@@ -159,7 +177,7 @@ class _Sidebar extends ConsumerWidget {
           label: n.labelOf(l),
           active: i == selected,
           touch: drawer,
-          kbd: n.path == '/pos' ? 'F1' : null,
+          kbd: n.id == 'pos' ? 'F1' : null,
           onTap: () => open(n.path),
         ),
       );
@@ -462,7 +480,7 @@ class _SidebarFooter extends ConsumerWidget {
 /// is «Развернуть меню», the same menu with labels.
 class _ShellDrawer extends StatelessWidget {
   const _ShellDrawer({required this.items, required this.selected, required this.onLock});
-  final List<NavItem> items;
+  final List<RouteMeta> items;
   final int selected;
   final VoidCallback onLock;
 
@@ -482,7 +500,7 @@ class _ShellDrawer extends StatelessWidget {
 /// `dd-sidebar--rail`: 64 px, 44×44 icon items with the label as tooltip.
 class _Rail extends StatelessWidget {
   const _Rail({required this.items, required this.selected, required this.onLock});
-  final List<NavItem> items;
+  final List<RouteMeta> items;
   final int selected;
   final VoidCallback onLock;
 
@@ -646,7 +664,7 @@ class _PhoneBar extends ConsumerWidget {
           child: LayoutBuilder(
             builder: (context, box) => InkWell(
               borderRadius: DdRadius.borderSm,
-              onTap: () => context.go('/shifts'),
+              onTap: () => context.go(AppRoutes.salesShifts),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -749,7 +767,7 @@ class _PosBar extends ConsumerWidget {
           alignment: AlignmentDirectional.centerStart,
           child: InkWell(
             borderRadius: DdRadius.borderSm,
-            onTap: () => context.go('/shifts'),
+            onTap: () => context.go(AppRoutes.salesShifts),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
@@ -821,7 +839,7 @@ class _PosBar extends ConsumerWidget {
 Future<void> _openPosMenu(
   BuildContext context,
   WidgetRef ref, {
-  required List<NavItem> items,
+  required List<RouteMeta> items,
   required VoidCallback onLock,
 }) async {
   final posContext = _posContentKey.currentContext;
@@ -833,8 +851,8 @@ Future<void> _openPosMenu(
   final code = ref.read(syncStatusProvider).deviceCode;
   final unread = ref.read(unreadNotificationsProvider).value ?? 0;
 
-  PosMenuEntry dest(NavItem n, {String? sub}) => PosMenuEntry(
-        id: 'nav${n.path.replaceAll('/', '-')}',
+  PosMenuEntry dest(RouteMeta n, {String? sub}) => PosMenuEntry(
+        id: 'nav-${n.id}',
         icon: n.icon,
         label: n.labelOf(l),
         sub: sub,
@@ -844,8 +862,8 @@ Future<void> _openPosMenu(
   PosMenuEntry? shifts;
   final sections = <PosMenuSection>[];
   for (final n in items) {
-    if (n.path == '/pos') continue;
-    if (n.path == '/shifts') {
+    if (n.id == 'pos') continue;
+    if (n.id == 'shifts') {
       shifts = dest(
         n,
         sub: shift == null ? l.appShiftClosed : l.appShiftChipShort(docNo(shift.number, shift.deviceCode)),
@@ -867,7 +885,7 @@ Future<void> _openPosMenu(
           icon: DdIcons.bell,
           label: l.navNotifications,
           badge: unread,
-          onSelected: () => context.go('/notifications'),
+          onSelected: () => context.go(AppRoutes.notifications),
         ),
         PosMenuEntry(
           id: 'lock',
@@ -943,7 +961,7 @@ class _ShiftPill extends ConsumerWidget {
       constraints: BoxConstraints(maxWidth: free),
       child: InkWell(
         borderRadius: DdRadius.borderFull,
-        onTap: () => context.go('/shifts'),
+        onTap: () => context.go(AppRoutes.salesShifts),
         child: shift == null
             ? DdStatusPill(label: context.l10n.appShiftClosed, tone: DdTone.neutral)
             : DdStatusPill(
@@ -977,7 +995,7 @@ class _BellButton extends ConsumerWidget {
           icon: DdIcons.bell,
           tooltip: context.l10n.navNotifications,
           box: box,
-          onPressed: () => context.go('/notifications'),
+          onPressed: () => context.go(AppRoutes.notifications),
         ),
         if (unread > 0)
           Positioned(

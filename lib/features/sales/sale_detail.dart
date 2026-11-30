@@ -20,6 +20,7 @@ import 'return_wizard.dart';
 import 'sales_logic.dart';
 import 'sales_queries.dart';
 import 'sales_ui.dart';
+import '../../app/routes.dart' show AppRoutes;
 
 /// Full-page detail for narrow screens.
 class SaleDetailPage extends StatelessWidget {
@@ -402,7 +403,7 @@ Future<void> showReturnDone(BuildContext context, WidgetRef ref, Return ret, Str
               label: l.salesWarrantyClaim,
               onPressed: () {
                 Navigator.pop(c);
-                context.go('/warranty?receipt=${Uri.encodeQueryComponent(saleNo)}');
+                context.go(AppRoutes.warrantyReceipt(saleNo));
               },
             ),
           SalesButton(

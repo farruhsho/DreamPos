@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../core/permissions.dart';
 import '../core/providers.dart';
 import '../features/auth/login_screen.dart';
 import '../features/auth/setup_screen.dart';
@@ -21,68 +20,85 @@ import '../features/settings/settings_screen.dart';
 import '../features/shifts/shifts_screen.dart';
 import '../features/staff/staff_screen.dart';
 import '../features/warranty/warranty_screen.dart';
-import 'nav.dart';
+import 'guards.dart';
+import 'routes.dart';
 import 'shell.dart';
 
-/// Landing page for a role.
-String homeFor(Session s) => s.can(Perm.sell)
-    ? '/pos'
-    : s.can(Perm.viewReports)
-        ? '/dashboard'
-        : s.can(Perm.stockOps)
-            ? '/inventory'
-            : '/products';
-
+/// Route tree (SA §2.5):
+///
+/// ```text
+/// /auth/pin, /onboarding/:step, /platform      outside the PIN session
+/// SessionScope (background engines)
+///   PosShell         /pos                     the till, full screen (ПР‑203)
+///   BackOfficeShell  /app/...                 sidebar / rail / drawer
+/// pre-E3 paths → redirects (CSI §22.4)
+/// ```
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ref.watch(routerRefreshProvider);
 
   Page<void> page(Widget child) => NoTransitionPage(child: child);
 
+  final screens = <String, Widget>{
+    AppRoutes.dashboard: const DashboardScreen(),
+    AppRoutes.salesReceipts: const SalesScreen(),
+    AppRoutes.salesShifts: const ShiftsScreen(),
+    AppRoutes.catalogProducts: const ProductsScreen(),
+    AppRoutes.stockBalances: const InventoryScreen(),
+    AppRoutes.purchasing: const PurchasingScreen(),
+    AppRoutes.customers: const CustomersScreen(),
+    AppRoutes.promotions: const MarketingScreen(),
+    AppRoutes.warranty: const WarrantyScreen(),
+    AppRoutes.analytics: const ReportsScreen(),
+    AppRoutes.staff: const StaffScreen(),
+    AppRoutes.settings: const SettingsScreen(),
+    AppRoutes.notifications: const NotificationsScreen(),
+  };
+
   return GoRouter(
-    initialLocation: '/login',
+    initialLocation: AppRoutes.authPin,
     refreshListenable: refresh,
     redirect: (context, state) {
       final setup = ref.read(setupDoneProvider);
-      if (setup.isLoading) return null;
-      final done = setup.value ?? false;
-      final loc = state.matchedLocation;
-      // «Платформа DreamPOS» (D-027) is outside the shop's PIN session.
-      if (loc == '/platform') return done ? null : '/setup';
-      if (!done) return loc == '/setup' ? null : '/setup';
-      if (loc == '/setup') return '/login';
-      final session = ref.read(sessionProvider);
-      if (session == null) return loc == '/login' ? null : '/login';
-      if (loc == '/login' || loc == '/') return homeFor(session);
-      // permission guard
-      for (final n in navItems) {
-        if (loc.startsWith(n.path) && !session.can(n.perm)) return homeFor(session);
-      }
-      return null;
+      return resolveRedirect(
+        GuardState(
+          setupLoading: setup.isLoading,
+          setupDone: setup.value ?? false,
+          session: ref.read(sessionProvider),
+        ),
+        state.uri,
+      );
     },
     routes: [
-      GoRoute(path: '/', redirect: (_, _) => '/login'),
-      GoRoute(path: '/setup', builder: (_, _) => const SetupScreen()),
-      GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
-      GoRoute(path: '/platform', builder: (_, _) => const PlatformScreen()),
+      GoRoute(path: AppRoutes.root, redirect: (_, _) => AppRoutes.authPin),
+      GoRoute(path: '${AppRoutes.onboarding}/:step', builder: (_, _) => const SetupScreen()),
+      GoRoute(path: AppRoutes.authPin, builder: (_, _) => const LoginScreen()),
+      GoRoute(path: AppRoutes.platform, builder: (_, _) => const PlatformScreen()),
       ShellRoute(
-        builder: (context, state, child) => AppShell(location: state.matchedLocation, child: child),
+        builder: (context, state, child) => SessionScope(child: child),
         routes: [
-          GoRoute(path: '/dashboard', pageBuilder: (_, _) => page(const DashboardScreen())),
-          GoRoute(path: '/pos', pageBuilder: (_, _) => page(const PosScreen())),
-          GoRoute(path: '/sales', pageBuilder: (_, _) => page(const SalesScreen())),
-          GoRoute(path: '/shifts', pageBuilder: (_, _) => page(const ShiftsScreen())),
-          GoRoute(path: '/products', pageBuilder: (_, _) => page(const ProductsScreen())),
-          GoRoute(path: '/inventory', pageBuilder: (_, _) => page(const InventoryScreen())),
-          GoRoute(path: '/purchasing', pageBuilder: (_, _) => page(const PurchasingScreen())),
-          GoRoute(path: '/customers', pageBuilder: (_, _) => page(const CustomersScreen())),
-          GoRoute(path: '/marketing', pageBuilder: (_, _) => page(const MarketingScreen())),
-          GoRoute(path: '/warranty', pageBuilder: (_, _) => page(const WarrantyScreen())),
-          GoRoute(path: '/reports', pageBuilder: (_, _) => page(const ReportsScreen())),
-          GoRoute(path: '/staff', pageBuilder: (_, _) => page(const StaffScreen())),
-          GoRoute(path: '/settings', pageBuilder: (_, _) => page(const SettingsScreen())),
-          GoRoute(path: '/notifications', pageBuilder: (_, _) => page(const NotificationsScreen())),
+          ShellRoute(
+            pageBuilder: (context, state, child) => NoTransitionPage(
+              child: AppShell.pos(location: state.uri.path, child: child),
+            ),
+            routes: [
+              GoRoute(path: AppRoutes.pos, pageBuilder: (_, _) => page(const PosScreen())),
+            ],
+          ),
+          ShellRoute(
+            pageBuilder: (context, state, child) => NoTransitionPage(
+              child: AppShell.backOffice(location: state.uri.path, child: child),
+            ),
+            routes: [
+              for (final e in screens.entries) GoRoute(path: e.key, pageBuilder: (_, _) => page(e.value)),
+            ],
+          ),
         ],
       ),
+      // Pre-E3 paths (CSI §22.4): the top-level redirect rewrites them
+      // first; these keep them matchable while setup is still loading.
+      for (final e in legacyRoutes.entries)
+        GoRoute(path: e.key, redirect: (_, state) => legacyRedirect(state.uri) ?? e.value),
+      GoRoute(path: AppRoutes.app, redirect: (_, _) => AppRoutes.root),
     ],
   );
 });

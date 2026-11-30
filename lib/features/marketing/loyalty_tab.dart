@@ -11,6 +11,7 @@ import '../../l10n/l10n.dart';
 import '../customers/crm_ui.dart';
 import 'marketing_repo.dart';
 import 'marketing_screen.dart' show MktTabToolbar;
+import '../../app/routes.dart' show AppRoutes;
 
 /// Read-only overview of the bonus program (LOY-05 adapted); editing lives
 /// in Settings.
@@ -111,7 +112,7 @@ class LoyaltyTab extends ConsumerWidget {
                     Tooltip(
                       message: canSettings ? l.mktOpenSettings : l.mktNoSettingsRight,
                       child: OutlinedButton.icon(
-                        onPressed: canSettings ? () => context.go('/settings') : null,
+                        onPressed: canSettings ? () => context.go(AppRoutes.settings) : null,
                         icon: const DdIcon(DdIcons.settings),
                         label: Text(l.mktEditInSettings),
                       ),

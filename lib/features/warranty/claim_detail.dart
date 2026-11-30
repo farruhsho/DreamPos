@@ -17,6 +17,7 @@ import '../customers/customer_logic.dart' show initials;
 import 'warranty_act.dart';
 import 'warranty_logic.dart';
 import 'warranty_repository.dart';
+import '../../app/routes.dart' show AppRoutes;
 
 class ClaimDetailPage extends StatelessWidget {
   const ClaimDetailPage({super.key, required this.claimId});
@@ -66,7 +67,8 @@ class _Body extends ConsumerWidget {
     final next = nextStatuses(c.status);
     final wState = warrantyState(row.warrantyUntil, c.createdAt);
     final history = ref.watch(claimHistoryProvider(c.id)).value ?? const [];
-    void toReceipt() => context.go(row.saleNumber == null ? '/sales' : '/sales?receipt=${row.saleNo}');
+    void toReceipt() =>
+        context.go(row.saleNumber == null ? AppRoutes.salesReceipts : AppRoutes.salesReceipt(row.saleNo!));
 
     // ---- header
     final header = Column(
@@ -344,7 +346,7 @@ class _Body extends ConsumerWidget {
         ok: row.saleNumber == null ? l.warrantyOpenReceipts : l.warrantyOpenReceiptNumber(row.saleNo!),
       );
       if (go && context.mounted) {
-        context.go(row.saleNumber == null ? '/sales' : '/sales?receipt=${row.saleNo}');
+        context.go(row.saleNumber == null ? AppRoutes.salesReceipts : AppRoutes.salesReceipt(row.saleNo!));
       }
     }
   }

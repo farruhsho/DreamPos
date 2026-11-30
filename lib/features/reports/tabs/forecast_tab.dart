@@ -13,6 +13,7 @@ import '../data/report_table.dart';
 import '../report_providers.dart';
 import '../widgets/kpi.dart';
 import '../widgets/report_table_view.dart';
+import '../../../app/routes.dart' show AppRoutes;
 
 String _num(double v, [int digits = 1]) => v.toStringAsFixed(digits).replaceAll('.', ',');
 
@@ -183,7 +184,7 @@ class _ForecastTabState extends ConsumerState<ForecastTab> {
                   DdButton(
                     variant: DdButtonVariant.secondary,
                     size: DdButtonSize.sm,
-                    onPressed: () => context.go('/purchasing'),
+                    onPressed: () => context.go(AppRoutes.purchasing),
                     icon: Icons.local_shipping_outlined, // lucide: truck
                     label: l.repGoToPurchasing,
                   ),

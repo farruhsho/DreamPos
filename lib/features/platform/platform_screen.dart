@@ -23,6 +23,7 @@ import '../settings/sync_widgets.dart';
 import 'platform_claim.dart';
 import 'platform_console.dart';
 import 'platform_widgets.dart';
+import '../../app/routes.dart' show AppRoutes;
 
 class PlatformScreen extends ConsumerStatefulWidget {
   const PlatformScreen({super.key});
@@ -56,7 +57,7 @@ class _PlatformScreenState extends ConsumerState<PlatformScreen> {
     if (ref.read(sessionProvider) != null && context.canPop()) {
       context.pop();
     } else {
-      context.go('/login');
+      context.go(AppRoutes.authPin);
     }
   }
 
@@ -456,4 +457,4 @@ class _NoAccessViewState extends ConsumerState<_NoAccessView> with PlatformBusy 
 }
 
 /// Opens the console from the login screen or the settings.
-void openPlatform(BuildContext context) => unawaited(context.push('/platform'));
+void openPlatform(BuildContext context) => unawaited(context.push(AppRoutes.platform));
