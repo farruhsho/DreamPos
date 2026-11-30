@@ -119,22 +119,19 @@ void main() {
   final tables = File('$root/lib/core/db/tables.dart').readAsStringSync();
 
   group('audit codes', () {
-    test('db.audit(...) takes catalog constants; the one interpolated code expands to catalog codes', () {
-      final raw = [for (final f in files) ...firstArgLiterals(f, RegExp(r'\.audit\('))];
-      final problems = <String>[];
-      // 'cash.$kind' (shift_service): kind is a cash_movements.kind value.
-      final cashKinds = tableComment(tables, 'CashMovements', 'kind');
-      for (final r in raw) {
-        if (r.value == r'cash.$kind') {
-          for (final k in cashKinds) {
-            if (!AuditCodes.all.contains('cash.$k')) problems.add('${r.where}: cash.$k is not a UR §12.3 code');
-          }
-        } else {
-          problems.add('${r.where}: raw audit code "${r.value}" (use AuditCodes.* / LegacyAuditCodes.*)');
-        }
+    test('db.audit(...) and AuditRecord(...) take catalog constants; every cash kind has its code', () {
+      // E4: the shift posters write `cash.<kind>` through a constant map
+      // (shift_posters.dart `_cashAuditCodes`) instead of the interpolated
+      // 'cash.$kind' of the pre-engine ShiftService.
+      final raw = [for (final f in files) ...firstArgLiterals(f, RegExp(r'\.audit\(|\bAuditRecord\('))];
+      final problems = [
+        for (final r in raw) '${r.where}: raw audit code "${r.value}" (use AuditCodes.* / LegacyAuditCodes.*)',
+      ];
+      // kind is a cash_movements.kind value: each has a UR §12.3 code.
+      for (final k in tableComment(tables, 'CashMovements', 'kind')) {
+        if (!AuditCodes.all.contains('cash.$k')) problems.add('cash_movements.kind $k: cash.$k is not a UR §12.3 code');
       }
       expect(problems, isEmpty, reason: problems.join('\n'));
-      expect(raw.length, 1, reason: 'only shift_service writes an interpolated code');
     });
 
     test('audit_log.action is queried with constants', () {

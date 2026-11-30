@@ -287,6 +287,10 @@ class _BonusFormState extends ConsumerState<_BonusForm> {
   bool _add = true;
   bool _busy = false;
 
+  /// One id per dialog: a retry after an error finds the posted correction
+  /// (plan_engine §7); the dialog closes after a success.
+  final _commandId = newId();
+
   @override
   void dispose() {
     _amount.dispose();
@@ -309,6 +313,7 @@ class _BonusFormState extends ConsumerState<_BonusForm> {
           delta: _add ? amount : -amount,
           userId: userId,
           reason: _reason.text.trim(),
+          ctx: CommandContext.of(userId, commandId: _commandId),
         );
         // adjustBonus neither sets updatedAt nor marks the row for sync.
         try {

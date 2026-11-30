@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/db/database.dart' show newId;
+import '../../domain/posting/command_context.dart';
 import '../../core/money.dart';
 import '../../core/providers.dart';
 import '../../core/design/design.dart';
@@ -72,6 +74,10 @@ class _CashOpFormState extends ConsumerState<_CashOpForm> {
   String? _category;
   bool _busy = false;
 
+  /// One id per dialog: a retry after an error finds the posted movement
+  /// (plan_engine §7); the dialog closes after a success.
+  final _commandId = newId();
+
   bool get _isExpense => widget.kind == 'expense';
   bool get _isOut => widget.kind != 'pay_in';
 
@@ -102,6 +108,7 @@ class _CashOpFormState extends ConsumerState<_CashOpForm> {
             userId: session.user.id,
             reason: reason.isEmpty ? (_isExpense ? _category : null) : reason,
             expenseCategory: _isExpense ? _category : null,
+            ctx: CommandContext.of(session.user.id, commandId: _commandId),
           ),
       success: '${cashKindLabel(widget.kind, context.l10n)}: ${Money.format(_amount!)}',
     );

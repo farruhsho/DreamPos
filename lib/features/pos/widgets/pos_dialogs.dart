@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/db/database.dart';
+import '../../../domain/posting/command_context.dart';
 import '../../../core/design/design.dart';
 import '../../../core/money.dart';
 import '../../../core/permissions.dart';
@@ -590,6 +591,10 @@ class _OpenShiftDialogState extends ConsumerState<_OpenShiftDialog> {
   int _cash = 0;
   bool _busy = false;
 
+  /// One id per dialog: a retry after an error finds the posted shift
+  /// (plan_engine §7); the dialog closes after a success.
+  final _commandId = newId();
+
   Future<void> _submit() async {
     if (_busy || !_key.currentState!.validate()) return;
     final s = ref.read(sessionProvider);
@@ -600,7 +605,11 @@ class _OpenShiftDialogState extends ConsumerState<_OpenShiftDialog> {
       final registerId = await resolveDeviceRegisterId(db);
       await ref
           .read(shiftServiceProvider)
-          .open(userId: s.user.id, openingCash: _cash, registerId: registerId);
+          .open(
+              userId: s.user.id,
+              openingCash: _cash,
+              registerId: registerId,
+              ctx: CommandContext.of(s.user.id, registerId: registerId, commandId: _commandId));
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
       if (mounted) {

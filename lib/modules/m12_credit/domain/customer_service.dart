@@ -51,31 +51,112 @@ class CustomerService {
     CommandContext? ctx,
   }) async {
     if (delta == 0) return;
-    final cx = commandContext(ctx, userId);
-    await guard.transaction(() async {
-      await guard.require(cx, PermKeys.loyaltyBonusAdjust,
-          values: {'max_amount': delta.abs()}, docType: DocTypes.customerAdjustments, docId: customerId);
-      final c = await (db.select(db.customers)..where((t) => t.id.equals(customerId))).getSingle();
-      final after = c.bonusBalance + delta;
-      if (after < 0) throw BusinessException(L.current.errBonusNegative);
-      final ledgerId = newId();
-      await db.into(db.customerLedger).insert(CustomerLedgerCompanion.insert(
-            id: ledgerId,
-            customerId: customerId,
-            kind: 'bonus_adjust',
-            amount: delta,
-            balanceAfter: after,
-            userId: Value(userId),
-            note: Value(reason),
-          ));
-      await (db.update(db.customers)..where((t) => t.id.equals(customerId)))
-          .write(CustomersCompanion(bonusBalance: Value(after), updatedAt: Value(DateTime.now())));
-      await db.markDirty('customers', customerId);
-      await db.markDirty('customer_ledger', ledgerId);
-      await db.audit(AuditCodes.bonusAdjust, userId: userId, entity: 'customer', entityId: customerId,
-          details: '$delta; $reason');
-    });
+    await PostingEngine(db).post(
+        const BonusAdjustPoster(),
+        BonusAdjustCommand(customerId: customerId, delta: delta, userId: userId, reason: reason),
+        commandContext(ctx, userId));
   }
+}
+
+/// A manual bonus correction (`delta` ≠ 0 checked by
+/// [CustomerService.adjustBonus]).
+final class BonusAdjustCommand {
+  const BonusAdjustCommand({required this.customerId, required this.delta, required this.userId, required this.reason});
+  final String customerId;
+  final int delta;
+  final String userId;
+  final String reason;
+}
+
+/// What [BonusAdjustPoster.load] read: the customer and the id of the
+/// correction (its ledger row).
+final class BonusAdjustState {
+  const BonusAdjustState(this.customer, this.adjustmentId);
+  final Customer customer;
+  final String adjustmentId;
+}
+
+/// A manual bonus correction (plan_engine §12.5; v8 doc type
+/// `customer_adjustments`). v7 has no header: the document is its single
+/// `bonus_adjust` ledger row, whose id is the command id when the UI passes
+/// one (a repeat finds it), then the bonus cache and the `bonus.adjust`
+/// audit row — today's writes in today's order.
+final class BonusAdjustPoster extends DocumentPoster<BonusAdjustCommand, BonusAdjustState, bool> {
+  const BonusAdjustPoster();
+
+  @override
+  String get docType => DocTypes.customerAdjustments;
+
+  @override
+  Future<bool?> findExisting(BonusAdjustCommand cmd, PostingRun run) async {
+    final id = run.ctx.commandId;
+    if (id == null) return null;
+    final db = run.db;
+    final row = await (db.select(db.customerLedger)..where((l) => l.id.equals(id))).getSingleOrNull();
+    if (row == null) return null;
+    if (row.kind != CustomerLedgerKinds.bonusAdjust ||
+        row.customerId != cmd.customerId ||
+        row.amount != cmd.delta ||
+        row.userId != cmd.userId) {
+      throw alreadyPostedByOther();
+    }
+    return true;
+  }
+
+  @override
+  Future<GuardRequirement> requirement(BonusAdjustCommand cmd, PostingRun run) async => GuardRequirement(
+      docType: DocTypes.customerAdjustments,
+      docId: cmd.customerId,
+      permissions: [
+        PermissionNeed(PermKeys.loyaltyBonusAdjust, values: {'max_amount': cmd.delta.abs()})
+      ]);
+
+  @override
+  Future<BonusAdjustState> load(BonusAdjustCommand cmd, PostingRun run) async {
+    final db = run.db;
+    final c = await (db.select(db.customers)..where((t) => t.id.equals(cmd.customerId))).getSingle();
+    if (c.bonusBalance + cmd.delta < 0) throw BusinessException(L.current.errBonusNegative);
+    return BonusAdjustState(c, run.ctx.commandId ?? newId());
+  }
+
+  @override
+  PostingPlan plan(BonusAdjustCommand cmd, BonusAdjustState s, Map<String, int> numbers, PostingRun run) {
+    final after = s.customer.bonusBalance + cmd.delta;
+    final docId = s.adjustmentId;
+    return PostingPlan(order: PlanOrder.asWritten, steps: [
+      CustomerEffects.ledger(
+        docType: DocTypes.customerAdjustments,
+        docId: docId,
+        kind: CustomerLedgerKinds.bonusAdjust,
+        idPolicy: run.ctx.commandId == null ? const RandomRowId() : const CommandRowId(),
+        row: CustomerLedgerCompanion.insert(
+          id: docId,
+          customerId: cmd.customerId,
+          kind: CustomerLedgerKinds.bonusAdjust,
+          amount: cmd.delta,
+          balanceAfter: after,
+          userId: Value(cmd.userId),
+          note: Value(cmd.reason),
+        ),
+      ),
+      CustomerEffects.caches(
+        docType: DocTypes.customerAdjustments,
+        docId: docId,
+        customerId: cmd.customerId,
+        markDirty: true,
+        values: CustomersCompanion(bonusBalance: Value(after), updatedAt: Value(DateTime.now())),
+      ),
+      AuditRecord(AuditCodes.bonusAdjust,
+          userId: cmd.userId, entity: 'customer', entityId: cmd.customerId, details: '${cmd.delta}; ${cmd.reason}'),
+    ].map(planStep).toList());
+  }
+
+  @override
+  Future<void> writeRow(RowWrite row, PostingRun run) async =>
+      throw StateError('$row: a v7 bonus correction has no document rows');
+
+  @override
+  Future<bool> result(BonusAdjustCommand cmd, BonusAdjustState state, PostingPlan plan, PostingRun run) async => true;
 }
 
 /// A debt payment command (`amount` > 0 checked by [CustomerService.payDebt]).

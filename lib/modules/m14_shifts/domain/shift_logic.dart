@@ -6,6 +6,7 @@ import '../../../core/db/database.dart';
 import '../../../core/money.dart';
 import 'shift_service.dart';
 import '../../../domain/posting/command_context.dart';
+import '../../../domain/posting/document_poster.dart' show PostingEngine;
 import '../../../l10n/l10n.dart';
 
 export '../../../core/format.dart' show pluralRu;
@@ -92,7 +93,9 @@ String? validateClose({
 /// Closes [shiftId] with [counted] cash in the drawer. When [collection] > 0
 /// the collection movement is recorded first and the rest ([counted] −
 /// [collection]) stays as the counted float. Both steps run in ONE
-/// transaction: if closing fails, the collection is rolled back too.
+/// transaction: if closing fails, the collection is rolled back too. The
+/// transaction is one posting scope (OQ-E4-19): the events of both
+/// documents go out once, after it commits.
 Future<ShiftReport> closeShiftWithCollection(
   AppDatabase db, {
   required String shiftId,
@@ -106,7 +109,7 @@ Future<ShiftReport> closeShiftWithCollection(
   // One command with one context: the collection needs `cash.collection`
   // (every role with `openCloseShift` has `cashInOut` today) and the close
   // `shift.close`; both are checked by the service methods.
-  return svc.guard.transaction(() async {
+  return PostingEngine(db).scope(() async {
     if (collection > 0) {
       await svc.cashMovement(
         shiftId: shiftId,

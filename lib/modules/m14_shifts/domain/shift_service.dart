@@ -7,8 +7,18 @@ import '../../../domain/errors.dart';
 import '../../../core/registries/audit_codes.g.dart';
 import '../../../core/registries/effect_kinds.g.dart' show DocTypes;
 import '../../../core/registries/permission_catalog.g.dart';
+import '../../../core/events/event_names.dart';
+import '../../../domain/posting/audit_writer.dart';
 import '../../../domain/posting/command_context.dart';
+import '../../../domain/posting/document_poster.dart';
+import '../../../domain/posting/effects.dart';
+import '../../../domain/posting/event_outbox.dart';
+import '../../../domain/posting/posting_guard.dart';
+import '../../../domain/posting/posting_plan.dart';
+import '../../../domain/posting/reversal.dart';
 import '../../m03_access/domain/permission_guard.dart';
+
+part 'shift_posters.dart';
 
 /// X/Z report figures for a shift.
 class ShiftReport {
@@ -114,28 +124,10 @@ class ShiftService {
   Future<Shift> open(
       {required String userId, required int openingCash, String? registerId, CommandContext? ctx}) async {
     if (openingCash < 0) throw BusinessException(L.current.errAmountNegative);
-    final c = commandContext(ctx, userId, registerId: registerId);
-    return guard.transaction(() async {
-      await guard.require(c, PermKeys.shiftOpen, docType: DocTypes.shifts);
-      final existing = await currentShift(registerId: registerId);
-      if (existing != null) {
-        throw BusinessException(L.current.errShiftAlreadyOpen(docNo(existing.number, existing.deviceCode)));
-      }
-      final id = newId();
-      final number = await db.nextNumber('shift');
-      await db.into(db.shifts).insert(ShiftsCompanion.insert(
-            id: id,
-            number: number,
-            deviceCode: Value(await db.deviceCode()),
-            registerId: Value(registerId),
-            openedBy: userId,
-            openedAt: DateTime.now(),
-            openingCash: Value(openingCash),
-          ));
-      await db.audit(AuditCodes.shiftOpen, userId: userId, entity: 'shift', entityId: id,
-          details: 'opening=$openingCash');
-      return (db.select(db.shifts)..where((s) => s.id.equals(id))).getSingle();
-    });
+    return PostingEngine(db).post(
+        ShiftOpenPoster(this),
+        ShiftOpenCommand(userId: userId, openingCash: openingCash, registerId: registerId),
+        commandContext(ctx, userId, registerId: registerId));
   }
 
   Future<void> cashMovement({
@@ -151,54 +143,16 @@ class ShiftService {
     if (!const ['pay_in', 'pay_out', 'expense', 'collection'].contains(kind)) {
       throw BusinessException(L.current.errUnknownOperation);
     }
-    final c = commandContext(ctx, userId);
-    await guard.transaction(() async {
-      switch (kind) {
-        case 'pay_in':
-          await guard.require(c, PermKeys.cashInOut, docType: DocTypes.cashMovements, docId: shiftId);
-        case 'pay_out':
-          // max_payout_per_shift is cumulative (UR §2.5 p.6): this user's
-          // payouts in the shift so far plus this one.
-          final paid = await (db.selectOnly(db.cashMovements)
-                ..addColumns([db.cashMovements.amount.sum()])
-                ..where(db.cashMovements.shiftId.equals(shiftId) &
-                    db.cashMovements.kind.equals('pay_out') &
-                    db.cashMovements.userId.equals(userId) &
-                    db.cashMovements.deletedAt.isNull()))
-              .getSingle();
-          await guard.require(c, PermKeys.cashInOut,
-              values: {
-                'max_payout': amount,
-                'max_payout_per_shift': (paid.read(db.cashMovements.amount.sum()) ?? 0) + amount,
-              },
-              docType: DocTypes.cashMovements,
-              docId: shiftId);
-        case 'expense':
-          await guard.require(c, PermKeys.cashExpense,
-              values: {'max_amount': amount}, docType: DocTypes.cashMovements, docId: shiftId);
-        case 'collection':
-          await guard.require(c, PermKeys.cashCollection, docType: DocTypes.cashMovements, docId: shiftId);
-      }
-      final shift = await (db.select(db.shifts)..where((s) => s.id.equals(shiftId))).getSingle();
-      if (shift.status != 'open') throw BusinessException(L.current.errShiftClosed);
-      if (kind != 'pay_in') {
-        final rep = await report(shiftId);
-        if (amount > rep.expectedCash) {
-          throw BusinessException(L.current.errNotEnoughCash);
-        }
-      }
-      await db.into(db.cashMovements).insert(CashMovementsCompanion.insert(
-            id: newId(),
+    await PostingEngine(db).post(
+        CashMovementPoster(this),
+        CashMovementCommand(
             shiftId: shiftId,
             kind: kind,
             amount: amount,
-            reason: Value(reason),
-            expenseCategory: Value(expenseCategory),
-            userId: Value(userId),
-          ));
-      await db.audit('cash.$kind', userId: userId, entity: 'shift', entityId: shiftId,
-          details: '$amount; ${reason ?? ''}');
-    });
+            userId: userId,
+            reason: reason,
+            expenseCategory: expenseCategory),
+        commandContext(ctx, userId));
   }
 
   Future<ShiftReport> report(String shiftId) async {
@@ -301,30 +255,9 @@ class ShiftService {
     CommandContext? ctx,
   }) async {
     if (countedCash < 0) throw BusinessException(L.current.errAmountNegative);
-    final c = commandContext(ctx, userId);
-    return guard.transaction(() async {
-      // `shift.close` only: closing the register's shift opened by another
-      // user stays allowed as before E4 (`shift.close.other`, OQ-P3).
-      await guard.requireKey(c, PermKeys.shiftClose);
-      final shift = await (db.select(db.shifts)..where((s) => s.id.equals(shiftId))).getSingle();
-      if (shift.status != 'open') throw BusinessException(L.current.errShiftAlreadyClosed);
-      final rep = await report(shiftId);
-      await guard.require(c, PermKeys.shiftClose,
-          values: {'max_discrepancy': (countedCash - rep.expectedCash).abs()},
-          docType: DocTypes.shifts,
-          docId: shiftId);
-      await (db.update(db.shifts)..where((s) => s.id.equals(shiftId))).write(ShiftsCompanion(
-            status: const Value('closed'),
-            closedBy: Value(userId),
-            closedAt: Value(DateTime.now()),
-            expectedCash: Value(rep.expectedCash),
-            countedCash: Value(countedCash),
-            note: Value(note),
-            updatedAt: Value(DateTime.now()),
-          ));
-      await db.audit(AuditCodes.shiftClose, userId: userId, entity: 'shift', entityId: shiftId,
-          details: 'expected=${rep.expectedCash}; counted=$countedCash');
-      return report(shiftId);
-    });
+    return PostingEngine(db).post(
+        ShiftClosePoster(this),
+        ShiftCloseCommand(shiftId: shiftId, userId: userId, countedCash: countedCash, note: note),
+        commandContext(ctx, userId));
   }
 }

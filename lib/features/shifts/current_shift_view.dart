@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
+import '../../domain/posting/command_context.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
@@ -49,6 +50,11 @@ class _OpenShiftPanelState extends ConsumerState<OpenShiftPanel> {
   bool _busy = false;
   int? _value;
 
+  /// The id of the shift this panel opens (plan_engine §7): a retry after an
+  /// error finds the posted shift; a new id after each success, so the next
+  /// shift of this panel is a new document.
+  String _commandId = newId();
+
   @override
   void initState() {
     super.initState();
@@ -75,13 +81,16 @@ class _OpenShiftPanelState extends ConsumerState<OpenShiftPanel> {
     if (session == null || !session.can(Perm.openCloseShift)) return;
     setState(() => _busy = true);
     final amount = _value ?? Money.parse(_ctl.text) ?? 0;
-    await runGuarded(
+    final ok = await runGuarded(
       context,
       // No register id: ShiftService scopes a null id to this register's
       // device code when sync is on (D-025).
-      () => ref.read(shiftServiceProvider).open(userId: session.user.id, openingCash: amount),
+      () => ref
+          .read(shiftServiceProvider)
+          .open(userId: session.user.id, openingCash: amount, ctx: CommandContext.of(session.user.id, commandId: _commandId)),
       success: context.l10n.shiftOpenedToast(Money.format(amount)),
     );
+    if (ok) _commandId = newId();
     if (mounted) setState(() => _busy = false);
   }
 

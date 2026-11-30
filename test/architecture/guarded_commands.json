@@ -29,7 +29,15 @@
   {"file": "lib/modules/m06_stock/domain/stock_posters.dart", "class": "SetStockPoster",
    "requirement": ["stockAdjust"], "checks": {}},
   {"file": "lib/modules/m06_stock/domain/stock_posters.dart", "class": "CountPoster",
-   "requirement": ["stockCountPost"], "checks": {}}
+   "requirement": ["stockCountPost"], "checks": {}},
+  {"file": "lib/modules/m12_credit/domain/customer_service.dart", "class": "BonusAdjustPoster",
+   "requirement": ["loyaltyBonusAdjust"], "checks": {}},
+  {"file": "lib/modules/m14_shifts/domain/shift_posters.dart", "class": "ShiftOpenPoster",
+   "requirement": ["shiftOpen"], "checks": {}},
+  {"file": "lib/modules/m14_shifts/domain/shift_posters.dart", "class": "CashMovementPoster",
+   "requirement": ["cashInOut", "cashExpense", "cashCollection"], "checks": {}},
+  {"file": "lib/modules/m14_shifts/domain/shift_posters.dart", "class": "ShiftClosePoster",
+   "requirement": ["shiftClose"], "checks": {"load": ["shiftClose"]}}
  ],
  "services": [
   {"file": "lib/modules/m08_pos/domain/sale_service.dart", "class": "SaleService",
@@ -54,15 +62,12 @@
    "posted": {"sell": "GiftSalePoster(", "voidSale": "GiftVoidPoster("},
    "ports": [], "reads": ["voidBlockReason"]},
   {"file": "lib/modules/m12_credit/domain/customer_service.dart", "class": "CustomerService",
-   "commands": {"adjustBonus": ["loyaltyBonusAdjust"]},
-   "posted": {"payDebt": "DebtPaymentPoster("},
+   "commands": {},
+   "posted": {"payDebt": "DebtPaymentPoster(", "adjustBonus": "BonusAdjustPoster("},
    "ports": [], "reads": []},
   {"file": "lib/modules/m14_shifts/domain/shift_service.dart", "class": "ShiftService",
-   "commands": {
-    "open": ["shiftOpen"],
-    "cashMovement": ["cashInOut", "cashExpense", "cashCollection"],
-    "close": ["shiftClose"]
-   },
+   "commands": {},
+   "posted": {"open": "ShiftOpenPoster(", "cashMovement": "CashMovementPoster(", "close": "ShiftClosePoster("},
    "ports": [], "reads": ["currentShift", "report"]}
  ]
 }
