@@ -11802,6 +11802,18 @@ abstract class AppLocalizations {
   /// **'Изображения'**
   String get prodPhotoFileTypes;
 
+  /// No description provided for @prodPhotoErrPick.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось открыть выбор файла'**
+  String get prodPhotoErrPick;
+
+  /// No description provided for @prodPhotoErrSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Товар «{name}» сохранён, но фото не сохранено. Откройте товар и добавьте фото ещё раз'**
+  String prodPhotoErrSave(String name);
+
   /// No description provided for @purActCopied.
   ///
   /// In ru, this message translates to:

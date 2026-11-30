@@ -6986,6 +6986,14 @@ class AppLocalizationsKy extends AppLocalizations {
   String get prodPhotoFileTypes => 'Сүрөттөр';
 
   @override
+  String get prodPhotoErrPick => 'Файл тандоо терезесин ачуу мүмкүн болгон жок';
+
+  @override
+  String prodPhotoErrSave(String name) {
+    return '«$name» товары сакталды, бирок сүрөт сакталган жок. Товарды ачып, сүрөттү кайра кошуңуз';
+  }
+
+  @override
   String get purActCopied => 'Салыштыруу актысы көчүрүлдү — Excelге коюңуз';
 
   @override

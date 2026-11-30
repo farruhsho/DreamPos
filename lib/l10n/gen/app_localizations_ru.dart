@@ -6995,6 +6995,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get prodPhotoFileTypes => 'Изображения';
 
   @override
+  String get prodPhotoErrPick => 'Не удалось открыть выбор файла';
+
+  @override
+  String prodPhotoErrSave(String name) {
+    return 'Товар «$name» сохранён, но фото не сохранено. Откройте товар и добавьте фото ещё раз';
+  }
+
+  @override
   String get purActCopied => 'Акт сверки скопирован — вставьте в Excel';
 
   @override

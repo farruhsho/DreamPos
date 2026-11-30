@@ -61,6 +61,19 @@ Uint8List makeTestPng(int width, int height, {int from = 0x3B82F6, int to = 0x1E
   ]);
 }
 
+/// A tiny PNG whose header claims [width] x [height] (a decompression-bomb
+/// shape: a few bytes on disk, gigabytes when decoded). Almost no pixel data
+/// is present, so decoding it fully would fail as well.
+Uint8List makePngHeaderOnly(int width, int height) {
+  final ihdr = [..._u32(width), ..._u32(height), 8, 2, 0, 0, 0];
+  return Uint8List.fromList([
+    0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
+    ..._chunk('IHDR', ihdr),
+    ..._chunk('IDAT', ZLibEncoder().convert(List<int>.filled(16, 0))),
+    ..._chunk('IEND', const []),
+  ]);
+}
+
 /// Width and height from a PNG header.
 (int, int) pngSize(List<int> png) {
   int u32(int o) => (png[o] << 24) | (png[o + 1] << 16) | (png[o + 2] << 8) | png[o + 3];

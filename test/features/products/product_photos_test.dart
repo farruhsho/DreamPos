@@ -15,6 +15,7 @@ import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
 import 'package:dreampos/modules/m04_catalog/application/product_photo_store.dart';
 import 'package:dreampos/modules/m04_catalog/data/products_repo.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -107,6 +108,19 @@ void main() {
       await expectLater(store.save('p1', truncated), throwsA(isA<ProductPhotoException>()));
       expect(await (await store.fileFor('p1'))!.readAsBytes(), good);
       expect(() => store.save('../evil', png), throwsArgumentError);
+    });
+
+    test('refuses a huge image before decoding it (bomb PNG, huge file)', () async {
+      final bomb = makePngHeaderOnly(20000, 20000);
+      expect(bomb.length, lessThan(200), reason: 'tiny on disk');
+      Matcher refused(String why) =>
+          throwsA(isA<ProductPhotoException>().having((e) => e.message, 'message', contains(why)));
+      await expectLater(preparePhoto(bomb), refused('image too large'));
+      await expectLater(preparePhoto(makePngHeaderOnly(13000, 10)), refused('image too large'));
+      final huge = Uint8List(ProductPhotoStore.maxFileBytes + 1)..setAll(0, makeTestPng(2, 2));
+      await expectLater(preparePhoto(huge), refused('file too large'));
+      await expectLater(store.save('p1', bomb), throwsA(isA<ProductPhotoException>()));
+      expect(await store.fileFor('p1'), isNull);
     });
 
     test('a missing folder is no photos', () async {
@@ -222,6 +236,115 @@ void main() {
       expect(find.descendant(of: tileWithout, matching: find.byKey(const ValueKey('product-photo-placeholder'))),
           findsOneWidget);
       expect(tester.takeException(), isNull, reason: 'no overflow');
+      // the tap feedback is drawn above the photo, not under it (ink is
+      // painted under the children of its Material)
+      expect(
+          find.ancestor(
+              of: find.descendant(of: tileWith, matching: find.byType(DdProductPhoto)),
+              matching: find.byType(InkWell)),
+          findsNothing);
+      expect(find.descendant(of: tileWith, matching: find.byType(InkWell)), findsOneWidget);
+      // a tap on the photo picks the product
+      var taps = 0;
+      await tester.pumpWidget(UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 180,
+                height: ProductGrid.tileExtent(180),
+                child: ProductTile(key: ValueKey(withId), product: withPhoto, onTap: () => taps++),
+              ),
+            ),
+          ),
+        ),
+      ));
+      await tester.pump();
+      await tester.tapAt(tester.getCenter(find.byType(DdProductPhoto)));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(taps, 1);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('editor: picker failure shows a localized message, not the exception', (tester) async {
+      tester.view.physicalSize = const Size(1400, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final db = memoryDb();
+      addTearDown(db.close);
+      final owner = await AuthService(db).createUser(name: 'Owner', role: Role.owner, pin: '2580');
+      await ProductsRepo(db).saveProduct(ProductDraft(name: 'Хлеб', price: 3000), userId: owner.id);
+      final product = (await db.select(db.products).get()).single;
+      final container = ProviderContainer(overrides: [
+        databaseProvider.overrideWithValue(db),
+        sessionProvider.overrideWith(() => _TestSession(owner)),
+        productPhotoDirProvider.overrideWithValue(() async => Directory(p.join(tmp.path, 'product_photos'))),
+        productPhotoPickerProvider
+            .overrideWithValue((_) async => throw PlatformException(code: 'no_portal', message: 'zenity missing')),
+      ]);
+      addTearDown(container.dispose);
+      await tester.pumpWidget(UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(home: Scaffold(body: ProductEditor(product: product))),
+      ));
+      await _settleReal(tester);
+      await tester.tap(find.byKey(const Key('product-photo-pick')));
+      await _settleReal(tester);
+      expect(find.text('Не удалось открыть выбор файла'), findsOneWidget);
+      expect(find.textContaining('PlatformException'), findsNothing);
+      expect(find.textContaining('zenity'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('editor: a failed photo save shows one warning, not a success toast', (tester) async {
+      tester.view.physicalSize = const Size(1400, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      // the photo folder path is taken by a file: the photo cannot be written
+      final blocked = File(p.join(tmp.path, 'product_photos'))..writeAsStringSync('not a folder');
+      final db = memoryDb();
+      addTearDown(db.close);
+      final owner = await AuthService(db).createUser(name: 'Owner', role: Role.owner, pin: '2580');
+      await ProductsRepo(db).saveProduct(ProductDraft(name: 'Хлеб', price: 3000), userId: owner.id);
+      final product = (await db.select(db.products).get()).single;
+      final picks = <PickedPhoto?>[PickedPhoto('a.png', makeTestPng(40, 30))];
+      final container = ProviderContainer(overrides: [
+        databaseProvider.overrideWithValue(db),
+        sessionProvider.overrideWith(() => _TestSession(owner)),
+        productPhotoDirProvider.overrideWithValue(() async => Directory(blocked.path)),
+        productPhotoPickerProvider.overrideWithValue((_) async => picks.removeAt(0)),
+      ]);
+      addTearDown(container.dispose);
+      await tester.pumpWidget(UncontrolledProviderScope(
+        container: container,
+        // the editor is a route over a page, as in the app: the toast shows
+        // on the page after the editor closes
+        child: MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (c) => TextButton(
+                onPressed: () => Navigator.of(c).push(
+                    MaterialPageRoute<void>(builder: (_) => Scaffold(body: ProductEditor(product: product)))),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ));
+      await tester.tap(find.text('open'));
+      await _settleReal(tester);
+      await tester.tap(find.byKey(const Key('product-photo-pick')));
+      await _settleReal(tester);
+      await tester.tap(find.text('Сохранить'));
+      await _settleReal(tester, 60);
+      expect(find.text('Товар «Хлеб» сохранён, но фото не сохранено. Откройте товар и добавьте фото ещё раз'),
+          findsOneWidget);
+      expect(find.text('Изменения сохранены'), findsNothing);
+      expect(find.textContaining('FileSystemException'), findsNothing);
+      expect(container.read(productPhotosProvider).imageOf(product.id), isNull);
+      expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     });
 

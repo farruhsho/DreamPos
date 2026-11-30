@@ -372,80 +372,91 @@ class _ProductTileState extends ConsumerState<ProductTile> {
           border: Border.all(color: border),
           boxShadow: shadows,
         ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            onTap: widget.onTap,
-            borderRadius: DdRadius.borderLg,
-            // keep keyboard focus on the scanner field
-            canRequestFocus: false,
-            child: ClipRRect(
-              borderRadius: DdRadius.borderLg,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AspectRatio(
-                    aspectRatio: 4 / 3,
-                    child: DecoratedBox(
-                      position: DecorationPosition.foreground,
-                      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.borderSubtle))),
-                      child: DdProductPhoto(
-                        image: photo,
-                        iconSize: DdSizesTokens.iconLg,
-                        placeholderColor: c.surface2,
-                        dimmed: out,
+        // the tap feedback is an overlay above the content: ink is painted on
+        // its Material, and the opaque photo would otherwise hide it
+        // (one merged button for screen readers, as before)
+        child: ClipRRect(
+          borderRadius: DdRadius.borderLg,
+          child: MergeSemantics(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AspectRatio(
+                      aspectRatio: 4 / 3,
+                      child: DecoratedBox(
+                        position: DecorationPosition.foreground,
+                        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.borderSubtle))),
+                        child: DdProductPhoto(
+                          image: photo,
+                          iconSize: DdSizesTokens.iconLg,
+                          placeholderColor: c.surface2,
+                          dimmed: out,
+                        ),
                       ),
                     ),
-                  ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(DdSpace.s12, DdSpace.s8, DdSpace.s12, DdSpace.s12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Expanded(
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    p.name,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: dd.type.posBodyStrong.copyWith(color: c.textPrimary),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(DdSpace.s12, DdSpace.s8, DdSpace.s12, DdSpace.s12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      p.name,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: dd.type.posBodyStrong.copyWith(color: c.textPrimary),
+                                    ),
                                   ),
-                                ),
-                                if (p.isFavorite)
-                                  Padding(
-                                    padding: const EdgeInsetsDirectional.only(start: DdSpace.s4, top: DdSpace.s4),
-                                    child: DdIcon(DdIcons.star, size: DdSizesTokens.iconSm, color: c.warningText),
-                                  ),
-                              ],
+                                  if (p.isFavorite)
+                                    Padding(
+                                      padding: const EdgeInsetsDirectional.only(start: DdSpace.s4, top: DdSpace.s4),
+                                      child: DdIcon(DdIcons.star, size: DdSizesTokens.iconSm, color: c.warningText),
+                                    ),
+                                ],
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: DdSpace.s2),
-                          Text(
-                            meta,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: dd.type.posLabel.copyWith(color: selected ? c.primaryText : metaColor),
-                          ),
-                          const SizedBox(height: DdSpace.s4),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: AlignmentDirectional.centerStart,
-                            child: Text(
-                              Money.format(p.price) + (p.unit == 'pcs' ? '' : ' / ${Qty.unitLabel(p.unit, l)}'),
+                            const SizedBox(height: DdSpace.s2),
+                            Text(
+                              meta,
                               maxLines: 1,
-                              style: dd.type.posPrice.copyWith(color: out ? c.textTertiary : c.textPrimary),
+                              overflow: TextOverflow.ellipsis,
+                              style: dd.type.posLabel.copyWith(color: selected ? c.primaryText : metaColor),
                             ),
-                          ),
-                        ],
+                            const SizedBox(height: DdSpace.s4),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Text(
+                                Money.format(p.price) + (p.unit == 'pcs' ? '' : ' / ${Qty.unitLabel(p.unit, l)}'),
+                                maxLines: 1,
+                                style: dd.type.posPrice.copyWith(color: out ? c.textTertiary : c.textPrimary),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
+                  ],
+                ),
+                Positioned.fill(
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(
+                      onTap: widget.onTap,
+                      // keep keyboard focus on the scanner field
+                      canRequestFocus: false,
+                    ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),

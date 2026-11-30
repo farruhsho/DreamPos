@@ -64,12 +64,19 @@ String? sniffImageFormat(List<int> bytes) {
 /// [maxSide] and that is not larger than [keepBytes] is kept as is (jpg,
 /// png or webp); anything else is decoded at the target size and stored as
 /// PNG. Throws [ProductPhotoException] for anything that is not a readable
-/// image.
+/// image, and for an image too large to decode safely (more than
+/// [ProductPhotoStore.maxPixels] pixels, a long side over
+/// [ProductPhotoStore.maxDecodeSide] or a file over
+/// [ProductPhotoStore.maxFileBytes]): PNG is decoded at full size before it
+/// is scaled, so a small "bomb" file could otherwise take gigabytes of RAM.
 Future<PreparedPhoto> preparePhoto(
   Uint8List bytes, {
   int maxSide = ProductPhotoStore.maxSide,
   int keepBytes = ProductPhotoStore.keepBytes,
 }) async {
+  if (bytes.length > ProductPhotoStore.maxFileBytes) {
+    throw ProductPhotoException('file too large: ${bytes.length} bytes');
+  }
   final format = sniffImageFormat(bytes);
   if (format == null) throw const ProductPhotoException('not a jpg, png or webp image');
   ui.ImmutableBuffer? buffer;
@@ -82,6 +89,9 @@ Future<PreparedPhoto> preparePhoto(
     final w = descriptor.width;
     final h = descriptor.height;
     if (w <= 0 || h <= 0) throw const ProductPhotoException('empty image');
+    if (math.max(w, h) > ProductPhotoStore.maxDecodeSide || w * h > ProductPhotoStore.maxPixels) {
+      throw ProductPhotoException('image too large: ${w}x$h');
+    }
     final long = math.max(w, h);
     if (long <= maxSide && bytes.length <= keepBytes) {
       // decode once so a truncated file is refused now, not on the till
@@ -124,6 +134,13 @@ class ProductPhotoStore {
 
   /// A small enough image is stored without re-encoding.
   static const keepBytes = 256 * 1024;
+
+  /// Largest picked file, bytes (checked before it is read into memory).
+  static const maxFileBytes = 30 * 1024 * 1024;
+
+  /// Largest image that is decoded: 50 MP and 12000 px on the long side.
+  static const maxPixels = 50 * 1000 * 1000;
+  static const maxDecodeSide = 12000;
 
   static final _safeId = RegExp(r'^[A-Za-z0-9_-]+$');
 

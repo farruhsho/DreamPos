@@ -5532,6 +5532,15 @@
     }
   },
   "prodPhotoFileTypes": "Изображения",
+  "prodPhotoErrPick": "Не удалось открыть выбор файла",
+  "prodPhotoErrSave": "Товар «{name}» сохранён, но фото не сохранено. Откройте товар и добавьте фото ещё раз",
+  "@prodPhotoErrSave": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "purActCopied": "Акт сверки скопирован — вставьте в Excel",
   "purActCopyCsv": "Копировать CSV",
   "purActFilePrefix": "Акт_сверки",

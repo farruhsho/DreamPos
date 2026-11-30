@@ -36,6 +36,10 @@ Future<PickedPhoto?> pickPhotoWithFileSelector(String label) async {
     ),
   ]);
   if (file == null) return null;
+  // refuse a huge file before it is read into memory
+  if (await file.length() > ProductPhotoStore.maxFileBytes) {
+    throw ProductPhotoException('file too large: ${file.name}');
+  }
   return PickedPhoto(file.name, await file.readAsBytes());
 }
 
@@ -102,11 +106,15 @@ class _ProductPhotoFieldState extends ConsumerState<ProductPhotoField> {
       try {
         final prepared = await preparePhoto(picked.bytes);
         widget.onChanged(PhotoSet(prepared.bytes));
-      } on ProductPhotoException {
+      } catch (e) {
+        debugPrint('Product photo not read: $e');
         if (mounted) setState(() => _error = l.prodPhotoErrRead(picked.name));
       }
     } catch (e) {
-      if (mounted) setState(() => _error = e.toString());
+      // the dialog itself failed (no portal on Linux, unreadable file, too
+      // large): a localized message, the details go to the log
+      debugPrint('Product photo picker failed: $e');
+      if (mounted) setState(() => _error = l.prodPhotoErrPick);
     } finally {
       if (mounted) setState(() => _busy = false);
     }

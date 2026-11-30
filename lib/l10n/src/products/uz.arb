@@ -312,5 +312,7 @@
   "prodPhotoReplace": "Almashtirish",
   "prodPhotoHint": "JPG, PNG yoki WebP. Rasm 400 px gacha kichraytiriladi",
   "prodPhotoErrRead": "«{name}» rasmini ochib boʻlmadi",
-  "prodPhotoFileTypes": "Rasmlar"
+  "prodPhotoFileTypes": "Rasmlar",
+  "prodPhotoErrPick": "Fayl tanlash oynasini ochib boʻlmadi",
+  "prodPhotoErrSave": "«{name}» mahsuloti saqlandi, lekin rasm saqlanmadi. Mahsulotni ochib, rasmni qayta qoʻshing"
 }

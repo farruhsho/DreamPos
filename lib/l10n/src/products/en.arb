@@ -312,5 +312,7 @@
   "prodPhotoReplace": "Replace",
   "prodPhotoHint": "JPG, PNG or WebP. The photo is scaled down to 400 px",
   "prodPhotoErrRead": "Could not open the image “{name}”",
-  "prodPhotoFileTypes": "Images"
+  "prodPhotoFileTypes": "Images",
+  "prodPhotoErrPick": "Could not open the file dialog",
+  "prodPhotoErrSave": "Product “{name}” is saved, but the photo was not. Open the product and add the photo again"
 }

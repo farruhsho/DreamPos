@@ -19,6 +19,10 @@ import 'package:path_provider/path_provider.dart';
 ///      the current `product_photos` is renamed to
 ///      `product_photos.before-restore-<ts>` and the staged folder takes its
 ///      place. Without a staged folder (old backups) the photos are kept.
+///      If that swap fails (a file held by antivirus or the indexer), the
+///      current folder is put back and a marker `<db>.photos-swap-pending`
+///      makes the next start retry the swap; a staged folder without the
+///      marker and without `<db>.restore` is a leftover and is dropped.
 class DbLocation {
   DbLocation._();
 
@@ -42,6 +46,10 @@ class DbLocation {
 
   /// Photo folder that belongs to the DB at [dbPath].
   static Directory photosDirFor(String dbPath) => Directory(p.join(p.dirname(dbPath), photosDirName));
+
+  /// Marker next to the DB: the restored DB is active but its staged photos
+  /// still have to be swapped in (retried on the next start).
+  static const photosSwapPendingSuffix = '.photos-swap-pending';
 
   static Future<File> pendingRestoreFile() async => File('${await dbPath()}.restore');
 
@@ -70,16 +78,26 @@ class DbLocation {
     final restore = File('$db.restore');
     final photos = photosDirFor(db);
     final stagedPhotos = Directory('${photos.path}$photosRestoreSuffix');
+    final swapPending = File('$db$photosSwapPendingSuffix');
     if (!await restore.exists()) {
-      // a staged photo folder without a DB to restore is a leftover
-      if (await stagedPhotos.exists()) await stagedPhotos.delete(recursive: true);
+      if (await swapPending.exists()) {
+        // the DB was restored on an earlier start, its photos were not
+        final ts = (now ?? DateTime.now()).toIso8601String().replaceAll(RegExp(r'[:.]'), '-');
+        if (!await stagedPhotos.exists() || await _swapPhotos(photos, stagedPhotos, ts)) {
+          await _deleteQuietly(swapPending);
+        }
+      } else if (await stagedPhotos.exists()) {
+        // a staged photo folder without a DB to restore is a leftover
+        await _deleteQuietly(stagedPhotos);
+      }
       return false;
     }
+    await _deleteQuietly(swapPending);
     final ts = (now ?? DateTime.now()).toIso8601String().replaceAll(RegExp(r'[:.]'), '-');
     // 1. refuse anything that is not a SQLite database
     if (!await isSqliteFile(restore)) {
       await restore.rename('$db.invalid-restore-$ts');
-      if (await stagedPhotos.exists()) await stagedPhotos.delete(recursive: true);
+      await _deleteQuietly(stagedPhotos);
       return false;
     }
     // 2. move the current DB aside (never deleted)
@@ -102,13 +120,37 @@ class DbLocation {
       rethrow;
     }
     // 4. photos of the backup (if it had any folder): the current ones are
-    // moved aside, never deleted. A failure here keeps the restored DB.
-    if (await stagedPhotos.exists()) {
+    // moved aside, never deleted. A failure here keeps the restored DB and
+    // the current photos, and the swap is retried on the next start.
+    if (await stagedPhotos.exists() && !await _swapPhotos(photos, stagedPhotos, ts)) {
       try {
-        if (await photos.exists()) await photos.rename('${photos.path}.before-restore-$ts');
-        await stagedPhotos.rename(photos.path);
-      } catch (_) {/* the products keep their placeholders */}
+        await swapPending.writeAsString(ts, flush: true);
+      } catch (_) {/* nothing more to do: the staged folder is dropped next start */}
     }
     return true;
+  }
+
+  /// Moves [photos] aside and puts [staged] in its place. On failure the
+  /// moved folder is put back; returns false.
+  static Future<bool> _swapPhotos(Directory photos, Directory staged, String ts) async {
+    Directory? aside;
+    try {
+      if (await photos.exists()) aside = await photos.rename('${photos.path}.before-restore-$ts');
+      await staged.rename(photos.path);
+      return true;
+    } catch (_) {
+      if (aside != null && !await photos.exists()) {
+        try {
+          await aside.rename(photos.path);
+        } catch (_) {/* the products show placeholders until the next start */}
+      }
+      return false;
+    }
+  }
+
+  static Future<void> _deleteQuietly(FileSystemEntity e) async {
+    try {
+      if (await e.exists()) await e.delete(recursive: true);
+    } catch (_) {/* best effort */}
   }
 }

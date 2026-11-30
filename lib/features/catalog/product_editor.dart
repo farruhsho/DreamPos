@@ -242,16 +242,23 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
         existing: widget.product,
         userId: session.user.id,
         canEditPrices: _isNew || session.can(Perm.editPrices));
+    var photoFailed = false;
     if (_photo != null) {
       try {
         await applyPhotoEdit(ref, id, _photo);
       } catch (e) {
         // the product is saved; only the photo failed
-        if (mounted) showError(context, e);
+        debugPrint('Product photo not saved: $e');
+        photoFailed = true;
       }
     }
     if (!mounted) return true;
-    showSuccess(context, _isNew ? l.prodCreated(d.name) : l.prodChangesSaved);
+    if (photoFailed) {
+      // one message, no success toast on top of it
+      showError(context, l.prodPhotoErrSave(d.name));
+    } else {
+      showSuccess(context, _isNew ? l.prodCreated(d.name) : l.prodChangesSaved);
+    }
     Navigator.of(context).pop(id);
     return true;
   }

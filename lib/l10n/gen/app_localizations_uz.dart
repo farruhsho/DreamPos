@@ -6999,6 +6999,14 @@ class AppLocalizationsUz extends AppLocalizations {
   String get prodPhotoFileTypes => 'Rasmlar';
 
   @override
+  String get prodPhotoErrPick => 'Fayl tanlash oynasini ochib boʻlmadi';
+
+  @override
+  String prodPhotoErrSave(String name) {
+    return '«$name» mahsuloti saqlandi, lekin rasm saqlanmadi. Mahsulotni ochib, rasmni qayta qoʻshing';
+  }
+
+  @override
   String get purActCopied =>
       'Solishtirma dalolatnoma nusxalandi — Excelga joylang';
 
