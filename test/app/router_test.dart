@@ -7,6 +7,21 @@ import 'package:dreampos/app/routes.dart';
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/permissions.dart';
 import 'package:dreampos/core/providers.dart';
+import 'package:dreampos/features/auth/login_screen.dart';
+import 'package:dreampos/features/catalog/products_screen.dart';
+import 'package:dreampos/features/customers/customers_screen.dart';
+import 'package:dreampos/features/dashboard/dashboard_screen.dart';
+import 'package:dreampos/features/marketing/marketing_screen.dart';
+import 'package:dreampos/features/notifications/notifications_screen.dart';
+import 'package:dreampos/features/pos/pos_screen.dart';
+import 'package:dreampos/features/purchasing/purchasing_screen.dart';
+import 'package:dreampos/features/reports/reports_screen.dart';
+import 'package:dreampos/features/sales/sales_screen.dart';
+import 'package:dreampos/features/service/warranty_screen.dart';
+import 'package:dreampos/features/settings/settings_screen.dart';
+import 'package:dreampos/features/shifts/shifts_screen.dart';
+import 'package:dreampos/features/staff/staff_screen.dart';
+import 'package:dreampos/features/stock/inventory_screen.dart';
 import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -46,6 +61,23 @@ String _land(GuardState s, String loc) {
   }
   fail('redirect loop from $loc');
 }
+
+/// The screen each pre-E3 back-office path must land on.
+const _legacyScreens = <String, Type>{
+  '/dashboard': DashboardScreen,
+  '/sales': SalesScreen,
+  '/shifts': ShiftsScreen,
+  '/products': ProductsScreen,
+  '/inventory': InventoryScreen,
+  '/purchasing': PurchasingScreen,
+  '/customers': CustomersScreen,
+  '/marketing': MarketingScreen,
+  '/warranty': WarrantyScreen,
+  '/reports': ReportsScreen,
+  '/staff': StaffScreen,
+  '/settings': SettingsScreen,
+  '/notifications': NotificationsScreen,
+};
 
 const _legacy = {
   '/dashboard': '/app/dashboard',
@@ -236,6 +268,7 @@ void main() {
         if (e.key == '/login' || e.key == '/setup') continue;
         await h.go(e.key);
         expect(location(h), e.value, reason: e.key);
+        expect(find.byType(_legacyScreens[e.key]!), findsOneWidget, reason: '${e.key} renders its screen');
       }
       await h.go('/sales?receipt=NOPE-1');
       expect(location(h), '/app/sales/receipts?receipt=NOPE-1');
@@ -244,6 +277,7 @@ void main() {
       await h.go('/pos');
       expect(location(h), '/pos');
       expect(find.byKey(const Key('pos-menu')), findsOneWidget, reason: 'till shell');
+      expect(find.byType(PosScreen), findsOneWidget);
       await h.go('/app');
       expect(location(h), '/app/dashboard');
       await h.finish();
@@ -257,6 +291,10 @@ void main() {
       h.container.read(sessionProvider.notifier).logout();
       await h.settle();
       expect(location(h), '/auth/pin');
+      expect(find.byType(LoginScreen), findsOneWidget);
+      await h.go('/login');
+      expect(location(h), '/auth/pin', reason: '/login without a session');
+      expect(find.byType(LoginScreen), findsOneWidget);
       h.container.read(sessionProvider.notifier).login(user);
       await h.settle(8);
       expect(location(h), '/pos');
