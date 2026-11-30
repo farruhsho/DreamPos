@@ -144,5 +144,6 @@
   "salesColMethodWhen": "Usul · qachon",
   "salesColWho": "Kim · xaridor",
   "salesAvgCheck": "oʻrtacha chek {sum}",
-  "salesBySaleNo": "№{number} chek boʻyicha"
+  "salesBySaleNo": "№{number} chek boʻyicha",
+  "salesRefundHintGiftCard": "Chek toʻlangan sertifikatga qaytarish"
 }

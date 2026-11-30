@@ -10,7 +10,7 @@
 // | customers.debt_balance             | Σ customer_ledger.amount, kind ∈ debt_sale, debt_payment, debt_adjust | SaleService.checkout/returnItems/voidSale, CustomerService.payDebt |
 // | customers.bonus_balance            | Σ customer_ledger.amount, kind ∈ bonus_earn, bonus_spend, bonus_adjust | SaleService (earn/spend, return claw-back, void), CustomerService.adjustBonus |
 // | suppliers.balance                  | Σ supplier_ledger.amount                                            | SupplierLedgerService.post (D-021) |
-// | gift_cards.balance                 | 0 if the card's gift_card_sales document is voided; else initial_amount − Σ sale_payments.amount (method gift_card, gift_card_id = card; pre-v6 rows: reference = code) of sales that are not voided | GiftCardService.sell/voidSale, SaleService.checkout (redeem) / voidSale (refund). Returns never refund to a card. |
+// | gift_cards.balance                 | 0 if the card's gift_card_sales document is voided; else initial_amount − Σ sale_payments.amount (method gift_card, gift_card_id = card; pre-v6 rows: reference = code) of sales that are not voided + Σ returns.total (refund_method gift_card) of those sales (Э0, CANON §22 #2(b)) | GiftCardService.sell/voidSale, SaleService.checkout (redeem) / voidSale (refund) / returnItems (refund to the card that paid the sale) |
 // | gift_cards.status                  | voided sale → blocked; active/used → (balance ≤ 0 ? used : active); expired/blocked kept | same |
 // | purchase_orders.paid               | Σ supplier_payments.amount with that order_id and cancelled_at IS NULL | SupplierLedgerService.pay/cancelPayment |
 // | purchase_order_items.received_qty  | Qty.round(Σ goods_receipt_items.qty with that order_item_id of posted goods_receipts) | PurchasingRepo.receiveOrderDoc (+), ReceiptService.reverse (−) |
@@ -179,6 +179,12 @@ abstract final class SyncAggregates {
         "WHERE p.method = 'gift_card' AND";
     await lookup(t.giftCards, 'sale_payments', '$byPayment p.id IN');
     await lookup(t.giftCards, 'sales', '$byPayment p.sale_id IN');
+    // A refund to the card (return → sale → its gift card payment → card).
+    await lookup(
+        t.giftCards,
+        'returns',
+        'SELECT g.id FROM gift_cards g JOIN sale_payments p ON $_paymentOfCard JOIN returns r ON r.sale_id = p.sale_id '
+        "WHERE p.method = 'gift_card' AND r.refund_method = 'gift_card' AND r.id IN");
 
     t.purchaseOrders.addAll(ids('purchase_orders'));
     await lookup(t.purchaseOrders, 'supplier_payments',
@@ -425,7 +431,17 @@ abstract final class SyncAggregates {
         'AND p.deleted_at IS NULL AND s.deleted_at IS NULL) + '
         '(SELECT COALESCE(SUM(p.amount), 0) FROM sale_payments p JOIN sales s ON s.id = p.sale_id '
         "WHERE p.method = 'gift_card' AND p.reference = t.code AND p.gift_card_id IS NULL "
-      "AND s.status <> 'voided' AND p.deleted_at IS NULL AND s.deleted_at IS NULL) AS redeemed FROM gift_cards t";
+        "AND s.status <> 'voided' AND p.deleted_at IS NULL AND s.deleted_at IS NULL) AS redeemed, "
+        // Refunds to the card (§22 #2(b)): returns of those same sales.
+        '(SELECT COALESCE(SUM(r.total), 0) FROM returns r '
+        "WHERE r.refund_method = 'gift_card' AND r.deleted_at IS NULL AND r.sale_id IN ("
+        'SELECT p.sale_id FROM sale_payments p JOIN sales s ON s.id = p.sale_id '
+        "WHERE p.method = 'gift_card' AND p.gift_card_id = t.id AND s.status <> 'voided' "
+        'AND p.deleted_at IS NULL AND s.deleted_at IS NULL '
+        'UNION SELECT p.sale_id FROM sale_payments p JOIN sales s ON s.id = p.sale_id '
+        "WHERE p.method = 'gift_card' AND p.reference = t.code AND p.gift_card_id IS NULL "
+        "AND s.status <> 'voided' AND p.deleted_at IS NULL AND s.deleted_at IS NULL)) AS returned "
+        'FROM gift_cards t';
 
   static Future<List<AggregateMismatch>> _giftCards(AppDatabase db, Set<String>? ids) async {
     final rows = await _rows(db, giftCardsSql, ids);
@@ -433,7 +449,7 @@ abstract final class SyncAggregates {
     for (final r in rows) {
       final id = r.read<String>('id');
       final voided = r.read<int>('voided') == 1;
-      final balance = voided ? 0 : r.read<int>('initial_amount') - r.read<int>('redeemed');
+      final balance = voided ? 0 : r.read<int>('initial_amount') - r.read<int>('redeemed') + r.read<int>('returned');
       final status = r.read<String>('status');
       final dStatus = voided
           ? 'blocked'

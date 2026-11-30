@@ -897,6 +897,68 @@
     }
   },
   "errUserInactiveLogin": "Сотрудник отключён. Обратитесь к управляющему",
+  "errRefundOverMethod": "Способом «{method}» можно вернуть не больше {amount}. Другой способ — с подтверждением менеджера",
+  "@errRefundOverMethod": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "errRefundMethodNotPaid": "Чек не оплачивался способом «{method}». Вернуть так можно только с подтверждением менеджера",
+  "@errRefundMethodNotPaid": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "errGiftCardRefundOver": "На сертификат можно вернуть не больше {amount} — столько им оплачено. Остаток верните другим способом",
+  "@errGiftCardRefundOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "errGiftCardRefundNoCard": "Чек не оплачен сертификатом — вернуть на сертификат нельзя",
+  "errGiftCardRefundTwoCards": "Чек оплачен несколькими сертификатами — выберите другой способ возврата",
+  "errGiftCardRefundBlocked": "Сертификат {code} заблокирован, истёк или аннулирован — выберите другой способ возврата",
+  "@errGiftCardRefundBlocked": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "errReturnDebtOver": "Долг клиента {debt} меньше суммы возврата {total}. Выберите другой способ",
+  "@errReturnDebtOver": {
+    "placeholders": {
+      "debt": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "errShiftOtherRegister": "Это смена другой кассы — выдать наличные можно только в смене этой кассы",
+  "errVoidShiftClosed": "Смена чека закрыта — аннулировать нельзя, оформите возврат",
+  "errCashOverDrawer": "Нужно выдать наличными {amount}, а в кассе {cash}",
+  "@errCashOverDrawer": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "cash": {
+        "type": "String"
+      }
+    }
+  },
+  "errCashOverDrawerHidden": "В кассе недостаточно наличных для этой выдачи",
   "authEnterPin": "Введите PIN-код",
   "authDemoMode": "Демо-режим",
   "setupDefaultReceiptFooter": "Спасибо за покупку!",
@@ -7755,6 +7817,7 @@
       }
     }
   },
+  "salesRefundHintGiftCard": "Вернуть на сертификат, которым оплачен чек",
   "settingsTitle": "Настройки",
   "settingsNoAccess": "Нет доступа",
   "settingsNoAccessMessage": "Настройки может менять только владелец или администратор.",

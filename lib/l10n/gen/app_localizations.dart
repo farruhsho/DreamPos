@@ -2279,6 +2279,72 @@ abstract class AppLocalizations {
   /// **'Сотрудник отключён. Обратитесь к управляющему'**
   String get errUserInactiveLogin;
 
+  /// No description provided for @errRefundOverMethod.
+  ///
+  /// In ru, this message translates to:
+  /// **'Способом «{method}» можно вернуть не больше {amount}. Другой способ — с подтверждением менеджера'**
+  String errRefundOverMethod(String method, String amount);
+
+  /// No description provided for @errRefundMethodNotPaid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чек не оплачивался способом «{method}». Вернуть так можно только с подтверждением менеджера'**
+  String errRefundMethodNotPaid(String method);
+
+  /// No description provided for @errGiftCardRefundOver.
+  ///
+  /// In ru, this message translates to:
+  /// **'На сертификат можно вернуть не больше {amount} — столько им оплачено. Остаток верните другим способом'**
+  String errGiftCardRefundOver(String amount);
+
+  /// No description provided for @errGiftCardRefundNoCard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чек не оплачен сертификатом — вернуть на сертификат нельзя'**
+  String get errGiftCardRefundNoCard;
+
+  /// No description provided for @errGiftCardRefundTwoCards.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чек оплачен несколькими сертификатами — выберите другой способ возврата'**
+  String get errGiftCardRefundTwoCards;
+
+  /// No description provided for @errGiftCardRefundBlocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сертификат {code} заблокирован, истёк или аннулирован — выберите другой способ возврата'**
+  String errGiftCardRefundBlocked(String code);
+
+  /// No description provided for @errReturnDebtOver.
+  ///
+  /// In ru, this message translates to:
+  /// **'Долг клиента {debt} меньше суммы возврата {total}. Выберите другой способ'**
+  String errReturnDebtOver(String debt, String total);
+
+  /// No description provided for @errShiftOtherRegister.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это смена другой кассы — выдать наличные можно только в смене этой кассы'**
+  String get errShiftOtherRegister;
+
+  /// No description provided for @errVoidShiftClosed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Смена чека закрыта — аннулировать нельзя, оформите возврат'**
+  String get errVoidShiftClosed;
+
+  /// No description provided for @errCashOverDrawer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужно выдать наличными {amount}, а в кассе {cash}'**
+  String errCashOverDrawer(String amount, String cash);
+
+  /// No description provided for @errCashOverDrawerHidden.
+  ///
+  /// In ru, this message translates to:
+  /// **'В кассе недостаточно наличных для этой выдачи'**
+  String get errCashOverDrawerHidden;
+
   /// No description provided for @authEnterPin.
   ///
   /// In ru, this message translates to:
@@ -15949,6 +16015,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'По чеку №{number}'**
   String salesBySaleNo(String number);
+
+  /// No description provided for @salesRefundHintGiftCard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуть на сертификат, которым оплачен чек'**
+  String get salesRefundHintGiftCard;
 
   /// No description provided for @settingsTitle.
   ///

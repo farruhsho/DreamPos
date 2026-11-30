@@ -21,6 +21,36 @@ class AccessDeniedException extends BusinessException {
   final String key;
 }
 
+/// One basis of an approval: the key the actor lacks or is over the limit of,
+/// for one operation (RET-08: a document may need several).
+final class ApprovalBasis {
+  const ApprovalBasis(this.key, {required this.docType, this.docId, this.values = const {}});
+  final String key;
+  final String docType;
+
+  /// Null for a document that does not exist yet (a sale being checked out).
+  final String? docId;
+
+  /// Limit parameter → value that is approved (the grant covers up to it).
+  final Map<String, Object> values;
+
+  @override
+  String toString() => 'ApprovalBasis($key $docType:$docId $values)';
+}
+
+/// `approval_required` with every basis the command lacks a grant for
+/// (UR §6.2, RET-08): a command that needs several approvals refuses once,
+/// so the approver enters the PIN once for all of them (POS-13).
+/// [reasons] holds one text per basis, in the order of [bases].
+class ApprovalRequiredException extends AccessDeniedException {
+  ApprovalRequiredException(this.bases, this.reasons)
+      : assert(bases.isNotEmpty && bases.length == reasons.length),
+        super(reasons.join('\n'), code: ErrorCodes.approvalRequired, key: bases.first.key);
+
+  final List<ApprovalBasis> bases;
+  final List<String> reasons;
+}
+
 /// One limit parameter that a requested value exceeds.
 typedef LimitViolation = ({String param, Object limit, Object requested});
 

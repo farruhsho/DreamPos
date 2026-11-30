@@ -144,5 +144,6 @@
   "salesColMethodWhen": "Method · when",
   "salesColWho": "By · customer",
   "salesAvgCheck": "average receipt {sum}",
-  "salesBySaleNo": "For receipt №{number}"
+  "salesBySaleNo": "For receipt №{number}",
+  "salesRefundHintGiftCard": "Back to the gift card that paid the receipt"
 }

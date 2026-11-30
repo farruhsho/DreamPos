@@ -144,5 +144,6 @@
   "salesColMethodWhen": "Способ · когда",
   "salesColWho": "Кто · покупатель",
   "salesAvgCheck": "средний чек {sum}",
-  "salesBySaleNo": "По чеку №{number}"
+  "salesBySaleNo": "По чеку №{number}",
+  "salesRefundHintGiftCard": "Вернуть на сертификат, которым оплачен чек"
 }

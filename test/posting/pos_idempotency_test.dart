@@ -104,7 +104,9 @@ void main() {
       Future<Return> ret(String userId) => SaleService(db).returnItems(
           saleId: s.sale.id,
           lines: [ReturnLineInput(item.id, 1)],
-          refundMethod: 'cash',
+          // Not cash: the seeded drawer holds only this sale's 860 in cash
+          // (cash refunds are capped by the drawer since Э0, §22 #2(d)).
+          refundMethod: 'card',
           userId: userId,
           shiftId: shiftOpen,
           now: now,

@@ -144,5 +144,6 @@
   "salesColMethodWhen": "Ыкма · качан",
   "salesColWho": "Ким · сатып алуучу",
   "salesAvgCheck": "орточо чек {sum}",
-  "salesBySaleNo": "№{number} чек боюнча"
+  "salesBySaleNo": "№{number} чек боюнча",
+  "salesRefundHintGiftCard": "Чек төлөнгөн сертификатка кайтаруу"
 }

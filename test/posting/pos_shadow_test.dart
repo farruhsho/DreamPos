@@ -7,12 +7,16 @@
 // posting engine — on an identically seeded other one; after every step the
 // outcomes and the canonical dumps must be equal (no allowed differences).
 import 'package:dreampos/core/db/database.dart';
+import 'package:dreampos/core/registries/audit_codes.g.dart';
+import 'package:dreampos/core/registries/error_codes.g.dart';
+import 'package:dreampos/domain/errors.dart';
 import 'package:dreampos/domain/posting/command_context.dart';
 import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
 import 'package:dreampos/modules/m11_marketing/domain/gift_card_service.dart';
 import 'package:dreampos/modules/m12_credit/domain/customer_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../helpers.dart';
 import '../support/shadow_harness.dart';
 import 'legacy/legacy_customer_service.dart';
 import 'legacy/legacy_gift_card_service.dart';
@@ -192,30 +196,25 @@ List<_Case> _scenario() => [
           ok: false),
       _checkout('S29 customer discount, bonus earned', sale([line(milk, 1, 1000)], [_cash(1000)], customer: vip)), // #12
 
-      // ---- return (§12.2)
+      // ---- return (§12.2); R5, R9, R12, R13 moved to [_changedSinceE0]
       _return('R1 partial cash return with restock', 1, [(milk, 0, 1)], 'cash', reason: 'defect'),
       _return('R2 one line in two halves (same item twice)', 1, [(milk, 1, 0.5), (milk, 1, 0.5)], 'cash'),
       _return('R3 the rest of the sale (fully returned, remainder)', 1, [(milk, 0, 1), (bread, 0, 1)], 'cash'),
       _return('R4 fully returned sale again (refused)', 1, [(milk, 0, 1)], 'cash', ok: false),
-      _return('R5 refund to card, full claw-back', 2, [(phone, 0, 1)], 'card'),
       _return('R6 refund to bonus, partial claw-back', 3, [(milk, 0, 1)], 'bonus'),
       _return('R7 refund to debt without restock', 4, [(sugar, 0, 0.5)], 'debt', restock: false),
       _return('R8 more than sold (refused)', 3, [(milk, 0, 5)], 'cash', ok: false),
-      _return('R9 cash refund without a shift (refused)', 7, [(milk, 0, 1)], 'cash', shift: null, ok: false),
       _return('R10 debt refund, sale without a customer (refused)', 7, [(milk, 0, 1)], 'debt', ok: false),
       _return('R11 return period over (refused)', 7, [(milk, 0, 1)], 'cash',
           at: now.add(const Duration(days: 30)), ok: false),
-      _return('R12 refund by another method (override)', 7, [(milk, 0, 1)], 'transfer'),
-      _return('R13 cashier returns', 10, [(bread, 0, 1)], 'cash', userId: cashierId, ok: false),
 
-      // ---- void (§12.3)
+      // ---- void (§12.3); V7 moved to [_changedSinceE0]
       _void('V1 void a cash sale', 8),
       _void('V2 void a gift card sale: card restored', 6),
       _void('V3 void a debt sale: debt and visit back', 5),
       _void('V4 void a returned sale (refused)', 1, ok: false),
       _void('V5 void from another shift (refused)', 9, shift: shiftOther, ok: false),
       _void('V6 void the same sale again (refused)', 8, ok: false),
-      _void('V7 cashier voids', 11, userId: cashierId, ok: false),
       _void('V8 void with an empty reason (refused)', 11, reason: '  ', ok: false),
       _void('V9 void a sale with earned bonus', 12),
       _void('V10 unknown sale (refused)', null, ok: false),
@@ -269,6 +268,56 @@ List<_Case> _scenario() => [
       _void('V11 void the sale paid with the new card', 13),
     ];
 
+/// Steps whose engine outcome differs from the frozen legacy services since
+/// stage Э0 (CANON §22 #2, CSI POS-48), so they cannot be compared with it:
+/// they run on the engine only, after the compared scenario (their sales
+/// are untouched by it), with the outcome Э0 prescribes — a refusal [code],
+/// or success with the audit row [audit].
+final _changedSinceE0 = <(_Case, {String? code, String? audit})>[
+  // §22 #2(a): the card paid 40 000 of 50 000 → the owner passes the
+  // override by key, and it is audited.
+  (_return('R5 refund to card over its part (override, audited)', 2, [(phone, 0, 1)], 'card'),
+      code: null, audit: AuditCodes.saleReturnMethodOverride),
+  // §22 #2(d): the refusal now carries its registry code.
+  (_return('R9 cash refund without a shift (refused)', 7, [(milk, 0, 1)], 'cash', shift: null, ok: false),
+      code: ErrorCodes.shiftRequired, audit: null),
+  // §22 #2(a): a method that did not pay → override, audited.
+  (_return('R12 refund by another method (override, audited)', 7, [(milk, 0, 1)], 'transfer'),
+      code: null, audit: AuditCodes.saleReturnMethodOverride),
+  // One approval exception listing every basis (POS-13).
+  (_return('R13 cashier returns (refused)', 10, [(bread, 0, 1)], 'cash', userId: cashierId, ok: false),
+      code: ErrorCodes.approvalRequired, audit: null),
+  (_void('V7 cashier voids (refused)', 11, userId: cashierId, ok: false),
+      code: ErrorCodes.approvalRequired, audit: null),
+];
+
+/// The compared scenario on the engine only, then [_changedSinceE0].
+Future<void> _expectChangedSinceE0() async {
+  final db = memoryDb();
+  addTearDown(db.close);
+  await seedPos(db);
+  for (final c in _scenario()) {
+    try {
+      await c.$1.engine(db);
+    } catch (_) {
+      // the compared test checks these outcomes (V10 fails with a StateError)
+    }
+  }
+  for (final (c, :code, :audit) in _changedSinceE0) {
+    final before = await (db.select(db.auditLog)).get();
+    try {
+      await c.$1.engine(db);
+      expect(code, isNull, reason: '${c.$1.name}: expected a refusal $code');
+      final added = (await (db.select(db.auditLog)).get()).skip(before.length).map((a) => a.action);
+      expect(added, contains(audit), reason: c.$1.name);
+    } on BusinessException catch (e) {
+      expect(e.code, code, reason: '${c.$1.name}: ${e.message}');
+      expect(c.$2, isFalse, reason: c.$1.name);
+      expect((await (db.select(db.auditLog)).get()).length, before.length, reason: c.$1.name);
+    }
+  }
+}
+
 Future<void> _expectClean(List<_Case> cases, {String? deviceCode}) async {
   final report = await runShadow(
     seed: (db) => seedPos(db, deviceCode: deviceCode),
@@ -288,6 +337,8 @@ void main() {
   test('pos documents: legacy and engine write the same rows, step by step', () => _expectClean(_scenario()));
 
   test('pos documents with sync numbering (device code) as well', () => _expectClean(_scenario(), deviceCode: 'A'));
+
+  test('changed since Э0 (§22 #2, POS-48): engine-only steps with the prescribed outcome', _expectChangedSinceE0);
 
   test('a manager with an approval grant context and a cashier context post the same', () async {
     // The context path (ctx with the user actor) and the legacy id path.

@@ -1312,6 +1312,56 @@ class AppLocalizationsKy extends AppLocalizations {
       'Кызматкер өчүрүлгөн. Башкаруучуга кайрылыңыз';
 
   @override
+  String errRefundOverMethod(String method, String amount) {
+    return '«$method» ыкмасы менен $amount ашык кайтарууга болбойт. Башка ыкма — менеджердин ырастоосу менен';
+  }
+
+  @override
+  String errRefundMethodNotPaid(String method) {
+    return 'Чек «$method» ыкмасы менен төлөнгөн эмес. Мындай кайтаруу менеджердин ырастоосу менен гана';
+  }
+
+  @override
+  String errGiftCardRefundOver(String amount) {
+    return 'Сертификатка $amount ашык кайтарууга болбойт — ал менен ушунча төлөнгөн. Калганын башка ыкма менен кайтарыңыз';
+  }
+
+  @override
+  String get errGiftCardRefundNoCard =>
+      'Чек сертификат менен төлөнгөн эмес — сертификатка кайтарууга болбойт';
+
+  @override
+  String get errGiftCardRefundTwoCards =>
+      'Чек бир нече сертификат менен төлөнгөн — башка кайтаруу ыкмасын тандаңыз';
+
+  @override
+  String errGiftCardRefundBlocked(String code) {
+    return '$code сертификаты бөгөттөлгөн, мөөнөтү бүткөн же жокко чыгарылган — башка кайтаруу ыкмасын тандаңыз';
+  }
+
+  @override
+  String errReturnDebtOver(String debt, String total) {
+    return 'Кардардын карызы $debt кайтаруу суммасынан $total аз. Башка ыкманы тандаңыз';
+  }
+
+  @override
+  String get errShiftOtherRegister =>
+      'Бул башка кассанын сменасы — накталай акчаны ушул кассанын сменасында гана берүүгө болот';
+
+  @override
+  String get errVoidShiftClosed =>
+      'Чектин сменасы жабылган — жокко чыгарууга болбойт, кайтарууну тариздеңиз';
+
+  @override
+  String errCashOverDrawer(String amount, String cash) {
+    return 'Накталай $amount берүү керек, ал эми кассада $cash';
+  }
+
+  @override
+  String get errCashOverDrawerHidden =>
+      'Бул төлөм үчүн кассада накталай акча жетишсиз';
+
+  @override
   String get authEnterPin => 'PIN-кодду киргизиңиз';
 
   @override
@@ -9518,6 +9568,9 @@ class AppLocalizationsKy extends AppLocalizations {
   String salesBySaleNo(String number) {
     return '№$number чек боюнча';
   }
+
+  @override
+  String get salesRefundHintGiftCard => 'Чек төлөнгөн сертификатка кайтаруу';
 
   @override
   String get settingsTitle => 'Жөндөөлөр';

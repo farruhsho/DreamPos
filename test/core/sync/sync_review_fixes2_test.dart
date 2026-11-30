@@ -365,7 +365,10 @@ void main() {
     final plan = await ds[0].db.customSelect('EXPLAIN QUERY PLAN ${SyncAggregates.giftCardsSql}').get();
     final details = [for (final r in plan) r.read<String>('detail')];
     expect(details.where((d) => RegExp(r'^SCAN p\b').hasMatch(d)), isEmpty, reason: details.join('\n'));
-    expect(details.where((d) => d.contains('ix_sale_payments_gift')), hasLength(2), reason: details.join('\n'));
+    // Redemptions by card id and by code, and the same two lookups for the
+    // refunds to the card (returns of those sales, Э0 §22 #2(b)).
+    expect(details.where((d) => d.contains('ix_sale_payments_gift')), hasLength(4), reason: details.join('\n'));
+    expect(details.where((d) => RegExp(r'^SCAN r\b').hasMatch(d)), isEmpty, reason: details.join('\n'));
   });
 
   test('an own edit superseded by a remote one does not leave a different updated_at behind', () async {

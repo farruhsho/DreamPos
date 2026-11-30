@@ -440,16 +440,59 @@ final class ReturnCmd extends Cmd {
       lines.add(ReturnLineInput(it.id, q <= 0 ? rest : q));
     }
     if (lines.isEmpty) lines.add(ReturnLineInput(items.first.id, 1));
+    final refundMethod = forced ? method : await _method(w, saleId, items, lines);
     final r = await w.saleSvc.returnItems(
         saleId: saleId,
         lines: lines,
-        refundMethod: method,
+        refundMethod: refundMethod,
         userId: w.user(who),
         shiftId: w.openShiftId,
         reason: 'r',
         restock: restock,
         ctx: ctx(w));
-    return 'return total=${r.total}';
+    return 'return total=${r.total}${refundMethod == method ? '' : ' by $refundMethod'}';
+  }
+
+  /// The generated method, kept within the Э0 refund rules (CANON §22 #2)
+  /// so that returns keep posting: a refund to debt is capped by the open
+  /// debt and a cash refund by the drawer (else a card refund); a transfer
+  /// of a receipt paid by one gift card goes back to that card while it
+  /// paid enough. Uses no random draw, so the seeds keep their commands.
+  Future<String> _method(World w, String saleId, List<SaleItem> items, List<ReturnLineInput> lines) async {
+    final byId = {for (final i in items) i.id: i};
+    var total = 0;
+    for (final l in lines) {
+      final it = byId[l.saleItemId]!;
+      final available = it.qty - it.returnedQty;
+      if (l.qty > available + 1e-9) return method; // refused anyway
+      final already = (await w.db
+              .customSelect('SELECT COALESCE(SUM(amount), 0) AS s FROM return_items WHERE sale_item_id = ? AND deleted_at IS NULL',
+                  variables: [Variable.withString(it.id)])
+              .getSingle())
+          .read<int>('s');
+      final isLast = (available - l.qty).abs() < 1e-9;
+      final cumulative = isLast ? it.total : (it.total * (it.returnedQty + l.qty) / it.qty).round();
+      total += max(0, min(it.total - already, cumulative - already));
+    }
+    final sale = await (w.db.select(w.db.sales)..where((s) => s.id.equals(saleId))).getSingle();
+    switch (method) {
+      case 'debt' when sale.customerId != null:
+        final c = await (w.db.select(w.db.customers)..where((t) => t.id.equals(sale.customerId!))).getSingle();
+        return total > max(0, c.debtBalance) ? 'card' : method;
+      case 'cash' when w.openShiftId != null:
+        final cash = (await w.shifts.report(w.openShiftId!)).expectedCash;
+        return total > cash ? 'card' : method;
+      case 'transfer':
+        final pays = await (w.db.select(w.db.salePayments)..where((p) => p.saleId.equals(saleId))).get();
+        final gift = pays.where((p) => p.method == 'gift_card').toList();
+        if (gift.length != 1) return method;
+        final refunded = await (w.db.select(w.db.returns)
+              ..where((r) => r.saleId.equals(saleId) & r.refundMethod.equals('gift_card') & r.deletedAt.isNull()))
+            .get();
+        return total <= gift.single.amount - refunded.fold<int>(0, (a, r) => a + r.total) ? 'gift_card' : method;
+      default:
+        return method;
+    }
   }
 }
 

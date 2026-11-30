@@ -14,6 +14,7 @@ import '../modules/m08_pos/domain/sale_caches.dart';
 import '../modules/m09_returns/domain/return_poster.dart';
 import '../modules/m11_marketing/domain/gift_card_writer.dart';
 import '../modules/m12_credit/domain/customer_ledger_writer.dart';
+import '../modules/m14_shifts/domain/shift_drawer.dart';
 import '../modules/m14_shifts/domain/shift_invariants.dart';
 
 /// The posting registry of [db]: M03 PermissionGuard as the permission
@@ -34,6 +35,9 @@ PostingRegistry registerPosting(AppDatabase db) {
       SupplierLedgerWriter(), // M07: supplier_ledger + suppliers.balance
       SaleCachesWriter(), // M08: sale_items.returned_qty, sales.refunded_total/status
     ],
+    // M14: shift and expected cash for returns and voids (M08/M09 may not
+    // import M14, MM §8.2; CANON §22 #2(г), POS-48).
+    drawer: ShiftDrawerCash(db),
   )
     // M08 SaleService.returnItems posts the M09 return (MM §8.2: M09 → M08).
     ..registerPoster(DocTypes.returns, const ReturnPoster());

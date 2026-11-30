@@ -23,7 +23,8 @@ void main() {
   late AppDatabase db;
 
   /// A small world with every kind of document: two sales (one voided, one
-  /// partly returned to the customer's account), a receipt and its reversal,
+  /// partly returned to the customer's account — within the open debt since
+  /// Э0, §22 #2(c)), a receipt and its reversal,
   /// a cancelled supplier payment, a voided gift card sale, a closed shift.
   setUp(() async {
     const seed = 424242;
@@ -31,7 +32,7 @@ void main() {
       Checkout(Who.owner, lines: [(0, 2), (1, 1)], pay: 'debt', customer: 0)..commandId = '$seed-s1',
       Checkout(Who.owner, lines: [(0, 1)], pay: 'bonus', customer: 0)..commandId = '$seed-s2',
       VoidCmd(Who.owner, sale: 1),
-      ReturnCmd(Who.owner, sale: 0, mask: 255, quarters: 4, method: 'debt')..commandId = '$seed-r1',
+      ReturnCmd(Who.owner, sale: 0, mask: 1, quarters: 2, method: 'debt')..commandId = '$seed-r1',
       Receipt(Who.owner, lines: [(0, 5, 300, 0)], supplier: 0)..commandId = '$seed-g1',
       ReverseReceipt(Who.owner, receipt: 0),
       SupplierPay(Who.owner, supplier: 0, amount: 1000, method: 'card', overpay: true)..commandId = '$seed-p1',
@@ -140,12 +141,30 @@ void main() {
     expect(await idsOf('I-8a'), [startsWith('sale_items:returned '), startsWith('sales:refunded ')]);
   });
 
-  test('I-9: card balance within nominal; negative debt only from a refund to the account (OQ-I9)', () async {
-    // The debt return in setUp took the debt below zero: an advance.
+  test('I-9: card balance within nominal; negative debt only from a void (OQ-I9; returns: Э0 §22 #2(c))', () async {
+    // The debt return in setUp stayed within the open debt (1 200 on debt,
+    // 1 000 refunded): a return never takes the debt below zero since Э0.
     final c = await one('SELECT id FROM customers LIMIT 1');
-    expect((await db.customSelect('SELECT debt_balance FROM customers WHERE id = ?', variables: [Variable.withString(c)]).getSingle())
-        .read<int>('debt_balance'), lessThan(0));
+    Future<int> debt() async =>
+        (await db.customSelect('SELECT debt_balance FROM customers WHERE id = ?', variables: [Variable.withString(c)]).getSingle())
+            .read<int>('debt_balance');
+    expect(await debt(), 200);
     expect(await idsOf('I-9'), isEmpty);
+    // A void of a sale whose debt was already paid may still go below zero
+    // (OQ-I9, OQ-E0-12) …
+    await db.customStatement(
+        "INSERT INTO customer_ledger (id, customer_id, kind, amount, balance_after, ref_type) VALUES ('x3', ?, 'debt_adjust', -500, -300, 'void')",
+        [c]);
+    await db.customStatement('UPDATE customers SET debt_balance = debt_balance - 500 WHERE id = ?', [c]);
+    expect(await idsOf('I-9'), isEmpty);
+    // … a return refunded to debt no longer may (it was accepted until Э0).
+    await db.customStatement(
+        "INSERT INTO customer_ledger (id, customer_id, kind, amount, balance_after, ref_type) VALUES ('x5', ?, 'debt_adjust', -100, -400, 'return')",
+        [c]);
+    await db.customStatement('UPDATE customers SET debt_balance = debt_balance - 100 WHERE id = ?', [c]);
+    expect(await idsOf('I-9'), [startsWith('customers:debt went to -400 by debt_adjust/return')]);
+    await db.customStatement("DELETE FROM customer_ledger WHERE id = 'x5'");
+    await db.customStatement('UPDATE customers SET debt_balance = debt_balance + 100 WHERE id = ?', [c]);
     await db.customStatement(
         "INSERT INTO customer_ledger (id, customer_id, kind, amount, balance_after) VALUES ('x4', ?, 'debt_payment', -100000, -100000)",
         [c]);

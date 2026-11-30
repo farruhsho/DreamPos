@@ -97,7 +97,7 @@ class S {
       }
       for (final e in (p['checks'] as Map).cast<String, List<dynamic>>().entries) {
         final body = members[e.key];
-        if (body == null || !RegExp(r'guard\.require\(').hasMatch(body)) {
+        if (body == null || !RegExp(r'guard\.require(All)?\(').hasMatch(body)) {
           problems.add('${e.key}: missing or does not call guard.require(...)');
           continue;
         }

@@ -5,6 +5,7 @@
 // through test/flutter_test_config.dart.
 import '../../core/db/database.dart';
 import 'document_poster.dart';
+import 'drawer_port.dart';
 import 'effects.dart';
 import 'event_outbox.dart';
 import 'flags.dart';
@@ -29,7 +30,9 @@ final class PostingRegistry {
     EventBus? bus,
     Iterable<EffectWriter> writers = const [],
     this.postingEk = kPostingEk,
-  }) : bus = bus ?? EventBus() {
+    DrawerCashPort? drawer,
+  })  : _drawer = drawer,
+        bus = bus ?? EventBus() {
     writers.forEach(register);
   }
 
@@ -41,6 +44,12 @@ final class PostingRegistry {
 
   /// Whether v8 writers may be registered (build.posting_ek).
   final bool postingEk;
+
+  final DrawerCashPort? _drawer;
+
+  /// The cash drawer of shifts (M14), for posters of M08/M09 that pay cash
+  /// out (returns, voids); fails closed when nothing is installed.
+  DrawerCashPort get drawer => _drawer ?? (throw StateError('no DrawerCashPort registered'));
 
   final Map<EffectJournal, EffectWriter> _writers = {};
 

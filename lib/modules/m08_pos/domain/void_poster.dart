@@ -9,7 +9,34 @@
 // The writes keep today's order ([PlanOrder.asWritten]) and columns (no
 // `updated_at` on items, ledger rows and customer caches). Repeating a void
 // is refused by the status check (`errVoidOnlyWithoutReturns`, OQ-E4-10).
+//
+// Stage Э0 (CSI POS-48, OQ-E0-04, CANON §22 #2(d) applied to the void):
+// the shift of the void must be open and of this register, and the cash
+// part of the receipt must be in its drawer; the `pos.void` approval
+// (max_amount = sale total) is asked for after those checks, as one
+// ApprovalRequiredException.
 part of 'sale_service.dart';
+
+/// Money out of the drawer of [shift] (§22 #2(d), POS-45/48): the shift must
+/// be of this register (`cash_op_other_shift`) and hold [amount] in cash
+/// (`cash_insufficient`; the amounts are shown only to those who may see the
+/// expected cash, `shift.expected_cash.view`). Used by the M09 return too.
+Future<void> checkCashOut(
+    DrawerCashPort drawer, PermissionGuard guard, CommandContext ctx, Shift shift, int amount) async {
+  final otherRegister = ctx.registerId != null && shift.registerId != null && ctx.registerId != shift.registerId;
+  if (otherRegister || !await drawer.isOwnShift(shift)) {
+    throw BusinessException(L.current.errShiftOtherRegister, code: ErrorCodes.cashOpOtherShift);
+  }
+  if (amount <= 0) return;
+  final cash = await drawer.expectedCash(shift.id);
+  if (amount <= cash) return;
+  final show = await guard.allows(ctx, PermKeys.shiftExpectedCashView);
+  throw BusinessException(
+      show
+          ? L.current.errCashOverDrawer(Money.format(amount), Money.format(max(0, cash)))
+          : L.current.errCashOverDrawerHidden,
+      code: ErrorCodes.cashInsufficient);
+}
 
 /// A void command.
 final class VoidCommand {
@@ -38,16 +65,11 @@ final class VoidPoster extends DocumentPoster<VoidCommand, VoidState, void> {
   @override
   String get docType => DocTypes.sales;
 
+  /// The key first; the amount limit (max_amount = sale total) is checked
+  /// in [load] after the shift and drawer rules.
   @override
-  Future<GuardRequirement> requirement(VoidCommand cmd, PostingRun run) async {
-    final sale = await (run.db.select(run.db.sales)..where((s) => s.id.equals(cmd.saleId))).getSingle();
-    return GuardRequirement(
-        docType: DocTypes.sales,
-        docId: cmd.saleId,
-        permissions: [
-          PermissionNeed(PermKeys.posVoid, values: {'max_amount': sale.total}),
-        ]);
-  }
+  Future<GuardRequirement> requirement(VoidCommand cmd, PostingRun run) async => GuardRequirement(
+      docType: DocTypes.sales, docId: cmd.saleId, permissions: const [PermissionNeed.keyOnly(PermKeys.posVoid)]);
 
   @override
   Future<VoidState> load(VoidCommand cmd, PostingRun run) async {
@@ -61,6 +83,23 @@ final class VoidPoster extends DocumentPoster<VoidCommand, VoidState, void> {
     }
     final items = await (db.select(db.saleItems)..where((i) => i.saleId.equals(cmd.saleId))).get();
     final payments = await (db.select(db.salePayments)..where((p) => p.saleId.equals(cmd.saleId))).get();
+    // POS-48: an open shift of this register with the cash part in its
+    // drawer (a receipt sold without a shift, `require_shift = 0`, and
+    // voided without one keeps today's rule).
+    final guard = PermissionGuard.forDb(db);
+    final shiftId = cmd.shiftId;
+    if (shiftId != null) {
+      final drawer = run.registry.drawer;
+      final shift = await drawer.shiftById(shiftId);
+      if (shift == null || shift.status != 'open') {
+        throw BusinessException(L.current.errVoidShiftClosed, code: ErrorCodes.voidShiftClosed);
+      }
+      final cashPart = payments.where((p) => p.method == 'cash').fold<int>(0, (a, p) => a + p.amount);
+      await checkCashOut(drawer, guard, run.ctx, shift, cashPart);
+    }
+    await guard.requireAll(
+        run.ctx, [PermissionNeed(PermKeys.posVoid, values: {'max_amount': sale.total})],
+        docType: DocTypes.sales, docId: cmd.saleId);
     final customer = sale.customerId == null
         ? null
         : await (db.select(db.customers)..where((t) => t.id.equals(sale.customerId!))).getSingle();

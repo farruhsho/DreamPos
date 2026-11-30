@@ -151,8 +151,48 @@ final class PermissionGuard implements PostingGuard {
         throw _refusal(d);
       case NeedsApproval(:final violation):
         final grantId = _grantFor(ctx, key);
-        if (grantId == null) throw approvalRequired(key, violation);
+        if (grantId == null) {
+          throw ApprovalRequiredException([ApprovalBasis(key, docType: docType, docId: docId, values: values)],
+              [approvalRequired(key, violation).message]);
+        }
         await approvals.consume(grantId, ctx: ctx, key: key, values: values, docType: docType, docId: docId);
+    }
+  }
+
+  /// [require] for several keys of one command (UR §6.2, RET-08): a refusal
+  /// without approval (no key, inactive, over a «Л» limit) is thrown first;
+  /// then every key that needs an approval the command has no grant for is
+  /// listed in ONE [ApprovalRequiredException], so the approver confirms all
+  /// bases at once. Grants are consumed only when every key passes.
+  /// [reasons] replaces the text of a basis (key → message), e.g. «Способом
+  /// «Наличные» можно вернуть не больше …».
+  Future<void> requireAll(
+    CommandContext ctx,
+    List<PermissionNeed> needs, {
+    required String docType,
+    String? docId,
+    Map<String, String> reasons = const {},
+  }) async {
+    final grants = <(String, PermissionNeed)>[];
+    final bases = <ApprovalBasis>[];
+    final texts = <String>[];
+    final decisions = [for (final n in needs) (n, await decide(ctx, n.key, values: n.values))];
+    for (final (_, d) in decisions) {
+      if (d is Denied) throw _refusal(d);
+    }
+    for (final (n, d) in decisions) {
+      if (d is! NeedsApproval) continue;
+      final grantId = _grantFor(ctx, n.key);
+      if (grantId != null) {
+        grants.add((grantId, n));
+        continue;
+      }
+      bases.add(ApprovalBasis(n.key, docType: docType, docId: docId, values: n.values));
+      texts.add(reasons[n.key] ?? approvalRequired(n.key, d.violation).message);
+    }
+    if (bases.isNotEmpty) throw ApprovalRequiredException(bases, texts);
+    for (final (id, n) in grants) {
+      await approvals.consume(id, ctx: ctx, key: n.key, values: n.values, docType: docType, docId: docId);
     }
   }
 

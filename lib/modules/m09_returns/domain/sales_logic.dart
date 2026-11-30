@@ -215,18 +215,79 @@ int previewBonusClawback(Sale sale, int refundTotal, {required bool fully}) {
       : (sale.bonusEarned * refundTotal / sale.total).round();
 }
 
-/// Refund methods offered in the wizard.
-List<String> refundMethodOptions({required bool hasCustomer}) => [
+/// What method [method] may still refund in a receipt (CANON §22 #2(a)):
+/// what it paid ([payments], applied amounts — cash is net of change) minus
+/// the earlier returns of the receipt refunded by it ([returns], deleted
+/// ones skipped); never below 0. ReturnPoster refunds more, or by a method
+/// that did not pay, only with `pos.return.method_override`.
+int refundableBy(List<SalePayment> payments, List<Return> returns, String method) {
+  final paid = payments.where((p) => p.method == method).fold<int>(0, (a, p) => a + p.amount);
+  final refunded =
+      returns.where((r) => r.refundMethod == method && r.deletedAt == null).fold<int>(0, (a, r) => a + r.total);
+  return paid - refunded > 0 ? paid - refunded : 0;
+}
+
+/// One refund method of the return wizard: what it may refund without an
+/// approval, and whether a refund by it needs one (`pos.return.method_override`,
+/// shown «с PIN»).
+final class RefundOption {
+  const RefundOption(this.method, this.refundable, {required this.needsApproval});
+  final String method;
+  final int refundable;
+  final bool needsApproval;
+
+  @override
+  String toString() => 'RefundOption($method $refundable${needsApproval ? ' pin' : ''})';
+}
+
+/// Whether a refund to the gift card is possible for a receipt paid by
+/// [payments]: exactly one gift card payment (OQ-E4-23).
+bool canRefundToGiftCard(List<SalePayment> payments) => payments.where((p) => p.method == 'gift_card').length == 1;
+
+/// Refund methods offered in the wizard. With [payments], `gift_card` is
+/// offered when one gift card paid the receipt.
+List<String> refundMethodOptions({required bool hasCustomer, List<SalePayment>? payments}) => [
   'cash',
   'card',
   'transfer',
   if (hasCustomer) 'debt',
   if (hasCustomer) 'bonus',
+  if (payments != null && canRefundToGiftCard(payments)) 'gift_card',
 ];
 
+/// The wizard's refund methods for a refund of [total] (§22 #2(a)): first
+/// the methods that may refund it without an approval (largest refundable
+/// first), then the others marked [RefundOption.needsApproval]. `gift_card`
+/// never needs an approval — it is offered only while its refundable amount
+/// covers [total] (ReturnPoster refuses more).
+List<RefundOption> refundOptions(List<SalePayment> payments, List<Return> returns,
+    {required bool hasCustomer, required int total}) {
+  final free = <RefundOption>[];
+  final pin = <RefundOption>[];
+  for (final m in refundMethodOptions(hasCustomer: hasCustomer, payments: payments)) {
+    final r = refundableBy(payments, returns, m);
+    final paid = payments.any((p) => p.method == m);
+    if (m == 'gift_card') {
+      if (r > 0 && total <= r) free.add(RefundOption(m, r, needsApproval: false));
+    } else if (paid && r > 0 && total <= r) {
+      free.add(RefundOption(m, r, needsApproval: false));
+    } else {
+      pin.add(RefundOption(m, r, needsApproval: true));
+    }
+  }
+  free.sort((a, b) => b.refundable.compareTo(a.refundable));
+  return [...free, ...pin];
+}
+
 /// The method that paid the largest part of the sale (if refundable),
-/// otherwise cash.
-String defaultRefundMethod(List<SalePayment> payments, {required bool hasCustomer}) {
+/// otherwise cash. With [returns] (and [total]), the method with the
+/// largest amount still refundable without an approval ([refundOptions]).
+String defaultRefundMethod(List<SalePayment> payments,
+    {required bool hasCustomer, List<Return>? returns, int total = 0}) {
+  if (returns != null) {
+    final first = refundOptions(payments, returns, hasCustomer: hasCustomer, total: total).firstOrNull;
+    return first != null && !first.needsApproval ? first.method : 'cash';
+  }
   final by = <String, int>{};
   for (final p in payments) {
     by[p.method] = (by[p.method] ?? 0) + p.amount;
@@ -247,6 +308,7 @@ String refundMethodHint(String m, [AppLocalizations? loc]) {
     'transfer' => l.salesRefundHintTransfer,
     'debt' => l.salesRefundHintDebt,
     'bonus' => l.salesRefundHintBonus,
+    'gift_card' => l.salesRefundHintGiftCard,
     _ => '',
   };
 }

@@ -3,13 +3,17 @@
 // the registry (lib/app/posting_setup.dart): MM §8.2 lets M09 call M08, not
 // the other way round.
 //
-// v7 fidelity (plan_engine §4.2): [ReturnPoster.load] reads and checks in
-// the order the service always did — key, sale, status, return period,
-// lines, the amount limit and the refund-method override, then the refund
-// method rules (customer for debt/bonus, a shift for cash). Those last
-// rules used to run after the item and stock writes; nothing those writes
-// do can fail or change what the rules read, so checking them first gives
-// the same refusals and, on success, the same rows. The plan keeps today's
+// [ReturnPoster.load] reads and checks: key, sale, status, return period,
+// lines, then the refund method rules of CANON §22 #2 (ROADMAP §7.1 row 2,
+// stage Э0): (a) a method refunds at most what it paid in the receipt minus
+// earlier returns by it, more or another method needs
+// `pos.return.method_override` and is audited; (b) `gift_card` goes back to
+// the one card that paid the receipt (restores its balance, D-025
+// derivation in SyncAggregates); (c) `debt` never takes the debt below 0;
+// (d) `cash` needs an open shift of this register and the cash in its
+// drawer (DrawerCashPort, M14). The approvals (amount limit, method
+// override) come last and are asked for together (one
+// ApprovalRequiredException with every basis). The plan keeps today's
 // write order ([PlanOrder.asWritten]): per line `sale_items.returned_qty` and
 // the restock, header, lines, the sale's refunded total and status, customer
 // ledger rows and caches, `sale.return` audit.
@@ -24,6 +28,7 @@ import '../../../core/registries/audit_codes.g.dart';
 import '../../../core/registries/effect_kinds.g.dart';
 import '../../../core/registries/permission_catalog.g.dart';
 import '../../../domain/errors.dart';
+import '../../../core/registries/error_codes.g.dart';
 import '../../../domain/posting/audit_writer.dart';
 import '../../../domain/posting/document_poster.dart';
 import '../../../domain/posting/effects.dart';
@@ -35,8 +40,10 @@ import '../../../l10n/l10n.dart';
 import '../../m03_access/domain/permission_guard.dart';
 import '../../m06_stock/domain/stock_ledger_writer.dart';
 import '../../m08_pos/domain/sale_caches.dart';
-import '../../m08_pos/domain/sale_service.dart' show ReturnCommand;
+import '../../m08_pos/domain/sale_service.dart' show ReturnCommand, paymentMethodLabel, checkCashOut;
+import '../../m11_marketing/domain/gift_card_writer.dart';
 import '../../m12_credit/domain/customer_ledger_writer.dart';
+import 'sales_logic.dart' show refundableBy;
 
 /// One line of a return with its refund amount.
 final class ReturnLineState {
@@ -57,6 +64,8 @@ final class ReturnState {
     required this.total,
     required this.customer,
     required this.deviceCode,
+    this.giftCard,
+    this.methodOverride,
   });
   final String returnId;
   final Sale sale;
@@ -65,6 +74,13 @@ final class ReturnState {
   final int total;
   final Customer? customer;
   final String? deviceCode;
+
+  /// The card a `gift_card` refund goes back to.
+  final GiftCard? giftCard;
+
+  /// Set when the refund method needed `pos.return.method_override` (§22
+  /// #2(a)): the audit details `method, paid, refunded, total`.
+  final String? methodOverride;
 }
 
 final class ReturnPoster extends DocumentPoster<ReturnCommand, ReturnState, Return> {
@@ -135,32 +151,49 @@ final class ReturnPoster extends DocumentPoster<ReturnCommand, ReturnState, Retu
       lines.add(ReturnLineState(newId(), it, l.qty, amount));
     }
 
-    // validate refund method against what was paid
     final payments = await (db.select(db.salePayments)..where((p) => p.saleId.equals(saleId))).get();
-    final paidBy = <String, int>{};
-    for (final p in payments) {
-      paidBy[p.method] = (paidBy[p.method] ?? 0) + p.amount;
-    }
-
-    // Permissions with the values (cumulative per sale, UR §2.5 p.6: every
-    // earlier return of this sale counts) and the refund-method override.
-    await guard.require(run.ctx, PermKeys.posReturnReceipt,
-        values: {'max_amount': sale.refundedTotal + total}, docType: DocTypes.returns, docId: saleId);
-    if (!paidBy.containsKey(cmd.refundMethod)) {
-      await guard.require(run.ctx, PermKeys.posReturnMethodOverride, docType: DocTypes.returns, docId: saleId);
-    }
+    final earlier = await (db.select(db.returns)..where((r) => r.saleId.equals(saleId) & r.deletedAt.isNull())).get();
+    final method = cmd.refundMethod;
+    final paid = payments.where((p) => p.method == method).fold<int>(0, (a, p) => a + p.amount);
+    final refundable = refundableBy(payments, earlier, method);
 
     Customer? customer;
     if (sale.customerId != null) {
       customer = await (db.select(db.customers)..where((c) => c.id.equals(sale.customerId!))).getSingleOrNull();
     }
-    if (cmd.refundMethod == 'debt' || cmd.refundMethod == 'bonus') {
+    if (method == 'debt' || method == 'bonus') {
       if (customer == null) throw BusinessException(L.current.errSaleNoCustomer);
     }
-    // money back out of the till requires an open shift
-    if (cmd.refundMethod == 'cash' && cmd.shiftId == null) {
-      throw BusinessException(L.current.errOpenShiftForCashRefund);
+    // §22 #2(c): v7 has no advance (RET-01) — the refund to debt never
+    // takes the open debt below zero.
+    if (method == 'debt' && total > max(0, customer!.debtBalance)) {
+      throw BusinessException(
+          L.current.errReturnDebtOver(Money.format(max(0, customer.debtBalance)), Money.format(total)),
+          code: ErrorCodes.returnCreditOver);
     }
+    final giftCard = method == 'gift_card' ? await _giftCardOf(db, payments, total, refundable, cmd.at) : null;
+    await _checkShift(cmd, total, run);
+
+    // Permissions with the values (cumulative per sale, UR §2.5 p.6: every
+    // earlier return of this sale counts) and the refund-method override
+    // (§22 #2(a)), asked for together.
+    final override = method != 'gift_card' && (paid == 0 || total > refundable);
+    final label = paymentMethodLabel(method);
+    await guard.requireAll(
+        run.ctx,
+        [
+          PermissionNeed(PermKeys.posReturnReceipt, values: {'max_amount': sale.refundedTotal + total}),
+          if (override) const PermissionNeed(PermKeys.posReturnMethodOverride),
+        ],
+        docType: DocTypes.returns,
+        docId: saleId,
+        reasons: {
+          if (override)
+            PermKeys.posReturnMethodOverride: paid == 0
+                ? L.current.errRefundMethodNotPaid(label)
+                : L.current.errRefundOverMethod(label, Money.format(refundable)),
+        });
+
     return ReturnState(
       returnId: run.ctx.commandId ?? newId(),
       sale: sale,
@@ -169,7 +202,65 @@ final class ReturnPoster extends DocumentPoster<ReturnCommand, ReturnState, Retu
       total: total,
       customer: customer,
       deviceCode: await db.deviceCode(),
+      giftCard: giftCard,
+      methodOverride: override ? 'method=$method paid=$paid refunded=${paid - refundable} total=$total' : null,
     );
+  }
+
+  /// §22 #2(b): the card of the receipt's only gift card payment (OQ-E4-23:
+  /// a receipt paid by two cards cannot choose), active or used, not
+  /// expired, its own sale not voided, and at most what it paid minus
+  /// earlier refunds to it (no override: more would lift the card above its
+  /// nominal, I-9).
+  Future<GiftCard> _giftCardOf(
+      AppDatabase db, List<SalePayment> payments, int total, int refundable, DateTime at) async {
+    final gift = payments.where((p) => p.method == 'gift_card').toList();
+    if (gift.isEmpty) {
+      throw BusinessException(L.current.errGiftCardRefundNoCard, code: ErrorCodes.giftCardRefundBlocked);
+    }
+    if (gift.length > 1) {
+      throw BusinessException(L.current.errGiftCardRefundTwoCards, code: ErrorCodes.giftCardRefundBlocked);
+    }
+    final p = gift.single;
+    final code = p.reference ?? '';
+    final card = await (db.select(db.giftCards)
+          ..where((g) => p.giftCardId != null ? g.id.equals(p.giftCardId!) : g.code.equals(code)))
+        .getSingleOrNull();
+    BusinessException blocked() => BusinessException(L.current.errGiftCardRefundBlocked(card?.code ?? code),
+        code: ErrorCodes.giftCardRefundBlocked);
+    if (card == null || card.deletedAt != null) throw blocked();
+    if (card.status != 'active' && card.status != 'used') throw blocked();
+    if (card.expiresAt != null && card.expiresAt!.isBefore(at)) throw blocked();
+    final voided = await (db.select(db.giftCardSales)
+          ..where((s) => s.giftCardId.equals(card.id) & s.status.equals('voided') & s.deletedAt.isNull())
+          ..limit(1))
+        .getSingleOrNull();
+    if (voided != null) throw blocked();
+    if (total > refundable) {
+      throw BusinessException(L.current.errGiftCardRefundOver(Money.format(refundable)),
+          code: ErrorCodes.refundOverMethod);
+    }
+    return card;
+  }
+
+  /// The shift the return is recorded in must be open (a closed Z-report
+  /// does not change); §22 #2(d): cash goes out only in an open shift of
+  /// this register and only what the drawer holds (D-010).
+  Future<void> _checkShift(ReturnCommand cmd, int total, PostingRun run) async {
+    final cash = cmd.refundMethod == 'cash';
+    final shiftId = cmd.shiftId;
+    if (shiftId == null) {
+      if (cash) throw BusinessException(L.current.errOpenShiftForCashRefund, code: ErrorCodes.shiftRequired);
+      return;
+    }
+    final drawer = run.registry.drawer;
+    final shift = await drawer.shiftById(shiftId);
+    if (shift == null || shift.status != 'open') {
+      throw BusinessException(cash ? L.current.errOpenShiftForCashRefund : L.current.errShiftClosedOpenShift,
+          code: ErrorCodes.shiftRequired);
+    }
+    if (!cash) return;
+    await checkCashOut(drawer, PermissionGuard.forDb(run.db), run.ctx, shift, total);
   }
 
   @override
@@ -251,16 +342,33 @@ final class ReturnPoster extends DocumentPoster<ReturnCommand, ReturnState, Retu
             updatedAt: Value(at)),
       ),
       ..._customerSteps(cmd, s, fully),
+      // §22 #2(b): the card gets the refund back (same writer rule as the
+      // void; v7 has no gift_card_ledger, the balance is derived, D-025).
+      if (s.giftCard case final card?) ...[
+        GiftCardEffects.restore(
+            docType: DocTypes.returns,
+            docId: returnId,
+            lineRef: 1,
+            giftCardId: card.id,
+            code: card.code,
+            amount: s.total),
+        AuditRecord(AuditCodes.giftCardAdjust,
+            userId: cmd.userId, entity: 'gift_card', entityId: card.id, details: 'return #$number +${s.total}'),
+      ],
       AuditRecord(AuditCodes.saleReturn,
           userId: cmd.userId,
           entity: 'sale',
           entityId: sale.id,
           details: 'return #$number total=${s.total} method=${cmd.refundMethod}; ${cmd.reason}'),
+      if (s.methodOverride case final details?)
+        AuditRecord(AuditCodes.saleReturnMethodOverride,
+            userId: cmd.userId, entity: 'sale', entityId: sale.id, details: 'return #$number $details'),
     ];
     return PostingPlan(order: PlanOrder.asWritten, steps: steps.map(planStep).toList(), events: [
       DomainEvent(EventNames.returnPosted,
           docType: DocTypes.returns, docId: returnId, payload: {'saleId': sale.id, 'total': s.total}),
       if (cmd.restock) DomainEvent(EventNames.stockMoved, docType: DocTypes.returns, docId: returnId),
+      if (s.giftCard != null) DomainEvent(EventNames.giftCardRestored, docType: DocTypes.returns, docId: returnId),
     ]);
   }
 

@@ -13,19 +13,7 @@ import 'access_rules.dart';
 import 'auth_service.dart';
 import 'permission_resolver.dart';
 
-/// One basis of an approval: the key the actor lacks or is over the limit of,
-/// for one operation (RET-08: a document may need several).
-final class ApprovalBasis {
-  const ApprovalBasis(this.key, {required this.docType, this.docId, this.values = const {}});
-  final String key;
-  final String docType;
-
-  /// Null for a document that does not exist yet (a sale being checked out).
-  final String? docId;
-
-  /// Limit parameter → value that is approved (the grant covers up to it).
-  final Map<String, Object> values;
-}
+export 'access_rules.dart' show ApprovalBasis, ApprovalRequiredException;
 
 /// An in-memory grant (one basis), UR §6.2.
 final class ApprovalGrant {

@@ -18,7 +18,7 @@
 // |       | held sales, draft / cancelled counts have no effects              |                               |
 // | I-8a  | extra: returned qty ≤ sold per line; refunded total ≤ sale total  | I-8 per payment (Э9)          |
 // | I-9   | gift card balance ∈ [0, nominal]; customer debt ≥ 0 unless every  |                               |
-// |       | step below zero was a refund to the account (OQ-I9)               |                               |
+// |       | step below zero was a void (OQ-I9; returns: Э0 §22 #2(c))         |                               |
 // | I-11  | money columns are INTEGER; document totals = Σ lines (cash        |                               |
 // |       | rounding is spread into the line discounts) = Σ payments          |                               |
 // | I-2b  | registered by M14: closed shift expected_cash = its report        | I-2 money_movements           |
@@ -356,8 +356,9 @@ Future<List<InvariantViolation>> _nonNegative(AppDatabase db) async {
     out.add(InvariantViolation('I-9', 'gift_cards', r['id']! as String, 'balance ${r['balance']} ∉ [0, ${r['initial_amount']}]'));
   }
   // Debt below zero is an advance only when every step that took it below
-  // zero (or deeper) was a refund to the customer's account: a return
-  // refunded to debt or a void of a sale paid partly on debt (OQ-I9).
+  // zero (or deeper) was a void of a sale paid partly on debt whose debt
+  // was already paid (OQ-I9, OQ-E0-12). Since Э0 (CANON §22 #2(c)) a return
+  // refunded to debt never goes below zero: ReturnPoster refuses it.
   final negative = await _rows(db, 'SELECT id FROM customers WHERE debt_balance < 0 AND deleted_at IS NULL');
   for (final c in negative) {
     final id = c['id']! as String;
@@ -369,7 +370,7 @@ Future<List<InvariantViolation>> _nonNegative(AppDatabase db) async {
     for (final e in entries) {
       final amount = e.read<int>('amount');
       final next = balance + amount;
-      final refund = e.read<String>('kind') == 'debt_adjust' && const {'return', 'void'}.contains(e.readNullable<String>('ref_type'));
+      final refund = e.read<String>('kind') == 'debt_adjust' && e.readNullable<String>('ref_type') == 'void';
       if (next < 0 && next < balance && !refund) {
         out.add(InvariantViolation('I-9', 'customers', id,
             'debt went to $next by ${e.read<String>('kind')}/${e.readNullable<String>('ref_type')} ${e.read<String>('id')}'));

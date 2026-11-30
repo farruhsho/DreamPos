@@ -1319,6 +1319,56 @@ class AppLocalizationsEn extends AppLocalizations {
       'The employee is deactivated. Contact the manager';
 
   @override
+  String errRefundOverMethod(String method, String amount) {
+    return 'At most $amount can be refunded by “$method”. Another method needs a manager’s approval';
+  }
+
+  @override
+  String errRefundMethodNotPaid(String method) {
+    return 'The receipt was not paid by “$method”. Refunding this way needs a manager’s approval';
+  }
+
+  @override
+  String errGiftCardRefundOver(String amount) {
+    return 'At most $amount can go back to the gift card — that is what it paid. Refund the rest another way';
+  }
+
+  @override
+  String get errGiftCardRefundNoCard =>
+      'The receipt was not paid by a gift card — it cannot be refunded to one';
+
+  @override
+  String get errGiftCardRefundTwoCards =>
+      'The receipt was paid by several gift cards — choose another refund method';
+
+  @override
+  String errGiftCardRefundBlocked(String code) {
+    return 'Gift card $code is blocked, expired or voided — choose another refund method';
+  }
+
+  @override
+  String errReturnDebtOver(String debt, String total) {
+    return 'The customer’s debt $debt is less than the refund $total. Choose another method';
+  }
+
+  @override
+  String get errShiftOtherRegister =>
+      'This is another register’s shift — cash can be paid out only in this register’s shift';
+
+  @override
+  String get errVoidShiftClosed =>
+      'The receipt’s shift is closed — it cannot be voided, make a return instead';
+
+  @override
+  String errCashOverDrawer(String amount, String cash) {
+    return '$amount in cash is needed, but the drawer has $cash';
+  }
+
+  @override
+  String get errCashOverDrawerHidden =>
+      'There is not enough cash in the drawer for this payout';
+
+  @override
   String get authEnterPin => 'Enter PIN';
 
   @override
@@ -9514,6 +9564,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String salesBySaleNo(String number) {
     return 'For receipt №$number';
   }
+
+  @override
+  String get salesRefundHintGiftCard =>
+      'Back to the gift card that paid the receipt';
 
   @override
   String get settingsTitle => 'Settings';

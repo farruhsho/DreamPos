@@ -1331,6 +1331,56 @@ class AppLocalizationsRu extends AppLocalizations {
       'Сотрудник отключён. Обратитесь к управляющему';
 
   @override
+  String errRefundOverMethod(String method, String amount) {
+    return 'Способом «$method» можно вернуть не больше $amount. Другой способ — с подтверждением менеджера';
+  }
+
+  @override
+  String errRefundMethodNotPaid(String method) {
+    return 'Чек не оплачивался способом «$method». Вернуть так можно только с подтверждением менеджера';
+  }
+
+  @override
+  String errGiftCardRefundOver(String amount) {
+    return 'На сертификат можно вернуть не больше $amount — столько им оплачено. Остаток верните другим способом';
+  }
+
+  @override
+  String get errGiftCardRefundNoCard =>
+      'Чек не оплачен сертификатом — вернуть на сертификат нельзя';
+
+  @override
+  String get errGiftCardRefundTwoCards =>
+      'Чек оплачен несколькими сертификатами — выберите другой способ возврата';
+
+  @override
+  String errGiftCardRefundBlocked(String code) {
+    return 'Сертификат $code заблокирован, истёк или аннулирован — выберите другой способ возврата';
+  }
+
+  @override
+  String errReturnDebtOver(String debt, String total) {
+    return 'Долг клиента $debt меньше суммы возврата $total. Выберите другой способ';
+  }
+
+  @override
+  String get errShiftOtherRegister =>
+      'Это смена другой кассы — выдать наличные можно только в смене этой кассы';
+
+  @override
+  String get errVoidShiftClosed =>
+      'Смена чека закрыта — аннулировать нельзя, оформите возврат';
+
+  @override
+  String errCashOverDrawer(String amount, String cash) {
+    return 'Нужно выдать наличными $amount, а в кассе $cash';
+  }
+
+  @override
+  String get errCashOverDrawerHidden =>
+      'В кассе недостаточно наличных для этой выдачи';
+
+  @override
   String get authEnterPin => 'Введите PIN-код';
 
   @override
@@ -9523,6 +9573,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String salesBySaleNo(String number) {
     return 'По чеку №$number';
   }
+
+  @override
+  String get salesRefundHintGiftCard =>
+      'Вернуть на сертификат, которым оплачен чек';
 
   @override
   String get settingsTitle => 'Настройки';

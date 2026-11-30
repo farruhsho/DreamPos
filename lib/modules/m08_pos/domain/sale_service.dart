@@ -21,6 +21,7 @@ import '../../../core/ids/effect_key.dart' show mirrorOf;
 import '../../../domain/posting/audit_writer.dart';
 import '../../../domain/posting/command_context.dart';
 import '../../../domain/posting/document_poster.dart';
+import '../../../domain/posting/drawer_port.dart';
 import '../../../domain/posting/effects.dart';
 import '../../../domain/posting/event_outbox.dart';
 import '../../../domain/posting/posting_guard.dart';

@@ -400,7 +400,8 @@ void main() {
 
     test('a command that fails after the guard does not consume the grant', () async {
       final g = await grant(ownerPin, manager.id);
-      // cash refund without a shift fails after the permission check
+      // cash refund without a shift fails (since Э0 the shift is checked
+      // before the approvals, §22 #2(d)); the grant stays unconsumed
       await expectLater(ret(manager.id, qty: 2, grants: [g.single.id], shiftId: null), throwsA(isA<BusinessException>()));
       expect(g.single.consumed, isFalse);
       await ret(manager.id, qty: 2, grants: [g.single.id]);
@@ -583,7 +584,9 @@ void main() {
           PermKeys.posVoid);
       SessionSnapshots.signIn(manager.id, 'manager');
       await SaleService(f.db).voidSale(s.id, userId: manager.id, reason: 'x', shiftId: f.shift.id);
-      expect(SessionSnapshots.mismatches, 1);
+      // Counted per decision: the void checks its key first and its amount
+      // limit after the shift and drawer checks (Э0, POS-48).
+      expect(SessionSnapshots.mismatches, 2);
     });
 
     test('inactive user without a session is refused (user_inactive)', () async {
