@@ -11,7 +11,7 @@ import '../../core/doc_number.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../domain/services/sale_service.dart';
 import '../../l10n/l10n.dart';
@@ -19,6 +19,7 @@ import 'filter_menu.dart';
 import 'sale_detail.dart';
 import 'sales_logic.dart';
 import 'sales_queries.dart';
+import 'sales_ui.dart';
 
 class SalesScreen extends ConsumerStatefulWidget {
   const SalesScreen({super.key});
@@ -78,25 +79,49 @@ class _SalesScreenState extends ConsumerState<SalesScreen> with SingleTickerProv
   Widget build(BuildContext context) {
     ref.watch(settingsProvider); // keeps Money.currency in sync
     final l = context.l10n;
-    return PageScaffold(
-      title: l.salesTitle,
-      subtitle: l.salesSubtitle,
-      padding: EdgeInsets.zero,
-      bottom: TabBar(
-        controller: _tabs,
-        isScrollable: true,
-        tabAlignment: TabAlignment.start,
-        tabs: [
-          Tab(icon: const Icon(Icons.receipt_long_outlined), text: l.salesTitle),
-          Tab(icon: const Icon(Icons.assignment_return_outlined), text: l.salesTabReturns),
-        ],
-      ),
-      body: TabBarView(
-        controller: _tabs,
-        children: [
-          _SalesTab(focus: _focus),
-          const _ReturnsTab(),
-        ],
+    final DdColors c = context.dd.colors;
+    final DdType t = context.dd.type;
+    return Scaffold(
+      backgroundColor: c.canvas,
+      body: DdPage(
+        header: DdPageHeader(title: l.salesTitle, subtitle: l.salesSubtitle),
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // `dd-tabs`: text-only tabs over a full-width bottom rule
+            DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: c.borderDefault)),
+              ),
+              child: TabBar(
+                controller: _tabs,
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                dividerHeight: 0,
+                labelStyle: t.bodyStrong,
+                unselectedLabelStyle: t.bodyStrong,
+                labelColor: c.textPrimary,
+                unselectedLabelColor: c.textSecondary,
+                indicatorColor: c.primary,
+                indicatorSize: TabBarIndicatorSize.label,
+                tabs: [
+                  Tab(text: l.salesTitle),
+                  Tab(text: l.salesTabReturns),
+                ],
+              ),
+            ),
+            const SizedBox(height: DdSpace.s16),
+            Expanded(
+              child: TabBarView(
+                controller: _tabs,
+                children: [
+                  _SalesTab(focus: _focus),
+                  const _ReturnsTab(),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -182,50 +207,81 @@ class _SalesTabState extends ConsumerState<_SalesTab> with AutomaticKeepAliveCli
     final f = _effective(session, shift.value?.id);
     final async = ref.watch(salesListProvider(f));
     if (async.hasValue) _last = async.value;
-    final totals = ref.watch(salesTotalsProvider(f.copyWith(limit: SalesFilter.pageSize))).value;
+    final totalsAsync = ref.watch(salesTotalsProvider(f.copyWith(limit: SalesFilter.pageSize)));
+    final totals = totalsAsync.value;
     final wide = context.isWide;
     final l = context.l10n;
 
-    final list = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s16, DdSpace.s16, DdSpace.s8), child: _filters(session, restricted)),
-        if (restricted)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16),
-            child: Text(
-              shift.value == null
-                  ? l.salesNoShiftReceipts
-                  : l.salesShiftReceipts(docNo(shift.value!.number, shift.value!.deviceCode)),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+    final list = SalesTableCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _filters(
+            session,
+            restricted,
+            note: !restricted
+                ? null
+                : shift.value == null
+                ? l.salesNoShiftReceipts
+                : l.salesShiftReceipts(docNo(shift.value!.number, shift.value!.deviceCode)),
           ),
-        if (totals != null && totals.count > 0) _TotalsBar(totals: totals),
-        if (async.isLoading && _last != null) const LinearProgressIndicator(minHeight: 2),
-        Expanded(child: _listBody(async, f)),
-      ],
+          if (async.isLoading && _last != null) const LinearProgressIndicator(minHeight: 2),
+          Expanded(child: _listBody(async, f)),
+        ],
+      ),
     );
 
-    if (!wide) return list;
     // a receipt hidden by the current search/filters must not linger in the
     // detail pane next to "nothing found"
     final shown = async.value ?? _last;
     final visible = _selected != null && (shown == null || shown.any((r) => r.sale.id == _selected));
-    return Row(
+    final content = !wide
+        ? list
+        : _MasterDetail(
+            master: list,
+            detail: !visible
+                ? DdEmptyState(title: l.salesSelectReceipt, message: l.salesSelectReceiptHint)
+                : SaleDetailView(key: ValueKey(_selected), saleId: _selected!),
+          );
+    final Widget? kpis;
+    if (totals == null) {
+      kpis = totalsAsync.isLoading && _last == null ? const _Kpis(count: 5, loading: true) : null;
+    } else if (totals.count == 0) {
+      kpis = null;
+    } else {
+      final paid = totals.count - totals.voided;
+      kpis = _Kpis(
+        count: 5,
+        cards: [
+          DdStatCard(
+            label: l.salesReceiptsLabel,
+            value: '${totals.count}',
+            comparison: paid > 0 ? l.salesAvgCheck(Money.format(totals.gross ~/ paid)) : null,
+          ),
+          DdStatCard(
+            label: l.salesSalesLabel,
+            value: Money.format(totals.gross, withSymbol: false),
+            unit: Money.currency.symbol,
+          ),
+          DdStatCard(
+            label: l.salesTabReturns,
+            value: totals.refunded > 0 ? '−${Money.format(totals.refunded, withSymbol: false)}' : '0',
+            unit: Money.currency.symbol,
+          ),
+          DdStatCard(
+            label: l.commonTotal,
+            value: Money.format(totals.net, withSymbol: false),
+            unit: Money.currency.symbol,
+          ),
+          DdStatCard(label: l.salesVoidedLabel, value: '${totals.voided}'),
+        ],
+      );
+    }
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(flex: 5, child: list),
-        const VerticalDivider(width: 1),
-        Expanded(
-          flex: 6,
-          child: !visible
-              ? EmptyState(
-                  icon: Icons.touch_app_outlined,
-                  title: l.salesSelectReceipt,
-                  message: l.salesSelectReceiptHint,
-                )
-              : SaleDetailView(key: ValueKey(_selected), saleId: _selected!),
-        ),
+        if (kpis != null) ...[kpis, const SizedBox(height: DdSpace.s16)],
+        Expanded(child: content),
       ],
     );
   }
@@ -242,68 +298,79 @@ class _SalesTabState extends ConsumerState<_SalesTab> with AutomaticKeepAliveCli
     if (rows.isEmpty) {
       final filtered = _filter.hasFilters;
       final restricted = f.shiftId != null;
-      return EmptyState(
-        icon: Icons.receipt_long_outlined,
+      final showAll = !filtered && !restricted && _filter.period != Period.all;
+      return DdEmptyState(
+        kind: filtered ? DdEmptyKind.noResults : DdEmptyKind.empty,
         title: l.salesNoReceipts,
         message: filtered
             ? l.salesNoReceiptsFiltered
             : restricted
             ? l.salesNoSalesInShift
             : l.salesNoSalesInPeriod,
-        action: filtered
-            ? OutlinedButton(
-                onPressed: () => setState(() {
-                  _search.clear();
-                  _filter = SalesFilter(period: _filter.period, custom: _filter.custom);
-                }),
-                child: Text(l.salesResetFilters),
-              )
-            : !restricted && _filter.period != Period.all
-            ? OutlinedButton(
-                onPressed: () => setState(() => _filter = _filter.copyWith(period: Period.all)),
-                child: Text(l.salesShowAllTime),
-              )
+        actionLabel: filtered
+            ? l.salesResetFilters
+            : showAll
+            ? l.salesShowAllTime
+            : null,
+        onAction: filtered
+            ? () => setState(() {
+                _search.clear();
+                _filter = SalesFilter(period: _filter.period, custom: _filter.custom);
+              })
+            : showAll
+            ? () => setState(() => _filter = _filter.copyWith(period: Period.all))
             : null,
       );
     }
     final more = rows.length >= f.limit;
-    return ListView.separated(
-      padding: const EdgeInsets.only(bottom: DdSpace.s24),
-      itemCount: rows.length + (more ? 1 : 0),
-      separatorBuilder: (_, _) => const Divider(height: 1),
-      itemBuilder: (_, i) {
-        if (i == rows.length) {
-          return Padding(
-            padding: const EdgeInsets.all(DdSpace.s16),
-            child: Center(
-              child: OutlinedButton.icon(
+    return LayoutBuilder(
+      builder: (context, box) {
+        final cols = _saleCols(box.maxWidth);
+        final list = ListView.builder(
+          padding: EdgeInsets.zero,
+          itemCount: rows.length + (more ? 1 : 0),
+          itemBuilder: (_, i) {
+            if (i == rows.length) {
+              return _ShowMore(
                 onPressed: () =>
                     setState(() => _filter = _filter.copyWith(limit: _filter.limit + SalesFilter.pageSize)),
-                icon: const Icon(Icons.expand_more),
-                label: Text(l.salesShowMore),
-              ),
-            ),
-          );
-        }
-        final r = rows[i];
-        return _SaleTile(row: r, selected: r.sale.id == _selected, onTap: () => _select(r.sale.id));
+              );
+            }
+            final r = rows[i];
+            return _SaleRowView(
+              row: r,
+              cols: cols,
+              selected: r.sale.id == _selected && context.isWide,
+              onTap: () => _select(r.sale.id),
+            );
+          },
+        );
+        if (cols == null) return list;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SalesTableHeader(cols: cols, labels: _saleHeads(l, cols.length)),
+            Expanded(child: list),
+          ],
+        );
       },
     );
   }
 
-  Widget _filters(Session session, bool restricted) {
+  Widget _filters(Session session, bool restricted, {String? note}) {
     final staff = ref.watch(staffProvider).value ?? const [];
     final l = context.l10n;
     final search = SearchField(
+      dense: true,
       controller: _search,
       autofocus: context.isWide,
       hint: l.salesSearchHint,
       onChanged: (v) => setState(() => _filter = _filter.copyWith(query: v)),
     );
-    final chips = Wrap(
-      spacing: DdSpace.s8,
-      runSpacing: DdSpace.s8,
-      children: [
+    return SalesFilterBar(
+      search: search,
+      note: note,
+      chips: [
         if (!restricted)
           PeriodMenu(
             period: _filter.period,
@@ -331,129 +398,263 @@ class _SalesTabState extends ConsumerState<_SalesTab> with AutomaticKeepAliveCli
           ),
       ],
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        search,
-        const SizedBox(height: DdSpace.s8),
-        chips,
-      ],
-    );
   }
 }
 
-class _TotalsBar extends StatelessWidget {
-  const _TotalsBar({required this.totals});
-  final SalesTotals totals;
+// ======================================================================= layout
 
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    return _TotalsStrip(
-      items: [
-        (l.salesReceiptsLabel, '${totals.count}', null),
-        (l.salesSalesLabel, Money.format(totals.gross), null),
-        if (totals.refunded > 0) (l.salesTabReturns, '−${Money.format(totals.refunded)}', AppColors.danger),
-        (l.commonTotal, Money.format(totals.net), AppColors.success),
-        if (totals.voided > 0) (l.salesVoidedLabel, '${totals.voided}', AppColors.danger),
-      ],
-    );
+/// Table columns of the receipts list for a given width, or null for the
+/// phone list (POS-60: Чек · время | Покупатель · кассир | Поз. | Сумма |
+/// Оплата | Статус; the narrow table drops «Поз.» and «Оплата»).
+List<SalesCol>? _saleCols(double w) {
+  if (w < 560) return null;
+  if (w >= 860) {
+    return const [
+      SalesCol(width: 140),
+      SalesCol(),
+      SalesCol(width: 48, numeric: true),
+      SalesCol(width: 120, numeric: true),
+      SalesCol(width: 140),
+      SalesCol(width: 150),
+    ];
   }
+  return const [SalesCol(width: 130), SalesCol(), SalesCol(width: 112, numeric: true), SalesCol(width: 140)];
 }
 
-/// Compact summary strip above a list (label over bold value).
-class _TotalsStrip extends StatelessWidget {
-  const _TotalsStrip({required this.items});
-  final List<(String, String, Color?)> items;
+List<String> _saleHeads(AppLocalizations l, int n) => n == 6
+    ? [
+        l.salesColReceipt,
+        l.salesColCustomer,
+        l.salesColItems,
+        l.salesColSum(Money.currency.symbol),
+        l.commonPayment,
+        l.commonStatus,
+      ]
+    : [l.salesColReceipt, l.salesColCustomer, l.salesColSum(Money.currency.symbol), l.commonStatus];
+
+/// List card | detail pane. From 1100 px of content the pane is the
+/// 480 px drawer of POS-61; below it the old 5:6 split.
+class _MasterDetail extends StatelessWidget {
+  const _MasterDetail({required this.master, required this.detail});
+  final Widget master;
+  final Widget detail;
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    Widget item(String label, String value, Color? color) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(label, style: t.textTheme.labelSmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-        Text(
-          value,
-          style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: color),
-        ),
-      ],
-    );
-    return Container(
-      margin: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s8, DdSpace.s16, DdSpace.s8),
-      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: DdSpace.s8),
+    final DdColors c = context.dd.colors;
+    final pane = Container(
       decoration: BoxDecoration(
-        color: t.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(10),
+        color: c.surfaceOverlay,
+        borderRadius: DdRadius.borderLg,
+        border: Border.all(color: c.borderDefault),
       ),
-      child: Wrap(spacing: DdSpace.s24, runSpacing: DdSpace.s8, children: [for (final (k, v, c) in items) item(k, v, c)]),
+      child: ClipRRect(
+        borderRadius: DdRadius.borderLg,
+        child: Material(color: c.surfaceOverlay, child: detail),
+      ),
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        final fixed = box.maxWidth >= 1100;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(flex: 5, child: master),
+            const SizedBox(width: DdSpace.s16),
+            if (fixed) SizedBox(width: DdSizesTokens.drawerWidth, child: pane) else Expanded(flex: 6, child: pane),
+          ],
+        );
+      },
     );
   }
 }
 
-class _SaleTile extends StatelessWidget {
-  const _SaleTile({required this.row, required this.selected, required this.onTap});
+/// KPI row (`ps-kpis`): equal columns when there is room, otherwise a
+/// horizontal strip of 180 px cards.
+class _Kpis extends StatelessWidget {
+  const _Kpis({required this.count, this.cards, this.loading = false});
+  final int count;
+  final List<Widget>? cards;
+  final bool loading;
+
+  @override
+  Widget build(BuildContext context) {
+    final items = cards ?? [for (var i = 0; i < count; i++) DdStatCard(label: '', value: '', loading: loading)];
+    return LayoutBuilder(
+      builder: (context, box) {
+        if (box.maxWidth >= 180.0 * items.length) {
+          return IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < items.length; i++) ...[
+                  if (i > 0) const SizedBox(width: DdSpace.s12),
+                  Expanded(child: items[i]),
+                ],
+              ],
+            ),
+          );
+        }
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < items.length; i++) ...[
+                  if (i > 0) const SizedBox(width: DdSpace.s12),
+                  SizedBox(width: 180, child: items[i]),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ShowMore extends StatelessWidget {
+  const _ShowMore({required this.onPressed});
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(DdSpace.s16),
+    child: Center(
+      child: SalesButton(
+        label: context.l10n.salesShowMore,
+        icon: DdIcons.chevronDown,
+        size: DdButtonSize.sm,
+        onPressed: onPressed,
+      ),
+    ),
+  );
+}
+
+/// One receipt: a table row ([cols] set) or a two-line phone row.
+class _SaleRowView extends StatelessWidget {
+  const _SaleRowView({required this.row, required this.cols, required this.selected, required this.onTap});
   final SaleRow row;
+  final List<SalesCol>? cols;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final DdColors c = context.dd.colors;
+    final DdType t = context.dd.type;
     final l = context.l10n;
     final s = row.sale;
-    final color = saleStatusColor(s.status);
+    final voided = s.status == 'voided';
     final now = DateTime.now();
     final sameDay = s.createdAt.year == now.year && s.createdAt.month == now.month && s.createdAt.day == now.day;
-    final muted = t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant);
-    return ListTile(
+    final when = sameDay ? formatTime(s.createdAt) : formatDateTime(s.createdAt);
+    final number = '№${docNo(s.number, s.deviceCode)}';
+    final pill = DdStatusPill(label: saleStatusLabel(s.status, l), tone: saleStatusTone(s.status));
+    final methods = row.methods.map((m) => paymentMethodLabel(m, l)).join(' + ');
+    TextStyle amountStyle(TextStyle base) => base.copyWith(
+      color: voided ? c.textTertiary : c.textPrimary,
+      decoration: voided ? TextDecoration.lineThrough : null,
+    );
+
+    final cols = this.cols;
+    if (cols == null) {
+      return SalesRow(
+        selected: selected,
+        onTap: onTap,
+        minHeight: 64,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(number, style: t.bodyStrong.copyWith(color: c.textPrimary)),
+                        const SizedBox(width: DdSpace.s8),
+                        Flexible(
+                          child: Text(
+                            when,
+                            style: t.bodySm.copyWith(color: c.textTertiary),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: DdSpace.s2),
+                    Text(
+                      _meta([
+                        ?row.customerName,
+                        ?row.cashierName,
+                        l.salesPositionsShort('${row.itemsCount}'),
+                        if (methods.isNotEmpty) methods,
+                      ]),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.bodySm.copyWith(color: c.textTertiary),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: DdSpace.s12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(Money.format(s.total), style: amountStyle(t.numericStrong)),
+                  if (s.status != 'completed') ...[const SizedBox(height: DdSpace.s4), pill],
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final full = cols.length == 6;
+    return SalesRow(
       selected: selected,
-      selectedTileColor: t.colorScheme.primaryContainer.withValues(alpha: 0.35),
       onTap: onTap,
-      leading: CircleAvatar(
-        backgroundColor: color.withValues(alpha: 0.12),
-        child: Icon(saleStatusIcon(s.status), color: color, size: 20),
-      ),
-      title: Row(
-        children: [
-          Text('№${docNo(s.number, s.deviceCode)}', style: const TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(width: DdSpace.s8),
-          Flexible(
-            child: Text(
-              sameDay ? formatTime(s.createdAt) : formatDateTime(s.createdAt),
-              style: muted,
-              overflow: TextOverflow.ellipsis,
-            ),
+      minHeight: 52,
+      child: SalesTableLine(
+        cols: cols,
+        cells: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                number,
+                style: t.bodyStrong.copyWith(color: c.textPrimary),
+                overflow: TextOverflow.ellipsis,
+              ),
+              Text(
+                when,
+                style: t.caption.copyWith(color: c.textTertiary),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
           ),
-        ],
-      ),
-      subtitle: Text(
-        _meta([
-          ?row.cashierName,
-          ?row.customerName,
-          l.salesPositionsShort('${row.itemsCount}'),
-          if (row.methods.isNotEmpty) row.methods.map((m) => paymentMethodLabel(m, l)).join(', '),
-        ]),
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-      ),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
+          SalesCellText(row.customerName ?? l.salesNoCustomer, sub: row.cashierName),
+          if (full) Text('${row.itemsCount}', style: t.numeric.copyWith(color: c.textPrimary)),
           Text(
-            Money.format(s.total),
-            style: t.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              decoration: s.status == 'voided' ? TextDecoration.lineThrough : null,
-              color: s.status == 'voided' ? t.colorScheme.onSurfaceVariant : null,
-            ),
+            Money.format(s.total, withSymbol: false),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: amountStyle(t.numericStrong),
           ),
-          if (s.status != 'completed') ...[
-            const SizedBox(height: 2),
-            StatusChip(saleStatusLabel(s.status, l), color: color),
-          ],
+          if (full)
+            Text(
+              methods,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.body.copyWith(color: c.textSecondary),
+            ),
+          pill,
         ],
       ),
     );
@@ -494,165 +695,254 @@ class _ReturnsTabState extends ConsumerState<_ReturnsTab> with AutomaticKeepAliv
     final wide = context.isWide;
     final l = context.l10n;
 
+    void open(ReturnRow r) {
+      if (wide) {
+        setState(() {
+          _selectedSale = r.ret.saleId;
+          _selectedReturn = r.ret.id;
+        });
+      } else {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => SaleDetailPage(saleId: r.ret.saleId, focusReturnId: r.ret.id),
+          ),
+        );
+      }
+    }
+
     Widget body;
     if (rows == null) {
       body = async.hasError
           ? ErrorView(error: async.error!, onRetry: () => ref.invalidate(returnsListProvider(f)))
           : const LoadingView();
     } else if (rows.isEmpty) {
-      body = EmptyState(
-        icon: Icons.assignment_return_outlined,
+      final filtered = _filter.query.isNotEmpty || _filter.method != null;
+      body = DdEmptyState(
+        kind: filtered ? DdEmptyKind.noResults : DdEmptyKind.empty,
         title: l.salesNoReturns,
-        message: _filter.query.isNotEmpty || _filter.method != null
-            ? l.salesChangeSearch
-            : l.salesNoReturnsHint,
+        message: filtered ? l.salesChangeSearch : l.salesNoReturnsHint,
       );
     } else {
       final more = rows.length >= f.limit;
-      body = ListView.separated(
-        padding: const EdgeInsets.only(bottom: DdSpace.s24),
-        itemCount: rows.length + (more ? 1 : 0),
-        separatorBuilder: (_, _) => const Divider(height: 1),
-        itemBuilder: (_, i) {
-          if (i == rows.length) {
-            return Padding(
-              padding: const EdgeInsets.all(DdSpace.s16),
-              child: Center(
-                child: OutlinedButton.icon(
+      body = LayoutBuilder(
+        builder: (context, box) {
+          final cols = _returnCols(box.maxWidth);
+          final list = ListView.builder(
+            padding: EdgeInsets.zero,
+            itemCount: rows.length + (more ? 1 : 0),
+            itemBuilder: (_, i) {
+              if (i == rows.length) {
+                return _ShowMore(
                   onPressed: () =>
                       setState(() => _filter = _filter.copyWith(limit: _filter.limit + SalesFilter.pageSize)),
-                  icon: const Icon(Icons.expand_more),
-                  label: Text(l.salesShowMore),
-                ),
-              ),
-            );
-          }
-          final r = rows[i];
-          final t = Theme.of(context);
-          return ListTile(
-            selected: r.ret.id == _selectedReturn,
-            selectedTileColor: t.colorScheme.primaryContainer.withValues(alpha: 0.35),
-            leading: CircleAvatar(
-              backgroundColor: AppColors.danger.withValues(alpha: 0.12),
-              child: const Icon(Icons.assignment_return, color: AppColors.danger, size: 20),
-            ),
-            title: Text(
-              l.salesReturnTitle(docNo(r.ret.number, r.ret.deviceCode), r.saleNo),
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
-            subtitle: Text(
-              _meta([
-                formatDateTime(r.ret.createdAt),
-                paymentMethodLabel(r.ret.refundMethod, l),
-                ?r.userName,
-                ?r.customerName,
-                l.salesPositionsShort('${r.itemsCount}'),
-                if ((r.ret.reason ?? '').isNotEmpty) r.ret.reason!,
-              ]),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            trailing: Text(
-              '−${Money.format(r.ret.total)}',
-              style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: AppColors.danger),
-            ),
-            onTap: () {
-              if (wide) {
-                setState(() {
-                  _selectedSale = r.ret.saleId;
-                  _selectedReturn = r.ret.id;
-                });
-              } else {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => SaleDetailPage(saleId: r.ret.saleId, focusReturnId: r.ret.id)),
                 );
               }
+              final r = rows[i];
+              return _ReturnRowView(
+                row: r,
+                cols: cols,
+                selected: wide && r.ret.id == _selectedReturn,
+                onTap: () => open(r),
+              );
             },
+          );
+          if (cols == null) return list;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SalesTableHeader(
+                cols: cols,
+                labels: [
+                  l.salesColReturn,
+                  if (cols.length == 4) l.salesColMethodWhen,
+                  l.salesColWho,
+                  l.salesColSum(Money.currency.symbol),
+                ],
+              ),
+              Expanded(child: list),
+            ],
           );
         },
       );
     }
 
-    final list = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s16, DdSpace.s16, DdSpace.s8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SearchField(
-                hint: l.salesReturnsSearchHint,
-                onChanged: (v) => setState(() => _filter = _filter.copyWith(query: v)),
-              ),
-              const SizedBox(height: DdSpace.s8),
-              Wrap(
-                spacing: DdSpace.s8,
-                runSpacing: DdSpace.s8,
-                children: [
-                  if (!restricted)
-                    PeriodMenu(
-                      period: _filter.period,
-                      custom: _filter.custom,
-                      onChanged: (p, c) => setState(() => _filter = _filter.copyWith(period: p, custom: c)),
-                    ),
-                  FilterMenu<String>(
-                    label: l.salesMethodLabel,
-                    value: _filter.method,
-                    options: [
-                      (null, l.salesAnyMasc),
-                      for (final m in refundMethodOptions(hasCustomer: true)) (m, paymentMethodLabel(m, l)),
-                    ],
-                    onSelected: (v) => setState(() => _filter = _filter.copyWith(method: () => v)),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        if (restricted)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16),
-            child: Text(
-              shift.value == null
-                  ? l.salesNoShiftReturns
-                  : l.salesShiftReturns(docNo(shift.value!.number, shift.value!.deviceCode)),
-              style: Theme.of(context).textTheme.bodySmall,
+    final list = SalesTableCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SalesFilterBar(
+            search: SearchField(
+              dense: true,
+              hint: l.salesReturnsSearchHint,
+              onChanged: (v) => setState(() => _filter = _filter.copyWith(query: v)),
             ),
-          ),
-        if (totals != null && totals.count > 0)
-          _TotalsStrip(
-            items: [
-              (l.salesReturnsCountLabel, '${totals.count}', null),
-              (l.salesSumLabel, '−${Money.format(totals.sum)}', AppColors.danger),
+            note: !restricted
+                ? null
+                : shift.value == null
+                ? l.salesNoShiftReturns
+                : l.salesShiftReturns(docNo(shift.value!.number, shift.value!.deviceCode)),
+            chips: [
+              if (!restricted)
+                PeriodMenu(
+                  period: _filter.period,
+                  custom: _filter.custom,
+                  onChanged: (p, c) => setState(() => _filter = _filter.copyWith(period: p, custom: c)),
+                ),
+              FilterMenu<String>(
+                label: l.salesMethodLabel,
+                value: _filter.method,
+                options: [
+                  (null, l.salesAnyMasc),
+                  for (final m in refundMethodOptions(hasCustomer: true)) (m, paymentMethodLabel(m, l)),
+                ],
+                onSelected: (v) => setState(() => _filter = _filter.copyWith(method: () => v)),
+              ),
             ],
           ),
-        if (async.isLoading && _last != null) const LinearProgressIndicator(minHeight: 2),
-        Expanded(child: body),
-      ],
+          if (async.isLoading && _last != null) const LinearProgressIndicator(minHeight: 2),
+          Expanded(child: body),
+        ],
+      ),
     );
 
-    if (!wide) return list;
-    return Row(
+    final content = !wide
+        ? list
+        : _MasterDetail(
+            master: list,
+            detail: _selectedSale == null
+                ? DdEmptyState(title: l.salesSelectReturn, message: l.salesSelectReturnHint)
+                : SaleDetailView(
+                    key: ValueKey(_selectedReturn),
+                    saleId: _selectedSale!,
+                    focusReturnId: _selectedReturn,
+                  ),
+          );
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(flex: 5, child: list),
-        const VerticalDivider(width: 1),
-        Expanded(
-          flex: 6,
-          child: _selectedSale == null
-              ? EmptyState(
-                  icon: Icons.touch_app_outlined,
-                  title: l.salesSelectReturn,
-                  message: l.salesSelectReturnHint,
-                )
-              : SaleDetailView(
-                  key: ValueKey(_selectedReturn),
-                  saleId: _selectedSale!,
-                  focusReturnId: _selectedReturn,
-                ),
-        ),
+        if (totals != null && totals.count > 0) ...[
+          LayoutBuilder(
+            builder: (context, box) {
+              final w = ((box.maxWidth - DdSpace.s12) / 2).clamp(0.0, 280.0);
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: w,
+                    child: DdStatCard(label: l.salesReturnsCountLabel, value: '${totals.count}'),
+                  ),
+                  const SizedBox(width: DdSpace.s12),
+                  SizedBox(
+                    width: w,
+                    child: DdStatCard(
+                      label: l.salesSumLabel,
+                      value: '−${Money.format(totals.sum, withSymbol: false)}',
+                      unit: Money.currency.symbol,
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: DdSpace.s16),
+        ],
+        Expanded(child: content),
       ],
+    );
+  }
+}
+
+/// Returns table columns (POS-63): Возврат · основание | Способ · когда |
+/// Кто · покупатель | Сумма; the narrow table drops «Способ · когда».
+List<SalesCol>? _returnCols(double w) {
+  if (w < 560) return null;
+  if (w >= 860) {
+    return const [SalesCol(width: 220), SalesCol(width: 180), SalesCol(), SalesCol(width: 120, numeric: true)];
+  }
+  return const [SalesCol(width: 200), SalesCol(), SalesCol(width: 112, numeric: true)];
+}
+
+class _ReturnRowView extends StatelessWidget {
+  const _ReturnRowView({required this.row, required this.cols, required this.selected, required this.onTap});
+  final ReturnRow row;
+  final List<SalesCol>? cols;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final DdColors c = context.dd.colors;
+    final DdType t = context.dd.type;
+    final l = context.l10n;
+    final r = row;
+    final title = l.salesReturnTitle(docNo(r.ret.number, r.ret.deviceCode), r.saleNo);
+    final method = paymentMethodLabel(r.ret.refundMethod, l);
+    final reason = (r.ret.reason ?? '').isNotEmpty ? r.ret.reason! : null;
+    final cols = this.cols;
+    if (cols == null) {
+      return SalesRow(
+        selected: selected,
+        onTap: onTap,
+        minHeight: 64,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: t.bodyStrong.copyWith(color: c.textPrimary)),
+                    const SizedBox(height: DdSpace.s2),
+                    Text(
+                      _meta([
+                        formatDateTime(r.ret.createdAt),
+                        method,
+                        ?r.userName,
+                        ?r.customerName,
+                        l.salesPositionsShort('${r.itemsCount}'),
+                        ?reason,
+                      ]),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.bodySm.copyWith(color: c.textTertiary),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: DdSpace.s12),
+              Text('−${Money.format(r.ret.total)}', style: t.numericStrong.copyWith(color: c.textPrimary)),
+            ],
+          ),
+        ),
+      );
+    }
+    final full = cols.length == 4;
+    return SalesRow(
+      selected: selected,
+      onTap: onTap,
+      minHeight: 52,
+      child: SalesTableLine(
+        cols: cols,
+        cells: [
+          SalesCellText(
+            title,
+            sub: full ? null : _meta([method, formatDateTime(r.ret.createdAt)]),
+            mainStyle: t.bodyStrong.copyWith(color: c.textPrimary),
+          ),
+          if (full) SalesCellText(method, sub: formatDateTime(r.ret.createdAt)),
+          SalesCellText(
+            r.userName ?? '—',
+            sub: _meta([?r.customerName, l.salesPositionsShort('${r.itemsCount}'), ?reason]),
+          ),
+          Text(
+            '−${Money.format(r.ret.total, withSymbol: false)}',
+            maxLines: 1,
+            style: t.numericStrong.copyWith(color: c.textPrimary),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -660,5 +950,4 @@ class _ReturnsTabState extends ConsumerState<_ReturnsTab> with AutomaticKeepAliv
 /// Joins list-row details with " · ", keeping short values like "2 поз." and
 /// each separator glued to the next value, so a wrapped line never starts
 /// with a dot or splits a number from its unit.
-String _meta(List<String> parts) =>
-    parts.map((p) => p.length <= 12 ? p.replaceAll(' ', '\u00A0') : p).join('\u00A0· ');
+String _meta(List<String> parts) => parts.map((p) => p.length <= 12 ? p.replaceAll(' ', ' ') : p).join(' · ');

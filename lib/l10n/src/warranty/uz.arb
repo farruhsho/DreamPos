@@ -125,5 +125,8 @@
   "warrantyWriteOffOnlyReplace": "Hisobdan chiqarish faqat almashtirishda mumkin",
   "warrantyNoProductInClaim": "Arizada mahsulot koʻrsatilmagan",
   "warrantyStockUnavailable": "Ombor mavjud emas",
-  "warrantyChangedByOther": "Ariza boshqa foydalanuvchi tomonidan allaqachon oʻzgartirilgan"
+  "warrantyChangedByOther": "Ariza boshqa foydalanuvchi tomonidan allaqachon oʻzgartirilgan",
+  "warrantyStepAccepted": "Qabul qilindi",
+  "warrantyStepDecision": "Qaror",
+  "warrantyStepIssued": "Mijozga berildi"
 }

@@ -5,8 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/db/database.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
+import '../../core/design/design.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import 'staff_logic.dart';
@@ -16,7 +16,7 @@ import 'staff_providers.dart';
 Future<User?> showUserFormDialog(BuildContext context, {User? user}) => showFormDialog<User>(
   context,
   title: user == null ? context.l10n.staffNewUser : context.l10n.staffUserTitle(user.name),
-  width: 560,
+  width: DdSizesTokens.dialogMd,
   child: UserForm(user: user),
 );
 
@@ -24,7 +24,7 @@ Future<User?> showUserFormDialog(BuildContext context, {User? user}) => showForm
 Future<String?> showPinDialog(BuildContext context, {required String title, String? message}) => showFormDialog<String>(
   context,
   title: title,
-  width: 420,
+  width: DdSizesTokens.dialogSm,
   child: _PinForm(message: message),
 );
 
@@ -125,7 +125,7 @@ class _UserFormState extends ConsumerState<UserForm> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final dd = context.dd;
     final l = context.l10n;
     final actorRole = ref.watch(sessionProvider)?.role ?? Role.cashier;
     final users = ref.watch(staffUsersProvider).value ?? const <User>[];
@@ -143,6 +143,38 @@ class _UserFormState extends ConsumerState<UserForm> {
       return null;
     }
 
+    Widget heading(String text) => Padding(
+      padding: const EdgeInsets.only(bottom: DdSpace.s12),
+      child: Semantics(
+        header: true,
+        child: Text(text, style: dd.type.heading3.copyWith(color: dd.colors.textPrimary)),
+      ),
+    );
+    Widget divider() => Padding(
+      padding: const EdgeInsets.symmetric(vertical: DdSpace.s20),
+      child: Divider(height: 1, thickness: 1, color: dd.colors.borderSubtle),
+    );
+    // `dd-grid--2`: two columns on dialogs, one on narrow phones.
+    Widget pair(Widget a, Widget b) => LayoutBuilder(
+      builder: (context, box) => box.maxWidth < 420
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                a,
+                const SizedBox(height: DdSpace.s12),
+                b,
+              ],
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: a),
+                const SizedBox(width: DdSpace.s16),
+                Expanded(child: b),
+              ],
+            ),
+    );
+
     return Form(
       key: _form,
       child: CallbackShortcuts(
@@ -153,32 +185,34 @@ class _UserFormState extends ConsumerState<UserForm> {
           children: [
             Flexible(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s8),
+                padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    TextFormField(
-                      key: const ValueKey('user_name'),
-                      controller: _name,
-                      autofocus: true,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: InputDecoration(labelText: l.staffNameLabel),
-                      validator: (v) => (v ?? '').trim().isEmpty ? l.commonEnterName : null,
-                      onFieldSubmitted: (_) => _submit(),
+                    heading(l.commonEmployee),
+                    pair(
+                      TextFormField(
+                        key: const ValueKey('user_name'),
+                        controller: _name,
+                        autofocus: true,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: InputDecoration(labelText: l.staffNameLabel),
+                        validator: (v) => (v ?? '').trim().isEmpty ? l.commonEnterName : null,
+                        onFieldSubmitted: (_) => _submit(),
+                      ),
+                      TextFormField(
+                        controller: _phone,
+                        keyboardType: TextInputType.phone,
+                        decoration: InputDecoration(labelText: l.commonPhone, hintText: '+998 90 123 45 67'),
+                        validator: (v) {
+                          final p = (v ?? '').trim();
+                          if (p.isEmpty) return null;
+                          return RegExp(r'^\+?[0-9\s\-()]{5,20}$').hasMatch(p) ? null : l.staffErrPhoneFormat;
+                        },
+                        onFieldSubmitted: (_) => _submit(),
+                      ),
                     ),
-                    const SizedBox(height: DdSpace.s12),
-                    TextFormField(
-                      controller: _phone,
-                      keyboardType: TextInputType.phone,
-                      decoration: InputDecoration(labelText: l.commonPhone, hintText: '+998 90 123 45 67'),
-                      validator: (v) {
-                        final p = (v ?? '').trim();
-                        if (p.isEmpty) return null;
-                        return RegExp(r'^\+?[0-9\s\-()]{5,20}$').hasMatch(p) ? null : l.staffErrPhoneFormat;
-                      },
-                      onFieldSubmitted: (_) => _submit(),
-                    ),
-                    const SizedBox(height: DdSpace.s12),
+                    const SizedBox(height: DdSpace.s16),
                     Tooltip(
                       message: roleLocked ? (ownerGuard ?? l.staffOwnerRoleLocked) : '',
                       child: DropdownButtonFormField<Role>(
@@ -194,22 +228,26 @@ class _UserFormState extends ConsumerState<UserForm> {
                         onChanged: roleLocked ? null : (r) => _onRole(r ?? _role),
                       ),
                     ),
-                    const SizedBox(height: DdSpace.s16),
-                    Text(l.staffPinSection, style: t.textTheme.titleSmall?.copyWith(color: t.colorScheme.primary)),
+                    divider(),
+                    heading(l.staffPinSection),
                     if (!_creating)
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: Text(l.staffResetPin),
-                        subtitle: Text(l.staffResetPinHint),
+                        title: Text(l.staffResetPin, style: dd.type.bodyStrong.copyWith(color: dd.colors.textPrimary)),
+                        subtitle: Text(
+                          l.staffResetPinHint,
+                          style: dd.type.bodySm.copyWith(color: dd.colors.textTertiary),
+                        ),
                         value: _changePin,
                         onChanged: (v) => setState(() => _changePin = v),
                       ),
                     if (_changePin) ...[
                       const SizedBox(height: DdSpace.s8),
                       Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Expanded(child: _pinField(_pin, l.staffPinLabel, key: const ValueKey('user_pin'))),
-                          const SizedBox(width: DdSpace.s12),
+                          const SizedBox(width: DdSpace.s16),
                           Expanded(
                             child: _pinField(
                               _pin2,
@@ -221,16 +259,12 @@ class _UserFormState extends ConsumerState<UserForm> {
                         ],
                       ),
                       Padding(
-                        padding: const EdgeInsets.only(top: DdSpace.s4),
-                        child: Text(l.staffPinHint, style: t.textTheme.bodySmall),
+                        padding: const EdgeInsets.only(top: DdSpace.s6),
+                        child: Text(l.staffPinHint, style: dd.type.caption.copyWith(color: dd.colors.textTertiary)),
                       ),
                     ],
-                    const SizedBox(height: DdSpace.s16),
-                    Text(
-                      l.staffLimitsSection,
-                      style: t.textTheme.titleSmall?.copyWith(color: t.colorScheme.primary),
-                    ),
-                    const SizedBox(height: DdSpace.s8),
+                    divider(),
+                    heading(l.staffLimitsSection),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -248,7 +282,7 @@ class _UserFormState extends ConsumerState<UserForm> {
                             onFieldSubmitted: (_) => _submit(),
                           ),
                         ),
-                        const SizedBox(width: DdSpace.s12),
+                        const SizedBox(width: DdSpace.s16),
                         Expanded(
                           child: TextFormField(
                             controller: _commission,
@@ -265,7 +299,7 @@ class _UserFormState extends ConsumerState<UserForm> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: DdSpace.s12),
+                    const SizedBox(height: DdSpace.s16),
                     MoneyField(
                       label: l.staffSalesPlan,
                       initial: _plan == 0 ? null : _plan,
@@ -277,20 +311,35 @@ class _UserFormState extends ConsumerState<UserForm> {
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s12, DdSpace.s24, DdSpace.s16),
-              child: OverflowBar(
-                alignment: MainAxisAlignment.end,
-                overflowAlignment: OverflowBarAlignment.end,
-                spacing: DdSpace.s8,
-                children: [
-                  TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: Text(l.commonCancel)),
-                  FilledButton(
-                    key: const ValueKey('user_save'),
-                    onPressed: _busy ? null : _submit,
-                    child: Text(_busy ? l.staffSaving : (_creating ? l.commonAdd : l.commonSave)),
-                  ),
-                ],
+            // `dd-dialog__footer`: ghost cancel, primary save with its hotkey.
+            DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: dd.colors.borderSubtle)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: DdSpace.s24, vertical: DdSpace.s16),
+                child: OverflowBar(
+                  alignment: MainAxisAlignment.end,
+                  overflowAlignment: OverflowBarAlignment.end,
+                  spacing: DdSpace.s8,
+                  children: [
+                    TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: Text(l.commonCancel)),
+                    FilledButton(
+                      key: const ValueKey('user_save'),
+                      onPressed: _busy ? null : _submit,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(_busy ? l.staffSaving : (_creating ? l.commonAdd : l.commonSave)),
+                          if (!context.isCompact) ...[
+                            const SizedBox(width: DdSpace.s8),
+                            Text('Ctrl Enter', style: dd.type.caption.copyWith(color: dd.colors.onPrimary)),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -343,6 +392,7 @@ class _PinFormState extends State<_PinForm> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final dd = context.dd;
     InputDecoration dec(String label) => InputDecoration(labelText: label, counterText: '');
     final fmt = [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(8)];
     return Form(
@@ -353,7 +403,10 @@ class _PinFormState extends State<_PinForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (widget.message != null) ...[Text(widget.message!), const SizedBox(height: DdSpace.s12)],
+            if (widget.message != null) ...[
+              Text(widget.message!, style: dd.type.bodySm.copyWith(color: dd.colors.textSecondary)),
+              const SizedBox(height: DdSpace.s16),
+            ],
             TextFormField(
               controller: _a,
               autofocus: true,
@@ -373,7 +426,7 @@ class _PinFormState extends State<_PinForm> {
               validator: (v) => v != _a.text ? l.staffPinMismatch : null,
               onFieldSubmitted: (_) => _ok(),
             ),
-            const SizedBox(height: DdSpace.s16),
+            const SizedBox(height: DdSpace.s24),
             OverflowBar(
               alignment: MainAxisAlignment.end,
               overflowAlignment: OverflowBarAlignment.end,
@@ -392,12 +445,3 @@ class _PinFormState extends State<_PinForm> {
 
 /// Money formatting shortcut for plan text.
 String planText(int plan, [AppLocalizations? l]) => plan <= 0 ? (l ?? L.current).staffNoPlan : Money.format(plan);
-
-/// Color per role chip.
-Color roleColor(Role r) => switch (r) {
-  Role.owner => AppColors.brand,
-  Role.admin => AppColors.info,
-  Role.manager => AppColors.success,
-  Role.cashier => AppColors.warning,
-  Role.storekeeper => const Color(0xFF6D28D9),
-};

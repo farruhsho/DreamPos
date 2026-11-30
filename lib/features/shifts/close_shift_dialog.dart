@@ -4,11 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/money.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import 'shift_logic.dart';
 import 'shift_providers.dart';
+import 'shift_widgets.dart';
 import 'z_report.dart';
 
 /// Opens the close-shift (Z) flow. Returns true when the shift was closed.
@@ -19,7 +20,8 @@ Future<bool> showCloseShiftDialog(BuildContext context, String shiftId) async {
   final closed = await showFormDialog<bool>(
     context,
     title: context.l10n.shiftClosingTitle,
-    width: 620,
+    // count | summary side by side (POS-42) from 1100 px
+    width: MediaQuery.sizeOf(context).width >= 1100 ? 1040 : 620,
     child: _CloseShiftForm(shiftId: shiftId),
   );
   if (closed == true && navContext.mounted) {
@@ -120,212 +122,217 @@ class _CloseShiftFormState extends ConsumerState<_CloseShiftForm> {
   }
 
   Widget _form(BuildContext context, int expected, {int giftCashNet = 0}) {
-    final t = Theme.of(context);
+    final DdColors c = context.dd.colors;
+    final DdType t = context.dd.type;
     final l = context.l10n;
     final counted = _counted;
     final diff = counted == null ? null : counted - expected;
     final kind = counted == null ? null : classifyDiff(counted, expected);
     final diffColor = switch (kind) {
-      CashDiff.shortage => AppColors.danger,
-      CashDiff.surplus => AppColors.warning,
-      CashDiff.exact => AppColors.success,
-      null => t.colorScheme.onSurfaceVariant,
+      CashDiff.shortage => c.dangerText,
+      CashDiff.surplus => c.warningText,
+      CashDiff.exact => c.successText,
+      null => c.textSecondary,
     };
     final dens = denominationsFor(Money.currency);
-    return CallbackShortcuts(
-      bindings: {const SingleActivator(LogicalKeyboardKey.enter, control: true): () => _submit(expected)},
+    final size = MediaQuery.sizeOf(context);
+
+    // ---------------- the count (left column)
+    final count = <Widget>[
+      Text(l.shiftCountCashHint, style: t.body.copyWith(color: c.textSecondary)),
+      const SizedBox(height: DdSpace.s12),
+      SegmentedButton<bool>(
+        showSelectedIcon: false,
+        segments: [
+          ButtonSegment(
+            value: true,
+            icon: const DdIcon(DdIcons.banknote, size: DdSizesTokens.iconSm),
+            label: Text(l.shiftByDenomination),
+          ),
+          ButtonSegment(
+            value: false,
+            icon: const DdIcon(DdIcons.calculator, size: DdSizesTokens.iconSm),
+            label: Text(l.shiftByTotal),
+          ),
+        ],
+        selected: {_byDenomination},
+        onSelectionChanged: (s) => setState(() {
+          _byDenomination = s.first;
+          if (!_byDenomination && _total == null && _count.total > 0) {
+            _total = _count.total;
+            _totalCtl.text = Money.toInput(_total!);
+          }
+        }),
+      ),
+      const SizedBox(height: DdSpace.s16),
+      if (_byDenomination)
+        LayoutBuilder(
+          builder: (context, box) {
+            final cols = box.maxWidth >= 440 ? 2 : 1;
+            final w = (box.maxWidth - DdSpace.s12 * (cols - 1)) / cols;
+            return Wrap(
+              spacing: DdSpace.s12,
+              runSpacing: DdSpace.s8,
+              children: [
+                for (final (i, d) in dens.indexed)
+                  SizedBox(
+                    width: w,
+                    child: _DenominationRow(
+                      key: ValueKey('den_$d'),
+                      denomination: d,
+                      controller: _ctlFor(d),
+                      autofocus: i == 0,
+                      onChanged: (n) => setState(() => _count = _count.withCount(d, n)),
+                    ),
+                  ),
+              ],
+            );
+          },
+        )
+      else
+        MoneyField(
+          key: const ValueKey('close_total'),
+          label: l.shiftCashInDrawer,
+          controller: _totalCtl,
+          autofocus: true,
+          onChanged: (v) => setState(() => _total = v),
+          onSubmitted: (_) => _submit(expected),
+        ),
+    ];
+
+    // ---------------- summary, note and collection (`pm-panel`)
+    final panel = Container(
+      padding: const EdgeInsets.all(DdSpace.s20),
+      decoration: BoxDecoration(
+        color: c.surface2,
+        borderRadius: DdRadius.borderLg,
+        border: Border.all(color: c.borderDefault),
+      ),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Flexible(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    l.shiftCountCashHint,
-                    style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
-                  ),
-                  const SizedBox(height: DdSpace.s12),
-                  SegmentedButton<bool>(
-                    segments: [
-                      ButtonSegment(
-                          value: true, icon: const Icon(Icons.payments_outlined), label: Text(l.shiftByDenomination)),
-                      ButtonSegment(
-                          value: false, icon: const Icon(Icons.calculate_outlined), label: Text(l.shiftByTotal)),
-                    ],
-                    selected: {_byDenomination},
-                    onSelectionChanged: (s) => setState(() {
-                      _byDenomination = s.first;
-                      if (!_byDenomination && _total == null && _count.total > 0) {
-                        _total = _count.total;
-                        _totalCtl.text = Money.toInput(_total!);
-                      }
-                    }),
-                  ),
-                  const SizedBox(height: DdSpace.s12),
-                  if (_byDenomination)
-                    LayoutBuilder(
-                      builder: (context, c) {
-                        final cols = c.maxWidth >= 480 ? 2 : 1;
-                        final w = (c.maxWidth - DdSpace.s12 * (cols - 1)) / cols;
-                        return Wrap(
-                          spacing: DdSpace.s12,
-                          runSpacing: DdSpace.s8,
-                          children: [
-                            for (final (i, d) in dens.indexed)
-                              SizedBox(
-                                width: w,
-                                child: _DenominationRow(
-                                  key: ValueKey('den_$d'),
-                                  denomination: d,
-                                  controller: _ctlFor(d),
-                                  autofocus: i == 0,
-                                  onChanged: (n) => setState(() => _count = _count.withCount(d, n)),
-                                ),
-                              ),
-                          ],
-                        );
-                      },
-                    )
-                  else
-                    MoneyField(
-                      key: const ValueKey('close_total'),
-                      label: l.shiftCashInDrawer,
-                      controller: _totalCtl,
-                      autofocus: true,
-                      onChanged: (v) => setState(() => _total = v),
-                      onSubmitted: (_) => _submit(expected),
-                    ),
-                  const SizedBox(height: DdSpace.s16),
-                  Card(
-                    color: diffColor.withValues(alpha: 0.06),
-                    child: Padding(
-                      padding: const EdgeInsets.all(DdSpace.s16),
-                      child: Column(
-                        children: [
-                          _kv(context, l.shiftExpectedInDrawer, Money.format(expected)),
-                          if (giftCashNet != 0)
-                            _kv(
-                              context,
-                              l.shiftInclGiftCash,
-                              '${giftCashNet < 0 ? '−' : '+'}${Money.format(giftCashNet.abs())}',
-                            ),
-                          _kv(context, l.shiftCounted, counted == null ? '—' : Money.format(counted), bold: true),
-                          const Divider(height: DdSpace.s16),
-                          _kv(
-                            context,
-                            switch (kind) {
-                              CashDiff.shortage => l.shiftShortage,
-                              CashDiff.surplus => l.shiftSurplus,
-                              _ => l.shiftDifference,
-                            },
-                            diff == null ? '—' : Money.format(diff.abs()),
-                            color: diffColor,
-                            bold: true,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: DdSpace.s16),
-                  TextField(
-                    controller: _note,
-                    minLines: 1,
-                    maxLines: 3,
-                    decoration: InputDecoration(
-                      labelText: diff != null && diff != 0 ? l.shiftDiffReasonLabel : l.shiftNoteOptional,
-                    ),
-                    onChanged: (_) {
-                      if (_error != null) setState(() => _error = null);
-                    },
-                  ),
-                  const SizedBox(height: DdSpace.s12),
-                  ExpansionTile(
-                    tilePadding: EdgeInsets.zero,
-                    title: Text(l.shiftCollectionAtClose),
-                    subtitle: Text(
-                      _collection > 0
-                          ? l.shiftCollectionSummary(
-                              Money.format(_collection), Money.format((counted ?? 0) - _collection))
-                          : l.shiftCollectionHint,
-                      style: t.textTheme.bodySmall,
-                    ),
-                    children: [
-                      MoneyField(
-                        key: const ValueKey('close_collection'),
-                        label: l.shiftCollectionAmount,
-                        controller: _collectionCtl,
-                        onChanged: (v) => setState(() => _collection = v ?? 0),
-                      ),
-                      const SizedBox(height: DdSpace.s8),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: TextButton(
-                          onPressed: counted == null || counted <= 0
-                              ? null
-                              : () => setState(() {
-                                  _collection = counted;
-                                  _collectionCtl.text = Money.toInput(counted);
-                                }),
-                          child: Text(l.shiftCollectAll),
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (_error != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: DdSpace.s8),
-                      child: Text(_error!, style: const TextStyle(color: AppColors.danger)),
-                    ),
-                ],
-              ),
+          Text(l.shiftCounted, style: t.label.copyWith(color: c.textSecondary)),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              counted == null ? '—' : Money.format(counted),
+              style: t.kpi.copyWith(color: c.textPrimary),
             ),
           ),
-          // On phones the summary card scrolls away behind the denomination
-          // list, so the running total stays pinned above the buttons.
-          if (MediaQuery.sizeOf(context).height < 900 || MediaQuery.sizeOf(context).width < 600)
-            Container(
-              key: const ValueKey('close_sticky_total'),
-              padding: const EdgeInsets.symmetric(horizontal: DdSpace.s24, vertical: DdSpace.s8),
-              decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: t.colorScheme.outlineVariant)),
-              ),
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: DdSpace.s12,
-                runSpacing: 2,
-                children: [
-                  Text(l.shiftCountedValue(counted == null ? '—' : Money.format(counted)),
-                      style: t.textTheme.titleSmall),
-                  if (diff != null)
-                    Text(
-                      diff == 0
-                          ? l.shiftNoDifference
-                          : '${diff < 0 ? l.shiftShortageLower : l.shiftSurplusLower} ${Money.format(diff.abs())}',
-                      style: t.textTheme.bodySmall?.copyWith(color: diffColor, fontWeight: FontWeight.w600),
-                    ),
-                ],
-              ),
+          const SizedBox(height: DdSpace.s12),
+          ShiftKv(l.shiftExpectedInDrawer, Money.format(expected)),
+          if (giftCashNet != 0)
+            ShiftKv(
+              l.shiftInclGiftCash,
+              '${giftCashNet < 0 ? '−' : '+'}${Money.format(giftCashNet.abs())}',
+              sub: true,
             ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s16),
+          ShiftKv(
+            switch (kind) {
+              CashDiff.shortage => l.shiftShortage,
+              CashDiff.surplus => l.shiftSurplus,
+              _ => l.shiftDifference,
+            },
+            diff == null ? '—' : Money.format(diff.abs()),
+            color: diffColor,
+            total: true,
+            leading: kind == CashDiff.shortage
+                ? Padding(
+                    padding: const EdgeInsets.only(top: DdSpace.s2),
+                    child: DdIcon(DdIcons.alertTriangle, size: DdSizesTokens.iconSm, color: c.dangerText),
+                  )
+                : null,
+          ),
+          const SizedBox(height: DdSpace.s12),
+          TextField(
+            controller: _note,
+            minLines: 2,
+            maxLines: 3,
+            decoration: InputDecoration(
+              labelText: diff != null && diff != 0 ? l.shiftDiffReasonLabel : l.shiftNoteOptional,
+            ),
+            onChanged: (_) {
+              if (_error != null) setState(() => _error = null);
+            },
+          ),
+          const SizedBox(height: DdSpace.s4),
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            shape: const Border(),
+            collapsedShape: const Border(),
+            title: Text(l.shiftCollectionAtClose, style: t.bodyStrong.copyWith(color: c.textPrimary)),
+            subtitle: Text(
+              _collection > 0
+                  ? l.shiftCollectionSummary(Money.format(_collection), Money.format((counted ?? 0) - _collection))
+                  : l.shiftCollectionHint,
+              style: t.bodySm.copyWith(color: c.textTertiary),
+            ),
+            children: [
+              MoneyField(
+                key: const ValueKey('close_collection'),
+                label: l.shiftCollectionAmount,
+                controller: _collectionCtl,
+                onChanged: (v) => setState(() => _collection = v ?? 0),
+              ),
+              const SizedBox(height: DdSpace.s8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: ShiftButton(
+                  variant: ShiftButtonVariant.ghost,
+                  size: DdButtonSize.sm,
+                  label: l.shiftCollectAll,
+                  onPressed: counted == null || counted <= 0
+                      ? null
+                      : () => setState(() {
+                          _collection = counted;
+                          _collectionCtl.text = Money.toInput(counted);
+                        }),
+                ),
+              ),
+              const SizedBox(height: DdSpace.s8),
+            ],
+          ),
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: DdSpace.s8),
+              child: Text(_error!, style: t.bodySm.copyWith(color: c.dangerText)),
+            ),
+        ],
+      ),
+    );
+
+    final footer = Container(
+      padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s12, DdSpace.s24, DdSpace.s16),
+      decoration: BoxDecoration(border: Border(top: BorderSide(color: c.borderSubtle))),
+      child: Row(
+        children: [
+          if (size.width >= 600) ...[
+            const _Kbd('Ctrl'),
+            const SizedBox(width: DdSpace.s4),
+            const _Kbd('Enter'),
+          ],
+          const Spacer(),
+          Flexible(
+            flex: 4,
             child: OverflowBar(
               alignment: MainAxisAlignment.end,
               overflowAlignment: OverflowBarAlignment.end,
               spacing: DdSpace.s8,
+              overflowSpacing: DdSpace.s8,
               children: [
-                TextButton(onPressed: _busy ? null : () => Navigator.pop(context, false), child: Text(l.commonCancel)),
-                FilledButton.icon(
+                ShiftButton(
+                  variant: ShiftButtonVariant.ghost,
+                  label: l.commonCancel,
+                  onPressed: _busy ? null : () => Navigator.pop(context, false),
+                ),
+                ShiftButton(
                   key: const ValueKey('close_submit'),
-                  onPressed: _busy ? null : () => _submit(expected),
-                  icon: _busy
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.lock_clock),
-                  label: Text(l.shiftCloseAction),
+                  variant: ShiftButtonVariant.primary,
+                  icon: DdIcons.clock,
+                  loading: _busy,
+                  label: l.shiftCloseAction,
+                  onPressed: () => _submit(expected),
                 ),
               ],
             ),
@@ -333,31 +340,105 @@ class _CloseShiftFormState extends ConsumerState<_CloseShiftForm> {
         ],
       ),
     );
-  }
 
-  Widget _kv(BuildContext context, String k, String v, {Color? color, bool bold = false}) {
-    final t = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(k, style: t.bodyMedium?.copyWith(color: color)),
-          ),
-          Text(
-            v,
-            style: (bold ? t.titleMedium : t.bodyMedium)?.copyWith(
-              color: color,
-              fontWeight: bold ? FontWeight.w700 : null,
-            ),
-          ),
-        ],
+    return CallbackShortcuts(
+      bindings: {const SingleActivator(LogicalKeyboardKey.enter, control: true): () => _submit(expected)},
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final twoCols = box.maxWidth >= 900;
+          final Widget body = twoCols
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s20, DdSpace.s16),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: count),
+                      ),
+                    ),
+                    SizedBox(
+                      width: 352,
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(0, DdSpace.s8, DdSpace.s24, DdSpace.s16),
+                        child: panel,
+                      ),
+                    ),
+                  ],
+                )
+              : SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [...count, const SizedBox(height: DdSpace.s16), panel],
+                  ),
+                );
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Flexible(child: body),
+              // On phones the summary scrolls away behind the denomination
+              // list, so the running total stays pinned above the buttons.
+              if (!twoCols && (size.height < 900 || size.width < 600))
+                Container(
+                  key: const ValueKey('close_sticky_total'),
+                  padding: const EdgeInsets.symmetric(horizontal: DdSpace.s24, vertical: DdSpace.s8),
+                  decoration: BoxDecoration(
+                    color: c.surface,
+                    border: Border(top: BorderSide(color: c.borderSubtle)),
+                  ),
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: DdSpace.s12,
+                    runSpacing: DdSpace.s2,
+                    children: [
+                      Text(
+                        l.shiftCountedValue(counted == null ? '—' : Money.format(counted)),
+                        style: t.bodyStrong.copyWith(color: c.textPrimary),
+                      ),
+                      if (diff != null)
+                        Text(
+                          diff == 0
+                              ? l.shiftNoDifference
+                              : '${diff < 0 ? l.shiftShortageLower : l.shiftSurplusLower} ${Money.format(diff.abs())}',
+                          style: t.bodySm.copyWith(color: diffColor, fontWeight: FontWeight.w600),
+                        ),
+                    ],
+                  ),
+                ),
+              footer,
+            ],
+          );
+        },
       ),
     );
   }
 }
 
-class _DenominationRow extends StatelessWidget {
+/// `dd-kbd` hotkey chip.
+class _Kbd extends StatelessWidget {
+  const _Kbd(this.label);
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final DdColors c = context.dd.colors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s6, vertical: DdSpace.s2),
+      decoration: BoxDecoration(
+        color: c.surface2,
+        borderRadius: DdRadius.borderXs,
+        border: Border.all(color: c.borderDefault),
+      ),
+      child: Text(label, style: context.dd.type.caption.copyWith(color: c.textTertiary)),
+    );
+  }
+}
+
+/// One denomination (`pm-denom`): the note on the left, «= sum» under it,
+/// the piece count on the right; the focused row gets a primary border.
+class _DenominationRow extends StatefulWidget {
   const _DenominationRow({
     super.key,
     required this.denomination,
@@ -372,47 +453,83 @@ class _DenominationRow extends StatelessWidget {
   final bool autofocus;
 
   @override
+  State<_DenominationRow> createState() => _DenominationRowState();
+}
+
+class _DenominationRowState extends State<_DenominationRow> {
+  final FocusNode _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_onFocus);
+  }
+
+  void _onFocus() => setState(() {});
+
+  @override
+  void dispose() {
+    _focus.removeListener(_onFocus);
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final n = int.tryParse(controller.text) ?? 0;
-    final t = Theme.of(context).textTheme;
-    return Row(
-      children: [
-        SizedBox(
-          width: 92,
-          child: Text(Money.format(denomination, withSymbol: false), textAlign: TextAlign.right, style: t.titleSmall),
-        ),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: DdSpace.s8),
-          child: Text('×'),
-        ),
-        SizedBox(
-          width: 76,
-          child: TextField(
-            controller: controller,
-            autofocus: autofocus,
-            textAlign: TextAlign.center,
-            keyboardType: TextInputType.number,
-            textInputAction: TextInputAction.next,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(5)],
-            decoration: InputDecoration(
-              hintText: '0',
-              hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.5)),
-            ),
-            onChanged: (v) => onChanged(int.tryParse(v) ?? 0),
-          ),
-        ),
-        const SizedBox(width: DdSpace.s8),
-        Expanded(
-          child: Text(
-            n == 0 ? '' : '= ${Money.format(denomination * n, withSymbol: false)}',
-            textAlign: TextAlign.right,
-            style: t.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-              fontFeatures: const [FontFeature.tabularFigures()],
+    final DdColors c = context.dd.colors;
+    final DdType t = context.dd.type;
+    final d = widget.denomination;
+    final n = int.tryParse(widget.controller.text) ?? 0;
+    final focused = _focus.hasFocus;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s6, DdSpace.s6, DdSpace.s6),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: DdRadius.borderLg,
+        border: Border.all(color: focused ? c.primary : c.borderDefault),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(Money.format(d, withSymbol: false), style: t.numericStrong.copyWith(color: c.textPrimary)),
+                Text(
+                  n == 0 ? ' ' : '= ${Money.format(d * n, withSymbol: false)}',
+                  style: t.bodySm.copyWith(
+                    color: c.textTertiary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
             ),
           ),
-        ),
-      ],
+          const SizedBox(width: DdSpace.s8),
+          SizedBox(
+            width: 96,
+            child: TextField(
+              controller: widget.controller,
+              focusNode: _focus,
+              autofocus: widget.autofocus,
+              textAlign: TextAlign.right,
+              style: t.numericStrong.copyWith(color: c.textPrimary),
+              keyboardType: TextInputType.number,
+              textInputAction: TextInputAction.next,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(5)],
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: '0',
+                hintStyle: t.numericStrong.copyWith(color: c.textDisabled),
+                suffixText: context.l10n.unitPcs,
+                suffixStyle: t.bodySm.copyWith(color: c.textTertiary),
+              ),
+              onChanged: (v) => widget.onChanged(int.tryParse(v) ?? 0),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

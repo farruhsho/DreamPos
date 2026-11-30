@@ -10,21 +10,34 @@ import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/printing/gift_receipt.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
-import 'gift_cards_tab.dart' show giftStatusColor, printGiftCard;
+import 'gift_cards_tab.dart' show giftStatusPill, printGiftCard;
+import '../customers/crm_ui.dart';
 import 'gift_sales_logic.dart';
 import 'marketing_repo.dart';
 
 Future<void> showGiftCardDetail(BuildContext context, String giftCardId) => showFormDialog<void>(
   context,
   title: context.l10n.commonGiftCard,
-  width: 600,
+  width: DdSizesTokens.dialogMd,
   child: GiftCardDetail(giftCardId: giftCardId),
 );
 
-Color giftSaleStatusColor(String status) => status == GiftSaleStatus.voided ? AppColors.danger : AppColors.success;
+/// Gift card sale status pill (LOY-08): completed = success with a check,
+/// voided = neutral with a ban mark.
+Widget giftSaleStatusPill(String status, [AppLocalizations? l]) => status == GiftSaleStatus.voided
+    ? DdStatusPill(
+        label: giftSaleStatusLabel(status, l),
+        tone: DdTone.neutral,
+        icon: Icons.block, // lucide: ban
+      )
+    : DdStatusPill(
+        label: giftSaleStatusLabel(status, l),
+        tone: DdTone.success,
+        icon: Icons.check, // lucide: check
+      );
 
 String giftPaymentsText(List<GiftCardSalePayment> pays, [AppLocalizations? l]) {
   final methods = giftPaymentMethodsIn(l ?? L.current);
@@ -94,39 +107,14 @@ class _GiftCardDetailState extends ConsumerState<GiftCardDetail> {
       onRetry: () => ref.invalidate(giftCardByIdProvider(widget.giftCardId)),
       data: (g) {
         final l = context.l10n;
-        if (g == null) return EmptyState(icon: Icons.search_off, title: l.errGiftNotFound);
-        return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _CardHeader(card: g),
-              const SizedBox(height: DdSpace.s12),
-              Wrap(
-                spacing: DdSpace.s8,
-                runSpacing: DdSpace.s8,
-                children: [
-                  OutlinedButton.icon(
-                    onPressed: _busy ? null : () => _printBlank(g),
-                    icon: const Icon(Icons.card_giftcard),
-                    label: Text(l.mktBlank),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () {
-                      Clipboard.setData(ClipboardData(text: g.code));
-                      showSuccess(context, l.mktCodeCopied);
-                    },
-                    icon: const Icon(Icons.copy),
-                    label: Text(l.mktCopyCode),
-                  ),
-                ],
-              ),
-              const SizedBox(height: DdSpace.s16),
-              Text(l.mktSaleDocument, style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: DdSpace.s8),
-              _saleSection(g),
-            ],
-          ),
+        if (g == null) {
+          return CrmEmpty(icon: DdIcons.searchX, title: l.errGiftNotFound);
+        }
+        return CrmDialogBody(
+          children: [
+            _CardHeader(card: g, onPrintBlank: _busy ? null : () => _printBlank(g)),
+            _saleSection(g),
+          ],
         );
       },
     );
@@ -134,64 +122,130 @@ class _GiftCardDetailState extends ConsumerState<GiftCardDetail> {
 
   Widget _saleSection(GiftCard g) {
     final async = ref.watch(giftSaleRowByCardProvider(g.id));
-    return async.when(
-      loading: () => const Padding(padding: EdgeInsets.all(DdSpace.s16), child: LinearProgressIndicator()),
-      error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(giftSaleRowByCardProvider(g.id))),
-      data: (row) {
-        if (row == null) {
-          return Text(
-            context.l10n.mktNoSaleDocument,
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-          );
-        }
-        return _SaleDocument(row: row, busy: _busy, onPrint: () => _reprint(row.sale), onVoid: () => _void(row));
-      },
-    );
-  }
-}
-
-class _CardHeader extends ConsumerWidget {
-  const _CardHeader({required this.card});
-  final GiftCard card;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = Theme.of(context);
     final l = context.l10n;
-    final g = card;
-    final st = giftStatusOf(g, DateTime.now());
-    final names = ref.watch(customerNamesProvider).value ?? const <String, String>{};
-    final meta = t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant);
+    final dd = context.dd;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: SelectableText(
-                groupGiftCode(g.code),
-                maxLines: 1,
-                style: t.textTheme.titleLarge?.copyWith(fontFamily: AppFonts.mono, fontWeight: FontWeight.w700),
-              ),
-            ),
-            StatusChip(st.labelIn(l), color: giftStatusColor(st)),
-          ],
-        ),
+        CrmSectionTitle(l.mktSaleDocument),
         const SizedBox(height: DdSpace.s8),
-        Text(Money.format(g.balance), style: t.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
-        Text(
-          [
-            l.mktFaceValueLowerAmount(Money.format(g.initialAmount)),
-            g.expiresAt == null ? l.coreGiftNoExpiry : l.mktUntil(formatDate(g.expiresAt!)),
-            if (g.customerId != null) names[g.customerId] ?? l.mktCustomerLower,
-          ].join(' · '),
-          style: meta,
+        async.when(
+          loading: () => const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              DdSkeleton.text(width: 220),
+              SizedBox(height: DdSpace.s8),
+              DdSkeleton.text(width: 160),
+              SizedBox(height: DdSpace.s8),
+              DdSkeleton.text(width: 180),
+            ],
+          ),
+          error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(giftSaleRowByCardProvider(g.id))),
+          data: (row) {
+            if (row == null) {
+              return Text(l.mktNoSaleDocument, style: dd.type.bodySm.copyWith(color: dd.colors.textTertiary));
+            }
+            return _SaleDocument(row: row, busy: _busy, onPrint: () => _reprint(row.sale), onVoid: () => _void(row));
+          },
         ),
       ],
     );
   }
 }
 
+/// LOY-09 head: code + status, facts, copy; then the balance box.
+class _CardHeader extends ConsumerWidget {
+  const _CardHeader({required this.card, required this.onPrintBlank});
+  final GiftCard card;
+  final VoidCallback? onPrintBlank;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dd = context.dd;
+    final c = dd.colors;
+    final l = context.l10n;
+    final g = card;
+    final st = giftStatusOf(g, DateTime.now());
+    final names = ref.watch(customerNamesProvider).value ?? const <String, String>{};
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Flexible(
+              child: SelectableText(
+                groupGiftCode(g.code),
+                maxLines: 1,
+                style: dd.type.heading2.copyWith(fontFamily: dd.type.mono.fontFamily, color: c.textPrimary),
+              ),
+            ),
+            const SizedBox(width: DdSpace.s4),
+            IconButton(
+              tooltip: l.mktCopyCode,
+              icon: const DdIcon(DdIcons.copy, size: DdSizesTokens.iconSm),
+              onPressed: () {
+                Clipboard.setData(ClipboardData(text: g.code));
+                showSuccess(context, l.mktCodeCopied);
+              },
+            ),
+            const Spacer(),
+            giftStatusPill(st, l),
+          ],
+        ),
+        Text(
+          [
+            l.mktFaceValueLowerAmount(Money.format(g.initialAmount)),
+            g.expiresAt == null ? l.coreGiftNoExpiry : l.mktUntil(formatDate(g.expiresAt!)),
+            if (g.customerId != null) names[g.customerId] ?? l.mktCustomerLower,
+          ].join(' · '),
+          style: dd.type.bodySm.copyWith(color: c.textTertiary),
+        ),
+        const SizedBox(height: DdSpace.s16),
+        // `crm-gc`: balance of the certificate.
+        CrmInset(
+          radius: DdRadius.borderLg,
+          padding: const EdgeInsets.all(DdSpace.s16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l.commonBalance, style: dd.type.label.copyWith(color: c.textSecondary)),
+              const SizedBox(height: DdSpace.s4),
+              Text.rich(
+                TextSpan(
+                  text: Money.format(g.balance),
+                  children: [
+                    TextSpan(
+                      text: '  ${l.mktOfAmount(Money.format(g.initialAmount))}',
+                      style: dd.type.bodySm.copyWith(color: c.textSecondary),
+                    ),
+                  ],
+                ),
+                style: dd.type.display.copyWith(color: c.textPrimary, fontFeatures: crmTabular),
+              ),
+              const SizedBox(height: DdSpace.s8),
+              CrmBar(
+                value: g.initialAmount <= 0 ? 0 : g.balance / g.initialAmount,
+                height: 8,
+                color: st == GiftStatus.active ? c.successText : c.textTertiary,
+              ),
+              const SizedBox(height: DdSpace.s12),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: OutlinedButton.icon(
+                  onPressed: onPrintBlank,
+                  icon: const DdIcon(DdIcons.printer, size: DdSizesTokens.iconSm),
+                  label: Text(l.mktBlank),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The sale document (`dd-dl`), void state and the reprint / void actions.
 class _SaleDocument extends ConsumerWidget {
   const _SaleDocument({required this.row, required this.busy, required this.onPrint, required this.onVoid});
   final GiftSaleRow row;
@@ -201,11 +255,11 @@ class _SaleDocument extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = Theme.of(context);
+    final dd = context.dd;
+    final c = dd.colors;
     final l = context.l10n;
     final s = row.sale;
     final voided = s.status == GiftSaleStatus.voided;
-    final meta = t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant);
 
     // Why «Аннулировать продажу» is disabled (tooltip), null when allowed.
     String? blocked;
@@ -228,86 +282,84 @@ class _SaleDocument extends ConsumerWidget {
       }
     }
 
-    Widget line(String label, String value) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(width: 110, child: Text(label, style: meta)),
-          Expanded(child: Text(value)),
-        ],
-      ),
-    );
+    Widget value(String v, {bool numeric = false}) =>
+        Text(v, style: (numeric ? dd.type.numeric : dd.type.body).copyWith(color: c.textPrimary));
 
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(DdSpace.s16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        CrmDl(
+          rows: [
+            (
+              l.commonDocument,
+              Wrap(
+                spacing: DdSpace.s8,
+                runSpacing: DdSpace.s4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
                     l.mktSaleNumber(docNo(s.number, s.deviceCode)),
-                    style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                    style: dd.type.bodyStrong.copyWith(color: c.textPrimary),
                   ),
-                ),
-                StatusChip(giftSaleStatusLabel(s.status, l), color: giftSaleStatusColor(s.status)),
-              ],
-            ),
-            const SizedBox(height: DdSpace.s8),
-            line(l.commonDate, formatDateTime(s.createdAt)),
-            line(l.commonCashier, row.cashierName ?? '—'),
-            line(l.commonAmount, Money.format(s.amount)),
-            for (final p in row.payments)
-              line(
-                giftPaymentMethodsIn(l)[p.method] ?? p.method,
-                [Money.format(p.amount), if (p.reference != null) '№ ${p.reference}'].join(' · '),
+                  giftSaleStatusPill(s.status, l),
+                ],
               ),
-            if (s.changeDue > 0) line(l.commonChange, Money.format(s.changeDue)),
-            if (s.note != null && s.note!.isNotEmpty) line(l.commonComment, s.note!),
-            if (voided) ...[
-              const SizedBox(height: DdSpace.s8),
-              Text(
+            ),
+            (l.commonDate, value(formatDateTime(s.createdAt), numeric: true)),
+            (l.commonCashier, value(row.cashierName ?? '—')),
+            (l.commonAmount, value(Money.format(s.amount), numeric: true)),
+            for (final p in row.payments)
+              (
+                giftPaymentMethodsIn(l)[p.method] ?? p.method,
+                value([Money.format(p.amount), if (p.reference != null) '№ ${p.reference}'].join(' · '), numeric: true),
+              ),
+            if (s.changeDue > 0) (l.commonChange, value(Money.format(s.changeDue), numeric: true)),
+            if (s.note != null && s.note!.isNotEmpty) (l.commonComment, value(s.note!)),
+          ],
+        ),
+        if (voided) ...[
+          const SizedBox(height: DdSpace.s12),
+          DdBanner(
+            variant: DdBannerVariant.danger,
+            icon: Icons.block, // lucide: ban
+            message:
                 '${l.mktVoidedAt(s.voidedAt == null ? '' : formatDateTime(s.voidedAt!))}'
                 '${s.voidReason == null ? '' : ' · ${s.voidReason}'}',
-                style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600),
-              ),
-            ],
-            const SizedBox(height: DdSpace.s12),
-            Wrap(
-              spacing: DdSpace.s8,
-              runSpacing: DdSpace.s8,
-              children: [
-                OutlinedButton.icon(
-                  key: const Key('gift-sale-reprint'),
-                  onPressed: busy ? null : onPrint,
-                  icon: const Icon(Icons.print_outlined),
-                  label: Text(l.commonPrint),
-                ),
-                if (!voided)
-                  Tooltip(
-                    message: blocked ?? l.mktVoidTooltip,
-                    child: FilledButton.icon(
-                      key: const Key('gift-sale-void'),
-                      style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
-                      onPressed: busy || blocked != null ? null : onVoid,
-                      icon: const Icon(Icons.block),
-                      label: Text(l.mktVoidSale),
-                    ),
-                  ),
-              ],
+          ),
+        ],
+        if (!voided && blocked != null && !checking) ...[
+          const SizedBox(height: DdSpace.s12),
+          DdBanner(message: blocked),
+        ],
+        const SizedBox(height: DdSpace.s16),
+        Wrap(
+          alignment: WrapAlignment.end,
+          spacing: DdSpace.s8,
+          runSpacing: DdSpace.s8,
+          children: [
+            OutlinedButton.icon(
+              key: const Key('gift-sale-reprint'),
+              onPressed: busy ? null : onPrint,
+              icon: const DdIcon(DdIcons.printer),
+              label: Text(l.commonPrint),
             ),
-            if (!voided && blocked != null && !checking)
-              Padding(
-                padding: const EdgeInsets.only(top: DdSpace.s4),
-                child: Text(blocked, style: meta),
+            if (!voided)
+              Tooltip(
+                message: blocked ?? l.mktVoidTooltip,
+                child: OutlinedButton.icon(
+                  key: const Key('gift-sale-void'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: c.dangerText,
+                    side: BorderSide(color: busy || blocked != null ? c.borderDefault : c.dangerBorder),
+                  ),
+                  onPressed: busy || blocked != null ? null : onVoid,
+                  icon: const DdIcon(DdIcons.ban),
+                  label: Text(l.mktVoidSale),
+                ),
               ),
           ],
         ),
-      ),
+      ],
     );
   }
 }

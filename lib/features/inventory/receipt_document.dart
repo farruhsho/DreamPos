@@ -1,4 +1,4 @@
-// Goods receipt document «Приход №N»: detail view (dialog on desktop,
+// Goods receipt document «Приход №N» ↔ STK-06: detail view (dialog on desktop,
 // full-screen page on phones) with printing and reversal («сторно»).
 // Public entry point for other modules: [showReceiptDocument].
 import 'package:flutter/material.dart';
@@ -9,10 +9,11 @@ import '../doc_number_sql.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import 'inventory_logic.dart';
 import 'inventory_pdf.dart';
+import 'stock_ui.dart';
 import '../../l10n/l10n.dart';
 
 /// Opens the goods receipt document (dialog on desktop, full screen on phone).
@@ -38,32 +39,44 @@ Future<void> showReceiptDocument(BuildContext context, String receiptId) {
   );
 }
 
-/// Success toast after posting a receipt, with an action opening the document.
+/// Success toast after posting a receipt, with an action opening the document
+/// (toast-styled [SnackBar]: `surface-raised`, success icon, «Открыть»).
 void showReceiptPosted(BuildContext context, PostedReceipt r, {String? details}) {
   final l = context.l10n;
+  final dd = context.dd;
+  final c = dd.colors;
   // a document posted just now carries this register's code
   final no = docNo(r.number, deviceCodeOf(ProviderScope.containerOf(context, listen: false).read(settingsProvider).value));
+  final screenW = MediaQuery.sizeOf(context).width;
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
+        behavior: SnackBarBehavior.floating,
+        width: (screenW - 2 * DdSpace.s16).clamp(0.0, 420.0),
+        backgroundColor: c.surfaceRaised,
+        elevation: 6,
+        shape: RoundedRectangleBorder(
+          borderRadius: DdRadius.borderMd,
+          side: BorderSide(color: c.borderDefault),
+        ),
         content: Row(
           children: [
-            const Icon(Icons.check_circle, color: Colors.white),
+            DdIcon(DdIcons.checkCircle, size: DdSizesTokens.iconMd, color: c.successText),
             const SizedBox(width: DdSpace.s12),
             Expanded(
               child: Text(
                 details == null ? l.invReceiptPostedToast(no) : l.invReceiptPostedToastDetails(no, details),
+                style: dd.type.body.copyWith(color: c.textPrimary),
               ),
             ),
           ],
         ),
-        backgroundColor: AppColors.success,
         persist: false,
         duration: const Duration(seconds: 6),
         action: SnackBarAction(
           label: l.commonOpen,
-          textColor: Colors.white,
+          textColor: c.primaryText,
           onPressed: () {
             if (context.mounted) showReceiptDocument(context, r.id);
           },
@@ -72,15 +85,19 @@ void showReceiptPosted(BuildContext context, PostedReceipt r, {String? details})
     );
 }
 
-Color receiptStatusColor(String status) => status == ReceiptStatus.reversed ? AppColors.danger : AppColors.success;
+/// Tone of a receipt status: posted → success, reversed → danger.
+DdStatus receiptDdStatus(String status) =>
+    status == ReceiptStatus.reversed ? DdStatus.reversed : DdStatus.posted;
 
-/// Status chip «Проведён» / «Сторнирован».
+/// Status pill «Проведён» / «Сторнирован» (`DdStatusPill`).
 class ReceiptStatusChip extends StatelessWidget {
   const ReceiptStatusChip(this.status, {super.key});
   final String status;
   @override
-  Widget build(BuildContext context) =>
-      StatusChip(receiptStatusLabelsOf(context.l10n)[status] ?? status, color: receiptStatusColor(status));
+  Widget build(BuildContext context) => DdStatusPill.status(
+        receiptDdStatus(status),
+        label: receiptStatusLabelsOf(context.l10n)[status] ?? status,
+      );
 }
 
 /// Asks for a mandatory reversal reason. Returns null when cancelled.
@@ -88,6 +105,8 @@ Future<String?> askReceiptReversal(BuildContext context, GoodsReceipt r, {String
   return showDialog<String>(context: context, builder: (_) => _ReverseDialog(r, supplierName));
 }
 
+/// STK-06-receipt-reverse: `undo` tile on danger, consequences, reason, a
+/// ghost Cancel and the danger «Сторнировать».
 class _ReverseDialog extends StatefulWidget {
   const _ReverseDialog(this.r, this.supplierName);
   final GoodsReceipt r;
@@ -112,14 +131,15 @@ class _ReverseDialogState extends State<_ReverseDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
     final l = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
     final r = widget.r;
     return AlertDialog(
-      icon: const Icon(Icons.undo, color: AppColors.danger),
-      title: Text(l.invReverseTitle(docNo(r.number, r.deviceCode))),
+      icon: const DdIconTile(DdIcons.undo, tone: DdTone.danger, size: 48),
+      title: Text(l.invReverseTitle(docNo(r.number, r.deviceCode)), style: t.heading2.copyWith(color: c.textPrimary)),
       content: SizedBox(
-        width: 420,
+        width: 440,
         child: Form(
           key: _key,
           child: Column(
@@ -131,9 +151,17 @@ class _ReverseDialogState extends State<_ReverseDialog> {
                   l.invReverseInfo,
                   if (widget.supplierName != null && r.total != 0)
                     l.invReverseSupplierDebt(widget.supplierName!, Money.format(r.total)),
-                  l.invReverseIrreversible,
                 ].join('\n\n'),
-                style: t.textTheme.bodyMedium,
+                style: t.body.copyWith(color: c.textSecondary),
+              ),
+              const SizedBox(height: DdSpace.s12),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  DdIcon(DdIcons.alertTriangle, size: DdSizesTokens.iconSm, color: c.dangerText),
+                  const SizedBox(width: DdSpace.s8),
+                  Expanded(child: Text(l.invReverseIrreversible, style: t.bodySm.copyWith(color: c.dangerText))),
+                ],
               ),
               const SizedBox(height: DdSpace.s16),
               TextFormField(
@@ -151,7 +179,7 @@ class _ReverseDialogState extends State<_ReverseDialog> {
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l.commonCancel)),
         FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+          style: ddDangerFilledStyle(context),
           onPressed: _submit,
           child: Text(l.invReverse),
         ),
@@ -160,7 +188,8 @@ class _ReverseDialogState extends State<_ReverseDialog> {
   }
 }
 
-/// Body of the receipt document (header, lines, totals, actions).
+/// Body of the receipt document ↔ STK-06 (header with status, reversal
+/// banner, metric strip, requisites, lines table, actions).
 class ReceiptDocumentView extends ConsumerStatefulWidget {
   const ReceiptDocumentView({super.key, required this.receiptId, this.fullPage = false});
   final String receiptId;
@@ -190,8 +219,8 @@ class _ReceiptDocumentViewState extends ConsumerState<ReceiptDocumentView> {
       data: (r) {
         if (r == null) {
           return _boxed(
-            EmptyState(
-              icon: Icons.search_off,
+            DdEmptyState(
+              kind: DdEmptyKind.error,
               title: context.l10n.invDocNotFound,
               message: context.l10n.invDocNotFoundMessage,
             ),
@@ -210,8 +239,9 @@ class _ReceiptDocumentViewState extends ConsumerState<ReceiptDocumentView> {
   }
 
   Widget _content(GoodsReceipt r, List<GoodsReceiptItem> items) {
-    final t = Theme.of(context);
     final l = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
     final products = ref.watch(invProductMapProvider).value ?? const <String, Product>{};
     final suppliers = ref.watch(invSupplierNamesProvider).value ?? const <String, String>{};
     final users = ref.watch(invUserNamesProvider).value ?? const <String, String>{};
@@ -223,114 +253,142 @@ class _ReceiptDocumentViewState extends ConsumerState<ReceiptDocumentView> {
     final reversed = r.status == ReceiptStatus.reversed;
     final canReverse = !reversed && (ref.watch(sessionProvider)?.can(Perm.stockOps) ?? false);
     final compact = context.isCompact;
+    final source = orderNumber != null
+        ? l.invOrderRef(docNo(orderNumber.number, orderNumber.code))
+        : (r.orderId != null ? l.invOrder : l.invManualReceipt);
 
-    final info = Wrap(
-      spacing: DdSpace.s24,
-      runSpacing: DdSpace.s12,
+    // Header: «Приход №N» in heading-2 + status pill; date · author under it.
+    final header = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _Info(l.commonDate, formatDateTime(r.createdAt)),
-        _Info(l.commonSupplier, supplierName ?? l.invNoSupplier),
-        _Info(l.invSupplierInvoice, r.supplierInvoice ?? '—'),
-        _Info(
-          l.invSource,
-          orderNumber != null ? l.invOrderRef(docNo(orderNumber.number, orderNumber.code)) : (r.orderId != null ? l.invOrder : l.invManualReceipt),
-        ),
-        if (author != null) _Info(l.invAcceptedBy, author),
-        if (r.note != null && r.note!.isNotEmpty) _Info(l.commonComment, r.note!, wide: true),
-      ],
-    );
-
-    final header = Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(
-          child: Text(
-            l.invReceiptRef(docNo(r.number, r.deviceCode)),
-            style: t.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              decoration: reversed ? TextDecoration.lineThrough : null,
+        Wrap(
+          spacing: DdSpace.s12,
+          runSpacing: DdSpace.s4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              l.invReceiptRef(docNo(r.number, r.deviceCode)),
+              style: t.heading2.copyWith(
+                color: c.textPrimary,
+                decoration: reversed ? TextDecoration.lineThrough : null,
+              ),
             ),
-          ),
+            ReceiptStatusChip(r.status),
+          ],
         ),
-        ReceiptStatusChip(r.status),
+        const SizedBox(height: DdSpace.s2),
+        Text(
+          [formatDateTime(r.createdAt), ?supplierName].join(' · '),
+          style: t.bodySm.copyWith(color: c.textSecondary),
+        ),
       ],
     );
 
+    // STK-06-receipt-reversed: neutral banner with the reversal details.
+    final reversalTitle = [
+      l.invReceiptReversed,
+      if (r.reversedAt != null) formatDateTime(r.reversedAt!),
+      ?reversedBy,
+    ].join(' · ');
     final reversal = reversed
-        ? Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(DdSpace.s12),
-            decoration: BoxDecoration(
-              color: AppColors.danger.withValues(alpha: 0.08),
-              border: Border.all(color: AppColors.danger.withValues(alpha: 0.4)),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.undo, color: AppColors.danger),
-                const SizedBox(width: DdSpace.s12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        [
-                          l.invReceiptReversed,
-                          if (r.reversedAt != null) formatDateTime(r.reversedAt!),
-                          ?reversedBy,
-                        ].join(' · '),
-                        style: t.textTheme.titleSmall?.copyWith(color: AppColors.danger, fontWeight: FontWeight.w700),
-                      ),
-                      if (r.reverseReason != null) Text(l.invReasonLine(r.reverseReason!)),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+        ? DdBanner(
+            variant: DdBannerVariant.info,
+            title: r.reverseReason != null ? reversalTitle : null,
+            message: r.reverseReason != null ? l.invReasonLine(r.reverseReason!) : reversalTitle,
           )
         : null;
 
     final qtyTotal = lines.fold<double>(0, (s, l) => s + l.item.qty);
-    final totals = Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: DdSpace.s12,
-      runSpacing: DdSpace.s4,
-      children: [
-        Text(
-          l.invTotalsLine('${lines.length}', Qty.format(qtyTotal)),
-          style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
+    final changed = lines.where((x) => x.priceChanged).length;
+    final metrics = DdMetricStrip(
+      dense: true,
+      metrics: [
+        DdMetric(
+          label: l.commonAmount,
+          value: Money.format(r.total),
+          flex: 17,
+          valueColor: reversed ? c.textTertiary : null,
         ),
-        Text(
-          l.invTotalLine(Money.format(r.total)),
-          style: t.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-        ),
+        DdMetric(label: l.invPositionsHeader, value: '${lines.length}'),
+        DdMetric(label: l.invUnitsLabel, value: Qty.format(qtyTotal)),
+        if (changed > 0) DdMetric(label: l.invPriceChangedLabel, value: '$changed'),
       ],
     );
 
+    // Реквизиты as a key/value list.
+    final info = DdCard(
+      title: l.invDocRequisites,
+      padding: const EdgeInsets.fromLTRB(DdSpace.s20, DdSpace.s4, DdSpace.s20, DdSpace.s12),
+      child: DdKvList(rows: [
+        (l.commonDate, formatDateTime(r.createdAt)),
+        (l.commonSupplier, supplierName ?? l.invNoSupplier),
+        (l.invSupplierInvoice, r.supplierInvoice ?? ''),
+        (l.invSource, source),
+        if (author != null) (l.invAcceptedBy, author),
+        if (r.note != null && r.note!.isNotEmpty) (l.commonComment, r.note!),
+      ]),
+    );
+
+    final totals = Container(
+      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s12),
+      decoration: BoxDecoration(
+        color: c.surface2,
+        border: Border(top: BorderSide(color: c.borderDefault)),
+      ),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: DdSpace.s12,
+        runSpacing: DdSpace.s4,
+        children: [
+          Text(
+            l.invTotalsLine('${lines.length}', Qty.format(qtyTotal)),
+            style: t.bodySm.copyWith(color: c.textSecondary),
+          ),
+          Text(
+            l.invTotalLine(Money.format(r.total)),
+            style: t.heading3.merge(t.numeric).copyWith(color: reversed ? c.textTertiary : c.textPrimary),
+          ),
+        ],
+      ),
+    );
+
+    final linesCard = DdListCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s12, DdSpace.s16, DdSpace.s12),
+            child: Text(l.invPositionsTitle, style: t.heading3.copyWith(color: c.textPrimary)),
+          ),
+          if (lines.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(DdSpace.s16),
+              child: Text(l.invNoLinesInDoc, style: t.body.copyWith(color: c.textTertiary)),
+            )
+          else
+            LayoutBuilder(
+              builder: (context, box) =>
+                  box.maxWidth >= _linesTableMinWidth ? _LinesTable(lines, muted: reversed) : _LinesCards(lines),
+            ),
+          totals,
+        ],
+      ),
+    );
+
+    final gutter = compact ? DdSpace.s16 : DdSpace.s24;
     final body = ListView(
       shrinkWrap: !widget.fullPage,
-      padding: EdgeInsets.fromLTRB(compact ? DdSpace.s12 : DdSpace.s24, DdSpace.s12, compact ? DdSpace.s12 : DdSpace.s24, DdSpace.s12),
+      padding: EdgeInsets.fromLTRB(gutter, DdSpace.s16, gutter, DdSpace.s16),
       children: [
         header,
-        const SizedBox(height: DdSpace.s12),
-        info,
-        if (reversal != null) ...[const SizedBox(height: DdSpace.s12), reversal],
+        if (reversal != null) ...[const SizedBox(height: DdSpace.s16), reversal],
         const SizedBox(height: DdSpace.s16),
-        Text(l.invPositionsTitle, style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-        const SizedBox(height: DdSpace.s8),
-        if (lines.isEmpty)
-          Padding(
-            padding: const EdgeInsets.all(DdSpace.s16),
-            child: Text(l.invNoLinesInDoc),
-          )
-        else
-          LayoutBuilder(
-            builder: (context, c) => c.maxWidth >= _linesTableMinWidth ? _LinesTable(lines) : _LinesCards(lines),
-          ),
-        const SizedBox(height: DdSpace.s12),
-        totals,
+        metrics,
+        const SizedBox(height: DdSpace.s16),
+        info,
+        const SizedBox(height: DdSpace.s16),
+        linesCard,
       ],
     );
 
@@ -339,26 +397,25 @@ class _ReceiptDocumentViewState extends ConsumerState<ReceiptDocumentView> {
           ? null
           : () => _print(r, lines, supplierName: supplierName, order: orderNumber, author: author, reversedBy: reversedBy),
       icon: _printing
-          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-          : const Icon(Icons.print_outlined),
+          ? const SizedBox.square(dimension: DdSizesTokens.iconSm, child: CircularProgressIndicator(strokeWidth: 2))
+          : const DdIcon(DdIcons.printer, size: DdSizesTokens.iconSm),
       label: Text(l.commonPrint),
     );
     final reverseBtn = canReverse
         ? FilledButton.icon(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.danger, foregroundColor: Colors.white),
+            style: ddDangerFilledStyle(context),
             onPressed: _busy || _asking ? null : () => _reverse(r, supplierName),
             icon: _busy
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                ? SizedBox.square(
+                    dimension: DdSizesTokens.iconSm,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: c.onDanger),
                   )
-                : const Icon(Icons.undo),
+                : const DdIcon(DdIcons.undo, size: DdSizesTokens.iconSm),
             label: Text(l.invReverse),
           )
         : null;
     final actions = Padding(
-      padding: EdgeInsets.fromLTRB(compact ? DdSpace.s12 : DdSpace.s24, DdSpace.s12, compact ? DdSpace.s12 : DdSpace.s24, DdSpace.s16),
+      padding: EdgeInsets.fromLTRB(gutter, DdSpace.s12, gutter, DdSpace.s16),
       child: compact
           ? Row(
               children: [
@@ -380,7 +437,7 @@ class _ReceiptDocumentViewState extends ConsumerState<ReceiptDocumentView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Flexible(fit: widget.fullPage ? FlexFit.tight : FlexFit.loose, child: body),
-        const Divider(height: 1),
+        Divider(height: 1, color: c.borderDefault),
         actions,
       ],
     );
@@ -433,144 +490,116 @@ class _ReceiptDocumentViewState extends ConsumerState<ReceiptDocumentView> {
   }
 }
 
-class _Info extends StatelessWidget {
-  const _Info(this.label, this.value, {this.wide = false});
-  final String label;
-  final String value;
-  final bool wide;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    return ConstrainedBox(
-      constraints: BoxConstraints(minWidth: 140, maxWidth: wide ? 600 : 280),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(label, style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-          Text(value, style: t.textTheme.bodyLarge, maxLines: wide ? 4 : 2, overflow: TextOverflow.ellipsis),
-        ],
-      ),
-    );
-  }
-}
-
 String _priceText(ReceiptDocLine l, AppLocalizations t) => l.priceChanged
     ? (l.item.oldPrice == null
           ? Money.format(l.item.newPrice!)
           : t.invPriceWas(Money.format(l.item.newPrice!), Money.format(l.item.oldPrice!)))
     : '—';
 
-/// Fixed numeric columns of [_LinesTable] (32+100+120+130+200) plus row
-/// padding take 606px; below this width «Товар» would get under ~200px and
-/// the cards layout is used instead.
+/// Fixed numeric columns of [_LinesTable] plus row padding take ~620 px;
+/// below this width «Товар» would get under ~200 px and the cards layout is
+/// used instead.
 const _linesTableMinWidth = 820.0;
 
+const double _wNo = 32;
+const double _wQty = 100;
+const double _wCost = 120;
+const double _wSum = 130;
+const double _wRetail = 160;
+
+/// Read-only lines (`dd-table`): № | Товар | Кол-во | Цена | Сумма |
+/// Розничная («было X» under a changed price).
 class _LinesTable extends StatelessWidget {
-  const _LinesTable(this.lines);
+  const _LinesTable(this.lines, {this.muted = false});
   final List<ReceiptDocLine> lines;
+
+  /// Reversed document: amounts in `textTertiary`.
+  final bool muted;
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    final head = t.textTheme.labelMedium?.copyWith(color: t.colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600);
     final l = context.l10n;
-    Widget row(List<Widget> cells, {Color? color}) => Container(
-      color: color,
-      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: DdSpace.s8),
-      child: Row(children: cells),
-    );
-    Widget num(String s, double w, {TextStyle? style}) =>
-        SizedBox(width: w, child: Text(s, textAlign: TextAlign.right, style: style, maxLines: 1, overflow: TextOverflow.ellipsis));
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          row(color: t.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5), [
-            SizedBox(width: 32, child: Text(l.invNoHeader, style: head)),
-            Expanded(child: Text(l.commonProduct, style: head)),
-            num(l.invQtyShort, 100, style: head),
-            num(l.invPurchasePrice, 120, style: head),
-            num(l.commonAmount, 130, style: head),
-            num(l.invNewRetailPrice, 200, style: head),
-          ]),
-          for (var i = 0; i < lines.length; i++) ...[
-            const Divider(height: 1),
-            row([
-              SizedBox(width: 32, child: Text('${i + 1}')),
-              Expanded(child: Text(lines[i].name, maxLines: 2, overflow: TextOverflow.ellipsis)),
-              num(Qty.format(lines[i].item.qty, lines[i].unit), 100),
-              num(Money.format(lines[i].item.unitCost), 120),
-              num(Money.format(lines[i].total), 130, style: const TextStyle(fontWeight: FontWeight.w700)),
-              SizedBox(
-                width: 200,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    // New price and «(было …)» on separate lines so big sums fit.
-                    Text(
-                      lines[i].priceChanged ? Money.format(lines[i].item.newPrice!) : '—',
-                      textAlign: TextAlign.right,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    if (lines[i].priceChanged && lines[i].item.oldPrice != null)
-                      Text(
-                        l.invWasPrice(Money.format(lines[i].item.oldPrice!)),
-                        textAlign: TextAlign.right,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
-                      ),
-                  ],
-                ),
-              ),
-            ]),
+    final c = context.dd.colors;
+    final t = context.dd.type;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DdTableHeadRow(
+          leadingWidth: _wNo,
+          cells: [
+            DdHeadCell(l.commonProduct),
+            DdHeadCell(l.invQtyShort, width: _wQty, numeric: true),
+            DdHeadCell(l.invPurchasePrice, width: _wCost, numeric: true),
+            DdHeadCell(l.commonAmount, width: _wSum, numeric: true),
+            DdHeadCell(l.invNewRetailPrice, width: _wRetail, numeric: true),
           ],
-        ],
-      ),
+        ),
+        for (var i = 0; i < lines.length; i++)
+          DdTableRow(
+            divider: i < lines.length - 1,
+            children: [
+              SizedBox(
+                width: _wNo,
+                child: Text('${i + 1}', style: t.numeric.copyWith(color: c.textTertiary)),
+              ),
+              Expanded(
+                child: Text(lines[i].name,
+                    maxLines: 2, overflow: TextOverflow.ellipsis, style: t.body.copyWith(color: c.textPrimary)),
+              ),
+              DdNumCell(Qty.format(lines[i].item.qty, lines[i].unit), width: _wQty),
+              DdNumCell(Money.format(lines[i].item.unitCost), width: _wCost, color: muted ? c.textTertiary : null),
+              DdNumCell(Money.format(lines[i].total), width: _wSum, strong: true, color: muted ? c.textTertiary : null),
+              // New price and «было …» on separate lines so big sums fit.
+              DdNumCell(
+                lines[i].priceChanged ? Money.format(lines[i].item.newPrice!) : null,
+                width: _wRetail,
+                sub: lines[i].priceChanged && lines[i].item.oldPrice != null
+                    ? l.invWasPrice(Money.format(lines[i].item.oldPrice!))
+                    : null,
+              ),
+            ],
+          ),
+      ],
     );
   }
 }
 
+/// Phone lines (`cp-item`): name, «qty × cost» and the total.
 class _LinesCards extends StatelessWidget {
   const _LinesCards(this.lines);
   final List<ReceiptDocLine> lines;
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    final sub = t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant);
+    final c = context.dd.colors;
+    final t = context.dd.type;
+    final sub = t.bodySm.copyWith(color: c.textTertiary);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (var i = 0; i < lines.length; i++)
-          Card(
-            margin: const EdgeInsets.only(bottom: DdSpace.s8),
-            child: Padding(
-              padding: const EdgeInsets.all(DdSpace.s12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('${i + 1}. ${lines[i].name}', maxLines: 2, overflow: TextOverflow.ellipsis, style: t.textTheme.bodyLarge),
-                  const SizedBox(height: DdSpace.s4),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          '${Qty.format(lines[i].item.qty, lines[i].unit)} × ${Money.format(lines[i].item.unitCost)}',
-                          style: sub,
-                        ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s8),
+            decoration: BoxDecoration(border: Border(top: BorderSide(color: c.borderSubtle))),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('${i + 1}. ${lines[i].name}',
+                    maxLines: 2, overflow: TextOverflow.ellipsis, style: t.bodyStrong.copyWith(color: c.textPrimary)),
+                const SizedBox(height: DdSpace.s2),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${Qty.format(lines[i].item.qty, lines[i].unit)} × ${Money.format(lines[i].item.unitCost)}',
+                        style: sub,
                       ),
-                      Text(Money.format(lines[i].total), style: const TextStyle(fontWeight: FontWeight.w700)),
-                    ],
-                  ),
-                  if (lines[i].priceChanged) Text(context.l10n.invRetailPriceLine(_priceText(lines[i], context.l10n)), style: sub),
-                ],
-              ),
+                    ),
+                    Text(Money.format(lines[i].total), style: t.numericStrong.copyWith(color: c.textPrimary)),
+                  ],
+                ),
+                if (lines[i].priceChanged) Text(context.l10n.invRetailPriceLine(_priceText(lines[i], context.l10n)), style: sub),
+              ],
             ),
           ),
       ],

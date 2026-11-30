@@ -7,9 +7,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/doc_number.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
+import '../customers/crm_ui.dart';
 import 'claim_detail.dart';
 import 'claim_form.dart';
 import 'warranty_act.dart';
@@ -84,182 +85,231 @@ class _WarrantyScreenState extends ConsumerState<WarrantyScreen> {
     if (async.hasValue) _last = async.value;
     final wide = context.isWide;
     final l = context.l10n;
+    final dd = context.dd;
+    final g = ddPageGutter(context);
     // no claims at all: one centred empty state instead of a pointless split
     final nothingYet =
         (_last?.isEmpty ?? false) && _filter.query.isEmpty && _filter.group == ClaimGroup.all && _selected == null;
 
-    final list = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s16, DdSpace.s16, DdSpace.s8),
-          child: SearchField(
-            autofocus: wide,
-            hint: wide ? l.warrantySearchHintWide : l.warrantySearchHint,
-            onChanged: (v) => setState(() => _filter = _filter.copyWith(query: v)),
+    final list = CrmListCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          CrmTabs<ClaimGroup>(
+            tabs: [for (final gr in ClaimGroup.values) CrmTab(gr, gr.labelIn(l))],
+            selected: _filter.group,
+            onSelected: (gr) => setState(() => _filter = _filter.copyWith(group: gr)),
           ),
-        ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16),
-          child: Row(
+          CrmFilterBar(
             children: [
-              for (final g in ClaimGroup.values)
-                Padding(
-                  padding: const EdgeInsets.only(right: DdSpace.s8),
-                  child: ChoiceChip(
-                    label: Text(g.labelIn(l)),
-                    selected: _filter.group == g,
-                    onSelected: (_) => setState(() => _filter = _filter.copyWith(group: g)),
-                  ),
+              CrmSearchSlot(
+                width: 320,
+                child: SearchField(
+                  autofocus: wide,
+                  hint: wide ? l.warrantySearchHintWide : l.warrantySearchHint,
+                  onChanged: (v) => setState(() => _filter = _filter.copyWith(query: v)),
                 ),
+              ),
             ],
           ),
-        ),
-        const SizedBox(height: DdSpace.s8),
-        if (async.isLoading && _last != null) const LinearProgressIndicator(minHeight: 2),
-        Expanded(child: _listBody(async)),
-      ],
+          if (async.isLoading && _last != null) const LinearProgressIndicator(minHeight: 2),
+          Expanded(child: _listBody(async)),
+        ],
+      ),
     );
 
-    return PageScaffold(
-      title: l.warrantyTitle,
-      subtitle: l.warrantySubtitle,
-      padding: EdgeInsets.zero,
-      actions: [
-        if (wide)
-          FilledButton.icon(onPressed: () => _create(), icon: const Icon(Icons.add), label: Text(l.warrantyNewClaim)),
-      ],
+    final Widget body;
+    if (nothingYet) {
+      body = CrmListCard(
+        child: Center(child: SingleChildScrollView(child: _listBody(async))),
+      );
+    } else if (!wide) {
+      body = list;
+    } else {
+      body = Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(flex: 5, child: list),
+          const SizedBox(width: DdSpace.s16),
+          Expanded(
+            flex: 6,
+            child: _selected == null
+                ? CrmListCard(
+                    child: Center(
+                      child: DdEmptyState(
+                        icon: Icons.touch_app_outlined, // lucide: mouse-pointer-click
+                        title: l.warrantySelectClaim,
+                        message: l.warrantySelectClaimHint,
+                      ),
+                    ),
+                  )
+                : ClaimDetailView(
+                    key: ValueKey(_selected),
+                    claimId: _selected!,
+                    padding: const EdgeInsets.only(bottom: DdSpace.s16),
+                  ),
+          ),
+        ],
+      );
+    }
+
+    return Scaffold(
+      backgroundColor: dd.colors.canvas,
       // the empty state already carries the "new claim" button
-      fab: wide || nothingYet
+      floatingActionButton: wide || nothingYet
           ? null
           : FloatingActionButton.extended(
               onPressed: () => _create(),
-              icon: const Icon(Icons.add),
+              icon: const DdIcon(DdIcons.plus),
               label: Text(l.warrantyClaimFab),
             ),
-      // no claims at all: nothing to search or filter, just the empty state
-      body: nothingYet
-          ? _listBody(async)
-          : !wide
-          ? list
-          : Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(flex: 5, child: list),
-                const VerticalDivider(width: 1),
-                Expanded(
-                  flex: 6,
-                  child: _selected == null
-                      ? EmptyState(
-                          icon: Icons.touch_app_outlined,
-                          title: l.warrantySelectClaim,
-                          message: l.warrantySelectClaimHint,
-                        )
-                      : ClaimDetailView(key: ValueKey(_selected), claimId: _selected!),
-                ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(g, g, g, DdSpace.s16),
+            child: CrmPageHeader(
+              title: l.warrantyTitle,
+              subtitle: l.warrantySubtitle,
+              actions: [
+                if (wide)
+                  FilledButton.icon(
+                    onPressed: () => _create(),
+                    icon: const DdIcon(DdIcons.plus),
+                    label: Text(l.warrantyNewClaim),
+                  ),
               ],
             ),
+          ),
+          Expanded(
+            child: Padding(padding: EdgeInsets.fromLTRB(g, 0, g, g), child: body),
+          ),
+        ],
+      ),
     );
   }
 
   Widget _listBody(AsyncValue<List<ClaimRow>> async) {
     final rows = async.value ?? _last;
+    final l = context.l10n;
     if (rows == null) {
       if (async.hasError) {
         return ErrorView(error: async.error!, onRetry: () => ref.invalidate(claimsProvider(_filter)));
       }
-      return const LoadingView();
+      return const CrmSkeletonList();
     }
     if (rows.isEmpty) {
       final filtered = _filter.query.isNotEmpty || _filter.group != ClaimGroup.all;
-      final l = context.l10n;
-      return EmptyState(
-        icon: Icons.verified_user_outlined,
-        title: filtered ? l.commonNothingFound : l.warrantyEmptyTitle,
-        message: filtered ? l.warrantyEmptyFiltered : l.warrantyEmptyHint,
-        action: filtered
-            ? null
-            : FilledButton.icon(
-                onPressed: () => _create(),
-                icon: const Icon(Icons.add),
-                label: Text(l.warrantyNewClaim),
-              ),
+      if (filtered) {
+        return SingleChildScrollView(
+          child: CrmEmpty(
+            left: true,
+            icon: DdIcons.search,
+            title: l.commonNothingFound,
+            message: l.warrantyEmptyFiltered,
+          ),
+        );
+      }
+      return CrmEmpty(
+        icon: DdIcons.shieldCheck,
+        title: l.warrantyEmptyTitle,
+        message: l.warrantyEmptyHint,
+        actions: [
+          FilledButton.icon(
+            onPressed: () => _create(),
+            icon: const DdIcon(DdIcons.plus),
+            label: Text(l.warrantyNewClaim),
+          ),
+        ],
       );
     }
     final more = rows.length >= _filter.limit;
-    return ListView.separated(
-      padding: const EdgeInsets.only(bottom: 88),
+    return ListView.builder(
+      // room for the FAB on phones
+      padding: EdgeInsets.only(bottom: context.isWide ? 0 : 88),
       itemCount: rows.length + (more ? 1 : 0),
-      separatorBuilder: (_, _) => const Divider(height: 1),
       itemBuilder: (context, i) {
         if (i == rows.length) {
-          return Padding(
-            padding: const EdgeInsets.all(DdSpace.s16),
+          return Container(
+            padding: const EdgeInsets.all(DdSpace.s12),
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: context.dd.colors.borderSubtle)),
+            ),
             child: Center(
-              child: OutlinedButton.icon(
+              child: TextButton.icon(
                 onPressed: () =>
                     setState(() => _filter = _filter.copyWith(limit: _filter.limit + ClaimsFilter.pageSize)),
-                icon: const Icon(Icons.expand_more),
-                label: Text(context.l10n.warrantyShowMore),
+                icon: const DdIcon(DdIcons.chevronDown, size: DdSizesTokens.iconSm),
+                label: Text(l.warrantyShowMore),
               ),
             ),
           );
         }
-        return _ClaimTile(row: rows[i], selected: rows[i].claim.id == _selected, onTap: () => _open(rows[i].claim.id));
+        return _ClaimTile(
+          row: rows[i],
+          selected: rows[i].claim.id == _selected,
+          last: i == rows.length - 1 && !more,
+          onTap: () => _open(rows[i].claim.id),
+        );
       },
     );
   }
 }
 
+/// `dd-list-item` of a claim: status-tinted tile, «№ · product», meta lines,
+/// status pill and the age of an open claim.
 class _ClaimTile extends StatelessWidget {
-  const _ClaimTile({required this.row, required this.selected, required this.onTap});
+  const _ClaimTile({required this.row, required this.selected, required this.onTap, required this.last});
   final ClaimRow row;
   final bool selected;
   final VoidCallback onTap;
+  final bool last;
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final dd = context.dd;
+    final c = dd.colors;
     final l = context.l10n;
-    final c = row.claim;
-    final color = warrantyStatusColor(c.status);
-    final days = DateTime.now().difference(c.createdAt).inDays;
-    final overdue = WStatus.open.contains(c.status) && days >= 14;
-    return ListTile(
+    final cl = row.claim;
+    final days = DateTime.now().difference(cl.createdAt).inDays;
+    final overdue = WStatus.open.contains(cl.status) && days >= 14;
+    return CrmRow(
       selected: selected,
-      selectedTileColor: t.colorScheme.primaryContainer.withValues(alpha: 0.35),
       onTap: onTap,
-      leading: CircleAvatar(
-        backgroundColor: color.withValues(alpha: 0.12),
-        child: Icon(Icons.verified_user_outlined, color: color, size: 20),
-      ),
+      divider: !last,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      leading: CrmIconTile(icon: DdIcons.shieldCheck, tone: warrantyStatusTone(cl.status)),
       title: Text(
-        '№${docNo(c.number, c.deviceCode)} · ${row.productName ?? l.warrantyNoProduct}',
+        '№${docNo(cl.number, cl.deviceCode)} · ${row.productName ?? l.warrantyNoProduct}',
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontWeight: FontWeight.w600),
       ),
-      subtitle: Text(
+      metaWidget: Text(
         [
-          formatDate(c.createdAt),
+          formatDate(cl.createdAt),
           ?row.customerName,
-          if (c.serialNumber != null) 'S/N ${c.serialNumber}',
+          if (cl.serialNumber != null) 'S/N ${cl.serialNumber}',
           if (row.saleNumber != null) l.warrantyReceiptShort(row.saleNo!),
-          c.problem,
+          cl.problem,
         ].join(' · '),
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
+        style: dd.type.caption.copyWith(color: c.textTertiary, fontWeight: FontWeight.w400),
       ),
       trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          StatusChip(warrantyStatusLabel(c.status, l), color: color),
+          warrantyStatusPill(cl.status, l),
           if (overdue)
             Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(l.warrantyDaysShort('$days'), style: const TextStyle(color: AppColors.danger, fontSize: 12)),
+              padding: const EdgeInsets.only(top: DdSpace.s4),
+              child: CrmIconText(
+                icon: DdIcons.alertTriangle,
+                text: l.warrantyDaysShort('$days'),
+                color: c.warningText,
+                style: dd.type.caption,
+              ),
             ),
         ],
       ),

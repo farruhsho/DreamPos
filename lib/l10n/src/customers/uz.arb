@@ -193,5 +193,10 @@
   "custNoOpenCreditPerm": "Mijozga kredit ochish huquqi yoʻq",
   "custNoChangeDiscountPerm": "Mijoz chegirmasini oʻzgartirish huquqi yoʻq",
   "custNoChangeDebtLimitPerm": "Qarz limitini oʻzgartirish huquqi yoʻq",
-  "custDeleteDebtRepo": "Qarzi bor mijozni oʻchirib boʻlmaydi. Avval qarz toʻlovini qabul qiling."
+  "custDeleteDebtRepo": "Qarzi bor mijozni oʻchirib boʻlmaydi. Avval qarz toʻlovini qabul qiling.",
+  "custShownCount": "{total} tadan {shown} tasi koʻrsatilgan",
+  "custColOperation": "Operatsiya",
+  "custColMethodDue": "Toʻlov usuli va muddati",
+  "custColBalanceAfter": "Qoldiq",
+  "custSectionDiscountCredit": "Chegirma va kredit"
 }

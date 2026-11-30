@@ -6,10 +6,11 @@ import '../../core/db/database.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import 'product_logic.dart';
+import 'product_ui.dart';
 import 'product_widgets.dart';
 import 'products_repo.dart';
 
@@ -22,7 +23,14 @@ Future<bool> showBulkCategoryDialog(BuildContext context, WidgetRef ref, Set<Str
     context: context,
     builder: (c) => StatefulBuilder(
       builder: (c, setS) => AlertDialog(
-        title: Text(l.prodBulkCategoryTitle('${ids.length}')),
+        title: Row(children: [
+          const PIconTile(DdIcons.folder),
+          const SizedBox(width: DdSpace.s12),
+          Expanded(
+            child: Text(l.prodBulkCategoryTitle('${ids.length}'),
+                style: c.dd.type.heading2.copyWith(color: c.dd.colors.textPrimary)),
+          ),
+        ]),
         content: SizedBox(
           width: 400,
           child: DropdownButtonFormField<String?>(
@@ -45,8 +53,8 @@ Future<bool> showBulkCategoryDialog(BuildContext context, WidgetRef ref, Set<Str
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.commonCancel)),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(l.commonApply)),
+          PBtn(variant: DdButtonVariant.ghost, onPressed: () => Navigator.pop(c, false), label: l.commonCancel),
+          PBtn(onPressed: () => Navigator.pop(c, true), label: l.commonApply),
         ],
       ),
     ),
@@ -142,13 +150,14 @@ class _BulkPriceDialogState extends ConsumerState<_BulkPriceDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final dd = context.dd;
+    final c = dd.colors;
     final canCost = ref.watch(sessionProvider)?.can(Perm.viewCost) ?? false;
     final l = context.l10n;
     final steps = roundingStepsMinor(Money.currency);
     if (!steps.contains(_step)) _step = steps.first;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s16),
+      padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s20),
       child: FutureBuilder<List<Product>>(
         future: _products,
         builder: (context, s) {
@@ -162,6 +171,7 @@ class _BulkPriceDialogState extends ConsumerState<_BulkPriceDialog> {
           ];
           final changed = preview.where((e) => e.$2 != e.$1.price).length;
           final belowCost = preview.where((e) => e.$1.costPrice > 0 && e.$2 < e.$1.costPrice).length;
+          final tertiary = TextStyle(color: c.textTertiary);
           return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             FieldRow(children: [
               TextFormField(
@@ -169,10 +179,12 @@ class _BulkPriceDialogState extends ConsumerState<_BulkPriceDialog> {
                 autofocus: true,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
                 inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\-−]'))],
+                style: dd.type.numeric.copyWith(color: c.textPrimary),
                 decoration: InputDecoration(
                   labelText: l.prodChangePct,
                   hintText: l.prodChangePctHint,
                   helperText: l.prodChangePctHelper,
+                  suffixText: '%',
                   errorText: _pct.text.isNotEmpty && pct == null ? l.prodChangePctRange : null,
                 ),
                 onChanged: (v) {
@@ -191,69 +203,74 @@ class _BulkPriceDialogState extends ConsumerState<_BulkPriceDialog> {
                 onChanged: (v) => setState(() => _step = v ?? 1),
               ),
             ]),
-            const SizedBox(height: DdSpace.s12),
-            if (_step > 1)
+            if (_step > 1) ...[
+              const SizedBox(height: DdSpace.s12),
               SegmentedButton<RoundMode>(
+                showSelectedIcon: false,
                 segments: [for (final m in RoundMode.values) ButtonSegment(value: m, label: Text(m.labelIn(l)))],
                 selected: {_mode},
                 onSelectionChanged: (v) => setState(() => _mode = v.first),
               ),
-            const SizedBox(height: DdSpace.s12),
-            Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: [
-              StatusChip(l.prodSelectedCount('${products.length}')),
-              StatusChip(l.prodWillChange('$changed'), color: AppColors.info),
+            ],
+            const SizedBox(height: DdSpace.s16),
+            Wrap(spacing: DdSpace.s6, runSpacing: DdSpace.s6, children: [
+              DdBadge(label: l.prodSelectedCount('${products.length}')),
+              DdBadge(label: l.prodWillChange('$changed'), tone: DdTone.info),
               if (canCost && belowCost > 0)
-                StatusChip(l.prodBelowCostCount('$belowCost'), color: AppColors.danger),
+                DdBadge(label: l.prodBelowCostCount('$belowCost'), tone: DdTone.danger),
             ]),
-            const SizedBox(height: DdSpace.s8),
+            const SizedBox(height: DdSpace.s12),
             Flexible(
-              child: Container(
-                constraints: const BoxConstraints(maxHeight: 340),
-                decoration: BoxDecoration(
-                  border: Border.all(color: t.colorScheme.outlineVariant),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: preview.length,
-                  separatorBuilder: (_, _) => const Divider(),
-                  itemBuilder: (_, i) {
-                    final (p, np) = preview[i];
-                    final diff = np != p.price;
-                    final below = canCost && p.costPrice > 0 && np < p.costPrice;
-                    return ListTile(
-                      dense: true,
-                      title: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                      subtitle: canCost
-                          ? Text(
-                              l.prodCostMarginLine(
-                                  Money.format(p.costPrice), formatPercent(marginPercent(np, p.costPrice))),
-                              style: below ? const TextStyle(color: AppColors.danger) : null)
-                          : null,
-                      trailing: Text.rich(TextSpan(children: [
-                        TextSpan(
-                            text: Money.format(p.price),
-                            style: TextStyle(
-                                color: t.colorScheme.onSurfaceVariant,
-                                decoration: diff ? TextDecoration.lineThrough : null)),
-                        if (diff) ...[
-                          const TextSpan(text: '  →  '),
-                          TextSpan(text: Money.format(np), style: const TextStyle(fontWeight: FontWeight.w700)),
-                        ],
-                      ])),
-                    );
-                  },
-                ),
+              child: PMiniTable.builder(
+                maxBodyHeight: 320,
+                columns: [
+                  PCol(l.commonProduct, flex: 4),
+                  PCol(l.prodColWas, flex: 2, numeric: true),
+                  PCol(l.prodColNow, flex: 2, numeric: true),
+                  PCol(l.prodColDiff, flex: 2, numeric: true),
+                  if (canCost) PCol(l.prodMargin, flex: 3, numeric: true),
+                ],
+                itemCount: preview.length,
+                rowColor: (i) {
+                  final (p, np) = preview[i];
+                  return canCost && p.costPrice > 0 && np < p.costPrice ? c.dangerSubtle : null;
+                },
+                cellsBuilder: (i) {
+                  final (p, np) = preview[i];
+                  final diff = np != p.price;
+                  final below = canCost && p.costPrice > 0 && np < p.costPrice;
+                  final delta = p.price == 0 ? null : (np - p.price) / p.price * 100;
+                  return [
+                    Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text(Money.format(p.price),
+                        style: tertiary.copyWith(decoration: diff ? TextDecoration.lineThrough : null)),
+                    Text(Money.format(np),
+                        style: TextStyle(fontWeight: diff ? FontWeight.w600 : null, color: c.textPrimary)),
+                    Text(
+                      !diff || delta == null ? '—' : '${delta > 0 ? '+' : ''}${formatPercent(delta)}',
+                      style: dd.type.delta.copyWith(color: !diff ? c.textTertiary : c.textSecondary),
+                    ),
+                    if (canCost)
+                      Text(
+                        '${formatPercent(marginPercent(p.price, p.costPrice))} → '
+                        '${formatPercent(marginPercent(np, p.costPrice))}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: below ? c.dangerText : c.textSecondary),
+                      ),
+                  ];
+                },
               ),
             ),
-            const SizedBox(height: DdSpace.s16),
+            const SizedBox(height: DdSpace.s20),
             Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-              TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.commonCancel)),
+              PBtn(variant: DdButtonVariant.ghost, onPressed: () => Navigator.pop(context, false), label: l.commonCancel),
               const SizedBox(width: DdSpace.s8),
-              FilledButton.icon(
+              PBtn(
                 onPressed: _busy || pct == null || changed == 0 ? null : () => _apply(products),
-                icon: const Icon(Icons.price_change_outlined),
-                label: Text(changed == 0 ? l.commonApply : l.prodApplyTo('$changed')),
+                loading: _busy,
+                icon: DdIcons.percent,
+                label: changed == 0 ? l.commonApply : l.prodApplyTo('$changed'),
               ),
             ]),
           ]);

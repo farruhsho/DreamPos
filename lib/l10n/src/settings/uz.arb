@@ -262,5 +262,6 @@
   "settingsStoreDesc": "Doʻkon rekvizitlari va chek koʻrinishi. Oʻzgarishlar chek namunasida darhol koʻrinadi.",
   "settingsReceiptSample": "Chek namunasi",
   "settingsSecSync": "Sinxronlash",
-  "settingsSecSyncHint": "Bir nechta kassa, bulut"
+  "settingsSecSyncHint": "Bir nechta kassa, bulut",
+  "settingsGroupProfile": "Profil"
 }

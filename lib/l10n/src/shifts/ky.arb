@@ -134,5 +134,7 @@
   "shiftRoll80": "Чек тасмасы 80 мм",
   "shiftSheetA4": "A4 барак",
   "shiftReportHeader": "{title} · смена №{number}",
-  "shiftReportTitle": "Смена боюнча отчет"
+  "shiftReportTitle": "Смена боюнча отчет",
+  "shiftColOpened": "Ачылган · ким",
+  "shiftColSales": "Сатуулар, {currency}"
 }

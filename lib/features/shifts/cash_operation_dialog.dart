@@ -3,24 +3,28 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/money.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import 'shift_logic.dart';
+import 'shift_widgets.dart';
 
-IconData cashKindIcon(String k) => switch (k) {
-  'pay_in' => Icons.add_card,
-  'pay_out' => Icons.outbox,
-  'expense' => Icons.shopping_bag_outlined,
-  'collection' => Icons.account_balance,
-  _ => Icons.payments_outlined,
+/// Lucide icon of a cash operation kind (POS-68 header actions).
+DdIconData cashKindIcon(String k) => switch (k) {
+  'pay_in' => DdIcons.arrowDownLeft,
+  'pay_out' => DdIcons.arrowUpRight,
+  'expense' => DdIcons.receiptText,
+  'collection' => DdIcons.landmark,
+  _ => DdIcons.banknote,
 };
 
-Color cashKindColor(String k) => switch (k) {
-  'pay_in' => AppColors.success,
-  'expense' => AppColors.warning,
-  'collection' => AppColors.info,
-  _ => AppColors.danger,
+/// Tone of a cash operation kind (timeline dot): pay-in info, pay-out and
+/// expense warning, collection success.
+DdTone cashKindTone(String k) => switch (k) {
+  'pay_in' => DdTone.info,
+  'pay_out' || 'expense' => DdTone.warning,
+  'collection' => DdTone.success,
+  _ => DdTone.primary,
 };
 
 String cashKindHint(String k, [AppLocalizations? l]) {
@@ -44,7 +48,7 @@ Future<bool> showCashOperationDialog(
   final r = await showFormDialog<bool>(
     context,
     title: cashKindLabel(kind, context.l10n),
-    width: 480,
+    width: DdSizesTokens.dialogMd,
     child: _CashOpForm(shiftId: shiftId, kind: kind, cashInDrawer: cashInDrawer),
   );
   return r == true;
@@ -107,7 +111,8 @@ class _CashOpFormState extends ConsumerState<_CashOpForm> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final DdColors c = context.dd.colors;
+    final DdType t = context.dd.type;
     final l = context.l10n;
     final reasonRequired = widget.kind == 'pay_out' || (_isExpense && _category == otherExpenseCategory);
     return Form(
@@ -118,21 +123,39 @@ class _CashOpFormState extends ConsumerState<_CashOpForm> {
         children: [
           Flexible(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s8),
+              padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s16),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    cashKindHint(widget.kind, l),
-                    style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
+                  Row(
+                    children: [
+                      ShiftIconDisc(icon: cashKindIcon(widget.kind), tone: cashKindTone(widget.kind)),
+                      const SizedBox(width: DdSpace.s12),
+                      Expanded(
+                        child: Text(cashKindHint(widget.kind, l), style: t.body.copyWith(color: c.textSecondary)),
+                      ),
+                    ],
                   ),
-                  if (_isOut)
-                    Padding(
-                      padding: const EdgeInsets.only(top: DdSpace.s4),
-                      child: Text(l.shiftCashInDrawerNow(Money.format(widget.cashInDrawer)), style: t.textTheme.bodySmall),
+                  if (_isOut) ...[
+                    const SizedBox(height: DdSpace.s12),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s12),
+                      decoration: BoxDecoration(
+                        color: c.surface2,
+                        borderRadius: DdRadius.borderLg,
+                        border: Border.all(color: c.borderSubtle),
+                      ),
+                      child: Text(
+                        l.shiftCashInDrawerNow(Money.format(widget.cashInDrawer)),
+                        style: t.bodyStrong.copyWith(
+                          color: c.textPrimary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
                     ),
-                  const SizedBox(height: DdSpace.s16),
+                  ],
+                  const SizedBox(height: DdSpace.s20),
                   MoneyField(
                     key: const ValueKey('cash_amount'),
                     label: l.commonAmount,
@@ -150,23 +173,29 @@ class _CashOpFormState extends ConsumerState<_CashOpForm> {
                     },
                   ),
                   if (_isExpense) ...[
-                    const SizedBox(height: DdSpace.s16),
-                    Text(l.shiftExpenseCategory, style: t.textTheme.labelLarge),
+                    const SizedBox(height: DdSpace.s20),
+                    Text(l.shiftExpenseCategory, style: t.label.copyWith(color: c.textSecondary)),
                     const SizedBox(height: DdSpace.s8),
                     Wrap(
                       spacing: DdSpace.s8,
                       runSpacing: DdSpace.s8,
                       children: [
-                        for (final c in expenseCategories)
+                        for (final cat in expenseCategories)
                           ChoiceChip(
-                            label: Text(expenseCategoryLabel(c, l)),
-                            selected: _category == c,
-                            onSelected: (_) => setState(() => _category = c),
+                            label: Text(expenseCategoryLabel(cat, l)),
+                            showCheckmark: false,
+                            labelStyle: t.body.copyWith(
+                              color: _category == cat ? c.primaryText : c.textPrimary,
+                              fontWeight: _category == cat ? FontWeight.w600 : FontWeight.w400,
+                            ),
+                            side: BorderSide(color: _category == cat ? c.primary : c.borderDefault),
+                            selected: _category == cat,
+                            onSelected: (_) => setState(() => _category = cat),
                           ),
                       ],
                     ),
                   ],
-                  const SizedBox(height: DdSpace.s16),
+                  const SizedBox(height: DdSpace.s20),
                   TextFormField(
                     controller: _reason,
                     decoration: InputDecoration(
@@ -180,18 +209,26 @@ class _CashOpFormState extends ConsumerState<_CashOpForm> {
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s12, DdSpace.s24, DdSpace.s16),
+          Container(
+            padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s16, DdSpace.s24, DdSpace.s16),
+            decoration: BoxDecoration(border: Border(top: BorderSide(color: c.borderSubtle))),
             child: OverflowBar(
               alignment: MainAxisAlignment.end,
               overflowAlignment: OverflowBarAlignment.end,
               spacing: DdSpace.s8,
+              overflowSpacing: DdSpace.s8,
               children: [
-                TextButton(onPressed: _busy ? null : () => Navigator.pop(context, false), child: Text(l.commonCancel)),
-                FilledButton(
+                ShiftButton(
+                  variant: ShiftButtonVariant.ghost,
+                  label: l.commonCancel,
+                  onPressed: _busy ? null : () => Navigator.pop(context, false),
+                ),
+                ShiftButton(
                   key: const ValueKey('cash_submit'),
-                  onPressed: _busy ? null : _submit,
-                  child: Text(_busy ? l.shiftSaving : l.shiftPost),
+                  variant: ShiftButtonVariant.primary,
+                  loading: _busy,
+                  label: _busy ? l.shiftSaving : l.shiftPost,
+                  onPressed: _submit,
                 ),
               ],
             ),

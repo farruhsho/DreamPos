@@ -1,4 +1,6 @@
 {
+  "repHeatLess": "Less",
+  "repHeatMore": "More",
   "repAbcHintA": "Core revenue (top 80%)",
   "repAbcHintB": "Medium share (next 15%)",
   "repAbcHintC": "Small share (last 5%)",

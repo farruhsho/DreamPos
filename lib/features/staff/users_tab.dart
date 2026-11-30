@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
+import '../../core/design/design.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import 'staff_logic.dart';
@@ -12,12 +12,24 @@ import 'staff_providers.dart';
 import 'staff_widgets.dart';
 import 'user_form_dialog.dart';
 
+/// Employees list (STF-01): one table card with the filter bar on top; a
+/// table from 840 px, list rows below.
 class UsersTab extends ConsumerStatefulWidget {
   const UsersTab({super.key});
 
   @override
   ConsumerState<UsersTab> createState() => _UsersTabState();
 }
+
+/// Columns of the wide employees table.
+const _cols = [
+  StaffCol(flex: 6),
+  StaffCol(flex: 3),
+  StaffCol(flex: 3),
+  StaffCol(flex: 3),
+  StaffCol(width: 96, numeric: true),
+  StaffCol(width: 48, center: true),
+];
 
 class _UsersTabState extends ConsumerState<UsersTab> {
   String _q = '';
@@ -37,111 +49,128 @@ class _UsersTabState extends ConsumerState<UsersTab> {
       if (s.endedAt == null) onShift.add(s.userId);
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        LayoutBuilder(
-          builder: (context, c) {
-            final search = SearchField(hint: l.staffSearchHint, onChanged: (v) => setState(() => _q = v));
-            final inactive = FilterChip(
-              label: Text(l.staffInactiveFilter),
-              tooltip: l.staffInactiveFilterTip,
-              selected: _showInactive,
-              onSelected: (v) => setState(() => _showInactive = v),
-            );
-            final compact = c.maxWidth < 600;
-            final add = FilledButton.icon(
-              key: const ValueKey('add_user'),
-              onPressed: () => showUserFormDialog(context),
-              icon: const Icon(Icons.person_add_alt_1),
-              label: Text(compact ? l.commonAdd : l.staffAddUser),
-            );
-            if (compact) {
-              // Phone: full-width search, then filter + primary action on one row.
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+    final filters = LayoutBuilder(
+      builder: (context, c) {
+        final search = SearchField(hint: l.staffSearchHint, onChanged: (v) => setState(() => _q = v));
+        final inactive = FilterChip(
+          label: Text(l.staffInactiveFilter),
+          tooltip: l.staffInactiveFilterTip,
+          selected: _showInactive,
+          onSelected: (v) => setState(() => _showInactive = v),
+        );
+        final compact = c.maxWidth < 600;
+        final add = FilledButton.icon(
+          key: const ValueKey('add_user'),
+          onPressed: () => showUserFormDialog(context),
+          icon: const DdIcon(DdIcons.userPlus, size: DdSizesTokens.iconSm),
+          label: Text(compact ? l.commonAdd : l.staffAddUser),
+        );
+        if (compact) {
+          // Phone: full-width search, then filter + primary action on one row.
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              search,
+              const SizedBox(height: DdSpace.s8),
+              Row(
                 children: [
-                  search,
-                  const SizedBox(height: DdSpace.s8),
-                  Row(
-                    children: [
-                      inactive,
-                      const SizedBox(width: DdSpace.s8),
-                      Expanded(child: add),
-                    ],
-                  ),
+                  inactive,
+                  const SizedBox(width: DdSpace.s8),
+                  Expanded(child: add),
                 ],
-              );
-            }
-            return Row(
-              children: [
-                Expanded(
-                  child: Row(
-                    children: [
-                      Flexible(
-                        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 360), child: search),
-                      ),
-                      const SizedBox(width: DdSpace.s12),
-                      inactive,
-                    ],
-                  ),
-                ),
-                const SizedBox(width: DdSpace.s12),
-                add,
-              ],
-            );
-          },
-        ),
-        const SizedBox(height: DdSpace.s12),
-        Expanded(
-          child: AsyncView(
-            value: users,
-            onRetry: () => ref.invalidate(staffUsersProvider),
-            data: (list) {
-              final q = _q.toLowerCase();
-              final filtered = list
-                  .where((u) => _showInactive || u.isActive)
-                  .where((u) => q.isEmpty || u.name.toLowerCase().contains(q) || (u.phone ?? '').contains(q))
-                  .toList();
-              if (filtered.isEmpty) {
-                return FillScroll(
-                  child: EmptyState(
-                    icon: Icons.badge_outlined,
-                    title: list.isEmpty ? l.staffEmpty : l.staffNobodyFound,
-                    message: list.isEmpty ? l.staffEmptyHint : null,
-                  ),
-                );
-              }
-              // Card hugs its rows instead of a tall empty panel under a short list.
-              return Align(
-                alignment: Alignment.topCenter,
-                child: Card(
-                  clipBehavior: Clip.antiAlias,
-                  child: ListView.separated(
-                    shrinkWrap: true,
-                    itemCount: filtered.length,
-                    separatorBuilder: (_, _) => const Divider(),
-                    itemBuilder: (context, i) => _UserTile(
-                      user: filtered[i],
-                      worked: worked[filtered[i].id] ?? Duration.zero,
-                      onShift: onShift.contains(filtered[i].id),
+              ),
+            ],
+          );
+        }
+        return Row(
+          children: [
+            // Fixed width: a loose Flexible next to the Spacer would leave half
+            // the free space unused and pull «Добавить» off the right edge.
+            SizedBox(width: 280, child: search),
+            const SizedBox(width: DdSpace.s12),
+            inactive,
+            const Spacer(),
+            const SizedBox(width: DdSpace.s12),
+            add,
+          ],
+        );
+      },
+    );
+
+    return StaffPanel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          StaffFilterBar(child: filters),
+          Expanded(
+            child: AsyncView(
+              value: users,
+              onRetry: () => ref.invalidate(staffUsersProvider),
+              data: (list) {
+                final q = _q.toLowerCase();
+                final filtered = list
+                    .where((u) => _showInactive || u.isActive)
+                    .where((u) => q.isEmpty || u.name.toLowerCase().contains(q) || (u.phone ?? '').contains(q))
+                    .toList();
+                if (filtered.isEmpty) {
+                  return FillScroll(
+                    child: Center(
+                      child: list.isEmpty
+                          ? DdEmptyState(kind: DdEmptyKind.empty, title: l.staffEmpty, message: l.staffEmptyHint)
+                          : DdEmptyState(kind: DdEmptyKind.noResults, title: l.staffNobodyFound),
                     ),
-                  ),
-                ),
-              );
-            },
+                  );
+                }
+                return LayoutBuilder(
+                  builder: (context, c) {
+                    final table = c.maxWidth >= staffTableMinWidth;
+                    final rows = ListView.separated(
+                      itemCount: filtered.length,
+                      separatorBuilder: (_, _) => const StaffDivider(),
+                      itemBuilder: (context, i) => _UserRow(
+                        user: filtered[i],
+                        worked: worked[filtered[i].id] ?? Duration.zero,
+                        onShift: onShift.contains(filtered[i].id),
+                        table: table,
+                      ),
+                    );
+                    if (!table) return rows;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        StaffTableRow(
+                          header: true,
+                          cols: _cols,
+                          cells: [
+                            StaffHeadText(l.commonEmployee),
+                            StaffHeadText(l.staffColRole),
+                            StaffHeadText(l.staffColNow),
+                            StaffHeadText(l.staffColLastLogin),
+                            StaffHeadText(l.commonToday, align: TextAlign.end),
+                            const SizedBox.shrink(),
+                          ],
+                        ),
+                        const StaffDivider(),
+                        Expanded(child: rows),
+                      ],
+                    );
+                  },
+                );
+              },
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
 
-class _UserTile extends ConsumerWidget {
-  const _UserTile({required this.user, required this.worked, required this.onShift});
+class _UserRow extends ConsumerWidget {
+  const _UserRow({required this.user, required this.worked, required this.onShift, required this.table});
   final User user;
   final Duration worked;
   final bool onShift;
+  final bool table;
 
   Future<void> _toggleActive(BuildContext context, WidgetRef ref) async {
     final actor = ref.read(sessionProvider)?.user;
@@ -163,11 +192,7 @@ class _UserTile extends ConsumerWidget {
         success: l.staffDeactivated(user.name),
       );
     } else {
-      final pin = await showPinDialog(
-        context,
-        title: l.staffActivateTitle(user.name),
-        message: l.staffActivateMessage,
-      );
+      final pin = await showPinDialog(context, title: l.staffActivateTitle(user.name), message: l.staffActivateMessage);
       if (pin == null || !context.mounted) return;
       await runGuarded(
         context,
@@ -179,82 +204,150 @@ class _UserTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = Theme.of(context);
+    final dd = context.dd;
+    final c = dd.colors;
     final l = context.l10n;
     final role = Role.parse(user.role);
     final session = ref.watch(sessionProvider);
     final actorRole = session?.role ?? Role.cashier;
     final editable = canEditUserWithRole(actorRole, role);
     final isMe = session?.user.id == user.id;
-    final muted = t.colorScheme.onSurfaceVariant;
-    final details = [
-      if ((user.phone ?? '').isNotEmpty) user.phone!,
-      user.lastLoginAt == null ? l.staffNeverLoggedIn : l.staffLastLogin(formatDateTime(user.lastLoginAt!)),
-    ].join(' · ');
+    final active = user.isActive;
+    final phone = (user.phone ?? '').trim();
+    final lastLogin = user.lastLoginAt == null ? l.staffNeverLoggedIn : formatDateTime(user.lastLoginAt!);
+    const tabular = [FontFeature.tabularFigures()];
 
-    return ListTile(
-      enabled: true,
-      onTap: editable ? () => showUserFormDialog(context, user: user) : null,
-      leading: CircleAvatar(
-        backgroundColor: roleColor(role).withValues(alpha: user.isActive ? 0.15 : 0.05),
-        child: Text(
-          user.name.characters.first.toUpperCase(),
-          style: TextStyle(color: user.isActive ? roleColor(role) : muted, fontWeight: FontWeight.w700),
+    final menu = PopupMenuButton<String>(
+      tooltip: editable ? l.commonActions : l.staffErrOwnerEditOnlyOwner,
+      enabled: editable,
+      icon: const DdIcon(DdIcons.moreHorizontal),
+      onSelected: (v) {
+        if (v == 'edit') showUserFormDialog(context, user: user);
+        if (v == 'toggle') _toggleActive(context, ref);
+      },
+      itemBuilder: (_) => [
+        PopupMenuItem(value: 'edit', child: StaffMenuRow(DdIcons.pencil, l.staffEditAction)),
+        const PopupMenuDivider(),
+        PopupMenuItem(
+          value: 'toggle',
+          enabled: !isMe,
+          child: active
+              ? StaffMenuRow(DdIcons.userX, l.staffDeactivate, danger: true)
+              : StaffMenuRow(DdIcons.userCheck, l.staffActivate),
         ),
+      ],
+    );
+
+    final name = Text(
+      user.name,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: dd.type.bodyStrong.copyWith(
+        color: active ? c.textPrimary : c.textTertiary,
+        decoration: active ? null : TextDecoration.lineThrough,
       ),
-      title: Wrap(
-        spacing: DdSpace.s8,
-        runSpacing: DdSpace.s4,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Text(
-            user.name,
-            style: TextStyle(
-              color: user.isActive ? null : muted,
-              decoration: user.isActive ? null : TextDecoration.lineThrough,
-            ),
-          ),
-          StatusChip(role.labelIn(l), color: roleColor(role)),
-          if (isMe) StatusChip(l.staffYou, color: AppColors.info),
-          if (!user.isActive) StatusChip(l.staffInactiveChip, color: muted),
-          if (onShift) StatusChip(l.staffAtWork, color: AppColors.success),
-        ],
-      ),
-      subtitle: Text(details, maxLines: 1, overflow: TextOverflow.ellipsis),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Hours worked today; omitted when nothing was clocked (a lone
-          // dash over "сегодня" read like a missing value).
-          if (worked > Duration.zero)
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  formatDuration(worked),
-                  style: t.textTheme.titleSmall?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+    );
+    final title = Row(
+      children: [
+        Flexible(child: name),
+        if (isMe) ...[const SizedBox(width: DdSpace.s8), DdBadge(label: l.staffYou, tone: DdTone.primary)],
+      ],
+    );
+    final status = !active
+        ? DdStatusPill(label: l.staffInactiveChip, tone: DdTone.neutral)
+        : onShift
+        ? DdStatusPill(label: l.staffAtWork, tone: DdTone.success)
+        : null;
+    final caption = dd.type.caption.copyWith(color: c.textTertiary);
+    final onTap = editable ? () => showUserFormDialog(context, user: user) : null;
+
+    if (table) {
+      return StaffTableRow(
+        cols: _cols,
+        minHeight: DdSizesTokens.rowPos,
+        onTap: onTap,
+        cells: [
+          // `stf-person`: avatar, name (+ «Вы»), phone.
+          Row(
+            children: [
+              StaffAvatar(user.name, muted: !active),
+              const SizedBox(width: DdSpace.s12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    title,
+                    if (phone.isNotEmpty) Text(phone, style: caption.copyWith(fontFeatures: tabular)),
+                  ],
                 ),
-                Text(l.staffTodayLower, style: t.textTheme.bodySmall),
-              ],
-            ),
-          PopupMenuButton<String>(
-            tooltip: editable ? l.commonActions : l.staffErrOwnerEditOnlyOwner,
-            enabled: editable,
-            onSelected: (v) {
-              if (v == 'edit') showUserFormDialog(context, user: user);
-              if (v == 'toggle') _toggleActive(context, ref);
-            },
-            itemBuilder: (_) => [
-              PopupMenuItem(value: 'edit', child: Text(l.staffEditAction)),
-              PopupMenuItem(
-                value: 'toggle',
-                enabled: !isMe,
-                child: Text(user.isActive ? l.staffDeactivate : l.staffActivate),
               ),
             ],
           ),
+          DdBadge(label: role.labelIn(l)),
+          status ?? Text('—', style: dd.type.body.copyWith(color: c.textTertiary)),
+          Text(
+            lastLogin,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: dd.type.bodySm.copyWith(color: c.textSecondary, fontFeatures: tabular),
+          ),
+          Text(
+            worked > Duration.zero ? formatDuration(worked) : '—',
+            style: dd.type.numeric.copyWith(color: worked > Duration.zero ? c.textPrimary : c.textTertiary),
+          ),
+          menu,
         ],
+      );
+    }
+
+    // Phone / narrow: `dd-list-item`.
+    final meta = [role.labelIn(l), if (phone.isNotEmpty) phone].join(' · ');
+    return InkWell(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: DdSizesTokens.rowPos),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(DdSpace.s16, DdSpace.s8, DdSpace.s4, DdSpace.s8),
+          child: Row(
+            children: [
+              StaffAvatar(user.name, muted: !active),
+              const SizedBox(width: DdSpace.s12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    title,
+                    const SizedBox(height: DdSpace.s2),
+                    Text(meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: caption),
+                  ],
+                ),
+              ),
+              const SizedBox(width: DdSpace.s8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ?status,
+                  if (worked > Duration.zero)
+                    Text(formatDuration(worked), style: dd.type.numeric.copyWith(color: c.textPrimary))
+                  else if (status == null)
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 120),
+                      child: Text(
+                        lastLogin,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: caption.copyWith(fontFeatures: tabular),
+                      ),
+                    ),
+                ],
+              ),
+              menu,
+            ],
+          ),
+        ),
       ),
     );
   }

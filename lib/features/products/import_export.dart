@@ -10,10 +10,11 @@ import 'package:path_provider/path_provider.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import 'product_logic.dart';
+import 'product_ui.dart';
 import 'products_repo.dart';
 
 // ------------------------------------------------------------------ decoding
@@ -164,19 +165,60 @@ class _ImportDialogState extends ConsumerState<_ImportDialog> {
   Widget build(BuildContext context) {
     final plan = _plan;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s16),
-      child: plan == null ? _input() : _preview(plan),
+      padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s4, DdSpace.s24, DdSpace.s20),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _stepper(plan == null ? 0 : 1),
+        const SizedBox(height: DdSpace.s16),
+        Flexible(child: plan == null ? _input() : _preview(plan)),
+      ]),
     );
   }
 
+  /// `dd-stepper`: «Данные → Проверка».
+  Widget _stepper(int current) {
+    final dd = context.dd;
+    final c = dd.colors;
+    final l = context.l10n;
+    Widget step(int i, String label) {
+      final done = i < current;
+      final on = i == current;
+      return Row(mainAxisSize: MainAxisSize.min, children: [
+        Container(
+          width: DdSizesTokens.avatarSm,
+          height: DdSizesTokens.avatarSm,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: done || on ? c.primary : c.surface,
+            border: Border.all(color: done || on ? c.primary : c.borderStrong),
+          ),
+          child: done
+              ? DdIcon(DdIcons.check, size: DdSizesTokens.iconXs, color: c.onPrimary, strokeWidth: 2.5)
+              : Text('${i + 1}', style: dd.type.caption.copyWith(color: on ? c.onPrimary : c.textSecondary)),
+        ),
+        const SizedBox(width: DdSpace.s8),
+        Text(label, style: dd.type.label.copyWith(color: on ? c.textPrimary : c.textSecondary)),
+      ]);
+    }
+
+    return Row(children: [
+      step(0, l.prodImpStepData),
+      Container(
+        width: DdSpace.s40,
+        height: 1,
+        margin: const EdgeInsets.symmetric(horizontal: DdSpace.s12),
+        color: current > 0 ? c.primary : c.borderDefault,
+      ),
+      step(1, l.prodImpStepCheck),
+    ]);
+  }
+
   Widget _input() {
-    final t = Theme.of(context);
+    final dd = context.dd;
+    final c = dd.colors;
     final l = context.l10n;
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text(
-        l.prodImpIntro,
-        style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
-      ),
+      Text(l.prodImpIntro, style: dd.type.body.copyWith(color: c.textSecondary)),
       const SizedBox(height: DdSpace.s12),
       Flexible(
         child: TextField(
@@ -184,7 +226,7 @@ class _ImportDialogState extends ConsumerState<_ImportDialog> {
           autofocus: true,
           minLines: 8,
           maxLines: 16,
-          style: const TextStyle(fontFamily: 'RobotoMono', fontSize: 13),
+          style: dd.type.mono.copyWith(color: c.textPrimary),
           decoration: InputDecoration(
             hintText: l.prodImpPasteHint,
             alignLabelWithHint: true,
@@ -192,54 +234,77 @@ class _ImportDialogState extends ConsumerState<_ImportDialog> {
         ),
       ),
       const SizedBox(height: DdSpace.s12),
-      LayoutBuilder(builder: (context, c) {
-        final field = TextField(
-          controller: _path,
-          decoration: InputDecoration(
-            labelText: l.prodImpOrPath,
-            hintText: l.prodImpPathHint,
-            prefixIcon: const Icon(Icons.insert_drive_file_outlined, size: 20),
-          ),
-          onSubmitted: (_) => _loadFile(),
-        );
-        final load = OutlinedButton(onPressed: _loadFile, child: Text(l.prodImpLoad));
-        if (c.maxWidth < 480) {
-          // Phone: a path field squeezed next to the button is unreadable.
-          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            field,
-            const SizedBox(height: DdSpace.s8),
-            Align(alignment: Alignment.centerRight, child: load),
-          ]);
-        }
-        return Row(children: [Expanded(child: field), const SizedBox(width: DdSpace.s8), load]);
-      }),
-      const SizedBox(height: DdSpace.s8),
-      SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        value: _update,
-        onChanged: (v) => setState(() => _update = v),
-        title: Text(l.prodImpUpdateExisting),
-        subtitle: Text(l.prodImpUpdateExistingHint),
-      ),
-      const SizedBox(height: DdSpace.s8),
-      Wrap(alignment: WrapAlignment.end, spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: [
-        TextButton.icon(
-          onPressed: () => setState(() => _text.text = _sample),
-          icon: const Icon(Icons.article_outlined),
-          label: Text(l.prodImpSample),
+      // Dropzone-styled file loader: path field + load button.
+      Container(
+        padding: const EdgeInsets.all(DdSpace.s12),
+        decoration: BoxDecoration(
+          color: c.surface2,
+          borderRadius: DdRadius.borderLg,
+          border: Border.all(color: c.borderStrong),
         ),
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(l.commonCancel)),
-        FilledButton.icon(
+        child: LayoutBuilder(builder: (context, box) {
+          final field = TextField(
+            controller: _path,
+            decoration: InputDecoration(
+              labelText: l.prodImpOrPath,
+              hintText: l.prodImpPathHint,
+              prefixIcon: Padding(
+                padding: const EdgeInsets.all(DdSpace.s12),
+                child: DdIcon(DdIcons.fileSpreadsheet, size: DdSizesTokens.iconSm, color: c.textTertiary),
+              ),
+            ),
+            onSubmitted: (_) => _loadFile(),
+          );
+          final load = PBtn(
+            variant: DdButtonVariant.secondary,
+            icon: DdIcons.upload,
+            onPressed: _loadFile,
+            label: l.prodImpLoad,
+          );
+          if (box.maxWidth < 480) {
+            // Phone: a path field squeezed next to the button is unreadable.
+            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              field,
+              const SizedBox(height: DdSpace.s8),
+              Align(alignment: Alignment.centerRight, child: load),
+            ]);
+          }
+          return Row(children: [Expanded(child: field), const SizedBox(width: DdSpace.s8), load]);
+        }),
+      ),
+      const SizedBox(height: DdSpace.s12),
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        DdSwitch(value: _update, onChanged: (v) => setState(() => _update = v)),
+        const SizedBox(width: DdSpace.s12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(l.prodImpUpdateExisting, style: dd.type.bodyStrong.copyWith(color: c.textPrimary)),
+            Text(l.prodImpUpdateExistingHint, style: dd.type.bodySm.copyWith(color: c.textTertiary)),
+          ]),
+        ),
+      ]),
+      const SizedBox(height: DdSpace.s16),
+      Wrap(alignment: WrapAlignment.end, spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: [
+        PBtn(
+          variant: DdButtonVariant.ghost,
+          icon: DdIcons.fileText,
+          onPressed: () => setState(() => _text.text = _sample),
+          label: l.prodImpSample,
+        ),
+        PBtn(variant: DdButtonVariant.ghost, onPressed: () => Navigator.pop(context), label: l.commonCancel),
+        PBtn(
           onPressed: _busy ? null : _check,
-          icon: const Icon(Icons.fact_check_outlined),
-          label: Text(l.prodImpCheck),
+          loading: _busy,
+          icon: DdIcons.clipboardCheck,
+          label: l.prodImpCheck,
         ),
       ]),
     ]);
   }
 
   Widget _preview(List<PlannedImport> plan) {
-    final t = Theme.of(context);
+    final dd = context.dd;
+    final c = dd.colors;
     final parsed = _parsed!;
     final create = plan.where((x) => x.action == ImportAction.create).length;
     final update = plan.where((x) => x.action == ImportAction.update).length;
@@ -256,42 +321,52 @@ class _ImportDialogState extends ConsumerState<_ImportDialog> {
     final l = context.l10n;
 
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: [
-        StatusChip(l.prodImpRows('${plan.length}')),
-        StatusChip(l.prodImpNew('$create'), color: AppColors.success),
-        StatusChip(l.prodImpUpdateCount('$update'), color: AppColors.info),
-        if (skip > 0) StatusChip(l.prodImpSkipErrors('$skip'), color: AppColors.danger),
-        if (newCats.isNotEmpty) StatusChip(l.prodImpNewCategories('${newCats.length}'), color: AppColors.warning),
-        StatusChip(
-            parsed.hasHeader
+      Wrap(spacing: DdSpace.s6, runSpacing: DdSpace.s6, children: [
+        DdBadge(label: l.prodImpRows('${plan.length}')),
+        DdBadge(label: l.prodImpNew('$create'), tone: DdTone.success),
+        DdBadge(label: l.prodImpUpdateCount('$update'), tone: DdTone.info),
+        if (skip > 0) DdBadge(label: l.prodImpSkipErrors('$skip'), tone: DdTone.danger),
+        if (newCats.isNotEmpty) DdBadge(label: l.prodImpNewCategories('${newCats.length}'), tone: DdTone.warning),
+        DdBadge(
+            label: parsed.hasHeader
                 ? l.prodImpDelimiterWithHeader(parsed.delimiterLabel)
-                : l.prodImpDelimiterNoHeader(parsed.delimiterLabel),
-            color: t.colorScheme.outline),
+                : l.prodImpDelimiterNoHeader(parsed.delimiterLabel)),
       ]),
-      if (update > 0 && !canPrice)
-        Padding(
-          padding: const EdgeInsets.only(top: DdSpace.s8),
-          child: Text(l.prodImpNoPricePerm, style: const TextStyle(color: AppColors.warning)),
-        ),
+      if (update > 0 && !canPrice) ...[
+        const SizedBox(height: DdSpace.s12),
+        DdBanner(message: l.prodImpNoPricePerm, variant: DdBannerVariant.warning),
+      ],
       const SizedBox(height: DdSpace.s12),
       Flexible(
         child: Container(
-          constraints: const BoxConstraints(maxHeight: 460),
           decoration: BoxDecoration(
-            border: Border.all(color: t.colorScheme.outlineVariant),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: DdRadius.borderLg,
+            border: Border.all(color: c.borderDefault),
           ),
-          child: ListView.separated(
-            shrinkWrap: true,
+          clipBehavior: Clip.antiAlias,
+          child: PMiniTable.builder(
+            maxBodyHeight: 420,
+            horizontalPadding: DdSpace.s12,
+            rowHeight: DdSizesTokens.rowComfortable,
+            columns: [
+              PCol(l.prodImpColLine, width: 56, numeric: true),
+              PCol(l.commonProduct, flex: 5),
+              PCol(l.prodImpColIssue, flex: 4),
+              PCol(l.commonStatus, width: 110, numeric: true),
+            ],
             itemCount: plan.length,
-            separatorBuilder: (_, _) => const Divider(),
-            itemBuilder: (_, i) {
+            rowColor: (i) {
+              final x = plan[i];
+              if (x.action == ImportAction.skip) return x.row.isValid ? c.warningSubtle : c.dangerSubtle;
+              return x.row.warnings.isNotEmpty || x.note != null ? c.warningSubtle : null;
+            },
+            cellsBuilder: (i) {
               final x = plan[i];
               final r = x.row;
-              final (label, color) = switch (x.action) {
-                ImportAction.create => (l.commonNew, AppColors.success),
-                ImportAction.update => (l.prodImpUpdate, AppColors.info),
-                ImportAction.skip => r.isValid ? (l.prodImpSkip, AppColors.warning) : (l.commonError, AppColors.danger),
+              final (label, tone) = switch (x.action) {
+                ImportAction.create => (l.commonNew, DdTone.success),
+                ImportAction.update => (l.prodImpUpdate, DdTone.info),
+                ImportAction.skip => r.isValid ? (l.prodImpSkip, DdTone.warning) : (l.commonError, DdTone.danger),
               };
               final details = [
                 if (r.barcode != null) r.barcode!,
@@ -301,41 +376,51 @@ class _ImportDialogState extends ConsumerState<_ImportDialog> {
                 if (r.stock != null) l.prodStockAfterShort(Qty.format(r.stock!, r.unit, l)),
               ].join(' · ');
               final notes = [...r.warnings, ?x.note];
-              return ListTile(
-                dense: true,
-                leading: SizedBox(
-                  width: 44,
-                  child: Text('${r.line}',
-                      textAlign: TextAlign.right,
-                      style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-                ),
-                title: Text(r.name.isEmpty ? l.prodImpNoName : r.name,
-                    maxLines: 1, overflow: TextOverflow.ellipsis),
-                subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  if (details.isNotEmpty) Text(details, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  if (notes.isNotEmpty)
-                    Text(notes.join('; '),
-                        style: TextStyle(color: x.action == ImportAction.skip ? AppColors.danger : AppColors.warning)),
+              final error = x.action == ImportAction.skip && !r.isValid;
+              final noteColor = error ? c.dangerText : c.warningText;
+              return [
+                Text('${r.line}', style: dd.type.monoSm.copyWith(color: c.textTertiary)),
+                Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                  Text(r.name.isEmpty ? l.prodImpNoName : r.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: dd.type.label.copyWith(color: r.name.isEmpty ? c.textTertiary : c.textPrimary)),
+                  if (details.isNotEmpty)
+                    Text(details,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: dd.type.caption.copyWith(color: c.textTertiary, fontWeight: FontWeight.w400)),
                 ]),
-                trailing: StatusChip(label, color: color),
-              );
+                notes.isEmpty
+                    ? Text('—', style: TextStyle(color: c.textTertiary))
+                    : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Padding(
+                          padding: const EdgeInsets.only(top: DdSpace.s2),
+                          child: DdIcon(error ? DdIcons.xCircle : DdIcons.alertTriangle,
+                              size: DdSizesTokens.iconXs, color: noteColor),
+                        ),
+                        const SizedBox(width: DdSpace.s6),
+                        Expanded(child: Text(notes.join('; '), style: TextStyle(color: noteColor))),
+                      ]),
+                DdBadge(label: label, tone: tone),
+              ];
             },
           ),
         ),
       ),
-      const SizedBox(height: DdSpace.s16),
+      const SizedBox(height: DdSpace.s20),
       Wrap(alignment: WrapAlignment.end, spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: [
-        TextButton.icon(
+        PBtn(
+          variant: DdButtonVariant.ghost,
+          icon: DdIcons.arrowLeft,
           onPressed: _busy ? null : () => setState(() => _plan = null),
-          icon: const Icon(Icons.arrow_back),
-          label: Text(l.prodImpBackToData),
+          label: l.prodImpBackToData,
         ),
-        FilledButton.icon(
+        PBtn(
           onPressed: _busy || create + update == 0 ? null : _apply,
-          icon: _busy
-              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Icon(Icons.file_download_done),
-          label: Text(l.prodImpImportN('${create + update}')),
+          loading: _busy,
+          icon: DdIcons.download,
+          label: l.prodImpImportN('${create + update}'),
         ),
       ]),
     ]);
@@ -382,29 +467,40 @@ Future<void> exportProductsCsv(BuildContext context, WidgetRef ref, ProductQuery
   await showDialog<void>(
     context: context,
     builder: (c) => AlertDialog(
-      icon: const Icon(Icons.check_circle, color: AppColors.success, size: 36),
-      title: Text(l.prodExpDoneTitle('$count')),
+      icon: const PIconTile(DdIcons.checkCircle, tone: DdTone.success),
+      title: Text(l.prodExpDoneTitle('$count'), style: c.dd.type.heading2.copyWith(color: c.dd.colors.textPrimary)),
       content: SizedBox(
         width: 460,
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(l.prodExpCopied),
+          Text(l.prodExpCopied, style: c.dd.type.body.copyWith(color: c.dd.colors.textSecondary)),
           const SizedBox(height: DdSpace.s12),
           if (path != null) ...[
-            Text(l.prodExpSaved),
+            Text(l.prodExpSaved, style: c.dd.type.body.copyWith(color: c.dd.colors.textSecondary)),
             const SizedBox(height: DdSpace.s4),
-            SelectableText(path, style: const TextStyle(fontWeight: FontWeight.w600)),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: DdSpace.s8),
+              decoration: BoxDecoration(
+                color: c.dd.colors.surface2,
+                borderRadius: DdRadius.borderMd,
+                border: Border.all(color: c.dd.colors.borderSubtle),
+              ),
+              child: SelectableText(path, style: c.dd.type.mono.copyWith(color: c.dd.colors.textPrimary)),
+            ),
           ] else
-            Text(l.prodExpSaveFailed(errorText(saveError ?? '')),
-                style: const TextStyle(color: AppColors.warning)),
+            DdBanner(
+                message: l.prodExpSaveFailed(errorText(saveError ?? '')), variant: DdBannerVariant.warning),
         ]),
       ),
       actions: [
         if (path != null)
-          TextButton(
+          PBtn(
+            variant: DdButtonVariant.ghost,
+            icon: DdIcons.copy,
             onPressed: () => Clipboard.setData(ClipboardData(text: path!)),
-            child: Text(l.prodExpCopyPath),
+            label: l.prodExpCopyPath,
           ),
-        FilledButton(onPressed: () => Navigator.pop(c), child: Text(l.commonDone)),
+        PBtn(onPressed: () => Navigator.pop(c), label: l.commonDone),
       ],
     ),
   );

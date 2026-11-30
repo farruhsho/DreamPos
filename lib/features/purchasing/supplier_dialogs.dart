@@ -6,8 +6,9 @@ import '../../core/doc_number.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
+import '../inventory/stock_ui.dart';
 import 'purchasing_logic.dart';
 import '../../l10n/l10n.dart';
 
@@ -15,7 +16,7 @@ import '../../l10n/l10n.dart';
 Future<String?> showSupplierForm(BuildContext context, {Supplier? supplier}) => showFormDialog<String>(
   context,
   title: supplier == null ? context.l10n.purNewSupplier : context.l10n.commonSupplier,
-  width: 560,
+  width: 720,
   child: _SupplierForm(supplier),
 );
 
@@ -67,25 +68,67 @@ class _SupplierFormState extends ConsumerState<_SupplierForm> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final c = context.dd.colors;
     Widget f(
-      TextEditingController c,
+      TextEditingController ctl,
       String label, {
       bool autofocus = false,
       TextInputType? kb,
       String? Function(String?)? v,
       int lines = 1,
-    }) => Padding(
-      padding: const EdgeInsets.only(bottom: DdSpace.s12),
-      child: TextFormField(
-        controller: c,
-        autofocus: autofocus,
-        keyboardType: kb,
-        maxLines: lines,
-        decoration: InputDecoration(labelText: label),
-        validator: v,
-        textInputAction: lines > 1 ? TextInputAction.newline : TextInputAction.next,
-        onFieldSubmitted: lines > 1 ? null : (_) => _save(),
-      ),
+      bool mono = false,
+    }) => TextFormField(
+      controller: ctl,
+      autofocus: autofocus,
+      keyboardType: kb,
+      maxLines: lines,
+      style: mono ? context.dd.type.mono.copyWith(color: c.textPrimary) : null,
+      decoration: InputDecoration(labelText: label),
+      validator: v,
+      textInputAction: lines > 1 ? TextInputAction.newline : TextInputAction.next,
+      onFieldSubmitted: lines > 1 ? null : (_) => _save(),
+    );
+    final name = f(
+      _name,
+      l.purNameRequiredLabel,
+      autofocus: true,
+      v: (v) {
+        final t = (v ?? '').trim();
+        if (t.isEmpty) return l.purEnterSupplierName;
+        if (t.length > 160) return l.purMax160Chars;
+        return null;
+      },
+    );
+    final tax = f(
+      _tax,
+      l.purTaxId,
+      mono: true,
+      kb: TextInputType.number,
+      v: (v) {
+        final t = (v ?? '').trim();
+        if (t.isNotEmpty && !RegExp(r'^\d{9,14}$').hasMatch(t)) return l.purTaxIdInvalid;
+        return null;
+      },
+    );
+    final phone = f(
+      _phone,
+      l.commonPhone,
+      kb: TextInputType.phone,
+      v: (v) {
+        final d = (v ?? '').replaceAll(RegExp(r'\D'), '');
+        if ((v ?? '').trim().isNotEmpty && d.length < 7) return l.purCheckPhone;
+        return null;
+      },
+    );
+    final contact = f(_contact, l.purContactPerson);
+    // PUR-08: a 2-column grid on wide dialogs (labels inside the fields).
+    Widget pair(Widget a, Widget b) => LayoutBuilder(
+      builder: (context, box) => box.maxWidth < 480
+          ? Column(children: [a, const SizedBox(height: DdSpace.s16), b])
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [Expanded(flex: 3, child: a), const SizedBox(width: DdSpace.s16), Expanded(flex: 2, child: b)],
+            ),
     );
     return Form(
       key: _key,
@@ -94,40 +137,20 @@ class _SupplierFormState extends ConsumerState<_SupplierForm> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            f(
-              _name,
-              l.purNameRequiredLabel,
-              autofocus: true,
-              v: (v) {
-                final t = (v ?? '').trim();
-                if (t.isEmpty) return l.purEnterSupplierName;
-                if (t.length > 160) return l.purMax160Chars;
-                return null;
-              },
-            ),
-            f(
-              _phone,
-              l.commonPhone,
-              kb: TextInputType.phone,
-              v: (v) {
-                final d = (v ?? '').replaceAll(RegExp(r'\D'), '');
-                if ((v ?? '').trim().isNotEmpty && d.length < 7) return l.purCheckPhone;
-                return null;
-              },
-            ),
-            f(_contact, l.purContactPerson),
-            f(
-              _tax,
-              l.purTaxId,
-              v: (v) {
-                final t = (v ?? '').trim();
-                if (t.isNotEmpty && !RegExp(r'^\d{9,14}$').hasMatch(t)) return l.purTaxIdInvalid;
-                return null;
-              },
-            ),
+            pair(name, tax),
+            const SizedBox(height: DdSpace.s16),
+            pair(contact, phone),
+            const SizedBox(height: DdSpace.s16),
+            Divider(height: 1, color: c.borderSubtle),
+            const SizedBox(height: DdSpace.s16),
             f(_address, l.commonAddress),
+            const SizedBox(height: DdSpace.s16),
             f(_note, l.commonNote, lines: 3),
-            FilledButton(onPressed: _busy ? null : _save, child: Text(l.commonSave)),
+            const SizedBox(height: DdSpace.s20),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: FilledButton(onPressed: _busy ? null : _save, child: Text(l.commonSave)),
+            ),
           ],
         ),
       ),
@@ -140,7 +163,7 @@ Future<bool> showSupplierPaymentDialog(BuildContext context, Supplier s, {Purcha
   final r = await showFormDialog<bool>(
     context,
     title: context.l10n.purPaymentTitle,
-    width: 480,
+    width: 560,
     child: _PaymentForm(s, order: order, suggested: suggested),
   );
   return r ?? false;
@@ -212,11 +235,16 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
     final l = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
     final live = ref.watch(purSupplierProvider(widget.s.id)).value ?? widget.s;
     final shift = ref.watch(currentShiftProvider).value;
     final canCash = ref.watch(sessionProvider)?.can(Perm.cashInOut) ?? false;
+    final debtLine = live.balance >= 0
+        ? l.purOurDebtValue(Money.format(live.balance))
+        : l.purAdvanceValue(Money.format(-live.balance));
+    final after = live.balance - (_amount ?? 0);
     return Form(
       key: _key,
       child: SingleChildScrollView(
@@ -224,39 +252,44 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(live.name, style: t.textTheme.titleMedium),
-            if (widget.order != null) Text(l.purOrderNumber(docNo(widget.order!.number, widget.order!.deviceCode))),
-            Text(
-              live.balance >= 0
-                  ? l.purOurDebtValue(Money.format(live.balance))
-                  : l.purAdvanceValue(Money.format(-live.balance)),
-              style: TextStyle(
-                color: live.balance > 0 ? AppColors.danger : AppColors.success,
-                fontWeight: FontWeight.w600,
-              ),
+            // PUR-10 header: wallet tile, supplier, order and the debt now.
+            DdDialogHeading(
+              icon: DdIcons.wallet,
+              title: live.name,
+              subtitle: [
+                if (widget.order != null) l.purOrderNumber(docNo(widget.order!.number, widget.order!.deviceCode)),
+                debtLine,
+              ].join(' · '),
             ),
-            const SizedBox(height: DdSpace.s16),
+            const SizedBox(height: DdSpace.s20),
             MoneyField(
               label: l.purAmountRequired,
               initial: _amount,
               required: true,
               allowZero: false,
               autofocus: true,
-              onChanged: (v) => _amount = v,
+              onChanged: (v) => setState(() => _amount = v),
               onSubmitted: (_) => _submit(),
             ),
-            const SizedBox(height: DdSpace.s12),
-            Text(l.commonPaymentMethod, style: t.textTheme.labelLarge),
+            const SizedBox(height: DdSpace.s6),
+            Text(
+              l.purDebtAfter(after >= 0 ? Money.format(after) : l.purAdvanceSuffix(Money.format(-after))),
+              style: t.bodySm.merge(t.numeric).copyWith(color: c.textTertiary),
+            ),
+            const SizedBox(height: DdSpace.s16),
+            Text(l.commonPaymentMethod, style: t.label.copyWith(color: c.textSecondary)),
             const SizedBox(height: DdSpace.s8),
             Wrap(
               spacing: DdSpace.s8,
-              runSpacing: DdSpace.s4,
+              runSpacing: DdSpace.s8,
               children: [
                 for (final e in paymentMethodLabelsOf(l).entries)
                   Tooltip(
                     message: e.key == 'cash' && !canCash ? l.purNoCashOutPermission : '',
-                    child: ChoiceChip(
-                      label: Text(e.value),
+                    child: ddChoiceChip(
+                      context,
+                      icon: e.key == 'cash' ? DdIcons.banknote : DdIcons.landmark,
+                      label: e.value,
                       selected: _method == e.key,
                       onSelected: e.key != 'cash' || canCash ? (_) => setState(() => _method = e.key) : null,
                     ),
@@ -270,20 +303,23 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
                   shift == null
                       ? l.purShiftClosedNoCash
                       : l.purCashOutFromShift(docNo(shift.number, shift.deviceCode)),
-                  style: t.textTheme.bodySmall?.copyWith(color: shift == null ? AppColors.danger : null),
+                  style: t.bodySm.copyWith(color: shift == null ? c.dangerText : c.textSecondary),
                 ),
               ),
-            const SizedBox(height: DdSpace.s12),
+            const SizedBox(height: DdSpace.s16),
             TextField(
               controller: _note,
               decoration: InputDecoration(labelText: l.purPaymentCommentLabel),
               onSubmitted: (_) => _submit(),
             ),
-            const SizedBox(height: DdSpace.s16),
-            FilledButton.icon(
-              onPressed: _busy ? null : _submit,
-              icon: const Icon(Icons.payments_outlined),
-              label: Text(l.purPay),
+            const SizedBox(height: DdSpace.s20),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: FilledButton.icon(
+                onPressed: _busy ? null : _submit,
+                icon: const DdIcon(DdIcons.wallet, size: DdSizesTokens.iconSm),
+                label: Text(l.purPay),
+              ),
             ),
           ],
         ),

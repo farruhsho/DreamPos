@@ -7,9 +7,9 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
 import '../../../core/db/database.dart';
+import '../../../core/design/design.dart';
 import '../../../core/printing/pdf_fonts.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
 import '../settings_logic.dart';
@@ -75,60 +75,112 @@ class _RegistersCard extends ConsumerWidget {
     final all = regs.value ?? const <Register>[];
     final deviceId = ref.watch(deviceRegisterProvider).value;
     final l = context.l10n;
-    return SectionCard(
+    final dd = context.dd;
+    final c = dd.colors;
+    return SettingsGroup(
       title: l.settingsRegisters,
-      trailing: FilledButton.tonalIcon(
-        style: const ButtonStyle(visualDensity: VisualDensity.compact),
+      trailing: OutlinedButton.icon(
         onPressed: regs.hasValue ? () => _edit(context, ref, all) : null,
-        icon: const Icon(Icons.add),
+        icon: const DdIcon(DdIcons.plus, size: DdSizesTokens.iconSm),
         label: Text(l.commonAdd),
       ),
-      child: AsyncView(
-        value: regs,
-        onRetry: () => ref.invalidate(registersProvider),
-        data: (list) => list.isEmpty
-            ? Padding(
-                padding: const EdgeInsets.symmetric(vertical: DdSpace.s12),
-                child: Text(l.settingsNoRegisters),
-              )
-            : Column(
-                children: [
-                  for (final r in list)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: Icon(
-                        Icons.point_of_sale,
-                        color: r.isActive ? Theme.of(context).colorScheme.primary : Theme.of(context).disabledColor,
+      child: SettingsCard(
+        child: AsyncView(
+          value: regs,
+          onRetry: () => ref.invalidate(registersProvider),
+          data: (list) => list.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.all(DdSpace.s20),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SettingsIcon(DdIcons.monitor),
+                      const SizedBox(width: DdSpace.s12),
+                      Expanded(
+                        child: Text(l.settingsNoRegisters, style: dd.type.bodySm.copyWith(color: c.textSecondary)),
                       ),
-                      title: Text(r.name),
-                      subtitle: r.isActive && r.id != deviceId
-                          ? null
-                          : Padding(
-                              padding: const EdgeInsets.only(top: DdSpace.s4),
-                              child: Wrap(
-                                spacing: DdSpace.s8,
-                                runSpacing: DdSpace.s4,
-                                children: [
-                                  if (!r.isActive) StatusChip(l.settingsRegisterDisabled, color: AppColors.warning),
-                                  if (r.id == deviceId) StatusChip(l.settingsThisDevice, color: AppColors.success),
-                                ],
+                    ],
+                  ),
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, r) in list.indexed) ...[
+                      if (i > 0) Divider(height: 1, thickness: 1, color: c.borderSubtle),
+                      ListTile(
+                        contentPadding: const EdgeInsets.fromLTRB(DdSpace.s20, DdSpace.s4, DdSpace.s8, DdSpace.s4),
+                        leading: _RegisterCode(r.name, active: r.isActive),
+                        title: Text(
+                          r.name,
+                          style: dd.type.bodyStrong.copyWith(color: r.isActive ? c.textPrimary : c.textTertiary),
+                        ),
+                        subtitle: r.isActive && r.id != deviceId
+                            ? null
+                            : Padding(
+                                padding: const EdgeInsets.only(top: DdSpace.s4),
+                                child: Wrap(
+                                  spacing: DdSpace.s8,
+                                  runSpacing: DdSpace.s4,
+                                  children: [
+                                    if (!r.isActive)
+                                      DdStatusPill(label: l.settingsRegisterDisabled, tone: DdTone.warning),
+                                    if (r.id == deviceId)
+                                      DdStatusPill(label: l.settingsThisDevice, tone: DdTone.success),
+                                  ],
+                                ),
                               ),
+                        onTap: () => _edit(context, ref, list, r),
+                        trailing: PopupMenuButton<String>(
+                          tooltip: l.commonActions,
+                          icon: const DdIcon(DdIcons.moreHorizontal),
+                          onSelected: (v) => switch (v) {
+                            'edit' => _edit(context, ref, list, r),
+                            _ => _delete(context, ref, r),
+                          },
+                          itemBuilder: (_) => [
+                            PopupMenuItem(value: 'edit', child: SettingsMenuRow(DdIcons.pencil, l.commonEdit)),
+                            const PopupMenuDivider(),
+                            PopupMenuItem(
+                              value: 'delete',
+                              child: SettingsMenuRow(DdIcons.trash, l.commonDelete, danger: true),
                             ),
-                      onTap: () => _edit(context, ref, list, r),
-                      trailing: PopupMenuButton<String>(
-                        tooltip: l.commonActions,
-                        onSelected: (v) => switch (v) {
-                          'edit' => _edit(context, ref, list, r),
-                          _ => _delete(context, ref, r),
-                        },
-                        itemBuilder: (_) => [
-                          PopupMenuItem(value: 'edit', child: Text(l.commonEdit)),
-                          PopupMenuItem(value: 'delete', child: Text(l.commonDelete)),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                ],
-              ),
+                    ],
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+/// `set-badge-code`: first letter of the register on surface-2.
+class _RegisterCode extends StatelessWidget {
+  const _RegisterCode(this.name, {required this.active});
+  final String name;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    final dd = context.dd;
+    final letter = name.trim().isEmpty ? '#' : name.trim().characters.first.toUpperCase();
+    return Container(
+      width: DdSizesTokens.avatarMd,
+      height: DdSizesTokens.avatarMd,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: dd.colors.surface2,
+        borderRadius: DdRadius.borderSm,
+        border: Border.all(color: dd.colors.borderDefault),
+      ),
+      child: Text(
+        letter,
+        style: dd.type.mono.copyWith(
+          color: active ? dd.colors.textPrimary : dd.colors.textTertiary,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
@@ -163,7 +215,15 @@ class _RegisterDialogState extends State<_RegisterDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(widget.register == null ? context.l10n.settingsNewRegister : context.l10n.settingsRegister),
+    title: Row(
+      children: [
+        const SettingsIcon(DdIcons.monitor, tone: DdTone.primary, size: DdSizesTokens.avatarMd),
+        const SizedBox(width: DdSpace.s12),
+        Expanded(
+          child: Text(widget.register == null ? context.l10n.settingsNewRegister : context.l10n.settingsRegister),
+        ),
+      ],
+    ),
     content: SizedBox(
       width: 380,
       child: Form(
@@ -181,11 +241,11 @@ class _RegisterDialogState extends State<_RegisterDialog> {
               validator: (v) => validateRegisterName(v, widget.existing, selfId: widget.register?.id),
               onFieldSubmitted: (_) => _submit(),
             ),
-            const SizedBox(height: DdSpace.s8),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(context.l10n.settingsRegisterActive),
-              subtitle: Text(context.l10n.settingsRegisterActiveHint),
+            const SizedBox(height: DdSpace.s12),
+            SettingsSwitchTile(
+              padding: EdgeInsets.zero,
+              title: context.l10n.settingsRegisterActive,
+              subtitle: context.l10n.settingsRegisterActiveHint,
               value: _active,
               onChanged: (v) => setState(() => _active = v),
             ),
@@ -211,48 +271,48 @@ class _ThisDeviceCard extends ConsumerWidget {
     final current = device.value;
     final valid = active.any((r) => r.id == current);
     final l = context.l10n;
-    return SectionCard(
+    return SettingsGroup(
       title: l.settingsThisDevice,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l.settingsThisDeviceHint,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: DdSpace.s12),
-          if (device.isLoading)
-            const LinearProgressIndicator()
-          else if (active.isEmpty)
-            InfoBanner(text: l.settingsAddRegisterFirst)
-          else
-            NarrowField(
-              maxWidth: 480,
-              child: DropdownButtonFormField<String>(
-                key: ValueKey('device-$current-${active.length}'),
-                initialValue: valid ? current : null,
-                decoration: InputDecoration(labelText: l.settingsDeviceRegister),
-                hint: Text(l.settingsNotSelected),
-                items: [for (final r in active) DropdownMenuItem(value: r.id, child: Text(r.name))],
-                onChanged: (id) => runGuarded(context, () async {
-                  await ref.read(deviceRegisterProvider.notifier).set(id);
-                  await ref
-                      .read(databaseProvider)
-                      .audit('register.bind_device', userId: currentUserId(ref), entity: 'registers', entityId: id);
-                }, success: l.settingsDeviceRegisterSet),
+      description: l.settingsThisDeviceHint,
+      child: SettingsCard(
+        padding: const EdgeInsets.all(DdSpace.s20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (device.isLoading)
+              const LinearProgressIndicator()
+            else if (active.isEmpty)
+              InfoBanner(text: l.settingsAddRegisterFirst)
+            else
+              NarrowField(
+                maxWidth: 480,
+                child: DropdownButtonFormField<String>(
+                  key: ValueKey('device-$current-${active.length}'),
+                  initialValue: valid ? current : null,
+                  decoration: InputDecoration(labelText: l.settingsDeviceRegister),
+                  hint: Text(l.settingsNotSelected),
+                  items: [for (final r in active) DropdownMenuItem(value: r.id, child: Text(r.name))],
+                  onChanged: (id) => runGuarded(context, () async {
+                    await ref.read(deviceRegisterProvider.notifier).set(id);
+                    await ref
+                        .read(databaseProvider)
+                        .audit('register.bind_device', userId: currentUserId(ref), entity: 'registers', entityId: id);
+                  }, success: l.settingsDeviceRegisterSet),
+                ),
               ),
-            ),
-          if (current != null && !valid && active.isNotEmpty) ...[
-            const SizedBox(height: DdSpace.s8),
-            InfoBanner(color: AppColors.warning, icon: Icons.warning_amber, text: l.settingsDeviceRegisterGone),
+            if (current != null && !valid && active.isNotEmpty) ...[
+              const SizedBox(height: DdSpace.s8),
+              InfoBanner(tone: DdTone.warning, lucide: DdIcons.alertTriangle, text: l.settingsDeviceRegisterGone),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
 }
+
+/// Point size of the «not fiscal» line in the test receipt PDF.
+const double _pdfSmallPt = 7;
 
 /// Builds a short test receipt PDF (also used by tests).
 Future<Uint8List> buildTestReceiptPdf(Map<String, String> settings, {DateTime? now}) async {
@@ -276,7 +336,10 @@ Future<Uint8List> buildTestReceiptPdf(Map<String, String> settings, {DateTime? n
             text,
             style: pw.TextStyle(font: font, fontSize: widthMm >= 80 ? 8 : 7),
           ),
-          pw.Text(L.printable(rl.settingsNotFiscal), style: pw.TextStyle(font: font, fontSize: 7)),
+          pw.Text(
+            L.printable(rl.settingsNotFiscal),
+            style: pw.TextStyle(font: font, fontSize: _pdfSmallPt),
+          ),
         ],
       ),
     ),
@@ -312,20 +375,21 @@ class _PrinterCardState extends ConsumerState<_PrinterCard> {
   Widget build(BuildContext context) {
     final w = ref.watch(settingProvider(SettingKeys.receiptWidthMm)) == '58' ? '58' : '80';
     final l = context.l10n;
-    return SectionCard(
+    return SettingsGroup(
       title: l.settingsPrinter,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: TileCard(
         children: [
-          Text(l.settingsPrinterHint(w), style: Theme.of(context).textTheme.bodyMedium),
-          const SizedBox(height: DdSpace.s12),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: OutlinedButton.icon(
+          SettingRow(
+            title: l.settingsTestReceiptJob,
+            help: l.settingsPrinterHint(w),
+            control: OutlinedButton.icon(
               onPressed: _busy ? null : _print,
               icon: _busy
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.print_outlined),
+                  ? const SizedBox.square(
+                      dimension: DdSizesTokens.iconSm,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const DdIcon(DdIcons.printer, size: DdSizesTokens.iconSm),
               label: Text(l.settingsPrintTest),
             ),
           ),
@@ -348,30 +412,9 @@ class _ScannerTipsCard extends StatelessWidget {
       l.settingsScannerTip4,
       l.settingsScannerTip5,
     ];
-    final t = Theme.of(context);
-    return SectionCard(
+    return SettingsGroup(
       title: l.settingsScanner,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, s) in tips.indexed)
-            Padding(
-              padding: const EdgeInsets.only(bottom: DdSpace.s8),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CircleAvatar(
-                    radius: 11,
-                    backgroundColor: t.colorScheme.primaryContainer,
-                    child: Text('${i + 1}', style: TextStyle(fontSize: 11, color: t.colorScheme.onPrimaryContainer)),
-                  ),
-                  const SizedBox(width: DdSpace.s12),
-                  Expanded(child: Text(s)),
-                ],
-              ),
-            ),
-        ],
-      ),
+      child: SettingsCard(padding: const EdgeInsets.all(DdSpace.s20), child: SettingsSteps(tips)),
     );
   }
 }

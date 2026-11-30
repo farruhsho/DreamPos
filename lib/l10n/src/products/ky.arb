@@ -297,5 +297,14 @@
   "prodCopiesEach": "Ар биринен көчүрмө",
   "prodLabelsTotal": "Бардык ценниктер: {total}\nA4 барактары: {pages}",
   "prodPrintBarcode": "Штрих-кодду басып чыгаруу",
-  "prodPreparingPdf": "PDF даярдалууда…"
+  "prodPreparingPdf": "PDF даярдалууда…",
+  "prodOnSale": "Сатыкта",
+  "prodColOperation": "Операция",
+  "prodColWas": "Болгон",
+  "prodColNow": "Болот",
+  "prodColDiff": "Өзгөрүү",
+  "prodImpStepData": "Маалыматтар",
+  "prodImpStepCheck": "Текшерүү",
+  "prodImpColLine": "Сап",
+  "prodImpColIssue": "Эмне туура эмес"
 }

@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pdf/pdf.dart';
-import 'package:pdf/widgets.dart' as pw;
-import 'package:printing/printing.dart';
 
 import '../../core/db/database.dart';
+import '../../core/design/design.dart';
 import '../../core/doc_number.dart';
 import '../../core/money.dart';
-import '../../core/printing/pdf_fonts.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
 import '../../core/widgets/widgets.dart';
 import '../../domain/services/sale_service.dart' show paymentMethodLabel;
 import '../../l10n/l10n.dart';
+import 'crm_ui.dart';
 import 'customer_logic.dart';
 import 'customer_repo.dart';
+import 'debt_receipt_pdf.dart';
+
+export 'debt_receipt_pdf.dart';
 
 /// Methods accepted for a debt payment (labels: [paymentMethodLabel]).
 const debtPaymentMethods = ['cash', 'card', 'transfer'];
@@ -39,11 +39,20 @@ class DebtPaymentInfo {
   int get debtAfter => debtBefore - amount;
 }
 
+/// Secondary caption line at the top of a dialog body (artboard subtitle).
+Widget _subtitle(BuildContext context, String text) =>
+    Text(text, style: context.dd.type.bodySm.copyWith(color: context.dd.colors.textTertiary));
+
 // ------------------------------------------------------------------ pay debt
 
+/// CRM-08: accept a debt payment.
 Future<void> showPayDebtDialog(BuildContext context, Customer customer) async {
-  final res = await showFormDialog<(DebtPaymentInfo, bool)>(context,
-      title: context.l10n.custAcceptDebtPayment, width: 480, child: _PayDebtForm(customer: customer));
+  final res = await showFormDialog<(DebtPaymentInfo, bool)>(
+    context,
+    title: context.l10n.custAcceptDebtPayment,
+    width: DdSizesTokens.dialogMd,
+    child: _PayDebtForm(customer: customer),
+  );
   if (res == null || !context.mounted) return;
   showSuccess(context, context.l10n.custPaymentAccepted(Money.format(res.$1.amount)));
   if (res.$2) {
@@ -81,7 +90,9 @@ class _PayDebtFormState extends ConsumerState<_PayDebtForm> {
     final user = ref.read(sessionProvider)!.user;
     setState(() => _busy = true);
     try {
-      await ref.read(customerServiceProvider).payDebt(
+      await ref
+          .read(customerServiceProvider)
+          .payDebt(
             customerId: widget.customer.id,
             amount: amount,
             method: _method,
@@ -94,19 +105,17 @@ class _PayDebtFormState extends ConsumerState<_PayDebtForm> {
         await ref.read(customerRepoProvider).markBalanceChanged(widget.customer.id);
       } catch (_) {}
       if (!mounted) return;
-      Navigator.pop(
-          context,
-          (
-            DebtPaymentInfo(
-              customerName: widget.customer.name,
-              amount: amount,
-              method: _method,
-              debtBefore: debt,
-              cashier: user.name,
-              at: DateTime.now(),
-            ),
-            _print
-          ));
+      Navigator.pop(context, (
+        DebtPaymentInfo(
+          customerName: widget.customer.name,
+          amount: amount,
+          method: _method,
+          debtBefore: debt,
+          cashier: user.name,
+          at: DateTime.now(),
+        ),
+        _print,
+      ));
     } catch (e) {
       if (mounted) {
         setState(() => _busy = false);
@@ -117,173 +126,144 @@ class _PayDebtFormState extends ConsumerState<_PayDebtForm> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final dd = context.dd;
+    final col = dd.colors;
     final l = context.l10n;
     // Live debt: another cashier may have accepted a payment meanwhile.
     final live = ref.watch(customerProvider(widget.customer.id)).value ?? widget.customer;
     final debt = live.debtBalance;
+    final overdue = ref.watch(overdueDebtsProvider).value?[live.id] ?? 0;
     final shift = ref.watch(currentShiftProvider).value;
     final noShiftForCash = _method == 'cash' && shift == null;
+
+    Widget sumCell(String label, String value, {Color? color}) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: dd.type.caption.copyWith(color: col.textTertiary)),
+        const SizedBox(height: DdSpace.s2),
+        Text(
+          value,
+          style: dd.type.posBodyStrong.copyWith(color: color ?? col.textPrimary, fontFeatures: crmTabular),
+        ),
+      ],
+    );
+
     return Form(
       key: _form,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s12, DdSpace.s24, DdSpace.s16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(live.name, style: t.textTheme.titleMedium),
-          const SizedBox(height: DdSpace.s4),
-          Text.rich(TextSpan(children: [
-            TextSpan(text: '${l.custCurrentDebt} '),
-            TextSpan(
-                text: Money.format(debt),
-                style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w700)),
-          ])),
-          const SizedBox(height: DdSpace.s16),
-          LayoutBuilder(builder: (context, box) {
-            final field = MoneyField(
-              label: l.custPayAmount,
-              controller: _amount,
-              autofocus: true,
-              required: true,
-              allowZero: false,
-              validator: (v) => v != null && v > debt ? l.custNotMoreThanDebt(Money.format(debt)) : null,
-              onSubmitted: (_) => _submit(debt),
-            );
-            void fill() => setState(() => _amount.text = Money.toInput(debt));
-            // Phones: the amount gets the full width; the shortcut sits
-            // below it and shows the sum it will fill in.
-            if (box.maxWidth < 380) {
-              return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                field,
-                const SizedBox(height: DdSpace.s4),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    onPressed: fill,
-                    icon: const Icon(Icons.done_all, size: 18),
-                    label: Text(l.custFullAmountValue(Money.format(debt))),
-                  ),
-                ),
-              ]);
-            }
-            return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(child: field),
-              const SizedBox(width: DdSpace.s8),
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: OutlinedButton(onPressed: fill, child: Text(l.custFullAmount)),
-              ),
-            ]);
-          }),
-          const SizedBox(height: DdSpace.s16),
-          Text(l.commonPaymentMethod, style: t.textTheme.labelLarge),
-          const SizedBox(height: DdSpace.s8),
-          // On phones (dialog content < 380px) three segments with icons do
-          // not fit: drop the icons, keep one full-width control.
-          LayoutBuilder(
-            builder: (context, box) => SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<String>(
-                showSelectedIcon: box.maxWidth >= 380,
-                segments: [
-                  for (final m in debtPaymentMethods)
-                    ButtonSegment(
-                        value: m,
-                        label: Text(paymentMethodLabel(m, l), maxLines: 1, softWrap: false),
-                        icon: box.maxWidth < 380
-                            ? null
-                            : Icon(switch (m) {
-                                'cash' => Icons.payments_outlined,
-                                'card' => Icons.credit_card,
-                                _ => Icons.swap_horiz,
-                              })),
-                ],
-                selected: {_method},
-                onSelectionChanged: (s) => setState(() => _method = s.first),
-              ),
+      child: CrmDialogBody(
+        gap: DdSpace.s20,
+        footer: [
+          // phones: the header «×» closes; a second footer button would stack
+          // and push the form below the fold at 360px
+          if (MediaQuery.sizeOf(context).width >= DdBreakpoints.tablet)
+            TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: Text(l.commonCancel)),
+          FilledButton.icon(
+            onPressed: _busy || noShiftForCash || debt <= 0 ? null : () => _submit(debt),
+            icon: _busy ? const CrmSpinner() : const DdIcon(DdIcons.check),
+            label: Text(l.custAcceptPayment),
+          ),
+        ],
+        children: [
+          _subtitle(context, [live.name, ?live.phone].join(' · ')),
+          // `crm-sumrow`: current debt and the overdue part.
+          CrmInset(
+            child: Wrap(
+              spacing: DdSpace.s32,
+              runSpacing: DdSpace.s12,
+              children: [
+                sumCell(l.commonDebt, Money.format(debt), color: col.dangerText),
+                if (overdue > 0) sumCell(l.custSegOverdue, Money.format(overdue), color: col.dangerText),
+              ],
             ),
           ),
-          if (noShiftForCash) ...[
-            const SizedBox(height: DdSpace.s8),
-            Text(l.custShiftClosedCash, style: const TextStyle(color: AppColors.danger)),
-          ] else if (_method == 'cash' && shift != null) ...[
-            const SizedBox(height: DdSpace.s8),
-            Text(l.custCashToShift(docNo(shift.number, shift.deviceCode)),
-                style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-          ],
-          const SizedBox(height: DdSpace.s16),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              MoneyField(
+                label: l.custPayAmount,
+                controller: _amount,
+                autofocus: true,
+                required: true,
+                allowZero: false,
+                validator: (v) => v != null && v > debt ? l.custNotMoreThanDebt(Money.format(debt)) : null,
+                onSubmitted: (_) => _submit(debt),
+              ),
+              const SizedBox(height: DdSpace.s8),
+              // quick fill (`dd-chip`): shows the sum it will fill in
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ActionChip(
+                  avatar: const DdIcon(DdIcons.checkCheck, size: DdSizesTokens.iconSm),
+                  label: Text(l.custFullAmountValue(Money.format(debt))),
+                  onPressed: () => setState(() => _amount.text = Money.toInput(debt)),
+                ),
+              ),
+            ],
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CrmFieldLabel(l.commonPaymentMethod),
+              // On phones (dialog content < 380px) three segments with icons do
+              // not fit: drop the icons, keep one full-width control.
+              LayoutBuilder(
+                builder: (context, box) => SizedBox(
+                  width: double.infinity,
+                  child: SegmentedButton<String>(
+                    showSelectedIcon: false,
+                    segments: [
+                      for (final m in debtPaymentMethods)
+                        ButtonSegment(
+                          value: m,
+                          label: Text(paymentMethodLabel(m, l), maxLines: 1, softWrap: false),
+                          icon: box.maxWidth < 380
+                              ? null
+                              : DdIcon(switch (m) {
+                                  'cash' => DdIcons.banknote,
+                                  'card' => DdIcons.card,
+                                  _ => DdIcons.arrowLeftRight,
+                                }, size: DdSizesTokens.iconSm),
+                        ),
+                    ],
+                    selected: {_method},
+                    onSelectionChanged: (s) => setState(() => _method = s.first),
+                  ),
+                ),
+              ),
+              if (noShiftForCash) ...[
+                const SizedBox(height: DdSpace.s8),
+                DdBanner(variant: DdBannerVariant.warning, message: l.custShiftClosedCash),
+              ] else if (_method == 'cash' && shift != null) ...[
+                const SizedBox(height: DdSpace.s6),
+                Text(
+                  l.custCashToShift(docNo(shift.number, shift.deviceCode)),
+                  style: dd.type.bodySm.copyWith(color: col.textTertiary),
+                ),
+              ],
+            ],
+          ),
           TextFormField(
             controller: _note,
             decoration: InputDecoration(labelText: l.commonComment),
             onFieldSubmitted: (_) => _submit(debt),
           ),
-          CheckboxListTile(
-            value: _print,
-            contentPadding: EdgeInsets.zero,
-            controlAffinity: ListTileControlAffinity.leading,
-            title: Text(l.custPrintSlip),
-            onChanged: (v) => setState(() => _print = v ?? false),
-          ),
-          const SizedBox(height: DdSpace.s8),
-          FilledButton.icon(
-            onPressed: _busy || noShiftForCash || debt <= 0 ? null : () => _submit(debt),
-            icon: const Icon(Icons.check),
-            label: Text(l.custAcceptPayment),
-          ),
-        ]),
+          CrmCheckRow(value: _print, label: l.custPrintSlip, onChanged: (v) => setState(() => _print = v)),
+        ],
       ),
     );
   }
 }
 
-/// 80mm receipt for a debt payment, in the receipt language ([L.receipt])
-/// unless [l] is given.
-Future<pw.Document> buildDebtReceiptPdf(DebtPaymentInfo p, {required String store, AppLocalizations? l}) async {
-  final tr = l ?? L.receipt;
-  String pr(String s) => L.printable(s);
-  final font = await PdfFonts.mono();
-  final bold = await PdfFonts.monoBold();
-  final doc = pw.Document();
-  final s = pw.TextStyle(font: font, fontSize: 8);
-  final b = pw.TextStyle(font: bold, fontSize: 9);
-  pw.Widget row(String left, String r, {bool strong = false}) => pw.Row(children: [
-        pw.Expanded(child: pw.Text(pr(left), style: strong ? b : s)),
-        pw.Text(r, style: strong ? b : s),
-      ]);
-  doc.addPage(pw.Page(
-    pageFormat: const PdfPageFormat(80 * PdfPageFormat.mm, double.infinity, marginAll: 4 * PdfPageFormat.mm),
-    build: (_) => pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: [
-      pw.Center(child: pw.Text(store, style: b)),
-      pw.SizedBox(height: 4),
-      pw.Center(child: pw.Text(pr(tr.custPdfSlipTitle), style: b)),
-      pw.Center(child: pw.Text(pr(tr.custPdfSlipSubtitle), style: s)),
-      pw.SizedBox(height: 6),
-      row(tr.commonDate, formatDateTime(p.at)),
-      row(tr.commonCustomer, p.customerName),
-      row(tr.commonCashier, p.cashier),
-      pw.Divider(),
-      row(tr.custPdfDebtBefore, Money.format(p.debtBefore)),
-      row(tr.custPdfPaid(paymentMethodLabel(p.method, tr)), Money.format(p.amount), strong: true),
-      row(tr.custPdfDebtAfter, Money.format(p.debtAfter), strong: true),
-      pw.Divider(),
-      pw.SizedBox(height: 12),
-      pw.Text(pr(tr.custPdfSignature), style: s),
-      pw.SizedBox(height: 8),
-      pw.Center(child: pw.Text(pr(tr.custThanks), style: s)),
-    ]),
-  ));
-  return doc;
-}
-
-Future<void> printDebtReceipt(DebtPaymentInfo p, {required String store}) async {
-  final doc = await buildDebtReceiptPdf(p, store: store);
-  await Printing.layoutPdf(name: L.receipt.custPdfJobName(p.customerName), onLayout: (_) => doc.save());
-}
-
 // ------------------------------------------------------------------ bonus
 
+/// CRM-10: add or remove bonuses with a reason.
 Future<bool> showBonusAdjustDialog(BuildContext context, Customer customer) async {
-  final ok = await showFormDialog<bool>(context,
-      title: context.l10n.custLedgerBonusAdjust, width: 460, child: _BonusForm(customer: customer));
+  final ok = await showFormDialog<bool>(
+    context,
+    title: context.l10n.custLedgerBonusAdjust,
+    width: DdSizesTokens.dialogMd,
+    child: _BonusForm(customer: customer),
+  );
   return ok ?? false;
 }
 
@@ -346,42 +326,82 @@ class _BonusFormState extends ConsumerState<_BonusForm> {
     final live = ref.watch(customerProvider(widget.customer.id)).value ?? widget.customer;
     final balance = live.bonusBalance;
     final l = context.l10n;
+    final col = context.dd.colors;
+    final entered = Money.parse(_amount.text) ?? 0;
+    final after = _add ? balance + entered : balance - entered;
     return Form(
       key: _form,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s12, DdSpace.s24, DdSpace.s16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(l.custBonusHeader(live.name, Money.format(balance))),
-          const SizedBox(height: DdSpace.s16),
-          SegmentedButton<bool>(
-            segments: [
-              ButtonSegment(value: true, label: Text(l.custBonusAdd), icon: const Icon(Icons.add)),
-              ButtonSegment(value: false, label: Text(l.custBonusRemove), icon: const Icon(Icons.remove)),
-            ],
-            selected: {_add},
-            onSelectionChanged: (s) => setState(() => _add = s.first),
+      child: CrmDialogBody(
+        footer: [
+          // phones: the header «×» closes; a second footer button would stack
+          // and push the form below the fold at 360px
+          if (MediaQuery.sizeOf(context).width >= DdBreakpoints.tablet)
+            TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: Text(l.commonCancel)),
+          FilledButton.icon(
+            onPressed: _busy ? null : () => _submit(balance),
+            icon: _busy ? const CrmSpinner() : const DdIcon(DdIcons.check),
+            label: Text(l.commonApply),
           ),
-          const SizedBox(height: DdSpace.s16),
+        ],
+        children: [
+          _subtitle(context, l.custBonusHeader(live.name, Money.format(balance))),
+          SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<bool>(
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(
+                  value: true,
+                  label: Text(l.custBonusAdd),
+                  icon: const DdIcon(DdIcons.plus, size: DdSizesTokens.iconSm),
+                ),
+                ButtonSegment(
+                  value: false,
+                  label: Text(l.custBonusRemove),
+                  icon: const DdIcon(DdIcons.minus, size: DdSizesTokens.iconSm),
+                ),
+              ],
+              selected: {_add},
+              onSelectionChanged: (s) => setState(() => _add = s.first),
+            ),
+          ),
           MoneyField(
             label: l.custBonusAmount,
             controller: _amount,
             autofocus: true,
             required: true,
             allowZero: false,
+            onChanged: (_) => setState(() {}),
             validator: (v) =>
                 !_add && v != null && v > balance ? l.custBonusOnlyOnBalance(Money.format(balance)) : null,
             onSubmitted: (_) => _submit(balance),
           ),
-          const SizedBox(height: DdSpace.s12),
           TextFormField(
             controller: _reason,
             decoration: InputDecoration(labelText: l.custReasonRequired, hintText: l.custReasonHint),
             validator: (v) => (v ?? '').trim().length < 3 ? l.custReasonError : null,
             onFieldSubmitted: (_) => _submit(balance),
           ),
-          const SizedBox(height: DdSpace.s16),
-          FilledButton(onPressed: _busy ? null : () => _submit(balance), child: Text(l.commonApply)),
-        ]),
+          // `crm-after-balance`: the balance before and after.
+          CrmInset(
+            child: Column(
+              children: [
+                CrmKv(label: l.commonBalance, value: Money.format(balance)),
+                CrmKv(
+                  label: _add ? l.custBonusAdd : l.custBonusRemove,
+                  value: '${_add ? '+' : '−'}${Money.format(entered)}',
+                  valueColor: _add ? col.successText : col.dangerText,
+                ),
+                CrmKv(
+                  label: l.commonTotal,
+                  value: Money.format(after),
+                  total: true,
+                  valueColor: after < 0 ? col.dangerText : null,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -389,6 +409,7 @@ class _BonusFormState extends ConsumerState<_BonusForm> {
 
 // ------------------------------------------------------------------ reminder
 
+/// CRM-09: an editable debt reminder to copy into a messenger.
 Future<void> showDebtReminderDialog(BuildContext context, WidgetRef ref, Customer c) async {
   final store = ref.read(settingProvider('store_name')) ?? L.receipt.custOurStore;
   final storePhone = ref.read(settingProvider('store_phone'));
@@ -407,7 +428,7 @@ Future<void> showDebtReminderDialog(BuildContext context, WidgetRef ref, Custome
   await showFormDialog<void>(
     context,
     title: context.l10n.custReminderTitle,
-    width: 520,
+    width: DdSizesTokens.dialogMd,
     child: _ReminderForm(text: text, phone: c.phone),
   );
 }
@@ -444,43 +465,60 @@ class _ReminderFormState extends State<_ReminderForm> {
     // Capture the messenger first: the dialog context is gone after pop.
     final messenger = ScaffoldMessenger.maybeOf(context);
     final copied = context.l10n.custReminderCopied;
+    final dd = context.dd;
     await Clipboard.setData(ClipboardData(text: _ctl.text));
     if (!mounted) return;
     Navigator.pop(context);
-    messenger?.showSnackBar(SnackBar(
-      content: Text(copied),
-      backgroundColor: AppColors.success,
-    ));
+    messenger?.showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            DdIcon(DdIcons.checkCircle, size: DdSizesTokens.iconMd, color: dd.colors.successText),
+            const SizedBox(width: DdSpace.s12),
+            Expanded(
+              child: Text(copied, style: dd.type.body.copyWith(color: dd.colors.textPrimary)),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final phone = widget.phone;
     final l = context.l10n;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s12, DdSpace.s24, DdSpace.s16),
-      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (phone != null) Text(l.custPhoneValue(phone), style: Theme.of(context).textTheme.bodyMedium),
-        const SizedBox(height: DdSpace.s8),
-        TextField(controller: _ctl, minLines: 4, maxLines: 8, autofocus: true),
-        const SizedBox(height: DdSpace.s8),
-        Text(l.custReminderSendHint,
-            style: Theme.of(context).textTheme.bodySmall),
-        const SizedBox(height: DdSpace.s16),
-        Wrap(alignment: WrapAlignment.end, spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: [
-          if (phone != null)
-            OutlinedButton.icon(
-              onPressed: () => _copyPhone(phone),
-              icon: const Icon(Icons.phone),
-              label: Text(l.custCopyPhone),
-            ),
-          FilledButton.icon(
-            onPressed: _copyText,
-            icon: const Icon(Icons.copy),
-            label: Text(l.custCopyText),
+    final dd = context.dd;
+    final caption = dd.type.caption.copyWith(color: dd.colors.textTertiary, fontWeight: FontWeight.w400);
+    return CrmDialogBody(
+      gap: DdSpace.s12,
+      footer: [
+        if (phone != null)
+          TextButton.icon(
+            onPressed: () => _copyPhone(phone),
+            icon: const DdIcon(DdIcons.phone),
+            label: Text(l.custCopyPhone),
           ),
-        ]),
-      ]),
+        FilledButton.icon(onPressed: _copyText, icon: const DdIcon(DdIcons.copy), label: Text(l.custCopyText)),
+      ],
+      children: [
+        if (phone != null) _subtitle(context, l.custPhoneValue(phone)),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(controller: _ctl, minLines: 4, maxLines: 8, autofocus: true, onChanged: (_) => setState(() {})),
+            const SizedBox(height: DdSpace.s6),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: Text(l.custReminderSendHint, style: caption)),
+                const SizedBox(width: DdSpace.s12),
+                Text('${_ctl.text.length}', style: caption.copyWith(fontFeatures: crmTabular)),
+              ],
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

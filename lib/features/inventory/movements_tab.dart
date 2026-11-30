@@ -5,13 +5,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/db/database.dart';
 import '../../core/money.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
+import '../../core/permissions.dart';
 import '../../core/widgets/pickers.dart';
 import '../../core/widgets/widgets.dart';
 import 'inventory_logic.dart';
 import 'receipt_document.dart';
 import 'stock_dialogs.dart';
 import 'stock_tab.dart' show InvChipBar;
+import 'stock_ui.dart';
 import '../../l10n/l10n.dart';
 
 /// Filter for the stock movement journal.
@@ -64,7 +66,7 @@ enum _Period {
   };
 }
 
-/// «Движения»: stock movement journal.
+/// «Движения» ↔ STK-03: stock movement journal in one list card.
 class MovementsTab extends ConsumerStatefulWidget {
   const MovementsTab({super.key});
   @override
@@ -109,8 +111,10 @@ class _MovementsTabState extends ConsumerState<MovementsTab> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
     final l = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
+    final canCost = ref.watch(sessionProvider)?.can(Perm.viewCost) ?? false;
     final products = ref.watch(invProductMapProvider).value ?? const {};
     final users = ref.watch(invUserNamesProvider).value ?? const {};
     final receiptNumbers = ref.watch(goodsReceiptNumbersProvider).value ?? const <String, String>{};
@@ -118,31 +122,52 @@ class _MovementsTabState extends ConsumerState<MovementsTab> {
     final typeField = DropdownButtonFormField<String?>(
       initialValue: _type,
       isExpanded: true,
-      decoration: InputDecoration(labelText: l.invType),
+      isDense: true,
+      icon: DdIcon(DdIcons.chevronDown, size: DdSizesTokens.iconSm, color: c.textTertiary),
+      decoration: InputDecoration(
+        labelText: l.invType,
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: DdSpace.s8),
+      ),
       items: [
         DropdownMenuItem(value: null, child: Text(l.invAllTypes)),
         for (final e in movementTypeLabelsOf(l).entries) DropdownMenuItem(value: e.key, child: Text(e.value)),
       ],
       onChanged: (v) => setState(() => _type = v),
     );
+    // Product as a dd-chip: active (removable) when a product is set.
+    final active = _product != null;
     final productChip = InputChip(
-      avatar: const Icon(Icons.inventory_2_outlined, size: 18),
-      label: Text(_product?.name ?? l.invAllProducts, overflow: TextOverflow.ellipsis),
+      selected: active,
+      showCheckmark: false,
+      visualDensity: VisualDensity.compact,
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      backgroundColor: c.surface,
+      selectedColor: c.primarySubtle,
+      side: BorderSide(color: active ? c.primaryBorder : c.borderDefault),
+      shape: const StadiumBorder(),
+      avatar: DdIcon(DdIcons.package, size: DdSizesTokens.iconXs, color: active ? c.primaryText : c.textSecondary),
+      label: Text(
+        _product?.name ?? l.invAllProducts,
+        overflow: TextOverflow.ellipsis,
+        style: t.label.copyWith(color: active ? c.primaryText : c.textSecondary),
+      ),
       onPressed: () async {
         final p = await pickProduct(context, title: l.invFilterByProduct);
         if (p != null) setState(() => _product = p);
       },
+      deleteIcon: DdIcon(DdIcons.x, size: DdSizesTokens.iconXs, color: c.primaryText),
       onDeleted: _product == null ? null : () => setState(() => _product = null),
       deleteButtonTooltipMessage: l.commonReset,
     );
     final periods = [
       for (final p in _Period.values)
-        ChoiceChip(
-          label: Text(
-            p == _Period.custom && _range != null && _period == _Period.custom
-                ? '${formatDate(_range!.start)} – ${formatDate(_range!.end)}'
-                : p.labelIn(l),
-          ),
+        ddChoiceChip(
+          context,
+          icon: p == _Period.custom ? DdIcons.calendar : null,
+          label: p == _Period.custom && _range != null && _period == _Period.custom
+              ? '${formatDate(_range!.start)} – ${formatDate(_range!.end)}'
+              : p.labelIn(l),
           selected: _period == p,
           onSelected: (_) => p == _Period.custom ? _pickRange() : setState(() => _period = p),
         ),
@@ -173,86 +198,107 @@ class _MovementsTabState extends ConsumerState<MovementsTab> {
               ...periods,
             ],
           );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // Top inset keeps the floating «Тип» label inside the tab's clip.
-        Padding(
-          padding: const EdgeInsets.only(top: DdSpace.s8),
-          child: filters,
-        ),
-        const SizedBox(height: DdSpace.s12),
-        Expanded(
-          child: AsyncView(
-            value: ref.watch(movementsProvider(q)),
-            onRetry: () => ref.invalidate(movementsProvider(q)),
-            data: (list) {
-              if (list.isEmpty) {
-                return EmptyState(
-                  icon: Icons.swap_vert,
-                  title: l.invNoMovements,
-                  message: l.invChangeFiltersOrPeriod,
-                );
-              }
-              var inQty = 0.0, outQty = 0.0;
-              for (final m in list) {
-                if (m.qty > 0) {
-                  inQty += m.qty;
-                } else {
-                  outQty += m.qty;
+    return DdListCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DdFilterBar(child: filters),
+          Expanded(
+            child: AsyncView(
+              value: ref.watch(movementsProvider(q)),
+              onRetry: () => ref.invalidate(movementsProvider(q)),
+              data: (list) {
+                if (list.isEmpty) {
+                  return DdEmptyState(
+                    kind: DdEmptyKind.noResults,
+                    title: l.invNoMovements,
+                    message: l.invChangeFiltersOrPeriod,
+                  );
                 }
-              }
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    [
-                      list.length >= movementsLimit
-                          ? l.invRecordsLimited('${list.length}', '$movementsLimit')
-                          : l.invRecords('${list.length}'),
-                      if (_product != null) l.invInOut(Qty.format(inQty), Qty.format(outQty)),
-                    ].join(' · '),
-                    style: t.textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: DdSpace.s8),
-                  Expanded(
-                    child: Card(
-                      child: ListView.separated(
-                        itemCount: list.length,
-                        separatorBuilder: (_, _) => const Divider(),
-                        itemBuilder: (context, i) {
-                          final m = list[i];
-                          final p = products[m.productId];
-                          final reference = movementReference(m, receiptNumbers);
-                          return MovementTile(
-                            m: m,
-                            unit: p?.unit ?? 'pcs',
-                            productName: p?.name ?? l.invDeletedProduct,
-                            userName: users[m.userId],
-                            reference: reference,
-                            onTap: reference == null ? null : () => showReceiptDocument(context, m.refId!),
+                var inQty = 0.0, outQty = 0.0;
+                for (final m in list) {
+                  if (m.qty > 0) {
+                    inQty += m.qty;
+                  } else {
+                    outQty += m.qty;
+                  }
+                }
+                MovementRow rowOf(StockMovement m) {
+                  final p = products[m.productId];
+                  final reference = movementReference(m, receiptNumbers);
+                  return MovementRow(
+                    m: m,
+                    unit: p?.unit ?? 'pcs',
+                    productName: p?.name ?? l.invDeletedProduct,
+                    userName: users[m.userId],
+                    reference: reference,
+                    onTap: reference == null ? null : () => showReceiptDocument(context, m.refId!),
+                  );
+                }
+
+                final rows = [for (final m in list) rowOf(m)];
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // `dd-filterbar__summary`: records count (+ in/out).
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s8),
+                      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.borderSubtle))),
+                      child: Text(
+                        [
+                          list.length >= movementsLimit
+                              ? l.invRecordsLimited('${list.length}', '$movementsLimit')
+                              : l.invRecords('${list.length}'),
+                          if (_product != null) l.invInOut(Qty.format(inQty), Qty.format(outQty)),
+                        ].join(' · '),
+                        style: t.bodySm.copyWith(color: c.textTertiary),
+                      ),
+                    ),
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, box) {
+                          if (box.maxWidth >= 900) {
+                            return MovementTable(
+                              rows: rows,
+                              showProduct: true,
+                              showUser: true,
+                              showCost: canCost && box.maxWidth >= 1100,
+                            );
+                          }
+                          return ListView.builder(
+                            itemCount: rows.length,
+                            itemBuilder: (context, i) => DecoratedBox(
+                              decoration: BoxDecoration(
+                                border: i == 0 ? null : Border(top: BorderSide(color: c.borderSubtle)),
+                              ),
+                              child: rows[i].tile(),
+                            ),
                           );
                         },
                       ),
                     ),
-                  ),
-                ],
-              );
-            },
-          ),
-        ),
-        if (_product != null)
-          Padding(
-            padding: const EdgeInsets.only(top: DdSpace.s8),
-            child: Text(
-              l.invCurrentStockOf(
-                _product!.name,
-                Qty.format(products[_product!.id]?.stockQty ?? _product!.stockQty, _product!.unit),
-              ),
-              style: t.textTheme.titleSmall?.copyWith(color: AppColors.info),
+                  ],
+                );
+              },
             ),
           ),
-      ],
+          if (_product != null)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s8),
+              decoration: BoxDecoration(
+                color: c.surface2,
+                border: Border(top: BorderSide(color: c.borderDefault)),
+              ),
+              child: Text(
+                l.invCurrentStockOf(
+                  _product!.name,
+                  Qty.format(products[_product!.id]?.stockQty ?? _product!.stockQty, _product!.unit),
+                ),
+                style: t.bodyStrong.copyWith(color: c.textPrimary),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

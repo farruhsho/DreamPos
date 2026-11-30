@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../../../core/design/status/dd_tone.dart';
 import '../../../core/money.dart';
 import '../../../core/printing/pdf_fonts.dart';
 import '../../../core/widgets/widgets.dart' show formatDateTime;
@@ -22,7 +23,8 @@ class RCol {
 }
 
 class RCell {
-  const RCell(this.text, {this.sort, String? csv, this.chipColor, this.colorValue})
+  const RCell(this.text,
+      {this.sort, String? csv, this.chipColor, this.colorValue, this.tone, this.textTone, this.sub})
       : _csv = csv;
 
   factory RCell.money(int minor) => RCell(Money.format(minor),
@@ -42,6 +44,13 @@ class RCell {
   final int? chipColor;
   /// Optional semantic color for the text (ARGB), e.g. red for losses.
   final int? colorValue;
+  /// Dream UI tone of the status pill (preferred over [chipColor] on screen).
+  final DdTone? tone;
+  /// Tone of the text on screen: success → `money-positive`, danger →
+  /// `money-negative` (preferred over [colorValue]).
+  final DdTone? textTone;
+  /// Secondary line under the text on screen (`dd-table__sub`); not exported.
+  final String? sub;
 
   /// CSV value; text that a spreadsheet would treat as a formula
   /// (`=`, `+`, `@`, tab…) is prefixed with an apostrophe (CSV injection).

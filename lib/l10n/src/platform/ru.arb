@@ -165,5 +165,15 @@
   },
   "@platformSearchLoadedOnly": {
     "description": "count = number of stores loaded so far (string)."
-  }
+  },
+  "platformColStatus": "Статус",
+  "platformColEmployee": "Сотрудник",
+  "platformColUser": "Пользователь",
+  "platformColMember": "Участник",
+  "platformColRole": "Роль",
+  "platformColDevice": "Касса",
+  "platformColDevices": "Кассы",
+  "platformColChanges": "Изменения",
+  "platformColRegistered": "Регистрация",
+  "platformFacts": "Сведения"
 }

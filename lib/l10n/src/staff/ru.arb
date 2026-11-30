@@ -278,5 +278,13 @@
   "staffNoRecords": "Записей не найдено",
   "staffNoRecordsHint": "Измените период или фильтры",
   "staffAuditLimit": "Показаны последние {n} записей — уточните фильтр",
-  "staffSystem": "система"
+  "staffSystem": "система",
+  "staffColRole": "Роль",
+  "staffColNow": "Сейчас",
+  "staffColLastLogin": "Последний вход",
+  "staffColDetails": "Детали",
+  "staffColSeller": "Продавец",
+  "staffColPlan": "План",
+  "staffColCompletion": "Выполнение",
+  "staffPlanFactTitle": "План и факт по продавцам"
 }

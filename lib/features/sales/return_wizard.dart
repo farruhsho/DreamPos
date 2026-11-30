@@ -8,12 +8,13 @@ import '../../core/db/database.dart';
 import '../../core/doc_number.dart';
 import '../../core/money.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../domain/services/sale_service.dart';
 import '../../l10n/l10n.dart';
 import 'sales_logic.dart';
 import 'sales_queries.dart';
+import 'sales_ui.dart';
 
 /// Opens the wizard (dialog on wide screens, full-screen page on phones).
 /// Returns the created [Return] or null if cancelled.
@@ -33,7 +34,8 @@ Future<Return?> showReturnWizard(BuildContext context, SaleDetail detail) {
   return showFormDialog<Return>(
     context,
     title: title,
-    width: 780,
+    // two columns (items | summary and settings, POS-45) from 1100 px
+    width: MediaQuery.sizeOf(context).width >= 1100 ? 960 : 780,
     child: ReturnWizard(detail: detail),
   );
 }
@@ -165,7 +167,8 @@ class _ReturnWizardState extends ConsumerState<ReturnWizard> {
   @override
   Widget build(BuildContext context) {
     final d = widget.detail;
-    final t = Theme.of(context);
+    final DdColors c = context.dd.colors;
+    final DdType t = context.dd.type;
     final l = context.l10n;
     final now = widget.now ?? DateTime.now();
     final expired = returnPeriodExpired(d.sale, ref.watch(settingProvider('return_days')), now);
@@ -178,160 +181,182 @@ class _ReturnWizardState extends ConsumerState<ReturnWizard> {
     final cashBlocked = _method == 'cash' && shift == null;
 
     if (_items.isEmpty) {
-      return EmptyState(icon: Icons.done_all, title: l.salesAllReturned);
+      return DdEmptyState(title: l.salesAllReturned);
     }
 
-    final body = ListView(
-      padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s16),
-      shrinkWrap: true,
-      children: [
-        if (expired != null)
-          InfoBanner(
-            color: AppColors.danger,
-            icon: Icons.event_busy,
-            text: l.salesReturnExpiredBanner(expired, formatDate(d.sale.createdAt)),
-          ),
-        Row(
-          children: [
-            Expanded(child: Text(l.salesWhatToReturn, style: t.textTheme.titleSmall)),
-            Expanded(
-              flex: 2,
-              child: Wrap(
-                alignment: WrapAlignment.end,
-                children: [
-                  TextButton(onPressed: _none, child: Text(l.commonReset)),
-                  TextButton(onPressed: _all, child: Text(l.salesReturnAll)),
-                ],
-              ),
-            ),
-          ],
-        ),
-        for (final it in _items) _line(it),
-        const Divider(height: DdSpace.s24),
-        Text(l.salesHowToRefund, style: t.textTheme.titleSmall),
-        const SizedBox(height: DdSpace.s8),
-        Wrap(
-          spacing: DdSpace.s8,
-          runSpacing: DdSpace.s8,
-          children: [
-            for (final m in options)
-              ChoiceChip(
-                label: Text(paymentMethodLabel(m, l)),
-                selected: _method == m,
-                onSelected: (_) => setState(() => _method = m),
-              ),
-          ],
-        ),
-        const SizedBox(height: DdSpace.s4),
-        Text(
-          cashBlocked
-              ? l.salesNoShiftNoCash
-              : _method == 'debt' && d.customer != null && total > d.customer!.debtBalance
-              ? l.salesDebtExcess(
-                  Money.format(d.customer!.debtBalance),
-                  Money.format(total - d.customer!.debtBalance),
-                )
-              : refundMethodHint(_method, l),
-          style: t.textTheme.bodySmall?.copyWith(
-            color: cashBlocked ? AppColors.danger : t.colorScheme.onSurfaceVariant,
-          ),
-        ),
-        if (d.payments.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: DdSpace.s4),
-            child: Text(
-              l.salesPaidList(
-                d.payments.map((p) => '${paymentMethodLabel(p.method, l)} ${Money.format(p.amount)}').join(', '),
-              ),
-              style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
-            ),
-          ),
-        const Divider(height: DdSpace.s24),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          value: _restock,
-          onChanged: (v) => setState(() => _restock = v),
-          title: Text(l.salesRestockTitle),
-          subtitle: Text(
-            _restock
-                ? l.salesRestockOn
-                : l.salesRestockOff,
-          ),
-        ),
-        const SizedBox(height: DdSpace.s8),
-        Text(l.commonReason, style: t.textTheme.titleSmall),
-        const SizedBox(height: DdSpace.s8),
-        Wrap(
-          spacing: DdSpace.s8,
-          runSpacing: DdSpace.s8,
-          children: [
-            for (final (i, r) in quickReturnReasons(l).indexed)
-              ActionChip(
-                label: Text(r),
-                onPressed: () => setState(() {
-                  _reason.text = i == quickReasonOther ? '' : r;
-                  if (i == quickReasonDefect) _restock = false;
-                }),
-              ),
-          ],
-        ),
-        const SizedBox(height: DdSpace.s8),
-        TextField(
-          controller: _reason,
-          decoration: InputDecoration(
-            labelText: l.salesReasonLabel,
-            errorText: _triedSubmit && _reason.text.trim().isEmpty ? l.salesReasonRequired : null,
-          ),
-          textInputAction: TextInputAction.done,
-          onChanged: (_) => setState(() {}),
-          onSubmitted: (_) => _busy || expired != null ? null : _submit(),
-        ),
-        if (claw > 0)
-          Padding(
-            padding: const EdgeInsets.only(top: DdSpace.s12),
-            child: InfoBanner(
-              color: AppColors.info,
-              icon: Icons.stars_outlined,
-              text: l.salesBonusClawback(Money.format(claw)),
-            ),
-          ),
-      ],
+    Widget sectionTitle(String text) => Text(text, style: t.heading3.copyWith(color: c.textPrimary));
+
+    final totalFigure = FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Text(
+        Money.format(total),
+        key: const Key('return-total'),
+        style: t.kpi.copyWith(color: c.textPrimary),
+      ),
     );
 
-    final footer = Container(
-      padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s12, DdSpace.s24, DdSpace.s16),
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: t.dividerColor)),
-      ),
-      child: Row(
+    // ---------------- items (left column)
+    final items = <Widget>[
+      if (expired != null) ...[
+        DdBanner(
+          variant: DdBannerVariant.danger,
+          message: l.salesReturnExpiredBanner(expired, formatDate(d.sale.createdAt)),
+        ),
+        const SizedBox(height: DdSpace.s12),
+      ],
+      if (d.payments.isNotEmpty) ...[
+        Text(
+          l.salesPaidList(
+            d.payments.map((p) => '${paymentMethodLabel(p.method, l)} ${Money.format(p.amount)}').join(', '),
+          ),
+          style: t.body.copyWith(color: c.textTertiary),
+        ),
+        const SizedBox(height: DdSpace.s12),
+      ],
+      Row(
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
+          Expanded(child: sectionTitle(l.salesWhatToReturn)),
+          Flexible(
+            flex: 2,
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              spacing: DdSpace.s8,
+              runSpacing: DdSpace.s4,
               children: [
-                Text(l.salesToRefund, style: t.textTheme.bodySmall),
-                // Scales down instead of wrapping next to a long button label (uz/ky).
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    Money.format(total),
-                    key: const Key('return-total'),
-                    style: t.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-                  ),
+                SalesButton(
+                  variant: SalesButtonVariant.ghost,
+                  size: DdButtonSize.sm,
+                  label: l.commonReset,
+                  onPressed: _none,
                 ),
+                SalesButton(size: DdButtonSize.sm, label: l.salesReturnAll, onPressed: _all),
               ],
             ),
           ),
-          FilledButton.icon(
-            onPressed: _busy || expired != null || sel.isEmpty || cashBlocked ? null : _submit,
-            icon: _busy
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.assignment_return),
-            label: Text(l.salesDoReturn),
-          ),
         ],
+      ),
+      const SizedBox(height: DdSpace.s8),
+      DecoratedBox(
+        decoration: BoxDecoration(border: Border(top: BorderSide(color: c.borderSubtle))),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [for (final it in _items) _line(it)],
+        ),
+      ),
+    ];
+
+    // ---------------- settings (right column / below the items)
+    final settings = <Widget>[
+      Text(l.salesHowToRefund, style: t.bodyStrong.copyWith(color: c.textPrimary)),
+      const SizedBox(height: DdSpace.s8),
+      for (final m in options) ...[
+        _MethodOption(
+          label: paymentMethodLabel(m, l),
+          selected: _method == m,
+          onTap: () => setState(() => _method = m),
+        ),
+        const SizedBox(height: DdSpace.s6),
+      ],
+      Text(
+        cashBlocked
+            ? l.salesNoShiftNoCash
+            : _method == 'debt' && d.customer != null && total > d.customer!.debtBalance
+            ? l.salesDebtExcess(
+                Money.format(d.customer!.debtBalance),
+                Money.format(total - d.customer!.debtBalance),
+              )
+            : refundMethodHint(_method, l),
+        style: t.bodySm.copyWith(color: cashBlocked ? c.dangerText : c.textTertiary),
+      ),
+      const SizedBox(height: DdSpace.s12),
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        value: _restock,
+        onChanged: (v) => setState(() => _restock = v),
+        title: Text(l.salesRestockTitle, style: t.bodyStrong.copyWith(color: c.textPrimary)),
+        subtitle: Text(
+          _restock ? l.salesRestockOn : l.salesRestockOff,
+          style: t.bodySm.copyWith(color: c.textTertiary),
+        ),
+      ),
+      const SizedBox(height: DdSpace.s12),
+      Text(l.commonReason, style: t.bodyStrong.copyWith(color: c.textPrimary)),
+      const SizedBox(height: DdSpace.s8),
+      Wrap(
+        spacing: DdSpace.s8,
+        runSpacing: DdSpace.s8,
+        children: [
+          for (final (i, r) in quickReturnReasons(l).indexed)
+            ActionChip(
+              label: Text(r),
+              labelStyle: t.body.copyWith(color: c.textPrimary),
+              side: BorderSide(color: c.borderDefault),
+              backgroundColor: c.surface,
+              onPressed: () => setState(() {
+                _reason.text = i == quickReasonOther ? '' : r;
+                if (i == quickReasonDefect) _restock = false;
+              }),
+            ),
+        ],
+      ),
+      const SizedBox(height: DdSpace.s12),
+      TextField(
+        controller: _reason,
+        decoration: InputDecoration(
+          labelText: l.salesReasonLabel,
+          errorText: _triedSubmit && _reason.text.trim().isEmpty ? l.salesReasonRequired : null,
+        ),
+        textInputAction: TextInputAction.done,
+        onChanged: (_) => setState(() {}),
+        onSubmitted: (_) => _busy || expired != null ? null : _submit(),
+      ),
+      if (claw > 0) ...[
+        const SizedBox(height: DdSpace.s12),
+        DdBanner(variant: DdBannerVariant.info, message: l.salesBonusClawback(Money.format(claw))),
+      ],
+    ];
+
+    SalesButton submit({bool block = false}) => SalesButton(
+      variant: SalesButtonVariant.primary,
+      size: DdButtonSize.lg,
+      icon: DdIcons.undo,
+      block: block,
+      loading: _busy,
+      label: l.salesDoReturn,
+      onPressed: _busy || expired != null || sel.isEmpty || cashBlocked ? null : _submit,
+    );
+
+    Widget footer({required bool withTotal}) => Container(
+      padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s12, DdSpace.s24, DdSpace.s16),
+      decoration: BoxDecoration(border: Border(top: BorderSide(color: c.borderSubtle))),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final figure = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(l.salesToRefund, style: t.label.copyWith(color: c.textSecondary)),
+              // Scales down instead of wrapping next to a long button label (uz/ky).
+              totalFigure,
+            ],
+          );
+          // phone: the amount above a full-width button
+          if (withTotal && box.maxWidth < 440) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [figure, const SizedBox(height: DdSpace.s8), submit(block: true)],
+            );
+          }
+          return Row(
+            children: [
+              Expanded(child: withTotal ? figure : const SizedBox.shrink()),
+              const SizedBox(width: DdSpace.s12),
+              submit(),
+            ],
+          );
+        },
       ),
     );
 
@@ -342,19 +367,81 @@ class _ReturnWizardState extends ConsumerState<ReturnWizard> {
           if (!_busy && expired == null) _submit();
         },
       },
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Flexible(child: body),
-          footer,
-        ],
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final twoCols = box.maxWidth >= 860;
+          if (!twoCols) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s16),
+                    shrinkWrap: true,
+                    children: [
+                      ...items,
+                      const SizedBox(height: DdSpace.s20),
+                      ...settings,
+                    ],
+                  ),
+                ),
+                footer(withTotal: true),
+              ],
+            );
+          }
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Flexible(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: ListView(
+                        padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s20, DdSpace.s16),
+                        shrinkWrap: true,
+                        children: items,
+                      ),
+                    ),
+                    SizedBox(
+                      width: 380,
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(0, DdSpace.s8, DdSpace.s24, DdSpace.s16),
+                        child: Container(
+                          padding: const EdgeInsets.all(DdSpace.s20),
+                          decoration: BoxDecoration(
+                            color: c.surface2,
+                            borderRadius: DdRadius.borderLg,
+                            border: Border.all(color: c.borderSubtle),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(l.salesToRefund, style: t.label.copyWith(color: c.textSecondary)),
+                              totalFigure,
+                              const SizedBox(height: DdSpace.s16),
+                              ...settings,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              footer(withTotal: false),
+            ],
+          );
+        },
       ),
     );
   }
 
   Widget _line(SaleItem it) {
-    final t = Theme.of(context);
+    final DdColors c = context.dd.colors;
+    final DdType t = context.dd.type;
     final l = context.l10n;
     final unit = widget.detail.unitOf(it);
     final avail = availableToReturn(it);
@@ -366,41 +453,79 @@ class _ReturnWizardState extends ConsumerState<ReturnWizard> {
     final info = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(it.productName, style: const TextStyle(fontWeight: FontWeight.w600)),
+        Text(it.productName, style: t.bodyStrong.copyWith(color: c.textPrimary)),
         Text(
           [
             l.salesBought(Qty.format(it.qty, unit, l)),
             if (it.returnedQty > 0) l.salesReturnedQty(Qty.format(it.returnedQty, unit, l)),
             l.salesPaidAmount(Money.format(it.total)),
           ].join(' · '),
-          style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
+          style: t.bodySm.copyWith(color: c.textTertiary),
         ),
       ],
     );
-    final stepper = Row(
+    Widget stepButton(DdIconData icon, String tooltip, VoidCallback? onPressed) => SizedBox.square(
+      dimension: DdSizesTokens.controlLg,
+      child: IconButton(
+        tooltip: tooltip,
+        onPressed: onPressed,
+        padding: EdgeInsets.zero,
+        icon: DdIcon(icon, size: DdSizesTokens.iconMd),
+      ),
+    );
+    // `dd-qty`: bordered group «− value +»; the helper / error sit below it.
+    final stepper = Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        IconButton(
-          tooltip: l.salesLess,
-          onPressed: q <= 0 ? null : () => _setQty(it, q - step),
-          icon: const Icon(Icons.remove_circle_outline),
-        ),
-        SizedBox(
-          width: 84,
-          child: TextField(
-            key: Key('qty-${it.id}'),
-            controller: _ctl[it.id],
-            textAlign: TextAlign.center,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-            decoration: InputDecoration(errorText: err, errorMaxLines: 2, helperText: l.salesOfQty(Qty.format(avail))),
-            onChanged: (_) => setState(() {}),
+        Container(
+          decoration: BoxDecoration(
+            color: c.surface,
+            borderRadius: DdRadius.borderLg,
+            border: Border.all(color: err != null ? c.dangerText : c.borderStrong),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              stepButton(DdIcons.minus, l.salesLess, q <= 0 ? null : () => _setQty(it, q - step)),
+              Container(
+                width: 64,
+                height: DdSizesTokens.controlLg,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  border: Border.symmetric(vertical: BorderSide(color: c.borderSubtle)),
+                ),
+                child: TextField(
+                  key: Key('qty-${it.id}'),
+                  controller: _ctl[it.id],
+                  textAlign: TextAlign.center,
+                  style: t.numericStrong.copyWith(color: c.textPrimary),
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                  decoration: const InputDecoration(
+                    isDense: true,
+                    filled: false,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(horizontal: DdSpace.s4, vertical: DdSpace.s8),
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
+              stepButton(DdIcons.plus, l.salesMore, q >= avail - 1e-9 ? null : () => _setQty(it, q + step)),
+            ],
           ),
         ),
-        IconButton(
-          tooltip: l.salesMore,
-          onPressed: q >= avail - 1e-9 ? null : () => _setQty(it, q + step),
-          icon: const Icon(Icons.add_circle_outline),
+        const SizedBox(height: DdSpace.s2),
+        SizedBox(
+          width: DdSizesTokens.controlLg * 2 + 64,
+          child: Text(
+            err ?? l.salesOfQty(Qty.format(avail)),
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            style: t.caption.copyWith(color: err != null ? c.dangerText : c.textTertiary),
+          ),
         ),
       ],
     );
@@ -409,28 +534,36 @@ class _ReturnWizardState extends ConsumerState<ReturnWizard> {
       child: Text(
         refund > 0 ? Money.format(refund) : '—',
         textAlign: TextAlign.right,
-        style: TextStyle(fontWeight: FontWeight.w600, color: refund > 0 ? AppColors.success : null),
+        style: t.numericStrong.copyWith(color: refund > 0 ? c.textPrimary : c.textTertiary),
       ),
     );
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: DdSpace.s4),
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: DdSpace.s8),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.borderSubtle))),
       child: LayoutBuilder(
-        builder: (context, c) {
-          if (c.maxWidth < 520) {
+        builder: (context, box) {
+          if (box.maxWidth < 520) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 info,
-                Row(children: [stepper, const Spacer(), amount]),
+                const SizedBox(height: DdSpace.s8),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [stepper, const Spacer(), Padding(padding: const EdgeInsets.only(top: DdSpace.s12), child: amount)],
+                ),
               ],
             );
           }
           return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: info),
+              Expanded(child: Padding(padding: const EdgeInsets.only(top: DdSpace.s4), child: info)),
+              const SizedBox(width: DdSpace.s12),
               stepper,
-              amount,
+              const SizedBox(width: DdSpace.s12),
+              Padding(padding: const EdgeInsets.only(top: DdSpace.s12), child: amount),
             ],
           );
         },
@@ -439,27 +572,55 @@ class _ReturnWizardState extends ConsumerState<ReturnWizard> {
   }
 }
 
-class InfoBanner extends StatelessWidget {
-  const InfoBanner({super.key, required this.color, required this.icon, required this.text});
-  final Color color;
-  final IconData icon;
-  final String text;
+/// Refund method as a radio card (`dd-list-item` + `dd-radio`).
+class _MethodOption extends StatelessWidget {
+  const _MethodOption({required this.label, required this.selected, required this.onTap});
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: DdSpace.s12),
-    padding: const EdgeInsets.all(DdSpace.s12),
-    decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.1),
-      borderRadius: BorderRadius.circular(10),
-      border: Border.all(color: color.withValues(alpha: 0.4)),
-    ),
-    child: Row(
-      children: [
-        Icon(icon, color: color),
-        const SizedBox(width: DdSpace.s12),
-        Expanded(child: Text(text)),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final DdColors c = context.dd.colors;
+    final DdType t = context.dd.type;
+    return Semantics(
+      inMutuallyExclusiveGroup: true,
+      checked: selected,
+      button: true,
+      child: Material(
+        color: selected ? c.primarySubtle : c.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: DdRadius.borderLg,
+          side: BorderSide(color: selected ? c.primary : c.borderDefault),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const RoundedRectangleBorder(borderRadius: DdRadius.borderLg),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s12),
+            child: Row(
+              children: [
+                Container(
+                  width: 20,
+                  height: 20,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: c.surface,
+                    border: Border.all(color: selected ? c.primary : c.borderStrong, width: selected ? 6 : 1.5),
+                  ),
+                ),
+                const SizedBox(width: DdSpace.s12),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: t.bodyStrong.copyWith(color: selected ? c.primaryText : c.textPrimary),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

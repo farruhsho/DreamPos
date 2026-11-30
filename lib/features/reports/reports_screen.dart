@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/widgets/widgets.dart';
+import '../../core/design/design.dart';
 import '../../l10n/l10n.dart';
 import 'report_providers.dart';
 import 'tabs/forecast_tab.dart';
@@ -22,23 +22,22 @@ class ReportsScreen extends ConsumerStatefulWidget {
 }
 
 class _ReportTab {
-  const _ReportTab(this.label, this.icon, this.usesPeriod, this.builder);
+  const _ReportTab(this.label, this.usesPeriod, this.builder);
   final String Function(AppLocalizations l) label;
-  final IconData icon;
   final bool usesPeriod;
   final Widget Function() builder;
 }
 
-final _forecastTab = _ReportTab((l) => l.repTabForecast, Icons.timeline, false, () => const ForecastTab());
+final _forecastTab = _ReportTab((l) => l.repTabForecast, false, () => const ForecastTab());
 
 final _tabs = <_ReportTab>[
-  _ReportTab((l) => l.repTabSales, Icons.show_chart, true, () => const SalesTab()),
-  _ReportTab((l) => l.commonProducts, Icons.inventory_2_outlined, true, () => const ProductsTab()),
-  _ReportTab((l) => l.repTabStaff, Icons.badge_outlined, true, () => const StaffTab()),
-  _ReportTab((l) => l.repTabPayments, Icons.payments_outlined, true, () => const PaymentsTab()),
-  _ReportTab((l) => l.repTabStock, Icons.warehouse_outlined, true, () => const StockTab()),
+  _ReportTab((l) => l.repTabSales, true, () => const SalesTab()),
+  _ReportTab((l) => l.commonProducts, true, () => const ProductsTab()),
+  _ReportTab((l) => l.repTabStaff, true, () => const StaffTab()),
+  _ReportTab((l) => l.repTabPayments, true, () => const PaymentsTab()),
+  _ReportTab((l) => l.repTabStock, true, () => const StockTab()),
   _forecastTab,
-  _ReportTab((l) => l.repTabInsights, Icons.auto_awesome_outlined, false, () => const InsightsTab()),
+  _ReportTab((l) => l.repTabInsights, false, () => const InsightsTab()),
 ];
 
 class _ReportsScreenState extends ConsumerState<ReportsScreen> with SingleTickerProviderStateMixin {
@@ -56,35 +55,66 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> with SingleTicker
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final dd = context.dd;
+    final c = dd.colors;
     final period = ref.watch(reportPeriodProvider);
     final tab = _tabs[_tc.index];
-    // keep the app-bar subtitle on one line on phones
-    final compact = MediaQuery.sizeOf(context).width < 600;
-    return PageScaffold(
-      title: l.repTitle,
-      subtitle: tab.usesPeriod
-          ? (compact ? period.rangeLabel : period.labelIn(l))
-          : identical(tab, _forecastTab)
-              ? l.repForecastSubtitle
-              : l.repLast30Days,
-      padding: EdgeInsets.zero,
-      actions: [if (tab.usesPeriod) const PeriodButton()],
-      bottom: TabBar(
-        controller: _tc,
-        isScrollable: true,
-        tabAlignment: TabAlignment.start,
-        tabs: [
-          for (final t in _tabs) Tab(height: 44, icon: null, child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(t.icon, size: 18),
-                const SizedBox(width: 6),
-                Text(t.label(l)),
-              ])),
-        ],
-      ),
-      body: TabBarView(
-        controller: _tc,
-        children: [for (final t in _tabs) t.builder()],
-      ),
+    final g = ddPageGutter(context);
+    // keep the subtitle on one line on phones
+    final compact = MediaQuery.sizeOf(context).width < DdBreakpoints.tablet;
+    final subtitle = tab.usesPeriod
+        ? (compact ? period.rangeLabel : period.labelIn(l))
+        : identical(tab, _forecastTab)
+            ? l.repForecastSubtitle
+            : l.repLast30Days;
+    // Phone: the period icon button stays next to the title instead of
+    // wrapping onto its own line.
+    final header = compact
+        ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: DdPageHeader(title: l.repTitle, subtitle: subtitle)),
+            if (tab.usesPeriod) ...[const SizedBox(width: DdSpace.s8), const PeriodButton()],
+          ])
+        : DdPageHeader(
+            title: l.repTitle,
+            subtitle: subtitle,
+            // `dd-page-header__actions` sit at the right edge of the page
+            actions: [
+              if (tab.usesPeriod)
+                const Align(alignment: AlignmentDirectional.topEnd, child: PeriodButton()),
+            ],
+          );
+    return Scaffold(
+      backgroundColor: c.canvas,
+      body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(g, compact ? DdSpace.s16 : DdSpace.s24, g, DdSpace.s16),
+          child: header,
+        ),
+        // `dd-tabs`: 40 high, 14/500, 2 px primary underline on a 1 px line
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: g),
+          child: TabBar(
+            controller: _tc,
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            padding: EdgeInsets.zero,
+            labelPadding: const EdgeInsets.symmetric(horizontal: DdSpace.s12),
+            labelStyle: dd.type.body.copyWith(fontWeight: FontWeight.w500),
+            unselectedLabelStyle: dd.type.body.copyWith(fontWeight: FontWeight.w500),
+            labelColor: c.textPrimary,
+            unselectedLabelColor: c.textSecondary,
+            indicatorSize: TabBarIndicatorSize.label,
+            dividerColor: c.borderDefault,
+            tabs: [for (final t in _tabs) Tab(height: DdSizesTokens.rowHeader, text: t.label(l))],
+          ),
+        ),
+        Expanded(
+          child: TabBarView(
+            controller: _tc,
+            children: [for (final t in _tabs) t.builder()],
+          ),
+        ),
+      ]),
     );
   }
 }

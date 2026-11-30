@@ -9,9 +9,10 @@ import '../../core/db/database.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../inventory/inventory_logic.dart' show goodsReceiptNumbersProvider;
+import '../inventory/stock_ui.dart';
 import '../reports/widgets/report_table_view.dart' show showSavedDialog;
 import 'purchasing_logic.dart';
 import 'statement_pdf.dart';
@@ -117,19 +118,22 @@ class _ReasonActionDialogState extends State<ReasonActionDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.dd.colors;
+    final t = context.dd.type;
     return AlertDialog(
-      title: Text(widget.title),
+      icon: widget.destructive ? const DdIconTile(DdIcons.undo, tone: DdTone.danger, size: 48) : null,
+      title: Text(widget.title, style: t.heading2.copyWith(color: c.textPrimary)),
       content: Form(
         key: _key,
         child: SizedBox(
-          width: 420,
+          width: 440,
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(widget.message),
-                const SizedBox(height: DdSpace.s12),
+                Text(widget.message, style: t.body.copyWith(color: c.textSecondary)),
+                const SizedBox(height: DdSpace.s16),
                 TextFormField(
                   controller: _reason,
                   autofocus: true,
@@ -141,9 +145,13 @@ class _ReasonActionDialogState extends State<ReasonActionDialog> {
                 if (_error != null)
                   Padding(
                     padding: const EdgeInsets.only(top: DdSpace.s8),
-                    child: Text(
-                      _error!,
-                      style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        DdIcon(DdIcons.alertCircle, size: DdSizesTokens.iconSm, color: c.dangerText),
+                        const SizedBox(width: DdSpace.s8),
+                        Expanded(child: Text(_error!, style: t.bodyStrong.copyWith(color: c.dangerText))),
+                      ],
                     ),
                   ),
               ],
@@ -154,10 +162,10 @@ class _ReasonActionDialogState extends State<ReasonActionDialog> {
       actions: [
         TextButton(onPressed: _busy ? null : () => Navigator.pop(context, false), child: Text(context.l10n.commonBack)),
         FilledButton(
-          style: widget.destructive ? FilledButton.styleFrom(backgroundColor: AppColors.danger) : null,
+          style: widget.destructive ? ddDangerFilledStyle(context) : null,
           onPressed: _busy ? null : _submit,
           child: _busy
-              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              ? const SizedBox.square(dimension: DdSizesTokens.iconSm, child: CircularProgressIndicator(strokeWidth: 2))
               : Text(widget.ok),
         ),
       ],
@@ -223,8 +231,9 @@ class _AdjustFormState extends ConsumerState<_AdjustForm> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
     final l = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
     final live = ref.watch(purSupplierProvider(widget.s.id)).value ?? widget.s;
     final after = live.balance + _sign * (_amount ?? 0);
     String bal(int b) => b >= 0 ? l.purOurDebtLowerValue(Money.format(b)) : l.purAdvanceLowerValue(Money.format(-b));
@@ -235,19 +244,32 @@ class _AdjustFormState extends ConsumerState<_AdjustForm> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(live.name, style: t.textTheme.titleMedium),
-            Text(l.purNowValue(bal(live.balance)), style: t.textTheme.bodyMedium),
+            // PUR-11 header: warning tile, supplier name and the balance now.
+            DdDialogHeading(
+              icon: DdIcons.pencil,
+              tone: DdTone.warning,
+              title: live.name,
+              subtitle: l.purNowValue(bal(live.balance)),
+            ),
             const SizedBox(height: DdSpace.s16),
             SegmentedButton<int>(
               showSelectedIcon: false,
               segments: [
-                ButtonSegment(value: 1, icon: const Icon(Icons.add), label: Text(l.purIncreaseDebt)),
-                ButtonSegment(value: -1, icon: const Icon(Icons.remove), label: Text(l.purDecreaseDebt)),
+                ButtonSegment(
+                  value: 1,
+                  icon: const DdIcon(DdIcons.plus, size: DdSizesTokens.iconSm),
+                  label: Text(l.purIncreaseDebt),
+                ),
+                ButtonSegment(
+                  value: -1,
+                  icon: const DdIcon(DdIcons.minus, size: DdSizesTokens.iconSm),
+                  label: Text(l.purDecreaseDebt),
+                ),
               ],
               selected: {_sign},
               onSelectionChanged: (v) => setState(() => _sign = v.first),
             ),
-            const SizedBox(height: DdSpace.s12),
+            const SizedBox(height: DdSpace.s16),
             MoneyField(
               label: l.purAmountRequired,
               required: true,
@@ -264,15 +286,24 @@ class _AdjustFormState extends ConsumerState<_AdjustForm> {
               onFieldSubmitted: (_) => _submit(),
             ),
             const SizedBox(height: DdSpace.s8),
-            Text(
-              l.purAfterAdjust(bal(after)),
-              style: TextStyle(fontWeight: FontWeight.w600, color: after > 0 ? AppColors.danger : AppColors.success),
+            // `pu-sum`: the balance after the correction (live).
+            DdSummaryBox(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: DdSpace.s8),
+                child: Text(
+                  l.purAfterAdjust(bal(after)),
+                  style: t.bodyStrong.merge(t.numeric).copyWith(color: c.textPrimary),
+                ),
+              ),
             ),
             const SizedBox(height: DdSpace.s16),
-            FilledButton.icon(
-              onPressed: _busy ? null : _submit,
-              icon: const Icon(Icons.tune),
-              label: Text(l.purPostAdjust),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: FilledButton.icon(
+                onPressed: _busy ? null : _submit,
+                icon: const DdIcon(DdIcons.check, size: DdSizesTokens.iconSm),
+                label: Text(l.purPostAdjust),
+              ),
             ),
           ],
         ),
@@ -366,57 +397,74 @@ class _SupplierLedgerViewState extends ConsumerState<SupplierLedgerView> {
                 operation: op,
                 settings: ref.watch(settingsProvider).value ?? const {},
               );
-        final header = <Widget>[
-          _PeriodBar(
-            period: _period,
-            range: _range,
-            onSelect: (p) => p == LedgerPeriod.custom ? _pickRange() : setState(() => _period = p),
-          ),
-          const SizedBox(height: DdSpace.s8),
-          Wrap(
-            spacing: DdSpace.s8,
-            runSpacing: DdSpace.s8,
-            children: [
-              if (canAdjust && supplier != null)
-                OutlinedButton.icon(
-                  onPressed: () => showSupplierAdjustDialog(context, supplier),
-                  icon: const Icon(Icons.tune),
-                  label: Text(l.purLedgerAdjustment),
-                ),
-              MenuAnchor(
-                builder: (context, ctl, _) => OutlinedButton.icon(
-                  onPressed: data == null || _exporting ? null : () => ctl.isOpen ? ctl.close() : ctl.open(),
-                  icon: _exporting
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.fact_check_outlined),
-                  label: Text(l.purActShort),
-                ),
-                menuChildren: [
-                  for (final (action, icon, text) in [
-                    ('print', Icons.print_outlined, l.purActPrint),
-                    ('share', Icons.share_outlined, l.purActShare),
-                    ('csv', Icons.table_view_outlined, l.purActSaveCsv),
-                    ('copy', Icons.copy, l.purActCopyCsv),
-                  ])
-                    MenuItemButton(
-                      leadingIcon: Icon(icon),
-                      onPressed: data == null ? null : () => _export(action, data),
-                      child: Text(text),
-                    ),
-                ],
+        final c = context.dd.colors;
+        // Toolbar (`dd-filterbar`): period chips, then a ghost «Корректировка»
+        // and the «Акт сверки» menu button.
+        final buttons = Wrap(
+          spacing: DdSpace.s8,
+          runSpacing: DdSpace.s8,
+          children: [
+            if (canAdjust && supplier != null)
+              TextButton.icon(
+                onPressed: () => showSupplierAdjustDialog(context, supplier),
+                icon: const DdIcon(DdIcons.pencil, size: DdSizesTokens.iconSm),
+                label: Text(l.purLedgerAdjustment),
               ),
-            ],
-          ),
-          const SizedBox(height: DdSpace.s8),
+            MenuAnchor(
+              builder: (context, ctl, _) => OutlinedButton.icon(
+                onPressed: data == null || _exporting ? null : () => ctl.isOpen ? ctl.close() : ctl.open(),
+                icon: _exporting
+                    ? const SizedBox.square(
+                        dimension: DdSizesTokens.iconSm,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const DdIcon(DdIcons.fileDown, size: DdSizesTokens.iconSm),
+                label: Text(l.purActShort),
+              ),
+              menuChildren: [
+                for (final (action, icon, text) in [
+                  ('print', DdIcons.printer, l.purActPrint),
+                  ('share', DdIcons.share, l.purActShare),
+                  ('csv', DdIcons.fileSpreadsheet, l.purActSaveCsv),
+                  ('copy', DdIcons.copy, l.purActCopyCsv),
+                ])
+                  MenuItemButton(
+                    leadingIcon: DdIcon(icon, size: DdSizesTokens.iconSm),
+                    onPressed: data == null ? null : () => _export(action, data),
+                    child: Text(text),
+                  ),
+              ],
+            ),
+          ],
+        );
+        final header = <Widget>[
           _Totals(st: st),
-          const SizedBox(height: DdSpace.s8),
+          const SizedBox(height: DdSpace.s16),
+          LayoutBuilder(
+            builder: (context, box) {
+              final bar = _PeriodBar(
+                period: _period,
+                range: _range,
+                onSelect: (p) => p == LedgerPeriod.custom ? _pickRange() : setState(() => _period = p),
+              );
+              // The chips scroll sideways, so they share a line with the
+              // buttons down to small widths.
+              if (box.maxWidth < 520) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [bar, const SizedBox(height: DdSpace.s8), buttons],
+                );
+              }
+              return Row(children: [Expanded(child: bar), const SizedBox(width: DdSpace.s12), buttons]);
+            },
+          ),
+          const SizedBox(height: DdSpace.s12),
         ];
         if (entries.isEmpty || (st.rows.isEmpty && st.opening == 0)) {
           return ListView(
             children: [
               ...header,
-              EmptyState(
-                icon: Icons.account_balance_outlined,
+              DdEmptyState(
                 title: entries.isEmpty ? l.purLedgerEmpty : l.purLedgerEmptyPeriod,
                 message: entries.isEmpty ? l.purLedgerEmptyMessage : l.purChooseAnotherPeriod,
               ),
@@ -424,8 +472,9 @@ class _SupplierLedgerViewState extends ConsumerState<SupplierLedgerView> {
           );
         }
         return LayoutBuilder(
-          builder: (context, c) {
-            final wide = c.maxWidth >= 640;
+          builder: (context, box) {
+            // Table columns need ~860 px; narrower panes get two-line rows.
+            final wide = box.maxWidth >= 860;
             // header + [column titles] + opening + rows + closing
             final lead = header.length + (wide ? 1 : 0);
             final count = lead + st.rows.length + 2;
@@ -439,18 +488,19 @@ class _SupplierLedgerViewState extends ConsumerState<SupplierLedgerView> {
                   return _BalanceRow(label: l.purOpeningBalance, balance: st.opening, wide: wide);
                 }
                 if (k == st.rows.length + 1) {
-                  return _BalanceRow(label: l.purClosingBalance, balance: st.closing, wide: wide);
+                  return _BalanceRow(label: l.purClosingBalance, balance: st.closing, wide: wide, closing: true);
                 }
                 final e = st.rows[k - 1];
                 final pay = e.kind == SupplierLedgerKind.payment && e.refId != null ? payments[e.refId] : null;
-                final c = cancellablePayment(e, payments);
-                final cancellable = c != null && supplierPaymentCancelAllowed(c, canCash: canCash) ? c : null;
+                final cp = cancellablePayment(e, payments);
+                final cancellable = cp != null && supplierPaymentCancelAllowed(cp, canCash: canCash) ? cp : null;
                 return _LedgerRow(
                   e: e,
                   operation: op(e),
                   wide: wide,
                   cancelled: pay?.cancelledAt != null,
                   onCancel: cancellable == null ? null : () => cancelSupplierPaymentFlow(context, ref, cancellable),
+                  divider: c.borderSubtle,
                 );
               },
             );
@@ -471,12 +521,12 @@ class _PeriodBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final chips = [
       for (final p in LedgerPeriod.values)
-        ChoiceChip(
-          label: Text(
-            p == LedgerPeriod.custom && period == LedgerPeriod.custom && range != null
-                ? '${formatDate(range!.start)} – ${formatDate(range!.end)}'
-                : p.labelIn(context.l10n),
-          ),
+        ddChoiceChip(
+          context,
+          icon: p == LedgerPeriod.custom ? DdIcons.calendar : null,
+          label: p == LedgerPeriod.custom && period == LedgerPeriod.custom && range != null
+              ? '${formatDate(range!.start)} – ${formatDate(range!.end)}'
+              : p.labelIn(context.l10n),
           selected: period == p,
           onSelected: (_) => onSelect(p),
         ),
@@ -492,55 +542,28 @@ class _PeriodBar extends StatelessWidget {
   }
 }
 
+/// `pu-metrics`: opening / increase / decrease / closing in one strip.
+/// Values are neutral; the closing foot says who owes.
 class _Totals extends StatelessWidget {
   const _Totals({required this.st});
   final SupplierStatement st;
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
     final l = context.l10n;
-    Widget cell(String label, String value, {Color? color}) => Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: DdSpace.s8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
-            ),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                value,
-                style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: color),
-              ),
-            ),
-          ],
+    return DdMetricStrip(
+      dense: true,
+      metrics: [
+        DdMetric(label: l.purOpeningShort, value: _signed(l, st.opening)),
+        DdMetric(label: l.purIncrease, value: Money.format(st.increase)),
+        DdMetric(label: l.purDecrease, value: Money.format(st.decrease)),
+        DdMetric(
+          label: l.purClosingShort,
+          value: _signed(l, st.closing),
+          // A negative closing already reads «… аванс»: no second hint.
+          foot: st.closing > 0 ? l.purOurDebtLower : null,
         ),
-      ),
-    );
-    final cells = [
-      cell(l.purOpeningShort, _signed(l, st.opening)),
-      cell(l.purIncrease, Money.format(st.increase), color: st.increase > 0 ? AppColors.danger : null),
-      cell(l.purDecrease, Money.format(st.decrease), color: st.decrease > 0 ? AppColors.success : null),
-      cell(l.purClosingShort, _signed(l, st.closing), color: st.closing > 0 ? AppColors.danger : AppColors.success),
-    ];
-    return LayoutBuilder(
-      builder: (context, c) {
-        final perRow = c.maxWidth >= 640 ? 4 : 2;
-        final w = (c.maxWidth - DdSpace.s8 * (perRow - 1)) / perRow;
-        return Wrap(
-          spacing: DdSpace.s8,
-          runSpacing: DdSpace.s8,
-          children: [for (final x in cells) SizedBox(width: w, child: x)],
-        );
-      },
+      ],
     );
   }
 }
@@ -557,50 +580,51 @@ class _ColumnTitles extends StatelessWidget {
   const _ColumnTitles();
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
     final l = context.l10n;
-    final s = t.textTheme.labelMedium?.copyWith(color: t.colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600);
-    Widget r(String x, double w) => SizedBox(
-      width: w,
-      child: Text(x, style: s, textAlign: TextAlign.right),
-    );
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8, vertical: DdSpace.s4),
-      child: Row(
-        children: [
-          SizedBox(
-            width: _wDate,
-            child: Text(l.commonDate, style: s),
-          ),
-          Expanded(child: Text(l.purOperation, style: s)),
-          r(l.purIncrease, _wMoney),
-          r(l.purDecrease, _wMoney),
-          r(l.commonBalance, _wBalance),
-          const SizedBox(width: _wAction),
-        ],
-      ),
+    return DdTableHeadRow(
+      trailingWidth: _wAction,
+      cells: [
+        DdHeadCell(l.commonDate, width: _wDate - DdSpace.s12),
+        DdHeadCell(l.purOperation),
+        DdHeadCell(l.purIncrease, width: _wMoney, numeric: true),
+        DdHeadCell(l.purDecrease, width: _wMoney, numeric: true),
+        DdHeadCell(l.commonBalance, width: _wBalance, numeric: true),
+      ],
     );
   }
 }
 
+/// Opening / closing balance row (`pu-row-muted`, `surface2`).
 class _BalanceRow extends StatelessWidget {
-  const _BalanceRow({required this.label, required this.balance, required this.wide});
+  const _BalanceRow({required this.label, required this.balance, required this.wide, this.closing = false});
   final String label;
   final int balance;
   final bool wide;
+  final bool closing;
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    final style = t.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700);
+    final c = context.dd.colors;
+    final t = context.dd.type;
     return Container(
-      color: t.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8, vertical: DdSpace.s8),
+      constraints: const BoxConstraints(minHeight: DdSizesTokens.rowComfortable),
+      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s8),
+      decoration: BoxDecoration(
+        color: c.surface2,
+        border: Border(
+          top: closing ? BorderSide(color: c.borderDefault) : BorderSide.none,
+          bottom: BorderSide(color: c.borderSubtle),
+        ),
+      ),
       child: Row(
         children: [
           if (wide) const SizedBox(width: _wDate),
-          Expanded(child: Text(label, style: style)),
-          Text(_signed(context.l10n, balance), style: style, textAlign: TextAlign.right),
+          Expanded(child: Text(label, style: t.body.copyWith(color: c.textSecondary))),
+          Text(
+            _signed(context.l10n, balance),
+            style: t.numericStrong.copyWith(color: c.textPrimary),
+            textAlign: TextAlign.right,
+          ),
           if (wide) const SizedBox(width: _wAction),
         ],
       ),
@@ -608,38 +632,50 @@ class _BalanceRow extends StatelessWidget {
   }
 }
 
+/// Ledger row: date | icon tile + operation + note | increase | decrease |
+/// balance | cancel action. Cancelled payments are struck through.
 class _LedgerRow extends StatelessWidget {
   const _LedgerRow({
     required this.e,
     required this.operation,
     required this.wide,
     required this.cancelled,
+    required this.divider,
     this.onCancel,
   });
   final SupplierLedgerEntry e;
   final String operation;
   final bool wide;
   final bool cancelled;
+  final Color divider;
   final VoidCallback? onCancel;
+
+  DdIconData get _icon => switch (e.kind) {
+    SupplierLedgerKind.receipt => DdIcons.truck,
+    SupplierLedgerKind.receiptReversal => DdIcons.undo2,
+    SupplierLedgerKind.payment => DdIcons.wallet,
+    SupplierLedgerKind.paymentCancel => DdIcons.undo,
+    SupplierLedgerKind.adjustment => DdIcons.pencil,
+    _ => DdIcons.fileText,
+  };
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
     final l = context.l10n;
-    final muted = t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant);
+    final c = context.dd.colors;
+    final t = context.dd.type;
+    final muted = t.bodySm.copyWith(color: c.textTertiary);
     final inc = e.amount > 0 ? Money.format(e.amount) : '';
     final dec = e.amount < 0 ? Money.format(-e.amount) : '';
     // Receipt rows carry «Приход №N» as their note: do not repeat it.
     final note = e.note == null || e.note == operation ? null : e.note;
-    final upColor = cancelled ? t.colorScheme.onSurfaceVariant : AppColors.danger;
-    final downColor = cancelled ? t.colorScheme.onSurfaceVariant : AppColors.success;
     final title = Wrap(
       spacing: DdSpace.s8,
-      runSpacing: 2,
+      runSpacing: DdSpace.s2,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text(operation, style: t.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
-        if (cancelled) StatusChip(l.purCancelledFem, color: AppColors.danger),
+        Text(operation, style: t.bodyStrong.copyWith(color: c.textPrimary)),
+        if (cancelled) DdBadge(label: l.purCancelledFem),
       ],
     );
     final action = onCancel == null
@@ -650,25 +686,33 @@ class _LedgerRow extends StatelessWidget {
               tooltip: l.purCancelPayment,
               visualDensity: VisualDensity.compact,
               onPressed: onCancel,
-              icon: const Icon(Icons.undo, color: AppColors.danger),
+              icon: DdIcon(DdIcons.undo, size: DdSizesTokens.iconSm, color: c.dangerText),
             ),
           );
+    final amountStyle = t.numeric.copyWith(
+      color: cancelled ? c.textTertiary : c.textPrimary,
+      decoration: cancelled ? TextDecoration.lineThrough : null,
+    );
     final Widget body;
     if (wide) {
-      Widget money(String v, double w, {Color? c, bool bold = false}) => SizedBox(
+      Widget money(String v, double w, {bool strong = false}) => SizedBox(
         width: w,
         child: Text(
-          v,
+          v.isEmpty ? '—' : v,
           textAlign: TextAlign.right,
-          style: t.textTheme.bodyMedium?.copyWith(color: c, fontWeight: bold ? FontWeight.w700 : null),
+          style: v.isEmpty
+              ? t.numeric.copyWith(color: c.textTertiary)
+              : (strong ? t.numericStrong.copyWith(color: c.textPrimary) : amountStyle),
         ),
       );
       body = Row(
         children: [
           SizedBox(
             width: _wDate,
-            child: Text(formatDateTime(e.createdAt), style: muted),
+            child: Text(formatDateTime(e.createdAt), style: t.bodySm.merge(t.numeric).copyWith(color: c.textSecondary)),
           ),
+          DdIconTile(_icon),
+          const SizedBox(width: DdSpace.s12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -678,9 +722,12 @@ class _LedgerRow extends StatelessWidget {
               ],
             ),
           ),
-          money(inc, _wMoney, c: upColor),
-          money(dec, _wMoney, c: downColor),
-          money(_signed(l, e.balanceAfter), _wBalance, bold: true),
+          const SizedBox(width: DdSpace.s12),
+          money(inc, _wMoney),
+          const SizedBox(width: DdSpace.s12),
+          money(dec, _wMoney),
+          const SizedBox(width: DdSpace.s12),
+          money(_signed(l, e.balanceAfter), _wBalance, strong: true),
           action,
         ],
       );
@@ -689,6 +736,8 @@ class _LedgerRow extends StatelessWidget {
       body = Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          DdIconTile(_icon),
+          const SizedBox(width: DdSpace.s12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -704,29 +753,33 @@ class _LedgerRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: DdSpace.s8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                amount,
-                style: t.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: e.amount > 0 ? upColor : downColor,
+          // Bounded so the operation keeps most of the width; the balance
+          // caption wraps instead.
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 136),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(amount, style: amountStyle.merge(t.numericStrong).copyWith(
+                  color: cancelled ? c.textTertiary : c.textPrimary,
+                  decoration: cancelled ? TextDecoration.lineThrough : null,
+                )),
+                Text(
+                  l.purBalanceLower(_signed(l, e.balanceAfter)),
+                  textAlign: TextAlign.end,
+                  style: t.caption.copyWith(color: c.textTertiary),
                 ),
-              ),
-              Text(l.purBalanceLower(_signed(l, e.balanceAfter)), style: muted),
-            ],
+              ],
+            ),
           ),
           if (onCancel != null) action,
         ],
       );
     }
     return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: t.dividerColor.withValues(alpha: 0.4))),
-      ),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: divider))),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8, vertical: DdSpace.s8),
+        padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s8),
         child: body,
       ),
     );

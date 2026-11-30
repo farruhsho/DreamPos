@@ -29,5 +29,16 @@
   "setupJoinDone": "The store’s data is downloaded. Sign in with your PIN.",
   "setupJoinPartial": "The register is connected, but the download did not finish. Check the connection and try again.",
   "setupJoinRetry": "Retry download",
-  "setupJoinSignUpIntro": "Create the owner account in your Firebase project. Then create a new store on this till; to put it in the cloud, choose “Create a cloud store” in Settings › Sync."
+  "setupJoinSignUpIntro": "Create the owner account in your Firebase project. Then create a new store on this till; to put it in the cloud, choose “Create a cloud store” in Settings › Sync.",
+  "authQuickPinLead": "Your PIN tells us who you are",
+  "authForgotPin": "Forgot your PIN? A manager or the owner can reset it.",
+  "authSignIn": "Sign in",
+  "authHintDigits": "PIN",
+  "authHintEnter": "sign in",
+  "authHintErase": "erase",
+  "setupStepOf": "Step {step} of {total}",
+  "setupStepStoreSub": "Name, address, phone",
+  "setupStepCurrencySub": "Currency of prices and reports",
+  "setupStepOwnerSub": "Owner name and PIN",
+  "setupWizardTitle": "Store setup"
 }

@@ -29,14 +29,14 @@
 #   from-seed        fromSeed\(
 
 # Baselines (set from the scanner on 2026-11-30)
-baseline raw-color 14
-baseline material-colors 31
-baseline app-colors 474 tracked   # tracked, not enforced yet (enabled after migration step 2)
-baseline alpha 69
-baseline font-size 56
-baseline radius 57
-baseline weight 110
-baseline icons 844 tracked       # tracked, not enforced yet (enabled after the icon migration)
+baseline raw-color 5
+baseline material-colors 0
+baseline app-colors 0 tracked     # tracked, not enforced yet (enabled after migration step 2)
+baseline alpha 0
+baseline font-size 10
+baseline radius 0
+baseline weight 6
+baseline icons 73 tracked        # tracked, not enforced yet (enabled after the icon migration)
 baseline from-seed 0
 
 # Exceptions (none yet). Example:

@@ -11,7 +11,7 @@ import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/printing/receipt.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../domain/services/sale_service.dart';
 import '../../l10n/l10n.dart';
@@ -19,6 +19,7 @@ import 'return_slip.dart';
 import 'return_wizard.dart';
 import 'sales_logic.dart';
 import 'sales_queries.dart';
+import 'sales_ui.dart';
 
 /// Full-page detail for narrow screens.
 class SaleDetailPage extends StatelessWidget {
@@ -30,6 +31,7 @@ class SaleDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    backgroundColor: context.dd.colors.surface,
     appBar: AppBar(title: Text(focusReturnId == null ? context.l10n.commonReceipt : context.l10n.commonReturn)),
     body: SaleDetailView(saleId: saleId, focusReturnId: focusReturnId),
   );
@@ -47,7 +49,7 @@ class SaleDetailView extends ConsumerWidget {
       value: async,
       onRetry: () => ref.invalidate(saleDetailProvider(saleId)),
       data: (d) => d == null
-          ? EmptyState(icon: Icons.search_off, title: context.l10n.salesReceiptNotFound)
+          ? DdEmptyState(kind: DdEmptyKind.error, title: context.l10n.salesReceiptNotFound)
           : _DetailBody(d: d, focusReturnId: focusReturnId),
     );
   }
@@ -61,7 +63,8 @@ class _DetailBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = d.sale;
-    final t = Theme.of(context);
+    final DdColors c = context.dd.colors;
+    final DdType t = context.dd.type;
     final l = context.l10n;
     final session = ref.watch(sessionProvider);
     final shift = ref.watch(currentShiftProvider).value;
@@ -74,137 +77,174 @@ class _DetailBody extends ConsumerWidget {
         ? l.salesAllReturned
         : null;
 
-    final actions = _ActionGrid(
-      children: [
-        if (canRefund)
-          _ActionButton(
-            primary: true,
-            icon: Icons.assignment_return_outlined,
-            label: l.commonReturn,
-            disabledReason: returnBlock,
-            onPressed: () => _startReturn(context, ref),
-          ),
-        OutlinedButton.icon(
-          onPressed: () => runGuarded(context, () => printReceipt(ref.read(databaseProvider), s.id, copy: true)),
-          icon: const Icon(Icons.print_outlined),
-          label: Text(l.salesReceiptCopy),
-        ),
-        OutlinedButton.icon(
-          onPressed: () => _preview(context, ref),
-          icon: const Icon(Icons.text_snippet_outlined),
-          label: Text(l.salesReceiptText),
-        ),
-        if (canVoid)
-          _ActionButton(
-            danger: true,
-            icon: Icons.block,
-            label: l.salesVoid,
-            disabledReason: voidBlock,
-            onPressed: () => _void(context, ref),
-          ),
-      ],
+    Widget gated(Widget b, String? reason) => reason == null ? b : Tooltip(message: reason, child: b);
+    final returnBtn = canRefund
+        ? gated(
+            SalesButton(
+              variant: SalesButtonVariant.primary,
+              icon: DdIcons.undo,
+              label: l.commonReturn,
+              onPressed: returnBlock == null ? () => _startReturn(context, ref) : null,
+            ),
+            returnBlock,
+          )
+        : null;
+    final copyBtn = SalesButton(
+      icon: DdIcons.printer,
+      label: l.salesReceiptCopy,
+      onPressed: () => runGuarded(context, () => printReceipt(ref.read(databaseProvider), s.id, copy: true)),
     );
+    final textBtn = SalesButton(
+      icon: DdIcons.fileText,
+      label: l.salesReceiptText,
+      onPressed: () => _preview(context, ref),
+    );
+    final voidBtn = canVoid
+        ? gated(
+            SalesButton(
+              variant: SalesButtonVariant.dangerSecondary,
+              icon: DdIcons.ban,
+              label: l.salesVoid,
+              onPressed: voidBlock == null ? () => _void(context, ref) : null,
+            ),
+            voidBlock,
+          )
+        : null;
 
     // opened from the returns list: the selected return goes right under
     // the header instead of below the fold
     final returnsFirst = focusReturnId != null && d.returns.any((r) => r.ret.id == focusReturnId);
-    final returns = SectionCard(
-      title: l.salesReturnsSection('${d.returns.length}'),
+    final returns = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SalesSectionLabel(l.salesReturnsSection('${d.returns.length}')),
+        const SizedBox(height: DdSpace.s8),
+        for (final r in d.returns) _ReturnBlock(r: r, units: d.units, focused: r.ret.id == focusReturnId),
+      ],
+    );
+
+    // ---------------- header (`dd-drawer__header`)
+    final header = Container(
+      padding: const EdgeInsets.fromLTRB(DdSpace.s20, DdSpace.s16, DdSpace.s16, DdSpace.s16),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.borderSubtle))),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final r in d.returns) _ReturnBlock(r: r, units: d.units, focused: r.ret.id == focusReturnId),
+          Wrap(
+            spacing: DdSpace.s8,
+            runSpacing: DdSpace.s4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(l.salesReceiptNo(docNo(s.number, s.deviceCode)), style: t.heading2.copyWith(color: c.textPrimary)),
+              DdStatusPill(label: saleStatusLabel(s.status, l), tone: saleStatusTone(s.status)),
+            ],
+          ),
+          const SizedBox(height: DdSpace.s2),
+          Text(
+            [
+              formatDateTime(s.createdAt),
+              if (d.shift != null) l.salesShiftNo(docNo(d.shift!.number, d.shift!.deviceCode)),
+            ].join(' · '),
+            style: t.body.copyWith(color: c.textTertiary),
+          ),
         ],
       ),
     );
 
-    return ListView(
-      padding: const EdgeInsets.all(DdSpace.s16),
+    // ---------------- body (`dd-drawer__body`)
+    final body = ListView(
+      padding: const EdgeInsets.all(DdSpace.s20),
       children: [
-        // ---------------- header
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l.salesReceiptNo(docNo(s.number, s.deviceCode)), style: t.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 2),
-                  Text(
-                    [formatDateTime(s.createdAt), if (d.shift != null) l.salesShiftNo(docNo(d.shift!.number, d.shift!.deviceCode))].join(' · '),
-                    style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
-                  ),
-                ],
-              ),
-            ),
-            StatusChip(saleStatusLabel(s.status, l), color: saleStatusColor(s.status)),
-          ],
-        ),
-        const SizedBox(height: DdSpace.s12),
-        actions,
         if (s.status == 'voided' && s.voidReason != null) ...[
-          const SizedBox(height: DdSpace.s12),
-          InfoBanner(color: AppColors.danger, icon: Icons.block, text: l.salesVoidedReason(s.voidReason!)),
+          DdBanner(variant: DdBannerVariant.danger, message: l.salesVoidedReason(s.voidReason!)),
+          const SizedBox(height: DdSpace.s20),
         ],
-        if (returnsFirst) ...[const SizedBox(height: DdSpace.s12), returns],
-        const SizedBox(height: DdSpace.s12),
-        // ---------------- people
-        SectionCard(
-          title: l.salesParticipants,
-          child: Column(
-            children: [
-              _kv(context, l.commonCashier, d.cashierName ?? '—'),
-              if (d.sellerName != null && s.sellerId != s.cashierId) _kv(context, l.salesSeller, d.sellerName!),
-              _kv(context, l.commonCustomer, d.customer?.name ?? l.salesNoCustomer),
-              // own row: a phone number must never break across lines
-              if ((d.customer?.phone ?? '').isNotEmpty)
-                _kv(context, l.commonPhone, d.customer!.phone!.replaceAll(' ', '\u00A0')),
-              if (s.promoCode != null) _kv(context, l.salesPromoCode, s.promoCode!),
-              if ((s.note ?? '').isNotEmpty) _kv(context, l.commonNote, s.note!),
-            ],
+        if (returnsFirst) ...[returns, const SizedBox(height: DdSpace.s20)],
+        // ---------------- people (`dd-dl`)
+        SalesSectionLabel(l.salesParticipants),
+        const SizedBox(height: DdSpace.s8),
+        _dl(context, l.commonCashier, d.cashierName ?? '—'),
+        if (d.sellerName != null && s.sellerId != s.cashierId) _dl(context, l.salesSeller, d.sellerName!),
+        _dl(context, l.commonCustomer, d.customer?.name ?? l.salesNoCustomer),
+        // own row: a phone number must never break across lines
+        if ((d.customer?.phone ?? '').isNotEmpty)
+          _dl(context, l.commonPhone, d.customer!.phone!.replaceAll(' ', ' ')),
+        if (s.promoCode != null) _dl(context, l.salesPromoCode, s.promoCode!),
+        if ((s.note ?? '').isNotEmpty) _dl(context, l.commonNote, s.note!),
+        const SizedBox(height: DdSpace.s20),
+        // ---------------- items (`ps-divide`)
+        SalesSectionLabel(l.salesItemsSection('${d.items.length}')),
+        const SizedBox(height: DdSpace.s4),
+        for (final it in d.items)
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: DdSpace.s8),
+            decoration: it == d.items.last
+                ? null
+                : BoxDecoration(border: Border(bottom: BorderSide(color: c.borderSubtle))),
+            child: _ItemRow(item: it, unit: d.unitOf(it)),
           ),
-        ),
-        const SizedBox(height: DdSpace.s12),
-        // ---------------- items
-        SectionCard(
-          title: l.salesItemsSection('${d.items.length}'),
-          child: Column(
-            children: [
-              for (final it in d.items) ...[
-                _ItemRow(item: it, unit: d.unitOf(it)),
-                if (it != d.items.last) const Divider(height: DdSpace.s16),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(height: DdSpace.s12),
+        const SizedBox(height: DdSpace.s16),
         // ---------------- totals & payments
-        SectionCard(
-          title: l.commonPayment,
+        Container(
+          padding: const EdgeInsets.all(DdSpace.s16),
+          decoration: BoxDecoration(
+            color: c.surface2,
+            borderRadius: DdRadius.borderLg,
+            border: Border.all(color: c.borderSubtle),
+          ),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (s.discountTotal > 0) ...[
-                _kv(context, l.salesSubtotal, Money.format(s.subtotal)),
-                _kv(context, l.commonDiscount, '−${Money.format(s.discountTotal)}', color: AppColors.warning),
+                SalesKv(l.salesSubtotal, Money.format(s.subtotal)),
+                SalesKv(l.commonDiscount, '−${Money.format(s.discountTotal)}'),
               ],
-              _kv(context, l.commonTotal, Money.format(s.total), bold: true),
-              if (s.vatTotal > 0) _kv(context, l.salesVatIncluded, Money.format(s.vatTotal)),
-              const Divider(height: DdSpace.s16),
+              if (s.vatTotal > 0) SalesKv(l.salesVatIncluded, Money.format(s.vatTotal)),
               for (final p in d.payments)
-                _kv(
-                  context,
+                SalesKv(
                   paymentMethodLabel(p.method, l) + (p.reference == null ? '' : ' (${p.reference})'),
                   Money.format(p.method == 'cash' ? p.amount + s.changeDue : p.amount),
                 ),
-              if (s.changeDue > 0) _kv(context, l.commonChange, Money.format(s.changeDue)),
+              if (s.changeDue > 0) SalesKv(l.commonChange, Money.format(s.changeDue)),
               if (s.bonusEarned > 0)
-                _kv(context, l.salesBonusEarned, Money.format(s.bonusEarned), color: AppColors.success),
+                SalesKv(l.salesBonusEarned, '+${Money.format(s.bonusEarned)}', color: c.moneyPositive),
               if (s.refundedTotal > 0 && s.status != 'voided')
-                _kv(context, l.salesRefunded, '−${Money.format(s.refundedTotal)}', color: AppColors.danger, bold: true),
+                SalesKv(
+                  l.salesRefunded,
+                  '−${Money.format(s.refundedTotal)}',
+                  color: c.moneyNegative,
+                  strong: true,
+                ),
+              SalesKv(l.commonTotal, Money.format(s.total), total: true),
             ],
           ),
         ),
-        if (d.returns.isNotEmpty && !returnsFirst) ...[const SizedBox(height: DdSpace.s12), returns],
+        if (d.returns.isNotEmpty && !returnsFirst) ...[const SizedBox(height: DdSpace.s20), returns],
+      ],
+    );
+
+    // ---------------- footer (`dd-drawer__footer`)
+    final footer = Container(
+      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s20, vertical: DdSpace.s12),
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border(top: BorderSide(color: c.borderSubtle)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: _ActionFooter(
+          row: [?voidBtn, copyBtn, textBtn, ?returnBtn],
+          grid: [?returnBtn, copyBtn, textBtn, ?voidBtn],
+        ),
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        header,
+        Expanded(child: body),
+        footer,
       ],
     );
   }
@@ -221,6 +261,8 @@ class _DetailBody extends ConsumerWidget {
       final text = data.toText();
       if (!context.mounted) return;
       final l = context.l10n;
+      // `dd-receipt`: the paper is always light, as printed
+      const DdColors paper = DdColors.light;
       await showDialog<void>(
         context: context,
         builder: (c) => AlertDialog(
@@ -229,36 +271,38 @@ class _DetailBody extends ConsumerWidget {
           content: SizedBox(
             width: 420,
             child: SingleChildScrollView(
-              // "paper" look; the fixed-width receipt is scaled down on
-              // narrow phones instead of wrapping its columns
+              // the fixed-width receipt is scaled down on narrow phones
+              // instead of wrapping its columns
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: DdSpace.s16),
+                padding: const EdgeInsets.all(DdSpace.s16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: Theme.of(c).colorScheme.outlineVariant),
+                  color: paper.surface,
+                  borderRadius: DdRadius.borderMd,
+                  border: Border.all(color: c.dd.colors.borderDefault),
                 ),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.topCenter,
-                  child: SelectableText(
-                    text,
-                    style: const TextStyle(fontFamily: AppFonts.mono, fontSize: 12.5, color: Colors.black87),
-                  ),
+                  child: SelectableText(text, style: c.dd.type.receipt.copyWith(color: paper.textPrimary)),
                 ),
               ),
             ),
           ),
           actions: [
-            TextButton.icon(
+            SalesButton(
+              variant: SalesButtonVariant.ghost,
+              icon: DdIcons.copy,
+              label: l.salesCopy,
               onPressed: () {
                 Clipboard.setData(ClipboardData(text: text));
                 showSuccess(c, l.salesReceiptTextCopied);
               },
-              icon: const Icon(Icons.copy),
-              label: Text(l.salesCopy),
             ),
-            FilledButton(onPressed: () => Navigator.pop(c), child: Text(l.commonClose)),
+            SalesButton(
+              variant: SalesButtonVariant.primary,
+              label: l.commonClose,
+              onPressed: () => Navigator.pop(c),
+            ),
           ],
         ),
       );
@@ -301,63 +345,101 @@ Future<void> showReturnDone(BuildContext context, WidgetRef ref, Return ret, Str
   final l = context.l10n;
   return showDialog<void>(
     context: context,
-    builder: (c) => AlertDialog(
-      icon: const Icon(Icons.check_circle, color: AppColors.success, size: 40),
-      title: Text(l.salesReturnDoneTitle(docNo(ret.number, ret.deviceCode))),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            '${refundMethodHint(ret.refundMethod, l)}: ${Money.format(ret.total)}',
-            textAlign: TextAlign.center,
-            style: Theme.of(c).textTheme.titleMedium,
+    builder: (c) {
+      final DdColors col = c.dd.colors;
+      final DdType t = c.dd.type;
+      return AlertDialog(
+        icon: const SalesIconDisc(icon: DdIcons.checkCircle, tone: DdTone.success),
+        title: Text(l.salesReturnDoneTitle(docNo(ret.number, ret.deviceCode))),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: DdSizesTokens.dialogMd),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l.salesBySaleNo(saleNo),
+                textAlign: TextAlign.center,
+                style: t.body.copyWith(color: col.textTertiary),
+              ),
+              const SizedBox(height: DdSpace.s16),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: DdSpace.s20, vertical: DdSpace.s16),
+                decoration: BoxDecoration(
+                  color: col.surface2,
+                  borderRadius: DdRadius.borderLg,
+                  border: Border.all(color: col.borderDefault),
+                ),
+                child: Column(
+                  children: [
+                    Text(
+                      refundMethodHint(ret.refundMethod, l),
+                      textAlign: TextAlign.center,
+                      style: t.label.copyWith(color: col.textSecondary),
+                    ),
+                    const SizedBox(height: DdSpace.s4),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(Money.format(ret.total), style: t.kpi.copyWith(color: col.textPrimary)),
+                    ),
+                  ],
+                ),
+              ),
+              if (!ret.restock) ...[
+                const SizedBox(height: DdSpace.s12),
+                Text(
+                  l.salesNotRestockedHint,
+                  textAlign: TextAlign.center,
+                  style: t.body.copyWith(color: col.textSecondary),
+                ),
+              ],
+            ],
           ),
-          if (!ret.restock) ...[
-            const SizedBox(height: DdSpace.s12),
-            Text(
-              l.salesNotRestockedHint,
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ],
-      ),
-      actions: [
-        if (!ret.restock)
-          TextButton(
-            onPressed: () {
-              Navigator.pop(c);
-              context.go('/warranty?receipt=${Uri.encodeQueryComponent(saleNo)}');
-            },
-            child: Text(l.salesWarrantyClaim),
-          ),
-        OutlinedButton.icon(
-          onPressed: () => runGuarded(c, () => printReturnSlip(db, ret.id)),
-          icon: const Icon(Icons.print_outlined),
-          label: Text(l.salesReturnSlip),
         ),
-        FilledButton(autofocus: true, onPressed: () => Navigator.pop(c), child: Text(l.commonDone)),
-      ],
-    ),
+        actions: [
+          if (!ret.restock)
+            SalesButton(
+              variant: SalesButtonVariant.ghost,
+              label: l.salesWarrantyClaim,
+              onPressed: () {
+                Navigator.pop(c);
+                context.go('/warranty?receipt=${Uri.encodeQueryComponent(saleNo)}');
+              },
+            ),
+          SalesButton(
+            icon: DdIcons.printer,
+            label: l.salesReturnSlip,
+            onPressed: () => runGuarded(c, () => printReturnSlip(db, ret.id)),
+          ),
+          SalesButton(
+            variant: SalesButtonVariant.primary,
+            autofocus: true,
+            label: l.commonDone,
+            onPressed: () => Navigator.pop(c),
+          ),
+        ],
+      );
+    },
   );
 }
 
-Widget _kv(BuildContext context, String k, String v, {Color? color, bool bold = false}) {
-  final t = Theme.of(context);
+/// `dd-dl` row: term (40 %, label, text-tertiary) and description.
+Widget _dl(BuildContext context, String term, String desc) {
+  final DdColors c = context.dd.colors;
+  final DdType t = context.dd.type;
   return Padding(
-    padding: const EdgeInsets.symmetric(vertical: 3),
+    padding: const EdgeInsets.symmetric(vertical: DdSpace.s4),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
-          child: Text(k, style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+          flex: 2,
+          child: Text(term, style: t.label.copyWith(color: c.textTertiary)),
         ),
-        const SizedBox(width: DdSpace.s12),
+        const SizedBox(width: DdSpace.s16),
         Expanded(
-          child: Text(
-            v,
-            textAlign: TextAlign.right,
-            style: TextStyle(color: color, fontWeight: bold ? FontWeight.w700 : FontWeight.w500),
-          ),
+          flex: 3,
+          child: Text(desc, style: t.body.copyWith(color: c.textPrimary)),
         ),
       ],
     ),
@@ -371,10 +453,11 @@ class _ItemRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final DdColors c = context.dd.colors;
+    final DdType t = context.dd.type;
     final l = context.l10n;
     final it = item;
-    final muted = t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant);
+    final muted = t.bodySm.copyWith(color: c.textTertiary);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -382,21 +465,26 @@ class _ItemRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(it.productName, style: const TextStyle(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 2),
-              Text('${Qty.format(it.qty, unit, l)} × ${Money.format(it.unitPrice)}', style: muted),
-              if (it.discount > 0)
-                Text(l.salesItemDiscount(Money.format(it.discount)), style: muted?.copyWith(color: AppColors.warning)),
-              if (it.warrantyUntil != null) Text(l.salesItemWarranty(formatDate(it.warrantyUntil!)), style: muted),
+              Text(it.productName, style: t.bodyStrong.copyWith(color: c.textPrimary)),
+              const SizedBox(height: DdSpace.s2),
+              Text(
+                [
+                  '${Qty.format(it.qty, unit, l)} × ${Money.format(it.unitPrice)}',
+                  if (it.discount > 0) l.salesItemDiscount(Money.format(it.discount)),
+                  if (it.warrantyUntil != null) l.salesItemWarranty(formatDate(it.warrantyUntil!)),
+                ].join(' · '),
+                style: muted.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+              ),
               if (it.returnedQty > 0)
                 Text(
                   l.salesReturnedQty(Qty.format(it.returnedQty, unit, l)),
-                  style: muted?.copyWith(color: AppColors.danger, fontWeight: FontWeight.w600),
+                  style: muted.copyWith(color: c.dangerText, fontWeight: FontWeight.w600),
                 ),
             ],
           ),
         ),
-        Text(Money.format(it.total), style: const TextStyle(fontWeight: FontWeight.w600)),
+        const SizedBox(width: DdSpace.s12),
+        Text(Money.format(it.total, withSymbol: false), style: t.numericStrong.copyWith(color: c.textPrimary)),
       ],
     );
   }
@@ -410,34 +498,35 @@ class _ReturnBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final DdColors c = context.dd.colors;
+    final DdType t = context.dd.type;
     final l = context.l10n;
-    final muted = t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant);
+    final muted = t.bodySm.copyWith(color: c.textTertiary);
     return Container(
       margin: const EdgeInsets.only(bottom: DdSpace.s8),
-      padding: const EdgeInsets.all(DdSpace.s12),
+      padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s12, DdSpace.s16, DdSpace.s8),
       decoration: BoxDecoration(
-        color: AppColors.danger.withValues(alpha: focused ? 0.09 : 0.05),
-        borderRadius: BorderRadius.circular(10),
-        border: focused ? Border.all(color: AppColors.danger.withValues(alpha: 0.5)) : null,
+        color: focused ? c.dangerSubtle : c.surface,
+        borderRadius: DdRadius.borderLg,
+        border: Border.all(color: focused ? c.dangerBorder : c.borderDefault),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Text(
                   l.salesReturnHeader(docNo(r.ret.number, r.ret.deviceCode), formatDateTime(r.ret.createdAt)),
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  style: t.bodyStrong.copyWith(color: c.textPrimary),
                 ),
               ),
-              Text(
-                '−${Money.format(r.ret.total)}',
-                style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.danger),
-              ),
+              const SizedBox(width: DdSpace.s12),
+              Text('−${Money.format(r.ret.total)}', style: t.numericStrong.copyWith(color: c.moneyNegative)),
             ],
           ),
+          const SizedBox(height: DdSpace.s2),
           Text(
             [
               paymentMethodLabel(r.ret.refundMethod, l),
@@ -449,19 +538,29 @@ class _ReturnBlock extends StatelessWidget {
           if ((r.ret.reason ?? '').isNotEmpty) Text(l.salesReasonValue(r.ret.reason!), style: muted),
           const SizedBox(height: DdSpace.s4),
           for (final (ri, name) in r.items)
-            Text(
-              '• $name — ${Qty.format(ri.qty, units[ri.productId])} = ${Money.format(ri.amount)}',
-              style: t.textTheme.bodySmall,
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: DdSpace.s6),
+              decoration: BoxDecoration(border: Border(top: BorderSide(color: c.borderSubtle))),
+              child: Row(
+                children: [
+                  Expanded(child: Text(name, style: t.body.copyWith(color: c.textPrimary))),
+                  const SizedBox(width: DdSpace.s12),
+                  Text(
+                    '${Qty.format(ri.qty, units[ri.productId])} = ${Money.format(ri.amount, withSymbol: false)}',
+                    style: t.numeric.copyWith(color: c.textSecondary),
+                  ),
+                ],
+              ),
             ),
           Align(
             alignment: Alignment.centerRight,
-            child: Builder(
-              builder: (context) => Consumer(
-                builder: (context, ref, _) => TextButton.icon(
-                  onPressed: () => runGuarded(context, () => printReturnSlip(ref.read(databaseProvider), r.ret.id)),
-                  icon: const Icon(Icons.print_outlined, size: 18),
-                  label: Text(l.salesReturnSlip),
-                ),
+            child: Consumer(
+              builder: (context, ref, _) => SalesButton(
+                variant: SalesButtonVariant.ghost,
+                size: DdButtonSize.sm,
+                icon: DdIcons.printer,
+                label: l.salesReturnSlip,
+                onPressed: () => runGuarded(context, () => printReturnSlip(ref.read(databaseProvider), r.ret.id)),
               ),
             ),
           ),
@@ -471,58 +570,37 @@ class _ReturnBlock extends StatelessWidget {
   }
 }
 
-class _ActionButton extends StatelessWidget {
-  const _ActionButton({
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-    this.disabledReason,
-    this.primary = false,
-    this.danger = false,
-  });
-  final IconData icon;
-  final String label;
-  final VoidCallback onPressed;
-  final String? disabledReason;
-  final bool primary;
-  final bool danger;
+/// Detail actions (`dd-drawer__footer`): one right-aligned row when they
+/// fit, otherwise an even two-column grid of full-width buttons.
+class _ActionFooter extends StatelessWidget {
+  const _ActionFooter({required this.row, required this.grid});
 
-  @override
-  Widget build(BuildContext context) {
-    final enabled = disabledReason == null;
-    final Widget b = primary
-        ? FilledButton.icon(onPressed: enabled ? onPressed : null, icon: Icon(icon), label: Text(label))
-        : OutlinedButton.icon(
-            style: danger && enabled ? OutlinedButton.styleFrom(foregroundColor: AppColors.danger) : null,
-            onPressed: enabled ? onPressed : null,
-            icon: Icon(icon),
-            label: Text(label),
-          );
-    return enabled ? b : Tooltip(message: disabledReason!, child: b);
-  }
-}
+  /// Order in the single row (void · copy · text · return).
+  final List<Widget> row;
 
-/// Detail actions: one row when they fit, otherwise an even two-column grid
-/// (no lone button wrapping onto its own line, full-width thumb targets).
-class _ActionGrid extends StatelessWidget {
-  const _ActionGrid({required this.children});
-  final List<Widget> children;
+  /// Order in the grid (return first).
+  final List<Widget> grid;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, c) {
-      if (c.maxWidth >= 600 || children.length < 3) {
-        return Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: children);
+      if (c.maxWidth >= 600 || row.length < 3) {
+        return Wrap(
+          alignment: WrapAlignment.end,
+          spacing: DdSpace.s8,
+          runSpacing: DdSpace.s8,
+          children: row,
+        );
       }
       return Column(
         children: [
-          for (var i = 0; i < children.length; i += 2) ...[
+          for (var i = 0; i < grid.length; i += 2) ...[
             if (i > 0) const SizedBox(height: DdSpace.s8),
             Row(
               children: [
-                Expanded(child: children[i]),
+                Expanded(child: _Block(child: grid[i])),
                 const SizedBox(width: DdSpace.s8),
-                Expanded(child: i + 1 < children.length ? children[i + 1] : const SizedBox.shrink()),
+                Expanded(child: i + 1 < grid.length ? _Block(child: grid[i + 1]) : const SizedBox.shrink()),
               ],
             ),
           ],
@@ -530,4 +608,13 @@ class _ActionGrid extends StatelessWidget {
       );
     },
   );
+}
+
+/// Stretches a button to the grid cell width.
+class _Block extends StatelessWidget {
+  const _Block({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(width: double.infinity, child: child);
 }

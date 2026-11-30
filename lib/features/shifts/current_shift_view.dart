@@ -8,13 +8,14 @@ import '../../core/db/database.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import 'cash_operation_dialog.dart';
 import 'close_shift_dialog.dart';
 import 'shift_logic.dart';
 import 'shift_providers.dart';
+import 'shift_widgets.dart';
 import 'z_report.dart';
 
 class CurrentShiftView extends ConsumerWidget {
@@ -85,7 +86,8 @@ class _OpenShiftPanelState extends ConsumerState<OpenShiftPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final DdColors c = context.dd.colors;
+    final DdType t = context.dd.type;
     final l = context.l10n;
     final suggestion = ref.watch(openingSuggestionProvider);
     final can = ref.watch(sessionProvider)?.can(Perm.openCloseShift) ?? false;
@@ -93,49 +95,56 @@ class _OpenShiftPanelState extends ConsumerState<OpenShiftPanel> {
     return SingleChildScrollView(
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 460),
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.all(DdSpace.s24),
-              child: Form(
-                key: _form,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Icon(Icons.lock_open_rounded, size: 48, color: t.colorScheme.primary),
-                    const SizedBox(height: DdSpace.s12),
-                    Text(l.shiftClosed, textAlign: TextAlign.center, style: t.textTheme.headlineSmall),
-                    const SizedBox(height: DdSpace.s8),
-                    Text(
-                      l.shiftOpenHint,
-                      textAlign: TextAlign.center,
-                      style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
-                    ),
-                    const SizedBox(height: DdSpace.s24),
-                    MoneyField(
-                      key: const ValueKey('opening_cash'),
-                      label: l.shiftOpeningCash,
-                      controller: _ctl,
-                      autofocus: true,
-                      helper: sug != null && sug > 0
-                          ? l.shiftOpeningSuggested
-                          : l.shiftOpeningCashNow,
-                      onChanged: (v) => _value = v,
-                      onSubmitted: (_) => _open(),
-                    ),
-                    const SizedBox(height: DdSpace.s24),
-                    Tooltip(
-                      message: can ? '' : l.shiftNoRightOpen,
-                      child: FilledButton.icon(
-                        key: const ValueKey('open_shift'),
-                        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-                        onPressed: !can || _busy ? null : _open,
-                        icon: const Icon(Icons.play_arrow_rounded),
-                        label: Text(l.shiftOpenAction),
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: DdCard(
+            padding: const EdgeInsets.all(DdSpace.s24),
+            child: Form(
+              key: _form,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const ShiftIconDisc(icon: DdIcons.banknote),
+                      const SizedBox(width: DdSpace.s12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(l.shiftClosed, style: t.heading2.copyWith(color: c.textPrimary)),
+                            const SizedBox(height: DdSpace.s4),
+                            Text(l.shiftOpenHint, style: t.body.copyWith(color: c.textSecondary)),
+                          ],
+                        ),
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: DdSpace.s20),
+                  MoneyField(
+                    key: const ValueKey('opening_cash'),
+                    label: l.shiftOpeningCash,
+                    controller: _ctl,
+                    autofocus: true,
+                    helper: sug != null && sug > 0 ? l.shiftOpeningSuggested : l.shiftOpeningCashNow,
+                    onChanged: (v) => _value = v,
+                    onSubmitted: (_) => _open(),
+                  ),
+                  const SizedBox(height: DdSpace.s20),
+                  Tooltip(
+                    message: can ? '' : l.shiftNoRightOpen,
+                    child: ShiftButton(
+                      key: const ValueKey('open_shift'),
+                      variant: ShiftButtonVariant.primary,
+                      size: DdButtonSize.lg,
+                      block: true,
+                      icon: DdIcons.unlock,
+                      loading: _busy,
+                      label: l.shiftOpenAction,
+                      onPressed: can ? _open : null,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -171,53 +180,67 @@ class OpenShiftDashboard extends ConsumerWidget {
           shift: shift,
           openedBy: users[shift.openedBy]?.name ?? '—',
           canClose: canClose,
+          canCash: canCash,
           onClose: () => showCloseShiftDialog(context, shift.id),
+          onCash: (k) => showCashOperationDialog(context, shiftId: shift.id, kind: k, cashInDrawer: f.expectedCash),
         );
         final stats = LayoutBuilder(
           builder: (context, c) {
             final cols = c.maxWidth >= 1100
                 ? 4
-                : c.maxWidth >= 520
+                : c.maxWidth >= 340
                 ? 2
                 : 1;
             final w = (c.maxWidth - DdSpace.s12 * (cols - 1)) / cols;
             final cards = [
-              StatCard(
+              DdStatCard(
                 label: l.shiftSales,
-                value: Money.format(r.salesTotal),
-                hint: l.shiftSalesHint(l.commonReceiptsCount(r.salesCount), Money.format(f.averageCheck)),
-                icon: Icons.shopping_cart_outlined,
+                value: Money.format(r.salesTotal, withSymbol: false),
+                unit: Money.currency.symbol,
+                comparison: l.shiftSalesHint(l.commonReceiptsCount(r.salesCount), Money.format(f.averageCheck)),
               ),
-              StatCard(
+              DdStatCard(
                 label: l.shiftReturns,
-                value: Money.format(r.returnsTotal),
-                hint: r.returnsCount == 0 ? l.shiftNoReturns : l.commonReturnsCount(r.returnsCount),
-                icon: Icons.undo,
-                color: AppColors.warning,
+                value: Money.format(r.returnsTotal, withSymbol: false),
+                unit: Money.currency.symbol,
+                comparison: r.returnsCount == 0 ? l.shiftNoReturns : l.commonReturnsCount(r.returnsCount),
               ),
-              StatCard(
+              DdStatCard(
                 label: profit ? l.shiftGrossProfit : l.shiftNetRevenue,
-                value: Money.format(profit ? f.grossProfit : f.netRevenue),
-                hint: profit ? l.shiftRevenueValue(Money.format(f.netRevenue)) : null,
-                icon: Icons.trending_up,
-                color: AppColors.success,
+                value: Money.format(profit ? f.grossProfit : f.netRevenue, withSymbol: false),
+                unit: Money.currency.symbol,
+                comparison: profit ? l.shiftRevenueValue(Money.format(f.netRevenue)) : null,
               ),
-              StatCard(
+              DdStatCard(
                 label: l.shiftExpectedInDrawer,
-                value: Money.format(f.expectedCash),
-                hint: l.shiftExpectedHint(Money.format(shift.openingCash)),
-                icon: Icons.point_of_sale,
-                color: AppColors.info,
+                value: Money.format(f.expectedCash, withSymbol: false),
+                unit: Money.currency.symbol,
+                comparison: l.shiftExpectedHint(Money.format(shift.openingCash)),
               ),
             ];
-            return Wrap(
-              spacing: DdSpace.s12,
-              runSpacing: DdSpace.s12,
-              children: [for (final card in cards) SizedBox(width: w, child: card)],
+            // rows of equal-height cards (`ps-kpis` grid)
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < cards.length; i += cols) ...[
+                  if (i > 0) const SizedBox(height: DdSpace.s12),
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var j = i; j < i + cols && j < cards.length; j++) ...[
+                          if (j > i) const SizedBox(width: DdSpace.s12),
+                          SizedBox(width: w, child: cards[j]),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ],
             );
           },
         );
-        final report = SectionCard(
+        final report = DdCard(
           title: l.shiftXReport,
           trailing: PrintReportButton(shiftId: shift.id),
           child: ReportSectionsView(
@@ -229,7 +252,7 @@ class OpenShiftDashboard extends ConsumerWidget {
             ),
           ),
         );
-        final cash = _CashPanel(shift: shift, figures: f, canCash: canCash, users: users);
+        final cash = _CashPanel(shift: shift, users: users);
         return LayoutBuilder(
           builder: (context, c) {
             if (c.maxWidth >= 1000) {
@@ -237,27 +260,24 @@ class OpenShiftDashboard extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   header,
-                  const SizedBox(height: DdSpace.s12),
+                  const SizedBox(height: DdSpace.s16),
                   Expanded(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          flex: 3,
-                          child: SingleChildScrollView(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                stats,
-                                const SizedBox(height: DdSpace.s12),
-                                report,
-                              ],
-                            ),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          stats,
+                          const SizedBox(height: DdSpace.s16),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(flex: 11, child: report),
+                              const SizedBox(width: DdSpace.s16),
+                              Expanded(flex: 10, child: cash),
+                            ],
                           ),
-                        ),
-                        const SizedBox(width: DdSpace.s12),
-                        Expanded(flex: 2, child: SingleChildScrollView(child: cash)),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -266,11 +286,11 @@ class OpenShiftDashboard extends ConsumerWidget {
             return ListView(
               children: [
                 header,
-                const SizedBox(height: DdSpace.s12),
+                const SizedBox(height: DdSpace.s16),
                 stats,
-                const SizedBox(height: DdSpace.s12),
+                const SizedBox(height: DdSpace.s16),
                 cash,
-                const SizedBox(height: DdSpace.s12),
+                const SizedBox(height: DdSpace.s16),
                 report,
               ],
             );
@@ -281,12 +301,23 @@ class OpenShiftDashboard extends ConsumerWidget {
   }
 }
 
+/// Page-header row of the open shift (POS-68): «Смена №N» + «Открыта»,
+/// since / by / running time, then the cash operations and «Закрыть смену».
 class _ShiftHeader extends StatefulWidget {
-  const _ShiftHeader({required this.shift, required this.openedBy, required this.canClose, required this.onClose});
+  const _ShiftHeader({
+    required this.shift,
+    required this.openedBy,
+    required this.canClose,
+    required this.canCash,
+    required this.onClose,
+    required this.onCash,
+  });
   final Shift shift;
   final String openedBy;
   final bool canClose;
+  final bool canCash;
   final VoidCallback onClose;
+  final ValueChanged<String> onCash;
 
   @override
   State<_ShiftHeader> createState() => _ShiftHeaderState();
@@ -313,10 +344,8 @@ class _ShiftHeaderState extends State<_ShiftHeader> {
   @override
   Widget build(BuildContext context) {
     final shift = widget.shift;
-    final openedBy = widget.openedBy;
-    final canClose = widget.canClose;
-    final onClose = widget.onClose;
-    final t = Theme.of(context);
+    final DdColors c = context.dd.colors;
+    final DdType t = context.dd.type;
     final l = context.l10n;
     final dur = DateTime.now().difference(shift.openedAt);
     final h = dur.inHours, m = dur.inMinutes % 60;
@@ -328,105 +357,120 @@ class _ShiftHeaderState extends State<_ShiftHeader> {
           runSpacing: DdSpace.s4,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(l.shiftNumber(docNo(shift.number, shift.deviceCode)), style: t.textTheme.titleLarge),
-            StatusChip(l.shiftStatusOpen, color: AppColors.success),
+            Text(
+              l.shiftNumber(docNo(shift.number, shift.deviceCode)),
+              style: t.heading2.copyWith(color: c.textPrimary),
+            ),
+            DdStatusPill(label: l.shiftStatusOpen, tone: DdTone.success),
           ],
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: DdSpace.s2),
         Text(
-          '${l.shiftOpenedAt(formatDateTime(shift.openedAt))} · $openedBy · '
+          '${l.shiftOpenedAt(formatDateTime(shift.openedAt))} · ${widget.openedBy} · '
           '${dur.inMinutes < 1 ? l.shiftJustNow : l.shiftRunning(h > 0 ? l.shiftHoursMinutes('$h', '$m') : l.shiftMinutes('$m'))}',
-          style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
+          style: t.body.copyWith(color: c.textTertiary),
         ),
       ],
     );
-    final btn = Tooltip(
-      message: canClose ? l.shiftCloseTooltip : l.shiftNoRightClose,
-      child: FilledButton.icon(
-        key: const ValueKey('close_shift'),
-        style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
-        onPressed: canClose ? onClose : null,
-        icon: const Icon(Icons.lock_clock),
-        label: Text(l.shiftCloseAction),
+    Widget cashBtn(String k, {bool block = false}) => Tooltip(
+      message: widget.canCash ? cashKindHint(k, l) : l.shiftNoRightCash,
+      child: ShiftButton(
+        key: ValueKey('cash_$k'),
+        icon: cashKindIcon(k),
+        block: block,
+        label: cashKindLabel(k, l),
+        onPressed: widget.canCash ? () => widget.onCash(k) : null,
       ),
     );
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(DdSpace.s16),
-        child: LayoutBuilder(
-          builder: (context, c) => c.maxWidth < 520
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+    Widget closeBtn({bool block = false}) => Tooltip(
+      message: widget.canClose ? l.shiftCloseTooltip : l.shiftNoRightClose,
+      child: ShiftButton(
+        key: const ValueKey('close_shift'),
+        variant: ShiftButtonVariant.primary,
+        icon: DdIcons.clock,
+        block: block,
+        label: l.shiftCloseAction,
+        onPressed: widget.canClose ? widget.onClose : null,
+      ),
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        if (box.maxWidth < 520) {
+          // phone: cash operations as a 2×2 grid, then a full-width close
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              info,
+              const SizedBox(height: DdSpace.s12),
+              for (var i = 0; i < cashKinds.length; i += 2) ...[
+                if (i > 0) const SizedBox(height: DdSpace.s8),
+                Row(
                   children: [
-                    info,
-                    const SizedBox(height: DdSpace.s12),
-                    btn,
-                  ],
-                )
-              : Row(
-                  children: [
-                    Expanded(child: info),
-                    btn,
+                    Expanded(child: cashBtn(cashKinds[i], block: true)),
+                    const SizedBox(width: DdSpace.s8),
+                    Expanded(
+                      child: i + 1 < cashKinds.length
+                          ? cashBtn(cashKinds[i + 1], block: true)
+                          : const SizedBox.shrink(),
+                    ),
                   ],
                 ),
-        ),
-      ),
+              ],
+              const SizedBox(height: DdSpace.s8),
+              closeBtn(block: true),
+            ],
+          );
+        }
+        final actions = Wrap(
+          spacing: DdSpace.s8,
+          runSpacing: DdSpace.s8,
+          alignment: WrapAlignment.end,
+          children: [for (final k in cashKinds) cashBtn(k), closeBtn()],
+        );
+        if (box.maxWidth < 1000) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              info,
+              const SizedBox(height: DdSpace.s12),
+              Align(alignment: Alignment.centerLeft, child: actions),
+            ],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(flex: 2, child: info),
+            const SizedBox(width: DdSpace.s16),
+            // the actions take what they need first (page-header actions)
+            Flexible(flex: 5, child: actions),
+          ],
+        );
+      },
     );
   }
 }
 
+/// «Операции с кассой» card (POS-68 right card): a timeline of the shift's
+/// cash movements.
 class _CashPanel extends ConsumerWidget {
-  const _CashPanel({required this.shift, required this.figures, required this.canCash, required this.users});
+  const _CashPanel({required this.shift, required this.users});
   final Shift shift;
-  final ShiftFigures figures;
-  final bool canCash;
   final Map<String, User> users;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final moves = ref.watch(shiftMovementsProvider(shift.id));
-    final t = Theme.of(context);
+    final DdColors c = context.dd.colors;
+    final DdType t = context.dd.type;
     final l = context.l10n;
-    return SectionCard(
+    return DdCard(
       title: l.shiftCashOperations,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          LayoutBuilder(
-            builder: (context, c) {
-              final w = (c.maxWidth - DdSpace.s8) / 2;
-              return Wrap(
-                spacing: DdSpace.s8,
-                runSpacing: DdSpace.s8,
-                children: [
-                  for (final k in cashKinds)
-                    SizedBox(
-                      width: w,
-                      child: Tooltip(
-                        message: canCash ? cashKindHint(k, l) : l.shiftNoRightCash,
-                        child: OutlinedButton.icon(
-                          key: ValueKey('cash_$k'),
-                          style: OutlinedButton.styleFrom(foregroundColor: cashKindColor(k)),
-                          onPressed: canCash
-                              ? () => showCashOperationDialog(
-                                  context,
-                                  shiftId: shift.id,
-                                  kind: k,
-                                  cashInDrawer: figures.expectedCash,
-                                )
-                              : null,
-                          icon: Icon(cashKindIcon(k)),
-                          label: Text(cashKindLabel(k, l), overflow: TextOverflow.ellipsis),
-                        ),
-                      ),
-                    ),
-                ],
-              );
-            },
-          ),
-          const SizedBox(height: DdSpace.s16),
-          Text(l.shiftOperationsList, style: t.textTheme.labelLarge),
-          const SizedBox(height: DdSpace.s8),
+          Text(l.shiftOperationsList, style: t.label.copyWith(color: c.textSecondary)),
+          const SizedBox(height: DdSpace.s12),
           AsyncView(
             value: moves,
             data: (list) => list.isEmpty
@@ -435,44 +479,114 @@ class _CashPanel extends ConsumerWidget {
                     child: Text(
                       l.shiftNoOperations,
                       textAlign: TextAlign.center,
-                      style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
+                      style: t.body.copyWith(color: c.textTertiary),
                     ),
                   )
                 : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (final m in list)
-                        ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          leading: CircleAvatar(
-                            radius: 16,
-                            backgroundColor: cashKindColor(m.kind).withValues(alpha: 0.12),
-                            child: Icon(cashKindIcon(m.kind), size: 18, color: cashKindColor(m.kind)),
-                          ),
-                          title: Text(
-                            [
-                              cashKindLabel(m.kind, l),
-                              if (m.expenseCategory != null) expenseCategoryLabel(m.expenseCategory!, l),
-                            ].join(' · '),
-                          ),
-                          subtitle: Text(
-                            [
-                              formatTime(m.createdAt),
-                              users[m.userId]?.name ?? '',
-                              if ((m.reason ?? '').isNotEmpty && m.reason != m.expenseCategory) m.reason!,
-                            ].where((s) => s.isNotEmpty).join(' · '),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          trailing: Text(
-                            '${cashKindIsIn(m.kind) ? '+' : '−'}${Money.format(m.amount)}',
-                            style: t.textTheme.titleSmall?.copyWith(
-                              color: cashKindIsIn(m.kind) ? AppColors.success : AppColors.danger,
-                            ),
-                          ),
+                      for (final (i, m) in list.indexed)
+                        _TimelineItem(
+                          tone: cashKindTone(m.kind),
+                          last: i == list.length - 1,
+                          title: [
+                            cashKindLabel(m.kind, l),
+                            if (m.expenseCategory != null) expenseCategoryLabel(m.expenseCategory!, l),
+                          ].join(' · '),
+                          amount: '${cashKindIsIn(m.kind) ? '+' : '−'}${Money.format(m.amount)}',
+                          amountColor: cashKindIsIn(m.kind) ? c.moneyPositive : c.moneyNegative,
+                          meta: [
+                            formatTime(m.createdAt),
+                            users[m.userId]?.name ?? '',
+                            if ((m.reason ?? '').isNotEmpty && m.reason != m.expenseCategory) m.reason!,
+                          ].where((s) => s.isNotEmpty).join(' · '),
                         ),
                     ],
                   ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// `dd-timeline` item: tone dot on a vertical rule, title + signed amount,
+/// time line under it.
+class _TimelineItem extends StatelessWidget {
+  const _TimelineItem({
+    required this.tone,
+    required this.last,
+    required this.title,
+    required this.amount,
+    required this.amountColor,
+    required this.meta,
+  });
+  final DdTone tone;
+  final bool last;
+  final String title;
+  final String amount;
+  final Color amountColor;
+  final String meta;
+
+  @override
+  Widget build(BuildContext context) {
+    final DdColors c = context.dd.colors;
+    final DdType t = context.dd.type;
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: 16,
+            child: Column(
+              children: [
+                const SizedBox(height: DdSpace.s6),
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(color: tone.colors(c).text, shape: BoxShape.circle),
+                ),
+                if (!last)
+                  Expanded(
+                    child: Container(
+                      width: 2,
+                      margin: const EdgeInsets.only(top: DdSpace.s4),
+                      color: c.borderSubtle,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: DdSpace.s12),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: last ? 0 : DdSpace.s16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: t.body.copyWith(color: c.textPrimary, fontWeight: FontWeight.w500),
+                        ),
+                      ),
+                      const SizedBox(width: DdSpace.s12),
+                      Text(amount, style: t.numericStrong.copyWith(color: amountColor)),
+                    ],
+                  ),
+                  if (meta.isNotEmpty)
+                    Text(
+                      meta,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.caption.copyWith(color: c.textTertiary),
+                    ),
+                ],
+              ),
+            ),
           ),
         ],
       ),

@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import 'counts_tab.dart';
 import 'movements_tab.dart';
@@ -17,11 +17,11 @@ class InventoryScreen extends ConsumerWidget {
   const InventoryScreen({super.key});
 
   static List<Tab> tabs(AppLocalizations l) => [
-    Tab(icon: const Icon(Icons.inventory_2_outlined), text: l.invStockTab),
-    Tab(icon: const Icon(Icons.move_to_inbox_outlined), text: l.invReceipt),
-    Tab(icon: const Icon(Icons.delete_sweep_outlined), text: l.invWriteoff),
-    Tab(icon: const Icon(Icons.fact_check_outlined), text: l.invCount),
-    Tab(icon: const Icon(Icons.swap_vert), text: l.invMovements),
+    Tab(height: 40, text: l.invStockTab),
+    Tab(height: 40, text: l.invReceipt),
+    Tab(height: 40, text: l.invWriteoff),
+    Tab(height: 40, text: l.invCount),
+    Tab(height: 40, text: l.invMovements),
   ];
 
   @override
@@ -31,8 +31,8 @@ class InventoryScreen extends ConsumerWidget {
     if (session == null || !session.can(Perm.stockOps)) {
       return PageScaffold(
         title: l.navInventory,
-        body: EmptyState(
-          icon: Icons.lock_outline,
+        body: DdEmptyState(
+          kind: DdEmptyKind.noAccess,
           title: l.invNoAccess,
           message: l.invNoAccessMessage,
         ),
@@ -43,8 +43,18 @@ class InventoryScreen extends ConsumerWidget {
       length: tabList.length,
       child: PageScaffold(
         title: l.navInventory,
-        padding: EdgeInsets.all(context.isCompact ? DdSpace.s12 : DdSpace.s16),
-        bottom: TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: tabList),
+        padding: _bodyPadding(context),
+        bottom: TabBar(
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
+          // First label lines up with the page title and body (gutter).
+          // PageScaffold already insets the tab bar by the page gutter.
+          padding: EdgeInsets.zero,
+          labelPadding: const EdgeInsets.symmetric(horizontal: DdSpace.s12),
+          labelStyle: context.dd.type.bodyStrong,
+          unselectedLabelStyle: context.dd.type.bodyStrong,
+          tabs: tabList,
+        ),
         body: const TabBarView(
           physics: NeverScrollableScrollPhysics(),
           children: [StockTab(), ReceiptTab(), WriteOffTab(), CountsTab(), MovementsTab()],
@@ -52,4 +62,10 @@ class InventoryScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Page gutter at the sides (16 / 24 / 40) and below; `s16` under the tabs.
+EdgeInsets _bodyPadding(BuildContext context) {
+  final g = ddPageGutter(context);
+  return EdgeInsets.fromLTRB(g, DdSpace.s16, g, g);
 }

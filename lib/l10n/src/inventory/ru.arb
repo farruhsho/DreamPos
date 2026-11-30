@@ -251,5 +251,15 @@
   "invSupplierOrderRef": "Заказ поставщику №{number}",
   "invReversedCaps": "СТОРНИРОВАН",
   "invNewRetailShort": "Новая розн.",
-  "invReceiptFileName": "Приход {number}"
+  "invReceiptFileName": "Приход {number}",
+  "invNeedAttention": "Требуют внимания",
+  "invDocRequisites": "Реквизиты",
+  "invDiffLabel": "Расхождений",
+  "invShortageLabel": "Недостача",
+  "invSurplusLabel": "Излишек",
+  "invQuickSum": "Сумма прихода",
+  "invQuickAfter": "После прихода",
+  "invUnitsLabel": "Единиц",
+  "invPriceChangedLabel": "Изменили цену",
+  "invWasLabel": "Было по учёту"
 }

@@ -261,5 +261,11 @@
   "mktTransferNumber": "Oʻtkazma raqami (ixtiyoriy)",
   "mktInCash": "Naqd",
   "mktPrintFailed": "Chop etib boʻlmadi: {error}",
-  "mktGiftSold": "Sertifikat sotildi"
+  "mktGiftSold": "Sertifikat sotildi",
+  "mktColCode": "Kod",
+  "mktColFaceValue": "Nominal",
+  "mktColBalance": "Qoldiq",
+  "mktColIssued": "Sotilgan",
+  "mktColValidUntil": "Amal qilish muddati",
+  "mktColCards": "Sertifikat"
 }

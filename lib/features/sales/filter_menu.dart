@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../l10n/l10n.dart';
 import 'sales_logic.dart';
 
@@ -27,16 +27,20 @@ class FilterMenu<T> extends StatelessWidget {
   /// (value, title); a null value means "all".
   final List<(T?, String)> options;
   final ValueChanged<T?> onSelected;
-  final IconData? icon;
+  final DdIconData? icon;
 
   /// Overrides the shown value text.
   final String? valueLabel;
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final DdColors c = context.dd.colors;
+    final DdType ty = context.dd.type;
     final current = valueLabel ?? options.firstWhere((o) => o.$1 == value, orElse: () => (null, options.first.$2)).$2;
     final active = value != null;
+    final Color fg = active ? c.primaryText : c.textPrimary;
+    // `dd-chip` (32 high, full radius) with a chevron; the active filter
+    // is primary-subtle with a primary border.
     return PopupMenuButton<_Opt<T>>(
       tooltip: label,
       onSelected: (o) => onSelected(o.value),
@@ -45,19 +49,24 @@ class FilterMenu<T> extends StatelessWidget {
           CheckedPopupMenuItem<_Opt<T>>(value: _Opt(o.$1), checked: o.$1 == value, child: Text(o.$2)),
       ],
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: 9),
+        height: DdSizesTokens.controlSm,
+        padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12),
         decoration: BoxDecoration(
-          color: active ? t.colorScheme.secondaryContainer : t.colorScheme.surface,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: active ? t.colorScheme.secondary : t.colorScheme.outlineVariant),
+          color: active ? c.primarySubtle : c.surface,
+          borderRadius: DdRadius.borderFull,
+          border: Border.all(color: active ? c.primary : c.borderDefault),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (icon != null) ...[Icon(icon, size: 18), const SizedBox(width: 6)],
-            Text('$label: ', style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-            Text(current, style: const TextStyle(fontWeight: FontWeight.w600)),
-            const Icon(Icons.arrow_drop_down, size: 20),
+            if (icon != null) ...[
+              DdIcon(icon!, size: DdSizesTokens.iconSm, color: active ? c.primaryText : c.textSecondary),
+              const SizedBox(width: DdSpace.s6),
+            ],
+            Text('$label: ', style: ty.bodySm.copyWith(color: active ? c.primaryText : c.textSecondary)),
+            Text(current, style: ty.bodySm.copyWith(color: fg, fontWeight: FontWeight.w500)),
+            const SizedBox(width: DdSpace.s4),
+            DdIcon(DdIcons.chevronDown, size: DdSizesTokens.iconXs, color: active ? c.primaryText : c.textTertiary),
           ],
         ),
       ),
@@ -75,7 +84,7 @@ class PeriodMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FilterMenu<Period>(
     label: context.l10n.commonPeriod,
-    icon: Icons.calendar_today_outlined,
+    icon: DdIcons.calendar,
     value: period,
     valueLabel: periodTitle(period, custom, context.l10n),
     options: [for (final p in Period.values) (p, p.labelIn(context.l10n))],

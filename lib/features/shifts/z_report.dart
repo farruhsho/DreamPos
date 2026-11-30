@@ -5,13 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/doc_number.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../core/db/database.dart';
 import '../../domain/errors.dart';
 import '../../l10n/l10n.dart';
 import 'report_data.dart';
 import 'shift_providers.dart';
+import 'shift_widgets.dart';
 
 export 'report_data.dart';
 
@@ -41,80 +42,63 @@ class PrintReportButton extends ConsumerWidget {
     return MenuAnchor(
       menuChildren: [
         MenuItemButton(
-          leadingIcon: const Icon(Icons.receipt_outlined),
+          leadingIcon: const DdIcon(DdIcons.receiptText, size: DdSizesTokens.iconMd),
           onPressed: () => go(false),
           child: Text(l.shiftRoll80),
         ),
         MenuItemButton(
-          leadingIcon: const Icon(Icons.description_outlined),
+          leadingIcon: const DdIcon(DdIcons.fileText, size: DdSizesTokens.iconMd),
           onPressed: () => go(true),
           child: Text(l.shiftSheetA4),
         ),
       ],
       builder: (context, c, _) {
         void toggle() => c.isOpen ? c.close() : c.open();
-        return filled
-            ? FilledButton.icon(onPressed: toggle, icon: const Icon(Icons.print), label: Text(l.commonPrint))
-            : OutlinedButton.icon(onPressed: toggle, icon: const Icon(Icons.print), label: Text(l.commonPrint));
+        return ShiftButton(
+          variant: filled ? ShiftButtonVariant.primary : ShiftButtonVariant.secondary,
+          size: filled ? null : DdButtonSize.sm,
+          icon: DdIcons.printer,
+          label: l.commonPrint,
+          onPressed: toggle,
+        );
       },
     );
   }
 }
 
-/// On-screen report table (used for X live view sections and Z dialog).
+/// On-screen report (X live view and Z dialog): each section is a title
+/// and `pm-kv` rows (label, right-aligned tabular value, bottom rule).
 class ReportSectionsView extends StatelessWidget {
   const ReportSectionsView({super.key, required this.data});
   final ZReportData data;
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final DdColors c = context.dd.colors;
+    final DdType t = context.dd.type;
     final loc = context.l10n;
     final diff = data.figures.difference;
+    final sections = data.sections(loc);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final sec in data.sections(loc)) ...[
+        for (final (i, sec) in sections.indexed) ...[
           Padding(
-            padding: const EdgeInsets.only(top: DdSpace.s12, bottom: DdSpace.s4),
-            child: Text(sec.title, style: t.textTheme.titleSmall?.copyWith(color: t.colorScheme.primary)),
+            padding: EdgeInsets.only(top: i == 0 ? 0 : DdSpace.s16, bottom: DdSpace.s4),
+            child: Text(sec.title, style: t.bodyStrong.copyWith(color: c.textPrimary)),
           ),
-          for (final l in sec.lines)
-            Padding(
-              padding: EdgeInsets.only(left: l.indent ? DdSpace.s16 : 0, top: 2, bottom: 2),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    flex: 5,
-                    child: Text(
-                      l.label,
-                      style: l.indent
-                          ? t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)
-                          : t.textTheme.bodyMedium?.copyWith(fontWeight: l.bold ? FontWeight.w600 : null),
-                    ),
-                  ),
-                  const SizedBox(width: DdSpace.s12),
-                  Expanded(
-                    flex: 4,
-                    child: Text(
-                      l.value,
-                      textAlign: TextAlign.right,
-                      style: t.textTheme.bodyMedium?.copyWith(
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                        fontWeight: l.bold ? FontWeight.w700 : null,
-                        color: (l.label == loc.shiftShortage && diff != null)
-                            ? AppColors.danger
-                            : l.label == loc.shiftSurplus
-                            ? AppColors.warning
-                            : null,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+          for (final line in sec.lines)
+            ShiftKv(
+              line.label,
+              line.value,
+              sub: line.indent,
+              strong: line.bold,
+              color: (line.label == loc.shiftShortage && diff != null)
+                  ? c.dangerText
+                  : line.label == loc.shiftSurplus
+                  ? c.warningText
+                  : null,
             ),
-          const Divider(),
         ],
       ],
     );
@@ -148,16 +132,30 @@ class ZReportPanel extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: Text(
-                    context.l10n.shiftReportHeader(d.titleIn(context.l10n), docNo(f.shift.number, f.shift.deviceCode)),
-                    style: Theme.of(context).textTheme.titleMedium,
+                  child: Wrap(
+                    spacing: DdSpace.s8,
+                    runSpacing: DdSpace.s4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        context.l10n.shiftReportHeader(d.titleIn(context.l10n), docNo(f.shift.number, f.shift.deviceCode)),
+                        style: context.dd.type.heading3.copyWith(color: context.dd.colors.textPrimary),
+                      ),
+                      DdStatusPill(
+                        label: f.shift.status == 'open' ? context.l10n.shiftStatusOpen : context.l10n.shiftClosed,
+                        tone: f.shift.status == 'open' ? DdTone.success : DdTone.neutral,
+                      ),
+                    ],
                   ),
                 ),
+                const SizedBox(width: DdSpace.s8),
                 PrintReportButton(shiftId: shiftId),
               ],
             ),
+            const SizedBox(height: DdSpace.s16),
             ReportSectionsView(data: d),
           ],
         );
@@ -171,9 +169,9 @@ Future<void> showZReportDialog(BuildContext context, String shiftId, {String? ti
   return showFormDialog<void>(
     context,
     title: title ?? context.l10n.shiftReportTitle,
-    width: 560,
+    width: DdSizesTokens.dialogLg,
     child: Padding(
-      padding: const EdgeInsets.fromLTRB(DdSpace.s24, 0, DdSpace.s24, DdSpace.s16),
+      padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s24),
       child: ZReportPanel(shiftId: shiftId),
     ),
   );

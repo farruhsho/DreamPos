@@ -16,10 +16,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/platform/platform_providers.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
-import '../settings/settings_widgets.dart' show InfoBanner;
 import '../settings/sync_widgets.dart';
 import 'platform_claim.dart';
 import 'platform_console.dart';
@@ -65,47 +64,22 @@ class _PlatformScreenState extends ConsumerState<PlatformScreen> {
     await _session.signOut();
   }
 
-  PreferredSizeWidget _appBar(PlatformSessionState st, {PreferredSizeWidget? bottom, List<Widget> actions = const []}) {
-    final l = context.l10n;
-    final email = st.session?.email;
-    return AppBar(
-      leading: IconButton(
-        key: const ValueKey('platform-leave'),
-        tooltip: l.platformLeave,
-        icon: const Icon(Icons.arrow_back),
-        onPressed: _leave,
-      ),
-      // Phone: the short title fits next to the actions.
-      title: Text(context.isCompact ? l.platformTitleShort : l.platformTitle,
-          maxLines: 1, overflow: TextOverflow.ellipsis),
-      actions: [
-        ...actions,
-        if (st.signedIn) ...[
-          if (email != null && !context.isCompact)
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 260),
-                child: Text(
-                  email,
-                  key: const ValueKey('platform-account'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-              ),
-            ),
-          IconButton(
-            key: const ValueKey('platform-sign-out'),
-            tooltip: email == null ? l.platformSignOut : '${l.platformSignOut} ($email)',
-            icon: const Icon(Icons.logout),
-            onPressed: _signOut,
-          ),
-        ],
-        const SizedBox(width: DdSpace.s8),
-      ],
-      bottom: bottom,
-    );
-  }
+  PreferredSizeWidget _appBar(PlatformSessionState st, {PreferredSizeWidget? bottom, List<Widget> actions = const []}) =>
+      platformAppBar(
+        context,
+        leading: IconButton(
+          key: const ValueKey('platform-leave'),
+          tooltip: context.l10n.platformLeave,
+          icon: const DdIcon(DdIcons.arrowLeft),
+          onPressed: _leave,
+        ),
+        crumb: context.isCompact ? context.l10n.platformTitleShort : context.l10n.platformTitle,
+        email: st.signedIn ? st.session?.email : null,
+        signedIn: st.signedIn,
+        onSignOut: _signOut,
+        actions: actions,
+        bottom: bottom,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -127,53 +101,77 @@ class _PlatformScreenState extends ConsumerState<PlatformScreen> {
     } else {
       body = _NoAccessView(access: access, email: st.session?.email ?? '');
     }
-    return Scaffold(appBar: _appBar(st), body: body);
+    return Scaffold(backgroundColor: context.dd.colors.canvas, appBar: _appBar(st), body: body);
   }
 }
 
-/// A card in the middle of the screen (sign-in, claim, no access).
+/// A card in the middle of the screen (`au-card`: sign-in, claim, no
+/// access): an icon disc, the title, then [children].
 class PlatformCenterCard extends StatelessWidget {
-  const PlatformCenterCard({super.key, required this.icon, required this.title, required this.children});
-  final IconData icon;
+  const PlatformCenterCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.children,
+    this.maxWidth = DdSizesTokens.dialogMd,
+    this.danger = false,
+  });
+  final DdIconData icon;
   final String title;
   final List<Widget> children;
+  final double maxWidth;
+  final bool danger;
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    final compact = context.isCompact;
+    final dd = context.dd;
+    final c = dd.colors;
+    final phone = DdLayout.of(context).isPhone;
     return SingleChildScrollView(
-      padding: EdgeInsets.all(compact ? DdSpace.s12 : DdSpace.s24),
-      child: Center(
+      padding: EdgeInsets.symmetric(
+        horizontal: phone ? DdSpace.s16 : DdSpace.s24,
+        vertical: phone ? DdSpace.s16 : DdSpace.s40,
+      ),
+      child: Align(
+        alignment: Alignment.topCenter,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
-          child: Card(
-            child: Padding(
-              padding: EdgeInsets.all(compact ? DdSpace.s16 : DdSpace.s24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(DdSpace.s8),
-                        decoration: BoxDecoration(
-                          color: t.colorScheme.primary.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Icon(icon, color: t.colorScheme.primary),
-                      ),
-                      const SizedBox(width: DdSpace.s12),
-                      Expanded(
-                        child: Text(title, style: t.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600)),
-                      ),
-                    ],
+          constraints: BoxConstraints(maxWidth: maxWidth),
+          child: Container(
+            padding: phone
+                ? const EdgeInsets.symmetric(horizontal: DdSpace.s20, vertical: DdSpace.s24)
+                : const EdgeInsets.fromLTRB(DdSpace.s40, DdSpace.s32, DdSpace.s40, DdSpace.s40),
+            decoration: BoxDecoration(
+              color: c.surface,
+              borderRadius: phone ? DdRadius.borderLg : DdRadius.borderXl,
+              border: Border.all(color: c.borderDefault),
+              boxShadow: phone ? null : dd.shadows.sm,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Container(
+                    width: DdSizesTokens.avatarXl,
+                    height: DdSizesTokens.avatarXl,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: danger ? c.dangerSubtle : c.primarySubtle,
+                      shape: BoxShape.circle,
+                    ),
+                    child: DdIcon(icon, size: DdSizesTokens.iconLg, color: danger ? c.dangerText : c.primaryText),
                   ),
-                  const SizedBox(height: DdSpace.s16),
-                  ...children,
-                ],
-              ),
+                ),
+                const SizedBox(height: DdSpace.s16),
+                Semantics(
+                  header: true,
+                  child: Text(title,
+                      style: (phone ? dd.type.heading2 : dd.type.heading1).copyWith(color: c.textPrimary)),
+                ),
+                const SizedBox(height: DdSpace.s12),
+                ...children,
+              ],
             ),
           ),
         ),
@@ -182,6 +180,17 @@ class PlatformCenterCard extends StatelessWidget {
   }
 }
 
+/// Lead paragraph of a center card (`body`, secondary).
+class PlatformLead extends StatelessWidget {
+  const PlatformLead(this.text, {super.key});
+  final String text;
+  @override
+  Widget build(BuildContext context) =>
+      Text(text, style: context.dd.type.body.copyWith(color: context.dd.colors.textSecondary));
+}
+
+/// «Вход в консоль платформы» (ADM-01): on a desktop a split frame with the
+/// console facts on the left and the sign-in card; narrower, the card alone.
 class _SignInView extends ConsumerWidget {
   const _SignInView();
 
@@ -191,18 +200,29 @@ class _SignInView extends ConsumerWidget {
     final available = ref.watch(platformApiFactoryProvider) != null;
     final prefill = ref.watch(syncPrefillProvider);
     final session = ref.read(platformSessionProvider.notifier);
-    return PlatformCenterCard(
-      icon: Icons.admin_panel_settings_outlined,
+    final split = DdLayout.of(context).atLeast(DdLayout.desktop);
+    final card = PlatformCenterCard(
+      icon: DdIcons.shieldCheck,
       title: l.platformSignInTitle,
+      maxWidth: DdSizesTokens.dialogSm + DdSpace.s40,
       children: [
-        Text(l.platformSignInIntro),
-        const SizedBox(height: DdSpace.s16),
+        if (!split) ...[
+          PlatformLead(l.platformSignInIntro),
+          const SizedBox(height: DdSpace.s20),
+        ] else
+          const SizedBox(height: DdSpace.s8),
         if (!available) ...[
-          InfoBanner(color: AppColors.warning, text: l.syncUnavailable),
+          DdBanner(variant: DdBannerVariant.warning, message: l.syncUnavailable),
           const SizedBox(height: DdSpace.s16),
         ],
         if (prefill.isLoading)
-          const Padding(padding: EdgeInsets.all(DdSpace.s16), child: Center(child: CircularProgressIndicator()))
+          const Padding(
+            padding: EdgeInsets.all(DdSpace.s16),
+            child: Center(
+              child: SizedBox.square(
+                  dimension: DdSizesTokens.iconLg, child: CircularProgressIndicator(strokeWidth: 2.5)),
+            ),
+          )
         else
           SyncSignInForm(
             key: const ValueKey('platform-sign-in-form'),
@@ -212,6 +232,43 @@ class _SignInView extends ConsumerWidget {
             onSignIn: (e, email, pw) => session.signIn(endpoint: e, email: email, password: pw),
             onSignUp: (e, email, pw) => session.signUp(endpoint: e, email: email, password: pw),
           ),
+      ],
+    );
+    if (!split) return card;
+    final dd = context.dd;
+    final c = dd.colors;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          width: 480,
+          padding: const EdgeInsets.fromLTRB(DdSpace.s32, DdSpace.s32, DdSpace.s32, DdSpace.s24),
+          decoration: BoxDecoration(color: c.surface2, border: Border(right: BorderSide(color: c.borderDefault))),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('DREAM DEV', style: dd.type.heading2.copyWith(color: c.textPrimary, letterSpacing: 0.36)),
+              Text('Console', style: dd.type.bodySm.copyWith(color: c.textTertiary)),
+              const SizedBox(height: DdSpace.s32),
+              Text(l.platformTitle, style: dd.type.heading3.copyWith(color: c.textPrimary)),
+              const SizedBox(height: DdSpace.s16),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: DdSpace.s2),
+                    child: DdIcon(DdIcons.shieldCheck, size: DdSizesTokens.iconSm, color: c.primaryText),
+                  ),
+                  const SizedBox(width: DdSpace.s12),
+                  Expanded(
+                    child: Text(l.platformSignInIntro, style: dd.type.body.copyWith(color: c.textSecondary)),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        Expanded(child: card),
       ],
     );
   }
@@ -255,35 +312,43 @@ class _AccessGateState extends ConsumerState<_AccessGate> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final error = _error;
-    if (error == null) return const LoadingView();
-    return EmptyState(
-      key: const ValueKey('platform-access-error'),
-      icon: Icons.error_outline,
-      title: l.platformAccessError,
-      message: errorText(error),
-      action: Wrap(
-        spacing: DdSpace.s8,
-        runSpacing: DdSpace.s8,
-        alignment: WrapAlignment.center,
-        children: [
-          OutlinedButton.icon(
-            onPressed: () => ref.read(platformSessionProvider.notifier).signOut(),
-            icon: const Icon(Icons.logout),
-            label: Text(l.platformSignOut),
-          ),
-          FilledButton.icon(
-            key: const ValueKey('platform-access-retry'),
-            onPressed: _busy ? null : _load,
-            icon: const Icon(Icons.refresh),
-            label: Text(l.commonRetry),
-          ),
-        ],
+    if (error == null) {
+      return const Center(
+        child: SizedBox.square(dimension: DdSizesTokens.iconLg, child: CircularProgressIndicator(strokeWidth: 2.5)),
+      );
+    }
+    return SingleChildScrollView(
+      child: PlatformEmpty(
+        key: const ValueKey('platform-access-error'),
+        icon: DdIcons.alertTriangle,
+        danger: true,
+        title: l.platformAccessError,
+        message: errorText(error),
+        action: Wrap(
+          spacing: DdSpace.s8,
+          runSpacing: DdSpace.s8,
+          alignment: WrapAlignment.center,
+          children: [
+            OutlinedButton.icon(
+              onPressed: () => ref.read(platformSessionProvider.notifier).signOut(),
+              icon: const DdIcon(DdIcons.logOut),
+              label: Text(l.platformSignOut),
+            ),
+            FilledButton.icon(
+              key: const ValueKey('platform-access-retry'),
+              onPressed: _busy ? null : _load,
+              icon: const DdIcon(DdIcons.refresh),
+              label: Text(l.commonRetry),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-/// «Нет доступа»: the account is not (or no longer) a platform admin.
+/// «Нет доступа» (ADM-00): the account is not (or no longer) a platform
+/// admin.
 class _NoAccessView extends ConsumerStatefulWidget {
   const _NoAccessView({required this.access, required this.email});
   final PlatformAccess access;
@@ -303,65 +368,89 @@ class _NoAccessViewState extends ConsumerState<_NoAccessView> with PlatformBusy 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final dd = context.dd;
+    final c = dd.colors;
     final session = ref.read(platformSessionProvider.notifier);
     final verified = ref.watch(platformSessionProvider).api?.emailVerified ?? false;
     final reason = widget.access.deactivatedReason;
-    return PlatformCenterCard(
+    return SingleChildScrollView(
       key: const ValueKey('platform-no-access'),
-      icon: Icons.lock_outline,
-      title: l.platformNoAccessTitle,
-      children: [
-        Text(widget.access.deactivated
-            ? l.platformNoAccessDeactivated(widget.email)
-            : l.platformNoAccessMessage(widget.email)),
-        if (widget.access.deactivated && (reason ?? '').isNotEmpty) ...[
-          const SizedBox(height: DdSpace.s8),
-          Text(l.platformReasonValue(reason!), key: const ValueKey('platform-no-access-reason')),
-        ],
-        // A super admin is appointed only with a verified e-mail (the rules
-        // check it): the account sends itself the letter here.
-        if (!verified) ...[
-          const SizedBox(height: DdSpace.s16),
-          InfoBanner(
-            key: const ValueKey('platform-verify-banner'),
-            icon: Icons.mark_email_unread_outlined,
-            color: AppColors.warning,
-            text: l.platformVerifyHint(widget.email),
+      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s40),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: DdSizesTokens.dialogMd),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: DdSizesTokens.emptyDisc,
+                height: DdSizesTokens.emptyDisc,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: c.surface3, shape: BoxShape.circle),
+                child: DdIcon(DdIcons.lock, size: DdSizesTokens.iconLg, color: c.textTertiary),
+              ),
+              const SizedBox(height: DdSpace.s16),
+              Semantics(
+                header: true,
+                child: Text(l.platformNoAccessTitle,
+                    textAlign: TextAlign.center, style: dd.type.heading2.copyWith(color: c.textPrimary)),
+              ),
+              const SizedBox(height: DdSpace.s8),
+              Text(
+                widget.access.deactivated
+                    ? l.platformNoAccessDeactivated(widget.email)
+                    : l.platformNoAccessMessage(widget.email),
+                textAlign: TextAlign.center,
+                style: dd.type.body.copyWith(color: c.textSecondary),
+              ),
+              if (widget.access.deactivated && (reason ?? '').isNotEmpty) ...[
+                const SizedBox(height: DdSpace.s12),
+                DdBadge(key: const ValueKey('platform-no-access-reason'), label: l.platformReasonValue(reason!)),
+              ],
+              // A super admin is appointed only with a verified e-mail (the
+              // rules check it): the account sends itself the letter here.
+              if (!verified) ...[
+                const SizedBox(height: DdSpace.s20),
+                DdBanner(
+                  key: const ValueKey('platform-verify-banner'),
+                  variant: DdBannerVariant.info,
+                  message: l.platformVerifyHint(widget.email),
+                ),
+                const SizedBox(height: DdSpace.s8),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: OutlinedButton.icon(
+                    key: const ValueKey('platform-verify-send'),
+                    onPressed: busy ? null : _sendVerification,
+                    icon: const DdIcon(DdIcons.mail),
+                    label: Text(l.platformVerifySend),
+                  ),
+                ),
+              ],
+              const SizedBox(height: DdSpace.s24),
+              Wrap(
+                spacing: DdSpace.s8,
+                runSpacing: DdSpace.s8,
+                alignment: WrapAlignment.center,
+                children: [
+                  TextButton.icon(
+                    key: const ValueKey('platform-no-access-sign-out'),
+                    onPressed: busy ? null : session.signOut,
+                    icon: const DdIcon(DdIcons.logOut),
+                    label: Text(l.platformSignInOther),
+                  ),
+                  FilledButton.icon(
+                    key: const ValueKey('platform-no-access-retry'),
+                    onPressed: busy ? null : () => runPlatform(session.refreshAccess),
+                    icon: busy ? const PlatformButtonSpinner() : const DdIcon(DdIcons.refresh),
+                    label: Text(l.platformCheckAgain),
+                  ),
+                ],
+              ),
+            ],
           ),
-          const SizedBox(height: DdSpace.s8),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: OutlinedButton.icon(
-              key: const ValueKey('platform-verify-send'),
-              onPressed: busy ? null : _sendVerification,
-              icon: const Icon(Icons.forward_to_inbox_outlined),
-              label: Text(l.platformVerifySend),
-            ),
-          ),
-        ],
-        const SizedBox(height: DdSpace.s24),
-        Wrap(
-          spacing: DdSpace.s8,
-          runSpacing: DdSpace.s8,
-          alignment: WrapAlignment.end,
-          children: [
-            OutlinedButton.icon(
-              key: const ValueKey('platform-no-access-sign-out'),
-              onPressed: busy ? null : session.signOut,
-              icon: const Icon(Icons.logout),
-              label: Text(l.platformSignInOther),
-            ),
-            FilledButton.icon(
-              key: const ValueKey('platform-no-access-retry'),
-              onPressed: busy ? null : () => runPlatform(session.refreshAccess),
-              icon: busy
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.refresh),
-              label: Text(l.platformCheckAgain),
-            ),
-          ],
         ),
-      ],
+      ),
     );
   }
 }

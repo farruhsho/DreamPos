@@ -6,12 +6,13 @@ import '../../core/db/database.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import '../settings/settings_logic.dart' show SettingKeys;
 import 'categories_dialog.dart';
 import 'product_logic.dart';
+import 'product_ui.dart';
 import 'product_widgets.dart';
 import 'products_repo.dart';
 
@@ -259,7 +260,7 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
       key: _form,
       onChanged: _touch,
       child: ListView(
-        padding: EdgeInsets.fromLTRB(compact ? DdSpace.s16 : DdSpace.s24, DdSpace.s8, compact ? DdSpace.s16 : DdSpace.s24, DdSpace.s16),
+        padding: EdgeInsets.fromLTRB(compact ? DdSpace.s16 : DdSpace.s24, DdSpace.s20, compact ? DdSpace.s16 : DdSpace.s24, DdSpace.s8),
         children: [
           _basicSection(),
           _pricesSection(canPrice, canCost),
@@ -270,12 +271,14 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
       ),
     );
 
-    final saveBtn = FilledButton.icon(
+    final dd = context.dd;
+    final c = dd.colors;
+    final saveBtn = PBtn(
       onPressed: _saving ? null : _save,
-      icon: _saving
-          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-          : const Icon(Icons.check),
-      label: Text(_isNew ? l.prodCreateProduct : l.commonSave),
+      loading: _saving,
+      icon: DdIcons.check,
+      hotkey: compact ? null : 'Ctrl S',
+      label: _isNew ? l.prodCreateProduct : l.commonSave,
     );
 
     final content = CallbackShortcuts(
@@ -291,33 +294,46 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
         child: compact
             ? Scaffold(
                 appBar: AppBar(
-                  leading: IconButton(icon: const Icon(Icons.close), tooltip: l.commonClose, onPressed: _close),
+                  leading: IconButton(icon: const DdIcon(DdIcons.x), tooltip: l.commonClose, onPressed: _close),
                   title: Text(title),
                 ),
                 body: body,
-                bottomNavigationBar: SafeArea(
-                  child: Padding(padding: const EdgeInsets.all(DdSpace.s12), child: saveBtn),
+                bottomNavigationBar: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: c.surface,
+                    border: Border(top: BorderSide(color: c.borderDefault)),
+                  ),
+                  child: SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s12),
+                      child: SizedBox(width: double.infinity, child: saveBtn),
+                    ),
+                  ),
                 ),
               )
             : Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s16, DdSpace.s8, DdSpace.s8),
-                  child: Row(children: [
-                    Expanded(child: Text(title, style: Theme.of(context).textTheme.titleLarge)),
-                    IconButton(onPressed: _close, icon: const Icon(Icons.close), tooltip: l.prodCloseEsc),
-                  ]),
+                DecoratedBox(
+                  decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.borderSubtle))),
+                  child: PDialogHead(
+                    icon: DdIcons.package,
+                    title: title,
+                    subtitle: widget.product?.name,
+                    onClose: _close,
+                    closeTooltip: l.prodCloseEsc,
+                  ),
                 ),
                 Flexible(child: body),
-                const Divider(),
-                Padding(
+                Container(
                   padding: const EdgeInsets.symmetric(horizontal: DdSpace.s24, vertical: DdSpace.s12),
+                  decoration: BoxDecoration(
+                    color: c.surface2,
+                    border: Border(top: BorderSide(color: c.borderDefault)),
+                  ),
                   child: Row(children: [
                     Expanded(
-                      child: Text(l.prodEditorShortcuts,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                      child: Text(l.prodEditorShortcuts, style: dd.type.caption.copyWith(color: c.textTertiary)),
                     ),
-                    TextButton(onPressed: _close, child: Text(l.commonCancel)),
+                    PBtn(variant: DdButtonVariant.ghost, onPressed: _close, label: l.commonCancel),
                     const SizedBox(width: DdSpace.s8),
                     saveBtn,
                   ]),
@@ -334,7 +350,7 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
     final cats = ref.watch(productCategoriesProvider).value ?? const <Category>[];
     final hasCat = d.categoryId == null || cats.any((c) => c.id == d.categoryId);
     final l = context.l10n;
-    return FormSection(title: l.prodSectionBasic, icon: Icons.inventory_2_outlined, children: [
+    return FormSection(title: l.prodSectionBasic, children: [
       TextFormField(
         controller: _name,
         autofocus: true,
@@ -370,8 +386,8 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
               }),
             ),
           ),
-          IconButton(
-              tooltip: l.prodNewCategory, onPressed: _addCategory, icon: const Icon(Icons.add_circle_outline)),
+          const SizedBox(width: DdSpace.s4),
+          PIconBtn(icon: DdIcons.folderPlus, tooltip: l.prodNewCategory, onPressed: _addCategory),
         ]),
         DropdownButtonFormField<String>(
           initialValue: d.unit,
@@ -394,7 +410,7 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
         maxLines: 4,
         decoration: InputDecoration(labelText: l.prodDescription),
       ),
-      Wrap(spacing: DdSpace.s16, runSpacing: DdSpace.s8, children: [
+      Wrap(spacing: DdSpace.s24, runSpacing: DdSpace.s8, children: [
         _switch(l.prodActiveSwitch, d.isActive, (v) => d.isActive = v),
         _switch(l.prodFavoriteSwitch, d.isFavorite, (v) => d.isFavorite = v),
       ]),
@@ -404,25 +420,26 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
   Widget _switch(String label, bool value, void Function(bool) set) => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Switch(
+          DdSwitch(
               value: value,
               onChanged: (v) => setState(() {
                     set(v);
                     _dirty = true;
                   })),
-          const SizedBox(width: DdSpace.s4),
+          const SizedBox(width: DdSpace.s8),
           // Flexible: long labels wrap on 360px phones instead of overflowing.
-          Flexible(child: Text(label)),
+          Flexible(child: Text(label, style: context.dd.type.body.copyWith(color: context.dd.colors.textPrimary))),
         ],
       );
 
   Widget _pricesSection(bool canPrice, bool canCost) {
-    final t = Theme.of(context);
+    final dd = context.dd;
+    final c = dd.colors;
     final margin = marginPercent(d.price, d.costPrice);
     final markup = markupPercent(d.price, d.costPrice);
     final below = canCost && d.costPrice > 0 && d.price < d.costPrice;
     final l = context.l10n;
-    return FormSection(title: l.prodSectionPrices, icon: Icons.sell_outlined, children: [
+    return FormSection(title: l.prodSectionPrices, children: [
       FieldRow(children: [
         canPrice
             ? MoneyField(
@@ -460,44 +477,49 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
       ]),
       if (canCost)
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: DdSpace.s8 + 2),
+          padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s12),
           decoration: BoxDecoration(
-            color: (below ? AppColors.danger : t.colorScheme.primary).withValues(alpha: 0.07),
-            borderRadius: BorderRadius.circular(10),
+            color: below ? c.dangerSubtle : c.surface2,
+            borderRadius: DdRadius.borderMd,
+            border: Border.all(color: below ? c.dangerBorder : c.borderSubtle),
           ),
-          child: Wrap(spacing: DdSpace.s24, runSpacing: DdSpace.s4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            Text.rich(TextSpan(children: [
-              TextSpan(text: l.prodMarginColon),
-              TextSpan(text: formatPercent(margin), style: const TextStyle(fontWeight: FontWeight.w700)),
-            ])),
-            Text.rich(TextSpan(children: [
-              TextSpan(text: l.prodMarkupColon),
-              TextSpan(text: formatPercent(markup), style: const TextStyle(fontWeight: FontWeight.w700)),
-            ])),
-            Text.rich(TextSpan(children: [
-              TextSpan(text: l.prodProfitPerUnitColon),
-              TextSpan(
-                  text: Money.format(d.price - d.costPrice),
-                  style: const TextStyle(fontWeight: FontWeight.w700)),
-            ])),
-            if (below)
-              Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.warning_amber_rounded, color: AppColors.danger, size: 18),
-                const SizedBox(width: DdSpace.s4),
-                Flexible(
-                  child: Text(l.prodPriceBelowCost,
-                      style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600)),
-                ),
-              ]),
-          ]),
+          child: DefaultTextStyle.merge(
+            style: dd.type.bodySm.copyWith(color: c.textSecondary),
+            child: Wrap(spacing: DdSpace.s24, runSpacing: DdSpace.s4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              Text.rich(TextSpan(children: [
+                TextSpan(text: l.prodMarginColon),
+                TextSpan(text: formatPercent(margin), style: dd.type.numericStrong.copyWith(color: c.textPrimary)),
+              ])),
+              Text.rich(TextSpan(children: [
+                TextSpan(text: l.prodMarkupColon),
+                TextSpan(text: formatPercent(markup), style: dd.type.numericStrong.copyWith(color: c.textPrimary)),
+              ])),
+              Text.rich(TextSpan(children: [
+                TextSpan(text: l.prodProfitPerUnitColon),
+                TextSpan(
+                    text: Money.format(d.price - d.costPrice),
+                    style: dd.type.numericStrong
+                        .copyWith(color: d.price < d.costPrice ? c.moneyNegative : c.textPrimary)),
+              ])),
+              if (below)
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  DdIcon(DdIcons.alertTriangle, color: c.dangerText, size: DdSizesTokens.iconSm),
+                  const SizedBox(width: DdSpace.s6),
+                  Flexible(
+                    child: Text(l.prodPriceBelowCost, style: dd.type.label.copyWith(color: c.dangerText)),
+                  ),
+                ]),
+            ]),
+          ),
         ),
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(l.prodVatIncluded, style: t.textTheme.bodySmall),
-        const SizedBox(height: DdSpace.s4),
+        Text(l.prodVatIncluded, style: dd.type.label.copyWith(color: c.textSecondary)),
+        const SizedBox(height: DdSpace.s8),
         Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, crossAxisAlignment: WrapCrossAlignment.center, children: [
           for (final v in vatPresets)
-            ChoiceChip(
-              label: Text(v == 0 ? l.prodNoVat : '${v.toStringAsFixed(0)}%'),
+            pChoiceChip(
+              context,
+              label: v == 0 ? l.prodNoVat : '${v.toStringAsFixed(0)}%',
               selected: d.vatPercent == v,
               onSelected: !canPrice
                   ? null
@@ -519,7 +541,7 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
                 hintText: l.prodVatOther,
                 suffixText: '%',
                 isDense: true,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                contentPadding: const EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: DdSpace.s8),
               ),
               validator: (v) {
                 if ((v ?? '').trim().isEmpty) return null;
@@ -546,6 +568,8 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
   }
 
   Widget _codesSection() {
+    final dd = context.dd;
+    final c = dd.colors;
     final bc = _barcode.text.trim();
     final l = context.l10n;
     String? bcHelper;
@@ -556,27 +580,29 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
           ? (bc.startsWith(Ean13.internalPrefix) ? l.prodInternalEan : 'EAN-13 ✓')
           : l.prodEan13BadCheck;
     }
-    return FormSection(title: l.prodSectionCodes, icon: Icons.qr_code_2, children: [
+    return FormSection(title: l.prodSectionCodes, children: [
       FieldRow(children: [
         // Generate sits inside the field as a suffix icon: the 13-digit code
         // keeps the full field width (a text button ate ~150px on phones).
         TextFormField(
           controller: _barcode,
+          style: dd.type.mono.copyWith(color: c.textPrimary),
           decoration: InputDecoration(
             labelText: l.commonBarcode,
             hintText: l.prodScanOrType,
             errorText: _barcodeError,
             helperText: bcHelper,
             helperMaxLines: 2,
-            helperStyle: bcInvalid
-                ? const TextStyle(color: AppColors.warning, fontWeight: FontWeight.w500)
-                : null,
-            prefixIcon: const Icon(Icons.qr_code_scanner, size: 20),
+            helperStyle: bcInvalid ? dd.type.bodySm.copyWith(color: c.warningText) : null,
+            prefixIcon: Padding(
+              padding: const EdgeInsets.all(DdSpace.s12),
+              child: DdIcon(DdIcons.scan, size: DdSizesTokens.iconSm, color: c.textTertiary),
+            ),
             suffixIcon: IconButton(
               key: const ValueKey('generate-barcode'),
               tooltip: l.prodGenerateBarcode,
               onPressed: _generateBarcode,
-              icon: const Icon(Icons.autorenew),
+              icon: DdIcon(DdIcons.refresh, size: DdSizesTokens.iconMd, color: c.textSecondary),
             ),
           ),
           onChanged: (_) => setState(() => _barcodeError = null),
@@ -590,6 +616,7 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
         ),
         TextFormField(
           controller: _sku,
+          style: dd.type.mono.copyWith(color: c.textPrimary),
           decoration: InputDecoration(
             labelText: l.prodSkuLabel,
             hintText: _skuHint == null ? null : l.prodSkuFree(_skuHint!),
@@ -597,7 +624,7 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
                 ? null
                 : IconButton(
                     tooltip: l.prodSkuUse(_skuHint!),
-                    icon: const Icon(Icons.auto_fix_high, size: 20),
+                    icon: DdIcon(DdIcons.sparkles, size: DdSizesTokens.iconMd, color: c.textSecondary),
                     onPressed: () => setState(() {
                       _sku.text = _skuHint!;
                       _dirty = true;
@@ -613,8 +640,8 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
   Widget _stockSection() {
     final p = widget.product;
     final l = context.l10n;
-    return FormSection(title: l.prodSectionStock, icon: Icons.warehouse_outlined, children: [
-      Wrap(spacing: DdSpace.s16, runSpacing: DdSpace.s8, children: [
+    return FormSection(title: l.prodSectionStock, children: [
+      Wrap(spacing: DdSpace.s24, runSpacing: DdSpace.s8, children: [
         _switch(l.prodTrackStock, d.trackStock, (v) => d.trackStock = v),
         if (d.trackStock) _switch(l.prodAllowNegative, d.allowNegativeStock, (v) => d.allowNegativeStock = v),
       ]),
@@ -668,7 +695,7 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
     final suppliers = ref.watch(productSuppliersProvider).value ?? const <Supplier>[];
     final hasSup = d.supplierId == null || suppliers.any((s) => s.id == d.supplierId);
     final l = context.l10n;
-    return FormSection(title: l.prodSectionWarranty, icon: Icons.verified_user_outlined, children: [
+    return FormSection(title: l.prodSectionWarranty, children: [
       FieldRow(children: [
         TextFormField(
           controller: _warranty,

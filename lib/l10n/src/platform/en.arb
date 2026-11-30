@@ -159,5 +159,15 @@
   "platformUnverifiedMessage": "The account {email} (UID: {uid}) has not verified its e-mail: anyone could have registered this address. Go on only if you are sure it is your client’s account.",
   "platformUnverifiedOk": "Continue anyway",
   "platformMemberRoleChanged": "Role of {email} in the store changed",
-  "platformMemberAlready": "{email} is already a member of the store with this role"
+  "platformMemberAlready": "{email} is already a member of the store with this role",
+  "platformColStatus": "Status",
+  "platformColEmployee": "Staff member",
+  "platformColUser": "User",
+  "platformColMember": "Member",
+  "platformColRole": "Role",
+  "platformColDevice": "Register",
+  "platformColDevices": "Registers",
+  "platformColChanges": "Changes",
+  "platformColRegistered": "Registered",
+  "platformFacts": "Details"
 }

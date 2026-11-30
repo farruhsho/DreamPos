@@ -8,10 +8,11 @@ import '../../core/db/database.dart';
 import '../doc_number_sql.dart';
 import '../../core/money.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/pickers.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
+import '../customers/crm_ui.dart';
 import 'warranty_logic.dart';
 import 'warranty_repository.dart';
 
@@ -30,7 +31,7 @@ Future<WarrantyClaim?> showNewClaim(BuildContext context, {String? receipt}) {
   return showFormDialog<WarrantyClaim>(
     context,
     title: context.l10n.warrantyNewClaimTitle,
-    width: 680,
+    width: DdSizesTokens.dialogLg,
     child: NewClaimForm(initialReceipt: receipt),
   );
 }
@@ -176,9 +177,8 @@ class _NewClaimFormState extends ConsumerState<NewClaimForm> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final dd = context.dd;
     final l = context.l10n;
-    final muted = t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant);
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.escape): () => Navigator.of(context).maybePop(),
@@ -193,52 +193,65 @@ class _NewClaimFormState extends ConsumerState<NewClaimForm> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Flexible(
-              child: ListView(
-                shrinkWrap: true,
+              // eager scroll body: every field exists for validation and
+              // focus even when the dialog is shorter than the form
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s16),
-                children: [
-                  SegmentedButton<int>(
-                    segments: [
-                      ButtonSegment(
-                        value: 0,
-                        icon: const Icon(Icons.receipt_long_outlined),
-                        label: Text(l.warrantyByReceipt),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<int>(
+                        showSelectedIcon: false,
+                        segments: [
+                          ButtonSegment(
+                            value: 0,
+                            icon: const DdIcon(DdIcons.receiptText, size: DdSizesTokens.iconSm),
+                            label: Text(l.warrantyByReceipt),
+                          ),
+                          ButtonSegment(
+                            value: 1,
+                            icon: const DdIcon(DdIcons.package, size: DdSizesTokens.iconSm),
+                            label: Text(l.warrantyWithoutReceipt),
+                          ),
+                        ],
+                        selected: {_mode},
+                        onSelectionChanged: (s) => setState(() => _mode = s.first),
                       ),
-                      ButtonSegment(value: 1, icon: const Icon(Icons.edit_note), label: Text(l.warrantyWithoutReceipt)),
-                    ],
-                    selected: {_mode},
-                    onSelectionChanged: (s) => setState(() => _mode = s.first),
-                  ),
-                  const SizedBox(height: DdSpace.s16),
-                  if (_mode == 0) ..._receiptSection(t, muted) else ..._manualSection(),
-                  const SizedBox(height: DdSpace.s12),
-                  _customerTile(muted),
-                  const SizedBox(height: DdSpace.s12),
-                  TextFormField(
-                    controller: _serial,
-                    decoration: InputDecoration(
-                      labelText: l.warrantySerialImei,
-                      prefixIcon: const Icon(Icons.qr_code_2),
                     ),
-                  ),
-                  const SizedBox(height: DdSpace.s12),
-                  TextFormField(
-                    key: const Key('claim-problem'),
-                    controller: _problem,
-                    minLines: 3,
-                    maxLines: 6,
-                    decoration: InputDecoration(
-                      labelText: l.warrantyProblemLabel,
-                      hintText: l.warrantyProblemHint,
-                      alignLabelWithHint: true,
+                    const SizedBox(height: DdSpace.s16),
+                    if (_mode == 0) ..._receiptSection() else ..._manualSection(),
+                    const SizedBox(height: DdSpace.s16),
+                    _customerTile(),
+                    const SizedBox(height: DdSpace.s16),
+                    TextFormField(
+                      controller: _serial,
+                      style: dd.type.mono.copyWith(color: dd.colors.textPrimary),
+                      decoration: InputDecoration(
+                        labelText: l.warrantySerialImei,
+                        prefixIcon: const CrmFieldIcon(DdIcons.scan),
+                      ),
                     ),
-                    validator: (v) => (v ?? '').trim().length < 3 ? l.warrantyDescribeProblem : null,
-                  ),
-                ],
+                    const SizedBox(height: DdSpace.s16),
+                    TextFormField(
+                      key: const Key('claim-problem'),
+                      controller: _problem,
+                      minLines: 3,
+                      maxLines: 6,
+                      decoration: InputDecoration(
+                        labelText: l.warrantyProblemLabel,
+                        hintText: l.warrantyProblemHint,
+                        alignLabelWithHint: true,
+                      ),
+                      validator: (v) => (v ?? '').trim().length < 3 ? l.warrantyDescribeProblem : null,
+                    ),
+                  ],
+                ),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(DdSpace.s24, 0, DdSpace.s24, DdSpace.s16),
+              padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s20),
               child: OverflowBar(
                 alignment: MainAxisAlignment.end,
                 spacing: DdSpace.s8,
@@ -247,9 +260,7 @@ class _NewClaimFormState extends ConsumerState<NewClaimForm> {
                   TextButton(onPressed: () => Navigator.of(context).maybePop(), child: Text(l.commonCancel)),
                   FilledButton.icon(
                     onPressed: _busy ? null : _submit,
-                    icon: _busy
-                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(Icons.check),
+                    icon: _busy ? const CrmSpinner() : const DdIcon(DdIcons.check),
                     label: Text(l.warrantySubmit),
                   ),
                 ],
@@ -261,9 +272,10 @@ class _NewClaimFormState extends ConsumerState<NewClaimForm> {
     );
   }
 
-  List<Widget> _receiptSection(ThemeData t, TextStyle? muted) {
+  List<Widget> _receiptSection() {
     final s = _sale;
     final l = context.l10n;
+    final dd = context.dd;
     final multiRegister = deviceCodeOf(ref.watch(settingsProvider).value) != null;
     return [
       Row(
@@ -281,77 +293,115 @@ class _NewClaimFormState extends ConsumerState<NewClaimForm> {
                     ? FilteringTextInputFormatter.allow(RegExp(r'[0-9A-Za-z№#\- ]'))
                     : FilteringTextInputFormatter.digitsOnly,
               ],
+              style: dd.type.mono.copyWith(color: dd.colors.textPrimary),
               decoration: InputDecoration(
                 labelText: l.warrantyReceiptNumber,
-                prefixIcon: const Icon(Icons.receipt_long_outlined),
+                prefixIcon: const CrmFieldIcon(DdIcons.receiptText),
                 errorText: _lookupError,
               ),
               onSubmitted: (_) => _lookup(),
             ),
           ),
           const SizedBox(width: DdSpace.s8),
-          FilledButton.tonal(
-            onPressed: _looking ? null : _lookup,
-            child: _looking
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : Text(l.warrantyFind),
+          Padding(
+            padding: const EdgeInsets.only(top: DdSpace.s4),
+            child: OutlinedButton.icon(
+              onPressed: _looking ? null : _lookup,
+              icon: _looking ? const CrmSpinner() : const DdIcon(DdIcons.search),
+              label: Text(l.warrantyFind),
+            ),
           ),
         ],
       ),
       if (s != null) ...[
-        const SizedBox(height: DdSpace.s12),
-        Text(
+        const SizedBox(height: DdSpace.s16),
+        CrmFieldLabel(
           l.warrantyReceiptPickItem(docNo(s.sale.number, s.sale.deviceCode), formatDateTime(s.sale.createdAt)),
-          style: t.textTheme.titleSmall,
         ),
-        const SizedBox(height: DdSpace.s4),
         if (s.sale.status == 'voided')
           Padding(
-            padding: const EdgeInsets.only(bottom: DdSpace.s4),
-            child: Text(l.warrantyReceiptVoided, style: TextStyle(color: AppColors.danger)),
+            padding: const EdgeInsets.only(bottom: DdSpace.s8),
+            child: DdBanner(variant: DdBannerVariant.danger, message: l.warrantyReceiptVoided),
           ),
-        for (final it in s.items) _itemTile(s, it, muted),
-        if (_item != null) ...[const SizedBox(height: DdSpace.s8), _warrantyBanner(_item!.warrantyUntil)],
+        for (final it in s.items) _itemTile(s, it),
+        if (_item != null) ...[const SizedBox(height: DdSpace.s4), _warrantyBanner(_item!.warrantyUntil)],
       ],
     ];
   }
 
-  Widget _itemTile(SaleLookup s, SaleItem it, TextStyle? muted) {
+  /// `srv-opt`: a radio card per sold item with its warranty state.
+  Widget _itemTile(SaleLookup s, SaleItem it) {
+    final dd = context.dd;
+    final c = dd.colors;
     final sel = _item?.id == it.id;
     final block = _itemBlock(s, it);
     final st = warrantyState(it.warrantyUntil, DateTime.now());
     final l = context.l10n;
-    final (label, color) = switch (st) {
-      WarrantyState.none => (l.warrantyNoWarranty, Colors.grey),
-      WarrantyState.active => (l.warrantyChipUntil(formatDate(it.warrantyUntil!)), AppColors.success),
-      WarrantyState.expired => (l.warrantyChipExpired(formatDate(it.warrantyUntil!)), AppColors.danger),
+    final enabled = block == null;
+    final (label, tone, mark) = switch (st) {
+      WarrantyState.none => (l.warrantyNoWarranty, DdTone.neutral, null),
+      WarrantyState.active => (l.warrantyChipUntil(formatDate(it.warrantyUntil!)), DdTone.success, null),
+      WarrantyState.expired => (
+        l.warrantyChipExpired(formatDate(it.warrantyUntil!)),
+        DdTone.warning,
+        Icons.schedule, // lucide: clock
+      ),
     };
-    return Card(
-      margin: const EdgeInsets.only(bottom: DdSpace.s4),
-      color: sel ? Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.5) : null,
-      child: ListTile(
-        enabled: block == null,
-        onTap: () => setState(() => _item = it),
-        leading: Icon(
-          sel ? Icons.check_circle : Icons.circle_outlined,
-          color: sel ? Theme.of(context).colorScheme.primary : null,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: DdSpace.s8),
+      child: Material(
+        color: sel ? c.primarySubtle : c.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: DdRadius.borderLg,
+          side: BorderSide(color: sel ? c.primary : c.borderDefault, width: sel ? 2 : 1),
         ),
-        title: Text(it.productName),
-        // chip in the subtitle (not trailing) so long dates fit on 360px phones
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('${Qty.format(it.qty)} × ${Money.format(it.unitPrice)}', style: muted),
-            const SizedBox(height: DdSpace.s4),
-            Wrap(
-              spacing: DdSpace.s4,
-              runSpacing: DdSpace.s4,
+        child: InkWell(
+          customBorder: const RoundedRectangleBorder(borderRadius: DdRadius.borderLg),
+          onTap: enabled ? () => setState(() => _item = it) : null,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                StatusChip(label, color: color),
-                if (block != null) StatusChip(block, color: AppColors.danger),
+                DdIcon(
+                  sel ? DdIcons.checkCircle : DdIcons.circleDashed,
+                  size: DdSizesTokens.iconMd,
+                  color: sel ? c.primary : (enabled ? c.textTertiary : c.textDisabled),
+                ),
+                const SizedBox(width: DdSpace.s12),
+                // chips under the name (not trailing) so long dates fit on 360px phones
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        it.productName,
+                        style: dd.type.bodyStrong.copyWith(color: enabled ? c.textPrimary : c.textDisabled),
+                      ),
+                      Text(
+                        '${Qty.format(it.qty)} × ${Money.format(it.unitPrice)}',
+                        style: dd.type.bodySm.copyWith(color: c.textTertiary, fontFeatures: crmTabular),
+                      ),
+                      const SizedBox(height: DdSpace.s6),
+                      Wrap(
+                        spacing: DdSpace.s4,
+                        runSpacing: DdSpace.s4,
+                        children: [
+                          DdStatusPill(label: label, tone: tone, icon: mark),
+                          if (block != null)
+                            DdStatusPill(
+                              label: block,
+                              tone: DdTone.danger,
+                              icon: Icons.block, // lucide: ban
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -360,80 +410,129 @@ class _NewClaimFormState extends ConsumerState<NewClaimForm> {
   Widget _warrantyBanner(DateTime? until) {
     final st = warrantyState(until, DateTime.now());
     final l = context.l10n;
-    final (color, icon, text) = switch (st) {
-      WarrantyState.active => (AppColors.success, Icons.verified_user, l.warrantyBannerActive(formatDate(until!))),
-      WarrantyState.expired => (AppColors.danger, Icons.gpp_bad_outlined, l.warrantyBannerExpired(formatDate(until!))),
-      WarrantyState.none => (AppColors.warning, Icons.info_outline, l.warrantyBannerNone),
+    return switch (st) {
+      WarrantyState.active => DdBanner(
+        variant: DdBannerVariant.success,
+        icon: Icons.verified_user_outlined, // lucide: shield-check
+        message: l.warrantyBannerActive(formatDate(until!)),
+      ),
+      WarrantyState.expired => DdBanner(
+        variant: DdBannerVariant.warning,
+        message: l.warrantyBannerExpired(formatDate(until!)),
+      ),
+      WarrantyState.none => DdBanner(variant: DdBannerVariant.warning, message: l.warrantyBannerNone),
     };
-    return Container(
-      padding: const EdgeInsets.all(DdSpace.s12),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: color.withValues(alpha: 0.4)),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: color),
-          const SizedBox(width: DdSpace.s12),
-          Expanded(child: Text(text)),
-        ],
-      ),
+  }
+
+  /// A select-like box (`dd-select`): label, value or placeholder, affordance.
+  Widget _selectBox({
+    required DdIconData icon,
+    required String? value,
+    required String placeholder,
+    String? help,
+    bool error = false,
+    Widget? clear,
+    required VoidCallback onTap,
+  }) {
+    final dd = context.dd;
+    final c = dd.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Material(
+          color: c.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: DdRadius.borderMd,
+            side: BorderSide(color: error ? c.danger : c.borderStrong),
+          ),
+          child: InkWell(
+            customBorder: const RoundedRectangleBorder(borderRadius: DdRadius.borderMd),
+            onTap: onTap,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: DdSizesTokens.controlLg),
+              padding: const EdgeInsetsDirectional.fromSTEB(DdSpace.s12, DdSpace.s4, DdSpace.s4, DdSpace.s4),
+              child: Row(
+                children: [
+                  DdIcon(icon, size: DdSizesTokens.iconMd, color: error ? c.dangerText : c.textTertiary),
+                  const SizedBox(width: DdSpace.s8),
+                  Expanded(
+                    child: Text(
+                      value ?? placeholder,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: dd.type.body.copyWith(
+                        color: error ? c.dangerText : (value == null ? c.textTertiary : c.textPrimary),
+                      ),
+                    ),
+                  ),
+                  ?clear,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8),
+                    child: DdIcon(DdIcons.chevronRight, size: DdSizesTokens.iconSm, color: c.textTertiary),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (help != null)
+          Padding(
+            padding: const EdgeInsets.only(top: DdSpace.s4, left: DdSpace.s12),
+            child: Text(
+              help,
+              style: dd.type.caption.copyWith(
+                color: error ? c.dangerText : c.textTertiary,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+          ),
+      ],
     );
   }
 
   List<Widget> _manualSection() {
     final missing = _triedSubmit && _product == null;
-    final err = Theme.of(context).colorScheme.error;
     final l = context.l10n;
     return [
-      Card(
-        shape: missing
-            ? RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-                side: BorderSide(color: err),
-              )
-            : null,
-        child: ListTile(
-          leading: Icon(Icons.inventory_2_outlined, color: missing ? err : null),
-          title: Text(_product?.name ?? l.warrantySelectProductRequired, style: missing ? TextStyle(color: err) : null),
-          subtitle: _product == null
-              ? Text(
-                  missing ? l.warrantyRequiredNoReceipt : l.warrantyManualHint,
-                  style: missing ? TextStyle(color: err) : null,
-                )
-              : null,
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () async {
-            final p = await pickProduct(context);
-            if (p != null) setState(() => _product = p);
-          },
-        ),
+      _selectBox(
+        icon: DdIcons.package,
+        value: _product?.name,
+        placeholder: l.warrantySelectProductRequired,
+        help: _product == null ? (missing ? l.warrantyRequiredNoReceipt : l.warrantyManualHint) : null,
+        error: missing,
+        onTap: () async {
+          final p = await pickProduct(context);
+          if (p != null) setState(() => _product = p);
+        },
       ),
     ];
   }
 
-  Widget _customerTile(TextStyle? muted) => Card(
-    child: ListTile(
-      leading: const Icon(Icons.person_outline),
-      title: Text(_customer?.name ?? context.l10n.warrantyCustomerOptional),
-      subtitle: Text(_customer?.phone ?? context.l10n.warrantyCustomerHint, style: muted),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (_customer != null)
-            IconButton(
-              tooltip: context.l10n.warrantyRemoveCustomer,
-              onPressed: () => setState(() => _customer = null),
-              icon: const Icon(Icons.close),
-            ),
-          const Icon(Icons.chevron_right),
-        ],
-      ),
-      onTap: () async {
-        final c = await pickCustomer(context);
-        if (c != null) setState(() => _customer = c);
-      },
-    ),
-  );
+  Widget _customerTile() {
+    final l = context.l10n;
+    final cu = _customer;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        CrmFieldLabel(l.commonCustomer),
+        _selectBox(
+          icon: DdIcons.user,
+          value: cu == null ? null : [cu.name, ?cu.phone].join(' · '),
+          placeholder: l.warrantyCustomerOptional,
+          help: cu == null ? l.warrantyCustomerHint : null,
+          clear: cu == null
+              ? null
+              : IconButton(
+                  tooltip: l.warrantyRemoveCustomer,
+                  onPressed: () => setState(() => _customer = null),
+                  icon: const DdIcon(DdIcons.x, size: DdSizesTokens.iconSm),
+                ),
+          onTap: () async {
+            final c = await pickCustomer(context);
+            if (c != null) setState(() => _customer = c);
+          },
+        ),
+      ],
+    );
+  }
 }

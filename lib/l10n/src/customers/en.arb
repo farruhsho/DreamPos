@@ -193,5 +193,10 @@
   "custNoOpenCreditPerm": "No permission to open credit for the customer",
   "custNoChangeDiscountPerm": "No permission to change the customer’s discount",
   "custNoChangeDebtLimitPerm": "No permission to change the debt limit",
-  "custDeleteDebtRepo": "Cannot delete a customer with a debt. Accept the debt payment first."
+  "custDeleteDebtRepo": "Cannot delete a customer with a debt. Accept the debt payment first.",
+  "custShownCount": "Showing {shown} of {total}",
+  "custColOperation": "Operation",
+  "custColMethodDue": "Method and due date",
+  "custColBalanceAfter": "Balance",
+  "custSectionDiscountCredit": "Discount and credit"
 }

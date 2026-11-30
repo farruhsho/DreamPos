@@ -9,12 +9,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/platform/platform_providers.dart';
 import '../../core/sync/transport.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
-import '../settings/settings_widgets.dart' show InfoBanner;
-import '../settings/sync_widgets.dart' show SyncErrorBox;
-import 'platform_screen.dart' show PlatformCenterCard;
+import 'platform_screen.dart' show PlatformCenterCard, PlatformLead;
+import 'platform_widgets.dart' show PlatformButtonSpinner, PlatformErrorBox;
 
 /// Characters of the code without separators (spaces, dashes, line breaks).
 String platformCodeChars(String input) => input.replaceAll(RegExp(r'[\s\-‐-―]'), '');
@@ -133,15 +132,24 @@ class _PlatformClaimViewState extends ConsumerState<PlatformClaimView> {
     final l = context.l10n;
     final email = ref.watch(platformSessionProvider).session?.email ?? '';
     final error = _error;
+    final dd = context.dd;
+    final phone = DdLayout.of(context).isPhone;
+    final submit = FilledButton.icon(
+      key: const ValueKey('platform-claim-submit'),
+      onPressed: _busy ? null : _submit,
+      style: FilledButton.styleFrom(minimumSize: const Size(0, DdSizesTokens.controlLg)),
+      icon: _busy ? const PlatformButtonSpinner() : const DdIcon(DdIcons.shieldCheck),
+      label: Text(l.platformClaimSubmit),
+    );
     return PlatformCenterCard(
       key: const ValueKey('platform-claim'),
-      icon: Icons.verified_user_outlined,
+      icon: DdIcons.shieldCheck,
       title: l.platformClaimTitle,
       children: [
-        Text(l.platformClaimIntro(email)),
-        const SizedBox(height: DdSpace.s12),
-        InfoBanner(icon: Icons.warning_amber_rounded, color: AppColors.warning, text: l.platformClaimOnce),
+        PlatformLead(l.platformClaimIntro(email)),
         const SizedBox(height: DdSpace.s16),
+        DdBanner(variant: DdBannerVariant.warning, message: l.platformClaimOnce),
+        const SizedBox(height: DdSpace.s20),
         Form(
           key: _form,
           child: TextFormField(
@@ -154,17 +162,23 @@ class _PlatformClaimViewState extends ConsumerState<PlatformClaimView> {
             keyboardType: TextInputType.visiblePassword,
             textInputAction: TextInputAction.done,
             inputFormatters: [PlatformCodeFormatter()],
-            style: const TextStyle(fontFamily: 'RobotoMono', letterSpacing: 1),
+            // IBM Plex Mono 16 (`ty.mono`), spaced: the code is read off a
+            // letter character by character.
+            style: dd.type.mono
+                .copyWith(color: dd.colors.textPrimary, fontSize: dd.type.heading3.fontSize, letterSpacing: 1),
             decoration: InputDecoration(
               labelText: l.platformCode,
               hintText: 'XXXXX-XXXXX-XXXXX-XXXXX-XXXXX',
+              hintStyle: dd.type.mono
+                  .copyWith(color: dd.colors.textTertiary, fontSize: dd.type.heading3.fontSize, letterSpacing: 1),
               helperText: l.platformCodeHelp,
               helperMaxLines: 3,
               errorMaxLines: 2,
+              constraints: const BoxConstraints(minHeight: DdSizesTokens.controlPos),
               suffixIcon: IconButton(
                 key: const ValueKey('platform-code-paste'),
                 tooltip: l.platformCodePaste,
-                icon: const Icon(Icons.content_paste),
+                icon: const DdIcon(DdIcons.copy),
                 onPressed: _busy ? null : _paste,
               ),
             ),
@@ -181,20 +195,10 @@ class _PlatformClaimViewState extends ConsumerState<PlatformClaimView> {
         ),
         if (error != null) ...[
           const SizedBox(height: DdSpace.s12),
-          SyncErrorBox(error),
+          PlatformErrorBox(error),
         ],
-        const SizedBox(height: DdSpace.s16),
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: FilledButton.icon(
-            key: const ValueKey('platform-claim-submit'),
-            onPressed: _busy ? null : _submit,
-            icon: _busy
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.verified_user_outlined),
-            label: Text(l.platformClaimSubmit),
-          ),
-        ),
+        const SizedBox(height: DdSpace.s24),
+        if (phone) submit else Align(alignment: AlignmentDirectional.centerEnd, child: submit),
       ],
     );
   }

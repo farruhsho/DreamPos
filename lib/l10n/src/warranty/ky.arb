@@ -125,5 +125,8 @@
   "warrantyWriteOffOnlyReplace": "Эсептен чыгаруу алмаштырууда гана мүмкүн",
   "warrantyNoProductInClaim": "Арызда товар көрсөтүлгөн эмес",
   "warrantyStockUnavailable": "Кампа жеткиликсиз",
-  "warrantyChangedByOther": "Арызды башка колдонуучу мурунтан өзгөрткөн"
+  "warrantyChangedByOther": "Арызды башка колдонуучу мурунтан өзгөрткөн",
+  "warrantyStepAccepted": "Кабыл алынды",
+  "warrantyStepDecision": "Чечим",
+  "warrantyStepIssued": "Кардарга берилди"
 }

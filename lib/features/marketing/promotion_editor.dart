@@ -5,18 +5,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/db/database.dart';
 import '../../core/money.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/pickers.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
+import '../customers/crm_ui.dart';
 import 'marketing_repo.dart';
+import 'promo_simulator.dart';
+import 'promotions_tab.dart' show promoStatusPill;
 import 'promotion_logic.dart';
 
 Future<String?> showPromotionEditor(BuildContext context, {Promotion? promotion, bool duplicate = false}) {
-  return showFormDialog<String>(context,
-      title: promotion == null || duplicate ? context.l10n.mktNewPromo : context.l10n.mktEditPromo,
-      width: 640,
-      child: PromotionEditor(promotion: promotion, duplicate: duplicate));
+  return showFormDialog<String>(
+    context,
+    title: promotion == null || duplicate ? context.l10n.mktNewPromo : context.l10n.mktEditPromo,
+    width: DdSizesTokens.dialogLg,
+    child: PromotionEditor(promotion: promotion, duplicate: duplicate),
+  );
 }
 
 class PromotionEditor extends ConsumerStatefulWidget {
@@ -37,7 +42,8 @@ class _PromotionEditorState extends ConsumerState<PromotionEditor> {
     if (widget.duplicate) {
       draft
         ..id = null
-        ..name = L.current.mktCopyName(p.name) // initState-safe (no inherited lookup)
+        ..name = L.current
+            .mktCopyName(p.name) // initState-safe (no inherited lookup)
         ..code = null
         ..isActive = false;
     }
@@ -163,8 +169,9 @@ class _PromotionEditorState extends ConsumerState<PromotionEditor> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
     final l = context.l10n;
+    final dd = context.dd;
+    final col = dd.colors;
     final status = promoStatus(isActive: d.isActive, startsAt: d.startsAt, endsAt: d.endsAt, now: DateTime.now());
     return CallbackShortcuts(
       bindings: {
@@ -173,113 +180,172 @@ class _PromotionEditorState extends ConsumerState<PromotionEditor> {
       },
       child: Form(
         key: _form,
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Flexible(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s12, DdSpace.s24, DdSpace.s12),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                TextFormField(
-                  controller: _name,
-                  autofocus: true,
-                  decoration: InputDecoration(labelText: l.mktNameLabel, hintText: l.mktNameHint),
-                  validator: (v) => (v ?? '').trim().isEmpty ? l.mktEnterName : null,
-                  onFieldSubmitted: (_) => _save(),
-                ),
-                const SizedBox(height: DdSpace.s12),
-                DropdownButtonFormField<String>(
-                  initialValue: d.type,
-                  isExpanded: true,
-                  decoration: InputDecoration(labelText: l.mktPromoType),
-                  items: [
-                    for (final ty in promoTypes) DropdownMenuItem(value: ty, child: Text(promoTypeLabel(ty, l))),
-                  ],
-                  onChanged: (v) => _setType(v!),
-                ),
-                const SizedBox(height: DdSpace.s8),
-                Container(
-                  padding: const EdgeInsets.all(DdSpace.s12),
-                  decoration: BoxDecoration(
-                    color: t.colorScheme.primaryContainer.withValues(alpha: 0.35),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Icon(Icons.info_outline, size: 18, color: t.colorScheme.primary),
-                    const SizedBox(width: DdSpace.s8),
-                    Expanded(child: Text(promoTypeHelp(d.type, l), style: t.textTheme.bodySmall)),
-                  ]),
-                ),
-                const SizedBox(height: DdSpace.s12),
-                ..._typeFields(t),
-                const SizedBox(height: DdSpace.s12),
-                Text(l.mktValidityPeriod, style: t.textTheme.labelLarge),
-                const SizedBox(height: DdSpace.s8),
-                _pair(
-                  _dateBox(l.mktDateFrom, d.startDay, () => _pickDate(true), () => setState(() => d.startDay = null)),
-                  _dateBox(l.mktDateTo, d.endDay, () => _pickDate(false), () => setState(() => d.endDay = null)),
-                ),
-                const SizedBox(height: DdSpace.s8),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  value: d.isActive,
-                  title: Text(l.mktPromoEnabled),
-                  subtitle: Text(l.mktStatusLine(status.labelIn(l))),
-                  onChanged: (v) => setState(() => d.isActive = v),
-                ),
-                if (_error != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: DdSpace.s8),
-                    child: Text(_error!, style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600)),
-                  ),
-              ]),
+        child: CrmDialogBody(
+          footer: [
+            TextButton(onPressed: () => Navigator.pop(context), child: Text(l.commonCancel)),
+            FilledButton.icon(
+              onPressed: _saving ? null : _save,
+              icon: _saving ? const CrmSpinner() : const DdIcon(DdIcons.check),
+              label: Text(d.id == null ? l.commonCreate : l.commonSave),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s16),
-            // OverflowBar stacks the buttons instead of overflowing at 360px.
-            child: OverflowBar(
-                alignment: MainAxisAlignment.end,
-                spacing: DdSpace.s8,
-                overflowSpacing: DdSpace.s8,
-                overflowAlignment: OverflowBarAlignment.end,
-                children: [
-              TextButton(onPressed: () => Navigator.pop(context), child: Text(l.commonCancel)),
-              FilledButton.icon(
-                onPressed: _saving ? null : _save,
-                icon: const Icon(Icons.check),
-                label: Text(d.id == null ? l.commonCreate : l.commonSave),
-              ),
-            ]),
-          ),
-        ]),
+          ],
+          children: [
+            LayoutBuilder(
+              builder: (context, box) {
+                final form = Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Align(alignment: AlignmentDirectional.centerStart, child: promoStatusPill(status, l)),
+                    const SizedBox(height: DdSpace.s16),
+                    _pair(
+                      TextFormField(
+                        controller: _name,
+                        autofocus: true,
+                        decoration: InputDecoration(labelText: l.mktNameLabel, hintText: l.mktNameHint),
+                        validator: (v) => (v ?? '').trim().isEmpty ? l.mktEnterName : null,
+                        onFieldSubmitted: (_) => _save(),
+                      ),
+                      DropdownButtonFormField<String>(
+                        initialValue: d.type,
+                        isExpanded: true,
+                        decoration: InputDecoration(labelText: l.mktPromoType),
+                        items: [
+                          for (final ty in promoTypes) DropdownMenuItem(value: ty, child: Text(promoTypeLabel(ty, l))),
+                        ],
+                        onChanged: (v) => _setType(v!),
+                      ),
+                    ),
+                    const SizedBox(height: DdSpace.s16),
+                    ..._typeFields(),
+                    const SizedBox(height: DdSpace.s16),
+                    CrmFormSection(
+                      title: l.mktValidityPeriod,
+                      child: _pair(
+                        _dateBox(
+                          l.mktDateFrom,
+                          d.startDay,
+                          () => _pickDate(true),
+                          () => setState(() => d.startDay = null),
+                        ),
+                        _dateBox(l.mktDateTo, d.endDay, () => _pickDate(false), () => setState(() => d.endDay = null)),
+                      ),
+                    ),
+                    const SizedBox(height: DdSpace.s8),
+                    // `dd-list-item` with a trailing switch
+                    InkWell(
+                      borderRadius: DdRadius.borderMd,
+                      onTap: () => setState(() => d.isActive = !d.isActive),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: DdSpace.s8),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(l.mktPromoEnabled, style: dd.type.bodyStrong.copyWith(color: col.textPrimary)),
+                                  Text(
+                                    l.mktStatusLine(status.labelIn(l)),
+                                    style: dd.type.bodySm.copyWith(color: col.textTertiary),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            DdSwitch(value: d.isActive, onChanged: (v) => setState(() => d.isActive = v)),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (_error != null) ...[
+                      const SizedBox(height: DdSpace.s8),
+                      DdBanner(variant: DdBannerVariant.danger, message: _error!),
+                    ],
+                  ],
+                );
+                // «Как сработает»: the type help and a test on a receipt.
+                final side = Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CrmSectionTitle(l.mktPromoType),
+                    const SizedBox(height: DdSpace.s8),
+                    Text(promoTypeHelp(d.type, l), style: dd.type.bodySm.copyWith(color: col.textSecondary)),
+                    const SizedBox(height: DdSpace.s12),
+                    OutlinedButton.icon(
+                      onPressed: () => showPromoSimulator(context),
+                      icon: const DdIcon(DdIcons.calculator, size: DdSizesTokens.iconSm),
+                      label: Text(l.mktTestOnReceipt),
+                    ),
+                  ],
+                );
+                if (box.maxWidth < 600) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      form,
+                      const SizedBox(height: DdSpace.s16),
+                      CrmInset(child: side),
+                    ],
+                  );
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: form),
+                    const SizedBox(width: DdSpace.s24),
+                    Container(
+                      width: 240,
+                      padding: const EdgeInsets.only(left: DdSpace.s24),
+                      decoration: BoxDecoration(
+                        border: Border(left: BorderSide(color: col.borderSubtle)),
+                      ),
+                      child: side,
+                    ),
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
 
   /// Two fields side by side on wide dialogs, stacked on phones.
   Widget _pair(Widget a, Widget b) => MediaQuery.sizeOf(context).width >= 560
-      ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(child: a),
-          const SizedBox(width: DdSpace.s12),
-          Expanded(child: b),
-        ])
-      : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [a, const SizedBox(height: DdSpace.s12), b]);
+      ? Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: a),
+            const SizedBox(width: DdSpace.s12),
+            Expanded(child: b),
+          ],
+        )
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            a,
+            const SizedBox(height: DdSpace.s12),
+            b,
+          ],
+        );
 
   Widget _dateBox(String label, DateTime? value, VoidCallback onTap, VoidCallback onClear) => InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
-        child: InputDecorator(
-          decoration: InputDecoration(
-            labelText: label,
-            suffixIcon: value == null
-                ? const Icon(Icons.calendar_month)
-                : IconButton(tooltip: context.l10n.commonClear, icon: const Icon(Icons.close), onPressed: onClear),
-          ),
-          child: Text(value == null ? context.l10n.mktUnlimited : formatDate(value)),
-        ),
-      );
+    onTap: onTap,
+    borderRadius: DdRadius.borderMd,
+    child: InputDecorator(
+      decoration: InputDecoration(
+        labelText: label,
+        suffixIcon: value == null
+            ? const CrmFieldIcon(DdIcons.calendar)
+            : IconButton(tooltip: context.l10n.commonClear, icon: const DdIcon(DdIcons.x), onPressed: onClear),
+      ),
+      child: Text(value == null ? context.l10n.mktUnlimited : formatDate(value)),
+    ),
+  );
 
-  List<Widget> _typeFields(ThemeData t) {
+  List<Widget> _typeFields() {
     final fields = <Widget>[];
+    final dd = context.dd;
     final type = d.type;
     final l = context.l10n;
 
@@ -295,23 +361,31 @@ class _PromotionEditorState extends ConsumerState<PromotionEditor> {
             TextInputFormatter.withFunction((o, n) => n.copyWith(text: n.text.toUpperCase())),
           ],
           decoration: InputDecoration(
-              labelText: l.mktPromoCodeLabel, hintText: 'SALE10', prefixIcon: const Icon(Icons.local_offer_outlined)),
+            labelText: l.mktPromoCodeLabel,
+            hintText: 'SALE10',
+            prefixIcon: const CrmFieldIcon(DdIcons.ticket),
+          ),
           validator: (v) => (v ?? '').trim().length < 3 ? l.mktMin3Chars : null,
           onFieldSubmitted: (_) => _save(),
         ),
         const SizedBox(height: DdSpace.s12),
-        Wrap(spacing: DdSpace.s12, runSpacing: DdSpace.s8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          Text(l.mktDiscountColon, style: t.textTheme.bodyMedium),
-          SegmentedButton<bool>(
-            showSelectedIcon: false,
-            segments: [
-              const ButtonSegment(value: true, label: Text('%')),
-              ButtonSegment(value: false, label: Text(l.mktAmountIn(Money.currency.symbol))),
-            ],
-            selected: {d.percentMode},
-            onSelectionChanged: (s) => setState(() => d.percentMode = s.first),
-          ),
-        ]),
+        Wrap(
+          spacing: DdSpace.s12,
+          runSpacing: DdSpace.s8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(l.mktDiscountColon, style: dd.type.body.copyWith(color: dd.colors.textSecondary)),
+            SegmentedButton<bool>(
+              showSelectedIcon: false,
+              segments: [
+                const ButtonSegment(value: true, label: Text('%')),
+                ButtonSegment(value: false, label: Text(l.mktAmountIn(Money.currency.symbol))),
+              ],
+              selected: {d.percentMode},
+              onSelectionChanged: (s) => setState(() => d.percentMode = s.first),
+            ),
+          ],
+        ),
         const SizedBox(height: DdSpace.s12),
       ]);
     }
@@ -319,32 +393,32 @@ class _PromotionEditorState extends ConsumerState<PromotionEditor> {
     if (promoTypeHasTarget(type)) {
       if (type == 'percent_category') {
         final cats = ref.watch(categoriesListProvider);
-        fields.add(cats.when(
-          loading: () => const LinearProgressIndicator(),
-          error: (e, _) => Text(errorText(e)),
-          data: (list) => list.isEmpty
-              ? Text(l.mktCreateCategoriesFirst, style: const TextStyle(color: AppColors.warning))
-              : DropdownButtonFormField<String>(
-                  isExpanded: true,
-                  initialValue: list.any((c) => c.id == d.targetId) ? d.targetId : null,
-                  decoration:
-                      InputDecoration(labelText: l.mktCategoryLabel, prefixIcon: const Icon(Icons.category_outlined)),
-                  items: [for (final c in list) DropdownMenuItem(value: c.id, child: Text(c.name))],
-                  onChanged: (v) => setState(() => d.targetId = v),
-                ),
-        ));
-      } else {
-        fields.add(InkWell(
-          onTap: _pickProduct,
-          borderRadius: BorderRadius.circular(10),
-          child: InputDecorator(
-            decoration: InputDecoration(
-                labelText: l.mktProductLabel,
-                prefixIcon: const Icon(Icons.inventory_2_outlined),
-                suffixIcon: const Icon(Icons.search)),
-            child: Text(_productName ?? l.mktPickProduct, overflow: TextOverflow.ellipsis),
+        fields.add(
+          cats.when(
+            loading: () => const LinearProgressIndicator(),
+            error: (e, _) => Text(errorText(e)),
+            data: (list) => list.isEmpty
+                ? DdBanner(variant: DdBannerVariant.warning, message: l.mktCreateCategoriesFirst)
+                : DropdownButtonFormField<String>(
+                    isExpanded: true,
+                    initialValue: list.any((c) => c.id == d.targetId) ? d.targetId : null,
+                    decoration: InputDecoration(labelText: l.mktCategoryLabel),
+                    items: [for (final c in list) DropdownMenuItem(value: c.id, child: Text(c.name))],
+                    onChanged: (v) => setState(() => d.targetId = v),
+                  ),
           ),
-        ));
+        );
+      } else {
+        fields.add(
+          InkWell(
+            onTap: _pickProduct,
+            borderRadius: DdRadius.borderMd,
+            child: InputDecorator(
+              decoration: InputDecoration(labelText: l.mktProductLabel, suffixIcon: const CrmFieldIcon(DdIcons.search)),
+              child: Text(_productName ?? l.mktPickProduct, overflow: TextOverflow.ellipsis),
+            ),
+          ),
+        );
       }
       fields.add(const SizedBox(height: DdSpace.s12));
     }
@@ -353,34 +427,38 @@ class _PromotionEditorState extends ConsumerState<PromotionEditor> {
       final buy = int.tryParse(_buy.text) ?? 0;
       final get = int.tryParse(_get.text) ?? 0;
       fields.addAll([
-        Row(children: [
-          Expanded(
-            child: TextFormField(
-              controller: _buy,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: InputDecoration(labelText: l.mktBuyQty),
-              validator: (v) => (int.tryParse(v ?? '') ?? 0) < 1 ? l.mktMin1 : null,
-              onChanged: (_) => setState(() {}),
+        Row(
+          children: [
+            Expanded(
+              child: TextFormField(
+                controller: _buy,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: InputDecoration(labelText: l.mktBuyQty),
+                validator: (v) => (int.tryParse(v ?? '') ?? 0) < 1 ? l.mktMin1 : null,
+                onChanged: (_) => setState(() {}),
+              ),
             ),
-          ),
-          const SizedBox(width: DdSpace.s12),
-          Expanded(
-            child: TextFormField(
-              controller: _get,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: InputDecoration(labelText: l.mktGetQty),
-              validator: (v) => (int.tryParse(v ?? '') ?? 0) < 1 ? l.mktMin1 : null,
-              onChanged: (_) => setState(() {}),
+            const SizedBox(width: DdSpace.s12),
+            Expanded(
+              child: TextFormField(
+                controller: _get,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: InputDecoration(labelText: l.mktGetQty),
+                validator: (v) => (int.tryParse(v ?? '') ?? 0) < 1 ? l.mktMin1 : null,
+                onChanged: (_) => setState(() {}),
+              ),
             ),
-          ),
-        ]),
+          ],
+        ),
         if (buy > 0 && get > 0)
           Padding(
             padding: const EdgeInsets.only(top: DdSpace.s8),
-            child: Text(l.mktBuyGetPreview('${buy + get}', '$get'),
-                style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+            child: Text(
+              l.mktBuyGetPreview('${buy + get}', '$get'),
+              style: dd.type.bodySm.copyWith(color: dd.colors.textTertiary),
+            ),
           ),
       ]);
       return fields;
@@ -410,15 +488,17 @@ class _PromotionEditorState extends ConsumerState<PromotionEditor> {
             onSubmitted: (_) => _save(),
           );
     if (promoTypeHasMinOrder(type)) {
-      fields.add(_pair(
-        valueField,
-        MoneyField(
-          label: l.mktMinOrderLabel,
-          controller: _minOrder,
-          helper: l.mktMinOrderHelper,
-          onSubmitted: (_) => _save(),
+      fields.add(
+        _pair(
+          valueField,
+          MoneyField(
+            label: l.mktMinOrderLabel,
+            controller: _minOrder,
+            helper: l.mktMinOrderHelper,
+            onSubmitted: (_) => _save(),
+          ),
         ),
-      ));
+      );
     } else {
       fields.add(valueField);
     }

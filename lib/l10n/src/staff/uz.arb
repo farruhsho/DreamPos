@@ -278,5 +278,13 @@
   "staffNoRecords": "Yozuvlar topilmadi",
   "staffNoRecordsHint": "Davr yoki filtrlarni oʻzgartiring",
   "staffAuditLimit": "Oxirgi {n} ta yozuv koʻrsatilgan — filtrni aniqlashtiring",
-  "staffSystem": "tizim"
+  "staffSystem": "tizim",
+  "staffColRole": "Rol",
+  "staffColNow": "Hozir",
+  "staffColLastLogin": "Oxirgi kirish",
+  "staffColDetails": "Tafsilotlar",
+  "staffColSeller": "Sotuvchi",
+  "staffColPlan": "Reja",
+  "staffColCompletion": "Bajarilishi",
+  "staffPlanFactTitle": "Sotuvchilar boʻyicha reja va fakt"
 }

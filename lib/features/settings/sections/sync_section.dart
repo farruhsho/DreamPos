@@ -17,7 +17,7 @@ import '../../../core/sync/aggregates.dart';
 import '../../../core/sync/conflict_text.dart';
 import '../../../core/sync/sync_service.dart';
 import '../../../core/sync/transport.dart';
-import '../../../core/theme.dart';
+import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
 import '../../platform/platform_screen.dart' show openPlatform;
@@ -101,11 +101,12 @@ class _SyncSectionState extends ConsumerState<SyncSection> {
     final l = context.l10n;
     final status = ref.watch(syncStatusProvider);
     final available = ref.watch(syncTransportFactoryProvider) != null;
+    final dd = context.dd;
     return SectionView(
       title: l.settingsSecSync,
       description: l.syncSectionDesc,
       children: [
-        if (!available && !status.configured) InfoBanner(color: AppColors.warning, text: l.syncUnavailable),
+        if (!available && !status.configured) InfoBanner(tone: DdTone.warning, text: l.syncUnavailable),
         _StatusCard(
           status: status,
           busy: _busy,
@@ -118,13 +119,14 @@ class _SyncSectionState extends ConsumerState<SyncSection> {
         const _IntegrityCard(),
         const _ConflictsCard(),
         // D-027: the platform console (owner / super admins of DreamPOS).
-        Card(
+        SettingsCard(
           child: ListTile(
             key: const ValueKey('sync-platform-link'),
-            leading: const Icon(Icons.admin_panel_settings_outlined),
-            title: Text(l.platformEntryLink),
-            subtitle: Text(l.platformEntryHint),
-            trailing: const Icon(Icons.open_in_new),
+            contentPadding: const EdgeInsets.symmetric(horizontal: DdSpace.s20, vertical: DdSpace.s4),
+            leading: const SettingsIcon(DdIcons.shield),
+            title: Text(l.platformEntryLink, style: dd.type.bodyStrong.copyWith(color: dd.colors.textPrimary)),
+            subtitle: Text(l.platformEntryHint, style: dd.type.bodySm.copyWith(color: dd.colors.textTertiary)),
+            trailing: DdIcon(DdIcons.externalLink, size: DdSizesTokens.iconSm, color: dd.colors.textTertiary),
             onTap: () => openPlatform(context),
           ),
         ),
@@ -157,129 +159,198 @@ class _StatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final t = Theme.of(context);
+    final dd = context.dd;
+    final c = dd.colors;
     final s = status;
-    final (icon, color) = syncPhaseVisual(s.phase);
     final title = s.configured ? s.phase.labelIn(l) : l.syncOffTitle;
     final err = s.lastError;
     final needsSignIn = err != null && (err.kind == SyncErrorKind.auth || err.kind == SyncErrorKind.notSignedIn);
     final syncing = busy || s.phase == SyncPhase.syncing;
     final code = s.deviceCode;
+    const iconSm = DdSizesTokens.iconSm;
 
-    return Card(
+    final facts = <Widget>[
+      if (s.configured) _Fact(l.syncStoreLabel, s.storeName ?? '—'),
+      if (code != null) _Fact(l.syncDeviceCode, code, hint: l.syncDeviceCodeExample(docNo(15, code))),
+      if (s.configured) ...[
+        _Fact(l.syncPending, '${s.pending}', key: const ValueKey('sync-pending')),
+        _Fact(l.syncLastSync, s.lastSyncAt == null ? l.syncNever : formatDateTime(s.lastSyncAt!)),
+      ],
+      if (s.email != null && s.configured) _Fact(l.syncAccount, s.email!),
+    ];
+
+    return SettingsCard(
       key: const ValueKey('sync-status-card'),
-      child: Padding(
-        padding: const EdgeInsets.all(DdSpace.s16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // SET-32 hero: phase tile, title and environment badge.
+          Padding(
+            padding: const EdgeInsets.all(DdSpace.s20),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(icon, color: color, size: 32),
-                const SizedBox(width: DdSpace.s12),
+                SettingsIcon(
+                  syncPhaseIcon(s.configured ? s.phase : SyncPhase.off),
+                  tone: syncPhaseTone(s.configured ? s.phase : SyncPhase.off),
+                  size: DdSizesTokens.rowPos,
+                ),
+                const SizedBox(width: DdSpace.s16),
                 Expanded(
-                  child: Wrap(
-                    spacing: DdSpace.s12,
-                    runSpacing: DdSpace.s4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        title,
-                        style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600, color: color),
+                      Wrap(
+                        spacing: DdSpace.s12,
+                        runSpacing: DdSpace.s4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(title, style: dd.type.heading2.copyWith(color: c.textPrimary)),
+                          if (s.configured && s.environment != null) SyncEnvBadge(s.environment!),
+                        ],
                       ),
-                      if (s.configured && s.environment != null) SyncEnvBadge(s.environment!),
+                      if (!s.configured) ...[
+                        const SizedBox(height: DdSpace.s4),
+                        Text(l.syncOffMessage, style: dd.type.body.copyWith(color: c.textSecondary)),
+                      ],
                     ],
                   ),
                 ),
               ],
             ),
-            if (!s.configured) ...[
-              const SizedBox(height: DdSpace.s8),
-              Text(l.syncOffMessage, style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-            ],
-            const SizedBox(height: DdSpace.s12),
-            Wrap(
-              spacing: DdSpace.s24,
-              runSpacing: DdSpace.s12,
-              children: [
-                if (s.configured) _Fact(l.syncStoreLabel, s.storeName ?? '—'),
-                if (code != null) _Fact(l.syncDeviceCode, code, hint: l.syncDeviceCodeExample(docNo(15, code))),
-                if (s.configured) ...[
-                  _Fact(l.syncPending, '${s.pending}', key: const ValueKey('sync-pending')),
-                  _Fact(l.syncLastSync, s.lastSyncAt == null ? l.syncNever : formatDateTime(s.lastSyncAt!)),
-                ],
-                if (s.email != null && s.configured) _Fact(l.syncAccount, s.email!),
-              ],
-            ),
-            if (s.configured && err != null) ...[
-              const SizedBox(height: DdSpace.s12),
-              InfoBanner(
+          ),
+          if (facts.isNotEmpty) _FactsStrip(facts),
+          if (s.configured && err != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(DdSpace.s20, 0, DdSpace.s20, DdSpace.s16),
+              child: InfoBanner(
                 key: const ValueKey('sync-last-error'),
-                icon: err.kind == SyncErrorKind.blocked
-                    ? Icons.block
+                lucide: err.kind == SyncErrorKind.blocked
+                    ? DdIcons.ban
                     : s.phase == SyncPhase.offline
-                        ? Icons.cloud_off_outlined
-                        : Icons.error_outline,
-                color: s.phase == SyncPhase.offline ? AppColors.warning : AppColors.danger,
+                    ? DdIcons.cloudOff
+                    : DdIcons.alertCircle,
+                tone: s.phase == SyncPhase.offline ? DdTone.warning : DdTone.danger,
                 text: s.nextRetryAt == null
                     ? err.messageIn(l)
                     : '${err.messageIn(l)}\n${l.syncNextRetry(formatTime(s.nextRetryAt!))}',
               ),
-            ],
-            const SizedBox(height: DdSpace.s16),
-            Wrap(
-              spacing: DdSpace.s8,
-              runSpacing: DdSpace.s8,
-              alignment: WrapAlignment.end,
-              children: [
-                if (!s.configured)
-                  FilledButton.icon(
-                    key: const ValueKey('sync-connect'),
-                    onPressed: busy || !canConnect ? null : onConnect,
-                    icon: const Icon(Icons.cloud_upload_outlined),
-                    label: Text(l.syncConnect),
-                  ),
-                if (s.configured) ...[
-                  OutlinedButton.icon(
-                    key: const ValueKey('sync-disconnect'),
-                    style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
-                    onPressed: busy ? null : onDisconnect,
-                    icon: const Icon(Icons.link_off),
-                    label: Text(l.syncDisconnect),
-                  ),
-                  if (needsSignIn)
-                    OutlinedButton.icon(
-                      key: const ValueKey('sync-sign-in-again'),
-                      onPressed: busy ? null : onSignInAgain,
-                      icon: const Icon(Icons.login),
-                      label: Text(l.syncSignInAgain),
-                    ),
-                  FilledButton.icon(
-                    key: const ValueKey('sync-now'),
-                    onPressed: syncing ? null : onSyncNow,
-                    icon: syncing
-                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(Icons.sync),
-                    label: Text(l.syncSyncNow),
-                  ),
-                ],
-              ],
             ),
-          ],
-        ),
+          // Card foot: actions aligned to the end.
+          DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: c.borderSubtle)),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: DdSpace.s20, vertical: DdSpace.s16),
+              child: Wrap(
+                spacing: DdSpace.s8,
+                runSpacing: DdSpace.s8,
+                alignment: WrapAlignment.end,
+                children: [
+                  if (!s.configured)
+                    FilledButton.icon(
+                      key: const ValueKey('sync-connect'),
+                      onPressed: busy || !canConnect ? null : onConnect,
+                      icon: const DdIcon(DdIcons.upload, size: iconSm),
+                      label: Text(l.syncConnect),
+                    ),
+                  if (s.configured) ...[
+                    OutlinedButton.icon(
+                      key: const ValueKey('sync-disconnect'),
+                      style: OutlinedButton.styleFrom(foregroundColor: c.dangerText),
+                      onPressed: busy ? null : onDisconnect,
+                      icon: const DdIcon(DdIcons.unlink, size: iconSm),
+                      label: Text(l.syncDisconnect),
+                    ),
+                    if (needsSignIn)
+                      OutlinedButton.icon(
+                        key: const ValueKey('sync-sign-in-again'),
+                        onPressed: busy ? null : onSignInAgain,
+                        icon: const DdIcon(DdIcons.logIn, size: iconSm),
+                        label: Text(l.syncSignInAgain),
+                      ),
+                    FilledButton.icon(
+                      key: const ValueKey('sync-now'),
+                      onPressed: syncing ? null : onSyncNow,
+                      icon: syncing
+                          ? const SizedBox.square(dimension: iconSm, child: CircularProgressIndicator(strokeWidth: 2))
+                          : const DdIcon(DdIcons.refresh, size: iconSm),
+                      label: Text(l.syncSyncNow),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-/// Icon and color of a sync phase (settings card and shell indicator).
-(IconData, Color) syncPhaseVisual(SyncPhase p) => switch (p) {
-      SyncPhase.off => (Icons.cloud_off_outlined, Colors.grey),
-      SyncPhase.idle => (Icons.cloud_done_outlined, AppColors.success),
-      SyncPhase.syncing => (Icons.cloud_sync_outlined, AppColors.info),
-      SyncPhase.offline => (Icons.cloud_off_outlined, AppColors.warning),
-      SyncPhase.error => (Icons.sync_problem, AppColors.danger),
-    };
+/// Tone of a sync phase (status tile in the settings card).
+DdTone syncPhaseTone(SyncPhase p) => switch (p) {
+  SyncPhase.off => DdTone.neutral,
+  SyncPhase.idle => DdTone.success,
+  SyncPhase.syncing => DdTone.info,
+  SyncPhase.offline => DdTone.warning,
+  SyncPhase.error => DdTone.danger,
+};
+
+/// Lucide icon of a sync phase.
+DdIconData syncPhaseIcon(SyncPhase p) => switch (p) {
+  SyncPhase.off => DdIcons.cloudOff,
+  SyncPhase.idle => DdIcons.cloudCheck,
+  SyncPhase.syncing => DdIcons.refresh,
+  SyncPhase.offline => DdIcons.cloudOff,
+  SyncPhase.error => DdIcons.cloudAlert,
+};
+
+/// `set-facts`: facts in a grid with hairline separators (3 or 4 columns on
+/// wide cards, 2 on phones).
+class _FactsStrip extends StatelessWidget {
+  const _FactsStrip(this.facts);
+  final List<Widget> facts;
+
+  @override
+  Widget build(BuildContext context) {
+    final line = BorderSide(color: context.dd.colors.borderSubtle);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final n = facts.length;
+        final cols = box.maxWidth >= 720 ? (n <= 4 ? n : 3) : (box.maxWidth >= 300 ? 2 : 1);
+        final rows = <Widget>[];
+        for (var i = 0; i < n; i += cols) {
+          final cells = facts.sublist(i, (i + cols).clamp(0, n));
+          rows.add(
+            DecoratedBox(
+              decoration: BoxDecoration(border: Border(top: line)),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var j = 0; j < cols; j++)
+                      Expanded(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(border: j == 0 ? null : Border(left: line)),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: DdSpace.s20, vertical: DdSpace.s12),
+                            child: j < cells.length ? cells[j] : const SizedBox.shrink(),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
+      },
+    );
+  }
+}
 
 class _Fact extends StatelessWidget {
   const _Fact(this.label, this.value, {super.key, this.hint});
@@ -289,19 +360,22 @@ class _Fact extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minWidth: 120, maxWidth: 360),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(label, style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-          Text(value, style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-          if (hint != null)
-            Text(hint!, style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-        ],
-      ),
+    final dd = context.dd;
+    final c = dd.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(label, style: dd.type.caption.copyWith(color: c.textTertiary)),
+        const SizedBox(height: DdSpace.s2),
+        Text(
+          value,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: dd.type.bodyStrong.copyWith(color: c.textPrimary, fontFeatures: const [FontFeature.tabularFigures()]),
+        ),
+        if (hint != null) Text(hint!, style: dd.type.caption.copyWith(color: c.textTertiary)),
+      ],
     );
   }
 }
@@ -321,19 +395,19 @@ const _moneyColumns = {'debt_balance', 'bonus_balance', 'balance', 'paid', 'refu
 const _qtyColumns = {'stock_qty', 'received_qty', 'returned_qty'};
 
 String _cacheLabel(AggregateMismatch m, AppLocalizations l) => switch ((m.table, m.column)) {
-      ('products', 'stock_qty') => l.syncCacheStock,
-      ('customers', 'debt_balance') => l.syncCacheDebt,
-      ('customers', 'bonus_balance') => l.syncCacheBonus,
-      ('suppliers', 'balance') => l.syncCacheSupplierBalance,
-      ('gift_cards', 'balance') => l.syncCacheGiftBalance,
-      ('gift_cards', 'status') => l.syncCacheGiftStatus,
-      ('purchase_orders', 'paid') => l.syncCachePoPaid,
-      ('purchase_order_items', 'received_qty') => l.syncCachePoReceived,
-      ('sales', 'refunded_total') => l.syncCacheSaleRefunded,
-      ('sales', 'status') => l.syncCacheSaleStatus,
-      ('sale_items', 'returned_qty') => l.syncCacheReturnedQty,
-      _ => '${m.table}.${m.column}',
-    };
+  ('products', 'stock_qty') => l.syncCacheStock,
+  ('customers', 'debt_balance') => l.syncCacheDebt,
+  ('customers', 'bonus_balance') => l.syncCacheBonus,
+  ('suppliers', 'balance') => l.syncCacheSupplierBalance,
+  ('gift_cards', 'balance') => l.syncCacheGiftBalance,
+  ('gift_cards', 'status') => l.syncCacheGiftStatus,
+  ('purchase_orders', 'paid') => l.syncCachePoPaid,
+  ('purchase_order_items', 'received_qty') => l.syncCachePoReceived,
+  ('sales', 'refunded_total') => l.syncCacheSaleRefunded,
+  ('sales', 'status') => l.syncCacheSaleStatus,
+  ('sale_items', 'returned_qty') => l.syncCacheReturnedQty,
+  _ => '${m.table}.${m.column}',
+};
 
 String _value(String column, Object? v) {
   if (v == null) return '—';
@@ -344,7 +418,10 @@ String _value(String column, Object? v) {
 
 /// Resolves names / document numbers of the mismatched rows.
 Future<List<SyncMismatchView>> describeMismatches(
-    AppDatabase db, List<AggregateMismatch> list, AppLocalizations l) async {
+  AppDatabase db,
+  List<AggregateMismatch> list,
+  AppLocalizations l,
+) async {
   Future<String?> one(String sql, String id, String Function(QueryRowLike r) f) async {
     final r = await db.customSelect(sql, variables: [Variable<String>(id)]).getSingleOrNull();
     return r == null ? null : f(QueryRowLike(r.data));
@@ -355,34 +432,45 @@ Future<List<SyncMismatchView>> describeMismatches(
     String? subject;
     try {
       subject = switch (m.table) {
-        'products' || 'customers' || 'suppliers' =>
-          await one('SELECT name FROM ${m.table} WHERE id = ?', m.id, (r) => r.str('name')),
+        'products' ||
+        'customers' ||
+        'suppliers' => await one('SELECT name FROM ${m.table} WHERE id = ?', m.id, (r) => r.str('name')),
         'gift_cards' => await one('SELECT code FROM gift_cards WHERE id = ?', m.id, (r) => r.str('code')),
-        'sales' => await one('SELECT number, device_code FROM sales WHERE id = ?', m.id,
-            (r) => l.syncSubjectReceipt(docNo(r.integer('number'), r.strOrNull('device_code')))),
-        'purchase_orders' => await one('SELECT number, device_code FROM purchase_orders WHERE id = ?', m.id,
-            (r) => l.syncSubjectOrder(docNo(r.integer('number'), r.strOrNull('device_code')))),
+        'sales' => await one(
+          'SELECT number, device_code FROM sales WHERE id = ?',
+          m.id,
+          (r) => l.syncSubjectReceipt(docNo(r.integer('number'), r.strOrNull('device_code'))),
+        ),
+        'purchase_orders' => await one(
+          'SELECT number, device_code FROM purchase_orders WHERE id = ?',
+          m.id,
+          (r) => l.syncSubjectOrder(docNo(r.integer('number'), r.strOrNull('device_code'))),
+        ),
         'sale_items' => await one(
-            'SELECT s.number, s.device_code, i.product_name AS name FROM sale_items i '
-            'JOIN sales s ON s.id = i.sale_id WHERE i.id = ?',
-            m.id,
-            (r) => '${l.syncSubjectReceipt(docNo(r.integer('number'), r.strOrNull('device_code')))} · ${r.str('name')}'),
+          'SELECT s.number, s.device_code, i.product_name AS name FROM sale_items i '
+          'JOIN sales s ON s.id = i.sale_id WHERE i.id = ?',
+          m.id,
+          (r) => '${l.syncSubjectReceipt(docNo(r.integer('number'), r.strOrNull('device_code')))} · ${r.str('name')}',
+        ),
         'purchase_order_items' => await one(
-            'SELECT o.number, o.device_code, p.name FROM purchase_order_items i '
-            'JOIN purchase_orders o ON o.id = i.order_id JOIN products p ON p.id = i.product_id WHERE i.id = ?',
-            m.id,
-            (r) => '${l.syncSubjectOrder(docNo(r.integer('number'), r.strOrNull('device_code')))} · ${r.str('name')}'),
+          'SELECT o.number, o.device_code, p.name FROM purchase_order_items i '
+          'JOIN purchase_orders o ON o.id = i.order_id JOIN products p ON p.id = i.product_id WHERE i.id = ?',
+          m.id,
+          (r) => '${l.syncSubjectOrder(docNo(r.integer('number'), r.strOrNull('device_code')))} · ${r.str('name')}',
+        ),
         _ => null,
       };
     } catch (_) {
       subject = null;
     }
-    out.add(SyncMismatchView(
-      label: _cacheLabel(m, l),
-      subject: subject ?? m.id,
-      cached: _value(m.column, m.cached),
-      derived: _value(m.column, m.derived),
-    ));
+    out.add(
+      SyncMismatchView(
+        label: _cacheLabel(m, l),
+        subject: subject ?? m.id,
+        cached: _value(m.column, m.cached),
+        derived: _value(m.column, m.derived),
+      ),
+    );
   }
   return out;
 }
@@ -430,51 +518,90 @@ class _IntegrityCardState extends ConsumerState<_IntegrityCard> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final t = Theme.of(context);
+    final dd = context.dd;
+    final c = dd.colors;
     final r = _result;
-    return SectionCard(
+    final run = OutlinedButton.icon(
+      key: const ValueKey('sync-integrity-run'),
+      onPressed: _running ? null : _run,
+      icon: _running
+          ? const SizedBox.square(dimension: DdSizesTokens.iconSm, child: CircularProgressIndicator(strokeWidth: 2))
+          : const DdIcon(DdIcons.clipboardCheck, size: DdSizesTokens.iconSm),
+      label: Text(l.syncIntegrityRun),
+    );
+    final (DdIconData icon, DdTone tone, String text) = r == null
+        ? (DdIcons.scan, DdTone.neutral, l.syncIntegrityNotRun)
+        : r.isEmpty
+        ? (DdIcons.checkCircle, DdTone.success, l.syncIntegrityOk)
+        : (DdIcons.alertTriangle, DdTone.warning, l.syncIntegrityFound('${r.length}'));
+    return SettingsGroup(
       key: const ValueKey('sync-integrity'),
       title: l.syncIntegrityTitle,
-      subtitle: l.syncIntegrityDesc,
-      trailing: Padding(
-        padding: const EdgeInsetsDirectional.only(start: DdSpace.s8),
-        child: OutlinedButton.icon(
-          key: const ValueKey('sync-integrity-run'),
-          onPressed: _running ? null : _run,
-          icon: _running
-              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Icon(Icons.fact_check_outlined),
-          label: Text(l.syncIntegrityRun),
-        ),
-      ),
-      child: _error != null
-          ? SyncErrorBox(_error!, action: TextButton(onPressed: _run, child: Text(l.commonRetry)))
-          : _running && r == null
-              ? const Padding(padding: EdgeInsets.all(DdSpace.s12), child: Center(child: CircularProgressIndicator()))
-              : r == null
-                  ? Text(l.syncIntegrityNotRun,
-                      style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant))
-                  : r.isEmpty
-                      ? InfoBanner(icon: Icons.verified_outlined, color: AppColors.success, text: l.syncIntegrityOk)
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
+      description: l.syncIntegrityDesc,
+      child: SettingsCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.all(DdSpace.s16),
+                child: SyncErrorBox(
+                  _error!,
+                  action: TextButton(onPressed: _run, child: Text(l.commonRetry)),
+                ),
+              )
+            else if (_running && r == null)
+              SettingRow(
+                leading: const SizedBox.square(
+                  dimension: DdSizesTokens.iconMd,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                title: l.syncIntegrityRun,
+                control: run,
+              )
+            else
+              SettingRow(
+                leading: SettingsIcon(icon, tone: tone),
+                title: text,
+                control: run,
+              ),
+            if (r != null)
+              for (final m in r.take(100)) ...[
+                Divider(height: 1, thickness: 1, color: c.borderSubtle),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: DdSpace.s20, vertical: DdSpace.s12),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      DdIcon(DdIcons.gitCompare, size: DdSizesTokens.iconSm, color: c.warningText),
+                      const SizedBox(width: DdSpace.s12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            InfoBanner(
-                              icon: Icons.warning_amber_rounded,
-                              color: AppColors.warning,
-                              text: l.syncIntegrityFound('${r.length}'),
+                            Text(
+                              '${m.label}: ${m.subject}',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: dd.type.bodyStrong.copyWith(color: c.textPrimary),
                             ),
-                            const SizedBox(height: DdSpace.s8),
-                            for (final m in r.take(100))
-                              ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                dense: true,
-                                leading: const Icon(Icons.compare_arrows, color: AppColors.warning),
-                                title: Text('${m.label}: ${m.subject}', maxLines: 2, overflow: TextOverflow.ellipsis),
-                                subtitle: Text(l.syncIntegrityValues(m.cached, m.derived)),
+                            Text(
+                              l.syncIntegrityValues(m.cached, m.derived),
+                              style: dd.type.bodySm.copyWith(
+                                color: c.textTertiary,
+                                fontFeatures: const [FontFeature.tabularFigures()],
                               ),
+                            ),
                           ],
                         ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+          ],
+        ),
+      ),
     );
   }
 }
@@ -483,21 +610,31 @@ class _IntegrityCardState extends ConsumerState<_IntegrityCard> {
 
 String syncConflictKindLabel(String kind, AppLocalizations l) => ConflictText.kindLabel(l, kind);
 
-IconData _conflictIcon(String kind) => switch (kind) {
-      SyncConflictKind.uniqueBarcode => Icons.qr_code_2,
-      SyncConflictKind.uniqueCard => Icons.badge_outlined,
-      SyncConflictKind.uniqueGiftCode => Icons.card_giftcard,
-      SyncConflictKind.negativeStock => Icons.inventory_2_outlined,
-      SyncConflictKind.negativeGiftBalance => Icons.card_giftcard,
-      SyncConflictKind.negativeBonus => Icons.loyalty_outlined,
-      SyncConflictKind.uniqueNumber => Icons.tag,
-      SyncConflictKind.voidReturn || SyncConflictKind.overReturn => Icons.assignment_return_outlined,
-      SyncConflictKind.identity => Icons.content_copy_outlined,
-      SyncConflictKind.doubleVoid || SyncConflictKind.voidRedeem => Icons.card_giftcard,
-      SyncConflictKind.rejected => Icons.block_outlined,
-      'normalize' => Icons.tune,
-      _ => Icons.warning_amber_rounded,
-    };
+DdIconData _conflictIcon(String kind) => switch (kind) {
+  SyncConflictKind.uniqueBarcode => DdIcons.barcode,
+  SyncConflictKind.uniqueCard => DdIcons.idCard,
+  SyncConflictKind.uniqueGiftCode => DdIcons.gift,
+  SyncConflictKind.negativeStock => DdIcons.package,
+  SyncConflictKind.negativeGiftBalance => DdIcons.gift,
+  SyncConflictKind.negativeBonus => DdIcons.award,
+  SyncConflictKind.uniqueNumber => DdIcons.hash,
+  SyncConflictKind.voidReturn || SyncConflictKind.overReturn => DdIcons.undo2,
+  SyncConflictKind.identity => DdIcons.copy,
+  SyncConflictKind.doubleVoid || SyncConflictKind.voidRedeem => DdIcons.gift,
+  SyncConflictKind.rejected => DdIcons.ban,
+  'normalize' => DdIcons.sliders,
+  _ => DdIcons.alertTriangle,
+};
+
+/// Duplicates are the serious kind (danger); the rest are warnings.
+DdTone _conflictTone(String kind) => switch (kind) {
+  SyncConflictKind.uniqueBarcode ||
+  SyncConflictKind.uniqueCard ||
+  SyncConflictKind.uniqueGiftCode ||
+  SyncConflictKind.uniqueNumber ||
+  SyncConflictKind.identity => DdTone.danger,
+  _ => DdTone.warning,
+};
 
 class _ConflictsCard extends ConsumerStatefulWidget {
   const _ConflictsCard();
@@ -514,65 +651,69 @@ class _ConflictsCardState extends ConsumerState<_ConflictsCard> {
     if (list.isEmpty) return;
     final db = ref.read(databaseProvider);
     await runGuarded(context, () async {
-      await (db.update(db.syncConflicts)..where((c) => c.id.isIn(list)))
-          .write(const SyncConflictsCompanion(resolved: Value(true)));
+      await (db.update(
+        db.syncConflicts,
+      )..where((c) => c.id.isIn(list))).write(const SyncConflictsCompanion(resolved: Value(true)));
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final t = Theme.of(context);
+    final dd = context.dd;
+    final cs = dd.colors;
     final all = ref.watch(syncConflictsProvider);
     final open = all.value?.where((c) => !c.resolved).toList() ?? const <SyncConflict>[];
-    return SectionCard(
+    return SettingsGroup(
       key: const ValueKey('sync-conflicts'),
       title: l.syncConflictsTitle,
-      subtitle: l.syncConflictsSubtitle,
+      description: l.syncConflictsSubtitle,
       trailing: open.isEmpty
           ? null
           : IconButton(
               key: const ValueKey('sync-conflicts-mark-all'),
               tooltip: l.syncConflictsMarkAll,
               onPressed: () => _mark(open.map((c) => c.id)),
-              icon: const Icon(Icons.done_all),
+              icon: const DdIcon(DdIcons.checkCheck),
             ),
-      child: AsyncView(
-        value: all,
-        onRetry: () => ref.invalidate(syncConflictsProvider),
-        data: (list) {
-          final shown = _showResolved ? list : open;
-          final hasResolved = list.length > open.length;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
+      child: SettingsCard(
+        child: AsyncView(
+          value: all,
+          onRetry: () => ref.invalidate(syncConflictsProvider),
+          data: (list) {
+            final shown = _showResolved ? list : open;
+            final hasResolved = list.length > open.length;
+            final rows = <Widget>[
               if (shown.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: DdSpace.s8),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.check_circle_outline, color: AppColors.success),
-                      const SizedBox(width: DdSpace.s12),
-                      Expanded(child: Text(l.syncConflictsEmpty)),
-                    ],
-                  ),
+                SettingRow(
+                  leading: const SettingsIcon(DdIcons.checkCircle, tone: DdTone.success),
+                  title: l.syncConflictsEmpty,
                 ),
               for (final (c, body) in [for (final c in shown) (c, ConflictText.body(l, c))])
                 ListTile(
                   key: ValueKey('sync-conflict-${c.id}'),
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(
-                    c.resolved ? Icons.check_circle_outline : _conflictIcon(c.kind),
-                    color: c.resolved ? t.colorScheme.outline : AppColors.warning,
+                  contentPadding: const EdgeInsets.fromLTRB(DdSpace.s20, DdSpace.s8, DdSpace.s8, DdSpace.s8),
+                  leading: SettingsIcon(
+                    c.resolved ? DdIcons.checkCircle : _conflictIcon(c.kind),
+                    tone: c.resolved ? DdTone.neutral : _conflictTone(c.kind),
+                    size: DdSizesTokens.avatarMd,
                   ),
-                  title: Text(syncConflictKindLabel(c.kind, l)),
+                  title: Text(
+                    syncConflictKindLabel(c.kind, l),
+                    style: dd.type.heading3.copyWith(color: c.resolved ? cs.textSecondary : cs.textPrimary),
+                  ),
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (body != null && body.isNotEmpty)
-                        Text(body, maxLines: 5, overflow: TextOverflow.ellipsis),
-                      Text(formatDateTime(c.at)),
+                        Text(
+                          body,
+                          maxLines: 5,
+                          overflow: TextOverflow.ellipsis,
+                          style: dd.type.body.copyWith(color: cs.textSecondary),
+                        ),
+                      Text(formatDateTime(c.at), style: dd.type.bodySm.copyWith(color: cs.textTertiary)),
                     ],
                   ),
                   isThreeLine: body != null && body.isNotEmpty,
@@ -581,19 +722,27 @@ class _ConflictsCardState extends ConsumerState<_ConflictsCard> {
                       : IconButton(
                           tooltip: l.syncConflictMarkRead,
                           onPressed: () => _mark([c.id]),
-                          icon: const Icon(Icons.done),
+                          icon: const DdIcon(DdIcons.check),
                         ),
                 ),
               if (hasResolved)
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l.syncConflictsShowResolved),
+                SettingsSwitchTile(
+                  title: l.syncConflictsShowResolved,
                   value: _showResolved,
                   onChanged: (v) => setState(() => _showResolved = v),
                 ),
-            ],
-          );
-        },
+            ];
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, w) in rows.indexed) ...[
+                  if (i > 0) Divider(height: 1, thickness: 1, color: cs.borderSubtle),
+                  w,
+                ],
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -639,6 +788,7 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
   bool _newAccount = false;
   _Mode _mode = _Mode.create;
   StoreEnvironment _env = StoreEnvironment.test;
+
   /// Why production cannot be chosen (demo database / test data), or null.
   String? _prodBlock;
   String? _joinBlock;
@@ -718,7 +868,12 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
     try {
       var list = await _svc.listStores();
       final rejoin = _rejoin;
-      if (rejoin != null) list = [for (final s in list) if (s.id == rejoin.id) s];
+      if (rejoin != null) {
+        list = [
+          for (final s in list)
+            if (s.id == rejoin.id) s,
+        ];
+      }
       if (!mounted) return;
       setState(() {
         _stores = AsyncData(list);
@@ -762,42 +917,42 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final t = Theme.of(context);
+    final dd = context.dd;
     final prefill = ref.watch(syncPrefillProvider);
     return PopScope(
       canPop: _canClose,
       child: Dialog(
         insetPadding: const EdgeInsets.all(DdSpace.s16),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 540),
+          constraints: const BoxConstraints(maxWidth: DdSizesTokens.dialogMd),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s16, DdSpace.s8, 0),
+                padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s20, DdSpace.s12, DdSpace.s4),
                 child: Row(
                   children: [
-                    const Icon(Icons.cloud_outlined),
+                    const SettingsIcon(DdIcons.cloud, tone: DdTone.primary, size: DdSizesTokens.avatarMd),
                     const SizedBox(width: DdSpace.s12),
                     Expanded(
                       child: Text(
                         widget.reauthOnly ? l.syncSignInAgain : l.syncConnectTitle,
-                        style: t.textTheme.titleLarge,
+                        style: dd.type.heading2.copyWith(color: dd.colors.textPrimary),
                       ),
                     ),
                     IconButton(
                       key: const ValueKey('sync-connect-close'),
                       tooltip: l.commonClose,
                       onPressed: _canClose ? () => Navigator.of(context).pop() : null,
-                      icon: const Icon(Icons.close),
+                      icon: const DdIcon(DdIcons.x),
                     ),
                   ],
                 ),
               ),
               Flexible(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s12, DdSpace.s24, DdSpace.s24),
+                  padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s16, DdSpace.s24, DdSpace.s24),
                   child: _step == 0
                       ? Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -805,27 +960,25 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
                           children: [
                             // Register mode has its own banner with the same content.
                             if (!_registerMode) ...[
-                              Text(l.syncSignInIntro,
-                                  key: const ValueKey('sync-sign-in-intro'),
-                                  style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-                              const SizedBox(height: DdSpace.s16),
+                              InfoBanner(key: const ValueKey('sync-sign-in-intro'), text: l.syncSignInIntro),
+                              const SizedBox(height: DdSpace.s20),
                             ],
                             switch (prefill) {
                               AsyncData(:final value) => SyncSignInForm(
-                                  prefill: value,
-                                  lockEndpoint: widget.reauthOnly && value.projectId != null,
-                                  onSignIn: _signIn,
-                                  // Re-sign-in keeps the store's account.
-                                  onSignUp: widget.reauthOnly ? null : _signUp,
-                                  onBusyChanged: _onAuthBusy,
-                                  onRegisterChanged: _onRegisterMode,
-                                ),
+                                prefill: value,
+                                lockEndpoint: widget.reauthOnly && value.projectId != null,
+                                onSignIn: _signIn,
+                                // Re-sign-in keeps the store's account.
+                                onSignUp: widget.reauthOnly ? null : _signUp,
+                                onBusyChanged: _onAuthBusy,
+                                onRegisterChanged: _onRegisterMode,
+                              ),
                               AsyncError() => SyncSignInForm(
-                                  onSignIn: _signIn,
-                                  onSignUp: widget.reauthOnly ? null : _signUp,
-                                  onBusyChanged: _onAuthBusy,
-                                  onRegisterChanged: _onRegisterMode,
-                                ),
+                                onSignIn: _signIn,
+                                onSignUp: widget.reauthOnly ? null : _signUp,
+                                onBusyChanged: _onAuthBusy,
+                                onRegisterChanged: _onRegisterMode,
+                              ),
                               _ => const Center(child: CircularProgressIndicator()),
                             },
                           ],
@@ -850,19 +1003,21 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
 
   Widget _chooseStep(BuildContext context) {
     final l = context.l10n;
-    final t = Theme.of(context);
+    final dd = context.dd;
+    final sectionStyle = dd.type.label.copyWith(color: dd.colors.textSecondary);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         Row(
           children: [
-            const Icon(Icons.check_circle, color: AppColors.success, size: 20),
+            DdIcon(DdIcons.checkCircle, color: dd.colors.successText, size: DdSizesTokens.iconSm),
             const SizedBox(width: DdSpace.s8),
             Expanded(
               child: Text(
                 _newAccount ? l.syncAccountCreated(_email ?? '') : l.syncSignedInAs(_email ?? ''),
                 key: const ValueKey('sync-signed-in-as'),
+                style: dd.type.bodySm.copyWith(color: dd.colors.textPrimary),
               ),
             ),
           ],
@@ -871,13 +1026,14 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
           const SizedBox(height: DdSpace.s12),
           InfoBanner(
             key: const ValueKey('sync-sign-up-disable-hint'),
-            icon: Icons.lock_outline,
-            color: AppColors.warning,
+            lucide: DdIcons.lock,
+            tone: DdTone.warning,
             text: l.syncSignUpDisableHint,
           ),
         ],
-        const SizedBox(height: DdSpace.s16),
-        Text(l.syncChooseAction, style: t.textTheme.titleSmall),
+        const SizedBox(height: DdSpace.s20),
+        Text(l.syncChooseAction, style: sectionStyle),
+        const SizedBox(height: DdSpace.s8),
         RadioGroup<_Mode>(
           groupValue: _mode,
           onChanged: (v) {
@@ -886,30 +1042,36 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              RadioListTile<_Mode>(
-                key: const ValueKey('sync-mode-join'),
-                value: _Mode.join,
-                enabled: !_busy && _joinBlock == null,
-                contentPadding: EdgeInsets.zero,
-                title: Text(l.syncJoinStore),
-                subtitle: Text(
-                  _joinBlock ??
-                      (_rejoin == null ? l.syncJoinStoreHint : l.syncJoinRejoinHint(_rejoin!.name ?? '')),
-                  style: _joinBlock == null ? null : const TextStyle(color: AppColors.warning),
+              SyncChoiceBox(
+                selected: _mode == _Mode.join,
+                child: RadioListTile<_Mode>(
+                  key: const ValueKey('sync-mode-join'),
+                  value: _Mode.join,
+                  enabled: !_busy && _joinBlock == null,
+                  contentPadding: syncChoicePadding,
+                  title: Text(l.syncJoinStore),
+                  subtitle: Text(
+                    _joinBlock ?? (_rejoin == null ? l.syncJoinStoreHint : l.syncJoinRejoinHint(_rejoin!.name ?? '')),
+                    style: _joinBlock == null ? null : TextStyle(color: dd.colors.warningText),
+                  ),
                 ),
               ),
-              RadioListTile<_Mode>(
-                key: const ValueKey('sync-mode-create'),
-                value: _Mode.create,
-                enabled: !_busy,
-                contentPadding: EdgeInsets.zero,
-                title: Text(l.syncCreateStore),
-                subtitle: Text(l.syncCreateStoreHint),
+              const SizedBox(height: DdSpace.s8),
+              SyncChoiceBox(
+                selected: _mode == _Mode.create,
+                child: RadioListTile<_Mode>(
+                  key: const ValueKey('sync-mode-create'),
+                  value: _Mode.create,
+                  enabled: !_busy,
+                  contentPadding: syncChoicePadding,
+                  title: Text(l.syncCreateStore),
+                  subtitle: Text(l.syncCreateStoreHint),
+                ),
               ),
             ],
           ),
         ),
-        const Divider(height: DdSpace.s24),
+        const SizedBox(height: DdSpace.s20),
         if (_mode == _Mode.create)
           Form(
             key: _createForm,
@@ -925,8 +1087,9 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
                   decoration: InputDecoration(labelText: l.syncStoreName),
                   validator: (v) => (v ?? '').trim().isEmpty ? l.commonRequired : null,
                 ),
-                const SizedBox(height: DdSpace.s12),
-                Text(l.syncEnvironment, style: t.textTheme.titleSmall),
+                const SizedBox(height: DdSpace.s16),
+                Text(l.syncEnvironment, style: sectionStyle),
+                const SizedBox(height: DdSpace.s8),
                 RadioGroup<StoreEnvironment>(
                   groupValue: _env,
                   onChanged: (v) {
@@ -935,21 +1098,28 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      RadioListTile<StoreEnvironment>(
-                        key: const ValueKey('sync-env-test'),
-                        value: StoreEnvironment.test,
-                        enabled: !_busy,
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(l.syncEnvTest),
-                        subtitle: Text(l.syncEnvTestHint),
+                      SyncChoiceBox(
+                        selected: _env == StoreEnvironment.test,
+                        child: RadioListTile<StoreEnvironment>(
+                          key: const ValueKey('sync-env-test'),
+                          value: StoreEnvironment.test,
+                          enabled: !_busy,
+                          contentPadding: syncChoicePadding,
+                          title: Text(l.syncEnvTest),
+                          subtitle: Text(l.syncEnvTestHint),
+                        ),
                       ),
-                      RadioListTile<StoreEnvironment>(
-                        key: const ValueKey('sync-env-production'),
-                        value: StoreEnvironment.production,
-                        enabled: !_busy && _prodBlock == null,
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(l.syncEnvProduction),
-                        subtitle: Text(_prodBlock ?? l.syncEnvProductionHint),
+                      const SizedBox(height: DdSpace.s8),
+                      SyncChoiceBox(
+                        selected: _env == StoreEnvironment.production,
+                        child: RadioListTile<StoreEnvironment>(
+                          key: const ValueKey('sync-env-production'),
+                          value: StoreEnvironment.production,
+                          enabled: !_busy && _prodBlock == null,
+                          contentPadding: syncChoicePadding,
+                          title: Text(l.syncEnvProduction),
+                          subtitle: Text(_prodBlock ?? l.syncEnvProductionHint),
+                        ),
                       ),
                     ],
                   ),
@@ -958,7 +1128,7 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
             ),
           )
         else ...[
-          Text(l.syncChooseStore, style: t.textTheme.titleSmall),
+          Text(l.syncChooseStore, style: sectionStyle),
           const SizedBox(height: DdSpace.s8),
           SyncStorePicker(
             stores: _stores,
@@ -969,24 +1139,18 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
           ),
         ],
         if (_busy) SyncProgress(_mode == _Mode.create ? l.syncUploading : l.syncDownloading),
-        if (_error != null) ...[
-          const SizedBox(height: DdSpace.s12),
-          SyncErrorBox(_error!),
-        ],
-        const SizedBox(height: DdSpace.s16),
+        if (_error != null) ...[const SizedBox(height: DdSpace.s12), SyncErrorBox(_error!)],
+        const SizedBox(height: DdSpace.s24),
         Wrap(
           alignment: WrapAlignment.end,
           spacing: DdSpace.s8,
           runSpacing: DdSpace.s8,
           children: [
-            TextButton(
-              onPressed: _busy ? null : () => Navigator.of(context).pop(),
-              child: Text(l.commonCancel),
-            ),
+            TextButton(onPressed: _busy ? null : () => Navigator.of(context).pop(), child: Text(l.commonCancel)),
             FilledButton.icon(
               key: const ValueKey('sync-submit'),
               onPressed: _canSubmit ? _submit : null,
-              icon: Icon(_mode == _Mode.create ? Icons.cloud_upload_outlined : Icons.cloud_download_outlined),
+              icon: DdIcon(_mode == _Mode.create ? DdIcons.upload : DdIcons.download, size: DdSizesTokens.iconSm),
               label: Text(_mode == _Mode.create ? l.syncCreateAndUpload : l.syncConnect),
             ),
           ],

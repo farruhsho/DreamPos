@@ -2,22 +2,45 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
+import '../../core/design/design.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
+import '../customers/crm_ui.dart';
 import 'marketing_repo.dart';
+import 'marketing_screen.dart' show MktTabToolbar;
 import 'promo_simulator.dart';
 import 'promotion_editor.dart';
 import 'promotion_logic.dart';
 
-Color promoStatusColor(PromoStatus s) => switch (s) {
-  PromoStatus.active => AppColors.success,
-  PromoStatus.scheduled => AppColors.info,
-  PromoStatus.finished => Colors.grey,
-  PromoStatus.disabled => AppColors.warning,
+/// Tone of a promotion status pill (LOY-01).
+DdTone promoStatusTone(PromoStatus s) => switch (s) {
+  PromoStatus.active => DdTone.success,
+  PromoStatus.scheduled => DdTone.info,
+  PromoStatus.finished => DdTone.neutral,
+  PromoStatus.disabled => DdTone.neutral,
 };
 
+/// Mark of a promotion status pill; null = dot.
+IconData? promoStatusMark(PromoStatus s) => switch (s) {
+  PromoStatus.scheduled => Icons.schedule, // lucide: clock
+  PromoStatus.disabled => Icons.pause, // lucide: pause
+  _ => null,
+};
+
+/// `crm-promo__type` icon of a promotion type.
+DdIconData promoTypeIcon(String type) => switch (type) {
+  'percent_category' => DdIcons.percent,
+  'percent_product' => DdIcons.package,
+  'promo_code' => DdIcons.ticket,
+  'buy_x_get_y' => DdIcons.gift,
+  _ => DdIcons.receiptText,
+};
+
+Widget promoStatusPill(PromoStatus s, AppLocalizations l) =>
+    DdStatusPill(label: s.labelIn(l), tone: promoStatusTone(s), icon: promoStatusMark(s));
+
+/// LOY-01: promotions as a grid of cards with status chips and search.
 class PromotionsTab extends ConsumerStatefulWidget {
   const PromotionsTab({super.key});
   @override
@@ -56,132 +79,159 @@ class _PromotionsTabState extends ConsumerState<PromotionsTab> {
     final prods = ref.watch(promoProductNamesProvider).value ?? const <String, String>{};
     final now = DateTime.now();
     final l = context.l10n;
+    final g = ddPageGutter(context);
 
-    return AsyncView<List<Promotion>>(
-      value: async,
-      onRetry: () => ref.invalidate(promotionsProvider),
-      data: (all) {
-        int count(PromoStatus s) => all.where((p) => statusOf(p, now) == s).length;
-        final q = _search.toLowerCase();
-        final list =
-            all
-                .where((p) => _status == null || statusOf(p, now) == _status)
-                .where((p) => q.isEmpty || p.name.toLowerCase().contains(q) || (p.code ?? '').toLowerCase().contains(q))
-                .toList()
-              // Dart's sort is not stable: tie-break by newest first so rows do
-              // not jump around when the stream re-emits.
-              ..sort((a, b) {
-                final r = statusOf(a, now).index.compareTo(statusOf(b, now).index);
-                return r != 0 ? r : b.createdAt.compareTo(a.createdAt);
-              });
+    final toolbar = MktTabToolbar(
+      actions: [
+        OutlinedButton.icon(
+          onPressed: () => showPromoSimulator(context),
+          icon: const DdIcon(DdIcons.calculator),
+          label: Text(l.mktTestOnReceipt),
+        ),
+        FilledButton.icon(onPressed: _create, icon: const DdIcon(DdIcons.plus), label: Text(l.mktNewPromo)),
+      ],
+    );
 
-        // Cap the width on wide monitors: a 1400px row with the switch at
-        // the far edge is hard to scan.
-        return Align(
-          alignment: Alignment.topLeft,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: _maxContentWidth),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s16, DdSpace.s16, 0),
-                  child: Wrap(
-                    spacing: DdSpace.s8,
-                    runSpacing: DdSpace.s8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      SizedBox(
-                        width: context.width < 600 ? double.infinity : 320,
-                        child: SearchField(
-                          hint: l.mktPromoSearchHint,
-                          onChanged: (v) => setState(() => _search = v),
-                        ),
-                      ),
-                      FilledButton.icon(
-                        onPressed: _create,
-                        icon: const Icon(Icons.add),
-                        label: Text(l.mktNewPromo),
-                      ),
-                      OutlinedButton.icon(
-                        onPressed: () => showPromoSimulator(context),
-                        icon: const Icon(Icons.calculate_outlined),
-                        label: Text(l.mktTestOnReceipt),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(
-                  height: 52,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s8),
-                    children: [
-                      ChoiceChip(
-                        label: Text(l.mktChipAll('${all.length}')),
-                        selected: _status == null,
-                        onSelected: (_) => setState(() => _status = null),
-                      ),
-                      for (final s in PromoStatus.values) ...[
-                        const SizedBox(width: DdSpace.s4),
-                        ChoiceChip(
-                          label: Text('${s.labelIn(l)} ${count(s)}'),
-                          selected: _status == s,
-                          onSelected: (_) => setState(() => _status = s),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: all.isEmpty
-                      ? EmptyState(
-                          icon: Icons.campaign_outlined,
-                          title: l.mktPromosEmptyTitle,
-                          message: l.mktPromosEmptyMessage,
-                          action: FilledButton.icon(
-                            onPressed: _create,
-                            icon: const Icon(Icons.add),
-                            label: Text(l.mktCreatePromo),
-                          ),
-                        )
-                      : list.isEmpty
-                      ? EmptyState(icon: Icons.filter_alt_off_outlined, title: l.mktPromosNoMatch)
-                      : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(DdSpace.s16, 0, DdSpace.s16, DdSpace.s16),
-                          itemCount: list.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: DdSpace.s8),
-                          itemBuilder: (_, i) {
-                            final p = list[i];
-                            final target = p.type == 'percent_category' ? cats[p.targetId] : prods[p.targetId];
-                            return _PromoCard(
-                              promotion: p,
-                              status: statusOf(p, now),
-                              description: describePromo(p, targetName: target, l: l),
-                              onEdit: () => showPromotionEditor(context, promotion: p),
-                              onDuplicate: () => showPromotionEditor(context, promotion: p, duplicate: true),
-                              onDelete: () => _delete(p),
-                              onToggle: (v) => runGuarded(
-                                context,
-                                () => ref
-                                    .read(marketingRepoProvider)
-                                    .setPromotionActive(p, v, userId: ref.read(sessionProvider)!.user.id),
-                              ),
-                            );
-                          },
-                        ),
-                ),
-              ],
+    return Padding(
+      padding: EdgeInsets.fromLTRB(g, DdSpace.s16, g, 0),
+      child: AsyncView<List<Promotion>>(
+        value: async,
+        onRetry: () => ref.invalidate(promotionsProvider),
+        data: (all) {
+          int count(PromoStatus s) => all.where((p) => statusOf(p, now) == s).length;
+          final q = _search.toLowerCase();
+          final list =
+              all
+                  .where((p) => _status == null || statusOf(p, now) == _status)
+                  .where(
+                    (p) => q.isEmpty || p.name.toLowerCase().contains(q) || (p.code ?? '').toLowerCase().contains(q),
+                  )
+                  .toList()
+                // Dart's sort is not stable: tie-break by newest first so rows do
+                // not jump around when the stream re-emits.
+                ..sort((a, b) {
+                  final r = statusOf(a, now).index.compareTo(statusOf(b, now).index);
+                  return r != 0 ? r : b.createdAt.compareTo(a.createdAt);
+                });
+
+          final chips = [
+            ChoiceChip(
+              label: Text(l.mktChipAll('${all.length}')),
+              selected: _status == null,
+              onSelected: (_) => setState(() => _status = null),
             ),
-          ),
-        );
-      },
+            for (final s in PromoStatus.values)
+              ChoiceChip(
+                label: Text('${s.labelIn(l)} ${count(s)}'),
+                selected: _status == s,
+                onSelected: (_) => setState(() => _status = s),
+              ),
+          ];
+
+          final Widget body;
+          if (all.isEmpty) {
+            body = SingleChildScrollView(
+              child: CrmListCard(
+                child: CrmEmpty(
+                  icon: DdIcons.percent,
+                  title: l.mktPromosEmptyTitle,
+                  message: l.mktPromosEmptyMessage,
+                  actions: [
+                    FilledButton.icon(
+                      onPressed: _create,
+                      icon: const DdIcon(DdIcons.plus),
+                      label: Text(l.mktCreatePromo),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          } else if (list.isEmpty) {
+            body = SingleChildScrollView(
+              child: CrmListCard(
+                child: CrmEmpty(left: true, icon: DdIcons.search, title: l.mktPromosNoMatch),
+              ),
+            );
+          } else {
+            body = LayoutBuilder(
+              builder: (context, box) {
+                final cols = box.maxWidth >= 1200 ? 3 : (box.maxWidth >= 720 ? 2 : 1);
+                final rows = (list.length / cols).ceil();
+                return ListView.separated(
+                  padding: const EdgeInsets.only(bottom: DdSpace.s24),
+                  itemCount: rows,
+                  separatorBuilder: (_, _) => const SizedBox(height: DdSpace.s16),
+                  // equal-height cards per row (no Spacer inside: DdCard
+                  // lays its child out with unbounded height)
+                  itemBuilder: (_, r) => IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var i = r * cols; i < r * cols + cols; i++) ...[
+                          if (i > r * cols) const SizedBox(width: DdSpace.s16),
+                          Expanded(child: i < list.length ? _card(list[i], now, cats, prods, l) : const SizedBox()),
+                        ],
+                      ],
+                    ),
+                  ),
+                );
+              },
+            );
+          }
+
+          return LayoutBuilder(
+            builder: (context, box) {
+              final phone = box.maxWidth < DdBreakpoints.tablet;
+              final search = SearchField(dense: true, hint: l.mktPromoSearchHint, onChanged: (v) => setState(() => _search = v));
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  toolbar,
+                  const SizedBox(height: DdSpace.s16),
+                  if (phone) ...[
+                    search,
+                    const SizedBox(height: DdSpace.s8),
+                    CrmChipRail(padding: EdgeInsets.zero, children: chips),
+                  ] else
+                    Wrap(
+                      spacing: DdSpace.s8,
+                      runSpacing: DdSpace.s8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        SizedBox(width: 280, child: search),
+                        ...chips,
+                      ],
+                    ),
+                  const SizedBox(height: DdSpace.s16),
+                  Expanded(child: body),
+                ],
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _card(Promotion p, DateTime now, Map<String, String> cats, Map<String, String> prods, AppLocalizations l) {
+    final target = p.type == 'percent_category' ? cats[p.targetId] : prods[p.targetId];
+    return _PromoCard(
+      promotion: p,
+      status: statusOf(p, now),
+      description: describePromo(p, targetName: target, l: l),
+      onEdit: () => showPromotionEditor(context, promotion: p),
+      onDuplicate: () => showPromotionEditor(context, promotion: p, duplicate: true),
+      onDelete: () => _delete(p),
+      onToggle: (v) => runGuarded(
+        context,
+        () => ref.read(marketingRepoProvider).setPromotionActive(p, v, userId: ref.read(sessionProvider)!.user.id),
+      ),
     );
   }
 }
 
-const _maxContentWidth = 1100.0;
-
+/// `crm-promo`: type caption + status pill, title, description, period, and
+/// a footer with the on/off switch and the «⋯» menu.
 class _PromoCard extends StatelessWidget {
   const _PromoCard({
     required this.promotion,
@@ -203,65 +253,62 @@ class _PromoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final dd = context.dd;
+    final c = dd.colors;
     final l = context.l10n;
     final p = promotion;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onEdit,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s12, DdSpace.s8, DdSpace.s12),
-          child: LayoutBuilder(
-            builder: (context, box) => Row(
-              children: [
-                // Phones: the type icon would leave the text ~150px and wrap it
-                // into four lines next to the switch; the status chip carries
-                // the colour anyway.
-                if (box.maxWidth >= 420) ...[
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: promoStatusColor(status).withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Icon(switch (p.type) {
-                      'promo_code' => Icons.local_offer_outlined,
-                      'buy_x_get_y' => Icons.redeem_outlined,
-                      'percent_category' => Icons.category_outlined,
-                      'percent_product' => Icons.inventory_2_outlined,
-                      _ => Icons.receipt_long_outlined,
-                    }, color: promoStatusColor(status)),
-                  ),
-                  const SizedBox(width: DdSpace.s12),
-                ],
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Wrap(
-                        spacing: DdSpace.s8,
-                        runSpacing: DdSpace.s4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(p.name, style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-                          StatusChip(status.labelIn(l), color: promoStatusColor(status)),
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text(description, style: t.textTheme.bodyMedium),
-                      Text(
-                        '${promoTypeLabel(p.type, l)} · ${formatPeriod(p.startsAt, p.endsAt, l)}',
-                        style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
-                      ),
-                    ],
-                  ),
+    final off = status == PromoStatus.disabled || status == PromoStatus.finished;
+    return DdCard(
+      onTap: onEdit,
+      padding: const EdgeInsets.fromLTRB(DdSpace.s20, DdSpace.s16, DdSpace.s12, DdSpace.s12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: CrmIconText(
+                  icon: promoTypeIcon(p.type),
+                  iconSize: DdSizesTokens.iconSm,
+                  text: promoTypeLabel(p.type, l),
+                  style: dd.type.caption,
                 ),
+              ),
+              const SizedBox(width: DdSpace.s8),
+              promoStatusPill(status, l),
+            ],
+          ),
+          const SizedBox(height: DdSpace.s8),
+          Text(
+            p.name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: dd.type.heading3.copyWith(color: off ? c.textTertiary : c.textPrimary),
+          ),
+          const SizedBox(height: DdSpace.s4),
+          Text(description, style: dd.type.bodySm.copyWith(color: off ? c.textTertiary : c.textSecondary)),
+          const SizedBox(height: DdSpace.s8),
+          CrmIconText(
+            icon: DdIcons.calendar,
+            text: formatPeriod(p.startsAt, p.endsAt, l),
+            color: c.textTertiary,
+            style: dd.type.caption.copyWith(fontWeight: FontWeight.w400),
+          ),
+          const SizedBox(height: DdSpace.s12),
+          Container(
+            padding: const EdgeInsets.only(top: DdSpace.s8),
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: c.borderSubtle)),
+            ),
+            child: Row(
+              children: [
+                const Spacer(),
                 Tooltip(
                   message: p.isActive ? l.mktTurnOff : l.mktTurnOn,
-                  child: Switch(value: p.isActive, onChanged: onToggle),
+                  child: DdSwitch(value: p.isActive, onChanged: onToggle),
                 ),
-                PopupMenuButton<String>(
+                const SizedBox(width: DdSpace.s4),
+                CrmMoreMenu<String>(
                   tooltip: l.commonActions,
                   onSelected: (v) => switch (v) {
                     'edit' => onEdit(),
@@ -271,25 +318,23 @@ class _PromoCard extends StatelessWidget {
                   itemBuilder: (_) => [
                     PopupMenuItem(
                       value: 'edit',
-                      child: ListTile(leading: const Icon(Icons.edit_outlined), title: Text(l.commonEdit)),
+                      child: CrmMenuEntry(icon: DdIcons.pencil, label: l.commonEdit),
                     ),
                     PopupMenuItem(
                       value: 'dup',
-                      child: ListTile(leading: const Icon(Icons.copy), title: Text(l.mktDuplicate)),
+                      child: CrmMenuEntry(icon: DdIcons.copy, label: l.mktDuplicate),
                     ),
+                    const PopupMenuDivider(),
                     PopupMenuItem(
                       value: 'del',
-                      child: ListTile(
-                        leading: const Icon(Icons.delete_outline, color: AppColors.danger),
-                        title: Text(l.commonDelete, style: const TextStyle(color: AppColors.danger)),
-                      ),
+                      child: CrmMenuEntry(icon: DdIcons.trash, label: l.commonDelete, danger: true),
                     ),
                   ],
                 ),
               ],
             ),
           ),
-        ),
+        ],
       ),
     );
   }

@@ -5,11 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/db/database.dart';
 import '../../core/money.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/pickers.dart';
 import '../../core/widgets/widgets.dart';
 import '../../domain/pricing.dart';
 import '../../l10n/l10n.dart';
+import '../customers/crm_ui.dart';
 
 Future<void> showPromoSimulator(BuildContext context) {
   final size = MediaQuery.sizeOf(context);
@@ -127,28 +128,27 @@ class _PromoSimulatorState extends ConsumerState<PromoSimulator> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final dd = context.dd;
+    final c = dd.colors;
     if (_loadError != null) return ErrorView(error: _loadError!, onRetry: _loadRules);
     if (_rules == null) return const SizedBox(height: 200, child: LoadingView());
     final res = _compute();
     final s = context.l10n;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s16),
+      padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s4, DdSpace.s24, DdSpace.s24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            s.mktSimIntro('${_rules!.length}'),
-            style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: DdSpace.s12),
+          Text(s.mktSimIntro('${_rules!.length}'), style: dd.type.bodySm.copyWith(color: c.textTertiary)),
+          const SizedBox(height: DdSpace.s16),
+          // `crm-simbar`: customer discount, promo code, add product
           LayoutBuilder(
             builder: (context, box) {
-              final addBtn = FilledButton.tonalIcon(
+              final addBtn = OutlinedButton.icon(
                 autofocus: true,
                 onPressed: _add,
-                icon: const Icon(Icons.add),
+                icon: const DdIcon(DdIcons.plus),
                 label: Text(s.mktSimAddProduct),
               );
               final pct = TextField(
@@ -165,6 +165,7 @@ class _PromoSimulatorState extends ConsumerState<PromoSimulator> {
               final code = TextField(
                 controller: _code,
                 textCapitalization: TextCapitalization.characters,
+                style: dd.type.mono.copyWith(color: c.textPrimary),
                 decoration: InputDecoration(labelText: s.mktTypePromoCode),
                 onChanged: (_) => setState(() {}),
               );
@@ -187,62 +188,90 @@ class _PromoSimulatorState extends ConsumerState<PromoSimulator> {
                   ],
                 );
               }
-              return Wrap(
-                spacing: DdSpace.s12,
-                runSpacing: DdSpace.s12,
-                crossAxisAlignment: WrapCrossAlignment.center,
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  addBtn,
-                  SizedBox(width: 200, child: pct),
-                  SizedBox(width: 200, child: code),
+                  Expanded(child: pct),
+                  const SizedBox(width: DdSpace.s12),
+                  Expanded(child: code),
+                  const SizedBox(width: DdSpace.s12),
+                  Padding(
+                    padding: const EdgeInsets.only(top: DdSpace.s4),
+                    child: addBtn,
+                  ),
                 ],
               );
             },
           ),
           const SizedBox(height: DdSpace.s16),
           if (_lines.isEmpty)
-            EmptyState(
-              icon: Icons.shopping_cart_outlined,
-              title: s.mktSimEmptyTitle,
-              message: s.mktSimEmptyMessage,
+            CrmListCard(
+              child: CrmEmpty(icon: DdIcons.cart, title: s.mktSimEmptyTitle, message: s.mktSimEmptyMessage),
             )
           else ...[
-            Card(
-              child: Column(
-                children: [
-                  for (final l in _lines) ...[_lineRow(t, l, res?.byKey(l.key)), if (l != _lines.last) const Divider()],
-                ],
+            CrmListCard(
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final wide = box.maxWidth >= 520;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (wide)
+                        CrmTableHead(
+                          cols: [
+                            CrmCol(s.commonProduct, flex: 3),
+                            CrmCol(s.mktSimQtyShort, width: 120),
+                            CrmCol(s.commonAmount, width: 132, numeric: true),
+                            const CrmCol('', width: 56),
+                          ],
+                        ),
+                      for (final l in _lines)
+                        Container(
+                          decoration: l == _lines.last
+                              ? null
+                              : BoxDecoration(
+                                  border: Border(bottom: BorderSide(color: c.borderSubtle)),
+                                ),
+                          child: _lineRow(l, res?.byKey(l.key), wide),
+                        ),
+                    ],
+                  );
+                },
               ),
             ),
-            if (res != null) ...[const SizedBox(height: DdSpace.s12), _summary(t, res)],
+            if (res != null) ...[const SizedBox(height: DdSpace.s16), _summary(res)],
           ],
         ],
       ),
     );
   }
 
-  Widget _lineRow(ThemeData t, _SimLine l, PricedLine? pl) {
+  Widget _lineRow(_SimLine l, PricedLine? pl, bool wide) {
     final s = context.l10n;
+    final dd = context.dd;
+    final c = dd.colors;
     final info = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l.product.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+        Text(l.product.name, style: dd.type.bodyStrong.copyWith(color: c.textPrimary)),
         Text(
           s.mktSimPricePer(Money.format(l.product.price), Qty.unitLabel(l.product.unit, s)),
-          style: t.textTheme.bodySmall,
+          style: dd.type.caption.copyWith(color: c.textTertiary, fontWeight: FontWeight.w400),
         ),
-        if (pl != null && pl.autoDiscount > 0)
-          Text(
-            '−${Money.format(pl.autoDiscount)} · ${pl.autoReason ?? ''}',
-            style: const TextStyle(color: AppColors.success, fontSize: 12),
+        if (pl != null && (pl.autoDiscount > 0 || pl.orderDiscount > 0)) ...[
+          const SizedBox(height: DdSpace.s4),
+          Wrap(
+            spacing: DdSpace.s4,
+            runSpacing: DdSpace.s4,
+            children: [
+              if (pl.autoDiscount > 0)
+                DdBadge(label: '−${Money.format(pl.autoDiscount)} · ${pl.autoReason ?? ''}', tone: DdTone.primary),
+              if (pl.orderDiscount > 0)
+                DdBadge(label: s.mktSimOrderShare(Money.format(pl.orderDiscount)), tone: DdTone.info),
+            ],
           ),
-        if (pl != null && pl.orderDiscount > 0)
-          Text(
-            s.mktSimOrderShare(Money.format(pl.orderDiscount)),
-            style: const TextStyle(color: AppColors.info, fontSize: 12),
-          ),
-        if (l.value <= 0)
-          Text(s.mktSimQtyPositive, style: const TextStyle(color: AppColors.danger, fontSize: 12)),
+        ],
+        if (l.value <= 0) Text(s.mktSimQtyPositive, style: dd.type.caption.copyWith(color: c.dangerText)),
       ],
     );
     final qty = SizedBox(
@@ -251,6 +280,7 @@ class _PromoSimulatorState extends ConsumerState<PromoSimulator> {
         controller: l.qty,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+        style: dd.type.numeric.copyWith(color: c.textPrimary),
         decoration: InputDecoration(labelText: s.mktSimQtyShort, suffixText: Qty.unitLabel(l.product.unit, s)),
         onChanged: (_) => setState(() {}),
       ),
@@ -261,94 +291,150 @@ class _PromoSimulatorState extends ConsumerState<PromoSimulator> {
         if (pl != null && pl.discount > 0)
           Text(
             Money.format(pl.line.gross),
-            style: t.textTheme.bodySmall?.copyWith(decoration: TextDecoration.lineThrough),
+            style: dd.type.caption.copyWith(
+              color: c.textTertiary,
+              decoration: TextDecoration.lineThrough,
+              fontFeatures: crmTabular,
+            ),
           ),
-        Text(Money.format(pl?.total ?? 0), style: const TextStyle(fontWeight: FontWeight.w700)),
+        Text(Money.format(pl?.total ?? 0), style: dd.type.numericStrong.copyWith(color: c.textPrimary)),
       ],
     );
-    final remove = IconButton(tooltip: s.mktRemove, icon: const Icon(Icons.close), onPressed: () => _removeLine(l));
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: DdSpace.s8),
-      child: LayoutBuilder(
-        builder: (context, box) {
-          if (box.maxWidth >= 520) {
-            return Row(
-              children: [
-                Expanded(child: info),
-                qty,
-                const SizedBox(width: DdSpace.s12),
-                SizedBox(width: 120, child: total),
-                remove,
-              ],
-            );
-          }
-          // Phones: product info on top, quantity and total below.
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: info),
-                  remove,
-                ],
+    final remove = IconButton(tooltip: s.mktRemove, icon: const DdIcon(DdIcons.x), onPressed: () => _removeLine(l));
+    if (wide) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: DdSpace.s8),
+        child: Row(
+          children: [
+            Expanded(
+              flex: 3,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(start: DdSpace.s16),
+                child: info,
               ),
-              const SizedBox(height: DdSpace.s4),
-              Row(children: [qty, const Spacer(), total]),
-            ],
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _summary(ThemeData t, PricingResult res) {
-    Widget row(String l, String v, {bool strong = false, Color? color}) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        children: [
-          Expanded(child: Text(l, style: strong ? t.textTheme.titleMedium : null)),
-          Text(
-            v,
-            style: (strong ? t.textTheme.titleMedium : t.textTheme.bodyMedium)?.copyWith(
-              fontWeight: strong ? FontWeight.w700 : null,
-              color: color,
             ),
+            SizedBox(
+              width: 120,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(start: DdSpace.s12),
+                child: Align(alignment: AlignmentDirectional.centerStart, child: qty),
+              ),
+            ),
+            SizedBox(
+              width: 132,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(end: DdSpace.s12),
+                child: total,
+              ),
+            ),
+            SizedBox(width: 56, child: Center(child: remove)),
+          ],
+        ),
+      );
+    }
+    // Phones: product info on top, quantity and total below.
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s8, DdSpace.s4, DdSpace.s12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: info),
+              remove,
+            ],
+          ),
+          const SizedBox(height: DdSpace.s4),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: DdSpace.s12),
+            child: Row(children: [qty, const Spacer(), total]),
           ),
         ],
       ),
     );
+  }
+
+  Widget _summary(PricingResult res) {
+    final dd = context.dd;
+    final c = dd.colors;
     final code = res.promoCodeValid;
     final s = context.l10n;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(DdSpace.s16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            row(s.mktSimSubtotal, Money.format(res.subtotal)),
-            row(s.commonDiscount, '−${Money.format(res.discountTotal)}', color: AppColors.success),
-            const Divider(),
-            row(s.mktSimToPay, Money.format(res.total), strong: true),
-            const SizedBox(height: DdSpace.s12),
-            if (code != null)
-              Text(
-                code ? s.mktSimCodeAccepted : s.mktSimCodeRejected,
-                style: TextStyle(color: code ? AppColors.success : AppColors.danger),
+    // `crm-simtot`: subtotal, discount, total to pay.
+    final totals = CrmInset(
+      padding: const EdgeInsets.all(DdSpace.s16),
+      radius: DdRadius.borderLg,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          CrmKv(label: s.mktSimSubtotal, value: Money.format(res.subtotal)),
+          CrmKv(label: s.commonDiscount, value: '−${Money.format(res.discountTotal)}', valueColor: c.successText),
+          Container(
+            margin: const EdgeInsets.only(top: DdSpace.s8),
+            padding: const EdgeInsets.symmetric(vertical: DdSpace.s8),
+            decoration: BoxDecoration(
+              border: Border(
+                top: BorderSide(color: c.borderDefault),
+                bottom: BorderSide(color: c.borderDefault),
               ),
-            const SizedBox(height: DdSpace.s4),
-            Text(s.mktSimApplied, style: t.textTheme.labelLarge),
-            if (res.appliedPromotions.isEmpty)
-              Text(s.mktSimNone, style: t.textTheme.bodySmall)
-            else
-              Wrap(
-                spacing: DdSpace.s4,
-                runSpacing: DdSpace.s4,
-                children: [for (final a in res.appliedPromotions) StatusChip(a, color: AppColors.success)],
-              ),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(s.mktSimToPay, style: dd.type.heading3.copyWith(color: c.textPrimary)),
+                ),
+                Text(Money.format(res.total), style: dd.type.kpiSm.copyWith(color: c.textPrimary)),
+              ],
+            ),
+          ),
+          if (code != null) ...[
+            const SizedBox(height: DdSpace.s8),
+            CrmIconText(
+              icon: code ? DdIcons.check : DdIcons.x,
+              text: code ? s.mktSimCodeAccepted : s.mktSimCodeRejected,
+              color: code ? c.successText : c.dangerText,
+            ),
           ],
-        ),
+        ],
       ),
+    );
+    final applied = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CrmSectionTitle(s.mktSimApplied),
+        const SizedBox(height: DdSpace.s8),
+        if (res.appliedPromotions.isEmpty)
+          Text(s.mktSimNone, style: dd.type.bodySm.copyWith(color: c.textTertiary))
+        else
+          Wrap(
+            spacing: DdSpace.s6,
+            runSpacing: DdSpace.s6,
+            children: [for (final a in res.appliedPromotions) DdBadge(label: a, tone: DdTone.success)],
+          ),
+      ],
+    );
+    // `crm-simres`: applied promotions left, totals right (312) when wide.
+    return LayoutBuilder(
+      builder: (context, box) {
+        if (box.maxWidth < 720) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              totals,
+              const SizedBox(height: DdSpace.s16),
+              applied,
+            ],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: applied),
+            const SizedBox(width: DdSpace.s24),
+            SizedBox(width: 312, child: totals),
+          ],
+        );
+      },
     );
   }
 }

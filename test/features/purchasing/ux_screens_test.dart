@@ -130,6 +130,15 @@ Future<void> _run(WidgetTester tester, String size) async {
   await h.settle();
   expect(await h.shot('purchasing_supplier_detail'), isEmpty);
   // «Взаиморасчёты» is the first tab: cancel dialog, correction, act menu.
+  // Phones (long locales): the first cancellable row may be below the fold.
+  if (find.byTooltip(_l.purCancelPayment).evaluate().isEmpty) {
+    await tester.dragUntilVisible(
+      find.byTooltip(_l.purCancelPayment),
+      find.byType(NestedScrollView),
+      const Offset(0, -150),
+    );
+    await h.settle();
+  }
   await tester.tap(find.byTooltip(_l.purCancelPayment).first);
   await h.settle();
   expect(await h.shot('purchasing_ledger_cancel_payment'), isEmpty);
@@ -148,7 +157,10 @@ Future<void> _run(WidgetTester tester, String size) async {
   // Phones: the supplier header scrolls away with the ledger; bring it back.
   final nested = find.byType(NestedScrollView);
   if (nested.evaluate().isNotEmpty) {
-    await tester.fling(nested, const Offset(0, 2000), 3000);
+    // Jump both scroll positions back (a fling may land on the act menu).
+    final st = tester.state<NestedScrollViewState>(nested);
+    st.innerController.jumpTo(0);
+    st.outerController.jumpTo(0);
     await h.settle();
   }
   await tester.tap(find.text(_l.purPay).first);
@@ -169,9 +181,22 @@ Future<void> _run(WidgetTester tester, String size) async {
   await tester.tap(find.textContaining('ООО «Оптовик»').first);
   await h.settle();
   expect(await h.shot('purchasing_order_detail'), isEmpty);
-  await tester.ensureVisible(find.text(_l.purOrderReceipts));
+  // The receipts card sits below the items table: scroll the detail to it.
+  await tester.scrollUntilVisible(
+    find.text(_l.purOrderReceipts),
+    300,
+    scrollable: find.ancestor(of: find.text(_l.purOrderDebtLabel), matching: find.byType(Scrollable)).first,
+  );
   await h.settle();
   expect(await h.shot('purchasing_order_receipts'), isEmpty);
+  // Back to the top, where the header actions are.
+  tester
+      .state<ScrollableState>(
+        find.ancestor(of: find.text(_l.purOrderReceipts), matching: find.byType(Scrollable)).first,
+      )
+      .position
+      .jumpTo(0);
+  await h.settle();
   await tester.ensureVisible(find.text(_l.purReceiveGoods).first);
   await h.settle();
   await tester.tap(find.text(_l.purReceiveGoods).first);

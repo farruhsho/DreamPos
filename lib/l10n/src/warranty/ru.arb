@@ -125,5 +125,8 @@
   "warrantyWriteOffOnlyReplace": "Списание возможно только при замене",
   "warrantyNoProductInClaim": "В заявке не указан товар",
   "warrantyStockUnavailable": "Склад недоступен",
-  "warrantyChangedByOther": "Заявка уже изменена другим пользователем"
+  "warrantyChangedByOther": "Заявка уже изменена другим пользователем",
+  "warrantyStepAccepted": "Принята",
+  "warrantyStepDecision": "Решение",
+  "warrantyStepIssued": "Выдана клиенту"
 }

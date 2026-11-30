@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/money.dart';
 import '../../../core/permissions.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme.dart';
+import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
 import '../data/report_queries.dart';
@@ -25,7 +25,7 @@ class StockTab extends ConsumerWidget {
     final dead = ref.watch(deadStockProvider);
     final writeOffs = ref.watch(writeOffsProvider(period));
 
-    return ListView(padding: const EdgeInsets.all(DdSpace.s16), children: [
+    return ReportTabList(children: [
       AsyncView<List<StockValueRow>>(
         value: value,
         data: (list) {
@@ -65,38 +65,36 @@ class StockTab extends ConsumerWidget {
                   ],
           );
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            ResponsiveGrid(minTile: 160, maxColumns: 4, children: [
+            ResponsiveGrid(minTile: moneyKpiMinTile(context), maxColumns: 4, stretchLast: true, children: [
               KpiTile(
                   label: l.repPositionsInStock,
                   value: '$items',
-                  icon: Icons.inventory_2_outlined,
+                  icon: Icons.inventory_2_outlined, // lucide: package
                   hint: l.repCategoriesCount('${list.length}')),
               if (withCost)
                 KpiTile(
                   label: l.repStockAtCost,
                   value: Money.format(cost),
-                  icon: Icons.account_balance_wallet_outlined,
-                  color: AppColors.info,
+                  icon: Icons.account_balance_wallet_outlined, // lucide: wallet
                   tooltip: l.repStockAtCostTooltip,
                   hint: l.repStockAtCostHint,
                 ),
               KpiTile(
                   label: l.repStockAtRetail,
                   value: Money.format(retail),
-                  icon: Icons.sell_outlined,
+                  icon: Icons.sell_outlined, // lucide: tag
                   hint: l.repStockAtRetailHint),
               if (withCost)
                 KpiTile(
                   label: l.repPotentialProfit,
                   value: Money.format(retail - cost),
-                  icon: Icons.trending_up,
-                  color: AppColors.success,
+                  icon: Icons.trending_up, // lucide: trending-up
                   hint: retail == 0
                       ? null
                       : l.repAvgMarkup(cost == 0 ? '—' : '${((retail - cost) * 100 / cost).toStringAsFixed(0)}%'),
                 ),
             ]),
-            const SizedBox(height: DdSpace.s12),
+            const SizedBox(height: DdSpace.s16),
             ReportTableCard(
                 table: table,
                 initialSort: 3,
@@ -104,7 +102,6 @@ class StockTab extends ConsumerWidget {
           ]);
         },
       ),
-      const SizedBox(height: DdSpace.s12),
       AsyncView<List<DeadStockRow>>(
         value: dead,
         data: (list) {
@@ -122,8 +119,9 @@ class StockTab extends ConsumerWidget {
                   RCell(r.name),
                   RCell.qty(r.qty, r.unit, l),
                   if (withCost) RCell.money(r.value),
-                  RCell(r.lastSale == null ? l.repNeverSold : formatDate(r.lastSale!),
-                      sort: r.lastSale?.millisecondsSinceEpoch ?? 0),
+                  r.lastSale == null
+                      ? RCell(l.repNeverSold, sort: 0, tone: DdTone.neutral)
+                      : RCell(formatDate(r.lastSale!), sort: r.lastSale!.millisecondsSinceEpoch),
                 ],
             ],
           );
@@ -131,18 +129,10 @@ class StockTab extends ConsumerWidget {
             table: table,
             initialSort: withCost ? 2 : 1,
             emptyText: l.repNoDeadStock,
-            header: Padding(
-              padding: const EdgeInsets.only(bottom: DdSpace.s8),
-              child: Text(
-                l.repDeadStockHint('$deadStockDays'),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant),
-              ),
-            ),
+            header: TableNote(l.repDeadStockHint('$deadStockDays')),
           );
         },
       ),
-      const SizedBox(height: DdSpace.s12),
       AsyncView<List<WriteOffRow>>(
         value: writeOffs,
         data: (list) => ReportTableCard(

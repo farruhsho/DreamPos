@@ -134,5 +134,7 @@
   "shiftRoll80": "Чековая лента 80 мм",
   "shiftSheetA4": "Лист A4",
   "shiftReportHeader": "{title} · смена №{number}",
-  "shiftReportTitle": "Отчёт по смене"
+  "shiftReportTitle": "Отчёт по смене",
+  "shiftColOpened": "Открыта · кто",
+  "shiftColSales": "Продажи, {currency}"
 }

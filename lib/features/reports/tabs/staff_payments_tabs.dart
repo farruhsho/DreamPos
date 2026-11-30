@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/design/design.dart';
 import '../../../core/money.dart';
-import '../../../core/theme.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../domain/services/sale_service.dart' show paymentMethodLabel;
 import '../../../l10n/l10n.dart';
@@ -44,7 +44,7 @@ class _StaffTabState extends ConsumerState<StaffTab> {
                 returnsTotal: a.returnsTotal + r.returnsTotal,
                 returnsCount: a.returnsCount + r.returnsCount,
                 voids: a.voids + r.voids));
-        List<RCell> cells(StaffRow r) => [
+        List<RCell> cells(StaffRow r, {bool isTotal = false}) => [
               RCell(r.name),
               RCell.integer(r.receipts),
               RCell.money(r.revenue),
@@ -57,7 +57,9 @@ class _StaffTabState extends ConsumerState<StaffTab> {
               ),
               RCell('${Money.format(r.returnsTotal)} (${r.returnsCount})',
                   sort: r.returnsTotal, csv: Money.toInput(r.returnsTotal).replaceAll('.', ',')),
-              RCell.integer(r.voids),
+              // voided receipts stand out (`an-dev`): warning text when any
+              RCell('${r.voids}',
+                  sort: r.voids, csv: '${r.voids}', textTone: !isTotal && r.voids > 0 ? DdTone.warning : null),
               RCell.money(r.net),
             ];
         final table = RTable(
@@ -74,37 +76,35 @@ class _StaffTabState extends ConsumerState<StaffTab> {
             RCol(l.repNetRevenue, numeric: true),
           ],
           rows: [for (final r in list) cells(r)],
-          totals: list.isEmpty ? null : cells(total),
+          totals: list.isEmpty ? null : cells(total, isTotal: true),
         );
-        return ListView(padding: const EdgeInsets.all(DdSpace.s16), children: [
+        final netTotal = list.fold<int>(0, (s, r) => s + (r.net > 0 ? r.net : 0));
+        return ReportTabList(children: [
+          // `dd-segmented`, no icons
           Align(
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: SegmentedButton<StaffGrouping>(
+              showSelectedIcon: false,
+              style: reportSegmentedStyle(context),
               segments: [
-                ButtonSegment(
-                    value: StaffGrouping.cashier,
-                    label: Text(l.repCashiers),
-                    icon: const Icon(Icons.point_of_sale_outlined)),
-                ButtonSegment(
-                    value: StaffGrouping.seller,
-                    label: Text(l.repSellers),
-                    icon: const Icon(Icons.support_agent_outlined)),
+                ButtonSegment(value: StaffGrouping.cashier, label: Text(l.repCashiers)),
+                ButtonSegment(value: StaffGrouping.seller, label: Text(l.repSellers)),
               ],
               selected: {_g},
               onSelectionChanged: (s) => setState(() => _g = s.first),
             ),
           ),
-          const SizedBox(height: DdSpace.s12),
-          if (list.isNotEmpty) ...[
-            SectionCard(
+          if (list.isNotEmpty)
+            DdCard(
               title: l.repNetRevenueByStaff,
+              subtitle: period.labelIn(l),
               child: ShareBars(relativeToMax: true, items: [
                 for (final r in list.take(10))
-                  ShareItem(r.name, r.net, trailing: Money.format(r.net)),
+                  ShareItem(r.name, r.net,
+                      trailing: '${Money.format(r.net)} · '
+                          '${(netTotal == 0 || r.net <= 0 ? 0 : r.net * 100 / netTotal).toStringAsFixed(0)}%'),
               ]),
             ),
-            const SizedBox(height: DdSpace.s12),
-          ],
           ReportTableCard(table: table, initialSort: 2),
         ]);
       },
@@ -118,6 +118,7 @@ class PaymentsTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    final dd = context.dd;
     final period = ref.watch(reportPeriodProvider);
     final pays = ref.watch(paymentsProvider(period));
     final debts = ref.watch(debtsProvider(period));
@@ -158,53 +159,55 @@ class PaymentsTab extends ConsumerWidget {
                   const RCell('100%'),
                 ],
         );
-        return ListView(padding: const EdgeInsets.all(DdSpace.s16), children: [
+        return ReportTabList(children: [
           TwoPane(
-            left: SectionCard(
+            breakpoint: 1024,
+            left: DdCard(
               title: l.repPaymentsStructure,
+              subtitle: period.labelIn(l),
               child: list.isEmpty
                   ? Padding(
                       padding: const EdgeInsets.symmetric(vertical: DdSpace.s16),
-                      child: Center(child: Text(l.repNoPayments)),
+                      child: Center(
+                        child: Text(l.repNoPayments,
+                            style: dd.type.bodySm.copyWith(color: dd.colors.textTertiary)),
+                      ),
                     )
-                  : ShareBars(items: [
+                  : ShareStack(items: [
                       for (final r in list)
                         ShareItem(paymentMethodLabel(r.method, l), r.net,
                             trailing:
                                 '${Money.format(r.net)} · ${(totalNet == 0 ? 0 : r.net * 100 / totalNet).toStringAsFixed(0)}%',
-                            color: paymentMethodColor(r.method)),
+                            color: paymentMethodColor(dd.colors, r.method)),
                     ]),
             ),
             right: AsyncView<DebtSummary>(
               value: debts,
-              data: (d) => SectionCard(
+              data: (d) => DdCard(
                 title: l.repCustomerDebts,
+                subtitle: period.labelIn(l),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  ResponsiveGrid(minTile: 160, maxColumns: 2, children: [
+                  ResponsiveGrid(minTile: moneyKpiMinTile(context), maxColumns: 2, children: [
                     KpiTile(
                       label: l.repDebtIssued,
                       value: Money.format(d.issued),
-                      icon: Icons.call_made,
-                      color: AppColors.warning,
+                      icon: Icons.call_made, // lucide: arrow-up-right
                     ),
                     KpiTile(
                       label: l.repDebtCollected,
                       value: Money.format(d.collected),
-                      icon: Icons.call_received,
-                      color: AppColors.success,
+                      icon: Icons.call_received, // lucide: arrow-down-left
                     ),
                   ]),
                   const SizedBox(height: DdSpace.s12),
                   _line(context, l.repDebtAdjusted, Money.format(d.adjusted)),
                   _line(context, l.repDebtChange, Money.format(d.netChange)),
-                  const Divider(height: DdSpace.s16),
                   _line(context, l.repDebtOutstanding('${d.debtors}'), Money.format(d.outstanding),
-                      bold: true),
+                      bold: true, divider: true),
                 ]),
               ),
             ),
           ),
-          const SizedBox(height: DdSpace.s12),
           ReportTableCard(table: table, initialSort: 4),
           _GiftSalesBlock(period: period),
         ]);
@@ -212,13 +215,26 @@ class PaymentsTab extends ConsumerWidget {
     );
   }
 
-  Widget _line(BuildContext context, String label, String value, {bool bold = false}) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(children: [
-          Expanded(child: Text(label)),
-          Text(value, style: TextStyle(fontWeight: bold ? FontWeight.w700 : FontWeight.w500)),
-        ]),
-      );
+  /// `an-kv` row: label left, tabular value right.
+  Widget _line(BuildContext context, String label, String value, {bool bold = false, bool divider = false}) {
+    final dd = context.dd;
+    final c = dd.colors;
+    return Container(
+      constraints: const BoxConstraints(minHeight: DdSizesTokens.controlMd),
+      decoration: divider ? BoxDecoration(border: Border(top: BorderSide(color: c.borderDefault))) : null,
+      padding: const EdgeInsets.symmetric(vertical: DdSpace.s6),
+      child: Row(children: [
+        Expanded(
+          child: Text(label,
+              style: (bold ? dd.type.bodyStrong : dd.type.body)
+                  .copyWith(color: bold ? c.textPrimary : c.textSecondary)),
+        ),
+        const SizedBox(width: DdSpace.s8),
+        Text(value,
+            style: (bold ? dd.type.numericStrong : dd.type.numeric).copyWith(color: c.textPrimary)),
+      ]),
+    );
+  }
 }
 
 /// «Продажа сертификатов (аванс, не выручка)»: separate from revenue and from
@@ -233,39 +249,17 @@ class _GiftSalesBlock extends ConsumerWidget {
     final gifts = ref.watch(giftSalesReportProvider(period));
     return gifts.when(
       loading: () => const SizedBox.shrink(),
-      error: (e, _) => Padding(
-        padding: const EdgeInsets.only(top: DdSpace.s12),
-        child: SectionCard(
-          title: l.repGiftSalesTitle,
-          child: ErrorView(error: e, onRetry: () => ref.invalidate(giftSalesReportProvider(period))),
-        ),
+      error: (e, _) => DdCard(
+        title: l.repGiftSalesTitle,
+        child: ErrorView(error: e, onRetry: () => ref.invalidate(giftSalesReportProvider(period))),
       ),
       data: (g) {
         if (g.isEmpty) return const SizedBox.shrink();
-        final t = Theme.of(context);
-        return Padding(
-          padding: const EdgeInsets.only(top: DdSpace.s12),
-          child: ReportTableCard(
-            key: const ValueKey('gift-sales-report'),
-            table: giftSalesTable(g, period, l),
-            pageSize: 10,
-            header: Padding(
-              padding: const EdgeInsets.only(bottom: DdSpace.s8),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.info_outline, size: 16, color: t.colorScheme.onSurfaceVariant),
-                  const SizedBox(width: DdSpace.s4),
-                  Expanded(
-                    child: Text(
-                      l.repGiftSalesHint,
-                      style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+        return ReportTableCard(
+          key: const ValueKey('gift-sales-report'),
+          table: giftSalesTable(g, period, l),
+          pageSize: 10,
+          header: TableNote(l.repGiftSalesHint),
         );
       },
     );

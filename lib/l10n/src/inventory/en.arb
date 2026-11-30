@@ -251,5 +251,15 @@
   "invSupplierOrderRef": "Supplier order No. {number}",
   "invReversedCaps": "REVERSED",
   "invNewRetailShort": "New retail",
-  "invReceiptFileName": "Goods receipt {number}"
+  "invReceiptFileName": "Goods receipt {number}",
+  "invNeedAttention": "Need attention",
+  "invDocRequisites": "Details",
+  "invDiffLabel": "Discrepancies",
+  "invShortageLabel": "Shortage",
+  "invSurplusLabel": "Surplus",
+  "invQuickSum": "Receipt total",
+  "invQuickAfter": "After receipt",
+  "invUnitsLabel": "Units",
+  "invPriceChangedLabel": "Price changed",
+  "invWasLabel": "Book stock"
 }

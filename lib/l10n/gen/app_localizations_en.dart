@@ -677,6 +677,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLockSwitch => 'Lock / switch cashier';
 
   @override
+  String get appGroupOperations => 'Operations';
+
+  @override
+  String get appGroupManagement => 'Management';
+
+  @override
+  String get appGroupAdmin => 'Administration';
+
+  @override
+  String get appCloseMenu => 'Close menu';
+
+  @override
+  String get appExpandMenu => 'Expand menu';
+
+  @override
   String get domCustomerDiscount => 'Customer discount';
 
   @override
@@ -1172,6 +1187,42 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get setupJoinSignUpIntro =>
       'Create the owner account in your Firebase project. Then create a new store on this till; to put it in the cloud, choose “Create a cloud store” in Settings › Sync.';
+
+  @override
+  String get authQuickPinLead => 'Your PIN tells us who you are';
+
+  @override
+  String get authForgotPin =>
+      'Forgot your PIN? A manager or the owner can reset it.';
+
+  @override
+  String get authSignIn => 'Sign in';
+
+  @override
+  String get authHintDigits => 'PIN';
+
+  @override
+  String get authHintEnter => 'sign in';
+
+  @override
+  String get authHintErase => 'erase';
+
+  @override
+  String setupStepOf(String step, String total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get setupStepStoreSub => 'Name, address, phone';
+
+  @override
+  String get setupStepCurrencySub => 'Currency of prices and reports';
+
+  @override
+  String get setupStepOwnerSub => 'Owner name and PIN';
+
+  @override
+  String get setupWizardTitle => 'Store setup';
 
   @override
   String get custCreated => 'Customer created';
@@ -1872,6 +1923,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get custDeleteDebtRepo =>
       'Cannot delete a customer with a debt. Accept the debt payment first.';
+
+  @override
+  String custShownCount(String shown, String total) {
+    return 'Showing $shown of $total';
+  }
+
+  @override
+  String get custColOperation => 'Operation';
+
+  @override
+  String get custColMethodDue => 'Method and due date';
+
+  @override
+  String get custColBalanceAfter => 'Balance';
+
+  @override
+  String get custSectionDiscountCredit => 'Discount and credit';
+
+  @override
+  String get dashAttentionTitle => 'Needs attention';
 
   @override
   String get dash7Days => '7 days';
@@ -3128,6 +3199,36 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get invNeedAttention => 'Need attention';
+
+  @override
+  String get invDocRequisites => 'Details';
+
+  @override
+  String get invDiffLabel => 'Discrepancies';
+
+  @override
+  String get invShortageLabel => 'Shortage';
+
+  @override
+  String get invSurplusLabel => 'Surplus';
+
+  @override
+  String get invQuickSum => 'Receipt total';
+
+  @override
+  String get invQuickAfter => 'After receipt';
+
+  @override
+  String get invUnitsLabel => 'Units';
+
+  @override
+  String get invPriceChangedLabel => 'Price changed';
+
+  @override
+  String get invWasLabel => 'Book stock';
+
+  @override
   String get mktTitle => 'Marketing';
 
   @override
@@ -4060,6 +4161,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mktGiftSold => 'Gift card sold';
 
   @override
+  String get mktColCode => 'Code';
+
+  @override
+  String get mktColFaceValue => 'Face value';
+
+  @override
+  String get mktColBalance => 'Balance';
+
+  @override
+  String get mktColIssued => 'Sold';
+
+  @override
+  String get mktColValidUntil => 'Valid until';
+
+  @override
+  String get mktColCards => 'Certificate';
+
+  @override
   String notifOutOfStockTitle(String name) {
     return 'Out of stock: $name';
   }
@@ -4803,6 +4922,36 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get platformColStatus => 'Status';
+
+  @override
+  String get platformColEmployee => 'Staff member';
+
+  @override
+  String get platformColUser => 'User';
+
+  @override
+  String get platformColMember => 'Member';
+
+  @override
+  String get platformColRole => 'Role';
+
+  @override
+  String get platformColDevice => 'Register';
+
+  @override
+  String get platformColDevices => 'Registers';
+
+  @override
+  String get platformColChanges => 'Changes';
+
+  @override
+  String get platformColRegistered => 'Registered';
+
+  @override
+  String get platformFacts => 'Details';
+
+  @override
   String posNotFound(String code) {
     return 'Not found: $code';
   }
@@ -5454,6 +5603,103 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get posNewSale => 'New sale (Enter)';
+
+  @override
+  String posTileInCart(String qty) {
+    return 'In receipt: $qty';
+  }
+
+  @override
+  String posTileStock(String qty) {
+    return 'In stock: $qty';
+  }
+
+  @override
+  String posTileLow(String qty) {
+    return 'Low: $qty';
+  }
+
+  @override
+  String get posTileOut => 'Out of stock';
+
+  @override
+  String get posHintSearch => 'search';
+
+  @override
+  String get posHintCustomer => 'customer';
+
+  @override
+  String get posHintPark => 'park';
+
+  @override
+  String get posHintParked => 'parked';
+
+  @override
+  String get posHintPay => 'pay';
+
+  @override
+  String get posHintDelete => 'delete';
+
+  @override
+  String get posHintQty => 'quantity';
+
+  @override
+  String get posHintSelect => 'select line';
+
+  @override
+  String get posHintClear => 'clear search';
+
+  @override
+  String get posHintApply => 'apply';
+
+  @override
+  String get posHintConfirm => 'confirm';
+
+  @override
+  String get posHintClose => 'close';
+
+  @override
+  String get posHintMultiplyKey => '3*code';
+
+  @override
+  String get posHintMultiply => 'several units';
+
+  @override
+  String posSellerValue(String name) {
+    return 'Seller: $name';
+  }
+
+  @override
+  String get posNewReceipt => 'New receipt';
+
+  @override
+  String get posRecalculating => 'Recalculating promotions…';
+
+  @override
+  String get posSplitComplete => 'Fully allocated';
+
+  @override
+  String get posNextScanHint => 'The next scan starts a new receipt';
+
+  @override
+  String get posReceiptPrinted => 'Receipt printed';
+
+  @override
+  String get posReceivedLabel => 'Received';
+
+  @override
+  String get posReceiptTotalLabel => 'Receipt total';
+
+  @override
+  String get posBonusEarnedLabel => 'Bonus earned';
+
+  @override
+  String get posPayMethods => 'Payment method';
+
+  @override
+  String posPriceDeviation(String percent, String amount) {
+    return 'Deviation $percent% · $amount';
+  }
 
   @override
   String get prodRoundNearest => 'To nearest';
@@ -6513,6 +6759,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prodPreparingPdf => 'Preparing PDF…';
 
   @override
+  String get prodOnSale => 'On sale';
+
+  @override
+  String get prodColOperation => 'Operation';
+
+  @override
+  String get prodColWas => 'Was';
+
+  @override
+  String get prodColNow => 'New';
+
+  @override
+  String get prodColDiff => 'Change';
+
+  @override
+  String get prodImpStepData => 'Data';
+
+  @override
+  String get prodImpStepCheck => 'Review';
+
+  @override
+  String get prodImpColLine => 'Line';
+
+  @override
+  String get prodImpColIssue => 'Issue';
+
+  @override
   String get purActCopied =>
       'Reconciliation statement copied — paste it into Excel';
 
@@ -7514,6 +7787,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get purZeroAll => 'Zero all';
+
+  @override
+  String get purWeOweSuppliers => 'We owe suppliers';
+
+  @override
+  String purSuppliersWithDebt(String count) {
+    return 'Suppliers with a balance: $count';
+  }
+
+  @override
+  String get purOrderedLabel => 'Ordered';
+
+  @override
+  String get purOrderDebtLabel => 'Order balance due';
+
+  @override
+  String get purStepCreated => 'Created';
+
+  @override
+  String get purStepSent => 'Sent to supplier';
+
+  @override
+  String get purStepReceiving => 'Receiving';
+
+  @override
+  String get purStepReceived => 'Fully received';
+
+  @override
+  String purDebtAfter(String amount) {
+    return 'Balance after payment: $amount';
+  }
+
+  @override
+  String get purWaitingLabel => 'Pending';
+
+  @override
+  String get purItemsTitle => 'Items';
+
+  @override
+  String get purSupplierDelivery => 'Supplier and delivery';
+
+  @override
+  String get purChangeLabel => 'Change';
+
+  @override
+  String get purProductSupplier => 'Product and supplier';
+
+  @override
+  String get repHeatLess => 'Less';
+
+  @override
+  String get repHeatMore => 'More';
 
   @override
   String get repAbcHintA => 'Core revenue (top 80%)';
@@ -8828,6 +9153,39 @@ class AppLocalizationsEn extends AppLocalizations {
       'The receipt, returned items and the printable slip will appear here';
 
   @override
+  String get salesColReceipt => 'Receipt · time';
+
+  @override
+  String get salesColCustomer => 'Customer · cashier';
+
+  @override
+  String get salesColItems => 'Items';
+
+  @override
+  String salesColSum(String currency) {
+    return 'Amount, $currency';
+  }
+
+  @override
+  String get salesColReturn => 'Return · receipt';
+
+  @override
+  String get salesColMethodWhen => 'Method · when';
+
+  @override
+  String get salesColWho => 'By · customer';
+
+  @override
+  String salesAvgCheck(String sum) {
+    return 'average receipt $sum';
+  }
+
+  @override
+  String salesBySaleNo(String number) {
+    return 'For receipt №$number';
+  }
+
+  @override
   String get settingsTitle => 'Settings';
 
   @override
@@ -9796,6 +10154,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSecSyncHint => 'Several registers, cloud';
 
   @override
+  String get settingsGroupProfile => 'Profile';
+
+  @override
   String get shiftClosingTitle => 'Close shift';
 
   @override
@@ -10254,6 +10615,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shiftReportTitle => 'Shift report';
+
+  @override
+  String get shiftColOpened => 'Opened · by';
+
+  @override
+  String shiftColSales(String currency) {
+    return 'Sales, $currency';
+  }
 
   @override
   String get staffTitle => 'Staff';
@@ -11160,6 +11529,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get staffSystem => 'system';
+
+  @override
+  String get staffColRole => 'Role';
+
+  @override
+  String get staffColNow => 'Now';
+
+  @override
+  String get staffColLastLogin => 'Last sign-in';
+
+  @override
+  String get staffColDetails => 'Details';
+
+  @override
+  String get staffColSeller => 'Seller';
+
+  @override
+  String get staffColPlan => 'Plan';
+
+  @override
+  String get staffColCompletion => 'Completion';
+
+  @override
+  String get staffPlanFactTitle => 'Plan vs actual by seller';
 
   @override
   String get syncErrNetwork =>
@@ -12261,4 +12654,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get warrantyChangedByOther =>
       'The claim has already been changed by another user';
+
+  @override
+  String get warrantyStepAccepted => 'Accepted';
+
+  @override
+  String get warrantyStepDecision => 'Decision';
+
+  @override
+  String get warrantyStepIssued => 'Returned to customer';
 }

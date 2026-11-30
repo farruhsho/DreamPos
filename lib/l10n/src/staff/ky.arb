@@ -278,5 +278,13 @@
   "staffNoRecords": "Жазуулар табылган жок",
   "staffNoRecordsHint": "Мезгилди же чыпкаларды өзгөртүңүз",
   "staffAuditLimit": "Акыркы {n} жазуу көрсөтүлдү — чыпканы тактаңыз",
-  "staffSystem": "система"
+  "staffSystem": "система",
+  "staffColRole": "Ролу",
+  "staffColNow": "Азыр",
+  "staffColLastLogin": "Акыркы кирүү",
+  "staffColDetails": "Чоо-жайы",
+  "staffColSeller": "Сатуучу",
+  "staffColPlan": "План",
+  "staffColCompletion": "Аткарылышы",
+  "staffPlanFactTitle": "Сатуучулар боюнча план жана факт"
 }

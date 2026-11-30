@@ -668,6 +668,21 @@ class AppLocalizationsKy extends AppLocalizations {
   String get appLockSwitch => 'Бөгөттөө / кассирди алмаштыруу';
 
   @override
+  String get appGroupOperations => 'Операциялар';
+
+  @override
+  String get appGroupManagement => 'Башкаруу';
+
+  @override
+  String get appGroupAdmin => 'Администрлөө';
+
+  @override
+  String get appCloseMenu => 'Менюну жабуу';
+
+  @override
+  String get appExpandMenu => 'Менюну жайуу';
+
+  @override
   String get domCustomerDiscount => 'Кардардын арзандатуусу';
 
   @override
@@ -1166,6 +1181,42 @@ class AppLocalizationsKy extends AppLocalizations {
   @override
   String get setupJoinSignUpIntro =>
       'Firebase долбооруңузда ээнин аккаунтун түзүңүз. Андан кийин бул кассада жаңы дүкөн түзүп, аны булутка өткөрүү үчүн Жөндөөлөр › Синхрондоо бөлүмүндө «Булутта дүкөн түзүү» тандаңыз.';
+
+  @override
+  String get authQuickPinLead => 'PIN-код кызматкерди өзү аныктайт';
+
+  @override
+  String get authForgotPin =>
+      'PIN-кодду унуттуңузбу? Аны башкаруучу же ээси калыбына келтирет.';
+
+  @override
+  String get authSignIn => 'Кирүү';
+
+  @override
+  String get authHintDigits => 'PIN';
+
+  @override
+  String get authHintEnter => 'кирүү';
+
+  @override
+  String get authHintErase => 'өчүрүү';
+
+  @override
+  String setupStepOf(String step, String total) {
+    return '$total кадамдын $step-кадамы';
+  }
+
+  @override
+  String get setupStepStoreSub => 'Аталышы, дареги, телефону';
+
+  @override
+  String get setupStepCurrencySub => 'Баалардын жана отчеттордун валютасы';
+
+  @override
+  String get setupStepOwnerSub => 'Ээсинин аты жана PIN-коду';
+
+  @override
+  String get setupWizardTitle => 'Дүкөндү жөндөө';
 
   @override
   String get custCreated => 'Кардар түзүлдү';
@@ -1865,6 +1916,26 @@ class AppLocalizationsKy extends AppLocalizations {
   @override
   String get custDeleteDebtRepo =>
       'Карызы бар кардарды өчүрүүгө болбойт. Адегенде карыз төлөмүн кабыл алыңыз.';
+
+  @override
+  String custShownCount(String shown, String total) {
+    return '$total ичинен $shown көрсөтүлдү';
+  }
+
+  @override
+  String get custColOperation => 'Операция';
+
+  @override
+  String get custColMethodDue => 'Төлөм ыкмасы жана мөөнөтү';
+
+  @override
+  String get custColBalanceAfter => 'Калдык';
+
+  @override
+  String get custSectionDiscountCredit => 'Арзандатуу жана кредит';
+
+  @override
+  String get dashAttentionTitle => 'Көңүл бурууну талап кылат';
 
   @override
   String get dash7Days => '7 күн';
@@ -3123,6 +3194,36 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
+  String get invNeedAttention => 'Көңүл бурууну талап кылат';
+
+  @override
+  String get invDocRequisites => 'Реквизиттер';
+
+  @override
+  String get invDiffLabel => 'Айырмалар';
+
+  @override
+  String get invShortageLabel => 'Жетишпестик';
+
+  @override
+  String get invSurplusLabel => 'Ашыкча';
+
+  @override
+  String get invQuickSum => 'Кириш суммасы';
+
+  @override
+  String get invQuickAfter => 'Кириштен кийин';
+
+  @override
+  String get invUnitsLabel => 'Бирдиктер';
+
+  @override
+  String get invPriceChangedLabel => 'Баасы өзгөрдү';
+
+  @override
+  String get invWasLabel => 'Эсеп боюнча болгон';
+
+  @override
   String get mktTitle => 'Маркетинг';
 
   @override
@@ -4056,6 +4157,24 @@ class AppLocalizationsKy extends AppLocalizations {
   String get mktGiftSold => 'Сертификат сатылды';
 
   @override
+  String get mktColCode => 'Код';
+
+  @override
+  String get mktColFaceValue => 'Номинал';
+
+  @override
+  String get mktColBalance => 'Калдык';
+
+  @override
+  String get mktColIssued => 'Сатылган';
+
+  @override
+  String get mktColValidUntil => 'Мөөнөтү';
+
+  @override
+  String get mktColCards => 'Сертификат';
+
+  @override
   String notifOutOfStockTitle(String name) {
     return 'Товар түгөндү: $name';
   }
@@ -4802,6 +4921,36 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
+  String get platformColStatus => 'Абалы';
+
+  @override
+  String get platformColEmployee => 'Кызматкер';
+
+  @override
+  String get platformColUser => 'Колдонуучу';
+
+  @override
+  String get platformColMember => 'Катышуучу';
+
+  @override
+  String get platformColRole => 'Ролу';
+
+  @override
+  String get platformColDevice => 'Касса';
+
+  @override
+  String get platformColDevices => 'Кассалар';
+
+  @override
+  String get platformColChanges => 'Өзгөрүүлөр';
+
+  @override
+  String get platformColRegistered => 'Катталган';
+
+  @override
+  String get platformFacts => 'Маалымат';
+
+  @override
   String posNotFound(String code) {
     return 'Табылган жок: $code';
   }
@@ -5453,6 +5602,103 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get posNewSale => 'Жаңы сатуу (Enter)';
+
+  @override
+  String posTileInCart(String qty) {
+    return 'Чекте: $qty';
+  }
+
+  @override
+  String posTileStock(String qty) {
+    return 'Калдык: $qty';
+  }
+
+  @override
+  String posTileLow(String qty) {
+    return 'Аз калды: $qty';
+  }
+
+  @override
+  String get posTileOut => 'Жок';
+
+  @override
+  String get posHintSearch => 'издөө';
+
+  @override
+  String get posHintCustomer => 'кардар';
+
+  @override
+  String get posHintPark => 'кийинкиге калтыруу';
+
+  @override
+  String get posHintParked => 'калтырылгандар';
+
+  @override
+  String get posHintPay => 'төлөм';
+
+  @override
+  String get posHintDelete => 'өчүрүү';
+
+  @override
+  String get posHintQty => 'саны';
+
+  @override
+  String get posHintSelect => 'позицияны тандоо';
+
+  @override
+  String get posHintClear => 'издөөнү тазалоо';
+
+  @override
+  String get posHintApply => 'колдонуу';
+
+  @override
+  String get posHintConfirm => 'өткөрүү';
+
+  @override
+  String get posHintClose => 'жабуу';
+
+  @override
+  String get posHintMultiplyKey => '3*код';
+
+  @override
+  String get posHintMultiply => 'бир нече даана';
+
+  @override
+  String posSellerValue(String name) {
+    return 'Сатуучу: $name';
+  }
+
+  @override
+  String get posNewReceipt => 'Жаңы чек';
+
+  @override
+  String get posRecalculating => 'Акциялар кайра эсептелүүдө…';
+
+  @override
+  String get posSplitComplete => 'Толук бөлүштүрүлдү';
+
+  @override
+  String get posNextScanHint => 'Кийинки скан дароо жаңы чек ачат';
+
+  @override
+  String get posReceiptPrinted => 'Чек басылды';
+
+  @override
+  String get posReceivedLabel => 'Алынды';
+
+  @override
+  String get posReceiptTotalLabel => 'Чек боюнча жыйынтык';
+
+  @override
+  String get posBonusEarnedLabel => 'Бонус кошулду';
+
+  @override
+  String get posPayMethods => 'Төлөө ыкмасы';
+
+  @override
+  String posPriceDeviation(String percent, String amount) {
+    return 'Айырма $percent % · $amount';
+  }
 
   @override
   String get prodRoundNearest => 'Жакынкыга';
@@ -6518,6 +6764,33 @@ class AppLocalizationsKy extends AppLocalizations {
   String get prodPreparingPdf => 'PDF даярдалууда…';
 
   @override
+  String get prodOnSale => 'Сатыкта';
+
+  @override
+  String get prodColOperation => 'Операция';
+
+  @override
+  String get prodColWas => 'Болгон';
+
+  @override
+  String get prodColNow => 'Болот';
+
+  @override
+  String get prodColDiff => 'Өзгөрүү';
+
+  @override
+  String get prodImpStepData => 'Маалыматтар';
+
+  @override
+  String get prodImpStepCheck => 'Текшерүү';
+
+  @override
+  String get prodImpColLine => 'Сап';
+
+  @override
+  String get prodImpColIssue => 'Эмне туура эмес';
+
+  @override
   String get purActCopied => 'Салыштыруу актысы көчүрүлдү — Excelге коюңуз';
 
   @override
@@ -7520,6 +7793,58 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get purZeroAll => 'Нөлдөө';
+
+  @override
+  String get purWeOweSuppliers => 'Жеткирүүчүлөргө карызыбыз';
+
+  @override
+  String purSuppliersWithDebt(String count) {
+    return 'Карыздуу жеткирүүчүлөр: $count';
+  }
+
+  @override
+  String get purOrderedLabel => 'Буйрутма берилди';
+
+  @override
+  String get purOrderDebtLabel => 'Буйрутма боюнча карыз';
+
+  @override
+  String get purStepCreated => 'Түзүлдү';
+
+  @override
+  String get purStepSent => 'Жеткирүүчүгө жөнөтүлдү';
+
+  @override
+  String get purStepReceiving => 'Кабыл алуу';
+
+  @override
+  String get purStepReceived => 'Толук алынды';
+
+  @override
+  String purDebtAfter(String amount) {
+    return 'Төлөмдөн кийинки карыз: $amount';
+  }
+
+  @override
+  String get purWaitingLabel => 'Күтүлүүдө';
+
+  @override
+  String get purItemsTitle => 'Позициялар';
+
+  @override
+  String get purSupplierDelivery => 'Жеткирүүчү жана жеткирүү';
+
+  @override
+  String get purChangeLabel => 'Өзгөрүү';
+
+  @override
+  String get purProductSupplier => 'Товар жана жеткирүүчү';
+
+  @override
+  String get repHeatLess => 'Азыраак';
+
+  @override
+  String get repHeatMore => 'Көбүрөөк';
 
   @override
   String get repAbcHintA => 'Негизги түшүм (алгачкы 80%)';
@@ -8833,6 +9158,39 @@ class AppLocalizationsKy extends AppLocalizations {
       'Бул жерде чек, кайтаруунун курамы жана басып чыгаруу үчүн акт чыгат';
 
   @override
+  String get salesColReceipt => 'Чек · убакыт';
+
+  @override
+  String get salesColCustomer => 'Сатып алуучу · кассир';
+
+  @override
+  String get salesColItems => 'Поз.';
+
+  @override
+  String salesColSum(String currency) {
+    return 'Сумма, $currency';
+  }
+
+  @override
+  String get salesColReturn => 'Кайтаруу · негиз';
+
+  @override
+  String get salesColMethodWhen => 'Ыкма · качан';
+
+  @override
+  String get salesColWho => 'Ким · сатып алуучу';
+
+  @override
+  String salesAvgCheck(String sum) {
+    return 'орточо чек $sum';
+  }
+
+  @override
+  String salesBySaleNo(String number) {
+    return '№$number чек боюнча';
+  }
+
+  @override
   String get settingsTitle => 'Жөндөөлөр';
 
   @override
@@ -9810,6 +10168,9 @@ class AppLocalizationsKy extends AppLocalizations {
   String get settingsSecSyncHint => 'Бир нече касса, булут';
 
   @override
+  String get settingsGroupProfile => 'Профиль';
+
+  @override
   String get shiftClosingTitle => 'Сменаны жабуу';
 
   @override
@@ -10269,6 +10630,14 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get shiftReportTitle => 'Смена боюнча отчет';
+
+  @override
+  String get shiftColOpened => 'Ачылган · ким';
+
+  @override
+  String shiftColSales(String currency) {
+    return 'Сатуулар, $currency';
+  }
 
   @override
   String get staffTitle => 'Кызматкерлер';
@@ -11173,6 +11542,30 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get staffSystem => 'система';
+
+  @override
+  String get staffColRole => 'Ролу';
+
+  @override
+  String get staffColNow => 'Азыр';
+
+  @override
+  String get staffColLastLogin => 'Акыркы кирүү';
+
+  @override
+  String get staffColDetails => 'Чоо-жайы';
+
+  @override
+  String get staffColSeller => 'Сатуучу';
+
+  @override
+  String get staffColPlan => 'План';
+
+  @override
+  String get staffColCompletion => 'Аткарылышы';
+
+  @override
+  String get staffPlanFactTitle => 'Сатуучулар боюнча план жана факт';
 
   @override
   String get syncErrNetwork =>
@@ -12277,4 +12670,13 @@ class AppLocalizationsKy extends AppLocalizations {
   @override
   String get warrantyChangedByOther =>
       'Арызды башка колдонуучу мурунтан өзгөрткөн';
+
+  @override
+  String get warrantyStepAccepted => 'Кабыл алынды';
+
+  @override
+  String get warrantyStepDecision => 'Чечим';
+
+  @override
+  String get warrantyStepIssued => 'Кардарга берилди';
 }

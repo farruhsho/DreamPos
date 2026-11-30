@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme.dart';
+import '../../../core/design/design.dart';
 import '../../../l10n/l10n.dart';
 import '../data/period.dart';
 import '../report_providers.dart';
@@ -14,42 +14,76 @@ class PeriodButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    final dd = context.dd;
+    final c = dd.colors;
     final period = ref.watch(reportPeriodProvider);
-    final compact = MediaQuery.sizeOf(context).width < 600;
+    final compact = MediaQuery.sizeOf(context).width < DdBreakpoints.tablet;
+    // `dd-period__presets`: a caption, then 32 px items; the active preset is
+    // `primary-subtle` with a trailing check.
+    Widget presetItem(PeriodPreset p) {
+      final active = period.preset == p;
+      return MenuItemButton(
+        style: ButtonStyle(
+          minimumSize: const WidgetStatePropertyAll(Size(184, DdSizesTokens.controlSm)),
+          padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: DdSpace.s8)),
+          shape: const WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: DdRadius.borderSm)),
+          backgroundColor: WidgetStateProperty.resolveWith((states) {
+            if (active) return c.primarySubtle;
+            if (states.contains(WidgetState.hovered) || states.contains(WidgetState.focused)) {
+              return c.surface2;
+            }
+            return null;
+          }),
+          foregroundColor: WidgetStatePropertyAll(active ? c.primaryText : c.textPrimary),
+          textStyle: WidgetStatePropertyAll(active ? dd.type.label : dd.type.bodySm),
+        ),
+        trailingIcon: active
+            ? DdIcon(DdIcons.check, size: DdSizesTokens.iconSm, color: c.primaryText)
+            : const SizedBox(width: DdSizesTokens.iconSm),
+        onPressed: () async {
+          if (p == PeriodPreset.custom) {
+            await pickCustomPeriod(context, ref);
+          } else {
+            ref.read(reportPeriodProvider.notifier).preset(p);
+          }
+        },
+        child: Padding(
+          padding: const EdgeInsets.only(right: DdSpace.s16),
+          child: Text(p == PeriodPreset.custom ? l.repPeriodCustomMenu : p.labelIn(l)),
+        ),
+      );
+    }
+
     return MenuAnchor(
+      style: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(c.surfaceRaised),
+        padding: const WidgetStatePropertyAll(EdgeInsets.all(DdSpace.s8)),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: DdRadius.borderLg, side: BorderSide(color: c.borderDefault)),
+        ),
+      ),
       builder: (context, ctl, _) => compact
-          ? IconButton(
+          ? DdIconButton(
               key: const ValueKey('period-button'),
+              outline: true,
               tooltip: l.repPeriodTooltip(period.labelIn(l)),
-              icon: const Icon(Icons.date_range),
+              icon: Icons.calendar_today_outlined, // lucide: calendar
               onPressed: () => ctl.isOpen ? ctl.close() : ctl.open(),
             )
-          : OutlinedButton.icon(
+          : DdButton(
               key: const ValueKey('period-button'),
+              variant: DdButtonVariant.secondary,
               onPressed: () => ctl.isOpen ? ctl.close() : ctl.open(),
-              icon: const Icon(Icons.date_range, size: 18),
-              label: Text(period.labelIn(l)),
-              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40)),
+              icon: Icons.calendar_today_outlined, // lucide: calendar
+              trailingIcon: Icons.expand_more, // lucide: chevron-down
+              label: period.labelIn(l),
             ),
       menuChildren: [
-        for (final p in PeriodPreset.values)
-          MenuItemButton(
-            leadingIcon: Icon(
-              period.preset == p ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-              size: 18,
-            ),
-            onPressed: () async {
-              if (p == PeriodPreset.custom) {
-                await pickCustomPeriod(context, ref);
-              } else {
-                ref.read(reportPeriodProvider.notifier).preset(p);
-              }
-            },
-            child: Padding(
-              padding: const EdgeInsets.only(right: DdSpace.s16),
-              child: Text(p == PeriodPreset.custom ? l.repPeriodCustomMenu : p.labelIn(l)),
-            ),
-          ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(DdSpace.s8, DdSpace.s4, DdSpace.s8, DdSpace.s4),
+          child: Text(l.commonPeriod, style: dd.type.caption.copyWith(color: c.textTertiary)),
+        ),
+        for (final p in PeriodPreset.values) presetItem(p),
       ],
     );
   }

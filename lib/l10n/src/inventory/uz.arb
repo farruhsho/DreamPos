@@ -251,5 +251,15 @@
   "invSupplierOrderRef": "Taʼminotchiga buyurtma №{number}",
   "invReversedCaps": "STORNO QILINGAN",
   "invNewRetailShort": "Yangi chakana",
-  "invReceiptFileName": "Kirim {number}"
+  "invReceiptFileName": "Kirim {number}",
+  "invNeedAttention": "Eʼtibor talab qiladi",
+  "invDocRequisites": "Rekvizitlar",
+  "invDiffLabel": "Farqlar",
+  "invShortageLabel": "Kamomad",
+  "invSurplusLabel": "Ortiqcha",
+  "invQuickSum": "Kirim summasi",
+  "invQuickAfter": "Kirimdan keyin",
+  "invUnitsLabel": "Birliklar",
+  "invPriceChangedLabel": "Narxi oʻzgardi",
+  "invWasLabel": "Hisob boʻyicha edi"
 }

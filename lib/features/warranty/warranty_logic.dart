@@ -1,7 +1,7 @@
 // Warranty claim workflow rules (pure Dart).
 import 'package:flutter/material.dart';
 
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../l10n/l10n.dart';
 
 class WStatus {
@@ -64,24 +64,39 @@ String warrantyActionLabel(String s, [AppLocalizations? l]) {
   };
 }
 
-IconData warrantyActionIcon(String s) => switch (s) {
-  WStatus.inRepair => Icons.build_outlined,
-  WStatus.replaced => Icons.swap_horiz,
-  WStatus.refunded => Icons.currency_exchange,
-  WStatus.rejected => Icons.do_not_disturb_alt,
-  WStatus.returnedToClient => Icons.handshake_outlined,
-  _ => Icons.circle_outlined,
+/// Icon of the action that moves a claim INTO [s] (Lucide).
+DdIconData warrantyActionIcon(String s) => switch (s) {
+  WStatus.inRepair => DdIcons.wrench,
+  WStatus.replaced => DdIcons.repeat,
+  WStatus.refunded => DdIcons.undo,
+  WStatus.rejected => DdIcons.x,
+  WStatus.returnedToClient => DdIcons.userCheck,
+  _ => DdIcons.circleDot,
 };
 
-Color warrantyStatusColor(String s) => switch (s) {
-  WStatus.received => AppColors.info,
-  WStatus.inRepair => AppColors.warning,
-  WStatus.replaced => AppColors.success,
-  WStatus.refunded => AppColors.brand,
-  WStatus.rejected => AppColors.danger,
-  WStatus.returnedToClient => Colors.grey,
-  _ => Colors.grey,
+/// Tone of a claim status pill (SRV-01): received neutral, in repair info,
+/// replaced success, refunded warning, rejected danger, returned neutral.
+DdTone warrantyStatusTone(String s) => switch (s) {
+  WStatus.inRepair => DdTone.info,
+  WStatus.replaced => DdTone.success,
+  WStatus.refunded => DdTone.warning,
+  WStatus.rejected => DdTone.danger,
+  _ => DdTone.neutral,
 };
+
+/// Mark of a claim status pill; null = dot.
+IconData? warrantyStatusMark(String s) => switch (s) {
+  WStatus.inRepair => Icons.build_outlined, // lucide: wrench
+  WStatus.replaced => Icons.repeat, // lucide: repeat
+  WStatus.refunded => Icons.undo, // lucide: undo
+  WStatus.rejected => Icons.close, // lucide: x
+  WStatus.returnedToClient => Icons.lock_outline, // lucide: lock
+  _ => null,
+};
+
+/// Status pill of a claim.
+Widget warrantyStatusPill(String s, [AppLocalizations? l]) =>
+    DdStatusPill(label: warrantyStatusLabel(s, l), tone: warrantyStatusTone(s), icon: warrantyStatusMark(s));
 
 enum WarrantyState { none, active, expired }
 

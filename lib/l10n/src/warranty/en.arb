@@ -125,5 +125,8 @@
   "warrantyWriteOffOnlyReplace": "Write-off is only possible on replacement",
   "warrantyNoProductInClaim": "The claim has no item",
   "warrantyStockUnavailable": "Stock is unavailable",
-  "warrantyChangedByOther": "The claim has already been changed by another user"
+  "warrantyChangedByOther": "The claim has already been changed by another user",
+  "warrantyStepAccepted": "Accepted",
+  "warrantyStepDecision": "Decision",
+  "warrantyStepIssued": "Returned to customer"
 }

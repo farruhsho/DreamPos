@@ -692,6 +692,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appLockSwitch => 'Заблокировать / сменить кассира';
 
   @override
+  String get appGroupOperations => 'Операции';
+
+  @override
+  String get appGroupManagement => 'Управление';
+
+  @override
+  String get appGroupAdmin => 'Администрирование';
+
+  @override
+  String get appCloseMenu => 'Закрыть меню';
+
+  @override
+  String get appExpandMenu => 'Развернуть меню';
+
+  @override
   String get domCustomerDiscount => 'Скидка клиента';
 
   @override
@@ -1183,6 +1198,42 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get setupJoinSignUpIntro =>
       'Создайте аккаунт владельца в вашем проекте Firebase. Затем создайте на этой кассе новый магазин, а чтобы перенести его в облако, выберите в разделе Настройки › Синхронизация «Создать магазин в облаке».';
+
+  @override
+  String get authQuickPinLead => 'PIN сам определит сотрудника';
+
+  @override
+  String get authForgotPin =>
+      'Забыли PIN? Его сбросит управляющий или владелец.';
+
+  @override
+  String get authSignIn => 'Войти';
+
+  @override
+  String get authHintDigits => 'PIN';
+
+  @override
+  String get authHintEnter => 'войти';
+
+  @override
+  String get authHintErase => 'стереть';
+
+  @override
+  String setupStepOf(String step, String total) {
+    return 'Шаг $step из $total';
+  }
+
+  @override
+  String get setupStepStoreSub => 'Название, адрес, телефон';
+
+  @override
+  String get setupStepCurrencySub => 'Валюта цен и отчётов';
+
+  @override
+  String get setupStepOwnerSub => 'Имя и PIN владельца';
+
+  @override
+  String get setupWizardTitle => 'Настройка магазина';
 
   @override
   String get custCreated => 'Клиент создан';
@@ -1877,6 +1928,26 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get custDeleteDebtRepo =>
       'Нельзя удалить клиента с долгом. Сначала примите оплату долга.';
+
+  @override
+  String custShownCount(String shown, String total) {
+    return 'Показано $shown из $total';
+  }
+
+  @override
+  String get custColOperation => 'Операция';
+
+  @override
+  String get custColMethodDue => 'Способ и срок';
+
+  @override
+  String get custColBalanceAfter => 'Остаток';
+
+  @override
+  String get custSectionDiscountCredit => 'Скидка и кредит';
+
+  @override
+  String get dashAttentionTitle => 'Требует внимания';
 
   @override
   String get dash7Days => '7 дн.';
@@ -3134,6 +3205,36 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get invNeedAttention => 'Требуют внимания';
+
+  @override
+  String get invDocRequisites => 'Реквизиты';
+
+  @override
+  String get invDiffLabel => 'Расхождений';
+
+  @override
+  String get invShortageLabel => 'Недостача';
+
+  @override
+  String get invSurplusLabel => 'Излишек';
+
+  @override
+  String get invQuickSum => 'Сумма прихода';
+
+  @override
+  String get invQuickAfter => 'После прихода';
+
+  @override
+  String get invUnitsLabel => 'Единиц';
+
+  @override
+  String get invPriceChangedLabel => 'Изменили цену';
+
+  @override
+  String get invWasLabel => 'Было по учёту';
+
+  @override
   String get mktTitle => 'Маркетинг';
 
   @override
@@ -4067,6 +4168,24 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mktGiftSold => 'Сертификат продан';
 
   @override
+  String get mktColCode => 'Код';
+
+  @override
+  String get mktColFaceValue => 'Номинал';
+
+  @override
+  String get mktColBalance => 'Остаток';
+
+  @override
+  String get mktColIssued => 'Продан';
+
+  @override
+  String get mktColValidUntil => 'Действует до';
+
+  @override
+  String get mktColCards => 'Сертификат';
+
+  @override
   String notifOutOfStockTitle(String name) {
     return 'Закончился товар: $name';
   }
@@ -4810,6 +4929,36 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get platformColStatus => 'Статус';
+
+  @override
+  String get platformColEmployee => 'Сотрудник';
+
+  @override
+  String get platformColUser => 'Пользователь';
+
+  @override
+  String get platformColMember => 'Участник';
+
+  @override
+  String get platformColRole => 'Роль';
+
+  @override
+  String get platformColDevice => 'Касса';
+
+  @override
+  String get platformColDevices => 'Кассы';
+
+  @override
+  String get platformColChanges => 'Изменения';
+
+  @override
+  String get platformColRegistered => 'Регистрация';
+
+  @override
+  String get platformFacts => 'Сведения';
+
+  @override
   String posNotFound(String code) {
     return 'Не найдено: $code';
   }
@@ -5460,6 +5609,103 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get posNewSale => 'Новая продажа (Enter)';
+
+  @override
+  String posTileInCart(String qty) {
+    return 'В чеке: $qty';
+  }
+
+  @override
+  String posTileStock(String qty) {
+    return 'Остаток $qty';
+  }
+
+  @override
+  String posTileLow(String qty) {
+    return 'Мало: $qty';
+  }
+
+  @override
+  String get posTileOut => 'Нет в наличии';
+
+  @override
+  String get posHintSearch => 'поиск';
+
+  @override
+  String get posHintCustomer => 'клиент';
+
+  @override
+  String get posHintPark => 'отложить';
+
+  @override
+  String get posHintParked => 'отложенные';
+
+  @override
+  String get posHintPay => 'оплата';
+
+  @override
+  String get posHintDelete => 'удалить';
+
+  @override
+  String get posHintQty => 'количество';
+
+  @override
+  String get posHintSelect => 'выбор позиции';
+
+  @override
+  String get posHintClear => 'очистить поиск';
+
+  @override
+  String get posHintApply => 'применить';
+
+  @override
+  String get posHintConfirm => 'провести';
+
+  @override
+  String get posHintClose => 'закрыть';
+
+  @override
+  String get posHintMultiplyKey => '3*код';
+
+  @override
+  String get posHintMultiply => 'несколько штук';
+
+  @override
+  String posSellerValue(String name) {
+    return 'Продавец: $name';
+  }
+
+  @override
+  String get posNewReceipt => 'Новый чек';
+
+  @override
+  String get posRecalculating => 'Пересчитываем акции…';
+
+  @override
+  String get posSplitComplete => 'Распределено полностью';
+
+  @override
+  String get posNextScanHint => 'Следующий скан сразу откроет новый чек';
+
+  @override
+  String get posReceiptPrinted => 'Чек напечатан';
+
+  @override
+  String get posReceivedLabel => 'Получено';
+
+  @override
+  String get posReceiptTotalLabel => 'Итого по чеку';
+
+  @override
+  String get posBonusEarnedLabel => 'Начислено бонусов';
+
+  @override
+  String get posPayMethods => 'Способ оплаты';
+
+  @override
+  String posPriceDeviation(String percent, String amount) {
+    return 'Отклонение $percent % · $amount';
+  }
 
   @override
   String get prodRoundNearest => 'До ближайшего';
@@ -6528,6 +6774,33 @@ class AppLocalizationsRu extends AppLocalizations {
   String get prodPreparingPdf => 'Готовим PDF…';
 
   @override
+  String get prodOnSale => 'В продаже';
+
+  @override
+  String get prodColOperation => 'Операция';
+
+  @override
+  String get prodColWas => 'Было';
+
+  @override
+  String get prodColNow => 'Станет';
+
+  @override
+  String get prodColDiff => 'Изменение';
+
+  @override
+  String get prodImpStepData => 'Данные';
+
+  @override
+  String get prodImpStepCheck => 'Проверка';
+
+  @override
+  String get prodImpColLine => 'Строка';
+
+  @override
+  String get prodImpColIssue => 'Что не так';
+
+  @override
   String get purActCopied => 'Акт сверки скопирован — вставьте в Excel';
 
   @override
@@ -7527,6 +7800,58 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get purZeroAll => 'Обнулить';
+
+  @override
+  String get purWeOweSuppliers => 'Мы должны поставщикам';
+
+  @override
+  String purSuppliersWithDebt(String count) {
+    return 'Поставщиков с долгом: $count';
+  }
+
+  @override
+  String get purOrderedLabel => 'Заказано';
+
+  @override
+  String get purOrderDebtLabel => 'Долг по заказу';
+
+  @override
+  String get purStepCreated => 'Создан';
+
+  @override
+  String get purStepSent => 'Отправлен поставщику';
+
+  @override
+  String get purStepReceiving => 'Приёмка';
+
+  @override
+  String get purStepReceived => 'Получен полностью';
+
+  @override
+  String purDebtAfter(String amount) {
+    return 'Долг после оплаты: $amount';
+  }
+
+  @override
+  String get purWaitingLabel => 'Ждём';
+
+  @override
+  String get purItemsTitle => 'Позиции';
+
+  @override
+  String get purSupplierDelivery => 'Поставщик и доставка';
+
+  @override
+  String get purChangeLabel => 'Изменение';
+
+  @override
+  String get purProductSupplier => 'Товар и поставщик';
+
+  @override
+  String get repHeatLess => 'Меньше';
+
+  @override
+  String get repHeatMore => 'Больше';
 
   @override
   String get repAbcHintA => 'Основная выручка (первые 80%)';
@@ -8838,6 +9163,39 @@ class AppLocalizationsRu extends AppLocalizations {
       'Здесь появятся чек, состав возврата и акт для печати';
 
   @override
+  String get salesColReceipt => 'Чек · время';
+
+  @override
+  String get salesColCustomer => 'Покупатель · кассир';
+
+  @override
+  String get salesColItems => 'Поз.';
+
+  @override
+  String salesColSum(String currency) {
+    return 'Сумма, $currency';
+  }
+
+  @override
+  String get salesColReturn => 'Возврат · основание';
+
+  @override
+  String get salesColMethodWhen => 'Способ · когда';
+
+  @override
+  String get salesColWho => 'Кто · покупатель';
+
+  @override
+  String salesAvgCheck(String sum) {
+    return 'средний чек $sum';
+  }
+
+  @override
+  String salesBySaleNo(String number) {
+    return 'По чеку №$number';
+  }
+
+  @override
   String get settingsTitle => 'Настройки';
 
   @override
@@ -9809,6 +10167,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsSecSyncHint => 'Несколько касс, облако';
 
   @override
+  String get settingsGroupProfile => 'Профиль';
+
+  @override
   String get shiftClosingTitle => 'Закрытие смены';
 
   @override
@@ -10267,6 +10628,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shiftReportTitle => 'Отчёт по смене';
+
+  @override
+  String get shiftColOpened => 'Открыта · кто';
+
+  @override
+  String shiftColSales(String currency) {
+    return 'Продажи, $currency';
+  }
 
   @override
   String get staffTitle => 'Сотрудники';
@@ -11171,6 +11540,30 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get staffSystem => 'система';
+
+  @override
+  String get staffColRole => 'Роль';
+
+  @override
+  String get staffColNow => 'Сейчас';
+
+  @override
+  String get staffColLastLogin => 'Последний вход';
+
+  @override
+  String get staffColDetails => 'Детали';
+
+  @override
+  String get staffColSeller => 'Продавец';
+
+  @override
+  String get staffColPlan => 'План';
+
+  @override
+  String get staffColCompletion => 'Выполнение';
+
+  @override
+  String get staffPlanFactTitle => 'План и факт по продавцам';
 
   @override
   String get syncErrNetwork =>
@@ -12270,4 +12663,13 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get warrantyChangedByOther =>
       'Заявка уже изменена другим пользователем';
+
+  @override
+  String get warrantyStepAccepted => 'Принята';
+
+  @override
+  String get warrantyStepDecision => 'Решение';
+
+  @override
+  String get warrantyStepIssued => 'Выдана клиенту';
 }

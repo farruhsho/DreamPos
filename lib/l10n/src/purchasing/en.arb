@@ -269,5 +269,19 @@
   "purTurnover": "Period turnover",
   "purUrgent": "Urgent",
   "purWeOwe": "We owe: {amount}",
-  "purZeroAll": "Zero all"
+  "purZeroAll": "Zero all",
+  "purWeOweSuppliers": "We owe suppliers",
+  "purSuppliersWithDebt": "Suppliers with a balance: {count}",
+  "purOrderedLabel": "Ordered",
+  "purOrderDebtLabel": "Order balance due",
+  "purStepCreated": "Created",
+  "purStepSent": "Sent to supplier",
+  "purStepReceiving": "Receiving",
+  "purStepReceived": "Fully received",
+  "purDebtAfter": "Balance after payment: {amount}",
+  "purWaitingLabel": "Pending",
+  "purItemsTitle": "Items",
+  "purSupplierDelivery": "Supplier and delivery",
+  "purChangeLabel": "Change",
+  "purProductSupplier": "Product and supplier"
 }

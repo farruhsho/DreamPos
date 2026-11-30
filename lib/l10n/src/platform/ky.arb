@@ -159,5 +159,15 @@
   "platformUnverifiedMessage": "{email} аккаунту (UID: {uid}) e-mail’ин ырастаган эмес: бул даректи каалаган адам каттап алышы мүмкүн. Бул кардарыңыздын аккаунту экенине ишенсеңиз гана улантыңыз.",
   "platformUnverifiedOk": "Баары бир улантуу",
   "platformMemberRoleChanged": "{email} дүкөндөгү ролу өзгөртүлдү",
-  "platformMemberAlready": "{email} буга чейин эле ушул ролу менен дүкөндүн катышуучусу"
+  "platformMemberAlready": "{email} буга чейин эле ушул ролу менен дүкөндүн катышуучусу",
+  "platformColStatus": "Абалы",
+  "platformColEmployee": "Кызматкер",
+  "platformColUser": "Колдонуучу",
+  "platformColMember": "Катышуучу",
+  "platformColRole": "Ролу",
+  "platformColDevice": "Касса",
+  "platformColDevices": "Кассалар",
+  "platformColChanges": "Өзгөрүүлөр",
+  "platformColRegistered": "Катталган",
+  "platformFacts": "Маалымат"
 }

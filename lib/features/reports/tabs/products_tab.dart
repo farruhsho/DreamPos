@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/design/design.dart';
 import '../../../core/money.dart';
 import '../../../core/permissions.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
 import '../data/analytics.dart';
@@ -15,11 +15,38 @@ import '../widgets/charts.dart';
 import '../widgets/kpi.dart';
 import '../widgets/report_table_view.dart';
 
-int abcColor(AbcClass c) => switch (c) {
-      AbcClass.a => AppColors.success.toARGB32(),
-      AbcClass.b => AppColors.info.toARGB32(),
-      AbcClass.c => AppColors.warning.toARGB32(),
-    };
+/// ABC class tone: A is primary, B and C neutral (`an-cls`).
+DdTone abcTone(AbcClass c) => c == AbcClass.a ? DdTone.primary : DdTone.neutral;
+
+/// `an-cls`: a 24×20 class badge «A» / «B» / «C».
+class AbcMark extends StatelessWidget {
+  const AbcMark(this.c, {super.key});
+  final AbcClass c;
+
+  @override
+  Widget build(BuildContext context) {
+    final dd = context.dd;
+    final col = dd.colors;
+    final a = c == AbcClass.a;
+    return Container(
+      width: 24,
+      height: 20,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: a ? col.primarySubtle : col.surface2,
+        borderRadius: DdRadius.borderXs,
+        border: Border.all(color: a ? col.primaryBorder : col.borderDefault),
+      ),
+      child: Text(
+        c.label,
+        style: dd.type.caption.copyWith(
+          fontWeight: FontWeight.w600,
+          color: a ? col.primaryText : col.textSecondary,
+        ),
+      ),
+    );
+  }
+}
 
 class ProductsTab extends ConsumerStatefulWidget {
   const ProductsTab({super.key});
@@ -38,12 +65,15 @@ class _ProductsTabState extends ConsumerState<ProductsTab> {
     final l = context.l10n;
     final period = ref.watch(reportPeriodProvider);
     final withCost = ref.watch(sessionProvider)?.can(Perm.viewCost) ?? false;
+    // `dd-segmented`, no icons (the artboard tabs have none)
     final switcher = Align(
-      alignment: Alignment.centerLeft,
+      alignment: AlignmentDirectional.centerStart,
       child: SegmentedButton<bool>(
+        showSelectedIcon: false,
+        style: reportSegmentedStyle(context),
         segments: [
-          ButtonSegment(value: false, label: Text(l.repByProducts), icon: const Icon(Icons.inventory_2_outlined)),
-          ButtonSegment(value: true, label: Text(l.repByCategories), icon: const Icon(Icons.category_outlined)),
+          ButtonSegment(value: false, label: Text(l.repByProducts)),
+          ButtonSegment(value: true, label: Text(l.repByCategories)),
         ],
         selected: {_byCategory},
         onSelectionChanged: (s) => setState(() => _byCategory = s.first),
@@ -80,26 +110,32 @@ class _ProductsTabState extends ConsumerState<ProductsTab> {
                   RCell.money(c.revenue),
                   if (withCost) ...[
                     RCell.money(c.cost),
-                    RCell.money(c.profit),
+                    RCell(Money.format(c.profit),
+                        sort: c.profit,
+                        csv: Money.toInput(c.profit).replaceAll('.', ','),
+                        textTone: c.profit < 0 ? DdTone.danger : null),
                     RCell.percent(c.marginPct),
                   ],
                   RCell.percent(total == 0 ? 0 : c.revenue * 100 / total),
                 ],
             ],
           );
-          return ListView(padding: const EdgeInsets.all(DdSpace.s16), children: [
+          int metric(CategoryRow c) => withCost ? c.profit : c.revenue;
+          final shareBase = list.fold<int>(0, (s, c) => s + (metric(c) > 0 ? metric(c) : 0));
+          String share(int v) =>
+              '${(shareBase == 0 || v <= 0 ? 0 : v * 100 / shareBase).toStringAsFixed(0)}%';
+          return ReportTabList(children: [
             switcher,
-            const SizedBox(height: DdSpace.s12),
             if (list.isNotEmpty)
-              SectionCard(
+              DdCard(
                 title: withCost ? l.repProfitByCategory : l.repRevenueByCategory,
-                child: ShareBars(items: [
+                subtitle: period.labelIn(l),
+                child: ShareBars(relativeToMax: true, items: [
                   for (final c in list.take(10))
-                    ShareItem(c.name, withCost ? c.profit : c.revenue,
-                        trailing: Money.format(withCost ? c.profit : c.revenue)),
+                    ShareItem(c.name, metric(c),
+                        trailing: '${Money.format(metric(c))} · ${share(metric(c))}'),
                 ]),
               ),
-            if (list.isNotEmpty) const SizedBox(height: DdSpace.s12),
             ReportTableCard(key: const ValueKey('categories-table'), table: table, initialSort: 3),
           ]);
         },
@@ -152,63 +188,117 @@ class _ProductsTabState extends ConsumerState<ProductsTab> {
                   RCell(Money.format(p.profit),
                       sort: p.profit,
                       csv: Money.toInput(p.profit).replaceAll('.', ','),
-                      colorValue: p.profit < 0 ? AppColors.danger.toARGB32() : null),
+                      textTone: p.profit < 0 ? DdTone.danger : null),
                   RCell('${p.marginPct.toStringAsFixed(1).replaceAll('.', ',')}%',
                       sort: p.marginPct,
                       csv: p.marginPct.toStringAsFixed(1).replaceAll('.', ','),
-                      colorValue: p.revenue > 0 && p.marginPct < 5 ? AppColors.danger.toARGB32() : null),
+                      textTone: p.revenue > 0 && p.marginPct < 5 ? DdTone.danger : null),
                 ],
                 RCell.percent(total == 0 ? 0 : p.revenue * 100 / total),
-                RCell(abc[p.id]!.label, sort: abc[p.id]!.index, chipColor: abcColor(abc[p.id]!)),
+                RCell(abc[p.id]!.label, sort: abc[p.id]!.index, tone: abcTone(abc[p.id]!)),
               ],
           ],
         );
-        return ListView(padding: const EdgeInsets.all(DdSpace.s16), children: [
+        return ReportTabList(children: [
           switcher,
-          const SizedBox(height: DdSpace.s12),
           ResponsiveGrid(minTile: 220, maxColumns: 3, children: [
             for (final c in AbcClass.values)
-              KpiTile(
+              _AbcCard(
+                c: c,
                 label: l.repAbcClass(c.label, c.hintIn(l)),
                 value: l.repProductsShort('${counts[c]}'),
-                icon: Icons.label_important_outline,
-                color: Color(abcColor(c)),
                 hint: '${Money.format(revenueBy[c]!)} · '
                     '${l.repRevenueSharePct((total == 0 ? 0 : revenueBy[c]! * 100 / total).toStringAsFixed(0))}',
+                selected: _abc == c,
                 onTap: () => setState(() => _abc = _abc == c ? null : c),
               ),
           ]),
-          const SizedBox(height: DdSpace.s12),
           ReportTableCard(
             key: const ValueKey('products-table'),
             table: table,
             initialSort: 3,
             emptyText: list.isEmpty ? l.repNoSales : l.commonNothingFound,
-            header: Padding(
-              padding: const EdgeInsets.only(bottom: DdSpace.s12),
-              child: Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                SizedBox(
-                  // full width on phones, a compact field next to the chips otherwise
-                  width: context.isCompact ? double.infinity : 260,
-                  child: SearchField(hint: l.repSearchProduct, onChanged: (v) => setState(() => _q = v)),
-                ),
+            header: ReportFilterBar(children: [
+              SizedBox(
+                // full width on phones, a compact field next to the chips otherwise
+                width: context.isCompact ? double.infinity : 280,
+                child: SearchField(hint: l.repSearchProduct, onChanged: (v) => setState(() => _q = v)),
+              ),
+              ChoiceChip(
+                label: Text(l.commonAll),
+                showCheckmark: false,
+                selected: _abc == null,
+                onSelected: (_) => setState(() => _abc = null),
+              ),
+              for (final c in AbcClass.values)
                 ChoiceChip(
-                  label: Text(l.commonAll),
-                  selected: _abc == null,
-                  onSelected: (_) => setState(() => _abc = null),
+                  label: Text('${c.label} (${counts[c]})'),
+                  showCheckmark: false,
+                  tooltip: c.hintIn(l),
+                  selected: _abc == c,
+                  onSelected: (_) => setState(() => _abc = _abc == c ? null : c),
                 ),
-                for (final c in AbcClass.values)
-                  ChoiceChip(
-                    label: Text('${c.label} (${counts[c]})'),
-                    tooltip: c.hintIn(l),
-                    selected: _abc == c,
-                    onSelected: (_) => setState(() => _abc = _abc == c ? null : c),
-                  ),
-              ]),
-            ),
+            ]),
           ),
         ]);
       },
+    );
+  }
+}
+
+/// ABC class KPI card: label row with the `an-cls` badge on the right, count
+/// in `kpi`, revenue and share as the comparison line; tapping filters the
+/// table by the class.
+class _AbcCard extends StatelessWidget {
+  const _AbcCard({
+    required this.c,
+    required this.label,
+    required this.value,
+    required this.hint,
+    required this.selected,
+    required this.onTap,
+  });
+  final AbcClass c;
+  final String label;
+  final String value;
+  final String hint;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final dd = context.dd;
+    final col = dd.colors;
+    final phone = MediaQuery.sizeOf(context).width < DdBreakpoints.tablet;
+    return Semantics(
+      selected: selected,
+      child: DdCard(
+        onTap: onTap,
+        semanticLabel: label,
+        padding: const EdgeInsets.all(DdSpace.s16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: dd.type.label.copyWith(color: selected ? col.primaryText : col.textSecondary),
+                ),
+              ),
+              const SizedBox(width: DdSpace.s8),
+              AbcMark(c),
+            ]),
+            const SizedBox(height: DdSpace.s8),
+            Text(value, style: (phone ? dd.type.kpiSm : dd.type.kpi).copyWith(color: col.textPrimary)),
+            const SizedBox(height: DdSpace.s4),
+            Text(hint, style: dd.type.caption.merge(dd.type.numeric).copyWith(color: col.textTertiary)),
+          ],
+        ),
+      ),
     );
   }
 }

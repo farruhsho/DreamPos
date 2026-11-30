@@ -2,10 +2,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../../core/theme.dart';
+import '../../../core/design/design.dart';
+import '../../../core/money.dart';
 import 'charts.dart';
 
-/// KPI tile: label, big value, optional comparison with a previous value.
+/// KPI tile: a thin adapter over [DdStatCard] (label, value with the currency
+/// as a `<small>` unit, delta against [previous], comparison line).
 class KpiTile extends StatelessWidget {
   const KpiTile({
     super.key,
@@ -20,11 +22,14 @@ class KpiTile extends StatelessWidget {
     this.hint,
     this.onTap,
     this.tooltip,
+    this.loading = false,
   });
 
   final String label;
   final String value;
   final IconData? icon;
+
+  /// Kept for source compatibility; the Dream UI card is tone-neutral.
   final Color? color;
   final num? current;
   final num? previous;
@@ -35,68 +40,49 @@ class KpiTile extends StatelessWidget {
   final VoidCallback? onTap;
   final String? tooltip;
 
+  /// Skeleton of the same shape (label and icon stay visible).
+  final bool loading;
+
+  /// Splits «1 250 000 сум» into the number and the currency unit, so the
+  /// unit is drawn small after the value (`DdStatCard.unit`).
+  static (String, String?) splitUnit(String v) {
+    final cfg = Money.currency;
+    // Money.format joins the number and the symbol with a no-break space.
+    if (!cfg.symbolBefore &&
+        cfg.symbol.isNotEmpty &&
+        (v.endsWith(' ${cfg.symbol}') || v.endsWith(' ${cfg.symbol}'))) {
+      return (v.substring(0, v.length - cfg.symbol.length - 1), cfg.symbol);
+    }
+    return (v, null);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    final c = color ?? t.colorScheme.primary;
-    // no base to compare with (e.g. no returns yesterday): no badge
-    final hasDelta = current != null && previous != null && previous != 0;
-    final card = Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(DdSpace.s16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              if (icon != null) ...[
-                Icon(icon, size: 18, color: c),
-                const SizedBox(width: DdSpace.s8),
-              ],
-              // Two lines so labels like «Сумма заказа (по себестоимости)»
-              // stay readable in narrow (phone) tiles.
-              Expanded(
-                child: Text(label,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-              ),
-            ]),
-            const SizedBox(height: DdSpace.s8),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(value,
-                  style: t.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
-            ),
-            if (hasDelta || previousLabel != null || hint != null) ...[
-              const SizedBox(height: 2),
-              // badge inline with the comparison text, so it wraps under the
-              // badge instead of forming a narrow column on phones
-              Text.rich(
-                TextSpan(children: [
-                  if (hasDelta)
-                    WidgetSpan(
-                      alignment: PlaceholderAlignment.middle,
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: DdSpace.s4),
-                        child: DeltaBadge(current: current!, previous: previous!, inverse: inverse),
-                      ),
-                    ),
-                  if (previousLabel != null || hint != null) TextSpan(text: previousLabel ?? hint),
-                ]),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
-              ),
-            ],
-          ]),
-        ),
-      ),
+    final (v, unit) = splitUnit(value);
+    // no base to compare with (e.g. no returns yesterday): no delta
+    final d = current != null && previous != null ? deltaOf(current!, previous!, inverse: inverse) : null;
+    final Widget card = DdStatCard(
+      label: label,
+      value: v,
+      unit: unit,
+      icon: icon,
+      delta: d?.text,
+      deltaDirection: d?.dir ?? DdDeltaDirection.flat,
+      deltaPositive: d?.good,
+      comparison: previousLabel ?? hint,
+      onTap: onTap,
+      loading: loading,
     );
     return tooltip == null ? card : Tooltip(message: tooltip!, child: card);
   }
 }
+
+/// Minimum tile width for a grid of money KPIs: a 28 px «1 234 567 сум»
+/// (no-break space before the unit) needs ~200 px, narrower tiles would
+/// break the value mid-word on tablets. Phones use `kpi-sm` (20 px), so the
+/// regular tile minimum keeps two tiles per row there.
+double moneyKpiMinTile(BuildContext context) =>
+    MediaQuery.sizeOf(context).width < DdBreakpoints.tablet ? DdSizesTokens.tileMin : 200;
 
 /// Lays children out in an even responsive grid (min tile width [minTile]).
 /// Tiles in one row share the height of the tallest one; with [stretchLast]
@@ -105,8 +91,8 @@ class ResponsiveGrid extends StatelessWidget {
   const ResponsiveGrid({
     super.key,
     required this.children,
-    this.minTile = 200,
-    this.spacing = DdSpace.s12,
+    this.minTile = DdSizesTokens.tileMin,
+    this.spacing = DdSpace.s16,
     this.maxColumns = 6,
     this.stretchLast = false,
   });
@@ -140,28 +126,106 @@ class ResponsiveGrid extends StatelessWidget {
       });
 }
 
-/// Two widgets side by side on wide screens, stacked on narrow ones.
+/// Two widgets side by side on wide content (`an-cols-1-1`), stacked on
+/// narrow content.
 class TwoPane extends StatelessWidget {
-  const TwoPane({super.key, required this.left, required this.right, this.flexLeft = 1, this.flexRight = 1, this.breakpoint = 900});
+  const TwoPane({
+    super.key,
+    required this.left,
+    required this.right,
+    this.flexLeft = 1,
+    this.flexRight = 1,
+    this.breakpoint = 900,
+    this.stretch = false,
+  });
   final Widget left;
   final Widget right;
   final int flexLeft;
   final int flexRight;
   final double breakpoint;
 
+  /// Both panes take the height of the taller one.
+  final bool stretch;
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
         if (c.maxWidth < breakpoint) {
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             left,
-            const SizedBox(height: DdSpace.s12),
+            const SizedBox(height: DdSpace.s16),
             right,
           ]);
         }
-        return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(flex: flexLeft, child: left),
-          const SizedBox(width: DdSpace.s12),
-          Expanded(flex: flexRight, child: right),
-        ]);
+        final row = Row(
+            crossAxisAlignment: stretch ? CrossAxisAlignment.stretch : CrossAxisAlignment.start,
+            children: [
+              Expanded(flex: flexLeft, child: left),
+              const SizedBox(width: DdSpace.s16),
+              Expanded(flex: flexRight, child: right),
+            ]);
+        return stretch ? IntrinsicHeight(child: row) : row;
       });
+}
+
+/// Scrollable body of a report tab: page gutter on the sides, `s16` on top,
+/// `s24` at the bottom, `s16` between blocks, content capped at 1440.
+class ReportTabList extends StatelessWidget {
+  const ReportTabList({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final g = ddPageGutter(context);
+    return LayoutBuilder(builder: (context, c) {
+      final side = math.max(g, (c.maxWidth - DdSizesTokens.contentMax) / 2);
+      final items = <Widget>[
+        for (var i = 0; i < children.length; i++) ...[
+          if (i > 0) const SizedBox(height: DdSpace.s16),
+          children[i],
+        ],
+      ];
+      return ListView(
+        padding: EdgeInsets.fromLTRB(side, DdSpace.s16, side, DdSpace.s24),
+        children: items,
+      );
+    });
+  }
+}
+
+/// `dd-filterbar`: a wrap of filter controls under a table card head.
+class ReportFilterBar extends StatelessWidget {
+  const ReportFilterBar({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: DdSpace.s20, vertical: DdSpace.s12),
+        child: Wrap(
+          spacing: DdSpace.s8,
+          runSpacing: DdSpace.s8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: children,
+        ),
+      );
+}
+
+/// `dd-segmented` look for a Material [SegmentedButton]: grey track
+/// (`surface-2`), the pressed segment raised (`surface-raised`, primary text
+/// colour), others in `text-secondary`. With [small] the `sm` size used in
+/// card heads (32 high, `label` type).
+ButtonStyle reportSegmentedStyle(BuildContext context, {bool small = false}) {
+  final dd = context.dd;
+  final c = dd.colors;
+  return ButtonStyle(
+    visualDensity: small ? VisualDensity.compact : null,
+    tapTargetSize: small ? MaterialTapTargetSize.shrinkWrap : null,
+    textStyle: WidgetStatePropertyAll(small ? dd.type.label : dd.type.bodyStrong),
+    backgroundColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? c.surfaceRaised : c.surface2),
+    foregroundColor: WidgetStateProperty.resolveWith((s) {
+      if (s.contains(WidgetState.disabled)) return c.textDisabled;
+      return s.contains(WidgetState.selected) ? c.textPrimary : c.textSecondary;
+    }),
+    side: WidgetStatePropertyAll(BorderSide(color: c.borderDefault)),
+  );
 }

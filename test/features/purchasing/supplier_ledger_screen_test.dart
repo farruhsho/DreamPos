@@ -146,7 +146,14 @@ void main() {
     expect(p.cancelReason, 'Ошибка в сумме');
 
     // Ledger: the cancelled payment is marked, its cancel row shows the reason,
-    // and it can no longer be cancelled.
+    // and it can no longer be cancelled. The page header leaves the last
+    // rows below the fold: scroll the ledger to them first.
+    await tester.scrollUntilVisible(
+      find.text('Отмена оплаты'),
+      120,
+      scrollable: find.ancestor(of: find.text('Приход №1'), matching: find.byType(Scrollable)).first,
+    );
+    await _settle(tester);
     expect(find.text('Отмена оплаты'), findsOneWidget);
     expect(find.text('Ошибка в сумме'), findsOneWidget);
     expect(find.text('Отменена'), findsOneWidget);

@@ -7,6 +7,7 @@
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:dreampos/app/app.dart';
 import 'package:dreampos/app/router.dart';
+import 'package:dreampos/core/design/design.dart';
 import 'package:dreampos/core/platform/platform_providers.dart';
 import 'package:dreampos/core/providers.dart';
 import 'package:dreampos/core/sync/transport.dart';
@@ -510,7 +511,10 @@ void main() {
     final banner = find.byKey(const ValueKey('sync-last-error'));
     expect(find.descendant(of: banner, matching: find.textContaining('Магазин заблокирован администратором платформы')),
         findsOneWidget);
-    expect(find.descendant(of: banner, matching: find.byIcon(Icons.block)), findsOneWidget);
+    expect(
+        find.descendant(
+            of: banner, matching: find.byWidgetPredicate((w) => w is DdIcon && identical(w.icon, DdIcons.ban))),
+        findsOneWidget);
 
     server.blockStore(store.id, blocked: false);
     server.blockAccount(testEmail);

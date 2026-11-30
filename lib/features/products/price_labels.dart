@@ -9,10 +9,11 @@ import '../../core/db/database.dart';
 import '../../core/money.dart';
 import '../../core/printing/pdf_fonts.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import 'product_logic.dart';
+import 'product_ui.dart';
 import 'products_repo.dart';
 
 /// A4 label grid presets.
@@ -184,34 +185,66 @@ class _LabelsDialogState extends ConsumerState<_LabelsDialog> {
     final total = widget.ids.length * (copies < 1 ? 0 : copies);
     final pages = (total / _layout.perPage).ceil();
     final l = context.l10n;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s16),
-      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(l.prodLabelsIntro('${widget.ids.length}'),
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-        const SizedBox(height: DdSpace.s12),
-        Text(l.prodLabelSize, style: Theme.of(context).textTheme.titleSmall),
-        RadioGroup<LabelLayout>(
-          groupValue: _layout,
-          onChanged: (v) => setState(() => _layout = v ?? _layout),
-          child: Column(children: [
-            for (final lt in LabelLayout.values)
-              RadioListTile<LabelLayout>(
-                value: lt,
-                contentPadding: EdgeInsets.zero,
-                visualDensity: VisualDensity.compact,
-                title: Text(lt.labelIn(l)),
-              ),
-          ]),
+    final dd = context.dd;
+    final c = dd.colors;
+
+    Widget tile(LabelLayout lt) {
+      final on = lt == _layout;
+      return Semantics(
+        selected: on,
+        button: true,
+        child: Material(
+          color: on ? c.primarySubtle : c.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: DdRadius.borderLg,
+            side: BorderSide(color: on ? c.primary : c.borderDefault, width: on ? 2 : 1),
+          ),
+          child: InkWell(
+            customBorder: const RoundedRectangleBorder(borderRadius: DdRadius.borderLg),
+            onTap: () => setState(() => _layout = lt),
+            child: Padding(
+              padding: const EdgeInsets.all(DdSpace.s12),
+              child: Row(children: [
+                PIconTile(DdIcons.tag, tone: on ? DdTone.primary : DdTone.neutral, size: DdSizesTokens.controlMd),
+                const SizedBox(width: DdSpace.s12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(lt.labelIn(l),
+                        style: dd.type.bodyStrong.copyWith(color: on ? c.primaryText : c.textPrimary)),
+                    Text('${lt.cols} × ${lt.rows} · A4',
+                        style: dd.type.caption.copyWith(color: c.textTertiary, fontWeight: FontWeight.w400)),
+                  ]),
+                ),
+              ]),
+            ),
+          ),
         ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s4, DdSpace.s24, DdSpace.s20),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(l.prodLabelsIntro('${widget.ids.length}'), style: dd.type.body.copyWith(color: c.textSecondary)),
+        const SizedBox(height: DdSpace.s16),
+        Text(l.prodLabelSize, style: dd.type.label.copyWith(color: c.textPrimary)),
         const SizedBox(height: DdSpace.s8),
-        Row(children: [
+        LayoutBuilder(builder: (context, box) {
+          final cols = box.maxWidth >= 400 ? 2 : 1;
+          final w = (box.maxWidth - DdSpace.s8 * (cols - 1)) / cols;
+          return Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: [
+            for (final lt in LabelLayout.values) SizedBox(width: w, child: tile(lt)),
+          ]);
+        }),
+        const SizedBox(height: DdSpace.s16),
+        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
           SizedBox(
             width: 160,
             child: TextField(
               controller: _copies,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              style: dd.type.numeric.copyWith(color: c.textPrimary),
               decoration: InputDecoration(labelText: l.prodCopiesEach),
               onChanged: (_) => setState(() {}),
               onSubmitted: (_) => _print(),
@@ -220,33 +253,33 @@ class _LabelsDialogState extends ConsumerState<_LabelsDialog> {
           const SizedBox(width: DdSpace.s16),
           Expanded(
             child: Text(l.prodLabelsTotal('$total', '$pages'),
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                style: dd.type.bodySm.copyWith(
+                    color: c.textSecondary, fontFeatures: const [FontFeature.tabularFigures()])),
           ),
         ]),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          value: _barcode,
-          onChanged: (v) => setState(() => _barcode = v),
-          title: Text(l.prodPrintBarcode),
-        ),
         const SizedBox(height: DdSpace.s12),
-        Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(l.commonCancel)),
+        Row(children: [
+          DdSwitch(value: _barcode, onChanged: (v) => setState(() => _barcode = v)),
           const SizedBox(width: DdSpace.s8),
-          FilledButton.icon(
-            autofocus: true,
-            onPressed: _busy || total == 0 ? null : _print,
-            icon: _busy
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.print_outlined),
-            label: Text(l.commonPrint),
-          ),
+          Expanded(child: Text(l.prodPrintBarcode, style: dd.type.body.copyWith(color: c.textPrimary))),
         ]),
         if (_busy)
           Padding(
             padding: const EdgeInsets.only(top: DdSpace.s8),
-            child: Text(l.prodPreparingPdf, style: const TextStyle(color: AppColors.info)),
+            child: Text(l.prodPreparingPdf, style: dd.type.bodySm.copyWith(color: c.infoText)),
           ),
+        const SizedBox(height: DdSpace.s20),
+        Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+          PBtn(variant: DdButtonVariant.ghost, onPressed: () => Navigator.pop(context), label: l.commonCancel),
+          const SizedBox(width: DdSpace.s8),
+          PBtn(
+            autofocus: true,
+            onPressed: _busy || total == 0 ? null : _print,
+            loading: _busy,
+            icon: DdIcons.printer,
+            label: l.commonPrint,
+          ),
+        ]),
       ]),
     );
   }

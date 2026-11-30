@@ -9,21 +9,31 @@ import '../../core/db/database.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/pickers.dart';
 import '../../core/widgets/widgets.dart';
 import 'inventory_logic.dart';
 import 'inventory_pdf.dart';
 import 'stock_tab.dart' show InvChipBar;
+import 'stock_ui.dart';
 import '../../l10n/l10n.dart';
 
-Color countStatusColor(String s) => switch (s) {
-  'draft' => AppColors.warning,
-  'completed' => AppColors.success,
-  _ => AppColors.danger,
+/// Tone of a count status: in progress (draft) → primary, completed →
+/// success, cancelled → neutral.
+DdTone countStatusTone(String s) => switch (s) {
+  'draft' => DdTone.primary,
+  'completed' => DdTone.success,
+  _ => DdTone.neutral,
 };
 
-/// «Инвентаризация»: list of counts with a master-detail editor.
+/// Status pill of a count.
+Widget countStatusPill(BuildContext context, String status) => DdStatusPill(
+  label: countStatusLabelsOf(context.l10n)[status] ?? status,
+  tone: countStatusTone(status),
+);
+
+/// «Инвентаризация» ↔ STK-11: list of counts with a master-detail editor
+/// (two cards on wide screens).
 class CountsTab extends ConsumerStatefulWidget {
   const CountsTab({super.key});
   @override
@@ -37,7 +47,7 @@ class _CountsTabState extends ConsumerState<CountsTab> {
     final id = await showFormDialog<String>(
       context,
       title: context.l10n.invNewCount,
-      width: 560,
+      width: 640,
       child: const _CreateCount(),
     );
     if (id == null || !mounted) return;
@@ -53,7 +63,7 @@ class _CountsTabState extends ConsumerState<CountsTab> {
           builder: (_) => Scaffold(
             appBar: AppBar(title: Text(context.l10n.invCount)),
             body: Padding(
-              padding: const EdgeInsets.all(DdSpace.s12),
+              padding: const EdgeInsets.all(DdSpace.s16),
               child: CountEditor(countId: id),
             ),
           ),
@@ -77,13 +87,14 @@ class _CountsTabState extends ConsumerState<CountsTab> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SizedBox(width: 340, child: list),
-            const VerticalDivider(width: DdSpace.s24),
+            const SizedBox(width: DdSpace.s24),
             Expanded(
               child: _selected == null
-                  ? EmptyState(
-                      icon: Icons.fact_check_outlined,
-                      title: context.l10n.invSelectCount,
-                      message: context.l10n.invSelectCountMessage,
+                  ? DdListCard(
+                      child: DdEmptyState(
+                        title: context.l10n.invSelectCount,
+                        message: context.l10n.invSelectCountMessage,
+                      ),
                     )
                   : CountEditor(key: ValueKey(_selected), countId: _selected!),
             ),
@@ -103,52 +114,84 @@ class _CountList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Full width in the narrow master pane / on phones; natural width when
         // the list spans a tablet screen, so the button isn't a 900px bar.
         LayoutBuilder(
-          builder: (context, c) {
+          builder: (context, box) {
             final btn = FilledButton.icon(
               onPressed: onCreate,
-              icon: const Icon(Icons.add),
+              icon: const DdIcon(DdIcons.plus, size: DdSizesTokens.iconSm),
               label: Text(l.invNewCount),
             );
-            return c.maxWidth > 560 ? Align(alignment: Alignment.centerLeft, child: btn) : btn;
+            return box.maxWidth > 560 ? Align(alignment: AlignmentDirectional.centerStart, child: btn) : btn;
           },
         ),
-        const SizedBox(height: DdSpace.s12),
+        const SizedBox(height: DdSpace.s16),
         Expanded(
-          child: AsyncView(
-            value: ref.watch(inventoryCountsProvider),
-            data: (list) => list.isEmpty
-                ? EmptyState(
-                    icon: Icons.fact_check_outlined,
-                    title: l.invNoCountsYet,
-                    message: l.invNoCountsMessage,
-                  )
-                : ListView.separated(
-                    itemCount: list.length,
-                    separatorBuilder: (_, _) => const Divider(),
-                    itemBuilder: (_, i) {
-                      final c = list[i];
-                      return ListTile(
-                        selected: c.id == selected,
-                        title: Text(l.invCountTitle(docNo(c.number, c.deviceCode))),
-                        subtitle: Text(
-                          [formatDateTime(c.createdAt), if (c.note != null) c.note!].join(' · '),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        trailing: StatusChip(
-                          countStatusLabelsOf(l)[c.status] ?? c.status,
-                          color: countStatusColor(c.status),
-                        ),
-                        onTap: () => onOpen(c.id),
-                      );
-                    },
-                  ),
+          child: DdListCard(
+            child: AsyncView(
+              value: ref.watch(inventoryCountsProvider),
+              data: (list) => list.isEmpty
+                  ? DdEmptyState(
+                      title: l.invNoCountsYet,
+                      message: l.invNoCountsMessage,
+                    )
+                  : ListView.builder(
+                      itemCount: list.length,
+                      itemBuilder: (_, i) {
+                        final cn = list[i];
+                        final sel = cn.id == selected;
+                        // Count row: «Инвентаризация №N» + status pill, then
+                        // date · note.
+                        return Material(
+                          type: MaterialType.transparency,
+                          child: InkWell(
+                            onTap: () => onOpen(cn.id),
+                            hoverColor: sel ? c.primarySubtleHover : c.surface3,
+                            splashFactory: NoSplash.splashFactory,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s12),
+                              decoration: BoxDecoration(
+                                color: sel ? c.primarySubtle : null,
+                                border: Border(bottom: BorderSide(color: c.borderSubtle)),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          l.invCountTitle(docNo(cn.number, cn.deviceCode)),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: t.bodyStrong.copyWith(color: sel ? c.primaryText : c.textPrimary),
+                                        ),
+                                      ),
+                                      const SizedBox(width: DdSpace.s8),
+                                      countStatusPill(context, cn.status),
+                                    ],
+                                  ),
+                                  const SizedBox(height: DdSpace.s2),
+                                  Text(
+                                    [formatDateTime(cn.createdAt), if (cn.note != null) cn.note!].join(' · '),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: t.bodySm.copyWith(color: c.textTertiary),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+            ),
           ),
         ),
       ],
@@ -210,63 +253,165 @@ class _CreateCountState extends ConsumerState<_CreateCount> {
   Widget build(BuildContext context) {
     final cats = ref.watch(invCategoriesProvider).value ?? const <Category>[];
     final l = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
+    final compact = context.isCompact;
+    // «Что считаем»: `stk-choice` cards with the same CountScope values.
+    final scopes = [
+      (CountScope.all, compact ? l.commonAll : l.invAllProducts, DdIcons.boxes),
+      (CountScope.category, l.commonCategory, DdIcons.folder),
+      (CountScope.selected, l.invSelected, DdIcons.list),
+    ];
+    final cards = [
+      for (final (scope, label, icon) in scopes)
+        _ScopeCard(
+          label: label,
+          icon: icon,
+          selected: _scope == scope,
+          onTap: () => setState(() => _scope = scope),
+        ),
+    ];
     return SingleChildScrollView(
       padding: const EdgeInsets.all(DdSpace.s24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SegmentedButton<CountScope>(
-            // On phones the check icon squeezed «Все товары» into three lines.
-            showSelectedIcon: !context.isCompact,
-            segments: [
-              ButtonSegment(value: CountScope.all, label: Text(context.isCompact ? l.commonAll : l.invAllProducts)),
-              ButtonSegment(value: CountScope.category, label: Text(l.commonCategory)),
-              ButtonSegment(value: CountScope.selected, label: Text(l.invSelected)),
+          Row(
+            children: [
+              for (final (i, card) in cards.indexed) ...[
+                if (i > 0) const SizedBox(width: DdSpace.s8),
+                Expanded(child: card),
+              ],
             ],
-            selected: {_scope},
-            onSelectionChanged: (s) => setState(() => _scope = s.first),
           ),
-          const SizedBox(height: DdSpace.s12),
+          const SizedBox(height: DdSpace.s16),
           if (_scope == CountScope.category)
             DropdownButtonFormField<String>(
               initialValue: _categoryId,
               isExpanded: true,
+              icon: DdIcon(DdIcons.chevronDown, size: DdSizesTokens.iconSm, color: c.textTertiary),
               decoration: InputDecoration(labelText: l.invCategoryRequired),
               items: [for (final c in cats) DropdownMenuItem(value: c.id, child: Text(c.name))],
               onChanged: (v) => setState(() => _categoryId = v),
             ),
           if (_scope == CountScope.selected) ...[
-            for (final p in _products)
-              ListTile(
-                dense: true,
-                title: Text(p.name),
-                subtitle: Text(l.invStockAfter(Qty.format(p.stockQty, p.unit))),
-                trailing: IconButton(
-                  tooltip: l.invRemove,
-                  icon: const Icon(Icons.close),
-                  onPressed: () => setState(() => _products.remove(p)),
+            if (_products.isNotEmpty)
+              DdListCard(
+                child: Column(
+                  children: [
+                    for (final (i, p) in _products.indexed)
+                      DdTableRow(
+                        divider: i < _products.length - 1,
+                        children: [
+                          Expanded(
+                            child: DdTitleCell(p.name, sub: l.invStockAfter(Qty.format(p.stockQty, p.unit))),
+                          ),
+                          IconButton(
+                            tooltip: l.invRemove,
+                            icon: DdIcon(DdIcons.x, size: DdSizesTokens.iconSm, color: c.textSecondary),
+                            onPressed: () => setState(() => _products.remove(p)),
+                          ),
+                        ],
+                      ),
+                  ],
                 ),
               ),
-            OutlinedButton.icon(
-              onPressed: _addProduct,
-              icon: const Icon(Icons.add),
-              label: Text(l.invAddProduct),
+            const SizedBox(height: DdSpace.s8),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton.icon(
+                onPressed: _addProduct,
+                icon: const DdIcon(DdIcons.plus, size: DdSizesTokens.iconSm),
+                label: Text(l.invAddProduct),
+              ),
             ),
           ],
-          const SizedBox(height: DdSpace.s12),
+          const SizedBox(height: DdSpace.s16),
           TextField(
             controller: _note,
             decoration: InputDecoration(labelText: l.commonComment, hintText: l.invCountNoteHint),
             onSubmitted: (_) => _submit(),
           ),
           const SizedBox(height: DdSpace.s12),
-          Text(
-            l.invCountCreateInfo,
-            style: Theme.of(context).textTheme.bodySmall,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              DdIcon(DdIcons.info, size: DdSizesTokens.iconSm, color: c.infoText),
+              const SizedBox(width: DdSpace.s8),
+              Expanded(child: Text(l.invCountCreateInfo, style: t.bodySm.copyWith(color: c.textSecondary))),
+            ],
           ),
-          const SizedBox(height: DdSpace.s16),
-          FilledButton(onPressed: _busy ? null : _submit, child: Text(l.commonCreate)),
+          const SizedBox(height: DdSpace.s20),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: FilledButton.icon(
+              onPressed: _busy ? null : _submit,
+              icon: const DdIcon(DdIcons.clipboardCheck, size: DdSizesTokens.iconSm),
+              label: Text(l.commonCreate),
+            ),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+/// `stk-choice` card: radio dot, icon and title; the selected card has a
+/// `primary` border and `primarySubtle` ground.
+class _ScopeCard extends StatelessWidget {
+  const _ScopeCard({required this.label, required this.icon, required this.selected, required this.onTap});
+  final String label;
+  final DdIconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dd.colors;
+    final t = context.dd.type;
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: DdRadius.borderLg,
+          splashFactory: NoSplash.splashFactory,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 72),
+            padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: DdSpace.s12),
+            decoration: BoxDecoration(
+              color: selected ? c.primarySubtle : c.surface,
+              border: Border.all(color: selected ? c.primary : c.borderDefault, width: selected ? 1.5 : 1),
+              borderRadius: DdRadius.borderLg,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    DdIcon(icon, size: DdSizesTokens.iconSm, color: selected ? c.primaryText : c.textSecondary),
+                    const Spacer(),
+                    Container(
+                      width: 16,
+                      height: 16,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: selected ? c.primary : c.borderStrong, width: selected ? 5 : 1.5),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: DdSpace.s8),
+                Text(label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.bodyStrong.copyWith(color: selected ? c.primaryText : c.textPrimary)),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -504,10 +649,11 @@ class _CountEditorState extends ConsumerState<CountEditor> {
     final products = ref.watch(invProductMapProvider).value;
     final canCost = ref.watch(sessionProvider)?.can(Perm.viewCost) ?? false;
     final l = context.l10n;
+    final c = context.dd.colors;
     return AsyncView(
       value: countV,
       data: (count) {
-        if (count == null) return EmptyState(icon: Icons.search_off, title: l.invCountNotFound);
+        if (count == null) return DdEmptyState(kind: DdEmptyKind.error, title: l.invCountNotFound);
         return AsyncView(
           value: itemsV,
           data: (items) {
@@ -533,83 +679,89 @@ class _CountEditorState extends ConsumerState<CountEditor> {
                 _LineFilter.diff => draft ? (l.diff != null && l.diff != 0) : (posted[l.item.productId] ?? 0) != 0,
               };
             }).toList();
+            final filterBar = LayoutBuilder(
+              builder: (context, box) {
+                final fieldW = box.maxWidth < 640 ? box.maxWidth : 280.0;
+                return Wrap(
+                  spacing: DdSpace.s12,
+                  runSpacing: DdSpace.s8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (draft)
+                      SizedBox(
+                        width: fieldW,
+                        child: TextField(
+                          controller: _scan,
+                          focusNode: _scanFocus,
+                          autofocus: true,
+                          decoration: InputDecoration(
+                            labelText: l.invScanPlusOne,
+                            prefixIcon: DdIcon(DdIcons.scan, size: DdSizesTokens.iconSm, color: c.textTertiary),
+                          ),
+                          onSubmitted: _onScan,
+                        ),
+                      ),
+                    SizedBox(
+                      width: fieldW,
+                      child: SearchField(hint: l.invSearchInSheet, onChanged: (v) => setState(() => _q = v)),
+                    ),
+                    InvChipBar(
+                      children: [
+                        for (final (f, label) in [
+                          (_LineFilter.all, l.invFilterAllCount('${s.lines}')),
+                          if (draft) (_LineFilter.uncounted, l.invFilterUncounted('${s.uncounted}')),
+                          (_LineFilter.diff, l.invDiscrepancies),
+                        ])
+                          ddChoiceChip(
+                            context,
+                            label: label,
+                            selected: _filter == f,
+                            onSelected: (_) => setState(() => _filter = f),
+                          ),
+                      ],
+                    ),
+                  ],
+                );
+              },
+            );
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _header(count, s, canCost, draft),
-                if (draft && s.changedSinceStart > 0)
-                  Container(
-                    margin: const EdgeInsets.only(top: DdSpace.s8),
-                    padding: const EdgeInsets.all(DdSpace.s12),
-                    decoration: BoxDecoration(
-                      color: AppColors.warning.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.info_outline, color: AppColors.warning),
-                        const SizedBox(width: DdSpace.s8),
-                        Expanded(
-                          child: Text(l.invChangedWarning('${s.changedSinceStart}')),
-                        ),
-                      ],
+                _header(count, draft),
+                const SizedBox(height: DdSpace.s16),
+                _progress(s, canCost, draft),
+                if (draft && s.changedSinceStart > 0) ...[
+                  const SizedBox(height: DdSpace.s12),
+                  DdBanner(
+                    variant: DdBannerVariant.warning,
+                    message: l.invChangedWarning('${s.changedSinceStart}'),
+                  ),
+                ],
+                const SizedBox(height: DdSpace.s16),
+                // Sheet card: filter bar, header, rows.
+                Expanded(
+                  child: DdListCard(
+                    child: LayoutBuilder(
+                      builder: (context, box) {
+                        final wide = box.maxWidth >= 760;
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            DdFilterBar(child: filterBar),
+                            if (shown.isNotEmpty) _columnsHeader(draft, wide, canCost),
+                            Expanded(
+                              child: shown.isEmpty
+                                  ? DdEmptyState(kind: DdEmptyKind.noResults, title: l.invNoLinesForFilter)
+                                  : ListView.builder(
+                                      itemCount: shown.length,
+                                      itemBuilder: (_, i) => _lineRow(shown[i], draft, canCost, posted, wide),
+                                    ),
+                            ),
+                          ],
+                        );
+                      },
                     ),
                   ),
-                const SizedBox(height: DdSpace.s12),
-                LayoutBuilder(
-                  builder: (context, c) {
-                    final fieldW = c.maxWidth < 640 ? c.maxWidth : 300.0;
-                    return Wrap(
-                      spacing: DdSpace.s12,
-                      runSpacing: DdSpace.s8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        if (draft)
-                          SizedBox(
-                            width: fieldW,
-                            child: TextField(
-                              controller: _scan,
-                              focusNode: _scanFocus,
-                              autofocus: true,
-                              decoration: InputDecoration(
-                                labelText: l.invScanPlusOne,
-                                prefixIcon: const Icon(Icons.qr_code_scanner),
-                              ),
-                              onSubmitted: _onScan,
-                            ),
-                          ),
-                        SizedBox(
-                          width: fieldW,
-                          child: SearchField(hint: l.invSearchInSheet, onChanged: (v) => setState(() => _q = v)),
-                        ),
-                        InvChipBar(
-                          children: [
-                            for (final (f, label) in [
-                              (_LineFilter.all, l.invFilterAllCount('${s.lines}')),
-                              if (draft) (_LineFilter.uncounted, l.invFilterUncounted('${s.uncounted}')),
-                              (_LineFilter.diff, l.invDiscrepancies),
-                            ])
-                              ChoiceChip(
-                                label: Text(label),
-                                selected: _filter == f,
-                                onSelected: (_) => setState(() => _filter = f),
-                              ),
-                          ],
-                        ),
-                      ],
-                    );
-                  },
-                ),
-                const SizedBox(height: DdSpace.s8),
-                if (shown.isNotEmpty) _columnsHeader(draft),
-                Expanded(
-                  child: shown.isEmpty
-                      ? EmptyState(icon: Icons.checklist, title: l.invNoLinesForFilter)
-                      : ListView.separated(
-                          itemCount: shown.length,
-                          separatorBuilder: (_, _) => const Divider(),
-                          itemBuilder: (_, i) => _lineRow(shown[i], draft, canCost, posted),
-                        ),
                 ),
               ],
             );
@@ -619,20 +771,59 @@ class _CountEditorState extends ConsumerState<CountEditor> {
     );
   }
 
-  Widget _header(InventoryCount count, CountSummary s, bool canCost, bool draft) {
-    final t = Theme.of(context);
+  /// Progress strip (`stk-split`): counted with a bar, discrepancies,
+  /// shortage and surplus.
+  Widget _progress(CountSummary s, bool canCost, bool draft) {
     final l = context.l10n;
+    final c = context.dd.colors;
+    final pct = s.lines == 0 ? 0.0 : s.counted / s.lines;
+    return DdMetricStrip(
+      dense: true,
+      metrics: [
+        DdMetric(
+          label: l.invCountedChip('${s.counted}', '${s.lines}'),
+          value: '${(pct * 100).round()}%',
+          progress: pct,
+          flex: 13,
+        ),
+        if (draft) ...[
+          DdMetric(label: l.invDiffLabel, value: '${s.surplusLines + s.shortageLines}'),
+          DdMetric(
+            label: l.invShortageLabel,
+            value: canCost ? Money.format(s.shortageValue) : '${s.shortageLines}',
+            foot: canCost ? l.invShortageChip('${s.shortageLines}') : null,
+            valueColor: s.shortageLines > 0 ? c.moneyNegative : null,
+          ),
+          DdMetric(
+            label: l.invSurplusLabel,
+            value: canCost ? Money.format(s.surplusValue) : '${s.surplusLines}',
+            foot: canCost ? l.invSurplusChip('${s.surplusLines}') : null,
+            valueColor: s.surplusLines > 0 ? c.moneyPositive : null,
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _header(InventoryCount count, bool draft) {
+    final l = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
     final users = ref.watch(invUserNamesProvider).value ?? const {};
     final title = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
+        Wrap(
+          spacing: DdSpace.s12,
+          runSpacing: DdSpace.s4,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Flexible(child: Text(l.invCountTitle(docNo(count.number, count.deviceCode)), style: t.textTheme.titleLarge)),
-            const SizedBox(width: DdSpace.s8),
-            StatusChip(countStatusLabelsOf(l)[count.status] ?? count.status, color: countStatusColor(count.status)),
+            Text(l.invCountTitle(docNo(count.number, count.deviceCode)), style: t.heading2.copyWith(color: c.textPrimary)),
+            countStatusPill(context, count.status),
+            if (_pending.isNotEmpty) DdBadge(label: l.invSaving, tone: DdTone.warning),
           ],
         ),
+        const SizedBox(height: DdSpace.s2),
         Text(
           [
             l.invCreatedAt(formatDateTime(count.createdAt)),
@@ -640,26 +831,7 @@ class _CountEditorState extends ConsumerState<CountEditor> {
             if (count.completedAt != null) l.invCompletedAt(formatDateTime(count.completedAt!)),
             if (count.note != null) count.note!,
           ].join(' · '),
-          style: t.textTheme.bodySmall,
-        ),
-        const SizedBox(height: DdSpace.s8),
-        Wrap(
-          spacing: DdSpace.s8,
-          runSpacing: DdSpace.s4,
-          children: [
-            StatusChip(l.invCountedChip('${s.counted}', '${s.lines}'), color: AppColors.info),
-            if (draft) ...[
-              StatusChip(
-                '${l.invSurplusChip('${s.surplusLines}')}${canCost ? ' · ${Money.format(s.surplusValue)}' : ''}',
-                color: AppColors.success,
-              ),
-              StatusChip(
-                '${l.invShortageChip('${s.shortageLines}')}${canCost ? ' · ${Money.format(s.shortageValue)}' : ''}',
-                color: AppColors.danger,
-              ),
-            ],
-            if (_pending.isNotEmpty) StatusChip(l.invSaving, color: AppColors.warning),
-          ],
+          style: t.bodySm.copyWith(color: c.textSecondary),
         ),
       ],
     );
@@ -670,7 +842,7 @@ class _CountEditorState extends ConsumerState<CountEditor> {
 
     final complete = FilledButton.icon(
       onPressed: _busy ? null : () => _complete(count),
-      icon: const Icon(Icons.task_alt),
+      icon: const DdIcon(DdIcons.clipboardCheck, size: DdSizesTokens.iconSm),
       label: Text(l.invPost),
     );
     final actions = Wrap(
@@ -679,18 +851,18 @@ class _CountEditorState extends ConsumerState<CountEditor> {
       children: [
         OutlinedButton.icon(
           onPressed: () => _print(count),
-          icon: const Icon(Icons.print_outlined),
+          icon: const DdIcon(DdIcons.printer, size: DdSizesTokens.iconSm),
           label: Text(l.invBlank),
         ),
         if (draft) ...[
           OutlinedButton(
             onPressed: _busy ? null : () => _cancel(count),
-            style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
+            style: ddDangerOutlinedStyle(context),
             child: Text(l.invCancelShort),
           ),
           OutlinedButton.icon(
             onPressed: _busy ? null : save,
-            icon: const Icon(Icons.save_outlined),
+            icon: const DdIcon(DdIcons.check, size: DdSizesTokens.iconSm),
             label: Text(l.commonSave),
           ),
           complete,
@@ -699,20 +871,30 @@ class _CountEditorState extends ConsumerState<CountEditor> {
     );
     // Phones: one compact toolbar row (icon buttons + primary action) so the
     // count sheet keeps most of the screen.
+    final iconStyle = IconButton.styleFrom(
+      shape: const RoundedRectangleBorder(borderRadius: DdRadius.borderMd),
+      side: BorderSide(color: c.borderDefault),
+    );
     final compactActions = Row(
       children: [
-        IconButton.outlined(tooltip: l.invBlank, onPressed: () => _print(count), icon: const Icon(Icons.print_outlined)),
+        IconButton.outlined(
+          tooltip: l.invBlank,
+          style: iconStyle,
+          onPressed: () => _print(count),
+          icon: DdIcon(DdIcons.printer, size: DdSizesTokens.iconSm, color: c.textSecondary),
+        ),
         if (draft) ...[
           IconButton.outlined(
             tooltip: l.commonSave,
+            style: iconStyle,
             onPressed: _busy ? null : save,
-            icon: const Icon(Icons.save_outlined),
+            icon: DdIcon(DdIcons.check, size: DdSizesTokens.iconSm, color: c.textSecondary),
           ),
           IconButton.outlined(
             tooltip: l.invCancelShort,
-            color: AppColors.danger,
+            style: iconStyle,
             onPressed: _busy ? null : () => _cancel(count),
-            icon: const Icon(Icons.block),
+            icon: DdIcon(DdIcons.ban, size: DdSizesTokens.iconSm, color: c.dangerText),
           ),
           const SizedBox(width: DdSpace.s8),
           Expanded(child: complete),
@@ -720,14 +902,14 @@ class _CountEditorState extends ConsumerState<CountEditor> {
       ],
     );
     return LayoutBuilder(
-      builder: (context, c) {
-        if (c.maxWidth < 700) {
+      builder: (context, box) {
+        if (box.maxWidth < 700) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               title,
-              const SizedBox(height: DdSpace.s8),
-              c.maxWidth < 480 ? compactActions : actions,
+              const SizedBox(height: DdSpace.s12),
+              box.maxWidth < 480 ? compactActions : actions,
             ],
           );
         }
@@ -747,62 +929,49 @@ class _CountEditorState extends ConsumerState<CountEditor> {
 
   // Narrower qty/diff columns on phones leave room for product names.
   double get _factW => context.isCompact ? 96 : 110;
-  double get _diffW => context.isCompact ? 80 : 110;
+  double get _diffW => context.isCompact ? 80 : 100;
+  static const double _bookW = 96;
+  static const double _sumW = 120;
 
-  Widget _columnsHeader(bool draft) {
-    final t = Theme.of(context);
-    final st = t.textTheme.labelMedium?.copyWith(color: t.colorScheme.onSurfaceVariant);
+  Widget _columnsHeader(bool draft, bool wide, bool canCost) {
     final l = context.l10n;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8, vertical: DdSpace.s4),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: t.dividerColor)),
-      ),
-      child: Row(
-        children: [
-          Expanded(child: Text(context.isCompact ? l.commonProduct : l.invProductBookStock, style: st)),
-          const SizedBox(width: DdSpace.s8),
-          SizedBox(
-            width: draft ? _factW : 90,
-            child: Text(l.invFact, textAlign: TextAlign.right, style: st),
-          ),
-          const SizedBox(width: DdSpace.s8),
-          SizedBox(
-            width: _diffW,
-            child: Text(l.invDiff, textAlign: TextAlign.right, style: st),
-          ),
-        ],
-      ),
+    return DdTableHeadRow(
+      cells: [
+        DdHeadCell(wide ? l.commonProduct : (context.isCompact ? l.commonProduct : l.invProductBookStock)),
+        if (wide) DdHeadCell(l.invBook, width: _bookW, numeric: true),
+        DdHeadCell(l.invFact, width: draft ? _factW : 90, numeric: true),
+        DdHeadCell(l.invDiff, width: _diffW, numeric: true),
+        if (wide && canCost) DdHeadCell(l.commonAmount, width: _sumW, numeric: true),
+      ],
     );
   }
 
-  Widget _lineRow(CountLine l, bool draft, bool canCost, Map<String, double> posted) {
-    final t = Theme.of(context);
+  Widget _lineRow(CountLine l, bool draft, bool canCost, Map<String, double> posted, bool wide) {
     final tr = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
     final it = l.item;
     final diff = draft ? l.diff : posted[it.productId];
-    final diffColor = diff == null || diff == 0 ? null : (diff > 0 ? AppColors.success : AppColors.danger);
+    final diffColor = diff == null || diff == 0 ? c.textTertiary : (diff > 0 ? c.moneyPositive : c.moneyNegative);
     final sub = [
       // Quantities first: on phones the barcode is what gets ellipsized.
-      tr.invBookShort(Qty.format(it.expectedQty, l.unit)),
+      if (!wide) tr.invBookShort(Qty.format(it.expectedQty, l.unit)),
       if (draft && l.stockChanged) tr.invNowShort(Qty.format(l.currentQty, l.unit)),
       if (l.product?.barcode != null) l.product!.barcode!,
     ].join(' · ');
+    final value = diff == null || diff == 0 ? null : lineValue(diff, l.unitCost);
     final diffText = diff == null
-        ? Text('—', style: t.textTheme.bodySmall)
+        ? Text('—', style: t.numeric.copyWith(color: c.textTertiary))
         : Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 '${diff > 0 ? '+' : ''}${Qty.format(diff)}',
-                style: TextStyle(fontWeight: FontWeight.w700, color: diffColor),
+                style: t.numericStrong.copyWith(color: diffColor),
               ),
-              if (canCost && diff != 0)
-                Text(
-                  Money.format(lineValue(diff, l.unitCost)),
-                  style: t.textTheme.bodySmall?.copyWith(color: diffColor),
-                ),
+              if (!wide && canCost && value != null)
+                Text(Money.format(value), style: t.caption.merge(t.numeric).copyWith(color: diffColor)),
             ],
           );
     final field = draft
@@ -812,8 +981,11 @@ class _CountEditorState extends ConsumerState<CountEditor> {
               controller: _controller(it),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               textAlign: TextAlign.right,
+              style: t.body.merge(t.numeric).copyWith(color: c.textPrimary),
               decoration: InputDecoration(
-                hintText: context.isCompact ? null : tr.invFactHint,
+                hintText: context.isCompact ? '—' : tr.invFactHint,
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(horizontal: DdSpace.s8, vertical: DdSpace.s8),
                 suffixText: Qty.unitLabel(l.unit),
                 errorText: _invalid(it, l.unit),
               ),
@@ -826,41 +998,43 @@ class _CountEditorState extends ConsumerState<CountEditor> {
             child: Text(
               it.countedQty == null ? tr.invNotCounted : Qty.format(it.countedQty!, l.unit),
               textAlign: TextAlign.right,
+              style: (it.countedQty == null ? t.bodySm : t.numeric)
+                  .copyWith(color: it.countedQty == null ? c.textTertiary : c.textPrimary),
             ),
           );
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: DdSpace.s4, horizontal: DdSpace.s8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+    return DdTableRow(
+      minHeight: DdSizesTokens.rowPos,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(l.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: t.body.copyWith(color: c.textPrimary)),
+              if (sub.isNotEmpty)
                 Text(
                   sub,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: t.textTheme.bodySmall?.copyWith(
-                    color: draft && l.stockChanged ? AppColors.warning : t.colorScheme.onSurfaceVariant,
-                  ),
+                  style: t.bodySm.copyWith(color: draft && l.stockChanged ? c.warningText : c.textTertiary),
                 ),
-              ],
-            ),
+            ],
           ),
-          const SizedBox(width: DdSpace.s8),
-          field,
-          const SizedBox(width: DdSpace.s8),
-          SizedBox(
-            width: _diffW,
-            // Scale long amounts down instead of wrapping «сум» onto a new line.
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerRight, child: diffText),
-            ),
+        ),
+        if (wide) DdNumCell(Qty.format(it.expectedQty, l.unit), width: _bookW, color: c.textSecondary),
+        const SizedBox(width: DdSpace.s12),
+        field,
+        const SizedBox(width: DdSpace.s12),
+        SizedBox(
+          width: _diffW,
+          // Scale long amounts down instead of wrapping «сум» onto a new line.
+          child: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerEnd, child: diffText),
           ),
-        ],
-      ),
+        ),
+        if (wide && canCost) DdNumCell(value == null ? null : Money.format(value), width: _sumW, color: diffColor),
+      ],
     );
   }
 

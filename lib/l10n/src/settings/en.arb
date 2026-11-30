@@ -262,5 +262,6 @@
   "settingsStoreDesc": "Store details and receipt layout. Changes show up in the sample receipt at once.",
   "settingsReceiptSample": "Sample receipt",
   "settingsSecSync": "Sync",
-  "settingsSecSyncHint": "Several registers, cloud"
+  "settingsSecSyncHint": "Several registers, cloud",
+  "settingsGroupProfile": "Profile"
 }

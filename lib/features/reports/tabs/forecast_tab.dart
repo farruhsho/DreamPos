@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/money.dart';
 import '../../../core/permissions.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme.dart';
+import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
 import '../data/analytics.dart';
@@ -34,7 +34,7 @@ class _ForecastTabState extends ConsumerState<ForecastTab> {
     final withCost = session?.can(Perm.viewCost) ?? false;
     final canBuy = session?.can(Perm.purchasing) ?? false;
     final data = ref.watch(forecastProvider(_horizon));
-    final t = Theme.of(context);
+    final dd = context.dd;
 
     return AsyncView<List<Forecast>>(
       value: data,
@@ -71,79 +71,89 @@ class _ForecastTabState extends ConsumerState<ForecastTab> {
                 RCell(
                   f.hasDemand ? '${f.trendPct >= 0 ? '+' : '−'}${_num(f.trendPct.abs(), 0)}%' : '—',
                   sort: f.trendPct,
-                  colorValue: !f.hasDemand || f.trendPct.abs() < 10
+                  textTone: !f.hasDemand || f.trendPct.abs() < 10
                       ? null
                       : f.trendPct > 0
-                          ? AppColors.success.toARGB32()
-                          : AppColors.danger.toARGB32(),
+                          ? DdTone.success
+                          : DdTone.danger,
                 ),
                 RCell(f.daysOfCover == null ? '∞' : l.repDaysShort(_num(f.daysOfCover!, f.daysOfCover! < 10 ? 1 : 0)),
                     sort: f.daysOfCover ?? 1e9, csv: f.daysOfCover == null ? '' : _num(f.daysOfCover!)),
                 RCell(f.stockoutDate == null ? '—' : f.outOfStock ? l.repAlreadyOut : formatDate(f.stockoutDate!),
-                    sort: f.stockoutDate?.millisecondsSinceEpoch ?? 1 << 52),
+                    sort: f.stockoutDate?.millisecondsSinceEpoch ?? 1 << 52,
+                    textTone: f.hasDemand && (f.outOfStock || f.atRisk) ? DdTone.danger : null),
                 RCell.qty(f.reorderQty, f.row.unit, l),
                 if (withCost) RCell.money(f.reorderCost),
                 f.outOfStock && f.hasDemand
-                    ? RCell(l.repOutOfStock, sort: 0, chipColor: AppColors.danger.toARGB32())
+                    ? RCell(l.repOutOfStock, sort: 0, tone: DdTone.danger)
                     : f.atRisk
-                        ? RCell(l.repRisk, sort: 1, chipColor: AppColors.warning.toARGB32())
+                        ? RCell(l.repRisk, sort: 1, tone: DdTone.warning)
                         : f.hasDemand
-                            ? RCell(l.repNormal, sort: 2, chipColor: AppColors.success.toARGB32())
-                            : RCell(l.repNoSalesShort, sort: 3, chipColor: t.colorScheme.outline.toARGB32()),
+                            ? RCell(l.repNormal, sort: 2, tone: DdTone.success)
+                            : RCell(l.repNoSalesShort, sort: 3, tone: DdTone.neutral),
               ],
           ],
         );
 
-        return ListView(padding: const EdgeInsets.all(DdSpace.s16), children: [
+        return ReportTabList(children: [
           ResponsiveGrid(minTile: 160, maxColumns: 4, children: [
             KpiTile(
               label: l.repRunOutIn7,
               value: '${risk.length - out}',
-              icon: Icons.warning_amber_rounded,
-              color: AppColors.warning,
+              icon: Icons.warning_amber_rounded, // lucide: alert-triangle
             ),
             KpiTile(
               label: l.repOutButWanted,
               value: '$out',
-              icon: Icons.remove_shopping_cart_outlined,
-              color: AppColors.danger,
+              icon: Icons.remove_shopping_cart_outlined, // lucide: package-x
             ),
             KpiTile(
               label: l.repItemsToOrder,
               value: '${toOrder.length}',
-              icon: Icons.add_shopping_cart,
+              icon: Icons.add_shopping_cart, // lucide: cart
             ),
             if (withCost)
               KpiTile(
                 label: l.repOrderSumAtCost,
                 value: Money.format(orderCost),
-                icon: Icons.payments_outlined,
-                color: AppColors.info,
+                icon: Icons.account_balance_wallet_outlined, // lucide: wallet
               ),
           ]),
-          const SizedBox(height: DdSpace.s12),
           // Formula help: open on wide screens, collapsed on phones where it
           // would push the table a whole screen down.
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: ExpansionTile(
-              key: ValueKey('forecast-help-${context.isCompact}'),
-              initiallyExpanded: !context.isCompact,
-              shape: const Border(),
-              collapsedShape: const Border(),
-              leading: Icon(Icons.lightbulb_outline, color: t.colorScheme.primary),
-              title: Text(l.repForecastHow, style: t.textTheme.titleSmall),
-              childrenPadding: const EdgeInsets.fromLTRB(DdSpace.s16, 0, DdSpace.s16, DdSpace.s16),
-              expandedAlignment: Alignment.centerLeft,
-              children: [
-                Text(
-                  l.repForecastHelp('$_horizon', '$forecastRiskDays'),
-                  style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
-                ),
-              ],
+          DdCard(
+            padding: EdgeInsets.zero,
+            child: Theme(
+              data: Theme.of(context).copyWith(
+                dividerColor: Colors.transparent,
+                // icon then title 12 apart, as in the artboard card head
+                listTileTheme: Theme.of(context).listTileTheme.copyWith(
+                      minLeadingWidth: 0,
+                      horizontalTitleGap: DdSpace.s12,
+                    ),
+              ),
+              child: ExpansionTile(
+                key: ValueKey('forecast-help-${context.isCompact}'),
+                initiallyExpanded: !context.isCompact,
+                shape: const Border(),
+                collapsedShape: const Border(),
+                tilePadding: const EdgeInsets.symmetric(horizontal: DdSpace.s20),
+                minTileHeight: DdSizesTokens.rowPos,
+                iconColor: dd.colors.textSecondary,
+                collapsedIconColor: dd.colors.textSecondary,
+                leading: DdIcon(DdIcons.lightbulb, size: DdSizesTokens.iconSm, color: dd.colors.primaryText),
+                title: Text(l.repForecastHow, style: dd.type.heading3.copyWith(color: dd.colors.textPrimary)),
+                childrenPadding: const EdgeInsets.fromLTRB(DdSpace.s20, 0, DdSpace.s20, DdSpace.s16),
+                expandedAlignment: Alignment.centerLeft,
+                children: [
+                  Text(
+                    l.repForecastHelp('$_horizon', '$forecastRiskDays'),
+                    style: dd.type.bodySm.copyWith(color: dd.colors.textSecondary),
+                  ),
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: DdSpace.s12),
           ReportTableCard(
             table: table,
             initialSort: 4,
@@ -151,10 +161,10 @@ class _ForecastTabState extends ConsumerState<ForecastTab> {
             emptyText: _onlyAction
                 ? l.repNothingToOrder('$_horizon')
                 : l.repNoTrackedProducts,
-            header: Padding(
-              padding: const EdgeInsets.only(bottom: DdSpace.s12),
-              child: Wrap(spacing: DdSpace.s12, runSpacing: DdSpace.s8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            header: ReportFilterBar(children: [
                 SegmentedButton<int>(
+                  showSelectedIcon: false,
+                  style: reportSegmentedStyle(context),
                   segments: [
                     ButtonSegment(value: 7, label: Text(l.repDaysShort('7'))),
                     ButtonSegment(value: 14, label: Text(l.repDaysShort('14'))),
@@ -164,18 +174,20 @@ class _ForecastTabState extends ConsumerState<ForecastTab> {
                   onSelectionChanged: (s) => setState(() => _horizon = s.first),
                 ),
                 FilterChip(
+                  showCheckmark: false,
                   label: Text(l.repOnlyToOrder),
                   selected: _onlyAction,
                   onSelected: (v) => setState(() => _onlyAction = v),
                 ),
                 if (canBuy && toOrder.isNotEmpty)
-                  FilledButton.tonalIcon(
+                  DdButton(
+                    variant: DdButtonVariant.secondary,
+                    size: DdButtonSize.sm,
                     onPressed: () => context.go('/purchasing'),
-                    icon: const Icon(Icons.local_shipping_outlined),
-                    label: Text(l.repGoToPurchasing),
+                    icon: Icons.local_shipping_outlined, // lucide: truck
+                    label: l.repGoToPurchasing,
                   ),
               ]),
-            ),
           ),
         ]);
       },

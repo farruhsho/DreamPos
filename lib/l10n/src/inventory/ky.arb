@@ -251,5 +251,15 @@
   "invSupplierOrderRef": "Жеткирүүчүгө буйрутма №{number}",
   "invReversedCaps": "СТОРНОЛОНГОН",
   "invNewRetailShort": "Жаңы чекене",
-  "invReceiptFileName": "Кириш {number}"
+  "invReceiptFileName": "Кириш {number}",
+  "invNeedAttention": "Көңүл бурууну талап кылат",
+  "invDocRequisites": "Реквизиттер",
+  "invDiffLabel": "Айырмалар",
+  "invShortageLabel": "Жетишпестик",
+  "invSurplusLabel": "Ашыкча",
+  "invQuickSum": "Кириш суммасы",
+  "invQuickAfter": "Кириштен кийин",
+  "invUnitsLabel": "Бирдиктер",
+  "invPriceChangedLabel": "Баасы өзгөрдү",
+  "invWasLabel": "Эсеп боюнча болгон"
 }

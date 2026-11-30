@@ -4,31 +4,33 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/drift.dart' show BooleanExpressionOperators;
 
 import '../../core/db/database.dart';
+import '../../core/design/design.dart';
 import '../doc_number_sql.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
 import '../../core/widgets/pickers.dart';
 import '../../core/widgets/widgets.dart';
 import '../../domain/services/receipt_service.dart' show ReceiptStatus;
 import '../inventory/inventory_logic.dart' show receiptStatusLabels;
 import '../inventory/receipt_document.dart';
+import '../inventory/stock_ui.dart';
 import 'po_pdf.dart';
 import 'purchasing_logic.dart';
 import 'supplier_dialogs.dart';
 import '../../l10n/l10n.dart';
 
-Color poStatusColor(String s) => switch (s) {
-  'draft' => AppColors.warning,
-  'ordered' => AppColors.info,
-  poPartialStatus => AppColors.brand,
-  'received' => AppColors.success,
-  _ => AppColors.danger,
+/// Tone of a (display) PO status: draft and cancelled neutral, ordered
+/// info, partly received primary, received success.
+DdTone poStatusTone(String s) => switch (s) {
+  'ordered' => DdTone.info,
+  poPartialStatus => DdTone.primary,
+  'received' => DdTone.success,
+  _ => DdTone.neutral,
 };
 
-/// Chip for a (display) status; pass [poDisplayStatus] for `ordered` orders.
-StatusChip poStatusChip(String s) => StatusChip(poStatusLabels[s] ?? s, color: poStatusColor(s));
+/// Pill for a (display) status; pass [poDisplayStatus] for `ordered` orders.
+Widget poStatusChip(String s) => DdStatusPill(label: poStatusLabels[s] ?? s, tone: poStatusTone(s));
 
 /// Opens the order editor. Returns the saved order id.
 Future<String?> showPoEditor(BuildContext context, {PurchaseOrder? order, String? supplierId}) =>
@@ -47,7 +49,7 @@ void pushOrderPage(BuildContext context, String orderId) {
       builder: (_) => Scaffold(
         appBar: AppBar(title: Text(context.l10n.purPoShort)),
         body: Padding(
-          padding: const EdgeInsets.all(DdSpace.s12),
+          padding: const EdgeInsets.all(DdSpace.s16),
           child: OrderDetail(orderId: orderId),
         ),
       ),
@@ -57,6 +59,8 @@ void pushOrderPage(BuildContext context, String orderId) {
 
 // ------------------------------------------------------------------ list
 
+/// «Заказы» ↔ PUR-01: search + «Заказ», then one list card with the status
+/// chips (with counts) and the order rows; the order card on the right.
 class OrdersTab extends ConsumerStatefulWidget {
   const OrdersTab({super.key});
   @override
@@ -78,13 +82,15 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
     final names = ref.watch(purSupplierNamesProvider).value ?? const {};
     final partly = ref.watch(purPartlyReceivedOrderIdsProvider).value ?? const <String>{};
     final statusLabels = poStatusLabelsOf(l);
     String shownStatus(PurchaseOrder o) => poDisplayStatus(o.status, anyReceived: partly.contains(o.id));
     return LayoutBuilder(
-      builder: (context, c) {
-        final wide = c.maxWidth >= 1000;
+      builder: (context, box) {
+        final wide = box.maxWidth >= 1000;
         final list = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -96,91 +102,120 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
                 const SizedBox(width: DdSpace.s8),
                 FilledButton.icon(
                   onPressed: () => _create(wide),
-                  icon: const Icon(Icons.add),
+                  icon: const DdIcon(DdIcons.plus, size: DdSizesTokens.iconSm),
                   label: Text(l.purOrderButton),
                 ),
               ],
             ),
-            const SizedBox(height: DdSpace.s8),
-            _ChipBar(
-              children: [
-                ChoiceChip(
-                  label: Text(l.purActive),
-                  selected: !_all && _status == null,
-                  onSelected: (_) => setState(() {
-                    _all = false;
-                    _status = null;
-                  }),
-                ),
-                for (final s in statusLabels.keys)
-                  ChoiceChip(
-                    label: Text(statusLabels[s]!),
-                    selected: _status == s,
-                    onSelected: (_) => setState(() {
-                      _all = false;
-                      _status = s;
-                    }),
-                  ),
-                ChoiceChip(
-                  label: Text(l.commonAll),
-                  selected: _all,
-                  onSelected: (_) => setState(() {
-                    _all = true;
-                    _status = null;
-                  }),
-                ),
-              ],
-            ),
-            const SizedBox(height: DdSpace.s8),
+            SizedBox(height: context.isCompact ? DdSpace.s12 : DdSpace.s16),
             Expanded(
-              child: AsyncView(
-                value: ref.watch(purOrdersProvider),
-                onRetry: () => ref.invalidate(purOrdersProvider),
-                data: (orders) {
-                  final q = _q.toLowerCase();
-                  final shown = orders.where((o) {
-                    if (!_all) {
-                      if (_status == null && o.status != 'draft' && o.status != 'ordered') return false;
-                      if (_status != null && shownStatus(o) != _status) return false;
-                    }
-                    if (q.isEmpty) return true;
-                    return docNo(o.number, o.deviceCode).toLowerCase().contains(q) ||
-                        docNoMatches(o.number, o.deviceCode, q) || (names[o.supplierId] ?? '').toLowerCase().contains(q);
-                  }).toList();
-                  if (orders.isEmpty) {
-                    return EmptyState(
-                      icon: Icons.local_shipping_outlined,
-                      title: l.purNoOrders,
-                      message: l.purNoOrdersMessage,
-                      action: FilledButton(onPressed: () => _create(wide), child: Text(l.purCreateOrder)),
+              child: DdListCard(
+                child: AsyncView(
+                  value: ref.watch(purOrdersProvider),
+                  onRetry: () => ref.invalidate(purOrdersProvider),
+                  data: (orders) {
+                    final q = _q.toLowerCase();
+                    final shown = orders.where((o) {
+                      if (!_all) {
+                        if (_status == null && o.status != 'draft' && o.status != 'ordered') return false;
+                        if (_status != null && shownStatus(o) != _status) return false;
+                      }
+                      if (q.isEmpty) return true;
+                      return docNo(o.number, o.deviceCode).toLowerCase().contains(q) ||
+                          docNoMatches(o.number, o.deviceCode, q) || (names[o.supplierId] ?? '').toLowerCase().contains(q);
+                    }).toList();
+                    // Counts per chip (presentational, from the loaded list).
+                    final active = orders.where((o) => o.status == 'draft' || o.status == 'ordered').length;
+                    int countOf(String s) => orders.where((o) => shownStatus(o) == s).length;
+                    final chips = _ChipBar(
+                      children: [
+                        ddChoiceChip(
+                          context,
+                          label: l.purActive,
+                          count: '$active',
+                          selected: !_all && _status == null,
+                          onSelected: (_) => setState(() {
+                            _all = false;
+                            _status = null;
+                          }),
+                        ),
+                        for (final s in statusLabels.keys)
+                          ddChoiceChip(
+                            context,
+                            label: statusLabels[s]!,
+                            count: '${countOf(s)}',
+                            selected: _status == s,
+                            onSelected: (_) => setState(() {
+                              _all = false;
+                              _status = s;
+                            }),
+                          ),
+                        ddChoiceChip(
+                          context,
+                          label: l.commonAll,
+                          count: '${orders.length}',
+                          selected: _all,
+                          onSelected: (_) => setState(() {
+                            _all = true;
+                            _status = null;
+                          }),
+                        ),
+                      ],
                     );
-                  }
-                  if (shown.isEmpty) return EmptyState(icon: Icons.search_off, title: l.purNoOrdersForFilter);
-                  return ListView.separated(
-                    itemCount: shown.length,
-                    separatorBuilder: (_, _) => const Divider(),
-                    itemBuilder: (_, i) {
-                      final o = shown[i];
-                      return ListTile(
-                        selected: wide && o.id == _selected,
-                        title: Text(
-                          l.purOrderListTitle(docNo(o.number, o.deviceCode), names[o.supplierId] ?? '—'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        subtitle: Text(
-                          [
-                            formatDate(o.createdAt),
-                            Money.format(o.total),
-                            if (o.expectedAt != null && o.status == 'ordered') l.purExpectedOn(formatDate(o.expectedAt!)),
-                          ].join(' · '),
-                        ),
-                        trailing: poStatusChip(shownStatus(o)),
-                        onTap: () => wide ? setState(() => _selected = o.id) : pushOrderPage(context, o.id),
+                    final Widget body;
+                    if (orders.isEmpty) {
+                      body = DdEmptyState(
+                        title: l.purNoOrders,
+                        message: l.purNoOrdersMessage,
+                        actionLabel: l.purCreateOrder,
+                        onAction: () => _create(wide),
                       );
-                    },
-                  );
-                },
+                    } else if (shown.isEmpty) {
+                      body = DdEmptyState(kind: DdEmptyKind.noResults, title: l.purNoOrdersForFilter);
+                    } else {
+                      body = ListView.builder(
+                        itemCount: shown.length,
+                        itemBuilder: (_, i) {
+                          final o = shown[i];
+                          final sel = wide && o.id == _selected;
+                          return DecoratedBox(
+                            decoration: BoxDecoration(
+                              border: Border(bottom: BorderSide(color: c.borderSubtle)),
+                            ),
+                            child: ListTile(
+                              selected: sel,
+                              contentPadding: const EdgeInsets.symmetric(horizontal: DdSpace.s16),
+                              minVerticalPadding: DdSpace.s8,
+                              title: Text(
+                                l.purOrderListTitle(docNo(o.number, o.deviceCode), names[o.supplierId] ?? '—'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: t.bodyStrong.copyWith(color: sel ? c.primaryText : c.textPrimary),
+                              ),
+                              subtitle: Text(
+                                [
+                                  formatDate(o.createdAt),
+                                  Money.format(o.total),
+                                  if (o.expectedAt != null && o.status == 'ordered') l.purExpectedOn(formatDate(o.expectedAt!)),
+                                ].join(' · '),
+                                style: t.bodySm.merge(t.numeric).copyWith(color: c.textTertiary),
+                              ),
+                              trailing: poStatusChip(shownStatus(o)),
+                              onTap: () => wide ? setState(() => _selected = o.id) : pushOrderPage(context, o.id),
+                            ),
+                          );
+                        },
+                      );
+                    }
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (orders.isNotEmpty) DdFilterBar(child: chips),
+                        Expanded(child: body),
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ],
@@ -190,13 +225,14 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SizedBox(width: 400, child: list),
-            const VerticalDivider(width: DdSpace.s24),
+            const SizedBox(width: DdSpace.s24),
             Expanded(
               child: _selected == null
-                  ? EmptyState(
-                      icon: Icons.receipt_long_outlined,
-                      title: l.purSelectOrder,
-                      message: l.purSelectOrderMessage,
+                  ? DdListCard(
+                      child: DdEmptyState(
+                        title: l.purSelectOrder,
+                        message: l.purSelectOrderMessage,
+                      ),
                     )
                   : OrderDetail(key: ValueKey(_selected), orderId: _selected!),
             ),
@@ -209,20 +245,23 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
 
 // ------------------------------------------------------------------ detail
 
+/// Order card ↔ PUR-03: header with the status pill and actions, the
+/// progress stepper, the money strip, items and the receipts.
 class OrderDetail extends ConsumerWidget {
   const OrderDetail({super.key, required this.orderId});
   final String orderId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = Theme.of(context);
     final l = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
     final canCost = ref.watch(sessionProvider)?.can(Perm.viewCost) ?? false;
     final products = ref.watch(purProductMapProvider).value ?? const {};
     return AsyncView(
       value: ref.watch(purOrderProvider(orderId)),
       data: (o) {
-        if (o == null) return EmptyState(icon: Icons.search_off, title: l.purOrderNotFound);
+        if (o == null) return DdEmptyState(kind: DdEmptyKind.error, title: l.purOrderNotFound);
         final sup = ref.watch(purSupplierProvider(o.supplierId)).value;
         return AsyncView(
           value: ref.watch(purOrderItemsProvider(orderId)),
@@ -237,6 +276,7 @@ class OrderDetail extends ConsumerWidget {
             final hasRemaining = items.any((i) => remainingQty(i) > 0);
             final draft = o.status == 'draft';
             final canReceive = (o.status == 'ordered' || draft) && hasRemaining;
+            const iconSm = DdSizesTokens.iconSm;
             final markOrdered = draft
                 ? FilledButton.icon(
                     onPressed: () => runGuarded(
@@ -246,7 +286,7 @@ class OrderDetail extends ConsumerWidget {
                           .markOrdered(o.id, userId: ref.read(sessionProvider)?.user.id),
                       success: l.purOrderSent(docNo(o.number, o.deviceCode)),
                     ),
-                    icon: const Icon(Icons.send_outlined),
+                    icon: const DdIcon(DdIcons.send, size: iconSm),
                     label: Text(l.purMarkOrdered),
                   )
                 : null;
@@ -257,13 +297,13 @@ class OrderDetail extends ConsumerWidget {
                 : draft
                 ? OutlinedButton.icon(
                     onPressed: () => showReceiveDialog(context, o),
-                    icon: const Icon(Icons.move_to_inbox),
+                    icon: const DdIcon(DdIcons.truck, size: iconSm),
                     // Shares a phone row with «Изменить»: keep it one line.
                     label: Text(context.isCompact ? l.purReceiveShort : l.purReceiveGoods),
                   )
                 : FilledButton.icon(
                     onPressed: () => showReceiveDialog(context, o),
-                    icon: const Icon(Icons.move_to_inbox),
+                    icon: const DdIcon(DdIcons.truck, size: iconSm),
                     label: Text(l.purReceiveGoods),
                   );
             final primary = markOrdered ?? receive;
@@ -271,7 +311,7 @@ class OrderDetail extends ConsumerWidget {
               if (draft)
                 OutlinedButton.icon(
                   onPressed: () => showPoEditor(context, order: o),
-                  icon: const Icon(Icons.edit_outlined),
+                  icon: const DdIcon(DdIcons.pencil, size: iconSm),
                   label: Text(l.commonEdit),
                 ),
               if (receive != null && receive != primary) receive,
@@ -283,12 +323,13 @@ class OrderDetail extends ConsumerWidget {
                     order: o,
                     suggested: receivedEst - o.paid > 0 ? receivedEst - o.paid : null,
                   ),
-                  icon: const Icon(Icons.payments_outlined),
+                  icon: const DdIcon(DdIcons.wallet, size: iconSm),
                   label: Text(l.purPay),
                 ),
             ];
             final menu = PopupMenuButton<String>(
               tooltip: l.commonMore,
+              icon: DdIcon(DdIcons.moreHorizontal, size: iconSm, color: c.textSecondary),
               onSelected: (a) async {
                 final db = ref.read(databaseProvider);
                 switch (a) {
@@ -303,18 +344,21 @@ class OrderDetail extends ConsumerWidget {
               itemBuilder: (_) => [
                 PopupMenuItem(
                   value: 'print',
-                  child: ListTile(leading: const Icon(Icons.print_outlined), title: Text(l.commonPrint)),
+                  child: ListTile(leading: const DdIcon(DdIcons.printer), title: Text(l.commonPrint)),
                 ),
                 PopupMenuItem(
                   value: 'share',
-                  child: ListTile(leading: const Icon(Icons.share_outlined), title: Text(l.purActShare)),
+                  child: ListTile(leading: const DdIcon(DdIcons.share), title: Text(l.purActShare)),
                 ),
                 if (o.status == 'draft' || o.status == 'ordered')
                   PopupMenuItem(
                     value: 'cancel',
                     child: ListTile(
-                      leading: const Icon(Icons.block, color: AppColors.danger),
-                      title: Text(items.any((i) => i.receivedQty > 0) ? l.purCloseWithoutRest : l.purCancelOrder),
+                      leading: DdIcon(DdIcons.ban, color: c.dangerText),
+                      title: Text(
+                        items.any((i) => i.receivedQty > 0) ? l.purCloseWithoutRest : l.purCancelOrder,
+                        style: t.body.copyWith(color: c.dangerText),
+                      ),
                     ),
                   ),
               ],
@@ -342,70 +386,76 @@ class OrderDetail extends ConsumerWidget {
                     spacing: DdSpace.s8,
                     runSpacing: DdSpace.s8,
                     crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [?primary, ...secondary, menu],
+                    children: [...secondary.reversed, ?primary, menu],
                   );
-            return ListView(
+            // `pu-title-row`: «Заказ №N» in heading-2 + status pill.
+            final head = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                Wrap(
+                  spacing: DdSpace.s12,
+                  runSpacing: DdSpace.s4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Flexible(child: Text(l.purOrderNumber(docNo(o.number, o.deviceCode)), style: t.textTheme.headlineSmall)),
-                              const SizedBox(width: DdSpace.s8),
-                              poStatusChip(shownStatus),
-                            ],
-                          ),
-                          Text(sup?.name ?? '—', style: t.textTheme.titleMedium),
-                          Text(
-                            [
-                              l.purCreatedOn(formatDateTime(o.createdAt)),
-                              if (o.expectedAt != null) l.purExpectedOn(formatDate(o.expectedAt!)),
-                              if (o.receivedAt != null) l.purReceivedOn(formatDateTime(o.receivedAt!)),
-                            ].join(' · '),
-                            style: t.textTheme.bodySmall,
-                          ),
-                        ],
-                      ),
-                    ),
+                    Text(l.purOrderNumber(docNo(o.number, o.deviceCode)), style: t.heading2.copyWith(color: c.textPrimary)),
+                    poStatusChip(shownStatus),
                   ],
                 ),
-                const SizedBox(height: DdSpace.s12),
-                actionBar,
-                const SizedBox(height: DdSpace.s12),
-                if (canCost)
-                  Wrap(
-                    spacing: DdSpace.s12,
-                    runSpacing: DdSpace.s8,
-                    children: [
-                      StatusChip(l.purOrderAmount(Money.format(ordered)), color: AppColors.info),
-                      StatusChip(l.purReceivedAmount(Money.format(receivedEst)), color: AppColors.success),
-                      StatusChip(l.purPaidAmount(Money.format(o.paid)), color: AppColors.warning),
-                    ],
-                  ),
-                if (o.note != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: DdSpace.s8),
-                    child: Text(o.note!),
-                  ),
-                const SizedBox(height: DdSpace.s12),
-                Card(
-                  child: Column(
-                    children: [
-                      for (var i = 0; i < items.length; i++) ...[
-                        if (i > 0) const Divider(height: 1),
-                        _ItemRow(it: items[i], p: products[items[i].productId], canCost: canCost),
-                      ],
-                      if (items.isEmpty)
-                        Padding(padding: const EdgeInsets.all(DdSpace.s16), child: Text(l.purNoLinesAdded)),
-                    ],
-                  ),
+                const SizedBox(height: DdSpace.s2),
+                Text(sup?.name ?? '—', style: t.bodyStrong.copyWith(color: c.textPrimary)),
+                Text(
+                  [
+                    l.purCreatedOn(formatDateTime(o.createdAt)),
+                    if (o.expectedAt != null) l.purExpectedOn(formatDate(o.expectedAt!)),
+                    if (o.receivedAt != null) l.purReceivedOn(formatDateTime(o.receivedAt!)),
+                  ].join(' · '),
+                  style: t.bodySm.copyWith(color: c.textSecondary),
                 ),
-                if (!draft) ...[const SizedBox(height: DdSpace.s12), OrderReceipts(orderId: o.id, canCost: canCost)],
+              ],
+            );
+            final orderedQty = items.fold<double>(0, (s, i) => s + i.qty);
+            final receivedQty = items.fold<double>(0, (s, i) => s + i.receivedQty);
+            final debt = receivedEst - o.paid;
+            // `pu-metrics`: ordered / received (bar) / paid (bar) / debt.
+            final metrics = DdMetricStrip(
+              dense: true,
+              labelMaxLines: 2,
+              metrics: [
+                DdMetric(
+                  label: l.purOrderAmount(Money.format(ordered)),
+                  value: l.commonPositionsCount(items.length),
+                ),
+                DdMetric(
+                  label: l.purReceivedAmount(Money.format(receivedEst)),
+                  value: orderedQty <= 0 ? '—' : '${(receivedQty * 100 / orderedQty).round()}%',
+                  progress: orderedQty <= 0 ? 0 : receivedQty / orderedQty,
+                ),
+                DdMetric(
+                  label: l.purPaidAmount(Money.format(o.paid)),
+                  value: receivedEst <= 0 ? '—' : '${(o.paid * 100 / receivedEst).round()}%',
+                  progress: receivedEst <= 0 ? 0 : o.paid / receivedEst,
+                ),
+                DdMetric(
+                  label: l.purOrderDebtLabel,
+                  value: Money.format(debt > 0 ? debt : 0),
+                  valueColor: debt > 0 ? c.moneyNegative : null,
+                ),
+              ],
+            );
+            return ListView(
+              children: [
+                head,
+                const SizedBox(height: DdSpace.s16),
+                actionBar,
+                const SizedBox(height: DdSpace.s16),
+                if (o.status != 'cancelled') ...[_Stepper(status: shownStatus), const SizedBox(height: DdSpace.s16)],
+                if (canCost) ...[metrics, const SizedBox(height: DdSpace.s16)],
+                if (o.note != null) ...[
+                  DdBanner(message: o.note!),
+                  const SizedBox(height: DdSpace.s16),
+                ],
+                _ItemsCard(items: items, products: products, canCost: canCost),
+                if (!draft) ...[const SizedBox(height: DdSpace.s16), OrderReceipts(orderId: o.id, canCost: canCost)],
               ],
             );
           },
@@ -434,6 +484,155 @@ class OrderDetail extends ConsumerWidget {
   }
 }
 
+/// `dd-stepper`: Создан → Отправлен поставщику → Приёмка → Получен
+/// полностью, derived from the (display) status.
+class _Stepper extends StatelessWidget {
+  const _Stepper({required this.status});
+  final String status;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
+    final reached = switch (status) {
+      'draft' => 0,
+      'ordered' => 1,
+      poPartialStatus => 2,
+      'received' => 4,
+      _ => 0,
+    };
+    final steps = [l.purStepCreated, l.purStepSent, l.purStepReceiving, l.purStepReceived];
+    Widget step(int i) {
+      final done = i < reached || (i == 0);
+      final current = i == reached && reached < 4;
+      final color = done ? c.primary : (current ? c.primaryText : c.borderStrong);
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 20,
+            height: 20,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: done ? c.primary : c.surface,
+              border: Border.all(color: color, width: 1.5),
+            ),
+            child: done
+                ? DdIcon(DdIcons.check, size: DdSizesTokens.iconXs, color: c.onPrimary)
+                : Text('${i + 1}', style: t.caption.copyWith(color: current ? c.primaryText : c.textTertiary)),
+          ),
+          const SizedBox(width: DdSpace.s8),
+          Flexible(
+            child: Text(
+              steps[i],
+              overflow: TextOverflow.ellipsis,
+              style: (current ? t.bodyStrong : t.bodySm).copyWith(
+                color: done || current ? c.textPrimary : c.textTertiary,
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
+    return DdListCard(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s12),
+        child: Wrap(
+          spacing: DdSpace.s8,
+          runSpacing: DdSpace.s8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            for (var i = 0; i < steps.length; i++) ...[
+              if (i > 0) DdIcon(DdIcons.chevronRight, size: DdSizesTokens.iconSm, color: c.textTertiary),
+              step(i),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// «Позиции» card: table on wide panes (Товар | Заказано | Получено (bar) |
+/// Ждём | Цена | Сумма), two-line rows with a full-width bar on narrow ones.
+class _ItemsCard extends StatelessWidget {
+  const _ItemsCard({required this.items, required this.products, required this.canCost});
+  final List<PurchaseOrderItem> items;
+  final Map<String, Product> products;
+  final bool canCost;
+
+  static const double _wQty = 96;
+  static const double _wProg = 120;
+  static const double _wMoney = 112;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
+    return DdListCard(
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final wide = box.maxWidth >= 720;
+          var total = 0;
+          for (final it in items) {
+            total += (it.qty * it.unitCost).round();
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s12, DdSpace.s16, DdSpace.s12),
+                child: Text('${l.purItemsTitle} · ${items.length}', style: t.heading3.copyWith(color: c.textPrimary)),
+              ),
+              if (items.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(DdSpace.s16),
+                  child: Text(l.purNoLinesAdded, style: t.bodySm.copyWith(color: c.textTertiary)),
+                )
+              else ...[
+                if (wide)
+                  DdTableHeadRow(
+                    cells: [
+                      DdHeadCell(l.commonProduct),
+                      DdHeadCell(l.purOrderedLabel, width: _wQty, numeric: true),
+                      DdHeadCell(l.purPoColReceived, width: _wProg),
+                      DdHeadCell(l.purWaitingLabel, width: _wQty, numeric: true),
+                      if (canCost) DdHeadCell(l.commonPrice, width: _wMoney, numeric: true),
+                      if (canCost) DdHeadCell(l.commonAmount, width: _wMoney, numeric: true),
+                    ],
+                  ),
+                for (var i = 0; i < items.length; i++)
+                  _ItemRow(
+                    it: items[i],
+                    p: products[items[i].productId],
+                    canCost: canCost,
+                    wide: wide,
+                    last: i == items.length - 1 && !(wide && canCost),
+                  ),
+                if (wide && canCost)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s12),
+                    color: c.surface2,
+                    child: Row(
+                      children: [
+                        Expanded(child: Text(l.commonTotal, style: t.bodyStrong.copyWith(color: c.textSecondary))),
+                        DdNumCell(Money.format(total), width: _wMoney, strong: true),
+                      ],
+                    ),
+                  ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
 /// «Приходы по заказу»: receipt documents of the order (№, дата, сумма,
 /// статус); tap opens the receipt document.
 class OrderReceipts extends ConsumerWidget {
@@ -443,9 +642,9 @@ class OrderReceipts extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = Theme.of(context);
     final l = context.l10n;
-    final muted = t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant);
+    final c = context.dd.colors;
+    final t = context.dd.type;
     final async = ref.watch(purOrderReceiptsProvider(orderId));
     return SectionCard(
       title: l.purOrderReceipts,
@@ -458,11 +657,11 @@ class OrderReceipts extends ConsumerWidget {
           error: error,
           onRetry: () => ref.invalidate(purOrderReceiptsProvider(orderId)),
         ),
-        AsyncData(:final value) when value.isEmpty => Text(l.purNoReceiptsYet, style: muted),
+        AsyncData(:final value) when value.isEmpty => Text(l.purNoReceiptsYet, style: t.bodySm.copyWith(color: c.textTertiary)),
         AsyncData(:final value) => Column(
           children: [
             for (var i = 0; i < value.length; i++) ...[
-              if (i > 0) const Divider(height: 1),
+              if (i > 0) Divider(height: 1, color: c.borderSubtle),
               _ReceiptTile(r: value[i], canCost: canCost),
             ],
           ],
@@ -473,6 +672,8 @@ class OrderReceipts extends ConsumerWidget {
   }
 }
 
+/// `pu-list` row: truck tile, «Приход №N» in the link colour, date · invoice,
+/// amount and status.
 class _ReceiptTile extends StatelessWidget {
   const _ReceiptTile({required this.r, required this.canCost});
   final GoodsReceipt r;
@@ -480,59 +681,127 @@ class _ReceiptTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
     final l = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
     final reversed = r.status == ReceiptStatus.reversed;
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: Icon(
-        reversed ? Icons.undo : Icons.move_to_inbox_outlined,
-        color: reversed ? AppColors.danger : AppColors.success,
-      ),
-      title: Text(l.purReceiptNumber(docNo(r.number, r.deviceCode)), style: TextStyle(decoration: reversed ? TextDecoration.lineThrough : null)),
-      subtitle: Text(
-        [formatDateTime(r.createdAt), if (r.supplierInvoice != null) l.purInvoiceShort(r.supplierInvoice!)].join(' · '),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (canCost) ...[
-            Text(
-              Money.format(r.total),
-              style: t.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: reversed ? t.colorScheme.onSurfaceVariant : null,
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: () => showReceiptDocument(context, r.id),
+        splashFactory: NoSplash.splashFactory,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: DdSpace.s8),
+          child: Row(
+            children: [
+              DdIconTile(reversed ? DdIcons.undo2 : DdIcons.truck),
+              const SizedBox(width: DdSpace.s12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l.purReceiptNumber(docNo(r.number, r.deviceCode)),
+                      style: t.bodyStrong.copyWith(
+                        color: reversed ? c.textTertiary : c.primaryText,
+                        decoration: reversed ? TextDecoration.lineThrough : null,
+                      ),
+                    ),
+                    Text(
+                      [formatDateTime(r.createdAt), if (r.supplierInvoice != null) l.purInvoiceShort(r.supplierInvoice!)]
+                          .join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.bodySm.copyWith(color: c.textTertiary),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: DdSpace.s12),
-          ],
-          StatusChip(receiptStatusLabels[r.status] ?? r.status, color: reversed ? AppColors.danger : AppColors.success),
-        ],
+              const SizedBox(width: DdSpace.s8),
+              // Amount over the status: fits narrow panes.
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  if (canCost) ...[
+                    Text(
+                      Money.format(r.total),
+                      style: t.numericStrong.copyWith(color: reversed ? c.textTertiary : c.textPrimary),
+                    ),
+                    const SizedBox(height: DdSpace.s2),
+                  ],
+                  DdStatusPill.status(
+                    reversed ? DdStatus.reversed : DdStatus.posted,
+                    label: receiptStatusLabels[r.status] ?? r.status,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ),
-      onTap: () => showReceiptDocument(context, r.id),
     );
   }
 }
 
 class _ItemRow extends StatelessWidget {
-  const _ItemRow({required this.it, required this.p, required this.canCost});
+  const _ItemRow({required this.it, required this.p, required this.canCost, required this.wide, required this.last});
   final PurchaseOrderItem it;
   final Product? p;
   final bool canCost;
+  final bool wide;
+  final bool last;
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
     final l = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
     final unit = p?.unit ?? 'pcs';
     final rest = remainingQty(it);
     final progress = it.qty <= 0 ? 0.0 : (it.receivedQty / it.qty).clamp(0.0, 1.0);
-    // Custom row instead of ListTile: the progress bar spans the full row
-    // width, so bars line up regardless of the amount column's width.
-    return Padding(
+    final bar = DdProgressBar(value: progress, color: progress >= 1 ? c.successText : c.primary);
+    if (wide) {
+      return DdTableRow(
+        minHeight: DdSizesTokens.rowPos,
+        divider: !last,
+        children: [
+          Expanded(
+            child: DdTitleCell(p?.name ?? l.purDeletedProduct, sub: p?.sku == null ? null : l.invSkuShort(p!.sku!)),
+          ),
+          DdNumCell(Qty.format(it.qty, unit), width: _ItemsCard._wQty),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: DdSpace.s12),
+            child: SizedBox(
+              width: _ItemsCard._wProg,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  bar,
+                  const SizedBox(height: DdSpace.s4),
+                  Text(
+                    '${Qty.format(it.receivedQty)} / ${Qty.format(it.qty, unit)}',
+                    style: t.caption.merge(t.numeric).copyWith(color: c.textTertiary),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          DdNumCell(
+            rest > 0 ? Qty.format(rest, unit) : null,
+            width: _ItemsCard._wQty,
+            color: rest > 0 ? c.warningText : null,
+          ),
+          if (canCost) DdNumCell(Money.format(it.unitCost), width: _ItemsCard._wMoney),
+          if (canCost) DdNumCell(Money.format((it.qty * it.unitCost).round()), width: _ItemsCard._wMoney, strong: true),
+        ],
+      );
+    }
+    // Narrow: name + progress line, amount on the right, full-width bar.
+    return Container(
       padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s12, DdSpace.s16, DdSpace.s12),
+      decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: c.borderSubtle))),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -543,12 +812,12 @@ class _ItemRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(p?.name ?? l.purDeletedProduct, style: t.textTheme.bodyLarge),
-                    const SizedBox(height: 2),
+                    Text(p?.name ?? l.purDeletedProduct, style: t.bodyStrong.copyWith(color: c.textPrimary)),
+                    const SizedBox(height: DdSpace.s2),
                     Text(
                       l.purItemProgress(Qty.format(it.qty, unit), Qty.format(it.receivedQty, unit)) +
                           (rest > 0 ? l.purItemRestSuffix(Qty.format(rest, unit)) : ''),
-                      style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
+                      style: t.bodySm.copyWith(color: c.textTertiary),
                     ),
                   ],
                 ),
@@ -560,11 +829,11 @@ class _ItemRow extends StatelessWidget {
                   children: [
                     Text(
                       Money.format((it.qty * it.unitCost).round()),
-                      style: t.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                      style: t.numericStrong.copyWith(color: c.textPrimary),
                     ),
                     Text(
                       '× ${Money.format(it.unitCost)}',
-                      style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
+                      style: t.caption.merge(t.numeric).copyWith(color: c.textTertiary),
                     ),
                   ],
                 ),
@@ -572,14 +841,7 @@ class _ItemRow extends StatelessWidget {
             ],
           ),
           const SizedBox(height: DdSpace.s8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(2),
-            child: LinearProgressIndicator(
-              value: progress,
-              color: progress >= 1 ? AppColors.success : AppColors.info,
-              minHeight: 4,
-            ),
-          ),
+          bar,
         ],
       ),
     );
@@ -594,7 +856,7 @@ class _ChipBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!context.isCompact) return Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s4, children: children);
+    if (!context.isCompact) return Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: children);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -736,16 +998,19 @@ class _PoEditorState extends ConsumerState<PoEditor> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
     final loc = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
     final suppliers = ref.watch(purSuppliersProvider).value ?? const <Supplier>[];
     if (_loading) return const SizedBox(height: 200, child: LoadingView());
     final total = _lines.fold<int>(0, (s, l) => s + l.total);
+    final units = _lines.fold<double>(0, (s, l) => s + (l.q ?? 0));
     final supField = DropdownButtonFormField<String>(
       // Re-create once the supplier stream arrives so a preset supplier shows.
       key: ValueKey('posup${suppliers.length}'),
       initialValue: suppliers.any((s) => s.id == _supplierId) ? _supplierId : null,
       isExpanded: true,
+      icon: DdIcon(DdIcons.chevronDown, size: DdSizesTokens.iconSm, color: c.textTertiary),
       decoration: InputDecoration(labelText: loc.purSupplierRequired),
       validator: (v) => v == null ? loc.purSelectSupplier : null,
       items: [
@@ -757,10 +1022,15 @@ class _PoEditorState extends ConsumerState<PoEditor> {
       ],
       onChanged: (v) => setState(() => _supplierId = v),
     );
-    final dateBtn = OutlinedButton.icon(
-      style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52)),
-      icon: const Icon(Icons.event_outlined),
-      label: Text(_expected == null ? loc.purDeliveryDate : loc.purDeliveryOn(formatDate(_expected!))),
+    // Date as a `dd-select`-like field: value on the left, calendar icon.
+    final dateBtn = OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(0, 48),
+        alignment: AlignmentDirectional.centerStart,
+        padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12),
+        foregroundColor: _expected == null ? c.textTertiary : c.textPrimary,
+        shape: const RoundedRectangleBorder(borderRadius: DdRadius.borderMd),
+      ),
       onPressed: () async {
         final now = DateTime.now();
         final d = await showDatePicker(
@@ -771,35 +1041,121 @@ class _PoEditorState extends ConsumerState<PoEditor> {
         );
         if (d != null) setState(() => _expected = d);
       },
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Text(
+              _expected == null ? loc.purDeliveryDate : loc.purDeliveryOn(formatDate(_expected!)),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: DdSpace.s8),
+          DdIcon(DdIcons.calendar, size: DdSizesTokens.iconSm, color: c.textTertiary),
+        ],
+      ),
     );
     final noteField = TextField(
       controller: _note,
       decoration: InputDecoration(labelText: loc.commonNote),
     );
-    final header = LayoutBuilder(
-      builder: (context, c) {
-        if (c.maxWidth < 640) {
+    // Card «Поставщик и доставка» + aside «Итого» (`pu-split`).
+    final supplierCard = DdCard(
+      title: loc.purSupplierDelivery,
+      padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s12, DdSpace.s16, DdSpace.s16),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          if (box.maxWidth < 520) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                supField,
+                const SizedBox(height: DdSpace.s12),
+                dateBtn,
+                const SizedBox(height: DdSpace.s12),
+                noteField,
+              ],
+            );
+          }
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              supField,
-              const SizedBox(height: DdSpace.s8),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 3, child: supField),
+                  const SizedBox(width: DdSpace.s12),
+                  Expanded(flex: 2, child: dateBtn),
+                ],
+              ),
+              const SizedBox(height: DdSpace.s12),
               noteField,
-              const SizedBox(height: DdSpace.s8),
-              dateBtn,
             ],
           );
-        }
-        return Row(
-          children: [
-            Expanded(flex: 3, child: supField),
-            const SizedBox(width: DdSpace.s12),
-            dateBtn,
-            const SizedBox(width: DdSpace.s12),
-            Expanded(flex: 3, child: noteField),
-          ],
-        );
-      },
+        },
+      ),
+    );
+    final aside = DdCard(
+      padding: const EdgeInsets.all(DdSpace.s16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(loc.commonTotal, style: t.label.copyWith(color: c.textSecondary)),
+          const SizedBox(height: DdSpace.s4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(Money.format(total), style: t.kpiSm.copyWith(color: c.textPrimary)),
+          ),
+          const SizedBox(height: DdSpace.s4),
+          Text(
+            '${loc.commonPositionsCount(_lines.length)} · ${Qty.format(units)}',
+            style: t.bodySm.merge(t.numeric).copyWith(color: c.textTertiary),
+          ),
+        ],
+      ),
+    );
+    final top = LayoutBuilder(
+      builder: (context, box) => box.maxWidth >= 820
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: supplierCard),
+                const SizedBox(width: DdSpace.s16),
+                SizedBox(width: 240, child: aside),
+              ],
+            )
+          : supplierCard,
+    );
+    final addRow = Row(
+      children: [
+        Expanded(
+          child: TextField(
+            controller: _scan,
+            focusNode: _scanFocus,
+            autofocus: widget.order == null && _supplierId != null,
+            decoration: InputDecoration(
+              labelText: loc.commonBarcode,
+              prefixIcon: DdIcon(DdIcons.scan, size: DdSizesTokens.iconSm, color: c.textTertiary),
+            ),
+            onSubmitted: _onScan,
+          ),
+        ),
+        const SizedBox(width: DdSpace.s8),
+        OutlinedButton.icon(
+          onPressed: () async {
+            final p = await pickProduct(context, title: loc.purAddToOrder);
+            if (p != null) _add(p);
+          },
+          icon: const DdIcon(DdIcons.plus, size: DdSizesTokens.iconSm),
+          label: Text(loc.commonProduct),
+        ),
+      ],
+    );
+    final totalText = Text(
+      loc.purEditorTotal(Money.format(total), '${_lines.length}'),
+      style: t.heading3.merge(t.numeric).copyWith(color: c.textPrimary),
     );
     return Form(
       key: _key,
@@ -809,106 +1165,101 @@ class _PoEditorState extends ConsumerState<PoEditor> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            header,
-            const SizedBox(height: DdSpace.s12),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _scan,
-                    focusNode: _scanFocus,
-                    autofocus: widget.order == null && _supplierId != null,
-                    decoration: InputDecoration(labelText: loc.commonBarcode, prefixIcon: const Icon(Icons.qr_code_scanner)),
-                    onSubmitted: _onScan,
-                  ),
-                ),
-                const SizedBox(width: DdSpace.s8),
-                FilledButton.tonalIcon(
-                  onPressed: () async {
-                    final p = await pickProduct(context, title: loc.purAddToOrder);
-                    if (p != null) _add(p);
-                  },
-                  icon: const Icon(Icons.add),
-                  label: Text(loc.commonProduct),
-                ),
-              ],
-            ),
+            top,
+            const SizedBox(height: DdSpace.s16),
+            addRow,
             const SizedBox(height: DdSpace.s12),
             Flexible(
               child: _lines.isEmpty
                   ? Padding(
                       padding: const EdgeInsets.all(DdSpace.s24),
-                      child: Text(loc.purEditorEmptyHint, textAlign: TextAlign.center),
+                      child: Text(
+                        loc.purEditorEmptyHint,
+                        textAlign: TextAlign.center,
+                        style: t.bodySm.copyWith(color: c.textTertiary),
+                      ),
                     )
-                  : ListView.separated(
-                      shrinkWrap: true,
-                      itemCount: _lines.length,
-                      separatorBuilder: (_, _) => const Divider(),
-                      itemBuilder: (_, i) {
-                        final l = _lines[i];
-                        final qty = TextFormField(
-                          controller: l.qty,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          decoration: InputDecoration(labelText: loc.purPoColQty, suffixText: Qty.unitLabel(l.product.unit)),
-                          onChanged: (_) => setState(() {}),
-                          validator: (v) {
-                            final q = QtyField.parse(v ?? '');
-                            if (q == null || q <= 0) return loc.purQtyMoreThanZeroCap;
-                            if (!Qty.isFractional(l.product.unit) && q != q.roundToDouble()) return loc.purQtyWholeCap;
-                            return null;
-                          },
-                        );
-                        final cost = TextFormField(
-                          controller: l.cost,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          decoration: InputDecoration(labelText: loc.commonPrice, suffixText: Money.currency.symbol),
-                          onChanged: (_) => setState(() {}),
-                          validator: (v) {
-                            if ((v ?? '').trim().isEmpty) return loc.purEnterPrice;
-                            final m = Money.parse(v!);
-                            return m == null || m < 0 ? loc.purInvalid : null;
-                          },
-                        );
-                        return Padding(
-                          key: l.key,
-                          padding: const EdgeInsets.symmetric(vertical: DdSpace.s8),
-                          child: _LineLayout(
-                            title: Text(l.product.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+                  : DdListCard(
+                      child: ListView.builder(
+                        shrinkWrap: true,
+                        itemCount: _lines.length,
+                        itemBuilder: (_, i) {
+                          final l = _lines[i];
+                          final qty = TextFormField(
+                            controller: l.qty,
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            textAlign: TextAlign.end,
+                            style: t.body.merge(t.numeric).copyWith(color: c.textPrimary),
+                            decoration: InputDecoration(
+                              labelText: loc.purPoColQty,
+                              isDense: true,
+                              suffixText: Qty.unitLabel(l.product.unit),
+                            ),
+                            onChanged: (_) => setState(() {}),
+                            validator: (v) {
+                              final q = QtyField.parse(v ?? '');
+                              if (q == null || q <= 0) return loc.purQtyMoreThanZeroCap;
+                              if (!Qty.isFractional(l.product.unit) && q != q.roundToDouble()) return loc.purQtyWholeCap;
+                              return null;
+                            },
+                          );
+                          final cost = TextFormField(
+                            controller: l.cost,
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            textAlign: TextAlign.end,
+                            style: t.body.merge(t.numeric).copyWith(color: c.textPrimary),
+                            decoration: InputDecoration(
+                              labelText: loc.commonPrice,
+                              isDense: true,
+                              suffixText: Money.currency.symbol,
+                            ),
+                            onChanged: (_) => setState(() {}),
+                            validator: (v) {
+                              if ((v ?? '').trim().isEmpty) return loc.purEnterPrice;
+                              final m = Money.parse(v!);
+                              return m == null || m < 0 ? loc.purInvalid : null;
+                            },
+                          );
+                          return _LineLayout(
+                            key: l.key,
+                            last: i == _lines.length - 1,
+                            title: Text(
+                              l.product.name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.bodyStrong.copyWith(color: c.textPrimary),
+                            ),
                             subtitle: Text(
                               loc.purStockValue(Qty.format(l.product.stockQty, l.product.unit)),
-                              style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
+                              style: t.bodySm.copyWith(color: c.textTertiary),
                             ),
                             qty: qty,
                             cost: cost,
-                            total: Text(Money.format(l.total), style: const TextStyle(fontWeight: FontWeight.w600)),
+                            total: Text(Money.format(l.total), style: t.numericStrong.copyWith(color: c.textPrimary)),
                             trailing: IconButton(
                               tooltip: loc.purDeleteLine,
                               onPressed: () => setState(() {
                                 _lines.remove(l);
                                 l.dispose();
                               }),
-                              icon: const Icon(Icons.delete_outline),
+                              icon: DdIcon(DdIcons.trash, size: DdSizesTokens.iconSm, color: c.textSecondary),
                             ),
-                          ),
-                        );
-                      },
+                          );
+                        },
+                      ),
                     ),
             ),
-            const Divider(),
-            const SizedBox(height: DdSpace.s8),
+            const SizedBox(height: DdSpace.s16),
             if (context.isCompact)
               // Phones: full-width buttons, primary first (closest to the total).
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    loc.purEditorTotal(Money.format(total), '${_lines.length}'),
-                    style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-                  ),
+                  totalText,
                   const SizedBox(height: DdSpace.s8),
                   FilledButton.icon(
                     onPressed: _busy ? null : () => _save(send: true),
-                    icon: const Icon(Icons.send_outlined),
+                    icon: const DdIcon(DdIcons.send, size: DdSizesTokens.iconSm),
                     label: Text(loc.purSaveAndSend),
                   ),
                   const SizedBox(height: DdSpace.s8),
@@ -922,10 +1273,7 @@ class _PoEditorState extends ConsumerState<PoEditor> {
                 spacing: DdSpace.s12,
                 runSpacing: DdSpace.s8,
                 children: [
-                  Text(
-                    loc.purEditorTotal(Money.format(total), '${_lines.length}'),
-                    style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-                  ),
+                  totalText,
                   Wrap(
                     spacing: DdSpace.s8,
                     runSpacing: DdSpace.s8,
@@ -933,7 +1281,7 @@ class _PoEditorState extends ConsumerState<PoEditor> {
                       OutlinedButton(onPressed: _busy ? null : () => _save(), child: Text(loc.purSaveDraft)),
                       FilledButton.icon(
                         onPressed: _busy ? null : () => _save(send: true),
-                        icon: const Icon(Icons.send_outlined),
+                        icon: const DdIcon(DdIcons.send, size: DdSizesTokens.iconSm),
                         label: Text(loc.purSaveAndSend),
                       ),
                     ],
@@ -953,7 +1301,7 @@ Future<void> showReceiveDialog(BuildContext context, PurchaseOrder o) =>
     showFormDialog<void>(
       context,
       title: context.l10n.purReceiveTitle(docNo(o.number, o.deviceCode)),
-      width: 860,
+      width: 968,
       child: _ReceiveForm(o),
     );
 
@@ -1058,14 +1406,18 @@ class _ReceiveFormState extends ConsumerState<_ReceiveForm> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
     final loc = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
     final lines = _lines;
     if (lines == null) return const SizedBox(height: 200, child: LoadingView());
     if (lines.isEmpty) {
-      return Padding(padding: const EdgeInsets.all(DdSpace.s24), child: Text(loc.purAllReceived));
+      return SizedBox(height: 240, child: DdEmptyState(title: loc.purAllReceived));
     }
+    final sup = ref.watch(purSupplierProvider(widget.o.supplierId)).value;
     final value = lines.fold<int>(0, (s, l) => s + (l.q * l.c).round());
+    final waiting = lines.fold<double>(0, (s, l) => s + remainingQty(l.item));
+    final receiving = lines.fold<double>(0, (s, l) => s + l.q);
     return Form(
       key: _key,
       child: Padding(
@@ -1074,108 +1426,196 @@ class _ReceiveFormState extends ConsumerState<_ReceiveForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            TextField(
-              controller: _invoice,
-              maxLength: 60,
-              decoration: InputDecoration(
-                labelText: loc.purSupplierInvoiceNo,
-                prefixIcon: const Icon(Icons.description_outlined),
-                counterText: '',
-              ),
-            ),
-            const SizedBox(height: DdSpace.s4),
-            Wrap(
-              spacing: DdSpace.s8,
+            // PUR-04 header line: truck tile + supplier.
+            Row(
               children: [
-                TextButton.icon(
-                  onPressed: () => setState(() {
-                    for (final l in lines) {
-                      l.qty.text = Qty.format(remainingQty(l.item));
-                    }
-                  }),
-                  icon: const Icon(Icons.done_all),
-                  label: Text(loc.purAllAsOrdered),
-                ),
-                TextButton.icon(
-                  onPressed: () => setState(() {
-                    for (final l in lines) {
-                      l.qty.text = '0';
-                    }
-                  }),
-                  icon: const Icon(Icons.exposure_zero),
-                  label: Text(loc.purZeroAll),
+                const DdIconTile(DdIcons.truck, tone: DdTone.primary),
+                const SizedBox(width: DdSpace.s12),
+                Expanded(
+                  child: Text(
+                    sup?.name ?? '—',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.bodyStrong.copyWith(color: c.textPrimary),
+                  ),
                 ),
               ],
             ),
-            Flexible(
-              child: ListView.separated(
-                shrinkWrap: true,
-                itemCount: lines.length,
-                separatorBuilder: (_, _) => const Divider(),
-                itemBuilder: (_, i) {
-                  final l = lines[i];
-                  final unit = l.product?.unit ?? 'pcs';
-                  final rest = remainingQty(l.item);
-                  final qty = TextFormField(
-                    controller: l.qty,
-                    autofocus: i == 0,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: InputDecoration(labelText: loc.purReceivedField, suffixText: Qty.unitLabel(unit)),
-                    onChanged: (_) => setState(() {}),
-                    onFieldSubmitted: (_) => _submit(),
-                    validator: (v) {
-                      final q = QtyField.parse(v ?? '');
-                      if (q == null || q < 0) return loc.purNumberGeZero;
-                      if (q > rest + 1e-9) return loc.purMaxQty(Qty.format(rest));
-                      if (!Qty.isFractional(unit) && q != q.roundToDouble()) return loc.purQtyWholeCap;
-                      return null;
-                    },
-                  );
-                  final cost = TextFormField(
-                    controller: l.cost,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: InputDecoration(labelText: loc.purPurchasePrice, suffixText: Money.currency.symbol),
-                    onChanged: (_) => setState(() {}),
-                    validator: (v) {
-                      if ((v ?? '').trim().isEmpty) return loc.purEnterPrice;
-                      final m = Money.parse(v!);
-                      return m == null || m < 0 ? loc.purInvalid : null;
-                    },
-                  );
-                  return Padding(
-                    // Room for the floating field labels below the divider.
-                    padding: const EdgeInsets.symmetric(vertical: DdSpace.s8),
-                    child: _LineLayout(
-                      title: Text(l.product?.name ?? '—', maxLines: 2, overflow: TextOverflow.ellipsis),
-                      subtitle: Text(
-                        loc.purOrderedRest(Qty.format(l.item.qty, unit), Qty.format(rest, unit)),
-                        style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
-                      ),
-                      qty: qty,
-                      cost: cost,
-                      costWidth: 160,
-                      total: Text(
-                        Money.format((l.q * l.c).round()),
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
+            const SizedBox(height: DdSpace.s16),
+            LayoutBuilder(
+              builder: (context, box) {
+                final invoice = TextField(
+                  controller: _invoice,
+                  maxLength: 60,
+                  style: t.mono.copyWith(color: c.textPrimary),
+                  decoration: InputDecoration(labelText: loc.purSupplierInvoiceNo, counterText: ''),
+                );
+                // `pu-toolbar`: «Всё по заказу» (secondary) and «Обнулить» (ghost).
+                final tools = Wrap(
+                  spacing: DdSpace.s8,
+                  runSpacing: DdSpace.s8,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: () => setState(() {
+                        for (final l in lines) {
+                          l.qty.text = Qty.format(remainingQty(l.item));
+                        }
+                      }),
+                      icon: const DdIcon(DdIcons.copy, size: DdSizesTokens.iconSm),
+                      label: Text(loc.purAllAsOrdered),
                     ),
+                    TextButton(
+                      onPressed: () => setState(() {
+                        for (final l in lines) {
+                          l.qty.text = '0';
+                        }
+                      }),
+                      child: Text(loc.purZeroAll),
+                    ),
+                  ],
+                );
+                if (box.maxWidth < 620) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [invoice, const SizedBox(height: DdSpace.s8), tools],
                   );
-                },
+                }
+                return Row(
+                  children: [
+                    SizedBox(width: 320, child: invoice),
+                    const Spacer(),
+                    tools,
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: DdSpace.s16),
+            Flexible(
+              child: DdListCard(
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final wide = box.maxWidth >= _LineLayout.tableWidth;
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (wide)
+                          DdTableHeadRow(
+                            trailingWidth: DdSpace.s8,
+                            cells: [
+                              DdHeadCell(loc.commonProduct),
+                              DdHeadCell(loc.purReceivedField, width: _LineLayout.wQty, numeric: true),
+                              DdHeadCell(loc.purPurchasePrice, width: 160, numeric: true),
+                              DdHeadCell(loc.commonAmount, width: _LineLayout.wTotal, numeric: true),
+                            ],
+                          ),
+                        Flexible(
+                          child: ListView.builder(
+                            shrinkWrap: true,
+                            itemCount: lines.length,
+                            itemBuilder: (_, i) {
+                              final l = lines[i];
+                              final unit = l.product?.unit ?? 'pcs';
+                              final rest = remainingQty(l.item);
+                              final qty = TextFormField(
+                                controller: l.qty,
+                                autofocus: i == 0,
+                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                textAlign: TextAlign.end,
+                                style: t.body.merge(t.numeric).copyWith(color: c.textPrimary),
+                                decoration: InputDecoration(
+                                  labelText: loc.purReceivedField,
+                                  isDense: true,
+                                  suffixText: Qty.unitLabel(unit),
+                                ),
+                                onChanged: (_) => setState(() {}),
+                                onFieldSubmitted: (_) => _submit(),
+                                validator: (v) {
+                                  final q = QtyField.parse(v ?? '');
+                                  if (q == null || q < 0) return loc.purNumberGeZero;
+                                  if (q > rest + 1e-9) return loc.purMaxQty(Qty.format(rest));
+                                  if (!Qty.isFractional(unit) && q != q.roundToDouble()) return loc.purQtyWholeCap;
+                                  return null;
+                                },
+                              );
+                              final cost = TextFormField(
+                                controller: l.cost,
+                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                textAlign: TextAlign.end,
+                                style: t.body.merge(t.numeric).copyWith(color: c.textPrimary),
+                                decoration: InputDecoration(
+                                  labelText: loc.purPurchasePrice,
+                                  isDense: true,
+                                  suffixText: Money.currency.symbol,
+                                ),
+                                onChanged: (_) => setState(() {}),
+                                validator: (v) {
+                                  if ((v ?? '').trim().isEmpty) return loc.purEnterPrice;
+                                  final m = Money.parse(v!);
+                                  return m == null || m < 0 ? loc.purInvalid : null;
+                                },
+                              );
+                              // «было X · +N %» when the price differs from the order.
+                              final changed = l.c != l.item.unitCost && l.item.unitCost > 0;
+                              final pct = changed ? (l.c - l.item.unitCost) * 100 / l.item.unitCost : 0.0;
+                              return _LineLayout(
+                                last: i == lines.length - 1,
+                                title: Text(
+                                  l.product?.name ?? '—',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: t.bodyStrong.copyWith(color: c.textPrimary),
+                                ),
+                                subtitle: Text(
+                                  [
+                                    loc.purOrderedRest(Qty.format(l.item.qty, unit), Qty.format(rest, unit)),
+                                    if (changed)
+                                      '${loc.invWasPrice(Money.format(l.item.unitCost))} · '
+                                          '${pct >= 0 ? '+' : ''}${pct.toStringAsFixed(0)}%',
+                                  ].join(' · '),
+                                  style: t.bodySm.copyWith(color: changed ? c.warningText : c.textTertiary),
+                                ),
+                                qty: qty,
+                                cost: cost,
+                                costWidth: 160,
+                                total: Text(
+                                  Money.format((l.q * l.c).round()),
+                                  style: t.numericStrong.copyWith(color: c.textPrimary),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        // `tfoot`: waiting / receiving quantities and the value.
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s8),
+                          decoration: BoxDecoration(
+                            color: c.surface2,
+                            border: Border(top: BorderSide(color: c.borderDefault)),
+                          ),
+                          child: Text(
+                            '${loc.purWaitingLabel}: ${Qty.format(waiting)} · ${loc.purReceivedField}: ${Qty.format(receiving)}',
+                            style: t.bodySm.merge(t.numeric).copyWith(color: c.textSecondary),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
-            const Divider(),
-            const SizedBox(height: DdSpace.s8),
+            const SizedBox(height: DdSpace.s16),
             Row(
               children: [
                 Expanded(
                   child: Text(
                     loc.purToPost(Money.format(value)),
-                    style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                    style: t.heading3.merge(t.numeric).copyWith(color: c.textPrimary),
                   ),
                 ),
                 FilledButton.icon(
                   onPressed: _busy ? null : _submit,
-                  icon: const Icon(Icons.move_to_inbox),
+                  icon: const DdIcon(DdIcons.truck, size: DdSizesTokens.iconSm),
                   label: Text(loc.purReceiveShort),
                 ),
               ],
@@ -1188,10 +1628,11 @@ class _ReceiveFormState extends ConsumerState<_ReceiveForm> {
 }
 
 /// Shared document-line layout for the PO editor and the receive dialog:
-/// one aligned row on wide dialogs (name | qty | cost | total | action), a
-/// two-line block on phones so inputs never get squeezed.
+/// one aligned table row on wide dialogs (name | qty | cost | total |
+/// action), a two-line block on phones so inputs never get squeezed.
 class _LineLayout extends StatelessWidget {
   const _LineLayout({
+    super.key,
     required this.title,
     required this.subtitle,
     required this.qty,
@@ -1199,6 +1640,7 @@ class _LineLayout extends StatelessWidget {
     required this.total,
     this.trailing,
     this.costWidth = 150,
+    this.last = false,
   });
   final Widget title;
   final Widget subtitle;
@@ -1207,52 +1649,62 @@ class _LineLayout extends StatelessWidget {
   final Widget total;
   final Widget? trailing;
   final double costWidth;
+  final bool last;
+
+  static const double wQty = 130;
+  static const double wTotal = 120;
+  static const double tableWidth = 620;
 
   @override
   Widget build(BuildContext context) {
+    final c = context.dd.colors;
     final info = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [title, subtitle]);
-    return LayoutBuilder(
-      builder: (context, c) {
-        if (c.maxWidth >= 620) {
-          return Row(
-            children: [
-              Expanded(child: info),
-              const SizedBox(width: DdSpace.s8),
-              SizedBox(width: 130, child: qty),
-              const SizedBox(width: DdSpace.s8),
-              SizedBox(width: costWidth, child: cost),
-              const SizedBox(width: DdSpace.s8),
-              SizedBox(
-                width: 120,
-                child: Align(alignment: Alignment.centerRight, child: total),
-              ),
-              trailing ?? const SizedBox(width: DdSpace.s8),
-            ],
-          );
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s8),
+      decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: c.borderSubtle))),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          if (box.maxWidth >= tableWidth - 2 * DdSpace.s16) {
+            return Row(
               children: [
                 Expanded(child: info),
-                ?trailing,
+                const SizedBox(width: DdSpace.s12),
+                SizedBox(width: wQty, child: qty),
+                const SizedBox(width: DdSpace.s12),
+                SizedBox(width: costWidth, child: cost),
+                const SizedBox(width: DdSpace.s12),
+                SizedBox(
+                  width: wTotal,
+                  child: Align(alignment: AlignmentDirectional.centerEnd, child: total),
+                ),
+                trailing ?? const SizedBox(width: DdSpace.s8),
               ],
-            ),
-            const SizedBox(height: DdSpace.s8),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: qty),
-                const SizedBox(width: DdSpace.s8),
-                Expanded(child: cost),
-              ],
-            ),
-            const SizedBox(height: DdSpace.s4),
-            Align(alignment: Alignment.centerRight, child: total),
-          ],
-        );
-      },
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: info),
+                  ?trailing,
+                ],
+              ),
+              const SizedBox(height: DdSpace.s8),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: qty),
+                  const SizedBox(width: DdSpace.s8),
+                  Expanded(child: cost),
+                ],
+              ),
+              const SizedBox(height: DdSpace.s4),
+              Align(alignment: AlignmentDirectional.centerEnd, child: total),
+            ],
+          );
+        },
+      ),
     );
   }
 }

@@ -6,11 +6,12 @@ import '../../core/db/database.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/pickers.dart';
 import '../../core/widgets/widgets.dart';
 import 'inventory_logic.dart';
 import 'stock_dialogs.dart';
+import 'stock_ui.dart';
 import '../../l10n/l10n.dart';
 
 final _recentWriteOffsProvider = StreamProvider<List<StockMovement>>((ref) {
@@ -23,34 +24,35 @@ final _recentWriteOffsProvider = StreamProvider<List<StockMovement>>((ref) {
       .watch();
 });
 
-/// «Списание»: write-off form + journal of recent write-offs.
+/// «Списание» ↔ STK-16 (form card) + STK-15 (journal of recent write-offs).
 class WriteOffTab extends ConsumerWidget {
   const WriteOffTab({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final form = SectionCard(
+    final form = DdCard(
       title: l.invNewWriteoff,
       child: WriteOffForm(pickProduct: () => pickProduct(context, title: l.invWhatToWriteOff)),
     );
-    final recent = SectionCard(title: l.invWriteoffs30, child: const _Recent());
+    const recent = _Recent();
+    final gap = context.isCompact ? DdSpace.s16 : DdSpace.s24;
     return LayoutBuilder(
       builder: (context, c) {
         if (c.maxWidth >= 1000) {
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: SingleChildScrollView(child: form)),
-              const SizedBox(width: DdSpace.s16),
-              Expanded(child: SingleChildScrollView(child: recent)),
+              Expanded(flex: 2, child: SingleChildScrollView(child: form)),
+              SizedBox(width: gap),
+              const Expanded(flex: 3, child: SingleChildScrollView(child: recent)),
             ],
           );
         }
         return ListView(
           children: [
             form,
-            const SizedBox(height: DdSpace.s16),
+            SizedBox(height: gap),
             recent,
           ],
         );
@@ -59,40 +61,88 @@ class WriteOffTab extends ConsumerWidget {
   }
 }
 
+/// STK-15 card: title, total at cost (`moneyNegative`) in the header, then a
+/// compact table on wide cards or `cp-item` rows on narrow ones.
 class _Recent extends ConsumerWidget {
   const _Recent();
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
     final canCost = ref.watch(sessionProvider)?.can(Perm.viewCost) ?? false;
     final products = ref.watch(invProductMapProvider).value ?? const {};
     final users = ref.watch(invUserNamesProvider).value ?? const {};
-    return AsyncView(
-      value: ref.watch(_recentWriteOffsProvider),
-      data: (list) {
-        if (list.isEmpty) {
-          return Padding(padding: const EdgeInsets.all(DdSpace.s16), child: Text(context.l10n.invNoWriteoffs30));
-        }
-        final total = list.fold<int>(0, (s, m) => s + lineValue(-m.qty, m.unitCost));
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (canCost)
-              Text(
-                context.l10n.invTotalAtCost(Money.format(total)),
-                style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.danger),
-              ),
-            const SizedBox(height: DdSpace.s8),
-            for (final m in list.take(100))
-              MovementTile(
-                m: m,
-                unit: products[m.productId]?.unit ?? 'pcs',
-                productName: products[m.productId]?.name ?? '—',
-                userName: users[m.userId],
-                showType: false,
-              ),
-          ],
-        );
-      },
+    final value = ref.watch(_recentWriteOffsProvider);
+    final list = value.value ?? const <StockMovement>[];
+    final total = list.fold<int>(0, (s, m) => s + lineValue(-m.qty, m.unitCost));
+    return DdListCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(DdSpace.s20, DdSpace.s16, DdSpace.s20, DdSpace.s12),
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: DdSpace.s12,
+              runSpacing: DdSpace.s4,
+              children: [
+                Text(l.invWriteoffs30, style: t.heading3.copyWith(color: c.textPrimary)),
+                if (canCost && list.isNotEmpty)
+                  Text(
+                    l.invTotalAtCost(Money.format(total)),
+                    style: t.numericStrong.copyWith(color: c.moneyNegative),
+                  ),
+              ],
+            ),
+          ),
+          AsyncView(
+            value: value,
+            data: (list) {
+              if (list.isEmpty) {
+                return DdEmptyState(title: l.invNoWriteoffs30);
+              }
+              final rows = [
+                for (final m in list.take(100))
+                  MovementRow(
+                    m: m,
+                    unit: products[m.productId]?.unit ?? 'pcs',
+                    productName: products[m.productId]?.name ?? '—',
+                    userName: users[m.userId],
+                  ),
+              ];
+              return LayoutBuilder(
+                builder: (context, box) {
+                  if (box.maxWidth >= 640) {
+                    return MovementTable(
+                      rows: rows,
+                      showType: false,
+                      showProduct: true,
+                      showUser: true,
+                      showValue: canCost,
+                      showAfter: false,
+                      scrollable: false,
+                    );
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (i, r) in rows.indexed)
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            border: Border(top: BorderSide(color: i == 0 ? c.borderDefault : c.borderSubtle)),
+                          ),
+                          child: r.tile(showType: false),
+                        ),
+                    ],
+                  );
+                },
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 }

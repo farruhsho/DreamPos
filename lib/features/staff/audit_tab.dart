@@ -2,13 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import 'staff_logic.dart';
-import 'staff_widgets.dart';
 import 'staff_providers.dart';
+import 'staff_widgets.dart';
 
+/// Columns of the wide audit table: time, who, action, details.
+const _cols = [StaffCol(width: 136), StaffCol(flex: 3), StaffCol(flex: 4), StaffCol(flex: 7)];
+
+/// Action journal (STF-19): one card with the filter bar; a compact table
+/// from 840 px, list rows below.
 class AuditTab extends ConsumerStatefulWidget {
   const AuditTab({super.key});
 
@@ -46,7 +51,8 @@ class _AuditTabState extends ConsumerState<AuditTab> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final dd = context.dd;
+    final c = dd.colors;
     final l = context.l10n;
     final users = ref.watch(staffUsersProvider).value ?? const <User>[];
     final byId = {for (final u in users) u.id: u};
@@ -54,14 +60,18 @@ class _AuditTabState extends ConsumerState<AuditTab> {
 
     final rangeButton = OutlinedButton.icon(
       onPressed: _pickRange,
-      icon: const Icon(Icons.date_range),
-      label: Text('${formatDate(_range.start)} — ${formatDate(_range.end)}'),
+      icon: const DdIcon(DdIcons.calendar, size: DdSizesTokens.iconSm),
+      label: Text(
+        '${formatDate(_range.start)} — ${formatDate(_range.end)}',
+        style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
+      ),
     );
     final pickers = [
       DropdownButtonFormField<String?>(
         isExpanded: true,
+        isDense: true,
         initialValue: _userId,
-        decoration: InputDecoration(labelText: l.commonEmployee),
+        decoration: InputDecoration(labelText: l.commonEmployee, isDense: true),
         items: [
           DropdownMenuItem(value: null, child: Text(l.commonAll)),
           for (final u in users)
@@ -74,8 +84,9 @@ class _AuditTabState extends ConsumerState<AuditTab> {
       ),
       DropdownButtonFormField<String?>(
         isExpanded: true,
+        isDense: true,
         initialValue: _group,
-        decoration: InputDecoration(labelText: l.staffActionLabel),
+        decoration: InputDecoration(labelText: l.staffActionLabel, isDense: true),
         items: [
           DropdownMenuItem(value: null, child: Text(l.staffAllActions)),
           for (final e in auditGroupsOf(l).entries) DropdownMenuItem(value: e.key, child: Text(e.value)),
@@ -83,11 +94,10 @@ class _AuditTabState extends ConsumerState<AuditTab> {
         onChanged: (v) => setState(() => _group = v),
       ),
     ];
-    // Phone: full-width period, then both pickers side by side (was three
-    // ragged rows of 220px fields).
+    // Phone: full-width period, then both pickers side by side.
     final filters = LayoutBuilder(
-      builder: (context, c) {
-        if (c.maxWidth < 600) {
+      builder: (context, box) {
+        if (box.maxWidth < 600) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -115,114 +125,166 @@ class _AuditTabState extends ConsumerState<AuditTab> {
       },
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        filters,
-        const SizedBox(height: DdSpace.s12),
-        Expanded(
-          child: AsyncView(
-            value: entries,
-            onRetry: () => ref.invalidate(auditProvider(_filter)),
-            data: (list) {
-              if (list.isEmpty) {
-                return FillScroll(
-                  child: EmptyState(
-                    icon: Icons.manage_search,
-                    title: l.staffNoRecords,
-                    message: l.staffNoRecordsHint,
-                  ),
-                );
-              }
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (list.length >= auditLimit)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: DdSpace.s8),
-                      child: Text(
-                        l.staffAuditLimit('$auditLimit'),
-                        style: t.textTheme.bodySmall?.copyWith(color: AppColors.warning),
+    return StaffPanel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          StaffFilterBar(child: filters),
+          Expanded(
+            child: AsyncView(
+              value: entries,
+              onRetry: () => ref.invalidate(auditProvider(_filter)),
+              data: (list) {
+                if (list.isEmpty) {
+                  return FillScroll(
+                    child: Center(
+                      child: DdEmptyState(
+                        kind: DdEmptyKind.noResults,
+                        title: l.staffNoRecords,
+                        message: l.staffNoRecordsHint,
                       ),
                     ),
-                  Flexible(
-                    child: Card(
-                      clipBehavior: Clip.antiAlias,
-                      child: ListView.separated(
-                        shrinkWrap: true,
-                        itemCount: list.length,
-                        separatorBuilder: (_, _) => const Divider(),
-                        itemBuilder: (context, i) {
-                          final a = list[i];
-                          // Phones: the date moves into the subtitle so the
-                          // details get the full row width.
-                          final compact = MediaQuery.sizeOf(context).width < 600;
-                          final warn = auditIsWarning(a.action);
-                          return ListTile(
-                            dense: true,
-                            leading: Icon(
-                              warn ? Icons.warning_amber_rounded : _auditIcon(a.action),
-                              color: warn ? AppColors.warning : t.colorScheme.onSurfaceVariant,
-                            ),
-                            title: Text(auditLabel(a.action, l)),
-                            subtitle: Text(
-                              [
-                                if (compact) formatDateTime(a.at),
-                                a.userId == null ? l.staffSystem : (byId[a.userId]?.name ?? '—'),
-                                if ((a.details ?? '').isNotEmpty) auditDetailsText(a.action, a.details, l),
-                              ].join(' · '),
-                              maxLines: 3,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            trailing: compact
-                                ? null
-                                : Text(
-                                    formatDateTime(a.at),
-                                    style: t.textTheme.bodySmall?.copyWith(
-                                      color: t.colorScheme.onSurfaceVariant,
-                                      fontFeatures: const [FontFeature.tabularFigures()],
-                                    ),
-                                  ),
+                  );
+                }
+                String who(AuditEntry a) => a.userId == null ? l.staffSystem : (byId[a.userId]?.name ?? '—');
+                String details(AuditEntry a) =>
+                    (a.details ?? '').isEmpty ? '' : auditDetailsText(a.action, a.details, l);
+                return LayoutBuilder(
+                  builder: (context, box) {
+                    final table = box.maxWidth >= staffTableMinWidth;
+                    final caption = dd.type.caption.copyWith(color: c.textTertiary);
+                    final rows = ListView.separated(
+                      itemCount: list.length,
+                      separatorBuilder: (_, _) => const StaffDivider(),
+                      itemBuilder: (context, i) {
+                        final a = list[i];
+                        final warn = auditIsWarning(a.action);
+                        final icon = DdIcon(
+                          warn ? DdIcons.alertTriangle : _auditIcon(a.action),
+                          size: DdSizesTokens.iconSm,
+                          color: warn ? c.warningText : c.textTertiary,
+                        );
+                        final label = Text(auditLabel(a.action, l), style: dd.type.body.copyWith(color: c.textPrimary));
+                        if (table) {
+                          return StaffTableRow(
+                            cols: _cols,
+                            minHeight: DdSizesTokens.rowCompact,
+                            cells: [
+                              Text(formatDateTime(a.at), style: dd.type.numeric.copyWith(color: c.textSecondary)),
+                              Text(
+                                who(a),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: dd.type.body.copyWith(color: a.userId == null ? c.textTertiary : c.textPrimary),
+                              ),
+                              Row(
+                                children: [
+                                  icon,
+                                  const SizedBox(width: DdSpace.s8),
+                                  Flexible(child: label),
+                                ],
+                              ),
+                              Text(
+                                details(a),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: dd.type.bodySm.copyWith(color: c.textSecondary),
+                              ),
+                            ],
                           );
-                        },
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            },
+                        }
+                        // Phone: `dd-list-item` with the date in the meta line.
+                        final d = details(a);
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s8),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(top: DdSpace.s2),
+                                child: icon,
+                              ),
+                              const SizedBox(width: DdSpace.s12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    label,
+                                    Text(
+                                      [formatDateTime(a.at), who(a), if (d.isNotEmpty) d].join(' · '),
+                                      maxLines: 3,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: caption,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    );
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (list.length >= auditLimit)
+                          DdBanner(
+                            strip: true,
+                            variant: DdBannerVariant.warning,
+                            message: l.staffAuditLimit('$auditLimit'),
+                          ),
+                        if (table) ...[
+                          StaffTableRow(
+                            header: true,
+                            cols: _cols,
+                            cells: [
+                              StaffHeadText(l.commonTime),
+                              StaffHeadText(l.commonEmployee),
+                              StaffHeadText(l.staffActionLabel),
+                              StaffHeadText(l.staffColDetails),
+                            ],
+                          ),
+                          const StaffDivider(),
+                        ],
+                        Expanded(child: rows),
+                      ],
+                    );
+                  },
+                );
+              },
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
 
 /// Per-group icon so the journal can be scanned by kind of action.
-IconData _auditIcon(String action) {
+DdIconData _auditIcon(String action) {
   final group = action.split('.').first;
   return switch (group) {
-    'auth' => Icons.login,
+    'auth' => DdIcons.logIn,
     'sale' => switch (action) {
-      'sale.return' => Icons.assignment_return_outlined,
-      'sale.discount' => Icons.percent,
-      _ => Icons.receipt_long_outlined,
+      'sale.return' => DdIcons.undo2,
+      'sale.discount' => DdIcons.percent,
+      _ => DdIcons.receiptText,
     },
-    'pos' => Icons.point_of_sale_outlined,
-    'discount' => Icons.percent,
-    'shift' => Icons.schedule,
-    'cash' => Icons.payments_outlined,
-    'stock' || 'inventory' => Icons.inventory_2_outlined,
-    'user' => Icons.person_outline,
-    'time' => Icons.more_time,
-    'product' => Icons.sell_outlined,
-    'debt' => Icons.account_balance_wallet_outlined,
-    'bonus' => Icons.card_giftcard_outlined,
-    'customer' => Icons.people_outline,
-    'supplier' || 'po' => Icons.local_shipping_outlined,
-    'promotion' => Icons.campaign_outlined,
-    'settings' => Icons.settings_outlined,
-    'backup' => Icons.backup_outlined,
-    _ => Icons.history,
+    'pos' => DdIcons.cart,
+    'discount' => DdIcons.percent,
+    'shift' => DdIcons.clock,
+    'cash' => DdIcons.banknote,
+    'stock' || 'inventory' => DdIcons.package,
+    'user' => DdIcons.user,
+    'time' => DdIcons.timer,
+    'product' => DdIcons.tag,
+    'debt' => DdIcons.wallet,
+    'bonus' => DdIcons.gift,
+    'customer' => DdIcons.users,
+    'supplier' || 'po' => DdIcons.truck,
+    'promotion' => DdIcons.megaphone,
+    'settings' => DdIcons.settings,
+    'backup' => DdIcons.archive,
+    _ => DdIcons.history,
   };
 }

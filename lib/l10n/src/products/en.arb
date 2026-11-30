@@ -297,5 +297,14 @@
   "prodCopiesEach": "Copies of each",
   "prodLabelsTotal": "Total tags: {total}\nA4 pages: {pages}",
   "prodPrintBarcode": "Print barcode",
-  "prodPreparingPdf": "Preparing PDF…"
+  "prodPreparingPdf": "Preparing PDF…",
+  "prodOnSale": "On sale",
+  "prodColOperation": "Operation",
+  "prodColWas": "Was",
+  "prodColNow": "New",
+  "prodColDiff": "Change",
+  "prodImpStepData": "Data",
+  "prodImpStepCheck": "Review",
+  "prodImpColLine": "Line",
+  "prodImpColIssue": "Issue"
 }

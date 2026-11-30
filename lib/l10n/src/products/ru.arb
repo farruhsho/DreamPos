@@ -297,5 +297,14 @@
   "prodCopiesEach": "Копий каждого",
   "prodLabelsTotal": "Всего ценников: {total}\nСтраниц A4: {pages}",
   "prodPrintBarcode": "Печатать штрихкод",
-  "prodPreparingPdf": "Готовим PDF…"
+  "prodPreparingPdf": "Готовим PDF…",
+  "prodOnSale": "В продаже",
+  "prodColOperation": "Операция",
+  "prodColWas": "Было",
+  "prodColNow": "Станет",
+  "prodColDiff": "Изменение",
+  "prodImpStepData": "Данные",
+  "prodImpStepCheck": "Проверка",
+  "prodImpColLine": "Строка",
+  "prodImpColIssue": "Что не так"
 }

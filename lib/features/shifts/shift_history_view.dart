@@ -6,7 +6,7 @@ import '../../core/doc_number.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import 'shift_logic.dart';
@@ -27,72 +27,112 @@ class _ShiftHistoryViewState extends ConsumerState<ShiftHistoryView> {
   @override
   Widget build(BuildContext context) {
     final loc = context.l10n;
+    final DdColors c = context.dd.colors;
+    final DdType t = context.dd.type;
     final rows = ref.watch(shiftHistoryProvider);
     final users = ref.watch(shiftUsersProvider).value ?? const <String, User>{};
     final all = ref.watch(sessionProvider)?.can(Perm.viewAllShifts) ?? false;
     final period = ref.watch(historyPeriodProvider);
 
+    // `dd-filterbar`: period chips + «только мои»
     final filters = Wrap(
       spacing: DdSpace.s8,
       runSpacing: DdSpace.s8,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        for (final (d, l) in [
+        for (final (d, label) in [
           (7, loc.commonDaysCount(7)),
           (30, loc.commonDaysCount(30)),
           (90, loc.commonDaysCount(90)),
           (null, loc.commonAll),
         ])
           ChoiceChip(
-            label: Text(l),
+            label: Text(label),
+            showCheckmark: false,
+            visualDensity: VisualDensity.compact,
+            labelStyle: t.bodySm.copyWith(
+              color: period == d ? c.primaryText : c.textPrimary,
+              fontWeight: FontWeight.w500,
+            ),
+            side: BorderSide(color: period == d ? c.primary : c.borderDefault),
             selected: period == d,
             onSelected: (_) => ref.read(historyPeriodProvider.notifier).set(d),
           ),
         if (!all)
           Padding(
             padding: const EdgeInsets.only(left: DdSpace.s8),
-            child: StatusChip(loc.shiftOnlyMine, color: AppColors.info),
+            child: DdStatusPill(label: loc.shiftOnlyMine, tone: DdTone.info),
           ),
       ],
     );
 
     return LayoutBuilder(
-      builder: (context, c) {
+      builder: (context, box) {
         // Master-detail from tablet width up (the report reads fine at ~380px).
-        final wide = c.maxWidth >= 840;
+        final wide = box.maxWidth >= 840;
         final list = AsyncView(
           value: rows,
           onRetry: () => ref.invalidate(shiftHistoryProvider),
           data: (items) {
             if (items.isEmpty) {
               return FillScroll(
-                child: EmptyState(
-                  icon: Icons.history,
-                  title: loc.shiftHistoryEmptyTitle,
-                  message: loc.shiftHistoryEmptyMessage,
-                ),
+                child: DdEmptyState(title: loc.shiftHistoryEmptyTitle, message: loc.shiftHistoryEmptyMessage),
               );
             }
             // Card hugs its rows instead of a tall empty panel under a short list.
             return Align(
               alignment: Alignment.topCenter,
-              child: Card(
-                clipBehavior: Clip.antiAlias,
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: items.length,
-                  separatorBuilder: (_, _) => const Divider(),
-                  itemBuilder: (context, i) => _HistoryTile(
-                    row: items[i],
-                    users: users,
-                    selected: wide && items[i].shift.id == _selected,
-                    onTap: () {
-                      if (wide) {
-                        setState(() => _selected = items[i].shift.id);
-                      } else {
-                        showZReportDialog(context, items[i].shift.id);
-                      }
-                    },
+              child: Container(
+                decoration: BoxDecoration(
+                  color: c.surface,
+                  borderRadius: DdRadius.borderLg,
+                  border: Border.all(color: c.borderDefault),
+                ),
+                child: ClipRRect(
+                  borderRadius: DdRadius.borderLg,
+                  child: Material(
+                    color: c.surface,
+                    child: LayoutBuilder(
+                      builder: (context, lb) {
+                        final table = lb.maxWidth >= 600;
+                        final listView = ListView.builder(
+                          shrinkWrap: true,
+                          itemCount: items.length,
+                          itemBuilder: (context, i) => _HistoryTile(
+                            row: items[i],
+                            users: users,
+                            table: table,
+                            last: i == items.length - 1,
+                            selected: wide && items[i].shift.id == _selected,
+                            onTap: () {
+                              if (wide) {
+                                setState(() => _selected = items[i].shift.id);
+                              } else {
+                                showZReportDialog(context, items[i].shift.id);
+                              }
+                            },
+                          ),
+                        );
+                        if (!table) return listView;
+                        final head = t.tableHead.copyWith(color: c.textSecondary);
+                        return Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _HistoryLine(
+                              header: true,
+                              cells: [
+                                Text(loc.commonShift, style: head),
+                                Text(loc.shiftColOpened, style: head),
+                                Text(loc.shiftColSales(Money.currency.symbol), textAlign: TextAlign.right, style: head),
+                                Text(loc.shiftDifference, textAlign: TextAlign.right, style: head),
+                              ],
+                            ),
+                            Flexible(child: listView),
+                          ],
+                        );
+                      },
+                    ),
                   ),
                 ),
               ),
@@ -108,26 +148,26 @@ class _ShiftHistoryViewState extends ConsumerState<ShiftHistoryView> {
           ],
         );
         if (!wide) return left;
+        final pane = Container(
+          decoration: BoxDecoration(
+            color: c.surfaceOverlay,
+            borderRadius: DdRadius.borderLg,
+            border: Border.all(color: c.borderDefault),
+          ),
+          padding: const EdgeInsets.all(DdSpace.s20),
+          child: _selected == null
+              ? DdEmptyState(title: loc.shiftPickShift, message: loc.shiftPickShiftMessage)
+              : ZReportPanel(key: ValueKey(_selected), shiftId: _selected!),
+        );
         return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(flex: 5, child: left),
-            const SizedBox(width: DdSpace.s12),
-            Expanded(
-              flex: 4,
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(DdSpace.s16),
-                  child: _selected == null
-                      ? EmptyState(
-                          icon: Icons.receipt_long_outlined,
-                          title: loc.shiftPickShift,
-                          message: loc.shiftPickShiftMessage,
-                        )
-                      : ZReportPanel(key: ValueKey(_selected), shiftId: _selected!),
-                ),
-              ),
-            ),
+            const SizedBox(width: DdSpace.s16),
+            if (box.maxWidth >= 1100)
+              SizedBox(width: DdSizesTokens.drawerWidth, child: pane)
+            else
+              Expanded(flex: 4, child: pane),
           ],
         );
       },
@@ -135,25 +175,74 @@ class _ShiftHistoryViewState extends ConsumerState<ShiftHistoryView> {
   }
 }
 
-class _HistoryTile extends StatelessWidget {
-  const _HistoryTile({required this.row, required this.users, required this.selected, required this.onTap});
+/// Columns of the history table: Смена | Открыта · кто | Продажи | Расхождение.
+class _HistoryLine extends StatelessWidget {
+  const _HistoryLine({required this.cells, this.header = false});
+  final List<Widget> cells;
+  final bool header;
+
+  @override
+  Widget build(BuildContext context) {
+    final DdColors c = context.dd.colors;
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          SizedBox(width: 150, child: cells[0]),
+          const SizedBox(width: DdSpace.s12),
+          Expanded(child: cells[1]),
+          const SizedBox(width: DdSpace.s12),
+          SizedBox(width: 130, child: Align(alignment: Alignment.centerRight, child: cells[2])),
+          const SizedBox(width: DdSpace.s12),
+          SizedBox(width: 110, child: Align(alignment: Alignment.centerRight, child: cells[3])),
+        ],
+      ),
+    );
+    if (!header) return row;
+    return Container(
+      height: DdSizesTokens.rowHeader,
+      decoration: BoxDecoration(
+        color: c.surface2,
+        border: Border(bottom: BorderSide(color: c.borderDefault)),
+      ),
+      child: row,
+    );
+  }
+}
+
+class _HistoryTile extends StatefulWidget {
+  const _HistoryTile({
+    required this.row,
+    required this.users,
+    required this.selected,
+    required this.onTap,
+    required this.table,
+    required this.last,
+  });
   final ShiftHistoryRow row;
   final Map<String, User> users;
   final bool selected;
   final VoidCallback onTap;
+  final bool table;
+  final bool last;
+
+  @override
+  State<_HistoryTile> createState() => _HistoryTileState();
+}
+
+class _HistoryTileState extends State<_HistoryTile> {
+  bool _hover = false;
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final DdColors c = context.dd.colors;
+    final DdType t = context.dd.type;
     final l = context.l10n;
-    final s = row.shift;
+    final s = widget.row.shift;
+    final users = widget.users;
     final open = s.status == 'open';
-    final diff = row.difference;
-    final diffColor = diff == null || diff == 0
-        ? AppColors.success
-        : diff < 0
-        ? AppColors.danger
-        : AppColors.warning;
+    final diff = widget.row.difference;
     final who = [
       users[s.openedBy]?.name ?? '—',
       if (s.closedBy != null && s.closedBy != s.openedBy) users[s.closedBy]?.name ?? '—',
@@ -161,51 +250,109 @@ class _HistoryTile extends StatelessWidget {
     final when = s.closedAt == null
         ? '${formatDateTime(s.openedAt)} — ${l.shiftNow}'
         : '${formatDateTime(s.openedAt)} — ${formatSameDayTime(s.openedAt, s.closedAt!)}';
-    return ListTile(
-      selected: selected,
-      // Highlight the row, but keep text colours (a fully purple row reads like a link).
-      selectedTileColor: t.colorScheme.secondaryContainer.withValues(alpha: 0.6),
-      selectedColor: t.colorScheme.onSurface,
-      onTap: onTap,
-      leading: CircleAvatar(
-        backgroundColor: (open ? AppColors.success : t.colorScheme.primary).withValues(alpha: 0.12),
-        // «A-15» with sync on: shrink instead of overflowing the circle
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2),
-            child: Text(
-              docNo(s.number, s.deviceCode),
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: open ? AppColors.success : t.colorScheme.primary,
+    final muted = t.bodySm.copyWith(color: c.textTertiary);
+    final number = Text(
+      l.shiftNumber(docNo(s.number, s.deviceCode)),
+      overflow: TextOverflow.ellipsis,
+      style: t.bodyStrong.copyWith(color: c.textPrimary),
+    );
+    final pill = DdStatusPill(label: l.shiftStatusOpen, tone: DdTone.success);
+    final Widget diffText = diff == null
+        ? Text('—', style: t.numeric.copyWith(color: c.textTertiary))
+        : diff == 0
+        ? Text('0', style: t.numeric.copyWith(color: c.textTertiary))
+        : Text(
+            '${diff < 0 ? '−' : '+'}${Money.format(diff.abs(), withSymbol: !widget.table)}',
+            style: t.numericStrong.copyWith(color: diff < 0 ? c.dangerText : c.warningText),
+          );
+
+    final Widget content;
+    if (widget.table) {
+      content = _HistoryLine(
+        cells: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [number, if (open) ...[const SizedBox(height: DdSpace.s2), pill]],
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(when, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.body.copyWith(color: c.textPrimary)),
+              Text(who, maxLines: 1, overflow: TextOverflow.ellipsis, style: muted),
+            ],
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                Money.format(widget.row.salesTotal, withSymbol: false),
+                style: t.numericStrong.copyWith(color: c.textPrimary),
+              ),
+              Text(l.commonReceiptsCount(widget.row.salesCount), style: muted),
+            ],
+          ),
+          diffText,
+        ],
+      );
+    } else {
+      content = Padding(
+        padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: DdSpace.s8,
+                    runSpacing: DdSpace.s2,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [number, if (open) pill],
+                  ),
+                  const SizedBox(height: DdSpace.s2),
+                  Text('$when\n$who', maxLines: 3, overflow: TextOverflow.ellipsis, style: muted),
+                ],
               ),
             ),
+            const SizedBox(width: DdSpace.s12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(Money.format(widget.row.salesTotal), style: t.numericStrong.copyWith(color: c.textPrimary)),
+                Text(l.commonReceiptsCount(widget.row.salesCount), style: muted),
+                if (diff != null) diff == 0 ? Text(l.shiftNoDifference, style: muted) : diffText,
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: Material(
+        // Highlight the row, but keep text colours (a fully purple row reads like a link).
+        color: widget.selected
+            ? c.primarySubtle
+            : _hover
+            ? c.surface3
+            : c.surface,
+        child: InkWell(
+          onTap: widget.onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: DdSizesTokens.rowPos),
+            padding: const EdgeInsets.symmetric(vertical: DdSpace.s8),
+            alignment: Alignment.centerLeft,
+            decoration: widget.last
+                ? null
+                : BoxDecoration(border: Border(bottom: BorderSide(color: c.borderSubtle))),
+            child: content,
           ),
         ),
-      ),
-      title: Row(
-        children: [
-          Flexible(child: Text(l.shiftNumber(docNo(s.number, s.deviceCode)), overflow: TextOverflow.ellipsis)),
-          const SizedBox(width: DdSpace.s8),
-          if (open) StatusChip(l.shiftStatusOpen, color: AppColors.success),
-        ],
-      ),
-      subtitle: Text('$when\n$who', maxLines: 3, overflow: TextOverflow.ellipsis),
-      isThreeLine: true,
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Text(Money.format(row.salesTotal), style: t.textTheme.titleSmall),
-          Text(l.commonReceiptsCount(row.salesCount), style: t.textTheme.bodySmall),
-          if (diff != null)
-            Text(
-              diff == 0 ? l.shiftNoDifference : '${diff < 0 ? '−' : '+'}${Money.format(diff.abs())}',
-              style: t.textTheme.bodySmall?.copyWith(color: diffColor, fontWeight: FontWeight.w600),
-            ),
-        ],
       ),
     );
   }

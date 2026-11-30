@@ -103,6 +103,9 @@ void main() {
       await h.settle();
       await shot('marketing_gift_detail');
       await pop(find.text(l.mktSaleDocument));
+      // short viewports scroll the whole tab: bring the row into view
+      await tester.ensureVisible(find.text('GCB4T8N2LP').first);
+      await h.settle();
       await tester.tap(find.text('GCB4T8N2LP').first);
       await h.settle();
       await shot('marketing_gift_detail_legacy');

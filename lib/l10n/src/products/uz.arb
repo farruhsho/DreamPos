@@ -297,5 +297,14 @@
   "prodCopiesEach": "Har biridan nusxa",
   "prodLabelsTotal": "Jami yorliqlar: {total}\nA4 sahifalar: {pages}",
   "prodPrintBarcode": "Shtrix-kodni chop etish",
-  "prodPreparingPdf": "PDF tayyorlanmoqda…"
+  "prodPreparingPdf": "PDF tayyorlanmoqda…",
+  "prodOnSale": "Sotuvda",
+  "prodColOperation": "Operatsiya",
+  "prodColWas": "Edi",
+  "prodColNow": "Boʻladi",
+  "prodColDiff": "Oʻzgarish",
+  "prodImpStepData": "Maʼlumotlar",
+  "prodImpStepCheck": "Tekshiruv",
+  "prodImpColLine": "Qator",
+  "prodImpColIssue": "Muammo"
 }

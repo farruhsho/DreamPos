@@ -159,5 +159,15 @@
   "platformUnverifiedMessage": "{email} akkaunti (UID: {uid}) e-mailini tasdiqlamagan: bu manzilni istalgan kishi roʻyxatdan oʻtkazgan boʻlishi mumkin. Bu mijozingizning akkaunti ekaniga ishonchingiz komil boʻlsagina davom eting.",
   "platformUnverifiedOk": "Baribir davom etish",
   "platformMemberRoleChanged": "{email} ning doʻkondagi roli oʻzgartirildi",
-  "platformMemberAlready": "{email} allaqachon shu rol bilan doʻkon ishtirokchisi"
+  "platformMemberAlready": "{email} allaqachon shu rol bilan doʻkon ishtirokchisi",
+  "platformColStatus": "Holat",
+  "platformColEmployee": "Xodim",
+  "platformColUser": "Foydalanuvchi",
+  "platformColMember": "Ishtirokchi",
+  "platformColRole": "Rol",
+  "platformColDevice": "Kassa",
+  "platformColDevices": "Kassalar",
+  "platformColChanges": "Oʻzgarishlar",
+  "platformColRegistered": "Roʻyxatdan oʻtgan",
+  "platformFacts": "Maʼlumotlar"
 }

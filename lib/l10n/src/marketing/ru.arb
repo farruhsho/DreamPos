@@ -261,5 +261,11 @@
   "mktTransferNumber": "Номер перевода (необязательно)",
   "mktInCash": "Наличными",
   "mktPrintFailed": "Не удалось напечатать: {error}",
-  "mktGiftSold": "Сертификат продан"
+  "mktGiftSold": "Сертификат продан",
+  "mktColCode": "Код",
+  "mktColFaceValue": "Номинал",
+  "mktColBalance": "Остаток",
+  "mktColIssued": "Продан",
+  "mktColValidUntil": "Действует до",
+  "mktColCards": "Сертификат"
 }

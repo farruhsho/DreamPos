@@ -34,6 +34,7 @@ import '../../helpers.dart';
 import '../../support/fake_sync_server.dart';
 import '../../support/firestore_emulator.dart';
 import '../../support/platform_fixture.dart';
+import '../../design/support/load_dd_fonts.dart';
 import '../../ux/harness.dart' show loadUxFonts, screenshotsEnabled, screenshotsLocale, seedDemoStore, uxSizes;
 
 class _Ux {
@@ -48,6 +49,7 @@ class _Ux {
 
   static Future<_Ux> start(WidgetTester tester, AppDatabase db, List<Override> overrides, {User? login}) async {
     await tester.runAsync(loadUxFonts);
+    await tester.runAsync(loadDdFonts); // Dream UI families (Onest/IBMPlexMono)
     final lang = screenshotsLocale;
     final c = ProviderContainer(overrides: [
       databaseProvider.overrideWithValue(db),

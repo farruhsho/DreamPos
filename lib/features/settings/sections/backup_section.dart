@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers.dart';
-import '../../../core/theme.dart';
+import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
 import '../backup_service.dart';
@@ -82,7 +82,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
       await showDialog<void>(
         context: context,
         builder: (c) => AlertDialog(
-          icon: const Icon(Icons.restart_alt, size: 36),
+          icon: const SettingsIcon(DdIcons.rotateCcw, tone: DdTone.info, size: DdSizesTokens.avatarMd),
           title: Text(c.l10n.settingsRestartTitle),
           content: Text(c.l10n.settingsRestartMessage),
           actions: [FilledButton(onPressed: () => Navigator.pop(c), child: Text(c.l10n.settingsGotIt))],
@@ -109,137 +109,171 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
     final stale = last == null || DateTime.now().difference(last).inDays >= 7;
     final dirPath = ref.watch(_backupsDirProvider).value;
     final l = context.l10n;
+    final dd = context.dd;
+    final c = dd.colors;
+
+    final create = FilledButton.icon(
+      onPressed: _busy ? null : _create,
+      icon: _busy
+          ? SizedBox.square(
+              dimension: DdSizesTokens.iconSm,
+              child: CircularProgressIndicator(strokeWidth: 2, color: c.onPrimary),
+            )
+          : const DdIcon(DdIcons.archive, size: DdSizesTokens.iconSm),
+      label: Text(l.settingsBackupCreateNow),
+    );
 
     return SectionView(
       title: l.settingsSecBackup,
       description: l.settingsBackupDesc,
+      actions: [create],
       children: [
         if (pending)
           InfoBanner(
-            icon: Icons.restart_alt,
-            color: AppColors.warning,
+            lucide: DdIcons.rotateCcw,
+            tone: DdTone.warning,
             text: l.settingsRestorePending,
             action: TextButton(onPressed: _cancelRestore, child: Text(l.settingsCancelVerb)),
           ),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(DdSpace.s16),
-            child: _StatusRow(
-              status: Row(
-                children: [
-                  Icon(
-                    stale ? Icons.warning_amber_rounded : Icons.verified_outlined,
-                    color: stale ? AppColors.warning : AppColors.success,
-                    size: 32,
-                  ),
-                  const SizedBox(width: DdSpace.s12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(l.settingsLastBackup, style: Theme.of(context).textTheme.bodySmall),
-                        Text(
-                          last == null ? l.settingsNeverBackedUp : formatDateTime(last),
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: stale ? AppColors.warning : null,
-                          ),
-                        ),
-                        if (stale)
-                          Text(
-                            l.settingsBackupWeekly,
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.warning),
-                          ),
-                      ],
+        // Last backup as a stat card (SET-35 `set-stat-sm`).
+        SettingsCard(
+          padding: const EdgeInsets.all(DdSpace.s16),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SettingsIcon(
+                stale ? DdIcons.alertTriangle : DdIcons.checkCircle,
+                tone: stale ? DdTone.warning : DdTone.success,
+                size: DdSizesTokens.avatarMd,
+              ),
+              const SizedBox(width: DdSpace.s16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(l.settingsLastBackup, style: dd.type.label.copyWith(color: c.textSecondary)),
+                    const SizedBox(height: DdSpace.s4),
+                    Text(
+                      last == null ? l.settingsNeverBackedUp : formatDateTime(last),
+                      style: dd.type.kpiSm.copyWith(color: c.textPrimary),
                     ),
-                  ),
-                ],
+                    if (stale) ...[
+                      const SizedBox(height: DdSpace.s4),
+                      Text(l.settingsBackupWeekly, style: dd.type.caption.copyWith(color: c.warningText)),
+                    ],
+                  ],
+                ),
               ),
-              action: FilledButton.icon(
-                onPressed: _busy ? null : _create,
-                icon: _busy
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.backup_outlined),
-                label: Text(l.settingsBackupCreateNow),
-              ),
-            ),
+            ],
           ),
         ),
         TileCard(
           children: [
             SettingSwitch(
               settingKey: SettingKeys.autoBackupDaily,
-              icon: Icons.event_repeat,
               title: l.settingsAutoBackup,
               subtitle: l.settingsAutoBackupHint,
             ),
             if (dirPath != null)
-              ListTile(
-                leading: const Icon(Icons.folder_outlined),
-                title: Text(l.settingsBackupFolder),
-                subtitle: SelectableText(dirPath),
-                trailing: IconButton(
+              SettingRow(
+                title: l.settingsBackupFolder,
+                helpWidget: Padding(
+                  padding: const EdgeInsets.only(top: DdSpace.s4),
+                  child: SettingsCodeBox(dirPath),
+                ),
+                control: IconButton(
                   tooltip: l.settingsCopyPath,
-                  icon: const Icon(Icons.copy),
+                  icon: const DdIcon(DdIcons.copy),
                   onPressed: () => copyToClipboard(context, dirPath, message: l.settingsPathCopied),
                 ),
               ),
           ],
         ),
-        SectionCard(
+        SettingsGroup(
           title: l.settingsBackups,
+          stacked: true,
           trailing: IconButton(
             visualDensity: VisualDensity.compact,
             tooltip: l.settingsRefresh,
             onPressed: _refresh,
-            icon: const Icon(Icons.refresh),
+            icon: const DdIcon(DdIcons.refresh),
           ),
-          child: AsyncView(
-            value: backups,
-            onRetry: _refresh,
-            data: (list) => list.isEmpty
-                ? Padding(
-                    padding: const EdgeInsets.symmetric(vertical: DdSpace.s12),
-                    child: Text(l.settingsNoBackups),
-                  )
-                : Column(
-                    children: [
-                      for (final b in list)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.storage),
-                          title: Text(formatDateTime(b.date)),
-                          subtitle: Text('${b.name} · ${formatBytes(b.size, l)}'),
-                          trailing: PopupMenuButton<String>(
-                            tooltip: l.commonActions,
-                            enabled: !_busy,
-                            onSelected: (v) => switch (v) {
-                              'restore' => _restore(b),
-                              'copy' => copyToClipboard(context, b.file.path, message: l.settingsPathCopied),
-                              _ => _delete(b),
-                            },
-                            itemBuilder: (_) => [
-                              PopupMenuItem(
-                                value: 'restore',
-                                child: ListTile(leading: const Icon(Icons.restore), title: Text(l.settingsRestore)),
-                              ),
-                              PopupMenuItem(
-                                value: 'copy',
-                                child: ListTile(leading: const Icon(Icons.copy), title: Text(l.settingsCopyPath)),
-                              ),
-                              PopupMenuItem(
-                                value: 'delete',
-                                child: ListTile(
-                                  leading: const Icon(Icons.delete_outline, color: AppColors.danger),
-                                  title: Text(l.commonDelete),
-                                ),
-                              ),
-                            ],
+          child: SettingsCard(
+            child: AsyncView(
+              value: backups,
+              onRetry: _refresh,
+              data: (list) => list.isEmpty
+                  ? Padding(
+                      padding: const EdgeInsets.all(DdSpace.s20),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SettingsIcon(DdIcons.archive),
+                          const SizedBox(width: DdSpace.s12),
+                          Expanded(
+                            child: Text(l.settingsNoBackups, style: dd.type.bodySm.copyWith(color: c.textSecondary)),
                           ),
-                        ),
-                    ],
-                  ),
+                        ],
+                      ),
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final (i, b) in list.indexed) ...[
+                          if (i > 0) Divider(height: 1, thickness: 1, color: c.borderSubtle),
+                          ListTile(
+                            contentPadding: const EdgeInsets.fromLTRB(DdSpace.s20, DdSpace.s2, DdSpace.s8, DdSpace.s2),
+                            leading: const SettingsIcon(DdIcons.archive),
+                            title: Text(
+                              formatDateTime(b.date),
+                              style: dd.type.bodyStrong.copyWith(
+                                color: c.textPrimary,
+                                fontFeatures: const [FontFeature.tabularFigures()],
+                              ),
+                            ),
+                            subtitle: Text(
+                              b.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: dd.type.monoSm.copyWith(color: c.textTertiary),
+                            ),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(formatBytes(b.size, l), style: dd.type.numeric.copyWith(color: c.textSecondary)),
+                                PopupMenuButton<String>(
+                                  tooltip: l.commonActions,
+                                  enabled: !_busy,
+                                  icon: const DdIcon(DdIcons.moreHorizontal),
+                                  onSelected: (v) => switch (v) {
+                                    'restore' => _restore(b),
+                                    'copy' => copyToClipboard(context, b.file.path, message: l.settingsPathCopied),
+                                    _ => _delete(b),
+                                  },
+                                  itemBuilder: (_) => [
+                                    PopupMenuItem(
+                                      value: 'restore',
+                                      child: SettingsMenuRow(DdIcons.history, l.settingsRestore),
+                                    ),
+                                    PopupMenuItem(
+                                      value: 'copy',
+                                      child: SettingsMenuRow(DdIcons.copy, l.settingsCopyPath),
+                                    ),
+                                    const PopupMenuDivider(),
+                                    PopupMenuItem(
+                                      value: 'delete',
+                                      child: SettingsMenuRow(DdIcons.trash, l.commonDelete, danger: true),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+            ),
           ),
         ),
         InfoBanner(text: l.settingsRestoreInfo),
@@ -251,30 +285,3 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
 final _backupsDirProvider = FutureProvider.autoDispose<String>(
   (ref) async => (await ref.watch(backupServiceProvider).backupsDir()).path,
 );
-
-/// Status on the left, primary action on the right; stacked on phones.
-class _StatusRow extends StatelessWidget {
-  const _StatusRow({required this.status, required this.action});
-  final Widget status;
-  final Widget action;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, c) => c.maxWidth < 520
-        ? Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              status,
-              const SizedBox(height: DdSpace.s12),
-              action,
-            ],
-          )
-        : Row(
-            children: [
-              Expanded(child: status),
-              const SizedBox(width: DdSpace.s16),
-              action,
-            ],
-          ),
-  );
-}

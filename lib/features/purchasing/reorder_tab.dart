@@ -7,8 +7,9 @@ import '../../core/db/database.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
+import '../inventory/stock_ui.dart';
 import 'purchasing_logic.dart';
 import '../../l10n/l10n.dart';
 
@@ -23,7 +24,7 @@ class _Row {
   double get q => QtyField.parse(qty.text) ?? 0;
 }
 
-/// «Автозаказ»: what to buy, based on sales velocity and minimum stock.
+/// «Автозаказ» ↔ PUR-05: what to buy, based on sales velocity and minimum stock.
 class ReorderTab extends ConsumerStatefulWidget {
   const ReorderTab({super.key});
   @override
@@ -151,31 +152,41 @@ class _ReorderTabState extends ConsumerState<ReorderTab> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
     final l = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
     final suppliers = ref.watch(purSuppliersProvider).value ?? const <Supplier>[];
     final names = {for (final s in suppliers) s.id: s.name};
     final canCost = ref.watch(sessionProvider)?.can(Perm.viewCost) ?? false;
-    final toolbar = Wrap(
-      spacing: DdSpace.s12,
-      runSpacing: DdSpace.s8,
-      crossAxisAlignment: WrapCrossAlignment.center,
+    // `pu-params`: days field, «Пересчитать» and the hint.
+    final toolbar = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          width: 200,
-          child: TextField(
-            controller: _days,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: InputDecoration(labelText: l.purReorderDaysLabel, suffixText: l.purDaysSuffix),
-            onSubmitted: (_) => _applyDays(),
-          ),
+        Wrap(
+          spacing: DdSpace.s12,
+          runSpacing: DdSpace.s8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            SizedBox(
+              width: 200,
+              child: TextField(
+                controller: _days,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                style: t.body.merge(t.numeric).copyWith(color: c.textPrimary),
+                decoration: InputDecoration(labelText: l.purReorderDaysLabel, suffixText: l.purDaysSuffix),
+                onSubmitted: (_) => _applyDays(),
+              ),
+            ),
+            OutlinedButton.icon(
+              onPressed: _applyDays,
+              icon: const DdIcon(DdIcons.refresh, size: DdSizesTokens.iconSm),
+              label: Text(l.purRecalculate),
+            ),
+          ],
         ),
-        OutlinedButton.icon(onPressed: _applyDays, icon: const Icon(Icons.refresh), label: Text(l.purRecalculate)),
-        Text(
-          l.purReorderHint,
-          style: t.textTheme.bodySmall,
-        ),
+        const SizedBox(height: DdSpace.s8),
+        Text(l.purReorderHint, style: t.caption.copyWith(color: c.textTertiary)),
       ],
     );
 
@@ -185,11 +196,7 @@ class _ReorderTabState extends ConsumerState<ReorderTab> {
     } else if (_rows == null) {
       body = const LoadingView();
     } else if (_rows!.isEmpty) {
-      body = EmptyState(
-        icon: Icons.thumb_up_alt_outlined,
-        title: l.purReorderEmpty,
-        message: l.purReorderEmptyMessage,
-      );
+      body = DdEmptyState(title: l.purReorderEmpty, message: l.purReorderEmptyMessage);
     } else {
       final groups = groupBy<_Row, String>(_rows!, (r) {
         final sid = r.s.product.supplierId;
@@ -203,24 +210,45 @@ class _ReorderTabState extends ConsumerState<ReorderTab> {
               ? -1
               : (names[a] ?? '').compareTo(names[b] ?? ''),
         );
-      final selectedCount = _rows!.where((r) => r.selected && r.q > 0).length;
+      final selected = _rows!.where((r) => r.selected && r.q > 0).toList();
+      final selectedCount = selected.length;
+      final selectedSum = selected.fold<int>(0, (s, r) => s + (r.q * r.s.product.costPrice).round());
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(child: ListView(children: [for (final k in keys) _group(k, groups[k]!, suppliers, names, canCost)])),
-          const Divider(),
-          Padding(
-            padding: const EdgeInsets.only(top: DdSpace.s8),
+          // `dd-bulkbar`: selected count (+ sum) and «Создать заказы».
+          Container(
+            constraints: const BoxConstraints(minHeight: 48),
+            padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s8),
+            decoration: BoxDecoration(
+              color: c.primarySubtle,
+              border: Border(bottom: BorderSide(color: c.primaryBorder)),
+            ),
             child: Row(
               children: [
-                Expanded(child: Text(l.purSelectedCount('$selectedCount'), style: t.textTheme.titleSmall)),
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(children: [
+                      TextSpan(text: l.purSelectedCount('$selectedCount')),
+                      if (canCost && selectedCount > 0)
+                        TextSpan(
+                          text: '  ·  ≈ ${Money.format(selectedSum)}',
+                          style: t.body.merge(t.numeric).copyWith(color: c.textSecondary),
+                        ),
+                    ]),
+                    style: t.bodyStrong.copyWith(color: c.textPrimary),
+                  ),
+                ),
                 FilledButton.icon(
                   onPressed: _busy || selectedCount == 0 ? null : () => _createOrders(groups, names),
-                  icon: const Icon(Icons.playlist_add_check),
+                  icon: const DdIcon(DdIcons.packagePlus, size: DdSizesTokens.iconSm),
                   label: Text(l.purCreateOrders),
                 ),
               ],
             ),
+          ),
+          Expanded(
+            child: ListView(children: [for (final k in keys) _group(k, groups[k]!, suppliers, names, canCost)]),
           ),
         ],
       );
@@ -228,82 +256,101 @@ class _ReorderTabState extends ConsumerState<ReorderTab> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Top inset keeps the floating field label inside the tab's clip.
-        Padding(
-          padding: const EdgeInsets.only(top: DdSpace.s8),
-          child: toolbar,
-        ),
-        const SizedBox(height: DdSpace.s12),
-        Expanded(child: body),
+        toolbar,
+        SizedBox(height: context.isCompact ? DdSpace.s16 : DdSpace.s24),
+        Expanded(child: DdListCard(child: body)),
       ],
     );
   }
 
+  /// `pu-group`: a `surface2` header (checkbox, supplier, count, ≈ total);
+  /// the unassigned group also gets the supplier select.
   Widget _group(String key, List<_Row> rows, List<Supplier> suppliers, Map<String, String> names, bool canCost) {
-    final t = Theme.of(context);
     final l = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
     final total = rows.where((r) => r.selected).fold<int>(0, (s, r) => s + (r.q * r.s.product.costPrice).round());
     final allSel = rows.every((r) => r.selected);
-    return Card(
-      margin: const EdgeInsets.only(bottom: DdSpace.s12),
-      child: Padding(
-        padding: const EdgeInsets.all(DdSpace.s12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Checkbox(
-                  value: allSel,
-                  onChanged: (v) => setState(() {
-                    for (final r in rows) {
-                      r.selected = v ?? false;
-                    }
-                  }),
-                ),
-                Expanded(
-                  child: Text(
-                    key == _noSupplier ? l.purNoSupplier : names[key] ?? '—',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: t.textTheme.titleMedium,
-                  ),
-                ),
-                if (canCost) Text('≈ ${Money.format(total)}', style: const TextStyle(fontWeight: FontWeight.w700)),
-              ],
-            ),
-            if (key == _noSupplier)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(DdSpace.s8, 0, DdSpace.s8, DdSpace.s8),
-                child: DropdownButtonFormField<String>(
-                  key: ValueKey('assign${suppliers.length}'),
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    labelText: l.purOrderFromSupplier,
-                    helperText: l.purNoSupplierHelper,
-                  ),
-                  initialValue: names.containsKey(_assign[_noSupplier]) ? _assign[_noSupplier] : null,
-                  items: [
-                    for (final s in suppliers)
-                      DropdownMenuItem(
-                        value: s.id,
-                        child: Text(s.name, overflow: TextOverflow.ellipsis),
-                      ),
-                  ],
-                  onChanged: (v) => setState(() => v == null ? _assign.remove(_noSupplier) : _assign[_noSupplier] = v),
+    final chosen = rows.where((r) => r.selected).length;
+    final unassigned = key == _noSupplier;
+    final assigned = names.containsKey(_assign[_noSupplier]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          constraints: const BoxConstraints(minHeight: 40),
+          padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8),
+          decoration: BoxDecoration(
+            color: c.surface2,
+            border: Border(bottom: BorderSide(color: c.borderSubtle)),
+          ),
+          child: Row(
+            children: [
+              Checkbox(
+                value: allSel,
+                onChanged: (v) => setState(() {
+                  for (final r in rows) {
+                    r.selected = v ?? false;
+                  }
+                }),
+              ),
+              Flexible(
+                child: Text(
+                  unassigned ? l.purNoSupplier : names[key] ?? '—',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.bodyStrong.copyWith(color: c.textPrimary),
                 ),
               ),
-            const Divider(),
-            for (final r in rows) _row(r, canCost),
-          ],
+              const SizedBox(width: DdSpace.s8),
+              Text('$chosen / ${rows.length}', style: t.bodySm.merge(t.numeric).copyWith(color: c.textTertiary)),
+              const Spacer(),
+              if (canCost)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: DdSpace.s8),
+                  child: Text('≈ ${Money.format(total)}', style: t.numericStrong.copyWith(color: c.textPrimary)),
+                ),
+            ],
+          ),
         ),
-      ),
+        if (unassigned)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s12, DdSpace.s16, DdSpace.s8),
+            child: DropdownButtonFormField<String>(
+              key: ValueKey('assign${suppliers.length}'),
+              isExpanded: true,
+              icon: DdIcon(DdIcons.chevronDown, size: DdSizesTokens.iconSm, color: c.textTertiary),
+              decoration: InputDecoration(
+                labelText: l.purOrderFromSupplier,
+                helperText: l.purNoSupplierHelper,
+                // Unset: the warning outline from the artboard.
+                enabledBorder: assigned
+                    ? null
+                    : OutlineInputBorder(
+                        borderRadius: DdRadius.borderMd,
+                        borderSide: BorderSide(color: c.warningBorder),
+                      ),
+              ),
+              initialValue: assigned ? _assign[_noSupplier] : null,
+              items: [
+                for (final s in suppliers)
+                  DropdownMenuItem(
+                    value: s.id,
+                    child: Text(s.name, overflow: TextOverflow.ellipsis),
+                  ),
+              ],
+              onChanged: (v) => setState(() => v == null ? _assign.remove(_noSupplier) : _assign[_noSupplier] = v),
+            ),
+          ),
+        for (final r in rows) _row(r, canCost),
+      ],
     );
   }
 
   Widget _row(_Row r, bool canCost) {
-    final t = Theme.of(context);
     final l = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
     final p = r.s.product;
     final cover = r.s.daysOfCover;
     final urgent = p.stockQty <= 0 || (cover != null && cover < 3);
@@ -312,8 +359,10 @@ class _ReorderTabState extends ConsumerState<ReorderTab> {
       children: [
         Row(
           children: [
-            Flexible(child: Text(p.name, maxLines: 2, overflow: TextOverflow.ellipsis)),
-            if (urgent) ...[const SizedBox(width: DdSpace.s8), StatusChip(l.purUrgent, color: AppColors.danger)],
+            Flexible(
+              child: Text(p.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: t.body.copyWith(color: c.textPrimary)),
+            ),
+            if (urgent) ...[const SizedBox(width: DdSpace.s8), DdBadge(label: l.purUrgent, tone: DdTone.danger)],
           ],
         ),
         Text(
@@ -326,7 +375,7 @@ class _ReorderTabState extends ConsumerState<ReorderTab> {
                 : l.purCoverDays(cover.toStringAsFixed(cover >= 10 ? 0 : 1).replaceAll('.', ',')),
             if (r.s.onOrder > 0) l.purOnOrderValue(Qty.format(r.s.onOrder)),
           ].join(' · '),
-          style: t.textTheme.bodySmall?.copyWith(color: urgent ? AppColors.danger : t.colorScheme.onSurfaceVariant),
+          style: t.bodySm.copyWith(color: urgent ? c.dangerText : c.textTertiary),
         ),
       ],
     );
@@ -336,8 +385,10 @@ class _ReorderTabState extends ConsumerState<ReorderTab> {
         controller: r.qty,
         enabled: r.selected,
         textAlign: TextAlign.right,
+        style: t.body.merge(t.numeric).copyWith(color: c.textPrimary),
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         decoration: InputDecoration(
+          isDense: true,
           suffixText: Qty.unitLabel(p.unit),
           errorText: r.selected && _qtyError(r) != null ? _qtyError(r) : null,
         ),
@@ -345,21 +396,29 @@ class _ReorderTabState extends ConsumerState<ReorderTab> {
       ),
     );
     final cost = canCost
-        ? SizedBox(width: 110, child: Text(Money.format((r.q * p.costPrice).round()), textAlign: TextAlign.right))
+        ? SizedBox(
+            width: 110,
+            child: Text(
+              Money.format((r.q * p.costPrice).round()),
+              textAlign: TextAlign.right,
+              style: t.numeric.copyWith(color: r.selected ? c.textPrimary : c.textTertiary),
+            ),
+          )
         : null;
     final check = Checkbox(value: r.selected, onChanged: (v) => setState(() => r.selected = v ?? false));
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: DdSpace.s4),
+    return Container(
+      padding: const EdgeInsets.fromLTRB(DdSpace.s8, DdSpace.s6, DdSpace.s16, DdSpace.s6),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.borderSubtle))),
       child: LayoutBuilder(
-        builder: (context, c) {
-          if (c.maxWidth >= 560) {
+        builder: (context, box) {
+          if (box.maxWidth >= 560) {
             return Row(
               children: [
                 check,
                 Expanded(child: info),
-                const SizedBox(width: DdSpace.s8),
+                const SizedBox(width: DdSpace.s12),
                 qty,
-                ?cost,
+                if (cost != null) ...[const SizedBox(width: DdSpace.s12), cost],
               ],
             );
           }

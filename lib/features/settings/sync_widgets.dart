@@ -9,8 +9,8 @@ import '../../core/db/database.dart';
 import '../../core/providers.dart';
 import '../../core/sync/firebase_transport.dart';
 import '../../core/sync/sync_service.dart';
+import '../../core/design/design.dart';
 import '../../core/sync/transport.dart';
-import '../../core/theme.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import 'settings_widgets.dart';
@@ -71,10 +71,35 @@ class SyncEnvBadge extends StatelessWidget {
   final StoreEnvironment environment;
 
   @override
-  Widget build(BuildContext context) => StatusChip(
-        environment.labelIn(context.l10n),
-        color: environment == StoreEnvironment.test ? AppColors.info : AppColors.success,
-      );
+  Widget build(BuildContext context) => DdBadge(
+    label: environment.labelIn(context.l10n),
+    tone: environment == StoreEnvironment.test ? DdTone.info : DdTone.success,
+  );
+}
+
+/// Padding of a [RadioListTile] inside a [SyncChoiceBox].
+const syncChoicePadding = EdgeInsetsDirectional.fromSTEB(DdSpace.s4, DdSpace.s2, DdSpace.s16, DdSpace.s2);
+
+/// `set-choice` frame around a radio tile: 1 px border, radius lg; the
+/// selected one gets a primary border and the primary-subtle fill.
+class SyncChoiceBox extends StatelessWidget {
+  const SyncChoiceBox({super.key, required this.selected, required this.child});
+  final bool selected;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dd.colors;
+    return Material(
+      color: selected ? c.primarySubtle : c.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: DdRadius.borderLg,
+        side: BorderSide(color: selected ? c.primary : c.borderDefault, width: selected ? 1.5 : 1),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: child,
+    );
+  }
 }
 
 /// Red inline error box (dialogs: a snackbar would be hidden behind them).
@@ -85,12 +110,12 @@ class SyncErrorBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => InfoBanner(
-        key: const ValueKey('sync-error'),
-        icon: Icons.error_outline,
-        color: AppColors.danger,
-        text: errorText(error),
-        action: action,
-      );
+    key: const ValueKey('sync-error'),
+    lucide: DdIcons.alertCircle,
+    tone: DdTone.danger,
+    text: errorText(error),
+    action: action,
+  );
 }
 
 /// How [SyncSignInForm] offers registration: a «Войти | Создать аккаунт
@@ -257,7 +282,11 @@ class _SyncSignInFormState extends State<SyncSignInForm> {
       expandedInsets: EdgeInsets.zero,
       segments: [
         ButtonSegment(value: false, label: label('sync-auth-sign-in', l.syncAuthModeSignIn), enabled: !_busy),
-        ButtonSegment(value: true, label: label('sync-auth-sign-up', widget.signUpModeLabel ?? l.syncAuthModeSignUp), enabled: !_busy),
+        ButtonSegment(
+          value: true,
+          label: label('sync-auth-sign-up', widget.signUpModeLabel ?? l.syncAuthModeSignUp),
+          enabled: !_busy,
+        ),
       ],
       selected: {_register},
       onSelectionChanged: (v) => _setRegister(v.first),
@@ -287,7 +316,7 @@ class _SyncSignInFormState extends State<SyncSignInForm> {
             if (register) ...[
               InfoBanner(
                 key: const ValueKey('sync-sign-up-intro'),
-                icon: Icons.person_add_alt_1_outlined,
+                lucide: DdIcons.userPlus,
                 text: widget.signUpIntro ?? l.syncSignUpIntro,
               ),
               const SizedBox(height: DdSpace.s16),
@@ -364,7 +393,7 @@ class _SyncSignInFormState extends State<SyncSignInForm> {
                 errorMaxLines: 2,
                 suffixIcon: IconButton(
                   tooltip: _obscure ? l.syncPasswordShow : l.syncPasswordHide,
-                  icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                  icon: DdIcon(_obscure ? DdIcons.eye : DdIcons.eyeOff, size: DdSizesTokens.iconSm),
                   onPressed: () => setState(() => _obscure = !_obscure),
                 ),
               ),
@@ -407,20 +436,23 @@ class _SyncSignInFormState extends State<SyncSignInForm> {
                   child: TextButton.icon(
                     key: const ValueKey('sync-email-exists-sign-in'),
                     onPressed: _signInWithThisEmail,
-                    icon: const Icon(Icons.login),
+                    icon: const DdIcon(DdIcons.logIn, size: DdSizesTokens.iconSm),
                     label: Text(l.syncSignInWithThisEmail),
                   ),
                 ),
             ],
-            const SizedBox(height: DdSpace.s16),
+            const SizedBox(height: DdSpace.s20),
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: FilledButton.icon(
                 key: ValueKey(register ? 'sync-sign-up' : 'sync-sign-in'),
                 onPressed: _busy ? null : _submit,
                 icon: _busy
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                    : Icon(register ? Icons.person_add_alt_1_outlined : Icons.login),
+                    ? const SizedBox.square(
+                        dimension: DdSizesTokens.iconSm,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : DdIcon(register ? DdIcons.userPlus : DdIcons.logIn, size: DdSizesTokens.iconSm),
                 label: Text(register ? l.syncSignUpSubmit : (widget.submitLabel ?? l.syncSignIn)),
               ),
             ),
@@ -464,38 +496,43 @@ class SyncStorePicker extends StatelessWidget {
     final l = context.l10n;
     return switch (stores) {
       AsyncData(:final value) when value.isEmpty => InfoBanner(
-          icon: Icons.storefront_outlined,
-          color: AppColors.warning,
-          text: l.syncNoStores,
-        ),
+        lucide: DdIcons.store,
+        tone: DdTone.warning,
+        text: l.syncNoStores,
+      ),
       AsyncData(:final value) => RadioGroup<String>(
-          groupValue: selected,
-          onChanged: (v) {
-            if (enabled && v != null) onSelected(v);
-          },
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final s in value)
-                RadioListTile<String>(
+        groupValue: selected,
+        onChanged: (v) {
+          if (enabled && v != null) onSelected(v);
+        },
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (i, s) in value.indexed) ...[
+              if (i > 0) const SizedBox(height: DdSpace.s8),
+              SyncChoiceBox(
+                selected: s.id == selected,
+                child: RadioListTile<String>(
                   key: ValueKey('sync-store-${s.id}'),
                   value: s.id,
                   enabled: enabled,
-                  contentPadding: EdgeInsets.zero,
+                  contentPadding: syncChoicePadding,
                   title: Text(s.name, maxLines: 2, overflow: TextOverflow.ellipsis),
                   subtitle: Align(alignment: AlignmentDirectional.centerStart, child: SyncEnvBadge(s.environment)),
                 ),
+              ),
             ],
-          ),
+          ],
         ),
+      ),
       AsyncError(:final error) => SyncErrorBox(
-          error,
-          action: TextButton(onPressed: onRetry, child: Text(l.commonRetry)),
-        ),
+        error,
+        action: TextButton(onPressed: onRetry, child: Text(l.commonRetry)),
+      ),
       _ => const Padding(
-          padding: EdgeInsets.all(DdSpace.s16),
-          child: Center(child: CircularProgressIndicator()),
-        ),
+        padding: EdgeInsets.all(DdSpace.s16),
+        child: Center(child: CircularProgressIndicator()),
+      ),
     };
   }
 }
@@ -507,13 +544,15 @@ class SyncProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: DdSpace.s16),
-        child: Row(
-          children: [
-            const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5)),
-            const SizedBox(width: DdSpace.s12),
-            Expanded(child: Text(text)),
-          ],
+    padding: const EdgeInsets.symmetric(vertical: DdSpace.s16),
+    child: Row(
+      children: [
+        const SizedBox.square(dimension: DdSizesTokens.iconMd, child: CircularProgressIndicator(strokeWidth: 2)),
+        const SizedBox(width: DdSpace.s12),
+        Expanded(
+          child: Text(text, style: context.dd.type.bodySm.copyWith(color: context.dd.colors.textSecondary)),
         ),
-      );
+      ],
+    ),
+  );
 }

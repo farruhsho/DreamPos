@@ -11,12 +11,13 @@ import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/printing/gift_receipt.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/pickers.dart';
 import '../../core/widgets/widgets.dart';
 import '../../domain/errors.dart';
 import '../../l10n/l10n.dart';
 import '../pos/pos_providers.dart' show resolveDeviceRegisterId;
+import '../customers/crm_ui.dart';
 import 'gift_cards_tab.dart' show printGiftCard;
 import 'gift_sales_logic.dart';
 import 'marketing_repo.dart';
@@ -83,17 +84,34 @@ Future<GiftSaleResult?> sellGiftCard(BuildContext context, WidgetRef ref) async 
   }
 }
 
-/// The «Продажа сертификата» form dialog. Not dismissible while selling.
+//// The «Продажа сертификата» form dialog (POS-50). Not dismissible while
+/// selling.
 Future<GiftSaleResult?> showGiftSaleDialog(BuildContext context) => showDialog<GiftSaleResult>(
   context: context,
   barrierDismissible: false,
-  builder: (c) => Dialog(
-    insetPadding: const EdgeInsets.all(DdSpace.s16),
-    child: ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: 560, maxHeight: MediaQuery.sizeOf(c).height * 0.92),
-      child: const GiftSaleForm(),
-    ),
-  ),
+  barrierColor: context.dd.colors.scrim,
+  builder: (c) {
+    final dd = c.dd;
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      shadowColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.all(DdSpace.s16),
+      shape: const RoundedRectangleBorder(borderRadius: DdRadius.borderXl),
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: DdSizesTokens.dialogMd),
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: dd.colors.surfaceOverlay,
+          borderRadius: DdRadius.borderXl,
+          border: Border.all(color: dd.colors.borderDefault),
+          boxShadow: dd.shadows.overlay,
+        ),
+        child: const Material(type: MaterialType.transparency, child: GiftSaleForm()),
+      ),
+    );
+  },
 );
 
 class GiftSaleForm extends ConsumerStatefulWidget {
@@ -271,38 +289,44 @@ class _GiftSaleFormState extends ConsumerState<GiftSaleForm> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final dd = context.dd;
+    final c = dd.colors;
     final l = context.l10n;
     final shift = ref.watch(currentShiftProvider).value;
     final nominals = giftQuickNominals(ref.watch(settingProvider(giftQuickNominalsKey)));
     final payErr = _payError;
-    final muted = t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant);
 
     Widget picker({
       required String label,
-      required IconData icon,
+      required DdIconData icon,
       required String value,
       required VoidCallback onTap,
       VoidCallback? onClear,
       String? clearTooltip,
+      bool empty = false,
     }) => InkWell(
       onTap: _busy ? null : onTap,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: DdRadius.borderMd,
       child: InputDecorator(
         decoration: InputDecoration(
           labelText: label,
-          prefixIcon: Icon(icon),
+          prefixIcon: CrmFieldIcon(icon),
           suffixIcon: onClear == null
               ? null
-              : IconButton(tooltip: clearTooltip, icon: const Icon(Icons.close), onPressed: onClear),
+              : IconButton(tooltip: clearTooltip, icon: const DdIcon(DdIcons.x), onPressed: onClear),
         ),
-        child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis),
+        child: Text(
+          value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: dd.type.body.copyWith(color: empty ? c.textTertiary : c.textPrimary),
+        ),
       ),
     );
 
     final expiry = picker(
       label: l.mktValidUntilLabel,
-      icon: Icons.event,
+      icon: DdIcons.calendar,
       value: _expires == null ? l.mktNoExpiryCap : formatDate(_expires!),
       onTap: _pickExpiry,
       onClear: _expires == null ? null : () => setState(() => _expires = null),
@@ -310,8 +334,9 @@ class _GiftSaleFormState extends ConsumerState<GiftSaleForm> {
     );
     final customer = picker(
       label: l.mktBuyerOptional,
-      icon: Icons.person_outline,
+      icon: DdIcons.userPlus,
       value: _customer?.name ?? l.mktNotSelected,
+      empty: _customer == null,
       onTap: () async {
         final c = await pickCustomer(context);
         if (c != null && mounted) setState(() => _customer = c);
@@ -320,6 +345,7 @@ class _GiftSaleFormState extends ConsumerState<GiftSaleForm> {
       clearTooltip: l.mktRemoveBuyer,
     );
 
+    final phone = MediaQuery.sizeOf(context).width < DdBreakpoints.tablet;
     return PopScope(
       canPop: !_busy,
       child: Form(
@@ -328,14 +354,39 @@ class _GiftSaleFormState extends ConsumerState<GiftSaleForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // header: icon tile, title, the shift note, close
             Padding(
-              padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s16, DdSpace.s8, 0),
+              padding: EdgeInsetsDirectional.fromSTEB(
+                DdSpace.s24,
+                phone ? DdSpace.s16 : DdSpace.s20,
+                DdSpace.s12,
+                phone ? DdSpace.s8 : DdSpace.s12,
+              ),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(child: Text(l.mktGiftSaleTitle, style: t.textTheme.titleLarge)),
+                  const CrmIconTile(icon: DdIcons.gift, tone: DdTone.primary),
+                  const SizedBox(width: DdSpace.s12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Semantics(
+                          header: true,
+                          child: Text(l.mktGiftSaleTitle, style: dd.type.heading2.copyWith(color: c.textPrimary)),
+                        ),
+                        Text(
+                          shift == null
+                              ? l.mktShiftClosedNote
+                              : l.mktShiftAdvanceNote(docNo(shift.number, shift.deviceCode)),
+                          style: dd.type.bodySm.copyWith(color: shift == null ? c.dangerText : c.textTertiary),
+                        ),
+                      ],
+                    ),
+                  ),
                   IconButton(
                     onPressed: _busy ? null : () => Navigator.pop(context),
-                    icon: const Icon(Icons.close),
+                    icon: const DdIcon(DdIcons.x),
                     tooltip: l.commonClose,
                   ),
                 ],
@@ -343,20 +394,16 @@ class _GiftSaleFormState extends ConsumerState<GiftSaleForm> {
             ),
             Flexible(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s16),
+                padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s4, DdSpace.s24, DdSpace.s24),
                 child: LayoutBuilder(
                   builder: (context, box) {
                     final twoCol = box.maxWidth >= 440;
+                    // phones: tighter rhythm so the payment chips stay on screen
+                    final gap = twoCol ? DdSpace.s16 : DdSpace.s12;
+                    final section = twoCol ? DdSpace.s20 : DdSpace.s12;
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          shift == null
-                              ? l.mktShiftClosedNote
-                              : l.mktShiftAdvanceNote(docNo(shift.number, shift.deviceCode)),
-                          style: shift == null ? const TextStyle(color: AppColors.danger, fontSize: 12) : muted,
-                        ),
-                        const SizedBox(height: DdSpace.s12),
                         MoneyField(
                           key: const Key('gift-sale-amount'),
                           label: l.mktFaceValueRequired,
@@ -369,8 +416,8 @@ class _GiftSaleFormState extends ConsumerState<GiftSaleForm> {
                         ),
                         const SizedBox(height: DdSpace.s8),
                         Wrap(
-                          spacing: DdSpace.s4,
-                          runSpacing: DdSpace.s4,
+                          spacing: DdSpace.s6,
+                          runSpacing: DdSpace.s6,
                           children: [
                             for (final v in nominals)
                               ChoiceChip(
@@ -380,14 +427,14 @@ class _GiftSaleFormState extends ConsumerState<GiftSaleForm> {
                               ),
                           ],
                         ),
-                        const SizedBox(height: DdSpace.s12),
+                        SizedBox(height: gap),
                         TextFormField(
                           key: const Key('gift-sale-code'),
                           controller: _code,
                           enabled: !_busy,
                           textCapitalization: TextCapitalization.characters,
-                          style: const TextStyle(
-                            fontFamily: AppFonts.mono,
+                          style: dd.type.mono.copyWith(
+                            color: c.textPrimary,
                             fontWeight: FontWeight.w600,
                             letterSpacing: 1.5,
                           ),
@@ -400,10 +447,10 @@ class _GiftSaleFormState extends ConsumerState<GiftSaleForm> {
                             errorText: _codeError,
                             helperText: l.mktGiftCodeHelper,
                             helperMaxLines: 2,
-                            prefixIcon: const Icon(Icons.qr_code_scanner),
+                            prefixIcon: const CrmFieldIcon(DdIcons.scan),
                             suffixIcon: IconButton(
                               tooltip: l.mktGenerate,
-                              icon: const Icon(Icons.refresh),
+                              icon: const DdIcon(DdIcons.refresh),
                               onPressed: _busy ? null : _regen,
                             ),
                           ),
@@ -417,7 +464,7 @@ class _GiftSaleFormState extends ConsumerState<GiftSaleForm> {
                             if (_codeError != null) setState(() => _codeError = null);
                           },
                         ),
-                        const SizedBox(height: DdSpace.s12),
+                        SizedBox(height: gap),
                         if (twoCol)
                           Row(
                             children: [
@@ -431,12 +478,11 @@ class _GiftSaleFormState extends ConsumerState<GiftSaleForm> {
                           const SizedBox(height: DdSpace.s12),
                           customer,
                         ],
-                        const SizedBox(height: DdSpace.s16),
-                        Text(l.commonPayment, style: t.textTheme.labelLarge),
-                        const SizedBox(height: DdSpace.s8),
+                        SizedBox(height: section),
+                        CrmFieldLabel(l.commonPayment),
                         Wrap(
-                          spacing: DdSpace.s4,
-                          runSpacing: DdSpace.s4,
+                          spacing: DdSpace.s6,
+                          runSpacing: DdSpace.s6,
                           children: [
                             for (final e in _modes(l).entries)
                               ChoiceChip(
@@ -448,21 +494,22 @@ class _GiftSaleFormState extends ConsumerState<GiftSaleForm> {
                         ),
                         const SizedBox(height: DdSpace.s12),
                         ..._paymentFields(twoCol),
-                        const SizedBox(height: DdSpace.s12),
+                        const SizedBox(height: DdSpace.s16),
                         _Summary(
                           nominal: _nominal,
                           cash: _mode == 'mixed' ? _cash : null,
                           change: _change,
                           error: payErr,
                         ),
-                        const SizedBox(height: DdSpace.s16),
-                        FilledButton.icon(
-                          key: const Key('gift-sale-submit'),
-                          onPressed: _busy || shift == null ? null : _submit,
-                          icon: _busy
-                              ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                              : const Icon(Icons.check),
-                          label: Text(l.mktSellGift),
+                        const SizedBox(height: DdSpace.s20),
+                        SizedBox(
+                          height: DdSizesTokens.controlLg,
+                          child: FilledButton.icon(
+                            key: const Key('gift-sale-submit'),
+                            onPressed: _busy || shift == null ? null : _submit,
+                            icon: _busy ? const CrmSpinner() : const DdIcon(DdIcons.check),
+                            label: Text(l.mktSellGift),
+                          ),
                         ),
                       ],
                     );
@@ -490,9 +537,7 @@ class _GiftSaleFormState extends ConsumerState<GiftSaleForm> {
     final reference = TextField(
       controller: _reference,
       enabled: !_busy,
-      decoration: InputDecoration(
-        labelText: _mode == 'card' ? l.mktSlipNumber : l.mktTransferNumber,
-      ),
+      decoration: InputDecoration(labelText: _mode == 'card' ? l.mktSlipNumber : l.mktTransferNumber),
     );
     switch (_mode) {
       case 'cash':
@@ -535,6 +580,7 @@ class _GiftSaleFormState extends ConsumerState<GiftSaleForm> {
   }
 }
 
+/// `crm-after-balance`: total to pay, cash part, change, payment error.
 class _Summary extends StatelessWidget {
   const _Summary({required this.nominal, required this.cash, required this.change, required this.error});
   final int nominal;
@@ -546,36 +592,43 @@ class _Summary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final dd = context.dd;
+    final c = dd.colors;
     final l = context.l10n;
-    Widget line(String label, String value, {TextStyle? style}) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        children: [
-          Expanded(child: Text(label, style: style)),
-          Text(value, style: style),
-        ],
-      ),
-    );
-    final big = t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700);
-    return Container(
-      padding: const EdgeInsets.all(DdSpace.s12),
-      decoration: BoxDecoration(
-        color: t.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(10),
-      ),
+    return CrmInset(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          line(l.mktSimToPay, Money.format(nominal), style: big),
-          if (cash != null && cash! > 0) line(l.mktInCash, Money.format(cash!)),
-          if (change > 0) line(l.commonChange, Money.format(change), style: big?.copyWith(color: AppColors.warning)),
-          if (error != null)
+          Row(
+            children: [
+              Expanded(
+                child: Text(l.mktSimToPay, style: dd.type.bodyStrong.copyWith(color: c.textPrimary)),
+              ),
+              Text(Money.format(nominal), style: dd.type.kpiSm.copyWith(color: c.textPrimary)),
+            ],
+          ),
+          if (cash != null && cash! > 0) CrmKv(label: l.mktInCash, value: Money.format(cash!)),
+          if (change > 0)
             Padding(
               padding: const EdgeInsets.only(top: DdSpace.s4),
-              child: Text(
-                error!,
-                style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(l.commonChange, style: dd.type.bodyStrong.copyWith(color: c.warningText)),
+                  ),
+                  Text(Money.format(change), style: dd.type.kpiSm.copyWith(color: c.warningText)),
+                ],
+              ),
+            ),
+          if (error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: DdSpace.s8),
+              child: CrmIconText(
+                icon: DdIcons.alertCircle,
+                iconSize: DdSizesTokens.iconSm,
+                text: error!,
+                color: c.dangerText,
+                style: dd.type.bodyStrong,
               ),
             ),
         ],
@@ -588,11 +641,12 @@ class _Summary extends StatelessWidget {
 
 Future<void> showGiftSaleSuccess(BuildContext context, GiftSaleResult result) => showDialog<void>(
   context: context,
+  barrierColor: context.dd.colors.scrim,
   builder: (_) => GiftSaleSuccessDialog(result: result),
 );
 
 /// After a sale: number, code (large), nominal, change; «Печать» (slip),
-/// «Бланк» (the A6 certificate), «Готово».
+/// «Бланк» (the A6 certificate), «Готово» (`crm-success-head` look).
 class GiftSaleSuccessDialog extends ConsumerStatefulWidget {
   const GiftSaleSuccessDialog({super.key, required this.result});
   final GiftSaleResult result;
@@ -618,29 +672,33 @@ class _GiftSaleSuccessDialogState extends ConsumerState<GiftSaleSuccessDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final dd = context.dd;
+    final c = dd.colors;
     final l = context.l10n;
     final r = widget.result;
     final g = r.giftCard;
     return AlertDialog(
-      icon: const Icon(Icons.check_circle, color: AppColors.success, size: 56),
-      title: Text(l.mktGiftSold),
+      icon: const CrmIconTile(icon: DdIcons.check, tone: DdTone.success, size: DdSizesTokens.avatarXl, round: true),
+      title: Text(l.mktGiftSold, style: dd.type.heading2.copyWith(color: c.textPrimary)),
       content: SizedBox(
-        width: 400,
+        width: DdSizesTokens.dialogSm,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(l.coreGiftSlipTitle(docNo(r.number, deviceCodeOf(ref.watch(settingsProvider).value))), style: t.textTheme.titleMedium),
+              Text(
+                l.coreGiftSlipTitle(docNo(r.number, deviceCodeOf(ref.watch(settingsProvider).value))),
+                style: dd.type.bodySm.copyWith(color: c.textTertiary),
+              ),
               const SizedBox(height: DdSpace.s12),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: SelectableText(
                   groupGiftCode(g.code),
                   key: const Key('gift-success-code'),
-                  style: t.textTheme.headlineSmall?.copyWith(
-                    fontFamily: AppFonts.mono,
-                    fontWeight: FontWeight.w700,
+                  style: dd.type.heading1.copyWith(
+                    fontFamily: dd.type.mono.fontFamily,
+                    color: c.textPrimary,
                     letterSpacing: 1.5,
                   ),
                 ),
@@ -649,28 +707,21 @@ class _GiftSaleSuccessDialogState extends ConsumerState<GiftSaleSuccessDialog> {
               Text(
                 '${Money.format(g.initialAmount)} · '
                 '${g.expiresAt == null ? l.coreGiftNoExpiry : l.mktUntil(formatDate(g.expiresAt!))}',
-                style: t.textTheme.bodyMedium,
+                style: dd.type.body.copyWith(color: c.textSecondary, fontFeatures: crmTabular),
               ),
               if (r.changeDue > 0) ...[
                 const SizedBox(height: DdSpace.s16),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(DdSpace.s12),
-                  decoration: BoxDecoration(
-                    color: AppColors.warning.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                CrmInset(
+                  tone: DdTone.warning,
+                  radius: DdRadius.borderLg,
                   child: Column(
                     children: [
-                      Text(l.commonChange, style: t.textTheme.titleMedium),
+                      Text(l.commonChange, style: dd.type.label.copyWith(color: c.warningText)),
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
                           Money.format(r.changeDue),
-                          style: t.textTheme.displaySmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.warning,
-                          ),
+                          style: dd.type.display.copyWith(color: c.warningText, fontFeatures: crmTabular),
                         ),
                       ),
                     ],
@@ -686,13 +737,13 @@ class _GiftSaleSuccessDialogState extends ConsumerState<GiftSaleSuccessDialog> {
           onPressed: _printing
               ? null
               : () => _run(() => printGiftCard(g, store: ref.read(settingProvider('store_name')) ?? 'DreamPOS')),
-          icon: const Icon(Icons.card_giftcard),
+          icon: const DdIcon(DdIcons.gift),
           label: Text(l.mktBlank),
         ),
         OutlinedButton.icon(
           key: const Key('gift-success-print'),
           onPressed: _printing ? null : () => _run(() => printGiftReceipt(ref.read(databaseProvider), r.saleId)),
-          icon: const Icon(Icons.print_outlined),
+          icon: const DdIcon(DdIcons.printer),
           label: Text(l.commonPrint),
         ),
         FilledButton(autofocus: true, onPressed: () => Navigator.pop(context), child: Text(l.commonDone)),

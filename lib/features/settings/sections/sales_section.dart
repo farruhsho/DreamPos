@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/design/design.dart';
 import '../../../core/money.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
 import '../settings_logic.dart';
@@ -68,116 +68,128 @@ class _SalesSectionState extends ConsumerState<SalesSection> with SettingsFormMi
     final parsed = parseBanknotes(ctl(SettingKeys.posBanknotes).text, _cur);
     final shown = parsed.ok && parsed.values.isNotEmpty ? parsed.values : defaults;
     final l = context.l10n;
+    final dd = context.dd;
 
     return buildForm(
       title: l.settingsSecSales,
       description: l.settingsSalesDesc,
       children: [
-        TileCard(
+        SettingsGroup(
           title: l.settingsControl,
-          children: [
-            SettingSwitch(
-              settingKey: SettingKeys.requireShift,
-              defaultOn: true,
-              icon: Icons.schedule,
-              title: l.settingsRequireShift,
-              subtitle: l.settingsRequireShiftHint,
-              confirmChange: _confirmShift,
-            ),
-            SettingSwitch(
-              settingKey: SettingKeys.allowNegativeStock,
-              icon: Icons.inventory_2_outlined,
-              title: l.settingsAllowNegative,
-              subtitle: l.settingsAllowNegativeHint,
-              confirmChange: _confirmNegative,
-            ),
-            SettingSwitch(
-              settingKey: SettingKeys.debtRequiresLimit,
-              icon: Icons.credit_score_outlined,
-              title: l.settingsDebtLimit,
-              subtitle: l.settingsDebtLimitHint,
-            ),
-          ],
-        ),
-        SectionCard(
-          title: l.settingsReturns,
-          child: NarrowField(
-            maxWidth: 480,
-            child: TextFormField(
-              controller: ctl(SettingKeys.returnDays),
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                labelText: l.settingsReturnDays,
-                suffixText: l.settingsDaysSuffix,
-                helperMaxLines: 3,
-                helperText: days == 0 ? l.settingsReturnNoLimit : l.settingsReturnWithin('${days ?? '…'}'),
-              ),
-              validator: validateReturnDays,
-              onFieldSubmitted: (_) => save(),
-            ),
-          ),
-        ),
-        SectionCard(
-          title: l.settingsQuickCash,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: TileCard(
             children: [
-              TextFormField(
-                controller: ctl(SettingKeys.posBanknotes),
-                decoration: InputDecoration(
-                  labelText: l.settingsBanknotesLabel,
-                  // Keep the label up so the default set is visible as a hint.
-                  floatingLabelBehavior: FloatingLabelBehavior.always,
-                  hintText: defaults.map((v) => Money.toInput(v, c: _cur)).join(', '),
-                  helperMaxLines: 3,
-                  helperText: l.settingsBanknotesHelper('$maxBanknotes'),
-                  suffixText: _cur.symbol,
-                ),
-                validator: (v) => parseBanknotes(v ?? '', _cur).error,
-                onFieldSubmitted: (_) => save(),
+              SettingSwitch(
+                settingKey: SettingKeys.requireShift,
+                defaultOn: true,
+                title: l.settingsRequireShift,
+                subtitle: l.settingsRequireShiftHint,
+                confirmChange: _confirmShift,
               ),
-              const SizedBox(height: DdSpace.s12),
-              Text(
-                l.settingsPosButtons,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              SettingSwitch(
+                settingKey: SettingKeys.allowNegativeStock,
+                title: l.settingsAllowNegative,
+                subtitle: l.settingsAllowNegativeHint,
+                confirmChange: _confirmNegative,
               ),
-              const SizedBox(height: DdSpace.s4),
-              Wrap(
-                spacing: DdSpace.s8,
-                runSpacing: DdSpace.s8,
-                children: [for (final v in shown) Chip(label: Text(Money.format(v, withSymbol: false, c: _cur)))],
+              SettingSwitch(
+                settingKey: SettingKeys.debtRequiresLimit,
+                title: l.settingsDebtLimit,
+                subtitle: l.settingsDebtLimitHint,
               ),
             ],
           ),
         ),
-        SectionCard(
+        SettingsGroup(
+          title: l.settingsReturns,
+          child: SettingsCard(
+            padding: const EdgeInsets.all(DdSpace.s20),
+            child: NarrowField(
+              maxWidth: 480,
+              child: TextFormField(
+                controller: ctl(SettingKeys.returnDays),
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: l.settingsReturnDays,
+                  suffixText: l.settingsDaysSuffix,
+                  helperMaxLines: 3,
+                  helperText: days == 0 ? l.settingsReturnNoLimit : l.settingsReturnWithin('${days ?? '…'}'),
+                ),
+                validator: validateReturnDays,
+                onFieldSubmitted: (_) => save(),
+              ),
+            ),
+          ),
+        ),
+        SettingsGroup(
+          title: l.settingsQuickCash,
+          child: SettingsCard(
+            padding: const EdgeInsets.all(DdSpace.s20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextFormField(
+                  controller: ctl(SettingKeys.posBanknotes),
+                  decoration: InputDecoration(
+                    labelText: l.settingsBanknotesLabel,
+                    // Keep the label up so the default set is visible as a hint.
+                    floatingLabelBehavior: FloatingLabelBehavior.always,
+                    hintText: defaults.map((v) => Money.toInput(v, c: _cur)).join(', '),
+                    helperMaxLines: 3,
+                    helperText: l.settingsBanknotesHelper('$maxBanknotes'),
+                    suffixText: _cur.symbol,
+                  ),
+                  validator: (v) => parseBanknotes(v ?? '', _cur).error,
+                  onFieldSubmitted: (_) => save(),
+                ),
+                const SizedBox(height: DdSpace.s12),
+                Text(l.settingsPosButtons, style: dd.type.label.copyWith(color: dd.colors.textSecondary)),
+                const SizedBox(height: DdSpace.s8),
+                Wrap(
+                  spacing: DdSpace.s8,
+                  runSpacing: DdSpace.s8,
+                  children: [
+                    for (final v in shown)
+                      Chip(
+                        label: Text(
+                          Money.format(v, withSymbol: false, c: _cur),
+                          style: dd.type.label.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        SettingsGroup(
           title: l.settingsCashRounding,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              NarrowField(
-                maxWidth: 480,
-                child: DropdownButtonFormField<String>(
-                  key: ValueKey('rounding-$rounding'),
-                  initialValue: cashRoundingOptions.contains(rounding) ? rounding : 'none',
-                  decoration: InputDecoration(labelText: l.settingsRoundingLabel),
-                  items: [
-                    for (final o in cashRoundingOptions)
-                      DropdownMenuItem(value: o, child: Text(cashRoundingLabel(o, _cur, l))),
-                  ],
-                  onChanged: (v) {
-                    if (v == null) return;
-                    runGuarded(
-                      context,
-                      () => applySettings(ref, {SettingKeys.cashRounding: v}),
-                      success: l.settingsRoundingChanged(cashRoundingLabel(v, _cur, l).toLowerCase()),
-                    );
-                  },
+              SettingsCard(
+                padding: const EdgeInsets.all(DdSpace.s20),
+                child: NarrowField(
+                  maxWidth: 480,
+                  child: DropdownButtonFormField<String>(
+                    key: ValueKey('rounding-$rounding'),
+                    initialValue: cashRoundingOptions.contains(rounding) ? rounding : 'none',
+                    decoration: InputDecoration(labelText: l.settingsRoundingLabel),
+                    items: [
+                      for (final o in cashRoundingOptions)
+                        DropdownMenuItem(value: o, child: Text(cashRoundingLabel(o, _cur, l))),
+                    ],
+                    onChanged: (v) {
+                      if (v == null) return;
+                      runGuarded(
+                        context,
+                        () => applySettings(ref, {SettingKeys.cashRounding: v}),
+                        success: l.settingsRoundingChanged(cashRoundingLabel(v, _cur, l).toLowerCase()),
+                      );
+                    },
+                  ),
                 ),
               ),
-              const SizedBox(height: DdSpace.s8),
+              const SizedBox(height: DdSpace.s12),
               InfoBanner(
                 text: rounding == 'none'
                     ? l.settingsRoundingOff
@@ -185,7 +197,6 @@ class _SalesSectionState extends ConsumerState<SalesSection> with SettingsFormMi
                         Money.format(_roundingSample, c: _cur),
                         Money.format(roundCash(_roundingSample, int.tryParse(rounding) ?? 0), c: _cur),
                       ),
-                color: AppColors.info,
               ),
             ],
           ),

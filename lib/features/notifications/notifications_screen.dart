@@ -8,38 +8,30 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/db/database.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../reports/tabs/insights_tab.dart' show canOpenRoute;
 import 'notification_engine.dart';
 import '../../l10n/l10n.dart';
 
-/// Kind metadata for display and navigation ([l] defaults to the UI language).
-({String label, IconData icon, Color color, String? route}) kindInfo(String kind, [AppLocalizations? l]) =>
+/// Kind metadata for display and navigation ([l] defaults to the UI
+/// language): label, Lucide icon, the tone of its disc (`dash-disc`) and the
+/// screen it opens.
+({String label, DdIconData icon, DdTone tone, String? route}) kindInfo(String kind, [AppLocalizations? l]) =>
     _kindInfo(kind, l ?? L.current);
 
-({String label, IconData icon, Color color, String? route}) _kindInfo(String kind, AppLocalizations l) =>
+({String label, DdIconData icon, DdTone tone, String? route}) _kindInfo(String kind, AppLocalizations l) =>
     switch (kind) {
       NotificationKind.lowStock =>
-        (label: l.notifKindLowStock, icon: Icons.inventory_outlined, color: AppColors.warning, route: '/inventory'),
-      NotificationKind.outOfStock => (
-          label: l.notifKindOutOfStock,
-          icon: Icons.remove_shopping_cart_outlined,
-          color: AppColors.danger,
-          route: '/inventory'
-        ),
-      NotificationKind.debtDue => (
-          label: l.notifKindDebt,
-          icon: Icons.account_balance_wallet_outlined,
-          color: AppColors.danger,
-          route: '/customers'
-        ),
+        (label: l.notifKindLowStock, icon: DdIcons.package, tone: DdTone.warning, route: '/inventory'),
+      NotificationKind.outOfStock =>
+        (label: l.notifKindOutOfStock, icon: DdIcons.packageX, tone: DdTone.danger, route: '/inventory'),
+      NotificationKind.debtDue => (label: l.notifKindDebt, icon: DdIcons.wallet, tone: DdTone.danger, route: '/customers'),
       NotificationKind.birthday =>
-        (label: l.notifKindBirthday, icon: Icons.cake_outlined, color: AppColors.info, route: '/customers'),
-      NotificationKind.shift =>
-        (label: l.notifKindShift, icon: Icons.schedule_outlined, color: AppColors.warning, route: '/shifts'),
-      NotificationKind.task => (label: l.notifKindTask, icon: Icons.task_alt, color: AppColors.brand, route: null),
-      _ => (label: l.notifKindSystem, icon: Icons.info_outline, color: AppColors.info, route: null),
+        (label: l.notifKindBirthday, icon: DdIcons.gift, tone: DdTone.info, route: '/customers'),
+      NotificationKind.shift => (label: l.notifKindShift, icon: DdIcons.clock, tone: DdTone.warning, route: '/shifts'),
+      NotificationKind.task => (label: l.notifKindTask, icon: DdIcons.checkCircle, tone: DdTone.primary, route: null),
+      _ => (label: l.notifKindSystem, icon: DdIcons.info, tone: DdTone.neutral, route: null),
     };
 
 final _notificationsProvider = StreamProvider.autoDispose<List<AppNotification>>((ref) {
@@ -182,6 +174,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final unread = all.where((n) => !n.isRead).length;
     final compact = context.isCompact;
     final l = context.l10n;
+    final c = context.dd.colors;
+    const spinner = SizedBox.square(
+        dimension: DdSizesTokens.iconSm, child: CircularProgressIndicator(strokeWidth: 2));
+    void readAll() => runGuarded(context, () => _setRead(all.where((n) => !n.isRead).map((n) => n.id), true),
+        success: l.notifAllRead);
 
     return CallbackShortcuts(
       bindings: {
@@ -196,49 +193,63 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           subtitle: unread == 0 ? l.notifAllReadShort : l.notifUnreadCount('$unread'),
           padding: EdgeInsets.zero,
           actions: [
+            // SYS-06 page actions: «Проверить сейчас F5», «Прочитать все» and
+            // «Ещё»; icon-only on a phone.
             if (compact)
               IconButton(
                 tooltip: l.notifCheckNowTooltip,
                 onPressed: _checking ? null : _checkNow,
-                icon: _checking
-                    ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.refresh),
+                icon: _checking ? spinner : const DdIcon(DdIcons.refresh),
               )
             else
-              FilledButton.tonalIcon(
-                key: const ValueKey('check-now'),
-                onPressed: _checking ? null : _checkNow,
-                icon: _checking
-                    ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.refresh, size: 18),
-                label: Text(l.notifCheckNow),
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 40)),
+              Tooltip(
+                message: l.notifCheckNowTooltip,
+                child: OutlinedButton.icon(
+                  key: const ValueKey('check-now'),
+                  onPressed: _checking ? null : _checkNow,
+                  icon: _checking ? spinner : const DdIcon(DdIcons.refresh),
+                  label: Text(l.notifCheckNow),
+                ),
+              ),
+            const SizedBox(width: DdSpace.s8),
+            if (compact)
+              IconButton(
+                tooltip: l.notifReadAll,
+                onPressed: unread == 0 ? null : readAll,
+                icon: const DdIcon(DdIcons.checkCheck),
+              )
+            else
+              Tooltip(
+                message: l.notifReadAll,
+                excludeFromSemantics: true,
+                child: OutlinedButton.icon(
+                  onPressed: unread == 0 ? null : readAll,
+                  icon: const DdIcon(DdIcons.checkCheck),
+                  label: Text(l.notifReadAll),
+                ),
               ),
             const SizedBox(width: DdSpace.s4),
-            IconButton(
-              tooltip: l.notifReadAll,
-              onPressed: unread == 0
-                  ? null
-                  : () => runGuarded(
-                      context, () => _setRead(all.where((n) => !n.isRead).map((n) => n.id), true),
-                      success: l.notifAllRead),
-              icon: const Icon(Icons.done_all),
-            ),
             PopupMenuButton<String>(
               tooltip: l.commonMore,
+              icon: const DdIcon(DdIcons.moreHorizontal),
               onSelected: (v) {
                 if (v == 'delete_read') _deleteRead(all);
               },
-              itemBuilder: (_) => [
-                PopupMenuItem(
-                  value: 'delete_read',
-                  enabled: all.any((n) => n.isRead),
-                  child: ListTile(
-                      dense: true,
-                      leading: const Icon(Icons.delete_sweep_outlined),
-                      title: Text(l.notifDeleteRead)),
-                ),
-              ],
+              itemBuilder: (_) {
+                final enabled = all.any((n) => n.isRead);
+                final color = enabled ? c.dangerText : c.textDisabled;
+                return [
+                  PopupMenuItem(
+                    value: 'delete_read',
+                    enabled: enabled,
+                    child: Row(children: [
+                      DdIcon(DdIcons.trash, size: DdSizesTokens.iconSm, color: color),
+                      const SizedBox(width: DdSpace.s8),
+                      Flexible(child: Text(l.notifDeleteRead, style: TextStyle(color: color))),
+                    ]),
+                  ),
+                ];
+              },
             ),
           ],
           body: AsyncView<List<AppNotification>>(
@@ -253,6 +264,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
   Widget _body(BuildContext context, List<AppNotification> list) {
     final l = context.l10n;
+    final dd = context.dd;
+    final c = dd.colors;
     final kinds = <String>{for (final n in list) n.kind}.toList()
       ..sort((a, b) => kindInfo(a, l).label.compareTo(kindInfo(b, l).label));
     final unread = list.where((n) => !n.isRead).length;
@@ -261,14 +274,17 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         .toList();
 
     if (list.isEmpty) {
-      return EmptyState(
-        icon: Icons.notifications_none,
-        title: l.notifEmptyTitle,
-        message: l.notifEmptyMessage,
-        action: FilledButton.icon(
-          onPressed: _checking ? null : _checkNow,
-          icon: const Icon(Icons.refresh),
-          label: Text(l.notifCheckNow),
+      // SYS-05-06 «Нет уведомлений»: centred on the page, no card.
+      return SingleChildScrollView(
+        child: _NotifEmpty(
+          icon: DdIcons.bell,
+          title: l.notifEmptyTitle,
+          message: l.notifEmptyMessage,
+          action: FilledButton.icon(
+            onPressed: _checking ? null : _checkNow,
+            icon: const DdIcon(DdIcons.refresh),
+            label: Text(l.notifCheckNow),
+          ),
         ),
       );
     }
@@ -279,97 +295,118 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       groups.putIfAbsent(_dayLabel(n.createdAt, l), () => []).add(n);
     }
 
+    final g = ddPageGutter(context);
+    // SYS-06: one `dd-card` holding the kind filter bar, the day groups and
+    // the rows (full-bleed, divided by `border-subtle`).
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 920),
+        constraints: const BoxConstraints(maxWidth: DdSizesTokens.contentMax),
         child: CustomScrollView(slivers: [
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s16, DdSpace.s16, DdSpace.s8),
-            sliver: SliverToBoxAdapter(
-              child: _filterBar(context, [
-                ChoiceChip(
-                  label: Text(l.notifFilterAll('${list.length}')),
-                  selected: _filter == null,
-                  onSelected: (_) => setState(() => _filter = null),
-                ),
-                ChoiceChip(
-                  label: Text(l.notifFilterUnread('$unread')),
-                  selected: _filter == '',
-                  onSelected: (_) => setState(() => _filter = ''),
-                ),
-                for (final k in kinds)
-                  ChoiceChip(
-                    avatar: Icon(kindInfo(k, l).icon, size: 16),
-                    label: Text('${kindInfo(k, l).label} (${list.where((n) => n.kind == k).length})'),
-                    selected: _filter == k,
-                    onSelected: (_) => setState(() => _filter = _filter == k ? null : k),
+            padding: EdgeInsets.fromLTRB(g, DdSpace.s8, g, g),
+            sliver: DecoratedSliver(
+              decoration: BoxDecoration(
+                color: c.surface,
+                borderRadius: DdRadius.borderLg,
+                border: Border.all(color: c.borderDefault),
+              ),
+              sliver: SliverMainAxisGroup(slivers: [
+                SliverToBoxAdapter(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s12),
+                    decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.borderSubtle))),
+                    child: _filterBar(context, [
+                      ChoiceChip(
+                        label: Text(l.notifFilterAll('${list.length}')),
+                        selected: _filter == null,
+                        showCheckmark: false,
+                        onSelected: (_) => setState(() => _filter = null),
+                      ),
+                      ChoiceChip(
+                        label: Text(l.notifFilterUnread('$unread')),
+                        selected: _filter == '',
+                        showCheckmark: false,
+                        onSelected: (_) => setState(() => _filter = ''),
+                      ),
+                      for (final k in kinds)
+                        ChoiceChip(
+                          avatar: DdIcon(kindInfo(k, l).icon,
+                              size: DdSizesTokens.iconSm,
+                              color: _filter == k ? c.primaryText : c.textTertiary),
+                          label: Text('${kindInfo(k, l).label} (${list.where((n) => n.kind == k).length})'),
+                          selected: _filter == k,
+                          showCheckmark: false,
+                          onSelected: (_) => setState(() => _filter = _filter == k ? null : k),
+                        ),
+                    ]),
                   ),
+                ),
+                if (filtered.isEmpty)
+                  // SYS-06 «Пусто по фильтру».
+                  SliverToBoxAdapter(
+                    child: _NotifEmpty(
+                      icon: _filter == '' ? DdIcons.checkCheck : DdIcons.searchX,
+                      title: _filter == '' ? l.notifAllRead : l.notifNoneOfKind,
+                      compact: true,
+                      action: TextButton(
+                          onPressed: () => setState(() => _filter = null), child: Text(l.commonShowAll)),
+                    ),
+                  ),
+                for (final e in groups.entries) ...[
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s12, DdSpace.s16, DdSpace.s4),
+                      child: Text(e.key, style: dd.type.caption.copyWith(color: c.textTertiary)),
+                    ),
+                  ),
+                  SliverList.builder(
+                    itemCount: e.value.length,
+                    itemBuilder: (_, i) => _tile(context, e.value[i]),
+                  ),
+                ],
+                const SliverToBoxAdapter(child: SizedBox(height: DdSpace.s8)),
               ]),
             ),
           ),
-          if (filtered.isEmpty)
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: EmptyState(
-                icon: Icons.filter_alt_off_outlined,
-                title: _filter == '' ? l.notifAllRead : l.notifNoneOfKind,
-                action: TextButton(
-                    onPressed: () => setState(() => _filter = null), child: Text(l.commonShowAll)),
-              ),
-            ),
-          for (final e in groups.entries) ...[
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s12, DdSpace.s16, DdSpace.s4),
-              sliver: SliverToBoxAdapter(
-                child: Text(e.key,
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant)),
-              ),
-            ),
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16),
-              sliver: SliverList.separated(
-                itemCount: e.value.length,
-                separatorBuilder: (_, _) => const SizedBox(height: DdSpace.s4),
-                itemBuilder: (_, i) => _tile(context, e.value[i]),
-              ),
-            ),
-          ],
-          const SliverToBoxAdapter(child: SizedBox(height: DdSpace.s24)),
         ]),
       ),
     );
   }
 
-  /// Filter chips: wrap on wide screens; one horizontally scrolling line on
-  /// phones (two rows of chips pushed the list down).
+  /// Filter chips (`ov-kinds`): wrap on wide screens; one horizontally
+  /// scrolling line on phones (two rows of chips pushed the list down).
   Widget _filterBar(BuildContext context, List<Widget> chips) {
-    if (!context.isCompact) return Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: chips);
+    if (!context.isCompact) return Wrap(spacing: DdSpace.s6, runSpacing: DdSpace.s6, children: chips);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       clipBehavior: Clip.none,
       child: Row(children: [
         for (var i = 0; i < chips.length; i++) ...[
-          if (i > 0) const SizedBox(width: DdSpace.s8),
+          if (i > 0) const SizedBox(width: DdSpace.s6),
           chips[i],
         ],
       ]),
     );
   }
 
+  /// One notification (`ov-note`): tone disc, title (600 while unread), body,
+  /// time; the unread dot and the row actions on the right.
   Widget _tile(BuildContext context, AppNotification n) {
-    final t = Theme.of(context);
+    final dd = context.dd;
+    final c = dd.colors;
     final l = context.l10n;
     final info = kindInfo(n.kind, l);
+    final tone = info.tone.colors(c);
     final hasBody = n.body != null && n.body!.isNotEmpty;
     // Phones: the menu moves to the time line, so the title gets the full
-    // width of the card instead of wrapping into 3 short lines.
+    // width of the row instead of wrapping into 3 short lines.
     final compact = context.isCompact;
     final time = Text(formatTime(n.createdAt),
-        style: t.textTheme.labelSmall?.copyWith(color: t.colorScheme.onSurfaceVariant));
+        style: dd.type.caption.copyWith(color: c.textTertiary, fontFeatures: const [FontFeature.tabularFigures()]));
     final menu = PopupMenuButton<String>(
       tooltip: l.commonActions,
+      icon: DdIcon(DdIcons.moreHorizontal, size: DdSizesTokens.iconSm, color: c.textSecondary),
       onSelected: (v) {
         switch (v) {
           case 'read':
@@ -388,60 +425,102 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         PopupMenuItem(value: 'delete', child: Text(l.commonDelete)),
       ],
     );
+    final dot = Container(
+      width: DdSpace.s8,
+      height: DdSpace.s8,
+      decoration: BoxDecoration(color: c.primary, shape: BoxShape.circle),
+    );
+    final title = Text(
+      n.title,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: dd.type.bodyStrong
+          .copyWith(color: c.textPrimary, fontWeight: n.isRead ? FontWeight.w500 : FontWeight.w600),
+    );
+    final main = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (compact && !n.isRead)
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(padding: const EdgeInsets.only(top: DdSpace.s6), child: dot),
+          const SizedBox(width: DdSpace.s8),
+          Expanded(child: title),
+        ])
+      else
+        title,
+      // body is capped on its own, so the time line is never cut off
+      if (hasBody) ...[
+        const SizedBox(height: DdSpace.s2),
+        Text(n.body!,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: dd.type.bodySm.copyWith(color: c.textSecondary)),
+      ],
+      if (compact)
+        Row(children: [
+          Expanded(child: time),
+          SizedBox.square(dimension: DdSizesTokens.touchMin, child: menu),
+        ])
+      else ...[
+        const SizedBox(height: DdSpace.s4),
+        time,
+      ],
+    ]);
+    Widget action(DdIconData icon, String tooltip, VoidCallback onPressed) => IconButton(
+          tooltip: tooltip,
+          onPressed: onPressed,
+          iconSize: DdSizesTokens.iconSm,
+          style: IconButton.styleFrom(
+            fixedSize: const Size.square(DdSizesTokens.controlSm),
+            minimumSize: const Size.square(DdSizesTokens.controlSm),
+            padding: EdgeInsets.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          icon: DdIcon(icon, color: c.textSecondary),
+        );
     return Dismissible(
       key: ValueKey(n.id),
       direction: DismissDirection.endToStart,
       background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: DdSpace.s24),
-        decoration: BoxDecoration(
-            color: AppColors.danger.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
-        child: const Icon(Icons.delete_outline, color: AppColors.danger),
+        alignment: AlignmentDirectional.centerEnd,
+        padding: const EdgeInsetsDirectional.only(end: DdSpace.s24),
+        color: c.dangerSubtle,
+        child: DdIcon(DdIcons.trash, color: c.dangerText),
       ),
       onDismissed: (_) => _deleteWithUndo(n),
-      child: Card(
+      child: Material(
         key: ValueKey('notification-${n.id}'),
-        color: n.isRead ? null : t.colorScheme.primaryContainer.withValues(alpha: 0.35),
-        clipBehavior: Clip.antiAlias,
-        child: ListTile(
+        type: MaterialType.transparency,
+        child: InkWell(
           onTap: () => _open(n),
-          contentPadding: EdgeInsets.fromLTRB(compact ? DdSpace.s12 : DdSpace.s16, DdSpace.s4, DdSpace.s4, 0),
-          horizontalTitleGap: compact ? DdSpace.s12 : null,
-          leading: CircleAvatar(
-            backgroundColor: info.color.withValues(alpha: 0.12),
-            child: Icon(info.icon, color: info.color),
-          ),
-          title: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (!n.isRead) ...[
+          hoverColor: c.surface3,
+          splashFactory: NoSplash.splashFactory,
+          child: Container(
+            padding: EdgeInsets.fromLTRB(
+                DdSpace.s16, DdSpace.s12, compact ? DdSpace.s4 : DdSpace.s12, compact ? 0 : DdSpace.s12),
+            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.borderSubtle))),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Container(
-                width: 8,
-                height: 8,
-                margin: const EdgeInsets.only(top: 7),
-                decoration: BoxDecoration(color: t.colorScheme.primary, shape: BoxShape.circle),
+                width: DdSizesTokens.avatarMd,
+                height: DdSizesTokens.avatarMd,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: tone.subtle, shape: BoxShape.circle),
+                child: DdIcon(info.icon, size: DdSizesTokens.iconSm, color: tone.text),
               ),
-              const SizedBox(width: DdSpace.s8),
-            ],
-            Expanded(
-              child: Text(n.title,
-                  style: TextStyle(fontWeight: n.isRead ? FontWeight.w400 : FontWeight.w700)),
-            ),
-          ]),
-          // body is capped on its own, so the time line is never cut off
-          subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (hasBody) Text(n.body!, maxLines: 3, overflow: TextOverflow.ellipsis),
-            if (compact)
-              Row(children: [
-                Expanded(child: time),
-                SizedBox(width: 44, height: 44, child: menu),
-              ])
-            else ...[
-              const SizedBox(height: 2),
-              time,
-              const SizedBox(height: DdSpace.s4),
-            ],
-          ]),
-          titleAlignment: ListTileTitleAlignment.top,
-          trailing: compact ? null : menu,
+              const SizedBox(width: DdSpace.s12),
+              Expanded(child: main),
+              if (!compact) ...[
+                const SizedBox(width: DdSpace.s8),
+                SizedBox(
+                  width: DdSpace.s8,
+                  child: n.isRead ? null : Padding(padding: const EdgeInsets.only(top: DdSpace.s8), child: dot),
+                ),
+                const SizedBox(width: DdSpace.s8),
+                action(n.isRead ? DdIcons.circleDot : DdIcons.check, n.isRead ? l.notifMarkUnread : l.notifMarkRead,
+                    () => runGuarded(context, () => _setRead([n.id], !n.isRead))),
+                action(DdIcons.trash, l.commonDelete, () => _deleteWithUndo(n)),
+                SizedBox.square(dimension: DdSizesTokens.controlSm, child: menu),
+              ],
+            ]),
+          ),
         ),
       ),
     );
@@ -455,5 +534,45 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     if (diff == 0) return l.commonToday;
     if (diff == 1) return l.commonYesterday;
     return formatDate(d);
+  }
+}
+
+/// `dd-empty` with a Lucide icon (SYS-05-06 / SYS-06 empty states).
+class _NotifEmpty extends StatelessWidget {
+  const _NotifEmpty({required this.icon, required this.title, this.message, this.action, this.compact = false});
+  final DdIconData icon;
+  final String title;
+  final String? message;
+  final Widget? action;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final dd = context.dd;
+    final c = dd.colors;
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: DdSpace.s24, vertical: compact ? DdSpace.s32 : DdSpace.s48),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Container(
+              width: DdSizesTokens.emptyDisc,
+              height: DdSizesTokens.emptyDisc,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: c.surface3, shape: BoxShape.circle),
+              child: DdIcon(icon, size: DdSizesTokens.iconLg, color: c.textTertiary),
+            ),
+            const SizedBox(height: DdSpace.s16),
+            Text(title, textAlign: TextAlign.center, style: dd.type.heading3.copyWith(color: c.textPrimary)),
+            if (message != null) ...[
+              const SizedBox(height: DdSpace.s6),
+              Text(message!, textAlign: TextAlign.center, style: dd.type.bodySm.copyWith(color: c.textSecondary)),
+            ],
+            if (action != null) ...[const SizedBox(height: DdSpace.s20), action!],
+          ]),
+        ),
+      ),
+    );
   }
 }

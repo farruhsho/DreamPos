@@ -29,5 +29,16 @@
   "setupJoinDone": "Doʻkon maʼlumotlari yuklandi. PIN-kod bilan kiring.",
   "setupJoinPartial": "Kassa ulandi, lekin maʼlumotlarni yuklash tugamadi. Aloqani tekshirib, qayta urinib koʻring.",
   "setupJoinRetry": "Yuklashni takrorlash",
-  "setupJoinSignUpIntro": "Firebase loyihangizda ega hisobini yarating. Soʻng bu kassada yangi doʻkon yarating, uni bulutga oʻtkazish uchun Sozlamalar › Sinxronlash boʻlimida «Bulutda doʻkon yaratish»ni tanlang."
+  "setupJoinSignUpIntro": "Firebase loyihangizda ega hisobini yarating. Soʻng bu kassada yangi doʻkon yarating, uni bulutga oʻtkazish uchun Sozlamalar › Sinxronlash boʻlimida «Bulutda doʻkon yaratish»ni tanlang.",
+  "authQuickPinLead": "PIN-kod xodimni oʻzi aniqlaydi",
+  "authForgotPin": "PIN-kodni unutdingizmi? Uni boshqaruvchi yoki egasi tiklaydi.",
+  "authSignIn": "Kirish",
+  "authHintDigits": "PIN",
+  "authHintEnter": "kirish",
+  "authHintErase": "oʻchirish",
+  "setupStepOf": "{total} tadan {step}-qadam",
+  "setupStepStoreSub": "Nomi, manzil, telefon",
+  "setupStepCurrencySub": "Narx va hisobotlar valyutasi",
+  "setupStepOwnerSub": "Egasining ismi va PIN-kodi",
+  "setupWizardTitle": "Doʻkonni sozlash"
 }

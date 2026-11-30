@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/design/design.dart';
 import '../../../core/money.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme.dart';
-import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
 import '../settings_logic.dart';
 import '../settings_widgets.dart';
@@ -38,80 +37,89 @@ class _LoyaltySectionState extends ConsumerState<LoyaltySection> with SettingsFo
     final valid = earn != null && redeem != null && earn >= 0 && earn <= 100 && redeem >= 0 && redeem <= 100;
     final l = context.l10n;
 
+    final dd = context.dd;
     return buildForm(
       title: l.settingsSecLoyalty,
       description: l.settingsLoyaltyDesc,
+      actions: [
+        DdStatusPill(
+          label: enabled ? l.commonEnabled : l.commonDisabled,
+          tone: enabled ? DdTone.success : DdTone.neutral,
+        ),
+      ],
       children: [
         TileCard(
           children: [
             SettingSwitch(
               settingKey: SettingKeys.loyaltyEnabled,
-              icon: Icons.loyalty_outlined,
               title: l.settingsLoyaltyEnabled,
               subtitle: l.settingsLoyaltyEnabledHint,
             ),
           ],
         ),
-        SectionCard(
+        SettingsGroup(
           title: l.settingsRules,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (!enabled) ...[InfoBanner(text: l.settingsLoyaltyOff), const SizedBox(height: DdSpace.s12)],
-              LayoutBuilder(
-                builder: (context, c) {
-                  final earnField = TextFormField(
-                    controller: ctl(SettingKeys.loyaltyEarnPercent),
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: InputDecoration(
-                      labelText: l.settingsEarnLabel,
-                      suffixText: '%',
-                      helperMaxLines: 3,
-                      helperText: l.settingsPercentRangeHelper,
-                    ),
-                    validator: (v) => validatePercent(v),
-                    onFieldSubmitted: (_) => save(),
-                  );
-                  final redeemField = TextFormField(
-                    controller: ctl(SettingKeys.loyaltyMaxRedeemPercent),
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: InputDecoration(
-                      labelText: l.settingsRedeemLabel,
-                      suffixText: l.settingsRedeemSuffix,
-                      helperMaxLines: 3,
-                      helperText: l.settingsPercentRangeHelper,
-                    ),
-                    validator: (v) => validatePercent(v),
-                    onFieldSubmitted: (_) => save(),
-                  );
-                  if (c.maxWidth < 520) {
-                    return Column(
+          child: SettingsCard(
+            padding: const EdgeInsets.all(DdSpace.s20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (!enabled) ...[InfoBanner(text: l.settingsLoyaltyOff), const SizedBox(height: DdSpace.s16)],
+                LayoutBuilder(
+                  builder: (context, c) {
+                    final earnField = TextFormField(
+                      controller: ctl(SettingKeys.loyaltyEarnPercent),
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      decoration: InputDecoration(
+                        labelText: l.settingsEarnLabel,
+                        suffixText: '%',
+                        helperMaxLines: 3,
+                        helperText: l.settingsPercentRangeHelper,
+                      ),
+                      validator: (v) => validatePercent(v),
+                      onFieldSubmitted: (_) => save(),
+                    );
+                    final redeemField = TextFormField(
+                      controller: ctl(SettingKeys.loyaltyMaxRedeemPercent),
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      decoration: InputDecoration(
+                        labelText: l.settingsRedeemLabel,
+                        suffixText: l.settingsRedeemSuffix,
+                        helperMaxLines: 3,
+                        helperText: l.settingsPercentRangeHelper,
+                      ),
+                      validator: (v) => validatePercent(v),
+                      onFieldSubmitted: (_) => save(),
+                    );
+                    if (c.maxWidth < 520) {
+                      return Column(
+                        children: [
+                          earnField,
+                          const SizedBox(height: DdSpace.s12),
+                          redeemField,
+                        ],
+                      );
+                    }
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        earnField,
-                        const SizedBox(height: DdSpace.s12),
-                        redeemField,
+                        Expanded(child: earnField),
+                        const SizedBox(width: DdSpace.s16),
+                        Expanded(child: redeemField),
                       ],
                     );
-                  }
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(child: earnField),
-                      const SizedBox(width: DdSpace.s12),
-                      Expanded(child: redeemField),
-                    ],
-                  );
-                },
-              ),
-              const SizedBox(height: DdSpace.s12),
-              InfoBanner(
-                icon: Icons.calculate_outlined,
-                color: valid ? AppColors.success : AppColors.warning,
-                text: valid ? loyaltyExample(earn, redeem, Money.currency, l) : l.settingsLoyaltyEnterPercents,
-              ),
-              const SizedBox(height: DdSpace.s8),
-              Text(l.settingsLoyaltyReturnInfo, style: Theme.of(context).textTheme.bodySmall),
-            ],
+                  },
+                ),
+                const SizedBox(height: DdSpace.s16),
+                InfoBanner(
+                  lucide: DdIcons.calculator,
+                  tone: valid ? DdTone.success : DdTone.warning,
+                  text: valid ? loyaltyExample(earn, redeem, Money.currency, l) : l.settingsLoyaltyEnterPercents,
+                ),
+                const SizedBox(height: DdSpace.s12),
+                Text(l.settingsLoyaltyReturnInfo, style: dd.type.bodySm.copyWith(color: dd.colors.textTertiary)),
+              ],
+            ),
           ),
         ),
       ],

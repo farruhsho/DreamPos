@@ -1,19 +1,42 @@
 // Small dialogs used by the POS screen: quantity, price, discount, manager
-// approval, opening a shift, seller choice and the parked receipts list.
+// approval, opening a shift, seller choice and the parked receipts list
+// (POS-08, POS-11, POS-12, POS-13, POS-38, POS-18, POS-34).
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/db/database.dart';
+import '../../../core/design/design.dart';
 import '../../../core/money.dart';
 import '../../../core/permissions.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
 import '../cart_controller.dart';
 import '../parked_carts.dart';
 import '../pos_providers.dart';
+import 'pos_ui.dart';
+
+/// Footer buttons of the small till dialogs (`DdButtonSize.pos`).
+Widget _cancelButton(BuildContext context, VoidCallback onPressed) => DdButton(
+  label: context.l10n.commonCancel,
+  variant: DdButtonVariant.secondary,
+  size: DdButtonSize.pos,
+  onPressed: onPressed,
+);
+
+Widget _primaryButton(String label, VoidCallback? onPressed, {bool loading = false}) => ConstrainedBox(
+  constraints: const BoxConstraints(minWidth: 160),
+  // block + IntrinsicWidth: the filled button itself takes the min width
+  child: IntrinsicWidth(
+    child: DdButton(label: label, size: DdButtonSize.pos, loading: loading, block: true, onPressed: onPressed),
+  ),
+);
+
+List<Widget> _enterHint(BuildContext context, String label) =>
+    posIsDesktop && !context.isCompact ? [PosKeyHint(keys: const ['Enter'], label: label)] : const [];
+
+const _tab = [FontFeature.tabularFigures()];
 
 // ------------------------------------------------------------------ quantity
 
@@ -62,32 +85,41 @@ class _QtyDialogState extends State<_QtyDialog> {
   Widget build(BuildContext context) {
     final unit = widget.unit;
     final l = context.l10n;
-    return AlertDialog(
-      title: Text(widget.title),
-      content: Form(
+    final dd = context.dd;
+    final fractional = Qty.isFractional(unit);
+    return PosAlertDialog(
+      width: MediaQuery.sizeOf(context).width >= 900 ? 600 : DdSizesTokens.dialogSm,
+      header: PosDialogHeader(
+        icon: fractional ? DdIcons.scale : DdIcons.hash,
+        title: widget.title,
+        subtitle: fractional ? l.posQtyWeight : l.commonQty,
+      ),
+      body: Form(
         key: _key,
-        child: SizedBox(
-          width: 320,
-          child: TextFormField(
-            controller: _ctl,
-            autofocus: true,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-            decoration: InputDecoration(
-              labelText: Qty.isFractional(unit) ? l.posQtyWeight : l.commonQty,
-              suffixText: Qty.unitLabel(unit, l),
-              helperText: Qty.isFractional(unit) ? l.posQtyExample : null,
-            ),
-            validator: (v) => validateQty(QtyField.parse(v ?? ''), unit, l),
-            onFieldSubmitted: (_) => _submit(),
+        child: TextFormField(
+          controller: _ctl,
+          autofocus: true,
+          textAlign: TextAlign.right,
+          style: dd.type.posHeading.copyWith(color: dd.colors.textPrimary, fontFeatures: _tab),
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+          decoration: posInputDecoration(
+            context,
+            label: fractional ? l.posQtyWeight : l.commonQty,
+            suffixText: Qty.unitLabel(unit, l),
+            helper: fractional ? l.posQtyExample : null,
           ),
+          validator: (v) => validateQty(QtyField.parse(v ?? ''), unit, l),
+          onFieldSubmitted: (_) => _submit(),
         ),
       ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(l.commonCancel)),
-        FilledButton(onPressed: _submit, child: Text(l.commonOk)),
-      ],
+      footer: PosDialogFooter(
+        hints: _enterHint(context, l.posHintApply),
+        actions: [
+          _cancelButton(context, () => Navigator.pop(context)),
+          _primaryButton(l.commonOk, _submit),
+        ],
+      ),
     );
   }
 }
@@ -114,6 +146,11 @@ class _PriceDialogState extends State<_PriceDialog> {
   void initState() {
     super.initState();
     _ctl.selection = TextSelection(baseOffset: 0, extentOffset: _ctl.text.length);
+    _ctl.addListener(_onChanged);
+  }
+
+  void _onChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
@@ -130,42 +167,82 @@ class _PriceDialogState extends State<_PriceDialog> {
   @override
   Widget build(BuildContext context) {
     final line = widget.line;
-    final t = Theme.of(context);
     final l = context.l10n;
-    return AlertDialog(
-      title: Text(l.posSalePrice),
-      content: Form(
-        key: _key,
-        child: SizedBox(
-          width: 340,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(line.name, style: t.textTheme.titleSmall),
-              const SizedBox(height: DdSpace.s4),
-              Text(l.posListPrice(Money.format(line.basePrice)), style: t.textTheme.bodySmall),
-              const SizedBox(height: DdSpace.s12),
-              MoneyField(
-                label: l.posNewPrice,
-                controller: _ctl,
-                autofocus: true,
-                required: true,
-                onSubmitted: (_) => _submit(),
-              ),
-            ],
+    final dd = context.dd;
+    final c = dd.colors;
+    final typed = _ctl.text.trim().isEmpty ? null : Money.parse(_ctl.text);
+    final base = line.basePrice;
+    final diff = typed == null ? 0 : typed - base;
+    Widget? deviation;
+    if (typed != null && diff != 0 && base > 0) {
+      final pct = diff * 100 / base;
+      final sign = diff < 0 ? '−' : '+';
+      final tone = diff < 0 ? c.warningText : c.infoText;
+      deviation = Row(children: [
+        DdIcon(diff < 0 ? DdIcons.trendingDown : DdIcons.trendingUp, size: DdSizesTokens.iconSm, color: tone),
+        const SizedBox(width: DdSpace.s8),
+        Expanded(
+          child: Text(
+            l.posPriceDeviation(
+              '$sign${pct.abs().toStringAsFixed(1).replaceAll('.', ',')}',
+              '$sign${Money.format(diff.abs())}',
+            ),
+            style: dd.type.body.copyWith(color: tone, fontFeatures: _tab),
           ),
         ),
+      ]);
+    }
+    return PosAlertDialog(
+      header: PosDialogHeader(
+        icon: DdIcons.tag,
+        title: l.posSalePrice,
+        subtitle: '${line.name} · ${Qty.format(line.qty, line.unit, l)}',
       ),
-      actions: [
-        if (line.priceEdited)
-          TextButton(
-            onPressed: () => Navigator.pop(context, line.basePrice),
-            child: Text(l.posRestoreListPrice),
-          ),
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(l.commonCancel)),
-        FilledButton(onPressed: _submit, child: Text(l.commonApply)),
-      ],
+      body: Form(
+        key: _key,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s12),
+              decoration: BoxDecoration(color: c.surface2, borderRadius: DdRadius.borderLg),
+              child: Text(
+                l.posListPrice(Money.format(base)),
+                style: dd.type.body.copyWith(color: c.textSecondary, fontFeatures: _tab),
+              ),
+            ),
+            const SizedBox(height: DdSpace.s20),
+            MoneyField(
+              label: l.posNewPrice,
+              controller: _ctl,
+              autofocus: true,
+              required: true,
+              onSubmitted: (_) => _submit(),
+            ),
+            if (deviation != null) ...[const SizedBox(height: DdSpace.s12), deviation],
+            if (line.priceEdited) ...[
+              const SizedBox(height: DdSpace.s12),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: DdButton(
+                  label: l.posRestoreListPrice,
+                  variant: DdButtonVariant.ghost,
+                  size: DdButtonSize.pos,
+                  onPressed: () => Navigator.pop(context, base),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+      footer: PosDialogFooter(
+        hints: _enterHint(context, l.posHintApply),
+        actions: [
+          _cancelButton(context, () => Navigator.pop(context)),
+          _primaryButton(l.commonApply, _submit),
+        ],
+      ),
     );
   }
 }
@@ -276,74 +353,111 @@ class _DiscountDialogState extends State<_DiscountDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
     final over = !withinDiscountLimit(_effectivePct, widget.limitPercent);
     final l = context.l10n;
-    return AlertDialog(
-      title: Text(widget.title),
-      content: Form(
+    final dd = context.dd;
+    final c = dd.colors;
+    final limitTone = over ? c.warningText : c.successText;
+    return PosAlertDialog(
+      header: PosDialogHeader(
+        icon: DdIcons.percent,
+        title: widget.title,
+        subtitle: l.posAmountValue(Money.format(widget.base)),
+      ),
+      body: Form(
         key: _key,
-        child: SizedBox(
-          width: 360,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(l.posAmountValue(Money.format(widget.base)), style: t.textTheme.bodyMedium),
-              const SizedBox(height: DdSpace.s12),
-              SegmentedButton<bool>(
-                segments: [
-                  ButtonSegment(value: true, label: Text(l.posPercentSeg)),
-                  ButtonSegment(value: false, label: Text(l.commonAmount)),
-                ],
-                selected: {_percent},
-                onSelectionChanged: (s) => setState(() {
-                  _percent = s.first;
-                  _ctl.clear();
-                }),
-              ),
-              const SizedBox(height: DdSpace.s12),
-              TextFormField(
-                controller: _ctl,
-                autofocus: true,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\s]'))],
-                decoration: InputDecoration(
-                  labelText: _percent ? l.posDiscountPct : l.posDiscountAmount,
-                  suffixText: _percent ? '%' : Money.currency.symbol,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // `dd-segmented--pos`
+            SegmentedButton<bool>(
+              showSelectedIcon: false,
+              style: ButtonStyle(
+                minimumSize: const WidgetStatePropertyAll(Size(0, DdSizesTokens.controlPos)),
+                padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: DdSpace.s20)),
+                shape: const WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: DdRadius.borderLg)),
+                textStyle: WidgetStatePropertyAll(dd.type.posBody),
+                side: WidgetStateProperty.resolveWith(
+                  (s) => BorderSide(color: s.contains(WidgetState.selected) ? c.primary : c.borderStrong),
                 ),
-                validator: _validate,
-                onChanged: (_) => setState(() {}),
-                onFieldSubmitted: (_) => _submit(),
+                backgroundColor: WidgetStateProperty.resolveWith(
+                  (s) => s.contains(WidgetState.selected) ? c.primarySubtle : c.surface,
+                ),
+                foregroundColor: WidgetStateProperty.resolveWith(
+                  (s) => s.contains(WidgetState.selected) ? c.primaryText : c.textPrimary,
+                ),
               ),
-              const SizedBox(height: DdSpace.s12),
-              Text(
+              segments: [
+                ButtonSegment(value: true, label: Text(l.posPercentSeg)),
+                ButtonSegment(value: false, label: Text(l.commonAmount)),
+              ],
+              selected: {_percent},
+              onSelectionChanged: (s) => setState(() {
+                _percent = s.first;
+                _ctl.clear();
+              }),
+            ),
+            const SizedBox(height: DdSpace.s16),
+            TextFormField(
+              controller: _ctl,
+              autofocus: true,
+              textAlign: TextAlign.right,
+              style: dd.type.posHeading.copyWith(color: c.textPrimary, fontFeatures: _tab),
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\s]'))],
+              decoration: posInputDecoration(
+                context,
+                label: _percent ? l.posDiscountPct : l.posDiscountAmount,
+                suffixText: _percent ? '%' : Money.currency.symbol,
+              ),
+              validator: _validate,
+              onChanged: (_) => setState(() {}),
+              onFieldSubmitted: (_) => _submit(),
+            ),
+            const SizedBox(height: DdSpace.s16),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                DdIcon(over ? DdIcons.alertTriangle : DdIcons.checkCircle, size: DdSizesTokens.iconMd, color: limitTone),
+                const SizedBox(width: DdSpace.s8),
+                Expanded(
+                  child: Text(
+                    over
+                        ? l.posOverLimit(_fmtPct(widget.limitPercent))
+                        : l.posYourLimit(_fmtPct(widget.limitPercent)),
+                    style: dd.type.bodyStrong.copyWith(color: limitTone),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: DdSpace.s16),
+            Container(
+              padding: const EdgeInsets.all(DdSpace.s16),
+              decoration: BoxDecoration(color: c.surface2, borderRadius: DdRadius.borderLg),
+              child: Text(
                 l.posDiscountSummary(
                     Money.format(_discount), _fmtPct(_effectivePct), Money.format(widget.base - _discount)),
-                style: t.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                style: dd.type.bodyStrong.copyWith(color: c.textPrimary, fontFeatures: _tab),
               ),
-              const SizedBox(height: DdSpace.s4),
-              Text(
-                over
-                    ? l.posOverLimit(_fmtPct(widget.limitPercent))
-                    : l.posYourLimit(_fmtPct(widget.limitPercent)),
-                style: t.textTheme.bodySmall?.copyWith(
-                  color: over ? AppColors.warning : t.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
-      actions: [
-        if (widget.currentAmount > 0 || widget.currentPercent > 0)
-          TextButton(
-            onPressed: () => Navigator.pop(context, const DiscountInput()),
-            child: Text(l.posRemoveDiscount),
-          ),
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(l.commonCancel)),
-        FilledButton(onPressed: _submit, child: Text(l.commonApply)),
-      ],
+      footer: PosDialogFooter(
+        hints: _enterHint(context, l.posHintApply),
+        actions: [
+          if (widget.currentAmount > 0 || widget.currentPercent > 0)
+            DdButton(
+              label: l.posRemoveDiscount,
+              variant: DdButtonVariant.ghost,
+              size: DdButtonSize.pos,
+              onPressed: () => Navigator.pop(context, const DiscountInput()),
+            ),
+          _cancelButton(context, () => Navigator.pop(context)),
+          _primaryButton(l.commonApply, _submit),
+        ],
+      ),
     );
   }
 }
@@ -425,27 +539,33 @@ class _ApprovalDialogState extends ConsumerState<_ApprovalDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
     final l = context.l10n;
-    return AlertDialog(
-      title: Text(l.posManagerApproval),
-      content: SizedBox(
-        width: 340,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              l.posApprovalMessage(widget.what, widget.percent.toStringAsFixed(1),
-                  widget.cashier.maxDiscountPercent.toStringAsFixed(0)),
-              style: t.textTheme.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: DdSpace.s16),
-            PinPad(onCompleted: _verify, error: _error, busy: _busy),
-          ],
-        ),
+    final dd = context.dd;
+    return PosAlertDialog(
+      header: PosDialogHeader(
+        icon: DdIcons.shieldCheck,
+        tone: DdTone.warning,
+        title: l.posManagerApproval,
       ),
-      actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(l.commonCancel))],
+      body: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l.posApprovalMessage(widget.what, widget.percent.toStringAsFixed(1),
+                widget.cashier.maxDiscountPercent.toStringAsFixed(0)),
+            style: dd.type.body.copyWith(color: dd.colors.textSecondary),
+          ),
+          const SizedBox(height: DdSpace.s20),
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 360),
+              child: PinPad(onCompleted: _verify, error: _error, busy: _busy),
+            ),
+          ),
+        ],
+      ),
+      footer: PosDialogFooter(actions: [_cancelButton(context, () => Navigator.pop(context))]),
     );
   }
 }
@@ -492,40 +612,51 @@ class _OpenShiftDialogState extends ConsumerState<_OpenShiftDialog> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return AlertDialog(
-      title: Text(l.posOpenShift),
-      content: Form(
+    final dd = context.dd;
+    final user = ref.watch(sessionProvider)?.user.name;
+    return PosAlertDialog(
+      header: PosDialogHeader(
+        icon: DdIcons.banknote,
+        title: l.posOpenShift,
+        subtitle: [?user, formatDateTime(DateTime.now())].join(' · '),
+      ),
+      body: Form(
         key: _key,
-        child: SizedBox(
-          width: 360,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l.posOpenShiftHint),
-              const SizedBox(height: DdSpace.s16),
-              MoneyField(
-                label: l.posOpeningCash,
-                initial: 0,
-                autofocus: true,
-                helper: l.posOpeningCashHelper,
-                onChanged: (v) => _cash = v ?? 0,
-                onSubmitted: (_) => _submit(),
-              ),
-            ],
-          ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l.posOpenShiftHint, style: dd.type.body.copyWith(color: dd.colors.textSecondary)),
+            const SizedBox(height: DdSpace.s20),
+            MoneyField(
+              label: l.posOpeningCash,
+              initial: 0,
+              autofocus: true,
+              helper: l.posOpeningCashHelper,
+              onChanged: (v) => _cash = v ?? 0,
+              onSubmitted: (_) => _submit(),
+            ),
+          ],
         ),
       ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.commonCancel)),
-        FilledButton.icon(
-          onPressed: _busy ? null : _submit,
-          icon: _busy
-              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Icon(Icons.lock_open),
-          label: Text(l.posOpenShift),
-        ),
-      ],
+      footer: PosDialogFooter(
+        hints: _enterHint(context, l.posHintConfirm),
+        actions: [
+          _cancelButton(context, () => Navigator.pop(context, false)),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 224),
+            child: IntrinsicWidth(
+              child: DdButton(
+                label: l.posOpenShift,
+                size: DdButtonSize.pos,
+                loading: _busy,
+                block: true,
+                onPressed: _busy ? null : _submit,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -537,39 +668,103 @@ Future<String?> pickSeller(BuildContext context, {String? current}) {
   return showFormDialog<String>(
     context,
     title: context.l10n.posSellerConsultant,
-    width: 420,
+    width: DdSizesTokens.dialogMd,
     child: Consumer(
       builder: (context, ref, _) {
         final users = ref.watch(posActiveUsersProvider);
-        return SizedBox(
-          height: 380,
-          child: AsyncView(
-            value: users,
-            data: (list) => ListView(
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.person_outline),
-                  title: Text(context.l10n.posCashierDefault),
-                  selected: current == null,
-                  onTap: () => Navigator.pop(context, ''),
+        final c = context.dd.colors;
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s12, DdSpace.s24, DdSpace.s24),
+          child: SizedBox(
+            height: 380,
+            child: AsyncView(
+              value: users,
+              data: (list) => Container(
+                decoration: BoxDecoration(
+                  color: c.surface,
+                  borderRadius: DdRadius.borderLg,
+                  border: Border.all(color: c.borderDefault),
                 ),
-                const Divider(),
-                for (final u in list)
-                  ListTile(
-                    leading: CircleAvatar(child: Text(u.name.characters.first.toUpperCase())),
-                    title: Text(u.name),
-                    subtitle: Text(Role.parse(u.role).labelIn(context.l10n)),
-                    selected: u.id == current,
-                    trailing: u.id == current ? const Icon(Icons.check) : null,
-                    onTap: () => Navigator.pop(context, u.id),
-                  ),
-              ],
+                clipBehavior: Clip.antiAlias,
+                child: ListView(
+                  children: [
+                    _SellerRow(
+                      name: context.l10n.posCashierDefault,
+                      icon: DdIcons.user,
+                      selected: current == null,
+                      onTap: () => Navigator.pop(context, ''),
+                    ),
+                    for (final u in list)
+                      _SellerRow(
+                        name: u.name,
+                        role: Role.parse(u.role).labelIn(context.l10n),
+                        selected: u.id == current,
+                        onTap: () => Navigator.pop(context, u.id),
+                      ),
+                  ],
+                ),
+              ),
             ),
           ),
         );
       },
     ),
   );
+}
+
+/// Radio row of the seller list (`dd-list-item` + `dd-radio`).
+class _SellerRow extends StatelessWidget {
+  const _SellerRow({required this.name, required this.selected, required this.onTap, this.role, this.icon});
+  final String name;
+  final String? role;
+  final DdIconData? icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final dd = context.dd;
+    final c = dd.colors;
+    return Material(
+      color: selected ? c.primarySubtle : c.surface,
+      child: InkWell(
+        onTap: onTap,
+        hoverColor: c.surface2,
+        child: Container(
+          constraints: BoxConstraints(minHeight: role == null ? DdSizesTokens.rowPos : DdSizesTokens.controlPosXl),
+          padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s8, DdSpace.s16, DdSpace.s8),
+          decoration: BoxDecoration(
+            border: Border(
+              left: BorderSide(color: selected ? c.primary : Colors.transparent, width: 3),
+              bottom: BorderSide(color: c.borderSubtle),
+            ),
+          ),
+          child: Row(children: [
+            Container(
+              width: 20,
+              height: 20,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: selected ? c.primary : c.borderStrong, width: selected ? 6 : 1.5),
+                color: c.surface,
+              ),
+            ),
+            const SizedBox(width: DdSpace.s12),
+            PosAvatar(name: name, icon: icon),
+            const SizedBox(width: DdSpace.s12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                Text(name, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: dd.type.posBodyStrong.copyWith(color: c.textPrimary)),
+                if (role != null) Text(role!, style: dd.type.body.copyWith(color: c.textTertiary)),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
 }
 
 // ------------------------------------------------------------------ parked
@@ -580,7 +775,7 @@ Future<ParkedCart?> showParkedList(BuildContext context) {
   return showFormDialog<ParkedCart>(
     context,
     title: context.l10n.posParkedReceipts,
-    width: 560,
+    width: DdSizesTokens.dialogLg,
     child: const _ParkedList(),
   );
 }
@@ -591,20 +786,21 @@ class _ParkedList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final parked = ref.watch(parkedCartsProvider);
-    final t = Theme.of(context);
     final l = context.l10n;
+    final dd = context.dd;
+    final c = dd.colors;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(DdSpace.s16, 0, DdSpace.s8, DdSpace.s16),
+      padding: const EdgeInsets.fromLTRB(DdSpace.s24, 0, DdSpace.s24, DdSpace.s24),
       child: AsyncView(
         value: parked,
         data: (list) {
           if (list.isEmpty) {
             return SizedBox(
               height: 260,
-              child: EmptyState(
-                icon: Icons.pause_circle_outline,
-                title: l.posNoParked,
-                message: l.posNoParkedHint,
+              child: Center(
+                child: SingleChildScrollView(
+                  child: DdEmptyState(title: l.posNoParked, message: l.posNoParkedHint),
+                ),
               ),
             );
           }
@@ -614,78 +810,91 @@ class _ParkedList extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(DdSpace.s8, DdSpace.s4, DdSpace.s8, DdSpace.s8),
-                child: Text(
-                  l.posParkedTapHint,
-                  style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
-                ),
+                padding: const EdgeInsets.only(bottom: DdSpace.s12),
+                child: Text(l.posParkedTapHint, style: dd.type.body.copyWith(color: c.textTertiary)),
               ),
               Flexible(
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: sorted.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
-                  itemBuilder: (_, i) {
-                    final p = sorted[i];
-                    final n = p.cart.lines.length;
-                    final names = p.cart.lines.map((l) => l.name).take(3).join(', ');
-                    final more = n > 3 ? ' ${l.posAndMore('${n - 3}')}' : '';
-                    return ListTile(
-                      autofocus: i == 0,
-                      contentPadding: const EdgeInsets.only(left: DdSpace.s8),
-                      // phones: the room is better spent on the name and total
-                      leading: context.isCompact ? null : const CircleAvatar(child: Icon(Icons.receipt_long)),
-                      title: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              p.note ?? p.cart.customerName ?? l.posReceiptFrom(formatTime(p.createdAt)),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-                            ),
-                          ),
-                          const SizedBox(width: DdSpace.s8),
-                          Text(
-                            Money.format(p.grossTotal),
-                            style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                        ],
-                      ),
-                      subtitle: Text(
-                        [
-                          [
-                            formatDateTime(p.createdAt),
-                            l.posPositions('$n'),
-                            if (p.cashierName != null) p.cashierName!,
-                          ].join(' · '),
-                          '$names$more',
-                        ].join('\n'),
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      isThreeLine: true,
-                      trailing: IconButton(
-                        tooltip: l.posDeleteParked,
-                        icon: const Icon(Icons.delete_outline),
-                        onPressed: () async {
-                          final ok = await confirm(
-                            context,
-                            title: l.posDeleteParkedQ,
-                            message: l.posDeleteParkedMessage,
-                            ok: l.commonDelete,
-                            destructive: true,
-                          );
-                          if (ok) await ref.read(parkedCartsProvider.notifier).remove(p.id);
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: c.surface,
+                    borderRadius: DdRadius.borderLg,
+                    border: Border.all(color: c.borderDefault),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: sorted.length,
+                    separatorBuilder: (_, _) => Divider(height: 1, thickness: 1, color: c.borderSubtle),
+                    itemBuilder: (_, i) {
+                      final p = sorted[i];
+                      final n = p.cart.lines.length;
+                      final names = p.cart.lines.map((l) => l.name).take(3).join(', ');
+                      final more = n > 3 ? ' ${l.posAndMore('${n - 3}')}' : '';
+                      final sub = dd.type.body.copyWith(color: c.textTertiary);
+                      return InkWell(
+                        autofocus: i == 0,
+                        hoverColor: c.surface2,
+                        onTap: () async {
+                          final taken = await ref.read(parkedCartsProvider.notifier).take(p.id);
+                          if (context.mounted) Navigator.pop(context, taken);
                         },
-                      ),
-                      onTap: () async {
-                        final taken = await ref.read(parkedCartsProvider.notifier).take(p.id);
-                        if (context.mounted) Navigator.pop(context, taken);
-                      },
-                    );
-                  },
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: DdSizesTokens.controlPosXl),
+                          padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s8, DdSpace.s8, DdSpace.s8),
+                          child: Row(children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    p.note ?? p.cart.customerName ?? l.posReceiptFrom(formatTime(p.createdAt)),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: dd.type.posBodyStrong.copyWith(color: c.textPrimary),
+                                  ),
+                                  Text(
+                                    [
+                                      formatDateTime(p.createdAt),
+                                      if (p.cashierName != null) p.cashierName!,
+                                    ].join(' · '),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: sub,
+                                  ),
+                                  Text('$names$more', maxLines: 1, overflow: TextOverflow.ellipsis, style: sub),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: DdSpace.s12),
+                            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                              Text(
+                                Money.format(p.grossTotal, withSymbol: false),
+                                style: dd.type.posBodyStrong.copyWith(color: c.textPrimary, fontFeatures: _tab),
+                              ),
+                              Text(l.posPositions('$n'), style: sub),
+                            ]),
+                            const SizedBox(width: DdSpace.s8),
+                            PosIconButton(
+                              icon: DdIcons.trash,
+                              tooltip: l.posDeleteParked,
+                              color: c.dangerText,
+                              onPressed: () async {
+                                final ok = await confirm(
+                                  context,
+                                  title: l.posDeleteParkedQ,
+                                  message: l.posDeleteParkedMessage,
+                                  ok: l.commonDelete,
+                                  destructive: true,
+                                );
+                                if (ok) await ref.read(parkedCartsProvider.notifier).remove(p.id);
+                              },
+                            ),
+                          ]),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ),
             ],

@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/money.dart';
 import '../../../core/permissions.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme.dart';
+import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
 import '../data/period.dart';
@@ -34,22 +34,15 @@ class SalesTab extends ConsumerWidget {
     return AsyncView<SalesSummary>(
       value: summary,
       onRetry: () => ref.invalidate(summaryProvider(period)),
-      data: (s) => ListView(padding: const EdgeInsets.all(DdSpace.s16), children: [
+      data: (s) => ReportTabList(children: [
         if (s.isEmpty)
-          Padding(
-            padding: const EdgeInsets.only(bottom: DdSpace.s12),
-            child: Card(
-              child: ListTile(
-                leading: const Icon(Icons.info_outline),
-                title: Text(l.repNoSalesInPeriod),
-                subtitle: Text(l.repPickAnotherPeriod),
-              ),
-            ),
+          DdBanner(
+            variant: DdBannerVariant.info,
+            title: l.repNoSalesInPeriod,
+            message: l.repPickAnotherPeriod,
           ),
         _SummaryGrid(s: s, prev: prev, withCost: cost),
-        const SizedBox(height: DdSpace.s12),
         _ByDaySection(period: period, withCost: cost),
-        const SizedBox(height: DdSpace.s12),
         _ByHourSection(period: period),
       ]),
     );
@@ -66,11 +59,11 @@ class _SummaryGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     String? pl(int? v) => v == null ? null : l.repPrevPeriod(Money.format(v));
-    return ResponsiveGrid(minTile: 160, maxColumns: 4, children: [
+    return ResponsiveGrid(minTile: moneyKpiMinTile(context), maxColumns: 4, stretchLast: true, children: [
       KpiTile(
         label: l.repNetRevenue,
         value: Money.format(s.net),
-        icon: Icons.payments_outlined,
+        icon: Icons.account_balance_wallet_outlined, // lucide: wallet
         current: s.net,
         previous: prev?.net,
         previousLabel: pl(prev?.net),
@@ -88,7 +81,6 @@ class _SummaryGrid extends StatelessWidget {
         label: l.repReturns,
         value: Money.format(s.returnsTotal),
         icon: Icons.assignment_return_outlined,
-        color: AppColors.warning,
         current: s.returnsTotal,
         previous: prev?.returnsTotal,
         inverse: true,
@@ -98,7 +90,6 @@ class _SummaryGrid extends StatelessWidget {
         label: l.repDiscounts,
         value: Money.format(s.discounts),
         icon: Icons.percent,
-        color: AppColors.info,
         current: s.discounts,
         previous: prev?.discounts,
         inverse: true,
@@ -125,7 +116,6 @@ class _SummaryGrid extends StatelessWidget {
           label: l.repGrossProfit,
           value: Money.format(s.profit),
           icon: Icons.trending_up,
-          color: AppColors.success,
           current: s.profit,
           previous: prev?.profit,
           previousLabel: pl(prev?.profit),
@@ -135,7 +125,6 @@ class _SummaryGrid extends StatelessWidget {
           label: l.repMargin,
           value: pctText(s.marginPct),
           icon: Icons.pie_chart_outline,
-          color: AppColors.success,
           hint: l.repCostHint(Money.format(s.netCost)),
         ),
       ],
@@ -204,10 +193,12 @@ class _ByDaySection extends ConsumerWidget {
         );
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (list.length > 1)
-            SectionCard(
+            DdCard(
               title: l.repNetRevenueByDay,
+              subtitle: period.labelIn(l),
+              padding: const EdgeInsets.fromLTRB(DdSpace.s20, DdSpace.s12, DdSpace.s20, DdSpace.s16),
               child: SimpleBarChart(
-                height: 180,
+                height: 220,
                 formatAxis: (v) => Money.format(v),
                 data: [
                   for (final d in list)
@@ -223,7 +214,7 @@ class _ByDaySection extends ConsumerWidget {
                 ],
               ),
             ),
-          if (list.length > 1) const SizedBox(height: DdSpace.s12),
+          if (list.length > 1) const SizedBox(height: DdSpace.s16),
           ReportTableCard(table: table, initialSort: 0),
         ]);
       },
@@ -282,46 +273,57 @@ class _ByHourSection extends ConsumerWidget {
                 ],
           ],
         );
-        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          SectionCard(
-            title: l.repLoadByHour,
-            trailing: peak >= 0
-                ? StatusChip(l.repPeak('$peak', '${peak + 1}'), color: AppColors.warning)
-                : null,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(
-                l.repLoadByHourHint,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant),
-              ),
-              const SizedBox(height: DdSpace.s12),
-              SimpleBarChart(
-                height: 120,
-                data: [
-                  for (var h = first; h <= last; h++)
-                    BarDatum(
-                      label: '$h',
-                      value: byHourN[h],
-                      highlight: h == peak,
-                      tooltip: '$h:00–${h + 1}:00\n'
-                          '${l.repTipReceiptsPerDay('${byHourN[h]}', (byHourN[h] / days).toStringAsFixed(1).replaceAll('.', ','))}\n'
-                          '${l.repTipSales(Money.format(byHourRev[h]))}',
-                    ),
-                ],
-              ),
+        final dd = context.dd;
+        final load = DdCard(
+          title: l.repLoadByHour,
+          subtitle: l.repLoadByHourHint,
+          trailing: peak >= 0
+              ? DdStatusPill(label: l.repPeak('$peak', '${peak + 1}'), tone: DdTone.warning)
+              : null,
+          padding: const EdgeInsets.fromLTRB(DdSpace.s20, DdSpace.s12, DdSpace.s20, DdSpace.s16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            SimpleBarChart(
+              height: 140,
+              data: [
+                for (var h = first; h <= last; h++)
+                  BarDatum(
+                    label: '$h',
+                    value: byHourN[h],
+                    highlight: h == peak,
+                    tooltip: '$h:00–${h + 1}:00\n'
+                        '${l.repTipReceiptsPerDay('${byHourN[h]}', (byHourN[h] / days).toStringAsFixed(1).replaceAll('.', ','))}\n'
+                        '${l.repTipSales(Money.format(byHourRev[h]))}',
+                  ),
+              ],
+            ),
+            const SizedBox(height: DdSpace.s20),
+            Text(l.repByWeekday, style: dd.type.label.copyWith(color: dd.colors.textSecondary)),
+            const SizedBox(height: DdSpace.s8),
+            HourHeatmap(
+              values: grid,
+              tooltip: (wd, h, v) =>
+                  '${weekdayShortIn(l)[wd - 1]}, $h:00–${h + 1}:00 — ${l.repTipReceiptsLower('$v')}',
+            ),
+            const SizedBox(height: DdSpace.s12),
+            const Align(alignment: AlignmentDirectional.centerEnd, child: HeatLegend()),
+          ]),
+        );
+        return LayoutBuilder(builder: (context, c) {
+          final tableCard = ReportTableCard(table: table, initialSort: 0, initialAscending: true);
+          // `an-cols-1-1` on wide content, stacked below
+          if (c.maxWidth < 1024) {
+            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              load,
               const SizedBox(height: DdSpace.s16),
-              Text(l.repByWeekday, style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: DdSpace.s8),
-              HourHeatmap(
-                values: grid,
-                tooltip: (wd, h, v) =>
-                    '${weekdayShortIn(l)[wd - 1]}, $h:00–${h + 1}:00 — ${l.repTipReceiptsLower('$v')}',
-              ),
-            ]),
-          ),
-          const SizedBox(height: DdSpace.s12),
-          ReportTableCard(table: table, initialSort: 0, initialAscending: true),
-        ]);
+              tableCard,
+            ]);
+          }
+          return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: load),
+            const SizedBox(width: DdSpace.s16),
+            Expanded(child: tableCard),
+          ]);
+        });
       },
     );
   }

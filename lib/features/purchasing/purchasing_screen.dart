@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import 'orders_tab.dart';
 import 'price_tab.dart';
@@ -16,10 +16,10 @@ class PurchasingScreen extends ConsumerWidget {
   const PurchasingScreen({super.key});
 
   static List<Tab> tabsOf(AppLocalizations l) => [
-    Tab(icon: const Icon(Icons.storefront_outlined), text: l.purTabSuppliers),
-    Tab(icon: const Icon(Icons.receipt_long_outlined), text: l.purTabOrders),
-    Tab(icon: const Icon(Icons.auto_mode_outlined), text: l.purTabReorder),
-    Tab(icon: const Icon(Icons.price_change_outlined), text: l.purTabPrices),
+    Tab(height: 40, text: l.purTabSuppliers),
+    Tab(height: 40, text: l.purTabOrders),
+    Tab(height: 40, text: l.purTabReorder),
+    Tab(height: 40, text: l.purTabPrices),
   ];
 
   @override
@@ -29,8 +29,8 @@ class PurchasingScreen extends ConsumerWidget {
     if (session == null || !session.can(Perm.purchasing)) {
       return PageScaffold(
         title: l.purTitle,
-        body: EmptyState(
-          icon: Icons.lock_outline,
+        body: DdEmptyState(
+          kind: DdEmptyKind.noAccess,
           title: l.purNoAccess,
           message: l.purNoAccessMessage,
         ),
@@ -41,8 +41,17 @@ class PurchasingScreen extends ConsumerWidget {
       length: tabs.length,
       child: PageScaffold(
         title: l.purTitle,
-        padding: EdgeInsets.all(context.isCompact ? DdSpace.s12 : DdSpace.s16),
-        bottom: TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: tabs),
+        padding: _bodyPadding(context),
+        bottom: TabBar(
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
+          // PageScaffold already insets the tab bar by the page gutter.
+          padding: EdgeInsets.zero,
+          labelPadding: const EdgeInsets.symmetric(horizontal: DdSpace.s12),
+          labelStyle: context.dd.type.bodyStrong,
+          unselectedLabelStyle: context.dd.type.bodyStrong,
+          tabs: tabs,
+        ),
         body: const TabBarView(
           physics: NeverScrollableScrollPhysics(),
           children: [SuppliersTab(), OrdersTab(), ReorderTab(), PriceControlTab()],
@@ -50,4 +59,10 @@ class PurchasingScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Page gutter at the sides (16 / 24 / 40) and below; `s16` under the tabs.
+EdgeInsets _bodyPadding(BuildContext context) {
+  final g = ddPageGutter(context);
+  return EdgeInsets.fromLTRB(g, DdSpace.s16, g, g);
 }

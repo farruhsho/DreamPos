@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers.dart';
-import '../../../core/theme.dart';
+import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
 import '../settings_logic.dart';
@@ -44,18 +44,18 @@ class _DataSectionState extends ConsumerState<DataSection> {
   Widget build(BuildContext context) {
     final demo = ref.watch(settingProvider(SettingKeys.demoMode)) == '1';
     final dbPath = ref.watch(databasePathProvider).value;
-    final t = Theme.of(context);
+    final dd = context.dd;
+    final c = dd.colors;
     final l = context.l10n;
 
-    Widget exportTile(String what, IconData icon, String title, String subtitle) => ListTile(
-      leading: Icon(icon),
-      title: Text(title),
-      subtitle: Text(subtitle),
-      trailing: OutlinedButton.icon(
+    Widget exportRow(String what, String title, String subtitle) => SettingRow(
+      title: title,
+      help: subtitle,
+      control: OutlinedButton.icon(
         onPressed: _busy != null ? null : () => _export(what),
         icon: _busy == what
-            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-            : const Icon(Icons.file_download_outlined),
+            ? const SizedBox.square(dimension: DdSizesTokens.iconSm, child: CircularProgressIndicator(strokeWidth: 2))
+            : const DdIcon(DdIcons.download, size: DdSizesTokens.iconSm),
         label: const Text('CSV'),
       ),
     );
@@ -64,66 +64,84 @@ class _DataSectionState extends ConsumerState<DataSection> {
       title: l.settingsSecData,
       description: l.settingsDataDesc,
       children: [
-        SectionCard(
+        SettingsGroup(
           title: l.settingsMode,
-          trailing: StatusChip(
-            demo ? l.settingsDemoMode : l.settingsLiveDb,
-            color: demo ? AppColors.warning : AppColors.success,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(demo ? l.settingsDemoText : l.settingsLiveText),
-              if (demo) ...[
-                const SizedBox(height: DdSpace.s12),
-                InfoBanner(color: AppColors.warning, icon: Icons.warning_amber, text: l.settingsDemoWarning),
-                const SizedBox(height: DdSpace.s8),
-                for (final (i, s) in [
-                  l.settingsDemoStep1,
-                  l.settingsDemoStep2,
-                  '${l.settingsDemoStep3}${dbPath == null ? '' : '\n${l.settingsDbFile(dbPath)}'}',
-                  l.settingsDemoStep4,
-                ].indexed)
-                  Padding(
-                    padding: const EdgeInsets.only(top: DdSpace.s4),
-                    child: Text('${i + 1}. $s'),
-                  ),
-                if (dbPath != null) ...[
-                  const SizedBox(height: DdSpace.s8),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      onPressed: () => copyToClipboard(context, dbPath, message: l.settingsPathCopied),
-                      icon: const Icon(Icons.copy, size: 18),
-                      label: Text(l.settingsCopyDbPath),
+          child: SettingsCard(
+            padding: const EdgeInsets.all(DdSpace.s20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // SET-32 hero style: tone tile, title, text.
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SettingsIcon(
+                      demo ? DdIcons.flask : DdIcons.database,
+                      tone: demo ? DdTone.warning : DdTone.success,
+                      size: DdSizesTokens.avatarMd,
                     ),
-                  ),
+                    const SizedBox(width: DdSpace.s16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            demo ? l.settingsDemoMode : l.settingsLiveDb,
+                            style: dd.type.heading3.copyWith(color: c.textPrimary),
+                          ),
+                          const SizedBox(height: DdSpace.s4),
+                          Text(
+                            demo ? l.settingsDemoText : l.settingsLiveText,
+                            style: dd.type.body.copyWith(color: c.textSecondary),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                if (demo) ...[
+                  const SizedBox(height: DdSpace.s16),
+                  InfoBanner(tone: DdTone.warning, lucide: DdIcons.alertTriangle, text: l.settingsDemoWarning),
+                  const SizedBox(height: DdSpace.s16),
+                  SettingsSteps([l.settingsDemoStep1, l.settingsDemoStep2, l.settingsDemoStep3, l.settingsDemoStep4]),
+                  if (dbPath != null) ...[
+                    const SizedBox(height: DdSpace.s16),
+                    SettingsCodeBox(l.settingsDbFile(dbPath)),
+                    const SizedBox(height: DdSpace.s8),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton.icon(
+                        onPressed: () => copyToClipboard(context, dbPath, message: l.settingsPathCopied),
+                        icon: const DdIcon(DdIcons.copy, size: DdSizesTokens.iconSm),
+                        label: Text(l.settingsCopyDbPath),
+                      ),
+                    ),
+                  ],
                 ],
               ],
-            ],
+            ),
           ),
         ),
-        TileCard(
+        SettingsGroup(
           title: l.commonExport,
-          children: [
-            exportTile('products', Icons.inventory_2_outlined, l.commonProducts, l.settingsExportProductsHint),
-            exportTile('customers', Icons.people_outline, l.commonCustomers, l.settingsExportCustomersHint),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s8, DdSpace.s16, DdSpace.s16),
-              child: Text(l.settingsExportInfo, style: t.textTheme.bodySmall),
-            ),
-            if (_lastExport != null)
-              ListTile(
-                leading: const Icon(Icons.check_circle, color: AppColors.success),
-                title: Text(l.settingsLastFile),
-                subtitle: SelectableText(_lastExport!.path),
-                trailing: IconButton(
-                  tooltip: l.settingsCopyPath,
-                  icon: const Icon(Icons.copy),
-                  onPressed: () => copyToClipboard(context, _lastExport!.path, message: l.settingsPathCopied),
+          description: l.settingsExportInfo,
+          child: TileCard(
+            children: [
+              exportRow('products', l.commonProducts, l.settingsExportProductsHint),
+              exportRow('customers', l.commonCustomers, l.settingsExportCustomersHint),
+              if (_lastExport != null)
+                SettingRow(
+                  leading: const SettingsIcon(DdIcons.checkCircle, tone: DdTone.success),
+                  title: l.settingsLastFile,
+                  helpWidget: SelectableText(_lastExport!.path, style: dd.type.monoSm.copyWith(color: c.textTertiary)),
+                  control: IconButton(
+                    tooltip: l.settingsCopyPath,
+                    icon: const DdIcon(DdIcons.copy),
+                    onPressed: () => copyToClipboard(context, _lastExport!.path, message: l.settingsPathCopied),
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ],
     );

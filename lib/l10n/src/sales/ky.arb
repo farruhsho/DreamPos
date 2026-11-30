@@ -135,5 +135,14 @@
   "salesReturnsCountLabel": "Кайтаруулар",
   "salesSumLabel": "Суммасы",
   "salesSelectReturn": "Кайтарууну тандаңыз",
-  "salesSelectReturnHint": "Бул жерде чек, кайтаруунун курамы жана басып чыгаруу үчүн акт чыгат"
+  "salesSelectReturnHint": "Бул жерде чек, кайтаруунун курамы жана басып чыгаруу үчүн акт чыгат",
+  "salesColReceipt": "Чек · убакыт",
+  "salesColCustomer": "Сатып алуучу · кассир",
+  "salesColItems": "Поз.",
+  "salesColSum": "Сумма, {currency}",
+  "salesColReturn": "Кайтаруу · негиз",
+  "salesColMethodWhen": "Ыкма · качан",
+  "salesColWho": "Ким · сатып алуучу",
+  "salesAvgCheck": "орточо чек {sum}",
+  "salesBySaleNo": "№{number} чек боюнча"
 }

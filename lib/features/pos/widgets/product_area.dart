@@ -1,13 +1,16 @@
-// Left side of the till: scanner/search field, category chips, product tiles.
+// Left side of the till: scanner/search field, category chips, product tiles
+// (POS-01-main `sh-catalog`, POS-02/03, POS-04).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/db/database.dart';
+import '../../../core/design/design.dart';
 import '../../../core/money.dart';
-import '../../../core/theme.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
+import '../cart_controller.dart';
 import '../pos_providers.dart';
+import 'pos_ui.dart';
 
 class PosSearchBar extends StatelessWidget {
   const PosSearchBar({
@@ -31,27 +34,58 @@ class PosSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dd = context.dd;
+    final c = dd.colors;
+    final compact = context.isCompact;
+    // `dd-input-group--pos`: 56 high (`control-pos`), radius lg; scan icon
+    // `icon-lg` on desktop, search icon `icon-sm` on phones.
+    final prefix = SizedBox(
+      width: DdSizesTokens.touchPos,
+      child: Center(
+        child: busy
+            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+            : DdIcon(compact ? DdIcons.search : DdIcons.scan,
+                size: compact ? DdSizesTokens.iconSm : DdSizesTokens.iconLg, color: c.textSecondary),
+      ),
+    );
     return TextField(
       key: const Key('pos-search'),
       controller: controller,
       focusNode: focusNode,
       autofocus: true,
       textInputAction: TextInputAction.done,
-      style: const TextStyle(fontSize: 17),
-      decoration: InputDecoration(
-        hintText: context.isCompact ? context.l10n.posSearchHintShort : context.l10n.posSearchHint,
-        prefixIcon: busy
-            ? const Padding(
-                padding: EdgeInsets.all(14),
-                child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)))
-            : const Icon(Icons.qr_code_scanner),
-        errorText: error,
-        suffixIcon: ListenableBuilder(
+      style: dd.type.posBody.copyWith(color: c.textPrimary),
+      decoration: posInputDecoration(
+        context,
+        hint: compact ? context.l10n.posSearchHintShort : context.l10n.posSearchHint,
+        error: error,
+        prefix: prefix,
+        suffix: ListenableBuilder(
           listenable: controller,
-          builder: (_, _) => controller.text.isEmpty
-              ? const SizedBox.shrink()
-              : IconButton(tooltip: context.l10n.posClearEsc, icon: const Icon(Icons.close), onPressed: onClear),
+          builder: (_, _) {
+            if (controller.text.isNotEmpty) {
+              return Padding(
+                padding: const EdgeInsetsDirectional.only(end: DdSpace.s4),
+                child: PosIconButton(
+                  icon: DdIcons.x,
+                  tooltip: context.l10n.posClearEsc,
+                  onPressed: onClear,
+                  size: DdSizesTokens.controlLg,
+                ),
+              );
+            }
+            if (posIsDesktop && !compact) {
+              return const Padding(
+                padding: EdgeInsetsDirectional.only(end: DdSpace.s16),
+                child: Center(widthFactor: 1, child: PosKbd('F2')),
+              );
+            }
+            return const SizedBox.shrink();
+          },
         ),
+      ).copyWith(
+        prefixIconConstraints: const BoxConstraints(minWidth: DdSizesTokens.touchPos, minHeight: DdSizesTokens.controlLg),
+        contentPadding: const EdgeInsets.symmetric(horizontal: DdSpace.s4, vertical: DdSpace.s16),
       ),
       onChanged: onChanged,
       onSubmitted: onSubmitted,
@@ -66,38 +100,66 @@ class CategoryChips extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final dd = context.dd;
+    final c = dd.colors;
+    final compact = context.isCompact;
     final cats = ref.watch(posCategoriesProvider).value ?? const <Category>[];
     final hasFav = ref.watch(posHasFavoritesProvider).value ?? false;
+
+    // `dd-chip--pos`: radius full, inactive surface + border-default, active
+    // primary-subtle + primary border + primary-text, no check mark.
+    Widget chip({required String label, required bool sel, required VoidCallback onTap, Widget? avatar}) =>
+        ChoiceChip(
+          avatar: avatar,
+          label: Text(label),
+          selected: sel,
+          showCheckmark: false,
+          onSelected: (_) => onTap(),
+          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          visualDensity: VisualDensity.standard,
+          padding: EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: compact ? DdSpace.s8 : DdSpace.s12),
+          labelPadding: const EdgeInsets.symmetric(horizontal: DdSpace.s4),
+          shape: const StadiumBorder(),
+          side: BorderSide(color: sel ? c.primary : c.borderDefault),
+          backgroundColor: c.surface,
+          selectedColor: c.primarySubtle,
+          surfaceTintColor: Colors.transparent,
+          labelStyle: (sel ? dd.type.posBodyStrong : dd.type.posBody).copyWith(
+            color: sel ? c.primaryText : c.textPrimary,
+          ),
+        );
+
     final chips = <Widget>[
-      ChoiceChip(
-        label: Text(context.l10n.commonAll),
-        selected: selected == null,
-        onSelected: (_) => onSelected(null),
-      ),
+      chip(label: context.l10n.commonAll, sel: selected == null, onTap: () => onSelected(null)),
       if (hasFav)
-        ChoiceChip(
-          avatar: const Icon(Icons.star, size: 18, color: AppColors.warning),
-          label: Text(context.l10n.posFavorites),
-          selected: selected == kFavorites,
-          onSelected: (_) => onSelected(kFavorites),
+        chip(
+          avatar: DdIcon(DdIcons.star, size: 18, color: c.warningText),
+          label: context.l10n.posFavorites,
+          sel: selected == kFavorites,
+          onTap: () => onSelected(kFavorites),
         ),
-      for (final c in cats)
-        ChoiceChip(
-          avatar: CircleAvatar(backgroundColor: Color(c.color), radius: 6),
-          label: Text(c.name),
-          selected: selected == c.id,
-          onSelected: (_) => onSelected(selected == c.id ? null : c.id),
+      for (final cat in cats)
+        chip(
+          // the category colour is user data
+          avatar: Container(
+            width: 12,
+            height: 12,
+            decoration: BoxDecoration(color: Color(cat.color), borderRadius: DdRadius.borderFull),
+          ),
+          label: cat.name,
+          sel: selected == cat.id,
+          onTap: () => onSelected(selected == cat.id ? null : cat.id),
         ),
     ];
     // The row scrolls sideways; a soft fade at the right edge tells the
     // cashier there are more categories (a hard cut looked like a bug). The
     // end padding lets the last chip scroll fully out of the fade.
     return SizedBox(
-      height: 40,
+      height: compact ? DdSizesTokens.controlLg : DdSizesTokens.controlPos,
       child: ShaderMask(
         blendMode: BlendMode.dstIn,
         shaderCallback: (r) => LinearGradient(
-          colors: const [Colors.black, Colors.black, Colors.transparent],
+          colors: [c.textPrimary, c.textPrimary, Colors.transparent],
           stops: [0, r.width <= 32 ? 0 : 1 - 32 / r.width, 1],
         ).createShader(r),
         child: ListView.separated(
@@ -105,7 +167,7 @@ class CategoryChips extends ConsumerWidget {
           padding: const EdgeInsets.only(right: 32),
           itemCount: chips.length,
           separatorBuilder: (_, _) => const SizedBox(width: DdSpace.s8),
-          itemBuilder: (_, i) => chips[i],
+          itemBuilder: (_, i) => Center(child: chips[i]),
         ),
       ),
     );
@@ -113,108 +175,237 @@ class CategoryChips extends ConsumerWidget {
 }
 
 class ProductGrid extends ConsumerWidget {
-  const ProductGrid({super.key, required this.filter, required this.onTap});
+  const ProductGrid({super.key, required this.filter, required this.onTap, this.onClearSearch});
   final ProductFilter filter;
   final ValueChanged<Product> onTap;
+
+  /// «Очистить поиск» in the no-results state (POS-02).
+  final VoidCallback? onClearSearch;
+
+  /// Tile height: body padding 12+12, name 48, meta 20, price 24+4, gaps.
+  static const double tileExtent = 128;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final products = ref.watch(posProductsProvider(filter));
+    // quantities already in the receipt, for the «В чеке: N» state
+    final inCart = ref.watch(
+      cartProvider.select((c) {
+        final m = <String, double>{};
+        for (final l in c.lines) {
+          m[l.productId] = (m[l.productId] ?? 0) + l.qty;
+        }
+        return _QtyMap(m);
+      }),
+    );
+    final l = context.l10n;
     return AsyncView(
       value: products,
       onRetry: () => ref.invalidate(posProductsProvider(filter)),
       data: (list) {
         if (list.isEmpty) {
+          final Widget empty;
           if (filter.query.isNotEmpty) {
-            return EmptyState(
-              icon: Icons.search_off,
-              title: context.l10n.commonNothingFound,
-              message: context.l10n.posNoResults(filter.query),
+            empty = DdEmptyState(
+              kind: DdEmptyKind.noResults,
+              title: l.commonNothingFound,
+              message: l.posNoResults(filter.query),
+              actionLabel: onClearSearch == null ? null : l.posClearEsc,
+              onAction: onClearSearch,
             );
+          } else if (filter.categoryId != null) {
+            empty = DdEmptyState(kind: DdEmptyKind.noResults, title: l.posCategoryEmpty);
+          } else {
+            empty = DdEmptyState(title: l.posCatalogEmpty, message: l.posCatalogEmptyHint);
           }
-          if (filter.categoryId != null) {
-            return EmptyState(icon: Icons.category_outlined, title: context.l10n.posCategoryEmpty);
-          }
-          return EmptyState(
-            icon: Icons.inventory_2_outlined,
-            title: context.l10n.posCatalogEmpty,
-            message: context.l10n.posCatalogEmptyHint,
+          // centred in the grid area, scrolls when the window is short
+          return LayoutBuilder(
+            builder: (context, box) => SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: box.maxHeight),
+                child: Center(child: empty),
+              ),
+            ),
           );
         }
-        return GridView.builder(
-          padding: const EdgeInsets.only(bottom: DdSpace.s16),
-          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-            maxCrossAxisExtent: 190,
-            mainAxisExtent: 118,
-            crossAxisSpacing: DdSpace.s8,
-            mainAxisSpacing: DdSpace.s8,
-          ),
-          itemCount: list.length,
-          itemBuilder: (_, i) => ProductTile(product: list[i], onTap: () => onTap(list[i])),
+        return LayoutBuilder(
+          builder: (context, box) {
+            final phone = context.isCompact;
+            final cols = phone
+                ? 2
+                : ((box.maxWidth + DdSpace.s12) / (DdSizesTokens.tileMin + DdSpace.s12)).floor().clamp(1, 12);
+            return GridView.builder(
+              padding: EdgeInsets.fromLTRB(
+                phone ? DdSpace.s16 : DdSpace.s16,
+                DdSpace.s8,
+                phone ? DdSpace.s16 : DdSpace.s16,
+                DdSpace.s16,
+              ),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: cols,
+                mainAxisExtent: tileExtent,
+                crossAxisSpacing: phone ? DdSpace.s8 : DdSpace.s12,
+                mainAxisSpacing: phone ? DdSpace.s8 : DdSpace.s12,
+              ),
+              itemCount: list.length,
+              itemBuilder: (_, i) => ProductTile(
+                product: list[i],
+                inCartQty: inCart.m[list[i].id] ?? 0,
+                onTap: () => onTap(list[i]),
+              ),
+            );
+          },
         );
       },
     );
   }
 }
 
-/// Stock badge color: red when out of stock, amber when at/below minimum.
-Color? stockColor(Product p) {
-  if (!p.trackStock) return null;
-  if (p.stockQty <= 0) return AppColors.danger;
-  if (p.minStock > 0 && p.stockQty <= p.minStock) return AppColors.warning;
-  return AppColors.success;
+/// Value-equal map wrapper so the cart selector rebuilds only on changes.
+class _QtyMap {
+  const _QtyMap(this.m);
+  final Map<String, double> m;
+
+  @override
+  bool operator ==(Object other) {
+    if (other is! _QtyMap || other.m.length != m.length) return false;
+    for (final e in m.entries) {
+      if (other.m[e.key] != e.value) return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode => Object.hashAllUnordered(m.entries.map((e) => Object.hash(e.key, e.value)));
 }
 
-class ProductTile extends StatelessWidget {
-  const ProductTile({super.key, required this.product, required this.onTap});
+/// Stock state of a tile (`dd-tile--low` / `--out`).
+enum PosStockState { untracked, normal, low, out }
+
+PosStockState posStockState(Product p) {
+  if (!p.trackStock) return PosStockState.untracked;
+  if (p.stockQty <= 0) return PosStockState.out;
+  if (p.minStock > 0 && p.stockQty <= p.minStock) return PosStockState.low;
+  return PosStockState.normal;
+}
+
+/// Product tile (`dd-tile--compact`): name, one meta line (in receipt /
+/// stock), price.
+class ProductTile extends StatefulWidget {
+  const ProductTile({super.key, required this.product, required this.onTap, this.inCartQty = 0});
   final Product product;
   final VoidCallback onTap;
+  final double inCartQty;
+
+  @override
+  State<ProductTile> createState() => _ProductTileState();
+}
+
+class _ProductTileState extends State<ProductTile> {
+  bool _hover = false;
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    final p = product;
-    final sc = stockColor(p);
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        // keep keyboard focus on the scanner field
-        canRequestFocus: false,
-        child: Padding(
-          padding: const EdgeInsets.all(DdSpace.s12),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(
-                child: Text(p.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: t.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600, height: 1.2)),
-              ),
-              if (p.isFavorite) const Icon(Icons.star, size: 16, color: AppColors.warning),
-            ]),
-            const Spacer(),
-            Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    Money.format(p.price) +
-                        (p.unit == 'pcs' ? '' : ' / ${Qty.unitLabel(p.unit)}'),
-                    style: t.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w800, color: t.colorScheme.primary),
+    final dd = context.dd;
+    final c = dd.colors;
+    final l = context.l10n;
+    final p = widget.product;
+    final state = posStockState(p);
+    final selected = widget.inCartQty > 0;
+    final out = state == PosStockState.out;
+
+    final String meta;
+    Color metaColor = c.textTertiary;
+    if (selected) {
+      meta = l.posTileInCart(Qty.format(widget.inCartQty, p.unit, l));
+    } else {
+      switch (state) {
+        case PosStockState.untracked:
+          meta = l.posNoStockTracking;
+        case PosStockState.out:
+          meta = l.posTileOut;
+        case PosStockState.low:
+          meta = l.posTileLow(Qty.format(p.stockQty, p.unit, l));
+          metaColor = c.warningText;
+        case PosStockState.normal:
+          meta = l.posTileStock(Qty.format(p.stockQty, p.unit, l));
+      }
+    }
+
+    final border = selected
+        ? c.primary
+        : _hover && !out
+        ? c.borderStrong
+        : c.borderDefault;
+    final shadows = <BoxShadow>[
+      if (selected) BoxShadow(color: c.primary, spreadRadius: 1),
+      if (!out) ...(_hover ? dd.shadows.md : dd.shadows.xs),
+    ];
+
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 120),
+        decoration: BoxDecoration(
+          color: c.surface,
+          borderRadius: DdRadius.borderLg,
+          border: Border.all(color: border),
+          boxShadow: shadows,
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: widget.onTap,
+            borderRadius: DdRadius.borderLg,
+            // keep keyboard focus on the scanner field
+            canRequestFocus: false,
+            child: Padding(
+              padding: const EdgeInsets.all(DdSpace.s12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            p.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: dd.type.posBodyStrong.copyWith(color: c.textPrimary),
+                          ),
+                        ),
+                        if (p.isFavorite)
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(start: DdSpace.s4, top: DdSpace.s4),
+                            child: DdIcon(DdIcons.star, size: DdSizesTokens.iconSm, color: c.warningText),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
+                  const SizedBox(height: DdSpace.s2),
+                  Text(
+                    meta,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: dd.type.posLabel.copyWith(color: selected ? c.primaryText : metaColor),
+                  ),
+                  const SizedBox(height: DdSpace.s4),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      Money.format(p.price) + (p.unit == 'pcs' ? '' : ' / ${Qty.unitLabel(p.unit, l)}'),
+                      maxLines: 1,
+                      style: dd.type.posPrice.copyWith(color: out ? c.textTertiary : c.textPrimary),
+                    ),
+                  ),
+                ],
               ),
-            ]),
-            const SizedBox(height: DdSpace.s4),
-            if (sc != null)
-              StatusChip(Qty.format(p.stockQty, p.unit), color: sc)
-            else
-              Text(context.l10n.posNoStockTracking,
-                  style: t.textTheme.labelSmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-          ]),
+            ),
+          ),
         ),
       ),
     );

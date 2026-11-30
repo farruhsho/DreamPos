@@ -6,11 +6,12 @@ import '../../../core/doc_number.dart';
 import '../../../core/money.dart';
 import '../../../core/printing/receipt.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme.dart';
+import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
 import '../../../domain/services/sale_service.dart';
 import '../pos_providers.dart';
+import 'pos_ui.dart';
 
 /// Shown after a successful checkout: big change due, print, new sale.
 ///
@@ -92,63 +93,103 @@ class _SaleSuccessDialogState extends ConsumerState<SaleSuccessDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final dd = context.dd;
+    final c = dd.colors;
     final sale = widget.result.sale;
     final change = widget.result.changeDue;
     final l = context.l10n;
+    const tab = [FontFeature.tabularFigures()];
+    Widget kv(String label, String value, {Color? color}) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: DdSpace.s2),
+      child: Row(children: [
+        Expanded(child: Text(label, style: dd.type.posBody.copyWith(color: c.textSecondary))),
+        const SizedBox(width: DdSpace.s12),
+        Text(value, style: dd.type.posBody.copyWith(color: color ?? c.textPrimary, fontFeatures: tab)),
+      ]),
+    );
     return Focus(
       onKeyEvent: _onKey,
-      child: AlertDialog(
-      icon: const Icon(Icons.check_circle, color: AppColors.success, size: 56),
-      title: Text(l.posSaleDone(docNo(sale.number, sale.deviceCode))),
-      content: SizedBox(
-        width: 380,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(l.posReceiptSum(Money.format(sale.total)), style: t.textTheme.titleMedium),
-          if (sale.discountTotal > 0)
-            Text(l.posDiscountValue(Money.format(sale.discountTotal)), style: t.textTheme.bodyMedium),
-          if (sale.bonusEarned > 0)
-            Text(l.posBonusEarned(Money.format(sale.bonusEarned)),
-                style: t.textTheme.bodyMedium?.copyWith(color: AppColors.success)),
-          const SizedBox(height: DdSpace.s16),
+      child: PosAlertDialog(
+        header: PosDialogHeader(
+          icon: DdIcons.checkCircle,
+          tone: DdTone.success,
+          title: l.posSaleDone(docNo(sale.number, sale.deviceCode)),
+          closeTooltip: l.commonClose,
+          onClose: _close,
+        ),
+        body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          // ---- change (`ps-change`)
           Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(DdSpace.s16),
+            padding: const EdgeInsets.all(DdSpace.s24),
             decoration: BoxDecoration(
-              color: (change > 0 ? AppColors.warning : AppColors.success).withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
+              color: c.successSubtle,
+              borderRadius: DdRadius.borderLg,
+              border: Border.all(color: c.successBorder),
             ),
-            child: Column(children: [
-              Text(change > 0 ? l.commonChange : l.posNoChange, style: t.textTheme.titleMedium),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(change > 0 ? l.commonChange : l.posNoChange,
+                  style: dd.type.posBodyStrong.copyWith(color: c.successText)),
               FittedBox(
                 fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
                 child: Text(Money.format(change),
                     key: const Key('success-change'),
-                    style: t.textTheme.displayMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: change > 0 ? AppColors.warning : AppColors.success)),
+                    style: dd.type.posTotal.copyWith(color: change > 0 ? c.moneyPositive : c.textPrimary)),
               ),
             ]),
           ),
+          const SizedBox(height: DdSpace.s16),
+          // ---- figures
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s12),
+            decoration: BoxDecoration(
+              color: c.surface,
+              borderRadius: DdRadius.borderLg,
+              border: Border.all(color: c.borderDefault),
+            ),
+            child: Column(children: [
+              kv(l.posReceiptTotalLabel, Money.format(sale.total)),
+              if (sale.discountTotal > 0) kv(l.commonDiscount, '−${Money.format(sale.discountTotal)}'),
+              if (sale.bonusEarned > 0)
+                kv(l.posBonusEarnedLabel, '+${Money.format(sale.bonusEarned)}', color: c.moneyPositive),
+            ]),
+          ),
+          if (_printed) ...[
+            const SizedBox(height: DdSpace.s12),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: DdStatusPill(label: l.posReceiptPrinted, tone: DdTone.success),
+            ),
+          ],
+          const SizedBox(height: DdSpace.s20),
+          Row(children: [
+            DdIcon(DdIcons.scan, size: DdSizesTokens.iconSm, color: c.textTertiary),
+            const SizedBox(width: DdSpace.s8),
+            Expanded(child: Text(l.posNextScanHint, style: dd.type.bodySm.copyWith(color: c.textTertiary))),
+          ]),
         ]),
+        footer: Padding(
+          padding: const EdgeInsets.fromLTRB(DdSpace.s24, 0, DdSpace.s24, DdSpace.s24),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            DdButton(
+              label: l.posNewSale,
+              size: DdButtonSize.posXl,
+              block: true,
+              autofocus: true,
+              onPressed: _close,
+            ),
+            const SizedBox(height: DdSpace.s8),
+            DdButton(
+              label: _printed ? l.posPrintAgain : l.posPrintReceipt,
+              variant: DdButtonVariant.secondary,
+              size: DdButtonSize.pos,
+              block: true,
+              loading: _printing,
+              onPressed: _printing ? null : _print,
+            ),
+          ]),
+        ),
       ),
-      actionsAlignment: MainAxisAlignment.spaceBetween,
-      actions: [
-        OutlinedButton.icon(
-          onPressed: _printing ? null : _print,
-          icon: _printing
-              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-              : Icon(_printed ? Icons.done : Icons.print_outlined),
-          label: Text(_printed ? l.posPrintAgain : l.posPrintReceipt),
-        ),
-        FilledButton.icon(
-          autofocus: true,
-          onPressed: _close,
-          icon: const Icon(Icons.add_shopping_cart),
-          label: Text(l.posNewSale),
-        ),
-      ],
-    ),
     );
   }
 }

@@ -193,5 +193,10 @@
   "custNoOpenCreditPerm": "Кардарга кредит ачууга укук жок",
   "custNoChangeDiscountPerm": "Кардардын арзандатуусун өзгөртүүгө укук жок",
   "custNoChangeDebtLimitPerm": "Карыз лимитин өзгөртүүгө укук жок",
-  "custDeleteDebtRepo": "Карызы бар кардарды өчүрүүгө болбойт. Адегенде карыз төлөмүн кабыл алыңыз."
+  "custDeleteDebtRepo": "Карызы бар кардарды өчүрүүгө болбойт. Адегенде карыз төлөмүн кабыл алыңыз.",
+  "custShownCount": "{total} ичинен {shown} көрсөтүлдү",
+  "custColOperation": "Операция",
+  "custColMethodDue": "Төлөм ыкмасы жана мөөнөтү",
+  "custColBalanceAfter": "Калдык",
+  "custSectionDiscountCredit": "Арзандатуу жана кредит"
 }

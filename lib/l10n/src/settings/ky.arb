@@ -262,5 +262,6 @@
   "settingsStoreDesc": "Дүкөндүн реквизиттери жана чектин көрүнүшү. Өзгөртүүлөр чектин үлгүсүндө дароо көрүнөт.",
   "settingsReceiptSample": "Чектин үлгүсү",
   "settingsSecSync": "Синхрондоо",
-  "settingsSecSyncHint": "Бир нече касса, булут"
+  "settingsSecSyncHint": "Бир нече касса, булут",
+  "settingsGroupProfile": "Профиль"
 }

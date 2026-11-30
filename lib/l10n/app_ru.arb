@@ -399,6 +399,11 @@
   },
   "appProfile": "Профиль",
   "appLockSwitch": "Заблокировать / сменить кассира",
+  "appGroupOperations": "Операции",
+  "appGroupManagement": "Управление",
+  "appGroupAdmin": "Администрирование",
+  "appCloseMenu": "Закрыть меню",
+  "appExpandMenu": "Развернуть меню",
   "domCustomerDiscount": "Скидка клиента",
   "errPinInUse": "Этот PIN уже используется другим сотрудником",
   "errTooManyAttempts": "Слишком много неверных попыток. Подождите {minutes} минут",
@@ -758,6 +763,27 @@
   "setupJoinPartial": "Касса подключена, но загрузка данных не завершилась. Проверьте связь и повторите.",
   "setupJoinRetry": "Повторить загрузку",
   "setupJoinSignUpIntro": "Создайте аккаунт владельца в вашем проекте Firebase. Затем создайте на этой кассе новый магазин, а чтобы перенести его в облако, выберите в разделе Настройки › Синхронизация «Создать магазин в облаке».",
+  "authQuickPinLead": "PIN сам определит сотрудника",
+  "authForgotPin": "Забыли PIN? Его сбросит управляющий или владелец.",
+  "authSignIn": "Войти",
+  "authHintDigits": "PIN",
+  "authHintEnter": "войти",
+  "authHintErase": "стереть",
+  "setupStepOf": "Шаг {step} из {total}",
+  "@setupStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "setupStepStoreSub": "Название, адрес, телефон",
+  "setupStepCurrencySub": "Валюта цен и отчётов",
+  "setupStepOwnerSub": "Имя и PIN владельца",
+  "setupWizardTitle": "Настройка магазина",
   "custCreated": "Клиент создан",
   "custNoneToExport": "Нет клиентов для экспорта",
   "custCsvCopied": "Скопировано {count} клиентов в формате CSV — вставьте в Excel",
@@ -1315,6 +1341,22 @@
   "custNoChangeDiscountPerm": "Нет права изменять скидку клиента",
   "custNoChangeDebtLimitPerm": "Нет права изменять лимит долга",
   "custDeleteDebtRepo": "Нельзя удалить клиента с долгом. Сначала примите оплату долга.",
+  "custShownCount": "Показано {shown} из {total}",
+  "@custShownCount": {
+    "placeholders": {
+      "shown": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "custColOperation": "Операция",
+  "custColMethodDue": "Способ и срок",
+  "custColBalanceAfter": "Остаток",
+  "custSectionDiscountCredit": "Скидка и кредит",
+  "dashAttentionTitle": "Требует внимания",
   "dash7Days": "7 дн.",
   "dashAllReceipts": "Все чеки",
   "dashAvgCheck": "Средний чек",
@@ -2519,6 +2561,16 @@
       }
     }
   },
+  "invNeedAttention": "Требуют внимания",
+  "invDocRequisites": "Реквизиты",
+  "invDiffLabel": "Расхождений",
+  "invShortageLabel": "Недостача",
+  "invSurplusLabel": "Излишек",
+  "invQuickSum": "Сумма прихода",
+  "invQuickAfter": "После прихода",
+  "invUnitsLabel": "Единиц",
+  "invPriceChangedLabel": "Изменили цену",
+  "invWasLabel": "Было по учёту",
   "mktTitle": "Маркетинг",
   "mktTabPromos": "Акции",
   "mktTabGiftCards": "Сертификаты",
@@ -3250,6 +3302,12 @@
     }
   },
   "mktGiftSold": "Сертификат продан",
+  "mktColCode": "Код",
+  "mktColFaceValue": "Номинал",
+  "mktColBalance": "Остаток",
+  "mktColIssued": "Продан",
+  "mktColValidUntil": "Действует до",
+  "mktColCards": "Сертификат",
   "notifOutOfStockTitle": "Закончился товар: {name}",
   "@notifOutOfStockTitle": {
     "placeholders": {
@@ -3887,6 +3945,16 @@
       }
     }
   },
+  "platformColStatus": "Статус",
+  "platformColEmployee": "Сотрудник",
+  "platformColUser": "Пользователь",
+  "platformColMember": "Участник",
+  "platformColRole": "Роль",
+  "platformColDevice": "Касса",
+  "platformColDevices": "Кассы",
+  "platformColChanges": "Изменения",
+  "platformColRegistered": "Регистрация",
+  "platformFacts": "Сведения",
   "posNotFound": "Не найдено: {code}",
   "@posNotFound": {
     "placeholders": {
@@ -4469,6 +4537,73 @@
   "posPrintAgain": "Ещё раз",
   "posPrintReceipt": "Печать чека",
   "posNewSale": "Новая продажа (Enter)",
+  "posTileInCart": "В чеке: {qty}",
+  "@posTileInCart": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "posTileStock": "Остаток {qty}",
+  "@posTileStock": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "posTileLow": "Мало: {qty}",
+  "@posTileLow": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "posTileOut": "Нет в наличии",
+  "posHintSearch": "поиск",
+  "posHintCustomer": "клиент",
+  "posHintPark": "отложить",
+  "posHintParked": "отложенные",
+  "posHintPay": "оплата",
+  "posHintDelete": "удалить",
+  "posHintQty": "количество",
+  "posHintSelect": "выбор позиции",
+  "posHintClear": "очистить поиск",
+  "posHintApply": "применить",
+  "posHintConfirm": "провести",
+  "posHintClose": "закрыть",
+  "posHintMultiplyKey": "3*код",
+  "posHintMultiply": "несколько штук",
+  "posSellerValue": "Продавец: {name}",
+  "@posSellerValue": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "posNewReceipt": "Новый чек",
+  "posRecalculating": "Пересчитываем акции…",
+  "posSplitComplete": "Распределено полностью",
+  "posNextScanHint": "Следующий скан сразу откроет новый чек",
+  "posReceiptPrinted": "Чек напечатан",
+  "posReceivedLabel": "Получено",
+  "posReceiptTotalLabel": "Итого по чеку",
+  "posBonusEarnedLabel": "Начислено бонусов",
+  "posPayMethods": "Способ оплаты",
+  "posPriceDeviation": "Отклонение {percent} % · {amount}",
+  "@posPriceDeviation": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "prodRoundNearest": "До ближайшего",
   "prodRoundUp": "Вверх",
   "prodRoundDown": "Вниз",
@@ -5292,6 +5427,15 @@
   },
   "prodPrintBarcode": "Печатать штрихкод",
   "prodPreparingPdf": "Готовим PDF…",
+  "prodOnSale": "В продаже",
+  "prodColOperation": "Операция",
+  "prodColWas": "Было",
+  "prodColNow": "Станет",
+  "prodColDiff": "Изменение",
+  "prodImpStepData": "Данные",
+  "prodImpStepCheck": "Проверка",
+  "prodImpColLine": "Строка",
+  "prodImpColIssue": "Что не так",
   "purActCopied": "Акт сверки скопирован — вставьте в Excel",
   "purActCopyCsv": "Копировать CSV",
   "purActFilePrefix": "Акт_сверки",
@@ -6182,6 +6326,36 @@
     }
   },
   "purZeroAll": "Обнулить",
+  "purWeOweSuppliers": "Мы должны поставщикам",
+  "purSuppliersWithDebt": "Поставщиков с долгом: {count}",
+  "@purSuppliersWithDebt": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "purOrderedLabel": "Заказано",
+  "purOrderDebtLabel": "Долг по заказу",
+  "purStepCreated": "Создан",
+  "purStepSent": "Отправлен поставщику",
+  "purStepReceiving": "Приёмка",
+  "purStepReceived": "Получен полностью",
+  "purDebtAfter": "Долг после оплаты: {amount}",
+  "@purDebtAfter": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "purWaitingLabel": "Ждём",
+  "purItemsTitle": "Позиции",
+  "purSupplierDelivery": "Поставщик и доставка",
+  "purChangeLabel": "Изменение",
+  "purProductSupplier": "Товар и поставщик",
+  "repHeatLess": "Меньше",
+  "repHeatMore": "Больше",
   "repAbcHintA": "Основная выручка (первые 80%)",
   "repAbcHintB": "Средний вклад (следующие 15%)",
   "repAbcHintC": "Малый вклад (последние 5%)",
@@ -7300,6 +7474,36 @@
   "salesSumLabel": "На сумму",
   "salesSelectReturn": "Выберите возврат",
   "salesSelectReturnHint": "Здесь появятся чек, состав возврата и акт для печати",
+  "salesColReceipt": "Чек · время",
+  "salesColCustomer": "Покупатель · кассир",
+  "salesColItems": "Поз.",
+  "salesColSum": "Сумма, {currency}",
+  "@salesColSum": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "salesColReturn": "Возврат · основание",
+  "salesColMethodWhen": "Способ · когда",
+  "salesColWho": "Кто · покупатель",
+  "salesAvgCheck": "средний чек {sum}",
+  "@salesAvgCheck": {
+    "placeholders": {
+      "sum": {
+        "type": "String"
+      }
+    }
+  },
+  "salesBySaleNo": "По чеку №{number}",
+  "@salesBySaleNo": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
   "settingsTitle": "Настройки",
   "settingsNoAccess": "Нет доступа",
   "settingsNoAccessMessage": "Настройки может менять только владелец или администратор.",
@@ -7973,6 +8177,7 @@
   "settingsReceiptSample": "Образец чека",
   "settingsSecSync": "Синхронизация",
   "settingsSecSyncHint": "Несколько касс, облако",
+  "settingsGroupProfile": "Профиль",
   "shiftClosingTitle": "Закрытие смены",
   "shiftClosed": "Смена закрыта",
   "shiftCloseConfirmTitle": "Закрыть смену?",
@@ -8281,6 +8486,15 @@
     }
   },
   "shiftReportTitle": "Отчёт по смене",
+  "shiftColOpened": "Открыта · кто",
+  "shiftColSales": "Продажи, {currency}",
+  "@shiftColSales": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
   "staffTitle": "Сотрудники",
   "staffNoAccess": "Нет доступа",
   "staffNoAccessHint": "Раздел доступен владельцу и администратору",
@@ -8754,6 +8968,14 @@
     }
   },
   "staffSystem": "система",
+  "staffColRole": "Роль",
+  "staffColNow": "Сейчас",
+  "staffColLastLogin": "Последний вход",
+  "staffColDetails": "Детали",
+  "staffColSeller": "Продавец",
+  "staffColPlan": "План",
+  "staffColCompletion": "Выполнение",
+  "staffPlanFactTitle": "План и факт по продавцам",
   "syncErrNetwork": "Нет связи с сервером синхронизации. Проверьте интернет.",
   "syncErrAuth": "Неверный email или пароль, либо сессия истекла. Войдите снова.",
   "syncErrForbidden": "Нет доступа к этому магазину.",
@@ -9556,5 +9778,8 @@
   "warrantyWriteOffOnlyReplace": "Списание возможно только при замене",
   "warrantyNoProductInClaim": "В заявке не указан товар",
   "warrantyStockUnavailable": "Склад недоступен",
-  "warrantyChangedByOther": "Заявка уже изменена другим пользователем"
+  "warrantyChangedByOther": "Заявка уже изменена другим пользователем",
+  "warrantyStepAccepted": "Принята",
+  "warrantyStepDecision": "Решение",
+  "warrantyStepIssued": "Выдана клиенту"
 }

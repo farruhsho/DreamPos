@@ -135,5 +135,14 @@
   "salesReturnsCountLabel": "Returns",
   "salesSumLabel": "Amount",
   "salesSelectReturn": "Select a return",
-  "salesSelectReturnHint": "The receipt, returned items and the printable slip will appear here"
+  "salesSelectReturnHint": "The receipt, returned items and the printable slip will appear here",
+  "salesColReceipt": "Receipt · time",
+  "salesColCustomer": "Customer · cashier",
+  "salesColItems": "Items",
+  "salesColSum": "Amount, {currency}",
+  "salesColReturn": "Return · receipt",
+  "salesColMethodWhen": "Method · when",
+  "salesColWho": "By · customer",
+  "salesAvgCheck": "average receipt {sum}",
+  "salesBySaleNo": "For receipt №{number}"
 }

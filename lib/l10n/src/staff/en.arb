@@ -278,5 +278,13 @@
   "staffNoRecords": "No records found",
   "staffNoRecordsHint": "Change the period or filters",
   "staffAuditLimit": "Showing the last {n} records — refine the filter",
-  "staffSystem": "system"
+  "staffSystem": "system",
+  "staffColRole": "Role",
+  "staffColNow": "Now",
+  "staffColLastLogin": "Last sign-in",
+  "staffColDetails": "Details",
+  "staffColSeller": "Seller",
+  "staffColPlan": "Plan",
+  "staffColCompletion": "Completion",
+  "staffPlanFactTitle": "Plan vs actual by seller"
 }

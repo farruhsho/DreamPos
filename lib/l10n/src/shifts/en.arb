@@ -134,5 +134,7 @@
   "shiftRoll80": "80 mm receipt roll",
   "shiftSheetA4": "A4 sheet",
   "shiftReportHeader": "{title} · shift No. {number}",
-  "shiftReportTitle": "Shift report"
+  "shiftReportTitle": "Shift report",
+  "shiftColOpened": "Opened · by",
+  "shiftColSales": "Sales, {currency}"
 }

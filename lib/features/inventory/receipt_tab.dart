@@ -5,12 +5,13 @@ import '../../core/db/database.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/pickers.dart';
 import '../../core/widgets/widgets.dart';
 import 'inventory_logic.dart';
 import 'receipt_document.dart';
 import 'receipt_documents_view.dart';
+import 'stock_ui.dart';
 import '../../l10n/l10n.dart';
 
 class _Line {
@@ -57,30 +58,21 @@ class _ReceiptTabState extends State<ReceiptTab> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(top: DdSpace.s8),
-          child: Align(
-            alignment: compact ? Alignment.center : Alignment.centerLeft,
-            child: SegmentedButton<_ReceiptView>(
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(
-                  value: _ReceiptView.form,
-                  icon: const Icon(Icons.add_box_outlined),
-                  label: Text(l.invNewReceipt),
-                ),
-                ButtonSegment(
-                  value: _ReceiptView.documents,
-                  icon: const Icon(Icons.receipt_long_outlined),
-                  label: Text(l.invDocuments),
-                ),
-              ],
-              selected: {_view},
-              onSelectionChanged: (v) => setState(() => _view = v.first),
-            ),
+        // dd-segmented view switcher (text only), left-aligned from 600.
+        Align(
+          alignment: compact ? Alignment.center : AlignmentDirectional.centerStart,
+          child: SegmentedButton<_ReceiptView>(
+            showSelectedIcon: false,
+            style: const ButtonStyle(visualDensity: VisualDensity.compact),
+            segments: [
+              ButtonSegment(value: _ReceiptView.form, label: Text(l.invNewReceipt)),
+              ButtonSegment(value: _ReceiptView.documents, label: Text(l.invDocuments)),
+            ],
+            selected: {_view},
+            onSelectionChanged: (v) => setState(() => _view = v.first),
           ),
         ),
-        const SizedBox(height: DdSpace.s8),
+        const SizedBox(height: DdSpace.s16),
         Expanded(
           child: IndexedStack(
             index: _view.index,
@@ -242,21 +234,36 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
     });
   }
 
-  /// Phones: total on its own line, then two equal full-width buttons.
-  Widget _compactFooter(ThemeData t, List<Supplier> suppliers) {
+
+  Widget _postButton(List<Supplier> suppliers) {
     final l = context.l10n;
+    final c = context.dd.colors;
+    return FilledButton.icon(
+      onPressed: _lines.isEmpty || _busy ? null : () => _post(suppliers),
+      icon: _busy
+          ? SizedBox.square(
+              dimension: DdSizesTokens.iconSm,
+              child: CircularProgressIndicator(strokeWidth: 2, color: c.onPrimary),
+            )
+          : const DdIcon(DdIcons.check, size: DdSizesTokens.iconSm),
+      label: Text(l.invPostReceipt),
+    );
+  }
+
+  /// Phones: total on its own line, then two full-width buttons (2 : 3).
+  Widget _compactFooter(List<Supplier> suppliers) {
+    final l = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
             Expanded(
-              child: Text(
-                l.invTotalLine(Money.format(_total)),
-                style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-              ),
+              child: Text(l.invTotalLine(Money.format(_total)), style: t.heading3.copyWith(color: c.textPrimary)),
             ),
-            Text(l.invPositionsLower('${_lines.length}'), style: t.textTheme.bodyMedium),
+            Text(l.invPositionsLower('${_lines.length}'), style: t.bodySm.copyWith(color: c.textSecondary)),
           ],
         ),
         const SizedBox(height: DdSpace.s8),
@@ -267,16 +274,7 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
               child: OutlinedButton(onPressed: _lines.isEmpty || _busy ? null : _clear, child: Text(l.commonClear)),
             ),
             const SizedBox(width: DdSpace.s8),
-            Expanded(
-              flex: 3,
-              child: FilledButton.icon(
-                onPressed: _lines.isEmpty || _busy ? null : () => _post(suppliers),
-                icon: _busy
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.check),
-                label: Text(l.invPostReceipt),
-              ),
-            ),
+            Expanded(flex: 3, child: _postButton(suppliers)),
           ],
         ),
       ],
@@ -285,118 +283,228 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
     final l = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
     final session = ref.watch(sessionProvider);
     final canPrices = session?.can(Perm.editPrices) ?? false;
     final suppliers = ref.watch(invSuppliersProvider).value ?? const <Supplier>[];
-    final header = LayoutBuilder(
-      builder: (context, c) {
-        final narrow = c.maxWidth < 700;
-        final sup = DropdownButtonFormField<String?>(
-          key: ValueKey('sup$_supplierId${suppliers.length}'),
-          initialValue: suppliers.any((s) => s.id == _supplierId) ? _supplierId : null,
-          isExpanded: true,
-          decoration: InputDecoration(
-            labelText: l.commonSupplier,
-            helperText: l.invSupplierHelper,
-            helperMaxLines: 2,
+    final narrowScreen = context.width < 700;
+    final sup = DropdownButtonFormField<String?>(
+      key: ValueKey('sup$_supplierId${suppliers.length}'),
+      initialValue: suppliers.any((s) => s.id == _supplierId) ? _supplierId : null,
+      isExpanded: true,
+      icon: DdIcon(DdIcons.chevronDown, size: DdSizesTokens.iconSm, color: c.textTertiary),
+      decoration: InputDecoration(
+        labelText: l.commonSupplier,
+        helperText: l.invSupplierHelper,
+        helperMaxLines: 2,
+      ),
+      items: [
+        DropdownMenuItem(value: null, child: Text(l.invNoSupplier)),
+        for (final s in suppliers)
+          DropdownMenuItem(
+            value: s.id,
+            child: Text(s.name, overflow: TextOverflow.ellipsis),
           ),
-          items: [
-            DropdownMenuItem(value: null, child: Text(l.invNoSupplier)),
-            for (final s in suppliers)
-              DropdownMenuItem(
-                value: s.id,
-                child: Text(s.name, overflow: TextOverflow.ellipsis),
-              ),
-          ],
-          onChanged: (v) => setState(() => _supplierId = v),
-        );
-        // Shorter labels on phones, where the long ones were cut off.
-        final invoice = TextFormField(
-          controller: _invoice,
-          maxLength: 60,
-          decoration: InputDecoration(
-            labelText: narrow ? l.invInvoiceNoShort : l.invInvoiceNoLong,
-            counterText: '',
-          ),
-        );
-        final note = TextField(
-          controller: _note,
-          decoration: InputDecoration(labelText: l.commonComment),
-        );
-        final scan = TextField(
-          controller: _scan,
-          focusNode: _scanFocus,
-          autofocus: true,
-          decoration: InputDecoration(
-            labelText: narrow ? l.invScanShort : l.invScanLong,
-            prefixIcon: const Icon(Icons.qr_code_scanner),
-          ),
-          onSubmitted: _onScan,
-        );
-        final pick = FilledButton.tonalIcon(
-          onPressed: _pick,
-          icon: const Icon(Icons.add),
-          label: Text(l.invAddProduct),
-        );
-        if (narrow) {
-          // Scan field and the add button share a row (icon-only on phones) so
-          // the document lines start higher on the screen.
-          final compactPick = IconButton.filledTonal(
-            tooltip: l.invAddProduct,
-            onPressed: _pick,
-            icon: const Icon(Icons.add),
-            style: IconButton.styleFrom(minimumSize: const Size(52, 52)),
-          );
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              sup,
-              const SizedBox(height: DdSpace.s8),
-              Row(
-                children: [
-                  Expanded(child: invoice),
-                  const SizedBox(width: DdSpace.s8),
-                  Expanded(child: note),
-                ],
-              ),
-              const SizedBox(height: DdSpace.s12),
-              Row(
-                children: [
-                  Expanded(child: scan),
-                  const SizedBox(width: DdSpace.s8),
-                  compactPick,
-                ],
-              ),
-            ],
-          );
-        }
-        return Column(
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(flex: 3, child: sup),
-                const SizedBox(width: DdSpace.s12),
-                Expanded(flex: 2, child: invoice),
-                const SizedBox(width: DdSpace.s12),
-                Expanded(flex: 3, child: note),
-              ],
-            ),
-            const SizedBox(height: DdSpace.s12),
-            Row(
-              children: [
-                Expanded(child: scan),
-                const SizedBox(width: DdSpace.s12),
-                pick,
-              ],
-            ),
-          ],
-        );
-      },
+      ],
+      onChanged: (v) => setState(() => _supplierId = v),
+    );
+    // Shorter labels on phones, where the long ones were cut off.
+    final invoice = TextFormField(
+      controller: _invoice,
+      maxLength: 60,
+      style: t.mono.copyWith(color: c.textPrimary),
+      decoration: InputDecoration(
+        labelText: narrowScreen ? l.invInvoiceNoShort : l.invInvoiceNoLong,
+        counterText: '',
+      ),
+    );
+    final note = TextField(
+      controller: _note,
+      decoration: InputDecoration(labelText: l.commonComment),
+    );
+    final scan = TextField(
+      controller: _scan,
+      focusNode: _scanFocus,
+      autofocus: true,
+      decoration: InputDecoration(
+        labelText: narrowScreen ? l.invScanShort : l.invScanLong,
+        prefixIcon: DdIcon(DdIcons.scan, size: DdSizesTokens.iconSm, color: c.textTertiary),
+      ),
+      onSubmitted: _onScan,
     );
 
+    // Card «Реквизиты» (STK-05): supplier, invoice №, comment.
+    final requisites = DdCard(
+      title: l.invDocRequisites,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          if (box.maxWidth < 560) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                sup,
+                const SizedBox(height: DdSpace.s12),
+                Row(
+                  children: [
+                    Expanded(child: invoice),
+                    const SizedBox(width: DdSpace.s8),
+                    Expanded(child: note),
+                  ],
+                ),
+              ],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(flex: 3, child: sup),
+              const SizedBox(width: DdSpace.s16),
+              Expanded(flex: 2, child: invoice),
+              const SizedBox(width: DdSpace.s16),
+              Expanded(flex: 3, child: note),
+            ],
+          );
+        },
+      ),
+    );
+
+    var units = 0.0;
+    for (final ln in _lines) {
+      units += ln.q ?? 0;
+    }
+    final supName = suppliers.where((s) => s.id == _supplierId).firstOrNull?.name;
+    // Aside «Итого» (340): total in `dd-stat__value`, then positions/units.
+    final aside = DdCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(l.commonTotal, style: t.label.copyWith(color: c.textSecondary)),
+          const SizedBox(height: DdSpace.s4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(Money.format(_total), style: t.kpi.copyWith(color: c.textPrimary)),
+          ),
+          const SizedBox(height: DdSpace.s8),
+          DdKvList(rows: [
+            (l.invPositionsHeader, '${_lines.length}'),
+            (l.commonQty, Qty.format(units)),
+            (l.commonSupplier, supName ?? l.invNoSupplier),
+          ]),
+        ],
+      ),
+    );
+
+    // Card «Позиции · N»: scan + add product, then the lines.
+    final positions = DdListCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DdFilterBar(
+            border: _lines.isNotEmpty,
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final title = Text(
+                  '${l.invPositionsTitle} · ${_lines.length}',
+                  style: t.heading3.copyWith(color: c.textPrimary),
+                );
+                if (box.maxWidth < 700) {
+                  // Scan field and the add button share a row (icon-only on
+                  // phones) so the document lines start higher on the screen.
+                  final compactPick = IconButton.outlined(
+                    tooltip: l.invAddProduct,
+                    onPressed: _pick,
+                    icon: const DdIcon(DdIcons.plus),
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      shape: const RoundedRectangleBorder(borderRadius: DdRadius.borderMd),
+                      side: BorderSide(color: context.dd.colors.borderDefault),
+                    ),
+                  );
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      title,
+                      const SizedBox(height: DdSpace.s12),
+                      Row(children: [Expanded(child: scan), const SizedBox(width: DdSpace.s8), compactPick]),
+                    ],
+                  );
+                }
+                return Row(
+                  children: [
+                    Expanded(child: title),
+                    const SizedBox(width: DdSpace.s12),
+                    Flexible(flex: 2, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 380), child: scan)),
+                    const SizedBox(width: DdSpace.s8),
+                    OutlinedButton.icon(
+                      onPressed: _pick,
+                      icon: const DdIcon(DdIcons.plus, size: DdSizesTokens.iconSm),
+                      label: Text(l.invAddProduct),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+          if (_lines.isEmpty)
+            DdEmptyState(title: l.invEmptyDoc, message: l.invEmptyDocMessage)
+          else
+            LayoutBuilder(
+              builder: (context, box) {
+                final table = box.maxWidth >= _LineRow.tableWidth;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (table)
+                      DdTableHeadRow(
+                        trailingWidth: _LineRow.wRemove,
+                        cells: [
+                          DdHeadCell(l.commonProduct),
+                          DdHeadCell(l.invQtyShort, width: _LineRow.wQty, numeric: true),
+                          DdHeadCell(l.invPurchasePrice, width: _LineRow.wCost, numeric: true),
+                          DdHeadCell(l.commonAmount, width: _LineRow.wTotal, numeric: true),
+                          DdHeadCell(l.invNewPrice, width: _LineRow.wPrice, numeric: true),
+                        ],
+                      ),
+                    for (var i = 0; i < _lines.length; i++)
+                      _LineRow(
+                        key: _lines[i].key,
+                        index: i + 1,
+                        line: _lines[i],
+                        canPrices: canPrices,
+                        table: table,
+                        last: i == _lines.length - 1 && !table,
+                        onChanged: () => setState(() {}),
+                        onRemove: () => _remove(_lines[i]),
+                      ),
+                    if (table)
+                      Container(
+                        constraints: const BoxConstraints(minHeight: DdSizesTokens.rowComfortable),
+                        padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s8),
+                        color: c.surface2,
+                        child: Row(children: [
+                          Expanded(
+                            child: Text('${l.commonTotal} · ${l.invPositionsLower('${_lines.length}')}',
+                                style: t.bodyStrong.copyWith(color: c.textSecondary)),
+                          ),
+                          DdNumCell(Qty.format(units), width: _LineRow.wQty, strong: true),
+                          const SizedBox(width: _LineRow.wCost + DdSpace.s12),
+                          DdNumCell(Money.format(_total), width: _LineRow.wTotal, strong: true),
+                          const SizedBox(width: _LineRow.wPrice + DdSpace.s12 + _LineRow.wRemove),
+                        ]),
+                      ),
+                  ],
+                );
+              },
+            ),
+        ],
+      ),
+    );
+
+    final gap = context.isCompact ? DdSpace.s16 : DdSpace.s24;
     return Form(
       key: _formKey,
       child: Column(
@@ -404,43 +512,51 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
         children: [
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.only(top: DdSpace.s8),
               children: [
-                header,
-                const SizedBox(height: DdSpace.s16),
-                if (_lines.isEmpty)
-                  EmptyState(
-                    icon: Icons.move_to_inbox_outlined,
-                    title: l.invEmptyDoc,
-                    message: l.invEmptyDocMessage,
-                  )
-                else
-                  for (var i = 0; i < _lines.length; i++)
-                    _LineRow(
-                      key: _lines[i].key,
-                      index: i + 1,
-                      line: _lines[i],
-                      canPrices: canPrices,
-                      onChanged: () => setState(() {}),
-                      onRemove: () => _remove(_lines[i]),
-                    ),
+                LayoutBuilder(
+                  builder: (context, box) {
+                    if (box.maxWidth >= 1000) {
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: requisites),
+                          SizedBox(width: gap),
+                          SizedBox(width: 340, child: aside),
+                        ],
+                      );
+                    }
+                    return requisites;
+                  },
+                ),
+                SizedBox(height: gap),
+                positions,
+                SizedBox(height: gap),
               ],
             ),
           ),
-          const Divider(),
-          Padding(
+          // Footer bar: total on the left, Clear + «Провести приход».
+          Container(
             padding: const EdgeInsets.only(top: DdSpace.s12),
+            decoration: BoxDecoration(border: Border(top: BorderSide(color: c.borderDefault))),
             child: context.isCompact
-                ? _compactFooter(t, suppliers)
+                ? _compactFooter(suppliers)
                 : Wrap(
                     alignment: WrapAlignment.spaceBetween,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     spacing: DdSpace.s12,
                     runSpacing: DdSpace.s8,
                     children: [
-                      Text(
-                        '${l.invTotalLine(Money.format(_total))}  ·  ${l.invPositionsLower('${_lines.length}')}',
-                        style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                      Text.rich(
+                        TextSpan(children: [
+                          TextSpan(
+                            text: l.invTotalLine(Money.format(_total)),
+                            style: t.heading3.copyWith(color: c.textPrimary),
+                          ),
+                          TextSpan(
+                            text: '  ·  ${l.invPositionsLower('${_lines.length}')}',
+                            style: t.body.copyWith(color: c.textSecondary),
+                          ),
+                        ]),
                       ),
                       Wrap(
                         spacing: DdSpace.s8,
@@ -449,17 +565,7 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
                             onPressed: _lines.isEmpty || _busy ? null : _clear,
                             child: Text(l.commonClear),
                           ),
-                          FilledButton.icon(
-                            onPressed: _lines.isEmpty || _busy ? null : () => _post(suppliers),
-                            icon: _busy
-                                ? const SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
-                                  )
-                                : const Icon(Icons.check),
-                            label: Text(l.invPostReceipt),
-                          ),
+                          _postButton(suppliers),
                         ],
                       ),
                     ],
@@ -477,31 +583,58 @@ class _LineRow extends StatelessWidget {
     required this.index,
     required this.line,
     required this.canPrices,
+    required this.table,
+    required this.last,
     required this.onChanged,
     required this.onRemove,
   });
   final int index;
   final _Line line;
   final bool canPrices;
+  final bool table;
+  final bool last;
   final VoidCallback onChanged;
   final VoidCallback onRemove;
 
+  static const double wQty = 96;
+  static const double wCost = 132;
+  static const double wTotal = 130;
+  static const double wPrice = 140;
+  static const double wRemove = 40;
+  static const double tableWidth = 860;
+
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
     final l = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
     final p = line.product;
+    final numStyle = t.body.merge(t.numeric).copyWith(color: c.textPrimary);
+    // Inline `dd-input--sm` cells in the table: hint instead of a label.
+    InputDecoration deco(String label, {String? suffix, String? hint, String? helper}) => table
+        ? InputDecoration(
+            hintText: hint ?? label,
+            isDense: true,
+            suffixText: suffix,
+            helperText: helper,
+            contentPadding: const EdgeInsets.symmetric(horizontal: DdSpace.s8, vertical: DdSpace.s8),
+          )
+        : InputDecoration(labelText: label, suffixText: suffix, hintText: hint, helperText: helper);
     final qty = TextFormField(
       controller: line.qty,
+      textAlign: table ? TextAlign.end : TextAlign.start,
+      style: numStyle,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      decoration: InputDecoration(labelText: l.invQtyShort, suffixText: Qty.unitLabel(p.unit, l)),
+      decoration: deco(l.invQtyShort, suffix: table ? null : Qty.unitLabel(p.unit, l)),
       onChanged: (_) => onChanged(),
       validator: (v) => validateQty(QtyField.parse(v ?? ''), p.unit),
     );
     final cost = TextFormField(
       controller: line.cost,
+      textAlign: table ? TextAlign.end : TextAlign.start,
+      style: numStyle,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      decoration: InputDecoration(labelText: l.invPurchasePrice, suffixText: Money.currency.symbol),
+      decoration: deco(l.invPurchasePrice, suffix: table ? null : Money.currency.symbol),
       onChanged: (_) => onChanged(),
       validator: (v) {
         if ((v ?? '').trim().isEmpty) return l.invSpecifyPurchasePrice;
@@ -511,16 +644,25 @@ class _LineRow extends StatelessWidget {
         return null;
       },
     );
+    final np = line.newPrice;
+    // «было X · +N %» under a changed retail price (presentational).
+    String? priceNote;
+    if (np != null && np != p.price && p.price > 0) {
+      final pct = (np - p.price) * 100 / p.price;
+      priceNote = '${l.invWasPrice(Money.format(p.price))} · ${pct >= 0 ? '+' : ''}${pct.toStringAsFixed(0)}%';
+    }
     final price = TextFormField(
       controller: line.price,
       enabled: canPrices,
+      textAlign: table ? TextAlign.end : TextAlign.start,
+      style: numStyle,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      decoration: InputDecoration(
-        labelText: l.invNewPrice,
-        hintText: Money.toInput(p.price),
-        suffixText: Money.currency.symbol,
-        helperText: canPrices ? null : l.invNoPricePermission,
-      ),
+      decoration: deco(
+        l.invNewPrice,
+        hint: Money.toInput(p.price),
+        suffix: table ? null : Money.currency.symbol,
+        helper: canPrices ? priceNote : l.invNoPricePermission,
+      ).copyWith(helperStyle: t.caption.copyWith(color: canPrices ? c.infoText : c.textTertiary)),
       onChanged: (_) => onChanged(),
       validator: (v) {
         if ((v ?? '').trim().isEmpty) return null;
@@ -530,116 +672,105 @@ class _LineRow extends StatelessWidget {
       },
     );
     final margin = line.c != null && line.c! > 0 ? ((line.newPrice ?? p.price) - line.c!) * 100 / line.c! : null;
-    final total = Text(Money.format(line.total), style: const TextStyle(fontWeight: FontWeight.w700));
-    final remove = IconButton(onPressed: onRemove, icon: const Icon(Icons.delete_outline), tooltip: l.invDeleteLine);
+    final total = Text(Money.format(line.total), style: t.numericStrong.copyWith(color: c.textPrimary));
+    final remove = IconButton(
+      onPressed: onRemove,
+      icon: DdIcon(DdIcons.trash, size: DdSizesTokens.iconSm, color: c.textSecondary),
+      tooltip: l.invDeleteLine,
+    );
     final title = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('$index. ${p.name}', maxLines: 2, overflow: TextOverflow.ellipsis, style: t.textTheme.bodyLarge),
+        Text('$index. ${p.name}',
+            maxLines: 2, overflow: TextOverflow.ellipsis, style: t.bodyStrong.copyWith(color: c.textPrimary)),
         Text(
           [
             l.invLineInfo(Qty.format(p.stockQty, p.unit), Money.format(p.price)),
             if (margin != null) l.invMarkupPart(margin.toStringAsFixed(0)),
           ].join(' · '),
-          style: t.textTheme.bodySmall?.copyWith(
-            color: margin != null && margin < 0 ? AppColors.danger : t.colorScheme.onSurfaceVariant,
-          ),
+          style: t.bodySm.copyWith(color: margin != null && margin < 0 ? c.dangerText : c.textTertiary),
         ),
       ],
     );
-    return Card(
-      margin: const EdgeInsets.only(bottom: DdSpace.s8),
-      child: Padding(
-        padding: const EdgeInsets.all(DdSpace.s12),
-        child: LayoutBuilder(
-          builder: (context, c) {
-            if (c.maxWidth >= 900) {
-              return Row(
+    if (table) {
+      Widget cell(double w, Widget child) => Padding(
+            padding: const EdgeInsetsDirectional.only(start: DdSpace.s12),
+            child: SizedBox(width: w, child: child),
+          );
+      return DdTableRow(
+        minHeight: DdSizesTokens.rowPos,
+        divider: true,
+        children: [
+          Expanded(child: title),
+          cell(wQty, qty),
+          cell(wCost, cost),
+          cell(wTotal, Align(alignment: AlignmentDirectional.centerEnd, child: total)),
+          cell(wPrice, price),
+          SizedBox(width: wRemove, child: remove),
+        ],
+      );
+    }
+    final body = LayoutBuilder(
+      builder: (context, box) {
+        if (box.maxWidth >= 520) {
+          // Tablet: title on top, all inputs + line total in one row.
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(children: [Expanded(child: title), remove]),
+              const SizedBox(height: DdSpace.s8),
+              Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(flex: 4, child: title),
-                  const SizedBox(width: DdSpace.s12),
-                  SizedBox(width: 120, child: qty),
-                  const SizedBox(width: DdSpace.s12),
-                  SizedBox(width: 150, child: cost),
-                  const SizedBox(width: DdSpace.s12),
-                  SizedBox(width: 160, child: price),
+                  Expanded(flex: 2, child: qty),
+                  const SizedBox(width: DdSpace.s8),
+                  Expanded(flex: 3, child: cost),
+                  const SizedBox(width: DdSpace.s8),
+                  Expanded(flex: 3, child: price),
                   const SizedBox(width: DdSpace.s12),
                   SizedBox(
-                    width: 130,
+                    width: 120,
                     child: Padding(
-                      padding: const EdgeInsets.only(top: 14),
-                      child: Align(alignment: Alignment.centerRight, child: total),
+                      padding: const EdgeInsets.only(top: DdSpace.s12),
+                      child: Align(alignment: AlignmentDirectional.centerEnd, child: total),
                     ),
                   ),
-                  remove,
                 ],
-              );
-            }
-            if (c.maxWidth >= 560) {
-              // Tablet: title on top, all inputs + line total in one row.
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(child: title),
-                      remove,
-                    ],
-                  ),
-                  const SizedBox(height: DdSpace.s8),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(flex: 2, child: qty),
-                      const SizedBox(width: DdSpace.s8),
-                      Expanded(flex: 3, child: cost),
-                      const SizedBox(width: DdSpace.s8),
-                      Expanded(flex: 3, child: price),
-                      const SizedBox(width: DdSpace.s12),
-                      SizedBox(
-                        width: 120,
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 14),
-                          child: Align(alignment: Alignment.centerRight, child: total),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              );
-            }
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              ),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(children: [Expanded(child: title), remove]),
+            const SizedBox(height: DdSpace.s8),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Expanded(child: title),
-                    remove,
-                  ],
-                ),
-                const SizedBox(height: DdSpace.s8),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: qty),
-                    const SizedBox(width: DdSpace.s8),
-                    Expanded(child: cost),
-                  ],
-                ),
-                const SizedBox(height: DdSpace.s8),
-                Row(
-                  children: [
-                    Expanded(child: price),
-                    const SizedBox(width: DdSpace.s12),
-                    total,
-                  ],
-                ),
+                Expanded(child: qty),
+                const SizedBox(width: DdSpace.s8),
+                Expanded(child: cost),
               ],
-            );
-          },
-        ),
+            ),
+            const SizedBox(height: DdSpace.s8),
+            Row(
+              children: [
+                Expanded(child: price),
+                const SizedBox(width: DdSpace.s12),
+                total,
+              ],
+            ),
+          ],
+        );
+      },
+    );
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s12),
+      decoration: BoxDecoration(
+        border: last ? null : Border(bottom: BorderSide(color: c.borderSubtle)),
       ),
+      child: body,
     );
   }
 }

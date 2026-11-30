@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/design/design.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
-import '../../core/theme.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import 'staff_logic.dart';
@@ -31,6 +31,14 @@ String monthTitle(DateTime m, [AppLocalizations? loc]) {
   return '${names[m.month - 1]} ${m.year}';
 }
 
+/// Plan completion tone (`stf-bar`): done = success, >= 70 % = primary,
+/// below = warning.
+DdTone _completionTone(double c) => c >= 1 ? DdTone.success : (c >= 0.7 ? DdTone.primary : DdTone.warning);
+
+String _pct(double c) => '${(c * 100).toStringAsFixed(0)}%';
+
+/// Motivation (STF-13): month switcher, KPI cards and the plan / fact table
+/// (list rows on phones).
 class MotivationTab extends ConsumerStatefulWidget {
   const MotivationTab({super.key});
 
@@ -49,47 +57,73 @@ class _MotivationTabState extends ConsumerState<MotivationTab> {
   @override
   Widget build(BuildContext context) {
     final rows = ref.watch(motivationProvider(_month));
-    final t = Theme.of(context);
+    final dd = context.dd;
+    final c = dd.colors;
     final l = context.l10n;
     final nav = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        IconButton(
+        IconButton.outlined(
+          style: IconButton.styleFrom(side: BorderSide(color: context.dd.colors.borderDefault)),
           tooltip: l.staffPrevMonth,
           onPressed: () => setState(() => _month = DateTime(_month.year, _month.month - 1)),
-          icon: const Icon(Icons.chevron_left),
+          icon: const DdIcon(DdIcons.chevronLeft, size: DdSizesTokens.iconSm),
         ),
-        Text(monthTitle(_month, l), style: t.textTheme.titleMedium),
-        IconButton(
+        const SizedBox(width: DdSpace.s8),
+        // Month as a `dd-chip` label.
+        Container(
+          height: DdSizesTokens.controlMd,
+          padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12),
+          decoration: BoxDecoration(
+            color: c.surface,
+            borderRadius: DdRadius.borderFull,
+            border: Border.all(color: c.borderDefault),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DdIcon(DdIcons.calendar, size: DdSizesTokens.iconSm, color: c.textTertiary),
+              const SizedBox(width: DdSpace.s8),
+              Text(monthTitle(_month, l), style: dd.type.label.copyWith(color: c.textPrimary)),
+            ],
+          ),
+        ),
+        const SizedBox(width: DdSpace.s8),
+        IconButton.outlined(
+          style: IconButton.styleFrom(side: BorderSide(color: context.dd.colors.borderDefault)),
           tooltip: l.staffNextMonth,
           onPressed: _isCurrent ? null : () => setState(() => _month = DateTime(_month.year, _month.month + 1)),
-          icon: const Icon(Icons.chevron_right),
+          icon: const DdIcon(DdIcons.chevronRight, size: DdSizesTokens.iconSm),
         ),
-        if (!_isCurrent)
-          TextButton(
-            onPressed: () => setState(() => _month = DateTime(DateTime.now().year, DateTime.now().month)),
-            child: Text(l.staffCurrentMonth),
-          ),
       ],
     );
     final header = Wrap(
       spacing: DdSpace.s16,
-      runSpacing: DdSpace.s4,
+      runSpacing: DdSpace.s8,
       crossAxisAlignment: WrapCrossAlignment.center,
       alignment: WrapAlignment.spaceBetween,
       children: [
-        nav,
-        Text(
-          l.staffMotivationHint,
-          style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
+        Wrap(
+          spacing: DdSpace.s4,
+          runSpacing: DdSpace.s8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            nav,
+            if (!_isCurrent)
+              TextButton(
+                onPressed: () => setState(() => _month = DateTime(DateTime.now().year, DateTime.now().month)),
+                child: Text(l.staffCurrentMonth),
+              ),
+          ],
         ),
+        Text(l.staffMotivationHint, style: dd.type.caption.copyWith(color: c.textTertiary)),
       ],
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         header,
-        const SizedBox(height: DdSpace.s8),
+        const SizedBox(height: DdSpace.s16),
         Expanded(
           child: AsyncView(
             value: rows,
@@ -97,53 +131,61 @@ class _MotivationTabState extends ConsumerState<MotivationTab> {
             data: (list) {
               if (list.isEmpty) {
                 return FillScroll(
-                  child: EmptyState(
-                    icon: Icons.emoji_events_outlined,
-                    title: l.staffNoSellers,
-                    message: l.staffNoSellersHint,
+                  child: Center(
+                    child: DdEmptyState(
+                      kind: DdEmptyKind.empty,
+                      title: l.staffNoSellers,
+                      message: l.staffNoSellersHint,
+                    ),
                   ),
                 );
               }
               final total = list.fold(0, (s, r) => s + r.netRevenue);
               final commission = list.fold(0, (s, r) => s + r.commission);
               final plan = list.fold(0, (s, r) => s + r.plan);
+              final refunds = list.fold(0, (s, r) => s + r.refunds);
+              final receipts = list.fold(0, (s, r) => s + r.receipts);
               return ListView(
                 children: [
                   LayoutBuilder(
-                    builder: (context, c) {
-                      // Full-width cards on phones instead of a ragged 260px column.
-                      final w = c.maxWidth < 600 ? c.maxWidth : 260.0;
+                    builder: (context, box) {
+                      final cards = [
+                        DdStatCard(
+                          label: l.staffNetRevenue,
+                          value: Money.format(total),
+                          comparison: plan > 0 ? l.staffPlanValue(Money.format(plan)) : null,
+                        ),
+                        if (plan > 0)
+                          DdStatCard(
+                            label: l.staffColCompletion,
+                            value: _pct(total / plan),
+                            comparison: planText(plan, l),
+                          ),
+                        DdStatCard(label: l.staffCommissionDue, value: Money.format(commission)),
+                      ];
+                      // Full-width cards on phones, a row of equal cards above.
+                      final cols = box.maxWidth < 600 ? 1 : cards.length;
+                      final w = (box.maxWidth - DdSpace.s16 * (cols - 1)) / cols;
                       return Wrap(
-                        spacing: DdSpace.s12,
+                        spacing: DdSpace.s16,
                         runSpacing: DdSpace.s12,
-                        children: [
-                          SizedBox(
-                            width: w,
-                            child: StatCard(
-                              label: l.staffNetRevenue,
-                              value: Money.format(total),
-                              icon: Icons.payments_outlined,
-                              hint: plan > 0 ? l.staffPlanValue(Money.format(plan)) : null,
-                            ),
-                          ),
-                          SizedBox(
-                            width: w,
-                            child: StatCard(
-                              label: l.staffCommissionDue,
-                              value: Money.format(commission),
-                              icon: Icons.savings_outlined,
-                              color: AppColors.success,
-                            ),
-                          ),
-                        ],
+                        children: [for (final card in cards) SizedBox(width: w, child: card)],
                       );
                     },
                   ),
-                  const SizedBox(height: DdSpace.s12),
-                  for (final (i, r) in list.indexed) ...[
-                    _MotivationCard(rank: i + 1, row: r),
-                    const SizedBox(height: DdSpace.s8),
-                  ],
+                  const SizedBox(height: DdSpace.s16),
+                  LayoutBuilder(
+                    builder: (context, box) => box.maxWidth >= staffTableMinWidth
+                        ? _PlanFactTable(
+                            rows: list,
+                            total: total,
+                            plan: plan,
+                            refunds: refunds,
+                            receipts: receipts,
+                            commission: commission,
+                          )
+                        : _PlanFactList(rows: list),
+                  ),
                 ],
               );
             },
@@ -154,138 +196,220 @@ class _MotivationTabState extends ConsumerState<MotivationTab> {
   }
 }
 
-class _MotivationCard extends StatelessWidget {
-  const _MotivationCard({required this.rank, required this.row});
-  final int rank;
-  final MotivationRow row;
+/// Columns of the plan / fact table.
+const _cols = [
+  StaffCol(flex: 5),
+  StaffCol(flex: 3, numeric: true),
+  StaffCol(flex: 3, numeric: true),
+  StaffCol(width: 168),
+  StaffCol(flex: 3, numeric: true),
+  StaffCol(flex: 3, numeric: true),
+  StaffCol(flex: 3, numeric: true),
+];
+
+/// Desktop plan / fact table (`stf` table with an «Итого» foot).
+class _PlanFactTable extends StatelessWidget {
+  const _PlanFactTable({
+    required this.rows,
+    required this.total,
+    required this.plan,
+    required this.refunds,
+    required this.receipts,
+    required this.commission,
+  });
+
+  final List<MotivationRow> rows;
+  final int total;
+  final int plan;
+  final int refunds;
+  final int receipts;
+  final int commission;
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final dd = context.dd;
+    final c = dd.colors;
     final l = context.l10n;
-    final c = row.completion;
-    final color = c == null
-        ? t.colorScheme.primary
-        : c >= 1
-        ? AppColors.success
-        : c >= 0.7
-        ? AppColors.info
-        : AppColors.warning;
-    final medal = switch (rank) {
-      1 => const Color(0xFFD4A017),
-      2 => const Color(0xFF9CA3AF),
-      3 => const Color(0xFFB87333),
-      _ => t.colorScheme.outline,
-    };
-    final role = Role.parse(row.user.role);
     final pct = NumberFormat('#0.#', 'ru');
-    // Fixed-width columns so the same metric lines up across all employees
-    // (a free Wrap put "Чеков" at a different x in every card).
-    final metrics = LayoutBuilder(
-      builder: (context, box) {
-        final cols = box.maxWidth < 420 ? 2 : (box.maxWidth < 760 ? 3 : 5);
-        final w = cols == 5 ? 170.0 : (box.maxWidth - DdSpace.s16 * (cols - 1)) / cols;
-        return Wrap(
-          spacing: DdSpace.s16,
-          runSpacing: DdSpace.s8,
-          children: [
-            for (final (k, v) in [
-              (l.staffRevenue, Money.format(row.netRevenue)),
-              (l.staffRefunds, row.refunds > 0 ? '−${Money.format(row.refunds)}' : '—'),
-              (l.staffReceiptsLabel, '${row.receipts}'),
-              (l.staffAvgCheck, row.receipts > 0 ? Money.format(row.averageCheck) : '—'),
-              (l.staffCommissionPct(pct.format(row.user.commissionPercent)), Money.format(row.commission)),
-            ])
-              SizedBox(width: w, child: _metric(context, k, v)),
-          ],
-        );
-      },
+    final numStyle = dd.type.numeric.copyWith(color: c.textPrimary);
+    final strong = dd.type.numericStrong.copyWith(color: c.textPrimary);
+    final sub = dd.type.caption.copyWith(color: c.textTertiary, fontFeatures: const [FontFeature.tabularFigures()]);
+    Widget money(int v, {TextStyle? style}) => Text(Money.format(v), style: style ?? numStyle);
+    Widget twoLine(Widget top, String bottom) => Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        top,
+        Text(bottom, style: sub),
+      ],
     );
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(DdSpace.s16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                CircleAvatar(
-                  radius: 16,
-                  backgroundColor: medal.withValues(alpha: 0.18),
-                  child: Text(
-                    '$rank',
-                    style: TextStyle(color: medal, fontWeight: FontWeight.w800),
-                  ),
+
+    return StaffPanel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DdCardHeader(
+            title: l.staffPlanFactTitle,
+            padding: const EdgeInsets.fromLTRB(DdSpace.s20, DdSpace.s16, DdSpace.s20, DdSpace.s12),
+          ),
+          StaffTableRow(
+            header: true,
+            cols: _cols,
+            cells: [
+              StaffHeadText(l.staffColSeller),
+              StaffHeadText(l.staffNetRevenue, align: TextAlign.end),
+              StaffHeadText(l.staffColPlan, align: TextAlign.end),
+              StaffHeadText(l.staffColCompletion),
+              StaffHeadText(l.staffAvgCheck, align: TextAlign.end),
+              StaffHeadText(l.staffRefunds, align: TextAlign.end),
+              StaffHeadText(l.staffCommission, align: TextAlign.end),
+            ],
+          ),
+          for (final (i, r) in rows.indexed) ...[
+            const StaffDivider(),
+            StaffTableRow(
+              cols: _cols,
+              minHeight: DdSizesTokens.rowPos,
+              cells: [
+                Row(
+                  children: [
+                    StaffRank(i + 1),
+                    const SizedBox(width: DdSpace.s12),
+                    Flexible(
+                      child: Text(
+                        r.user.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: dd.type.bodyStrong.copyWith(color: c.textPrimary),
+                      ),
+                    ),
+                    const SizedBox(width: DdSpace.s8),
+                    DdBadge(label: Role.parse(r.user.role).labelIn(l)),
+                  ],
                 ),
-                const SizedBox(width: DdSpace.s12),
-                Expanded(
-                  child: Wrap(
-                    spacing: DdSpace.s8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(row.user.name, style: t.textTheme.titleMedium),
-                      StatusChip(role.labelIn(l), color: roleColor(role)),
-                    ],
-                  ),
-                ),
-                if (c == null)
-                  // No plan is a neutral fact, not a call to action.
-                  Text(
-                    planText(row.plan, l),
-                    style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
-                  )
-                else
-                  Text(
-                    '${(c * 100).toStringAsFixed(0)}%',
-                    style: t.textTheme.titleMedium?.copyWith(color: color, fontWeight: FontWeight.w700),
-                  ),
+                twoLine(money(r.netRevenue), l.commonReceiptsCount(r.receipts)),
+                r.plan > 0 ? money(r.plan) : Text(planText(r.plan, l), style: sub),
+                r.completion == null
+                    ? Text('—', style: dd.type.body.copyWith(color: c.textTertiary))
+                    : StaffProgress(
+                        value: r.completion!,
+                        label: _pct(r.completion!),
+                        tone: _completionTone(r.completion!),
+                      ),
+                r.receipts > 0 ? money(r.averageCheck) : Text('—', style: sub),
+                r.refunds > 0
+                    ? Text('−${Money.format(r.refunds)}', style: numStyle.copyWith(color: c.moneyNegative))
+                    : Text('—', style: sub),
+                twoLine(money(r.commission, style: strong), l.staffCommissionPct(pct.format(r.user.commissionPercent))),
               ],
             ),
-            if (c != null) ...[
-              const SizedBox(height: DdSpace.s8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: LinearProgressIndicator(
-                  value: c.clamp(0, 1).toDouble(),
-                  minHeight: 8,
-                  color: color,
-                  backgroundColor: color.withValues(alpha: 0.12),
-                ),
-              ),
-              const SizedBox(height: DdSpace.s4),
-              Text(
-                c < 1
-                    ? l.staffPlanLeft(
-                        Money.format(row.netRevenue),
-                        Money.format(row.plan),
-                        Money.format(row.plan - row.netRevenue),
-                      )
-                    : l.staffPlanDone(Money.format(row.netRevenue), Money.format(row.plan)),
-                style: t.textTheme.bodySmall,
-              ),
-            ],
-            const SizedBox(height: DdSpace.s8),
-            metrics,
           ],
-        ),
+          // tfoot «Итого».
+          DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: c.borderDefault)),
+            ),
+            child: StaffTableRow(
+              cols: _cols,
+              background: c.surface2,
+              minHeight: DdSizesTokens.rowComfortable,
+              cells: [
+                Text(l.commonTotal, style: dd.type.bodyStrong.copyWith(color: c.textPrimary)),
+                twoLine(money(total, style: strong), l.commonReceiptsCount(receipts)),
+                plan > 0 ? money(plan, style: strong) : Text('—', style: sub),
+                plan > 0
+                    ? StaffProgress(value: total / plan, label: _pct(total / plan), tone: _completionTone(total / plan))
+                    : const SizedBox.shrink(),
+                const SizedBox.shrink(),
+                refunds > 0
+                    ? Text('−${Money.format(refunds)}', style: strong.copyWith(color: c.moneyNegative))
+                    : Text('—', style: sub),
+                money(commission, style: strong),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
+}
 
-  Widget _metric(BuildContext context, String k, String v) {
-    final t = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(k, style: t.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
-        Text(
-          v,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: t.titleSmall?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-        ),
-      ],
+/// Phone plan / fact list (STF-13-motivation-phone): rank, name, revenue,
+/// completion bar and a meta line.
+class _PlanFactList extends StatelessWidget {
+  const _PlanFactList({required this.rows});
+  final List<MotivationRow> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final dd = context.dd;
+    final c = dd.colors;
+    final l = context.l10n;
+    final pct = NumberFormat('#0.#', 'ru');
+    return StaffPanel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, r) in rows.indexed) ...[
+            if (i > 0) const StaffDivider(),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  StaffRank(i + 1),
+                  const SizedBox(width: DdSpace.s12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                r.user.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: dd.type.bodyStrong.copyWith(color: c.textPrimary),
+                              ),
+                            ),
+                            const SizedBox(width: DdSpace.s8),
+                            Text(
+                              Money.format(r.netRevenue),
+                              style: dd.type.numericStrong.copyWith(color: c.textPrimary),
+                            ),
+                          ],
+                        ),
+                        if (r.completion != null) ...[
+                          const SizedBox(height: DdSpace.s6),
+                          StaffProgress(
+                            value: r.completion!,
+                            label: _pct(r.completion!),
+                            tone: _completionTone(r.completion!),
+                          ),
+                        ],
+                        const SizedBox(height: DdSpace.s6),
+                        Text(
+                          [
+                            if (r.completion == null)
+                              planText(r.plan, l)
+                            else
+                              '${l.staffColPlan} ${planText(r.plan, l)}',
+                            l.commonReceiptsCount(r.receipts),
+                            '${l.staffCommissionPct(pct.format(r.user.commissionPercent))}: ${Money.format(r.commission)}',
+                            if (r.refunds > 0) '${l.staffRefunds}: −${Money.format(r.refunds)}',
+                          ].join(' · '),
+                          style: dd.type.caption.copyWith(color: c.textTertiary),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

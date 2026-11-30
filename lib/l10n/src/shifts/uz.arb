@@ -134,5 +134,7 @@
   "shiftRoll80": "Chek lentasi 80 mm",
   "shiftSheetA4": "A4 varaq",
   "shiftReportHeader": "{title} · smena №{number}",
-  "shiftReportTitle": "Smena hisoboti"
+  "shiftReportTitle": "Smena hisoboti",
+  "shiftColOpened": "Ochilgan · kim",
+  "shiftColSales": "Savdo, {currency}"
 }

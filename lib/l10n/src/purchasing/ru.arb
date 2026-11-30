@@ -269,5 +269,19 @@
   "purTurnover": "Обороты за период",
   "purUrgent": "Срочно",
   "purWeOwe": "Мы должны: {amount}",
-  "purZeroAll": "Обнулить"
+  "purZeroAll": "Обнулить",
+  "purWeOweSuppliers": "Мы должны поставщикам",
+  "purSuppliersWithDebt": "Поставщиков с долгом: {count}",
+  "purOrderedLabel": "Заказано",
+  "purOrderDebtLabel": "Долг по заказу",
+  "purStepCreated": "Создан",
+  "purStepSent": "Отправлен поставщику",
+  "purStepReceiving": "Приёмка",
+  "purStepReceived": "Получен полностью",
+  "purDebtAfter": "Долг после оплаты: {amount}",
+  "purWaitingLabel": "Ждём",
+  "purItemsTitle": "Позиции",
+  "purSupplierDelivery": "Поставщик и доставка",
+  "purChangeLabel": "Изменение",
+  "purProductSupplier": "Товар и поставщик"
 }

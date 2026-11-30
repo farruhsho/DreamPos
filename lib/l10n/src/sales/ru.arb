@@ -135,5 +135,14 @@
   "salesReturnsCountLabel": "Возвратов",
   "salesSumLabel": "На сумму",
   "salesSelectReturn": "Выберите возврат",
-  "salesSelectReturnHint": "Здесь появятся чек, состав возврата и акт для печати"
+  "salesSelectReturnHint": "Здесь появятся чек, состав возврата и акт для печати",
+  "salesColReceipt": "Чек · время",
+  "salesColCustomer": "Покупатель · кассир",
+  "salesColItems": "Поз.",
+  "salesColSum": "Сумма, {currency}",
+  "salesColReturn": "Возврат · основание",
+  "salesColMethodWhen": "Способ · когда",
+  "salesColWho": "Кто · покупатель",
+  "salesAvgCheck": "средний чек {sum}",
+  "salesBySaleNo": "По чеку №{number}"
 }

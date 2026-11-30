@@ -6,7 +6,7 @@ import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
 import '../../core/security/pin.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import '../settings/sync_widgets.dart' show syncConnectedProvider, syncHasBusinessDataProvider;
@@ -95,74 +95,263 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     setState(() => _step++);
   }
 
+  // Look: the onboarding wizard `au-wiz` (ONB-01-company, ONB-04-currency,
+  // ONB-06-owner-pin): side column with progress and steps on a desktop,
+  // breadcrumbs, step head, the step card and a footer bar. Joining an
+  // existing store uses the `au-frame` of AUTH-03 (bar + centred card).
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    return Scaffold(
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(DdSpace.s16),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(DdSpace.s24),
+    final connected = ref.watch(syncConnectedProvider).value ?? false;
+    if (connected) return _joinFrame(context, SetupJoinPanel(resume: true, onBack: () {}));
+    if (_joining) return _joinFrame(context, SetupJoinPanel(onBack: () => setState(() => _joining = false)));
+
+    final l = context.l10n;
+    final dd = context.dd;
+    final c = dd.colors;
+    final layout = DdLayout.of(context);
+    final phone = layout.isPhone;
+    final desktop = layout.atLeast(DdLayout.desktop);
+    final names = _stepNames(l);
+    final leads = [l.setupIntro, l.setupStepCurrencySub, l.setupStepOwnerSub];
+
+    final stepHead = Padding(
+      padding: const EdgeInsets.only(bottom: DdSpace.s24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l.setupStepOf('${_step + 1}', '${_steps.length}'),
+            style: dd.type.caption.copyWith(color: c.primaryText, fontWeight: FontWeight.w600),
+          ),
+          if (phone) ...[const SizedBox(height: DdSpace.s8), _Progress(step: _step, total: _steps.length)],
+          const SizedBox(height: DdSpace.s6),
+          Semantics(
+            header: true,
+            child: Text(
+              names[_step],
+              style: (phone ? dd.type.heading2 : dd.type.heading1).copyWith(color: c.textPrimary),
+            ),
+          ),
+          const SizedBox(height: DdSpace.s6),
+          Text(leads[_step], style: dd.type.body.copyWith(color: c.textSecondary)),
+        ],
+      ),
+    );
+
+    final card = DdCard(
+      padding: EdgeInsets.all(phone ? DdSpace.s20 : DdSpace.s24),
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 200),
+        child: switch (_step) {
+          0 => _storeStep(),
+          1 => _currencyStep(),
+          _ => _ownerStep(),
+        },
+      ),
+    );
+
+    final bodyPadding = phone
+        ? const EdgeInsets.all(DdSpace.s16)
+        : desktop
+        ? const EdgeInsets.fromLTRB(DdSpace.s40, DdSpace.s32, DdSpace.s40, DdSpace.s40)
+        : const EdgeInsets.all(DdSpace.s24);
+
+    final main = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _topBar(context, names[_step]),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: bodyPadding,
+            child: Align(
+              alignment: desktop ? Alignment.topLeft : Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: DdSizesTokens.formMax),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      context.l10n.setupWelcome,
-                      style: t.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: DdSpace.s4),
-                    Text(
-                      context.l10n.setupIntro,
-                      style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
-                    ),
-                    const SizedBox(height: DdSpace.s16),
-                    if (ref.watch(syncConnectedProvider).value ?? false)
-                      SetupJoinPanel(resume: true, onBack: () {})
-                    else if (_joining)
-                      SetupJoinPanel(onBack: () => setState(() => _joining = false))
-                    else ...[
-                      _Steps(step: _step),
-                      const SizedBox(height: DdSpace.s24),
-                      AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 200),
-                        child: switch (_step) {
-                          0 => _storeStep(),
-                          1 => _currencyStep(),
-                          _ => _ownerStep(),
-                        },
-                      ),
-                      const SizedBox(height: DdSpace.s24),
-                      Row(
-                        children: [
-                          if (_step > 0)
-                            OutlinedButton(
-                              onPressed: _busy ? null : () => setState(() => _step--),
-                              child: Text(context.l10n.commonBack),
-                            ),
-                          const Spacer(),
-                          FilledButton(
-                            onPressed: _busy ? null : _next,
-                            child: _busy
-                                ? const SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
-                                  )
-                                : Text(_step == 2 ? context.l10n.setupStart : context.l10n.commonNext),
-                          ),
-                        ],
-                      ),
-                      if (_step == 0 && _canJoin()) _joinOffer(),
-                    ],
+                    if (!phone && !desktop) ...[_Steps(step: _step, names: names), const SizedBox(height: DdSpace.s24)],
+                    stepHead,
+                    card,
+                    if (_step == 0 && _canJoin()) _joinOffer(),
                   ],
                 ),
               ),
             ),
           ),
+        ),
+        _footer(context),
+      ],
+    );
+
+    return Scaffold(
+      backgroundColor: c.canvas,
+      body: SafeArea(
+        child: desktop
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _WizardSide(step: _step, names: names, subs: _stepSubs(l)),
+                  Expanded(child: main),
+                ],
+              )
+            : main,
+      ),
+    );
+  }
+
+  static const _steps = [0, 1, 2];
+
+  List<String> _stepNames(AppLocalizations l) => [l.setupStepStore, l.setupStepCurrency, l.setupStepOwner];
+  List<String> _stepSubs(AppLocalizations l) => [l.setupStepStoreSub, l.setupStepCurrencySub, l.setupStepOwnerSub];
+
+  /// Topbar of the wizard: «Добро пожаловать в DreamPOS › step» (only the
+  /// welcome on a phone).
+  Widget _topBar(BuildContext context, String step) {
+    final l = context.l10n;
+    final dd = context.dd;
+    final c = dd.colors;
+    final phone = DdLayout.of(context).isPhone;
+    return Container(
+      height: DdSizesTokens.topbarHeight,
+      padding: EdgeInsets.symmetric(horizontal: phone ? DdSpace.s16 : DdSpace.s24),
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border(bottom: BorderSide(color: c.borderDefault)),
+      ),
+      child: Row(
+        children: [
+          Flexible(
+            child: Text(
+              l.setupWelcome,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: phone
+                  ? dd.type.heading3.copyWith(color: c.textPrimary)
+                  : dd.type.body.copyWith(color: c.textSecondary),
+            ),
+          ),
+          if (!phone) ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8),
+              child: DdIcon(DdIcons.chevronRight, size: DdSizesTokens.iconSm, color: c.textTertiary),
+            ),
+            Text(step, style: dd.type.bodyStrong.copyWith(color: c.textPrimary)),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// `au-wiz__foot`: Back on the left, Next / Start on the right.
+  Widget _footer(BuildContext context) {
+    final l = context.l10n;
+    final dd = context.dd;
+    final c = dd.colors;
+    final layout = DdLayout.of(context);
+    final phone = layout.isPhone;
+    final back = OutlinedButton.icon(
+      onPressed: _busy ? null : () => setState(() => _step--),
+      icon: const DdIcon(DdIcons.arrowLeft),
+      label: Text(l.commonBack),
+    );
+    final next = FilledButton.icon(
+      onPressed: _busy ? null : _next,
+      style: FilledButton.styleFrom(minimumSize: Size(112, dd.sizes.controlDefault)),
+      iconAlignment: IconAlignment.end,
+      icon: _busy
+          ? const SizedBox.square(dimension: DdSizesTokens.iconSm, child: CircularProgressIndicator(strokeWidth: 2))
+          : const DdIcon(DdIcons.arrowRight),
+      label: Text(_step == 2 ? l.setupStart : l.commonNext),
+    );
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: phone ? DdSpace.s16 : (layout.atLeast(DdLayout.desktop) ? DdSpace.s40 : DdSpace.s24),
+        vertical: DdSpace.s12,
+      ),
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border(top: BorderSide(color: c.borderDefault)),
+      ),
+      child: phone
+          ? Row(
+              children: [
+                if (_step > 0) ...[Expanded(child: back), const SizedBox(width: DdSpace.s8)],
+                Expanded(flex: 2, child: next),
+              ],
+            )
+          : Row(children: [if (_step > 0) back, const Spacer(), next]),
+    );
+  }
+
+  /// `au-frame`: the DreamPOS bar and a centred card holding [panel].
+  Widget _joinFrame(BuildContext context, Widget panel) {
+    final l = context.l10n;
+    final dd = context.dd;
+    final c = dd.colors;
+    final phone = DdLayout.of(context).isPhone;
+    return Scaffold(
+      backgroundColor: c.canvas,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              height: DdSizesTokens.topbarHeight,
+              padding: EdgeInsets.symmetric(horizontal: phone ? DdSpace.s16 : DdSpace.s32),
+              decoration: BoxDecoration(
+                color: c.surface,
+                border: Border(bottom: BorderSide(color: c.borderDefault)),
+              ),
+              child: Row(
+                children: [
+                  if (!phone) ...[
+                    const _Brand(),
+                    Container(
+                      width: 1,
+                      height: DdSizesTokens.iconLg,
+                      margin: const EdgeInsets.symmetric(horizontal: DdSpace.s16),
+                      color: c.borderDefault,
+                    ),
+                  ],
+                  Flexible(
+                    child: Text(
+                      l.setupWelcome,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: (phone ? dd.type.heading3 : dd.type.bodyStrong).copyWith(color: c.textPrimary),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.symmetric(
+                  horizontal: phone ? DdSpace.s16 : DdSpace.s24,
+                  vertical: phone ? DdSpace.s16 : DdSpace.s40,
+                ),
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: DdSizesTokens.dialogMd),
+                    child: Container(
+                      padding: phone
+                          ? const EdgeInsets.symmetric(horizontal: DdSpace.s20, vertical: DdSpace.s24)
+                          : const EdgeInsets.fromLTRB(DdSpace.s40, DdSpace.s32, DdSpace.s40, DdSpace.s40),
+                      decoration: BoxDecoration(
+                        color: c.surface,
+                        borderRadius: phone ? DdRadius.borderLg : DdRadius.borderXl,
+                        border: Border.all(color: c.borderDefault),
+                        boxShadow: phone ? null : dd.shadows.sm,
+                      ),
+                      child: panel,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -172,194 +361,408 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   bool _canJoin() =>
       ref.watch(syncTransportFactoryProvider) != null && ref.watch(syncHasBusinessDataProvider).value == false;
 
+  /// «или» and «Подключиться к существующему магазину» under the first step.
   Widget _joinOffer() {
-    final t = Theme.of(context);
     final l = context.l10n;
+    final dd = context.dd;
+    final c = dd.colors;
+    final caption = dd.type.caption.copyWith(color: c.textTertiary);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: DdSpace.s16),
+        const SizedBox(height: DdSpace.s24),
         Row(
           children: [
-            const Expanded(child: Divider()),
+            Expanded(child: Divider(color: c.borderSubtle, height: 1)),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12),
-              child: Text(l.setupOr, style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+              child: Text(l.setupOr, style: caption),
             ),
-            const Expanded(child: Divider()),
+            Expanded(child: Divider(color: c.borderSubtle, height: 1)),
           ],
         ),
-        const SizedBox(height: DdSpace.s12),
+        const SizedBox(height: DdSpace.s16),
         OutlinedButton.icon(
           key: const ValueKey('setup-join'),
           onPressed: _busy ? null : () => setState(() => _joining = true),
-          icon: const Icon(Icons.cloud_download_outlined),
+          style: OutlinedButton.styleFrom(minimumSize: const Size(0, DdSizesTokens.controlLg)),
+          icon: const DdIcon(DdIcons.download),
           label: Text(l.setupJoinStore, textAlign: TextAlign.center),
         ),
-        const SizedBox(height: DdSpace.s4),
-        Text(
-          l.setupJoinStoreHint,
-          textAlign: TextAlign.center,
-          style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
-        ),
+        const SizedBox(height: DdSpace.s8),
+        Text(l.setupJoinStoreHint, textAlign: TextAlign.center, style: caption),
       ],
     );
   }
 
-  Widget _storeStep() => Form(
-    key: _storeKey,
-    child: Column(
-      key: const ValueKey(0),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(context.l10n.coreUiLanguage, style: Theme.of(context).textTheme.titleSmall),
-        const SizedBox(height: DdSpace.s8),
-        const UiLanguagePicker(),
-        const SizedBox(height: DdSpace.s16),
-        TextFormField(
-          controller: _store,
-          autofocus: true,
-          decoration: InputDecoration(labelText: context.l10n.setupStoreName),
-          validator: (v) => (v ?? '').trim().isEmpty ? context.l10n.setupEnterStoreName : null,
-        ),
-        const SizedBox(height: DdSpace.s12),
-        TextFormField(
-          controller: _address,
-          decoration: InputDecoration(labelText: context.l10n.commonAddress),
-        ),
-        const SizedBox(height: DdSpace.s12),
-        Row(
-          children: [
-            Expanded(
-              child: TextFormField(
-                controller: _phone,
-                keyboardType: TextInputType.phone,
-                decoration: InputDecoration(labelText: context.l10n.commonPhone),
-              ),
-            ),
-            const SizedBox(width: DdSpace.s12),
-            Expanded(
-              child: TextFormField(
-                controller: _taxId,
-                decoration: InputDecoration(labelText: context.l10n.setupTaxId),
-              ),
-            ),
-          ],
-        ),
-      ],
-    ),
+  Widget _label(String text) => Padding(
+    padding: const EdgeInsets.only(bottom: DdSpace.s8),
+    child: Text(text, style: context.dd.type.label.copyWith(color: context.dd.colors.textPrimary)),
   );
 
-  Widget _currencyStep() => Column(
-    key: const ValueKey(1),
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Text(context.l10n.setupCurrency, style: Theme.of(context).textTheme.titleMedium),
-      const SizedBox(height: DdSpace.s8),
-      Wrap(
-        spacing: DdSpace.s8,
-        runSpacing: DdSpace.s8,
+  Widget _storeStep() {
+    final l = context.l10n;
+    final phone = DdLayout.of(context).isPhone;
+    final phoneField = TextFormField(
+      controller: _phone,
+      keyboardType: TextInputType.phone,
+      decoration: InputDecoration(labelText: l.commonPhone),
+    );
+    final taxField = TextFormField(
+      controller: _taxId,
+      decoration: InputDecoration(labelText: l.setupTaxId),
+    );
+    return Form(
+      key: _storeKey,
+      child: Column(
+        key: const ValueKey(0),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final c in CurrencyConfig.presets)
-            ChoiceChip(
-              label: Text('${c.code} · ${c.symbol}'),
-              selected: _currency.code == c.code,
-              onSelected: (_) => setState(() => _currency = c),
+          _label(l.coreUiLanguage),
+          const UiLanguagePicker(),
+          const SizedBox(height: DdSpace.s20),
+          TextFormField(
+            controller: _store,
+            autofocus: true,
+            decoration: InputDecoration(labelText: l.setupStoreName),
+            validator: (v) => (v ?? '').trim().isEmpty ? l.setupEnterStoreName : null,
+          ),
+          const SizedBox(height: DdSpace.s16),
+          TextFormField(
+            controller: _address,
+            decoration: InputDecoration(labelText: l.commonAddress),
+          ),
+          const SizedBox(height: DdSpace.s16),
+          if (phone) ...[
+            phoneField,
+            const SizedBox(height: DdSpace.s16),
+            taxField,
+          ] else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: phoneField),
+                const SizedBox(width: DdSpace.s16),
+                Expanded(child: taxField),
+              ],
             ),
         ],
       ),
-      const SizedBox(height: DdSpace.s12),
-      Text(
-        context.l10n.setupCurrencyExample(Money.format(1234500 * _currency.factor ~/ 1, c: _currency)),
-        style: Theme.of(context).textTheme.bodyLarge,
-      ),
-      const SizedBox(height: DdSpace.s8),
-      Text(
-        context.l10n.setupCurrencyWarning,
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.warning),
-      ),
-    ],
-  );
+    );
+  }
 
-  Widget _ownerStep() => Form(
-    key: _ownerKey,
-    child: Column(
-      key: const ValueKey(2),
+  Widget _currencyStep() {
+    final l = context.l10n;
+    final dd = context.dd;
+    final c = dd.colors;
+    return Column(
+      key: const ValueKey(1),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextFormField(
-          controller: _owner,
-          autofocus: true,
-          decoration: InputDecoration(labelText: context.l10n.setupOwnerName),
-          validator: (v) => (v ?? '').trim().isEmpty ? context.l10n.commonEnterName : null,
-        ),
-        const SizedBox(height: DdSpace.s12),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        _label(l.setupCurrency),
+        Wrap(
+          spacing: DdSpace.s8,
+          runSpacing: DdSpace.s8,
           children: [
-            Expanded(
-              child: TextFormField(
-                controller: _pin,
-                obscureText: true,
-                keyboardType: TextInputType.number,
-                maxLength: 8,
-                decoration: InputDecoration(labelText: context.l10n.setupPin, counterText: ''),
-                validator: (v) => PinHasher.validate(v ?? ''),
+            for (final cur in CurrencyConfig.presets)
+              ChoiceChip(
+                label: Text('${cur.code} · ${cur.symbol}'),
+                selected: _currency.code == cur.code,
+                showCheckmark: false,
+                onSelected: (_) => setState(() => _currency = cur),
               ),
-            ),
-            const SizedBox(width: DdSpace.s12),
-            Expanded(
-              child: TextFormField(
-                controller: _pin2,
-                obscureText: true,
-                keyboardType: TextInputType.number,
-                maxLength: 8,
-                decoration: InputDecoration(labelText: context.l10n.setupPinRepeat, counterText: ''),
-                validator: (v) => v != _pin.text ? context.l10n.setupPinMismatch : null,
-              ),
-            ),
           ],
         ),
-        const SizedBox(height: DdSpace.s8),
-        CheckboxListTile(
-          value: _demo,
-          onChanged: (v) => setState(() => _demo = v ?? false),
-          contentPadding: EdgeInsets.zero,
-          title: Text(context.l10n.setupDemo),
-          subtitle: Text(context.l10n.setupDemoHint),
+        const SizedBox(height: DdSpace.s20),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s12),
+          decoration: BoxDecoration(
+            color: c.surface2,
+            borderRadius: DdRadius.borderMd,
+            border: Border.all(color: c.borderSubtle),
+          ),
+          child: Text(
+            l.setupCurrencyExample(Money.format(1234500 * _currency.factor ~/ 1, c: _currency)),
+            style: dd.type.numericStrong.copyWith(color: c.textPrimary),
+          ),
         ),
+        const SizedBox(height: DdSpace.s16),
+        DdBanner(variant: DdBannerVariant.warning, message: l.setupCurrencyWarning),
       ],
-    ),
-  );
+    );
+  }
+
+  Widget _ownerStep() {
+    final l = context.l10n;
+    final dd = context.dd;
+    final c = dd.colors;
+    final phone = DdLayout.of(context).isPhone;
+    final keyIcon = Center(
+      widthFactor: 1,
+      heightFactor: 1,
+      child: DdIcon(DdIcons.key, size: DdSizesTokens.iconSm, color: c.textTertiary),
+    );
+    final pin = TextFormField(
+      controller: _pin,
+      obscureText: true,
+      keyboardType: TextInputType.number,
+      maxLength: 8,
+      decoration: InputDecoration(labelText: l.setupPin, counterText: '', prefixIcon: keyIcon),
+      validator: (v) => PinHasher.validate(v ?? ''),
+    );
+    final pin2 = TextFormField(
+      controller: _pin2,
+      obscureText: true,
+      keyboardType: TextInputType.number,
+      maxLength: 8,
+      decoration: InputDecoration(labelText: l.setupPinRepeat, counterText: '', prefixIcon: keyIcon),
+      validator: (v) => v != _pin.text ? l.setupPinMismatch : null,
+    );
+    return Form(
+      key: _ownerKey,
+      child: Column(
+        key: const ValueKey(2),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextFormField(
+            controller: _owner,
+            autofocus: true,
+            decoration: InputDecoration(labelText: l.setupOwnerName),
+            validator: (v) => (v ?? '').trim().isEmpty ? l.commonEnterName : null,
+          ),
+          const SizedBox(height: DdSpace.s16),
+          if (phone) ...[
+            pin,
+            const SizedBox(height: DdSpace.s16),
+            pin2,
+          ] else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: pin),
+                const SizedBox(width: DdSpace.s12),
+                Expanded(child: pin2),
+              ],
+            ),
+          const SizedBox(height: DdSpace.s16),
+          // `au-inset`: the demo data choice.
+          Container(
+            decoration: BoxDecoration(
+              color: c.surface2,
+              borderRadius: DdRadius.borderMd,
+              border: Border.all(color: c.borderSubtle),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8, vertical: DdSpace.s4),
+            child: CheckboxListTile(
+              value: _demo,
+              onChanged: (v) => setState(() => _demo = v ?? false),
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              title: Text(l.setupDemo, style: dd.type.bodyStrong.copyWith(color: c.textPrimary)),
+              subtitle: Text(l.setupDemoHint, style: dd.type.bodySm.copyWith(color: c.textSecondary)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-class _Steps extends StatelessWidget {
-  const _Steps({required this.step});
+/// «DreamPOS / by Dream Dev» wordmark.
+class _Brand extends StatelessWidget {
+  const _Brand({this.sub = 'by Dream Dev'});
+  final String sub;
+
+  @override
+  Widget build(BuildContext context) {
+    final dd = context.dd;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('DreamPOS', style: dd.type.heading3.copyWith(color: dd.colors.textPrimary, height: 1.2)),
+        Text(sub, style: dd.type.caption.copyWith(color: dd.colors.textTertiary)),
+      ],
+    );
+  }
+}
+
+/// Thin progress bar of the wizard (4 px, `primary` on `surface-3`).
+class _Progress extends StatelessWidget {
+  const _Progress({required this.step, required this.total});
   final int step;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dd.colors;
+    return ClipRRect(
+      borderRadius: DdRadius.borderFull,
+      child: LinearProgressIndicator(
+        value: step / total,
+        minHeight: DdSpace.s4,
+        color: c.primary,
+        backgroundColor: c.surface3,
+      ),
+    );
+  }
+}
+
+/// Step marker (24): done = check on primary, current = primary ring with
+/// the number, future = border with the number.
+class _Marker extends StatelessWidget {
+  const _Marker({required this.index, required this.step});
+  final int index;
+  final int step;
+
+  @override
+  Widget build(BuildContext context) {
+    final dd = context.dd;
+    final c = dd.colors;
+    final done = index < step;
+    final current = index == step;
+    return Container(
+      width: DdSizesTokens.avatarSm,
+      height: DdSizesTokens.avatarSm,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: done ? c.primary : c.surface,
+        shape: BoxShape.circle,
+        border: done ? null : Border.all(color: current ? c.primary : c.borderDefault, width: current ? 1.5 : 1),
+      ),
+      child: done
+          ? DdIcon(DdIcons.check, size: DdSizesTokens.iconXs, color: c.onPrimary, strokeWidth: 2.5)
+          : Text(
+              '${index + 1}',
+              style: dd.type.caption.copyWith(
+                color: current ? c.primaryText : c.textTertiary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+    );
+  }
+}
+
+/// `au-wiz__side`: brand, progress and the step list (not clickable).
+class _WizardSide extends StatelessWidget {
+  const _WizardSide({required this.step, required this.names, required this.subs});
+  final int step;
+  final List<String> names;
+  final List<String> subs;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final labels = [l.setupStepStore, l.setupStepCurrency, l.setupStepOwner];
-    final t = Theme.of(context);
+    final dd = context.dd;
+    final c = dd.colors;
+    final percent = (step / names.length * 100).round();
+    return Container(
+      width: 288,
+      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: DdSpace.s16),
+      decoration: BoxDecoration(
+        color: c.surface2,
+        border: Border(right: BorderSide(color: c.borderDefault)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8),
+            child: _Brand(sub: l.setupWizardTitle),
+          ),
+          const SizedBox(height: DdSpace.s20),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l.setupStepOf('${step + 1}', '${names.length}'),
+                        style: dd.type.bodyStrong.copyWith(color: c.textPrimary),
+                      ),
+                    ),
+                    Text('$percent %', style: dd.type.numeric.copyWith(color: c.textTertiary)),
+                  ],
+                ),
+                const SizedBox(height: DdSpace.s8),
+                _Progress(step: step, total: names.length),
+              ],
+            ),
+          ),
+          const SizedBox(height: DdSpace.s20),
+          for (var i = 0; i < names.length; i++) ...[
+            if (i > 0) const SizedBox(height: DdSpace.s2),
+            Container(
+              constraints: const BoxConstraints(minHeight: DdSizesTokens.rowPos),
+              padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8, vertical: DdSpace.s6),
+              decoration: i == step
+                  ? BoxDecoration(
+                      color: c.surface,
+                      borderRadius: DdRadius.borderMd,
+                      border: Border.all(color: c.borderDefault),
+                      boxShadow: dd.shadows.xs,
+                    )
+                  : null,
+              child: Row(
+                children: [
+                  _Marker(index: i, step: step),
+                  const SizedBox(width: DdSpace.s12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          names[i],
+                          style: dd.type.body.copyWith(
+                            color: i <= step ? c.textPrimary : c.textSecondary,
+                            fontWeight: i == step ? FontWeight.w600 : FontWeight.w500,
+                          ),
+                        ),
+                        Text(subs[i], style: dd.type.caption.copyWith(color: c.textTertiary)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Horizontal step header of the wizard on a tablet.
+class _Steps extends StatelessWidget {
+  const _Steps({required this.step, required this.names});
+  final int step;
+  final List<String> names;
+
+  @override
+  Widget build(BuildContext context) {
+    final dd = context.dd;
+    final c = dd.colors;
     return Row(
       children: [
-        for (var i = 0; i < labels.length; i++) ...[
-          CircleAvatar(
-            radius: 13,
-            backgroundColor: i <= step ? t.colorScheme.primary : t.colorScheme.surfaceContainerHighest,
-            child: i < step
-                ? const Icon(Icons.check, size: 16, color: Colors.white)
-                : Text(
-                    '${i + 1}',
-                    style: TextStyle(fontSize: 12, color: i <= step ? Colors.white : t.colorScheme.onSurfaceVariant),
-                  ),
-          ),
+        for (var i = 0; i < names.length; i++) ...[
+          _Marker(index: i, step: step),
           const SizedBox(width: DdSpace.s8),
-          Text(labels[i], style: t.textTheme.labelLarge),
-          if (i < labels.length - 1)
-            const Expanded(
+          Text(
+            names[i],
+            style: dd.type.label.copyWith(
+              color: i <= step ? c.textPrimary : c.textTertiary,
+              fontWeight: i == step ? FontWeight.w600 : FontWeight.w500,
+            ),
+          ),
+          if (i < names.length - 1)
+            Expanded(
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: DdSpace.s8),
-                child: Divider(),
+                padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12),
+                child: Divider(color: i < step ? c.primary : c.borderDefault, height: 1),
               ),
             ),
         ],

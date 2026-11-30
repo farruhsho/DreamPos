@@ -261,5 +261,11 @@
   "mktTransferNumber": "Которуунун номери (милдеттүү эмес)",
   "mktInCash": "Накталай",
   "mktPrintFailed": "Басып чыгаруу мүмкүн болгон жок: {error}",
-  "mktGiftSold": "Сертификат сатылды"
+  "mktGiftSold": "Сертификат сатылды",
+  "mktColCode": "Код",
+  "mktColFaceValue": "Номинал",
+  "mktColBalance": "Калдык",
+  "mktColIssued": "Сатылган",
+  "mktColValidUntil": "Мөөнөтү",
+  "mktColCards": "Сертификат"
 }

@@ -261,5 +261,11 @@
   "mktTransferNumber": "Transfer number (optional)",
   "mktInCash": "In cash",
   "mktPrintFailed": "Could not print: {error}",
-  "mktGiftSold": "Gift card sold"
+  "mktGiftSold": "Gift card sold",
+  "mktColCode": "Code",
+  "mktColFaceValue": "Face value",
+  "mktColBalance": "Balance",
+  "mktColIssued": "Sold",
+  "mktColValidUntil": "Valid until",
+  "mktColCards": "Certificate"
 }

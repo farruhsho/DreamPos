@@ -1,25 +1,46 @@
-// Quick per-product dialogs used from the stock overview: receipt,
-// write-off, manual correction and movement history.
+// Quick per-product dialogs used from the stock overview: receipt (STK-07),
+// write-off (STK-16), manual correction (STK-17) and movement history
+// (STK-03 compact table), plus the shared movement row and table.
 import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
+import '../../core/design/design.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
 import '../../core/widgets/widgets.dart';
 import 'inventory_logic.dart';
 import 'receipt_document.dart';
+import 'stock_ui.dart';
 import '../../l10n/l10n.dart';
 
 String? _uid(WidgetRef ref) => ref.read(sessionProvider)?.user.id;
 
+/// Stock pill of a product box: out → neutral, low → warning, negative →
+/// danger; otherwise the current stock as text.
+Widget _stockPill(BuildContext context, Product p) {
+  final l = context.l10n;
+  final c = context.dd.colors;
+  final qty = Qty.format(p.stockQty, p.unit);
+  if (isNegative(p)) return DdStatusPill(label: '${l.invFilterNegative} · $qty', tone: DdTone.danger);
+  if (isOut(p)) return DdStatusPill(label: l.invFilterOut, tone: DdTone.neutral);
+  if (isLow(p)) return DdStatusPill(label: '${l.invFilterLow} · $qty', tone: DdTone.warning);
+  return Text(qty, style: context.dd.type.numericStrong.copyWith(color: c.textPrimary));
+}
+
+String _productSub(AppLocalizations l, Product p) => [
+  if (p.sku != null) l.invSkuShort(p.sku!),
+  ?p.barcode,
+].join(' · ');
+
 /// Quick receipt of one product (manual, no supplier debt).
 Future<void> showQuickReceiptDialog(BuildContext context, Product p) =>
-    showFormDialog<void>(context, title: context.l10n.invQuickReceiptTitle(p.name), width: 440, child: _QuickReceipt(p));
+    showFormDialog<void>(context, title: context.l10n.invQuickReceiptTitle(p.name), width: 480, child: _QuickReceipt(p));
 
+/// STK-07: product box with a stock pill, quantity and cost side by side,
+/// a live summary and the post button.
 class _QuickReceipt extends ConsumerStatefulWidget {
   const _QuickReceipt(this.p);
   final Product p;
@@ -32,6 +53,12 @@ class _QuickReceiptState extends ConsumerState<_QuickReceipt> {
   final _qty = TextEditingController();
   late int? _cost = widget.p.costPrice;
   bool _busy = false;
+
+  @override
+  void dispose() {
+    _qty.dispose();
+    super.dispose();
+  }
 
   Future<void> _save() async {
     if (_busy || !_key.currentState!.validate()) return;
@@ -62,7 +89,16 @@ class _QuickReceiptState extends ConsumerState<_QuickReceipt> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final p = widget.p;
     final canCost = ref.watch(sessionProvider)?.can(Perm.viewCost) ?? false;
+    final qtyField = QtyField(controller: _qty, unit: p.unit, autofocus: true, onSubmitted: (_) => _save());
+    final costField = MoneyField(
+      label: l.invUnitCostRequired,
+      initial: p.costPrice,
+      required: true,
+      onChanged: (v) => setState(() => _cost = v),
+      onSubmitted: (_) => _save(),
+    );
     return Form(
       key: _key,
       child: Padding(
@@ -71,22 +107,48 @@ class _QuickReceiptState extends ConsumerState<_QuickReceipt> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l.invCurrentStock(Qty.format(widget.p.stockQty, widget.p.unit))),
-            const SizedBox(height: DdSpace.s12),
-            QtyField(controller: _qty, unit: widget.p.unit, autofocus: true, onSubmitted: (_) => _save()),
-            const SizedBox(height: DdSpace.s12),
+            DdProductBox(
+              title: p.name,
+              sub: [_productSub(l, p), l.invCurrentStock(Qty.format(p.stockQty, p.unit))]
+                  .where((s) => s.isNotEmpty)
+                  .join(' · '),
+              trailing: _stockPill(context, p),
+            ),
+            const SizedBox(height: DdSpace.s16),
             if (canCost)
-              MoneyField(
-                label: l.invUnitCostRequired,
-                initial: widget.p.costPrice,
-                required: true,
-                onChanged: (v) => _cost = v,
-                onSubmitted: (_) => _save(),
-              ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: qtyField),
+                  const SizedBox(width: DdSpace.s12),
+                  Expanded(child: costField),
+                ],
+              )
+            else
+              qtyField,
+            const SizedBox(height: DdSpace.s16),
+            // Live summary (presentational): receipt total and stock after.
+            ListenableBuilder(
+              listenable: _qty,
+              builder: (context, _) {
+                final q = QtyField.parse(_qty.text);
+                final valid = q != null && q > 0;
+                return DdSummaryBox(
+                  child: DdKvList(
+                    strongLast: !canCost,
+                    rows: [
+                      if (canCost)
+                        (l.invQuickSum, valid ? Money.format(lineValue(q, _cost ?? p.costPrice)) : ''),
+                      (l.invQuickAfter, valid ? Qty.format(p.stockQty + q, p.unit) : ''),
+                    ],
+                  ),
+                );
+              },
+            ),
             const SizedBox(height: DdSpace.s16),
             FilledButton.icon(
               onPressed: _busy ? null : _save,
-              icon: const Icon(Icons.add_box_outlined),
+              icon: const DdIcon(DdIcons.check, size: DdSizesTokens.iconSm),
               label: Text(l.invPostIn),
             ),
           ],
@@ -96,7 +158,7 @@ class _QuickReceiptState extends ConsumerState<_QuickReceipt> {
   }
 }
 
-/// Write-off form; also embedded in the «Списание» tab.
+/// Write-off form ↔ STK-16; also embedded in the «Списание» tab.
 class WriteOffForm extends ConsumerStatefulWidget {
   const WriteOffForm({super.key, this.product, this.onDone, this.pickProduct});
   final Product? product;
@@ -117,6 +179,13 @@ class _WriteOffFormState extends ConsumerState<WriteOffForm> {
   /// Index into [writeOffReasonsOf]; the last reason is «Другое».
   int? _reason;
   bool _busy = false;
+
+  @override
+  void dispose() {
+    _qty.dispose();
+    _comment.dispose();
+    super.dispose();
+  }
 
   double? get _q => QtyField.parse(_qty.text);
 
@@ -178,56 +247,55 @@ class _WriteOffFormState extends ConsumerState<WriteOffForm> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
     final l = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
     final reasons = writeOffReasonsOf(l);
     final canCost = ref.watch(sessionProvider)?.can(Perm.viewCost) ?? false;
     // Live product (stock may change while the form is open).
     final live = _p == null ? null : ref.watch(invProductMapProvider).value?[_p!.id] ?? _p;
     final q = _q;
+    final picker = widget.pickProduct != null;
     return Form(
       key: _key,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (widget.pickProduct != null)
-            OutlinedButton.icon(
-              onPressed: _choose,
-              icon: const Icon(Icons.search),
-              label: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(live?.name ?? l.invChooseProduct, overflow: TextOverflow.ellipsis),
-              ),
-            ),
-          if (live != null) ...[
-            const SizedBox(height: DdSpace.s8),
-            Text(
-              canCost
-                  ? l.invStockLineWithCost(Qty.format(live.stockQty, live.unit), Money.format(live.costPrice))
-                  : l.invStockLine(Qty.format(live.stockQty, live.unit)),
-              style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
-            ),
-          ],
-          const SizedBox(height: DdSpace.s12),
+          // Product summary box: tap to choose when the product is not fixed.
+          DdProductBox(
+            title: live?.name ?? l.invChooseProduct,
+            placeholder: live == null,
+            sub: live == null
+                ? null
+                : canCost
+                ? l.invStockLineWithCost(Qty.format(live.stockQty, live.unit), Money.format(live.costPrice))
+                : l.invStockLine(Qty.format(live.stockQty, live.unit)),
+            onTap: picker ? _choose : null,
+            trailing: picker
+                ? DdIcon(live == null ? DdIcons.search : DdIcons.chevronDown,
+                    size: DdSizesTokens.iconSm, color: c.textTertiary)
+                : null,
+          ),
+          const SizedBox(height: DdSpace.s16),
           QtyField(
             controller: _qty,
             unit: live?.unit,
             autofocus: widget.pickProduct == null,
             onSubmitted: (_) => _save(),
           ),
-          const SizedBox(height: DdSpace.s12),
-          Text(l.commonReason, style: t.textTheme.labelLarge),
+          const SizedBox(height: DdSpace.s16),
+          Text(l.commonReason, style: t.label.copyWith(color: c.textSecondary)),
           const SizedBox(height: DdSpace.s8),
           Wrap(
             spacing: DdSpace.s8,
             runSpacing: DdSpace.s8,
             children: [
               for (final (i, r) in reasons.indexed)
-                ChoiceChip(label: Text(r), selected: _reason == i, onSelected: (_) => setState(() => _reason = i)),
+                ddChoiceChip(context, label: r, selected: _reason == i, onSelected: (_) => setState(() => _reason = i)),
             ],
           ),
-          const SizedBox(height: DdSpace.s12),
+          const SizedBox(height: DdSpace.s16),
           TextField(
             controller: _comment,
             decoration: InputDecoration(labelText: _isOther ? l.invCommentRequired : l.commonComment),
@@ -238,25 +306,31 @@ class _WriteOffFormState extends ConsumerState<WriteOffForm> {
             listenable: _qty,
             builder: (_, _) {
               final v = (live != null && q != null && q > 0) ? lineValue(q, live.costPrice) : 0;
-              return Row(
+              final button = FilledButton.icon(
+                style: ddDangerFilledStyle(context),
+                onPressed: _busy ? null : _save,
+                icon: const DdIcon(DdIcons.packageMinus, size: DdSizesTokens.iconSm),
+                label: Text(l.invWriteoffAction),
+              );
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (canCost)
-                    Expanded(
-                      child: Text(
-                        l.invWriteoffSum(Money.format(v)),
-                        style: t.textTheme.titleMedium?.copyWith(
-                          color: v > 0 ? AppColors.danger : t.colorScheme.onSurfaceVariant,
+                  if (canCost) ...[
+                    // Summary box: value at cost of the write-off.
+                    DdSummaryBox(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: DdSpace.s8),
+                        child: Text(
+                          l.invWriteoffSum(Money.format(v)),
+                          style: t.bodyStrong.merge(t.numeric).copyWith(
+                            color: v > 0 ? c.moneyNegative : c.textSecondary,
+                          ),
                         ),
                       ),
-                    )
-                  else
-                    const Spacer(),
-                  FilledButton.icon(
-                    style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
-                    onPressed: _busy ? null : _save,
-                    icon: const Icon(Icons.delete_sweep_outlined),
-                    label: Text(l.invWriteoffAction),
-                  ),
+                    ),
+                    const SizedBox(height: DdSpace.s12),
+                  ],
+                  if (context.isCompact) button else Align(alignment: AlignmentDirectional.centerEnd, child: button),
                 ],
               );
             },
@@ -274,18 +348,13 @@ Future<void> showWriteOffDialog(BuildContext context, Product p) => showFormDial
   child: Builder(
     builder: (c) => SingleChildScrollView(
       padding: const EdgeInsets.all(DdSpace.s24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(p.name, style: Theme.of(c).textTheme.titleMedium),
-          WriteOffForm(product: p, onDone: () => Navigator.pop(c)),
-        ],
-      ),
+      child: WriteOffForm(product: p, onDone: () => Navigator.pop(c)),
     ),
   ),
 );
 
-/// Manual correction to an absolute quantity.
+/// Manual correction to an absolute quantity ↔ STK-17: product box,
+/// «Было / Станет / Разница», reason and the count hint.
 Future<void> showAdjustDialog(BuildContext context, WidgetRef ref, Product p) async {
   final key = GlobalKey<FormState>();
   final qty = TextEditingController(text: Qty.format(p.stockQty));
@@ -314,49 +383,110 @@ Future<void> showAdjustDialog(BuildContext context, WidgetRef ref, Product p) as
   await showFormDialog<void>(
     context,
     title: l.invAdjustTitle,
-    width: 440,
+    width: 560,
     child: Builder(
-      builder: (c) => Form(
-        key: key,
-        child: Padding(
-          padding: const EdgeInsets.all(DdSpace.s24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(p.name, style: Theme.of(c).textTheme.titleMedium),
-              Text(l.invBookStock(Qty.format(p.stockQty, p.unit))),
-              const SizedBox(height: DdSpace.s12),
-              QtyField(
-                controller: qty,
-                label: l.invActualStock,
-                unit: p.unit,
-                allowZero: true,
-                autofocus: true,
-                onSubmitted: (_) => submit(c),
-              ),
-              const SizedBox(height: DdSpace.s12),
-              TextFormField(
-                controller: reason,
-                decoration: InputDecoration(labelText: l.invReasonRequired),
-                validator: (v) => (v ?? '').trim().isEmpty ? l.invSpecifyAdjustReason : null,
-                onFieldSubmitted: (_) => submit(c),
-              ),
-              const SizedBox(height: DdSpace.s8),
-              Text(l.invUseCountHint, style: Theme.of(c).textTheme.bodySmall),
-              const SizedBox(height: DdSpace.s16),
-              FilledButton(onPressed: () => submit(c), child: Text(l.commonSave)),
-            ],
+      builder: (c) {
+        final dc = c.dd.colors;
+        final t = c.dd.type;
+        final was = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l.invWasLabel, style: t.label.copyWith(color: dc.textSecondary)),
+            const SizedBox(height: DdSpace.s6),
+            Text(Qty.format(p.stockQty, p.unit), style: t.numericStrong.copyWith(color: dc.textPrimary)),
+          ],
+        );
+        final diff = ListenableBuilder(
+          listenable: qty,
+          builder: (_, _) {
+            final n = QtyField.parse(qty.text);
+            final d = n == null ? null : Qty.round(n - p.stockQty);
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(l.invDiff, style: t.label.copyWith(color: dc.textSecondary)),
+                const SizedBox(height: DdSpace.s6),
+                Text(
+                  d == null ? '—' : '${d > 0 ? '+' : ''}${Qty.format(d, p.unit)}',
+                  style: t.numericStrong.copyWith(
+                    color: d == null || d == 0
+                        ? dc.textTertiary
+                        : d < 0
+                        ? dc.moneyNegative
+                        : dc.moneyPositive,
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+        return Form(
+          key: key,
+          child: Padding(
+            padding: const EdgeInsets.all(DdSpace.s24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DdProductBox(
+                  title: p.name,
+                  sub: l.invBookStock(Qty.format(p.stockQty, p.unit)),
+                ),
+                const SizedBox(height: DdSpace.s16),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(flex: 2, child: Padding(padding: const EdgeInsets.only(top: DdSpace.s4), child: was)),
+                    const SizedBox(width: DdSpace.s12),
+                    Expanded(
+                      flex: 3,
+                      child: QtyField(
+                        controller: qty,
+                        label: l.invActualStock,
+                        unit: p.unit,
+                        allowZero: true,
+                        autofocus: true,
+                        onSubmitted: (_) => submit(c),
+                      ),
+                    ),
+                    const SizedBox(width: DdSpace.s12),
+                    Expanded(flex: 2, child: Padding(padding: const EdgeInsets.only(top: DdSpace.s4), child: diff)),
+                  ],
+                ),
+                const SizedBox(height: DdSpace.s16),
+                TextFormField(
+                  controller: reason,
+                  decoration: InputDecoration(labelText: l.invReasonRequired),
+                  validator: (v) => (v ?? '').trim().isEmpty ? l.invSpecifyAdjustReason : null,
+                  onFieldSubmitted: (_) => submit(c),
+                ),
+                const SizedBox(height: DdSpace.s12),
+                // `stk-check` hint row.
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    DdIcon(DdIcons.info, size: DdSizesTokens.iconSm, color: dc.infoText),
+                    const SizedBox(width: DdSpace.s8),
+                    Expanded(child: Text(l.invUseCountHint, style: t.bodySm.copyWith(color: dc.textSecondary))),
+                  ],
+                ),
+                const SizedBox(height: DdSpace.s16),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: FilledButton(onPressed: () => submit(c), child: Text(l.commonSave)),
+                ),
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     ),
   );
 }
 
-/// Last movements of a product.
+/// Last movements of a product (STK-03 compact table).
 Future<void> showProductHistoryDialog(BuildContext context, Product p) =>
-    showFormDialog<void>(context, title: context.l10n.invHistoryTitle(p.name), width: 640, child: _ProductHistory(p));
+    showFormDialog<void>(context, title: context.l10n.invHistoryTitle(p.name), width: 720, child: _ProductHistory(p));
 
 final _productMovesProvider = StreamProvider.family<List<StockMovement>, String>((ref, id) {
   final db = ref.watch(databaseProvider);
@@ -378,27 +508,32 @@ class _ProductHistory extends ConsumerWidget {
       constraints: const BoxConstraints(maxHeight: 480),
       child: AsyncView(
         value: ref.watch(_productMovesProvider(p.id)),
-        data: (list) => list.isEmpty
-            ? SizedBox(
-                height: 240,
-                child: EmptyState(icon: Icons.swap_vert, title: context.l10n.invNoMovementsYet),
-              )
-            : ListView.separated(
-                shrinkWrap: true,
-                padding: const EdgeInsets.all(DdSpace.s8),
-                itemCount: list.length,
-                separatorBuilder: (_, _) => const Divider(),
-                itemBuilder: (context, i) => _refTile(context, numbers, list[i], p.unit),
-              ),
+        data: (list) {
+          if (list.isEmpty) {
+            return SizedBox(height: 240, child: DdEmptyState(title: context.l10n.invNoMovementsYet));
+          }
+          final rows = [
+            for (final m in list) _refRow(context, numbers, m, p.unit),
+          ];
+          return LayoutBuilder(
+            builder: (context, box) => box.maxWidth >= 600
+                ? MovementTable(rows: rows, shrinkWrap: true)
+                : ListView.builder(
+                    shrinkWrap: true,
+                    itemCount: rows.length,
+                    itemBuilder: (context, i) => rows[i].tile(),
+                  ),
+          );
+        },
       ),
     );
   }
 }
 
-/// Movement tile with its source document («Приход №N») opening on tap.
-Widget _refTile(BuildContext context, Map<String, String> numbers, StockMovement m, String unit) {
+/// Movement row with its source document («Приход №N») opening on tap.
+MovementRow _refRow(BuildContext context, Map<String, String> numbers, StockMovement m, String unit) {
   final reference = movementReference(m, numbers);
-  return MovementTile(
+  return MovementRow(
     m: m,
     unit: unit,
     reference: reference,
@@ -406,13 +541,203 @@ Widget _refTile(BuildContext context, Map<String, String> numbers, StockMovement
   );
 }
 
-Color movementColor(String type) => switch (type) {
-  'sale' => AppColors.info,
-  'receipt' || 'return' => AppColors.success,
-  'writeoff' || 'receipt_reversal' => AppColors.danger,
-  _ => AppColors.warning,
-};
+/// Colour of a movement quantity: inflow `moneyPositive`, outflow
+/// `moneyNegative` (colour follows the sign in stock journals only).
+Color movementQtyColor(DdColors c, double qty) =>
+    qty > 0 ? c.moneyPositive : (qty < 0 ? c.moneyNegative : c.textTertiary);
 
+/// Data of one movement line for [MovementTile] / [MovementTable].
+class MovementRow {
+  const MovementRow({
+    required this.m,
+    required this.unit,
+    this.productName,
+    this.userName,
+    this.reference,
+    this.onTap,
+  });
+  final StockMovement m;
+  final String unit;
+  final String? productName;
+  final String? userName;
+  final String? reference;
+  final VoidCallback? onTap;
+
+  MovementTile tile({bool showType = true}) => MovementTile(
+    m: m,
+    unit: unit,
+    productName: productName,
+    userName: userName,
+    reference: reference,
+    onTap: onTap,
+    showType: showType,
+  );
+}
+
+/// STK-03 compact table (rows 36): Дата | Тип | [Товар] | Документ |
+/// Кол-во ± | [Себест. ед.] | Остаток после | [Сотрудник].
+class MovementTable extends StatelessWidget {
+  const MovementTable({
+    super.key,
+    required this.rows,
+    this.showProduct = false,
+    this.showUser = false,
+    this.showCost = false,
+    this.showType = true,
+    this.showValue = false,
+    this.showAfter = true,
+    this.shrinkWrap = false,
+    this.scrollable = true,
+  });
+  final List<MovementRow> rows;
+  final bool showProduct;
+  final bool showUser;
+  final bool showCost;
+  final bool showType;
+
+  /// Value at cost of the movement (write-off journal).
+  final bool showValue;
+  final bool showAfter;
+  final bool shrinkWrap;
+
+  /// false: rows are laid out in a plain column (inside an outer scroll).
+  final bool scrollable;
+
+  static const double _wDate = 132;
+  static const double _wType = 128;
+  static const double _wQty = 100;
+  static const double _wCost = 110;
+  static const double _wAfter = 100;
+  static const double _wUser = 120;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
+    final sm = t.bodySm;
+    Widget fixed(double w, Widget child) => Padding(
+          padding: const EdgeInsetsDirectional.only(start: DdSpace.s12),
+          child: SizedBox(width: w, child: child),
+        );
+    Widget row(BuildContext context, int i) {
+      final r = rows[i];
+      final m = r.m;
+      final sign = m.qty > 0 ? '+' : '';
+      final doc = r.reference;
+      // The reason often repeats the document («Приход №N»): show it once.
+      final reason = m.reason != null && m.reason!.isNotEmpty && m.reason != doc ? m.reason! : null;
+      return DdTableRow(
+        minHeight: DdSizesTokens.rowCompact,
+        onTap: r.onTap,
+        divider: i < rows.length - 1,
+        children: [
+          SizedBox(
+            width: _wDate,
+            child: Text(formatDateTime(m.createdAt),
+                maxLines: 1, softWrap: false, style: sm.merge(t.numeric).copyWith(color: c.textSecondary)),
+          ),
+          if (showType)
+            fixed(
+              _wType,
+              Text(movementLabel(m.type, l),
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: t.body.copyWith(color: c.textPrimary)),
+            ),
+          if (showProduct)
+            Expanded(
+              flex: 3,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(start: DdSpace.s12),
+                child: Text(r.productName ?? '',
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: t.body.copyWith(color: c.textPrimary)),
+              ),
+            ),
+          Expanded(
+            flex: 3,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(start: DdSpace.s12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (doc != null)
+                    // A tappable document reads as a link with an arrow.
+                    Text.rich(
+                      TextSpan(children: [
+                        TextSpan(text: doc),
+                        if (r.onTap != null)
+                          WidgetSpan(
+                            alignment: PlaceholderAlignment.middle,
+                            child: Padding(
+                              padding: const EdgeInsetsDirectional.only(start: DdSpace.s4),
+                              child: DdIcon(DdIcons.arrowUpRight, size: DdSizesTokens.iconXs, color: c.primaryText),
+                            ),
+                          ),
+                      ]),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.bodyStrong.copyWith(color: r.onTap != null ? c.primaryText : c.textPrimary),
+                    ),
+                  if (reason != null || doc == null)
+                    Text(reason ?? '—',
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: sm.copyWith(color: c.textTertiary)),
+                ],
+              ),
+            ),
+          ),
+          DdNumCell('$sign${Qty.format(m.qty, r.unit)}', width: _wQty, color: movementQtyColor(c, m.qty)),
+          if (showCost) DdNumCell(m.unitCost > 0 ? Money.format(m.unitCost) : null, width: _wCost),
+          if (showValue) DdNumCell(Money.format(lineValue(m.qty.abs(), m.unitCost)), width: _wCost),
+          if (showAfter) DdNumCell(Qty.format(m.qtyAfter, r.unit), width: _wAfter, strong: true),
+          if (showUser)
+            fixed(
+              _wUser,
+              Text(r.userName ?? '—',
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: sm.copyWith(color: c.textSecondary)),
+            ),
+        ],
+      );
+    }
+
+    final head = DdTableHeadRow(
+      cells: [
+        DdHeadCell(l.commonDate, width: _wDate - DdSpace.s12),
+        if (showType) DdHeadCell(l.invType, width: _wType),
+        if (showProduct) DdHeadCell(l.commonProduct, flex: 3),
+        DdHeadCell(l.commonDocument, flex: 3),
+        DdHeadCell(l.invQtyShort, width: _wQty, numeric: true),
+        if (showCost) DdHeadCell(l.commonCost, width: _wCost, numeric: true),
+        if (showValue) DdHeadCell(l.commonAmount, width: _wCost, numeric: true),
+        if (showAfter) DdHeadCell(l.commonStock, width: _wAfter, numeric: true),
+        if (showUser) DdHeadCell(l.commonEmployee, width: _wUser),
+      ],
+    );
+    if (!scrollable) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [head, for (var i = 0; i < rows.length; i++) Builder(builder: (context) => row(context, i))],
+      );
+    }
+    final list = ListView.builder(
+      shrinkWrap: shrinkWrap,
+      itemCount: rows.length,
+      itemBuilder: row,
+    );
+    return Column(
+      mainAxisSize: shrinkWrap ? MainAxisSize.min : MainAxisSize.max,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // The date column has no start padding in rows: its header cell is
+        // 12 px narrower (header cells pad their start by 12).
+        head,
+        if (shrinkWrap) Flexible(child: list) else Expanded(child: list),
+      ],
+    );
+  }
+}
+
+/// One movement as a `cp-item` row: type (or product) with a meta line on
+/// the left, the signed quantity and «остаток N» on the right.
 class MovementTile extends StatelessWidget {
   const MovementTile({
     super.key,
@@ -430,7 +755,7 @@ class MovementTile extends StatelessWidget {
   final String? reference;
   final VoidCallback? onTap;
 
-  /// Hide the type chip in single-type journals (e.g. write-offs).
+  /// Hide the type label in single-type journals (e.g. write-offs).
   final bool showType;
   final String unit;
   final String? productName;
@@ -438,83 +763,72 @@ class MovementTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
     final l = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
     final sign = m.qty > 0 ? '+' : '';
-    // On phones the type moves into the subtitle so the product name keeps
-    // the width; wider layouts show a fixed-width chip column.
-    final compact = context.isCompact;
     final details = [
-      if (productName != null) formatDateTime(m.createdAt),
+      formatDateTime(m.createdAt),
       if (m.reason != null && m.reason!.isNotEmpty) m.reason!,
       if (m.unitCost > 0 && (m.type == 'receipt' || m.type == 'receipt_reversal')) l.invPriceDetail(Money.format(m.unitCost)),
       ?userName,
     ].join(' · ');
-    final color = movementColor(m.type);
-    return ListTile(
-      dense: true,
-      onTap: onTap,
-      title: Text(
-        productName ?? formatDateTime(m.createdAt),
-        maxLines: compact ? 2 : 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      subtitle: Text.rich(
-        TextSpan(
-          children: [
-            if (showType && compact)
-              TextSpan(
-                text: details.isEmpty ? movementLabel(m.type, l) : '${movementLabel(m.type, l)} · ',
-                style: TextStyle(color: color, fontWeight: FontWeight.w600),
-              ),
-            if (reference != null) ...[
-              TextSpan(
-                text: reference,
-                style: TextStyle(
-                  color: onTap != null ? t.colorScheme.primary : null,
-                  fontWeight: FontWeight.w600,
-                  decoration: onTap != null ? TextDecoration.underline : null,
+    final title = productName ?? (showType ? movementLabel(m.type, l) : formatDateTime(m.createdAt));
+    final sub = t.bodySm.copyWith(color: c.textTertiary);
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        splashFactory: NoSplash.splashFactory,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: DdSizesTokens.rowPos),
+          padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s8),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(title,
+                        maxLines: 2, overflow: TextOverflow.ellipsis, style: t.bodyStrong.copyWith(color: c.textPrimary)),
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          if (showType && productName != null) TextSpan(text: '${movementLabel(m.type, l)} · '),
+                          if (reference != null) ...[
+                            TextSpan(
+                              text: reference,
+                              style: t.bodySm.copyWith(
+                                color: onTap != null ? c.primaryText : c.textSecondary,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            const TextSpan(text: ' · '),
+                          ],
+                          TextSpan(text: details),
+                        ],
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: sub,
+                    ),
+                  ],
                 ),
               ),
-              if (details.isNotEmpty) const TextSpan(text: ' · '),
+              const SizedBox(width: DdSpace.s12),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text('$sign${Qty.format(m.qty, unit)}',
+                      style: t.numericStrong.copyWith(color: movementQtyColor(c, m.qty))),
+                  Text(l.invStockAfter(Qty.format(m.qtyAfter, unit)), style: t.caption.copyWith(color: c.textTertiary)),
+                ],
+              ),
             ],
-            TextSpan(text: details),
-          ],
+          ),
         ),
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-      ),
-      // Fixed-width slot so titles line up regardless of the chip label.
-      leading: showType && !compact
-          ? SizedBox(
-              width: 128,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                // Longer uz/ky labels scale down instead of overflowing the slot.
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: StatusChip(movementLabel(m.type, l), color: color),
-                ),
-              ),
-            )
-          : null,
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Text(
-            '$sign${Qty.format(m.qty, unit)}',
-            style: t.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: m.qty >= 0 ? AppColors.success : AppColors.danger,
-            ),
-          ),
-          Text(
-            l.invStockAfter(Qty.format(m.qtyAfter, unit)),
-            style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
-          ),
-        ],
       ),
     );
   }

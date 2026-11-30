@@ -193,5 +193,10 @@
   "custNoOpenCreditPerm": "Нет права открывать кредит клиенту",
   "custNoChangeDiscountPerm": "Нет права изменять скидку клиента",
   "custNoChangeDebtLimitPerm": "Нет права изменять лимит долга",
-  "custDeleteDebtRepo": "Нельзя удалить клиента с долгом. Сначала примите оплату долга."
+  "custDeleteDebtRepo": "Нельзя удалить клиента с долгом. Сначала примите оплату долга.",
+  "custShownCount": "Показано {shown} из {total}",
+  "custColOperation": "Операция",
+  "custColMethodDue": "Способ и срок",
+  "custColBalanceAfter": "Остаток",
+  "custSectionDiscountCredit": "Скидка и кредит"
 }

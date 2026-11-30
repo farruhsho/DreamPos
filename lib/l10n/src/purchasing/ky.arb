@@ -269,5 +269,19 @@
   "purTurnover": "Мезгил ичиндеги жүгүртүү",
   "purUrgent": "Шашылыш",
   "purWeOwe": "Биздин карыз: {amount}",
-  "purZeroAll": "Нөлдөө"
+  "purZeroAll": "Нөлдөө",
+  "purWeOweSuppliers": "Жеткирүүчүлөргө карызыбыз",
+  "purSuppliersWithDebt": "Карыздуу жеткирүүчүлөр: {count}",
+  "purOrderedLabel": "Буйрутма берилди",
+  "purOrderDebtLabel": "Буйрутма боюнча карыз",
+  "purStepCreated": "Түзүлдү",
+  "purStepSent": "Жеткирүүчүгө жөнөтүлдү",
+  "purStepReceiving": "Кабыл алуу",
+  "purStepReceived": "Толук алынды",
+  "purDebtAfter": "Төлөмдөн кийинки карыз: {amount}",
+  "purWaitingLabel": "Күтүлүүдө",
+  "purItemsTitle": "Позициялар",
+  "purSupplierDelivery": "Жеткирүүчү жана жеткирүү",
+  "purChangeLabel": "Өзгөрүү",
+  "purProductSupplier": "Товар жана жеткирүүчү"
 }

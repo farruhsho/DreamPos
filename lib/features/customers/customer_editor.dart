@@ -6,18 +6,20 @@ import '../../core/db/database.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
+import 'crm_ui.dart';
 import 'customer_logic.dart';
 import 'customer_repo.dart';
 
 /// Opens the create/edit dialog. Returns the saved customer id.
-Future<String?> showCustomerEditor(BuildContext context, {Customer? customer}) =>
-    showFormDialog<String>(context,
-        title: customer == null ? context.l10n.custNew : context.l10n.custEditTitle,
-        width: 620,
-        child: CustomerEditor(customer: customer));
+Future<String?> showCustomerEditor(BuildContext context, {Customer? customer}) => showFormDialog<String>(
+  context,
+  title: customer == null ? context.l10n.custNew : context.l10n.custEditTitle,
+  width: DdSizesTokens.dialogLg,
+  child: CustomerEditor(customer: customer),
+);
 
 class CustomerEditor extends ConsumerStatefulWidget {
   const CustomerEditor({super.key, this.customer});
@@ -34,8 +36,9 @@ class _CustomerEditorState extends ConsumerState<CustomerEditor> {
   late final _phone = TextEditingController(text: c?.phone);
   late final _email = TextEditingController(text: c?.email);
   late final _card = TextEditingController(text: c?.cardNumber);
-  late final _discount =
-      TextEditingController(text: c == null || c!.discountPercent == 0 ? '' : _exactPercent(c!.discountPercent));
+  late final _discount = TextEditingController(
+    text: c == null || c!.discountPercent == 0 ? '' : _exactPercent(c!.discountPercent),
+  );
   late final _debtLimit = TextEditingController(text: c == null ? '' : Money.toInput(c!.debtLimit));
   late final _tags = TextEditingController(text: c?.tags);
   late final _note = TextEditingController(text: c?.note);
@@ -109,8 +112,7 @@ class _CustomerEditorState extends ConsumerState<CustomerEditor> {
     if (d != null) setState(() => _birthday = d);
   }
 
-  double? _parsePercent(String s) =>
-      s.trim().isEmpty ? 0 : double.tryParse(s.trim().replaceAll(',', '.'));
+  double? _parsePercent(String s) => s.trim().isEmpty ? 0 : double.tryParse(s.trim().replaceAll(',', '.'));
 
   Future<void> _save() async {
     // Guard is taken before the first await: a double Enter / double click
@@ -141,10 +143,12 @@ class _CustomerEditorState extends ConsumerState<CustomerEditor> {
     if (!mounted) return;
     if (_dupes.isNotEmpty) {
       final l = context.l10n;
-      final ok = await confirm(context,
-          title: l.custPhoneUsedTitle,
-          message: l.custPhoneUsedMessage(_phone.text, _dupes.first.name),
-          ok: l.commonSave);
+      final ok = await confirm(
+        context,
+        title: l.custPhoneUsedTitle,
+        message: l.custPhoneUsedMessage(_phone.text, _dupes.first.name),
+        ok: l.commonSave,
+      );
       if (!ok || !mounted) return release();
     }
     try {
@@ -174,8 +178,7 @@ class _CustomerEditorState extends ConsumerState<CustomerEditor> {
     }
   }
 
-  Widget _tip(bool show, String message, Widget child) =>
-      show ? Tooltip(message: message, child: child) : child;
+  Widget _tip(bool show, String message, Widget child) => show ? Tooltip(message: message, child: child) : child;
 
   void _addTag(String tag) {
     final tags = parseTags(_tags.text);
@@ -193,14 +196,55 @@ class _CustomerEditorState extends ConsumerState<CustomerEditor> {
     final currentTags = parseTags(_tags.text);
     final wide = MediaQuery.sizeOf(context).width >= 560;
     final l = context.l10n;
+    final dd = context.dd;
+    final col = dd.colors;
 
+    // `dd-form-row`: two columns on wide dialogs, stacked on phones.
     Widget pair(Widget a, Widget b) => wide
-        ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: a),
-            const SizedBox(width: DdSpace.s12),
-            Expanded(child: b),
-          ])
-        : Column(children: [a, const SizedBox(height: DdSpace.s12), b]);
+        ? Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: a),
+              const SizedBox(width: DdSpace.s12),
+              Expanded(child: b),
+            ],
+          )
+        : Column(
+            children: [
+              a,
+              const SizedBox(height: DdSpace.s16),
+              b,
+            ],
+          );
+
+    final suggestions = existingTags.where((t) => !currentTags.contains(t)).take(12).toList();
+    final tags = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextFormField(
+          controller: _tags,
+          decoration: InputDecoration(labelText: l.custTags, helperText: l.custTagsHelper),
+          onChanged: (_) => setState(() {}),
+          onFieldSubmitted: (_) => _save(),
+        ),
+        if (suggestions.isNotEmpty) ...[
+          const SizedBox(height: DdSpace.s8),
+          Wrap(
+            spacing: DdSpace.s6,
+            runSpacing: DdSpace.s6,
+            children: [
+              for (final t in suggestions)
+                ActionChip(
+                  avatar: const DdIcon(DdIcons.plus, size: DdSizesTokens.iconXs),
+                  label: Text(t),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => _addTag(t),
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
 
     return CallbackShortcuts(
       bindings: {
@@ -209,182 +253,154 @@ class _CustomerEditorState extends ConsumerState<CustomerEditor> {
       },
       child: Form(
         key: _form,
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Flexible(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s12, DdSpace.s24, DdSpace.s12),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                TextFormField(
-                  controller: _name,
-                  autofocus: true,
-                  textCapitalization: TextCapitalization.words,
-                  maxLength: 160,
+        child: CrmDialogBody(
+          footer: [
+            TextButton(onPressed: () => Navigator.pop(context), child: Text(l.commonCancel)),
+            FilledButton.icon(
+              onPressed: _saving ? null : _save,
+              icon: _saving ? const CrmSpinner() : const DdIcon(DdIcons.check),
+              label: Text(c == null ? l.commonCreate : l.commonSave),
+            ),
+          ],
+          children: [
+            pair(
+              TextFormField(
+                controller: _name,
+                autofocus: true,
+                textCapitalization: TextCapitalization.words,
+                maxLength: 160,
+                decoration: InputDecoration(labelText: l.custNameField, counterText: ''),
+                validator: (v) => (v ?? '').trim().isEmpty ? l.custEnterName : null,
+                onFieldSubmitted: (_) => _save(),
+              ),
+              TextFormField(
+                controller: _phone,
+                focusNode: _phoneFocus,
+                keyboardType: TextInputType.phone,
+                style: TextStyle(fontFeatures: crmTabular, color: col.textPrimary),
+                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9+()\-\s]'))],
+                decoration: InputDecoration(labelText: l.commonPhone, hintText: '+998 90 123 45 67'),
+                validator: (v) {
+                  final d = (v ?? '').replaceAll(RegExp(r'\D'), '');
+                  if (d.isNotEmpty && d.length < 7) return l.custPhoneTooShort;
+                  if (d.length > 15) return l.custPhoneTooLong;
+                  return null;
+                },
+                onFieldSubmitted: (_) => _save(),
+              ),
+            ),
+            if (_dupes.isNotEmpty)
+              DdBanner(
+                variant: DdBannerVariant.warning,
+                icon: Icons.people_outline, // lucide: users
+                message: l.custPhoneExists(_dupes.map((d) => d.name).join(', ')),
+              ),
+            pair(
+              TextFormField(
+                controller: _email,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(labelText: 'Email'),
+                validator: (v) => (v ?? '').trim().isNotEmpty && !isValidEmail(v!) ? l.custEmailInvalidFormat : null,
+                onFieldSubmitted: (_) => _save(),
+              ),
+              InkWell(
+                onTap: _pickBirthday,
+                borderRadius: DdRadius.borderMd,
+                child: InputDecorator(
                   decoration: InputDecoration(
-                      labelText: l.custNameField, counterText: '', prefixIcon: const Icon(Icons.person_outline)),
-                  validator: (v) => (v ?? '').trim().isEmpty ? l.custEnterName : null,
-                  onFieldSubmitted: (_) => _save(),
+                    labelText: l.custBirthday,
+                    suffixIcon: _birthday == null
+                        ? const CrmFieldIcon(DdIcons.calendar)
+                        : IconButton(
+                            tooltip: l.commonClear,
+                            icon: const DdIcon(DdIcons.x),
+                            onPressed: () => setState(() => _birthday = null),
+                          ),
+                  ),
+                  child: Text(_birthday == null ? l.custNotSet : formatDate(_birthday!)),
                 ),
-                const SizedBox(height: DdSpace.s12),
-                pair(
+              ),
+            ),
+            pair(
+              TextFormField(
+                controller: _card,
+                style: dd.type.mono.copyWith(color: col.textPrimary),
+                decoration: InputDecoration(
+                  labelText: l.custCardNumber,
+                  errorText: _cardError,
+                  // An icon button: a text button ate half the field and
+                  // truncated the label to «Номер кар…» on an empty field.
+                  suffixIcon: IconButton(
+                    tooltip: l.custGenerateCard,
+                    onPressed: _generateCard,
+                    icon: const DdIcon(DdIcons.refresh),
+                  ),
+                ),
+                onChanged: (_) {
+                  if (_cardError != null) setState(() => _cardError = null);
+                },
+                onFieldSubmitted: (_) => _save(),
+              ),
+              tags,
+            ),
+            CrmFormSection(
+              title: l.custSectionDiscountCredit,
+              child: pair(
+                _tip(
+                  !canDiscount,
+                  l.custNoDiscountPerm,
                   TextFormField(
-                    controller: _phone,
-                    focusNode: _phoneFocus,
-                    keyboardType: TextInputType.phone,
-                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9+()\-\s]'))],
+                    controller: _discount,
+                    enabled: canDiscount,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
                     decoration: InputDecoration(
-                      labelText: l.commonPhone,
-                      hintText: '+998 90 123 45 67',
-                      prefixIcon: const Icon(Icons.phone_outlined),
-                      helperText: _dupes.isEmpty ? null : l.custPhoneExists(_dupes.map((d) => d.name).join(', ')),
-                      helperStyle: const TextStyle(color: AppColors.warning),
+                      labelText: l.custPersonalDiscount,
+                      suffixText: '%',
+                      helperText: l.custDiscountHelper,
                       helperMaxLines: 2,
                     ),
                     validator: (v) {
-                      final d = (v ?? '').replaceAll(RegExp(r'\D'), '');
-                      if (d.isNotEmpty && d.length < 7) return l.custPhoneTooShort;
-                      if (d.length > 15) return l.custPhoneTooLong;
+                      final p = _parsePercent(v ?? '');
+                      if (p == null) return l.commonEnterNumber;
+                      if (p < 0 || p > 100) return l.custPercentRange;
                       return null;
                     },
                     onFieldSubmitted: (_) => _save(),
                   ),
-                  TextFormField(
-                    controller: _email,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration:
-                        const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.alternate_email)),
-                    validator: (v) =>
-                        (v ?? '').trim().isNotEmpty && !isValidEmail(v!) ? l.custEmailInvalidFormat : null,
-                    onFieldSubmitted: (_) => _save(),
-                  ),
                 ),
-                const SizedBox(height: DdSpace.s12),
-                pair(
-                  TextFormField(
-                    controller: _card,
-                    decoration: InputDecoration(
-                      labelText: l.custCardNumber,
-                      prefixIcon: const Icon(Icons.credit_card),
-                      errorText: _cardError,
-                      // An icon button: a text button ate half the field and
-                      // truncated the label to «Номер кар…» on an empty field.
-                      suffixIcon: IconButton(
-                        tooltip: l.custGenerateCard,
-                        onPressed: _generateCard,
-                        icon: const Icon(Icons.autorenew),
-                      ),
-                    ),
-                    onChanged: (_) {
-                      if (_cardError != null) setState(() => _cardError = null);
-                    },
-                    onFieldSubmitted: (_) => _save(),
-                  ),
-                  InkWell(
-                    onTap: _pickBirthday,
-                    borderRadius: BorderRadius.circular(10),
-                    child: InputDecorator(
-                      decoration: InputDecoration(
-                        labelText: l.custBirthday,
-                        prefixIcon: const Icon(Icons.cake_outlined),
-                        suffixIcon: _birthday == null
-                            ? const Icon(Icons.calendar_month)
-                            : IconButton(
-                                tooltip: l.commonClear,
-                                icon: const Icon(Icons.close),
-                                onPressed: () => setState(() => _birthday = null)),
-                      ),
-                      child: Text(_birthday == null ? l.custNotSet : formatDate(_birthday!)),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: DdSpace.s12),
-                pair(
-                  _tip(!canDiscount, l.custNoDiscountPerm,
-                    TextFormField(
-                      controller: _discount,
-                      enabled: canDiscount,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-                      decoration: InputDecoration(
-                          labelText: l.custPersonalDiscount,
-                          suffixText: '%',
-                          prefixIcon: const Icon(Icons.percent),
-                          helperText: l.custDiscountHelper,
-                          helperMaxLines: 2),
-                      validator: (v) {
-                        final p = _parsePercent(v ?? '');
-                        if (p == null) return l.commonEnterNumber;
-                        if (p < 0 || p > 100) return l.custPercentRange;
-                        return null;
-                      },
-                      onFieldSubmitted: (_) => _save(),
-                    ),
-                  ),
-                  _tip(!canDebt, l.custNoDebtPerm,
-                    canDebt
-                        ? MoneyField(
-                            label: l.custDebtLimit,
-                            controller: _debtLimit,
-                            helper: l.custDebtLimitHelper,
-                            onSubmitted: (_) => _save(),
-                          )
-                        : InputDecorator(
-                            decoration: InputDecoration(
-                                labelText: l.custDebtLimit, enabled: false, helperText: l.custManagerOnly),
-                            child: Text(Money.format(c?.debtLimit ?? 0)),
+                _tip(
+                  !canDebt,
+                  l.custNoDebtPerm,
+                  canDebt
+                      ? MoneyField(
+                          label: l.custDebtLimit,
+                          controller: _debtLimit,
+                          helper: l.custDebtLimitHelper,
+                          onSubmitted: (_) => _save(),
+                        )
+                      : InputDecorator(
+                          decoration: InputDecoration(
+                            labelText: l.custDebtLimit,
+                            enabled: false,
+                            helperText: l.custManagerOnly,
                           ),
-                  ),
+                          child: Text(
+                            Money.format(c?.debtLimit ?? 0),
+                            style: dd.type.numeric.copyWith(color: col.textDisabled),
+                          ),
+                        ),
                 ),
-                const SizedBox(height: DdSpace.s12),
-                TextFormField(
-                  controller: _tags,
-                  decoration: InputDecoration(
-                      labelText: l.custTags,
-                      helperText: l.custTagsHelper,
-                      prefixIcon: const Icon(Icons.sell_outlined)),
-                  onChanged: (_) => setState(() {}),
-                  onFieldSubmitted: (_) => _save(),
-                ),
-                if (existingTags.any((t) => !currentTags.contains(t))) ...[
-                  const SizedBox(height: DdSpace.s8),
-                  Wrap(spacing: DdSpace.s4, runSpacing: DdSpace.s4, children: [
-                    for (final t in existingTags.where((t) => !currentTags.contains(t)).take(12))
-                      ActionChip(
-                          avatar: const Icon(Icons.add, size: 16),
-                          label: Text(t),
-                          visualDensity: VisualDensity.compact,
-                          onPressed: () => _addTag(t)),
-                  ]),
-                ],
-                const SizedBox(height: DdSpace.s12),
-                TextFormField(
-                  controller: _note,
-                  minLines: 2,
-                  maxLines: 4,
-                  decoration: InputDecoration(labelText: l.custNote, alignLabelWithHint: true),
-                ),
-              ]),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s8, DdSpace.s24, DdSpace.s16),
-            // OverflowBar stacks the buttons instead of overflowing at 360px.
-            child: OverflowBar(
-                alignment: MainAxisAlignment.end,
-                spacing: DdSpace.s8,
-                overflowSpacing: DdSpace.s8,
-                overflowAlignment: OverflowBarAlignment.end,
-                children: [
-              TextButton(onPressed: () => Navigator.pop(context), child: Text(l.commonCancel)),
-              FilledButton.icon(
-                onPressed: _saving ? null : _save,
-                icon: _saving
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.check),
-                label: Text(c == null ? l.commonCreate : l.commonSave),
               ),
-            ]),
-          ),
-        ]),
+            ),
+            TextFormField(
+              controller: _note,
+              minLines: 2,
+              maxLines: 4,
+              decoration: InputDecoration(labelText: l.custNote, alignLabelWithHint: true),
+            ),
+          ],
+        ),
       ),
     );
   }

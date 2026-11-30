@@ -1218,6 +1218,36 @@ abstract class AppLocalizations {
   /// **'Заблокировать / сменить кассира'**
   String get appLockSwitch;
 
+  /// No description provided for @appGroupOperations.
+  ///
+  /// In ru, this message translates to:
+  /// **'Операции'**
+  String get appGroupOperations;
+
+  /// No description provided for @appGroupManagement.
+  ///
+  /// In ru, this message translates to:
+  /// **'Управление'**
+  String get appGroupManagement;
+
+  /// No description provided for @appGroupAdmin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Администрирование'**
+  String get appGroupAdmin;
+
+  /// No description provided for @appCloseMenu.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть меню'**
+  String get appCloseMenu;
+
+  /// No description provided for @appExpandMenu.
+  ///
+  /// In ru, this message translates to:
+  /// **'Развернуть меню'**
+  String get appExpandMenu;
+
   /// No description provided for @domCustomerDiscount.
   ///
   /// In ru, this message translates to:
@@ -2045,6 +2075,72 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Создайте аккаунт владельца в вашем проекте Firebase. Затем создайте на этой кассе новый магазин, а чтобы перенести его в облако, выберите в разделе Настройки › Синхронизация «Создать магазин в облаке».'**
   String get setupJoinSignUpIntro;
+
+  /// No description provided for @authQuickPinLead.
+  ///
+  /// In ru, this message translates to:
+  /// **'PIN сам определит сотрудника'**
+  String get authQuickPinLead;
+
+  /// No description provided for @authForgotPin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Забыли PIN? Его сбросит управляющий или владелец.'**
+  String get authForgotPin;
+
+  /// No description provided for @authSignIn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти'**
+  String get authSignIn;
+
+  /// No description provided for @authHintDigits.
+  ///
+  /// In ru, this message translates to:
+  /// **'PIN'**
+  String get authHintDigits;
+
+  /// No description provided for @authHintEnter.
+  ///
+  /// In ru, this message translates to:
+  /// **'войти'**
+  String get authHintEnter;
+
+  /// No description provided for @authHintErase.
+  ///
+  /// In ru, this message translates to:
+  /// **'стереть'**
+  String get authHintErase;
+
+  /// No description provided for @setupStepOf.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаг {step} из {total}'**
+  String setupStepOf(String step, String total);
+
+  /// No description provided for @setupStepStoreSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название, адрес, телефон'**
+  String get setupStepStoreSub;
+
+  /// No description provided for @setupStepCurrencySub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Валюта цен и отчётов'**
+  String get setupStepCurrencySub;
+
+  /// No description provided for @setupStepOwnerSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Имя и PIN владельца'**
+  String get setupStepOwnerSub;
+
+  /// No description provided for @setupWizardTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настройка магазина'**
+  String get setupWizardTitle;
 
   /// No description provided for @custCreated.
   ///
@@ -3215,6 +3311,42 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Нельзя удалить клиента с долгом. Сначала примите оплату долга.'**
   String get custDeleteDebtRepo;
+
+  /// No description provided for @custShownCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показано {shown} из {total}'**
+  String custShownCount(String shown, String total);
+
+  /// No description provided for @custColOperation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Операция'**
+  String get custColOperation;
+
+  /// No description provided for @custColMethodDue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Способ и срок'**
+  String get custColMethodDue;
+
+  /// No description provided for @custColBalanceAfter.
+  ///
+  /// In ru, this message translates to:
+  /// **'Остаток'**
+  String get custColBalanceAfter;
+
+  /// No description provided for @custSectionDiscountCredit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скидка и кредит'**
+  String get custSectionDiscountCredit;
+
+  /// No description provided for @dashAttentionTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Требует внимания'**
+  String get dashAttentionTitle;
 
   /// No description provided for @dash7Days.
   ///
@@ -5261,6 +5393,66 @@ abstract class AppLocalizations {
   /// **'Приход {number}'**
   String invReceiptFileName(String number);
 
+  /// No description provided for @invNeedAttention.
+  ///
+  /// In ru, this message translates to:
+  /// **'Требуют внимания'**
+  String get invNeedAttention;
+
+  /// No description provided for @invDocRequisites.
+  ///
+  /// In ru, this message translates to:
+  /// **'Реквизиты'**
+  String get invDocRequisites;
+
+  /// No description provided for @invDiffLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расхождений'**
+  String get invDiffLabel;
+
+  /// No description provided for @invShortageLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недостача'**
+  String get invShortageLabel;
+
+  /// No description provided for @invSurplusLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Излишек'**
+  String get invSurplusLabel;
+
+  /// No description provided for @invQuickSum.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма прихода'**
+  String get invQuickSum;
+
+  /// No description provided for @invQuickAfter.
+  ///
+  /// In ru, this message translates to:
+  /// **'После прихода'**
+  String get invQuickAfter;
+
+  /// No description provided for @invUnitsLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Единиц'**
+  String get invUnitsLabel;
+
+  /// No description provided for @invPriceChangedLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменили цену'**
+  String get invPriceChangedLabel;
+
+  /// No description provided for @invWasLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Было по учёту'**
+  String get invWasLabel;
+
   /// No description provided for @mktTitle.
   ///
   /// In ru, this message translates to:
@@ -6846,6 +7038,42 @@ abstract class AppLocalizations {
   /// **'Сертификат продан'**
   String get mktGiftSold;
 
+  /// No description provided for @mktColCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код'**
+  String get mktColCode;
+
+  /// No description provided for @mktColFaceValue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номинал'**
+  String get mktColFaceValue;
+
+  /// No description provided for @mktColBalance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Остаток'**
+  String get mktColBalance;
+
+  /// No description provided for @mktColIssued.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продан'**
+  String get mktColIssued;
+
+  /// No description provided for @mktColValidUntil.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действует до'**
+  String get mktColValidUntil;
+
+  /// No description provided for @mktColCards.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сертификат'**
+  String get mktColCards;
+
   /// No description provided for @notifOutOfStockTitle.
   ///
   /// In ru, this message translates to:
@@ -8064,6 +8292,66 @@ abstract class AppLocalizations {
   /// **'{email} уже участник магазина с этой ролью'**
   String platformMemberAlready(String email);
 
+  /// No description provided for @platformColStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статус'**
+  String get platformColStatus;
+
+  /// No description provided for @platformColEmployee.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сотрудник'**
+  String get platformColEmployee;
+
+  /// No description provided for @platformColUser.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пользователь'**
+  String get platformColUser;
+
+  /// No description provided for @platformColMember.
+  ///
+  /// In ru, this message translates to:
+  /// **'Участник'**
+  String get platformColMember;
+
+  /// No description provided for @platformColRole.
+  ///
+  /// In ru, this message translates to:
+  /// **'Роль'**
+  String get platformColRole;
+
+  /// No description provided for @platformColDevice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Касса'**
+  String get platformColDevice;
+
+  /// No description provided for @platformColDevices.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кассы'**
+  String get platformColDevices;
+
+  /// No description provided for @platformColChanges.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменения'**
+  String get platformColChanges;
+
+  /// No description provided for @platformColRegistered.
+  ///
+  /// In ru, this message translates to:
+  /// **'Регистрация'**
+  String get platformColRegistered;
+
+  /// No description provided for @platformFacts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сведения'**
+  String get platformFacts;
+
   /// No description provided for @posNotFound.
   ///
   /// In ru, this message translates to:
@@ -9125,6 +9413,180 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Новая продажа (Enter)'**
   String get posNewSale;
+
+  /// No description provided for @posTileInCart.
+  ///
+  /// In ru, this message translates to:
+  /// **'В чеке: {qty}'**
+  String posTileInCart(String qty);
+
+  /// No description provided for @posTileStock.
+  ///
+  /// In ru, this message translates to:
+  /// **'Остаток {qty}'**
+  String posTileStock(String qty);
+
+  /// No description provided for @posTileLow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мало: {qty}'**
+  String posTileLow(String qty);
+
+  /// No description provided for @posTileOut.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет в наличии'**
+  String get posTileOut;
+
+  /// No description provided for @posHintSearch.
+  ///
+  /// In ru, this message translates to:
+  /// **'поиск'**
+  String get posHintSearch;
+
+  /// No description provided for @posHintCustomer.
+  ///
+  /// In ru, this message translates to:
+  /// **'клиент'**
+  String get posHintCustomer;
+
+  /// No description provided for @posHintPark.
+  ///
+  /// In ru, this message translates to:
+  /// **'отложить'**
+  String get posHintPark;
+
+  /// No description provided for @posHintParked.
+  ///
+  /// In ru, this message translates to:
+  /// **'отложенные'**
+  String get posHintParked;
+
+  /// No description provided for @posHintPay.
+  ///
+  /// In ru, this message translates to:
+  /// **'оплата'**
+  String get posHintPay;
+
+  /// No description provided for @posHintDelete.
+  ///
+  /// In ru, this message translates to:
+  /// **'удалить'**
+  String get posHintDelete;
+
+  /// No description provided for @posHintQty.
+  ///
+  /// In ru, this message translates to:
+  /// **'количество'**
+  String get posHintQty;
+
+  /// No description provided for @posHintSelect.
+  ///
+  /// In ru, this message translates to:
+  /// **'выбор позиции'**
+  String get posHintSelect;
+
+  /// No description provided for @posHintClear.
+  ///
+  /// In ru, this message translates to:
+  /// **'очистить поиск'**
+  String get posHintClear;
+
+  /// No description provided for @posHintApply.
+  ///
+  /// In ru, this message translates to:
+  /// **'применить'**
+  String get posHintApply;
+
+  /// No description provided for @posHintConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'провести'**
+  String get posHintConfirm;
+
+  /// No description provided for @posHintClose.
+  ///
+  /// In ru, this message translates to:
+  /// **'закрыть'**
+  String get posHintClose;
+
+  /// No description provided for @posHintMultiplyKey.
+  ///
+  /// In ru, this message translates to:
+  /// **'3*код'**
+  String get posHintMultiplyKey;
+
+  /// No description provided for @posHintMultiply.
+  ///
+  /// In ru, this message translates to:
+  /// **'несколько штук'**
+  String get posHintMultiply;
+
+  /// No description provided for @posSellerValue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продавец: {name}'**
+  String posSellerValue(String name);
+
+  /// No description provided for @posNewReceipt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый чек'**
+  String get posNewReceipt;
+
+  /// No description provided for @posRecalculating.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пересчитываем акции…'**
+  String get posRecalculating;
+
+  /// No description provided for @posSplitComplete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Распределено полностью'**
+  String get posSplitComplete;
+
+  /// No description provided for @posNextScanHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующий скан сразу откроет новый чек'**
+  String get posNextScanHint;
+
+  /// No description provided for @posReceiptPrinted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чек напечатан'**
+  String get posReceiptPrinted;
+
+  /// No description provided for @posReceivedLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Получено'**
+  String get posReceivedLabel;
+
+  /// No description provided for @posReceiptTotalLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Итого по чеку'**
+  String get posReceiptTotalLabel;
+
+  /// No description provided for @posBonusEarnedLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начислено бонусов'**
+  String get posBonusEarnedLabel;
+
+  /// No description provided for @posPayMethods.
+  ///
+  /// In ru, this message translates to:
+  /// **'Способ оплаты'**
+  String get posPayMethods;
+
+  /// No description provided for @posPriceDeviation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отклонение {percent} % · {amount}'**
+  String posPriceDeviation(String percent, String amount);
 
   /// No description provided for @prodRoundNearest.
   ///
@@ -10920,6 +11382,60 @@ abstract class AppLocalizations {
   /// **'Готовим PDF…'**
   String get prodPreparingPdf;
 
+  /// No description provided for @prodOnSale.
+  ///
+  /// In ru, this message translates to:
+  /// **'В продаже'**
+  String get prodOnSale;
+
+  /// No description provided for @prodColOperation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Операция'**
+  String get prodColOperation;
+
+  /// No description provided for @prodColWas.
+  ///
+  /// In ru, this message translates to:
+  /// **'Было'**
+  String get prodColWas;
+
+  /// No description provided for @prodColNow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Станет'**
+  String get prodColNow;
+
+  /// No description provided for @prodColDiff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменение'**
+  String get prodColDiff;
+
+  /// No description provided for @prodImpStepData.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные'**
+  String get prodImpStepData;
+
+  /// No description provided for @prodImpStepCheck.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверка'**
+  String get prodImpStepCheck;
+
+  /// No description provided for @prodImpColLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Строка'**
+  String get prodImpColLine;
+
+  /// No description provided for @prodImpColIssue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что не так'**
+  String get prodImpColIssue;
+
   /// No description provided for @purActCopied.
   ///
   /// In ru, this message translates to:
@@ -12555,6 +13071,102 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Обнулить'**
   String get purZeroAll;
+
+  /// No description provided for @purWeOweSuppliers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мы должны поставщикам'**
+  String get purWeOweSuppliers;
+
+  /// No description provided for @purSuppliersWithDebt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поставщиков с долгом: {count}'**
+  String purSuppliersWithDebt(String count);
+
+  /// No description provided for @purOrderedLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заказано'**
+  String get purOrderedLabel;
+
+  /// No description provided for @purOrderDebtLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Долг по заказу'**
+  String get purOrderDebtLabel;
+
+  /// No description provided for @purStepCreated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создан'**
+  String get purStepCreated;
+
+  /// No description provided for @purStepSent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправлен поставщику'**
+  String get purStepSent;
+
+  /// No description provided for @purStepReceiving.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приёмка'**
+  String get purStepReceiving;
+
+  /// No description provided for @purStepReceived.
+  ///
+  /// In ru, this message translates to:
+  /// **'Получен полностью'**
+  String get purStepReceived;
+
+  /// No description provided for @purDebtAfter.
+  ///
+  /// In ru, this message translates to:
+  /// **'Долг после оплаты: {amount}'**
+  String purDebtAfter(String amount);
+
+  /// No description provided for @purWaitingLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ждём'**
+  String get purWaitingLabel;
+
+  /// No description provided for @purItemsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Позиции'**
+  String get purItemsTitle;
+
+  /// No description provided for @purSupplierDelivery.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поставщик и доставка'**
+  String get purSupplierDelivery;
+
+  /// No description provided for @purChangeLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменение'**
+  String get purChangeLabel;
+
+  /// No description provided for @purProductSupplier.
+  ///
+  /// In ru, this message translates to:
+  /// **'Товар и поставщик'**
+  String get purProductSupplier;
+
+  /// No description provided for @repHeatLess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Меньше'**
+  String get repHeatLess;
+
+  /// No description provided for @repHeatMore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Больше'**
+  String get repHeatMore;
 
   /// No description provided for @repAbcHintA.
   ///
@@ -14733,6 +15345,60 @@ abstract class AppLocalizations {
   /// **'Здесь появятся чек, состав возврата и акт для печати'**
   String get salesSelectReturnHint;
 
+  /// No description provided for @salesColReceipt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чек · время'**
+  String get salesColReceipt;
+
+  /// No description provided for @salesColCustomer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Покупатель · кассир'**
+  String get salesColCustomer;
+
+  /// No description provided for @salesColItems.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поз.'**
+  String get salesColItems;
+
+  /// No description provided for @salesColSum.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма, {currency}'**
+  String salesColSum(String currency);
+
+  /// No description provided for @salesColReturn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Возврат · основание'**
+  String get salesColReturn;
+
+  /// No description provided for @salesColMethodWhen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Способ · когда'**
+  String get salesColMethodWhen;
+
+  /// No description provided for @salesColWho.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кто · покупатель'**
+  String get salesColWho;
+
+  /// No description provided for @salesAvgCheck.
+  ///
+  /// In ru, this message translates to:
+  /// **'средний чек {sum}'**
+  String salesAvgCheck(String sum);
+
+  /// No description provided for @salesBySaleNo.
+  ///
+  /// In ru, this message translates to:
+  /// **'По чеку №{number}'**
+  String salesBySaleNo(String number);
+
   /// No description provided for @settingsTitle.
   ///
   /// In ru, this message translates to:
@@ -16323,6 +16989,12 @@ abstract class AppLocalizations {
   /// **'Несколько касс, облако'**
   String get settingsSecSyncHint;
 
+  /// No description provided for @settingsGroupProfile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Профиль'**
+  String get settingsGroupProfile;
+
   /// No description provided for @shiftClosingTitle.
   ///
   /// In ru, this message translates to:
@@ -17138,6 +17810,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Отчёт по смене'**
   String get shiftReportTitle;
+
+  /// No description provided for @shiftColOpened.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыта · кто'**
+  String get shiftColOpened;
+
+  /// No description provided for @shiftColSales.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продажи, {currency}'**
+  String shiftColSales(String currency);
 
   /// No description provided for @staffTitle.
   ///
@@ -18818,6 +19502,54 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'система'**
   String get staffSystem;
+
+  /// No description provided for @staffColRole.
+  ///
+  /// In ru, this message translates to:
+  /// **'Роль'**
+  String get staffColRole;
+
+  /// No description provided for @staffColNow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сейчас'**
+  String get staffColNow;
+
+  /// No description provided for @staffColLastLogin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последний вход'**
+  String get staffColLastLogin;
+
+  /// No description provided for @staffColDetails.
+  ///
+  /// In ru, this message translates to:
+  /// **'Детали'**
+  String get staffColDetails;
+
+  /// No description provided for @staffColSeller.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продавец'**
+  String get staffColSeller;
+
+  /// No description provided for @staffColPlan.
+  ///
+  /// In ru, this message translates to:
+  /// **'План'**
+  String get staffColPlan;
+
+  /// No description provided for @staffColCompletion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выполнение'**
+  String get staffColCompletion;
+
+  /// No description provided for @staffPlanFactTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'План и факт по продавцам'**
+  String get staffPlanFactTitle;
 
   /// No description provided for @syncErrNetwork.
   ///
@@ -20639,6 +21371,24 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Заявка уже изменена другим пользователем'**
   String get warrantyChangedByOther;
+
+  /// No description provided for @warrantyStepAccepted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Принята'**
+  String get warrantyStepAccepted;
+
+  /// No description provided for @warrantyStepDecision.
+  ///
+  /// In ru, this message translates to:
+  /// **'Решение'**
+  String get warrantyStepDecision;
+
+  /// No description provided for @warrantyStepIssued.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выдана клиенту'**
+  String get warrantyStepIssued;
 }
 
 class _AppLocalizationsDelegate

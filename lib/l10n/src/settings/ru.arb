@@ -262,5 +262,6 @@
   "settingsStoreDesc": "Реквизиты магазина и оформление чека. Изменения сразу видны в образце чека.",
   "settingsReceiptSample": "Образец чека",
   "settingsSecSync": "Синхронизация",
-  "settingsSecSyncHint": "Несколько касс, облако"
+  "settingsSecSyncHint": "Несколько касс, облако",
+  "settingsGroupProfile": "Профиль"
 }

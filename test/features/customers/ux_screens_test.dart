@@ -54,7 +54,9 @@ void main() {
       await h.shot('customers_editor_edit');
       await pop(find.text(l.custEditTitle));
 
-      if (size == 'phone') {
+      // narrow content (phone, and tablet next to the full sidebar) opens
+      // the card as a page
+      if (find.text(l.custCardTitle).evaluate().isNotEmpty) {
         await pop(find.text(l.custCardTitle));
       }
       final add = find.byTooltip(l.custNewTooltip);

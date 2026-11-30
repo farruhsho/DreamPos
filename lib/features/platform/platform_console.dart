@@ -1,15 +1,18 @@
 // Platform console tabs (D-027): «Обзор» (counts), «Магазины», «Пользователи»
 // and, for the platform owner only, «Администраторы» (appoint a super admin
 // by e-mail, deactivate / reactivate).
+//
+// Look: DREAM DEV Console (_shell/shell-console, SHELL §4): the console
+// topbar with second-level `dd-tabs`; Overview = ADM-02 (page head and
+// `dd-stat` grid), Admins = ADM-B-31 (staff table).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/design/design.dart';
 import '../../core/platform/platform_providers.dart';
-import '../../core/theme.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
-import '../settings/settings_widgets.dart' show InfoBanner;
-import '../settings/sync_widgets.dart' show SyncErrorBox, validateSyncEmail;
+import '../settings/sync_widgets.dart' show validateSyncEmail;
 import 'platform_stores.dart';
 import 'platform_users.dart';
 import 'platform_widgets.dart';
@@ -34,57 +37,75 @@ class PlatformConsole extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    final dd = context.dd;
+    final c = dd.colors;
     final owner = access.isOwner;
     final tabs = [
-      (key: 'overview', icon: Icons.dashboard_outlined, label: l.platformTabOverview),
-      (key: 'stores', icon: Icons.storefront_outlined, label: l.platformTabStores),
-      (key: 'users', icon: Icons.people_outline, label: l.platformTabUsers),
-      if (owner) (key: 'admins', icon: Icons.admin_panel_settings_outlined, label: l.platformTabAdmins),
+      (key: 'overview', icon: DdIcons.dashboard, label: l.platformTabOverview),
+      (key: 'stores', icon: DdIcons.building, label: l.platformTabStores),
+      (key: 'users', icon: DdIcons.users, label: l.platformTabUsers),
+      if (owner) (key: 'admins', icon: DdIcons.idCard, label: l.platformTabAdmins),
     ];
-    final compact = context.isCompact;
+    final phone = DdLayout.of(context).isPhone;
     return DefaultTabController(
       length: tabs.length,
       child: Scaffold(
+        backgroundColor: c.canvas,
         appBar: appBar(
-          // Phone: every tab visible at once (icon over a label that
-          // scales down to fit), so the owner-only «Администраторы» is never
-          // off-screen. Wider: icon and label side by side.
-          TabBar(
-            key: const ValueKey('platform-tabs'),
-            tabAlignment: TabAlignment.fill,
-            labelPadding: compact ? const EdgeInsets.symmetric(horizontal: DdSpace.s4) : null,
-            tabs: [
-              for (final t in tabs)
-                compact
-                    ? Tab(
-                        key: ValueKey('platform-tab-${t.key}'),
-                        height: 60,
-                        icon: Icon(t.icon, size: 22),
-                        iconMargin: const EdgeInsets.only(bottom: 2),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(t.label, maxLines: 1, style: const TextStyle(fontSize: 12)),
-                        ),
-                      )
-                    : Tab(
-                        key: ValueKey('platform-tab-${t.key}'),
-                        height: 48,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(t.icon, size: 20),
-                            const SizedBox(width: DdSpace.s8),
-                            Flexible(child: Text(t.label, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                          ],
-                        ),
-                      ),
-            ],
+          // `dd-tabs`. Phone: every tab visible at once (icon over a caption),
+          // so the owner-only «Администраторы» is never off-screen. Wider:
+          // left-aligned, icon and label side by side.
+          PreferredSize(
+            preferredSize: Size.fromHeight(phone ? DdSizesTokens.controlPos : DdSizesTokens.controlLg),
+            child: Container(
+              color: c.surface,
+              alignment: AlignmentDirectional.centerStart,
+              child: TabBar(
+                key: const ValueKey('platform-tabs'),
+                isScrollable: !phone,
+                tabAlignment: phone ? TabAlignment.fill : TabAlignment.start,
+                padding: phone ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: DdSpace.s16),
+                labelPadding: phone
+                    ? const EdgeInsets.symmetric(horizontal: DdSpace.s4)
+                    : const EdgeInsets.symmetric(horizontal: DdSpace.s12),
+                labelColor: c.textPrimary,
+                unselectedLabelColor: c.textSecondary,
+                labelStyle: (phone ? dd.type.caption : dd.type.body).copyWith(fontWeight: FontWeight.w500),
+                unselectedLabelStyle: (phone ? dd.type.caption : dd.type.body).copyWith(fontWeight: FontWeight.w500),
+                indicator: UnderlineTabIndicator(borderSide: BorderSide(color: c.primary, width: 2)),
+                indicatorSize: TabBarIndicatorSize.tab,
+                dividerColor: Colors.transparent,
+                tabs: [
+                  for (final t in tabs)
+                    phone
+                        ? Tab(
+                            key: ValueKey('platform-tab-${t.key}'),
+                            height: DdSizesTokens.controlPos,
+                            icon: DdIcon(t.icon, size: DdSizesTokens.iconMd),
+                            iconMargin: const EdgeInsets.only(bottom: DdSpace.s2),
+                            child: Text(t.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+                          )
+                        : Tab(
+                            key: ValueKey('platform-tab-${t.key}'),
+                            height: DdSizesTokens.controlLg,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                DdIcon(t.icon, size: DdSizesTokens.iconSm),
+                                const SizedBox(width: DdSpace.s8),
+                                Flexible(child: Text(t.label, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                              ],
+                            ),
+                          ),
+                ],
+              ),
+            ),
           ),
           [
             IconButton(
               key: const ValueKey('platform-refresh'),
               tooltip: l.platformRefresh,
-              icon: const Icon(Icons.refresh),
+              icon: const DdIcon(DdIcons.refresh),
               onPressed: () => refreshPlatform(ref),
             ),
           ],
@@ -111,72 +132,141 @@ class _OverviewTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    final dd = context.dd;
     final email = ref.watch(platformSessionProvider).session?.email ?? '';
     final overview = ref.watch(platformOverviewProvider);
-    final compact = context.isCompact;
     void goTab(int i) => DefaultTabController.of(context).animateTo(i);
-    return ListView(
+    Widget grid(List<Widget> Function(double width) cards) => LayoutBuilder(
+      builder: (context, box) {
+        final cols = box.maxWidth >= 1000 ? 5 : (box.maxWidth >= 700 ? 3 : 2);
+        final w = (box.maxWidth - DdSpace.s12 * (cols - 1)) / cols;
+        return Wrap(spacing: DdSpace.s12, runSpacing: DdSpace.s12, children: cards(w));
+      },
+    );
+    return PlatformScrollPage(
       key: const ValueKey('platform-overview'),
-      padding: EdgeInsets.all(compact ? DdSpace.s12 : DdSpace.s16),
       children: [
-        PlatformColumn(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              InfoBanner(
-                icon: access.isOwner ? Icons.workspace_premium_outlined : Icons.admin_panel_settings_outlined,
-                text: access.isOwner ? l.platformSignedInAsOwner(email) : l.platformSignedInAsAdmin(email),
-              ),
-              const SizedBox(height: DdSpace.s16),
-              switch (overview) {
-                AsyncData(:final value) => LayoutBuilder(builder: (context, c) {
-                    final cols = c.maxWidth >= 900 ? 3 : 2;
-                    final w = (c.maxWidth - DdSpace.s12 * (cols - 1)) / cols;
-                    Widget card(String key, String label, int n, IconData icon, Color? color, int tab) => SizedBox(
-                          width: w,
-                          child: StatCard(
-                            key: ValueKey('platform-stat-$key'),
-                            label: label,
-                            value: '$n',
-                            icon: icon,
-                            color: color,
-                            dense: compact,
-                            onTap: () => goTab(tab),
-                          ),
-                        );
-                    return Wrap(
-                      spacing: DdSpace.s12,
-                      runSpacing: DdSpace.s12,
-                      children: [
-                        card('stores', l.platformStatStores, value.stores, Icons.storefront_outlined, null, 1),
-                        card('blocked-stores', l.platformStatBlockedStores, value.blockedStores, Icons.block,
-                            value.blockedStores > 0 ? AppColors.danger : AppColors.success, 1),
-                        card('profiles', l.platformStatProfiles, value.profiles, Icons.people_outline, AppColors.info, 2),
-                        card('blocked-profiles', l.platformStatBlockedProfiles, value.blockedProfiles,
-                            Icons.person_off_outlined, value.blockedProfiles > 0 ? AppColors.danger : AppColors.success, 2),
-                        card('admins', l.platformStatAdmins, value.activeAdmins, Icons.admin_panel_settings_outlined,
-                            AppColors.warning, access.isOwner ? 3 : 0),
-                      ],
-                    );
-                  }),
-                AsyncError(:final error) => SyncErrorBox(
-                    error,
-                    action: TextButton(
-                      onPressed: () => ref.invalidate(platformOverviewProvider),
-                      child: Text(l.commonRetry),
-                    ),
-                  ),
-                _ => const Padding(padding: EdgeInsets.all(DdSpace.s24), child: Center(child: CircularProgressIndicator())),
-              },
-              const SizedBox(height: DdSpace.s16),
-              Text(
-                l.platformOverviewHint,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-              ),
-            ],
-          ),
+        PlatformHead(
+          title: l.platformTabOverview,
+          subtitle: access.isOwner ? l.platformSignedInAsOwner(email) : l.platformSignedInAsAdmin(email),
         ),
+        switch (overview) {
+          AsyncData(:final value) => grid((w) {
+            Widget card(String key, String label, int n, DdIconData icon, DdTone tone, int tab) => SizedBox(
+              width: w,
+              child: _StatTile(
+                key: ValueKey('platform-stat-$key'),
+                label: label,
+                value: '$n',
+                icon: icon,
+                tone: tone,
+                onTap: () => goTab(tab),
+              ),
+            );
+            return [
+              card('stores', l.platformStatStores, value.stores, DdIcons.building, DdTone.neutral, 1),
+              card(
+                'blocked-stores',
+                l.platformStatBlockedStores,
+                value.blockedStores,
+                DdIcons.ban,
+                value.blockedStores > 0 ? DdTone.danger : DdTone.neutral,
+                1,
+              ),
+              card('profiles', l.platformStatProfiles, value.profiles, DdIcons.users, DdTone.neutral, 2),
+              card(
+                'blocked-profiles',
+                l.platformStatBlockedProfiles,
+                value.blockedProfiles,
+                DdIcons.userX,
+                value.blockedProfiles > 0 ? DdTone.danger : DdTone.neutral,
+                2,
+              ),
+              card(
+                'admins',
+                l.platformStatAdmins,
+                value.activeAdmins,
+                DdIcons.idCard,
+                DdTone.neutral,
+                access.isOwner ? 3 : 0,
+              ),
+            ];
+          }),
+          AsyncError(:final error) => PlatformErrorBox(error, onRetry: () => ref.invalidate(platformOverviewProvider)),
+          _ => grid((w) => [for (var i = 0; i < 5; i++) SizedBox(width: w, child: const _StatTile.loading())]),
+        },
+        const SizedBox(height: DdSpace.s16),
+        Text(l.platformOverviewHint, style: dd.type.bodySm.copyWith(color: dd.colors.textTertiary)),
       ],
+    );
+  }
+}
+
+/// `dd-stat`: the label with an icon, then the value (the label is the
+/// first Text, the value the second).
+class _StatTile extends StatelessWidget {
+  const _StatTile({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.icon,
+    this.tone = DdTone.neutral,
+    this.onTap,
+  }) : loading = false;
+
+  const _StatTile.loading() : label = '', value = '', icon = null, tone = DdTone.neutral, onTap = null, loading = true;
+
+  final String label;
+  final String value;
+  final DdIconData? icon;
+  final DdTone tone;
+  final VoidCallback? onTap;
+  final bool loading;
+
+  @override
+  Widget build(BuildContext context) {
+    final dd = context.dd;
+    final c = dd.colors;
+    final phone = DdLayout.of(context).isPhone;
+    final accent = tone == DdTone.neutral ? null : tone.colors(c).text;
+    final labelStyle = dd.type.label.copyWith(color: c.textSecondary);
+    final labelBox =
+        MediaQuery.textScalerOf(context).scale(labelStyle.fontSize ?? DdSpace.s12) * (labelStyle.height ?? 1.3) * 2;
+    return DdCard(
+      onTap: onTap,
+      semanticLabel: onTap == null ? null : label,
+      padding: EdgeInsets.all(phone ? DdSpace.s12 : DdSpace.s16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: loading
+            ? const [
+                DdSkeleton.text(width: 120),
+                SizedBox(height: DdSpace.s12),
+                DdSkeleton.block(width: 64, height: 28),
+              ]
+            : [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // The label box always takes two lines, so every tile
+                    // has the same height and the figures line up.
+                    Expanded(
+                      child: SizedBox(
+                        height: labelBox,
+                        child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: labelStyle),
+                      ),
+                    ),
+                    if (icon != null) ...[
+                      const SizedBox(width: DdSpace.s8),
+                      DdIcon(icon!, size: DdSizesTokens.iconSm, color: accent ?? c.textTertiary),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: DdSpace.s8),
+                Text(value, style: (phone ? dd.type.kpiSm : dd.type.kpi).copyWith(color: accent ?? c.textPrimary)),
+              ],
+      ),
     );
   }
 }
@@ -199,7 +289,10 @@ class _AdminsTabState extends ConsumerState<_AdminsTab> with PlatformBusy {
   Future<void> _appoint() async {
     if (busy) return;
     final api = ref.read(platformSessionProvider.notifier).api;
-    final admin = await showDialog<PlatformAdmin>(context: context, builder: (_) => _AppointDialog(api: api));
+    final admin = await showDialog<PlatformAdmin>(
+      context: context,
+      builder: (_) => _AppointDialog(api: api),
+    );
     if (admin == null || !mounted) return;
     _changed();
     showSuccess(context, context.l10n.platformAdminAppointed(admin.email));
@@ -230,104 +323,165 @@ class _AdminsTabState extends ConsumerState<_AdminsTab> with PlatformBusy {
       reason = r;
     }
     final api = ref.read(platformSessionProvider.notifier).api;
-    final done = await runPlatform(() => api.setAdminActive(a.uid, active, reason: reason),
-        success: active ? l.platformAdminReactivated(a.email) : l.platformAdminDeactivated(a.email));
+    final done = await runPlatform(
+      () => api.setAdminActive(a.uid, active, reason: reason),
+      success: active ? l.platformAdminReactivated(a.email) : l.platformAdminDeactivated(a.email),
+    );
     if (done && mounted) _changed();
   }
+
+  Widget _action(PlatformAdmin a) {
+    final l = context.l10n;
+    const size = Size(0, DdSizesTokens.controlSm);
+    return a.active
+        ? OutlinedButton.icon(
+            key: ValueKey('platform-admin-deactivate-${a.uid}'),
+            style: platformDangerOutlineStyle(context).copyWith(minimumSize: const WidgetStatePropertyAll(size)),
+            onPressed: busy ? null : () => _setActive(a, false),
+            icon: const DdIcon(DdIcons.userX, size: DdSizesTokens.iconSm),
+            label: Text(l.platformAdminDeactivate),
+          )
+        : OutlinedButton.icon(
+            key: ValueKey('platform-admin-reactivate-${a.uid}'),
+            style: OutlinedButton.styleFrom(minimumSize: size),
+            onPressed: busy ? null : () => _setActive(a, true),
+            icon: const DdIcon(DdIcons.rotateCcw, size: DdSizesTokens.iconSm),
+            label: Text(l.platformAdminReactivate),
+          );
+  }
+
+  List<String> _statusLines(PlatformAdmin a) {
+    final l = context.l10n;
+    return [
+      if (!a.active) ...[
+        l.platformAdminDeactivatedAt(platformDate(a.updatedAt)),
+        if ((a.deactivatedReason ?? '').isNotEmpty) l.platformReasonValue(a.deactivatedReason!),
+      ],
+    ];
+  }
+
+  Widget _pill(PlatformAdmin a) {
+    final l = context.l10n;
+    return DdStatusPill(
+      label: a.active ? l.platformAdminActive : l.platformAdminInactive,
+      tone: a.active ? DdTone.success : DdTone.neutral,
+    );
+  }
+
+  String _sub(PlatformAdmin a) =>
+      [if (a.name.isNotEmpty) a.name, context.l10n.platformAppointedAt(platformDate(a.createdAt))].join(' · ');
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final dd = context.dd;
+    final c = dd.colors;
     final admins = ref.watch(platformAdminsProvider);
     final email = ref.watch(platformSessionProvider).session?.email ?? '';
-    final compact = context.isCompact;
-    final t = Theme.of(context);
-    return ListView(
+    final table = !DdLayout.of(context).isPhone;
+    final cols = [
+      PlatformCol(l.platformColEmployee, flex: 3),
+      PlatformCol(l.platformColStatus, flex: 2),
+      const PlatformCol('', width: 168, end: true),
+    ];
+    const ownerAvatar = PlatformAvatar(icon: DdIcons.award, tone: DdTone.primary);
+    final ownerRow = table
+        ? PlatformTableRow(
+            columns: cols,
+            cells: [
+              Row(
+                children: [
+                  ownerAvatar,
+                  const SizedBox(width: DdSpace.s12),
+                  Flexible(child: PlatformCellText(email, sub: l.platformRoleOwnerYou)),
+                ],
+              ),
+              DdBadge(label: l.platformMemberOwner, tone: DdTone.primary),
+              const SizedBox.shrink(),
+            ],
+          )
+        : PlatformRowCard(
+            leading: ownerAvatar,
+            content: PlatformItemText(title: email, lines: [l.platformRoleOwnerYou]),
+          );
+    return PlatformScrollPage(
       key: const ValueKey('platform-admins'),
-      padding: EdgeInsets.all(compact ? DdSpace.s12 : DdSpace.s16),
       children: [
-        PlatformColumn(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              InfoBanner(text: l.platformAdminsIntro),
-              const SizedBox(height: DdSpace.s12),
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: FilledButton.icon(
-                  key: const ValueKey('platform-appoint'),
-                  onPressed: busy ? null : _appoint,
-                  icon: const Icon(Icons.person_add_alt_1_outlined),
-                  label: Text(l.platformAppoint),
-                ),
+        PlatformHead(
+          title: l.platformTabAdmins,
+          subtitle: l.platformAdminsIntro,
+          actions: [
+            FilledButton.icon(
+              key: const ValueKey('platform-appoint'),
+              onPressed: busy ? null : _appoint,
+              icon: const DdIcon(DdIcons.userPlus),
+              label: Text(l.platformAppoint),
+            ),
+          ],
+        ),
+        PlatformListCard(
+          children: [
+            if (table) PlatformTableHead(cols),
+            ownerRow,
+            switch (admins) {
+              AsyncData(:final value) when value.isEmpty => PlatformEmpty(
+                key: const ValueKey('platform-admins-empty'),
+                icon: DdIcons.idCard,
+                compact: true,
+                title: l.platformAdminsEmpty,
+                message: l.platformAdminsEmptyHint,
               ),
-              const SizedBox(height: DdSpace.s12),
-              PlatformRowCard(
-                leading: Icon(Icons.workspace_premium_outlined, color: t.colorScheme.primary),
-                content: PlatformItemText(title: email, lines: [l.platformRoleOwnerYou]),
-              ),
-              switch (admins) {
-                AsyncData(:final value) when value.isEmpty => EmptyState(
-                    key: const ValueKey('platform-admins-empty'),
-                    icon: Icons.admin_panel_settings_outlined,
-                    title: l.platformAdminsEmpty,
-                    message: l.platformAdminsEmptyHint,
-                  ),
-                AsyncData(:final value) => Column(
-                    children: [
-                      for (final a in value)
-                        PlatformRowCard(
-                          key: ValueKey('platform-admin-${a.uid}'),
-                          leading: Icon(Icons.admin_panel_settings_outlined,
-                              color: a.active ? t.colorScheme.primary : Colors.grey),
-                          content: PlatformItemText(
-                            title: a.email,
-                            badges: [
-                              StatusChip(
-                                a.active ? l.platformAdminActive : l.platformAdminInactive,
-                                color: a.active ? AppColors.success : Colors.grey,
-                              ),
-                            ],
-                            lines: [
-                              [
-                                if (a.name.isNotEmpty) a.name,
-                                l.platformAppointedAt(platformDate(a.createdAt)),
-                              ].join(' · '),
-                              if (!a.active) ...[
-                                l.platformAdminDeactivatedAt(platformDate(a.updatedAt)),
-                                if ((a.deactivatedReason ?? '').isNotEmpty) l.platformReasonValue(a.deactivatedReason!),
-                              ],
+              AsyncData(:final value) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final a in value)
+                    if (table)
+                      PlatformTableRow(
+                        key: ValueKey('platform-admin-${a.uid}'),
+                        columns: cols,
+                        cells: [
+                          Row(
+                            children: [
+                              PlatformAvatar(label: platformInitials(a.email)),
+                              const SizedBox(width: DdSpace.s12),
+                              Flexible(child: PlatformCellText(a.email, sub: _sub(a))),
                             ],
                           ),
-                          trailing: a.active
-                              ? OutlinedButton.icon(
-                                  key: ValueKey('platform-admin-deactivate-${a.uid}'),
-                                  style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
-                                  onPressed: busy ? null : () => _setActive(a, false),
-                                  icon: const Icon(Icons.person_off_outlined),
-                                  label: Text(l.platformAdminDeactivate),
-                                )
-                              : OutlinedButton.icon(
-                                  key: ValueKey('platform-admin-reactivate-${a.uid}'),
-                                  onPressed: busy ? null : () => _setActive(a, true),
-                                  icon: const Icon(Icons.restart_alt),
-                                  label: Text(l.platformAdminReactivate),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _pill(a),
+                              for (final s in _statusLines(a))
+                                Padding(
+                                  padding: const EdgeInsets.only(top: DdSpace.s2),
+                                  child: Text(s, style: dd.type.caption.copyWith(color: c.textTertiary)),
                                 ),
+                            ],
+                          ),
+                          _action(a),
+                        ],
+                      )
+                    else
+                      PlatformRowCard(
+                        key: ValueKey('platform-admin-${a.uid}'),
+                        leading: PlatformAvatar(label: platformInitials(a.email)),
+                        content: PlatformItemText(
+                          title: a.email,
+                          badges: [_pill(a)],
+                          lines: [_sub(a), ..._statusLines(a)],
                         ),
-                    ],
-                  ),
-                AsyncError(:final error) => Padding(
-                    padding: const EdgeInsets.only(top: DdSpace.s12),
-                    child: SyncErrorBox(
-                      error,
-                      action: TextButton(
-                          onPressed: () => ref.invalidate(platformAdminsProvider), child: Text(l.commonRetry)),
-                    ),
-                  ),
-                _ => const Padding(padding: EdgeInsets.all(DdSpace.s24), child: Center(child: CircularProgressIndicator())),
-              },
-            ],
-          ),
+                        trailing: _action(a),
+                      ),
+                ],
+              ),
+              AsyncError(:final error) => Padding(
+                padding: const EdgeInsets.all(DdSpace.s16),
+                child: PlatformErrorBox(error, onRetry: () => ref.invalidate(platformAdminsProvider)),
+              ),
+              _ => const PlatformLoadingRows(rows: 3),
+            },
+          ],
         ),
       ],
     );
@@ -380,17 +534,20 @@ class _AppointDialogState extends State<_AppointDialog> {
       canPop: !_busy,
       child: AlertDialog(
         key: const ValueKey('platform-appoint-dialog'),
-        title: Text(l.platformAppointTitle),
+        titlePadding: platformDialogTitlePadding,
+        contentPadding: platformDialogContentPadding,
+        actionsPadding: platformDialogActionsPadding,
+        title: PlatformDialogTitle(l.platformAppointTitle, icon: DdIcons.userPlus),
         scrollable: true,
         content: SizedBox(
-          width: 440,
+          width: platformDialogWidth(context, DdSizesTokens.dialogSm + DdSpace.s40),
           child: Form(
             key: _form,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(l.platformAppointHint),
+                PlatformDialogLead(l.platformAppointHint),
                 const SizedBox(height: DdSpace.s16),
                 TextFormField(
                   key: const ValueKey('platform-appoint-email'),
@@ -400,10 +557,17 @@ class _AppointDialogState extends State<_AppointDialog> {
                   keyboardType: TextInputType.emailAddress,
                   autocorrect: false,
                   textInputAction: TextInputAction.next,
-                  decoration: InputDecoration(labelText: l.syncEmail),
+                  decoration: InputDecoration(
+                    labelText: l.syncEmail,
+                    prefixIcon: const Center(
+                      widthFactor: 1,
+                      heightFactor: 1,
+                      child: DdIcon(DdIcons.mail, size: DdSizesTokens.iconSm),
+                    ),
+                  ),
                   validator: (v) => validateSyncEmail(v, l),
                 ),
-                const SizedBox(height: DdSpace.s12),
+                const SizedBox(height: DdSpace.s16),
                 TextFormField(
                   key: const ValueKey('platform-appoint-name'),
                   controller: _name,
@@ -413,10 +577,7 @@ class _AppointDialogState extends State<_AppointDialog> {
                   decoration: InputDecoration(labelText: l.platformAdminName),
                   onFieldSubmitted: (_) => _submit(),
                 ),
-                if (error != null) ...[
-                  const SizedBox(height: DdSpace.s8),
-                  SyncErrorBox(error),
-                ],
+                if (error != null) ...[const SizedBox(height: DdSpace.s8), PlatformErrorBox(error)],
               ],
             ),
           ),
@@ -426,9 +587,7 @@ class _AppointDialogState extends State<_AppointDialog> {
           FilledButton.icon(
             key: const ValueKey('platform-appoint-submit'),
             onPressed: _busy ? null : _submit,
-            icon: _busy
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.person_add_alt_1_outlined),
+            icon: _busy ? const PlatformButtonSpinner() : const DdIcon(DdIcons.userPlus),
             label: Text(l.platformAppointSubmit),
           ),
         ],

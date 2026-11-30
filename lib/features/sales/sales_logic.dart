@@ -1,11 +1,10 @@
 // Pure logic of the receipts module: filters, statuses, return preview and
 // void eligibility. Mirrors the rules of SaleService so the UI can show the
 // exact numbers/answers before calling the service.
-import 'package:flutter/material.dart';
 
 import '../../core/db/database.dart';
 import '../../core/money.dart';
-import '../../core/theme.dart';
+import '../../core/design/design.dart';
 import '../../l10n/l10n.dart';
 
 // ------------------------------------------------------------------ statuses
@@ -24,20 +23,13 @@ String saleStatusLabel(String s, [AppLocalizations? loc]) {
   };
 }
 
-Color saleStatusColor(String s) => switch (s) {
-  'completed' => AppColors.success,
-  'partially_returned' => AppColors.warning,
-  'returned' => AppColors.info,
-  'voided' => AppColors.danger,
-  _ => Colors.grey,
-};
-
-IconData saleStatusIcon(String s) => switch (s) {
-  'completed' => Icons.receipt_long,
-  'partially_returned' => Icons.assignment_return_outlined,
-  'returned' => Icons.assignment_return,
-  'voided' => Icons.block,
-  _ => Icons.receipt,
+/// Dream UI tone of a receipt status (POS-60): completed success, partial
+/// return warning, fully returned info, voided neutral.
+DdTone saleStatusTone(String s) => switch (s) {
+  'completed' => DdTone.success,
+  'partially_returned' => DdTone.warning,
+  'returned' => DdTone.info,
+  _ => DdTone.neutral,
 };
 
 // ------------------------------------------------------------------ period

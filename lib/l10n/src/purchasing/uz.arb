@@ -269,5 +269,19 @@
   "purTurnover": "Davr aylanmasi",
   "purUrgent": "Shoshilinch",
   "purWeOwe": "Bizning qarz: {amount}",
-  "purZeroAll": "Nolga tushirish"
+  "purZeroAll": "Nolga tushirish",
+  "purWeOweSuppliers": "Taʼminotchilarga qarzimiz",
+  "purSuppliersWithDebt": "Qarzi bor taʼminotchilar: {count}",
+  "purOrderedLabel": "Buyurtma qilindi",
+  "purOrderDebtLabel": "Buyurtma boʻyicha qarz",
+  "purStepCreated": "Yaratildi",
+  "purStepSent": "Taʼminotchiga yuborildi",
+  "purStepReceiving": "Qabul qilish",
+  "purStepReceived": "Toʻliq qabul qilindi",
+  "purDebtAfter": "Toʻlovdan keyingi qarz: {amount}",
+  "purWaitingLabel": "Kutilmoqda",
+  "purItemsTitle": "Pozitsiyalar",
+  "purSupplierDelivery": "Taʼminotchi va yetkazib berish",
+  "purChangeLabel": "Oʻzgarish",
+  "purProductSupplier": "Mahsulot va taʼminotchi"
 }

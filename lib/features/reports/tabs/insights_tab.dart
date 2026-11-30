@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/nav.dart';
 import '../../../core/permissions.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme.dart';
+import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
 import '../data/insights.dart';
@@ -20,13 +20,15 @@ bool canOpenRoute(Session? s, String route) {
   return item == null || s.can(item.perm);
 }
 
-({Color color, IconData icon, String label}) severityStyle(InsightSeverity s, [AppLocalizations? l]) {
+/// Severity as a status pill: critical = danger, warning = warning, info =
+/// info, positive = success.
+({DdTone tone, String label}) severityStyle(InsightSeverity s, [AppLocalizations? l]) {
   final t = l ?? L.current;
   return switch (s) {
-    InsightSeverity.critical => (color: AppColors.danger, icon: Icons.error_outline, label: t.repSevCritical),
-    InsightSeverity.warning => (color: AppColors.warning, icon: Icons.warning_amber_rounded, label: t.repSevWarning),
-    InsightSeverity.info => (color: AppColors.info, icon: Icons.lightbulb_outline, label: t.repSevInfo),
-    InsightSeverity.positive => (color: AppColors.success, icon: Icons.thumb_up_alt_outlined, label: t.repSevPositive),
+    InsightSeverity.critical => (tone: DdTone.danger, label: t.repSevCritical),
+    InsightSeverity.warning => (tone: DdTone.warning, label: t.repSevWarning),
+    InsightSeverity.info => (tone: DdTone.info, label: t.repSevInfo),
+    InsightSeverity.positive => (tone: DdTone.success, label: t.repSevPositive),
   };
 }
 
@@ -39,29 +41,32 @@ class InsightsTab extends ConsumerWidget {
     final data = ref.watch(insightsDataProvider);
     final session = ref.watch(sessionProvider);
     final withCost = session?.can(Perm.viewCost) ?? false;
-    final t = Theme.of(context);
+    final dd = context.dd;
     return AsyncView<InsightData>(
       value: data,
       onRetry: () => ref.invalidate(insightsDataProvider),
       data: (d) {
         final list = buildInsights(d, withCost: withCost, l: l);
-        return ListView(padding: const EdgeInsets.all(DdSpace.s16), children: [
+        return ReportTabList(children: [
           LayoutBuilder(builder: (context, c) {
-            final intro = Row(children: [
-              Icon(Icons.auto_awesome, color: t.colorScheme.primary),
+            final intro = Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Padding(
+                padding: const EdgeInsets.only(top: DdSpace.s2),
+                child: DdIcon(DdIcons.sparkles, size: DdSizesTokens.iconSm, color: dd.colors.primaryText),
+              ),
               const SizedBox(width: DdSpace.s8),
               Expanded(
                 child: Text(
                   l.repInsightsIntro,
-                  style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
+                  style: dd.type.bodySm.copyWith(color: dd.colors.textSecondary),
                 ),
               ),
             ]);
-            final refresh = OutlinedButton.icon(
+            final refresh = DdButton(
+              variant: DdButtonVariant.secondary,
               onPressed: () => ref.invalidate(insightsDataProvider),
-              icon: const Icon(Icons.refresh, size: 18),
-              label: Text(l.repRefresh),
-              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40)),
+              icon: Icons.refresh, // lucide: refresh-cw
+              label: l.repRefresh,
             );
             // wide: refresh button at the right edge; phone: under the text
             if (c.maxWidth >= 600) {
@@ -73,15 +78,25 @@ class InsightsTab extends ConsumerWidget {
               refresh,
             ]);
           }),
-          const SizedBox(height: DdSpace.s12),
           if (list.isEmpty)
-            EmptyState(
-              icon: Icons.auto_awesome,
-              title: l.repInsightsEmptyTitle,
-              message: l.repInsightsEmptyMessage,
+            Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: DdCard(
+                  padding: const EdgeInsets.symmetric(vertical: DdSpace.s48, horizontal: DdSpace.s24),
+                  child: DdEmptyState(
+                    icon: Icons.lightbulb_outline, // lucide: lightbulb
+                    title: l.repInsightsEmptyTitle,
+                    message: l.repInsightsEmptyMessage,
+                    actionLabel: l.repRefresh,
+                    onAction: () => ref.invalidate(insightsDataProvider),
+                  ),
+                ),
+              ),
             )
           else
-            ResponsiveGrid(minTile: 340, maxColumns: 3, children: [
+            ResponsiveGrid(minTile: 420, maxColumns: 2, children: [
               for (final i in list)
                 InsightCard(insight: i, canOpen: i.route != null && canOpenRoute(session, i.route!)),
             ]),
@@ -91,6 +106,8 @@ class InsightsTab extends ConsumerWidget {
   }
 }
 
+/// `an-rec` card: severity pill, title (`heading-3`), explanation, and a
+/// secondary action button that opens the related screen.
 class InsightCard extends StatelessWidget {
   const InsightCard({super.key, required this.insight, required this.canOpen});
   final Insight insight;
@@ -98,44 +115,34 @@ class InsightCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final dd = context.dd;
     final st = severityStyle(insight.severity, context.l10n);
-    return Card(
+    return KeyedSubtree(
       key: ValueKey('insight-${insight.id}'),
-      clipBehavior: Clip.antiAlias,
-      child: IntrinsicHeight(
-        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Container(width: 4, color: st.color),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(DdSpace.s16),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Icon(st.icon, color: st.color, size: 20),
-                  const SizedBox(width: DdSpace.s8),
-                  StatusChip(st.label, color: st.color),
-                ]),
-                const SizedBox(height: DdSpace.s8),
-                Text(insight.title,
-                    style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-                const SizedBox(height: DdSpace.s4),
-                Text(insight.explanation,
-                    style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-                if (insight.action != null && canOpen) ...[
-                  const SizedBox(height: DdSpace.s8),
-                  // Cards in one grid row share a height: keep every action
-                  // link on the same baseline at the bottom of its card.
-                  const Spacer(),
-                  TextButton.icon(
-                    style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 44)),
-                    onPressed: () => context.go(insight.route!),
-                    icon: const Icon(Icons.arrow_forward, size: 18),
-                    label: Text(insight.action!),
-                  ),
-                ],
-              ]),
+      child: DdCard(
+        padding: const EdgeInsets.fromLTRB(DdSpace.s20, DdSpace.s16, DdSpace.s20, DdSpace.s20),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: DdSizesTokens.controlSm),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: DdStatusPill(label: st.label, tone: st.tone),
             ),
           ),
+          const SizedBox(height: DdSpace.s12),
+          Text(insight.title, style: dd.type.heading3.copyWith(color: dd.colors.textPrimary)),
+          const SizedBox(height: DdSpace.s6),
+          Text(insight.explanation, style: dd.type.body.copyWith(color: dd.colors.textSecondary)),
+          if (insight.action != null && canOpen) ...[
+            const SizedBox(height: DdSpace.s16),
+            DdButton(
+              variant: DdButtonVariant.secondary,
+              size: DdButtonSize.sm,
+              onPressed: () => context.go(insight.route!),
+              trailingIcon: Icons.arrow_forward, // lucide: arrow-right
+              label: insight.action!,
+            ),
+          ],
         ]),
       ),
     );
