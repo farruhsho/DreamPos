@@ -225,25 +225,21 @@ class _NewClaimFormState extends ConsumerState<NewClaimForm> {
                     const SizedBox(height: DdSpace.s16),
                     _customerTile(),
                     const SizedBox(height: DdSpace.s16),
-                    TextFormField(
+                    DdTextField(
                       controller: _serial,
+                      mono: true,
                       style: dd.type.mono.copyWith(color: dd.colors.textPrimary),
-                      decoration: InputDecoration(
-                        labelText: l.warrantySerialImei,
-                        prefixIcon: const CrmFieldIcon(DdIcons.scan),
-                      ),
+                      label: l.warrantySerialImei,
+                      prefixIcon: const CrmFieldIcon(DdIcons.scan),
                     ),
                     const SizedBox(height: DdSpace.s16),
-                    TextFormField(
-                      key: const Key('claim-problem'),
+                    DdTextField(
+                      fieldKey: const Key('claim-problem'),
                       controller: _problem,
                       minLines: 3,
                       maxLines: 6,
-                      decoration: InputDecoration(
-                        labelText: l.warrantyProblemLabel,
-                        hintText: l.warrantyProblemHint,
-                        alignLabelWithHint: true,
-                      ),
+                      label: l.warrantyProblemLabel,
+                      hint: l.warrantyProblemHint,
                       validator: (v) => (v ?? '').trim().length < 3 ? l.warrantyDescribeProblem : null,
                     ),
                   ],
@@ -282,8 +278,8 @@ class _NewClaimFormState extends ConsumerState<NewClaimForm> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: TextField(
-              key: const Key('claim-receipt'),
+            child: DdTextField(
+              fieldKey: const Key('claim-receipt'),
               controller: _receipt,
               autofocus: _receipt.text.isEmpty,
               // with sync on, receipts of other registers are typed as «A-15»
@@ -293,18 +289,18 @@ class _NewClaimFormState extends ConsumerState<NewClaimForm> {
                     ? FilteringTextInputFormatter.allow(RegExp(r'[0-9A-Za-z№#\- ]'))
                     : FilteringTextInputFormatter.digitsOnly,
               ],
+              mono: true,
               style: dd.type.mono.copyWith(color: dd.colors.textPrimary),
-              decoration: InputDecoration(
-                labelText: l.warrantyReceiptNumber,
-                prefixIcon: const CrmFieldIcon(DdIcons.receiptText),
-                errorText: _lookupError,
-              ),
+              label: l.warrantyReceiptNumber,
+              prefixIcon: const CrmFieldIcon(DdIcons.receiptText),
+              errorText: _lookupError,
               onSubmitted: (_) => _lookup(),
             ),
           ),
           const SizedBox(width: DdSpace.s8),
           Padding(
-            padding: const EdgeInsets.only(top: DdSpace.s4),
+            // Label line (18) + `.dd-field` gap (6): level with the input.
+            padding: const EdgeInsets.only(top: DdSpace.s24),
             child: OutlinedButton.icon(
               onPressed: _looking ? null : _lookup,
               icon: _looking ? const CrmSpinner() : const DdIcon(DdIcons.search),

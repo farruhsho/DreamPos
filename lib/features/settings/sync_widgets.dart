@@ -321,8 +321,8 @@ class _SyncSignInFormState extends State<SyncSignInForm> {
               ),
               const SizedBox(height: DdSpace.s16),
             ],
-            TextFormField(
-              key: const ValueKey('sync-project-id'),
+            DdTextField(
+              fieldKey: const ValueKey('sync-project-id'),
               controller: _project,
               enabled: !_busy && !widget.lockEndpoint,
               autofocus: _autofocus == 'project',
@@ -331,18 +331,17 @@ class _SyncSignInFormState extends State<SyncSignInForm> {
               autocorrect: false,
               enableSuggestions: false,
               maxLines: 1,
-              decoration: InputDecoration(
-                labelText: l.syncProjectId,
-                hintText: l.syncProjectIdHint,
-                helperText: l.syncProjectIdHelp,
-                helperMaxLines: 3,
-                errorMaxLines: 3,
-              ),
+              label: l.syncProjectId,
+              hint: l.syncProjectIdHint,
+              helper: l.syncProjectIdHelp,
+              helperMaxLines: 3,
+              errorMaxLines: 3,
+              mono: true,
               validator: (v) => validateSyncProjectId(v, l),
             ),
-            const SizedBox(height: DdSpace.s12),
-            TextFormField(
-              key: const ValueKey('sync-api-key'),
+            const SizedBox(height: DdSpace.s16),
+            DdTextField(
+              fieldKey: const ValueKey('sync-api-key'),
               controller: _key,
               enabled: !_busy && !widget.lockEndpoint,
               autofocus: _autofocus == 'key',
@@ -351,17 +350,16 @@ class _SyncSignInFormState extends State<SyncSignInForm> {
               autocorrect: false,
               enableSuggestions: false,
               maxLines: 1,
-              decoration: InputDecoration(
-                labelText: l.syncApiKey,
-                helperText: l.syncApiKeyHelp,
-                helperMaxLines: 3,
-                errorMaxLines: 3,
-              ),
+              label: l.syncApiKey,
+              helper: l.syncApiKeyHelp,
+              helperMaxLines: 3,
+              errorMaxLines: 3,
+              mono: true,
               validator: (v) => validateSyncApiKey(v, l),
             ),
-            const SizedBox(height: DdSpace.s12),
-            TextFormField(
-              key: const ValueKey('sync-email'),
+            const SizedBox(height: DdSpace.s16),
+            DdTextField(
+              fieldKey: const ValueKey('sync-email'),
               controller: _email,
               enabled: !_busy,
               autofocus: _autofocus == 'email',
@@ -370,12 +368,12 @@ class _SyncSignInFormState extends State<SyncSignInForm> {
               keyboardType: TextInputType.emailAddress,
               autocorrect: false,
               autofillHints: const [AutofillHints.email],
-              decoration: InputDecoration(labelText: l.syncEmail),
+              label: l.syncEmail,
               validator: (v) => validateSyncEmail(v, l),
             ),
-            const SizedBox(height: DdSpace.s12),
-            TextFormField(
-              key: const ValueKey('sync-password'),
+            const SizedBox(height: DdSpace.s16),
+            DdTextField(
+              fieldKey: const ValueKey('sync-password'),
               controller: _password,
               focusNode: _passwordFocus,
               enabled: !_busy,
@@ -386,28 +384,26 @@ class _SyncSignInFormState extends State<SyncSignInForm> {
               enableSuggestions: false,
               autofillHints: [register ? AutofillHints.newPassword : AutofillHints.password],
               textInputAction: register ? TextInputAction.next : TextInputAction.done,
-              decoration: InputDecoration(
-                labelText: l.syncPassword,
-                helperText: register ? l.syncPasswordNewHelp : l.syncPasswordNote,
-                helperMaxLines: 2,
-                errorMaxLines: 2,
-                suffixIcon: IconButton(
-                  tooltip: _obscure ? l.syncPasswordShow : l.syncPasswordHide,
-                  icon: DdIcon(_obscure ? DdIcons.eye : DdIcons.eyeOff, size: DdSizesTokens.iconSm),
-                  onPressed: () => setState(() => _obscure = !_obscure),
-                ),
+              label: l.syncPassword,
+              helper: register ? l.syncPasswordNewHelp : l.syncPasswordNote,
+              helperMaxLines: 2,
+              errorMaxLines: 2,
+              suffixIcon: IconButton(
+                tooltip: _obscure ? l.syncPasswordShow : l.syncPasswordHide,
+                icon: DdIcon(_obscure ? DdIcons.eye : DdIcons.eyeOff, size: DdSizesTokens.iconSm),
+                onPressed: () => setState(() => _obscure = !_obscure),
               ),
               validator: (v) => _validatePassword(v, l),
               // Register: Enter goes straight to the repetition (the default
               // «next» would land on the show/hide button and a second Enter
               // would reveal the password).
               onEditingComplete: register ? _repeatFocus.requestFocus : null,
-              onFieldSubmitted: register ? null : (_) => _submit(),
+              onSubmitted: register ? null : (_) => _submit(),
             ),
             if (register) ...[
-              const SizedBox(height: DdSpace.s12),
-              TextFormField(
-                key: const ValueKey('sync-password-repeat'),
+              const SizedBox(height: DdSpace.s16),
+              DdTextField(
+                fieldKey: const ValueKey('sync-password-repeat'),
                 controller: _repeat,
                 focusNode: _repeatFocus,
                 enabled: !_busy,
@@ -417,12 +413,13 @@ class _SyncSignInFormState extends State<SyncSignInForm> {
                 autocorrect: false,
                 enableSuggestions: false,
                 autofillHints: const [AutofillHints.newPassword],
-                decoration: InputDecoration(labelText: l.syncPasswordRepeat, errorMaxLines: 2),
+                label: l.syncPasswordRepeat,
+                errorMaxLines: 2,
                 validator: (v) {
                   if ((v ?? '').isEmpty) return l.commonRequired;
                   return v == _password.text ? null : l.syncPasswordMismatch;
                 },
-                onFieldSubmitted: (_) => _submit(),
+                onSubmitted: (_) => _submit(),
               ),
             ],
             if (error != null) ...[

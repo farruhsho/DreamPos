@@ -105,6 +105,7 @@
   "invSearchShort": "№ же жүк кат",
   "invSearchLong": "Издөө: кириштин же жүк каттын №",
   "invAllSuppliers": "Бардык жеткирүүчүлөр",
+  "invAllStatuses": "Бардык статустар",
   "invNoDocs": "Документ жок",
   "invPostedAppearHere": "Өткөрүлгөн кириштер ушул жерде көрүнөт",
   "invDocsCount": "Документтер: {count}",

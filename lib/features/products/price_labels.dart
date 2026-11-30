@@ -240,12 +240,12 @@ class _LabelsDialogState extends ConsumerState<_LabelsDialog> {
         Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
           SizedBox(
             width: 160,
-            child: TextField(
+            child: DdTextField(
+              label: l.prodCopiesEach,
               controller: _copies,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              style: dd.type.numeric.copyWith(color: c.textPrimary),
-              decoration: InputDecoration(labelText: l.prodCopiesEach),
+              numeric: true,
               onChanged: (_) => setState(() {}),
               onSubmitted: (_) => _print(),
             ),

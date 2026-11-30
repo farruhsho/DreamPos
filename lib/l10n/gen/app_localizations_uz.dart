@@ -2636,6 +2636,9 @@ class AppLocalizationsUz extends AppLocalizations {
   String get invAllSuppliers => 'Barcha taʼminotchilar';
 
   @override
+  String get invAllStatuses => 'Barcha holatlar';
+
+  @override
   String get invNoDocs => 'Hujjatlar yoʻq';
 
   @override
@@ -5707,6 +5710,34 @@ class AppLocalizationsUz extends AppLocalizations {
   String posPriceDeviation(String percent, String amount) {
     return 'Farq $percent % · $amount';
   }
+
+  @override
+  String posItemsCount(String count) {
+    return 'Tovarlar: $count dona';
+  }
+
+  @override
+  String posVatIncludedRate(String percent) {
+    return 'Shu jumladan QQS $percent %';
+  }
+
+  @override
+  String get posMenuTitle => 'Kassa menyusi';
+
+  @override
+  String get posMenuTooltip => 'Kassa menyusi (Ctrl+K)';
+
+  @override
+  String get posMenuSearchHint => 'Amal yoki boʻlimni topish';
+
+  @override
+  String get posMenuShift => 'Smena';
+
+  @override
+  String get posMenuOther => 'Boshqa';
+
+  @override
+  String get posHintMenu => 'menyu';
 
   @override
   String get prodRoundNearest => 'Eng yaqiniga';

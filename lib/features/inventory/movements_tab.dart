@@ -119,21 +119,25 @@ class _MovementsTabState extends ConsumerState<MovementsTab> {
     final users = ref.watch(invUserNamesProvider).value ?? const {};
     final receiptNumbers = ref.watch(goodsReceiptNumbersProvider).value ?? const <String, String>{};
     final q = _query;
-    final typeField = DropdownButtonFormField<String?>(
-      initialValue: _type,
-      isExpanded: true,
-      isDense: true,
-      icon: DdIcon(DdIcons.chevronDown, size: DdSizesTokens.iconSm, color: c.textTertiary),
-      decoration: InputDecoration(
-        labelText: l.invType,
+    // Filter-bar select (`dd-select--sm`): no visible label, as in the
+    // canvas; «Все типы» names the filter, the label is for screen readers.
+    final typeField = Semantics(
+      label: l.invType,
+      child: DropdownButtonFormField<String?>(
+        initialValue: _type,
+        isExpanded: true,
         isDense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: DdSpace.s8),
+        icon: DdIcon(DdIcons.chevronDown, size: DdSizesTokens.iconSm, color: c.textTertiary),
+        decoration: const InputDecoration(
+          isDense: true,
+          contentPadding: EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: DdSpace.s8),
+        ),
+        items: [
+          DropdownMenuItem(value: null, child: Text(l.invAllTypes)),
+          for (final e in movementTypeLabelsOf(l).entries) DropdownMenuItem(value: e.key, child: Text(e.value)),
+        ],
+        onChanged: (v) => setState(() => _type = v),
       ),
-      items: [
-        DropdownMenuItem(value: null, child: Text(l.invAllTypes)),
-        for (final e in movementTypeLabelsOf(l).entries) DropdownMenuItem(value: e.key, child: Text(e.value)),
-      ],
-      onChanged: (v) => setState(() => _type = v),
     );
     // Product as a dd-chip: active (removable) when a product is set.
     final active = _product != null;

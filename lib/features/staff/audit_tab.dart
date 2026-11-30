@@ -66,32 +66,41 @@ class _AuditTabState extends ConsumerState<AuditTab> {
         style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
       ),
     );
+    // Filter-bar selects (`dd-select--sm`): no visible label, as in the
+    // canvas; the "all" item names the filter, the label is for screen
+    // readers.
     final pickers = [
-      DropdownButtonFormField<String?>(
-        isExpanded: true,
-        isDense: true,
-        initialValue: _userId,
-        decoration: InputDecoration(labelText: l.commonEmployee, isDense: true),
-        items: [
-          DropdownMenuItem(value: null, child: Text(l.commonAll)),
-          for (final u in users)
-            DropdownMenuItem(
-              value: u.id,
-              child: Text(u.name, overflow: TextOverflow.ellipsis),
-            ),
-        ],
-        onChanged: (v) => setState(() => _userId = v),
+      Semantics(
+        label: l.commonEmployee,
+        child: DropdownButtonFormField<String?>(
+          isExpanded: true,
+          isDense: true,
+          initialValue: _userId,
+          decoration: const InputDecoration(isDense: true),
+          items: [
+            DropdownMenuItem(value: null, child: Text(l.staffAllEmployees)),
+            for (final u in users)
+              DropdownMenuItem(
+                value: u.id,
+                child: Text(u.name, overflow: TextOverflow.ellipsis),
+              ),
+          ],
+          onChanged: (v) => setState(() => _userId = v),
+        ),
       ),
-      DropdownButtonFormField<String?>(
-        isExpanded: true,
-        isDense: true,
-        initialValue: _group,
-        decoration: InputDecoration(labelText: l.staffActionLabel, isDense: true),
-        items: [
-          DropdownMenuItem(value: null, child: Text(l.staffAllActions)),
-          for (final e in auditGroupsOf(l).entries) DropdownMenuItem(value: e.key, child: Text(e.value)),
-        ],
-        onChanged: (v) => setState(() => _group = v),
+      Semantics(
+        label: l.staffActionLabel,
+        child: DropdownButtonFormField<String?>(
+          isExpanded: true,
+          isDense: true,
+          initialValue: _group,
+          decoration: const InputDecoration(isDense: true),
+          items: [
+            DropdownMenuItem(value: null, child: Text(l.staffAllActions)),
+            for (final e in auditGroupsOf(l).entries) DropdownMenuItem(value: e.key, child: Text(e.value)),
+          ],
+          onChanged: (v) => setState(() => _group = v),
+        ),
       ),
     ];
     // Phone: full-width period, then both pickers side by side.

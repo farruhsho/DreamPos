@@ -1961,6 +1961,7 @@
   "invSearchShort": "№ или накладная",
   "invSearchLong": "Поиск: № прихода или накладной",
   "invAllSuppliers": "Все поставщики",
+  "invAllStatuses": "Все статусы",
   "invNoDocs": "Документов нет",
   "invPostedAppearHere": "Проведённые приходы появятся здесь",
   "invDocsCount": "Документов: {count}",
@@ -4604,6 +4605,28 @@
       }
     }
   },
+  "posItemsCount": "Товаров: {count} шт.",
+  "@posItemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "posVatIncludedRate": "В т. ч. НДС {percent} %",
+  "@posVatIncludedRate": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "posMenuTitle": "Меню кассы",
+  "posMenuTooltip": "Меню кассы (Ctrl+K)",
+  "posMenuSearchHint": "Найти действие или раздел",
+  "posMenuShift": "Смена",
+  "posMenuOther": "Прочее",
+  "posHintMenu": "меню",
   "prodRoundNearest": "До ближайшего",
   "prodRoundUp": "Вверх",
   "prodRoundDown": "Вниз",

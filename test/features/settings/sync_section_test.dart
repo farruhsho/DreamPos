@@ -406,6 +406,10 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('sync-connect')));
     await settle(tester);
     await fillSignIn(tester);
+    // Labels above the fields make the form taller than a phone screen:
+    // scroll the dialog body to the submit button first.
+    await tester.ensureVisible(find.byKey(const ValueKey('sync-sign-in')));
+    await settle(tester);
     await tester.tap(find.byKey(const ValueKey('sync-sign-in')));
     await settle(tester);
     expect(find.text('Создать магазин в облаке'), findsOneWidget);

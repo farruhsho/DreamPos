@@ -603,16 +603,13 @@ class _StatusDialogState extends State<_StatusDialog> {
                   DdBanner(message: l.warrantyRefundNote),
                   const SizedBox(height: DdSpace.s16),
                 ],
-                TextFormField(
+                DdTextField(
                   controller: _note,
                   autofocus: true,
                   minLines: 2,
                   maxLines: 4,
-                  decoration: InputDecoration(
-                    labelText: required ? l.warrantyResolutionRequired : l.commonComment,
-                    hintText: hint,
-                    alignLabelWithHint: true,
-                  ),
+                  label: required ? l.warrantyResolutionRequired : l.commonComment,
+                  hint: hint,
                   validator: (v) => required && (v ?? '').trim().isEmpty ? l.warrantyEnterResolution : null,
                 ),
               ],

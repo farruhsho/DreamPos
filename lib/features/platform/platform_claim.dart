@@ -152,8 +152,8 @@ class _PlatformClaimViewState extends ConsumerState<PlatformClaimView> {
         const SizedBox(height: DdSpace.s20),
         Form(
           key: _form,
-          child: TextFormField(
-            key: const ValueKey('platform-code'),
+          child: DdTextField(
+            fieldKey: const ValueKey('platform-code'),
             controller: _code,
             enabled: !_busy,
             autofocus: true,
@@ -164,23 +164,22 @@ class _PlatformClaimViewState extends ConsumerState<PlatformClaimView> {
             inputFormatters: [PlatformCodeFormatter()],
             // IBM Plex Mono 16 (`ty.mono`), spaced: the code is read off a
             // letter character by character.
+            mono: true,
             style: dd.type.mono
                 .copyWith(color: dd.colors.textPrimary, fontSize: dd.type.heading3.fontSize, letterSpacing: 1),
-            decoration: InputDecoration(
-              labelText: l.platformCode,
-              hintText: 'XXXXX-XXXXX-XXXXX-XXXXX-XXXXX',
-              hintStyle: dd.type.mono
-                  .copyWith(color: dd.colors.textTertiary, fontSize: dd.type.heading3.fontSize, letterSpacing: 1),
-              helperText: l.platformCodeHelp,
-              helperMaxLines: 3,
-              errorMaxLines: 2,
-              constraints: const BoxConstraints(minHeight: DdSizesTokens.controlPos),
-              suffixIcon: IconButton(
-                key: const ValueKey('platform-code-paste'),
-                tooltip: l.platformCodePaste,
-                icon: const DdIcon(DdIcons.copy),
-                onPressed: _busy ? null : _paste,
-              ),
+            label: l.platformCode,
+            hint: 'XXXXX-XXXXX-XXXXX-XXXXX-XXXXX',
+            hintStyle: dd.type.mono
+                .copyWith(color: dd.colors.textTertiary, fontSize: dd.type.heading3.fontSize, letterSpacing: 1),
+            helper: l.platformCodeHelp,
+            helperMaxLines: 3,
+            errorMaxLines: 2,
+            height: DdSizesTokens.controlPos,
+            suffixIcon: IconButton(
+              key: const ValueKey('platform-code-paste'),
+              tooltip: l.platformCodePaste,
+              icon: const DdIcon(DdIcons.copy),
+              onPressed: _busy ? null : _paste,
             ),
             validator: (v) {
               final n = platformCodeChars(v ?? '').length;
@@ -190,7 +189,7 @@ class _PlatformClaimViewState extends ConsumerState<PlatformClaimView> {
             onChanged: (_) {
               if (_error != null) setState(() => _error = null);
             },
-            onFieldSubmitted: (_) => _submit(),
+            onSubmitted: (_) => _submit(),
           ),
         ),
         if (error != null) ...[

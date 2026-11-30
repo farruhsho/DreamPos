@@ -66,14 +66,14 @@ class _CategoryEditDialogState extends ConsumerState<_CategoryEditDialog> {
         child: SizedBox(
           width: 380,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            TextFormField(
+            DdTextField(
+              label: l.prodNameRequired,
               controller: _name,
               autofocus: true,
               maxLength: 120,
               textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(labelText: l.prodNameRequired, counterText: ''),
               validator: (v) => (v ?? '').trim().isEmpty ? l.prodErrEnterNameShort : null,
-              onFieldSubmitted: (_) => _save(),
+              onSubmitted: (_) => _save(),
             ),
             const SizedBox(height: DdSpace.s16),
             Text(l.prodColor, style: dd.type.label.copyWith(color: c.textSecondary)),
@@ -164,23 +164,25 @@ class _CategoriesManagerState extends ConsumerState<_CategoriesManager> {
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(l.prodCategoryMoveQ('$count')),
               const SizedBox(height: DdSpace.s16),
-              DropdownButtonFormField<String?>(
-                initialValue: target,
-                isExpanded: true,
-                decoration: InputDecoration(labelText: l.prodMoveTo),
-                items: [
-                  DropdownMenuItem(value: null, child: Text(l.prodNoCategory)),
-                  for (final o in others)
-                    DropdownMenuItem(
-                      value: o.id,
-                      child: Row(children: [
-                        CategoryDot(color: o.color),
-                        const SizedBox(width: DdSpace.s8),
-                        Flexible(child: Text(o.name, overflow: TextOverflow.ellipsis)),
-                      ]),
-                    ),
-                ],
-                onChanged: (v) => setS(() => target = v),
+              DdField(
+                label: l.prodMoveTo,
+                child: DropdownButtonFormField<String?>(
+                  initialValue: target,
+                  isExpanded: true,
+                  items: [
+                    DropdownMenuItem(value: null, child: Text(l.prodNoCategory)),
+                    for (final o in others)
+                      DropdownMenuItem(
+                        value: o.id,
+                        child: Row(children: [
+                          CategoryDot(color: o.color),
+                          const SizedBox(width: DdSpace.s8),
+                          Flexible(child: Text(o.name, overflow: TextOverflow.ellipsis)),
+                        ]),
+                      ),
+                  ],
+                  onChanged: (v) => setS(() => target = v),
+                ),
               ),
             ]),
           ),

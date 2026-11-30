@@ -105,6 +105,7 @@
   "invSearchShort": "№ yoki yuk xati",
   "invSearchLong": "Qidiruv: kirim yoki yuk xati №",
   "invAllSuppliers": "Barcha taʼminotchilar",
+  "invAllStatuses": "Barcha holatlar",
   "invNoDocs": "Hujjatlar yoʻq",
   "invPostedAppearHere": "Oʻtkazilgan kirimlar shu yerda koʻrinadi",
   "invDocsCount": "Hujjatlar: {count}",

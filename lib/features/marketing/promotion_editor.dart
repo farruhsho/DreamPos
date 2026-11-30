@@ -198,21 +198,24 @@ class _PromotionEditorState extends ConsumerState<PromotionEditor> {
                     Align(alignment: AlignmentDirectional.centerStart, child: promoStatusPill(status, l)),
                     const SizedBox(height: DdSpace.s16),
                     _pair(
-                      TextFormField(
+                      DdTextField(
+                        label: l.mktNameLabel,
                         controller: _name,
                         autofocus: true,
-                        decoration: InputDecoration(labelText: l.mktNameLabel, hintText: l.mktNameHint),
+                        hint: l.mktNameHint,
                         validator: (v) => (v ?? '').trim().isEmpty ? l.mktEnterName : null,
-                        onFieldSubmitted: (_) => _save(),
+                        onSubmitted: (_) => _save(),
                       ),
-                      DropdownButtonFormField<String>(
-                        initialValue: d.type,
-                        isExpanded: true,
-                        decoration: InputDecoration(labelText: l.mktPromoType),
-                        items: [
-                          for (final ty in promoTypes) DropdownMenuItem(value: ty, child: Text(promoTypeLabel(ty, l))),
-                        ],
-                        onChanged: (v) => _setType(v!),
+                      DdField(
+                        label: l.mktPromoType,
+                        child: DropdownButtonFormField<String>(
+                          initialValue: d.type,
+                          isExpanded: true,
+                          items: [
+                            for (final ty in promoTypes) DropdownMenuItem(value: ty, child: Text(promoTypeLabel(ty, l))),
+                          ],
+                          onChanged: (v) => _setType(v!),
+                        ),
                       ),
                     ),
                     const SizedBox(height: DdSpace.s16),
@@ -329,17 +332,19 @@ class _PromotionEditorState extends ConsumerState<PromotionEditor> {
           ],
         );
 
-  Widget _dateBox(String label, DateTime? value, VoidCallback onTap, VoidCallback onClear) => InkWell(
-    onTap: onTap,
-    borderRadius: DdRadius.borderMd,
-    child: InputDecorator(
-      decoration: InputDecoration(
-        labelText: label,
-        suffixIcon: value == null
-            ? const CrmFieldIcon(DdIcons.calendar)
-            : IconButton(tooltip: context.l10n.commonClear, icon: const DdIcon(DdIcons.x), onPressed: onClear),
+  Widget _dateBox(String label, DateTime? value, VoidCallback onTap, VoidCallback onClear) => DdField(
+    label: label,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: DdRadius.borderMd,
+      child: InputDecorator(
+        decoration: InputDecoration(
+          suffixIcon: value == null
+              ? const CrmFieldIcon(DdIcons.calendar)
+              : IconButton(tooltip: context.l10n.commonClear, icon: const DdIcon(DdIcons.x), onPressed: onClear),
+        ),
+        child: Text(value == null ? context.l10n.mktUnlimited : formatDate(value)),
       ),
-      child: Text(value == null ? context.l10n.mktUnlimited : formatDate(value)),
     ),
   );
 
@@ -351,7 +356,8 @@ class _PromotionEditorState extends ConsumerState<PromotionEditor> {
 
     if (type == 'promo_code') {
       fields.addAll([
-        TextFormField(
+        DdTextField(
+          label: l.mktPromoCodeLabel,
           controller: _code,
           textCapitalization: TextCapitalization.characters,
           inputFormatters: [
@@ -360,13 +366,10 @@ class _PromotionEditorState extends ConsumerState<PromotionEditor> {
             FilteringTextInputFormatter.deny(RegExp(r'\s')),
             TextInputFormatter.withFunction((o, n) => n.copyWith(text: n.text.toUpperCase())),
           ],
-          decoration: InputDecoration(
-            labelText: l.mktPromoCodeLabel,
-            hintText: 'SALE10',
-            prefixIcon: const CrmFieldIcon(DdIcons.ticket),
-          ),
+          hint: 'SALE10',
+          prefixIcon: const CrmFieldIcon(DdIcons.ticket),
           validator: (v) => (v ?? '').trim().length < 3 ? l.mktMin3Chars : null,
-          onFieldSubmitted: (_) => _save(),
+          onSubmitted: (_) => _save(),
         ),
         const SizedBox(height: DdSpace.s12),
         Wrap(
@@ -399,23 +402,28 @@ class _PromotionEditorState extends ConsumerState<PromotionEditor> {
             error: (e, _) => Text(errorText(e)),
             data: (list) => list.isEmpty
                 ? DdBanner(variant: DdBannerVariant.warning, message: l.mktCreateCategoriesFirst)
-                : DropdownButtonFormField<String>(
-                    isExpanded: true,
-                    initialValue: list.any((c) => c.id == d.targetId) ? d.targetId : null,
-                    decoration: InputDecoration(labelText: l.mktCategoryLabel),
-                    items: [for (final c in list) DropdownMenuItem(value: c.id, child: Text(c.name))],
-                    onChanged: (v) => setState(() => d.targetId = v),
+                : DdField(
+                    label: l.mktCategoryLabel,
+                    child: DropdownButtonFormField<String>(
+                      isExpanded: true,
+                      initialValue: list.any((c) => c.id == d.targetId) ? d.targetId : null,
+                      items: [for (final c in list) DropdownMenuItem(value: c.id, child: Text(c.name))],
+                      onChanged: (v) => setState(() => d.targetId = v),
+                    ),
                   ),
           ),
         );
       } else {
         fields.add(
-          InkWell(
-            onTap: _pickProduct,
-            borderRadius: DdRadius.borderMd,
-            child: InputDecorator(
-              decoration: InputDecoration(labelText: l.mktProductLabel, suffixIcon: const CrmFieldIcon(DdIcons.search)),
-              child: Text(_productName ?? l.mktPickProduct, overflow: TextOverflow.ellipsis),
+          DdField(
+            label: l.mktProductLabel,
+            child: InkWell(
+              onTap: _pickProduct,
+              borderRadius: DdRadius.borderMd,
+              child: InputDecorator(
+                decoration: const InputDecoration(suffixIcon: CrmFieldIcon(DdIcons.search)),
+                child: Text(_productName ?? l.mktPickProduct, overflow: TextOverflow.ellipsis),
+              ),
             ),
           ),
         );
@@ -430,22 +438,22 @@ class _PromotionEditorState extends ConsumerState<PromotionEditor> {
         Row(
           children: [
             Expanded(
-              child: TextFormField(
+              child: DdTextField(
+                label: l.mktBuyQty,
                 controller: _buy,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: InputDecoration(labelText: l.mktBuyQty),
                 validator: (v) => (int.tryParse(v ?? '') ?? 0) < 1 ? l.mktMin1 : null,
                 onChanged: (_) => setState(() {}),
               ),
             ),
             const SizedBox(width: DdSpace.s12),
             Expanded(
-              child: TextFormField(
+              child: DdTextField(
+                label: l.mktGetQty,
                 controller: _get,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: InputDecoration(labelText: l.mktGetQty),
                 validator: (v) => (int.tryParse(v ?? '') ?? 0) < 1 ? l.mktMin1 : null,
                 onChanged: (_) => setState(() {}),
               ),
@@ -466,18 +474,19 @@ class _PromotionEditorState extends ConsumerState<PromotionEditor> {
 
     final usesPercent = type == 'promo_code' ? d.percentMode : promoTypeIsPercent(type);
     final valueField = usesPercent
-        ? TextFormField(
+        ? DdTextField(
+            label: l.mktDiscountLabel,
             controller: _percent,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-            decoration: InputDecoration(labelText: l.mktDiscountLabel, suffixText: '%'),
+            suffixText: '%',
             validator: (v) {
               final p = double.tryParse((v ?? '').trim().replaceAll(',', '.'));
               if (p == null) return l.mktEnterPercent;
               if (p <= 0 || p > 100) return l.mktPercentRangeShort;
               return null;
             },
-            onFieldSubmitted: (_) => _save(),
+            onSubmitted: (_) => _save(),
           )
         : MoneyField(
             key: const ValueKey('amount'),

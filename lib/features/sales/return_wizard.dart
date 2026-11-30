@@ -301,12 +301,10 @@ class _ReturnWizardState extends ConsumerState<ReturnWizard> {
         ],
       ),
       const SizedBox(height: DdSpace.s12),
-      TextField(
+      DdTextField(
         controller: _reason,
-        decoration: InputDecoration(
-          labelText: l.salesReasonLabel,
-          errorText: _triedSubmit && _reason.text.trim().isEmpty ? l.salesReasonRequired : null,
-        ),
+        label: l.salesReasonLabel,
+        errorText: _triedSubmit && _reason.text.trim().isEmpty ? l.salesReasonRequired : null,
         textInputAction: TextInputAction.done,
         onChanged: (_) => setState(() {}),
         onSubmitted: (_) => _busy || expired != null ? null : _submit(),

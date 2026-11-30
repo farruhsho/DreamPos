@@ -261,8 +261,6 @@ class _DetailBody extends ConsumerWidget {
       final text = data.toText();
       if (!context.mounted) return;
       final l = context.l10n;
-      // `dd-receipt`: the paper is always light, as printed
-      const DdColors paper = DdColors.light;
       await showDialog<void>(
         context: context,
         builder: (c) => AlertDialog(
@@ -276,14 +274,15 @@ class _DetailBody extends ConsumerWidget {
               child: Container(
                 padding: const EdgeInsets.all(DdSpace.s16),
                 decoration: BoxDecoration(
-                  color: paper.surface,
+                  // `dd-receipt` follows the theme's surface like any card
+                  color: c.dd.colors.surface,
                   borderRadius: DdRadius.borderMd,
                   border: Border.all(color: c.dd.colors.borderDefault),
                 ),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.topCenter,
-                  child: SelectableText(text, style: c.dd.type.receipt.copyWith(color: paper.textPrimary)),
+                  child: SelectableText(text, style: c.dd.type.receipt.copyWith(color: c.dd.colors.textPrimary)),
                 ),
               ),
             ),

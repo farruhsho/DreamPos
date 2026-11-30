@@ -1080,11 +1080,11 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                TextFormField(
-                  key: const ValueKey('sync-store-name'),
+                DdTextField(
+                  fieldKey: const ValueKey('sync-store-name'),
                   controller: _name,
                   enabled: !_busy,
-                  decoration: InputDecoration(labelText: l.syncStoreName),
+                  label: l.syncStoreName,
                   validator: (v) => (v ?? '').trim().isEmpty ? l.commonRequired : null,
                 ),
                 const SizedBox(height: DdSpace.s16),

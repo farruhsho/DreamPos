@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
+import '../../support/dd_finders.dart';
 
 class _LoggedIn extends SessionNotifier {
   _LoggedIn(this.u);
@@ -83,7 +84,7 @@ void main() {
     await tester.tap(find.text('Оплатить'));
     await _settle(tester);
     expect(find.text('Оплата поставщику'), findsOneWidget);
-    await tester.enterText(find.widgetWithText(TextFormField, 'Сумма *'), '20000');
+    await tester.enterText(ddField('Сумма *'), '20000');
     await tester.tap(find.text('Оплатить').last);
     await _settle(tester);
     final s = await tester.runAsync(() => f.db.select(f.db.suppliers).getSingle());
@@ -162,7 +163,7 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await _settle(tester);
     expect(find.text('Приёмка по заказу №1'), findsOneWidget);
-    await tester.enterText(find.widgetWithText(TextFormField, 'Принято'), '5');
+    await tester.enterText(ddField('Принято'), '5');
     await _settle(tester);
     await tester.tap(find.text('Принять').last);
     await _settle(tester);

@@ -4511,6 +4511,12 @@ abstract class AppLocalizations {
   /// **'Все поставщики'**
   String get invAllSuppliers;
 
+  /// No description provided for @invAllStatuses.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все статусы'**
+  String get invAllStatuses;
+
   /// No description provided for @invNoDocs.
   ///
   /// In ru, this message translates to:
@@ -9587,6 +9593,54 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Отклонение {percent} % · {amount}'**
   String posPriceDeviation(String percent, String amount);
+
+  /// No description provided for @posItemsCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Товаров: {count} шт.'**
+  String posItemsCount(String count);
+
+  /// No description provided for @posVatIncludedRate.
+  ///
+  /// In ru, this message translates to:
+  /// **'В т. ч. НДС {percent} %'**
+  String posVatIncludedRate(String percent);
+
+  /// No description provided for @posMenuTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Меню кассы'**
+  String get posMenuTitle;
+
+  /// No description provided for @posMenuTooltip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Меню кассы (Ctrl+K)'**
+  String get posMenuTooltip;
+
+  /// No description provided for @posMenuSearchHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найти действие или раздел'**
+  String get posMenuSearchHint;
+
+  /// No description provided for @posMenuShift.
+  ///
+  /// In ru, this message translates to:
+  /// **'Смена'**
+  String get posMenuShift;
+
+  /// No description provided for @posMenuOther.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прочее'**
+  String get posMenuOther;
+
+  /// No description provided for @posHintMenu.
+  ///
+  /// In ru, this message translates to:
+  /// **'меню'**
+  String get posHintMenu;
 
   /// No description provided for @prodRoundNearest.
   ///

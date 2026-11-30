@@ -147,7 +147,9 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('add_session')));
     await _settle(tester);
     // pick the employee
-    await tester.tap(find.text('Сотрудник *'));
+    // The label now sits above the dropdown (DdField), so tap the control.
+    expect(find.text('Сотрудник *'), findsOneWidget);
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
     await _settle(tester);
     await tester.tap(find.text('Owner').last);
     await _settle(tester);

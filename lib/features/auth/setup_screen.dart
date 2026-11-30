@@ -403,14 +403,15 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   Widget _storeStep() {
     final l = context.l10n;
     final phone = DdLayout.of(context).isPhone;
-    final phoneField = TextFormField(
+    final phoneField = DdTextField(
       controller: _phone,
       keyboardType: TextInputType.phone,
-      decoration: InputDecoration(labelText: l.commonPhone),
+      label: l.commonPhone,
     );
-    final taxField = TextFormField(
+    final taxField = DdTextField(
       controller: _taxId,
-      decoration: InputDecoration(labelText: l.setupTaxId),
+      label: l.setupTaxId,
+      mono: true,
     );
     return Form(
       key: _storeKey,
@@ -421,16 +422,16 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
           _label(l.coreUiLanguage),
           const UiLanguagePicker(),
           const SizedBox(height: DdSpace.s20),
-          TextFormField(
+          DdTextField(
             controller: _store,
             autofocus: true,
-            decoration: InputDecoration(labelText: l.setupStoreName),
+            label: l.setupStoreName,
             validator: (v) => (v ?? '').trim().isEmpty ? l.setupEnterStoreName : null,
           ),
           const SizedBox(height: DdSpace.s16),
-          TextFormField(
+          DdTextField(
             controller: _address,
-            decoration: InputDecoration(labelText: l.commonAddress),
+            label: l.commonAddress,
           ),
           const SizedBox(height: DdSpace.s16),
           if (phone) ...[
@@ -502,20 +503,26 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       heightFactor: 1,
       child: DdIcon(DdIcons.key, size: DdSizesTokens.iconSm, color: c.textTertiary),
     );
-    final pin = TextFormField(
+    final pin = DdTextField(
       controller: _pin,
       obscureText: true,
       keyboardType: TextInputType.number,
       maxLength: 8,
-      decoration: InputDecoration(labelText: l.setupPin, counterText: '', prefixIcon: keyIcon),
+      label: l.setupPin,
+      counterText: '',
+      prefixIcon: keyIcon,
+      mono: true,
       validator: (v) => PinHasher.validate(v ?? ''),
     );
-    final pin2 = TextFormField(
+    final pin2 = DdTextField(
       controller: _pin2,
       obscureText: true,
       keyboardType: TextInputType.number,
       maxLength: 8,
-      decoration: InputDecoration(labelText: l.setupPinRepeat, counterText: '', prefixIcon: keyIcon),
+      label: l.setupPinRepeat,
+      counterText: '',
+      prefixIcon: keyIcon,
+      mono: true,
       validator: (v) => v != _pin.text ? l.setupPinMismatch : null,
     );
     return Form(
@@ -524,10 +531,10 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         key: const ValueKey(2),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextFormField(
+          DdTextField(
             controller: _owner,
             autofocus: true,
-            decoration: InputDecoration(labelText: l.setupOwnerName),
+            label: l.setupOwnerName,
             validator: (v) => (v ?? '').trim().isEmpty ? l.commonEnterName : null,
           ),
           const SizedBox(height: DdSpace.s16),

@@ -164,13 +164,14 @@ class _ReverseDialogState extends State<_ReverseDialog> {
                 ],
               ),
               const SizedBox(height: DdSpace.s16),
-              TextFormField(
+              DdTextField(
+                label: l.invReverseReasonLabel,
                 controller: _reason,
                 autofocus: true,
                 maxLength: 200,
-                decoration: InputDecoration(labelText: l.invReverseReasonLabel),
                 validator: (v) => (v ?? '').trim().isEmpty ? l.invReverseReasonRequired : null,
-                onFieldSubmitted: (_) => _submit(),
+                onSubmitted: (_) => _submit(),
+                counterText: null,
               ),
             ],
           ),

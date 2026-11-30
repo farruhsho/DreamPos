@@ -732,24 +732,22 @@ class _ReasonDialogState extends State<_ReasonDialog> {
             children: [
               PlatformDialogLead(widget.message),
               const SizedBox(height: DdSpace.s16),
-              TextFormField(
-                key: const ValueKey('platform-reason'),
+              DdTextField(
+                fieldKey: const ValueKey('platform-reason'),
                 controller: _reason,
                 autofocus: true,
                 maxLength: PlatformApi.maxReasonLength,
+                counterText: null,
                 minLines: 3,
                 maxLines: 5,
                 textInputAction: TextInputAction.done,
-                // The 0/500 counter shares the helper's row: up to four
-                // lines, so the hint is never cut on a phone (uz / ky).
-                decoration: InputDecoration(
-                  labelText: l.platformReason,
-                  helperText: l.platformReasonHelp,
-                  helperMaxLines: 4,
-                  alignLabelWithHint: true,
-                ),
+                // Up to four lines, so the hint is never cut on a phone
+                // (uz / ky); the 0/500 counter stays under the field.
+                label: l.platformReason,
+                helper: l.platformReasonHelp,
+                helperMaxLines: 4,
                 validator: (v) => (v ?? '').trim().isEmpty ? l.commonRequired : null,
-                onFieldSubmitted: (_) => _submit(),
+                onSubmitted: (_) => _submit(),
               ),
             ],
           ),
@@ -846,16 +844,17 @@ class _TextDialogState extends State<_TextDialog> {
       scrollable: true,
       content: SizedBox(
         width: platformDialogWidth(context, DdSizesTokens.dialogSm + DdSpace.s64),
-        child: TextField(
-          key: const ValueKey('platform-text'),
+        child: DdTextField(
+          fieldKey: const ValueKey('platform-text'),
           controller: _text,
           autofocus: true,
           maxLength: widget.maxLength,
+          counterText: null,
           minLines: widget.multiline ? 4 : 1,
           maxLines: widget.multiline ? 10 : 1,
           keyboardType: widget.multiline ? TextInputType.multiline : TextInputType.text,
           textInputAction: widget.multiline ? TextInputAction.newline : TextInputAction.done,
-          decoration: InputDecoration(labelText: widget.label, alignLabelWithHint: true),
+          label: widget.label,
           onSubmitted: widget.multiline ? null : (_) => _submit(),
         ),
       ),

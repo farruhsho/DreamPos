@@ -383,17 +383,20 @@ class ReadOnlyField extends StatelessWidget {
   final String? helper;
 
   @override
-  Widget build(BuildContext context) => InputDecorator(
-        decoration: InputDecoration(
-          labelText: label,
-          helperText: helper,
-          helperMaxLines: 2,
-          enabled: false,
-          suffixIcon: Padding(
-            padding: const EdgeInsets.all(DdSpace.s12),
-            child: DdIcon(DdIcons.lock, size: DdSizesTokens.iconSm, color: context.dd.colors.textTertiary),
+  Widget build(BuildContext context) => DdField(
+        label: label,
+        helper: helper,
+        helperMaxLines: 2,
+        enabled: false,
+        child: InputDecorator(
+          decoration: InputDecoration(
+            enabled: false,
+            suffixIcon: Padding(
+              padding: const EdgeInsets.all(DdSpace.s12),
+              child: DdIcon(DdIcons.lock, size: DdSizesTokens.iconSm, color: context.dd.colors.textTertiary),
+            ),
           ),
+          child: Text(value, style: context.dd.type.numeric.copyWith(color: context.dd.colors.textSecondary)),
         ),
-        child: Text(value, style: context.dd.type.numeric.copyWith(color: context.dd.colors.textSecondary)),
       );
 }

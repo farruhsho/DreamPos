@@ -18,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../../helpers.dart';
+import '../../support/dd_finders.dart';
 
 class _LoggedIn extends SessionNotifier {
   _LoggedIn(this.u);
@@ -98,7 +99,7 @@ void main() {
     await tester.enterText(find.widgetWithText(TextField, 'Сканируйте штрихкод или введите артикул'), '4780001');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await _settle(tester);
-    await tester.enterText(find.widgetWithText(TextFormField, '№ накладной поставщика'), 'НК-778');
+    await tester.enterText(ddField('№ накладной поставщика'), 'НК-778');
     await tester.tap(find.text('Провести приход'));
     await _settle(tester);
     await tester.tap(find.text('Провести'));
@@ -129,7 +130,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Сторнировать').last);
     await _settle(tester);
     expect(find.text('Укажите причину сторно'), findsOneWidget);
-    await tester.enterText(find.widgetWithText(TextFormField, 'Причина сторно *'), 'Ошибка ввода');
+    await tester.enterText(ddField('Причина сторно *'), 'Ошибка ввода');
     await tester.tap(find.widgetWithText(FilledButton, 'Сторнировать').last);
     await _settle(tester, 20);
 
@@ -172,7 +173,7 @@ void main() {
     expect(find.textContaining('Документов: 2'), findsOneWidget);
 
     // Status filter.
-    await tester.tap(find.widgetWithText(DropdownButtonFormField<String?>, 'Все'));
+    await tester.tap(find.widgetWithText(DropdownButtonFormField<String?>, 'Все статусы'));
     await _settle(tester);
     await tester.tap(find.text('Сторнирован').last);
     await _settle(tester);
@@ -180,7 +181,7 @@ void main() {
     expect(find.text('№2'), findsOneWidget);
     await tester.tap(find.widgetWithText(DropdownButtonFormField<String?>, 'Сторнирован'));
     await _settle(tester);
-    await tester.tap(find.text('Все').last);
+    await tester.tap(find.text('Все статусы').last);
     await _settle(tester);
 
     // Search by part of the invoice.
@@ -223,7 +224,7 @@ void main() {
     );
     await _pump(tester, d, const Size(390, 844));
     await _openTab(tester, 'Приход');
-    expect(find.widgetWithText(TextFormField, '№ накладной'), findsOneWidget);
+    expect(ddField('№ накладной'), findsOneWidget);
     await tester.tap(find.text('Документы'));
     await _settle(tester);
     expect(find.text('Приход №1'), findsOneWidget);

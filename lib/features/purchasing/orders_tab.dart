@@ -1005,22 +1005,24 @@ class _PoEditorState extends ConsumerState<PoEditor> {
     if (_loading) return const SizedBox(height: 200, child: LoadingView());
     final total = _lines.fold<int>(0, (s, l) => s + l.total);
     final units = _lines.fold<double>(0, (s, l) => s + (l.q ?? 0));
-    final supField = DropdownButtonFormField<String>(
-      // Re-create once the supplier stream arrives so a preset supplier shows.
-      key: ValueKey('posup${suppliers.length}'),
-      initialValue: suppliers.any((s) => s.id == _supplierId) ? _supplierId : null,
-      isExpanded: true,
-      icon: DdIcon(DdIcons.chevronDown, size: DdSizesTokens.iconSm, color: c.textTertiary),
-      decoration: InputDecoration(labelText: loc.purSupplierRequired),
-      validator: (v) => v == null ? loc.purSelectSupplier : null,
-      items: [
-        for (final s in suppliers)
-          DropdownMenuItem(
-            value: s.id,
-            child: Text(s.name, overflow: TextOverflow.ellipsis),
-          ),
-      ],
-      onChanged: (v) => setState(() => _supplierId = v),
+    final supField = DdField(
+      label: loc.purSupplierRequired,
+      child: DropdownButtonFormField<String>(
+        // Re-create once the supplier stream arrives so a preset supplier shows.
+        key: ValueKey('posup${suppliers.length}'),
+        initialValue: suppliers.any((s) => s.id == _supplierId) ? _supplierId : null,
+        isExpanded: true,
+        icon: DdIcon(DdIcons.chevronDown, size: DdSizesTokens.iconSm, color: c.textTertiary),
+        validator: (v) => v == null ? loc.purSelectSupplier : null,
+        items: [
+          for (final s in suppliers)
+            DropdownMenuItem(
+              value: s.id,
+              child: Text(s.name, overflow: TextOverflow.ellipsis),
+            ),
+        ],
+        onChanged: (v) => setState(() => _supplierId = v),
+      ),
     );
     // Date as a `dd-select`-like field: value on the left, calendar icon.
     final dateBtn = OutlinedButton(
@@ -1055,9 +1057,9 @@ class _PoEditorState extends ConsumerState<PoEditor> {
         ],
       ),
     );
-    final noteField = TextField(
+    final noteField = DdTextField(
+      label: loc.commonNote,
       controller: _note,
-      decoration: InputDecoration(labelText: loc.commonNote),
     );
     // Card «Поставщик и доставка» + aside «Итого» (`pu-split`).
     final supplierCard = DdCard(
@@ -1085,7 +1087,11 @@ class _PoEditorState extends ConsumerState<PoEditor> {
                 children: [
                   Expanded(flex: 3, child: supField),
                   const SizedBox(width: DdSpace.s12),
-                  Expanded(flex: 2, child: dateBtn),
+                  Expanded(
+                    flex: 2,
+                    // Lines up with the supplier select below its label.
+                    child: Padding(padding: const EdgeInsets.only(top: DdSpace.s24), child: dateBtn),
+                  ),
                 ],
               ),
               const SizedBox(height: DdSpace.s12),
@@ -1131,14 +1137,13 @@ class _PoEditorState extends ConsumerState<PoEditor> {
     final addRow = Row(
       children: [
         Expanded(
-          child: TextField(
+          child: DdTextField(
             controller: _scan,
             focusNode: _scanFocus,
             autofocus: widget.order == null && _supplierId != null,
-            decoration: InputDecoration(
-              labelText: loc.commonBarcode,
-              prefixIcon: DdIcon(DdIcons.scan, size: DdSizesTokens.iconSm, color: c.textTertiary),
-            ),
+            hint: loc.commonBarcode,
+            semanticLabel: loc.commonBarcode,
+            prefixIcon: DdIcon(DdIcons.scan, size: DdSizesTokens.iconSm, color: c.textTertiary),
             onSubmitted: _onScan,
           ),
         ),
@@ -1185,16 +1190,14 @@ class _PoEditorState extends ConsumerState<PoEditor> {
                         itemCount: _lines.length,
                         itemBuilder: (_, i) {
                           final l = _lines[i];
-                          final qty = TextFormField(
+                          final qty = DdTextField(
                             controller: l.qty,
+                            label: loc.purPoColQty,
+                            dense: true,
+                            numeric: true,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
                             textAlign: TextAlign.end,
-                            style: t.body.merge(t.numeric).copyWith(color: c.textPrimary),
-                            decoration: InputDecoration(
-                              labelText: loc.purPoColQty,
-                              isDense: true,
-                              suffixText: Qty.unitLabel(l.product.unit),
-                            ),
+                            suffixText: Qty.unitLabel(l.product.unit),
                             onChanged: (_) => setState(() {}),
                             validator: (v) {
                               final q = QtyField.parse(v ?? '');
@@ -1203,16 +1206,14 @@ class _PoEditorState extends ConsumerState<PoEditor> {
                               return null;
                             },
                           );
-                          final cost = TextFormField(
+                          final cost = DdTextField(
                             controller: l.cost,
+                            label: loc.commonPrice,
+                            dense: true,
+                            numeric: true,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
                             textAlign: TextAlign.end,
-                            style: t.body.merge(t.numeric).copyWith(color: c.textPrimary),
-                            decoration: InputDecoration(
-                              labelText: loc.commonPrice,
-                              isDense: true,
-                              suffixText: Money.currency.symbol,
-                            ),
+                            suffixText: Money.currency.symbol,
                             onChanged: (_) => setState(() {}),
                             validator: (v) {
                               if ((v ?? '').trim().isEmpty) return loc.purEnterPrice;
@@ -1444,11 +1445,11 @@ class _ReceiveFormState extends ConsumerState<_ReceiveForm> {
             const SizedBox(height: DdSpace.s16),
             LayoutBuilder(
               builder: (context, box) {
-                final invoice = TextField(
+                final invoice = DdTextField(
+                  label: loc.purSupplierInvoiceNo,
                   controller: _invoice,
                   maxLength: 60,
-                  style: t.mono.copyWith(color: c.textPrimary),
-                  decoration: InputDecoration(labelText: loc.purSupplierInvoiceNo, counterText: ''),
+                  mono: true,
                 );
                 // `pu-toolbar`: «Всё по заказу» (secondary) and «Обнулить» (ghost).
                 final tools = Wrap(
@@ -1481,6 +1482,7 @@ class _ReceiveFormState extends ConsumerState<_ReceiveForm> {
                   );
                 }
                 return Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     SizedBox(width: 320, child: invoice),
                     const Spacer(),
@@ -1517,19 +1519,17 @@ class _ReceiveFormState extends ConsumerState<_ReceiveForm> {
                               final l = lines[i];
                               final unit = l.product?.unit ?? 'pcs';
                               final rest = remainingQty(l.item);
-                              final qty = TextFormField(
+                              final qty = DdTextField(
                                 controller: l.qty,
+                                label: loc.purReceivedField,
+                                dense: true,
+                                numeric: true,
                                 autofocus: i == 0,
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 textAlign: TextAlign.end,
-                                style: t.body.merge(t.numeric).copyWith(color: c.textPrimary),
-                                decoration: InputDecoration(
-                                  labelText: loc.purReceivedField,
-                                  isDense: true,
-                                  suffixText: Qty.unitLabel(unit),
-                                ),
+                                suffixText: Qty.unitLabel(unit),
                                 onChanged: (_) => setState(() {}),
-                                onFieldSubmitted: (_) => _submit(),
+                                onSubmitted: (_) => _submit(),
                                 validator: (v) {
                                   final q = QtyField.parse(v ?? '');
                                   if (q == null || q < 0) return loc.purNumberGeZero;
@@ -1538,16 +1538,14 @@ class _ReceiveFormState extends ConsumerState<_ReceiveForm> {
                                   return null;
                                 },
                               );
-                              final cost = TextFormField(
+                              final cost = DdTextField(
                                 controller: l.cost,
+                                label: loc.purPurchasePrice,
+                                dense: true,
+                                numeric: true,
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 textAlign: TextAlign.end,
-                                style: t.body.merge(t.numeric).copyWith(color: c.textPrimary),
-                                decoration: InputDecoration(
-                                  labelText: loc.purPurchasePrice,
-                                  isDense: true,
-                                  suffixText: Money.currency.symbol,
-                                ),
+                                suffixText: Money.currency.symbol,
                                 onChanged: (_) => setState(() {}),
                                 validator: (v) {
                                   if ((v ?? '').trim().isEmpty) return loc.purEnterPrice;

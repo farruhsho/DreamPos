@@ -134,13 +134,14 @@ class _ReasonActionDialogState extends State<ReasonActionDialog> {
               children: [
                 Text(widget.message, style: t.body.copyWith(color: c.textSecondary)),
                 const SizedBox(height: DdSpace.s16),
-                TextFormField(
+                DdTextField(
+                  label: widget.label,
                   controller: _reason,
                   autofocus: true,
                   maxLength: 200,
-                  decoration: InputDecoration(labelText: widget.label),
                   validator: (v) => (v ?? '').trim().isEmpty ? context.l10n.purEnterReason : null,
-                  onFieldSubmitted: (_) => _submit(),
+                  onSubmitted: (_) => _submit(),
+                  counterText: null,
                 ),
                 if (_error != null)
                   Padding(
@@ -278,12 +279,14 @@ class _AdjustFormState extends ConsumerState<_AdjustForm> {
               onChanged: (v) => setState(() => _amount = v),
             ),
             const SizedBox(height: DdSpace.s12),
-            TextFormField(
+            DdTextField(
+              label: l.purReasonRequired,
               controller: _reason,
               maxLength: 200,
-              decoration: InputDecoration(labelText: l.purReasonRequired, hintText: l.purAdjustReasonHint),
+              hint: l.purAdjustReasonHint,
               validator: (v) => (v ?? '').trim().isEmpty ? l.purEnterAdjustReason : null,
-              onFieldSubmitted: (_) => _submit(),
+              onSubmitted: (_) => _submit(),
+              counterText: null,
             ),
             const SizedBox(height: DdSpace.s8),
             // `pu-sum`: the balance after the correction (live).

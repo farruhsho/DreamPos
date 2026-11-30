@@ -2635,6 +2635,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invAllSuppliers => 'All suppliers';
 
   @override
+  String get invAllStatuses => 'All statuses';
+
+  @override
   String get invNoDocs => 'No documents';
 
   @override
@@ -5700,6 +5703,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String posPriceDeviation(String percent, String amount) {
     return 'Deviation $percent% · $amount';
   }
+
+  @override
+  String posItemsCount(String count) {
+    return 'Items: $count pcs';
+  }
+
+  @override
+  String posVatIncludedRate(String percent) {
+    return 'Incl. VAT $percent%';
+  }
+
+  @override
+  String get posMenuTitle => 'Till menu';
+
+  @override
+  String get posMenuTooltip => 'Till menu (Ctrl+K)';
+
+  @override
+  String get posMenuSearchHint => 'Find an action or section';
+
+  @override
+  String get posMenuShift => 'Shift';
+
+  @override
+  String get posMenuOther => 'Other';
+
+  @override
+  String get posHintMenu => 'menu';
 
   @override
   String get prodRoundNearest => 'To nearest';

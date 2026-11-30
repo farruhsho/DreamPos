@@ -243,15 +243,13 @@ class _ImportDialogState extends ConsumerState<_ImportDialog> {
           border: Border.all(color: c.borderStrong),
         ),
         child: LayoutBuilder(builder: (context, box) {
-          final field = TextField(
+          final field = DdTextField(
+            label: l.prodImpOrPath,
             controller: _path,
-            decoration: InputDecoration(
-              labelText: l.prodImpOrPath,
-              hintText: l.prodImpPathHint,
-              prefixIcon: Padding(
-                padding: const EdgeInsets.all(DdSpace.s12),
-                child: DdIcon(DdIcons.fileSpreadsheet, size: DdSizesTokens.iconSm, color: c.textTertiary),
-              ),
+            hint: l.prodImpPathHint,
+            prefixIcon: Padding(
+              padding: const EdgeInsets.all(DdSpace.s12),
+              child: DdIcon(DdIcons.fileSpreadsheet, size: DdSizesTokens.iconSm, color: c.textTertiary),
             ),
             onSubmitted: (_) => _loadFile(),
           );
@@ -269,7 +267,7 @@ class _ImportDialogState extends ConsumerState<_ImportDialog> {
               Align(alignment: Alignment.centerRight, child: load),
             ]);
           }
-          return Row(children: [Expanded(child: field), const SizedBox(width: DdSpace.s8), load]);
+          return Row(crossAxisAlignment: CrossAxisAlignment.end, children: [Expanded(child: field), const SizedBox(width: DdSpace.s8), load]);
         }),
       ),
       const SizedBox(height: DdSpace.s12),

@@ -139,11 +139,11 @@ class _MailingTabState extends ConsumerState<MailingTab> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextField(
+              DdTextField(
+                label: l.mktMessageText,
                 controller: _template,
                 minLines: 4,
                 maxLines: 8,
-                decoration: InputDecoration(labelText: l.mktMessageText, alignLabelWithHint: true),
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: DdSpace.s6),

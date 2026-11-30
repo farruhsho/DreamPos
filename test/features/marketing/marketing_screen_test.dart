@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers.dart';
+import '../../support/dd_finders.dart';
 
 class _LoggedIn extends SessionNotifier {
   _LoggedIn(this.user);
@@ -93,13 +94,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Введите название акции'), findsOneWidget);
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'Название *'), 'Тест');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Скидка *'), '150');
+    await tester.enterText(ddField('Название *'), 'Тест');
+    await tester.enterText(ddField('Скидка *'), '150');
     await tester.tap(find.text('Создать'));
     await tester.pumpAndSettle();
     expect(find.textContaining('не больше 100'), findsWidgets);
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'Скидка *'), '7');
+    await tester.enterText(ddField('Скидка *'), '7');
     await tester.tap(find.text('Создать'));
     await tester.pumpAndSettle();
     expect(find.text('Акция сохранена'), findsOneWidget);
@@ -130,7 +131,7 @@ void main() {
     await tester.tap(find.text('Выпустить'));
     await tester.pumpAndSettle();
     expect(find.text('Продажа сертификата'), findsOneWidget);
-    await tester.enterText(find.widgetWithText(TextFormField, 'Номинал *'), '20000');
+    await tester.enterText(ddField('Номинал *'), '20000');
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Продать сертификат'));
@@ -153,18 +154,18 @@ void main() {
     await pump(tester, const Size(360, 740));
     await tester.tap(find.text('Новая акция'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextFormField, 'Название *'), 'Код');
+    await tester.enterText(ddField('Название *'), 'Код');
     await tester.tap(find.byType(DropdownButtonFormField<String>));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Промокод').last);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull, reason: 'toggle row must not overflow at 360px');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Промокод *'), 'sale 10');
+    await tester.enterText(ddField('Промокод *'), 'sale 10');
     await tester.ensureVisible(find.textContaining('сумма,'));
     await tester.pumpAndSettle();
     await tester.tap(find.textContaining('сумма,'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextFormField, 'Сумма скидки *'), '5000');
+    await tester.enterText(ddField('Сумма скидки *'), '5000');
     await tester.ensureVisible(find.text('Создать'));
     await tester.pumpAndSettle();
     // double tap must create only one promotion
@@ -188,7 +189,7 @@ void main() {
     expect(find.text('К оплате'), findsOneWidget);
     // percent_order 15% is active: 10000 -> 8500
     expect(find.text(Money.format(8500)), findsWidgets);
-    await tester.enterText(find.widgetWithText(TextField, 'Скидка клиента'), '150');
+    await tester.enterText(ddField('Скидка клиента'), '150');
     await tester.pumpAndSettle();
     expect(find.text('От 0 до 100'), findsOneWidget);
     await tester.tap(find.byTooltip('Убрать'));

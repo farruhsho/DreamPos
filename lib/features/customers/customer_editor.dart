@@ -221,11 +221,12 @@ class _CustomerEditorState extends ConsumerState<CustomerEditor> {
     final tags = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextFormField(
+        DdTextField(
+          label: l.custTags,
           controller: _tags,
-          decoration: InputDecoration(labelText: l.custTags, helperText: l.custTagsHelper),
+          helper: l.custTagsHelper,
           onChanged: (_) => setState(() {}),
-          onFieldSubmitted: (_) => _save(),
+          onSubmitted: (_) => _save(),
         ),
         if (suggestions.isNotEmpty) ...[
           const SizedBox(height: DdSpace.s8),
@@ -264,29 +265,30 @@ class _CustomerEditorState extends ConsumerState<CustomerEditor> {
           ],
           children: [
             pair(
-              TextFormField(
+              DdTextField(
+                label: l.custNameField,
                 controller: _name,
                 autofocus: true,
                 textCapitalization: TextCapitalization.words,
                 maxLength: 160,
-                decoration: InputDecoration(labelText: l.custNameField, counterText: ''),
                 validator: (v) => (v ?? '').trim().isEmpty ? l.custEnterName : null,
-                onFieldSubmitted: (_) => _save(),
+                onSubmitted: (_) => _save(),
               ),
-              TextFormField(
+              DdTextField(
+                label: l.commonPhone,
                 controller: _phone,
                 focusNode: _phoneFocus,
                 keyboardType: TextInputType.phone,
                 style: TextStyle(fontFeatures: crmTabular, color: col.textPrimary),
                 inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9+()\-\s]'))],
-                decoration: InputDecoration(labelText: l.commonPhone, hintText: '+998 90 123 45 67'),
+                hint: '+998 90 123 45 67',
                 validator: (v) {
                   final d = (v ?? '').replaceAll(RegExp(r'\D'), '');
                   if (d.isNotEmpty && d.length < 7) return l.custPhoneTooShort;
                   if (d.length > 15) return l.custPhoneTooLong;
                   return null;
                 },
-                onFieldSubmitted: (_) => _save(),
+                onSubmitted: (_) => _save(),
               ),
             ),
             if (_dupes.isNotEmpty)
@@ -296,50 +298,50 @@ class _CustomerEditorState extends ConsumerState<CustomerEditor> {
                 message: l.custPhoneExists(_dupes.map((d) => d.name).join(', ')),
               ),
             pair(
-              TextFormField(
+              DdTextField(
+                label: 'Email',
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(labelText: 'Email'),
                 validator: (v) => (v ?? '').trim().isNotEmpty && !isValidEmail(v!) ? l.custEmailInvalidFormat : null,
-                onFieldSubmitted: (_) => _save(),
+                onSubmitted: (_) => _save(),
               ),
-              InkWell(
-                onTap: _pickBirthday,
-                borderRadius: DdRadius.borderMd,
-                child: InputDecorator(
-                  decoration: InputDecoration(
-                    labelText: l.custBirthday,
-                    suffixIcon: _birthday == null
-                        ? const CrmFieldIcon(DdIcons.calendar)
-                        : IconButton(
-                            tooltip: l.commonClear,
-                            icon: const DdIcon(DdIcons.x),
-                            onPressed: () => setState(() => _birthday = null),
-                          ),
+              DdField(
+                label: l.custBirthday,
+                child: InkWell(
+                  onTap: _pickBirthday,
+                  borderRadius: DdRadius.borderMd,
+                  child: InputDecorator(
+                    decoration: InputDecoration(
+                      suffixIcon: _birthday == null
+                          ? const CrmFieldIcon(DdIcons.calendar)
+                          : IconButton(
+                              tooltip: l.commonClear,
+                              icon: const DdIcon(DdIcons.x),
+                              onPressed: () => setState(() => _birthday = null),
+                            ),
+                    ),
+                    child: Text(_birthday == null ? l.custNotSet : formatDate(_birthday!)),
                   ),
-                  child: Text(_birthday == null ? l.custNotSet : formatDate(_birthday!)),
                 ),
               ),
             ),
             pair(
-              TextFormField(
+              DdTextField(
+                label: l.custCardNumber,
                 controller: _card,
-                style: dd.type.mono.copyWith(color: col.textPrimary),
-                decoration: InputDecoration(
-                  labelText: l.custCardNumber,
-                  errorText: _cardError,
-                  // An icon button: a text button ate half the field and
-                  // truncated the label to «Номер кар…» on an empty field.
-                  suffixIcon: IconButton(
-                    tooltip: l.custGenerateCard,
-                    onPressed: _generateCard,
-                    icon: const DdIcon(DdIcons.refresh),
-                  ),
+                mono: true,
+                errorText: _cardError,
+                // An icon button: a text button ate half the field and
+                // truncated the label to «Номер кар…» on an empty field.
+                suffixIcon: IconButton(
+                  tooltip: l.custGenerateCard,
+                  onPressed: _generateCard,
+                  icon: const DdIcon(DdIcons.refresh),
                 ),
                 onChanged: (_) {
                   if (_cardError != null) setState(() => _cardError = null);
                 },
-                onFieldSubmitted: (_) => _save(),
+                onSubmitted: (_) => _save(),
               ),
               tags,
             ),
@@ -349,24 +351,22 @@ class _CustomerEditorState extends ConsumerState<CustomerEditor> {
                 _tip(
                   !canDiscount,
                   l.custNoDiscountPerm,
-                  TextFormField(
+                  DdTextField(
+                    label: l.custPersonalDiscount,
                     controller: _discount,
                     enabled: canDiscount,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-                    decoration: InputDecoration(
-                      labelText: l.custPersonalDiscount,
-                      suffixText: '%',
-                      helperText: l.custDiscountHelper,
-                      helperMaxLines: 2,
-                    ),
+                    suffixText: '%',
+                    helper: l.custDiscountHelper,
+                    helperMaxLines: 2,
                     validator: (v) {
                       final p = _parsePercent(v ?? '');
                       if (p == null) return l.commonEnterNumber;
                       if (p < 0 || p > 100) return l.custPercentRange;
                       return null;
                     },
-                    onFieldSubmitted: (_) => _save(),
+                    onSubmitted: (_) => _save(),
                   ),
                 ),
                 _tip(
@@ -379,25 +379,26 @@ class _CustomerEditorState extends ConsumerState<CustomerEditor> {
                           helper: l.custDebtLimitHelper,
                           onSubmitted: (_) => _save(),
                         )
-                      : InputDecorator(
-                          decoration: InputDecoration(
-                            labelText: l.custDebtLimit,
-                            enabled: false,
-                            helperText: l.custManagerOnly,
-                          ),
-                          child: Text(
-                            Money.format(c?.debtLimit ?? 0),
-                            style: dd.type.numeric.copyWith(color: col.textDisabled),
+                      : DdField(
+                          label: l.custDebtLimit,
+                          enabled: false,
+                          helper: l.custManagerOnly,
+                          child: InputDecorator(
+                            decoration: const InputDecoration(enabled: false),
+                            child: Text(
+                              Money.format(c?.debtLimit ?? 0),
+                              style: dd.type.numeric.copyWith(color: col.textDisabled),
+                            ),
                           ),
                         ),
                 ),
               ),
             ),
-            TextFormField(
+            DdTextField(
+              label: l.custNote,
               controller: _note,
               minLines: 2,
               maxLines: 4,
-              decoration: InputDecoration(labelText: l.custNote, alignLabelWithHint: true),
             ),
           ],
         ),

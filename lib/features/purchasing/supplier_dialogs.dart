@@ -77,16 +77,16 @@ class _SupplierFormState extends ConsumerState<_SupplierForm> {
       String? Function(String?)? v,
       int lines = 1,
       bool mono = false,
-    }) => TextFormField(
+    }) => DdTextField(
+      label: label,
       controller: ctl,
       autofocus: autofocus,
       keyboardType: kb,
       maxLines: lines,
-      style: mono ? context.dd.type.mono.copyWith(color: c.textPrimary) : null,
-      decoration: InputDecoration(labelText: label),
+      mono: mono,
       validator: v,
       textInputAction: lines > 1 ? TextInputAction.newline : TextInputAction.next,
-      onFieldSubmitted: lines > 1 ? null : (_) => _save(),
+      onSubmitted: lines > 1 ? null : (_) => _save(),
     );
     final name = f(
       _name,
@@ -307,9 +307,9 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
                 ),
               ),
             const SizedBox(height: DdSpace.s16),
-            TextField(
+            DdTextField(
+              label: l.purPaymentCommentLabel,
               controller: _note,
-              decoration: InputDecoration(labelText: l.purPaymentCommentLabel),
               onSubmitted: (_) => _submit(),
             ),
             const SizedBox(height: DdSpace.s20),

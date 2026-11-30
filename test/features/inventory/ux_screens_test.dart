@@ -6,6 +6,7 @@ import 'package:dreampos/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:dreampos/core/design/design.dart';
 import '../../ux/harness.dart';
 
 Finder _tab(String label) => find.descendant(of: find.byType(TabBar).first, matching: find.text(label));
@@ -57,10 +58,11 @@ Future<void> _rowMenu(UxHarness h) async {
 }
 
 Future<void> _scan(UxHarness h, String code) async {
-  final f = find.byWidgetPredicate(
-    (w) =>
-        w is TextField &&
-        (w.decoration?.labelText == _l(h).invScanLong || w.decoration?.labelText == _l(h).invScanShort),
+  final f = find.descendant(
+    of: find.byWidgetPredicate(
+      (w) => w is DdTextField && (w.semanticLabel == _l(h).invScanLong || w.semanticLabel == _l(h).invScanShort),
+    ),
+    matching: find.byType(TextField),
   );
   await h.tester.enterText(f, code);
   await h.tester.testTextInput.receiveAction(TextInputAction.done);

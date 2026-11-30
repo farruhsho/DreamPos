@@ -2630,6 +2630,9 @@ class AppLocalizationsKy extends AppLocalizations {
   String get invAllSuppliers => 'Бардык жеткирүүчүлөр';
 
   @override
+  String get invAllStatuses => 'Бардык статустар';
+
+  @override
   String get invNoDocs => 'Документ жок';
 
   @override
@@ -5699,6 +5702,34 @@ class AppLocalizationsKy extends AppLocalizations {
   String posPriceDeviation(String percent, String amount) {
     return 'Айырма $percent % · $amount';
   }
+
+  @override
+  String posItemsCount(String count) {
+    return 'Товарлар: $count даана';
+  }
+
+  @override
+  String posVatIncludedRate(String percent) {
+    return 'Анын ичинде КНС $percent %';
+  }
+
+  @override
+  String get posMenuTitle => 'Касса менюсу';
+
+  @override
+  String get posMenuTooltip => 'Касса менюсу (Ctrl+K)';
+
+  @override
+  String get posMenuSearchHint => 'Аракетти же бөлүмдү табуу';
+
+  @override
+  String get posMenuShift => 'Смена';
+
+  @override
+  String get posMenuOther => 'Башка';
+
+  @override
+  String get posHintMenu => 'меню';
 
   @override
   String get prodRoundNearest => 'Жакынкыга';

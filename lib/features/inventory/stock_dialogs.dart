@@ -296,9 +296,9 @@ class _WriteOffFormState extends ConsumerState<WriteOffForm> {
             ],
           ),
           const SizedBox(height: DdSpace.s16),
-          TextField(
+          DdTextField(
+            label: _isOther ? l.invCommentRequired : l.commonComment,
             controller: _comment,
-            decoration: InputDecoration(labelText: _isOther ? l.invCommentRequired : l.commonComment),
             onSubmitted: (_) => _save(),
           ),
           const SizedBox(height: DdSpace.s16),
@@ -454,11 +454,11 @@ Future<void> showAdjustDialog(BuildContext context, WidgetRef ref, Product p) as
                   ],
                 ),
                 const SizedBox(height: DdSpace.s16),
-                TextFormField(
+                DdTextField(
+                  label: l.invReasonRequired,
                   controller: reason,
-                  decoration: InputDecoration(labelText: l.invReasonRequired),
                   validator: (v) => (v ?? '').trim().isEmpty ? l.invSpecifyAdjustReason : null,
-                  onFieldSubmitted: (_) => submit(c),
+                  onSubmitted: (_) => submit(c),
                 ),
                 const SizedBox(height: DdSpace.s12),
                 // `stk-check` hint row.

@@ -18,6 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
+import '../../support/dd_finders.dart';
 
 class _LoggedIn extends SessionNotifier {
   _LoggedIn(this.u);
@@ -128,7 +129,7 @@ void main() {
     expect(find.text('Укажите причину'), findsOneWidget);
     expect(await _balance(tester, s), 55000, reason: 'nothing cancelled without a reason');
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'Причина отмены *'), 'Ошибка в сумме');
+    await tester.enterText(ddField('Причина отмены *'), 'Ошибка в сумме');
     // Double tap: the second tap is ignored while the first one runs.
     await tester.tap(find.widgetWithText(FilledButton, 'Отменить оплату'));
     await tester.tap(find.widgetWithText(FilledButton, 'Отменить оплату'), warnIfMissed: false);
@@ -181,7 +182,7 @@ void main() {
     await tester.tap(find.byTooltip('Отменить оплату').last);
     await _settle(tester);
     expect(find.textContaining('только пока открыта её смена'), findsOneWidget);
-    await tester.enterText(find.widgetWithText(TextFormField, 'Причина отмены *'), 'Возврат');
+    await tester.enterText(ddField('Причина отмены *'), 'Возврат');
     await tester.tap(find.widgetWithText(FilledButton, 'Отменить оплату'));
     await _settle(tester);
     expect(find.text('Смена оплаты закрыта — отмена невозможна'), findsOneWidget);
@@ -200,14 +201,14 @@ void main() {
     await _settle(tester);
     expect(find.text('Корректировка баланса'), findsOneWidget);
     await tester.tap(find.text('Уменьшить долг'));
-    await tester.enterText(find.widgetWithText(TextFormField, 'Сумма *'), '7000');
+    await tester.enterText(ddField('Сумма *'), '7000');
     await _settle(tester);
     expect(find.text('После корректировки: наш долг ${Money.format(48000)}'), findsOneWidget);
     await tester.tap(find.text('Провести корректировку'));
     await _settle(tester);
     expect(find.text('Укажите причину корректировки'), findsOneWidget);
     expect(await _balance(tester, s), 55000);
-    await tester.enterText(find.widgetWithText(TextFormField, 'Причина *'), 'Скидка по акту');
+    await tester.enterText(ddField('Причина *'), 'Скидка по акту');
     await tester.tap(find.text('Провести корректировку'));
     await _settle(tester);
     expect(await _balance(tester, s), 48000);

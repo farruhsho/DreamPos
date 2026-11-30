@@ -877,24 +877,22 @@ class _AddMemberDialogState extends State<_AddMemberDialog> {
               children: [
                 PlatformDialogLead(l.platformAddMemberHint),
                 const SizedBox(height: DdSpace.s16),
-                TextFormField(
-                  key: const ValueKey('platform-member-email'),
+                DdTextField(
+                  fieldKey: const ValueKey('platform-member-email'),
                   controller: _email,
                   enabled: !_busy,
                   autofocus: true,
                   keyboardType: TextInputType.emailAddress,
                   autocorrect: false,
                   textInputAction: TextInputAction.done,
-                  decoration: InputDecoration(
-                    labelText: l.syncEmail,
-                    prefixIcon: const Center(
-                      widthFactor: 1,
-                      heightFactor: 1,
-                      child: DdIcon(DdIcons.mail, size: DdSizesTokens.iconSm),
-                    ),
+                  label: l.syncEmail,
+                  prefixIcon: const Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: DdIcon(DdIcons.mail, size: DdSizesTokens.iconSm),
                   ),
                   validator: (v) => validateSyncEmail(v, l),
-                  onFieldSubmitted: (_) => _submit(),
+                  onSubmitted: (_) => _submit(),
                 ),
                 const SizedBox(height: DdSpace.s16),
                 PlatformFieldLabel(l.platformMemberRole),
@@ -995,33 +993,32 @@ class _CreateStoreDialogState extends State<_CreateStoreDialog> {
     final error = _error;
     // ADM-03-orgs-create: two fields per row when the dialog is wide.
     final twoCols = MediaQuery.sizeOf(context).width >= 800;
-    final email = TextFormField(
-      key: const ValueKey('platform-client-email'),
+    final email = DdTextField(
+      fieldKey: const ValueKey('platform-client-email'),
       controller: _email,
       enabled: !_busy,
       autofocus: true,
       keyboardType: TextInputType.emailAddress,
       autocorrect: false,
       textInputAction: TextInputAction.next,
-      decoration: InputDecoration(
-        labelText: l.platformClientEmail,
-        prefixIcon: const Center(
-          widthFactor: 1,
-          heightFactor: 1,
-          child: DdIcon(DdIcons.mail, size: DdSizesTokens.iconSm),
-        ),
+      label: l.platformClientEmail,
+      prefixIcon: const Center(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: DdIcon(DdIcons.mail, size: DdSizesTokens.iconSm),
       ),
       validator: (v) => validateSyncEmail(v, l),
-      onFieldSubmitted: (_) => _nameFocus.requestFocus(),
+      onSubmitted: (_) => _nameFocus.requestFocus(),
     );
-    final name = TextFormField(
-      key: const ValueKey('platform-store-name'),
+    final name = DdTextField(
+      fieldKey: const ValueKey('platform-store-name'),
       controller: _name,
       focusNode: _nameFocus,
       enabled: !_busy,
       maxLength: 200,
+      counterText: null,
       textInputAction: TextInputAction.next,
-      decoration: InputDecoration(labelText: l.platformStoreName),
+      label: l.platformStoreName,
       validator: (v) => (v ?? '').trim().isEmpty ? l.commonRequired : null,
     );
     return PopScope(
@@ -1075,23 +1072,25 @@ class _CreateStoreDialogState extends State<_CreateStoreDialog> {
                   onSelectionChanged: (v) => setState(() => _env = v.first),
                 ),
                 const SizedBox(height: DdSpace.s20),
-                TextFormField(
-                  key: const ValueKey('platform-store-plan-field'),
+                DdTextField(
+                  fieldKey: const ValueKey('platform-store-plan-field'),
                   controller: _plan,
                   enabled: !_busy,
                   maxLength: PlatformApi.maxPlanLength,
+                  counterText: null,
                   textInputAction: TextInputAction.next,
-                  decoration: InputDecoration(labelText: l.platformPlan),
+                  label: l.platformPlan,
                 ),
                 const SizedBox(height: DdSpace.s8),
-                TextFormField(
-                  key: const ValueKey('platform-store-notes-field'),
+                DdTextField(
+                  fieldKey: const ValueKey('platform-store-notes-field'),
                   controller: _notes,
                   enabled: !_busy,
                   maxLength: PlatformApi.maxNotesLength,
+                  counterText: null,
                   minLines: 2,
                   maxLines: 4,
-                  decoration: InputDecoration(labelText: l.platformNotes, alignLabelWithHint: true),
+                  label: l.platformNotes,
                 ),
                 if (error != null) ...[const SizedBox(height: DdSpace.s8), PlatformErrorBox(error)],
               ],

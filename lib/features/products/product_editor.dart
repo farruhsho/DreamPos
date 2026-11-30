@@ -351,64 +351,70 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
     final hasCat = d.categoryId == null || cats.any((c) => c.id == d.categoryId);
     final l = context.l10n;
     return FormSection(title: l.prodSectionBasic, children: [
-      TextFormField(
+      DdTextField(
+        label: l.prodNameRequired,
         controller: _name,
         autofocus: true,
         maxLength: 200,
         textCapitalization: TextCapitalization.sentences,
-        decoration: InputDecoration(labelText: l.prodNameRequired, counterText: ''),
         validator: (v) => (v ?? '').trim().isEmpty ? l.prodErrEnterName : null,
-        onFieldSubmitted: (_) => _save(),
+        onSubmitted: (_) => _save(),
       ),
       FieldRow(children: [
-        Row(children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
-            child: DropdownButtonFormField<String?>(
-              key: ValueKey('cat-${d.categoryId}-${cats.length}'),
-              initialValue: hasCat ? d.categoryId : null,
-              isExpanded: true,
-              decoration: InputDecoration(labelText: l.commonCategory),
-              items: [
-                DropdownMenuItem(value: null, child: Text(l.prodNoCategory)),
-                for (final c in cats)
-                  DropdownMenuItem(
-                    value: c.id,
-                    child: Row(children: [
-                      CategoryDot(color: c.color),
-                      const SizedBox(width: DdSpace.s8),
-                      Flexible(child: Text(c.name, overflow: TextOverflow.ellipsis)),
-                    ]),
-                  ),
-              ],
-              onChanged: (v) => setState(() {
-                d.categoryId = v;
-                _dirty = true;
-              }),
+            child: DdField(
+              label: l.commonCategory,
+              child: DropdownButtonFormField<String?>(
+                key: ValueKey('cat-${d.categoryId}-${cats.length}'),
+                initialValue: hasCat ? d.categoryId : null,
+                isExpanded: true,
+                items: [
+                  DropdownMenuItem(value: null, child: Text(l.prodNoCategory)),
+                  for (final c in cats)
+                    DropdownMenuItem(
+                      value: c.id,
+                      child: Row(children: [
+                        CategoryDot(color: c.color),
+                        const SizedBox(width: DdSpace.s8),
+                        Flexible(child: Text(c.name, overflow: TextOverflow.ellipsis)),
+                      ]),
+                    ),
+                ],
+                onChanged: (v) => setState(() {
+                  d.categoryId = v;
+                  _dirty = true;
+                }),
+              ),
             ),
           ),
           const SizedBox(width: DdSpace.s4),
-          PIconBtn(icon: DdIcons.folderPlus, tooltip: l.prodNewCategory, onPressed: _addCategory),
-        ]),
-        DropdownButtonFormField<String>(
-          initialValue: d.unit,
-          decoration: InputDecoration(
-            labelText: l.prodUnitLabel,
-            helperText: Qty.isFractional(d.unit) ? l.prodFractionalHint : null,
+          // The button lines up with the control, not with the label above.
+          Padding(
+            padding: const EdgeInsets.only(top: DdSpace.s24),
+            child: PIconBtn(icon: DdIcons.folderPlus, tooltip: l.prodNewCategory, onPressed: _addCategory),
           ),
-          items: [
-            for (final u in Qty.units) DropdownMenuItem(value: u, child: Text(_unitName(u, l))),
-          ],
-          onChanged: (v) => setState(() {
-            d.unit = v ?? 'pcs';
-            _dirty = true;
-          }),
+        ]),
+        DdField(
+          label: l.prodUnitLabel,
+          helper: Qty.isFractional(d.unit) ? l.prodFractionalHint : null,
+          child: DropdownButtonFormField<String>(
+            initialValue: d.unit,
+            items: [
+              for (final u in Qty.units) DropdownMenuItem(value: u, child: Text(_unitName(u, l))),
+            ],
+            onChanged: (v) => setState(() {
+              d.unit = v ?? 'pcs';
+              _dirty = true;
+            }),
+          ),
         ),
       ]),
-      TextFormField(
+      DdTextField(
+        label: l.prodDescription,
         controller: _desc,
         minLines: 1,
         maxLines: 4,
-        decoration: InputDecoration(labelText: l.prodDescription),
       ),
       Wrap(spacing: DdSpace.s24, runSpacing: DdSpace.s8, children: [
         _switch(l.prodActiveSwitch, d.isActive, (v) => d.isActive = v),
@@ -584,26 +590,24 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
       FieldRow(children: [
         // Generate sits inside the field as a suffix icon: the 13-digit code
         // keeps the full field width (a text button ate ~150px on phones).
-        TextFormField(
+        DdTextField(
+          label: l.commonBarcode,
           controller: _barcode,
-          style: dd.type.mono.copyWith(color: c.textPrimary),
-          decoration: InputDecoration(
-            labelText: l.commonBarcode,
-            hintText: l.prodScanOrType,
-            errorText: _barcodeError,
-            helperText: bcHelper,
-            helperMaxLines: 2,
-            helperStyle: bcInvalid ? dd.type.bodySm.copyWith(color: c.warningText) : null,
-            prefixIcon: Padding(
-              padding: const EdgeInsets.all(DdSpace.s12),
-              child: DdIcon(DdIcons.scan, size: DdSizesTokens.iconSm, color: c.textTertiary),
-            ),
-            suffixIcon: IconButton(
-              key: const ValueKey('generate-barcode'),
-              tooltip: l.prodGenerateBarcode,
-              onPressed: _generateBarcode,
-              icon: DdIcon(DdIcons.refresh, size: DdSizesTokens.iconMd, color: c.textSecondary),
-            ),
+          mono: true,
+          hint: l.prodScanOrType,
+          errorText: _barcodeError,
+          helper: bcHelper,
+          helperMaxLines: 2,
+          helperColor: bcInvalid ? c.warningText : null,
+          prefixIcon: Padding(
+            padding: const EdgeInsets.all(DdSpace.s12),
+            child: DdIcon(DdIcons.scan, size: DdSizesTokens.iconSm, color: c.textTertiary),
+          ),
+          suffixIcon: IconButton(
+            key: const ValueKey('generate-barcode'),
+            tooltip: l.prodGenerateBarcode,
+            onPressed: _generateBarcode,
+            icon: DdIcon(DdIcons.refresh, size: DdSizesTokens.iconMd, color: c.textSecondary),
           ),
           onChanged: (_) => setState(() => _barcodeError = null),
           validator: (v) {
@@ -612,26 +616,24 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
             if (s.contains(' ')) return l.prodBarcodeNoSpaces;
             return null;
           },
-          onFieldSubmitted: (_) => _save(),
+          onSubmitted: (_) => _save(),
         ),
-        TextFormField(
+        DdTextField(
+          label: l.prodSkuLabel,
           controller: _sku,
-          style: dd.type.mono.copyWith(color: c.textPrimary),
-          decoration: InputDecoration(
-            labelText: l.prodSkuLabel,
-            hintText: _skuHint == null ? null : l.prodSkuFree(_skuHint!),
-            suffixIcon: _skuHint == null
-                ? null
-                : IconButton(
-                    tooltip: l.prodSkuUse(_skuHint!),
-                    icon: DdIcon(DdIcons.sparkles, size: DdSizesTokens.iconMd, color: c.textSecondary),
-                    onPressed: () => setState(() {
-                      _sku.text = _skuHint!;
-                      _dirty = true;
-                    }),
-                  ),
-          ),
-          onFieldSubmitted: (_) => _save(),
+          mono: true,
+          hint: _skuHint == null ? null : l.prodSkuFree(_skuHint!),
+          suffixIcon: _skuHint == null
+              ? null
+              : IconButton(
+                  tooltip: l.prodSkuUse(_skuHint!),
+                  icon: DdIcon(DdIcons.sparkles, size: DdSizesTokens.iconMd, color: c.textSecondary),
+                  onPressed: () => setState(() {
+                    _sku.text = _skuHint!;
+                    _dirty = true;
+                  }),
+                ),
+          onSubmitted: (_) => _save(),
         ),
       ]),
     ]);
@@ -647,39 +649,35 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
       ]),
       if (d.trackStock)
         FieldRow(children: [
-          TextFormField(
+          DdTextField(
+            label: l.prodMinStock,
             controller: _minStock,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-            decoration: InputDecoration(
-              labelText: l.prodMinStock,
-              suffixText: Qty.unitLabel(d.unit, l),
-              helperText: l.prodMinStockHint,
-            ),
+            suffixText: Qty.unitLabel(d.unit, l),
+            helper: l.prodMinStockHint,
             validator: (v) {
               final x = parseDecimal((v ?? '').isEmpty ? '0' : v);
               if (x == null || x < 0) return l.prodEnterNonNegative;
               return null;
             },
-            onFieldSubmitted: (_) => _save(),
+            onSubmitted: (_) => _save(),
           ),
           if (_isNew)
-            TextFormField(
+            DdTextField(
+              label: l.prodInitialStock,
               controller: _initStock,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-              decoration: InputDecoration(
-                labelText: l.prodInitialStock,
-                suffixText: Qty.unitLabel(d.unit, l),
-                helperText: l.prodInitialStockHint,
-              ),
+              suffixText: Qty.unitLabel(d.unit, l),
+              helper: l.prodInitialStockHint,
               validator: (v) {
                 final x = parseDecimal((v ?? '').isEmpty ? '0' : v);
                 if (x == null || x < 0) return l.prodEnterNonNegative;
                 if (!Qty.isFractional(d.unit) && x != x.roundToDouble()) return l.commonIntegerOnly;
                 return null;
               },
-              onFieldSubmitted: (_) => _save(),
+              onSubmitted: (_) => _save(),
             )
           else
             ReadOnlyField(
@@ -697,39 +695,37 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
     final l = context.l10n;
     return FormSection(title: l.prodSectionWarranty, children: [
       FieldRow(children: [
-        TextFormField(
+        DdTextField(
+          label: l.prodWarranty,
           controller: _warranty,
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration: InputDecoration(
-            labelText: l.prodWarranty,
-            suffixText: l.prodMonthsSuffix,
-            helperText: l.prodWarrantyHint,
-          ),
+          suffixText: l.prodMonthsSuffix,
+          helper: l.prodWarrantyHint,
           validator: (v) {
             final x = int.tryParse((v ?? '').isEmpty ? '0' : v!);
             if (x == null || x < 0 || x > 240) return l.prodWarrantyRange;
             return null;
           },
-          onFieldSubmitted: (_) => _save(),
+          onSubmitted: (_) => _save(),
         ),
-        DropdownButtonFormField<String?>(
-          key: ValueKey('sup-${suppliers.length}'),
-          initialValue: hasSup ? d.supplierId : null,
-          isExpanded: true,
-          decoration: InputDecoration(
-            labelText: l.commonSupplier,
-            helperText: suppliers.isEmpty ? l.prodSuppliersHint : null,
+        DdField(
+          label: l.commonSupplier,
+          helper: suppliers.isEmpty ? l.prodSuppliersHint : null,
+          child: DropdownButtonFormField<String?>(
+            key: ValueKey('sup-${suppliers.length}'),
+            initialValue: hasSup ? d.supplierId : null,
+            isExpanded: true,
+            items: [
+              DropdownMenuItem(value: null, child: Text(l.prodNotSpecified)),
+              for (final s in suppliers)
+                DropdownMenuItem(value: s.id, child: Text(s.name, overflow: TextOverflow.ellipsis)),
+            ],
+            onChanged: (v) => setState(() {
+              d.supplierId = v;
+              _dirty = true;
+            }),
           ),
-          items: [
-            DropdownMenuItem(value: null, child: Text(l.prodNotSpecified)),
-            for (final s in suppliers)
-              DropdownMenuItem(value: s.id, child: Text(s.name, overflow: TextOverflow.ellipsis)),
-          ],
-          onChanged: (v) => setState(() {
-            d.supplierId = v;
-            _dirty = true;
-          }),
         ),
       ]),
     ]);

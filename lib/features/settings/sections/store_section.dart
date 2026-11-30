@@ -38,51 +38,54 @@ class _StoreSectionState extends ConsumerState<StoreSection> with SettingsFormMi
     final preview = {...settings, for (final k in formKeys) k: ctl(k).text};
     final l = context.l10n;
 
-    final name = TextFormField(
+    final name = DdTextField(
       controller: ctl(SettingKeys.storeName),
       // Keyboard would pop up on phones/tablets on opening the section.
       autofocus: context.isWide,
       maxLength: 120,
-      decoration: InputDecoration(
-        labelText: l.settingsStoreName,
-        helperMaxLines: 3,
-        helperText: l.settingsStoreNameHelper,
-      ),
+      counterText: null,
+      label: l.settingsStoreName,
+      helperMaxLines: 3,
+      helper: l.settingsStoreNameHelper,
       validator: validateStoreName,
       textInputAction: TextInputAction.next,
-      onFieldSubmitted: (_) => save(),
+      onSubmitted: (_) => save(),
     );
-    final address = TextFormField(
+    final address = DdTextField(
       controller: ctl(SettingKeys.storeAddress),
       maxLength: 160,
-      decoration: InputDecoration(labelText: l.commonAddress, hintText: l.settingsAddressHint),
-      onFieldSubmitted: (_) => save(),
+      counterText: null,
+      label: l.commonAddress,
+      hint: l.settingsAddressHint,
+      onSubmitted: (_) => save(),
     );
-    final phone = TextFormField(
+    final phone = DdTextField(
       controller: ctl(SettingKeys.storePhone),
       keyboardType: TextInputType.phone,
-      decoration: InputDecoration(labelText: l.commonPhone, hintText: '+998 90 123-45-67'),
+      label: l.commonPhone,
+      hint: '+998 90 123-45-67',
       validator: validatePhone,
-      onFieldSubmitted: (_) => save(),
+      onSubmitted: (_) => save(),
     );
-    final taxId = TextFormField(
+    final taxId = DdTextField(
       controller: ctl(SettingKeys.storeTaxId),
       keyboardType: TextInputType.number,
-      decoration: InputDecoration(labelText: l.settingsTaxId, helperMaxLines: 3, helperText: l.settingsTaxIdHelper),
+      label: l.settingsTaxId,
+      helperMaxLines: 3,
+      helper: l.settingsTaxIdHelper,
+      mono: true,
       validator: validateTaxId,
-      onFieldSubmitted: (_) => save(),
+      onSubmitted: (_) => save(),
     );
-    final footer = TextFormField(
+    final footer = DdTextField(
       controller: ctl(SettingKeys.receiptFooter),
       minLines: 2,
       maxLines: 6,
       maxLength: 300,
+      counterText: null,
       keyboardType: TextInputType.multiline,
-      decoration: InputDecoration(
-        labelText: l.settingsFooter,
-        hintText: l.settingsFooterHint,
-        alignLabelWithHint: true,
-      ),
+      label: l.settingsFooter,
+      hint: l.settingsFooterHint,
       validator: validateReceiptFooter,
     );
 

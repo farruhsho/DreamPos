@@ -234,7 +234,6 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
     });
   }
 
-
   Widget _postButton(List<Supplier> suppliers) {
     final l = context.l10n;
     final c = context.dd.colors;
@@ -290,48 +289,41 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
     final canPrices = session?.can(Perm.editPrices) ?? false;
     final suppliers = ref.watch(invSuppliersProvider).value ?? const <Supplier>[];
     final narrowScreen = context.width < 700;
-    final sup = DropdownButtonFormField<String?>(
-      key: ValueKey('sup$_supplierId${suppliers.length}'),
-      initialValue: suppliers.any((s) => s.id == _supplierId) ? _supplierId : null,
-      isExpanded: true,
-      icon: DdIcon(DdIcons.chevronDown, size: DdSizesTokens.iconSm, color: c.textTertiary),
-      decoration: InputDecoration(
-        labelText: l.commonSupplier,
-        helperText: l.invSupplierHelper,
-        helperMaxLines: 2,
+    final sup = DdField(
+      label: l.commonSupplier,
+      helper: l.invSupplierHelper,
+      helperMaxLines: 2,
+      child: DropdownButtonFormField<String?>(
+        key: ValueKey('sup$_supplierId${suppliers.length}'),
+        initialValue: suppliers.any((s) => s.id == _supplierId) ? _supplierId : null,
+        isExpanded: true,
+        icon: DdIcon(DdIcons.chevronDown, size: DdSizesTokens.iconSm, color: c.textTertiary),
+        items: [
+          DropdownMenuItem(value: null, child: Text(l.invNoSupplier)),
+          for (final s in suppliers)
+            DropdownMenuItem(
+              value: s.id,
+              child: Text(s.name, overflow: TextOverflow.ellipsis),
+            ),
+        ],
+        onChanged: (v) => setState(() => _supplierId = v),
       ),
-      items: [
-        DropdownMenuItem(value: null, child: Text(l.invNoSupplier)),
-        for (final s in suppliers)
-          DropdownMenuItem(
-            value: s.id,
-            child: Text(s.name, overflow: TextOverflow.ellipsis),
-          ),
-      ],
-      onChanged: (v) => setState(() => _supplierId = v),
     );
     // Shorter labels on phones, where the long ones were cut off.
-    final invoice = TextFormField(
+    final invoice = DdTextField(
+      label: narrowScreen ? l.invInvoiceNoShort : l.invInvoiceNoLong,
       controller: _invoice,
       maxLength: 60,
-      style: t.mono.copyWith(color: c.textPrimary),
-      decoration: InputDecoration(
-        labelText: narrowScreen ? l.invInvoiceNoShort : l.invInvoiceNoLong,
-        counterText: '',
-      ),
+      mono: true,
     );
-    final note = TextField(
-      controller: _note,
-      decoration: InputDecoration(labelText: l.commonComment),
-    );
-    final scan = TextField(
+    final note = DdTextField(label: l.commonComment, controller: _note);
+    final scan = DdTextField(
       controller: _scan,
       focusNode: _scanFocus,
       autofocus: true,
-      decoration: InputDecoration(
-        labelText: narrowScreen ? l.invScanShort : l.invScanLong,
-        prefixIcon: DdIcon(DdIcons.scan, size: DdSizesTokens.iconSm, color: c.textTertiary),
-      ),
+      hint: narrowScreen ? l.invScanShort : l.invScanLong,
+      semanticLabel: narrowScreen ? l.invScanShort : l.invScanLong,
+      prefixIcon: DdIcon(DdIcons.scan, size: DdSizesTokens.iconSm, color: c.textTertiary),
       onSubmitted: _onScan,
     );
 
@@ -389,11 +381,13 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
             child: Text(Money.format(_total), style: t.kpi.copyWith(color: c.textPrimary)),
           ),
           const SizedBox(height: DdSpace.s8),
-          DdKvList(rows: [
-            (l.invPositionsHeader, '${_lines.length}'),
-            (l.commonQty, Qty.format(units)),
-            (l.commonSupplier, supName ?? l.invNoSupplier),
-          ]),
+          DdKvList(
+            rows: [
+              (l.invPositionsHeader, '${_lines.length}'),
+              (l.commonQty, Qty.format(units)),
+              (l.commonSupplier, supName ?? l.invNoSupplier),
+            ],
+          ),
         ],
       ),
     );
@@ -429,7 +423,13 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
                     children: [
                       title,
                       const SizedBox(height: DdSpace.s12),
-                      Row(children: [Expanded(child: scan), const SizedBox(width: DdSpace.s8), compactPick]),
+                      Row(
+                        children: [
+                          Expanded(child: scan),
+                          const SizedBox(width: DdSpace.s8),
+                          compactPick,
+                        ],
+                      ),
                     ],
                   );
                 }
@@ -437,7 +437,10 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
                   children: [
                     Expanded(child: title),
                     const SizedBox(width: DdSpace.s12),
-                    Flexible(flex: 2, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 380), child: scan)),
+                    Flexible(
+                      flex: 2,
+                      child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 380), child: scan),
+                    ),
                     const SizedBox(width: DdSpace.s8),
                     OutlinedButton.icon(
                       onPressed: _pick,
@@ -485,16 +488,20 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
                         constraints: const BoxConstraints(minHeight: DdSizesTokens.rowComfortable),
                         padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s8),
                         color: c.surface2,
-                        child: Row(children: [
-                          Expanded(
-                            child: Text('${l.commonTotal} · ${l.invPositionsLower('${_lines.length}')}',
-                                style: t.bodyStrong.copyWith(color: c.textSecondary)),
-                          ),
-                          DdNumCell(Qty.format(units), width: _LineRow.wQty, strong: true),
-                          const SizedBox(width: _LineRow.wCost + DdSpace.s12),
-                          DdNumCell(Money.format(_total), width: _LineRow.wTotal, strong: true),
-                          const SizedBox(width: _LineRow.wPrice + DdSpace.s12 + _LineRow.wRemove),
-                        ]),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '${l.commonTotal} · ${l.invPositionsLower('${_lines.length}')}',
+                                style: t.bodyStrong.copyWith(color: c.textSecondary),
+                              ),
+                            ),
+                            DdNumCell(Qty.format(units), width: _LineRow.wQty, strong: true),
+                            const SizedBox(width: _LineRow.wCost + DdSpace.s12),
+                            DdNumCell(Money.format(_total), width: _LineRow.wTotal, strong: true),
+                            const SizedBox(width: _LineRow.wPrice + DdSpace.s12 + _LineRow.wRemove),
+                          ],
+                        ),
                       ),
                   ],
                 );
@@ -537,7 +544,9 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
           // Footer bar: total on the left, Clear + «Провести приход».
           Container(
             padding: const EdgeInsets.only(top: DdSpace.s12),
-            decoration: BoxDecoration(border: Border(top: BorderSide(color: c.borderDefault))),
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: c.borderDefault)),
+            ),
             child: context.isCompact
                 ? _compactFooter(suppliers)
                 : Wrap(
@@ -547,16 +556,18 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
                     runSpacing: DdSpace.s8,
                     children: [
                       Text.rich(
-                        TextSpan(children: [
-                          TextSpan(
-                            text: l.invTotalLine(Money.format(_total)),
-                            style: t.heading3.copyWith(color: c.textPrimary),
-                          ),
-                          TextSpan(
-                            text: '  ·  ${l.invPositionsLower('${_lines.length}')}',
-                            style: t.body.copyWith(color: c.textSecondary),
-                          ),
-                        ]),
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: l.invTotalLine(Money.format(_total)),
+                              style: t.heading3.copyWith(color: c.textPrimary),
+                            ),
+                            TextSpan(
+                              text: '  ·  ${l.invPositionsLower('${_lines.length}')}',
+                              style: t.body.copyWith(color: c.textSecondary),
+                            ),
+                          ],
+                        ),
                       ),
                       Wrap(
                         spacing: DdSpace.s8,
@@ -609,33 +620,43 @@ class _LineRow extends StatelessWidget {
     final c = context.dd.colors;
     final t = context.dd.type;
     final p = line.product;
-    final numStyle = t.body.merge(t.numeric).copyWith(color: c.textPrimary);
-    // Inline `dd-input--sm` cells in the table: hint instead of a label.
-    InputDecoration deco(String label, {String? suffix, String? hint, String? helper}) => table
-        ? InputDecoration(
-            hintText: hint ?? label,
-            isDense: true,
-            suffixText: suffix,
-            helperText: helper,
-            contentPadding: const EdgeInsets.symmetric(horizontal: DdSpace.s8, vertical: DdSpace.s8),
-          )
-        : InputDecoration(labelText: label, suffixText: suffix, hintText: hint, helperText: helper);
-    final qty = TextFormField(
-      controller: line.qty,
+    // Inline `dd-input--sm` cells in the table: hint instead of a label
+    // (the label stays the field's semantics label).
+    Widget numField(
+      String label, {
+      required TextEditingController controller,
+      required FormFieldValidator<String> validator,
+      String? suffix,
+      String? hint,
+      String? helper,
+      Color? helperColor,
+      bool enabled = true,
+    }) => DdTextField(
+      controller: controller,
+      label: table ? null : label,
+      semanticLabel: label,
+      hint: table ? (hint ?? label) : hint,
+      dense: table,
+      numeric: true,
+      enabled: enabled,
       textAlign: table ? TextAlign.end : TextAlign.start,
-      style: numStyle,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      decoration: deco(l.invQtyShort, suffix: table ? null : Qty.unitLabel(p.unit, l)),
+      suffixText: suffix,
+      helper: helper,
+      helperColor: helperColor,
       onChanged: (_) => onChanged(),
+      validator: validator,
+    );
+    final qty = numField(
+      l.invQtyShort,
+      controller: line.qty,
+      suffix: table ? null : Qty.unitLabel(p.unit, l),
       validator: (v) => validateQty(QtyField.parse(v ?? ''), p.unit),
     );
-    final cost = TextFormField(
+    final cost = numField(
+      l.invPurchasePrice,
       controller: line.cost,
-      textAlign: table ? TextAlign.end : TextAlign.start,
-      style: numStyle,
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      decoration: deco(l.invPurchasePrice, suffix: table ? null : Money.currency.symbol),
-      onChanged: (_) => onChanged(),
+      suffix: table ? null : Money.currency.symbol,
       validator: (v) {
         if ((v ?? '').trim().isEmpty) return l.invSpecifyPurchasePrice;
         final m = Money.parse(v!);
@@ -651,19 +672,14 @@ class _LineRow extends StatelessWidget {
       final pct = (np - p.price) * 100 / p.price;
       priceNote = '${l.invWasPrice(Money.format(p.price))} · ${pct >= 0 ? '+' : ''}${pct.toStringAsFixed(0)}%';
     }
-    final price = TextFormField(
+    final price = numField(
+      l.invNewPrice,
       controller: line.price,
       enabled: canPrices,
-      textAlign: table ? TextAlign.end : TextAlign.start,
-      style: numStyle,
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      decoration: deco(
-        l.invNewPrice,
-        hint: Money.toInput(p.price),
-        suffix: table ? null : Money.currency.symbol,
-        helper: canPrices ? priceNote : l.invNoPricePermission,
-      ).copyWith(helperStyle: t.caption.copyWith(color: canPrices ? c.infoText : c.textTertiary)),
-      onChanged: (_) => onChanged(),
+      hint: Money.toInput(p.price),
+      suffix: table ? null : Money.currency.symbol,
+      helper: canPrices ? priceNote : l.invNoPricePermission,
+      helperColor: canPrices ? c.infoText : c.textTertiary,
       validator: (v) {
         if ((v ?? '').trim().isEmpty) return null;
         final m = Money.parse(v!);
@@ -681,8 +697,12 @@ class _LineRow extends StatelessWidget {
     final title = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('$index. ${p.name}',
-            maxLines: 2, overflow: TextOverflow.ellipsis, style: t.bodyStrong.copyWith(color: c.textPrimary)),
+        Text(
+          '$index. ${p.name}',
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: t.bodyStrong.copyWith(color: c.textPrimary),
+        ),
         Text(
           [
             l.invLineInfo(Qty.format(p.stockQty, p.unit), Money.format(p.price)),
@@ -694,9 +714,9 @@ class _LineRow extends StatelessWidget {
     );
     if (table) {
       Widget cell(double w, Widget child) => Padding(
-            padding: const EdgeInsetsDirectional.only(start: DdSpace.s12),
-            child: SizedBox(width: w, child: child),
-          );
+        padding: const EdgeInsetsDirectional.only(start: DdSpace.s12),
+        child: SizedBox(width: w, child: child),
+      );
       return DdTableRow(
         minHeight: DdSizesTokens.rowPos,
         divider: true,
@@ -717,7 +737,12 @@ class _LineRow extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(children: [Expanded(child: title), remove]),
+              Row(
+                children: [
+                  Expanded(child: title),
+                  remove,
+                ],
+              ),
               const SizedBox(height: DdSpace.s8),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -743,7 +768,12 @@ class _LineRow extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(children: [Expanded(child: title), remove]),
+            Row(
+              children: [
+                Expanded(child: title),
+                remove,
+              ],
+            ),
             const SizedBox(height: DdSpace.s8),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,

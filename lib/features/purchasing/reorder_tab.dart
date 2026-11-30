@@ -165,16 +165,17 @@ class _ReorderTabState extends ConsumerState<ReorderTab> {
         Wrap(
           spacing: DdSpace.s12,
           runSpacing: DdSpace.s8,
-          crossAxisAlignment: WrapCrossAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.end,
           children: [
             SizedBox(
               width: 200,
-              child: TextField(
+              child: DdTextField(
+                label: l.purReorderDaysLabel,
                 controller: _days,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 style: t.body.merge(t.numeric).copyWith(color: c.textPrimary),
-                decoration: InputDecoration(labelText: l.purReorderDaysLabel, suffixText: l.purDaysSuffix),
+                suffixText: l.purDaysSuffix,
                 onSubmitted: (_) => _applyDays(),
               ),
             ),
@@ -316,30 +317,32 @@ class _ReorderTabState extends ConsumerState<ReorderTab> {
         if (unassigned)
           Padding(
             padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s12, DdSpace.s16, DdSpace.s8),
-            child: DropdownButtonFormField<String>(
-              key: ValueKey('assign${suppliers.length}'),
-              isExpanded: true,
-              icon: DdIcon(DdIcons.chevronDown, size: DdSizesTokens.iconSm, color: c.textTertiary),
-              decoration: InputDecoration(
-                labelText: l.purOrderFromSupplier,
-                helperText: l.purNoSupplierHelper,
-                // Unset: the warning outline from the artboard.
-                enabledBorder: assigned
-                    ? null
-                    : OutlineInputBorder(
-                        borderRadius: DdRadius.borderMd,
-                        borderSide: BorderSide(color: c.warningBorder),
-                      ),
+            child: DdField(
+              label: l.purOrderFromSupplier,
+              helper: l.purNoSupplierHelper,
+              child: DropdownButtonFormField<String>(
+                key: ValueKey('assign${suppliers.length}'),
+                isExpanded: true,
+                icon: DdIcon(DdIcons.chevronDown, size: DdSizesTokens.iconSm, color: c.textTertiary),
+                decoration: InputDecoration(
+                  // Unset: the warning outline from the artboard.
+                  enabledBorder: assigned
+                      ? null
+                      : OutlineInputBorder(
+                          borderRadius: DdRadius.borderMd,
+                          borderSide: BorderSide(color: c.warningBorder),
+                        ),
+                ),
+                initialValue: assigned ? _assign[_noSupplier] : null,
+                items: [
+                  for (final s in suppliers)
+                    DropdownMenuItem(
+                      value: s.id,
+                      child: Text(s.name, overflow: TextOverflow.ellipsis),
+                    ),
+                ],
+                onChanged: (v) => setState(() => v == null ? _assign.remove(_noSupplier) : _assign[_noSupplier] = v),
               ),
-              initialValue: assigned ? _assign[_noSupplier] : null,
-              items: [
-                for (final s in suppliers)
-                  DropdownMenuItem(
-                    value: s.id,
-                    child: Text(s.name, overflow: TextOverflow.ellipsis),
-                  ),
-              ],
-              onChanged: (v) => setState(() => v == null ? _assign.remove(_noSupplier) : _assign[_noSupplier] = v),
             ),
           ),
         for (final r in rows) _row(r, canCost),

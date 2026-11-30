@@ -33,23 +33,25 @@ Future<bool> showBulkCategoryDialog(BuildContext context, WidgetRef ref, Set<Str
         ]),
         content: SizedBox(
           width: 400,
-          child: DropdownButtonFormField<String?>(
-            initialValue: target,
-            isExpanded: true,
-            decoration: InputDecoration(labelText: l.prodNewCategory),
-            items: [
-              DropdownMenuItem(value: null, child: Text(l.prodNoCategory)),
-              for (final cat in cats)
-                DropdownMenuItem(
-                  value: cat.id,
-                  child: Row(children: [
-                    CategoryDot(color: cat.color),
-                    const SizedBox(width: DdSpace.s8),
-                    Flexible(child: Text(cat.name, overflow: TextOverflow.ellipsis)),
-                  ]),
-                ),
-            ],
-            onChanged: (v) => setS(() => target = v),
+          child: DdField(
+            label: l.prodNewCategory,
+            child: DropdownButtonFormField<String?>(
+              initialValue: target,
+              isExpanded: true,
+              items: [
+                DropdownMenuItem(value: null, child: Text(l.prodNoCategory)),
+                for (final cat in cats)
+                  DropdownMenuItem(
+                    value: cat.id,
+                    child: Row(children: [
+                      CategoryDot(color: cat.color),
+                      const SizedBox(width: DdSpace.s8),
+                      Flexible(child: Text(cat.name, overflow: TextOverflow.ellipsis)),
+                    ]),
+                  ),
+              ],
+              onChanged: (v) => setS(() => target = v),
+            ),
           ),
         ),
         actions: [
@@ -174,33 +176,33 @@ class _BulkPriceDialogState extends ConsumerState<_BulkPriceDialog> {
           final tertiary = TextStyle(color: c.textTertiary);
           return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             FieldRow(children: [
-              TextFormField(
+              DdTextField(
+                label: l.prodChangePct,
                 controller: _pct,
                 autofocus: true,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
                 inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\-−]'))],
-                style: dd.type.numeric.copyWith(color: c.textPrimary),
-                decoration: InputDecoration(
-                  labelText: l.prodChangePct,
-                  hintText: l.prodChangePctHint,
-                  helperText: l.prodChangePctHelper,
-                  suffixText: '%',
-                  errorText: _pct.text.isNotEmpty && pct == null ? l.prodChangePctRange : null,
-                ),
+                numeric: true,
+                hint: l.prodChangePctHint,
+                helper: l.prodChangePctHelper,
+                suffixText: '%',
+                errorText: _pct.text.isNotEmpty && pct == null ? l.prodChangePctRange : null,
                 onChanged: (v) {
                   if (v.contains('−')) _pct.text = v.replaceAll('−', '-');
                   setState(() {});
                 },
-                onFieldSubmitted: (_) => _apply(products),
+                onSubmitted: (_) => _apply(products),
               ),
-              DropdownButtonFormField<int>(
-                initialValue: _step,
-                decoration: InputDecoration(labelText: l.prodRounding),
-                items: [
-                  for (final st in steps)
-                    DropdownMenuItem(value: st, child: Text(roundingStepLabel(st, Money.currency, l))),
-                ],
-                onChanged: (v) => setState(() => _step = v ?? 1),
+              DdField(
+                label: l.prodRounding,
+                child: DropdownButtonFormField<int>(
+                  initialValue: _step,
+                  items: [
+                    for (final st in steps)
+                      DropdownMenuItem(value: st, child: Text(roundingStepLabel(st, Money.currency, l))),
+                  ],
+                  onChanged: (v) => setState(() => _step = v ?? 1),
+                ),
               ),
             ]),
             if (_step > 1) ...[

@@ -19,6 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers.dart';
+import '../../support/dd_finders.dart';
 
 class _LoggedIn extends SessionNotifier {
   _LoggedIn(this.user);
@@ -185,7 +186,7 @@ void main() {
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     expect(find.text('Обязательное поле'), findsOneWidget);
-    await tester.enterText(find.widgetWithText(TextFormField, 'Причина *'), 'Передумал');
+    await tester.enterText(ddField('Причина *'), 'Передумал');
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     expect(find.text('Аннулировать продажу №1?'), findsOneWidget);
@@ -259,6 +260,10 @@ void main() {
   testWidgets('sale dialog fits 390px', (tester) async {
     await pump(tester, size: const Size(390, 844));
     await openIssue(tester);
+    // label-above fields (DdField) make the form taller; in the test font the
+    // payment chips sit below the fold, so scroll to them like a user would
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Смешанная'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ChoiceChip, 'Смешанная'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);

@@ -231,15 +231,13 @@ class _RegisterDialogState extends State<_RegisterDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextFormField(
+            DdTextField(
               controller: _name,
               autofocus: true,
-              decoration: InputDecoration(
-                labelText: context.l10n.commonName,
-                hintText: context.l10n.settingsRegisterNameHint,
-              ),
+              label: context.l10n.commonName,
+              hint: context.l10n.settingsRegisterNameHint,
               validator: (v) => validateRegisterName(v, widget.existing, selfId: widget.register?.id),
-              onFieldSubmitted: (_) => _submit(),
+              onSubmitted: (_) => _submit(),
             ),
             const SizedBox(height: DdSpace.s12),
             SettingsSwitchTile(
@@ -286,18 +284,20 @@ class _ThisDeviceCard extends ConsumerWidget {
             else
               NarrowField(
                 maxWidth: 480,
-                child: DropdownButtonFormField<String>(
-                  key: ValueKey('device-$current-${active.length}'),
-                  initialValue: valid ? current : null,
-                  decoration: InputDecoration(labelText: l.settingsDeviceRegister),
-                  hint: Text(l.settingsNotSelected),
-                  items: [for (final r in active) DropdownMenuItem(value: r.id, child: Text(r.name))],
-                  onChanged: (id) => runGuarded(context, () async {
-                    await ref.read(deviceRegisterProvider.notifier).set(id);
-                    await ref
-                        .read(databaseProvider)
-                        .audit('register.bind_device', userId: currentUserId(ref), entity: 'registers', entityId: id);
-                  }, success: l.settingsDeviceRegisterSet),
+                child: DdField(
+                  label: l.settingsDeviceRegister,
+                  child: DropdownButtonFormField<String>(
+                    key: ValueKey('device-$current-${active.length}'),
+                    initialValue: valid ? current : null,
+                    hint: Text(l.settingsNotSelected),
+                    items: [for (final r in active) DropdownMenuItem(value: r.id, child: Text(r.name))],
+                    onChanged: (id) => runGuarded(context, () async {
+                      await ref.read(deviceRegisterProvider.notifier).set(id);
+                      await ref
+                          .read(databaseProvider)
+                          .audit('register.bind_device', userId: currentUserId(ref), entity: 'registers', entityId: id);
+                    }, success: l.settingsDeviceRegisterSet),
+                  ),
                 ),
               ),
             if (current != null && !valid && active.isNotEmpty) ...[

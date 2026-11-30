@@ -549,33 +549,32 @@ class _AppointDialogState extends State<_AppointDialog> {
               children: [
                 PlatformDialogLead(l.platformAppointHint),
                 const SizedBox(height: DdSpace.s16),
-                TextFormField(
-                  key: const ValueKey('platform-appoint-email'),
+                DdTextField(
+                  fieldKey: const ValueKey('platform-appoint-email'),
                   controller: _email,
                   enabled: !_busy,
                   autofocus: true,
                   keyboardType: TextInputType.emailAddress,
                   autocorrect: false,
                   textInputAction: TextInputAction.next,
-                  decoration: InputDecoration(
-                    labelText: l.syncEmail,
-                    prefixIcon: const Center(
-                      widthFactor: 1,
-                      heightFactor: 1,
-                      child: DdIcon(DdIcons.mail, size: DdSizesTokens.iconSm),
-                    ),
+                  label: l.syncEmail,
+                  prefixIcon: const Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: DdIcon(DdIcons.mail, size: DdSizesTokens.iconSm),
                   ),
                   validator: (v) => validateSyncEmail(v, l),
                 ),
                 const SizedBox(height: DdSpace.s16),
-                TextFormField(
-                  key: const ValueKey('platform-appoint-name'),
+                DdTextField(
+                  fieldKey: const ValueKey('platform-appoint-name'),
                   controller: _name,
                   enabled: !_busy,
                   maxLength: 200,
+                  counterText: null,
                   textInputAction: TextInputAction.done,
-                  decoration: InputDecoration(labelText: l.platformAdminName),
-                  onFieldSubmitted: (_) => _submit(),
+                  label: l.platformAdminName,
+                  onSubmitted: (_) => _submit(),
                 ),
                 if (error != null) ...[const SizedBox(height: DdSpace.s8), PlatformErrorBox(error)],
               ],

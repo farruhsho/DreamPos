@@ -590,19 +590,17 @@ class _BalanceCheckState extends ConsumerState<_BalanceCheck> {
     final soon = g?.expiresAt != null && g!.expiresAt!.difference(DateTime.now()).inDays <= 30;
     return CrmDialogBody(
       children: [
-        TextField(
+        DdTextField(
+          label: l.mktCodeEnterOrScan,
           controller: _code,
           autofocus: true,
           textCapitalization: TextCapitalization.characters,
           style: dd.type.mono.copyWith(color: c.textPrimary, fontWeight: FontWeight.w500),
-          decoration: InputDecoration(
-            labelText: l.mktCodeEnterOrScan,
-            errorText: _searched && g == null ? l.errGiftNotFound : null,
-            prefixIcon: const CrmFieldIcon(DdIcons.scan),
-            suffixIcon: Padding(
-              padding: const EdgeInsetsDirectional.only(end: DdSpace.s6),
-              child: TextButton(onPressed: _find, child: Text(l.mktFind)),
-            ),
+          errorText: _searched && g == null ? l.errGiftNotFound : null,
+          prefixIcon: const CrmFieldIcon(DdIcons.scan),
+          suffixIcon: Padding(
+            padding: const EdgeInsetsDirectional.only(end: DdSpace.s6),
+            child: TextButton(onPressed: _find, child: Text(l.mktFind)),
           ),
           onSubmitted: (_) => _find(),
         ),

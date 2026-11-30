@@ -166,17 +166,16 @@ class _CurrencySectionState extends ConsumerState<CurrencySection> with Settings
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     NarrowField(
-                      child: TextFormField(
+                      child: DdTextField(
                         controller: ctl(SettingKeys.defaultVatPercent),
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        decoration: InputDecoration(
-                          labelText: l.settingsVatDefault,
-                          suffixText: '%',
-                          helperMaxLines: 3,
-                          helperText: l.settingsVatHelper,
-                        ),
+                        label: l.settingsVatDefault,
+                        suffixText: '%',
+                        helperMaxLines: 3,
+                        helper: l.settingsVatHelper,
+                        numeric: true,
                         validator: (v) => validatePercent(v, max: 50),
-                        onFieldSubmitted: (_) => save(),
+                        onSubmitted: (_) => save(),
                       ),
                     ),
                     const SizedBox(height: DdSpace.s12),

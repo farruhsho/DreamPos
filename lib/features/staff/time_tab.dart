@@ -574,18 +574,21 @@ class _SessionFormState extends ConsumerState<_SessionForm> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                DropdownButtonFormField<String>(
-                  isExpanded: true,
-                  initialValue: _userId,
-                  decoration: InputDecoration(labelText: l.staffEmployeeRequired),
-                  items: [
-                    for (final u in widget.users)
-                      DropdownMenuItem(
-                        value: u.id,
-                        child: Text(u.name, overflow: TextOverflow.ellipsis),
-                      ),
-                  ],
-                  onChanged: widget.session == null ? (v) => setState(() => _userId = v) : null,
+                DdField(
+                  label: l.staffEmployeeRequired,
+                  enabled: widget.session == null,
+                  child: DropdownButtonFormField<String>(
+                    isExpanded: true,
+                    initialValue: _userId,
+                    items: [
+                      for (final u in widget.users)
+                        DropdownMenuItem(
+                          value: u.id,
+                          child: Text(u.name, overflow: TextOverflow.ellipsis),
+                        ),
+                    ],
+                    onChanged: widget.session == null ? (v) => setState(() => _userId = v) : null,
+                  ),
                 ),
                 const SizedBox(height: DdSpace.s16),
                 LayoutBuilder(
@@ -640,11 +643,7 @@ class _SessionFormState extends ConsumerState<_SessionForm> {
                   ),
                 ],
                 const SizedBox(height: DdSpace.s16),
-                TextField(
-                  controller: _note,
-                  decoration: InputDecoration(labelText: l.staffEntryNote),
-                  onSubmitted: (_) => _save(),
-                ),
+                DdTextField(controller: _note, label: l.staffEntryNote, onSubmitted: (_) => _save()),
               ],
             ),
           ),

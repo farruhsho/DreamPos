@@ -2641,6 +2641,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get invAllSuppliers => 'Все поставщики';
 
   @override
+  String get invAllStatuses => 'Все статусы';
+
+  @override
   String get invNoDocs => 'Документов нет';
 
   @override
@@ -5706,6 +5709,34 @@ class AppLocalizationsRu extends AppLocalizations {
   String posPriceDeviation(String percent, String amount) {
     return 'Отклонение $percent % · $amount';
   }
+
+  @override
+  String posItemsCount(String count) {
+    return 'Товаров: $count шт.';
+  }
+
+  @override
+  String posVatIncludedRate(String percent) {
+    return 'В т. ч. НДС $percent %';
+  }
+
+  @override
+  String get posMenuTitle => 'Меню кассы';
+
+  @override
+  String get posMenuTooltip => 'Меню кассы (Ctrl+K)';
+
+  @override
+  String get posMenuSearchHint => 'Найти действие или раздел';
+
+  @override
+  String get posMenuShift => 'Смена';
+
+  @override
+  String get posMenuOther => 'Прочее';
+
+  @override
+  String get posHintMenu => 'меню';
 
   @override
   String get prodRoundNearest => 'До ближайшего';

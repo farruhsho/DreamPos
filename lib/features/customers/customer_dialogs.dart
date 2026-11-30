@@ -242,10 +242,10 @@ class _PayDebtFormState extends ConsumerState<_PayDebtForm> {
               ],
             ],
           ),
-          TextFormField(
+          DdTextField(
+            label: l.commonComment,
             controller: _note,
-            decoration: InputDecoration(labelText: l.commonComment),
-            onFieldSubmitted: (_) => _submit(debt),
+            onSubmitted: (_) => _submit(debt),
           ),
           CrmCheckRow(value: _print, label: l.custPrintSlip, onChanged: (v) => setState(() => _print = v)),
         ],
@@ -376,11 +376,12 @@ class _BonusFormState extends ConsumerState<_BonusForm> {
                 !_add && v != null && v > balance ? l.custBonusOnlyOnBalance(Money.format(balance)) : null,
             onSubmitted: (_) => _submit(balance),
           ),
-          TextFormField(
+          DdTextField(
+            label: l.custReasonRequired,
             controller: _reason,
-            decoration: InputDecoration(labelText: l.custReasonRequired, hintText: l.custReasonHint),
+            hint: l.custReasonHint,
             validator: (v) => (v ?? '').trim().length < 3 ? l.custReasonError : null,
-            onFieldSubmitted: (_) => _submit(balance),
+            onSubmitted: (_) => _submit(balance),
           ),
           // `crm-after-balance`: the balance before and after.
           CrmInset(

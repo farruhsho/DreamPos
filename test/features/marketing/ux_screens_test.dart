@@ -4,6 +4,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/dd_finders.dart';
 import '../../ux/harness.dart';
 
 void main() {
@@ -34,7 +35,7 @@ void main() {
       await shot('marketing_simulator_pick');
       await tester.tap(find.text('Вода минеральная 1.5л').last);
       await h.settle();
-      await tester.enterText(find.widgetWithText(TextField, l.mktSimQtyShort).first, '3');
+      await tester.enterText(ddField(l.mktSimQtyShort).first, '3');
       await h.settle();
       await shot('marketing_simulator_cart');
       await pop(find.text(l.mktSimTitle));

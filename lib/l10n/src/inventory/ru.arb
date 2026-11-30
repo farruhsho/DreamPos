@@ -105,6 +105,7 @@
   "invSearchShort": "№ или накладная",
   "invSearchLong": "Поиск: № прихода или накладной",
   "invAllSuppliers": "Все поставщики",
+  "invAllStatuses": "Все статусы",
   "invNoDocs": "Документов нет",
   "invPostedAppearHere": "Проведённые приходы появятся здесь",
   "invDocsCount": "Документов: {count}",

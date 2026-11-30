@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
+import '../../support/dd_finders.dart';
 
 class _TestSession extends SessionNotifier {
   _TestSession(this.user);
@@ -90,8 +91,8 @@ void main() {
     await tester.tap(find.text('Новый товар').first);
     await _settle(tester);
     expect(find.text('Основное'), findsOneWidget);
-    await tester.enterText(find.widgetWithText(TextFormField, 'Название *'), 'Кефир');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Розничная цена *'), '8000');
+    await tester.enterText(ddField('Название *'), 'Кефир');
+    await tester.enterText(ddField('Розничная цена *'), '8000');
     await tester.tap(find.text('Создать товар'));
     await _settle(tester);
     expect(find.text('Основное'), findsNothing, reason: 'dialog closed');
@@ -118,8 +119,8 @@ void main() {
     final chip12 = tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '12%'));
     expect(chip12.selected, isTrue, reason: 'VAT preset from settings');
     expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Без НДС')).selected, isFalse);
-    await tester.enterText(find.widgetWithText(TextFormField, 'Название *'), 'Сок');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Розничная цена *'), '190000');
+    await tester.enterText(ddField('Название *'), 'Сок');
+    await tester.enterText(ddField('Розничная цена *'), '190000');
     expect(find.text('190 000'), findsOneWidget, reason: 'MoneyField groups thousands while typing');
     await tester.tap(find.text('Создать товар'));
     await _settle(tester);
@@ -237,7 +238,7 @@ void main() {
     expect(find.text('Выбрано: 2'), findsOneWidget);
     await tester.tap(find.text('Цены, %'));
     await _settle(tester);
-    await tester.enterText(find.widgetWithText(TextFormField, 'Изменение, %'), '10');
+    await tester.enterText(ddField('Изменение, %'), '10');
     await _settle(tester);
     expect(find.text('Применить к 2'), findsOneWidget);
     await tester.tap(find.text('Применить к 2'));
@@ -278,8 +279,8 @@ void main() {
     await tester.tap(find.text('Изменить'));
     await _settle(tester);
     expect(find.text('Нет права менять цены'), findsOneWidget);
-    expect(find.widgetWithText(TextFormField, 'Розничная цена *'), findsNothing);
-    await tester.enterText(find.widgetWithText(TextFormField, 'Название *'), 'Гвозди 100 мм');
+    expect(ddField('Розничная цена *'), findsNothing);
+    await tester.enterText(ddField('Название *'), 'Гвозди 100 мм');
     await tester.tap(find.text('Сохранить'));
     await _settle(tester);
     final p = (await repo.listProducts(const ProductQuery(search: 'GV-7'))).single;
@@ -309,7 +310,7 @@ void main() {
     expect(find.text('Новый товар'), findsWidgets);
     expect(find.text('Создать товар'), findsOneWidget);
     expect(tester.takeException(), isNull, reason: 'editor fits 360px');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Название *'), 'Черновик');
+    await tester.enterText(ddField('Название *'), 'Черновик');
     await _settle(tester);
     await tester.tap(find.byTooltip('Закрыть'));
     await _settle(tester);

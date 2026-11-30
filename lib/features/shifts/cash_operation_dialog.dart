@@ -196,14 +196,12 @@ class _CashOpFormState extends ConsumerState<_CashOpForm> {
                     ),
                   ],
                   const SizedBox(height: DdSpace.s20),
-                  TextFormField(
+                  DdTextField(
                     controller: _reason,
-                    decoration: InputDecoration(
-                      labelText: reasonRequired ? l.shiftReasonRequired : l.commonComment,
-                      hintText: widget.kind == 'pay_out' ? l.shiftPayOutHint : null,
-                    ),
+                    label: reasonRequired ? l.shiftReasonRequired : l.commonComment,
+                    hint: widget.kind == 'pay_out' ? l.shiftPayOutHint : null,
                     validator: (v) => reasonRequired && (v == null || v.trim().isEmpty) ? l.shiftEnterReason : null,
-                    onFieldSubmitted: (_) => _submit(),
+                    onSubmitted: (_) => _submit(),
                   ),
                 ],
               ),

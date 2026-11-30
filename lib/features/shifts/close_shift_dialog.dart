@@ -245,13 +245,11 @@ class _CloseShiftFormState extends ConsumerState<_CloseShiftForm> {
                 : null,
           ),
           const SizedBox(height: DdSpace.s12),
-          TextField(
+          DdTextField(
             controller: _note,
             minLines: 2,
             maxLines: 3,
-            decoration: InputDecoration(
-              labelText: diff != null && diff != 0 ? l.shiftDiffReasonLabel : l.shiftNoteOptional,
-            ),
+            label: diff != null && diff != 0 ? l.shiftDiffReasonLabel : l.shiftNoteOptional,
             onChanged: (_) {
               if (_error != null) setState(() => _error = null);
             },

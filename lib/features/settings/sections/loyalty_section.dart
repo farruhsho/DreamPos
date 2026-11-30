@@ -67,35 +67,33 @@ class _LoyaltySectionState extends ConsumerState<LoyaltySection> with SettingsFo
                 if (!enabled) ...[InfoBanner(text: l.settingsLoyaltyOff), const SizedBox(height: DdSpace.s16)],
                 LayoutBuilder(
                   builder: (context, c) {
-                    final earnField = TextFormField(
+                    final earnField = DdTextField(
                       controller: ctl(SettingKeys.loyaltyEarnPercent),
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: InputDecoration(
-                        labelText: l.settingsEarnLabel,
-                        suffixText: '%',
-                        helperMaxLines: 3,
-                        helperText: l.settingsPercentRangeHelper,
-                      ),
+                      label: l.settingsEarnLabel,
+                      suffixText: '%',
+                      helperMaxLines: 3,
+                      helper: l.settingsPercentRangeHelper,
+                      numeric: true,
                       validator: (v) => validatePercent(v),
-                      onFieldSubmitted: (_) => save(),
+                      onSubmitted: (_) => save(),
                     );
-                    final redeemField = TextFormField(
+                    final redeemField = DdTextField(
                       controller: ctl(SettingKeys.loyaltyMaxRedeemPercent),
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: InputDecoration(
-                        labelText: l.settingsRedeemLabel,
-                        suffixText: l.settingsRedeemSuffix,
-                        helperMaxLines: 3,
-                        helperText: l.settingsPercentRangeHelper,
-                      ),
+                      label: l.settingsRedeemLabel,
+                      suffixText: l.settingsRedeemSuffix,
+                      helperMaxLines: 3,
+                      helper: l.settingsPercentRangeHelper,
+                      numeric: true,
                       validator: (v) => validatePercent(v),
-                      onFieldSubmitted: (_) => save(),
+                      onSubmitted: (_) => save(),
                     );
                     if (c.maxWidth < 520) {
                       return Column(
                         children: [
                           earnField,
-                          const SizedBox(height: DdSpace.s12),
+                          const SizedBox(height: DdSpace.s16),
                           redeemField,
                         ],
                       );

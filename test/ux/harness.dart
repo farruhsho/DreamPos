@@ -11,6 +11,10 @@
 // Language: env SCREENSHOTS_LOCALE = ru (default) | uz | ky | en; for a non-ru
 // locale file names get a `_<lang>` suffix (desktop_pos_uz.png).
 //   SCREENSHOTS=1 SCREENSHOTS_LOCALE=ky flutter test test/ux/screenshots_test.dart
+// Theme: env SCREENSHOTS_THEME = light (default) | dark; dark stores the
+// `theme_mode` setting = dark and a dark platform brightness, so the app
+// renders with buildTheme(Brightness.dark) (file names are unchanged: point
+// SCREENSHOTS_DIR at a separate folder).
 // Overflow/render errors are collected into <name>.errors.txt next to the PNG
 // and returned by shot(), so a test can assert there are none.
 import 'dart:io';
@@ -42,6 +46,9 @@ final bool screenshotsEnabled = Platform.environment['SCREENSHOTS'] == '1';
 
 /// UI language of the screenshots: env SCREENSHOTS_LOCALE (default ru).
 final String screenshotsLocale = L.normalize(Platform.environment['SCREENSHOTS_LOCALE']);
+
+/// Theme of the screenshots: env SCREENSHOTS_THEME = light (default) | dark.
+final bool screenshotsDark = Platform.environment['SCREENSHOTS_THEME'] == 'dark';
 
 const uxSizes = {
   'desktop': Size(1440, 900),
@@ -101,6 +108,11 @@ class UxHarness {
     SharedPreferences.setMockInitialValues({'ui_locale': lang});
     final db = memoryDb();
     final owner = (await tester.runAsync(() => seedDemoStore(db)))!;
+    if (screenshotsDark) {
+      await tester.runAsync(() => db.setSetting('theme_mode', 'dark'));
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    }
     final container = ProviderContainer(overrides: [
       databaseProvider.overrideWithValue(db),
       uiLocaleProvider.overrideWith(() => UiLocaleNotifier(lang)),

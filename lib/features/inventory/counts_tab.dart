@@ -27,10 +27,8 @@ DdTone countStatusTone(String s) => switch (s) {
 };
 
 /// Status pill of a count.
-Widget countStatusPill(BuildContext context, String status) => DdStatusPill(
-  label: countStatusLabelsOf(context.l10n)[status] ?? status,
-  tone: countStatusTone(status),
-);
+Widget countStatusPill(BuildContext context, String status) =>
+    DdStatusPill(label: countStatusLabelsOf(context.l10n)[status] ?? status, tone: countStatusTone(status));
 
 /// «Инвентаризация» ↔ STK-11: list of counts with a master-detail editor
 /// (two cards on wide screens).
@@ -137,10 +135,7 @@ class _CountList extends ConsumerWidget {
             child: AsyncView(
               value: ref.watch(inventoryCountsProvider),
               data: (list) => list.isEmpty
-                  ? DdEmptyState(
-                      title: l.invNoCountsYet,
-                      message: l.invNoCountsMessage,
-                    )
+                  ? DdEmptyState(title: l.invNoCountsYet, message: l.invNoCountsMessage)
                   : ListView.builder(
                       itemCount: list.length,
                       itemBuilder: (_, i) {
@@ -264,12 +259,7 @@ class _CreateCountState extends ConsumerState<_CreateCount> {
     ];
     final cards = [
       for (final (scope, label, icon) in scopes)
-        _ScopeCard(
-          label: label,
-          icon: icon,
-          selected: _scope == scope,
-          onTap: () => setState(() => _scope = scope),
-        ),
+        _ScopeCard(label: label, icon: icon, selected: _scope == scope, onTap: () => setState(() => _scope = scope)),
     ];
     return SingleChildScrollView(
       padding: const EdgeInsets.all(DdSpace.s24),
@@ -286,13 +276,15 @@ class _CreateCountState extends ConsumerState<_CreateCount> {
           ),
           const SizedBox(height: DdSpace.s16),
           if (_scope == CountScope.category)
-            DropdownButtonFormField<String>(
-              initialValue: _categoryId,
-              isExpanded: true,
-              icon: DdIcon(DdIcons.chevronDown, size: DdSizesTokens.iconSm, color: c.textTertiary),
-              decoration: InputDecoration(labelText: l.invCategoryRequired),
-              items: [for (final c in cats) DropdownMenuItem(value: c.id, child: Text(c.name))],
-              onChanged: (v) => setState(() => _categoryId = v),
+            DdField(
+              label: l.invCategoryRequired,
+              child: DropdownButtonFormField<String>(
+                initialValue: _categoryId,
+                isExpanded: true,
+                icon: DdIcon(DdIcons.chevronDown, size: DdSizesTokens.iconSm, color: c.textTertiary),
+                items: [for (final c in cats) DropdownMenuItem(value: c.id, child: Text(c.name))],
+                onChanged: (v) => setState(() => _categoryId = v),
+              ),
             ),
           if (_scope == CountScope.selected) ...[
             if (_products.isNotEmpty)
@@ -303,9 +295,7 @@ class _CreateCountState extends ConsumerState<_CreateCount> {
                       DdTableRow(
                         divider: i < _products.length - 1,
                         children: [
-                          Expanded(
-                            child: DdTitleCell(p.name, sub: l.invStockAfter(Qty.format(p.stockQty, p.unit))),
-                          ),
+                          Expanded(child: DdTitleCell(p.name, sub: l.invStockAfter(Qty.format(p.stockQty, p.unit)))),
                           IconButton(
                             tooltip: l.invRemove,
                             icon: DdIcon(DdIcons.x, size: DdSizesTokens.iconSm, color: c.textSecondary),
@@ -327,9 +317,10 @@ class _CreateCountState extends ConsumerState<_CreateCount> {
             ),
           ],
           const SizedBox(height: DdSpace.s16),
-          TextField(
+          DdTextField(
+            label: l.commonComment,
             controller: _note,
-            decoration: InputDecoration(labelText: l.commonComment, hintText: l.invCountNoteHint),
+            hint: l.invCountNoteHint,
             onSubmitted: (_) => _submit(),
           ),
           const SizedBox(height: DdSpace.s12),
@@ -338,7 +329,9 @@ class _CreateCountState extends ConsumerState<_CreateCount> {
             children: [
               DdIcon(DdIcons.info, size: DdSizesTokens.iconSm, color: c.infoText),
               const SizedBox(width: DdSpace.s8),
-              Expanded(child: Text(l.invCountCreateInfo, style: t.bodySm.copyWith(color: c.textSecondary))),
+              Expanded(
+                child: Text(l.invCountCreateInfo, style: t.bodySm.copyWith(color: c.textSecondary)),
+              ),
             ],
           ),
           const SizedBox(height: DdSpace.s20),
@@ -404,10 +397,12 @@ class _ScopeCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: DdSpace.s8),
-                Text(label,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: t.bodyStrong.copyWith(color: selected ? c.primaryText : c.textPrimary)),
+                Text(
+                  label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.bodyStrong.copyWith(color: selected ? c.primaryText : c.textPrimary),
+                ),
               ],
             ),
           ),
@@ -690,14 +685,15 @@ class _CountEditorState extends ConsumerState<CountEditor> {
                     if (draft)
                       SizedBox(
                         width: fieldW,
-                        child: TextField(
+                        // `dd-input-group` with a placeholder, as in the canvas
+                        // (no label above in the filter bar).
+                        child: DdTextField(
                           controller: _scan,
                           focusNode: _scanFocus,
                           autofocus: true,
-                          decoration: InputDecoration(
-                            labelText: l.invScanPlusOne,
-                            prefixIcon: DdIcon(DdIcons.scan, size: DdSizesTokens.iconSm, color: c.textTertiary),
-                          ),
+                          hint: l.invScanPlusOne,
+                          semanticLabel: l.invScanPlusOne,
+                          prefixIcon: DdIcon(DdIcons.scan, size: DdSizesTokens.iconSm, color: c.textTertiary),
                           onSubmitted: _onScan,
                         ),
                       ),
@@ -732,10 +728,7 @@ class _CountEditorState extends ConsumerState<CountEditor> {
                 _progress(s, canCost, draft),
                 if (draft && s.changedSinceStart > 0) ...[
                   const SizedBox(height: DdSpace.s12),
-                  DdBanner(
-                    variant: DdBannerVariant.warning,
-                    message: l.invChangedWarning('${s.changedSinceStart}'),
-                  ),
+                  DdBanner(variant: DdBannerVariant.warning, message: l.invChangedWarning('${s.changedSinceStart}')),
                 ],
                 const SizedBox(height: DdSpace.s16),
                 // Sheet card: filter bar, header, rows.
@@ -818,7 +811,10 @@ class _CountEditorState extends ConsumerState<CountEditor> {
           runSpacing: DdSpace.s4,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(l.invCountTitle(docNo(count.number, count.deviceCode)), style: t.heading2.copyWith(color: c.textPrimary)),
+            Text(
+              l.invCountTitle(docNo(count.number, count.deviceCode)),
+              style: t.heading2.copyWith(color: c.textPrimary),
+            ),
             countStatusPill(context, count.status),
             if (_pending.isNotEmpty) DdBadge(label: l.invSaving, tone: DdTone.warning),
           ],
@@ -966,10 +962,7 @@ class _CountEditorState extends ConsumerState<CountEditor> {
             crossAxisAlignment: CrossAxisAlignment.end,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                '${diff > 0 ? '+' : ''}${Qty.format(diff)}',
-                style: t.numericStrong.copyWith(color: diffColor),
-              ),
+              Text('${diff > 0 ? '+' : ''}${Qty.format(diff)}', style: t.numericStrong.copyWith(color: diffColor)),
               if (!wide && canCost && value != null)
                 Text(Money.format(value), style: t.caption.merge(t.numeric).copyWith(color: diffColor)),
             ],
@@ -998,8 +991,9 @@ class _CountEditorState extends ConsumerState<CountEditor> {
             child: Text(
               it.countedQty == null ? tr.invNotCounted : Qty.format(it.countedQty!, l.unit),
               textAlign: TextAlign.right,
-              style: (it.countedQty == null ? t.bodySm : t.numeric)
-                  .copyWith(color: it.countedQty == null ? c.textTertiary : c.textPrimary),
+              style: (it.countedQty == null ? t.bodySm : t.numeric).copyWith(
+                color: it.countedQty == null ? c.textTertiary : c.textPrimary,
+              ),
             ),
           );
     return DdTableRow(
@@ -1010,7 +1004,12 @@ class _CountEditorState extends ConsumerState<CountEditor> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(l.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: t.body.copyWith(color: c.textPrimary)),
+              Text(
+                l.name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: t.body.copyWith(color: c.textPrimary),
+              ),
               if (sub.isNotEmpty)
                 Text(
                   sub,

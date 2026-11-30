@@ -106,7 +106,7 @@ Future<GiftSaleResult?> showGiftSaleDialog(BuildContext context) => showDialog<G
           color: dd.colors.surfaceOverlay,
           borderRadius: DdRadius.borderXl,
           border: Border.all(color: dd.colors.borderDefault),
-          boxShadow: dd.shadows.overlay,
+          boxShadow: ddOverlayShadows(dd.shadows.overlay),
         ),
         child: const Material(type: MaterialType.transparency, child: GiftSaleForm()),
       ),
@@ -304,22 +304,24 @@ class _GiftSaleFormState extends ConsumerState<GiftSaleForm> {
       VoidCallback? onClear,
       String? clearTooltip,
       bool empty = false,
-    }) => InkWell(
-      onTap: _busy ? null : onTap,
-      borderRadius: DdRadius.borderMd,
-      child: InputDecorator(
-        decoration: InputDecoration(
-          labelText: label,
-          prefixIcon: CrmFieldIcon(icon),
-          suffixIcon: onClear == null
-              ? null
-              : IconButton(tooltip: clearTooltip, icon: const DdIcon(DdIcons.x), onPressed: onClear),
-        ),
-        child: Text(
-          value,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: dd.type.body.copyWith(color: empty ? c.textTertiary : c.textPrimary),
+    }) => DdField(
+      label: label,
+      child: InkWell(
+        onTap: _busy ? null : onTap,
+        borderRadius: DdRadius.borderMd,
+        child: InputDecorator(
+          decoration: InputDecoration(
+            prefixIcon: CrmFieldIcon(icon),
+            suffixIcon: onClear == null
+                ? null
+                : IconButton(tooltip: clearTooltip, icon: const DdIcon(DdIcons.x), onPressed: onClear),
+          ),
+          child: Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: dd.type.body.copyWith(color: empty ? c.textTertiary : c.textPrimary),
+          ),
         ),
       ),
     );
@@ -428,8 +430,9 @@ class _GiftSaleFormState extends ConsumerState<GiftSaleForm> {
                           ],
                         ),
                         SizedBox(height: gap),
-                        TextFormField(
-                          key: const Key('gift-sale-code'),
+                        DdTextField(
+                          label: l.mktGiftCodeRequired,
+                          fieldKey: const Key('gift-sale-code'),
                           controller: _code,
                           enabled: !_busy,
                           textCapitalization: TextCapitalization.characters,
@@ -442,17 +445,14 @@ class _GiftSaleFormState extends ConsumerState<GiftSaleForm> {
                             FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9]')),
                             TextInputFormatter.withFunction((o, n) => n.copyWith(text: n.text.toUpperCase())),
                           ],
-                          decoration: InputDecoration(
-                            labelText: l.mktGiftCodeRequired,
-                            errorText: _codeError,
-                            helperText: l.mktGiftCodeHelper,
-                            helperMaxLines: 2,
-                            prefixIcon: const CrmFieldIcon(DdIcons.scan),
-                            suffixIcon: IconButton(
-                              tooltip: l.mktGenerate,
-                              icon: const DdIcon(DdIcons.refresh),
-                              onPressed: _busy ? null : _regen,
-                            ),
+                          errorText: _codeError,
+                          helper: l.mktGiftCodeHelper,
+                          helperMaxLines: 2,
+                          prefixIcon: const CrmFieldIcon(DdIcons.scan),
+                          suffixIcon: IconButton(
+                            tooltip: l.mktGenerate,
+                            icon: const DdIcon(DdIcons.refresh),
+                            onPressed: _busy ? null : _regen,
                           ),
                           validator: (v) {
                             final c = normalizeGiftCode(v ?? '');
@@ -534,10 +534,10 @@ class _GiftSaleFormState extends ConsumerState<GiftSaleForm> {
       onChanged: (_) => setState(() {}),
       onSubmitted: (_) => _submit(),
     );
-    final reference = TextField(
+    final reference = DdTextField(
+      label: _mode == 'card' ? l.mktSlipNumber : l.mktTransferNumber,
       controller: _reference,
       enabled: !_busy,
-      decoration: InputDecoration(labelText: _mode == 'card' ? l.mktSlipNumber : l.mktTransferNumber),
     );
     switch (_mode) {
       case 'cash':

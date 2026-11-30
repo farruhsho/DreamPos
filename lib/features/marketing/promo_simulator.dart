@@ -151,22 +151,20 @@ class _PromoSimulatorState extends ConsumerState<PromoSimulator> {
                 icon: const DdIcon(DdIcons.plus),
                 label: Text(s.mktSimAddProduct),
               );
-              final pct = TextField(
+              final pct = DdTextField(
+                label: s.mktSimCustomerDiscount,
                 controller: _customerPct,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-                decoration: InputDecoration(
-                  labelText: s.mktSimCustomerDiscount,
-                  suffixText: '%',
-                  errorText: _customerPercent == null ? s.mktSim0To100 : null,
-                ),
+                suffixText: '%',
+                errorText: _customerPercent == null ? s.mktSim0To100 : null,
                 onChanged: (_) => setState(() {}),
               );
-              final code = TextField(
+              final code = DdTextField(
+                label: s.mktTypePromoCode,
                 controller: _code,
                 textCapitalization: TextCapitalization.characters,
-                style: dd.type.mono.copyWith(color: c.textPrimary),
-                decoration: InputDecoration(labelText: s.mktTypePromoCode),
+                mono: true,
                 onChanged: (_) => setState(() {}),
               );
               // Phones: full-width button, both inputs share one row instead of
@@ -196,7 +194,7 @@ class _PromoSimulatorState extends ConsumerState<PromoSimulator> {
                   Expanded(child: code),
                   const SizedBox(width: DdSpace.s12),
                   Padding(
-                    padding: const EdgeInsets.only(top: DdSpace.s4),
+                    padding: const EdgeInsets.only(top: DdSpace.s24),
                     child: addBtn,
                   ),
                 ],
@@ -276,12 +274,14 @@ class _PromoSimulatorState extends ConsumerState<PromoSimulator> {
     );
     final qty = SizedBox(
       width: 96,
-      child: TextField(
+      child: DdTextField(
         controller: l.qty,
+        label: s.mktSimQtyShort,
+        dense: true,
+        numeric: true,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-        style: dd.type.numeric.copyWith(color: c.textPrimary),
-        decoration: InputDecoration(labelText: s.mktSimQtyShort, suffixText: Qty.unitLabel(l.product.unit, s)),
+        suffixText: Qty.unitLabel(l.product.unit, s),
         onChanged: (_) => setState(() {}),
       ),
     );

@@ -109,45 +109,52 @@ class _ReceiptDocumentsViewState extends ConsumerState<ReceiptDocumentsView> {
     final supplierNames = ref.watch(invSupplierNamesProvider).value ?? const <String, String>{};
     final f = _filter;
 
-    // Dense selects in the filter bar (`dd-select--sm`).
-    InputDecoration dense(String label) => InputDecoration(
-          labelText: label,
-          isDense: true,
-          contentPadding: const EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: DdSpace.s8),
-        );
+    // Dense selects in the filter bar (`dd-select--sm`): no visible label,
+    // as in the canvas filter bar; the label is the select's semantics label
+    // and the "all" item names the filter.
+    const InputDecoration dense = InputDecoration(
+      isDense: true,
+      contentPadding: EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: DdSpace.s8),
+    );
     final chevron = DdIcon(DdIcons.chevronDown, size: DdSizesTokens.iconSm, color: c.textTertiary);
     final search = SearchField(
       hint: compact ? l.invSearchShort : l.invSearchLong,
       onChanged: (v) => setState(() => _search = v),
     );
-    final supplier = DropdownButtonFormField<String?>(
-      key: ValueKey('rsup$_supplierId${suppliers.length}'),
-      initialValue: suppliers.any((s) => s.id == _supplierId) ? _supplierId : null,
-      isExpanded: true,
-      isDense: true,
-      icon: chevron,
-      decoration: dense(l.commonSupplier),
-      items: [
-        DropdownMenuItem(value: null, child: Text(l.invAllSuppliers)),
-        for (final s in suppliers)
-          DropdownMenuItem(
-            value: s.id,
-            child: Text(s.name, overflow: TextOverflow.ellipsis),
-          ),
-      ],
-      onChanged: (v) => setState(() => _supplierId = v),
+    final supplier = Semantics(
+      label: l.commonSupplier,
+      child: DropdownButtonFormField<String?>(
+        key: ValueKey('rsup$_supplierId${suppliers.length}'),
+        initialValue: suppliers.any((s) => s.id == _supplierId) ? _supplierId : null,
+        isExpanded: true,
+        isDense: true,
+        icon: chevron,
+        decoration: dense,
+        items: [
+          DropdownMenuItem(value: null, child: Text(l.invAllSuppliers)),
+          for (final s in suppliers)
+            DropdownMenuItem(
+              value: s.id,
+              child: Text(s.name, overflow: TextOverflow.ellipsis),
+            ),
+        ],
+        onChanged: (v) => setState(() => _supplierId = v),
+      ),
     );
-    final status = DropdownButtonFormField<String?>(
-      initialValue: _status,
-      isExpanded: true,
-      isDense: true,
-      icon: chevron,
-      decoration: dense(l.commonStatus),
-      items: [
-        DropdownMenuItem(value: null, child: Text(l.commonAll)),
-        for (final e in receiptStatusLabelsOf(l).entries) DropdownMenuItem(value: e.key, child: Text(e.value)),
-      ],
-      onChanged: (v) => setState(() => _status = v),
+    final status = Semantics(
+      label: l.commonStatus,
+      child: DropdownButtonFormField<String?>(
+        initialValue: _status,
+        isExpanded: true,
+        isDense: true,
+        icon: chevron,
+        decoration: dense,
+        items: [
+          DropdownMenuItem(value: null, child: Text(l.invAllStatuses)),
+          for (final e in receiptStatusLabelsOf(l).entries) DropdownMenuItem(value: e.key, child: Text(e.value)),
+        ],
+        onChanged: (v) => setState(() => _status = v),
+      ),
     );
     final periods = [
       for (final p in ReceiptPeriod.values)

@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
+import '../../support/dd_finders.dart';
 
 class _LoggedIn extends SessionNotifier {
   _LoggedIn(this.user);
@@ -106,7 +107,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Введите имя клиента'), findsOneWidget);
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'Имя *'), 'Виктор');
+    await tester.enterText(ddField('Имя *'), 'Виктор');
     await tester.tap(find.text('Создать'));
     await tester.pumpAndSettle();
     expect(find.text('Клиент создан'), findsOneWidget);
@@ -130,7 +131,7 @@ void main() {
     await tester.tap(find.byTooltip('Новый клиент (Ctrl+N)'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    await tester.enterText(find.widgetWithText(TextFormField, 'Имя *'), 'Двойной Клик');
+    await tester.enterText(ddField('Имя *'), 'Двойной Клик');
     await tester.ensureVisible(find.text('Создать'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Создать'));
@@ -160,11 +161,11 @@ void main() {
     expect(tester.takeException(), isNull, reason: 'payment methods must fit at 360px');
     await tester.tap(find.text('Карта'));
     await tester.tap(find.text('Распечатать квитанцию'));
-    await tester.enterText(find.widgetWithText(TextFormField, 'Сумма оплаты *'), '300000');
+    await tester.enterText(ddField('Сумма оплаты *'), '300000');
     await tester.tap(find.text('Принять оплату'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Не больше долга'), findsOneWidget);
-    await tester.enterText(find.widgetWithText(TextFormField, 'Сумма оплаты *'), Money.toInput(10000));
+    await tester.enterText(ddField('Сумма оплаты *'), Money.toInput(10000));
     await tester.tap(find.text('Принять оплату'));
     await tester.pumpAndSettle();
     final c = await (f.db.select(f.db.customers)..where((t) => t.name.equals('Борис Должников'))).getSingle();

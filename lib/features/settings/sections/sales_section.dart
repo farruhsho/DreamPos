@@ -105,17 +105,16 @@ class _SalesSectionState extends ConsumerState<SalesSection> with SettingsFormMi
             padding: const EdgeInsets.all(DdSpace.s20),
             child: NarrowField(
               maxWidth: 480,
-              child: TextFormField(
+              child: DdTextField(
                 controller: ctl(SettingKeys.returnDays),
                 keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: l.settingsReturnDays,
-                  suffixText: l.settingsDaysSuffix,
-                  helperMaxLines: 3,
-                  helperText: days == 0 ? l.settingsReturnNoLimit : l.settingsReturnWithin('${days ?? '…'}'),
-                ),
+                label: l.settingsReturnDays,
+                suffixText: l.settingsDaysSuffix,
+                helperMaxLines: 3,
+                helper: days == 0 ? l.settingsReturnNoLimit : l.settingsReturnWithin('${days ?? '…'}'),
+                numeric: true,
                 validator: validateReturnDays,
-                onFieldSubmitted: (_) => save(),
+                onSubmitted: (_) => save(),
               ),
             ),
           ),
@@ -127,21 +126,17 @@ class _SalesSectionState extends ConsumerState<SalesSection> with SettingsFormMi
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                TextFormField(
+                DdTextField(
                   controller: ctl(SettingKeys.posBanknotes),
-                  decoration: InputDecoration(
-                    labelText: l.settingsBanknotesLabel,
-                    // Keep the label up so the default set is visible as a hint.
-                    floatingLabelBehavior: FloatingLabelBehavior.always,
-                    hintText: defaults.map((v) => Money.toInput(v, c: _cur)).join(', '),
-                    helperMaxLines: 3,
-                    helperText: l.settingsBanknotesHelper('$maxBanknotes'),
-                    suffixText: _cur.symbol,
-                  ),
+                  label: l.settingsBanknotesLabel,
+                  hint: defaults.map((v) => Money.toInput(v, c: _cur)).join(', '),
+                  helperMaxLines: 3,
+                  helper: l.settingsBanknotesHelper('$maxBanknotes'),
+                  suffixText: _cur.symbol,
                   validator: (v) => parseBanknotes(v ?? '', _cur).error,
-                  onFieldSubmitted: (_) => save(),
+                  onSubmitted: (_) => save(),
                 ),
-                const SizedBox(height: DdSpace.s12),
+                const SizedBox(height: DdSpace.s16),
                 Text(l.settingsPosButtons, style: dd.type.label.copyWith(color: dd.colors.textSecondary)),
                 const SizedBox(height: DdSpace.s8),
                 Wrap(
@@ -170,22 +165,24 @@ class _SalesSectionState extends ConsumerState<SalesSection> with SettingsFormMi
                 padding: const EdgeInsets.all(DdSpace.s20),
                 child: NarrowField(
                   maxWidth: 480,
-                  child: DropdownButtonFormField<String>(
-                    key: ValueKey('rounding-$rounding'),
-                    initialValue: cashRoundingOptions.contains(rounding) ? rounding : 'none',
-                    decoration: InputDecoration(labelText: l.settingsRoundingLabel),
-                    items: [
-                      for (final o in cashRoundingOptions)
-                        DropdownMenuItem(value: o, child: Text(cashRoundingLabel(o, _cur, l))),
-                    ],
-                    onChanged: (v) {
-                      if (v == null) return;
-                      runGuarded(
-                        context,
-                        () => applySettings(ref, {SettingKeys.cashRounding: v}),
-                        success: l.settingsRoundingChanged(cashRoundingLabel(v, _cur, l).toLowerCase()),
-                      );
-                    },
+                  child: DdField(
+                    label: l.settingsRoundingLabel,
+                    child: DropdownButtonFormField<String>(
+                      key: ValueKey('rounding-$rounding'),
+                      initialValue: cashRoundingOptions.contains(rounding) ? rounding : 'none',
+                      items: [
+                        for (final o in cashRoundingOptions)
+                          DropdownMenuItem(value: o, child: Text(cashRoundingLabel(o, _cur, l))),
+                      ],
+                      onChanged: (v) {
+                        if (v == null) return;
+                        runGuarded(
+                          context,
+                          () => applySettings(ref, {SettingKeys.cashRounding: v}),
+                          success: l.settingsRoundingChanged(cashRoundingLabel(v, _cur, l).toLowerCase()),
+                        );
+                      },
+                    ),
                   ),
                 ),
               ),

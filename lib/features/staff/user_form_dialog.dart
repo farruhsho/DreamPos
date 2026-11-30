@@ -191,41 +191,43 @@ class _UserFormState extends ConsumerState<UserForm> {
                   children: [
                     heading(l.commonEmployee),
                     pair(
-                      TextFormField(
-                        key: const ValueKey('user_name'),
+                      DdTextField(
+                        fieldKey: const ValueKey('user_name'),
                         controller: _name,
                         autofocus: true,
                         textCapitalization: TextCapitalization.words,
-                        decoration: InputDecoration(labelText: l.staffNameLabel),
+                        label: l.staffNameLabel,
                         validator: (v) => (v ?? '').trim().isEmpty ? l.commonEnterName : null,
-                        onFieldSubmitted: (_) => _submit(),
+                        onSubmitted: (_) => _submit(),
                       ),
-                      TextFormField(
+                      DdTextField(
                         controller: _phone,
                         keyboardType: TextInputType.phone,
-                        decoration: InputDecoration(labelText: l.commonPhone, hintText: '+998 90 123 45 67'),
+                        label: l.commonPhone,
+                        hint: '+998 90 123 45 67',
                         validator: (v) {
                           final p = (v ?? '').trim();
                           if (p.isEmpty) return null;
                           return RegExp(r'^\+?[0-9\s\-()]{5,20}$').hasMatch(p) ? null : l.staffErrPhoneFormat;
                         },
-                        onFieldSubmitted: (_) => _submit(),
+                        onSubmitted: (_) => _submit(),
                       ),
                     ),
                     const SizedBox(height: DdSpace.s16),
                     Tooltip(
                       message: roleLocked ? (ownerGuard ?? l.staffOwnerRoleLocked) : '',
-                      child: DropdownButtonFormField<Role>(
-                        isExpanded: true,
-                        key: const ValueKey('user_role'),
-                        initialValue: _role,
-                        decoration: InputDecoration(
-                          labelText: l.staffRoleLabel,
-                          helperText: roleLocked ? ownerGuard : null,
-                          helperMaxLines: 2,
+                      child: DdField(
+                        label: l.staffRoleLabel,
+                        helper: roleLocked ? ownerGuard : null,
+                        helperMaxLines: 2,
+                        enabled: !roleLocked,
+                        child: DropdownButtonFormField<Role>(
+                          isExpanded: true,
+                          key: const ValueKey('user_role'),
+                          initialValue: _role,
+                          items: [for (final r in roles) DropdownMenuItem(value: r, child: Text(r.labelIn(l)))],
+                          onChanged: roleLocked ? null : (r) => _onRole(r ?? _role),
                         ),
-                        items: [for (final r in roles) DropdownMenuItem(value: r, child: Text(r.labelIn(l)))],
-                        onChanged: roleLocked ? null : (r) => _onRole(r ?? _role),
                       ),
                     ),
                     divider(),
@@ -269,32 +271,30 @@ class _UserFormState extends ConsumerState<UserForm> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          child: TextFormField(
+                          child: DdTextField(
                             controller: _discount,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
                             inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-                            decoration: InputDecoration(
-                              labelText: l.staffMaxDiscount,
-                              suffixText: '%',
-                              helperText: l.staffMaxDiscountHelper,
-                            ),
+                            label: l.staffMaxDiscount,
+                            suffixText: '%',
+                            helper: l.staffMaxDiscountHelper,
+                            numeric: true,
                             validator: pctValidator,
-                            onFieldSubmitted: (_) => _submit(),
+                            onSubmitted: (_) => _submit(),
                           ),
                         ),
                         const SizedBox(width: DdSpace.s16),
                         Expanded(
-                          child: TextFormField(
+                          child: DdTextField(
                             controller: _commission,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
                             inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-                            decoration: InputDecoration(
-                              labelText: l.staffCommission,
-                              suffixText: '%',
-                              helperText: l.staffCommissionHelper,
-                            ),
+                            label: l.staffCommission,
+                            suffixText: '%',
+                            helper: l.staffCommissionHelper,
+                            numeric: true,
                             validator: pctValidator,
-                            onFieldSubmitted: (_) => _submit(),
+                            onSubmitted: (_) => _submit(),
                           ),
                         ),
                       ],
@@ -349,19 +349,21 @@ class _UserFormState extends ConsumerState<UserForm> {
   }
 
   Widget _pinField(TextEditingController c, String label, {Key? key, String? Function(String?)? validator}) =>
-      TextFormField(
-        key: key,
+      DdTextField(
+        fieldKey: key,
         controller: c,
         obscureText: true,
         keyboardType: TextInputType.number,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(8)],
-        decoration: InputDecoration(labelText: label, counterText: ''),
+        label: label,
+        counterText: '',
+        mono: true,
         validator: (v) {
           if ((v ?? '').isEmpty) return context.l10n.staffEnterPin;
           if ((v ?? '').length < 4) return context.l10n.staffPinMin4;
           return validator?.call(v);
         },
-        onFieldSubmitted: (_) => _submit(),
+        onSubmitted: (_) => _submit(),
       );
 }
 
@@ -393,7 +395,6 @@ class _PinFormState extends State<_PinForm> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final dd = context.dd;
-    InputDecoration dec(String label) => InputDecoration(labelText: label, counterText: '');
     final fmt = [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(8)];
     return Form(
       key: _form,
@@ -407,24 +408,28 @@ class _PinFormState extends State<_PinForm> {
               Text(widget.message!, style: dd.type.bodySm.copyWith(color: dd.colors.textSecondary)),
               const SizedBox(height: DdSpace.s16),
             ],
-            TextFormField(
+            DdTextField(
               controller: _a,
               autofocus: true,
               obscureText: true,
               keyboardType: TextInputType.number,
               inputFormatters: fmt,
-              decoration: dec(l.staffNewPin),
+              label: l.staffNewPin,
+              counterText: '',
+              mono: true,
               validator: (v) => (v ?? '').length < 4 ? l.staffPin4to8 : null,
             ),
-            const SizedBox(height: DdSpace.s12),
-            TextFormField(
+            const SizedBox(height: DdSpace.s16),
+            DdTextField(
               controller: _b,
               obscureText: true,
               keyboardType: TextInputType.number,
               inputFormatters: fmt,
-              decoration: dec(l.staffRepeatPin),
+              label: l.staffRepeatPin,
+              counterText: '',
+              mono: true,
               validator: (v) => v != _a.text ? l.staffPinMismatch : null,
-              onFieldSubmitted: (_) => _ok(),
+              onSubmitted: (_) => _ok(),
             ),
             const SizedBox(height: DdSpace.s24),
             OverflowBar(
