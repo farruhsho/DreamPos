@@ -19,5 +19,10 @@
   "appShiftChipShort": "Smena №{number}",
   "appShiftChipNumber": "№{number}",
   "appProfile": "Profil",
-  "appLockSwitch": "Bloklash / kassirni almashtirish"
+  "appLockSwitch": "Bloklash / kassirni almashtirish",
+  "appGroupOperations": "Operatsiyalar",
+  "appGroupManagement": "Boshqaruv",
+  "appGroupAdmin": "Maʼmuriyat",
+  "appCloseMenu": "Menyuni yopish",
+  "appExpandMenu": "Menyuni yoyish"
 }

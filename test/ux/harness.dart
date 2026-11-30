@@ -26,6 +26,7 @@ import 'package:dreampos/domain/services/auth_service.dart';
 import 'package:dreampos/domain/services/sale_service.dart';
 import 'package:dreampos/domain/services/shift_service.dart';
 import 'package:dreampos/l10n/l10n.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -46,6 +47,14 @@ const uxSizes = {
   'desktop': Size(1440, 900),
   'tablet': Size(1024, 768),
   'phone': Size(390, 844),
+};
+
+/// Platform each size renders as: desktop and tablet as Windows (desktop
+/// density, POS key hints), phone as Android (touch density).
+const uxPlatforms = {
+  'desktop': TargetPlatform.windows,
+  'tablet': TargetPlatform.windows,
+  'phone': TargetPlatform.android,
 };
 
 bool _fontsLoaded = false;
@@ -99,6 +108,7 @@ class UxHarness {
     final dir = Directory(Platform.environment['SCREENSHOTS_DIR'] ?? 'build/screens')
       ..createSync(recursive: true);
     final h = UxHarness._(tester, db, container, owner, dir, lang);
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
     h.setSize(size);
     container.read(sessionProvider.notifier).login(owner);
     await tester.pumpWidget(RepaintBoundary(
@@ -109,10 +119,18 @@ class UxHarness {
     return h;
   }
 
+  /// Switches the window size and the emulated platform ([uxPlatforms]);
+  /// a platform change rebuilds the whole tree so theme density and
+  /// platform-dependent widgets follow it.
   void setSize(String name) {
     sizeName = name;
     tester.view.physicalSize = uxSizes[name]!;
     tester.view.devicePixelRatio = 1;
+    final platform = uxPlatforms[name];
+    if (debugDefaultTargetPlatformOverride != platform) {
+      debugDefaultTargetPlatformOverride = platform;
+      if (_key.currentContext != null) WidgetsBinding.instance.reassembleApplication();
+    }
   }
 
   /// Lets DB futures/streams complete and frames render (no pumpAndSettle:
@@ -160,6 +178,7 @@ class UxHarness {
     await tester.pump(const Duration(seconds: 2));
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
+    debugDefaultTargetPlatformOverride = null;
     L.reset();
   }
 }

@@ -19,5 +19,10 @@
   "appShiftChipShort": "Смена №{number}",
   "appShiftChipNumber": "№{number}",
   "appProfile": "Профиль",
-  "appLockSwitch": "Заблокировать / сменить кассира"
+  "appLockSwitch": "Заблокировать / сменить кассира",
+  "appGroupOperations": "Операции",
+  "appGroupManagement": "Управление",
+  "appGroupAdmin": "Администрирование",
+  "appCloseMenu": "Закрыть меню",
+  "appExpandMenu": "Развернуть меню"
 }

@@ -6,7 +6,7 @@ import '../../l10n/l10n.dart';
 import '../db/database.dart';
 import '../money.dart';
 import '../providers.dart';
-import '../theme.dart';
+import '../design/design.dart';
 import 'widgets.dart';
 
 /// Search products by name / SKU / barcode (prefix + contains), active only.
@@ -88,11 +88,11 @@ class _ProductPickerState extends ConsumerState<_ProductPicker> {
               if (!s.hasData) return const LoadingView();
               final list = s.data!;
               if (list.isEmpty) {
-                return EmptyState(icon: Icons.search_off, title: context.l10n.commonNothingFound);
+                return EmptyState(icon: DdEmptyKind.noResults.icon, title: context.l10n.commonNothingFound);
               }
               return ListView.separated(
                 itemCount: list.length,
-                separatorBuilder: (_, _) => const Divider(),
+                separatorBuilder: (_, _) => const Divider(height: 1),
                 itemBuilder: (_, i) {
                   final p = list[i];
                   return ListTile(
@@ -103,7 +103,8 @@ class _ProductPickerState extends ConsumerState<_ProductPicker> {
                       context.l10n.coreStockShort(Qty.format(p.stockQty, p.unit, context.l10n)),
                     ].join(' · ')),
                     trailing: Text(Money.format(p.price),
-                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                        style: context.dd.type.numericStrong
+                            .copyWith(color: context.dd.colors.textPrimary)),
                     onTap: () => Navigator.pop(context, p),
                   );
                 },
@@ -157,8 +158,11 @@ class _CustomerPickerState extends ConsumerState<_CustomerPicker> {
     final key = GlobalKey<FormState>();
     final ok = await showDialog<bool>(
       context: context,
+      barrierColor: context.dd.colors.scrim,
       builder: (c) => AlertDialog(
-        title: Text(c.l10n.coreNewCustomer),
+        insetPadding: const EdgeInsets.all(DdSpace.s16),
+        title: Text(c.l10n.coreNewCustomer,
+            style: c.dd.type.heading2.copyWith(color: c.dd.colors.textPrimary)),
         content: Form(
           key: key,
           child: SizedBox(
@@ -178,7 +182,10 @@ class _CustomerPickerState extends ConsumerState<_CustomerPicker> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(c.l10n.commonCancel)),
+          TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              style: TextButton.styleFrom(foregroundColor: c.dd.colors.textPrimary),
+              child: Text(c.l10n.commonCancel)),
           FilledButton(
               onPressed: () {
                 if (key.currentState!.validate()) Navigator.pop(c, true);
@@ -215,8 +222,8 @@ class _CustomerPickerState extends ConsumerState<_CustomerPicker> {
             ),
           ),
           const SizedBox(width: DdSpace.s8),
-          FilledButton.tonalIcon(
-              onPressed: _create, icon: const Icon(Icons.person_add_alt), label: Text(context.l10n.commonNew)),
+          OutlinedButton.icon(
+              onPressed: _create, icon: const DdIcon(DdIcons.userPlus), label: Text(context.l10n.commonNew)),
         ]),
         const SizedBox(height: DdSpace.s8),
         SizedBox(
@@ -228,18 +235,24 @@ class _CustomerPickerState extends ConsumerState<_CustomerPicker> {
               if (!s.hasData) return const LoadingView();
               if (s.data!.isEmpty) {
                 return EmptyState(
-                  icon: Icons.person_search,
+                  icon: DdEmptyKind.noResults.icon,
                   title: context.l10n.commonCustomerNotFound,
                   action: FilledButton(onPressed: _create, child: Text(context.l10n.coreCreateCustomer)),
                 );
               }
               return ListView.separated(
                 itemCount: s.data!.length,
-                separatorBuilder: (_, _) => const Divider(),
+                separatorBuilder: (_, _) => const Divider(height: 1),
                 itemBuilder: (_, i) {
                   final c = s.data![i];
                   return ListTile(
-                    leading: CircleAvatar(child: Text(c.name.characters.first.toUpperCase())),
+                    leading: CircleAvatar(
+                      radius: 18,
+                      backgroundColor: context.dd.colors.primarySubtle,
+                      foregroundColor: context.dd.colors.primaryText,
+                      child: Text(c.name.characters.first.toUpperCase(),
+                          style: context.dd.type.bodyStrong),
+                    ),
                     title: Text(c.name),
                     subtitle: Text([
                       if (c.phone != null) c.phone!,
@@ -253,10 +266,10 @@ class _CustomerPickerState extends ConsumerState<_CustomerPicker> {
                       children: [
                         if (c.debtBalance > 0)
                           Text(context.l10n.coreDebtShort(Money.format(c.debtBalance)),
-                              style: const TextStyle(color: AppColors.danger, fontSize: 12)),
+                              style: context.dd.type.caption.copyWith(color: context.dd.colors.moneyNegative)),
                         if (c.bonusBalance > 0)
                           Text(context.l10n.coreBonusShort(Money.format(c.bonusBalance)),
-                              style: const TextStyle(color: AppColors.success, fontSize: 12)),
+                              style: context.dd.type.caption.copyWith(color: context.dd.colors.successText)),
                       ],
                     ),
                     onTap: () => Navigator.pop(context, c),

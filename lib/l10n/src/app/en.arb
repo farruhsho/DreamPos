@@ -19,5 +19,10 @@
   "appShiftChipShort": "Shift No. {number}",
   "appShiftChipNumber": "No. {number}",
   "appProfile": "Profile",
-  "appLockSwitch": "Lock / switch cashier"
+  "appLockSwitch": "Lock / switch cashier",
+  "appGroupOperations": "Operations",
+  "appGroupManagement": "Management",
+  "appGroupAdmin": "Administration",
+  "appCloseMenu": "Close menu",
+  "appExpandMenu": "Expand menu"
 }

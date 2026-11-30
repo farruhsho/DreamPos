@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
 import '../providers.dart';
-import '../theme.dart';
+import '../design/design.dart';
 
 /// Choice chips with the native language names; switches the UI at once.
 class UiLanguagePicker extends ConsumerWidget {
@@ -33,7 +33,8 @@ class UiLanguageChip extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final current = ref.watch(uiLocaleProvider);
-    final t = Theme.of(context);
+    final DdTheme dd = context.dd;
+    final DdColors c = dd.colors;
     return PopupMenuButton<String>(
       key: const ValueKey('ui-lang-chip'),
       tooltip: context.l10n.coreUiLanguage,
@@ -43,17 +44,23 @@ class UiLanguageChip extends ConsumerWidget {
         for (final code in supportedLanguageCodes)
           PopupMenuItem(value: code, child: Text(languageNativeNames[code]!)),
       ],
+      // `.dd-chip`-like control: surface, border-default, full radius.
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12, vertical: DdSpace.s4),
+        constraints: const BoxConstraints(minHeight: DdSizesTokens.controlSm),
+        padding: const EdgeInsetsDirectional.fromSTEB(
+            DdSpace.s12, DdSpace.s4, DdSpace.s8, DdSpace.s4),
         decoration: BoxDecoration(
-          border: Border.all(color: t.colorScheme.outlineVariant),
-          borderRadius: BorderRadius.circular(16),
+          color: c.surface,
+          border: Border.all(color: c.borderDefault),
+          borderRadius: DdRadius.borderFull,
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.language, size: 16, color: t.colorScheme.onSurfaceVariant),
+          DdIcon(DdIcons.globe, size: DdSizesTokens.iconSm, color: c.textSecondary),
+          const SizedBox(width: DdSpace.s6),
+          Text(languageShortNames[current]!,
+              style: dd.type.bodyStrong.copyWith(color: c.textPrimary)),
           const SizedBox(width: DdSpace.s4),
-          Text(languageShortNames[current]!, style: t.textTheme.labelLarge),
-          Icon(Icons.arrow_drop_down, size: 18, color: t.colorScheme.onSurfaceVariant),
+          DdIcon(DdIcons.chevronDown, size: DdSizesTokens.iconSm, color: c.textTertiary),
         ]),
       ),
     );
@@ -68,7 +75,7 @@ class ReceiptLanguageTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final current = ref.watch(receiptLocaleProvider);
     return ListTile(
-      leading: const Icon(Icons.translate),
+      leading: const DdIcon(DdIcons.languages),
       title: Text(context.l10n.coreReceiptLanguage),
       subtitle: Padding(
         padding: const EdgeInsets.only(top: DdSpace.s8),

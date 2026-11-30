@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../l10n/l10n.dart';
+import '../design/design.dart';
 
-/// Numeric PIN pad with dots. Supports physical keyboard input.
+/// Numeric PIN pad with dots in the Dream UI look (`.au-pin` field above a
+/// `.dd-numpad` of 64 px keys). Supports physical keyboard input. Digits are
+/// [OutlinedButton]s, OK is a [FilledButton] with [Icons.arrow_forward]
+/// (tests find both).
 class PinPad extends StatefulWidget {
   const PinPad({
     super.key,
@@ -26,6 +30,11 @@ class PinPad extends StatefulWidget {
 }
 
 class PinPadState extends State<PinPad> {
+  static const double _keyW = 80;
+  static const double _keyH = DdSizesTokens.controlPosLg;
+  static const double _gap = DdSpace.s8;
+  static const double _padWidth = 3 * _keyW + 2 * _gap;
+
   String _pin = '';
   final _focus = FocusNode();
 
@@ -57,7 +66,26 @@ class PinPadState extends State<PinPad> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final DdTheme dd = context.dd;
+    final DdColors c = dd.colors;
+    final bool hasError = widget.error != null;
+    final int cells = _pin.length < widget.length ? widget.length : _pin.length;
+    // `.dd-numpad__key`: surface, border-default, radius-lg, shadow-xs.
+    final ButtonStyle keyStyle = OutlinedButton.styleFrom(
+      padding: EdgeInsets.zero,
+      minimumSize: Size.zero,
+      backgroundColor: c.surface,
+      foregroundColor: c.textPrimary,
+      side: BorderSide(color: c.borderDefault),
+      shape: const RoundedRectangleBorder(borderRadius: DdRadius.borderLg),
+      textStyle: dd.type.posKey,
+      elevation: 0,
+    );
+    // `.dd-numpad__key--action`: surface-2, text-secondary.
+    final ButtonStyle actionStyle = keyStyle.copyWith(
+      backgroundColor: WidgetStatePropertyAll(c.surface2),
+      foregroundColor: WidgetStatePropertyAll(c.textSecondary),
+    );
     return KeyboardListener(
       focusNode: _focus,
       autofocus: true,
@@ -73,76 +101,114 @@ class PinPadState extends State<PinPad> {
           _submit();
         }
       },
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        SizedBox(
-          height: 28,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(
-              _pin.length < widget.length ? widget.length : _pin.length,
-              (i) => AnimatedContainer(
-                duration: const Duration(milliseconds: 120),
-                margin: const EdgeInsets.symmetric(horizontal: 6),
-                width: 16,
-                height: 16,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: i < _pin.length ? t.colorScheme.primary : Colors.transparent,
-                  border: Border.all(color: t.colorScheme.outline, width: 1.5),
+      child: SizedBox(
+        width: _padWidth,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          // `.au-pin`: the PIN field, dots grow with input.
+          AnimatedContainer(
+            duration: dd.motion.fast,
+            height: DdSizesTokens.controlPos,
+            padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16),
+            decoration: BoxDecoration(
+              color: c.surface,
+              borderRadius: DdRadius.borderLg,
+              border: Border.all(color: hasError ? c.dangerText : c.focusRing),
+              boxShadow: [
+                BoxShadow(color: hasError ? c.dangerText : c.focusRing, spreadRadius: 1),
+              ],
+            ),
+            child: Semantics(
+              label: '${_pin.length} / ${widget.length}',
+              excludeSemantics: true,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(
+                  cells,
+                  (i) => AnimatedContainer(
+                    duration: dd.motion.fast,
+                    margin: const EdgeInsets.symmetric(horizontal: DdSpace.s6),
+                    width: DdSpace.s12,
+                    height: DdSpace.s12,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: i < _pin.length
+                          ? (hasError ? c.dangerText : c.textPrimary)
+                          : Colors.transparent,
+                      border: i < _pin.length
+                          ? null
+                          : Border.all(color: c.borderStrong, width: 1.5),
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-        SizedBox(
-          height: 28,
-          child: widget.error == null
-              ? null
-              : Center(
-                  child: Text(widget.error!,
-                      style: TextStyle(color: t.colorScheme.error, fontWeight: FontWeight.w500))),
-        ),
-        const SizedBox(height: 8),
-        for (final row in const [
-          ['1', '2', '3'],
-          ['4', '5', '6'],
-          ['7', '8', '9'],
-          ['<', '0', 'ok'],
-        ])
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final k in row)
-                Padding(
-                  padding: const EdgeInsets.all(6),
-                  child: SizedBox(
-                    width: 76,
-                    height: 64,
+          SizedBox(
+            height: 24,
+            child: widget.error == null
+                ? null
+                : Center(
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      DdIcon(DdIcons.alertCircle, size: DdSizesTokens.iconSm, color: c.dangerText),
+                      const SizedBox(width: DdSpace.s6),
+                      Flexible(
+                        child: Text(widget.error!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: dd.type.bodySm.copyWith(color: c.dangerText)),
+                      ),
+                    ]),
+                  ),
+          ),
+          const SizedBox(height: DdSpace.s8),
+          for (final (r, row) in const [
+            ['1', '2', '3'],
+            ['4', '5', '6'],
+            ['7', '8', '9'],
+            ['<', '0', 'ok'],
+          ].indexed) ...[
+            if (r > 0) const SizedBox(height: _gap),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final (i, k) in row.indexed) ...[
+                  if (i > 0) const SizedBox(width: _gap),
+                  SizedBox(
+                    width: _keyW,
+                    height: _keyH,
                     child: switch (k) {
                       '<' => Tooltip(
                           message: context.l10n.coreErase,
                           child: OutlinedButton(
                               onPressed: _back,
-                              style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
-                              child: const Icon(Icons.backspace_outlined)),
+                              style: actionStyle,
+                              child: const DdIcon(DdIcons.delete, size: DdSizesTokens.iconLg)),
                         ),
                       'ok' => FilledButton(
                           onPressed: _pin.length >= 4 && !widget.busy ? _submit : null,
-                          style: FilledButton.styleFrom(padding: EdgeInsets.zero),
+                          style: FilledButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            minimumSize: Size.zero,
+                            shape: const RoundedRectangleBorder(borderRadius: DdRadius.borderLg),
+                          ),
                           child: widget.busy
-                              ? const SizedBox(
-                                  width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
-                              : const Icon(Icons.arrow_forward)),
+                              ? SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: CircularProgressIndicator(strokeWidth: 2, color: c.onPrimary))
+                              : const Icon(Icons.arrow_forward, size: DdSizesTokens.iconLg)),
                       _ => OutlinedButton(
                           onPressed: () => _press(k),
-                          style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
-                          child: Text(k, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w500))),
+                          style: keyStyle,
+                          child: Text(k)),
                     },
                   ),
-                ),
-            ],
-          ),
-      ]),
+                ],
+              ],
+            ),
+          ],
+        ]),
+      ),
     );
   }
 }

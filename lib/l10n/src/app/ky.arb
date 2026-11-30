@@ -19,5 +19,10 @@
   "appShiftChipShort": "Смена №{number}",
   "appShiftChipNumber": "№{number}",
   "appProfile": "Профиль",
-  "appLockSwitch": "Бөгөттөө / кассирди алмаштыруу"
+  "appLockSwitch": "Бөгөттөө / кассирди алмаштыруу",
+  "appGroupOperations": "Операциялар",
+  "appGroupManagement": "Башкаруу",
+  "appGroupAdmin": "Администрлөө",
+  "appCloseMenu": "Менюну жабуу",
+  "appExpandMenu": "Менюну жайуу"
 }
