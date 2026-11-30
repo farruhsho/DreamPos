@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/design/design.dart';
 import '../../core/permissions.dart';
 import '../../l10n/l10n.dart';
-import 'staff_logic.dart';
+import '../../modules/m16_staff/domain/staff_logic.dart';
 import 'staff_widgets.dart';
 
 /// Read-only roles x permissions matrix (STF-06).

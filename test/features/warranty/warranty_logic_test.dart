@@ -1,9 +1,9 @@
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/domain/errors.dart';
-import 'package:dreampos/domain/services/sale_service.dart';
-import 'package:dreampos/domain/services/stock_service.dart';
-import 'package:dreampos/features/warranty/warranty_logic.dart';
-import 'package:dreampos/features/warranty/warranty_repository.dart';
+import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
+import 'package:dreampos/modules/m06_stock/domain/stock_service.dart';
+import 'package:dreampos/modules/m23_service/domain/warranty_logic.dart';
+import 'package:dreampos/modules/m23_service/data/warranty_repository.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 

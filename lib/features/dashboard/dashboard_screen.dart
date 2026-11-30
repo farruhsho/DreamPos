@@ -12,14 +12,14 @@ import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/widgets.dart';
-import '../../domain/services/sale_service.dart' show paymentMethodLabel;
-import '../reports/data/period.dart';
-import '../reports/data/report_queries.dart';
+import '../../modules/m08_pos/domain/sale_service.dart' show paymentMethodLabel;
+import '../../modules/m17_analytics/data/period.dart';
+import '../../modules/m17_analytics/data/report_queries.dart';
 import '../reports/report_providers.dart';
 import '../reports/tabs/insights_tab.dart' show canOpenRoute;
 import '../reports/widgets/charts.dart';
 import '../reports/widgets/kpi.dart';
-import 'dashboard_providers.dart';
+import '../../modules/m17_analytics/application/dashboard_providers.dart';
 import '../../l10n/l10n.dart';
 import '../../app/routes.dart' show AppRoutes;
 

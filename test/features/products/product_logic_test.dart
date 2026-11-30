@@ -1,5 +1,5 @@
 import 'package:dreampos/core/money.dart';
-import 'package:dreampos/features/products/product_logic.dart';
+import 'package:dreampos/modules/m04_catalog/domain/product_logic.dart';
 import 'package:dreampos/l10n/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 

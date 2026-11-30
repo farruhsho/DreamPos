@@ -10,8 +10,8 @@ import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import 'crm_ui.dart';
-import 'customer_logic.dart';
-import 'customer_repo.dart';
+import '../../modules/m10_crm/domain/customer_logic.dart';
+import '../../modules/m10_crm/data/customer_repo.dart';
 
 /// Opens the create/edit dialog. Returns the saved customer id.
 Future<String?> showCustomerEditor(BuildContext context, {Customer? customer}) => showFormDialog<String>(

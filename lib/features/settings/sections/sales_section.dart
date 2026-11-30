@@ -6,7 +6,7 @@ import '../../../core/money.dart';
 import '../../../core/providers.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
-import '../settings_logic.dart';
+import '../../../modules/m01_tenancy/domain/settings_logic.dart';
 import '../settings_widgets.dart';
 
 /// «Продажи»: rules the POS enforces.

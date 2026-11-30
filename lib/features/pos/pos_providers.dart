@@ -6,9 +6,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/db/database.dart';
 import '../../core/money.dart';
 import '../../core/providers.dart';
-import '../../domain/pricing.dart';
-import '../settings/settings_logic.dart';
-import 'cart_controller.dart';
+import '../../modules/m11_marketing/domain/pricing.dart';
+import '../../modules/m01_tenancy/domain/settings_logic.dart';
+import '../../modules/m08_pos/application/cart_controller.dart';
 
 /// Special category filter values.
 const kFavorites = '__fav__';

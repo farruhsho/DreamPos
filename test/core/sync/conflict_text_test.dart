@@ -4,8 +4,8 @@
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/doc_number.dart';
 import 'package:dreampos/core/money.dart';
-import 'package:dreampos/core/sync/conflict_text.dart';
-import 'package:dreampos/core/sync/sync_service.dart';
+import 'package:dreampos/modules/m22_data/data/conflict_text.dart';
+import 'package:dreampos/modules/m22_data/data/sync_service.dart';
 import 'package:dreampos/l10n/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -5,11 +5,11 @@ import 'package:drift/native.dart';
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/db/sql_functions.dart';
 import 'package:dreampos/domain/errors.dart';
-import 'package:dreampos/domain/services/receipt_service.dart';
-import 'package:dreampos/domain/services/shift_service.dart';
-import 'package:dreampos/domain/services/stock_service.dart';
-import 'package:dreampos/domain/services/supplier_service.dart';
-import 'package:dreampos/features/purchasing/purchasing_logic.dart';
+import 'package:dreampos/modules/m07_purchasing/domain/receipt_service.dart';
+import 'package:dreampos/modules/m14_shifts/domain/shift_service.dart';
+import 'package:dreampos/modules/m06_stock/domain/stock_service.dart';
+import 'package:dreampos/modules/m07_purchasing/domain/supplier_service.dart';
+import 'package:dreampos/modules/m07_purchasing/application/purchasing_logic.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers.dart';

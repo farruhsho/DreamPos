@@ -1,6 +1,6 @@
 import 'package:dreampos/core/money.dart';
-import 'package:dreampos/domain/services/sale_service.dart';
-import 'package:dreampos/features/dashboard/dashboard_providers.dart';
+import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
+import 'package:dreampos/modules/m17_analytics/application/dashboard_providers.dart';
 import 'package:dreampos/features/dashboard/dashboard_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

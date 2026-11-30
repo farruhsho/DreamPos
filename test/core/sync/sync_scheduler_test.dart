@@ -3,8 +3,8 @@
 import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/providers.dart';
-import 'package:dreampos/core/sync/sync_service.dart';
-import 'package:dreampos/core/sync/transport.dart';
+import 'package:dreampos/modules/m22_data/data/sync_service.dart';
+import 'package:dreampos/modules/m22_data/data/transport.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

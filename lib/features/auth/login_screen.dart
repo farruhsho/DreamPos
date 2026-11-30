@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
-import '../../core/sync/transport.dart';
+import '../../modules/m22_data/data/transport.dart';
 import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../domain/errors.dart';

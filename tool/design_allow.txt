@@ -1,7 +1,8 @@
 # Design lint baselines and exceptions (UI §12.7; test/design/design_lint_test.dart).
 #
 # Scope: lib/**/*.dart except lib/core/design/**, *.g.dart, *_pdf.dart,
-# lib/core/printing/** and price_labels.dart. Comment lines and trailing
+# lib/core/printing/**, lib/core/hardware/**, the receipt and gift receipt
+# renderers in lib/modules/ (see _printRenderers) and price_labels.dart. Comment lines and trailing
 # // comments are not counted.
 #
 # Line formats (blank lines and lines starting with # are ignored):

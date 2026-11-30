@@ -1,10 +1,10 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/domain/errors.dart';
-import 'package:dreampos/domain/services/customer_service.dart';
-import 'package:dreampos/domain/services/sale_service.dart';
-import 'package:dreampos/features/customers/customer_logic.dart';
-import 'package:dreampos/features/customers/customer_repo.dart';
+import 'package:dreampos/modules/m12_credit/domain/customer_service.dart';
+import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
+import 'package:dreampos/modules/m10_crm/domain/customer_logic.dart';
+import 'package:dreampos/modules/m10_crm/data/customer_repo.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';

@@ -1,5 +1,5 @@
 import 'package:dreampos/core/money.dart';
-import 'package:dreampos/features/staff/staff_logic.dart';
+import 'package:dreampos/modules/m16_staff/domain/staff_logic.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

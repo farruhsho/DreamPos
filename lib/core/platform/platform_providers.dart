@@ -3,8 +3,8 @@
 // only, never written to the shop database) and from the PIN session.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../sync/sync_service.dart' show runningInFlutterTest;
-import '../sync/transport.dart';
+import '../../modules/m22_data/data/sync_service.dart' show runningInFlutterTest;
+import '../../modules/m22_data/data/transport.dart';
 import 'platform_api.dart';
 
 export 'platform_api.dart';

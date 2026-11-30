@@ -8,11 +8,11 @@ import 'package:printing/printing.dart';
 
 import '../../../core/db/database.dart';
 import '../../../core/design/design.dart';
-import '../../../core/printing/pdf_fonts.dart';
+import '../../../core/hardware/pdf_fonts.dart';
 import '../../../core/providers.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
-import '../settings_logic.dart';
+import '../../../modules/m01_tenancy/domain/settings_logic.dart';
 import '../settings_providers.dart';
 import '../settings_widgets.dart';
 

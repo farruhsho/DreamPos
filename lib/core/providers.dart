@@ -5,22 +5,22 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../domain/services/auth_service.dart';
-import '../domain/services/customer_service.dart';
-import '../domain/services/gift_card_service.dart';
-import '../domain/services/receipt_service.dart';
-import '../domain/services/sale_service.dart';
-import '../domain/services/shift_service.dart';
-import '../domain/services/stock_service.dart';
-import '../domain/services/supplier_service.dart';
+import '../modules/m03_access/domain/auth_service.dart';
+import '../modules/m12_credit/domain/customer_service.dart';
+import '../modules/m11_marketing/domain/gift_card_service.dart';
+import '../modules/m07_purchasing/domain/receipt_service.dart';
+import '../modules/m08_pos/domain/sale_service.dart';
+import '../modules/m14_shifts/domain/shift_service.dart';
+import '../modules/m06_stock/domain/stock_service.dart';
+import '../modules/m07_purchasing/domain/supplier_service.dart';
 import '../l10n/l10n.dart';
 import 'db/database.dart';
 import 'money.dart';
 import 'permissions.dart';
-import 'sync/firebase_transport.dart';
-import 'sync/sync_tables.dart' show deviceCodeSettingKey;
-import 'sync/sync_service.dart';
-import 'sync/transport.dart';
+import '../modules/m22_data/data/firebase_transport.dart';
+import 'db/sync_tables.dart' show deviceCodeSettingKey;
+import '../modules/m22_data/data/sync_service.dart';
+import '../modules/m22_data/data/transport.dart';
 
 /// Overridden in main() with the real database (and in tests with memory).
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError());

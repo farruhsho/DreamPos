@@ -18,8 +18,8 @@
 // rules (a Firebase Auth account cannot be disabled from a client).
 import 'package:uuid/uuid.dart';
 
-import '../sync/firebase_rest.dart';
-import '../sync/transport.dart';
+import '../../modules/m22_data/data/firebase_rest.dart';
+import '../../modules/m22_data/data/transport.dart';
 import 'platform_models.dart';
 
 export 'platform_models.dart';

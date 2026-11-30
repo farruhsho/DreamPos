@@ -1,4 +1,4 @@
-import 'package:dreampos/domain/pricing.dart';
+import 'package:dreampos/modules/m11_marketing/domain/pricing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 PricingLine line(String k, int price, {double qty = 1, String? cat, int manual = 0, double vat = 0, bool noDisc = false}) =>

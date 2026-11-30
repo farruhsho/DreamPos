@@ -12,8 +12,8 @@ import '../../l10n/l10n.dart';
 import 'crm_ui.dart';
 import 'customer_detail.dart';
 import 'customer_editor.dart';
-import 'customer_logic.dart';
-import 'customer_repo.dart';
+import '../../modules/m10_crm/domain/customer_logic.dart';
+import '../../modules/m10_crm/data/customer_repo.dart';
 
 /// CRM: customer list with segments, master-detail card, debts and bonuses
 /// (artboards CRM-01, CRM-01-phone, -empty, -nofound).

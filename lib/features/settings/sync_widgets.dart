@@ -7,10 +7,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
 import '../../core/providers.dart';
-import '../../core/sync/firebase_transport.dart';
-import '../../core/sync/sync_service.dart';
+import '../../modules/m22_data/data/firebase_transport.dart';
+import '../../modules/m22_data/data/sync_service.dart';
 import '../../core/design/design.dart';
-import '../../core/sync/transport.dart';
+import '../../modules/m22_data/data/transport.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import 'settings_widgets.dart';

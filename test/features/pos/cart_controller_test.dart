@@ -1,10 +1,10 @@
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/money.dart';
 import 'package:dreampos/core/permissions.dart';
-import 'package:dreampos/domain/services/auth_service.dart';
-import 'package:dreampos/features/pos/cart_controller.dart';
-import 'package:dreampos/features/pos/parked_carts.dart';
-import 'package:dreampos/features/pos/tender.dart';
+import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
+import 'package:dreampos/modules/m08_pos/application/cart_controller.dart';
+import 'package:dreampos/modules/m08_pos/application/parked_carts.dart';
+import 'package:dreampos/modules/m08_pos/domain/tender.dart';
 import 'package:dreampos/features/pos/widgets/payment_dialog.dart';
 import 'package:dreampos/features/pos/widgets/pos_dialogs.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

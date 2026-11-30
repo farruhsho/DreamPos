@@ -1,11 +1,11 @@
 import 'dart:math';
 
 import 'package:dreampos/domain/errors.dart';
-import 'package:dreampos/domain/services/customer_service.dart';
-import 'package:dreampos/domain/services/sale_service.dart';
-import 'package:dreampos/domain/services/shift_service.dart';
-import 'package:dreampos/features/marketing/marketing_repo.dart';
-import 'package:dreampos/features/marketing/promotion_logic.dart';
+import 'package:dreampos/modules/m12_credit/domain/customer_service.dart';
+import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
+import 'package:dreampos/modules/m14_shifts/domain/shift_service.dart';
+import 'package:dreampos/modules/m11_marketing/data/marketing_repo.dart';
+import 'package:dreampos/modules/m11_marketing/domain/promotion_logic.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';

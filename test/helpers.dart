@@ -3,8 +3,8 @@ import 'package:drift/native.dart';
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/db/sql_functions.dart';
 import 'package:dreampos/core/permissions.dart';
-import 'package:dreampos/domain/services/auth_service.dart';
-import 'package:dreampos/domain/services/shift_service.dart';
+import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
+import 'package:dreampos/modules/m14_shifts/domain/shift_service.dart';
 
 AppDatabase memoryDb() => AppDatabase(NativeDatabase.memory(setup: registerSqlFunctions));
 

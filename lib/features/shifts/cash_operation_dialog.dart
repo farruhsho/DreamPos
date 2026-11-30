@@ -6,7 +6,7 @@ import '../../core/providers.dart';
 import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
-import 'shift_logic.dart';
+import '../../modules/m14_shifts/domain/shift_logic.dart';
 import 'shift_widgets.dart';
 
 /// Lucide icon of a cash operation kind (POS-68 header actions).

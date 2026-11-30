@@ -8,11 +8,11 @@ import '../../core/doc_number.dart';
 import '../../core/money.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/widgets.dart';
-import '../../domain/services/sale_service.dart' show paymentMethodLabel;
+import '../../modules/m08_pos/domain/sale_service.dart' show paymentMethodLabel;
 import '../../l10n/l10n.dart';
 import 'crm_ui.dart';
-import 'customer_logic.dart';
-import 'customer_repo.dart';
+import '../../modules/m10_crm/domain/customer_logic.dart';
+import '../../modules/m10_crm/data/customer_repo.dart';
 import 'debt_receipt_pdf.dart';
 
 export 'debt_receipt_pdf.dart';

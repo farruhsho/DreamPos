@@ -19,7 +19,7 @@ import 'package:dreampos/app/router.dart';
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/platform/platform_providers.dart';
 import 'package:dreampos/core/providers.dart';
-import 'package:dreampos/core/sync/transport.dart';
+import 'package:dreampos/modules/m22_data/data/transport.dart';
 import 'package:dreampos/features/settings/sync_widgets.dart' show syncPrefillProvider;
 import 'package:dreampos/l10n/l10n.dart';
 import 'package:flutter/material.dart';

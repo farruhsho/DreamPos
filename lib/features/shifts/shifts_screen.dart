@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'shifts_view.dart';
 import 'z_report.dart';
-import 'z_report_pdf.dart';
+import '../../modules/m14_shifts/application/z_report_pdf.dart';
 
 /// Cash shift: open/close (Z), live X-report, cash operations, history.
 /// Route entry point; wires PDF printing into [ShiftsView].

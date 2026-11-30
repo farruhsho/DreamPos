@@ -1,9 +1,9 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/domain/errors.dart';
-import 'package:dreampos/domain/services/sale_service.dart';
-import 'package:dreampos/domain/services/stock_service.dart';
-import 'package:dreampos/features/inventory/inventory_logic.dart';
+import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
+import 'package:dreampos/modules/m06_stock/domain/stock_service.dart';
+import 'package:dreampos/modules/m06_stock/application/inventory_logic.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';

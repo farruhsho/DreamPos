@@ -1,7 +1,7 @@
 // Visual QA screenshots for the «Закупки» module. Run with:
 //   SCREENSHOTS=1 SCREENSHOTS_DIR=build/screens_purchasing flutter test test/features/purchasing/ux_screens_test.dart
-import 'package:dreampos/domain/services/stock_service.dart';
-import 'package:dreampos/features/purchasing/purchasing_logic.dart';
+import 'package:dreampos/modules/m06_stock/domain/stock_service.dart';
+import 'package:dreampos/modules/m07_purchasing/application/purchasing_logic.dart';
 import 'package:dreampos/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

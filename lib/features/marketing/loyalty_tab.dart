@@ -9,7 +9,7 @@ import '../../core/providers.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import '../customers/crm_ui.dart';
-import 'marketing_repo.dart';
+import '../../modules/m11_marketing/data/marketing_repo.dart';
 import 'marketing_screen.dart' show MktTabToolbar;
 import '../../app/routes.dart' show AppRoutes;
 

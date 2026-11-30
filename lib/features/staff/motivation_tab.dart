@@ -7,7 +7,7 @@ import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
-import 'staff_logic.dart';
+import '../../modules/m16_staff/domain/staff_logic.dart';
 import 'staff_providers.dart';
 import 'staff_widgets.dart';
 import 'user_form_dialog.dart';

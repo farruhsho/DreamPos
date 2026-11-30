@@ -1,7 +1,7 @@
 // Data of the platform console (D-027, docs/specs/platform-admin.md): what
 // [PlatformApi] reads from Firestore. Plain immutable values; timestamps are
 // parsed from the Firestore ISO strings (null when absent or malformed).
-import '../sync/transport.dart';
+import '../../modules/m22_data/data/transport.dart';
 
 DateTime? _time(Object? v) => v is String ? DateTime.tryParse(v)?.toLocal() : null;
 String? _str(Object? v) => v is String ? v : null;

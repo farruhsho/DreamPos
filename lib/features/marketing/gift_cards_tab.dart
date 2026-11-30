@@ -14,7 +14,7 @@ import 'gift_card_detail.dart';
 import 'gift_card_pdf.dart';
 import 'gift_sale_dialog.dart';
 import 'gift_sales_list.dart';
-import 'marketing_repo.dart';
+import '../../modules/m11_marketing/data/marketing_repo.dart';
 import 'marketing_screen.dart' show MktTabToolbar;
 
 export 'gift_card_pdf.dart';

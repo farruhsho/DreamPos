@@ -6,8 +6,8 @@ import 'package:path_provider/path_provider.dart';
 
 import '../core/db/database.dart';
 import '../core/providers.dart';
-import '../features/settings/backup_service.dart';
-import '../features/settings/settings_logic.dart';
+import '../modules/m22_data/application/backup_service.dart';
+import '../modules/m01_tenancy/domain/settings_logic.dart';
 
 /// Daily automatic backup (setting `auto_backup_daily` = '1').
 /// Checked 10 s after the shell starts and then hourly, because a till often

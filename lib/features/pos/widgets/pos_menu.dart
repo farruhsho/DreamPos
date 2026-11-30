@@ -9,8 +9,8 @@ import '../../../core/design/design.dart';
 import '../../../core/permissions.dart';
 import '../../../core/providers.dart';
 import '../../../l10n/l10n.dart';
-import '../cart_controller.dart';
-import '../parked_carts.dart';
+import '../../../modules/m08_pos/application/cart_controller.dart';
+import '../../../modules/m08_pos/application/parked_carts.dart';
 import '../pos_actions.dart';
 import 'pos_ui.dart';
 

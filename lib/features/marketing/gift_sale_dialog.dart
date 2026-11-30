@@ -6,10 +6,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
-import '../doc_number_sql.dart';
+import '../../core/db/doc_number_sql.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
-import '../../core/printing/gift_receipt.dart';
+import '../../modules/m11_marketing/application/gift_receipt.dart';
 import '../../core/providers.dart';
 import '../../core/design/design.dart';
 import '../../core/widgets/pickers.dart';
@@ -19,8 +19,8 @@ import '../../l10n/l10n.dart';
 import '../pos/pos_providers.dart' show resolveDeviceRegisterId;
 import '../customers/crm_ui.dart';
 import 'gift_cards_tab.dart' show printGiftCard;
-import 'gift_sales_logic.dart';
-import 'marketing_repo.dart';
+import '../../modules/m11_marketing/application/gift_sales_logic.dart';
+import '../../modules/m11_marketing/data/marketing_repo.dart';
 
 /// Setting: quick nominals in major units, comma separated ("50000,100000").
 const giftQuickNominalsKey = 'gift_quick_nominals';

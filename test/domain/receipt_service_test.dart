@@ -2,12 +2,12 @@ import 'package:drift/drift.dart' show OrderingTerm, RowIdExtension, Value;
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/providers.dart';
 import 'package:dreampos/domain/errors.dart';
-import 'package:dreampos/domain/services/receipt_service.dart';
-import 'package:dreampos/domain/services/sale_service.dart';
-import 'package:dreampos/domain/services/stock_service.dart';
-import 'package:dreampos/domain/services/supplier_service.dart';
-import 'package:dreampos/features/inventory/inventory_logic.dart' show ReceiptsFilter, allReceipts, goodsReceiptsProvider;
-import 'package:dreampos/features/purchasing/purchasing_logic.dart';
+import 'package:dreampos/modules/m07_purchasing/domain/receipt_service.dart';
+import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
+import 'package:dreampos/modules/m06_stock/domain/stock_service.dart';
+import 'package:dreampos/modules/m07_purchasing/domain/supplier_service.dart';
+import 'package:dreampos/modules/m06_stock/application/inventory_logic.dart' show ReceiptsFilter, allReceipts, goodsReceiptsProvider;
+import 'package:dreampos/modules/m07_purchasing/application/purchasing_logic.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

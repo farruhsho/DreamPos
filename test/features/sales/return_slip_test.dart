@@ -1,5 +1,5 @@
-import 'package:dreampos/domain/services/sale_service.dart';
-import 'package:dreampos/features/sales/return_slip.dart';
+import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
+import 'package:dreampos/modules/m09_returns/application/return_slip.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';

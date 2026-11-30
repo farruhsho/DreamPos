@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:dreampos/core/permissions.dart';
 import 'package:dreampos/core/providers.dart';
-import 'package:dreampos/domain/services/auth_service.dart';
-import 'package:dreampos/domain/services/sale_service.dart';
+import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
+import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
 import 'package:dreampos/features/settings/sections/devices_section.dart' show buildTestReceiptPdf;
 import 'package:dreampos/features/settings/settings_providers.dart';
 import 'package:dreampos/features/settings/settings_screen.dart';

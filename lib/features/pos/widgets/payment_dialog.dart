@@ -14,10 +14,10 @@ import '../../../core/providers.dart';
 import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
-import '../../../domain/services/sale_service.dart';
-import '../cart_controller.dart';
+import '../../../modules/m08_pos/domain/sale_service.dart';
+import '../../../modules/m08_pos/application/cart_controller.dart';
 import '../pos_providers.dart';
-import '../tender.dart';
+import '../../../modules/m08_pos/domain/tender.dart';
 import 'pos_ui.dart';
 
 /// Pure payment math (unit-tested). Amounts in minor units.

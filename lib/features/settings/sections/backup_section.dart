@@ -5,8 +5,8 @@ import '../../../core/providers.dart';
 import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
-import '../backup_service.dart';
-import '../settings_logic.dart';
+import '../../../modules/m22_data/application/backup_service.dart';
+import '../../../modules/m01_tenancy/domain/settings_logic.dart';
 import '../settings_providers.dart';
 import '../settings_widgets.dart';
 

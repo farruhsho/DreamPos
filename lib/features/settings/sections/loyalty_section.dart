@@ -5,7 +5,7 @@ import '../../../core/design/design.dart';
 import '../../../core/money.dart';
 import '../../../core/providers.dart';
 import '../../../l10n/l10n.dart';
-import '../settings_logic.dart';
+import '../../../modules/m01_tenancy/domain/settings_logic.dart';
 import '../settings_widgets.dart';
 
 /// «Лояльность»: bonus program parameters.

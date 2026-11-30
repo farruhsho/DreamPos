@@ -6,7 +6,7 @@
 # Keep every entry justified: user-visible UI text belongs in lib/l10n/src/.
 
 # Demo seed content (product/customer names; optional to localize, spec «Not translated»).
-lib/core/db/demo_seed.dart
+lib/modules/m02_onboarding/data/demo_seed.dart
 
 # Currency symbols are not translated.
 lib/core/money.dart | 'сум'
@@ -16,16 +16,16 @@ lib/core/money.dart | 'тг'
 # Text stored in the DB (ledger notes, stock movement reasons, audit details)
 # stays as written; it is user data afterwards (spec «Not translated»).
 lib/core/db/database.dart | Начальный остаток
-lib/domain/services/receipt_service.dart | Приход №
-lib/domain/services/receipt_service.dart | Поставщик: ${sup.name}
-lib/domain/services/receipt_service.dart | Заказ поставщику №
-lib/domain/services/receipt_service.dart | приход №$number
-lib/domain/services/receipt_service.dart | позиций ${lines.length}
-lib/domain/services/receipt_service.dart | '; поставщик ${sup.name}'
-lib/domain/services/receipt_service.dart | '; заказ №${order.number}'
-lib/domain/services/receipt_service.dart | Сторно прихода №
-lib/domain/services/receipt_service.dart | сторно прихода №
-lib/domain/services/receipt_service.dart | сумма ${r.total}; $why
-lib/domain/services/sale_service.dart | Аннулирование чека №
-lib/domain/services/stock_service.dart | Инвентаризация №${docNo(count.number
-lib/domain/services/supplier_service.dart | баланс
+lib/modules/m07_purchasing/domain/receipt_service.dart | Приход №
+lib/modules/m07_purchasing/domain/receipt_service.dart | Поставщик: ${sup.name}
+lib/modules/m07_purchasing/domain/receipt_service.dart | Заказ поставщику №
+lib/modules/m07_purchasing/domain/receipt_service.dart | приход №$number
+lib/modules/m07_purchasing/domain/receipt_service.dart | позиций ${lines.length}
+lib/modules/m07_purchasing/domain/receipt_service.dart | '; поставщик ${sup.name}'
+lib/modules/m07_purchasing/domain/receipt_service.dart | '; заказ №${order.number}'
+lib/modules/m07_purchasing/domain/receipt_service.dart | Сторно прихода №
+lib/modules/m07_purchasing/domain/receipt_service.dart | сторно прихода №
+lib/modules/m07_purchasing/domain/receipt_service.dart | сумма ${r.total}; $why
+lib/modules/m08_pos/domain/sale_service.dart | Аннулирование чека №
+lib/modules/m06_stock/domain/stock_service.dart | Инвентаризация №${docNo(count.number
+lib/modules/m07_purchasing/domain/supplier_service.dart | баланс

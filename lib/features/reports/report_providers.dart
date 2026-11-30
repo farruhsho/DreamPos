@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
-import 'data/analytics.dart';
-import 'data/gift_sales_report.dart';
-import 'data/insights.dart';
-import 'data/period.dart';
-import 'data/report_queries.dart';
+import '../../modules/m17_analytics/data/analytics.dart';
+import '../../modules/m17_analytics/data/gift_sales_report.dart';
+import '../../modules/m17_analytics/data/insights.dart';
+import '../../modules/m17_analytics/data/period.dart';
+import '../../modules/m17_analytics/data/report_queries.dart';
 
 class ReportPeriodNotifier extends Notifier<ReportPeriod> {
   @override

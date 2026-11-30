@@ -8,8 +8,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/db/database.dart';
 import '../../core/db/db_location.dart';
 import '../../core/providers.dart';
-import 'backup_service.dart';
-import 'settings_logic.dart';
+import '../../modules/m22_data/application/backup_service.dart';
+import '../../modules/m01_tenancy/domain/settings_logic.dart';
 
 /// Documents directory resolver (overridden in tests with a temp dir).
 final settingsDocumentsDirProvider = Provider<Future<Directory> Function()>((ref) => getApplicationDocumentsDirectory);

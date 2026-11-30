@@ -11,11 +11,11 @@ import '../../core/permissions.dart';
 import '../../core/providers.dart';
 import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
-import '../inventory/inventory_logic.dart' show goodsReceiptNumbersProvider;
-import '../inventory/stock_ui.dart';
+import '../../modules/m06_stock/application/inventory_logic.dart' show goodsReceiptNumbersProvider;
+import '../stock/stock_ui.dart';
 import '../reports/widgets/report_table_view.dart' show showSavedDialog;
-import 'purchasing_logic.dart';
-import 'statement_pdf.dart';
+import '../../modules/m07_purchasing/application/purchasing_logic.dart';
+import '../../modules/m07_purchasing/application/statement_pdf.dart';
 import '../../l10n/l10n.dart';
 
 /// Payment ids with a cancellation in flight (double-tap protection across

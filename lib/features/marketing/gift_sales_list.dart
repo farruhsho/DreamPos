@@ -12,7 +12,7 @@ import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import '../customers/crm_ui.dart';
 import 'gift_card_detail.dart';
-import 'gift_sales_logic.dart';
+import '../../modules/m11_marketing/application/gift_sales_logic.dart';
 
 enum GiftSalesPeriod {
   today,

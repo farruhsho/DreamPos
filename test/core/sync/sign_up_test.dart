@@ -8,9 +8,9 @@ import 'dart:ui' show Locale;
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:dreampos/core/db/database.dart';
-import 'package:dreampos/core/sync/firebase_transport.dart';
-import 'package:dreampos/core/sync/sync_service.dart';
-import 'package:dreampos/core/sync/transport.dart';
+import 'package:dreampos/modules/m22_data/data/firebase_transport.dart';
+import 'package:dreampos/modules/m22_data/data/sync_service.dart';
+import 'package:dreampos/modules/m22_data/data/transport.dart';
 import 'package:dreampos/l10n/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;

@@ -10,11 +10,11 @@ import '../../core/widgets/widgets.dart';
 import '../../core/db/database.dart';
 import '../../domain/errors.dart';
 import '../../l10n/l10n.dart';
-import 'report_data.dart';
+import '../../modules/m14_shifts/domain/report_data.dart';
 import 'shift_providers.dart';
 import 'shift_widgets.dart';
 
-export 'report_data.dart';
+export '../../modules/m14_shifts/domain/report_data.dart';
 
 /// Prints an X/Z report (roll or A4). Installed by [ShiftsScreen] with the
 /// PDF implementation from z_report_pdf.dart; kept as a hook so the screen

@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/providers.dart';
-import 'package:dreampos/domain/services/stock_service.dart';
-import 'package:dreampos/features/purchasing/purchasing_logic.dart';
+import 'package:dreampos/modules/m06_stock/domain/stock_service.dart';
+import 'package:dreampos/modules/m07_purchasing/application/purchasing_logic.dart';
 import 'package:dreampos/features/purchasing/purchasing_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

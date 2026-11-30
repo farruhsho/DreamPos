@@ -10,7 +10,7 @@
 // accepted the batch), [FakeSyncServer.failNextPull], [FakeSyncServer.offline].
 import 'dart:convert';
 
-import 'package:dreampos/core/sync/transport.dart';
+import 'package:dreampos/modules/m22_data/data/transport.dart';
 import 'package:uuid/uuid.dart';
 
 const _uuid = Uuid();

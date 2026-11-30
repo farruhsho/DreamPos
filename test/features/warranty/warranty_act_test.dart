@@ -1,5 +1,5 @@
-import 'package:dreampos/features/warranty/warranty_act.dart';
-import 'package:dreampos/features/warranty/warranty_repository.dart';
+import 'package:dreampos/modules/m23_service/application/warranty_act.dart';
+import 'package:dreampos/modules/m23_service/data/warranty_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';

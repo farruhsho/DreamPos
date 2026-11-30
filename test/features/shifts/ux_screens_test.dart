@@ -1,5 +1,5 @@
-import 'package:dreampos/domain/services/gift_card_service.dart';
-import 'package:dreampos/domain/services/shift_service.dart';
+import 'package:dreampos/modules/m11_marketing/domain/gift_card_service.dart';
+import 'package:dreampos/modules/m14_shifts/domain/shift_service.dart';
 import 'package:dreampos/features/shifts/z_report.dart';
 import 'package:dreampos/l10n/l10n.dart';
 import 'package:flutter/material.dart';

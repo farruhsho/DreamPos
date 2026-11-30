@@ -2,8 +2,8 @@
 // effort), a block by a platform admin surfaces as SyncErrorKind.blocked
 // (store vs account) in the status, survives a restart, local work goes on
 // and is pushed after unblocking. FakeSyncServer; no real server.
-import 'package:dreampos/core/sync/sync_service.dart';
-import 'package:dreampos/core/sync/transport.dart';
+import 'package:dreampos/modules/m22_data/data/sync_service.dart';
+import 'package:dreampos/modules/m22_data/data/transport.dart';
 import 'package:dreampos/l10n/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -2,8 +2,8 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:uuid/uuid.dart';
 
-import '../sync/aggregates.dart';
-import '../sync/sync_tables.dart';
+import 'aggregates.dart';
+import 'sync_tables.dart';
 import 'db_location.dart';
 import 'sql_functions.dart';
 import 'tables.dart';

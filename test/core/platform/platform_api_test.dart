@@ -8,8 +8,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:dreampos/core/platform/platform_providers.dart';
-import 'package:dreampos/core/sync/firebase_rest.dart';
-import 'package:dreampos/core/sync/transport.dart';
+import 'package:dreampos/modules/m22_data/data/firebase_rest.dart';
+import 'package:dreampos/modules/m22_data/data/transport.dart';
 import 'package:dreampos/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,10 +1,10 @@
 import 'package:dreampos/core/money.dart';
 import 'package:dreampos/core/permissions.dart';
-import 'package:dreampos/domain/services/auth_service.dart';
-import 'package:dreampos/domain/services/sale_service.dart';
-import 'package:dreampos/domain/services/shift_service.dart';
-import 'package:dreampos/features/shifts/shift_logic.dart';
-import 'package:dreampos/features/shifts/report_data.dart';
+import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
+import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
+import 'package:dreampos/modules/m14_shifts/domain/shift_service.dart';
+import 'package:dreampos/modules/m14_shifts/domain/shift_logic.dart';
+import 'package:dreampos/modules/m14_shifts/domain/report_data.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';

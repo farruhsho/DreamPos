@@ -13,7 +13,7 @@ import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import 'cash_operation_dialog.dart';
 import 'close_shift_dialog.dart';
-import 'shift_logic.dart';
+import '../../modules/m14_shifts/domain/shift_logic.dart';
 import 'shift_providers.dart';
 import 'shift_widgets.dart';
 import 'z_report.dart';

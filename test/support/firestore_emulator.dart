@@ -20,8 +20,8 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:crypto/crypto.dart';
-import 'package:dreampos/core/sync/firebase_rest.dart';
-import 'package:dreampos/core/sync/sync_service.dart' show maxSyncVersion;
+import 'package:dreampos/modules/m22_data/data/firebase_rest.dart';
+import 'package:dreampos/modules/m22_data/data/sync_service.dart' show maxSyncVersion;
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 

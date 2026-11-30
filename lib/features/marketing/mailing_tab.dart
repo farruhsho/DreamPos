@@ -9,8 +9,8 @@ import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import '../customers/crm_ui.dart';
-import '../customers/customer_logic.dart';
-import '../customers/customer_repo.dart';
+import '../../modules/m10_crm/domain/customer_logic.dart';
+import '../../modules/m10_crm/data/customer_repo.dart';
 
 /// Segments offered for campaigns.
 const mailingSegments = [

@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:dreampos/core/db/database.dart';
-import 'package:dreampos/features/notifications/notification_engine.dart';
+import 'package:dreampos/modules/m18_notify/application/notification_engine.dart';
 import 'package:dreampos/features/notifications/notifications_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

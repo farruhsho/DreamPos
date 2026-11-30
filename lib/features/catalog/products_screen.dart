@@ -1,0 +1,604 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/db/database.dart';
+import '../../core/design/design.dart';
+import '../../core/permissions.dart';
+import '../../core/providers.dart';
+import '../../core/widgets/widgets.dart';
+import '../../l10n/l10n.dart';
+import 'bulk_dialogs.dart';
+import 'categories_dialog.dart';
+import 'import_export.dart';
+import 'price_labels.dart';
+import 'product_detail.dart';
+import 'product_editor.dart';
+import '../../modules/m04_catalog/domain/product_logic.dart';
+import 'product_ui.dart';
+import 'product_widgets.dart';
+import '../../modules/m04_catalog/data/products_repo.dart';
+
+const _pageSize = 100;
+
+/// Products catalog (CAT-01): search/filter/sort a live list (paged in SQL),
+/// product detail (master-detail on wide screens), editor, categories, bulk
+/// actions, CSV import/export and price labels.
+class ProductsScreen extends ConsumerStatefulWidget {
+  const ProductsScreen({super.key});
+
+  @override
+  ConsumerState<ProductsScreen> createState() => _ProductsScreenState();
+}
+
+class _ProductsScreenState extends ConsumerState<ProductsScreen> {
+  ProductQuery _q = const ProductQuery(limit: _pageSize);
+  final _searchCtl = TextEditingController();
+  final _searchFocus = FocusNode();
+  final Set<String> _checked = {};
+  bool _selectionMode = false;
+  String? _openId;
+  List<Product>? _last;
+  int _requestedLimit = _pageSize;
+
+  @override
+  void dispose() {
+    _searchCtl.dispose();
+    _searchFocus.dispose();
+    super.dispose();
+  }
+
+  void _setQuery(ProductQuery q) => setState(() {
+        _q = q.copyWith(limit: _pageSize);
+        _requestedLimit = _pageSize;
+      });
+
+  void _loadMore() {
+    if (_requestedLimit > _q.limit) return;
+    _requestedLimit = _q.limit + _pageSize;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _q = _q.copyWith(limit: _requestedLimit));
+    });
+  }
+
+  void _resetFilters() {
+    _searchCtl.clear();
+    _setQuery(const ProductQuery());
+  }
+
+  Future<void> _create({String? barcode}) async {
+    final cat = _q.categoryId == noCategoryId ? null : _q.categoryId;
+    final id = await openProductEditor(context, categoryId: cat, barcode: barcode);
+    if (id != null && mounted && context.isWide) setState(() => _openId = id);
+  }
+
+  void _open(Product p) {
+    if (_selectionMode) {
+      _toggle(p.id, !_checked.contains(p.id));
+      return;
+    }
+    if (context.isWide) {
+      setState(() => _openId = p.id);
+    } else {
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => ProductDetailPage(productId: p.id)));
+    }
+  }
+
+  void _toggle(String id, bool on) => setState(() {
+        on ? _checked.add(id) : _checked.remove(id);
+        if (_checked.isEmpty) _selectionMode = false;
+      });
+
+  void _exitSelection() => setState(() {
+        _checked.clear();
+        _selectionMode = false;
+      });
+
+  /// Scanner-friendly: Enter in the search box with an exact barcode/SKU
+  /// opens the product, or offers to create one with that barcode.
+  Future<void> _onSearchSubmitted(String v) async {
+    final code = v.trim();
+    if (code.isEmpty) return;
+    final repo = ref.read(productsRepoProvider);
+    final p = await repo.findByCode(code);
+    if (!mounted) return;
+    if (p != null) {
+      _open(p);
+      return;
+    }
+    final canEdit = ref.read(sessionProvider)?.can(Perm.editProducts) ?? false;
+    final looksLikeBarcode = RegExp(r'^\d{8,14}$').hasMatch(code);
+    if (canEdit && looksLikeBarcode) {
+      final l = context.l10n;
+      final ok = await confirm(context,
+          title: l.prodNotFoundTitle,
+          message: l.prodBarcodeNotInCatalog(code),
+          ok: l.commonCreate);
+      if (ok && mounted) await _create(barcode: code);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final session = ref.watch(sessionProvider);
+    if (session == null) return const SizedBox.shrink();
+    ref.watch(settingsProvider); // keeps Money.currency in sync
+    final canEdit = session.can(Perm.editProducts);
+    final canPrices = session.can(Perm.editPrices);
+    final canCost = session.can(Perm.viewCost);
+    final wide = context.isWide;
+    final compact = context.isCompact;
+    final dd = context.dd;
+    final c = dd.colors;
+
+    final listAsync = ref.watch(productListProvider(_q));
+    if (listAsync.hasValue) _last = listAsync.value;
+    final count = ref.watch(productCountProvider(_q.unlimited)).value;
+    final cats = ref.watch(productCategoriesProvider).value ?? const <Category>[];
+    final catById = {for (final c in cats) c.id: c};
+    final l = context.l10n;
+
+    Widget menuRow(DdIconData icon, String title, {String? subtitle}) => ListTile(
+          leading: DdIcon(icon, size: DdSizesTokens.iconMd, color: c.textSecondary),
+          title: Text(title),
+          subtitle: subtitle == null ? null : Text(subtitle),
+        );
+
+    final menu = PopupMenuButton<String>(
+      tooltip: l.commonMore,
+      icon: DdIcon(DdIcons.moreHorizontal, size: DdSizesTokens.iconMd, color: c.textSecondary),
+      onSelected: (v) {
+        switch (v) {
+          case 'categories':
+            showCategoriesManager(context);
+          case 'import':
+            showImportDialog(context);
+          case 'export':
+            exportProductsCsv(context, ref, _q);
+        }
+      },
+      itemBuilder: (_) => [
+        if (compact) PopupMenuItem(value: 'categories', child: menuRow(DdIcons.folder, l.prodCategories)),
+        if (canEdit) PopupMenuItem(value: 'import', child: menuRow(DdIcons.upload, l.prodImportFromCsv)),
+        PopupMenuItem(
+            value: 'export',
+            child: menuRow(DdIcons.download, l.prodExportToCsv,
+                subtitle: _q.isFiltered ? l.prodByCurrentFilter : l.prodWholeCatalog)),
+      ],
+    );
+
+    final actions = <Widget>[
+      if (!compact)
+        PBtn(
+          variant: DdButtonVariant.secondary,
+          icon: DdIcons.folder,
+          label: l.prodCategories,
+          onPressed: () => showCategoriesManager(context),
+        ),
+      const SizedBox(width: DdSpace.s4),
+      menu,
+      if (canEdit && !compact) ...[
+        const SizedBox(width: DdSpace.s8),
+        Tooltip(
+          message: 'Ctrl+N',
+          child: PBtn(icon: DdIcons.plus, label: l.prodNewProduct, hotkey: 'Ctrl N', onPressed: _create),
+        ),
+      ],
+    ];
+
+    final listPane = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _filterBar(cats, compact, count),
+      if (_selectionMode) _bulkBar(canEdit, canPrices),
+      ProductTableHeader(
+        showCost: canCost,
+        leading: _selectionMode
+            ? Checkbox(
+                tristate: true,
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                visualDensity: VisualDensity.compact,
+                value: _checked.isEmpty
+                    ? false
+                    : (_last != null && _last!.every((p) => _checked.contains(p.id)) ? true : null),
+                onChanged: (_) => setState(() {
+                  final all = _last ?? const <Product>[];
+                  if (all.every((p) => _checked.contains(p.id))) {
+                    _checked.clear();
+                    _selectionMode = false;
+                  } else {
+                    _checked.addAll(all.map((p) => p.id));
+                  }
+                }),
+              )
+            : null,
+      ),
+      Expanded(child: _list(listAsync, catById, canCost, canEdit)),
+    ]);
+
+    Widget card(Widget child) => Container(
+          decoration: BoxDecoration(
+            color: c.surface,
+            borderRadius: DdRadius.borderLg,
+            border: Border.all(color: c.borderDefault),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: child,
+        );
+
+    // Phones: edge-to-edge list (cp-item rows). Wider: one list card in the
+    // page gutter, the product drawer as a second card on the right.
+    Widget body;
+    if (compact) {
+      body = DecoratedBox(
+        decoration: BoxDecoration(
+          color: c.surface,
+          border: Border(top: BorderSide(color: c.borderSubtle)),
+        ),
+        child: listPane,
+      );
+    } else {
+      final g = ddPageGutter(context);
+      Widget inner = card(listPane);
+      if (wide && _openId != null) {
+        final detailW = DdSizesTokens.drawerWidth.clamp(380.0, (context.width * 0.4).clamp(380.0, 560.0));
+        inner = Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Expanded(child: inner),
+          const SizedBox(width: DdSpace.s16),
+          SizedBox(
+            width: detailW,
+            child: card(ProductDetailView(
+              key: ValueKey(_openId),
+              productId: _openId!,
+              onClose: () => setState(() => _openId = null),
+              onDeleted: () => setState(() => _openId = null),
+            )),
+          ),
+        ]);
+      }
+      body = Padding(padding: EdgeInsets.fromLTRB(g, DdSpace.s8, g, g), child: inner);
+    }
+
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.keyN, control: true): () {
+          if (canEdit) _create();
+        },
+        const SingleActivator(LogicalKeyboardKey.keyF, control: true): () => _searchFocus.requestFocus(),
+        const SingleActivator(LogicalKeyboardKey.escape): () {
+          if (_selectionMode) {
+            _exitSelection();
+          } else if (_openId != null) {
+            setState(() => _openId = null);
+          }
+        },
+      },
+      child: Focus(
+        autofocus: true,
+        child: PageScaffold(
+          title: l.commonProducts,
+          padding: EdgeInsets.zero,
+          actions: actions,
+          fab: canEdit && compact && !_selectionMode
+              ? FloatingActionButton(
+                  onPressed: _create,
+                  tooltip: l.prodNewProduct,
+                  backgroundColor: c.primary,
+                  foregroundColor: c.onPrimary,
+                  elevation: 0,
+                  child: DdIcon(DdIcons.plus, color: c.onPrimary),
+                )
+              : null,
+          body: body,
+        ),
+      ),
+    );
+  }
+
+  // ------------------------------------------------------------- filter bar
+
+  Widget _filterBar(List<Category> cats, bool compact, int? count) {
+    final l = context.l10n;
+    final dd = context.dd;
+    final c = dd.colors;
+    final selected = _q.categoryId == null
+        ? null
+        : _q.categoryId == noCategoryId
+            ? null
+            : cats.where((c) => c.id == _q.categoryId).firstOrNull;
+    final cat = _q.categoryId == null
+        ? null
+        : _q.categoryId == noCategoryId
+            ? l.prodNoCategory
+            : selected?.name;
+    final search = SearchField(
+      dense: true,
+      controller: _searchCtl,
+      focusNode: _searchFocus,
+      // Phones have no Ctrl+F; a shorter hint fits 360–390px without an ellipsis.
+      hint: compact ? l.prodSearchHintShort : l.prodSearchHint,
+      onChanged: (v) => _setQuery(_q.copyWith(search: v)),
+      onSubmitted: _onSearchSubmitted,
+    );
+    final chips = <Widget>[
+      PMenuChip<String?>(
+        icon: DdIcons.folder,
+        leading: selected == null ? null : CategoryDot(color: selected.color, size: 8),
+        label: cat ?? l.prodAllCategories,
+        active: _q.categoryId != null,
+        items: [
+          PMenuItem(null, l.prodAllCategories),
+          PMenuItem(noCategoryId, l.prodNoCategory, leading: const CategoryDot()),
+          for (final c in cats) PMenuItem(c.id, c.name, leading: CategoryDot(color: c.color)),
+        ],
+        onSelected: (v) => _setQuery(_q.copyWith(categoryId: () => v)),
+      ),
+      PMenuChip<StockFilter>(
+        icon: DdIcons.warehouse,
+        label: _q.stock.labelIn(l),
+        active: _q.stock != StockFilter.all,
+        items: [for (final s in StockFilter.values) PMenuItem(s, s.labelIn(l))],
+        onSelected: (v) => _setQuery(_q.copyWith(stock: v)),
+      ),
+      PMenuChip<ActiveFilter>(
+        icon: DdIcons.archive,
+        label: _q.active.labelIn(l),
+        active: _q.active != ActiveFilter.active,
+        items: [for (final a in ActiveFilter.values) PMenuItem(a, a.labelIn(l))],
+        onSelected: (v) => _setQuery(_q.copyWith(active: v)),
+      ),
+      PChip(
+        icon: DdIcons.star,
+        iconColor: _q.favoritesOnly ? c.warningText : null,
+        label: l.prodFavorites,
+        active: _q.favoritesOnly,
+        onTap: () => _setQuery(_q.copyWith(favoritesOnly: !_q.favoritesOnly)),
+      ),
+      PMenuChip<ProductSort>(
+        icon: _q.descending ? DdIcons.arrowDown : DdIcons.arrowUpDown,
+        label: _q.sort.labelIn(l),
+        active: _q.sort != ProductSort.name || _q.descending,
+        items: [for (final s in ProductSort.values) PMenuItem(s, s.labelIn(l))],
+        onSelected: (v) => _setQuery(
+            v == _q.sort ? _q.copyWith(descending: !_q.descending) : _q.copyWith(sort: v, descending: false)),
+        tooltip: l.prodSortTooltip,
+      ),
+      if (_q.isFiltered)
+        PBtn(
+          variant: DdButtonVariant.ghost,
+          small: true,
+          icon: DdIcons.x,
+          label: l.commonReset,
+          onPressed: _resetFilters,
+        ),
+    ];
+    final summary = Row(mainAxisSize: MainAxisSize.min, children: [
+      Text(count == null ? l.commonLoading : l.prodCountLabel('$count'),
+          style: dd.type.bodySm.copyWith(color: c.textSecondary)),
+      if (!_selectionMode) ...[
+        const SizedBox(width: DdSpace.s8),
+        PBtn(
+          variant: DdButtonVariant.ghost,
+          small: true,
+          icon: DdIcons.checkCheck,
+          label: l.prodSelect,
+          onPressed: () => setState(() => _selectionMode = true),
+        ),
+      ],
+    ]);
+    return Container(
+      padding: EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s12, compact ? DdSpace.s8 : DdSpace.s16, DdSpace.s8),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.borderSubtle))),
+      child: LayoutBuilder(builder: (context, box) {
+        final chipWrap = Wrap(
+          spacing: DdSpace.s8,
+          runSpacing: DdSpace.s8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: chips,
+        );
+        // Wider list panes (desktop and the tablet master-detail list):
+        // dd-filterbar — search with the count and «Выбрать» on the right,
+        // the filter chips on the line below (they wrap, none hides off-edge).
+        if (!compact) {
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560), child: search),
+                ),
+              ),
+              const SizedBox(width: DdSpace.s12),
+              summary,
+            ]),
+            const SizedBox(height: DdSpace.s8),
+            chipWrap,
+          ]);
+        }
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(padding: const EdgeInsets.only(right: DdSpace.s8), child: search),
+          const SizedBox(height: DdSpace.s8),
+          // Phones: one swipeable row (vertical space is scarce).
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(children: [
+              for (final c in chips) ...[c, const SizedBox(width: DdSpace.s8)],
+            ]),
+          ),
+          const SizedBox(height: DdSpace.s4),
+          Align(alignment: Alignment.centerRight, child: summary),
+        ]);
+      }),
+    );
+  }
+
+  // --------------------------------------------------------------- bulk bar
+
+  Widget _bulkBar(bool canEdit, bool canPrices) {
+    final l = context.l10n;
+    final dd = context.dd;
+    final c = dd.colors;
+    final ids = Set<String>.of(_checked);
+    final none = ids.isEmpty;
+    final buttons = <(DdIconData, String, VoidCallback?, String?)>[
+      (DdIcons.folder, l.commonCategory, !canEdit || none ? null : () => _afterBulk(showBulkCategoryDialog(context, ref, ids)),
+          canEdit ? null : l.prodNoEditPerm),
+      (DdIcons.percent, l.prodPricesPercent, !canPrices || none ? null : () => _afterBulk(showBulkPriceDialog(context, ids)),
+          canPrices ? null : l.prodNoPricePerm),
+      (DdIcons.tag, l.prodPriceLabels, none ? null : () => showPriceLabelsDialog(context, ids), null),
+      (DdIcons.archive, l.prodToArchive, !canEdit || none ? null : () => _bulkActive(ids, false),
+          canEdit ? null : l.prodNoEditPerm),
+      (DdIcons.undo2, l.prodRestore, !canEdit || none ? null : () => _bulkActive(ids, true),
+          canEdit ? null : l.prodNoEditPerm),
+      (DdIcons.download, l.commonExport, none ? null : () => exportProductsCsv(context, ref, _q, ids: ids), null),
+    ];
+    return Container(
+      constraints: const BoxConstraints(minHeight: DdSizesTokens.rowHeader + DdSpace.s8),
+      color: c.primarySubtle,
+      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8, vertical: DdSpace.s4),
+      child: Row(children: [
+        PIconBtn(icon: DdIcons.x, tooltip: l.prodCancelSelection, onPressed: _exitSelection, color: c.primaryText),
+        const SizedBox(width: DdSpace.s4),
+        Text(l.prodSelectedCount('${ids.length}'), style: dd.type.label.copyWith(color: c.primaryText)),
+        const SizedBox(width: DdSpace.s12),
+        Expanded(
+          child: LayoutBuilder(builder: (context, box) {
+            if (box.maxWidth < 560) {
+              // Phones: the two most frequent actions stay one tap away as
+              // icon buttons; the rest go to the overflow menu.
+              const primary = [2, 0]; // Ценники, Категория
+              return Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                for (final i in primary)
+                  IconButton(
+                    tooltip: buttons[i].$4 ?? buttons[i].$2,
+                    onPressed: buttons[i].$3,
+                    icon: DdIcon(buttons[i].$1,
+                        size: DdSizesTokens.iconMd, color: buttons[i].$3 == null ? c.textDisabled : c.primaryText),
+                  ),
+                PopupMenuButton<int>(
+                  tooltip: l.commonActions,
+                  icon: DdIcon(DdIcons.moreHorizontal, size: DdSizesTokens.iconMd, color: c.primaryText),
+                  onSelected: (i) => buttons[i].$3?.call(),
+                  itemBuilder: (_) => [
+                    for (var i = 0; i < buttons.length; i++)
+                      if (!primary.contains(i))
+                        PopupMenuItem(
+                          value: i,
+                          enabled: buttons[i].$3 != null,
+                          child: ListTile(
+                            leading: DdIcon(buttons[i].$1, size: DdSizesTokens.iconMd),
+                            title: Text(buttons[i].$2),
+                          ),
+                        ),
+                  ],
+                ),
+              ]);
+            }
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              reverse: true,
+              child: Row(children: [
+                for (final b in buttons) ...[
+                  const SizedBox(width: DdSpace.s8),
+                  Tooltip(
+                    message: b.$4 ?? '',
+                    child: PBtn(
+                      variant: DdButtonVariant.secondary,
+                      small: true,
+                      icon: b.$1,
+                      label: b.$2,
+                      onPressed: b.$3,
+                    ),
+                  ),
+                ],
+              ]),
+            );
+          }),
+        ),
+      ]),
+    );
+  }
+
+  Future<void> _afterBulk(Future<bool> f) async {
+    if (await f && mounted) _exitSelection();
+  }
+
+  Future<void> _bulkActive(Set<String> ids, bool active) =>
+      _afterBulk(archiveProductsAction(context, ref, ids, active));
+
+  // ------------------------------------------------------------------- list
+
+  Widget _list(AsyncValue<List<Product>> async, Map<String, Category> catById, bool canCost, bool canEdit) {
+    final list = _last;
+    final l = context.l10n;
+    final c = context.dd.colors;
+    if (async.hasError && !async.isLoading) {
+      return ErrorView(error: async.error!, onRetry: () => ref.invalidate(productListProvider(_q)));
+    }
+    if (list == null) return const LoadingView();
+    if (list.isEmpty) {
+      // Rows of the previous filter were empty: don't claim "nothing found"
+      // for the new filter before its first result arrives.
+      if (!async.hasValue) return const LoadingView();
+      if (_q.isFiltered) {
+        return SingleChildScrollView(
+          child: DdEmptyState(
+            kind: DdEmptyKind.noResults,
+            title: l.commonNothingFound,
+            message: _q.search.isEmpty ? l.prodTryOtherFilters : l.prodNoResultsFor(_q.search),
+            actionLabel: l.prodResetFilters,
+            onAction: _resetFilters,
+          ),
+        );
+      }
+      return SingleChildScrollView(
+        child: DdEmptyState(
+          title: l.prodCatalogEmpty,
+          message: canEdit ? l.prodEmptyHintEditor : l.prodEmptyHintViewer,
+          actionLabel: canEdit ? l.prodNewProduct : null,
+          onAction: canEdit ? _create : null,
+          secondaryActionLabel: canEdit ? l.prodImportCsv : null,
+          onSecondaryAction: canEdit ? () => showImportDialog(context) : null,
+        ),
+      );
+    }
+    final hasMore = list.length >= _q.limit && _q.limit > 0;
+    return Stack(children: [
+      ListView.builder(
+        padding: const EdgeInsets.only(bottom: 88),
+        itemCount: list.length + (hasMore ? 1 : 0),
+        itemBuilder: (context, i) {
+          if (i >= list.length) {
+            _loadMore();
+            return const Padding(
+              padding: EdgeInsets.all(DdSpace.s16),
+              child: Center(
+                child: SizedBox.square(
+                    dimension: DdSizesTokens.iconLg, child: CircularProgressIndicator(strokeWidth: 2)),
+              ),
+            );
+          }
+          final p = list[i];
+          return DecoratedBox(
+            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.borderSubtle))),
+            child: ProductRow(
+              key: ValueKey(p.id),
+              product: p,
+              category: p.categoryId == null ? null : catById[p.categoryId],
+              showCost: canCost,
+              selected: p.id == _openId,
+              selectionMode: _selectionMode,
+              checked: _checked.contains(p.id),
+              onTap: () => _open(p),
+              onLongPress: () => setState(() {
+                _selectionMode = true;
+                _checked.add(p.id);
+              }),
+              onCheck: (v) => _toggle(p.id, v),
+            ),
+          );
+        },
+      ),
+      if (async.isLoading)
+        const Positioned(top: 0, left: 0, right: 0, child: LinearProgressIndicator(minHeight: 2)),
+    ]);
+  }
+}

@@ -1,7 +1,7 @@
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/providers.dart';
 import 'package:dreampos/features/shifts/shifts_view.dart';
-import 'package:dreampos/domain/services/shift_service.dart';
+import 'package:dreampos/modules/m14_shifts/domain/shift_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

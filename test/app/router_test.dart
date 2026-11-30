@@ -7,7 +7,7 @@ import 'package:dreampos/app/routes.dart';
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/permissions.dart';
 import 'package:dreampos/core/providers.dart';
-import 'package:dreampos/domain/services/auth_service.dart';
+import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

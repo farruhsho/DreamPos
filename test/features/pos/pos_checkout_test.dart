@@ -1,11 +1,11 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/permissions.dart';
-import 'package:dreampos/domain/services/auth_service.dart';
+import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
 import 'package:dreampos/core/providers.dart';
 import 'package:dreampos/domain/errors.dart';
-import 'package:dreampos/domain/services/sale_service.dart';
-import 'package:dreampos/features/pos/cart_controller.dart';
+import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
+import 'package:dreampos/modules/m08_pos/application/cart_controller.dart';
 import 'package:dreampos/features/pos/pos_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

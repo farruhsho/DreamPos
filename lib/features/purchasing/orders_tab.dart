@@ -5,18 +5,18 @@ import 'package:drift/drift.dart' show BooleanExpressionOperators;
 
 import '../../core/db/database.dart';
 import '../../core/design/design.dart';
-import '../doc_number_sql.dart';
+import '../../core/db/doc_number_sql.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/pickers.dart';
 import '../../core/widgets/widgets.dart';
-import '../../domain/services/receipt_service.dart' show ReceiptStatus;
-import '../inventory/inventory_logic.dart' show receiptStatusLabels;
-import '../inventory/receipt_document.dart';
-import '../inventory/stock_ui.dart';
-import 'po_pdf.dart';
-import 'purchasing_logic.dart';
+import '../../modules/m07_purchasing/domain/receipt_service.dart' show ReceiptStatus;
+import '../../modules/m06_stock/application/inventory_logic.dart' show receiptStatusLabels;
+import '../stock/receipt_document.dart';
+import '../stock/stock_ui.dart';
+import '../../modules/m07_purchasing/application/po_pdf.dart';
+import '../../modules/m07_purchasing/application/purchasing_logic.dart';
 import 'supplier_dialogs.dart';
 import '../../l10n/l10n.dart';
 

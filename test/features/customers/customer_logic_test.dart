@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/money.dart';
-import 'package:dreampos/features/customers/customer_logic.dart';
+import 'package:dreampos/modules/m10_crm/domain/customer_logic.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Customer cust(

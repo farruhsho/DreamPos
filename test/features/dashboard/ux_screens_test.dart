@@ -1,8 +1,8 @@
 // Visual QA screenshots for dashboard, reports and notifications.
 // Run: SCREENSHOTS=1 SCREENSHOTS_DIR=build/screens_dashboard flutter test test/features/dashboard/ux_screens_test.dart
-import 'package:dreampos/domain/services/gift_card_service.dart';
-import 'package:dreampos/domain/services/shift_service.dart';
-import 'package:dreampos/features/notifications/notification_engine.dart';
+import 'package:dreampos/modules/m11_marketing/domain/gift_card_service.dart';
+import 'package:dreampos/modules/m14_shifts/domain/shift_service.dart';
+import 'package:dreampos/modules/m18_notify/application/notification_engine.dart';
 import 'package:dreampos/features/notifications/notifications_screen.dart';
 import 'package:dreampos/l10n/l10n.dart';
 import 'package:flutter/material.dart';

@@ -7,7 +7,7 @@ import 'package:printing/printing.dart';
 
 import '../../core/db/database.dart';
 import '../../core/money.dart';
-import '../../core/printing/pdf_fonts.dart';
+import '../../core/hardware/pdf_fonts.dart';
 import '../../core/widgets/widgets.dart' show formatDate;
 import '../../l10n/l10n.dart';
 

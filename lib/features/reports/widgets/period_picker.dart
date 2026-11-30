@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/design/design.dart';
 import '../../../l10n/l10n.dart';
-import '../data/period.dart';
+import '../../../modules/m17_analytics/data/period.dart';
 import '../report_providers.dart';
 
 /// Button showing the current period; opens a menu of presets and a

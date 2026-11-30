@@ -4,10 +4,10 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/money.dart';
-import 'package:dreampos/domain/services/sale_service.dart';
-import 'package:dreampos/domain/services/shift_service.dart';
-import 'package:dreampos/features/settings/backup_service.dart';
-import 'package:dreampos/features/settings/settings_logic.dart';
+import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
+import 'package:dreampos/modules/m14_shifts/domain/shift_service.dart';
+import 'package:dreampos/modules/m22_data/application/backup_service.dart';
+import 'package:dreampos/modules/m01_tenancy/domain/settings_logic.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';

@@ -9,13 +9,13 @@ import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/widgets.dart';
-import '../../domain/services/sale_service.dart' show paymentMethodLabel;
+import '../../modules/m08_pos/domain/sale_service.dart' show paymentMethodLabel;
 import '../../l10n/l10n.dart';
 import 'crm_ui.dart';
 import 'customer_dialogs.dart';
 import 'customer_editor.dart';
-import 'customer_logic.dart';
-import 'customer_repo.dart';
+import '../../modules/m10_crm/domain/customer_logic.dart';
+import '../../modules/m10_crm/data/customer_repo.dart';
 
 /// Tone of a sale status pill (CRM-03): paid = success, returns = warning,
 /// voided = danger, held = neutral.

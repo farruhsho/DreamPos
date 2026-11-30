@@ -8,7 +8,7 @@ import '../../../core/design/design.dart';
 import '../../../core/money.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
-import '../cart_controller.dart';
+import '../../../modules/m08_pos/application/cart_controller.dart';
 import '../pos_providers.dart';
 import 'pos_ui.dart';
 

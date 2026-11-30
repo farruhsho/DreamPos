@@ -13,12 +13,12 @@ import '../../core/permissions.dart';
 import '../../core/providers.dart';
 import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
-import '../../domain/services/sale_service.dart';
+import '../../modules/m08_pos/domain/sale_service.dart';
 import '../../l10n/l10n.dart';
 import 'filter_menu.dart';
 import 'sale_detail.dart';
-import 'sales_logic.dart';
-import 'sales_queries.dart';
+import '../../modules/m09_returns/domain/sales_logic.dart';
+import '../../modules/m08_pos/data/sales_queries.dart';
 import 'sales_ui.dart';
 
 class SalesScreen extends ConsumerStatefulWidget {

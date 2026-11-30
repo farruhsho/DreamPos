@@ -6,7 +6,7 @@ import '../../core/providers.dart';
 import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
-import 'settings_logic.dart';
+import '../../modules/m01_tenancy/domain/settings_logic.dart';
 
 /// Saves settings with audit as the current user.
 Future<int> applySettings(WidgetRef ref, Map<String, String> values) =>

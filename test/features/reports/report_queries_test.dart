@@ -1,11 +1,11 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:dreampos/core/db/database.dart';
-import 'package:dreampos/domain/services/sale_service.dart';
-import 'package:dreampos/domain/services/stock_service.dart';
-import 'package:dreampos/features/reports/data/analytics.dart';
-import 'package:dreampos/features/reports/data/insights.dart';
-import 'package:dreampos/features/reports/data/period.dart';
-import 'package:dreampos/features/reports/data/report_queries.dart';
+import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
+import 'package:dreampos/modules/m06_stock/domain/stock_service.dart';
+import 'package:dreampos/modules/m17_analytics/data/analytics.dart';
+import 'package:dreampos/modules/m17_analytics/data/insights.dart';
+import 'package:dreampos/modules/m17_analytics/data/period.dart';
+import 'package:dreampos/modules/m17_analytics/data/report_queries.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';

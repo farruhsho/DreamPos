@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/db/database.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
-import 'shift_logic.dart';
+import '../../modules/m14_shifts/domain/shift_logic.dart';
 
 /// All users by id (names for "opened by", movements, history).
 final shiftUsersProvider = StreamProvider<Map<String, User>>((ref) {

@@ -1,7 +1,7 @@
 // Visual QA screenshots for the POS (run with SCREENSHOTS=1).
 import 'package:dreampos/core/db/database.dart';
-import 'package:dreampos/features/pos/cart_controller.dart';
-import 'package:dreampos/features/pos/parked_carts.dart';
+import 'package:dreampos/modules/m08_pos/application/cart_controller.dart';
+import 'package:dreampos/modules/m08_pos/application/parked_carts.dart';
 import 'package:dreampos/features/pos/widgets/product_area.dart';
 import 'package:dreampos/l10n/l10n.dart';
 import 'package:flutter/material.dart';

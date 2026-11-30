@@ -1,7 +1,7 @@
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/permissions.dart';
 import 'package:dreampos/core/providers.dart';
-import 'package:dreampos/domain/services/auth_service.dart';
+import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
 import 'package:dreampos/features/staff/staff_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

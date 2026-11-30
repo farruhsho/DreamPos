@@ -1,8 +1,8 @@
 // Ledger operation labels, period ranges, the reconciliation act CSV and PDF.
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/money.dart';
-import 'package:dreampos/features/purchasing/purchasing_logic.dart';
-import 'package:dreampos/features/purchasing/statement_pdf.dart';
+import 'package:dreampos/modules/m07_purchasing/application/purchasing_logic.dart';
+import 'package:dreampos/modules/m07_purchasing/application/statement_pdf.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 SupplierLedgerEntry _e(String kind, int amount, int after, DateTime at, {String? refId, String? note}) =>

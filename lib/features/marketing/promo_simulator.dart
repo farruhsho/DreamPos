@@ -8,7 +8,7 @@ import '../../core/providers.dart';
 import '../../core/design/design.dart';
 import '../../core/widgets/pickers.dart';
 import '../../core/widgets/widgets.dart';
-import '../../domain/pricing.dart';
+import '../../modules/m11_marketing/domain/pricing.dart';
 import '../../l10n/l10n.dart';
 import '../customers/crm_ui.dart';
 

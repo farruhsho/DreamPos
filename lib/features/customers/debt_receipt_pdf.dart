@@ -5,9 +5,9 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
 import '../../core/money.dart';
-import '../../core/printing/pdf_fonts.dart';
+import '../../core/hardware/pdf_fonts.dart';
 import '../../core/widgets/widgets.dart' show formatDateTime;
-import '../../domain/services/sale_service.dart' show paymentMethodLabel;
+import '../../modules/m08_pos/domain/sale_service.dart' show paymentMethodLabel;
 import '../../l10n/l10n.dart';
 import 'customer_dialogs.dart' show DebtPaymentInfo;
 

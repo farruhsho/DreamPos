@@ -10,10 +10,10 @@ import '../../core/widgets/pickers.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import '../customers/crm_ui.dart';
-import 'marketing_repo.dart';
+import '../../modules/m11_marketing/data/marketing_repo.dart';
 import 'promo_simulator.dart';
 import 'promotions_tab.dart' show promoStatusPill;
-import 'promotion_logic.dart';
+import '../../modules/m11_marketing/domain/promotion_logic.dart';
 
 Future<String?> showPromotionEditor(BuildContext context, {Promotion? promotion, bool duplicate = false}) {
   return showFormDialog<String>(

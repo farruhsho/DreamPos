@@ -1,5 +1,5 @@
-import 'package:dreampos/domain/services/sale_service.dart';
-import 'package:dreampos/features/reports/data/report_table.dart';
+import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
+import 'package:dreampos/modules/m17_analytics/data/report_table.dart';
 import 'package:dreampos/features/reports/reports_screen.dart';
 import 'package:dreampos/features/reports/widgets/report_table_view.dart';
 import 'package:flutter/material.dart';

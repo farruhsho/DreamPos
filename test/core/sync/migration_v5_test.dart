@@ -5,8 +5,8 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/db/sql_functions.dart';
-import 'package:dreampos/core/sync/aggregates.dart';
-import 'package:dreampos/core/sync/sync_tables.dart';
+import 'package:dreampos/core/db/aggregates.dart';
+import 'package:dreampos/core/db/sync_tables.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _numbered = [

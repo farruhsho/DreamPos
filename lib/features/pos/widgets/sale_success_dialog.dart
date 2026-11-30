@@ -4,12 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/doc_number.dart';
 import '../../../core/money.dart';
-import '../../../core/printing/receipt.dart';
+import '../../../modules/m08_pos/application/receipt.dart';
 import '../../../core/providers.dart';
 import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
-import '../../../domain/services/sale_service.dart';
+import '../../../modules/m08_pos/domain/sale_service.dart';
 import '../pos_providers.dart';
 import 'pos_ui.dart';
 

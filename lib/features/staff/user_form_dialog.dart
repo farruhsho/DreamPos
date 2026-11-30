@@ -9,7 +9,7 @@ import '../../core/design/design.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
-import 'staff_logic.dart';
+import '../../modules/m16_staff/domain/staff_logic.dart';
 import 'staff_providers.dart';
 
 /// Create ([user] == null) or edit a staff member. Returns the saved user.

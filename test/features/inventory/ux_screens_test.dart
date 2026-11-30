@@ -1,7 +1,7 @@
 // Visual QA screenshots for the «Склад» module. Run with:
 //   SCREENSHOTS=1 SCREENSHOTS_DIR=build/screens_inventory flutter test test/features/inventory/ux_screens_test.dart
-import 'package:dreampos/domain/services/stock_service.dart';
-import 'package:dreampos/features/inventory/inventory_logic.dart';
+import 'package:dreampos/modules/m06_stock/domain/stock_service.dart';
+import 'package:dreampos/modules/m06_stock/application/inventory_logic.dart';
 import 'package:dreampos/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

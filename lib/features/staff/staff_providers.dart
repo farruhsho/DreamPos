@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
 import '../../core/providers.dart';
-import 'staff_logic.dart';
+import '../../modules/m16_staff/domain/staff_logic.dart';
 
 final staffServiceProvider = Provider((ref) => StaffService(ref.watch(databaseProvider)));
 final timeClockProvider = Provider((ref) => TimeClock(ref.watch(databaseProvider)));

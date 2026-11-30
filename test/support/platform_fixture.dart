@@ -6,7 +6,7 @@
 // known here: [platformTestCode] is a test-only code whose hash replaces the
 // rules hash in the emulator.
 import 'package:dreampos/core/platform/platform_providers.dart';
-import 'package:dreampos/core/sync/transport.dart';
+import 'package:dreampos/modules/m22_data/data/transport.dart';
 import 'package:dreampos/features/settings/sync_widgets.dart' show syncPrefillProvider;
 import 'package:flutter_riverpod/misc.dart' show Override;
 

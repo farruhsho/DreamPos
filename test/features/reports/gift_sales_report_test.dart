@@ -1,9 +1,9 @@
 // Payments report block «Продажа сертификатов (аванс, не выручка)» (D-023).
-import 'package:dreampos/domain/services/gift_card_service.dart';
-import 'package:dreampos/domain/services/sale_service.dart';
-import 'package:dreampos/features/reports/data/gift_sales_report.dart';
-import 'package:dreampos/features/reports/data/period.dart';
-import 'package:dreampos/features/reports/data/report_queries.dart';
+import 'package:dreampos/modules/m11_marketing/domain/gift_card_service.dart';
+import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
+import 'package:dreampos/modules/m17_analytics/data/gift_sales_report.dart';
+import 'package:dreampos/modules/m17_analytics/data/period.dart';
+import 'package:dreampos/modules/m17_analytics/data/report_queries.dart';
 import 'package:dreampos/features/reports/reports_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

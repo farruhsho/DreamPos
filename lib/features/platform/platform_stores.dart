@@ -13,7 +13,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../core/design/design.dart';
 import '../../core/platform/platform_providers.dart';
-import '../../core/sync/transport.dart';
+import '../../modules/m22_data/data/transport.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import '../settings/sync_widgets.dart' show SyncEnvBadge, validateSyncEmail;

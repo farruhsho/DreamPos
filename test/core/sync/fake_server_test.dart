@@ -1,6 +1,6 @@
 // FakeSyncServer semantics (same as the Firestore backend, spec §7) and the
 // transport DTOs / errors.
-import 'package:dreampos/core/sync/transport.dart';
+import 'package:dreampos/modules/m22_data/data/transport.dart';
 import 'package:dreampos/l10n/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 

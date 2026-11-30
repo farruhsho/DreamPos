@@ -7,11 +7,11 @@ import '../../core/providers.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import '../customers/crm_ui.dart';
-import 'marketing_repo.dart';
+import '../../modules/m11_marketing/data/marketing_repo.dart';
 import 'marketing_screen.dart' show MktTabToolbar;
 import 'promo_simulator.dart';
 import 'promotion_editor.dart';
-import 'promotion_logic.dart';
+import '../../modules/m11_marketing/domain/promotion_logic.dart';
 
 /// Tone of a promotion status pill (LOY-01).
 DdTone promoStatusTone(PromoStatus s) => switch (s) {

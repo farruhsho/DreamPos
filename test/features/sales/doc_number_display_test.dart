@@ -3,16 +3,16 @@
 // a bare «15» still matches every register's №15.
 import 'package:drift/drift.dart' show Variable, driftRuntimeOptions;
 import 'package:dreampos/core/db/database.dart';
-import 'package:dreampos/core/printing/receipt.dart';
+import 'package:dreampos/modules/m08_pos/application/receipt.dart';
 import 'package:dreampos/core/providers.dart';
-import 'package:dreampos/domain/services/sale_service.dart';
-import 'package:dreampos/domain/services/stock_service.dart';
-import 'package:dreampos/features/doc_number_sql.dart';
-import 'package:dreampos/features/inventory/inventory_logic.dart';
-import 'package:dreampos/features/sales/sales_logic.dart';
-import 'package:dreampos/features/sales/sales_queries.dart';
+import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
+import 'package:dreampos/modules/m06_stock/domain/stock_service.dart';
+import 'package:dreampos/core/db/doc_number_sql.dart';
+import 'package:dreampos/modules/m06_stock/application/inventory_logic.dart';
+import 'package:dreampos/modules/m09_returns/domain/sales_logic.dart';
+import 'package:dreampos/modules/m08_pos/data/sales_queries.dart';
 import 'package:dreampos/features/sales/sales_screen.dart';
-import 'package:dreampos/features/warranty/warranty_repository.dart';
+import 'package:dreampos/modules/m23_service/data/warranty_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

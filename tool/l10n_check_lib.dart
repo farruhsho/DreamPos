@@ -10,9 +10,13 @@ class Finding {
   String toString() => '$file:$line: $literal';
 }
 
-/// `pos` -> `lib/features/pos`; `core`/`app`/`domain` -> `lib/<m>`; `auth` -> `lib/features/auth`.
-String modulePath(String module) =>
-    const {'core', 'app', 'domain', 'l10n'}.contains(module) ? 'lib/$module' : 'lib/features/$module';
+/// `pos` -> `lib/features/pos`; `core`/`app`/`domain`/`modules` -> `lib/<m>`; `auth` -> `lib/features/auth`.
+/// Feature folders renamed in E3 keep their old names as aliases (ARB fragment names did not change).
+String modulePath(String module) {
+  if (const {'core', 'app', 'domain', 'l10n', 'modules'}.contains(module)) return 'lib/$module';
+  const renamed = {'products': 'catalog', 'inventory': 'stock', 'warranty': 'service'};
+  return 'lib/features/${renamed[module] ?? module}';
+}
 
 final _cyr = RegExp('[Ѐ-ӿ]');
 

@@ -8,8 +8,8 @@ import '../../core/permissions.dart';
 import '../../core/providers.dart';
 import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
-import '../inventory/stock_ui.dart';
-import 'purchasing_logic.dart';
+import '../stock/stock_ui.dart';
+import '../../modules/m07_purchasing/application/purchasing_logic.dart';
 import '../../l10n/l10n.dart';
 
 /// Create/edit supplier. Returns the supplier id or null.

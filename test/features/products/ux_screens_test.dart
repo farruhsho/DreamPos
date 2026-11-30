@@ -1,5 +1,5 @@
-import 'package:dreampos/features/products/product_detail.dart';
-import 'package:dreampos/features/products/product_widgets.dart';
+import 'package:dreampos/features/catalog/product_detail.dart';
+import 'package:dreampos/features/catalog/product_widgets.dart';
 import 'package:dreampos/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

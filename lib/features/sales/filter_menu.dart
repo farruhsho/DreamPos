@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/design/design.dart';
 import '../../l10n/l10n.dart';
-import 'sales_logic.dart';
+import '../../modules/m09_returns/domain/sales_logic.dart';
 
 class _Opt<T> {
   const _Opt(this.value);

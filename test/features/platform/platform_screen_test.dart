@@ -10,7 +10,7 @@ import 'package:dreampos/app/router.dart';
 import 'package:dreampos/core/design/design.dart';
 import 'package:dreampos/core/platform/platform_providers.dart';
 import 'package:dreampos/core/providers.dart';
-import 'package:dreampos/core/sync/transport.dart';
+import 'package:dreampos/modules/m22_data/data/transport.dart';
 import 'package:dreampos/features/platform/platform_claim.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

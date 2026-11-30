@@ -6,16 +6,16 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/permissions.dart';
-import 'package:dreampos/core/security/pin.dart';
-import 'package:dreampos/core/sync/aggregates.dart';
-import 'package:dreampos/core/sync/conflict_text.dart';
-import 'package:dreampos/core/sync/sync_service.dart';
-import 'package:dreampos/core/sync/transport.dart';
+import 'package:dreampos/modules/m03_access/domain/pin.dart';
+import 'package:dreampos/core/db/aggregates.dart';
+import 'package:dreampos/modules/m22_data/data/conflict_text.dart';
+import 'package:dreampos/modules/m22_data/data/sync_service.dart';
+import 'package:dreampos/modules/m22_data/data/transport.dart';
 import 'package:dreampos/domain/errors.dart';
-import 'package:dreampos/domain/services/auth_service.dart';
-import 'package:dreampos/features/inventory/inventory_logic.dart';
-import 'package:dreampos/features/purchasing/purchasing_logic.dart';
-import 'package:dreampos/features/shifts/shift_logic.dart';
+import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
+import 'package:dreampos/modules/m06_stock/application/inventory_logic.dart';
+import 'package:dreampos/modules/m07_purchasing/application/purchasing_logic.dart';
+import 'package:dreampos/modules/m14_shifts/domain/shift_logic.dart';
 import 'package:dreampos/l10n/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 

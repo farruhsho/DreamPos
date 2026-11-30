@@ -1,10 +1,10 @@
 // «Сертификаты» section of the X/Z report (D-023): screen, text and PDF all
 // render ZReportData.sections(), so the data layer is tested here.
-import 'package:dreampos/domain/services/gift_card_service.dart';
-import 'package:dreampos/domain/services/shift_service.dart';
-import 'package:dreampos/features/shifts/report_data.dart';
-import 'package:dreampos/features/shifts/shift_logic.dart';
-import 'package:dreampos/features/shifts/z_report_pdf.dart';
+import 'package:dreampos/modules/m11_marketing/domain/gift_card_service.dart';
+import 'package:dreampos/modules/m14_shifts/domain/shift_service.dart';
+import 'package:dreampos/modules/m14_shifts/domain/report_data.dart';
+import 'package:dreampos/modules/m14_shifts/domain/shift_logic.dart';
+import 'package:dreampos/modules/m14_shifts/application/z_report_pdf.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';

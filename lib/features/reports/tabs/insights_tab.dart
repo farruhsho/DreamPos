@@ -8,7 +8,7 @@ import '../../../core/providers.dart';
 import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
-import '../data/insights.dart';
+import '../../../modules/m17_analytics/data/insights.dart';
 import '../report_providers.dart';
 import '../widgets/kpi.dart';
 

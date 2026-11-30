@@ -5,8 +5,8 @@ import '../../core/db/database.dart';
 import '../../core/design/design.dart';
 import '../../core/money.dart';
 import '../../core/widgets/widgets.dart';
-import '../inventory/stock_ui.dart';
-import 'purchasing_logic.dart';
+import '../stock/stock_ui.dart';
+import '../../modules/m07_purchasing/application/purchasing_logic.dart';
 import '../../l10n/l10n.dart';
 
 String _pct(double v) => '${v > 0 ? '+' : ''}${v.toStringAsFixed(1).replaceAll('.', ',')}%';

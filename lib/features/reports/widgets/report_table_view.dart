@@ -7,7 +7,7 @@ import '../../../core/design/design.dart';
 import '../../../core/providers.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
-import '../data/report_table.dart';
+import '../../../modules/m17_analytics/data/report_table.dart';
 
 /// Card with a sortable table and an export menu (CSV / PDF / print).
 ///

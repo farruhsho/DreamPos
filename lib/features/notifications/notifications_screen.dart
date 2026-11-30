@@ -11,7 +11,7 @@ import '../../core/providers.dart';
 import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../reports/tabs/insights_tab.dart' show canOpenRoute;
-import 'notification_engine.dart';
+import '../../modules/m18_notify/application/notification_engine.dart';
 import '../../l10n/l10n.dart';
 import '../../app/routes.dart' show AppRoutes;
 

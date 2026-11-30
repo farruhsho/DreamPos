@@ -5,11 +5,11 @@ import 'dart:math';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:dreampos/core/db/database.dart';
-import 'package:dreampos/core/sync/aggregates.dart';
+import 'package:dreampos/core/db/aggregates.dart';
 import 'package:dreampos/domain/errors.dart';
-import 'package:dreampos/domain/services/gift_card_service.dart';
-import 'package:dreampos/domain/services/receipt_service.dart';
-import 'package:dreampos/domain/services/sale_service.dart';
+import 'package:dreampos/modules/m11_marketing/domain/gift_card_service.dart';
+import 'package:dreampos/modules/m07_purchasing/domain/receipt_service.dart';
+import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_sync_server.dart';

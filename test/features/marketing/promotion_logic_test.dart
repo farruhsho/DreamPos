@@ -1,6 +1,6 @@
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/money.dart';
-import 'package:dreampos/features/marketing/promotion_logic.dart';
+import 'package:dreampos/modules/m11_marketing/domain/promotion_logic.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Promotion promo({

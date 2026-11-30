@@ -8,15 +8,15 @@ import '../../core/db/database.dart';
 import '../../core/doc_number.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
-import '../../core/printing/gift_receipt.dart';
+import '../../modules/m11_marketing/application/gift_receipt.dart';
 import '../../core/providers.dart';
 import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import 'gift_cards_tab.dart' show giftStatusPill, printGiftCard;
 import '../customers/crm_ui.dart';
-import 'gift_sales_logic.dart';
-import 'marketing_repo.dart';
+import '../../modules/m11_marketing/application/gift_sales_logic.dart';
+import '../../modules/m11_marketing/data/marketing_repo.dart';
 
 Future<void> showGiftCardDetail(BuildContext context, String giftCardId) => showFormDialog<void>(
   context,
