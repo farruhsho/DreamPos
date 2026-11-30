@@ -1,7 +1,15 @@
 import 'package:flutter/material.dart';
 
-/// DreamPOS design tokens. Keep colors/spacing here; features must not
-/// hard-code colors except semantic ones from [AppColors].
+import 'design/theme/dd_density.dart';
+import 'design/theme/dd_theme.dart';
+
+/// Legacy DreamPOS tokens. The Dream UI design system (lib/core/design,
+/// `context.dd`) replaces them; migration is UI §13. Values stay unchanged
+/// until each module is migrated; test/design/design_lint_test.dart (ratchet)
+/// tracks the remaining uses.
+@Deprecated('Use Dream UI colour tokens by meaning: context.dd.colors '
+    '(primary / primaryText, successText / successSubtle, warningText, '
+    'dangerText / danger, infoText, moneyPositive / moneyNegative). UI §13.1')
 class AppColors {
   static const brand = Color(0xFF4338CA); // indigo 700
   static const success = Color(0xFF15803D);
@@ -11,6 +19,8 @@ class AppColors {
 }
 
 /// Bundled font families (see pubspec `fonts:`).
+@Deprecated('Use DdTokens.fontSans / fontMono or the DdType styles '
+    '(context.dd.type.mono, monoSm, receipt). UI §13.1')
 class AppFonts {
   static const sans = 'Roboto';
   /// Use for receipts, codes, aligned numbers. Never 'monospace' (not a real
@@ -18,6 +28,8 @@ class AppFonts {
   static const mono = 'RobotoMono';
 }
 
+@Deprecated('Use DdSpace: xs→s4, s→s8, m→s12, l→s16, xl→s24, xxl→s32 '
+    '(identical values). UI §13.1')
 class Gap {
   static const xs = 4.0;
   static const s = 8.0;
@@ -27,83 +39,17 @@ class Gap {
   static const xxl = 32.0;
 }
 
+@Deprecated('Use DdBreakpoints / DdLayout.of(context): compact→tablet 600, '
+    'medium→desktop 1024, expanded→wide 1440 (values change). UI §13.1')
 class Breakpoints {
   static const compact = 600.0;
   static const medium = 1000.0;
   static const expanded = 1400.0;
 }
 
-ThemeData buildTheme(Brightness b) {
-  final scheme = ColorScheme.fromSeed(seedColor: AppColors.brand, brightness: b);
-  // Bundled Roboto (Apache 2.0): identical Cyrillic typography on all platforms.
-  final base = ThemeData(
-      colorScheme: scheme, useMaterial3: true, brightness: b, fontFamily: 'Roboto');
-  final radius = BorderRadius.circular(12);
-  return base.copyWith(
-    visualDensity: VisualDensity.standard,
-    scaffoldBackgroundColor:
-        b == Brightness.light ? const Color(0xFFF6F7FB) : scheme.surface,
-    appBarTheme: AppBarTheme(
-      backgroundColor: b == Brightness.light ? Colors.white : scheme.surfaceContainer,
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      scrolledUnderElevation: 1,
-      centerTitle: false,
-      // NB: base.textTheme has no font sizes yet (geometry is applied by
-      // Theme.of), so sizes must be explicit here.
-      titleTextStyle: TextStyle(
-          fontFamily: AppFonts.sans,
-          fontSize: 20,
-          height: 1.2,
-          fontWeight: FontWeight.w600,
-          color: scheme.onSurface),
-    ),
-    cardTheme: CardThemeData(
-      elevation: 0,
-      margin: EdgeInsets.zero,
-      color: b == Brightness.light ? Colors.white : scheme.surfaceContainer,
-      shape: RoundedRectangleBorder(
-        borderRadius: radius,
-        side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.6)),
-      ),
-    ),
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: b == Brightness.light ? Colors.white : scheme.surfaceContainerHigh,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(color: scheme.outlineVariant),
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      isDense: true,
-      hintStyle: TextStyle(color: scheme.onSurfaceVariant.withValues(alpha: 0.6)),
-      helperMaxLines: 2,
-      errorMaxLines: 3,
-    ),
-    filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        minimumSize: const Size(64, 46),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        textStyle: const TextStyle(fontFamily: 'Roboto', fontWeight: FontWeight.w600, fontSize: 15),
-      ),
-    ),
-    outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size(64, 46),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
-    ),
-    dialogTheme: DialogThemeData(shape: RoundedRectangleBorder(borderRadius: radius)),
-    snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating, width: 420),
-    dividerTheme: DividerThemeData(color: scheme.outlineVariant.withValues(alpha: 0.6), space: 1),
-    listTileTheme: const ListTileThemeData(contentPadding: EdgeInsets.symmetric(horizontal: 16)),
-    navigationRailTheme: NavigationRailThemeData(
-      backgroundColor: b == Brightness.light ? Colors.white : scheme.surfaceContainer,
-      indicatorColor: scheme.primaryContainer,
-    ),
-    chipTheme: base.chipTheme.copyWith(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-    ),
-  );
-}
+/// App theme. Delegates to the Dream UI [ddTheme] (UI §13.4 step 1) with the
+/// platform's back-office density ([ddPlatformDensity]: `touch` on Android
+/// and iOS, `desktop` on Windows and the web) unless [density] is given; the
+/// till switches to `DdDensity.pos` on its own route root.
+ThemeData buildTheme(Brightness b, {DdDensity? density}) =>
+    ddTheme(brightness: b, density: density ?? ddPlatformDensity());

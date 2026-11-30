@@ -9,6 +9,16 @@
 # packages, and plugins designed to encourage good coding practices.
 include: package:flutter_lints/flutter.yaml
 
+analyzer:
+  errors:
+    # AppColors, Gap, Breakpoints and AppFonts (lib/core/theme.dart) are
+    # @Deprecated in favour of the Dream UI tokens (UI_UX_DESIGN_SYSTEM §13.4
+    # step 1) while ~2000 uses remain. Instead of one analyzer info per use,
+    # the migration is tracked by the design lint test with a ratchet baseline
+    # (test/design/design_lint_test.dart, tool/design_allow.txt). Remove this
+    # line at migration step 5, when the old classes are deleted.
+    deprecated_member_use_from_same_package: ignore
+
 linter:
   # The lint rules applied to this project can be customized in the
   # section below to disable rules from the `package:flutter_lints/flutter.yaml`
