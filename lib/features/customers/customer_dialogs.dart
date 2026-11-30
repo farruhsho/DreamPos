@@ -8,6 +8,7 @@ import '../../core/doc_number.dart';
 import '../../core/money.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/widgets.dart';
+import '../../domain/posting/command_context.dart';
 import '../../modules/m08_pos/domain/sale_service.dart' show paymentMethodLabel;
 import '../../l10n/l10n.dart';
 import 'crm_ui.dart';
@@ -70,6 +71,9 @@ class _PayDebtForm extends ConsumerStatefulWidget {
 }
 
 class _PayDebtFormState extends ConsumerState<_PayDebtForm> {
+  /// Command id of this dialog (plan_engine §7): kept across retries, so a
+  /// repeated press finds the document the first one posted.
+  final _commandId = newId();
   final _form = GlobalKey<FormState>();
   final _amount = TextEditingController();
   final _note = TextEditingController();
@@ -100,6 +104,7 @@ class _PayDebtFormState extends ConsumerState<_PayDebtForm> {
             userId: user.id,
             shiftId: shift?.id,
             note: _note.text.trim().isEmpty ? null : _note.text.trim(),
+            ctx: CommandContext.of(user.id, commandId: _commandId),
           );
       // Best effort: the payment itself is already committed.
       try {

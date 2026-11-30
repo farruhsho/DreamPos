@@ -41,6 +41,9 @@
 #                           the file splits of Q13 (Э7/Э8/Э11): shared widgets move to
 #                           lib/core/widgets or to the owning module.
 #   table-ownership         owner services (Э4+); demo_seed goes through module services (Э4)
+#                           (E4 pos documents on the posting engine: the customer, gift card and
+#                           return writes of sale_service and the debt payment's customers write
+#                           moved to the owner writers M10/M11/M12 and the M09 poster; -12)
 
 # core-no-upward: 5
 core-no-upward 1 lib/core/platform/platform_api.dart -> lib/modules/m22_data/data/firebase_rest.dart
@@ -170,7 +173,7 @@ features-isolation 3 features/service -> features/customers
 features-isolation 1 features/settings -> features/platform
 features-isolation 2 features/stock -> features/catalog
 
-# table-ownership: 33
+# table-ownership: 21
 table-ownership 1 lib/core/widgets/pickers.dart writes customers
 table-ownership 2 lib/features/notifications/notifications_screen.dart writes notifications
 table-ownership 1 lib/features/settings/sections/sync_section.dart writes sync_conflicts
@@ -183,10 +186,5 @@ table-ownership 1 lib/modules/m02_onboarding/data/demo_seed.dart writes stock_mo
 table-ownership 1 lib/modules/m02_onboarding/data/demo_seed.dart writes suppliers
 table-ownership 2 lib/modules/m06_stock/domain/stock_service.dart writes products
 table-ownership 2 lib/modules/m07_purchasing/domain/receipt_service.dart writes products
-table-ownership 4 lib/modules/m08_pos/domain/sale_service.dart writes customer_ledger
-table-ownership 3 lib/modules/m08_pos/domain/sale_service.dart writes customers
-table-ownership 2 lib/modules/m08_pos/domain/sale_service.dart writes gift_cards
-table-ownership 1 lib/modules/m08_pos/domain/sale_service.dart writes return_items
-table-ownership 1 lib/modules/m08_pos/domain/sale_service.dart writes returns
-table-ownership 2 lib/modules/m12_credit/domain/customer_service.dart writes customers
+table-ownership 1 lib/modules/m12_credit/domain/customer_service.dart writes customers
 table-ownership 3 lib/modules/m16_staff/domain/staff_logic.dart writes users

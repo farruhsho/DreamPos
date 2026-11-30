@@ -26,6 +26,6 @@ lib/modules/m07_purchasing/domain/receipt_service.dart | '; заказ №${orde
 lib/modules/m07_purchasing/domain/receipt_service.dart | Сторно прихода №
 lib/modules/m07_purchasing/domain/receipt_service.dart | сторно прихода №
 lib/modules/m07_purchasing/domain/receipt_service.dart | сумма ${r.total}; $why
-lib/modules/m08_pos/domain/sale_service.dart | Аннулирование чека №
+lib/modules/m08_pos/domain/void_poster.dart | Аннулирование чека №
 lib/modules/m06_stock/domain/stock_service.dart | Инвентаризация №${docNo(count.number
 lib/modules/m07_purchasing/domain/supplier_service.dart | баланс

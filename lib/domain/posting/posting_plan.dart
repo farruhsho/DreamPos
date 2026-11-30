@@ -56,6 +56,16 @@ final class AuditStep extends PlanStep {
   String toString() => record.toString();
 }
 
+/// [o] as a plan step: an [Effect] becomes its [EffectStep], an
+/// [AuditRecord] its [AuditStep]; a [PlanStep] passes through. Lets a poster
+/// list its writes in one literal.
+PlanStep planStep(Object o) => switch (o) {
+      final PlanStep s => s,
+      final Effect e => EffectStep(e),
+      final AuditRecord a => AuditStep(a),
+      _ => throw ArgumentError.value(o, 'step', 'not a plan step'),
+    };
+
 enum PlanOrder {
   /// MM §5.1 order: steps sorted (stably) by [PlanPhase].
   canonical,

@@ -13,6 +13,7 @@ import '../../../core/money.dart';
 import '../../../core/providers.dart';
 import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
+import '../../../domain/posting/command_context.dart';
 import '../../../l10n/l10n.dart';
 import '../../../modules/m08_pos/domain/sale_service.dart';
 import '../../../modules/m08_pos/application/cart_controller.dart';
@@ -92,6 +93,9 @@ class PaymentDialog extends ConsumerStatefulWidget {
 }
 
 class _PaymentDialogState extends ConsumerState<PaymentDialog> {
+  /// Command id of this dialog (plan_engine §7): kept across retries, so a
+  /// repeated press finds the document the first one posted.
+  final _commandId = newId();
   late final _cash = TextEditingController(text: Money.toInput(widget.cashTotal ?? widget.total));
   final _card = TextEditingController();
   final _transfer = TextEditingController();
@@ -401,7 +405,7 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
             payments: payments,
             applyCashRounding: s.nonCash == 0,
             debtDueDate: s.debt > 0 ? _debtDue : null,
-          ));
+          ), ctx: CommandContext.of(widget.cashierId, registerId: widget.registerId, commandId: _commandId));
       if (mounted) Navigator.pop(context, res);
     } catch (e) {
       if (mounted) {

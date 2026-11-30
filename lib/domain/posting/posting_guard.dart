@@ -23,6 +23,11 @@ abstract interface class PostingGuard {
     required String docType,
     String? docId,
   });
+
+  /// Refuses early when the actor cannot get [key] at all; a limit or an
+  /// approvable missing key is left to a later [require] with the command's
+  /// values (M03 `PermissionGuard.requireKey`).
+  Future<void> requireKey(CommandContext ctx, String key);
 }
 
 /// Subscription status mask and plan modules (SUB §3.3, MM §8.3 M19
@@ -51,12 +56,21 @@ final class PassThroughEntitlements implements EntitlementsPort {
 
 /// One permission a command needs, with the values of its limit parameters.
 final class PermissionNeed {
-  const PermissionNeed(this.key, {this.values = const {}});
+  const PermissionNeed(this.key, {this.values = const {}}) : keyOnly = false;
+
+  /// Only the key, checked with [PostingGuard.requireKey]: a command whose
+  /// limit values are known only after its state is loaded (a return: the
+  /// refund total) checks them later, at the point its service did.
+  const PermissionNeed.keyOnly(this.key)
+      : values = const {},
+        keyOnly = true;
+
   final String key;
   final Map<String, Object> values;
+  final bool keyOnly;
 
   @override
-  String toString() => values.isEmpty ? key : '$key$values';
+  String toString() => keyOnly ? '$key(key only)' : values.isEmpty ? key : '$key$values';
 }
 
 /// What a command asks of the guards.
@@ -157,8 +171,11 @@ final class GuardChain {
     }
 
     for (final p in r.permissions) {
-      await run('permission',
-          () => permission.require(ctx, p.key, values: p.values, docType: r.docType, docId: r.docId));
+      await run(
+          'permission',
+          () => p.keyOnly
+              ? permission.requireKey(ctx, p.key)
+              : permission.require(ctx, p.key, values: p.values, docType: r.docType, docId: r.docId));
     }
     for (final g in [tariff, period, register]) {
       await run(g.id, () => g.check(r, ctx));

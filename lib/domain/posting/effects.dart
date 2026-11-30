@@ -83,6 +83,13 @@ final class EffectKeyRowId extends RowIdPolicy {
   const EffectKeyRowId();
 }
 
+/// Kind of a cache write of a journal's owner (D-005: `customers` debt/bonus/
+/// stats, `sales.refunded_total`, `sale_items.returned_qty` …) that today's
+/// v7 service writes as one statement after several journal rows. Not an
+/// effect key kind: a cache write has no key (MM §5.1 step 4: v8 writers
+/// update their caches with each keyed row, TODO(E5)).
+const String cacheKind = 'cache';
+
 /// One effect of a document on one journal.
 final class Effect {
   const Effect({
@@ -117,8 +124,15 @@ final class Effect {
   /// Interpreted only by the writer of [journal].
   final Map<String, Object?> data;
 
-  /// Deterministic v8 key (validated against the registry).
-  String get key => effectKey(docType, docId, kind, lineRef, sub);
+  /// Deterministic v8 key (validated against the registry). A cache write
+  /// ([isCache]) has none.
+  String get key {
+    if (isCache) throw StateError('$this: a cache write has no effect key');
+    return effectKey(docType, docId, kind, lineRef, sub);
+  }
+
+  /// True for a cache write ([cacheKind]).
+  bool get isCache => kind == cacheKind;
 
   /// True for a mirror effect (`void.<kind>`): the writer applies the exact
   /// negation of the original row (MM §5.2 p.1).

@@ -8,6 +8,7 @@ import '../../../core/registries/error_codes.g.dart';
 import '../../../core/registries/permission_catalog.g.dart';
 import '../../../domain/posting/command_context.dart';
 import '../../../domain/posting/posting_guard.dart';
+import '../../../domain/posting/posting_registry.dart';
 import '../../../domain/posting/session_snapshots.dart';
 import '../../../l10n/l10n.dart';
 import 'access_rules.dart';
@@ -62,7 +63,12 @@ final class PermissionGuard implements PostingGuard {
   static PermissionGuard forDb(AppDatabase db) => _byDb[db] ??= PermissionGuard(db);
 
   /// Tests: replace the guard of [db] (e.g. with limits or a fake clock).
-  static PermissionGuard install(AppDatabase db, PermissionGuard guard) => _byDb[db] = guard;
+  /// The posting registry of [db] is rebuilt on its next use, so the posting
+  /// engine checks with the installed guard too.
+  static PermissionGuard install(AppDatabase db, PermissionGuard guard) {
+    PostingRegistry.reset(db);
+    return _byDb[db] = guard;
+  }
 
   /// Commands that ran without a user id (OQ-P1: allowed in E4, refused
   /// from E5). Diagnostic counter.
@@ -153,6 +159,7 @@ final class PermissionGuard implements PostingGuard {
   /// Refuses early when the actor cannot get [key] at all (no key outside
   /// mode «П+Л», inactive); a limit or a missing «П+Л» key is left to the
   /// later [require] with the command's values, which consumes the grant.
+  @override
   Future<void> requireKey(CommandContext ctx, String key) async {
     final d = await decide(ctx, key);
     if (d is Denied) throw _refusal(d);

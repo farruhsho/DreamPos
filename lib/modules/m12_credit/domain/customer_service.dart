@@ -7,7 +7,17 @@ import '../../../core/registries/audit_codes.g.dart';
 import '../../../core/registries/effect_kinds.g.dart' show DocTypes;
 import '../../../core/registries/permission_catalog.g.dart';
 import '../../../domain/posting/command_context.dart';
+import '../../../core/events/event_names.dart';
+import '../../../domain/posting/audit_writer.dart';
+import '../../../domain/posting/document_poster.dart';
+import '../../../domain/posting/effects.dart';
+import '../../../domain/posting/event_outbox.dart';
+import '../../../domain/posting/posting_guard.dart';
+import '../../../domain/posting/posting_plan.dart';
+import '../../../domain/posting/reversal.dart';
+import '../../../core/registries/effect_kinds.g.dart' show CustomerLedgerKinds;
 import '../../m03_access/domain/permission_guard.dart';
+import 'customer_ledger_writer.dart';
 
 class CustomerService {
   CustomerService(this.db, {PermissionGuard? guard}) : guard = guard ?? PermissionGuard.forDb(db);
@@ -25,37 +35,11 @@ class CustomerService {
     CommandContext? ctx,
   }) async {
     if (amount <= 0) throw BusinessException(L.current.errAmountMustBePositive);
-    final cx = commandContext(ctx, userId);
-    await guard.transaction(() async {
-      await guard.require(cx, PermKeys.debtsPaymentAccept, docType: DocTypes.customerPayments, docId: customerId);
-      final c = await (db.select(db.customers)..where((t) => t.id.equals(customerId))).getSingle();
-      if (c.debtBalance <= 0) throw BusinessException(L.current.errNoDebt);
-      if (amount > c.debtBalance) {
-        throw BusinessException(L.current.errAmountExceedsDebt);
-      }
-      if (method == 'cash') {
-        if (shiftId == null) throw BusinessException(L.current.errOpenShiftForCash);
-      }
-      final after = c.debtBalance - amount;
-      final ledgerId = newId();
-      await db.into(db.customerLedger).insert(CustomerLedgerCompanion.insert(
-            id: ledgerId,
-            customerId: customerId,
-            kind: 'debt_payment',
-            amount: -amount,
-            balanceAfter: after,
-            userId: Value(userId),
-            shiftId: Value(shiftId),
-            paymentMethod: Value(method),
-            note: Value(note),
-          ));
-      await (db.update(db.customers)..where((t) => t.id.equals(customerId))).write(
-          CustomersCompanion(debtBalance: Value(after), updatedAt: Value(DateTime.now())));
-      await db.markDirty('customers', customerId);
-      await db.markDirty('customer_ledger', ledgerId);
-      await db.audit(AuditCodes.debtPayment, userId: userId, entity: 'customer', entityId: customerId,
-          details: '$amount $method');
-    });
+    await PostingEngine(db).post(
+        const DebtPaymentPoster(),
+        DebtPaymentCommand(
+            customerId: customerId, amount: amount, method: method, userId: userId, shiftId: shiftId, note: note),
+        commandContext(ctx, userId));
   }
 
   /// Manual bonus correction (`loyalty.bonus.adjust`; UI: `Perm.managePromotions`).
@@ -92,4 +76,114 @@ class CustomerService {
           details: '$delta; $reason');
     });
   }
+}
+
+/// A debt payment command (`amount` > 0 checked by [CustomerService.payDebt]).
+final class DebtPaymentCommand {
+  const DebtPaymentCommand(
+      {required this.customerId, required this.amount, required this.method, required this.userId, this.shiftId, this.note});
+  final String customerId;
+  final int amount;
+  final String method;
+  final String userId;
+  final String? shiftId;
+  final String? note;
+}
+
+/// What [DebtPaymentPoster.load] read: the customer and the id of the
+/// payment (its ledger row).
+final class DebtPaymentState {
+  const DebtPaymentState(this.customer, this.paymentId);
+  final Customer customer;
+  final String paymentId;
+}
+
+/// A customer pays off debt (plan_engine §12.4). v7 has no
+/// `customer_payments` header: the document is its single `debt_payment`
+/// ledger row, whose id is the command id when the UI passes one (a repeat
+/// finds it, plan_engine §7), then the debt cache and the `debt.payment`
+/// audit row — today's writes in today's order.
+final class DebtPaymentPoster extends DocumentPoster<DebtPaymentCommand, DebtPaymentState, bool> {
+  const DebtPaymentPoster();
+
+  @override
+  String get docType => DocTypes.customerPayments;
+
+  @override
+  Future<bool?> findExisting(DebtPaymentCommand cmd, PostingRun run) async {
+    final id = run.ctx.commandId;
+    if (id == null) return null;
+    final db = run.db;
+    final row = await (db.select(db.customerLedger)..where((l) => l.id.equals(id))).getSingleOrNull();
+    if (row == null) return null;
+    if (row.kind != CustomerLedgerKinds.debtPayment || row.customerId != cmd.customerId || row.userId != cmd.userId) {
+      throw alreadyPostedByOther();
+    }
+    return true;
+  }
+
+  @override
+  Future<GuardRequirement> requirement(DebtPaymentCommand cmd, PostingRun run) async => GuardRequirement(
+      docType: DocTypes.customerPayments,
+      docId: cmd.customerId,
+      permissions: const [PermissionNeed(PermKeys.debtsPaymentAccept)]);
+
+  @override
+  Future<DebtPaymentState> load(DebtPaymentCommand cmd, PostingRun run) async {
+    final db = run.db;
+    final c = await (db.select(db.customers)..where((t) => t.id.equals(cmd.customerId))).getSingle();
+    if (c.debtBalance <= 0) throw BusinessException(L.current.errNoDebt);
+    if (cmd.amount > c.debtBalance) {
+      throw BusinessException(L.current.errAmountExceedsDebt);
+    }
+    if (cmd.method == 'cash') {
+      if (cmd.shiftId == null) throw BusinessException(L.current.errOpenShiftForCash);
+    }
+    return DebtPaymentState(c, run.ctx.commandId ?? newId());
+  }
+
+  @override
+  PostingPlan plan(DebtPaymentCommand cmd, DebtPaymentState s, Map<String, int> numbers, PostingRun run) {
+    final after = s.customer.debtBalance - cmd.amount;
+    final docId = s.paymentId;
+    return PostingPlan(order: PlanOrder.asWritten, steps: [
+      CustomerEffects.ledger(
+        docType: DocTypes.customerPayments,
+        docId: docId,
+        kind: CustomerLedgerKinds.debtPayment,
+        // The command id when the UI passes one (a repeat finds the row).
+        idPolicy: run.ctx.commandId == null ? const RandomRowId() : const CommandRowId(),
+        row: CustomerLedgerCompanion.insert(
+          id: docId,
+          customerId: cmd.customerId,
+          kind: CustomerLedgerKinds.debtPayment,
+          amount: -cmd.amount,
+          balanceAfter: after,
+          userId: Value(cmd.userId),
+          shiftId: Value(cmd.shiftId),
+          paymentMethod: Value(cmd.method),
+          note: Value(cmd.note),
+        ),
+      ),
+      CustomerEffects.caches(
+        docType: DocTypes.customerPayments,
+        docId: docId,
+        customerId: cmd.customerId,
+        markDirty: true,
+        values: CustomersCompanion(debtBalance: Value(after), updatedAt: Value(DateTime.now())),
+      ),
+      AuditRecord(AuditCodes.debtPayment,
+          userId: cmd.userId, entity: 'customer', entityId: cmd.customerId, details: '${cmd.amount} ${cmd.method}'),
+    ].map(planStep).toList(), events: [
+      DomainEvent(EventNames.debtPaid,
+          docType: DocTypes.customerPayments, docId: docId, payload: {'amount': cmd.amount}),
+    ]);
+  }
+
+  @override
+  Future<void> writeRow(RowWrite row, PostingRun run) async =>
+      throw StateError('$row: a v7 debt payment has no document rows');
+
+  @override
+  Future<bool> result(DebtPaymentCommand cmd, DebtPaymentState state, PostingPlan plan, PostingRun run) async => true;
 }

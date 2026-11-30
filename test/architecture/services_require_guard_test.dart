@@ -1,7 +1,10 @@
 // UR §11.2 p.1 (test-linter "services_require_guard"): every command of the
 // domain services listed in test/architecture/guarded_commands.json calls
 // PermissionGuard.require with its keys, and no other public method of those
-// services writes to the database without being listed.
+// services writes to the database without being listed. A command posted
+// through the posting engine (E4) calls `PostingEngine(...).post` with its
+// poster, whose `requirement` names its keys for the engine's guard chain
+// and whose listed members check the value-dependent keys.
 @TestOn('vm')
 library;
 
@@ -52,6 +55,7 @@ void main() {
   final root = Directory.current.path;
   final spec = jsonDecode(File('$root/$commandsPath').readAsStringSync()) as Map<String, Object?>;
   final services = (spec['services'] as List).cast<Map<String, Object?>>();
+  final posters = ((spec['posters'] as List?) ?? const []).cast<Map<String, Object?>>();
 
   test('scanner splits a class into members', () {
     const src = '''
@@ -76,6 +80,35 @@ class S {
     expect(isPublicFutureMethod(m['_b']!), isFalse);
   });
 
+  for (final p in posters) {
+    final file = p['file'] as String;
+    final cls = p['class'] as String;
+    test('$cls: the engine checks its keys; value-dependent keys are checked where listed', () {
+      final members = classMembers(File('$root/$file').readAsStringSync(), cls);
+      expect(members, isNotEmpty, reason: '$cls not found in $file');
+      final problems = <String>[];
+      final req = members['requirement'];
+      if (req == null || !req.contains('PermissionNeed')) {
+        problems.add('requirement: missing or names no PermissionNeed');
+      } else {
+        for (final k in (p['requirement'] as List).cast<String>()) {
+          if (!req.contains('PermKeys.$k')) problems.add('requirement: does not name PermKeys.$k');
+        }
+      }
+      for (final e in (p['checks'] as Map).cast<String, List<dynamic>>().entries) {
+        final body = members[e.key];
+        if (body == null || !RegExp(r'guard\.require\(').hasMatch(body)) {
+          problems.add('${e.key}: missing or does not call guard.require(...)');
+          continue;
+        }
+        for (final k in e.value.cast<String>()) {
+          if (!body.contains('PermKeys.$k')) problems.add('${e.key}: does not require PermKeys.$k');
+        }
+      }
+      expect(problems, isEmpty, reason: problems.join('\n'));
+    });
+  }
+
   for (final s in services) {
     final file = s['file'] as String;
     final cls = s['class'] as String;
@@ -84,8 +117,25 @@ class S {
       expect(members, isNotEmpty, reason: '$cls not found in $file');
       final commands = (s['commands'] as Map).cast<String, List<dynamic>>();
       final helpers = ((s['helpers'] as Map?) ?? const {}).cast<String, List<dynamic>>();
-      final listed = {...commands.keys, ...helpers.keys, ...(s['ports'] as List).cast<String>(), ...(s['reads'] as List).cast<String>()};
+      final posted = ((s['posted'] as Map?) ?? const {}).cast<String, String>();
+      final listed = {
+        ...commands.keys,
+        ...helpers.keys,
+        ...posted.keys,
+        ...(s['ports'] as List).cast<String>(),
+        ...(s['reads'] as List).cast<String>(),
+      };
       final problems = <String>[];
+      for (final e in posted.entries) {
+        final body = members[e.key];
+        if (body == null) {
+          problems.add('${e.key}: listed in $commandsPath but not found in $cls');
+        } else if (!body.contains('PostingEngine(') || !body.contains('.post(') || !body.contains(e.value)) {
+          problems.add('${e.key}: does not post through PostingEngine(...).post with ${e.value}');
+        } else if (_write.hasMatch(body)) {
+          problems.add('${e.key}: posted through the engine but writes itself');
+        }
+      }
       for (final e in {...commands, ...helpers}.entries) {
         final body = members[e.key];
         if (body == null) {

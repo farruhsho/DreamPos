@@ -320,6 +320,9 @@ final class _RefuseAll implements PostingGuard {
   Future<void> require(CommandContext ctx, String key,
           {Map<String, Object> values = const {}, required String docType, String? docId}) async =>
       throw BusinessException('no', code: ErrorCodes.noPermission);
+  @override
+  Future<void> requireKey(CommandContext ctx, String key) async =>
+      throw BusinessException('no', code: ErrorCodes.noPermission);
 }
 
 final class _LoggingPermission implements PostingGuard {
@@ -330,6 +333,9 @@ final class _LoggingPermission implements PostingGuard {
       {Map<String, Object> values = const {}, required String docType, String? docId}) async {
     log.add('permission:$key');
   }
+
+  @override
+  Future<void> requireKey(CommandContext ctx, String key) async => log.add('permission-key:$key');
 }
 
 final class _ProbeWriter implements EffectWriter {

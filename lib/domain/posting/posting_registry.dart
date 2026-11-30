@@ -60,6 +60,24 @@ final class PostingRegistry {
 
   bool hasWriter(EffectJournal j) => _writers.containsKey(j);
 
+  final Map<String, DocumentPoster<Object?, Object?, Object?>> _posters = {};
+
+  /// Registers [poster] under [name] for a module that posts a document type
+  /// owned by a module it may not import (e.g. M08 `SaleService.returnItems`
+  /// posts the M09 return: MM §8.2 lets M09 call M08, not the other way).
+  void registerPoster(String name, DocumentPoster<Object?, Object?, Object?> poster) {
+    if (_posters.containsKey(name)) throw StateError('poster $name registered twice');
+    _posters[name] = poster;
+  }
+
+  /// The poster registered under [name]; fails closed when nothing (or a
+  /// poster of other command/result types) is registered.
+  DocumentPoster<C, Object?, R> posterOf<C, R>(String name) {
+    final p = _posters[name];
+    if (p is DocumentPoster<C, Object?, R>) return p;
+    throw StateError(p == null ? 'no poster $name registered' : 'poster $name has other types: $p');
+  }
+
   /// Builds the registry of a database (set by the composition root and by
   /// test/flutter_test_config.dart).
   static PostingRegistry Function(AppDatabase db)? defaultFactory;
@@ -75,6 +93,10 @@ final class PostingRegistry {
     if (f == null) throw StateError('posting not registered: set PostingRegistry.defaultFactory');
     return _byDb[db] = f(db);
   }
+
+  /// Forgets the registry of [db]; the next [of] builds it again (M03
+  /// `PermissionGuard.install` replaces the guard the registry holds).
+  static void reset(AppDatabase db) => _byDb[db] = null;
 
   /// Tests: use [registry] for [db].
   static PostingRegistry install(AppDatabase db, PostingRegistry registry) => _byDb[db] = registry;

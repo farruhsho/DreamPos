@@ -10,6 +10,7 @@ import '../../core/money.dart';
 import '../../core/providers.dart';
 import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
+import '../../domain/posting/command_context.dart';
 import '../../modules/m08_pos/domain/sale_service.dart';
 import '../../l10n/l10n.dart';
 import '../../modules/m09_returns/domain/sales_logic.dart';
@@ -53,6 +54,9 @@ class ReturnWizard extends ConsumerStatefulWidget {
 }
 
 class _ReturnWizardState extends ConsumerState<ReturnWizard> {
+  /// Command id of this dialog (plan_engine §7): kept across retries, so a
+  /// repeated press finds the document the first one posted.
+  final _commandId = newId();
   late final List<SaleItem> _items = widget.detail.items.where((i) => availableToReturn(i) > 1e-9).toList();
   late final Map<String, TextEditingController> _ctl = {
     for (final i in _items)
@@ -155,6 +159,7 @@ class _ReturnWizardState extends ConsumerState<ReturnWizard> {
             shiftId: shift?.id,
             reason: _reason.text.trim(),
             restock: _restock,
+            ctx: CommandContext.of(session.user.id, commandId: _commandId),
           );
       if (mounted) Navigator.of(context).pop(ret);
     } catch (e) {

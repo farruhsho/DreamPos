@@ -15,6 +15,7 @@ import '../../core/design/design.dart';
 import '../../core/widgets/pickers.dart';
 import '../../core/widgets/widgets.dart';
 import '../../domain/errors.dart';
+import '../../domain/posting/command_context.dart';
 import '../../l10n/l10n.dart';
 import '../pos/pos_providers.dart' show resolveDeviceRegisterId;
 import '../customers/crm_ui.dart';
@@ -122,6 +123,9 @@ class GiftSaleForm extends ConsumerStatefulWidget {
 }
 
 class _GiftSaleFormState extends ConsumerState<GiftSaleForm> {
+  /// Command id of this dialog (plan_engine §7): kept across retries, so a
+  /// repeated press finds the document the first one posted.
+  final _commandId = newId();
   final _form = GlobalKey<FormState>();
   final _code = TextEditingController();
   final _amount = TextEditingController();
@@ -272,6 +276,7 @@ class _GiftSaleFormState extends ConsumerState<GiftSaleForm> {
               expiresAt: _expires == null ? null : DateTime(_expires!.year, _expires!.month, _expires!.day, 23, 59, 59),
               cashTendered: _cashTendered,
             ),
+            ctx: CommandContext.of(session.user.id, registerId: registerId, commandId: _commandId),
           );
       if (mounted) Navigator.pop(context, res);
     } catch (e) {

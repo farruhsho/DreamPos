@@ -13,7 +13,18 @@ import '../../../core/registries/audit_codes.g.dart';
 import '../../../core/registries/effect_kinds.g.dart' show DocTypes;
 import '../../../core/registries/permission_catalog.g.dart';
 import '../../../domain/posting/command_context.dart';
+import '../../../core/events/event_names.dart';
+import '../../../domain/posting/audit_writer.dart';
+import '../../../domain/posting/document_poster.dart';
+import '../../../domain/posting/effects.dart';
+import '../../../domain/posting/event_outbox.dart';
+import '../../../domain/posting/posting_guard.dart';
+import '../../../domain/posting/posting_plan.dart';
+import '../../../domain/posting/reversal.dart';
 import '../../m03_access/domain/permission_guard.dart';
+import 'gift_card_writer.dart';
+
+part 'gift_card_posters.dart';
 
 /// Methods a certificate can be paid with. Bonus, debt and gift_card are not
 /// money received and are refused.
@@ -212,75 +223,8 @@ class GiftCardService {
     final note = (r.note ?? '').trim().isEmpty ? null : r.note!.trim();
     final c = commandContext(ctx, r.cashierId, registerId: r.registerId, now: r.now);
 
-    return guard.transaction(() async {
-      await guard.require(c, PermKeys.giftCardsSell,
-          values: {'max_nominal': r.amount}, docType: DocTypes.giftCardSales);
-      final shift = await (db.select(db.shifts)..where((s) => s.id.equals(r.shiftId!))).getSingleOrNull();
-      if (shift == null || shift.status != 'open') {
-        throw BusinessException(L.current.errOpenShiftToSellGift);
-      }
-      final taken = await (db.select(db.giftCards)..where((g) => g.code.equals(code))).get();
-      if (taken.isNotEmpty) throw BusinessException(L.current.errGiftCodeExists(code));
-      if (r.customerId != null) {
-        final c = await (db.select(db.customers)..where((c) => c.id.equals(r.customerId!))).getSingleOrNull();
-        if (c == null || c.deletedAt != null) throw BusinessException(L.current.commonCustomerNotFound);
-      }
-
-      final cardId = newId();
-      final saleId = newId();
-      final number = await db.nextNumber('gift_sale');
-      await db.into(db.giftCards).insert(GiftCardsCompanion.insert(
-            id: cardId,
-            code: code,
-            initialAmount: r.amount,
-            balance: r.amount,
-            expiresAt: Value(r.expiresAt),
-            customerId: Value(r.customerId),
-            soldSaleId: Value(saleId),
-            createdAt: Value(now),
-            updatedAt: Value(now),
-          ));
-      await db.markDirty('gift_cards', cardId);
-      await db.into(db.giftCardSales).insert(GiftCardSalesCompanion.insert(
-            id: saleId,
-            number: number,
-            deviceCode: Value(await db.deviceCode()),
-            giftCardId: cardId,
-            amount: r.amount,
-            shiftId: Value(shift.id),
-            registerId: Value(r.registerId ?? shift.registerId),
-            cashierId: Value(r.cashierId),
-            customerId: Value(r.customerId),
-            changeDue: Value(change),
-            note: Value(note),
-            createdAt: Value(now),
-            updatedAt: Value(now),
-          ));
-      await db.markDirty('gift_card_sales', saleId);
-      for (final p in r.payments) {
-        final pid = newId();
-        final ref = (p.reference ?? '').trim();
-        await db.into(db.giftCardSalePayments).insert(GiftCardSalePaymentsCompanion.insert(
-              id: pid,
-              saleId: saleId,
-              method: p.method,
-              amount: p.amount,
-              reference: Value(ref.isEmpty ? null : ref),
-              createdAt: Value(now),
-              updatedAt: Value(now),
-            ));
-        await db.markDirty('gift_card_sale_payments', pid);
-      }
-      await db.audit(AuditCodes.giftCardSell,
-          userId: r.cashierId,
-          entity: 'gift_card_sale',
-          entityId: saleId,
-          details: '№$number; $code; ${r.amount}; '
-              '${r.payments.map((p) => '${p.method}=${p.amount}').join(',')}'
-              '${change > 0 ? '; change=$change' : ''}');
-      final card = await (db.select(db.giftCards)..where((g) => g.id.equals(cardId))).getSingle();
-      return GiftSaleResult(saleId: saleId, number: number, giftCard: card, changeDue: change);
-    });
+    return PostingEngine(db).post(GiftSalePoster(this),
+        GiftSaleCommand(request: r, code: code, now: now, change: change, note: note), c);
   }
 
   /// Why [sale] cannot be voided now, or null when it can (shift aside).
@@ -321,43 +265,7 @@ class GiftCardService {
     if (shiftId == null) throw BusinessException(L.current.errOpenShiftToVoid);
     final at = now ?? DateTime.now();
     final c = commandContext(ctx, userId, now: now);
-    await guard.transaction(() async {
-      await guard.require(c, PermKeys.giftCardsVoidSale, docType: DocTypes.giftCardSales, docId: giftSaleId);
-      final shift = await (db.select(db.shifts)..where((s) => s.id.equals(shiftId))).getSingleOrNull();
-      if (shift == null || shift.status != 'open') {
-        throw BusinessException(L.current.errOpenShiftToVoid);
-      }
-      final sale = await (db.select(db.giftCardSales)..where((s) => s.id.equals(giftSaleId))).getSingleOrNull();
-      if (sale == null || sale.deletedAt != null) throw BusinessException(L.current.errDocumentNotFound);
-      if (sale.status != GiftSaleStatus.completed) {
-        throw BusinessException(L.current.errGiftSaleNumberVoided(docNo(sale.number, sale.deviceCode)));
-      }
-      final card = await (db.select(db.giftCards)..where((g) => g.id.equals(sale.giftCardId))).getSingle();
-      if (await _isUsed(card)) {
-        throw BusinessException(L.current.errGiftUsedCannotVoid);
-      }
-      await (db.update(db.giftCardSales)..where((s) => s.id.equals(sale.id))).write(GiftCardSalesCompanion(
-            status: const Value(GiftSaleStatus.voided),
-            voidedAt: Value(at),
-            voidedBy: Value(userId),
-            voidShiftId: Value(shiftId),
-            voidReason: Value(why),
-            updatedAt: Value(at),
-          ));
-      await db.markDirty('gift_card_sales', sale.id);
-      await (db.update(db.giftCards)..where((g) => g.id.equals(card.id))).write(GiftCardsCompanion(
-            status: const Value('blocked'),
-            balance: const Value(0),
-            updatedAt: Value(at),
-          ));
-      await db.markDirty('gift_cards', card.id);
-      final refunds = await _byMethod(db, [sale.id]);
-      await db.audit(AuditCodes.giftCardVoidSale,
-          userId: userId,
-          entity: 'gift_card_sale',
-          entityId: sale.id,
-          details: '№${sale.number}; ${card.code}; ${sale.amount}; '
-              '${refunds.entries.map((e) => '${e.key}=${e.value}').join(',')}; $why');
-    });
+    await PostingEngine(db).post(GiftVoidPoster(this),
+        GiftVoidCommand(giftSaleId: giftSaleId, reason: why, userId: userId, shiftId: shiftId, at: at), c);
   }
 }

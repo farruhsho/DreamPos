@@ -323,7 +323,7 @@
  ],
  "legacy": [
   {"code": "discount.approve", "canonical": "approval.granted", "sites": ["lib/features/pos/pos_actions.dart", "lib/modules/m16_staff/domain/staff_logic.dart"], "note": "written by v7 (manager PIN approves a POS discount); kept until remote approvals (E7), OQ-R8"},
-  {"code": "discount.override", "canonical": "approval.consumed", "sites": ["lib/modules/m08_pos/domain/sale_service.dart", "lib/modules/m16_staff/domain/staff_logic.dart"], "note": "written by v7 SaleService when an approved discount is used; kept until E7, OQ-R8"}
+  {"code": "discount.override", "canonical": "approval.consumed", "sites": ["lib/modules/m08_pos/domain/sale_poster.dart", "lib/modules/m16_staff/domain/staff_logic.dart"], "note": "written by v7 SaleService when an approved discount is used; kept until E7, OQ-R8"}
  ],
  "legacy_label_only": [
   {"code": "sale.create", "sites": ["lib/modules/m16_staff/domain/staff_logic.dart"], "note": "Audit tab label for rows written by old versions; never written (UR §12.3 preamble)"}
