@@ -27,6 +27,7 @@ import '../../../domain/posting/posting_guard.dart';
 import '../../../domain/posting/posting_plan.dart';
 import '../../../domain/posting/posting_registry.dart';
 import '../../../domain/posting/reversal.dart';
+import '../../../domain/posting/session_snapshots.dart';
 import '../../m03_access/domain/permission_guard.dart';
 
 part 'sale_poster.dart';

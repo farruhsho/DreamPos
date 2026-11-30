@@ -127,6 +127,13 @@ final class PostingEngine {
   /// inside the scope of [run].
   Future<void> apply(PostingPlan plan, DocumentPoster<Object?, Object?, Object?> poster, PostingRun run) async {
     plan.checkSchema(postingEk: registry.postingEk);
+    // Debug/test builds: every effect key and event id of a plan is unique
+    // (release builds skip the check; v7 row ids do not depend on keys).
+    assert(() {
+      final dups = plan.duplicateKeys();
+      if (dups.isNotEmpty) throw StateError('${poster.docType}: duplicate effect keys / event ids in one plan: $dups');
+      return true;
+    }());
     final audit = AuditWriter(db);
     for (final step in plan.applyOrder) {
       switch (step) {

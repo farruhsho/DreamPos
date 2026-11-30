@@ -20,6 +20,7 @@ import 'package:dreampos/app/posting_setup.dart' show registerInvariants;
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/db/invariants.dart';
 import 'package:dreampos/core/permissions.dart';
+import 'package:dreampos/core/registries/error_codes.g.dart';
 import 'package:dreampos/domain/errors.dart';
 import 'package:dreampos/domain/posting/command_context.dart';
 import 'package:dreampos/modules/m06_stock/application/inventory_logic.dart';
@@ -265,6 +266,10 @@ sealed class Cmd {
   /// command id, or the document's status refuses a second run).
   bool get repeatable => true;
 
+  /// The command carries its command id, so its repeat finds the posted
+  /// document (findExisting) instead of being validated again.
+  bool get carriesCommandId => commandId != null;
+
   /// Set by [run] when the resolved targets make the command one that must
   /// be refused although the generator did not know it.
   bool get expectRefusal => forced;
@@ -471,6 +476,8 @@ final class Exchange extends Cmd {
   String get kind => 'exchange';
   @override
   bool get repeatable => back.commandId != null && sell.commandId != null;
+  @override
+  bool get carriesCommandId => repeatable;
   @override
   String get args => '$back then $sell';
   @override
@@ -898,6 +905,34 @@ final class Repeat extends Cmd {
   Future<String> run(World w) => of.run(w);
 }
 
+/// Self-check of the harness (never generated): [inner] runs with its
+/// command id the first time and with a fresh id afterwards, as if its
+/// poster's findExisting were broken. A repeat of it must fail I-3.
+final class LostIdProbe extends Cmd {
+  LostIdProbe(this.inner) : super(inner.who) {
+    commandId = inner.commandId;
+  }
+  final Cmd inner;
+  var _runs = 0;
+  @override
+  String get kind => 'lostId';
+  @override
+  String get args => '$inner';
+  @override
+  void reset() {
+    super.reset();
+    inner.reset();
+    inner.commandId = commandId;
+    _runs = 0;
+  }
+
+  @override
+  Future<String> run(World w) {
+    if (_runs++ > 0) inner.commandId = '00000000-0000-4000-8000-00000000f${_runs.toString().padLeft(3, '0')}';
+    return inner.run(w);
+  }
+}
+
 // ---------------------------------------------------------------- generator
 
 /// Generates [steps] commands from [r].
@@ -1146,6 +1181,15 @@ Future<ScenarioResult> runScenario(int seed, {int steps = 30, List<Cmd>? cmds, A
       } on BusinessException catch (e) {
         log.add(StepLog(i, c, 'refused: ${e.code ?? ''} ${e.message}'));
         count(c.kind, false);
+        // I-3 (SA ПР-104, plan_engine §7): a repeat of a command that carries
+        // a command id and already succeeded must return the posted document,
+        // not be refused by a validation that its first run passed. Commands
+        // without an id keep their status refusal (OQ-E4-10). `already_posted`
+        // means the probe found the document: the harness re-resolved a
+        // target (e.g. the open shift) that changed since the first run.
+        if (c is Repeat && c.of.carriesCommandId && succeeded.contains(c.of) && e.code != ErrorCodes.alreadyPosted) {
+          failure = Failure('I-3', i, 'repeat of ${c.of} was refused: ${e.code ?? ''} ${e.message}');
+        }
         if (before != null && c is! Exchange && !(c is Repeat && c.of is Exchange)) {
           final after = await rawDump(w.db);
           if (after != before) failure = Failure('atomicity', i, 'refused $c changed the database\n${_firstDiff(before, after)}');

@@ -127,6 +127,25 @@ void main() {
       expect(res.sale.total, 800);
     });
 
+    test('SaleService.checkout: an editor deactivated or demoted since the edit and signed out does not block the '
+        'sale (v7 behaviour, OQ-E4-40)', () async {
+      final p = await f.product('Чай', stock: 10);
+      CheckoutRequest req() => CheckoutRequest(
+          lines: [CheckoutLine(productId: p.id, qty: 1, unitPrice: 800, basePrice: 1000, priceEditedBy: manager.id)],
+          payments: [PaymentInput('cash', 800)],
+          cashierId: cashier.id,
+          shiftId: f.shift.id);
+      await (f.db.update(f.db.users)..where((u) => u.id.equals(manager.id)))
+          .write(const UsersCompanion(isActive: Value(false)));
+      expect((await SaleService(f.db).checkout(req())).sale.total, 800);
+      await (f.db.update(f.db.users)..where((u) => u.id.equals(manager.id)))
+          .write(const UsersCompanion(isActive: Value(true), role: Value('cashier')));
+      expect((await SaleService(f.db).checkout(req())).sale.total, 800);
+      // The editor still signed in (with the demoted role) is checked as before.
+      SessionSnapshots.signIn(manager.id, 'cashier');
+      await expectDenied(() => SaleService(f.db).checkout(req()), PermKeys.posPriceOverride);
+    });
+
     test('SaleService.returnItems: pos.return.receipt', () async {
       final s = await _sale();
       await expectDenied(
@@ -528,6 +547,24 @@ void main() {
           () => SaleService(f.db).voidSale(s.id,
               userId: manager.id, reason: 'x', shiftId: f.shift.id, ctx: CommandContext(Actor.user(cashier.id))),
           throwsArgumentError);
+    });
+
+    test('a context without an actor cannot carry a real user id (the rows would name an unchecked user)', () async {
+      final s = await _sale();
+      final p = await f.product('Сахар', stock: 5);
+      final before = await _counts();
+      final unattributed = PermissionGuard.unattributedCalls;
+      await expectLater(
+          () => SaleService(f.db).voidSale(s.id,
+              userId: cashier.id, reason: 'x', shiftId: f.shift.id, ctx: CommandContext.of(null)),
+          throwsArgumentError);
+      await expectLater(
+          () => StockService(f.db)
+              .writeOff(productId: p.id, qty: 1, reason: 'бой', userId: cashier.id, ctx: CommandContext.of(null)),
+          throwsArgumentError);
+      expect(await _counts(), before);
+      expect(PermissionGuard.unattributedCalls, unattributed);
+      expect((await (f.db.select(f.db.sales)..where((x) => x.id.equals(s.id))).getSingle()).status, isNot('voided'));
     });
 
     test('unattributed (userId == null): allowed and counted (OQ-P1)', () async {

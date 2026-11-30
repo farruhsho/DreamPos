@@ -38,4 +38,28 @@ void main() {
       }
     });
   }
+  selfChecks();
+}
+
+/// Self-check of the I-3 step check: a repeat that is refused instead of
+/// returning the posted document (findExisting broken) fails the scenario;
+/// the same repeat with a working probe passes.
+void selfChecks() {
+  GiftSell sell() => GiftSell(Who.owner, code: 'SELFCHK1', amount: 1000, method: 'card')
+    ..commandId = '00000000-0000-4000-8000-00000000f000';
+
+  test('I-3 self-check: a refused repeat of a posted command fails the scenario', () async {
+    final probe = LostIdProbe(sell());
+    final res = await runScenario(20261201, cmds: [probe, Repeat(probe)]);
+    expect(res.log.first.outcome, isNot(startsWith('refused')), reason: res.trace);
+    expect(res.failure?.kind, 'I-3', reason: res.trace);
+    expect(res.failure?.message, contains('was refused'));
+  });
+
+  test('I-3 self-check: the same repeat with its command id passes', () async {
+    final c = sell();
+    final res = await runScenario(20261201, cmds: [c, Repeat(c)]);
+    expect(res.failure, isNull, reason: res.trace);
+    expect(res.log.last.outcome, isNot(startsWith('refused')), reason: res.trace);
+  });
 }

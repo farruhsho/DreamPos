@@ -19,7 +19,7 @@ final _namePattern = RegExp(r'^[a-z_]+(\.[a-z_]+)+$');
 /// One domain event. [name] is an `EventNames` constant
 /// (lib/core/events/event_names.dart, test/architecture/events_catalog_test).
 final class DomainEvent {
-  DomainEvent(this.name, {required this.docType, required this.docId, this.payload = const {}}) {
+  DomainEvent(this.name, {required this.docType, required this.docId, this.payload = const {}, this.step}) {
     if (!_namePattern.hasMatch(name)) throw ArgumentError.value(name, 'name', 'not an event name');
   }
 
@@ -30,11 +30,23 @@ final class DomainEvent {
   /// Ids and key amounts only, no personal data (MM §7.1).
   final Map<String, Object?> payload;
 
+  /// Step of the document that emitted the event when it is not the posting
+  /// itself: [reversalStep] for a void / reversal of the same document, which
+  /// publishes the same event name (e.g. `stock.moved`) for the same
+  /// document. Null = the posting (the MM §7.1 formula unchanged).
+  final String? step;
+
+  /// [step] of an in-place void / reversal (OQ-E4-42).
+  static const String reversalStep = 'void';
+
   /// Deterministic id (MM §7.1): the dedupe key of the v8 outbox.
-  String get id => _uuid.v5(EffectKeyFormat.namespace, 'event:$docType:$docId:$name');
+  /// A void / reversal step adds `:<step>`, so its events never share an id
+  /// with the posting's (the v8 outbox would drop them as duplicates).
+  String get id => _uuid.v5(
+      EffectKeyFormat.namespace, step == null ? 'event:$docType:$docId:$name' : 'event:$docType:$docId:$name:$step');
 
   @override
-  String toString() => '$name($docType:$docId)';
+  String toString() => step == null ? '$name($docType:$docId)' : '$name($docType:$docId:$step)';
 }
 
 /// The events of one posting scope, in the order they were added.

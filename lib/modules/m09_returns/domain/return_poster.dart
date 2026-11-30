@@ -273,10 +273,12 @@ final class ReturnPoster extends DocumentPoster<ReturnCommand, ReturnState, Retu
     final total = s.total;
     var debt = customer.debtBalance;
     var bonus = customer.bonusBalance;
-    Effect ledger(String kind, int amount, int after) => CustomerEffects.ledger(
+    // [effectKind]: the registry kind of the effect key (DB §1.9: unique per
+    // document), when the v7 row kind is shared by two rows of the return.
+    Effect ledger(String kind, int amount, int after, {String? effectKind}) => CustomerEffects.ledger(
           docType: DocTypes.returns,
           docId: s.returnId,
-          kind: kind,
+          kind: effectKind ?? kind,
           row: CustomerLedgerCompanion(
             // id: given by the writer (RowIdPolicy)
             customerId: Value(customer.id),
@@ -297,7 +299,7 @@ final class ReturnPoster extends DocumentPoster<ReturnCommand, ReturnState, Retu
       out.add(ledger(CustomerLedgerKinds.debtAdjust, -total, debt));
     } else if (cmd.refundMethod == 'bonus') {
       bonus += total;
-      out.add(ledger(CustomerLedgerKinds.bonusAdjust, total, bonus));
+      out.add(ledger(CustomerLedgerKinds.bonusAdjust, total, bonus, effectKind: CustomerLedgerKinds.bonusRefund));
     }
     // claw back bonus earned proportionally
     if (sale.bonusEarned > 0 && sale.total > 0) {
@@ -307,7 +309,7 @@ final class ReturnPoster extends DocumentPoster<ReturnCommand, ReturnState, Retu
       final c = min(claw, max(0, bonus));
       if (c > 0) {
         bonus -= c;
-        out.add(ledger(CustomerLedgerKinds.bonusAdjust, -c, bonus));
+        out.add(ledger(CustomerLedgerKinds.bonusAdjust, -c, bonus, effectKind: CustomerLedgerKinds.bonusClawback));
       }
     }
     out.add(CustomerEffects.caches(

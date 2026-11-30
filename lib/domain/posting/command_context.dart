@@ -139,10 +139,17 @@ final class CommandContext {
 /// Context of a service command: [ctx] when the caller passes one (approval
 /// grants, a system actor), else the user of the legacy id argument [userId].
 /// A user actor in [ctx] must be [userId] (the id the rows are written with).
+/// An actor-less [ctx] with a real [userId] is refused: the guard would pass
+/// it unchecked while the rows name that user (OQ-P1 allows only
+/// `userId == null`). A system actor keeps [userId] as the author of a
+/// replayed command (OQ-E4-41).
 CommandContext commandContext(CommandContext? ctx, String? userId, {String? registerId, DateTime? now}) {
   if (ctx == null) return CommandContext.of(userId, registerId: registerId, now: now);
   if (ctx.actor.type == ActorType.user && ctx.actor.userId != userId) {
     throw ArgumentError.value(ctx.actor.userId, 'ctx.actor', 'differs from the user id $userId of the command');
+  }
+  if (ctx.actor.type == ActorType.unattributed && userId != null) {
+    throw ArgumentError.value(userId, 'userId', 'given with a context that has no actor');
   }
   return ctx;
 }

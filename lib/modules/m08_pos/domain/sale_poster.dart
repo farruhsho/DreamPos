@@ -99,6 +99,12 @@ final class SalePoster extends DocumentPoster<CheckoutCommand, CheckoutState, Ch
       final base = l.basePrice;
       final editor = l.priceEditedBy;
       if (base == null || editor == null || l.unitPrice == base) continue;
+      // OQ-P6 follow-up (OQ-E4-40): a price edited by another user who is
+      // no longer signed in (parked/held cart, switch back by PIN) is not
+      // re-checked: that user may since have been deactivated or demoted,
+      // and the UI has no flow to re-approve the line, while v7 sold it at
+      // the edited price. The edit itself was gated by the UI.
+      if (editor != c.actor.userId && SessionSnapshots.roleOf(editor) == null) continue;
       await guard.require(c.withActor(Actor.user(editor)), PermKeys.posPriceOverride,
           values: {
             if (l.unitPrice < base && base > 0) 'max_decrease_pct': (base - l.unitPrice) * 100 / base,

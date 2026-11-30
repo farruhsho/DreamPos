@@ -99,6 +99,22 @@ final class PostingPlan {
     return [for (final e in indexed) e.$2];
   }
 
+  /// Effect keys (non-cache effects) and event ids that occur more than once
+  /// in this plan. DB §1.9: an effect key is unique per document, and an
+  /// event id is the dedupe key of the v8 outbox (MM §7.1); a duplicate
+  /// would be refused (`effect_done`) or dropped once keys become row ids.
+  List<String> duplicateKeys() {
+    final seen = <String>{};
+    final dups = <String>[];
+    for (final e in effects) {
+      if (!e.isCache && !seen.add(e.key)) dups.add('$e');
+    }
+    for (final ev in events) {
+      if (!seen.add(ev.id)) dups.add('$ev');
+    }
+    return dups;
+  }
+
   /// Throws when the plan holds effects that need schema v8 while
   /// build.posting_ek is off ([postingEk]).
   void checkSchema({required bool postingEk}) {

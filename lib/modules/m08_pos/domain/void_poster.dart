@@ -111,10 +111,14 @@ final class VoidPoster extends DocumentPoster<VoidCommand, VoidState, void> {
       AuditRecord(AuditCodes.saleVoid, userId: cmd.userId, entity: 'sale', entityId: saleId, details: cmd.reason),
     ];
     return PostingPlan(order: PlanOrder.asWritten, steps: steps.map(planStep).toList(), events: [
-      DomainEvent(EventNames.saleVoided, docType: DocTypes.sales, docId: saleId, payload: {'total': sale.total}),
-      DomainEvent(EventNames.stockMoved, docType: DocTypes.sales, docId: saleId),
+      // The void step of the sale: its events carry the reversal step, so
+      // `stock.moved` does not share the sale's event id (OQ-E4-42).
+      DomainEvent(EventNames.saleVoided, docType: DocTypes.sales, docId: saleId, payload: {'total': sale.total},
+          step: DomainEvent.reversalStep),
+      DomainEvent(EventNames.stockMoved, docType: DocTypes.sales, docId: saleId, step: DomainEvent.reversalStep),
       if (s.payments.any((p) => p.method == 'gift_card' && p.reference != null))
-        DomainEvent(EventNames.giftCardRestored, docType: DocTypes.sales, docId: saleId),
+        DomainEvent(EventNames.giftCardRestored,
+            docType: DocTypes.sales, docId: saleId, step: DomainEvent.reversalStep),
     ]);
   }
 

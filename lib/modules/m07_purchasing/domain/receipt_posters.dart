@@ -466,8 +466,10 @@ final class ReceiptReversePoster extends DocumentPoster<ReceiptReverseCommand, R
           userId: cmd.userId, entity: 'goods_receipt', entityId: r.id, details: '№${r.number}; сумма ${r.total}; $why'),
     ];
     return PostingPlan(order: PlanOrder.asWritten, steps: steps.map(planStep).toList(), events: [
-      DomainEvent(EventNames.receiptReversed, docType: DocTypes.goodsReceipts, docId: r.id, payload: {'total': r.total}),
-      DomainEvent(EventNames.stockMoved, docType: DocTypes.goodsReceipts, docId: r.id),
+      // The reversal step of the receipt (OQ-E4-42).
+      DomainEvent(EventNames.receiptReversed,
+          docType: DocTypes.goodsReceipts, docId: r.id, payload: {'total': r.total}, step: DomainEvent.reversalStep),
+      DomainEvent(EventNames.stockMoved, docType: DocTypes.goodsReceipts, docId: r.id, step: DomainEvent.reversalStep),
     ]);
   }
 
