@@ -169,9 +169,12 @@ class ProductRow extends StatelessWidget {
           ],
         ]);
 
-    final leading = selectionMode
+    // Photo 48 in the phone list (PICK-11 `pkp-thumb`), 40 in the table
+    // (PICK-01 `pk-thumb`); the checkbox takes the same width so the row does
+    // not shift when selection mode toggles.
+    Widget leading(double size) => selectionMode
         ? SizedBox(
-            width: DdSizesTokens.controlMd,
+            width: size,
             child: Center(
               child: Checkbox(
                 value: checked,
@@ -182,7 +185,7 @@ class ProductRow extends StatelessWidget {
               ),
             ),
           )
-        : const ProdThumb();
+        : ProdThumb(size: size, productId: p.id, dimmed: !p.isActive);
 
     return Material(
       color: selected || (selectionMode && checked) ? c.primarySubtle : Colors.transparent,
@@ -198,7 +201,7 @@ class ProductRow extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s8),
                 child: Row(children: [
-                  leading,
+                  leading(DdSizesTokens.avatarLg + DdSpace.s8),
                   const SizedBox(width: DdSpace.s12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -222,19 +225,14 @@ class ProductRow extends StatelessWidget {
           }
           final cols = _TableCols.of(box.maxWidth);
           final num = dd.type.numeric.copyWith(color: c.textPrimary);
-          // `dd-table` row (`--row-comfortable` 44, two-line cell) with a
-          // small `avatar-md` placeholder in the media column.
+          // `dd-table` row (`--row-comfortable` 44, two-line cell) with the
+          // photo 40 (`avatar-lg`, PICK-01 §3.1) in the media column.
           return ConstrainedBox(
             constraints: const BoxConstraints(minHeight: DdSizesTokens.rowComfortable),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s4),
               child: Row(children: [
-                selectionMode
-                    ? leading
-                    : const SizedBox(
-                        width: DdSizesTokens.controlMd,
-                        child: Center(child: ProdThumb(size: DdSizesTokens.avatarMd)),
-                      ),
+                leading(DdSizesTokens.avatarLg),
                 const SizedBox(width: DdSpace.s12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -304,7 +302,7 @@ class ProductTableHeader extends StatelessWidget {
           border: Border(bottom: BorderSide(color: c.borderDefault)),
         ),
         child: Row(children: [
-          SizedBox(width: DdSizesTokens.controlMd, child: Center(child: leading)),
+          SizedBox(width: DdSizesTokens.avatarLg, child: Center(child: leading)),
           const SizedBox(width: DdSpace.s12),
           Expanded(child: Text(l.commonProduct, style: s)),
           h(l.commonPrice, cols.price),

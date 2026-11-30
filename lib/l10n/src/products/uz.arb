@@ -306,5 +306,11 @@
   "prodImpStepData": "Maʼlumotlar",
   "prodImpStepCheck": "Tekshiruv",
   "prodImpColLine": "Qator",
-  "prodImpColIssue": "Muammo"
+  "prodImpColIssue": "Muammo",
+  "prodPhoto": "Rasm",
+  "prodPhotoAdd": "Rasm qoʻshish",
+  "prodPhotoReplace": "Almashtirish",
+  "prodPhotoHint": "JPG, PNG yoki WebP. Rasm 400 px gacha kichraytiriladi",
+  "prodPhotoErrRead": "«{name}» rasmini ochib boʻlmadi",
+  "prodPhotoFileTypes": "Rasmlar"
 }

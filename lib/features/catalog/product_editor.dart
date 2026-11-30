@@ -11,6 +11,7 @@ import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import '../../modules/m01_tenancy/domain/settings_logic.dart' show SettingKeys;
 import 'categories_dialog.dart';
+import 'product_photo_field.dart';
 import '../../modules/m04_catalog/domain/product_logic.dart';
 import 'product_ui.dart';
 import 'product_widgets.dart';
@@ -71,6 +72,8 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
   /// VAT chosen by the user; until then a brand-new product follows the
   /// `default_vat_percent` setting (which may arrive after initState).
   bool _vatTouched = false;
+  /// Photo change, stored after the product is saved.
+  PhotoEdit? _photo;
 
   bool get _isNew => widget.product == null;
 
@@ -239,6 +242,14 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
         existing: widget.product,
         userId: session.user.id,
         canEditPrices: _isNew || session.can(Perm.editPrices));
+    if (_photo != null) {
+      try {
+        await applyPhotoEdit(ref, id, _photo);
+      } catch (e) {
+        // the product is saved; only the photo failed
+        if (mounted) showError(context, e);
+      }
+    }
     if (!mounted) return true;
     showSuccess(context, _isNew ? l.prodCreated(d.name) : l.prodChangesSaved);
     Navigator.of(context).pop(id);
@@ -415,6 +426,14 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
         controller: _desc,
         minLines: 1,
         maxLines: 4,
+      ),
+      ProductPhotoField(
+        productId: widget.product?.id,
+        edit: _photo,
+        onChanged: (e) => setState(() {
+          _photo = e;
+          _dirty = true;
+        }),
       ),
       Wrap(spacing: DdSpace.s24, runSpacing: DdSpace.s8, children: [
         _switch(l.prodActiveSwitch, d.isActive, (v) => d.isActive = v),

@@ -6965,6 +6965,27 @@ class AppLocalizationsKy extends AppLocalizations {
   String get prodImpColIssue => 'Эмне туура эмес';
 
   @override
+  String get prodPhoto => 'Сүрөт';
+
+  @override
+  String get prodPhotoAdd => 'Сүрөт кошуу';
+
+  @override
+  String get prodPhotoReplace => 'Алмаштыруу';
+
+  @override
+  String get prodPhotoHint =>
+      'JPG, PNG же WebP. Сүрөт 400 px чейин кичирейтилет';
+
+  @override
+  String prodPhotoErrRead(String name) {
+    return '«$name» сүрөтүн ачуу мүмкүн болгон жок';
+  }
+
+  @override
+  String get prodPhotoFileTypes => 'Сүрөттөр';
+
+  @override
   String get purActCopied => 'Салыштыруу актысы көчүрүлдү — Excelге коюңуз';
 
   @override

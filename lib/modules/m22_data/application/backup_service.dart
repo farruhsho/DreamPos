@@ -29,11 +29,45 @@ class BackupInfo {
 /// exports live in `<Documents>/DreamPOS/...`) and [dbPath] (the live DB in
 /// the app-support dir, see `DbLocation`) are injected so tests can use a
 /// temp directory instead of path_provider.
+///
+/// Product photos (M04, files in `DbLocation.photosDirFor(db)`) go into a
+/// sibling folder of the backup file, `<backup name>.photos/`, and are staged
+/// for restore as `product_photos.restore` next to the DB. A backup without
+/// that folder (made before photos existed) restores the DB only and keeps
+/// the current photos.
 class BackupService {
-  BackupService(this.db, this.documentsDir, {Future<String> Function()? dbPath}) : dbPath = dbPath ?? DbLocation.dbPath;
+  BackupService(this.db, this.documentsDir, {Future<String> Function()? dbPath})
+      : dbPath = dbPath ?? DbLocation.dbPath;
   final AppDatabase db;
   final Future<Directory> Function() documentsDir;
   final Future<String> Function() dbPath;
+
+  /// Live photo folder (next to the DB).
+  Future<Directory> photosDir() async => DbLocation.photosDirFor(await dbPath());
+
+  /// Photo folder of [backup] (may not exist: old backups, no photos).
+  Directory backupPhotosDir(BackupInfo backup) =>
+      Directory(p.join(p.dirname(backup.file.path), '${p.basenameWithoutExtension(backup.file.path)}.photos'));
+
+  /// Photo folder staged for restore (`DbLocation.applyPendingRestore`).
+  Future<Directory> pendingPhotosDir() async =>
+      Directory('${(await photosDir()).path}${DbLocation.photosRestoreSuffix}');
+
+  /// Copies the files of [from] (flat folder) into a fresh [to]; returns the
+  /// number of files.
+  static Future<int> _copyFlat(Directory from, Directory to) async {
+    if (await to.exists()) await to.delete(recursive: true);
+    await to.create(recursive: true);
+    var n = 0;
+    if (!await from.exists()) return 0;
+    await for (final e in from.list(followLinks: false)) {
+      if (e is File && !e.path.endsWith('.tmp')) {
+        await e.copy(p.join(to.path, p.basename(e.path)));
+        n++;
+      }
+    }
+    return n;
+  }
 
   Future<Directory> _sub(List<String> parts) async {
     final d = Directory(p.joinAll([(await documentsDir()).path, ...parts]));
@@ -65,6 +99,9 @@ class BackupService {
       throw Exception(L.current.settingsErrBackupFailed);
     }
     await _scrubSecrets(path);
+    // the photo folder is written even when empty: it marks a backup that
+    // knows about photos, so restoring it also restores "no photos"
+    await _copyFlat(await photosDir(), backupPhotosDir(BackupInfo(f, 0, t)));
     await db.setSetting(SettingKeys.lastBackupAt, t.toUtc().toIso8601String());
     await db.audit('backup.create', userId: userId, entity: 'backup', details: name);
     final st = await f.stat();
@@ -112,6 +149,8 @@ class BackupService {
 
   Future<void> delete(BackupInfo b, {String? userId}) async {
     if (await b.file.exists()) await b.file.delete();
+    final photos = backupPhotosDir(b);
+    if (await photos.exists()) await photos.delete(recursive: true);
     await db.audit('backup.delete', userId: userId, entity: 'backup', details: b.name);
   }
 
@@ -138,6 +177,16 @@ class BackupService {
     await backup.file.copy(tmp.path);
     if (await target.exists()) await target.delete();
     await tmp.rename(target.path);
+    final staged = await pendingPhotosDir();
+    final photos = backupPhotosDir(backup);
+    if (await photos.exists()) {
+      final tmpDir = Directory('${staged.path}.tmp');
+      await _copyFlat(photos, tmpDir);
+      if (await staged.exists()) await staged.delete(recursive: true);
+      await tmpDir.rename(staged.path);
+    } else if (await staged.exists()) {
+      await staged.delete(recursive: true);
+    }
     await db.audit('backup.restore_scheduled', userId: userId, entity: 'backup', details: backup.name);
     return target;
   }
@@ -146,6 +195,8 @@ class BackupService {
 
   Future<void> cancelPendingRestore({String? userId}) async {
     final f = await pendingRestoreFile();
+    final staged = await pendingPhotosDir();
+    if (await staged.exists()) await staged.delete(recursive: true);
     if (await f.exists()) {
       await f.delete();
       await db.audit('backup.restore_cancelled', userId: userId, entity: 'backup');

@@ -6978,6 +6978,27 @@ class AppLocalizationsUz extends AppLocalizations {
   String get prodImpColIssue => 'Muammo';
 
   @override
+  String get prodPhoto => 'Rasm';
+
+  @override
+  String get prodPhotoAdd => 'Rasm qoʻshish';
+
+  @override
+  String get prodPhotoReplace => 'Almashtirish';
+
+  @override
+  String get prodPhotoHint =>
+      'JPG, PNG yoki WebP. Rasm 400 px gacha kichraytiriladi';
+
+  @override
+  String prodPhotoErrRead(String name) {
+    return '«$name» rasmini ochib boʻlmadi';
+  }
+
+  @override
+  String get prodPhotoFileTypes => 'Rasmlar';
+
+  @override
   String get purActCopied =>
       'Solishtirma dalolatnoma nusxalandi — Excelga joylang';
 

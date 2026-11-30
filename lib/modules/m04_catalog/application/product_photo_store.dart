@@ -1,0 +1,330 @@
+// Product photos (CSI SCR-CAT-01/03, PICK-02/09/11/16): local files, no
+// schema change. One file per product in `<app support>/product_photos/`
+// (`DbLocation.photosDir`), named `<productId>.<ext>`, downscaled to
+// [ProductPhotoStore.maxSide] px on the long side when saved.
+//
+// Backups copy the folder next to the backup file and restore it (M22
+// BackupService / `DbLocation.applyPendingRestore`).
+// TODO(E6): photos are not synced between registers until the cloud stage.
+import 'dart:async';
+import 'dart:io';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
+
+import '../../../core/db/db_location.dart';
+
+/// The chosen file is not an image this app can read (wrong format or
+/// corrupt). The UI shows its own message; [message] is for logs.
+class ProductPhotoException implements Exception {
+  const ProductPhotoException(this.message);
+  final String message;
+  @override
+  String toString() => 'ProductPhotoException: $message';
+}
+
+/// Image bytes ready to be stored.
+class PreparedPhoto {
+  const PreparedPhoto(this.bytes, this.ext, this.width, this.height);
+  final Uint8List bytes;
+
+  /// File extension without the dot: jpg, png or webp.
+  final String ext;
+  final int width;
+  final int height;
+}
+
+/// Format of [bytes] by its signature: `jpg`, `png`, `webp` or null.
+String? sniffImageFormat(List<int> bytes) {
+  if (bytes.length >= 3 && bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF) return 'jpg';
+  if (bytes.length >= 8 &&
+      bytes[0] == 0x89 &&
+      bytes[1] == 0x50 &&
+      bytes[2] == 0x4E &&
+      bytes[3] == 0x47 &&
+      bytes[4] == 0x0D &&
+      bytes[5] == 0x0A &&
+      bytes[6] == 0x1A &&
+      bytes[7] == 0x0A) {
+    return 'png';
+  }
+  if (bytes.length >= 12 &&
+      String.fromCharCodes(bytes.sublist(0, 4)) == 'RIFF' &&
+      String.fromCharCodes(bytes.sublist(8, 12)) == 'WEBP') {
+    return 'webp';
+  }
+  return null;
+}
+
+/// Checks and downscales [bytes]: an image whose long side is at most
+/// [maxSide] and that is not larger than [keepBytes] is kept as is (jpg,
+/// png or webp); anything else is decoded at the target size and stored as
+/// PNG. Throws [ProductPhotoException] for anything that is not a readable
+/// image.
+Future<PreparedPhoto> preparePhoto(
+  Uint8List bytes, {
+  int maxSide = ProductPhotoStore.maxSide,
+  int keepBytes = ProductPhotoStore.keepBytes,
+}) async {
+  final format = sniffImageFormat(bytes);
+  if (format == null) throw const ProductPhotoException('not a jpg, png or webp image');
+  ui.ImmutableBuffer? buffer;
+  ui.ImageDescriptor? descriptor;
+  ui.Codec? codec;
+  ui.Image? image;
+  try {
+    buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
+    descriptor = await ui.ImageDescriptor.encoded(buffer);
+    final w = descriptor.width;
+    final h = descriptor.height;
+    if (w <= 0 || h <= 0) throw const ProductPhotoException('empty image');
+    final long = math.max(w, h);
+    if (long <= maxSide && bytes.length <= keepBytes) {
+      // decode once so a truncated file is refused now, not on the till
+      codec = await descriptor.instantiateCodec();
+      image = (await codec.getNextFrame()).image;
+      return PreparedPhoto(bytes, format, w, h);
+    }
+    final scale = math.min(1.0, maxSide / long);
+    final tw = math.max(1, (w * scale).round());
+    final th = math.max(1, (h * scale).round());
+    codec = await descriptor.instantiateCodec(targetWidth: tw, targetHeight: th);
+    image = (await codec.getNextFrame()).image;
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    if (data == null) throw const ProductPhotoException('could not encode');
+    return PreparedPhoto(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes), 'png', tw, th);
+  } on ProductPhotoException {
+    rethrow;
+  } catch (e) {
+    throw ProductPhotoException('could not decode: $e');
+  } finally {
+    image?.dispose();
+    codec?.dispose();
+    descriptor?.dispose();
+    buffer?.dispose();
+  }
+}
+
+/// Files of product photos in one folder ([dir]).
+class ProductPhotoStore {
+  ProductPhotoStore(this.dir);
+
+  /// The photo folder (created on first save). Injected for tests.
+  final Future<Directory> Function() dir;
+
+  /// Accepted extensions (file picker filter and folder scan).
+  static const extensions = ['jpg', 'jpeg', 'png', 'webp'];
+
+  /// Long side of a stored photo, px.
+  static const maxSide = 400;
+
+  /// A small enough image is stored without re-encoding.
+  static const keepBytes = 256 * 1024;
+
+  static final _safeId = RegExp(r'^[A-Za-z0-9_-]+$');
+
+  static String _checkId(String productId) {
+    if (!_safeId.hasMatch(productId)) throw ArgumentError.value(productId, 'productId');
+    return productId;
+  }
+
+  static String? _extOf(String path) {
+    final e = p.extension(path).toLowerCase();
+    if (e.isEmpty) return null;
+    final x = e.substring(1);
+    return extensions.contains(x) ? x : null;
+  }
+
+  /// Product id -> photo file, for every photo in the folder. A missing
+  /// folder is an empty map.
+  Future<Map<String, File>> scan() async {
+    final d = await dir();
+    if (!await d.exists()) return {};
+    final out = <String, File>{};
+    await for (final e in d.list(followLinks: false)) {
+      if (e is! File || _extOf(e.path) == null) continue;
+      final id = p.basenameWithoutExtension(e.path);
+      if (_safeId.hasMatch(id)) out[id] = e;
+    }
+    return out;
+  }
+
+  /// The photo of [productId] or null.
+  Future<File?> fileFor(String productId) async {
+    final d = await dir();
+    for (final x in extensions) {
+      final f = File(p.join(d.path, '${_checkId(productId)}.$x'));
+      if (await f.exists()) return f;
+    }
+    return null;
+  }
+
+  /// Stores [bytes] as the photo of [productId] (downscaled, see
+  /// [preparePhoto]) and removes the previous one. Returns the new file.
+  Future<File> save(String productId, Uint8List bytes) async {
+    _checkId(productId);
+    final prepared = await preparePhoto(bytes);
+    final d = await dir();
+    if (!await d.exists()) await d.create(recursive: true);
+    final target = File(p.join(d.path, '$productId.${prepared.ext}'));
+    final tmp = File('${target.path}.tmp');
+    await tmp.writeAsBytes(prepared.bytes, flush: true);
+    for (final x in extensions) {
+      final old = File(p.join(d.path, '$productId.$x'));
+      if (old.path != target.path && await old.exists()) await old.delete();
+    }
+    if (await target.exists()) await target.delete();
+    await tmp.rename(target.path);
+    return target;
+  }
+
+  /// Removes the photo of [productId]; false when there was none.
+  Future<bool> delete(String productId) async {
+    _checkId(productId);
+    final d = await dir();
+    var any = false;
+    for (final x in extensions) {
+      final f = File(p.join(d.path, '$productId.$x'));
+      if (await f.exists()) {
+        await f.delete();
+        any = true;
+      }
+    }
+    return any;
+  }
+}
+
+/// A [FileImage] that also carries the revision of the photo, so a replaced
+/// file (same path) is not served from the image cache.
+@immutable
+class ProductPhotoImage extends FileImage {
+  const ProductPhotoImage(super.file, {required this.revision});
+  final int revision;
+
+  @override
+  Future<ProductPhotoImage> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture<ProductPhotoImage>(this);
+
+  @override
+  bool operator ==(Object other) =>
+      other is ProductPhotoImage &&
+      other.runtimeType == runtimeType &&
+      other.file.path == file.path &&
+      other.scale == scale &&
+      other.revision == revision;
+
+  @override
+  int get hashCode => Object.hash(file.path, scale, revision);
+}
+
+/// Known photos: product id -> file, with a revision per photo and a
+/// [revision] counter that grows on every change.
+@immutable
+class ProductPhotos {
+  const ProductPhotos({this.files = const {}, this.revisions = const {}, this.revision = 0, this.loaded = false});
+  final Map<String, File> files;
+  final Map<String, int> revisions;
+  final int revision;
+
+  /// False until the folder was read once.
+  final bool loaded;
+
+  File? fileOf(String productId) => files[productId];
+
+  /// Image of [productId] for `Image`/`DdProductPhoto`, or null when the
+  /// product has no photo. Equal for the same file and revision.
+  ProductPhotoImage? imageOf(String productId) {
+    final f = files[productId];
+    return f == null ? null : ProductPhotoImage(f, revision: revisions[productId] ?? 0);
+  }
+}
+
+/// Photo folder (overridden in tests with a temp dir).
+final productPhotoDirProvider = Provider<Future<Directory> Function()>((ref) => DbLocation.photosDir);
+
+final productPhotoStoreProvider =
+    Provider<ProductPhotoStore>((ref) => ProductPhotoStore(ref.watch(productPhotoDirProvider)));
+
+/// Index of the product photos; widgets watch
+/// `productPhotosProvider.select((s) => s.imageOf(id))`.
+final productPhotosProvider = NotifierProvider<ProductPhotosNotifier, ProductPhotos>(ProductPhotosNotifier.new);
+
+class ProductPhotosNotifier extends Notifier<ProductPhotos> {
+  @override
+  ProductPhotos build() {
+    final store = ref.watch(productPhotoStoreProvider);
+    unawaited(_load(store));
+    return const ProductPhotos();
+  }
+
+  Future<void> _load(ProductPhotoStore store) async {
+    Map<String, File> files;
+    try {
+      files = await store.scan();
+    } catch (_) {
+      // no app-support dir (tests, odd platforms): no photos, never an error
+      files = const {};
+    }
+    if (!ref.mounted) return;
+    final rev = state.revision + 1;
+    state = ProductPhotos(
+      files: Map.unmodifiable(files),
+      revisions: Map.unmodifiable({for (final id in files.keys) id: rev}),
+      revision: rev,
+      loaded: true,
+    );
+  }
+
+  /// Reads the folder again (after a restore, in tests).
+  Future<void> reload() async {
+    _evictAll();
+    await _load(ref.read(productPhotoStoreProvider));
+  }
+
+  /// Stores [bytes] as the photo of [productId]. Throws
+  /// [ProductPhotoException] when the bytes are not a readable image.
+  Future<void> setPhoto(String productId, Uint8List bytes) async {
+    final file = await ref.read(productPhotoStoreProvider).save(productId, bytes);
+    if (!ref.mounted) return;
+    _evict(productId);
+    final rev = state.revision + 1;
+    state = ProductPhotos(
+      files: Map.unmodifiable({...state.files, productId: file}),
+      revisions: Map.unmodifiable({...state.revisions, productId: rev}),
+      revision: rev,
+      loaded: state.loaded,
+    );
+  }
+
+  /// Removes the photo of [productId] (file and index).
+  Future<void> removePhoto(String productId) async {
+    await ref.read(productPhotoStoreProvider).delete(productId);
+    if (!ref.mounted) return;
+    _evict(productId);
+    final rev = state.revision + 1;
+    state = ProductPhotos(
+      files: Map.unmodifiable({...state.files}..remove(productId)),
+      revisions: Map.unmodifiable({...state.revisions}..remove(productId)),
+      revision: rev,
+      loaded: state.loaded,
+    );
+  }
+
+  void _evict(String productId) {
+    final old = state.imageOf(productId);
+    if (old == null) return;
+    try {
+      PaintingBinding.instance.imageCache.evict(old);
+    } catch (_) {/* no binding (pure Dart tests) */}
+  }
+
+  void _evictAll() {
+    for (final id in state.files.keys) {
+      _evict(id);
+    }
+  }
+}

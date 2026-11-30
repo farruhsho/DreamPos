@@ -8,6 +8,7 @@ import '../../../core/design/design.dart';
 import '../../../core/money.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
+import '../../../modules/m04_catalog/application/product_photo_store.dart';
 import '../../../modules/m08_pos/application/cart_controller.dart';
 import '../pos_providers.dart';
 import 'pos_ui.dart';
@@ -193,8 +194,12 @@ class ProductGrid extends ConsumerWidget {
   /// «Очистить поиск» in the no-results state (POS-02).
   final VoidCallback? onClearSearch;
 
-  /// Tile height: body padding 12+12, name 48, meta 20, price 24+4, gaps.
-  static const double tileExtent = 128;
+  /// Height of the tile body under the photo: padding 8+12, name 48 (two
+  /// lines), meta 20, price 28, gaps 2+4, border 2.
+  static const double bodyExtent = 124;
+
+  /// Tile height for a column [width]: photo 4:3 (`dd-tile__media`) + body.
+  static double tileExtent(double width) => width * 3 / 4 + bodyExtent;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -245,6 +250,8 @@ class ProductGrid extends ConsumerWidget {
             final cols = phone
                 ? 2
                 : ((box.maxWidth + DdSpace.s12) / (DdSizesTokens.tileMin + DdSpace.s12)).floor().clamp(1, 12);
+            final gap = phone ? DdSpace.s8 : DdSpace.s12;
+            final colWidth = (box.maxWidth - 2 * DdSpace.s16 - gap * (cols - 1)) / cols;
             return GridView.builder(
               padding: EdgeInsets.fromLTRB(
                 phone ? DdSpace.s16 : DdSpace.s16,
@@ -254,9 +261,9 @@ class ProductGrid extends ConsumerWidget {
               ),
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: cols,
-                mainAxisExtent: tileExtent,
-                crossAxisSpacing: phone ? DdSpace.s8 : DdSpace.s12,
-                mainAxisSpacing: phone ? DdSpace.s8 : DdSpace.s12,
+                mainAxisExtent: tileExtent(colWidth < 0 ? 0 : colWidth),
+                crossAxisSpacing: gap,
+                mainAxisSpacing: gap,
               ),
               itemCount: list.length,
               itemBuilder: (_, i) => ProductTile(
@@ -300,19 +307,19 @@ PosStockState posStockState(Product p) {
   return PosStockState.normal;
 }
 
-/// Product tile (`dd-tile--compact`): name, one meta line (in receipt /
-/// stock), price.
-class ProductTile extends StatefulWidget {
+/// Product tile (`dd-tile`, PICK-02/16): photo 4:3 or its placeholder
+/// (`dd-tile__media`), then name, one meta line (in receipt / stock), price.
+class ProductTile extends ConsumerStatefulWidget {
   const ProductTile({super.key, required this.product, required this.onTap, this.inCartQty = 0});
   final Product product;
   final VoidCallback onTap;
   final double inCartQty;
 
   @override
-  State<ProductTile> createState() => _ProductTileState();
+  ConsumerState<ProductTile> createState() => _ProductTileState();
 }
 
-class _ProductTileState extends State<ProductTile> {
+class _ProductTileState extends ConsumerState<ProductTile> {
   bool _hover = false;
 
   @override
@@ -324,6 +331,7 @@ class _ProductTileState extends State<ProductTile> {
     final state = posStockState(p);
     final selected = widget.inCartQty > 0;
     final out = state == PosStockState.out;
+    final photo = ref.watch(productPhotosProvider.select((s) => s.imageOf(p.id)));
 
     final String meta;
     Color metaColor = c.textTertiary;
@@ -371,46 +379,69 @@ class _ProductTileState extends State<ProductTile> {
             borderRadius: DdRadius.borderLg,
             // keep keyboard focus on the scanner field
             canRequestFocus: false,
-            child: Padding(
-              padding: const EdgeInsets.all(DdSpace.s12),
+            child: ClipRRect(
+              borderRadius: DdRadius.borderLg,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            p.name,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: dd.type.posBodyStrong.copyWith(color: c.textPrimary),
-                          ),
-                        ),
-                        if (p.isFavorite)
-                          Padding(
-                            padding: const EdgeInsetsDirectional.only(start: DdSpace.s4, top: DdSpace.s4),
-                            child: DdIcon(DdIcons.star, size: DdSizesTokens.iconSm, color: c.warningText),
-                          ),
-                      ],
+                  AspectRatio(
+                    aspectRatio: 4 / 3,
+                    child: DecoratedBox(
+                      position: DecorationPosition.foreground,
+                      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.borderSubtle))),
+                      child: DdProductPhoto(
+                        image: photo,
+                        iconSize: DdSizesTokens.iconLg,
+                        placeholderColor: c.surface2,
+                        dimmed: out,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: DdSpace.s2),
-                  Text(
-                    meta,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: dd.type.posLabel.copyWith(color: selected ? c.primaryText : metaColor),
-                  ),
-                  const SizedBox(height: DdSpace.s4),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(
-                      Money.format(p.price) + (p.unit == 'pcs' ? '' : ' / ${Qty.unitLabel(p.unit, l)}'),
-                      maxLines: 1,
-                      style: dd.type.posPrice.copyWith(color: out ? c.textTertiary : c.textPrimary),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(DdSpace.s12, DdSpace.s8, DdSpace.s12, DdSpace.s12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    p.name,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: dd.type.posBodyStrong.copyWith(color: c.textPrimary),
+                                  ),
+                                ),
+                                if (p.isFavorite)
+                                  Padding(
+                                    padding: const EdgeInsetsDirectional.only(start: DdSpace.s4, top: DdSpace.s4),
+                                    child: DdIcon(DdIcons.star, size: DdSizesTokens.iconSm, color: c.warningText),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: DdSpace.s2),
+                          Text(
+                            meta,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: dd.type.posLabel.copyWith(color: selected ? c.primaryText : metaColor),
+                          ),
+                          const SizedBox(height: DdSpace.s4),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(
+                              Money.format(p.price) + (p.unit == 'pcs' ? '' : ' / ${Qty.unitLabel(p.unit, l)}'),
+                              maxLines: 1,
+                              style: dd.type.posPrice.copyWith(color: out ? c.textTertiary : c.textPrimary),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],

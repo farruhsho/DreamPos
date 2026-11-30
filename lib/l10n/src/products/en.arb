@@ -306,5 +306,11 @@
   "prodImpStepData": "Data",
   "prodImpStepCheck": "Review",
   "prodImpColLine": "Line",
-  "prodImpColIssue": "Issue"
+  "prodImpColIssue": "Issue",
+  "prodPhoto": "Photo",
+  "prodPhotoAdd": "Add photo",
+  "prodPhotoReplace": "Replace",
+  "prodPhotoHint": "JPG, PNG or WebP. The photo is scaled down to 400 px",
+  "prodPhotoErrRead": "Could not open the image “{name}”",
+  "prodPhotoFileTypes": "Images"
 }

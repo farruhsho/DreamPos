@@ -20,6 +20,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:dreampos/app/app.dart';
 import 'package:dreampos/app/router.dart';
 import 'package:dreampos/core/db/database.dart';
@@ -27,6 +28,7 @@ import 'package:dreampos/modules/m02_onboarding/data/demo_seed.dart';
 import 'package:dreampos/core/permissions.dart';
 import 'package:dreampos/core/providers.dart';
 import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
+import 'package:dreampos/modules/m04_catalog/application/product_photo_store.dart';
 import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
 import 'package:dreampos/modules/m14_shifts/domain/shift_service.dart';
 import 'package:dreampos/l10n/l10n.dart';
@@ -40,6 +42,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../design/support/load_dd_fonts.dart';
 import '../helpers.dart';
+import '../support/png_fixture.dart';
 
 /// Screenshot tests run only with env SCREENSHOTS=1.
 final bool screenshotsEnabled = Platform.environment['SCREENSHOTS'] == '1';
@@ -113,9 +116,15 @@ class UxHarness {
       tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
     }
+    // demo photos for a few products (test data only, never in lib/ seeds)
+    final photos = (await tester.runAsync(() => _seedDemoPhotos(db)))!;
+    addTearDown(() => tester.runAsync(() async {
+          if (await photos.exists()) await photos.delete(recursive: true);
+        }));
     final container = ProviderContainer(overrides: [
       databaseProvider.overrideWithValue(db),
       uiLocaleProvider.overrideWith(() => UiLocaleNotifier(lang)),
+      productPhotoDirProvider.overrideWithValue(() async => photos),
     ]);
     final dir = Directory(Platform.environment['SCREENSHOTS_DIR'] ?? 'build/screens')
       ..createSync(recursive: true);
@@ -127,6 +136,7 @@ class UxHarness {
       key: h._key,
       child: UncontrolledProviderScope(container: container, child: const DreamPosApp()),
     ));
+    await tester.runAsync(() => container.read(productPhotosProvider.notifier).reload());
     await h.settle();
     return h;
   }
@@ -164,6 +174,7 @@ class UxHarness {
   Future<List<String>> shot(String name) async {
     final suffix = locale == 'ru' ? '' : '_$locale';
     final file = '${dir.path}/${sizeName}_$name$suffix.png';
+    await _precachePhotos();
     await tester.runAsync(() async {
       final boundary = _key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
       final img = await boundary.toImage(pixelRatio: 1);
@@ -182,6 +193,18 @@ class UxHarness {
       errFile.deleteSync();
     }
     return errors;
+  }
+
+  /// Decodes the product photos on screen (image decoding needs real async).
+  Future<void> _precachePhotos() async {
+    final images = find.byWidgetPredicate((w) => w is Image && w.image is ProductPhotoImage);
+    final els = images.evaluate().toList();
+    if (els.isEmpty) return;
+    for (final e in els) {
+      final img = (e.widget as Image).image;
+      await tester.runAsync(() => precacheImage(img, e, onError: (_, _) {}));
+    }
+    await tester.pump();
   }
 
   Future<void> finish() async {
@@ -221,6 +244,25 @@ Future<User> seedDemoStore(AppDatabase db) async {
   final shift = await ShiftService(db).open(userId: owner.id, openingCash: 500000);
   await _seedSales(db, owner.id, shift.id);
   return owner;
+}
+
+/// Writes gradient PNGs as photos of every third product into a temp folder
+/// and returns it.
+Future<Directory> _seedDemoPhotos(AppDatabase db) async {
+  final dir = await Directory.systemTemp.createTemp('dreampos_ux_photos');
+  final products = await (db.select(db.products)..orderBy([(p) => OrderingTerm.asc(p.name)])).get();
+  const palette = [
+    (0x60A5FA, 0x1E3A8A),
+    (0xFBBF24, 0xB45309),
+    (0x34D399, 0x065F46),
+    (0xF472B6, 0x9D174D),
+    (0xA78BFA, 0x4C1D95),
+  ];
+  for (var i = 0; i < products.length; i += 3) {
+    final (from, to) = palette[(i ~/ 3) % palette.length];
+    await File('${dir.path}/${products[i].id}.png').writeAsBytes(makeTestPng(160, 120, from: from, to: to));
+  }
+  return dir;
 }
 
 Future<void> _seedSales(AppDatabase db, String userId, String shiftId) async {

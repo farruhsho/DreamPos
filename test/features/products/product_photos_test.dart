@@ -1,0 +1,309 @@
+// Product photos: M04 store (downscale, replace, delete, corrupt file), the
+// photo index provider, the photo widget, the till tile, and the editor field
+// with a fake file picker.
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:dreampos/core/db/database.dart';
+import 'package:dreampos/core/permissions.dart';
+import 'package:dreampos/core/providers.dart';
+import 'package:dreampos/core/widgets/product_photo.dart';
+import 'package:dreampos/features/catalog/product_editor.dart';
+import 'package:dreampos/features/catalog/product_photo_field.dart';
+import 'package:dreampos/features/pos/widgets/product_area.dart';
+import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
+import 'package:dreampos/modules/m04_catalog/application/product_photo_store.dart';
+import 'package:dreampos/modules/m04_catalog/data/products_repo.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+
+import '../../helpers.dart';
+import '../../support/png_fixture.dart';
+
+class _TestSession extends SessionNotifier {
+  _TestSession(this.user);
+  final User user;
+  @override
+  Session? build() => Session(user);
+}
+
+/// Lets real IO and image decoding finish between frames (each IO step of
+/// the fake-async zone needs a real wait and a pump).
+Future<void> _settleReal(WidgetTester tester, [int rounds = 30]) async {
+  for (var i = 0; i < rounds; i++) {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+    await tester.pump(const Duration(milliseconds: 20));
+  }
+}
+
+/// Loads the photos shown under [at] into the image cache (real decode).
+Future<void> _precache(WidgetTester tester, Finder at) async {
+  for (final img in tester.widgetList<Image>(find.descendant(of: at, matching: find.byType(Image)))) {
+    await tester.runAsync(() => precacheImage(img.image, tester.element(at)));
+  }
+  await tester.pump();
+}
+
+void main() {
+  late Directory tmp;
+  setUp(() async => tmp = await Directory.systemTemp.createTemp('dreampos_photos_test'));
+  tearDown(() async {
+    if (await tmp.exists()) await tmp.delete(recursive: true);
+  });
+
+  group('store', () {
+    late ProductPhotoStore store;
+    setUp(() => store = ProductPhotoStore(() async => Directory(p.join(tmp.path, 'product_photos'))));
+
+    test('sniffs jpg, png and webp signatures', () {
+      expect(sniffImageFormat(makeTestPng(2, 2)), 'png');
+      expect(sniffImageFormat([0xFF, 0xD8, 0xFF, 0xE0]), 'jpg');
+      expect(sniffImageFormat([...'RIFF'.codeUnits, 0, 0, 0, 0, ...'WEBP'.codeUnits]), 'webp');
+      expect(sniffImageFormat('hello world!'.codeUnits), isNull);
+    });
+
+    test('downscales a large photo to 400 px on the long side', () async {
+      final f = await store.save('p1', makeTestPng(1000, 600));
+      expect(p.basename(f.path), 'p1.png');
+      expect(pngSize(await f.readAsBytes()), (400, 240));
+      final tall = await preparePhoto(makeTestPng(300, 900));
+      expect((tall.width, tall.height), (133, 400));
+    });
+
+    test('keeps a small photo as is', () async {
+      final small = makeTestPng(120, 90);
+      final f = await store.save('p2', small);
+      expect(await f.readAsBytes(), small);
+    });
+
+    test('replace overwrites, delete removes, scan lists only photos', () async {
+      await store.save('p1', makeTestPng(50, 50, from: 0xFF0000));
+      final second = makeTestPng(60, 40, from: 0x00FF00);
+      final f = await store.save('p1', second);
+      expect(await f.readAsBytes(), second);
+      // a photo with another extension is replaced too
+      final dir = Directory(p.join(tmp.path, 'product_photos'));
+      File(p.join(dir.path, 'p3.jpg')).writeAsBytesSync([0xFF, 0xD8, 0xFF]);
+      await store.save('p3', makeTestPng(10, 10));
+      expect(File(p.join(dir.path, 'p3.jpg')).existsSync(), isFalse);
+      expect(File(p.join(dir.path, 'p3.png')).existsSync(), isTrue);
+      File(p.join(dir.path, 'notes.txt')).writeAsStringSync('x');
+      expect((await store.scan()).keys.toSet(), {'p1', 'p3'});
+      expect(await store.delete('p1'), isTrue);
+      expect(await store.delete('p1'), isFalse);
+      expect(await store.fileFor('p1'), isNull);
+      expect((await store.scan()).keys.toSet(), {'p3'});
+    });
+
+    test('refuses corrupt files and unsafe ids, keeps the old photo', () async {
+      await store.save('p1', makeTestPng(20, 20));
+      final good = await (await store.fileFor('p1'))!.readAsBytes();
+      expect(() => store.save('p1', Uint8List.fromList('not an image'.codeUnits)),
+          throwsA(isA<ProductPhotoException>()));
+      final png = makeTestPng(20, 20);
+      final truncated = Uint8List.fromList(png.sublist(0, png.length ~/ 2));
+      await expectLater(store.save('p1', truncated), throwsA(isA<ProductPhotoException>()));
+      expect(await (await store.fileFor('p1'))!.readAsBytes(), good);
+      expect(() => store.save('../evil', png), throwsArgumentError);
+    });
+
+    test('a missing folder is no photos', () async {
+      expect(await store.scan(), isEmpty);
+      expect(await store.fileFor('p1'), isNull);
+    });
+  });
+
+  group('index provider', () {
+    test('loads the folder, bumps revisions on set and remove', () async {
+      final dir = Directory(p.join(tmp.path, 'product_photos'))..createSync();
+      File(p.join(dir.path, 'a.png')).writeAsBytesSync(makeTestPng(8, 8));
+      final c = ProviderContainer(overrides: [productPhotoDirProvider.overrideWithValue(() async => dir)]);
+      addTearDown(c.dispose);
+      c.listen(productPhotosProvider, (_, _) {});
+      await c.read(productPhotosProvider.notifier).reload();
+      var s = c.read(productPhotosProvider);
+      expect(s.loaded, isTrue);
+      expect(s.fileOf('a'), isNotNull);
+      final before = s.imageOf('a')!;
+      expect(s.imageOf('b'), isNull);
+
+      await c.read(productPhotosProvider.notifier).setPhoto('a', makeTestPng(9, 9));
+      s = c.read(productPhotosProvider);
+      final after = s.imageOf('a')!;
+      expect(after.file.path, before.file.path);
+      expect(after == before, isFalse, reason: 'a replaced photo is a new image cache key');
+      expect(s.imageOf('a'), after, reason: 'stable while unchanged');
+
+      await c.read(productPhotosProvider.notifier).removePhoto('a');
+      expect(c.read(productPhotosProvider).imageOf('a'), isNull);
+      expect(File(p.join(dir.path, 'a.png')).existsSync(), isFalse);
+    });
+
+    test('an unreadable folder is an empty index, not an error', () async {
+      final c = ProviderContainer(overrides: [
+        productPhotoDirProvider.overrideWithValue(() async => throw const FileSystemException('no dir')),
+      ]);
+      addTearDown(c.dispose);
+      c.listen(productPhotosProvider, (_, _) {});
+      await c.read(productPhotosProvider.notifier).reload();
+      expect(c.read(productPhotosProvider).loaded, isTrue);
+      expect(c.read(productPhotosProvider).files, isEmpty);
+    });
+  });
+
+  group('widgets', () {
+    Widget host(Widget child, List overrides) => ProviderScope(
+          overrides: [...overrides],
+          child: MaterialApp(home: Scaffold(body: Center(child: child))),
+        );
+
+    testWidgets('DdProductPhoto: missing or corrupt file shows the placeholder, no error', (tester) async {
+      final corrupt = File(p.join(tmp.path, 'bad.png'))..writeAsBytesSync([0x89, 0x50, 0x4E, 0x47, 1, 2, 3]);
+      for (final img in <ImageProvider?>[
+        null,
+        ProductPhotoImage(File(p.join(tmp.path, 'missing.png')), revision: 1),
+        ProductPhotoImage(corrupt, revision: 1),
+      ]) {
+        await tester.pumpWidget(host(SizedBox(width: 80, height: 60, child: DdProductPhoto(image: img)), const []));
+        await _settleReal(tester);
+        expect(find.byKey(const ValueKey('product-photo-placeholder')), findsOneWidget, reason: '$img');
+        expect(tester.takeException(), isNull);
+      }
+    });
+
+    testWidgets('till tile shows the photo when there is one, else the placeholder', (tester) async {
+      tester.view.physicalSize = const Size(800, 600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final dir = Directory(p.join(tmp.path, 'product_photos'))..createSync();
+      final db = memoryDb();
+      addTearDown(db.close);
+      final owner = await AuthService(db).createUser(name: 'Owner', role: Role.owner, pin: '2580');
+      final repo = ProductsRepo(db);
+      final withId = await repo.saveProduct(ProductDraft(name: 'С фото', price: 1000), userId: owner.id);
+      final withoutId = await repo.saveProduct(ProductDraft(name: 'Без фото', price: 2000), userId: owner.id);
+      final products = await db.select(db.products).get();
+      final withPhoto = products.firstWhere((x) => x.id == withId);
+      final withoutPhoto = products.firstWhere((x) => x.id == withoutId);
+      await tester.runAsync(() async => File(p.join(dir.path, '$withId.png')).writeAsBytes(makeTestPng(80, 60)));
+
+      final container = ProviderContainer(overrides: [productPhotoDirProvider.overrideWithValue(() async => dir)]);
+      addTearDown(container.dispose);
+      await tester.pumpWidget(UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          home: Scaffold(
+            body: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              for (final x in [withPhoto, withoutPhoto])
+                SizedBox(
+                  width: 180,
+                  height: ProductGrid.tileExtent(180),
+                  child: ProductTile(key: ValueKey(x.id), product: x, onTap: () {}),
+                ),
+            ]),
+          ),
+        ),
+      ));
+      await tester.runAsync(() => container.read(productPhotosProvider.notifier).reload());
+      await _settleReal(tester);
+      final tileWith = find.byKey(ValueKey(withId));
+      final tileWithout = find.byKey(ValueKey(withoutId));
+      await _precache(tester, tileWith);
+      final img = tester.widget<Image>(
+          find.descendant(of: tileWith, matching: find.byKey(const ValueKey('product-photo-image'))));
+      expect(img.image, isA<ProductPhotoImage>());
+      expect(find.descendant(of: tileWith, matching: find.byKey(const ValueKey('product-photo-placeholder'))),
+          findsNothing,
+          reason: 'the photo has loaded');
+      expect(find.descendant(of: tileWithout, matching: find.byKey(const ValueKey('product-photo-image'))),
+          findsNothing);
+      expect(find.descendant(of: tileWithout, matching: find.byKey(const ValueKey('product-photo-placeholder'))),
+          findsOneWidget);
+      expect(tester.takeException(), isNull, reason: 'no overflow');
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('editor: add, replace and delete a photo with a fake picker', (tester) async {
+      tester.view.physicalSize = const Size(1400, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final dir = Directory(p.join(tmp.path, 'product_photos'));
+      final db = memoryDb();
+      addTearDown(db.close);
+      final owner = await AuthService(db).createUser(name: 'Owner', role: Role.owner, pin: '2580');
+      final id = await ProductsRepo(db).saveProduct(ProductDraft(name: 'Хлеб', price: 3000), userId: owner.id);
+      final product = (await db.select(db.products).get()).single;
+      expect(product.id, id);
+
+      final picks = <PickedPhoto?>[];
+      final container = ProviderContainer(overrides: [
+        databaseProvider.overrideWithValue(db),
+        sessionProvider.overrideWith(() => _TestSession(owner)),
+        productPhotoDirProvider.overrideWithValue(() async => dir),
+        productPhotoPickerProvider.overrideWithValue((_) async => picks.removeAt(0)),
+      ]);
+      addTearDown(container.dispose);
+      Future<void> open() async {
+        // a fresh app each time: saving pops the editor route
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(home: Scaffold(body: ProductEditor(product: product))),
+        ));
+        await _settleReal(tester);
+      }
+
+      Future<void> save() async {
+        await tester.tap(find.text('Сохранить'));
+        await _settleReal(tester, 60);
+      }
+
+      File photo() => File(p.join(dir.path, '$id.png'));
+
+      // add: a big photo is downscaled before it is stored
+      await open();
+      expect(find.text('Фото'), findsOneWidget);
+      expect(find.text('Добавить фото'), findsOneWidget);
+      expect(find.text('Заменить'), findsNothing);
+      picks.add(PickedPhoto('big.png', makeTestPng(800, 800)));
+      await tester.tap(find.byKey(const Key('product-photo-pick')));
+      await _settleReal(tester);
+      expect(find.text('Заменить'), findsOneWidget);
+      expect(photo().existsSync(), isFalse, reason: 'stored only on save');
+      await save();
+      expect(photo().existsSync(), isTrue);
+      expect(pngSize(photo().readAsBytesSync()), (400, 400));
+      final rev1 = container.read(productPhotosProvider).imageOf(id)!.revision;
+
+      // corrupt file: message, nothing changes
+      await open();
+      expect(find.text('Заменить'), findsOneWidget, reason: 'the stored photo is shown');
+      picks.add(PickedPhoto('broken.jpg', Uint8List.fromList([0xFF, 0xD8, 0xFF, 1, 2, 3])));
+      await tester.tap(find.byKey(const Key('product-photo-pick')));
+      await _settleReal(tester);
+      expect(find.text('Не удалось открыть изображение «broken.jpg»'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // replace
+      final second = makeTestPng(100, 50, from: 0x22C55E);
+      picks.add(PickedPhoto('second.png', second));
+      await tester.tap(find.byKey(const Key('product-photo-pick')));
+      await _settleReal(tester);
+      await save();
+      expect(photo().readAsBytesSync(), second);
+      expect(container.read(productPhotosProvider).imageOf(id)!.revision, greaterThan(rev1));
+
+      // delete
+      await open();
+      await tester.tap(find.byKey(const Key('product-photo-remove')));
+      await _settleReal(tester);
+      expect(find.text('Добавить фото'), findsOneWidget);
+      await save();
+      expect(photo().existsSync(), isFalse);
+      expect(container.read(productPhotosProvider).imageOf(id), isNull);
+      await tester.pumpWidget(const SizedBox());
+    });
+  });
+}

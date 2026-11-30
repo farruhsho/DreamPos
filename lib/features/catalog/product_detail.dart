@@ -181,7 +181,7 @@ class _Detail extends ConsumerWidget {
 
     final lvl = stockLevel(p);
     final header = Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const ProdThumb(size: DdSizesTokens.avatarXl),
+      ProdThumb(size: DdSizesTokens.avatarXl, productId: p.id),
       const SizedBox(width: DdSpace.s16),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

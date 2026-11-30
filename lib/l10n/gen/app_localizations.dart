@@ -11766,6 +11766,42 @@ abstract class AppLocalizations {
   /// **'Что не так'**
   String get prodImpColIssue;
 
+  /// No description provided for @prodPhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото'**
+  String get prodPhoto;
+
+  /// No description provided for @prodPhotoAdd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить фото'**
+  String get prodPhotoAdd;
+
+  /// No description provided for @prodPhotoReplace.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заменить'**
+  String get prodPhotoReplace;
+
+  /// No description provided for @prodPhotoHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'JPG, PNG или WebP. Фото уменьшается до 400 px'**
+  String get prodPhotoHint;
+
+  /// No description provided for @prodPhotoErrRead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось открыть изображение «{name}»'**
+  String prodPhotoErrRead(String name);
+
+  /// No description provided for @prodPhotoFileTypes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изображения'**
+  String get prodPhotoFileTypes;
+
   /// No description provided for @purActCopied.
   ///
   /// In ru, this message translates to:
