@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- FileProvider roots (AndroidManifest.xml): the system camera app may write
-     the invoice photo into cache/invoices/ only. -->
+     the invoice photo into cache/invoices/ only; the package installer reads
+     a verified update APK from cache/updates/ only (platform-plus R2). -->
 <paths>
     <cache-path name="invoices" path="invoices/"/>
+    <cache-path name="updates" path="updates/"/>
 </paths>

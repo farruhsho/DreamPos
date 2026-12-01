@@ -978,6 +978,60 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appWebTabOpenHere => 'Открыть здесь';
 
   @override
+  String appUpdateAvailableMessage(String version) {
+    return 'Доступна новая версия DreamPOS $version';
+  }
+
+  @override
+  String get appUpdateWhatsNew => 'Что нового';
+
+  @override
+  String appUpdateWhatsNewTitle(String version) {
+    return 'Что нового в версии $version';
+  }
+
+  @override
+  String get appUpdateNoNotes => 'Описание изменений не опубликовано.';
+
+  @override
+  String get appUpdateDataSafe =>
+      'Обновление не трогает данные магазина: перед установкой создаётся резервная копия.';
+
+  @override
+  String get appUpdateOpen => 'Обновить';
+
+  @override
+  String get appUpdateHide => 'Скрыть';
+
+  @override
+  String get appUpdateAskAdmin =>
+      'Обновление устанавливает владелец или администратор магазина: «Настройки → О программе».';
+
+  @override
+  String get appUpdateBlockTitle => 'Требуется обновление';
+
+  @override
+  String appUpdateBlockMessage(String current, String min) {
+    return 'Продажа на версии $current остановлена: нужна версия $min или новее. Все чеки и документы сохранены на этом устройстве, отчёты и остальные разделы доступны.';
+  }
+
+  @override
+  String get appUpdateBlockUpdate => 'Обновить сейчас';
+
+  @override
+  String get appUpdateBlockBackup => 'Резервная копия';
+
+  @override
+  String get appUpdateBlockLock => 'Заблокировать';
+
+  @override
+  String get appAlreadyRunningTitle => 'DreamPOS уже открыт';
+
+  @override
+  String get appAlreadyRunningMessage =>
+      'Этот магазин уже открыт в другом окне DreamPOS на этом компьютере. Переключитесь на него (панель задач). Если окна не видно, подождите минуту или перезагрузите компьютер — данные не пострадают.';
+
+  @override
   String get domCustomerDiscount => 'Скидка клиента';
 
   @override
@@ -1688,6 +1742,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get authStaffListLabel => 'Сотрудники';
+
+  @override
+  String get setupJoinAbort => 'Отключиться от магазина';
+
+  @override
+  String get setupJoinAbortQ => 'Прервать подключение?';
+
+  @override
+  String get setupJoinAbortMessage =>
+      'Касса отключится от магазина. Уже загруженные данные останутся на этом устройстве, ничего не удаляется. Подключиться снова можно сразу, в том числе под другим аккаунтом с доступом к этому магазину.';
+
+  @override
+  String get setupJoinLeftover =>
+      'На этом устройстве остались данные, загруженные из магазина. Подключитесь к этому магазину снова: создать новый магазин поверх них нельзя.';
+
+  @override
+  String get setupJoinSwitchAccount => 'Сменить аккаунт';
 
   @override
   String get custCreated => 'Клиент создан';
@@ -5442,19 +5513,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get platformChangesCount => 'Изменений в журнале';
 
   @override
-  String get platformPlan => 'Тариф';
+  String get platformPlan => 'Заметка о тарифе';
 
   @override
   String get platformNotes => 'Заметки';
 
   @override
-  String get platformEditPlan => 'Изменить тариф';
+  String get platformEditPlan => 'Заметка о тарифе';
 
   @override
   String get platformEditNotes => 'Изменить заметки';
 
   @override
-  String get platformPlanTitle => 'Тариф магазина';
+  String get platformPlanTitle => 'Заметка о тарифе магазина';
 
   @override
   String get platformNotesTitle => 'Заметки о магазине';
@@ -5864,6 +5935,264 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get platformFacts => 'Сведения';
+
+  @override
+  String get platformBackToLogin => 'Вернуться ко входу в магазин';
+
+  @override
+  String get platformBackToSetup => 'Вернуться к настройке магазина';
+
+  @override
+  String get platformUpdatesTitle => 'Обновления этого устройства';
+
+  @override
+  String get platformUpdatesHint =>
+      'Тестовый канал получает новые версии раньше магазинов — проверьте версию сами, прежде чем выпускать её в основной канал. Переключается только это устройство; магазины остаются на основном канале.';
+
+  @override
+  String platformUpdatesDefault(String channel) {
+    return 'Как у магазинов ($channel)';
+  }
+
+  @override
+  String get platformUpdatesTest => 'Тестовый канал';
+
+  @override
+  String platformUpdatesSwitched(String channel) {
+    return 'Канал обновлений этого устройства: $channel';
+  }
+
+  @override
+  String get platformUpdatesNoUrl =>
+      'В этой сборке не задан сервер обновлений (DREAMPOS_UPDATE_URL).';
+
+  @override
+  String get platformColTariff => 'Подписка';
+
+  @override
+  String get platformSubTitle => 'Подписка';
+
+  @override
+  String get platformSubHint =>
+      'Тариф, сроки и функции магазина. Каждое изменение записывается в историю.';
+
+  @override
+  String get platformSubNone =>
+      'Подписки нет: магазин работает как «Пилот» — всё включено, без срока.';
+
+  @override
+  String get platformSubTariff => 'Тариф';
+
+  @override
+  String get platformSubStatus => 'Статус';
+
+  @override
+  String get platformSubPaidUntil => 'Оплачено до';
+
+  @override
+  String get platformSubTrialUntil => 'Пробный период до';
+
+  @override
+  String get platformSubNoTerm => 'Без срока';
+
+  @override
+  String get platformSubGraceDays => 'Льготный период, дней';
+
+  @override
+  String get platformSubSelling => 'Продажи после окончания';
+
+  @override
+  String get platformSubSellingHint =>
+      'Включено: после окончания подписки касса продолжает продавать, недоступны только новые документы бэк-офиса.';
+
+  @override
+  String get platformSubAllowed => 'Разрешены';
+
+  @override
+  String get platformSubForbidden => 'Запрещены';
+
+  @override
+  String get platformSubContact => 'Контакт для оплаты';
+
+  @override
+  String get platformSubContactHint =>
+      'Магазин видит его в сообщении «Доступно в тарифе …», например телефон.';
+
+  @override
+  String get platformSubNote => 'Заметка';
+
+  @override
+  String get platformSubChangeTariff => 'Сменить тариф';
+
+  @override
+  String get platformSubExtend => 'Продлить';
+
+  @override
+  String get platformSubExtendTitle => 'Продлить подписку';
+
+  @override
+  String get platformSubExtendHint =>
+      'Срок считается от сегодняшнего дня или от текущей даты окончания, если она позже.';
+
+  @override
+  String get platformSubMonths => 'Месяцев';
+
+  @override
+  String get platformSubTrial => 'Пробный период';
+
+  @override
+  String get platformSubTrialDays => 'Дней пробного периода (0 — завершить)';
+
+  @override
+  String get platformSubRecordPayment => 'Записать оплату';
+
+  @override
+  String get platformSubPaymentHint =>
+      'Оплата записывается вручную — платёжная система не подключена.';
+
+  @override
+  String get platformSubAmount => 'Сумма';
+
+  @override
+  String get platformSubPaidAt => 'Дата оплаты';
+
+  @override
+  String get platformSubMethod => 'Способ оплаты';
+
+  @override
+  String get platformSubMethodHint => 'Например: наличные, перевод на карту';
+
+  @override
+  String get platformSubComment => 'Комментарий';
+
+  @override
+  String get platformSubPaymentMonths =>
+      'Продлить на, мес. (0 — не продлевать)';
+
+  @override
+  String get platformSubFeatures => 'Функции';
+
+  @override
+  String get platformSubFeaturesHint =>
+      'Переключатель меняет функцию только для этого магазина. «По тарифу» возвращает значение тарифа.';
+
+  @override
+  String get platformSubByTariff => 'По тарифу';
+
+  @override
+  String get platformSubOverridden => 'Изменено для магазина';
+
+  @override
+  String get platformSubLimits => 'Ограничения';
+
+  @override
+  String get platformSubUnlimited => 'Без ограничений';
+
+  @override
+  String get platformSubLimitHint => 'Пусто — как в тарифе.';
+
+  @override
+  String get platformSubEdit => 'Изменить';
+
+  @override
+  String get platformSubPayments => 'Оплаты';
+
+  @override
+  String get platformSubPaymentsEmpty => 'Оплат пока нет';
+
+  @override
+  String get platformSubHistory => 'История подписки';
+
+  @override
+  String get platformSubHistoryEmpty => 'Изменений пока нет';
+
+  @override
+  String get platformSubSaved => 'Подписка сохранена';
+
+  @override
+  String get platformSubPaymentSaved => 'Оплата записана';
+
+  @override
+  String platformSubPaymentLine(String date, String method) {
+    return '$date · $method';
+  }
+
+  @override
+  String platformSubPaymentExtended(String months) {
+    return '+$months мес.';
+  }
+
+  @override
+  String platformSubLogTariff(String tariff) {
+    return 'Тариф: $tariff';
+  }
+
+  @override
+  String platformSubLogExtend(String months, String date) {
+    return 'Продлено на $months мес., до $date';
+  }
+
+  @override
+  String platformSubLogTrial(String date) {
+    return 'Пробный период до $date';
+  }
+
+  @override
+  String get platformSubLogTrialEnd => 'Пробный период завершён';
+
+  @override
+  String platformSubLogPayment(String amount, String method) {
+    return 'Оплата $amount ($method)';
+  }
+
+  @override
+  String platformSubLogFeatureOn(String feature) {
+    return 'Включено: $feature';
+  }
+
+  @override
+  String platformSubLogFeatureOff(String feature) {
+    return 'Выключено: $feature';
+  }
+
+  @override
+  String platformSubLogFeatureDefault(String feature) {
+    return 'По тарифу: $feature';
+  }
+
+  @override
+  String platformSubLogLimit(String limit, String value) {
+    return '$limit: $value';
+  }
+
+  @override
+  String platformSubLogSelling(String value) {
+    return 'Продажи после окончания: $value';
+  }
+
+  @override
+  String platformSubLogGrace(String days) {
+    return 'Льготный период: $days дн.';
+  }
+
+  @override
+  String platformSubLogContact(String value) {
+    return 'Контакт для оплаты: $value';
+  }
+
+  @override
+  String get platformSubOnlyExpiring => 'Истекают / просрочены';
+
+  @override
+  String platformSubInvalidNumber(String min, String max) {
+    return 'Введите целое число от $min до $max';
+  }
+
+  @override
+  String get platformSubOn => 'Вкл.';
+
+  @override
+  String get platformSubOff => 'Выкл.';
 
   @override
   String posNotFound(String code) {
@@ -7570,7 +7899,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get prodGenerateBarcode =>
-      'Сгенерировать внутренний EAN-13 (префикс 200)';
+      'Сгенерировать штрихкод магазина (EAN-13, 201…)';
 
   @override
   String get prodBarcodeTooLong => 'Слишком длинный штрихкод';
@@ -8042,6 +8371,137 @@ class AppLocalizationsRu extends AppLocalizations {
   String prodPhotoErrTooLarge(String name, String mb, String mp, String px) {
     return 'Фото «$name» слишком большое: нужен файл до $mb МБ, не больше $mp Мп и не больше $px пикселей по длинной стороне';
   }
+
+  @override
+  String prodErrBarcodeDeviceRange(String code) {
+    return 'Код кассы «$code» не подходит для штрихкодов магазина. Обратитесь в поддержку DreamPOS';
+  }
+
+  @override
+  String get prodErrBarcodeRangeFull =>
+      'Свободные штрихкоды этой кассы закончились (999 999). Обратитесь в поддержку DreamPOS';
+
+  @override
+  String get prodGenBarcodes => 'Сгенерировать штрихкоды';
+
+  @override
+  String get prodGenBarcodesAll => 'Штрихкоды для товаров без кода';
+
+  @override
+  String get prodGenBarcodesAllSub => 'Существующие штрихкоды не меняются';
+
+  @override
+  String get prodGenBarcodesQ => 'Сгенерировать штрихкоды?';
+
+  @override
+  String prodGenBarcodesMessage(String count) {
+    return 'Товаров без штрихкода: $count. Они получат штрихкоды магазина (EAN-13, начинаются с 201). Товары, у которых штрихкод уже есть, не меняются.';
+  }
+
+  @override
+  String get prodGenBarcodesNone =>
+      'Товаров без штрихкода нет, ничего не изменено';
+
+  @override
+  String prodGenBarcodesDone(String count) {
+    return 'Создано штрихкодов: $count';
+  }
+
+  @override
+  String get prodGenBarcodesDoneMessage =>
+      'Напечатайте ценники и наклейте их на товары, чтобы касса сканировала новые коды.';
+
+  @override
+  String get prodGenBarcodesPrint => 'Печать ценников';
+
+  @override
+  String get prodErrBarcodeSyncFirst =>
+      'База восстановлена из резервной копии и ещё не синхронизирована. Синхронизируйте её («Настройки → Синхронизация»), затем создавайте штрихкоды — иначе они могут повториться с кодами других касс.';
+
+  @override
+  String get profilesSwitch => 'Сменить магазин';
+
+  @override
+  String get profilesAdd => 'Добавить магазин';
+
+  @override
+  String get profilesTitle => 'Магазины на этом устройстве';
+
+  @override
+  String get profilesLead =>
+      'У каждого магазина свои данные: товары, продажи, сотрудники, резервные копии и подключение к облаку. При переходе приложение перезапускается.';
+
+  @override
+  String get profilesCurrent => 'Открыт сейчас';
+
+  @override
+  String profilesUnnamed(String n) {
+    return 'Магазин $n';
+  }
+
+  @override
+  String profilesPosition(String n, String total) {
+    return 'Магазин $n из $total';
+  }
+
+  @override
+  String profilesSwitchTitle(String name) {
+    return 'Перейти в «$name»?';
+  }
+
+  @override
+  String get profilesSwitchText =>
+      'Приложение закроется и откроется снова с данными этого магазина. Данные текущего магазина остаются на месте.';
+
+  @override
+  String get profilesSwitchOk => 'Перейти';
+
+  @override
+  String get profilesAddTitle => 'Добавить магазин на это устройство?';
+
+  @override
+  String profilesAddText(String name) {
+    return 'Для нового магазина создаётся отдельная база на этом устройстве, данные «$name» не меняются. Приложение перезапустится: создайте новый магазин или подключитесь к существующему через облако.';
+  }
+
+  @override
+  String get profilesAddOk => 'Добавить и перезапустить';
+
+  @override
+  String profilesReturn(String name) {
+    return 'Вернуться к «$name»';
+  }
+
+  @override
+  String get profilesNoticeUnreadable =>
+      'Список магазинов на этом устройстве не прочитан — открыт основной магазин. Другие магазины найдены по их папкам, проверьте названия в «Настройки → Данные».';
+
+  @override
+  String get profilesNoticeMissing =>
+      'Папка выбранного магазина не найдена — открыт основной магазин.';
+
+  @override
+  String get profilesRename => 'Переименовать в списке';
+
+  @override
+  String get profilesRenameTitle => 'Название в списке магазинов';
+
+  @override
+  String get profilesHide => 'Скрыть из списка';
+
+  @override
+  String get profilesShow => 'Показать в списке';
+
+  @override
+  String get profilesHidden => 'Скрыт, данные сохранены';
+
+  @override
+  String get profilesSwitchWhere =>
+      'Сменить магазин можно на экране входа: «Заблокировать», затем «Сменить магазин».';
+
+  @override
+  String get profilesLeftoverHint =>
+      'Нет доступа к этому магазину (он удалён или вас отключили)? Добавьте на устройство другой магазин — данные этого останутся в своей папке.';
 
   @override
   String get purActCopied => 'Акт сверки скопирован — вставьте в Excel';
@@ -11684,6 +12144,79 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get settingsUpdateChannel => 'Канал обновлений';
+
+  @override
+  String get settingsUpdateChannelStable => 'Стабильный';
+
+  @override
+  String get settingsUpdateChannelBeta => 'Бета';
+
+  @override
+  String get settingsUpdateChannelPilot => 'Основной (магазины)';
+
+  @override
+  String get settingsUpdateChannelTest => 'Тестовый';
+
+  @override
+  String get settingsUpdateChannelTestHint =>
+      'Это устройство переключено владельцем платформы на тестовый канал и получает новые версии раньше магазинов.';
+
+  @override
+  String get settingsUpdateChannelBack => 'Вернуться на основной канал';
+
+  @override
+  String settingsUpdateChecksum(String sha) {
+    return 'SHA-256 файла: $sha';
+  }
+
+  @override
+  String settingsUpdateSize(String size) {
+    return 'Размер: $size МБ';
+  }
+
+  @override
+  String get settingsUpdateCopyLink => 'Скопировать ссылку';
+
+  @override
+  String get settingsUpdateErrUnpack =>
+      'Не удалось распаковать обновление. Скачайте его ещё раз или установите вручную со страницы загрузки.';
+
+  @override
+  String get settingsUpdateErrPermission =>
+      'Android не разрешил DreamPOS устанавливать обновления';
+
+  @override
+  String get settingsUpdatePermissionTitle => 'Разрешите установку обновления';
+
+  @override
+  String get settingsUpdatePermissionMessage =>
+      'Android устанавливает приложения только из разрешённых источников. Сейчас откроются настройки: включите «Разрешить установку из этого источника» для DreamPOS, вернитесь в приложение и нажмите «Запустить установку» ещё раз. Данные приложения при обновлении сохраняются.';
+
+  @override
+  String get settingsUpdatePermissionOpen => 'Открыть настройки';
+
+  @override
+  String settingsUpdateLaunchConfirmAndroid(String version) {
+    return 'Откроется установщик Android для версии $version. Подтвердите установку: DreamPOS обновится, данные сохранятся.';
+  }
+
+  @override
+  String get settingsUpdateAndroidOpened =>
+      'Установщик Android открыт — подтвердите установку';
+
+  @override
+  String get settingsUpdateWebReload => 'Обновить страницу';
+
+  @override
+  String get settingsUpdateWebHint =>
+      'Новая версия загрузится после обновления страницы. Несохранённые изменения на открытых экранах будут потеряны.';
+
+  @override
+  String get settingsUpdateCartOpen =>
+      'В кассе открыт чек. Оплатите, отложите или очистите его, затем запустите установку.';
+
+  @override
   String get shiftClosingTitle => 'Закрытие смены';
 
   @override
@@ -13123,6 +13656,173 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get staffAuditProductBarcodeGenerate => 'Генерация штрихкодов';
+
+  @override
+  String get subscriptionTariffStart => 'Старт';
+
+  @override
+  String get subscriptionTariffBusiness => 'Бизнес';
+
+  @override
+  String get subscriptionTariffNetwork => 'Сеть';
+
+  @override
+  String get subscriptionTariffPilot => 'Пилот';
+
+  @override
+  String get subscriptionFeatureMobileStock => 'Склад на телефоне';
+
+  @override
+  String get subscriptionFeatureCrmLoyalty => 'Клиенты, бонусы и акции';
+
+  @override
+  String get subscriptionFeatureCredit => 'Продажа в долг';
+
+  @override
+  String get subscriptionFeatureReportsAdvanced => 'Расширенные отчёты';
+
+  @override
+  String get subscriptionFeaturePurchasing => 'Закупки у поставщиков';
+
+  @override
+  String get subscriptionFeatureWarranty => 'Гарантия и сервис';
+
+  @override
+  String get subscriptionFeatureMultiStore => 'Несколько магазинов';
+
+  @override
+  String get subscriptionLimitRegisters => 'Кассы (устройства)';
+
+  @override
+  String get subscriptionLimitStaff => 'Сотрудники';
+
+  @override
+  String get subscriptionStatusPilot => 'Пилот';
+
+  @override
+  String get subscriptionStatusTrial => 'Пробный период';
+
+  @override
+  String get subscriptionStatusActive => 'Активна';
+
+  @override
+  String get subscriptionStatusGrace => 'Льготный период';
+
+  @override
+  String get subscriptionStatusExpired => 'Истекла';
+
+  @override
+  String get subscriptionStatusBlocked => 'Заблокирован';
+
+  @override
+  String subscriptionDaysLeft(String days) {
+    return 'Осталось $days дн.';
+  }
+
+  @override
+  String get subscriptionLockedTitle => 'Недоступно в вашем тарифе';
+
+  @override
+  String subscriptionLockedMessage(
+    String feature,
+    String tariff,
+    String current,
+  ) {
+    return '«$feature» доступно в тарифе «$tariff». Ваш тариф — «$current». Данные, созданные раньше, сохранены.';
+  }
+
+  @override
+  String get subscriptionContactDefault =>
+      'Чтобы подключить, обратитесь к администратору платформы DreamPOS.';
+
+  @override
+  String subscriptionContact(String contact) {
+    return 'Чтобы подключить, обратитесь: $contact';
+  }
+
+  @override
+  String subscriptionEndingSoon(String days) {
+    return 'Подписка заканчивается через $days дн. Продлите её заранее: после окончания новые документы станут недоступны (данные сохранятся).';
+  }
+
+  @override
+  String subscriptionTrialEnding(String days) {
+    return 'Пробный период заканчивается через $days дн.';
+  }
+
+  @override
+  String subscriptionGrace(String days) {
+    return 'Оплата просрочена: льготный период — ещё $days дн. Затем новые документы станут недоступны (данные сохранятся).';
+  }
+
+  @override
+  String get subscriptionExpired =>
+      'Подписка истекла: новые документы (приёмка, инвентаризация, списания, цены) недоступны. Все данные сохранены, продажи работают.';
+
+  @override
+  String get subscriptionExpiredNoSelling =>
+      'Подписка истекла: продажи и новые документы недоступны. Все данные сохранены и доступны для просмотра.';
+
+  @override
+  String subscriptionStale(String days) {
+    return 'Подписку не удаётся проверить уже $days дн. — подключитесь к интернету и синхронизируйте.';
+  }
+
+  @override
+  String get subscriptionErrReadOnly =>
+      'Подписка истекла: новые документы этого вида недоступны. Данные сохранены; продлите подписку.';
+
+  @override
+  String get subscriptionErrSelling =>
+      'Подписка истекла, и продажи для магазина приостановлены. Продлите подписку; данные сохранены.';
+
+  @override
+  String subscriptionErrFeature(String feature, String tariff) {
+    return '«$feature» не входит в ваш тариф. Доступно в тарифе «$tariff».';
+  }
+
+  @override
+  String get subscriptionPosBlockedTitle => 'Продажи приостановлены';
+
+  @override
+  String subscriptionStaffLimit(String limit) {
+    return 'По тарифу можно не больше $limit активных сотрудников. Отключите неиспользуемых или смените тариф.';
+  }
+
+  @override
+  String get subscriptionSettingsRow => 'Подписка';
+
+  @override
+  String subscriptionSettingsValue(String tariff, String status) {
+    return '$tariff · $status';
+  }
+
+  @override
+  String subscriptionUntil(String date) {
+    return 'до $date';
+  }
+
+  @override
+  String subscriptionNavLocked(String label) {
+    return '$label — недоступно в тарифе';
+  }
+
+  @override
+  String subscriptionErrFeatureDisabled(String feature) {
+    return '«$feature» отключено администратором платформы для вашего магазина.';
+  }
+
+  @override
+  String subscriptionDisabledForStore(String feature) {
+    return '«$feature» входит в ваш тариф, но администратор платформы отключил эту функцию для вашего магазина. Данные, созданные раньше, сохранены.';
+  }
+
+  @override
+  String get subscriptionLimitedNote =>
+      'Новые записи недоступны; всё, что создано раньше, можно открыть и довести до конца (например, принять оплату долга).';
+
+  @override
   String get syncErrNetwork =>
       'Нет связи с сервером синхронизации. Проверьте интернет.';
 
@@ -13794,6 +14494,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String syncClockSkew(String minutes) {
     return 'Часы кассы расходятся с сервером на $minutes мин. Проверьте дату, время и часовой пояс компьютера.';
   }
+
+  @override
+  String get syncErrTariffRegisters =>
+      'Тариф магазина не позволяет подключить ещё одну кассу. Отключите неиспользуемую кассу или обратитесь к администратору платформы.';
 
   @override
   String get warrantyTitle => 'Гарантия';
@@ -14472,4 +15176,8 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get webStorageNotPersistedBanner =>
       'Браузер может удалить данные DreamPOS. Подключите облако и скачивайте копии. На iPhone добавьте DreamPOS на экран «Домой».';
+
+  @override
+  String get webStoresOneHint =>
+      'В браузере DreamPOS работает с одним магазином: добавить или сменить магазин здесь нельзя. Чтобы вести другой магазин, откройте DreamPOS в другом браузере или в другом профиле браузера.';
 }

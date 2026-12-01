@@ -20,6 +20,7 @@ import '../../modules/m07_purchasing/application/po_pdf.dart';
 import '../../modules/m07_purchasing/application/purchasing_logic.dart';
 import 'supplier_dialogs.dart';
 import '../../l10n/l10n.dart';
+import '../../app/subscription_ui.dart' show SubFeature, ensureFeature, ensureNewDocumentsAllowed;
 
 /// Tone of a (display) PO status: draft and cancelled neutral, ordered
 /// info, partly received primary, received success.
@@ -75,6 +76,9 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
   String? _selected;
 
   Future<void> _create(bool wide) async {
+    // R3: no new purchase orders once the subscription expired.
+    if (!ensureNewDocumentsAllowed(context, ref)) return;
+    if (!ensureFeature(context, ref, SubFeature.purchasing)) return;
     final id = await showPoEditor(context);
     if (id == null || !mounted) return;
     // After «Сохранить» / «Отправить поставщику» the cashier is back on the

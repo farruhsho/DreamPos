@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/db/database.dart';
+import '../../core/db/db_location.dart';
 import '../../core/money.dart';
 import '../../core/providers.dart';
 import '../../modules/m11_marketing/domain/pricing.dart';
@@ -345,7 +346,7 @@ final posBanknotesProvider = Provider<List<int>>(
 Future<String?> resolveDeviceRegisterId(AppDatabase db) async {
   String? id;
   try {
-    id = (await SharedPreferences.getInstance()).getString(deviceRegisterPrefKey);
+    id = (await SharedPreferences.getInstance()).getString(DbLocation.prefKey(deviceRegisterPrefKey));
   } catch (_) {
     return null;
   }

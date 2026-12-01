@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/commands.dart';
+import '../../app/subscription_ui.dart' show SubFeature, ensureFeature;
 import '../../core/db/database.dart';
 import '../../core/design/design.dart';
 import '../../core/money.dart';
@@ -55,6 +56,8 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
   }
 
   Future<void> _create(bool wide) async {
+    // R3: no NEW customers outside the tariff (existing ones stay open).
+    if (!ensureFeature(context, ref, SubFeature.crmLoyalty)) return;
     final id = await showCustomerEditor(context);
     if (id == null || !mounted) return;
     showSuccess(context, context.l10n.custCreated);

@@ -53,13 +53,7 @@ class _PlatformScreenState extends ConsumerState<PlatformScreen> {
     super.dispose();
   }
 
-  void _leave() {
-    if (ref.read(sessionProvider) != null && context.canPop()) {
-      context.pop();
-    } else {
-      context.go(AppRoutes.authPin);
-    }
-  }
+  void _leave() => leavePlatform(context, ref);
 
   Future<void> _signOut() async {
     await _session.signOut();
@@ -86,11 +80,20 @@ class _PlatformScreenState extends ConsumerState<PlatformScreen> {
   Widget build(BuildContext context) {
     final st = ref.watch(platformSessionProvider);
     final access = st.access;
+    // Android back (and Esc-free desktop back gestures) = «Выйти из
+    // консоли»: never closes the app from the console (R4 exit paths).
+    Widget guard(Widget child) => PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) _leave();
+          },
+          child: child,
+        );
     if (st.signedIn && access != null && access.claimed && access.isAdmin) {
-      return PlatformConsole(
+      return guard(PlatformConsole(
         access: access,
         appBar: (bottom, actions) => _appBar(st, bottom: bottom, actions: actions),
-      );
+      ));
     }
     final Widget body;
     if (!st.signedIn) {
@@ -102,7 +105,38 @@ class _PlatformScreenState extends ConsumerState<PlatformScreen> {
     } else {
       body = _NoAccessView(access: access, email: st.session?.email ?? '');
     }
-    return Scaffold(backgroundColor: context.dd.colors.canvas, appBar: _appBar(st), body: body);
+    return guard(Scaffold(backgroundColor: context.dd.colors.canvas, appBar: _appBar(st), body: body));
+  }
+}
+
+/// Leaves the console: back to the screen it was opened from (settings with
+/// a PIN session), else to the shop's login screen, or to the setup wizard
+/// on a device without a store (the router sends `/auth/pin` there). The
+/// console session is signed out when the screen goes away.
+void leavePlatform(BuildContext context, WidgetRef ref) {
+  if (ref.read(sessionProvider) != null && context.canPop()) {
+    context.pop();
+  } else {
+    context.go(AppRoutes.authPin);
+  }
+}
+
+/// A visible way out on every console card that is not the console itself
+/// (sign-in, claim, no access, access error): the app bar arrow alone was
+/// easy to miss on a phone.
+class PlatformBackToShopButton extends ConsumerWidget {
+  const PlatformBackToShopButton({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final setUp = ref.watch(setupDoneProvider).value ?? true;
+    return TextButton.icon(
+      key: const ValueKey('platform-back-to-shop'),
+      onPressed: () => leavePlatform(context, ref),
+      icon: const DdIcon(DdIcons.arrowLeft, size: DdSizesTokens.iconSm),
+      label: Text(setUp ? l.platformBackToLogin : l.platformBackToSetup),
+    );
   }
 }
 
@@ -233,6 +267,8 @@ class _SignInView extends ConsumerWidget {
             onSignIn: (e, email, pw) => session.signIn(endpoint: e, email: email, password: pw),
             onSignUp: (e, email, pw) => session.signUp(endpoint: e, email: email, password: pw),
           ),
+        const SizedBox(height: DdSpace.s12),
+        const Align(alignment: AlignmentDirectional.centerStart, child: PlatformBackToShopButton()),
       ],
     );
     if (!split) return card;
@@ -330,7 +366,9 @@ class _AccessGateState extends ConsumerState<_AccessGate> {
           runSpacing: DdSpace.s8,
           alignment: WrapAlignment.center,
           children: [
+            const PlatformBackToShopButton(),
             OutlinedButton.icon(
+              key: const ValueKey('platform-access-sign-out'),
               onPressed: () => ref.read(platformSessionProvider.notifier).signOut(),
               icon: const DdIcon(DdIcons.logOut),
               label: Text(l.platformSignOut),
@@ -434,6 +472,7 @@ class _NoAccessViewState extends ConsumerState<_NoAccessView> with PlatformBusy 
                 runSpacing: DdSpace.s8,
                 alignment: WrapAlignment.center,
                 children: [
+                  const PlatformBackToShopButton(),
                   TextButton.icon(
                     key: const ValueKey('platform-no-access-sign-out'),
                     onPressed: busy ? null : session.signOut,

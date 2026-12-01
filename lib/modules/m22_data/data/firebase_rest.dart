@@ -638,8 +638,9 @@ class FirebaseRestClient implements ClockSkewSource {
 
   // --------------------------------------------------------- value coding
 
-  /// Firestore `Value` of a JSON scalar (or a [DateTime]). Integers travel
-  /// as strings.
+  /// Firestore `Value` of a JSON scalar, a [DateTime], or a string-keyed map
+  /// / list of those (R3 subscription overrides). Integers travel as
+  /// strings.
   static Map<String, Object?> encodeValue(Object? v) => switch (v) {
         null => const {'nullValue': null},
         final bool b => {'booleanValue': b},
@@ -647,6 +648,17 @@ class FirebaseRestClient implements ClockSkewSource {
         final double d => {'doubleValue': d.isFinite ? d : '$d'},
         final String s => {'stringValue': s},
         final DateTime t => {'timestampValue': t.toUtc().toIso8601String()},
+        // R3 subscription: feature / limit override maps.
+        final Map<String, Object?> m => {
+            'mapValue': {
+              'fields': {for (final e in m.entries) e.key: encodeValue(e.value)},
+            },
+          },
+        final List<Object?> a => {
+            'arrayValue': {
+              'values': [for (final e in a) encodeValue(e)],
+            },
+          },
         _ => throw ArgumentError.value(v, 'v', 'not a Firestore scalar'),
       };
 

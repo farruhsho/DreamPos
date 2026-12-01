@@ -289,5 +289,6 @@
   "staffPlanFactTitle": "Sotuvchilar boʻyicha reja va fakt",
   "staffLockedUntil": "{time} gacha bloklangan",
   "staffUnlock": "Blokdan chiqarish",
-  "staffUnlocked": "{name}: blok olib tashlandi"
+  "staffUnlocked": "{name}: blok olib tashlandi",
+  "staffAuditProductBarcodeGenerate": "Shtrix-kodlarni yaratish"
 }

@@ -90,5 +90,20 @@
   "appWebTabBusyMessage": "Браузерде DreamPOS бир гана өтмөктө иштейт: эки өтмөк маалыматтарды бир касса номери менен булутка жөнөтмөк. Ачык өтмөккө өтүңүз же DreamPOSту ушул жерде ачыңыз — ал өтмөк токтойт.",
   "appWebTabTakenTitle": "DreamPOS башка өтмөктө ачылды",
   "appWebTabTakenMessage": "Иш башка өтмөктө уланууда, бул өтмөк токтотулду. Маалыматтар жоголгон жок.",
-  "appWebTabOpenHere": "Ушул жерде ачуу"
+  "appWebTabOpenHere": "Ушул жерде ачуу",
+  "appUpdateAvailableMessage": "DreamPOS жаңы версиясы жеткиликтүү: {version}",
+  "appUpdateWhatsNew": "Эмне жаңы",
+  "appUpdateWhatsNewTitle": "{version} версиясында эмне жаңы",
+  "appUpdateNoNotes": "Өзгөрүүлөрдүн сыпаттамасы жарыяланган эмес.",
+  "appUpdateDataSafe": "Жаңыртуу дүкөндүн маалыматтарына тийбейт: орнотуудан мурун камдык көчүрмө түзүлөт.",
+  "appUpdateOpen": "Жаңыртуу",
+  "appUpdateHide": "Жашыруу",
+  "appUpdateAskAdmin": "Жаңыртууну дүкөндүн ээси же администратору орнотот: «Жөндөөлөр → Программа жөнүндө».",
+  "appUpdateBlockTitle": "Жаңыртуу талап кылынат",
+  "appUpdateBlockMessage": "{current} версиясында сатуу токтотулду: {min} же андан жаңы версия керек. Бардык чектер жана документтер ушул түзмөктө сакталган, отчёттор жана башка бөлүмдөр ачык.",
+  "appUpdateBlockUpdate": "Азыр жаңыртуу",
+  "appUpdateBlockBackup": "Камдык көчүрмө",
+  "appUpdateBlockLock": "Бөгөттөө",
+  "appAlreadyRunningTitle": "DreamPOS ачык турат",
+  "appAlreadyRunningMessage": "Бул дүкөн ушул компьютерде башка DreamPOS терезесинде ачык. Ага өтүңүз (тапшырмалар панели). Терезе көрүнбөсө, бир мүнөт күтүңүз же компьютерди кайра жүргүзүңүз — маалыматтар бузулбайт."
 }

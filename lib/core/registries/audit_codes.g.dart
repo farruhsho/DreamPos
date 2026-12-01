@@ -230,6 +230,8 @@ abstract final class AuditCodes {
   static const String productImport = 'product.import';
   /// info; exists
   static const String productBulkCategory = 'product.bulk_category';
+  /// info; exists
+  static const String productBarcodeGenerate = 'product.barcode_generate';
   /// warning; exists
   static const String productPrice = 'product.price';
   /// warning; exists
@@ -649,17 +651,17 @@ abstract final class AuditCodes {
     'shift.discrepancy_pending', 'shift.discrepancy_accept', 'shift.discrepancy_reject',
     'shift.cashier_switch', 'shift.handover', 'cash.pay_in', 'cash.pay_out', 'cash.expense',
     'cash.collection', 'cash.discrepancy_assign', 'product.create', 'product.update', 'product.archive',
-    'product.unarchive', 'product.delete', 'product.import', 'product.bulk_category', 'product.price',
-    'product.bulk_price', 'product.cost', 'category.delete', 'price_list.create', 'price_list.update',
-    'price_list.archive', 'revaluation.post', 'revaluation.reverse', 'barcode.add', 'barcode.remove',
-    'barcode.policy_change', 'label_template.change', 'marking.status_change', 'receipt.post',
-    'receipt.reverse', 'stock.receive', 'stock.receipt', 'stock.writeoff', 'stock.adjust', 'stock.set',
-    'writeoff.post', 'writeoff.reverse', 'inventory.create', 'inventory.complete', 'inventory.cancel',
-    'transfer.ship', 'transfer.receive', 'transfer.discrepancy', 'reserve.create', 'reserve.release',
-    'batch.update', 'serial.status_change', 'stock.negative_override', 'po.ordered', 'po.receive',
-    'po.close', 'po.cancel', 'supplier.payment', 'supplier.payment_cancel', 'supplier.adjust',
-    'supplier.delete', 'supplier_return.post', 'customer.create', 'customer.update', 'customer.terms',
-    'customer.delete', 'customer.anonymize', 'customer.merge', 'customer.consent_change',
+    'product.unarchive', 'product.delete', 'product.import', 'product.bulk_category',
+    'product.barcode_generate', 'product.price', 'product.bulk_price', 'product.cost', 'category.delete',
+    'price_list.create', 'price_list.update', 'price_list.archive', 'revaluation.post',
+    'revaluation.reverse', 'barcode.add', 'barcode.remove', 'barcode.policy_change', 'label_template.change',
+    'marking.status_change', 'receipt.post', 'receipt.reverse', 'stock.receive', 'stock.receipt',
+    'stock.writeoff', 'stock.adjust', 'stock.set', 'writeoff.post', 'writeoff.reverse', 'inventory.create',
+    'inventory.complete', 'inventory.cancel', 'transfer.ship', 'transfer.receive', 'transfer.discrepancy',
+    'reserve.create', 'reserve.release', 'batch.update', 'serial.status_change', 'stock.negative_override',
+    'po.ordered', 'po.receive', 'po.close', 'po.cancel', 'supplier.payment', 'supplier.payment_cancel',
+    'supplier.adjust', 'supplier.delete', 'supplier_return.post', 'customer.create', 'customer.update',
+    'customer.terms', 'customer.delete', 'customer.anonymize', 'customer.merge', 'customer.consent_change',
     'customer.pii_export', 'mailing.send', 'promotion.create', 'promotion.update', 'promotion.delete',
     'promotion.enable', 'promotion.disable', 'loyalty.settings_change', 'bonus.adjust', 'gift_card.sell',
     'gift_card.void_sale', 'gift_card.block', 'gift_card.unblock', 'gift_card.issue', 'gift_card.adjust',
@@ -805,6 +807,7 @@ abstract final class AuditCodes {
     'product.delete': AuditLevel.info,
     'product.import': AuditLevel.info,
     'product.bulk_category': AuditLevel.info,
+    'product.barcode_generate': AuditLevel.info,
     'product.price': AuditLevel.warning,
     'product.bulk_price': AuditLevel.warning,
     'product.cost': AuditLevel.critical,
@@ -1011,16 +1014,17 @@ abstract final class AuditCodes {
     'time.add', 'time.edit', 'time.delete', 'sale.discount', 'pos.price_edit', 'pos.cart_clear',
     'sale.return', 'sale.void', 'shift.open', 'shift.close', 'cash.pay_in', 'cash.pay_out', 'cash.expense',
     'cash.collection', 'product.create', 'product.update', 'product.archive', 'product.unarchive',
-    'product.delete', 'product.import', 'product.bulk_category', 'product.price', 'product.bulk_price',
-    'product.cost', 'category.delete', 'receipt.post', 'receipt.reverse', 'stock.writeoff', 'stock.adjust',
-    'inventory.create', 'inventory.complete', 'inventory.cancel', 'po.ordered', 'po.receive', 'po.close',
-    'po.cancel', 'supplier.payment', 'supplier.payment_cancel', 'supplier.adjust', 'supplier.delete',
-    'customer.create', 'customer.update', 'customer.terms', 'customer.delete', 'promotion.create',
-    'promotion.update', 'promotion.delete', 'promotion.enable', 'promotion.disable', 'bonus.adjust',
-    'gift_card.sell', 'gift_card.void_sale', 'gift_card.block', 'gift_card.unblock', 'debt.payment',
-    'settings.change', 'register.create', 'register.update', 'register.delete', 'register.bind_device',
-    'backup.create', 'backup.auto', 'backup.delete', 'backup.restore_scheduled', 'backup.restore_cancelled',
-    'backup.restore_applied', 'data.export', 'warranty.create', 'warranty.status',
+    'product.delete', 'product.import', 'product.bulk_category', 'product.barcode_generate', 'product.price',
+    'product.bulk_price', 'product.cost', 'category.delete', 'receipt.post', 'receipt.reverse',
+    'stock.writeoff', 'stock.adjust', 'inventory.create', 'inventory.complete', 'inventory.cancel',
+    'po.ordered', 'po.receive', 'po.close', 'po.cancel', 'supplier.payment', 'supplier.payment_cancel',
+    'supplier.adjust', 'supplier.delete', 'customer.create', 'customer.update', 'customer.terms',
+    'customer.delete', 'promotion.create', 'promotion.update', 'promotion.delete', 'promotion.enable',
+    'promotion.disable', 'bonus.adjust', 'gift_card.sell', 'gift_card.void_sale', 'gift_card.block',
+    'gift_card.unblock', 'debt.payment', 'settings.change', 'register.create', 'register.update',
+    'register.delete', 'register.bind_device', 'backup.create', 'backup.auto', 'backup.delete',
+    'backup.restore_scheduled', 'backup.restore_cancelled', 'backup.restore_applied', 'data.export',
+    'warranty.create', 'warranty.status',
   };
 
   /// Former names (UR §12.3 "synonyms that are not used") -> catalog code.

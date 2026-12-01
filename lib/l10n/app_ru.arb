@@ -561,6 +561,45 @@
   "appWebTabTakenTitle": "DreamPOS открыт в другой вкладке",
   "appWebTabTakenMessage": "Работа продолжается в другой вкладке, эта вкладка остановлена. Данные не потеряны.",
   "appWebTabOpenHere": "Открыть здесь",
+  "appUpdateAvailableMessage": "Доступна новая версия DreamPOS {version}",
+  "@appUpdateAvailableMessage": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateWhatsNew": "Что нового",
+  "appUpdateWhatsNewTitle": "Что нового в версии {version}",
+  "@appUpdateWhatsNewTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateNoNotes": "Описание изменений не опубликовано.",
+  "appUpdateDataSafe": "Обновление не трогает данные магазина: перед установкой создаётся резервная копия.",
+  "appUpdateOpen": "Обновить",
+  "appUpdateHide": "Скрыть",
+  "appUpdateAskAdmin": "Обновление устанавливает владелец или администратор магазина: «Настройки → О программе».",
+  "appUpdateBlockTitle": "Требуется обновление",
+  "appUpdateBlockMessage": "Продажа на версии {current} остановлена: нужна версия {min} или новее. Все чеки и документы сохранены на этом устройстве, отчёты и остальные разделы доступны.",
+  "@appUpdateBlockMessage": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateBlockUpdate": "Обновить сейчас",
+  "appUpdateBlockBackup": "Резервная копия",
+  "appUpdateBlockLock": "Заблокировать",
+  "appAlreadyRunningTitle": "DreamPOS уже открыт",
+  "appAlreadyRunningMessage": "Этот магазин уже открыт в другом окне DreamPOS на этом компьютере. Переключитесь на него (панель задач). Если окна не видно, подождите минуту или перезагрузите компьютер — данные не пострадают.",
   "domCustomerDiscount": "Скидка клиента",
   "errPinInUse": "Этот PIN уже используется другим сотрудником",
   "errTooManyAttempts": "Слишком много неверных попыток. Подождите {minutes} минут",
@@ -1141,6 +1180,11 @@
   "authHintPickStaff": "выбор сотрудника",
   "authHintResetPin": "сбросить PIN",
   "authStaffListLabel": "Сотрудники",
+  "setupJoinAbort": "Отключиться от магазина",
+  "setupJoinAbortQ": "Прервать подключение?",
+  "setupJoinAbortMessage": "Касса отключится от магазина. Уже загруженные данные останутся на этом устройстве, ничего не удаляется. Подключиться снова можно сразу, в том числе под другим аккаунтом с доступом к этому магазину.",
+  "setupJoinLeftover": "На этом устройстве остались данные, загруженные из магазина. Подключитесь к этому магазину снова: создать новый магазин поверх них нельзя.",
+  "setupJoinSwitchAccount": "Сменить аккаунт",
   "custCreated": "Клиент создан",
   "custNoneToExport": "Нет клиентов для экспорта",
   "custCsvCopied": "Скопировано {count} клиентов в формате CSV — вставьте в Excel",
@@ -4355,11 +4399,11 @@
   "platformLastActivity": "Последняя активность",
   "platformDevicesCount": "Касс зарегистрировано",
   "platformChangesCount": "Изменений в журнале",
-  "platformPlan": "Тариф",
+  "platformPlan": "Заметка о тарифе",
   "platformNotes": "Заметки",
-  "platformEditPlan": "Изменить тариф",
+  "platformEditPlan": "Заметка о тарифе",
   "platformEditNotes": "Изменить заметки",
-  "platformPlanTitle": "Тариф магазина",
+  "platformPlanTitle": "Заметка о тарифе магазина",
   "platformNotesTitle": "Заметки о магазине",
   "platformSaved": "Сохранено",
   "platformBlock": "Заблокировать",
@@ -4711,6 +4755,205 @@
   "platformColChanges": "Изменения",
   "platformColRegistered": "Регистрация",
   "platformFacts": "Сведения",
+  "platformBackToLogin": "Вернуться ко входу в магазин",
+  "platformBackToSetup": "Вернуться к настройке магазина",
+  "platformUpdatesTitle": "Обновления этого устройства",
+  "platformUpdatesHint": "Тестовый канал получает новые версии раньше магазинов — проверьте версию сами, прежде чем выпускать её в основной канал. Переключается только это устройство; магазины остаются на основном канале.",
+  "platformUpdatesDefault": "Как у магазинов ({channel})",
+  "@platformUpdatesDefault": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "platformUpdatesTest": "Тестовый канал",
+  "platformUpdatesSwitched": "Канал обновлений этого устройства: {channel}",
+  "@platformUpdatesSwitched": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "platformUpdatesNoUrl": "В этой сборке не задан сервер обновлений (DREAMPOS_UPDATE_URL).",
+  "platformColTariff": "Подписка",
+  "platformSubTitle": "Подписка",
+  "platformSubHint": "Тариф, сроки и функции магазина. Каждое изменение записывается в историю.",
+  "platformSubNone": "Подписки нет: магазин работает как «Пилот» — всё включено, без срока.",
+  "platformSubTariff": "Тариф",
+  "platformSubStatus": "Статус",
+  "platformSubPaidUntil": "Оплачено до",
+  "platformSubTrialUntil": "Пробный период до",
+  "platformSubNoTerm": "Без срока",
+  "platformSubGraceDays": "Льготный период, дней",
+  "platformSubSelling": "Продажи после окончания",
+  "platformSubSellingHint": "Включено: после окончания подписки касса продолжает продавать, недоступны только новые документы бэк-офиса.",
+  "platformSubAllowed": "Разрешены",
+  "platformSubForbidden": "Запрещены",
+  "platformSubContact": "Контакт для оплаты",
+  "platformSubContactHint": "Магазин видит его в сообщении «Доступно в тарифе …», например телефон.",
+  "platformSubNote": "Заметка",
+  "platformSubChangeTariff": "Сменить тариф",
+  "platformSubExtend": "Продлить",
+  "platformSubExtendTitle": "Продлить подписку",
+  "platformSubExtendHint": "Срок считается от сегодняшнего дня или от текущей даты окончания, если она позже.",
+  "platformSubMonths": "Месяцев",
+  "platformSubTrial": "Пробный период",
+  "platformSubTrialDays": "Дней пробного периода (0 — завершить)",
+  "platformSubRecordPayment": "Записать оплату",
+  "platformSubPaymentHint": "Оплата записывается вручную — платёжная система не подключена.",
+  "platformSubAmount": "Сумма",
+  "platformSubPaidAt": "Дата оплаты",
+  "platformSubMethod": "Способ оплаты",
+  "platformSubMethodHint": "Например: наличные, перевод на карту",
+  "platformSubComment": "Комментарий",
+  "platformSubPaymentMonths": "Продлить на, мес. (0 — не продлевать)",
+  "platformSubFeatures": "Функции",
+  "platformSubFeaturesHint": "Переключатель меняет функцию только для этого магазина. «По тарифу» возвращает значение тарифа.",
+  "platformSubByTariff": "По тарифу",
+  "platformSubOverridden": "Изменено для магазина",
+  "platformSubLimits": "Ограничения",
+  "platformSubUnlimited": "Без ограничений",
+  "platformSubLimitHint": "Пусто — как в тарифе.",
+  "platformSubEdit": "Изменить",
+  "platformSubPayments": "Оплаты",
+  "platformSubPaymentsEmpty": "Оплат пока нет",
+  "platformSubHistory": "История подписки",
+  "platformSubHistoryEmpty": "Изменений пока нет",
+  "platformSubSaved": "Подписка сохранена",
+  "platformSubPaymentSaved": "Оплата записана",
+  "platformSubPaymentLine": "{date} · {method}",
+  "@platformSubPaymentLine": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubPaymentExtended": "+{months} мес.",
+  "@platformSubPaymentExtended": {
+    "placeholders": {
+      "months": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubLogTariff": "Тариф: {tariff}",
+  "@platformSubLogTariff": {
+    "placeholders": {
+      "tariff": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubLogExtend": "Продлено на {months} мес., до {date}",
+  "@platformSubLogExtend": {
+    "placeholders": {
+      "months": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubLogTrial": "Пробный период до {date}",
+  "@platformSubLogTrial": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubLogTrialEnd": "Пробный период завершён",
+  "platformSubLogPayment": "Оплата {amount} ({method})",
+  "@platformSubLogPayment": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubLogFeatureOn": "Включено: {feature}",
+  "@platformSubLogFeatureOn": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubLogFeatureOff": "Выключено: {feature}",
+  "@platformSubLogFeatureOff": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubLogFeatureDefault": "По тарифу: {feature}",
+  "@platformSubLogFeatureDefault": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubLogLimit": "{limit}: {value}",
+  "@platformSubLogLimit": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubLogSelling": "Продажи после окончания: {value}",
+  "@platformSubLogSelling": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubLogGrace": "Льготный период: {days} дн.",
+  "@platformSubLogGrace": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubLogContact": "Контакт для оплаты: {value}",
+  "@platformSubLogContact": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubOnlyExpiring": "Истекают / просрочены",
+  "platformSubInvalidNumber": "Введите целое число от {min} до {max}",
+  "@platformSubInvalidNumber": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubOn": "Вкл.",
+  "platformSubOff": "Выкл.",
   "posNotFound": "Не найдено: {code}",
   "@posNotFound": {
     "placeholders": {
@@ -6073,7 +6316,7 @@
   "prodInternalEan": "Внутренний EAN-13",
   "prodSectionCodes": "Коды",
   "prodScanOrType": "Отсканируйте или введите",
-  "prodGenerateBarcode": "Сгенерировать внутренний EAN-13 (префикс 200)",
+  "prodGenerateBarcode": "Сгенерировать штрихкод магазина (EAN-13, 201…)",
   "prodBarcodeTooLong": "Слишком длинный штрихкод",
   "prodBarcodeNoSpaces": "Штрихкод не должен содержать пробелы",
   "prodSkuLabel": "Артикул (SKU)",
@@ -6473,6 +6716,100 @@
       }
     }
   },
+  "prodErrBarcodeDeviceRange": "Код кассы «{code}» не подходит для штрихкодов магазина. Обратитесь в поддержку DreamPOS",
+  "@prodErrBarcodeDeviceRange": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "prodErrBarcodeRangeFull": "Свободные штрихкоды этой кассы закончились (999 999). Обратитесь в поддержку DreamPOS",
+  "prodGenBarcodes": "Сгенерировать штрихкоды",
+  "prodGenBarcodesAll": "Штрихкоды для товаров без кода",
+  "prodGenBarcodesAllSub": "Существующие штрихкоды не меняются",
+  "prodGenBarcodesQ": "Сгенерировать штрихкоды?",
+  "prodGenBarcodesMessage": "Товаров без штрихкода: {count}. Они получат штрихкоды магазина (EAN-13, начинаются с 201). Товары, у которых штрихкод уже есть, не меняются.",
+  "@prodGenBarcodesMessage": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "prodGenBarcodesNone": "Товаров без штрихкода нет, ничего не изменено",
+  "prodGenBarcodesDone": "Создано штрихкодов: {count}",
+  "@prodGenBarcodesDone": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "prodGenBarcodesDoneMessage": "Напечатайте ценники и наклейте их на товары, чтобы касса сканировала новые коды.",
+  "prodGenBarcodesPrint": "Печать ценников",
+  "prodErrBarcodeSyncFirst": "База восстановлена из резервной копии и ещё не синхронизирована. Синхронизируйте её («Настройки → Синхронизация»), затем создавайте штрихкоды — иначе они могут повториться с кодами других касс.",
+  "profilesSwitch": "Сменить магазин",
+  "profilesAdd": "Добавить магазин",
+  "profilesTitle": "Магазины на этом устройстве",
+  "profilesLead": "У каждого магазина свои данные: товары, продажи, сотрудники, резервные копии и подключение к облаку. При переходе приложение перезапускается.",
+  "profilesCurrent": "Открыт сейчас",
+  "profilesUnnamed": "Магазин {n}",
+  "@profilesUnnamed": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "profilesPosition": "Магазин {n} из {total}",
+  "@profilesPosition": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "profilesSwitchTitle": "Перейти в «{name}»?",
+  "@profilesSwitchTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profilesSwitchText": "Приложение закроется и откроется снова с данными этого магазина. Данные текущего магазина остаются на месте.",
+  "profilesSwitchOk": "Перейти",
+  "profilesAddTitle": "Добавить магазин на это устройство?",
+  "profilesAddText": "Для нового магазина создаётся отдельная база на этом устройстве, данные «{name}» не меняются. Приложение перезапустится: создайте новый магазин или подключитесь к существующему через облако.",
+  "@profilesAddText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profilesAddOk": "Добавить и перезапустить",
+  "profilesReturn": "Вернуться к «{name}»",
+  "@profilesReturn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profilesNoticeUnreadable": "Список магазинов на этом устройстве не прочитан — открыт основной магазин. Другие магазины найдены по их папкам, проверьте названия в «Настройки → Данные».",
+  "profilesNoticeMissing": "Папка выбранного магазина не найдена — открыт основной магазин.",
+  "profilesRename": "Переименовать в списке",
+  "profilesRenameTitle": "Название в списке магазинов",
+  "profilesHide": "Скрыть из списка",
+  "profilesShow": "Показать в списке",
+  "profilesHidden": "Скрыт, данные сохранены",
+  "profilesSwitchWhere": "Сменить магазин можно на экране входа: «Заблокировать», затем «Сменить магазин».",
+  "profilesLeftoverHint": "Нет доступа к этому магазину (он удалён или вас отключили)? Добавьте на устройство другой магазин — данные этого останутся в своей папке.",
   "purActCopied": "Акт сверки скопирован — вставьте в Excel",
   "purActCopyCsv": "Копировать CSV",
   "purActFilePrefix": "Акт_сверки",
@@ -9460,6 +9797,47 @@
       }
     }
   },
+  "settingsUpdateChannel": "Канал обновлений",
+  "settingsUpdateChannelStable": "Стабильный",
+  "settingsUpdateChannelBeta": "Бета",
+  "settingsUpdateChannelPilot": "Основной (магазины)",
+  "settingsUpdateChannelTest": "Тестовый",
+  "settingsUpdateChannelTestHint": "Это устройство переключено владельцем платформы на тестовый канал и получает новые версии раньше магазинов.",
+  "settingsUpdateChannelBack": "Вернуться на основной канал",
+  "settingsUpdateChecksum": "SHA-256 файла: {sha}",
+  "@settingsUpdateChecksum": {
+    "placeholders": {
+      "sha": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsUpdateSize": "Размер: {size} МБ",
+  "@settingsUpdateSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsUpdateCopyLink": "Скопировать ссылку",
+  "settingsUpdateErrUnpack": "Не удалось распаковать обновление. Скачайте его ещё раз или установите вручную со страницы загрузки.",
+  "settingsUpdateErrPermission": "Android не разрешил DreamPOS устанавливать обновления",
+  "settingsUpdatePermissionTitle": "Разрешите установку обновления",
+  "settingsUpdatePermissionMessage": "Android устанавливает приложения только из разрешённых источников. Сейчас откроются настройки: включите «Разрешить установку из этого источника» для DreamPOS, вернитесь в приложение и нажмите «Запустить установку» ещё раз. Данные приложения при обновлении сохраняются.",
+  "settingsUpdatePermissionOpen": "Открыть настройки",
+  "settingsUpdateLaunchConfirmAndroid": "Откроется установщик Android для версии {version}. Подтвердите установку: DreamPOS обновится, данные сохранятся.",
+  "@settingsUpdateLaunchConfirmAndroid": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsUpdateAndroidOpened": "Установщик Android открыт — подтвердите установку",
+  "settingsUpdateWebReload": "Обновить страницу",
+  "settingsUpdateWebHint": "Новая версия загрузится после обновления страницы. Несохранённые изменения на открытых экранах будут потеряны.",
+  "settingsUpdateCartOpen": "В кассе открыт чек. Оплатите, отложите или очистите его, затем запустите установку.",
   "shiftClosingTitle": "Закрытие смены",
   "shiftClosed": "Смена закрыта",
   "shiftCloseConfirmTitle": "Закрыть смену?",
@@ -10300,6 +10678,159 @@
       }
     }
   },
+  "staffAuditProductBarcodeGenerate": "Генерация штрихкодов",
+  "subscriptionTariffStart": "Старт",
+  "subscriptionTariffBusiness": "Бизнес",
+  "subscriptionTariffNetwork": "Сеть",
+  "subscriptionTariffPilot": "Пилот",
+  "subscriptionFeatureMobileStock": "Склад на телефоне",
+  "subscriptionFeatureCrmLoyalty": "Клиенты, бонусы и акции",
+  "subscriptionFeatureCredit": "Продажа в долг",
+  "subscriptionFeatureReportsAdvanced": "Расширенные отчёты",
+  "subscriptionFeaturePurchasing": "Закупки у поставщиков",
+  "subscriptionFeatureWarranty": "Гарантия и сервис",
+  "subscriptionFeatureMultiStore": "Несколько магазинов",
+  "subscriptionLimitRegisters": "Кассы (устройства)",
+  "subscriptionLimitStaff": "Сотрудники",
+  "subscriptionStatusPilot": "Пилот",
+  "subscriptionStatusTrial": "Пробный период",
+  "subscriptionStatusActive": "Активна",
+  "subscriptionStatusGrace": "Льготный период",
+  "subscriptionStatusExpired": "Истекла",
+  "subscriptionStatusBlocked": "Заблокирован",
+  "subscriptionDaysLeft": "Осталось {days} дн.",
+  "@subscriptionDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionLockedTitle": "Недоступно в вашем тарифе",
+  "subscriptionLockedMessage": "«{feature}» доступно в тарифе «{tariff}». Ваш тариф — «{current}». Данные, созданные раньше, сохранены.",
+  "@subscriptionLockedMessage": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      },
+      "tariff": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionContactDefault": "Чтобы подключить, обратитесь к администратору платформы DreamPOS.",
+  "subscriptionContact": "Чтобы подключить, обратитесь: {contact}",
+  "@subscriptionContact": {
+    "placeholders": {
+      "contact": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionEndingSoon": "Подписка заканчивается через {days} дн. Продлите её заранее: после окончания новые документы станут недоступны (данные сохранятся).",
+  "@subscriptionEndingSoon": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionTrialEnding": "Пробный период заканчивается через {days} дн.",
+  "@subscriptionTrialEnding": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionGrace": "Оплата просрочена: льготный период — ещё {days} дн. Затем новые документы станут недоступны (данные сохранятся).",
+  "@subscriptionGrace": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionExpired": "Подписка истекла: новые документы (приёмка, инвентаризация, списания, цены) недоступны. Все данные сохранены, продажи работают.",
+  "subscriptionExpiredNoSelling": "Подписка истекла: продажи и новые документы недоступны. Все данные сохранены и доступны для просмотра.",
+  "subscriptionStale": "Подписку не удаётся проверить уже {days} дн. — подключитесь к интернету и синхронизируйте.",
+  "@subscriptionStale": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionErrReadOnly": "Подписка истекла: новые документы этого вида недоступны. Данные сохранены; продлите подписку.",
+  "subscriptionErrSelling": "Подписка истекла, и продажи для магазина приостановлены. Продлите подписку; данные сохранены.",
+  "subscriptionErrFeature": "«{feature}» не входит в ваш тариф. Доступно в тарифе «{tariff}».",
+  "@subscriptionErrFeature": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      },
+      "tariff": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionPosBlockedTitle": "Продажи приостановлены",
+  "subscriptionStaffLimit": "По тарифу можно не больше {limit} активных сотрудников. Отключите неиспользуемых или смените тариф.",
+  "@subscriptionStaffLimit": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionSettingsRow": "Подписка",
+  "subscriptionSettingsValue": "{tariff} · {status}",
+  "@subscriptionSettingsValue": {
+    "placeholders": {
+      "tariff": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionUntil": "до {date}",
+  "@subscriptionUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionNavLocked": "{label} — недоступно в тарифе",
+  "@subscriptionNavLocked": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionErrFeatureDisabled": "«{feature}» отключено администратором платформы для вашего магазина.",
+  "@subscriptionErrFeatureDisabled": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionDisabledForStore": "«{feature}» входит в ваш тариф, но администратор платформы отключил эту функцию для вашего магазина. Данные, созданные раньше, сохранены.",
+  "@subscriptionDisabledForStore": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionLimitedNote": "Новые записи недоступны; всё, что создано раньше, можно открыть и довести до конца (например, принять оплату долга).",
   "syncErrNetwork": "Нет связи с сервером синхронизации. Проверьте интернет.",
   "syncErrAuth": "Неверный email или пароль, либо сессия истекла. Войдите снова.",
   "syncErrForbidden": "Нет доступа к этому магазину.",
@@ -10812,6 +11343,7 @@
       }
     }
   },
+  "syncErrTariffRegisters": "Тариф магазина не позволяет подключить ещё одну кассу. Отключите неиспользуемую кассу или обратитесь к администратору платформы.",
   "warrantyTitle": "Гарантия",
   "warrantySubtitle": "Гарантийные и сервисные заявки",
   "warrantyStatusReceived": "Принят",
@@ -11264,5 +11796,6 @@
   "webRestoreRolledBack": "Восстановленная копия не открылась, поэтому возвращены данные, которые были до восстановления. Войдите в облако заново.",
   "webStorageLostBanner": "Данные НЕ сохраняются в этом браузере: после закрытия или обновления вкладки всё пропадёт. Не продавайте здесь — откройте DreamPOS в обычном окне свежего Chrome, Edge или Safari.",
   "webStorageUnsafeBanner": "Этот браузер хранит данные ненадёжно. Подключите облако и регулярно скачивайте копию (Настройки → Резервное копирование).",
-  "webStorageNotPersistedBanner": "Браузер может удалить данные DreamPOS. Подключите облако и скачивайте копии. На iPhone добавьте DreamPOS на экран «Домой»."
+  "webStorageNotPersistedBanner": "Браузер может удалить данные DreamPOS. Подключите облако и скачивайте копии. На iPhone добавьте DreamPOS на экран «Домой».",
+  "webStoresOneHint": "В браузере DreamPOS работает с одним магазином: добавить или сменить магазин здесь нельзя. Чтобы вести другой магазин, откройте DreamPOS в другом браузере или в другом профиле браузера."
 }

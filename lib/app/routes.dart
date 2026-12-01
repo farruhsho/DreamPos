@@ -1,4 +1,5 @@
 import '../core/design/design.dart' show DdIcons, DdIconData;
+import '../core/platform/subscription.dart' show SubFeature;
 import '../core/permissions.dart';
 import '../core/providers.dart' show Session;
 import '../l10n/l10n.dart';
@@ -91,7 +92,9 @@ class RouteMeta {
   // (`reports.view`) with USER_ROLES.
   final Perm? permission;
 
-  /// Tariff module (`module.multi_warehouse`); always null until E14.
+  /// Tariff feature of the screen (platform-plus R3, [SubFeature]): outside
+  /// the store's tariff the screen shows «Недоступно в вашем тарифе» (the
+  /// router wraps it in a FeatureGate) and the menu item gets a lock.
   final String? feature;
 
   final Set<AppMode> modes;
@@ -205,6 +208,7 @@ const routeMetas = <RouteMeta>[
     modes: {AppMode.backOffice},
     labelOf: _purchasing,
     icon: DdIcons.shoppingBag,
+    feature: SubFeature.purchasing,
     group: 1,
   ),
   RouteMeta(
@@ -217,6 +221,7 @@ const routeMetas = <RouteMeta>[
     modes: {AppMode.backOffice},
     labelOf: _customers,
     icon: DdIcons.users,
+    feature: SubFeature.crmLoyalty,
     group: 1,
   ),
   RouteMeta(
@@ -229,6 +234,7 @@ const routeMetas = <RouteMeta>[
     modes: {AppMode.backOffice},
     labelOf: _marketing,
     icon: DdIcons.megaphone,
+    feature: SubFeature.crmLoyalty,
     group: 1,
   ),
   RouteMeta(
@@ -241,6 +247,7 @@ const routeMetas = <RouteMeta>[
     modes: {AppMode.backOffice},
     labelOf: _warranty,
     icon: DdIcons.wrench,
+    feature: SubFeature.warranty,
     group: 1,
   ),
   RouteMeta(

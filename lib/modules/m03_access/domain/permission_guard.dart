@@ -4,6 +4,7 @@
 import 'dart:async';
 
 import '../../../core/db/database.dart';
+import '../../../core/platform/subscription.dart';
 import '../../../core/registries/error_codes.g.dart';
 import '../../../core/registries/permission_catalog.g.dart';
 import '../../../domain/posting/command_context.dart';
@@ -11,6 +12,7 @@ import '../../../domain/posting/posting_guard.dart';
 import '../../../domain/posting/posting_registry.dart';
 import '../../../domain/posting/session_snapshots.dart';
 import '../../../l10n/l10n.dart';
+import '../../../l10n/subscription_labels.dart';
 import 'access_rules.dart';
 import 'approval_service.dart';
 import 'permission_resolver.dart';
@@ -35,7 +37,8 @@ final class NeedsApproval extends AccessDecision {
 final class Denied extends AccessDecision {
   const Denied(this.code, this.key, [this.violation]);
 
-  /// Registry error key: no_permission, user_inactive, limit_exceeded.
+  /// Registry error key: no_permission, user_inactive, limit_exceeded,
+  /// subscription_readonly, pos_blocked_subscription, module_not_in_plan (R3).
   final String code;
   final String key;
   final LimitViolation? violation;
@@ -105,6 +108,11 @@ final class PermissionGuard implements PostingGuard {
         unattributedCalls++;
         return const Allowed();
       case ActorType.user:
+        // Platform-plus R3: the store's subscription (expired = no new
+        // back-office documents; selling switched off; a feature outside
+        // the tariff) comes before the permission itself.
+        final refused = SubscriptionGate.check(db, key);
+        if (refused != null) return Denied(refused, key);
         final p = await resolver.resolve(a.userId!, branchId: ctx.branchId);
         final d = check(p, key, values: values);
         if (d is Allowed || (d is NeedsApproval && d.violation != null) ||
@@ -209,6 +217,15 @@ final class PermissionGuard implements PostingGuard {
     final v = d.violation;
     return switch (d.code) {
       ErrorCodes.userInactive => userInactive(d.key),
+      ErrorCodes.subscriptionReadonly =>
+        AccessDeniedException(L.current.subscriptionErrReadOnly, code: d.code, key: d.key),
+      ErrorCodes.posBlockedSubscription =>
+        AccessDeniedException(L.current.subscriptionErrSelling, code: d.code, key: d.key),
+      ErrorCodes.moduleNotInPlan => AccessDeniedException(
+          subscriptionFeatureError(L.current, SubscriptionGate.featureOf(d.key) ?? d.key,
+              state: SubscriptionGate.of(db)?.state),
+          code: d.code,
+          key: d.key),
       ErrorCodes.limitExceeded when v != null => AccessDeniedException(
           L.current.errLimitExceeded(
               permissionDisplayName(d.key), formatLimit(v.param, v.limit), formatLimit(v.param, v.requested)),

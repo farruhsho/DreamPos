@@ -14,8 +14,21 @@ rules_version = '2';
 //     `stores/{store}.nextSeq` forward (the transport does this in a
 //     transaction), and `nextSeq` / `nextCode` only grow.
 //   * A store's environment ('test' / 'production') is fixed at creation.
+//   * A store's name may be changed by its members (R5a: the shop renamed
+//     itself in Settings → Магазин): `name` alone, 1..200 characters, not
+//     while the store or the account is blocked; a member may also rename
+//     its own store index entry (`users/{uid}/stores/{store}.name`). Older
+//     clients never do either, so they are unaffected.
 //   * Nothing may be deleted, anywhere: a removed member is marked
 //     `removed: true`, a super admin is deactivated (`active: false`).
+//   * Subscriptions (platform-plus R3): only platform admins write a
+//     store's subscription (`stores/{store}/subscription/current`), its
+//     payments journal (`payments`) and its history (`subscriptionLog`);
+//     members of the store read their own store's. Payments and the history
+//     are append-only; every change of the subscription document names the
+//     history entry written in the same commit (`logId`) and moves `rev`
+//     up by one. Registers released before R3 never read these paths, and a
+//     store without a subscription document is «Пилот» (everything on).
 //
 // Platform (D-027)
 //   * `platform/config` is claimed ONCE by the platform owner with a
@@ -161,6 +174,66 @@ service cloud.firestore {
 
     function validReason(r) {
       return r is string && r.size() >= 1 && r.size() <= 500;
+    }
+
+    // ------------------------------------------------------ subscriptions
+
+    function validOptTime(d, key) {
+      return !(key in d) || d[key] == null || d[key] is timestamp;
+    }
+
+    // stores/{store}/subscription/current (R3). Feature and limit values
+    // cannot be checked per key here; the apps ignore anything that is not
+    // a bool / a non-negative int and every unknown key.
+    function validSubscription(d) {
+      return d.keys().hasOnly(['tariff', 'trialUntil', 'paidUntil', 'graceDays', 'sellWhenExpired',
+                               'features', 'limits', 'note', 'contact', 'rev', 'logId', 'updatedAt', 'updatedBy'])
+        && d.keys().hasAll(['tariff', 'graceDays', 'sellWhenExpired', 'features', 'limits', 'rev', 'logId',
+                            'updatedAt', 'updatedBy'])
+        && d.tariff in ['start', 'business', 'network', 'pilot']
+        && validOptTime(d, 'trialUntil')
+        && validOptTime(d, 'paidUntil')
+        && d.graceDays is int && d.graceDays >= 0 && d.graceDays <= 60
+        && d.sellWhenExpired is bool
+        && d.features is map && d.features.size() <= 20
+        && d.limits is map && d.limits.size() <= 20
+        && (!('note' in d) || (d.note is string && d.note.size() <= 500))
+        && (!('contact' in d) || (d.contact is string && d.contact.size() <= 200))
+        && d.rev is int
+        && validId(d.logId)
+        && d.updatedAt == request.time
+        && d.updatedBy == request.auth.uid;
+    }
+
+    function logPath(storeId, logId) {
+      return /databases/$(database)/documents/stores/$(storeId)/subscriptionLog/$(logId);
+    }
+
+    // The history entry named by logId is new and written by this commit.
+    function loggedNow(storeId, logId) {
+      return !exists(logPath(storeId, logId)) && existsAfter(logPath(storeId, logId));
+    }
+
+    function validPayment(d) {
+      return d.keys().hasOnly(['amount', 'currency', 'paidAt', 'method', 'comment', 'months', 'createdAt', 'createdBy'])
+        && d.keys().hasAll(['amount', 'currency', 'paidAt', 'method', 'months', 'createdAt', 'createdBy'])
+        && d.amount is int && d.amount >= 0 && d.amount <= 1000000000000000
+        && d.currency is string && d.currency.matches('^[A-Z]{3}$')
+        && d.paidAt is timestamp
+        && d.method is string && d.method.size() >= 1 && d.method.size() <= 100
+        && (!('comment' in d) || (d.comment is string && d.comment.size() <= 500))
+        && d.months is int && d.months >= 0 && d.months <= 36
+        && d.createdAt == request.time
+        && d.createdBy == request.auth.uid;
+    }
+
+    function validLogEntry(d) {
+      return d.keys().hasOnly(['action', 'summary', 'createdAt', 'createdBy'])
+        && d.keys().hasAll(['action', 'summary', 'createdAt', 'createdBy'])
+        && d.action in ['create', 'tariff', 'extend', 'payment', 'feature', 'limit', 'trial', 'selling', 'note']
+        && d.summary is string && d.summary.size() >= 1 && d.summary.size() <= 500
+        && d.createdAt == request.time
+        && d.createdBy == request.auth.uid;
     }
 
     // Highest change version (2200-01-01 in ms), see maxSyncVersion in
@@ -341,6 +414,16 @@ service cloud.firestore {
           && resource.data.get('blocked', false) != true
           && accountActive())
         ||
+        // Members: the store's name only (R5a rename propagation), not
+        // while the store or the account is blocked.
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1
+          && request.resource.data.name.size() <= 200
+          && isMember(storeId)
+          && resource.data.get('blocked', false) != true
+          && accountActive())
+        ||
         // Platform admins: the admin fields only. Any change of the block
         // fields (blocking, unblocking, or only the reason / who / when)
         // carries a valid reason, the caller and the request time.
@@ -434,6 +517,47 @@ service cloud.firestore {
         allow update, delete: if false;
       }
 
+      // R3 subscription: platform admins write (every change names its
+      // history entry of the same commit and moves rev up by one); store
+      // members read their own store's. Never deleted.
+      match /subscription/{docId} {
+        allow get: if docId == 'current' && (isMember(storeId) || isPlatformAdmin());
+        allow list: if isPlatformAdmin();
+        allow create: if docId == 'current'
+          && isPlatformAdmin()
+          && exists(storePath(storeId))
+          && validSubscription(request.resource.data)
+          && request.resource.data.rev == 1
+          && loggedNow(storeId, request.resource.data.logId);
+        allow update: if docId == 'current'
+          && isPlatformAdmin()
+          && validSubscription(request.resource.data)
+          && request.resource.data.rev == resource.data.rev + 1
+          && loggedNow(storeId, request.resource.data.logId);
+        allow delete: if false;
+      }
+
+      // R3 payments journal: recorded by hand by a platform admin (no
+      // payment integration); append-only.
+      match /payments/{paymentId} {
+        allow read: if isMember(storeId) || isPlatformAdmin();
+        allow create: if isPlatformAdmin()
+          && validId(paymentId)
+          && exists(storePath(storeId))
+          && validPayment(request.resource.data);
+        allow update, delete: if false;
+      }
+
+      // R3 subscription history: append-only.
+      match /subscriptionLog/{logId} {
+        allow read: if isMember(storeId) || isPlatformAdmin();
+        allow create: if isPlatformAdmin()
+          && validId(logId)
+          && exists(storePath(storeId))
+          && validLogEntry(request.resource.data);
+        allow update, delete: if false;
+      }
+
       match /changes/{changeId} {
         // Pull: members of a store that is not blocked, with an account that
         // is not blocked. Platform admins see the log only as counters on
@@ -481,7 +605,16 @@ service cloud.firestore {
         && request.resource.data.name.size() <= 200
         && validEnv(request.resource.data.environment)
         && request.resource.data.environment == getAfter(storePath(storeId)).data.environment;
-      allow update, delete: if false;
+      // R5a: the account renames its own entry (name only) while it is a
+      // member of the store; the environment never changes.
+      allow update: if signedIn()
+        && uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 200
+        && isMember(storeId);
+      allow delete: if false;
     }
 
     // Everything else: no access.

@@ -16,6 +16,7 @@ import 'package:dreampos/core/env/app_env.dart';
 import 'package:dreampos/core/providers.dart';
 import 'package:dreampos/features/settings/settings_providers.dart';
 import 'package:dreampos/features/settings/settings_screen.dart';
+import 'package:dreampos/modules/m08_pos/application/cart_controller.dart' show cartProvider;
 import 'package:dreampos/modules/m22_data/application/backup_service.dart';
 import 'package:dreampos/modules/m22_data/application/update_controller.dart';
 import 'package:dreampos/modules/m22_data/application/updater.dart';
@@ -203,6 +204,20 @@ void main() {
     // A background check never replaces the prepared (backed-up) update.
     await c.read(updateControllerProvider.notifier).check(silent: true);
     expect(c.read(updateControllerProvider).phase, UpdatePhase.prepared);
+
+    // R2: never over an open receipt (the cart lives in memory only and the
+    // install closes the app): refused with a message, nothing asked.
+    final tea = (await tester.runAsync(() => f.product('Чай', price: 5000)))!;
+    c.read(cartProvider.notifier).addProduct(tea);
+    await tester.tap(find.byKey(const ValueKey('about-update-launch')));
+    await settle(tester);
+    expect(find.textContaining('В кассе открыт чек'), findsOneWidget);
+    expect(find.textContaining('DreamPOS закроется, установит версию 1.5.0'), findsNothing);
+    expect(started, isEmpty);
+    expect(exits, 0);
+    c.read(cartProvider.notifier).clear();
+    await tester.pump(const Duration(seconds: 6));
+    await settle(tester);
 
     // «Запустить установку» asks first; Cancel starts nothing.
     await tester.tap(find.byKey(const ValueKey('about-update-launch')));

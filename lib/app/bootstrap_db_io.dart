@@ -5,7 +5,6 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
-import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart' as sql;
 
 import '../core/app_version.g.dart';
@@ -70,8 +69,8 @@ File vacuumIntoReadOnly(String source, String target) {
   return File(target);
 }
 
-Future<Directory> _defaultBackupsDir() async =>
-    Directory('${(await getApplicationDocumentsDirectory()).path}${Platform.pathSeparator}DreamPOS${Platform.pathSeparator}backups');
+/// Backups of the active store profile (DbLocation.backupsDir).
+Future<Directory> _defaultBackupsDir() async => DbLocation.backupsDir();
 
 /// The check of the real database file (bootstrap's default).
 Future<DbFileCheck> defaultCheckDatabase() async =>

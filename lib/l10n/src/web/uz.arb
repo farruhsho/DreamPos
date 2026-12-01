@@ -52,5 +52,6 @@
   "webRestoreRolledBack": "Tiklangan nusxa ochilmadi, shuning uchun tiklashdan oldingi maʼlumotlar qaytarildi. Bulutga qayta kiring.",
   "webStorageLostBanner": "Maʼlumotlar bu brauzerda SAQLANMAYDI: varaq yopilsa yoki yangilansa hammasi yoʻqoladi. Bu yerda sotmang — DreamPOSʼni yangi Chrome, Edge yoki Safariʼning oddiy oynasida oching.",
   "webStorageUnsafeBanner": "Bu brauzer maʼlumotlarni ishonchsiz saqlaydi. Bulutni ulang va muntazam nusxa yuklab oling (Sozlamalar → Zaxira nusxa).",
-  "webStorageNotPersistedBanner": "Brauzer DreamPOS maʼlumotlarini oʻchirib yuborishi mumkin. Bulutni ulang va nusxalarni yuklab oling. iPhoneʼda DreamPOSʼni «Uy» ekraniga qoʻshing."
+  "webStorageNotPersistedBanner": "Brauzer DreamPOS maʼlumotlarini oʻchirib yuborishi mumkin. Bulutni ulang va nusxalarni yuklab oling. iPhoneʼda DreamPOSʼni «Uy» ekraniga qoʻshing.",
+  "webStoresOneHint": "Brauzerda DreamPOS bitta doʻkon bilan ishlaydi: bu yerda doʻkon qoʻshish yoki almashtirish mumkin emas. Boshqa doʻkonni yuritish uchun DreamPOSni boshqa brauzerda yoki brauzerning boshqa profilida oching."
 }

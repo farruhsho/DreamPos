@@ -963,6 +963,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appWebTabOpenHere => 'Open here';
 
   @override
+  String appUpdateAvailableMessage(String version) {
+    return 'A new DreamPOS version is available: $version';
+  }
+
+  @override
+  String get appUpdateWhatsNew => 'What\'s new';
+
+  @override
+  String appUpdateWhatsNewTitle(String version) {
+    return 'What\'s new in $version';
+  }
+
+  @override
+  String get appUpdateNoNotes => 'No release notes were published.';
+
+  @override
+  String get appUpdateDataSafe =>
+      'An update never touches the store data: a backup is made before the install.';
+
+  @override
+  String get appUpdateOpen => 'Update';
+
+  @override
+  String get appUpdateHide => 'Hide';
+
+  @override
+  String get appUpdateAskAdmin =>
+      'The store owner or an administrator installs the update: Settings → About.';
+
+  @override
+  String get appUpdateBlockTitle => 'Update required';
+
+  @override
+  String appUpdateBlockMessage(String current, String min) {
+    return 'Selling on version $current is stopped: version $min or newer is required. All receipts and documents are kept on this device; reports and other sections stay available.';
+  }
+
+  @override
+  String get appUpdateBlockUpdate => 'Update now';
+
+  @override
+  String get appUpdateBlockBackup => 'Backup';
+
+  @override
+  String get appUpdateBlockLock => 'Lock';
+
+  @override
+  String get appAlreadyRunningTitle => 'DreamPOS is already open';
+
+  @override
+  String get appAlreadyRunningMessage =>
+      'This store is already open in another DreamPOS window on this computer. Switch to it (taskbar). If no window is visible, wait a minute or restart the computer — your data is safe.';
+
+  @override
   String get domCustomerDiscount => 'Customer discount';
 
   @override
@@ -1676,6 +1730,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authStaffListLabel => 'Employees';
+
+  @override
+  String get setupJoinAbort => 'Disconnect from the store';
+
+  @override
+  String get setupJoinAbortQ => 'Stop connecting?';
+
+  @override
+  String get setupJoinAbortMessage =>
+      'The register disconnects from the store. Data already downloaded stays on this device; nothing is deleted. You can connect again right away, also with another account that has access to this store.';
+
+  @override
+  String get setupJoinLeftover =>
+      'Data downloaded from a store is still on this device. Connect to that store again: a new store cannot be created on top of it.';
+
+  @override
+  String get setupJoinSwitchAccount => 'Switch account';
 
   @override
   String get custCreated => 'Customer created';
@@ -5435,19 +5506,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get platformChangesCount => 'Changes in the log';
 
   @override
-  String get platformPlan => 'Plan';
+  String get platformPlan => 'Plan note';
 
   @override
   String get platformNotes => 'Notes';
 
   @override
-  String get platformEditPlan => 'Edit plan';
+  String get platformEditPlan => 'Plan note';
 
   @override
   String get platformEditNotes => 'Edit notes';
 
   @override
-  String get platformPlanTitle => 'Store plan';
+  String get platformPlanTitle => 'Store plan note';
 
   @override
   String get platformNotesTitle => 'Notes about the store';
@@ -5857,6 +5928,263 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get platformFacts => 'Details';
+
+  @override
+  String get platformBackToLogin => 'Back to the store login';
+
+  @override
+  String get platformBackToSetup => 'Back to store setup';
+
+  @override
+  String get platformUpdatesTitle => 'Updates on this device';
+
+  @override
+  String get platformUpdatesHint =>
+      'The test channel gets new versions before the stores: check a version yourself before releasing it to the main channel. Only this device is switched; the stores stay on the main channel.';
+
+  @override
+  String platformUpdatesDefault(String channel) {
+    return 'Same as the stores ($channel)';
+  }
+
+  @override
+  String get platformUpdatesTest => 'Test channel';
+
+  @override
+  String platformUpdatesSwitched(String channel) {
+    return 'Update channel of this device: $channel';
+  }
+
+  @override
+  String get platformUpdatesNoUrl =>
+      'This build has no update server (DREAMPOS_UPDATE_URL).';
+
+  @override
+  String get platformColTariff => 'Subscription';
+
+  @override
+  String get platformSubTitle => 'Subscription';
+
+  @override
+  String get platformSubHint =>
+      'The store\'s plan, terms and features. Every change is recorded in the history.';
+
+  @override
+  String get platformSubNone =>
+      'No subscription: the store runs as “Pilot” — everything on, no term.';
+
+  @override
+  String get platformSubTariff => 'Plan';
+
+  @override
+  String get platformSubStatus => 'Status';
+
+  @override
+  String get platformSubPaidUntil => 'Paid until';
+
+  @override
+  String get platformSubTrialUntil => 'Trial until';
+
+  @override
+  String get platformSubNoTerm => 'No term';
+
+  @override
+  String get platformSubGraceDays => 'Grace period, days';
+
+  @override
+  String get platformSubSelling => 'Selling after expiry';
+
+  @override
+  String get platformSubSellingHint =>
+      'On: after the subscription ends the till keeps selling; only new back-office documents are unavailable.';
+
+  @override
+  String get platformSubAllowed => 'Allowed';
+
+  @override
+  String get platformSubForbidden => 'Not allowed';
+
+  @override
+  String get platformSubContact => 'Payment contact';
+
+  @override
+  String get platformSubContactHint =>
+      'The store sees it in “Available in the plan …”, e.g. a phone number.';
+
+  @override
+  String get platformSubNote => 'Note';
+
+  @override
+  String get platformSubChangeTariff => 'Change plan';
+
+  @override
+  String get platformSubExtend => 'Extend';
+
+  @override
+  String get platformSubExtendTitle => 'Extend the subscription';
+
+  @override
+  String get platformSubExtendHint =>
+      'Counted from today, or from the current end date when that is later.';
+
+  @override
+  String get platformSubMonths => 'Months';
+
+  @override
+  String get platformSubTrial => 'Trial';
+
+  @override
+  String get platformSubTrialDays => 'Trial days (0 ends it)';
+
+  @override
+  String get platformSubRecordPayment => 'Record a payment';
+
+  @override
+  String get platformSubPaymentHint =>
+      'Payments are recorded by hand — no payment system is connected.';
+
+  @override
+  String get platformSubAmount => 'Amount';
+
+  @override
+  String get platformSubPaidAt => 'Payment date';
+
+  @override
+  String get platformSubMethod => 'Method';
+
+  @override
+  String get platformSubMethodHint => 'E.g. cash, card transfer';
+
+  @override
+  String get platformSubComment => 'Comment';
+
+  @override
+  String get platformSubPaymentMonths => 'Extend by, months (0: do not extend)';
+
+  @override
+  String get platformSubFeatures => 'Features';
+
+  @override
+  String get platformSubFeaturesHint =>
+      'A switch changes the feature for this store only. “As in the plan” restores the plan\'s value.';
+
+  @override
+  String get platformSubByTariff => 'As in the plan';
+
+  @override
+  String get platformSubOverridden => 'Changed for this store';
+
+  @override
+  String get platformSubLimits => 'Limits';
+
+  @override
+  String get platformSubUnlimited => 'Unlimited';
+
+  @override
+  String get platformSubLimitHint => 'Empty: as in the plan.';
+
+  @override
+  String get platformSubEdit => 'Edit';
+
+  @override
+  String get platformSubPayments => 'Payments';
+
+  @override
+  String get platformSubPaymentsEmpty => 'No payments yet';
+
+  @override
+  String get platformSubHistory => 'Subscription history';
+
+  @override
+  String get platformSubHistoryEmpty => 'No changes yet';
+
+  @override
+  String get platformSubSaved => 'Subscription saved';
+
+  @override
+  String get platformSubPaymentSaved => 'Payment recorded';
+
+  @override
+  String platformSubPaymentLine(String date, String method) {
+    return '$date · $method';
+  }
+
+  @override
+  String platformSubPaymentExtended(String months) {
+    return '+$months mo';
+  }
+
+  @override
+  String platformSubLogTariff(String tariff) {
+    return 'Plan: $tariff';
+  }
+
+  @override
+  String platformSubLogExtend(String months, String date) {
+    return 'Extended by $months mo, until $date';
+  }
+
+  @override
+  String platformSubLogTrial(String date) {
+    return 'Trial until $date';
+  }
+
+  @override
+  String get platformSubLogTrialEnd => 'Trial ended';
+
+  @override
+  String platformSubLogPayment(String amount, String method) {
+    return 'Payment $amount ($method)';
+  }
+
+  @override
+  String platformSubLogFeatureOn(String feature) {
+    return 'On: $feature';
+  }
+
+  @override
+  String platformSubLogFeatureOff(String feature) {
+    return 'Off: $feature';
+  }
+
+  @override
+  String platformSubLogFeatureDefault(String feature) {
+    return 'As in the plan: $feature';
+  }
+
+  @override
+  String platformSubLogLimit(String limit, String value) {
+    return '$limit: $value';
+  }
+
+  @override
+  String platformSubLogSelling(String value) {
+    return 'Selling after expiry: $value';
+  }
+
+  @override
+  String platformSubLogGrace(String days) {
+    return 'Grace period: $days d';
+  }
+
+  @override
+  String platformSubLogContact(String value) {
+    return 'Payment contact: $value';
+  }
+
+  @override
+  String get platformSubOnlyExpiring => 'Ending / overdue';
+
+  @override
+  String platformSubInvalidNumber(String min, String max) {
+    return 'Enter a whole number from $min to $max';
+  }
+
+  @override
+  String get platformSubOn => 'On';
+
+  @override
+  String get platformSubOff => 'Off';
 
   @override
   String posNotFound(String code) {
@@ -7555,7 +7883,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prodScanOrType => 'Scan or type';
 
   @override
-  String get prodGenerateBarcode => 'Generate internal EAN-13 (prefix 200)';
+  String get prodGenerateBarcode => 'Generate a store barcode (EAN-13, 201…)';
 
   @override
   String get prodBarcodeTooLong => 'Barcode is too long';
@@ -8025,6 +8353,137 @@ class AppLocalizationsEn extends AppLocalizations {
   String prodPhotoErrTooLarge(String name, String mb, String mp, String px) {
     return 'The photo “$name” is too large: choose a file up to $mb MB, at most $mp MP and at most $px pixels on the long side';
   }
+
+  @override
+  String prodErrBarcodeDeviceRange(String code) {
+    return 'Register code «$code» cannot be used for store barcodes. Contact DreamPOS support';
+  }
+
+  @override
+  String get prodErrBarcodeRangeFull =>
+      'This register has run out of free barcodes (999 999). Contact DreamPOS support';
+
+  @override
+  String get prodGenBarcodes => 'Generate barcodes';
+
+  @override
+  String get prodGenBarcodesAll => 'Barcodes for products without one';
+
+  @override
+  String get prodGenBarcodesAllSub => 'Existing barcodes are not changed';
+
+  @override
+  String get prodGenBarcodesQ => 'Generate barcodes?';
+
+  @override
+  String prodGenBarcodesMessage(String count) {
+    return 'Products without a barcode: $count. They get store barcodes (EAN-13, starting with 201). Products that already have a barcode are not changed.';
+  }
+
+  @override
+  String get prodGenBarcodesNone =>
+      'No products without a barcode, nothing changed';
+
+  @override
+  String prodGenBarcodesDone(String count) {
+    return 'Barcodes created: $count';
+  }
+
+  @override
+  String get prodGenBarcodesDoneMessage =>
+      'Print price tags and stick them on the products so the register can scan the new codes.';
+
+  @override
+  String get prodGenBarcodesPrint => 'Print price tags';
+
+  @override
+  String get prodErrBarcodeSyncFirst =>
+      'The database was restored from a backup and has not synced yet. Sync it (Settings → Sync) before generating barcodes, or they may repeat codes of other registers.';
+
+  @override
+  String get profilesSwitch => 'Switch store';
+
+  @override
+  String get profilesAdd => 'Add store';
+
+  @override
+  String get profilesTitle => 'Stores on this device';
+
+  @override
+  String get profilesLead =>
+      'Each store keeps its own data: products, sales, staff, backups and the cloud connection. Switching restarts the app.';
+
+  @override
+  String get profilesCurrent => 'Open now';
+
+  @override
+  String profilesUnnamed(String n) {
+    return 'Store $n';
+  }
+
+  @override
+  String profilesPosition(String n, String total) {
+    return 'Store $n of $total';
+  }
+
+  @override
+  String profilesSwitchTitle(String name) {
+    return 'Switch to “$name”?';
+  }
+
+  @override
+  String get profilesSwitchText =>
+      'The app closes and opens again with this store\'s data. The current store\'s data stays where it is.';
+
+  @override
+  String get profilesSwitchOk => 'Switch';
+
+  @override
+  String get profilesAddTitle => 'Add a store to this device?';
+
+  @override
+  String profilesAddText(String name) {
+    return 'A separate database is created on this device for the new store; the data of “$name” is not changed. The app restarts: create a new store or connect to an existing one through the cloud.';
+  }
+
+  @override
+  String get profilesAddOk => 'Add and restart';
+
+  @override
+  String profilesReturn(String name) {
+    return 'Back to “$name”';
+  }
+
+  @override
+  String get profilesNoticeUnreadable =>
+      'The list of stores on this device could not be read, so the main store was opened. Other stores were found by their folders; check their names in Settings → Data.';
+
+  @override
+  String get profilesNoticeMissing =>
+      'The folder of the chosen store was not found, so the main store was opened.';
+
+  @override
+  String get profilesRename => 'Rename in the list';
+
+  @override
+  String get profilesRenameTitle => 'Name in the store list';
+
+  @override
+  String get profilesHide => 'Hide from the list';
+
+  @override
+  String get profilesShow => 'Show in the list';
+
+  @override
+  String get profilesHidden => 'Hidden, data kept';
+
+  @override
+  String get profilesSwitchWhere =>
+      'Switch stores on the sign-in screen: Lock, then Switch store.';
+
+  @override
+  String get profilesLeftoverHint =>
+      'No access to this store (it was deleted or you were removed)? Add another store to this device — this store’s data stays in its own folder.';
 
   @override
   String get purActCopied =>
@@ -11667,6 +12126,80 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settingsUpdateChannel => 'Update channel';
+
+  @override
+  String get settingsUpdateChannelStable => 'Stable';
+
+  @override
+  String get settingsUpdateChannelBeta => 'Beta';
+
+  @override
+  String get settingsUpdateChannelPilot => 'Main (stores)';
+
+  @override
+  String get settingsUpdateChannelTest => 'Test';
+
+  @override
+  String get settingsUpdateChannelTestHint =>
+      'The platform owner moved this device to the test channel: it gets new versions before the stores.';
+
+  @override
+  String get settingsUpdateChannelBack => 'Back to the main channel';
+
+  @override
+  String settingsUpdateChecksum(String sha) {
+    return 'File SHA-256: $sha';
+  }
+
+  @override
+  String settingsUpdateSize(String size) {
+    return 'Size: $size MB';
+  }
+
+  @override
+  String get settingsUpdateCopyLink => 'Copy link';
+
+  @override
+  String get settingsUpdateErrUnpack =>
+      'The update could not be unpacked. Download it again or install it by hand from the download page.';
+
+  @override
+  String get settingsUpdateErrPermission =>
+      'Android has not allowed DreamPOS to install updates';
+
+  @override
+  String get settingsUpdatePermissionTitle =>
+      'Allow the update to be installed';
+
+  @override
+  String get settingsUpdatePermissionMessage =>
+      'Android installs apps only from allowed sources. The settings will open now: turn on «Allow from this source» for DreamPOS, come back to the app and tap «Start installation» again. The app data is kept by the update.';
+
+  @override
+  String get settingsUpdatePermissionOpen => 'Open settings';
+
+  @override
+  String settingsUpdateLaunchConfirmAndroid(String version) {
+    return 'The Android installer opens for version $version. Confirm the install: DreamPOS is updated and its data is kept.';
+  }
+
+  @override
+  String get settingsUpdateAndroidOpened =>
+      'The Android installer is open: confirm the install';
+
+  @override
+  String get settingsUpdateWebReload => 'Reload page';
+
+  @override
+  String get settingsUpdateWebHint =>
+      'The new version loads after the page reloads. Unsaved changes on open screens are lost.';
+
+  @override
+  String get settingsUpdateCartOpen =>
+      'A receipt is open in the till. Pay, park or clear it, then start the installation.';
+
+  @override
   String get shiftClosingTitle => 'Close shift';
 
   @override
@@ -13108,6 +13641,174 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get staffAuditProductBarcodeGenerate => 'Barcode generation';
+
+  @override
+  String get subscriptionTariffStart => 'Start';
+
+  @override
+  String get subscriptionTariffBusiness => 'Business';
+
+  @override
+  String get subscriptionTariffNetwork => 'Network';
+
+  @override
+  String get subscriptionTariffPilot => 'Pilot';
+
+  @override
+  String get subscriptionFeatureMobileStock => 'Stock on the phone';
+
+  @override
+  String get subscriptionFeatureCrmLoyalty =>
+      'Customers, bonuses and promotions';
+
+  @override
+  String get subscriptionFeatureCredit => 'Sale on credit';
+
+  @override
+  String get subscriptionFeatureReportsAdvanced => 'Advanced reports';
+
+  @override
+  String get subscriptionFeaturePurchasing => 'Purchasing from suppliers';
+
+  @override
+  String get subscriptionFeatureWarranty => 'Warranty and service';
+
+  @override
+  String get subscriptionFeatureMultiStore => 'Several stores';
+
+  @override
+  String get subscriptionLimitRegisters => 'Registers (devices)';
+
+  @override
+  String get subscriptionLimitStaff => 'Staff';
+
+  @override
+  String get subscriptionStatusPilot => 'Pilot';
+
+  @override
+  String get subscriptionStatusTrial => 'Trial';
+
+  @override
+  String get subscriptionStatusActive => 'Active';
+
+  @override
+  String get subscriptionStatusGrace => 'Grace period';
+
+  @override
+  String get subscriptionStatusExpired => 'Expired';
+
+  @override
+  String get subscriptionStatusBlocked => 'Blocked';
+
+  @override
+  String subscriptionDaysLeft(String days) {
+    return '$days d left';
+  }
+
+  @override
+  String get subscriptionLockedTitle => 'Not in your plan';
+
+  @override
+  String subscriptionLockedMessage(
+    String feature,
+    String tariff,
+    String current,
+  ) {
+    return '“$feature” is available in the “$tariff” plan. Your plan is “$current”. Data created earlier is kept.';
+  }
+
+  @override
+  String get subscriptionContactDefault =>
+      'To get it, contact the DreamPOS platform administrator.';
+
+  @override
+  String subscriptionContact(String contact) {
+    return 'To get it, contact: $contact';
+  }
+
+  @override
+  String subscriptionEndingSoon(String days) {
+    return 'The subscription ends in $days d. Extend it in time: afterwards new documents are unavailable (data is kept).';
+  }
+
+  @override
+  String subscriptionTrialEnding(String days) {
+    return 'The trial ends in $days d.';
+  }
+
+  @override
+  String subscriptionGrace(String days) {
+    return 'Payment is overdue: $days d of grace left. Then new documents become unavailable (data is kept).';
+  }
+
+  @override
+  String get subscriptionExpired =>
+      'The subscription expired: new documents (receipts of goods, counts, write-offs, prices) are unavailable. All data is kept, selling works.';
+
+  @override
+  String get subscriptionExpiredNoSelling =>
+      'The subscription expired: selling and new documents are unavailable. All data is kept and can be viewed.';
+
+  @override
+  String subscriptionStale(String days) {
+    return 'The subscription could not be checked for $days d — connect to the internet and sync.';
+  }
+
+  @override
+  String get subscriptionErrReadOnly =>
+      'The subscription expired: new documents of this kind are unavailable. Data is kept; extend the subscription.';
+
+  @override
+  String get subscriptionErrSelling =>
+      'The subscription expired and selling is paused for this store. Extend the subscription; data is kept.';
+
+  @override
+  String subscriptionErrFeature(String feature, String tariff) {
+    return '“$feature” is not in your plan. Available in the “$tariff” plan.';
+  }
+
+  @override
+  String get subscriptionPosBlockedTitle => 'Selling is paused';
+
+  @override
+  String subscriptionStaffLimit(String limit) {
+    return 'The plan allows at most $limit active staff. Deactivate unused ones or change the plan.';
+  }
+
+  @override
+  String get subscriptionSettingsRow => 'Subscription';
+
+  @override
+  String subscriptionSettingsValue(String tariff, String status) {
+    return '$tariff · $status';
+  }
+
+  @override
+  String subscriptionUntil(String date) {
+    return 'until $date';
+  }
+
+  @override
+  String subscriptionNavLocked(String label) {
+    return '$label — not in the plan';
+  }
+
+  @override
+  String subscriptionErrFeatureDisabled(String feature) {
+    return '“$feature” was switched off for your store by the platform administrator.';
+  }
+
+  @override
+  String subscriptionDisabledForStore(String feature) {
+    return '“$feature” is in your plan, but the platform administrator switched it off for your store. Data created earlier is kept.';
+  }
+
+  @override
+  String get subscriptionLimitedNote =>
+      'New records are not available; everything created earlier can be opened and completed (for example, accepting a debt payment).';
+
+  @override
   String get syncErrNetwork =>
       'No connection to the sync server. Check the internet connection.';
 
@@ -13780,6 +14481,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String syncClockSkew(String minutes) {
     return 'The register clock differs from the server by $minutes min. Check the computer\'s date, time and time zone.';
   }
+
+  @override
+  String get syncErrTariffRegisters =>
+      'The store\'s plan does not allow another register. Retire an unused register or contact the platform administrator.';
 
   @override
   String get warrantyTitle => 'Warranty';
@@ -14462,4 +15167,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get webStorageNotPersistedBanner =>
       'The browser may delete the DreamPOS data. Connect the cloud and download copies. On iPhone, add DreamPOS to the Home Screen.';
+
+  @override
+  String get webStoresOneHint =>
+      'In a browser DreamPOS works with one store: adding or switching stores is not available here. To run another store, open DreamPOS in another browser or another browser profile.';
 }

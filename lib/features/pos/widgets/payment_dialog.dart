@@ -26,6 +26,7 @@ import '../../../modules/m08_pos/domain/tender.dart';
 import '../../../app/approval_dialog.dart';
 import 'pos_ui.dart';
 import '../../../modules/m08_pos/application/providers.dart';
+import '../../../modules/m22_data/application/subscription_providers.dart';
 
 /// Pure payment math (unit-tested). Amounts in minor units.
 class PaymentSplit {
@@ -397,6 +398,7 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
       case 'cash':
         _toCash();
       case 'debt':
+        if (!_creditOn) return;
         if (_customer == null) {
           _pickCustomer(forDebt: true);
         } else {
@@ -561,7 +563,11 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
   }
 
   // ---- loyalty / debt limits
-  bool get _loyaltyEnabled => ref.read(settingProvider('loyalty_enabled')) == '1';
+  bool get _loyaltyEnabled =>
+      ref.read(settingProvider('loyalty_enabled')) == '1' && ref.read(subscriptionProvider).feature(SubFeature.crmLoyalty);
+
+  /// Platform-plus R3: sale on credit is in the store's tariff.
+  bool get _creditOn => ref.read(subscriptionProvider).feature(SubFeature.credit);
   bool get _loyalty {
     final c = _customer;
     return c != null && _loyaltyEnabled && c.bonusBalance > 0;
@@ -720,6 +726,9 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
     final s = _split;
     final customer = _customer;
     final loyalty = _loyalty;
+    // R3: sale on credit outside the tariff: no debt method at all.
+    ref.watch(subscriptionProvider);
+    final credit = _creditOn;
     final hasNonCash = s.nonCash > 0;
     final l = context.l10n;
     final extrasError = _validateExtras();
@@ -783,6 +792,7 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
           kbd: keys && twoCols ? 'Alt+5' : null,
           onTap: () => _fillRest('bonus'),
         ),
+      if (credit)
       _PayMethod(
         key: const Key('pay-method-debt'),
         icon: DdIcons.notebook,
@@ -1016,7 +1026,7 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
           label: l.payBonus,
           helper: l.posBonusHelper(Money.format(customer!.bonusBalance), Money.format(_maxBonus)),
         ),
-      debtRow(),
+      if (credit) debtRow(),
       // ---- gift card
       Padding(
         key: _giftCodeKey,

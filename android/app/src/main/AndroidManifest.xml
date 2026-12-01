@@ -9,6 +9,11 @@
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
+    <!-- In-app update (platform-plus R2): the downloaded, SHA-256 verified APK
+         is handed to the system package installer. Android asks the user once
+         to allow «Install unknown apps» for DreamPOS and always shows its own
+         confirmation; an APK signed with another key is refused by Android. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
 
     <application
         android:label="DreamPOS"
@@ -37,7 +42,8 @@
             </intent-filter>
         </activity>
         <!-- Invoice photos: the system camera app writes into cache/invoices/
-             only (res/xml/file_paths.xml). Not exported. -->
+             only; update APKs are read from cache/updates/ by the package
+             installer (res/xml/file_paths.xml). Not exported. -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

@@ -17,11 +17,13 @@ import '../../modules/m22_data/data/transport.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import '../settings/sync_widgets.dart' show SyncEnvBadge, validateSyncEmail;
+import 'platform_subscription.dart';
 import 'platform_widgets.dart';
 
 /// After a change to a store: the lists, the detail and the counts.
 void platformStoreChanged(WidgetRef ref, String storeId) {
   ref.invalidate(platformStoreDetailProvider(storeId));
+  ref.invalidate(platformPageSubscriptionsProvider);
   ref.invalidate(platformStoresPageProvider);
   ref.invalidate(platformOverviewProvider);
   ref.invalidate(platformProfileStoresProvider);
@@ -61,6 +63,9 @@ class _PlatformStoresTabState extends ConsumerState<PlatformStoresTab> {
   String _query = '';
   bool _onlyBlocked = false;
 
+  /// R3: only stores whose subscription ends within 7 days or is overdue.
+  bool _onlyExpiring = false;
+
   void _reload() {
     ref.invalidate(platformStoresPageProvider);
     setState(() => _tokens = const [null]);
@@ -80,8 +85,9 @@ class _PlatformStoresTabState extends ConsumerState<PlatformStoresTab> {
     await openPlatformStore(context, store.id);
   }
 
-  bool _matches(PlatformStore s) {
+  bool _matches(PlatformStore s, Map<String, StoreSubscription?> subs, DateTime now) {
     if (_onlyBlocked && !s.blocked) return false;
+    if (_onlyExpiring && !subscriptionNeedsAttention(subs[s.id], now)) return false;
     final q = _query.toLowerCase();
     return q.isEmpty || s.name.toLowerCase().contains(q) || s.id.toLowerCase().contains(q);
   }
@@ -92,14 +98,21 @@ class _PlatformStoresTabState extends ConsumerState<PlatformStoresTab> {
     final pages = [for (final t in _tokens) ref.watch(platformStoresPageProvider(t))];
     final first = pages.first;
     final loaded = [for (final p in pages) ...?p.value?.items];
-    final shown = loaded.where(_matches).toList();
+    // R3: subscriptions of the loaded pages (one read per page); a failure
+    // (e.g. rules not deployed yet) only leaves the column empty.
+    final subs = <String, StoreSubscription?>{
+      for (final t in _tokens) ...?ref.watch(platformPageSubscriptionsProvider(t)).value,
+    };
+    final now = DateTime.now();
+    final shown = loaded.where((s) => _matches(s, subs, now)).toList();
     final last = pages.last;
-    final filtering = _query.isNotEmpty || _onlyBlocked;
+    final filtering = _query.isNotEmpty || _onlyBlocked || _onlyExpiring;
     final table = !DdLayout.of(context).isPhone;
     final wide = DdLayout.of(context).atLeast(DdLayout.desktop);
     final cols = [
       PlatformCol(l.platformStore, flex: 4),
       PlatformCol(l.platformColStatus, flex: 3),
+      PlatformCol(l.platformColTariff, flex: 3),
       PlatformCol(l.platformColDevices, width: 72, end: true),
       PlatformCol(l.platformColChanges, width: 96, end: true),
       if (wide) PlatformCol(l.platformCreatedAt, width: 136, end: true),
@@ -143,7 +156,13 @@ class _PlatformStoresTabState extends ConsumerState<PlatformStoresTab> {
           Column(
             key: const ValueKey('platform-stores-list'),
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [for (final s in shown) table ? _StoreRow(store: s, columns: cols) : _StoreTile(store: s)],
+            children: [
+              for (final s in shown)
+                table
+                    ? _StoreRow(
+                        store: s, columns: cols, subscription: subs[s.id], subscriptionKnown: subs.containsKey(s.id))
+                    : _StoreTile(store: s, subscription: subs[s.id], subscriptionKnown: subs.containsKey(s.id)),
+            ],
           ),
       ];
       footer = PlatformPageFooter(
@@ -189,6 +208,18 @@ class _PlatformStoresTabState extends ConsumerState<PlatformStoresTab> {
                 ),
                 onSelected: (v) => setState(() => _onlyBlocked = v),
               ),
+              FilterChip(
+                key: const ValueKey('platform-stores-only-expiring'),
+                label: Text(l.platformSubOnlyExpiring),
+                selected: _onlyExpiring,
+                showCheckmark: false,
+                avatar: DdIcon(
+                  DdIcons.clock,
+                  size: DdSizesTokens.iconSm,
+                  color: _onlyExpiring ? context.dd.colors.primaryText : context.dd.colors.textTertiary,
+                ),
+                onSelected: (v) => setState(() => _onlyExpiring = v),
+              ),
             ],
             summary: filtering && last.value?.hasMore == true ? l.platformSearchLoadedOnly('${loaded.length}') : null,
           ),
@@ -208,9 +239,13 @@ List<Widget> _storeBadges(PlatformStore s) => [
 
 /// A store as a `dd-table` row (tablet / desktop).
 class _StoreRow extends StatelessWidget {
-  const _StoreRow({required this.store, required this.columns});
+  const _StoreRow({required this.store, required this.columns, this.subscription, this.subscriptionKnown = false});
   final PlatformStore store;
   final List<PlatformCol> columns;
+  final StoreSubscription? subscription;
+
+  /// The subscriptions of the page were read (else the cell stays empty).
+  final bool subscriptionKnown;
 
   @override
   Widget build(BuildContext context) {
@@ -229,9 +264,16 @@ class _StoreRow extends StatelessWidget {
           ],
         ),
         Wrap(spacing: DdSpace.s6, runSpacing: DdSpace.s4, children: _storeBadges(s)),
+        subscriptionKnown
+            ? Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: PlatformSubscriptionPill(
+                    key: ValueKey('platform-store-sub-${s.id}'), subscription: subscription, blocked: s.blocked),
+              )
+            : const SizedBox.shrink(),
         PlatformNum('${s.deviceCount}', strong: true),
         PlatformNum('${s.changeCount}'),
-        if (columns.length > 5) PlatformNum(platformDate(s.createdAt)),
+        if (columns.length > 6) PlatformNum(platformDate(s.createdAt)),
         const PlatformChevron(),
       ],
     );
@@ -240,8 +282,10 @@ class _StoreRow extends StatelessWidget {
 
 /// A store as a `dd-list` row (phone).
 class _StoreTile extends StatelessWidget {
-  const _StoreTile({required this.store});
+  const _StoreTile({required this.store, this.subscription, this.subscriptionKnown = false});
   final PlatformStore store;
+  final StoreSubscription? subscription;
+  final bool subscriptionKnown;
 
   @override
   Widget build(BuildContext context) {
@@ -254,7 +298,12 @@ class _StoreTile extends StatelessWidget {
       trailing: const PlatformChevron(),
       content: PlatformItemText(
         title: _storeName(s, l),
-        badges: _storeBadges(s),
+        badges: [
+          ..._storeBadges(s),
+          if (subscriptionKnown)
+            PlatformSubscriptionPill(
+                key: ValueKey('platform-store-sub-${s.id}'), subscription: subscription, blocked: s.blocked),
+        ],
         lines: [l.platformStoreFacts('${s.deviceCount}', '${s.changeCount}', platformDate(s.createdAt))],
       ),
     );
@@ -567,6 +616,9 @@ class _PlatformStoreDetailPageState extends ConsumerState<PlatformStoreDetailPag
           : _membersTable(context, s, d.members),
     );
 
+    // R3: tariff, terms, payments, features.
+    final subscription = PlatformSubscriptionSection(store: s);
+
     final devices = PlatformSectionCard(
       title: l.platformDevices,
       child: d.devices.isEmpty
@@ -604,11 +656,19 @@ class _PlatformStoreDetailPageState extends ConsumerState<PlatformStoreDetailPag
                             ),
                           ),
                           const SizedBox(width: DdSpace.s16),
-                          SizedBox(width: 360, child: facts),
+                          SizedBox(
+                            width: 400,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [facts, const SizedBox(height: DdSpace.s16), subscription],
+                            ),
+                          ),
                         ],
                       )
                     else ...[
                       facts,
+                      const SizedBox(height: DdSpace.s16),
+                      subscription,
                       const SizedBox(height: DdSpace.s16),
                       members,
                       const SizedBox(height: DdSpace.s16),

@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:dreampos/app/bootstrap.dart';
 import 'package:dreampos/app/newer_db_screen.dart';
 import 'package:dreampos/core/app_version.g.dart';
+import 'package:dreampos/core/db/database.dart' show AppDatabase;
 import 'package:dreampos/core/money.dart';
 import 'package:dreampos/core/providers.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -48,6 +49,8 @@ void main() {
     expect(Money.currency.decimals, 2);
     final audit = await db.select(db.auditLog).get();
     expect(audit.map((a) => a.action), contains('backup.restore_applied'));
+    // R1: store barcodes wait for the restored file's next sync.
+    expect(await db.getSetting(AppDatabase.restoredUnsyncedSettingKey), '1');
   });
 
   test('no restore, no saved language → ru, nothing audited', () async {

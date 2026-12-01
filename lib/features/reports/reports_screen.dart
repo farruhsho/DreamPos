@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/design/design.dart';
 import '../../l10n/l10n.dart';
 import 'report_providers.dart';
+import '../../app/subscription_ui.dart' show FeatureGate;
+import '../../core/platform/subscription.dart' show SubFeature;
 import 'tabs/forecast_tab.dart';
 import 'tabs/insights_tab.dart';
 import 'tabs/products_tab.dart';
@@ -22,22 +24,26 @@ class ReportsScreen extends ConsumerStatefulWidget {
 }
 
 class _ReportTab {
-  const _ReportTab(this.label, this.usesPeriod, this.builder);
+  const _ReportTab(this.label, this.usesPeriod, this.builder, {this.advanced = false});
   final String Function(AppLocalizations l) label;
   final bool usesPeriod;
   final Widget Function() builder;
+
+  /// Platform-plus R3: part of «Расширенные отчёты» (staff, forecast,
+  /// insights); outside the tariff the tab explains why instead.
+  final bool advanced;
 }
 
-final _forecastTab = _ReportTab((l) => l.repTabForecast, false, () => const ForecastTab());
+final _forecastTab = _ReportTab((l) => l.repTabForecast, false, () => const ForecastTab(), advanced: true);
 
 final _tabs = <_ReportTab>[
   _ReportTab((l) => l.repTabSales, true, () => const SalesTab()),
   _ReportTab((l) => l.commonProducts, true, () => const ProductsTab()),
-  _ReportTab((l) => l.repTabStaff, true, () => const StaffTab()),
+  _ReportTab((l) => l.repTabStaff, true, () => const StaffTab(), advanced: true),
   _ReportTab((l) => l.repTabPayments, true, () => const PaymentsTab()),
   _ReportTab((l) => l.repTabStock, true, () => const StockTab()),
   _forecastTab,
-  _ReportTab((l) => l.repTabInsights, false, () => const InsightsTab()),
+  _ReportTab((l) => l.repTabInsights, false, () => const InsightsTab(), advanced: true),
 ];
 
 class _ReportsScreenState extends ConsumerState<ReportsScreen> with SingleTickerProviderStateMixin {
@@ -111,7 +117,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> with SingleTicker
         Expanded(
           child: TabBarView(
             controller: _tc,
-            children: [for (final t in _tabs) t.builder()],
+            children: [
+              for (final t in _tabs)
+                t.advanced ? FeatureGate(feature: SubFeature.reportsAdvanced, lock: true, child: t.builder()) : t.builder(),
+            ],
           ),
         ),
       ]),

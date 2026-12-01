@@ -26,7 +26,13 @@ enum FakeFailure {
 class FakeStore {
   FakeStore(this.id, this.name, this.environment, this.createdBy);
   final String id;
-  final String name;
+
+  /// Changed by [StoreRenamer.renameStore] (R5a).
+  String name;
+
+  /// Name of this store in each member's store list (user id -> name).
+  final indexNames = <String, String>{};
+  int renames = 0;
   final StoreEnvironment environment;
   final String createdBy;
   final members = <String, String>{}; // userId -> role
@@ -55,6 +61,20 @@ class _State {
   final profileTouches = <String>[];
   bool failTouchProfile = false;
 
+  /// Rules older than R5a: [StoreRenamer.renameStore] is refused (403).
+  bool refuseRename = false;
+
+  /// R3: subscription documents (store id -> fields); absent = none.
+  final subscriptions = <String, Map<String, Object?>>{};
+
+  /// Rules older than R3: [SubscriptionReader.readSubscription] is refused.
+  bool refuseSubscription = false;
+  int subscriptionReads = 0;
+
+  /// Server clock − register clock reported to the engine
+  /// ([ClockSkewSource]); null (default): the server tells no time.
+  Duration? clockOffset;
+
   FakeFailure? failNextPush;
   bool failNextPull = false;
   bool offline = false;
@@ -64,7 +84,7 @@ class _State {
 
 /// One client view (session) of a shared in-memory server. [client] makes
 /// another view of the same server for another device.
-class FakeSyncServer implements SyncTransport {
+class FakeSyncServer implements SyncTransport, StoreRenamer, SubscriptionReader, ClockSkewSource {
   FakeSyncServer() : _s = _State();
   FakeSyncServer._(this._s);
 
@@ -73,6 +93,17 @@ class FakeSyncServer implements SyncTransport {
 
   /// A new transport (own session) talking to the same server.
   FakeSyncServer client() => FakeSyncServer._(_s);
+
+  /// The server's clock as the engine measures it (see [clockOffset]).
+  set clockOffset(Duration? v) => _s.clockOffset = v;
+
+  @override
+  ClockSkew? get clockSkew {
+    final o = _s.clockOffset;
+    if (o == null) return null;
+    final local = DateTime.now();
+    return ClockSkew(o, server: local.add(o), local: local);
+  }
 
   // ------------------------------------------------------------ test helpers
 
@@ -113,6 +144,20 @@ class FakeSyncServer implements SyncTransport {
 
   /// Password of [email] as the server holds it (null: no such account).
   String? passwordOf(String email) => _s.users[email.toLowerCase()]?.password;
+
+  set refuseRename(bool v) => _s.refuseRename = v;
+
+  /// R3: sets (or with null removes) the subscription document of [storeId].
+  void setSubscription(String storeId, Map<String, Object?>? fields) {
+    if (fields == null) {
+      _s.subscriptions.remove(storeId);
+    } else {
+      _s.subscriptions[storeId] = fields;
+    }
+  }
+
+  set refuseSubscription(bool v) => _s.refuseSubscription = v;
+  int get subscriptionReads => _s.subscriptionReads;
 
   set failNextPush(FakeFailure? f) => _s.failNextPush = f;
   set failNextPull(bool v) => _s.failNextPull = v;
@@ -254,6 +299,46 @@ class FakeSyncServer implements SyncTransport {
     _net();
     if (_s.failTouchProfile) throw SyncException(SyncErrorKind.forbidden, detail: '403');
     _s.profileTouches.add(_user());
+  }
+
+  @override
+  Future<void> renameStore(String storeId, String name) async {
+    _net();
+    final uid = _user();
+    final st = _s.stores[storeId];
+    if (st == null) throw SyncException(SyncErrorKind.storeNotFound);
+    if (_s.refuseRename) throw SyncException(SyncErrorKind.forbidden, detail: '403');
+    if (!st.members.containsKey(uid)) throw SyncException(SyncErrorKind.forbidden, detail: '403');
+    if (_s.blockedUsers.contains(uid)) throw SyncException(SyncErrorKind.blocked, detail: 'account');
+    if (_s.blockedStores.contains(storeId)) throw SyncException(SyncErrorKind.blocked, detail: 'store');
+    final n = name.trim();
+    if (n.isEmpty || n.length > 200) throw ArgumentError.value(name, 'name');
+    st.name = n;
+    st.indexNames[uid] = n;
+    st.renames++;
+  }
+
+  @override
+  Future<Map<String, Object?>?> readSubscription(String storeId) async {
+    _net();
+    final uid = _user();
+    final st = _s.stores[storeId];
+    if (st == null) throw SyncException(SyncErrorKind.storeNotFound);
+    if (_s.refuseSubscription || !st.members.containsKey(uid)) {
+      throw SyncException(SyncErrorKind.forbidden, detail: '403');
+    }
+    _s.subscriptionReads++;
+    final f = _s.subscriptions[storeId];
+    return f == null ? null : Map.of(f);
+  }
+
+  @override
+  Future<int> activeDeviceCount(String storeId,
+      {String? exceptDeviceId, Duration within = const Duration(days: 30)}) async {
+    _net();
+    final st = _s.stores[storeId];
+    if (st == null) throw SyncException(SyncErrorKind.storeNotFound);
+    return st.devices.keys.where((d) => d != exceptDeviceId).length;
   }
 
   @override

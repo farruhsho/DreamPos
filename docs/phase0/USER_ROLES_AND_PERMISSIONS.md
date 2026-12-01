@@ -2678,7 +2678,7 @@ match /orgs/{org}/members/{uid} {
 
 | Событие | Уровень | Статус |
 |---|---|---|
-| `product.create`, `product.update`, `product.archive`, `product.unarchive`, `product.delete`, `product.import`, `product.bulk_category` | info | [ЕСТЬ] |
+| `product.create`, `product.update`, `product.archive`, `product.unarchive`, `product.delete`, `product.import`, `product.bulk_category`, `product.barcode_generate` | info | [ЕСТЬ] |
 | `product.price`, `product.bulk_price` | warning | [ЕСТЬ] |
 | `product.cost` | critical | [ЕСТЬ] |
 | `category.delete` | info | [ЕСТЬ] |

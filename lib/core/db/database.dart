@@ -463,6 +463,18 @@ class AppDatabase extends _$AppDatabase {
     return v == null || v.isEmpty ? null : v;
   }
 
+  /// Device-local setting (never synced: `sync_` prefix): '1' after a backup
+  /// was restored into this file, until its next successful sync. A
+  /// restored (or copied) file still carries the device code of the register
+  /// it came from, so store barcodes generated before that sync could repeat
+  /// codes that register gave out since: generation is refused meanwhile.
+  static const restoredUnsyncedSettingKey = 'sync_restored_unsynced';
+
+  /// Store barcodes may not be generated now: the file was restored from a
+  /// backup and has a store's device code, but has not synced since.
+  Future<bool> storeCodesNeedSync() async =>
+      await getSetting(restoredUnsyncedSettingKey) == '1' && await deviceCode() != null;
+
   /// Device-local setting (never synced: `sync_` prefix): ids of open shifts
   /// this database keeps as its own although they carry an earlier code of
   /// it. Written when the database got a new code after a backup restore /

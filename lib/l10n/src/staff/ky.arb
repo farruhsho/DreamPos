@@ -289,5 +289,6 @@
   "staffPlanFactTitle": "Сатуучулар боюнча план жана факт",
   "staffLockedUntil": "{time} чейин бөгөттөлгөн",
   "staffUnlock": "Бөгөттөн чыгаруу",
-  "staffUnlocked": "{name}: бөгөт алынды"
+  "staffUnlocked": "{name}: бөгөт алынды",
+  "staffAuditProductBarcodeGenerate": "Штрих-коддорду түзүү"
 }

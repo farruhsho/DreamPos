@@ -289,5 +289,6 @@
   "staffPlanFactTitle": "План и факт по продавцам",
   "staffLockedUntil": "Заблокирован до {time}",
   "staffUnlock": "Разблокировать",
-  "staffUnlocked": "{name}: блокировка снята"
+  "staffUnlocked": "{name}: блокировка снята",
+  "staffAuditProductBarcodeGenerate": "Генерация штрихкодов"
 }

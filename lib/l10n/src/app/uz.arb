@@ -90,5 +90,20 @@
   "appWebTabBusyMessage": "Brauzerda DreamPOS faqat bitta varaqda ishlaydi: ikki varaq maʼlumotlarni bitta kassa raqami bilan bulutga yuborgan boʻlardi. Ochiq varaqqa oʻting yoki DreamPOSni shu yerda oching — u varaq toʻxtaydi.",
   "appWebTabTakenTitle": "DreamPOS boshqa varaqda ochildi",
   "appWebTabTakenMessage": "Ish boshqa varaqda davom etmoqda, bu varaq toʻxtatildi. Maʼlumotlar yoʻqolmadi.",
-  "appWebTabOpenHere": "Shu yerda ochish"
+  "appWebTabOpenHere": "Shu yerda ochish",
+  "appUpdateAvailableMessage": "DreamPOS ning yangi versiyasi mavjud: {version}",
+  "appUpdateWhatsNew": "Nima yangi",
+  "appUpdateWhatsNewTitle": "{version} versiyasida nima yangi",
+  "appUpdateNoNotes": "Oʻzgarishlar tavsifi eʼlon qilinmagan.",
+  "appUpdateDataSafe": "Yangilash doʻkon maʼlumotlariga tegmaydi: oʻrnatishdan oldin zaxira nusxa yaratiladi.",
+  "appUpdateOpen": "Yangilash",
+  "appUpdateHide": "Yashirish",
+  "appUpdateAskAdmin": "Yangilanishni doʻkon egasi yoki administratori oʻrnatadi: «Sozlamalar → Dastur haqida».",
+  "appUpdateBlockTitle": "Yangilash talab qilinadi",
+  "appUpdateBlockMessage": "{current} versiyasida savdo toʻxtatildi: {min} yoki yangiroq versiya kerak. Barcha cheklar va hujjatlar ushbu qurilmada saqlangan, hisobotlar va boshqa boʻlimlar ochiq.",
+  "appUpdateBlockUpdate": "Hozir yangilash",
+  "appUpdateBlockBackup": "Zaxira nusxa",
+  "appUpdateBlockLock": "Bloklash",
+  "appAlreadyRunningTitle": "DreamPOS allaqachon ochiq",
+  "appAlreadyRunningMessage": "Bu doʻkon shu kompyuterda boshqa DreamPOS oynasida ochiq. Unga oʻting (vazifalar paneli). Oyna koʻrinmasa, bir daqiqa kuting yoki kompyuterni qayta ishga tushiring — maʼlumotlar zarar koʻrmaydi."
 }

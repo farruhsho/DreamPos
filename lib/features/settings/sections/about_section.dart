@@ -14,8 +14,12 @@ import '../../../core/providers.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
 import '../../../modules/m01_tenancy/domain/settings_logic.dart';
+import '../../../modules/m08_pos/application/cart_controller.dart' show cartProvider;
+import '../../../l10n/subscription_labels.dart';
+import '../../../modules/m22_data/application/subscription_providers.dart';
 import '../../../modules/m22_data/application/update_controller.dart';
 import '../../../modules/m22_data/application/updater.dart';
+import '../../../modules/m22_data/domain/update_manifest.dart';
 import '../settings_providers.dart';
 import '../settings_widgets.dart';
 
@@ -27,7 +31,6 @@ class AboutSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final installed = ref.watch(installedAtProvider);
     final diag = ref.watch(diagnosticsProvider);
     final settings = ref.watch(settingsProvider).value ?? const {};
     final l = context.l10n;
@@ -65,55 +68,12 @@ class AboutSection extends ConsumerWidget {
             ],
           ),
         ),
+        // Browser: the page reloads into the deployed version (version.json),
+        // no installer and no appcast (docs/WEB.md «Обновления»).
         if (kIsWeb) const _WebUpdateGroup() else const _UpdateGroup(),
-        SettingsGroup(
-          title: l.settingsLicense,
-          child: SettingsCard(
-            child: AsyncView(
-              value: installed,
-              onRetry: () => ref.invalidate(installedAtProvider),
-              data: (at) {
-                final left = trialDaysLeft(at, DateTime.now());
-                final expired = left == 0;
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SettingRow(
-                      title: l.settingsPlan,
-                      control: DdStatusPill(
-                        label: expired ? l.settingsTrialExpired : l.settingsTrial,
-                        tone: expired ? DdTone.danger : DdTone.info,
-                      ),
-                    ),
-                    Divider(height: 1, thickness: 1, color: c.borderSubtle),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s20, vertical: DdSpace.s16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          LinearProgressIndicator(
-                            value: (trialPeriodDays - left) / trialPeriodDays,
-                            minHeight: DdSpace.s6,
-                            borderRadius: DdRadius.borderFull,
-                            color: expired ? c.danger : c.primary,
-                            backgroundColor: c.surface3,
-                          ),
-                          const SizedBox(height: DdSpace.s8),
-                          Text(
-                            expired
-                                ? l.settingsTrialEnded
-                                : l.settingsTrialLeft(left, '$trialPeriodDays', formatDate(at.toLocal())),
-                            style: dd.type.bodySm.copyWith(color: c.textSecondary),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ),
-        ),
+        // R3: the store's real subscription (the cached cloud document; a
+        // store without one is «Пилот»), not the old 30-day trial placeholder.
+        const _SubscriptionGroup(),
         SettingsGroup(
           title: l.settingsThisDevice,
           child: SettingsCard(
@@ -178,12 +138,34 @@ String updateErrorText(AppLocalizations l, Object? e) => switch (e) {
       UpdateException(kind: UpdateErrorKind.http) => l.settingsUpdateErrServer,
       UpdateException(kind: UpdateErrorKind.manifest) => l.settingsUpdateErrManifest,
       UpdateException(kind: UpdateErrorKind.checksum) => l.settingsUpdateErrChecksum,
+      UpdateException(kind: UpdateErrorKind.io, :final detail?)
+          when detail.startsWith('extract') || detail == 'entry' =>
+        l.settingsUpdateErrUnpack,
       UpdateException(kind: UpdateErrorKind.io) => l.settingsUpdateErrIo,
+      UpdateException(kind: UpdateErrorKind.permission) => l.settingsUpdateErrPermission,
       _ => errorText(e ?? ''),
     };
 
-/// «Обновления» (SET‑45): check, download with progress, SHA‑256 verified,
-/// backup before the install.
+/// Name of an update channel (SA U‑3; `test` = platform-plus R2).
+String updateChannelLabel(AppLocalizations l, String channel) => switch (channel) {
+      UpdateChannels.beta => l.settingsUpdateChannelBeta,
+      UpdateChannels.pilot => l.settingsUpdateChannelPilot,
+      UpdateChannels.test => l.settingsUpdateChannelTest,
+      _ => l.settingsUpdateChannelStable,
+    };
+
+/// Android: explains «Install unknown apps» and opens the system setting.
+Future<void> explainInstallPermission(BuildContext context, WidgetRef ref) async {
+  final l = context.l10n;
+  final ok = await confirm(
+    context,
+    title: l.settingsUpdatePermissionTitle,
+    message: l.settingsUpdatePermissionMessage,
+    ok: l.settingsUpdatePermissionOpen,
+  );
+  if (ok) await ref.read(updateControllerProvider.notifier).openInstallPermissionSettings();
+}
+
 /// Browser build: no installer. The page loads the deployed version on
 /// every reload; the deployed version is shown with a reload button when it
 /// differs from the running one.
@@ -230,6 +212,8 @@ class _WebUpdateGroup extends ConsumerWidget {
 final webDeployedVersionProvider =
     FutureProvider.autoDispose<({String version, int build})?>((_) => WebRuntime.deployedVersion());
 
+/// «Обновления» (SET‑45): check, download with progress, SHA‑256 verified,
+/// backup before the install.
 class _UpdateGroup extends ConsumerWidget {
   const _UpdateGroup();
 
@@ -258,18 +242,40 @@ class _UpdateGroup extends ConsumerWidget {
 
   Future<void> _launch(BuildContext context, WidgetRef ref, String version) async {
     final l = context.l10n;
+    // R2: never during an open receipt. The till's cart lives in memory only
+    // and the install closes the app (Android replaces the process): the
+    // receipt must be paid, parked or cleared first.
+    if (ref.read(cartProvider).isNotEmpty) {
+      showError(context, l.settingsUpdateCartOpen);
+      return;
+    }
+    final ctl = ref.read(updateControllerProvider.notifier);
+    final android = ctl.platform == UpdatePlatforms.android;
     final ok = await confirm(
       context,
       title: l.settingsUpdateLaunch,
-      message: l.settingsUpdateLaunchConfirm(version),
+      message: android ? l.settingsUpdateLaunchConfirmAndroid(version) : l.settingsUpdateLaunchConfirm(version),
       ok: l.settingsUpdateLaunch,
     );
     if (!ok || !context.mounted) return;
     try {
-      await ref.read(updateControllerProvider.notifier).launchInstaller();
+      await ctl.launchInstaller();
+      if (android && context.mounted) showSuccess(context, l.settingsUpdateAndroidOpened);
+    } on UpdateException catch (e) {
+      if (!context.mounted) return;
+      if (e.kind == UpdateErrorKind.permission) {
+        await explainInstallPermission(context, ref);
+      } else {
+        showError(context, updateErrorText(l, e));
+      }
     } catch (e) {
       if (context.mounted) showError(context, e);
     }
+  }
+
+  Future<void> _backToMainChannel(WidgetRef ref) async {
+    await ref.read(updatePrefsProvider.notifier).setChannelOverride(null);
+    await ref.read(updateControllerProvider.notifier).channelChanged();
   }
 
   @override
@@ -279,10 +285,14 @@ class _UpdateGroup extends ConsumerWidget {
     final c = dd.colors;
     final s = ref.watch(updateControllerProvider);
     final ctl = ref.read(updateControllerProvider.notifier);
+    final channel = ref.watch(updateChannelProvider);
+    final testChannel = ref.watch(updatePrefsProvider.select((p) => p.channelOverride != null));
     final enabled = ctl.enabled;
     final r = s.release;
     const iconSm = DdSizesTokens.iconSm;
     final checking = s.phase == UpdatePhase.checking;
+    final web = r?.package == UpdatePackage.web;
+    final webReload = web && ref.watch(webReloadProvider) != null;
 
     final status = switch (s.phase) {
       _ when !enabled => l.settingsUpdateNoChannel,
@@ -326,10 +336,33 @@ class _UpdateGroup extends ConsumerWidget {
                       Text(notes, style: dd.type.bodySm.copyWith(color: c.textSecondary)),
                     ],
                     const SizedBox(height: DdSpace.s8),
-                    // Bridge 1.9 item 4 (DB ч.1 §4.3) and ПР‑134.
-                    Text(l.settingsUpdateBeforeNote,
-                        key: const ValueKey('about-update-note'),
-                        style: dd.type.bodySm.copyWith(color: c.textTertiary)),
+                    if (web)
+                      Text(l.settingsUpdateWebHint,
+                          key: const ValueKey('about-update-web-hint'),
+                          style: dd.type.bodySm.copyWith(color: c.textTertiary))
+                    else ...[
+                      // Bridge 1.9 item 4 (DB ч.1 §4.3) and ПР‑134.
+                      Text(l.settingsUpdateBeforeNote,
+                          key: const ValueKey('about-update-note'),
+                          style: dd.type.bodySm.copyWith(color: c.textTertiary)),
+                      const SizedBox(height: DdSpace.s4),
+                      // The owner can check a package he downloaded himself.
+                      SelectableText(
+                        '${l.settingsUpdateSize((r.size / (1024 * 1024)).toStringAsFixed(1))} · '
+                        '${l.settingsUpdateChecksum(r.sha256)}',
+                        key: const ValueKey('about-update-checksum'),
+                        style: dd.type.caption.copyWith(color: c.textTertiary),
+                      ),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          key: const ValueKey('about-update-copy-link'),
+                          onPressed: () => copyToClipboard(context, '${r.url}', message: l.settingsInfoCopied),
+                          icon: const DdIcon(DdIcons.copy, size: iconSm),
+                          label: Text(l.settingsUpdateCopyLink),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -378,6 +411,48 @@ class _UpdateGroup extends ConsumerWidget {
                     ),
                   ),
                 ),
+              if (s.error case UpdateException(kind: UpdateErrorKind.permission))
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: DdSpace.s20, vertical: DdSpace.s8),
+                  child: InfoBanner(
+                    key: const ValueKey('about-update-permission'),
+                    tone: DdTone.warning,
+                    lucide: DdIcons.alertCircle,
+                    text: l.settingsUpdateErrPermission,
+                    action: TextButton(
+                      onPressed: () => explainInstallPermission(context, ref),
+                      child: Text(l.settingsUpdatePermissionOpen),
+                    ),
+                  ),
+                ),
+            ],
+            if (enabled) ...[
+              Divider(height: 1, thickness: 1, color: c.borderSubtle),
+              SettingRow(
+                key: const ValueKey('about-update-channel'),
+                title: l.settingsUpdateChannel,
+                help: testChannel ? l.settingsUpdateChannelTestHint : null,
+                control: Wrap(
+                  spacing: DdSpace.s8,
+                  runSpacing: DdSpace.s8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    DdStatusPill(
+                      key: const ValueKey('about-update-channel-pill'),
+                      label: updateChannelLabel(l, channel),
+                      tone: testChannel ? DdTone.warning : DdTone.neutral,
+                    ),
+                    if (testChannel)
+                      TextButton(
+                        key: const ValueKey('about-update-channel-back'),
+                        onPressed: s.phase == UpdatePhase.downloading || s.phase == UpdatePhase.launching
+                            ? null
+                            : () => _backToMainChannel(ref),
+                        child: Text(l.settingsUpdateChannelBack),
+                      ),
+                  ],
+                ),
+              ),
             ],
             Divider(height: 1, thickness: 1, color: c.borderSubtle),
             SettingRow(
@@ -391,7 +466,14 @@ class _UpdateGroup extends ConsumerWidget {
                 spacing: DdSpace.s8,
                 runSpacing: DdSpace.s8,
                 children: [
-                  if (r != null && (s.phase == UpdatePhase.available || s.phase == UpdatePhase.error))
+                  if (webReload && (s.phase == UpdatePhase.available || s.phase == UpdatePhase.error))
+                    FilledButton.icon(
+                      key: const ValueKey('about-update-reload'),
+                      onPressed: ctl.reloadWeb,
+                      icon: const DdIcon(DdIcons.refresh, size: iconSm),
+                      label: Text(l.settingsUpdateWebReload),
+                    ),
+                  if (r != null && !web && (s.phase == UpdatePhase.available || s.phase == UpdatePhase.error))
                     FilledButton.icon(
                       key: const ValueKey('about-update-download'),
                       onPressed: ctl.download,
@@ -498,6 +580,64 @@ class _CrashLogGroup extends ConsumerWidget {
                     ),
                   ],
                 ),
+        ),
+      ),
+    );
+  }
+}
+
+/// «Лицензия»: tariff and status of the store's subscription as the shop app
+/// enforces it ([subscriptionProvider]), the end date and the contact for
+/// payments. The pilot store (no subscription document) shows «Пилот».
+class _SubscriptionGroup extends ConsumerWidget {
+  const _SubscriptionGroup();
+
+  static DdTone toneOf(SubStatus s) => switch (s) {
+        SubStatus.pilot || SubStatus.active => DdTone.success,
+        SubStatus.trial => DdTone.info,
+        SubStatus.grace => DdTone.warning,
+        SubStatus.expired || SubStatus.blocked => DdTone.danger,
+      };
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final dd = context.dd;
+    final c = dd.colors;
+    final sub = ref.watch(subscriptionProvider);
+    final until = sub.subscription.endsAt;
+    final showTerm = sub.status != SubStatus.pilot && until != null;
+    return SettingsGroup(
+      title: l.settingsLicense,
+      child: SettingsCard(
+        key: const ValueKey('about-subscription'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SettingRow(
+              title: l.subscriptionSettingsRow,
+              control: DdStatusPill(
+                label: sub.status == SubStatus.pilot
+                    ? tariffLabel(l, sub.tariff)
+                    : l.subscriptionSettingsValue(tariffLabel(l, sub.tariff), subStatusLabel(l, sub.status)),
+                tone: toneOf(sub.status),
+              ),
+            ),
+            if (showTerm || sub.status != SubStatus.pilot) ...[
+              Divider(height: 1, thickness: 1, color: c.borderSubtle),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: DdSpace.s20, vertical: DdSpace.s16),
+                child: Text(
+                  [
+                    if (showTerm) l.subscriptionUntil(formatDate(until.toLocal())),
+                    if (showTerm && sub.daysLeft != null && sub.daysLeft! > 0) l.subscriptionDaysLeft('${sub.daysLeft}'),
+                    subscriptionContactLine(l, sub.subscription),
+                  ].join(' · '),
+                  style: dd.type.bodySm.copyWith(color: c.textSecondary),
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );

@@ -41,7 +41,7 @@ import 'dart:math' as math;
 
 import 'package:drift/drift.dart';
 import 'package:drift/remote.dart' show DriftRemoteException;
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 import 'package:sqlite3/common.dart' show SqliteException;
 import 'package:uuid/uuid.dart';
 
@@ -49,6 +49,7 @@ import '../../../l10n/l10n.dart';
 import '../../../core/db/database.dart';
 import '../../../core/db/aggregates.dart';
 import '../../../core/platform/secret_store.dart';
+import '../../../core/platform/subscription.dart';
 import 'conflict_text.dart';
 import '../../../core/db/sync_tables.dart';
 import 'transport.dart';
@@ -88,6 +89,34 @@ abstract final class SyncKeys {
   /// device-local `setup_done` is set: users came from the cloud).
   static const joinPending = 'join_pending';
 
+  /// '1' after «Отключиться от магазина» during an interrupted first join
+  /// (R4): rows already pulled from that store (users included) stay, so
+  /// only that store may be joined again and no local store is created on
+  /// top. Cleared when a join completes.
+  static const joinAborted = 'join_aborted';
+
+  /// R5a: when renaming the store in the cloud last failed (epoch ms) and
+  /// for which name (`<ms>|<name>`): retried after [storeRenameRetry] or
+  /// at once for another name.
+  static const storeRenameFailed = 'store_rename_failed';
+
+  /// R5a: the `store_name` setting this register last matched with the
+  /// cloud (written at connect, at the end of a join's first download and
+  /// after each accepted rename). Only a setting that differs from it is a
+  /// rename: the name typed for the cloud store at creation is never
+  /// overwritten by an older setting. Absent (a register connected by 1.0)
+  /// = taken from the setting on the first sync, without a write.
+  static const storeNameBase = 'store_name_base';
+
+  /// R3: the store's subscription as last read from the cloud
+  /// ([CachedSubscription.encode]: store id, document or none, when).
+  /// Device-local; a failed read keeps it.
+  static const subscription = 'sub_json';
+
+  /// R3: when reading the subscription last failed (epoch ms): retried
+  /// after [SyncService.subscriptionRetry].
+  static const subscriptionFailedAt = 'sub_failed_at';
+
   /// Remote changes whose parent rows have not arrived yet (JSON list of
   /// [SyncChange.toJson]); retried with every later pull page.
   static const parked = 'parked';
@@ -106,6 +135,14 @@ abstract final class SyncKeys {
   /// ms): CANON §22.12 telemetry from the HTTP `Date` header.
   static const clockSkewMs = 'clock_skew_ms';
   static const clockSkewAt = 'clock_skew_at';
+
+  /// R3: the latest time this database is known to have reached (epoch ms):
+  /// the server time at each successful sync (overwrites: the server is the
+  /// truth, so a clock that was wrong ahead heals), else the highest
+  /// register time seen since (raised by [SyncService.refreshStatus]). The
+  /// subscription is enforced at no earlier time than this, so setting the
+  /// clock back while offline does not bring an expired subscription back.
+  static const timeMark = 'time_mark';
 
   /// JSON list of the ids of the active users this database had when it
   /// joined a store (not a reconnect). They are deactivated once the store's
@@ -240,6 +277,8 @@ class SyncStatus {
     this.signedIn = false,
     this.nextRetryAt,
     this.clockSkew,
+    this.subscription,
+    this.timeMark,
   });
 
   final SyncPhase phase;
@@ -264,6 +303,16 @@ class SyncStatus {
 
   /// Last measured server − register clock difference (null: unknown).
   final Duration? clockSkew;
+
+  /// R3: the cached subscription (null: never read = «Пилот»). It keeps
+  /// applying after «Отключить» (disconnecting must not lift a limit); only
+  /// joining ANOTHER store replaces it (`subscriptionProvider`).
+  final CachedSubscription? subscription;
+
+  /// R3: the latest time this database is known to have reached
+  /// ([SyncKeys.timeMark], unsynced local changes, the subscription read):
+  /// the subscription is never enforced at an earlier time.
+  final DateTime? timeMark;
 
   /// The register clock is off by more than [SyncService.clockSkewLimit].
   bool get clockSkewed => clockSkew != null && clockSkew!.abs() > SyncService.clockSkewLimit;
@@ -303,6 +352,8 @@ class SyncStatus {
         signedIn: signedIn ?? this.signedIn,
         nextRetryAt: clearRetry ? null : (nextRetryAt ?? this.nextRetryAt),
         clockSkew: clockSkew,
+        subscription: subscription,
+        timeMark: timeMark,
       );
 
   @override
@@ -544,6 +595,11 @@ class SyncService {
   /// Re-reads the persisted state into [status].
   Future<SyncStatus> refreshStatus() async {
     final st = await _allState();
+    final skew = switch (int.tryParse(st[SyncKeys.clockSkewMs] ?? '')) {
+      final int ms => Duration(milliseconds: ms),
+      null => null,
+    };
+    final sub = CachedSubscription.decode(st[SyncKeys.subscription]);
     final connected = st[SyncKeys.connected] == '1';
     final lastSync = int.tryParse(st[SyncKeys.lastSyncAt] ?? '');
     final lastError = SyncException.fromStored(st[SyncKeys.lastError]);
@@ -568,13 +624,36 @@ class SyncService {
       email: st[SyncKeys.email],
       signedIn: st[SyncKeys.refreshToken] != null,
       nextRetryAt: _nextAttemptAt,
-      clockSkew: switch (int.tryParse(st[SyncKeys.clockSkewMs] ?? '')) {
-        final int ms => Duration(milliseconds: ms),
-        null => null,
-      },
+      clockSkew: skew,
+      subscription: sub,
+      timeMark: await _timeMark(st, skew, sub),
     );
     _emit(s);
     return s;
+  }
+
+  /// [SyncStatus.timeMark]: raises the stored mark to the register's
+  /// corrected clock (at most once a minute), then the latest of the mark,
+  /// the newest unsynced local change and the subscription read.
+  Future<DateTime?> _timeMark(Map<String, String> st, Duration? skew, CachedSubscription? sub) async {
+    try {
+      final now = _clock().add(skew ?? Duration.zero).millisecondsSinceEpoch;
+      var mark = int.tryParse(st[SyncKeys.timeMark] ?? '');
+      if (mark == null || now > mark + 60000) {
+        await _set(SyncKeys.timeMark, '$now');
+        mark = now;
+      }
+      final row = await db.customSelect('SELECT MAX(at) AS m FROM sync_outbox WHERE synced_at IS NULL').getSingle();
+      var best = mark;
+      final local = row.read<int?>('m');
+      if (local != null && local > best) best = local;
+      final fetched = sub?.fetchedAt.millisecondsSinceEpoch;
+      if (fetched != null && fetched > best) best = fetched;
+      return DateTime.fromMillisecondsSinceEpoch(best, isUtc: true);
+    } catch (e) {
+      debugPrint('Time mark not read: $e');
+      return null;
+    }
   }
 
   // ---------------------------------------------------------- sync_state io
@@ -923,11 +1002,20 @@ class SyncService {
           throw SyncException(SyncErrorKind.environmentMismatch);
         }
         final reconnect = await _get(SyncKeys.storeId) == storeId;
+        final aborted = await _get(SyncKeys.joinAborted) == '1';
+        // After an aborted join only that store: its pulled rows (users
+        // too, which are not «business data») must not reach another one.
+        if (aborted && !reconnect) throw SyncException(SyncErrorKind.notEmpty);
         if (!reconnect && await hasBusinessData()) throw SyncException(SyncErrorKind.notEmpty);
+        if (!reconnect) await _checkRegisterLimit(t, storeId);
         final reg = await t.registerDevice(storeId: storeId, deviceId: await deviceId(), name: deviceName);
         await _persistSession();
         await db.transaction(() async {
           await _connect(info, reg.code);
+          // The aborted join is finished like a first join (setup_done
+          // after the first complete sync); its outbox and local-user list
+          // were kept by the disconnect.
+          if (aborted) await _set(SyncKeys.joinPending, '1');
           if (!reconnect) {
             // The outbox of a never-connected database is pruned on open
             // (AppDatabase.pruneUnconnectedOutbox): upload its users,
@@ -954,15 +1042,138 @@ class SyncService {
         return info;
       });
 
+  /// R3: how often the store's subscription is read (after a sync).
+  static const subscriptionEvery = Duration(hours: 6);
+
+  /// R3: how long a failed subscription read waits before it is tried again.
+  static const subscriptionRetry = Duration(hours: 1);
+
+  /// R3: reads the store's subscription after a successful sync, at most
+  /// every [subscriptionEvery] (or at once after [syncNow] with
+  /// `checkSubscription`), and caches it in `sync_state`. A failure is never
+  /// a sync error: the cache stays (rules older than R3 refuse the read; a
+  /// store never read counts as «Пилот»).
+  Future<void> _refreshSubscription(SyncTransport t, String storeId, {bool force = false}) async {
+    if (t is! SubscriptionReader) return;
+    final forced = force || _subscriptionForced;
+    _subscriptionForced = false;
+    final now = DateTime.now();
+    if (!forced) {
+      final cache = CachedSubscription.decode(await _get(SyncKeys.subscription));
+      if (cache != null && cache.storeId == storeId && now.difference(cache.fetchedAt.toLocal()) < subscriptionEvery) {
+        return;
+      }
+      final failed = int.tryParse(await _get(SyncKeys.subscriptionFailedAt) ?? '');
+      if (failed != null && now.difference(DateTime.fromMillisecondsSinceEpoch(failed)) < subscriptionRetry) return;
+    }
+    try {
+      final f = await (t as SubscriptionReader).readSubscription(storeId);
+      final sub = f == null ? null : StoreSubscription.fromFields(f);
+      await _set(
+          SyncKeys.subscription, CachedSubscription(storeId: storeId, subscription: sub, fetchedAt: now).encode());
+      await _del(SyncKeys.subscriptionFailedAt);
+    } catch (e) {
+      debugPrint('Subscription not read: $e');
+      await _set(SyncKeys.subscriptionFailedAt, '${now.millisecondsSinceEpoch}');
+    }
+  }
+
+  /// R3 register limit at join: when the store's subscription limits its
+  /// registers and that many other registers were active recently, joining
+  /// is refused ([SyncErrorKind.tariffLimit]). Anything unreadable lets the
+  /// join go on (the limit is not enforced by the cloud either).
+  Future<void> _checkRegisterLimit(SyncTransport t, String storeId) async {
+    if (t is! SubscriptionReader) return;
+    final r = t as SubscriptionReader;
+    StoreSubscription? sub;
+    try {
+      final f = await r.readSubscription(storeId);
+      if (f == null) return;
+      sub = StoreSubscription.fromFields(f);
+    } catch (_) {
+      return;
+    }
+    if (sub == null) return;
+    final limit = sub.limit(SubLimit.registers);
+    if (limit == null) return;
+    int active;
+    try {
+      active = await r.activeDeviceCount(storeId, exceptDeviceId: await deviceId(), within: const Duration(days: 30));
+    } catch (_) {
+      return;
+    }
+    if (active >= limit) throw SyncException(SyncErrorKind.tariffLimit, detail: 'registers');
+  }
+
+  /// How long a refused cloud rename waits before it is tried again (rules
+  /// older than R5a refuse it; nothing else depends on it).
+  static const storeRenameRetry = Duration(hours: 6);
+
+  /// R5a: the store's name is the synced setting `store_name`, so a rename
+  /// on one register reaches every register through the change log. Here
+  /// the cloud follows (store document: platform console, «Подключиться»
+  /// lists; this account's index entry) and so does this register's
+  /// `sync_state.store_name` (Settings → Синхронизация «Магазин»). Runs
+  /// after every successful sync but writes only while the names differ.
+  /// A failure is never a sync error: the local name is updated anyway only
+  /// after the cloud accepted it, and the next try waits [storeRenameRetry].
+  Future<void> _propagateStoreName(SyncTransport t, String storeId) async {
+    final name = (await db.getSetting('store_name'))?.trim() ?? '';
+    final base = await _get(SyncKeys.storeNameBase);
+    // A join's first download brings the store's own setting: the baseline,
+    // not a rename. Same for a register connected before R5a.
+    if (base == null || await _get(SyncKeys.joinPending) == '1') {
+      await _set(SyncKeys.storeNameBase, name);
+      return;
+    }
+    if (name.isEmpty || name.length > 200 || name == base) return;
+    if (t is! StoreRenamer) return;
+    final failed = await _get(SyncKeys.storeRenameFailed);
+    if (failed != null) {
+      final bar = failed.indexOf('|');
+      final at = int.tryParse(bar < 0 ? failed : failed.substring(0, bar));
+      final forName = bar < 0 ? null : failed.substring(bar + 1);
+      if (at != null &&
+          forName == name &&
+          DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(at)) < storeRenameRetry) {
+        return;
+      }
+    }
+    try {
+      await (t as StoreRenamer).renameStore(storeId, name);
+    } catch (e) {
+      debugPrint('Store rename not sent to the cloud: $e');
+      await _set(SyncKeys.storeRenameFailed, '${DateTime.now().millisecondsSinceEpoch}|$name');
+      return;
+    }
+    await _set(SyncKeys.storeName, name);
+    await _set(SyncKeys.storeNameBase, name);
+    await _del(SyncKeys.storeRenameFailed);
+  }
+
   /// A join whose first download has not finished yet (the app was closed
   /// or the network failed): the setup wizard resumes it instead of creating
   /// a local store on a connected database.
   Future<bool> joinPending() async => await isConnected() && await _get(SyncKeys.joinPending) == '1';
 
+  /// True after [abortJoin] until a join completes: the setup wizard then
+  /// offers only joining that store again.
+  Future<bool> joinAborted() async => !await isConnected() && await _get(SyncKeys.joinAborted) == '1';
+
+  /// «Отключиться от магазина» while the first download of a join keeps
+  /// failing (R4 exit path): [disconnect] (nothing is deleted) and, when
+  /// the join had not finished, mark it aborted (see [SyncKeys.joinAborted]).
+  Future<void> abortJoin() async {
+    final pending = await joinPending();
+    await disconnect();
+    if (pending) await _set(SyncKeys.joinAborted, '1');
+  }
+
   Future<void> _connect(StoreInfo info, String code) async {
     await db.setSetting(deviceCodeSettingKey, code);
     await _set(SyncKeys.storeId, info.id);
     await _set(SyncKeys.storeName, info.name);
+    await _set(SyncKeys.storeNameBase, (await db.getSetting('store_name'))?.trim() ?? '');
     await _set(SyncKeys.storeEnv, info.environment.wire);
     await _set(SyncKeys.pullCursor, '0');
     await _set(SyncKeys.connected, '1');
@@ -1022,11 +1233,18 @@ class SyncService {
 
   /// Push, then pull (spec §9). One sync at a time: a call while another runs
   /// returns that run. Throws [SyncException]; the status shows the outcome.
-  Future<SyncReport> syncNow() {
+  ///
+  /// [checkSubscription] (the manual «Синхронизировать»): the store's
+  /// subscription is read again even when the last read is recent.
+  Future<SyncReport> syncNow({bool checkSubscription = false}) {
+    if (checkSubscription) _subscriptionForced = true;
     final r = _running;
     if (r != null) return r;
     return _exclusive(_runSync);
   }
+
+  /// The next sync reads the subscription regardless of [subscriptionEvery].
+  bool _subscriptionForced = false;
 
   Future<SyncReport> _runSync() {
     final f = _running = _doSync();
@@ -1051,14 +1269,20 @@ class SyncService {
       await _retireJoinLocalUsers(report);
       await _reidentifyIfPending(t, storeId, report);
       report.pushed = await _push(t, storeId, await deviceId());
+      await _propagateStoreName(t, storeId);
+      await _refreshSubscription(t, storeId);
       await _persistSession();
       await _noteClockSkew();
       await cleanupOutbox();
       await _set(SyncKeys.lastSyncAt, '${DateTime.now().millisecondsSinceEpoch}');
       await _del(SyncKeys.lastError);
+      // R1: a restored file has synced (and been re-identified if needed):
+      // store barcodes may be generated again.
+      await db.customStatement('DELETE FROM settings WHERE key = ?', [AppDatabase.restoredUnsyncedSettingKey]);
       if (await _get(SyncKeys.joinPending) == '1') {
         await db.setSetting('setup_done', '1');
         await _del(SyncKeys.joinPending);
+        await _del(SyncKeys.joinAborted);
       }
       _failures = 0;
       _nextAttemptAt = null;
@@ -2216,6 +2440,9 @@ class SyncService {
     if (k == null) return;
     await _set(SyncKeys.clockSkewMs, '${k.skew.inMilliseconds}');
     await _set(SyncKeys.clockSkewAt, '${k.local.millisecondsSinceEpoch}');
+    // R3: the server's time is the new mark (it may go down: a register
+    // clock that was wrong ahead stops expiring the subscription early).
+    await _set(SyncKeys.timeMark, '${k.local.add(k.skew).millisecondsSinceEpoch}');
     if (k.skew.abs() <= clockSkewLimit) return;
     final d = _clock();
     final day = '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';

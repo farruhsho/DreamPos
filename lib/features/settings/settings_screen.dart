@@ -100,6 +100,32 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     super.initState();
     // Starts the trial clock on first open (sets `installed_at` if missing).
     ref.read(installedAtProvider);
+    final asked = ref.read(settingsRequestedSectionProvider);
+    if (asked != null) {
+      _selected = _sectionNamed(asked) ?? _selected;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _takeRequest(asked));
+    }
+  }
+
+  static SettingsSection? _sectionNamed(String name) {
+    for (final s in SettingsSection.values) {
+      if (s.name == name) return s;
+    }
+    return null;
+  }
+
+  /// Opens the section another screen asked for (wide: selects it; phone:
+  /// pushes its page) and clears the request.
+  void _takeRequest(String name) {
+    if (!mounted) return;
+    ref.read(settingsRequestedSectionProvider.notifier).request(null);
+    final s = _sectionNamed(name);
+    if (s == null) return;
+    if (context.isWide) {
+      _select(s);
+    } else {
+      _open(s);
+    }
   }
 
   @override
@@ -131,6 +157,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final session = ref.watch(sessionProvider);
+    ref.listen<String?>(settingsRequestedSectionProvider, (_, next) {
+      if (next != null) WidgetsBinding.instance.addPostFrameCallback((_) => _takeRequest(next));
+    });
     if (session == null || !session.can(Perm.manageSettings)) {
       return PageScaffold(
         title: l.settingsTitle,

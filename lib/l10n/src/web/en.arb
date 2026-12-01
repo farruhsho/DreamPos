@@ -52,5 +52,6 @@
   "webRestoreRolledBack": "The restored copy did not open, so the data from before the restore was put back. Sign in to the cloud again.",
   "webStorageLostBanner": "Data is NOT saved in this browser: closing or reloading the tab loses everything. Do not sell here; open DreamPOS in a normal window of a recent Chrome, Edge or Safari.",
   "webStorageUnsafeBanner": "This browser keeps data unreliably. Connect the cloud and download a copy regularly (Settings → Backup).",
-  "webStorageNotPersistedBanner": "The browser may delete the DreamPOS data. Connect the cloud and download copies. On iPhone, add DreamPOS to the Home Screen."
+  "webStorageNotPersistedBanner": "The browser may delete the DreamPOS data. Connect the cloud and download copies. On iPhone, add DreamPOS to the Home Screen.",
+  "webStoresOneHint": "In a browser DreamPOS works with one store: adding or switching stores is not available here. To run another store, open DreamPOS in another browser or another browser profile."
 }

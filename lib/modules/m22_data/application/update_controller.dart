@@ -1,15 +1,21 @@
-// State of «Проверить обновления» (SET‑45) and of the SYS‑32 banner
-// «Требуется обновление» (SA ПР‑130/131). The appcast URL and channel come
-// from the build (ПР‑133, `AppEnv`); a build without a URL never checks.
+// State of «Проверить обновления» (SET‑45), of the SYS‑32 banner
+// «Требуется обновление» (SA ПР‑130/131) and of the «Доступна новая версия»
+// strip (platform-plus R2). The appcast URL and channel come from the build
+// (ПР‑133, `AppEnv`); a build without a URL never checks. A platform admin
+// may switch this device to the `test` channel ([UpdatePrefs]); the switch
+// lives on the device (shared_preferences), never in the store database.
+import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/env/app_env.dart';
 import '../../../core/providers.dart';
 import '../domain/update_manifest.dart';
+import 'app_exit.dart';
 import 'backup_service.dart';
 import 'updater.dart';
 
@@ -26,7 +32,7 @@ enum UpdatePhase {
   available,
   downloading,
 
-  /// Downloaded, size and SHA‑256 match.
+  /// Downloaded (and unpacked), size and SHA‑256 match.
   verified,
 
   /// The backup before the install was made (ПР‑134); the user starts the
@@ -56,7 +62,7 @@ class UpdateState {
   /// Bytes downloaded so far.
   final int received;
 
-  /// The verified installer.
+  /// The verified installer (the `.exe` or `.apk`, unpacked from a zip).
   final File? file;
   final Object? error;
   final DateTime? checkedAt;
@@ -71,6 +77,16 @@ class UpdateState {
 
   /// SYS‑32: this build is below the minimum version of its channel.
   bool get required => check?.required ?? false;
+
+  /// Below a minimum version with `enforce: block`: selling stops once no
+  /// receipt is open (the shell decides, see `UpdateRequiredGate`).
+  bool get blocking => check?.blocking ?? false;
+
+  /// `<version>+<build>` of the available release (the strip dismissal key).
+  String? get releaseKey {
+    final r = release;
+    return r == null ? null : '${r.version}+${r.build}';
+  }
 
   double? get progress {
     final size = release?.size ?? 0;
@@ -102,16 +118,102 @@ class UpdateState {
 /// The updater of this build (tests override it).
 final updaterProvider = Provider<Updater>((ref) => Updater());
 
+/// Device-local update preferences (shared_preferences: global for the
+/// device, not per store, never synced).
+class UpdatePrefs {
+  const UpdatePrefs({this.channelOverride, this.dismissed});
+
+  /// [UpdateChannels.test] when a platform admin switched this device to the
+  /// test channel; null: the channel of the build.
+  final String? channelOverride;
+
+  /// `<version>+<build>` whose «Доступна новая версия» strip was closed.
+  final String? dismissed;
+}
+
+class UpdatePrefsNotifier extends Notifier<UpdatePrefs> {
+  static const channelKey = 'update.channel_override';
+  static const dismissedKey = 'update.dismissed';
+
+  final _loaded = Completer<void>();
+
+  /// Completes once the saved values were read (or could not be).
+  Future<void> get loaded => _loaded.future;
+
+  @override
+  UpdatePrefs build() {
+    _load();
+    return const UpdatePrefs();
+  }
+
+  /// Only the test channel can be chosen; anything else is the build's.
+  static String? validChannel(String? v) => v == UpdateChannels.test ? v : null;
+
+  Future<void> _load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (ref.mounted) {
+        state = UpdatePrefs(
+          channelOverride: validChannel(prefs.getString(channelKey)),
+          dismissed: prefs.getString(dismissedKey),
+        );
+      }
+    } catch (e) {
+      debugPrint('Update prefs: $e');
+    } finally {
+      if (!_loaded.isCompleted) _loaded.complete();
+    }
+  }
+
+  /// Switches this device to [channel] ([UpdateChannels.test]) or back to the
+  /// build's channel (null). The UI offers `test` only inside the platform
+  /// console (a signed-in platform admin); going back is always allowed.
+  Future<void> setChannelOverride(String? channel) async {
+    final v = validChannel(channel);
+    state = UpdatePrefs(channelOverride: v, dismissed: state.dismissed);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      v == null ? await prefs.remove(channelKey) : await prefs.setString(channelKey, v);
+    } catch (e) {
+      debugPrint('Update prefs: $e');
+    }
+  }
+
+  /// Hides the «Доступна новая версия» strip for [releaseKey].
+  Future<void> dismiss(String releaseKey) async {
+    state = UpdatePrefs(channelOverride: state.channelOverride, dismissed: releaseKey);
+    try {
+      await (await SharedPreferences.getInstance()).setString(dismissedKey, releaseKey);
+    } catch (e) {
+      debugPrint('Update prefs: $e');
+    }
+  }
+}
+
+final updatePrefsProvider = NotifierProvider<UpdatePrefsNotifier, UpdatePrefs>(UpdatePrefsNotifier.new);
+
+/// The update channel this device follows: the platform admin's override or
+/// the build's channel.
+final updateChannelProvider = Provider<String>((ref) {
+  final override = ref.watch(updatePrefsProvider.select((p) => p.channelOverride));
+  return override ?? ref.watch(appEnvProvider).updateChannel;
+});
+
+/// Web build: reloads the page to get the new version (the web job wires
+/// `window.location.reload()`; null: no reload button).
+final webReloadProvider = Provider<void Function()?>((ref) => null);
+
 /// Backups made before an install (tests override the folder).
 final updateBackupServiceProvider =
     Provider<BackupService>((ref) => BackupService(ref.watch(databaseProvider), getApplicationDocumentsDirectory));
 
 /// Closes the app after the installer was started (tests override it).
+/// The database close is bounded ([closeBounded]): a close that never
+/// completes must not keep this copy running next to the installer (which
+/// then force-closes it) or next to the copy started again after a declined
+/// elevation prompt.
 final appExitProvider = Provider<Future<void> Function()>((ref) => () async {
-      final db = ref.read(databaseProvider);
-      try {
-        await db.close();
-      } catch (_) {}
+      await closeBounded(ref.read(databaseProvider).close);
       exit(0);
     });
 
@@ -121,10 +223,17 @@ class UpdateController extends Notifier<UpdateState> {
 
   AppEnv get _env => ref.read(appEnvProvider);
 
-  /// The build has an appcast.
-  /// The web build never installs anything: a reload loads the deployed
-  /// version (docs/WEB.md).
-  bool get enabled => !kIsWeb && _env.hasUpdateUrl;
+  /// [UpdatePlatforms] value of this device; null: no updates here (iOS…).
+  String? get platform => ref.read(updaterProvider).platform;
+
+  /// The build has an appcast and this platform gets updates. The web build
+  /// never checks the appcast: the page compares its own version with the
+  /// deployed `version.json` and offers a reload (SessionScope, About;
+  /// docs/WEB.md «Обновления»), so there is one update path in the browser.
+  bool get enabled => !kIsWeb && _env.hasUpdateUrl && platform != null;
+
+  /// The channel this device follows ([updateChannelProvider]).
+  String get channel => ref.read(updateChannelProvider);
 
   /// Checks the appcast; [silent] keeps an earlier result on failure (the
   /// background check).
@@ -140,7 +249,10 @@ class UpdateController extends Notifier<UpdateState> {
     final before = state;
     if (!silent) state = state.copyWith(phase: UpdatePhase.checking);
     try {
-      final c = await ref.read(updaterProvider).check(Uri.parse(_env.updateUrl.trim()), channel: _env.updateChannel);
+      // The test channel switch is read from the device first.
+      await ref.read(updatePrefsProvider.notifier).loaded.timeout(const Duration(seconds: 5), onTimeout: () {});
+      if (!ref.mounted) return;
+      final c = await ref.read(updaterProvider).check(Uri.parse(_env.updateUrl.trim()), channel: channel);
       if (!ref.mounted) return;
       state = UpdateState(
         phase: c.available == null ? UpdatePhase.none : UpdatePhase.available,
@@ -153,15 +265,43 @@ class UpdateController extends Notifier<UpdateState> {
     }
   }
 
-  /// Downloads and verifies the available release.
+  /// The channel changed ([UpdatePrefsNotifier.setChannelOverride]): forget
+  /// the result of the old channel and check again. A download in progress,
+  /// a prepared install or a started one is kept.
+  Future<void> channelChanged() async {
+    if (state.phase == UpdatePhase.downloading ||
+        state.phase == UpdatePhase.prepared ||
+        state.phase == UpdatePhase.launching) {
+      return;
+    }
+    state = const UpdateState();
+    await check();
+  }
+
+  /// Hides the «Доступна новая версия» strip for the available release.
+  Future<void> dismissBanner() async {
+    final key = state.releaseKey;
+    if (key != null) await ref.read(updatePrefsProvider.notifier).dismiss(key);
+  }
+
+  /// Web: reloads the page to load the new version (no-op without the hook).
+  void reloadWeb() => ref.read(webReloadProvider)?.call();
+
+  /// Android: opens «Install unknown apps» of DreamPOS.
+  Future<bool> openInstallPermissionSettings() => ref.read(updaterProvider).openInstallPermissionSettings();
+
+  /// Downloads and verifies the available release; the installer of a zip
+  /// package is unpacked and verified too.
   Future<void> download() async {
     final r = state.release;
     if (r == null || state.phase == UpdatePhase.downloading) return;
     state = state.copyWith(phase: UpdatePhase.downloading, received: 0);
     try {
-      final f = await ref.read(updaterProvider).download(r, onProgress: (n, _) {
+      final updater = ref.read(updaterProvider);
+      final pkg = await updater.download(r, onProgress: (n, _) {
         if (ref.mounted) state = state.copyWith(received: n);
       });
+      final f = await updater.unpack(r, pkg);
       if (ref.mounted) state = state.copyWith(phase: UpdatePhase.verified, file: f, received: r.size);
     } catch (e) {
       if (ref.mounted) state = state.copyWith(phase: UpdatePhase.error, error: e);
@@ -194,19 +334,37 @@ class UpdateController extends Notifier<UpdateState> {
     }
   }
 
-  /// Starts the prepared installer silently (SHA‑256 checked again) and
-  /// closes the app; the installer replaces the program and starts it again.
-  /// A failure leaves the app running in [UpdatePhase.error].
+  /// Starts the prepared installer (SHA‑256 checked again).
+  ///
+  /// Windows: silently, then closes the app; the installer replaces the
+  /// program and starts it again. Android: opens the system package
+  /// installer and stays in [UpdatePhase.prepared] (Android replaces the
+  /// app; a cancelled install can be started again). Without the Android
+  /// install permission it stays prepared and rethrows
+  /// [UpdateErrorKind.permission] (the UI explains and opens the setting).
+  /// Any other failure leaves the app running in [UpdatePhase.error].
   Future<void> launchInstaller() async {
     final r = state.release;
     final f = state.file;
     if (r == null || f == null || state.phase != UpdatePhase.prepared) return;
     state = state.copyWith(phase: UpdatePhase.launching);
+    final updater = ref.read(updaterProvider);
     try {
-      await ref.read(updaterProvider).launchInstaller(r, f);
+      await updater.launchInstaller(r, f);
+    } on UpdateException catch (e) {
+      if (ref.mounted) {
+        state = e.kind == UpdateErrorKind.permission
+            ? state.copyWith(phase: UpdatePhase.prepared, error: e)
+            : state.copyWith(phase: UpdatePhase.error, error: e);
+      }
+      rethrow;
     } catch (e) {
       if (ref.mounted) state = state.copyWith(phase: UpdatePhase.error, error: e);
       rethrow;
+    }
+    if (updater.platform == UpdatePlatforms.android) {
+      if (ref.mounted) state = state.copyWith(phase: UpdatePhase.prepared);
+      return;
     }
     await ref.read(appExitProvider)();
   }

@@ -12,7 +12,7 @@ import '../../modules/m22_data/data/transport.dart';
 import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
-import 'platform_screen.dart' show PlatformCenterCard, PlatformLead;
+import 'platform_screen.dart' show PlatformBackToShopButton, PlatformCenterCard, PlatformLead;
 import 'platform_widgets.dart' show PlatformButtonSpinner, PlatformErrorBox;
 
 /// Characters of the code without separators (spaces, dashes, line breaks).
@@ -198,6 +198,21 @@ class _PlatformClaimViewState extends ConsumerState<PlatformClaimView> {
         ],
         const SizedBox(height: DdSpace.s24),
         if (phone) submit else Align(alignment: AlignmentDirectional.centerEnd, child: submit),
+        const SizedBox(height: DdSpace.s16),
+        // Ways out (R4): another account, or back to the shop.
+        Wrap(
+          spacing: DdSpace.s8,
+          runSpacing: DdSpace.s4,
+          children: [
+            const PlatformBackToShopButton(),
+            TextButton.icon(
+              key: const ValueKey('platform-claim-sign-out'),
+              onPressed: _busy ? null : () => ref.read(platformSessionProvider.notifier).signOut(),
+              icon: const DdIcon(DdIcons.logOut, size: DdSizesTokens.iconSm),
+              label: Text(l.platformSignInOther),
+            ),
+          ],
+        ),
       ],
     );
   }

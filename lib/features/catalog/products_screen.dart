@@ -20,6 +20,7 @@ import '../../modules/m04_catalog/domain/product_logic.dart';
 import 'product_ui.dart';
 import 'product_widgets.dart';
 import '../../modules/m04_catalog/data/products_repo.dart';
+import '../../app/subscription_ui.dart' show ensureNewDocumentsAllowed;
 
 const _pageSize = 100;
 
@@ -78,6 +79,9 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
   }
 
   Future<void> _create({String? barcode}) async {
+    // R3: an expired subscription allows no new products (existing ones
+    // stay editable for the till's sake: barcodes, prices are guarded).
+    if (!ensureNewDocumentsAllowed(context, ref)) return;
     final cat = _q.categoryId == noCategoryId ? null : _q.categoryId;
     final id = await openProductEditor(context, categoryId: cat, barcode: barcode);
     if (id != null && mounted && context.isWide) setState(() => _openId = id);
@@ -166,11 +170,18 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
             showImportDialog(context);
           case 'export':
             exportProductsCsv(context, ref, _q);
+          case 'barcodes':
+            generateBarcodesAction(context, ref);
         }
       },
       itemBuilder: (_) => [
         if (compact) PopupMenuItem(value: 'categories', child: menuRow(DdIcons.folder, l.prodCategories)),
         if (canEdit) PopupMenuItem(value: 'import', child: menuRow(DdIcons.upload, l.prodImportFromCsv)),
+        if (canEdit)
+          PopupMenuItem(
+              key: const ValueKey('products-gen-barcodes-all'),
+              value: 'barcodes',
+              child: menuRow(DdIcons.scan, l.prodGenBarcodesAll, subtitle: l.prodGenBarcodesAllSub)),
         PopupMenuItem(
             value: 'export',
             child: menuRow(DdIcons.download, l.prodExportToCsv,
@@ -461,6 +472,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       (DdIcons.percent, l.prodPricesPercent, !canPrices || none ? null : () => _afterBulk(showBulkPriceDialog(context, ids)),
           canPrices ? null : l.prodNoPricePerm),
       (DdIcons.tag, l.prodPriceLabels, none ? null : () => showPriceLabelsDialog(context, ids), null),
+      (DdIcons.scan, l.prodGenBarcodes, !canEdit || none ? null : () => _afterBulk(generateBarcodesAction(context, ref, ids: ids)),
+          canEdit ? null : l.prodNoEditPerm),
       (DdIcons.archive, l.prodToArchive, !canEdit || none ? null : () => _bulkActive(ids, false),
           canEdit ? null : l.prodNoEditPerm),
       (DdIcons.undo2, l.prodRestore, !canEdit || none ? null : () => _bulkActive(ids, true),

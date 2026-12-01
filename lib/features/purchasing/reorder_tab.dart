@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/subscription_ui.dart' show SubFeature, ensureFeature, ensureNewDocumentsAllowed;
 import '../../core/db/database.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
@@ -99,6 +100,8 @@ class _ReorderTabState extends ConsumerState<ReorderTab> {
   }
 
   Future<void> _createOrders(Map<String, List<_Row>> groups, Map<String, String> names) async {
+    // R3: new purchase orders need the feature and a valid subscription.
+    if (!ensureNewDocumentsAllowed(context, ref) || !ensureFeature(context, ref, SubFeature.purchasing)) return;
     final payload = <String, List<PoLineInput>>{};
     var skipped = 0;
     for (final e in groups.entries) {

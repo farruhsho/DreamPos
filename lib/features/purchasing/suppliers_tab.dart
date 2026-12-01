@@ -14,6 +14,7 @@ import '../../modules/m07_purchasing/application/purchasing_logic.dart';
 import 'supplier_dialogs.dart';
 import 'supplier_ledger.dart';
 import '../../l10n/l10n.dart';
+import '../../app/subscription_ui.dart' show SubFeature, ensureFeature, ensureNewDocumentsAllowed;
 
 /// «Поставщики» ↔ PUR-06: debt KPI, then the supplier list card (search,
 /// «Только с долгом», rows) with the supplier card as master-detail.
@@ -324,6 +325,8 @@ class SupplierDetail extends ConsumerWidget {
         );
         final order = OutlinedButton.icon(
           onPressed: () async {
+            if (!ensureNewDocumentsAllowed(context, ref)) return;
+            if (!ensureFeature(context, ref, SubFeature.purchasing)) return;
             final id = await showPoEditor(context, supplierId: s.id);
             if (id != null && context.mounted) pushOrderPage(context, id);
           },

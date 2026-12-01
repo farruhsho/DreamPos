@@ -347,4 +347,89 @@ void main() {
     expect(labelBarcode('ABC-1'), isNotNull);
     expect(labelBarcode('Код'), isNull);
   });
+  testWidgets('bulk «Сгенерировать штрихкоды»: only empty codes, then price labels for them', (tester) async {
+    tester.view.physicalSize = const Size(1400, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final db = memoryDb();
+    addTearDown(db.close);
+    final owner = await AuthService(db).createUser(name: 'Owner', role: Role.owner, pin: '2580');
+    final repo = ProductsRepo(db);
+    await repo.saveProduct(ProductDraft(name: 'Молоко', price: 1000, barcode: '4006381333931'));
+    await repo.saveProduct(ProductDraft(name: 'Кефир', price: 1000));
+    await repo.saveProduct(ProductDraft(name: 'Хлеб', price: 1000));
+
+    await tester.pumpWidget(_app(db, owner));
+    await _settle(tester);
+    await tester.longPress(find.text('Молоко'));
+    await _settle(tester);
+    await tester.tap(find.byType(Checkbox).first); // select all
+    await _settle(tester);
+    expect(find.text('Выбрано: 3'), findsOneWidget);
+    await tester.tap(find.text('Сгенерировать штрихкоды'));
+    await _settle(tester);
+    expect(find.textContaining('Товаров без штрихкода: 2'), findsOneWidget);
+    await tester.tap(find.descendant(of: find.byType(Dialog), matching: find.text('Сгенерировать штрихкоды')));
+    await _settle(tester);
+    expect(find.text('Создано штрихкодов: 2'), findsOneWidget);
+    final all = await repo.listProducts(const ProductQuery(limit: 0));
+    final codes = {for (final p in all) p.name: p.barcode};
+    expect(codes['Молоко'], '4006381333931');
+    expect(Ean13.storeParts(codes['Кефир']), isNotNull);
+    expect(Ean13.storeParts(codes['Хлеб']), isNotNull);
+    await tester.tap(find.descendant(of: find.byType(Dialog), matching: find.text('Печать ценников')));
+    await _settle(tester);
+    expect(find.text('Товаров: 2. Формат A4, линии реза пунктиром.'), findsOneWidget,
+        reason: 'labels for the two new codes only');
+    await _dispose(tester);
+  });
+
+  testWidgets('phone: menu «Штрихкоды для товаров без кода»; nothing to do says so', (tester) async {
+    tester.view.physicalSize = const Size(375, 812);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final db = memoryDb();
+    addTearDown(db.close);
+    final owner = await AuthService(db).createUser(name: 'Owner', role: Role.owner, pin: '2580');
+    final repo = ProductsRepo(db);
+    await repo.saveProduct(ProductDraft(name: 'Кефир', price: 1000));
+
+    await tester.pumpWidget(_app(db, owner));
+    await _settle(tester);
+    await tester.tap(find.byTooltip('Ещё').first);
+    await _settle(tester);
+    await tester.tap(find.byKey(const ValueKey('products-gen-barcodes-all')));
+    await _settle(tester);
+    expect(find.textContaining('Товаров без штрихкода: 1'), findsOneWidget);
+    await tester.tap(find.descendant(of: find.byType(Dialog), matching: find.text('Сгенерировать штрихкоды')));
+    await _settle(tester);
+    await tester.tap(find.descendant(of: find.byType(Dialog), matching: find.text('Закрыть')));
+    await _settle(tester);
+    final p = (await repo.listProducts(const ProductQuery(limit: 0))).single;
+    expect(Ean13.storeParts(p.barcode), (0, 1));
+
+    await tester.tap(find.byTooltip('Ещё').first);
+    await _settle(tester);
+    await tester.tap(find.byKey(const ValueKey('products-gen-barcodes-all')));
+    await _settle(tester);
+    expect(find.text('Товаров без штрихкода нет, ничего не изменено'), findsOneWidget);
+    expect(find.byType(Dialog), findsNothing);
+    await _dispose(tester);
+  });
+
+  testWidgets('cashier sees no generate entry', (tester) async {
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final db = memoryDb();
+    addTearDown(db.close);
+    final cashier = await AuthService(db).createUser(name: 'Кассир', role: Role.cashier, pin: '4826');
+    await ProductsRepo(db).saveProduct(ProductDraft(name: 'Кефир', price: 1000));
+    await tester.pumpWidget(_app(db, cashier));
+    await _settle(tester);
+    await tester.tap(find.byTooltip('Ещё').first);
+    await _settle(tester);
+    expect(find.byKey(const ValueKey('products-gen-barcodes-all')), findsNothing);
+    await _dispose(tester);
+  });
 }

@@ -72,11 +72,10 @@ String? g4License(GuardState s, Uri loc) => null;
 String? g5Clock(GuardState s, Uri loc) => null;
 
 /// The in-app platform console (D-027) is outside the shop's PIN session
-/// but needs a set-up store (as before E3).
-String? platformGuard(GuardState s, Uri loc) {
-  if (loc.path != AppRoutes.platform) return null;
-  return s.setupDone ? stay : AppRoutes.onboardingStart;
-}
+/// and needs no store on this device: the platform owner may open it on a
+/// fresh install (a new laptop) without creating a store first (R4). It
+/// shares nothing with the shop's database.
+String? platformGuard(GuardState s, Uri loc) => loc.path == AppRoutes.platform ? stay : null;
 
 /// G6 setup: not set up → the wizard; set up → the wizard is closed.
 String? g6Setup(GuardState s, Uri loc) {

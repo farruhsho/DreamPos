@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/store_profiles_ui.dart' show StoreProfilesSettingsGroup;
 import '../../../core/db/web_db.dart';
 import '../../../core/providers.dart';
 import '../../../core/design/design.dart';
@@ -76,6 +77,8 @@ class _DataSectionState extends ConsumerState<DataSection> {
       title: l.settingsSecData,
       description: l.settingsDataDesc,
       children: [
+        // R5b: the stores kept on this device (only where profiles work).
+        const StoreProfilesSettingsGroup(),
         SettingsGroup(
           title: l.settingsMode,
           child: SettingsCard(

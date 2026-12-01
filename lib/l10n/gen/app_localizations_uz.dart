@@ -956,6 +956,60 @@ class AppLocalizationsUz extends AppLocalizations {
   String get appWebTabOpenHere => 'Shu yerda ochish';
 
   @override
+  String appUpdateAvailableMessage(String version) {
+    return 'DreamPOS ning yangi versiyasi mavjud: $version';
+  }
+
+  @override
+  String get appUpdateWhatsNew => 'Nima yangi';
+
+  @override
+  String appUpdateWhatsNewTitle(String version) {
+    return '$version versiyasida nima yangi';
+  }
+
+  @override
+  String get appUpdateNoNotes => 'Oʻzgarishlar tavsifi eʼlon qilinmagan.';
+
+  @override
+  String get appUpdateDataSafe =>
+      'Yangilash doʻkon maʼlumotlariga tegmaydi: oʻrnatishdan oldin zaxira nusxa yaratiladi.';
+
+  @override
+  String get appUpdateOpen => 'Yangilash';
+
+  @override
+  String get appUpdateHide => 'Yashirish';
+
+  @override
+  String get appUpdateAskAdmin =>
+      'Yangilanishni doʻkon egasi yoki administratori oʻrnatadi: «Sozlamalar → Dastur haqida».';
+
+  @override
+  String get appUpdateBlockTitle => 'Yangilash talab qilinadi';
+
+  @override
+  String appUpdateBlockMessage(String current, String min) {
+    return '$current versiyasida savdo toʻxtatildi: $min yoki yangiroq versiya kerak. Barcha cheklar va hujjatlar ushbu qurilmada saqlangan, hisobotlar va boshqa boʻlimlar ochiq.';
+  }
+
+  @override
+  String get appUpdateBlockUpdate => 'Hozir yangilash';
+
+  @override
+  String get appUpdateBlockBackup => 'Zaxira nusxa';
+
+  @override
+  String get appUpdateBlockLock => 'Bloklash';
+
+  @override
+  String get appAlreadyRunningTitle => 'DreamPOS allaqachon ochiq';
+
+  @override
+  String get appAlreadyRunningMessage =>
+      'Bu doʻkon shu kompyuterda boshqa DreamPOS oynasida ochiq. Unga oʻting (vazifalar paneli). Oyna koʻrinmasa, bir daqiqa kuting yoki kompyuterni qayta ishga tushiring — maʼlumotlar zarar koʻrmaydi.';
+
+  @override
   String get domCustomerDiscount => 'Mijoz chegirmasi';
 
   @override
@@ -1674,6 +1728,23 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get authStaffListLabel => 'Xodimlar';
+
+  @override
+  String get setupJoinAbort => 'Doʻkondan uzilish';
+
+  @override
+  String get setupJoinAbortQ => 'Ulanish toʻxtatilsinmi?';
+
+  @override
+  String get setupJoinAbortMessage =>
+      'Kassa doʻkondan uziladi. Yuklab olingan maʼlumotlar shu qurilmada qoladi, hech narsa oʻchirilmaydi. Darhol qayta ulanish mumkin, shu doʻkonga kirish huquqi bor boshqa akkaunt orqali ham.';
+
+  @override
+  String get setupJoinLeftover =>
+      'Bu qurilmada doʻkondan yuklangan maʼlumotlar qoldi. Shu doʻkonga qayta ulaning: ularning ustiga yangi doʻkon yaratib boʻlmaydi.';
+
+  @override
+  String get setupJoinSwitchAccount => 'Akkauntni almashtirish';
 
   @override
   String get custCreated => 'Mijoz yaratildi';
@@ -5438,19 +5509,19 @@ class AppLocalizationsUz extends AppLocalizations {
   String get platformChangesCount => 'Jurnaldagi oʻzgarishlar';
 
   @override
-  String get platformPlan => 'Tarif';
+  String get platformPlan => 'Tarif haqida eslatma';
 
   @override
   String get platformNotes => 'Eslatmalar';
 
   @override
-  String get platformEditPlan => 'Tarifni oʻzgartirish';
+  String get platformEditPlan => 'Tarif haqida eslatma';
 
   @override
   String get platformEditNotes => 'Eslatmalarni oʻzgartirish';
 
   @override
-  String get platformPlanTitle => 'Doʻkon tarifi';
+  String get platformPlanTitle => 'Doʻkon tarifi haqida eslatma';
 
   @override
   String get platformNotesTitle => 'Doʻkon haqida eslatmalar';
@@ -5862,6 +5933,263 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get platformFacts => 'Maʼlumotlar';
+
+  @override
+  String get platformBackToLogin => 'Doʻkonga kirishga qaytish';
+
+  @override
+  String get platformBackToSetup => 'Doʻkonni sozlashga qaytish';
+
+  @override
+  String get platformUpdatesTitle => 'Ushbu qurilma yangilanishlari';
+
+  @override
+  String get platformUpdatesHint =>
+      'Test kanali yangi versiyalarni doʻkonlardan oldin oladi — versiyani asosiy kanalga chiqarishdan oldin oʻzingiz tekshiring. Faqat ushbu qurilma oʻtkaziladi; doʻkonlar asosiy kanalda qoladi.';
+
+  @override
+  String platformUpdatesDefault(String channel) {
+    return 'Doʻkonlardagidek ($channel)';
+  }
+
+  @override
+  String get platformUpdatesTest => 'Test kanali';
+
+  @override
+  String platformUpdatesSwitched(String channel) {
+    return 'Ushbu qurilmaning yangilanish kanali: $channel';
+  }
+
+  @override
+  String get platformUpdatesNoUrl =>
+      'Ushbu yigʻmada yangilanish serveri koʻrsatilmagan (DREAMPOS_UPDATE_URL).';
+
+  @override
+  String get platformColTariff => 'Obuna';
+
+  @override
+  String get platformSubTitle => 'Obuna';
+
+  @override
+  String get platformSubHint =>
+      'Doʻkon tarifi, muddatlari va funksiyalari. Har bir oʻzgarish tarixga yoziladi.';
+
+  @override
+  String get platformSubNone =>
+      'Obuna yoʻq: doʻkon «Pilot» sifatida ishlaydi — hammasi yoqilgan, muddatsiz.';
+
+  @override
+  String get platformSubTariff => 'Tarif';
+
+  @override
+  String get platformSubStatus => 'Holat';
+
+  @override
+  String get platformSubPaidUntil => 'Toʻlangan sana';
+
+  @override
+  String get platformSubTrialUntil => 'Sinov muddati';
+
+  @override
+  String get platformSubNoTerm => 'Muddatsiz';
+
+  @override
+  String get platformSubGraceDays => 'Imtiyozli muddat, kun';
+
+  @override
+  String get platformSubSelling => 'Tugagandan keyin savdo';
+
+  @override
+  String get platformSubSellingHint =>
+      'Yoqilgan: obuna tugagach kassa sotishda davom etadi, faqat bek-ofisning yangi hujjatlari mavjud boʻlmaydi.';
+
+  @override
+  String get platformSubAllowed => 'Ruxsat etilgan';
+
+  @override
+  String get platformSubForbidden => 'Taqiqlangan';
+
+  @override
+  String get platformSubContact => 'Toʻlov uchun aloqa';
+
+  @override
+  String get platformSubContactHint =>
+      'Doʻkon uni «Tarifda mavjud …» xabarida koʻradi, masalan telefon.';
+
+  @override
+  String get platformSubNote => 'Eslatma';
+
+  @override
+  String get platformSubChangeTariff => 'Tarifni oʻzgartirish';
+
+  @override
+  String get platformSubExtend => 'Uzaytirish';
+
+  @override
+  String get platformSubExtendTitle => 'Obunani uzaytirish';
+
+  @override
+  String get platformSubExtendHint =>
+      'Muddat bugundan yoki joriy tugash sanasidan (agar u keyinroq boʻlsa) hisoblanadi.';
+
+  @override
+  String get platformSubMonths => 'Oylar';
+
+  @override
+  String get platformSubTrial => 'Sinov muddati';
+
+  @override
+  String get platformSubTrialDays => 'Sinov muddati kunlari (0 — tugatish)';
+
+  @override
+  String get platformSubRecordPayment => 'Toʻlovni yozish';
+
+  @override
+  String get platformSubPaymentHint =>
+      'Toʻlov qoʻlda yoziladi — toʻlov tizimi ulanmagan.';
+
+  @override
+  String get platformSubAmount => 'Summa';
+
+  @override
+  String get platformSubPaidAt => 'Toʻlov sanasi';
+
+  @override
+  String get platformSubMethod => 'Toʻlov usuli';
+
+  @override
+  String get platformSubMethodHint => 'Masalan: naqd, kartaga oʻtkazma';
+
+  @override
+  String get platformSubComment => 'Izoh';
+
+  @override
+  String get platformSubPaymentMonths => 'Uzaytirish, oy (0 — uzaytirmaslik)';
+
+  @override
+  String get platformSubFeatures => 'Funksiyalar';
+
+  @override
+  String get platformSubFeaturesHint =>
+      'Kalit funksiyani faqat shu doʻkon uchun oʻzgartiradi. «Tarif boʻyicha» tarif qiymatini qaytaradi.';
+
+  @override
+  String get platformSubByTariff => 'Tarif boʻyicha';
+
+  @override
+  String get platformSubOverridden => 'Doʻkon uchun oʻzgartirilgan';
+
+  @override
+  String get platformSubLimits => 'Cheklovlar';
+
+  @override
+  String get platformSubUnlimited => 'Cheklovsiz';
+
+  @override
+  String get platformSubLimitHint => 'Boʻsh — tarifdagidek.';
+
+  @override
+  String get platformSubEdit => 'Oʻzgartirish';
+
+  @override
+  String get platformSubPayments => 'Toʻlovlar';
+
+  @override
+  String get platformSubPaymentsEmpty => 'Hozircha toʻlovlar yoʻq';
+
+  @override
+  String get platformSubHistory => 'Obuna tarixi';
+
+  @override
+  String get platformSubHistoryEmpty => 'Hozircha oʻzgarishlar yoʻq';
+
+  @override
+  String get platformSubSaved => 'Obuna saqlandi';
+
+  @override
+  String get platformSubPaymentSaved => 'Toʻlov yozildi';
+
+  @override
+  String platformSubPaymentLine(String date, String method) {
+    return '$date · $method';
+  }
+
+  @override
+  String platformSubPaymentExtended(String months) {
+    return '+$months oy';
+  }
+
+  @override
+  String platformSubLogTariff(String tariff) {
+    return 'Tarif: $tariff';
+  }
+
+  @override
+  String platformSubLogExtend(String months, String date) {
+    return '$months oyga uzaytirildi, $date gacha';
+  }
+
+  @override
+  String platformSubLogTrial(String date) {
+    return 'Sinov muddati $date gacha';
+  }
+
+  @override
+  String get platformSubLogTrialEnd => 'Sinov muddati tugatildi';
+
+  @override
+  String platformSubLogPayment(String amount, String method) {
+    return 'Toʻlov $amount ($method)';
+  }
+
+  @override
+  String platformSubLogFeatureOn(String feature) {
+    return 'Yoqildi: $feature';
+  }
+
+  @override
+  String platformSubLogFeatureOff(String feature) {
+    return 'Oʻchirildi: $feature';
+  }
+
+  @override
+  String platformSubLogFeatureDefault(String feature) {
+    return 'Tarif boʻyicha: $feature';
+  }
+
+  @override
+  String platformSubLogLimit(String limit, String value) {
+    return '$limit: $value';
+  }
+
+  @override
+  String platformSubLogSelling(String value) {
+    return 'Tugagandan keyin savdo: $value';
+  }
+
+  @override
+  String platformSubLogGrace(String days) {
+    return 'Imtiyozli muddat: $days kun';
+  }
+
+  @override
+  String platformSubLogContact(String value) {
+    return 'Toʻlov uchun aloqa: $value';
+  }
+
+  @override
+  String get platformSubOnlyExpiring => 'Tugayotgan / muddati oʻtgan';
+
+  @override
+  String platformSubInvalidNumber(String min, String max) {
+    return '$min dan $max gacha butun son kiriting';
+  }
+
+  @override
+  String get platformSubOn => 'Yoq.';
+
+  @override
+  String get platformSubOff => 'Oʻch.';
 
   @override
   String posNotFound(String code) {
@@ -7567,7 +7895,8 @@ class AppLocalizationsUz extends AppLocalizations {
   String get prodScanOrType => 'Skanerlang yoki kiriting';
 
   @override
-  String get prodGenerateBarcode => 'Ichki EAN-13 yaratish (200 prefiksi)';
+  String get prodGenerateBarcode =>
+      'Doʻkon shtrix-kodini yaratish (EAN-13, 201…)';
 
   @override
   String get prodBarcodeTooLong => 'Shtrix-kod juda uzun';
@@ -8044,6 +8373,137 @@ class AppLocalizationsUz extends AppLocalizations {
   String prodPhotoErrTooLarge(String name, String mb, String mp, String px) {
     return '«$name» rasmi juda katta: $mb MB gacha, $mp MP dan va uzun tomoni $px pikseldan oshmaydigan fayl tanlang';
   }
+
+  @override
+  String prodErrBarcodeDeviceRange(String code) {
+    return '«$code» kassa kodi doʻkon shtrix-kodlari uchun mos emas. DreamPOS yordam xizmatiga murojaat qiling';
+  }
+
+  @override
+  String get prodErrBarcodeRangeFull =>
+      'Bu kassaning boʻsh shtrix-kodlari tugadi (999 999). DreamPOS yordam xizmatiga murojaat qiling';
+
+  @override
+  String get prodGenBarcodes => 'Shtrix-kodlarni yaratish';
+
+  @override
+  String get prodGenBarcodesAll => 'Kodsiz tovarlar uchun shtrix-kodlar';
+
+  @override
+  String get prodGenBarcodesAllSub => 'Mavjud shtrix-kodlar oʻzgarmaydi';
+
+  @override
+  String get prodGenBarcodesQ => 'Shtrix-kodlar yaratilsinmi?';
+
+  @override
+  String prodGenBarcodesMessage(String count) {
+    return 'Shtrix-kodsiz tovarlar: $count. Ularga doʻkon shtrix-kodlari beriladi (EAN-13, 201 bilan boshlanadi). Shtrix-kodi bor tovarlar oʻzgarmaydi.';
+  }
+
+  @override
+  String get prodGenBarcodesNone =>
+      'Shtrix-kodsiz tovarlar yoʻq, hech narsa oʻzgarmadi';
+
+  @override
+  String prodGenBarcodesDone(String count) {
+    return 'Yaratilgan shtrix-kodlar: $count';
+  }
+
+  @override
+  String get prodGenBarcodesDoneMessage =>
+      'Kassa yangi kodlarni skanerlashi uchun narx yorliqlarini chop etib, tovarlarga yopishtiring.';
+
+  @override
+  String get prodGenBarcodesPrint => 'Narx yorliqlarini chop etish';
+
+  @override
+  String get prodErrBarcodeSyncFirst =>
+      'Baza zaxira nusxadan tiklangan va hali sinxronlanmagan. Uni sinxronlang («Sozlamalar → Sinxronlash»), keyin shtrix-kodlar yarating — aks holda ular boshqa kassalar kodlari bilan takrorlanishi mumkin.';
+
+  @override
+  String get profilesSwitch => 'Do\'konni almashtirish';
+
+  @override
+  String get profilesAdd => 'Do\'kon qo\'shish';
+
+  @override
+  String get profilesTitle => 'Ushbu qurilmadagi do\'konlar';
+
+  @override
+  String get profilesLead =>
+      'Har bir do\'konning o\'z ma\'lumotlari bor: tovarlar, sotuvlar, xodimlar, zaxira nusxalar va bulutga ulanish. O\'tishda ilova qayta ishga tushadi.';
+
+  @override
+  String get profilesCurrent => 'Hozir ochiq';
+
+  @override
+  String profilesUnnamed(String n) {
+    return 'Do\'kon $n';
+  }
+
+  @override
+  String profilesPosition(String n, String total) {
+    return '$total tadan $n-do\'kon';
+  }
+
+  @override
+  String profilesSwitchTitle(String name) {
+    return '«$name» do\'koniga o\'tilsinmi?';
+  }
+
+  @override
+  String get profilesSwitchText =>
+      'Ilova yopiladi va shu do\'kon ma\'lumotlari bilan qayta ochiladi. Joriy do\'kon ma\'lumotlari o\'z joyida qoladi.';
+
+  @override
+  String get profilesSwitchOk => 'O\'tish';
+
+  @override
+  String get profilesAddTitle => 'Ushbu qurilmaga do\'kon qo\'shilsinmi?';
+
+  @override
+  String profilesAddText(String name) {
+    return 'Yangi do\'kon uchun ushbu qurilmada alohida baza yaratiladi, «$name» ma\'lumotlari o\'zgarmaydi. Ilova qayta ishga tushadi: yangi do\'kon yarating yoki bulut orqali mavjudiga ulaning.';
+  }
+
+  @override
+  String get profilesAddOk => 'Qo\'shish va qayta ishga tushirish';
+
+  @override
+  String profilesReturn(String name) {
+    return '«$name» do\'koniga qaytish';
+  }
+
+  @override
+  String get profilesNoticeUnreadable =>
+      'Ushbu qurilmadagi do\'konlar ro\'yxati o\'qilmadi — asosiy do\'kon ochildi. Boshqa do\'konlar papkalari orqali topildi, nomlarini «Sozlamalar → Ma\'lumotlar» bo\'limida tekshiring.';
+
+  @override
+  String get profilesNoticeMissing =>
+      'Tanlangan do\'kon papkasi topilmadi — asosiy do\'kon ochildi.';
+
+  @override
+  String get profilesRename => 'Ro\'yxatda nomini o\'zgartirish';
+
+  @override
+  String get profilesRenameTitle => 'Do\'konlar ro\'yxatidagi nomi';
+
+  @override
+  String get profilesHide => 'Ro\'yxatdan yashirish';
+
+  @override
+  String get profilesShow => 'Ro\'yxatda ko\'rsatish';
+
+  @override
+  String get profilesHidden => 'Yashirilgan, ma\'lumotlar saqlangan';
+
+  @override
+  String get profilesSwitchWhere =>
+      'Do\'konni kirish ekranida almashtirish mumkin: «Bloklash», so\'ng «Do\'konni almashtirish».';
+
+  @override
+  String get profilesLeftoverHint =>
+      'Bu doʻkonga kirish yoʻqmi (u oʻchirilgan yoki sizni uzib qoʻyishgan)? Qurilmaga boshqa doʻkon qoʻshing — bu doʻkon maʼlumotlari oʻz papkasida qoladi.';
 
   @override
   String get purActCopied =>
@@ -11702,6 +12162,80 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String get settingsUpdateChannel => 'Yangilanish kanali';
+
+  @override
+  String get settingsUpdateChannelStable => 'Barqaror';
+
+  @override
+  String get settingsUpdateChannelBeta => 'Beta';
+
+  @override
+  String get settingsUpdateChannelPilot => 'Asosiy (doʻkonlar)';
+
+  @override
+  String get settingsUpdateChannelTest => 'Test';
+
+  @override
+  String get settingsUpdateChannelTestHint =>
+      'Bu qurilma platforma egasi tomonidan test kanaliga oʻtkazilgan va yangi versiyalarni doʻkonlardan oldin oladi.';
+
+  @override
+  String get settingsUpdateChannelBack => 'Asosiy kanalga qaytish';
+
+  @override
+  String settingsUpdateChecksum(String sha) {
+    return 'Fayl SHA-256: $sha';
+  }
+
+  @override
+  String settingsUpdateSize(String size) {
+    return 'Hajmi: $size MB';
+  }
+
+  @override
+  String get settingsUpdateCopyLink => 'Havolani nusxalash';
+
+  @override
+  String get settingsUpdateErrUnpack =>
+      'Yangilanishni ochib boʻlmadi. Uni qayta yuklab oling yoki yuklab olish sahifasidan qoʻlda oʻrnating.';
+
+  @override
+  String get settingsUpdateErrPermission =>
+      'Android DreamPOS ga yangilanishlarni oʻrnatishga ruxsat bermadi';
+
+  @override
+  String get settingsUpdatePermissionTitle =>
+      'Yangilanishni oʻrnatishga ruxsat bering';
+
+  @override
+  String get settingsUpdatePermissionMessage =>
+      'Android ilovalarni faqat ruxsat berilgan manbalardan oʻrnatadi. Hozir sozlamalar ochiladi: DreamPOS uchun «Ushbu manbadan oʻrnatishga ruxsat berish»ni yoqing, ilovaga qayting va «Oʻrnatishni boshlash»ni yana bosing. Yangilashda ilova maʼlumotlari saqlanadi.';
+
+  @override
+  String get settingsUpdatePermissionOpen => 'Sozlamalarni ochish';
+
+  @override
+  String settingsUpdateLaunchConfirmAndroid(String version) {
+    return '$version versiyasi uchun Android oʻrnatuvchisi ochiladi. Oʻrnatishni tasdiqlang: DreamPOS yangilanadi, maʼlumotlar saqlanadi.';
+  }
+
+  @override
+  String get settingsUpdateAndroidOpened =>
+      'Android oʻrnatuvchisi ochildi — oʻrnatishni tasdiqlang';
+
+  @override
+  String get settingsUpdateWebReload => 'Sahifani yangilash';
+
+  @override
+  String get settingsUpdateWebHint =>
+      'Yangi versiya sahifa yangilangandan keyin yuklanadi. Ochiq ekranlardagi saqlanmagan oʻzgarishlar yoʻqoladi.';
+
+  @override
+  String get settingsUpdateCartOpen =>
+      'Kassada chek ochiq. Uni toʻlang, kechiktiring yoki tozalang, keyin oʻrnatishni boshlang.';
+
+  @override
   String get shiftClosingTitle => 'Smenani yopish';
 
   @override
@@ -13144,6 +13678,173 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String get staffAuditProductBarcodeGenerate => 'Shtrix-kodlarni yaratish';
+
+  @override
+  String get subscriptionTariffStart => 'Start';
+
+  @override
+  String get subscriptionTariffBusiness => 'Biznes';
+
+  @override
+  String get subscriptionTariffNetwork => 'Tarmoq';
+
+  @override
+  String get subscriptionTariffPilot => 'Pilot';
+
+  @override
+  String get subscriptionFeatureMobileStock => 'Telefonda ombor';
+
+  @override
+  String get subscriptionFeatureCrmLoyalty => 'Mijozlar, bonuslar va aksiyalar';
+
+  @override
+  String get subscriptionFeatureCredit => 'Qarzga sotish';
+
+  @override
+  String get subscriptionFeatureReportsAdvanced => 'Kengaytirilgan hisobotlar';
+
+  @override
+  String get subscriptionFeaturePurchasing => 'Yetkazib beruvchilardan xarid';
+
+  @override
+  String get subscriptionFeatureWarranty => 'Kafolat va servis';
+
+  @override
+  String get subscriptionFeatureMultiStore => 'Bir nechta doʻkon';
+
+  @override
+  String get subscriptionLimitRegisters => 'Kassalar (qurilmalar)';
+
+  @override
+  String get subscriptionLimitStaff => 'Xodimlar';
+
+  @override
+  String get subscriptionStatusPilot => 'Pilot';
+
+  @override
+  String get subscriptionStatusTrial => 'Sinov muddati';
+
+  @override
+  String get subscriptionStatusActive => 'Faol';
+
+  @override
+  String get subscriptionStatusGrace => 'Imtiyozli muddat';
+
+  @override
+  String get subscriptionStatusExpired => 'Muddati tugagan';
+
+  @override
+  String get subscriptionStatusBlocked => 'Bloklangan';
+
+  @override
+  String subscriptionDaysLeft(String days) {
+    return '$days kun qoldi';
+  }
+
+  @override
+  String get subscriptionLockedTitle => 'Tarifingizda mavjud emas';
+
+  @override
+  String subscriptionLockedMessage(
+    String feature,
+    String tariff,
+    String current,
+  ) {
+    return '«$feature» «$tariff» tarifida mavjud. Sizning tarifingiz — «$current». Avval yaratilgan maʼlumotlar saqlangan.';
+  }
+
+  @override
+  String get subscriptionContactDefault =>
+      'Ulash uchun DreamPOS platformasi administratoriga murojaat qiling.';
+
+  @override
+  String subscriptionContact(String contact) {
+    return 'Ulash uchun murojaat qiling: $contact';
+  }
+
+  @override
+  String subscriptionEndingSoon(String days) {
+    return 'Obuna $days kundan keyin tugaydi. Oldindan uzaytiring: tugagach yangi hujjatlar mavjud boʻlmaydi (maʼlumotlar saqlanadi).';
+  }
+
+  @override
+  String subscriptionTrialEnding(String days) {
+    return 'Sinov muddati $days kundan keyin tugaydi.';
+  }
+
+  @override
+  String subscriptionGrace(String days) {
+    return 'Toʻlov muddati oʻtgan: imtiyozli muddat — yana $days kun. Keyin yangi hujjatlar mavjud boʻlmaydi (maʼlumotlar saqlanadi).';
+  }
+
+  @override
+  String get subscriptionExpired =>
+      'Obuna muddati tugadi: yangi hujjatlar (qabul, inventarizatsiya, hisobdan chiqarish, narxlar) mavjud emas. Barcha maʼlumotlar saqlangan, savdo ishlaydi.';
+
+  @override
+  String get subscriptionExpiredNoSelling =>
+      'Obuna muddati tugadi: savdo va yangi hujjatlar mavjud emas. Barcha maʼlumotlar saqlangan va koʻrish mumkin.';
+
+  @override
+  String subscriptionStale(String days) {
+    return 'Obunani $days kundan beri tekshirib boʻlmayapti — internetga ulaning va sinxronlang.';
+  }
+
+  @override
+  String get subscriptionErrReadOnly =>
+      'Obuna muddati tugadi: bu turdagi yangi hujjatlar mavjud emas. Maʼlumotlar saqlangan; obunani uzaytiring.';
+
+  @override
+  String get subscriptionErrSelling =>
+      'Obuna muddati tugadi va doʻkon uchun savdo toʻxtatilgan. Obunani uzaytiring; maʼlumotlar saqlangan.';
+
+  @override
+  String subscriptionErrFeature(String feature, String tariff) {
+    return '«$feature» tarifingizga kirmaydi. «$tariff» tarifida mavjud.';
+  }
+
+  @override
+  String get subscriptionPosBlockedTitle => 'Savdo toʻxtatilgan';
+
+  @override
+  String subscriptionStaffLimit(String limit) {
+    return 'Tarif boʻyicha $limit tadan ortiq faol xodim boʻlishi mumkin emas. Ishlatilmaganlarini oʻchiring yoki tarifni oʻzgartiring.';
+  }
+
+  @override
+  String get subscriptionSettingsRow => 'Obuna';
+
+  @override
+  String subscriptionSettingsValue(String tariff, String status) {
+    return '$tariff · $status';
+  }
+
+  @override
+  String subscriptionUntil(String date) {
+    return '$date gacha';
+  }
+
+  @override
+  String subscriptionNavLocked(String label) {
+    return '$label — tarifda mavjud emas';
+  }
+
+  @override
+  String subscriptionErrFeatureDisabled(String feature) {
+    return '«$feature» platforma administratori tomonidan doʻkoningiz uchun oʻchirilgan.';
+  }
+
+  @override
+  String subscriptionDisabledForStore(String feature) {
+    return '«$feature» tarifingizga kiradi, lekin platforma administratori uni doʻkoningiz uchun oʻchirgan. Avval yaratilgan maʼlumotlar saqlangan.';
+  }
+
+  @override
+  String get subscriptionLimitedNote =>
+      'Yangi yozuvlar mavjud emas; avval yaratilganlarni ochish va yakunlash mumkin (masalan, qarz toʻlovini qabul qilish).';
+
+  @override
   String get syncErrNetwork =>
       'Sinxronlash serveri bilan aloqa yoʻq. Internetni tekshiring.';
 
@@ -13820,6 +14521,10 @@ class AppLocalizationsUz extends AppLocalizations {
   String syncClockSkew(String minutes) {
     return 'Kassa soati server bilan $minutes daqiqaga farq qiladi. Kompyuter sanasi, vaqti va vaqt mintaqasini tekshiring.';
   }
+
+  @override
+  String get syncErrTariffRegisters =>
+      'Doʻkon tarifi yana bitta kassani ulashga ruxsat bermaydi. Ishlatilmagan kassani oʻchiring yoki platforma administratoriga murojaat qiling.';
 
   @override
   String get warrantyTitle => 'Kafolat';
@@ -14504,4 +15209,8 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get webStorageNotPersistedBanner =>
       'Brauzer DreamPOS maʼlumotlarini oʻchirib yuborishi mumkin. Bulutni ulang va nusxalarni yuklab oling. iPhoneʼda DreamPOSʼni «Uy» ekraniga qoʻshing.';
+
+  @override
+  String get webStoresOneHint =>
+      'Brauzerda DreamPOS bitta doʻkon bilan ishlaydi: bu yerda doʻkon qoʻshish yoki almashtirish mumkin emas. Boshqa doʻkonni yuritish uchun DreamPOSni boshqa brauzerda yoki brauzerning boshqa profilida oching.';
 }

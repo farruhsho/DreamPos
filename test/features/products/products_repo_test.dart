@@ -1,5 +1,6 @@
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart' show Value, Variable;
 import 'package:dreampos/core/db/database.dart';
+import 'package:dreampos/core/db/sync_tables.dart' show deviceCodeSettingKey;
 import 'package:dreampos/core/money.dart';
 import 'package:dreampos/domain/errors.dart';
 import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
@@ -49,12 +50,12 @@ void main() {
       expect(() => repo.saveProduct(ProductDraft(name: 'X', price: -1)), throwsA(isA<BusinessException>()));
     });
 
-    test('nextInternalBarcode is sequential, valid and skips used codes', () async {
-      final a = await repo.nextInternalBarcode();
-      expect(a, Ean13.internal(1));
+    test('nextStoreBarcode is sequential, valid and skips used codes', () async {
+      final a = await repo.nextStoreBarcode();
+      expect(a, Ean13.store(0, 1), reason: 'no register code yet = device 000');
       await repo.saveProduct(ProductDraft(name: 'A', price: 1, barcode: a));
-      final b = await repo.nextInternalBarcode();
-      expect(b, Ean13.internal(2));
+      final b = await repo.nextStoreBarcode();
+      expect(b, Ean13.store(0, 2));
       expect(Ean13.isValid(b), isTrue);
     });
 
@@ -355,6 +356,134 @@ void main() {
       expect(r.stock, 3.5);
       final noCost = await repo.exportCsv(const ProductQuery(), includeCost: false);
       expect(noCost.split('\r\n').first, isNot(contains('cost')));
+    });
+  });
+
+  group('store barcode generation (R1)', () {
+    Future<Product> load(String id) => (f.db.select(f.db.products)..where((p) => p.id.equals(id))).getSingle();
+
+    test('a restored file of a store register refuses to generate until it synced', () async {
+      await f.db.setSetting(deviceCodeSettingKey, 'A');
+      await f.db.setSetting(AppDatabase.restoredUnsyncedSettingKey, '1'); // bootstrap after a restore
+      final none = await repo.saveProduct(ProductDraft(name: 'None', price: 1));
+      await expectLater(repo.nextStoreBarcode(), throwsA(isA<BusinessException>()));
+      await expectLater(repo.generateMissingBarcodes(), throwsA(isA<BusinessException>()));
+      expect((await load(none)).barcode, isNull, reason: 'nothing written');
+      // The first successful sync clears the marker (sync_service.dart).
+      await f.db.customStatement('DELETE FROM settings WHERE key = ?', [AppDatabase.restoredUnsyncedSettingKey]);
+      expect(await repo.nextStoreBarcode(), Ean13.store(1, 1));
+    });
+
+    test('a restored file that never belonged to a store may generate (no other register)', () async {
+      await f.db.setSetting(AppDatabase.restoredUnsyncedSettingKey, '1');
+      expect(await repo.nextStoreBarcode(), Ean13.store(0, 1));
+    });
+
+    test('uses the register code: two registers never produce the same code', () async {
+      final other = await Fixture.create();
+      addTearDown(other.db.close);
+      await f.db.setSetting(deviceCodeSettingKey, 'A');
+      await other.db.setSetting(deviceCodeSettingKey, 'B');
+      final repoB = ProductsRepo(other.db);
+      final a = <String>{}, b = <String>{};
+      for (var i = 0; i < 5; i++) {
+        final ca = await repo.nextStoreBarcode();
+        final cb = await repoB.nextStoreBarcode();
+        await repo.saveProduct(ProductDraft(name: 'A$i', price: 1, barcode: ca));
+        await repoB.saveProduct(ProductDraft(name: 'B$i', price: 1, barcode: cb));
+        a.add(ca);
+        b.add(cb);
+      }
+      expect(a.intersection(b), isEmpty);
+      expect(a.every((c) => Ean13.storeParts(c)!.$1 == 1), isTrue);
+      expect(b.every((c) => Ean13.storeParts(c)!.$1 == 2), isTrue);
+      expect(a.first, Ean13.store(1, 1));
+    });
+
+    test('codes of deleted products and other devices are skipped, never reused', () async {
+      await f.db.setSetting(deviceCodeSettingKey, 'C');
+      final first = await repo.nextStoreBarcode();
+      final id = await repo.saveProduct(ProductDraft(name: 'Old', price: 1, barcode: first));
+      await repo.deleteProduct(id);
+      // A code pulled from another register (device D) does not move C's range.
+      await repo.saveProduct(ProductDraft(name: 'Pulled', price: 1, barcode: Ean13.store(4, 900)));
+      expect(await repo.nextStoreBarcode(), Ean13.store(3, 2));
+    });
+
+    test('bulk fills only products without a barcode and audits once', () async {
+      await f.db.setSetting(deviceCodeSettingKey, 'A');
+      final withCode = await repo.saveProduct(ProductDraft(name: 'Has', price: 1, barcode: '4006381333931'));
+      final blank = await repo.saveProduct(ProductDraft(name: 'Blank', price: 1, barcode: '  '));
+      final none = await repo.saveProduct(ProductDraft(name: 'None', price: 1));
+      final archived = await repo.saveProduct(ProductDraft(name: 'Archived', price: 1));
+      await repo.setActive({archived}, false);
+      final deleted = await repo.saveProduct(ProductDraft(name: 'Deleted', price: 1));
+      await repo.deleteProduct(deleted);
+
+      expect(await repo.countMissingBarcodes(), 2);
+      final made = await repo.generateMissingBarcodes(userId: f.owner.id);
+      expect(made.map((m) => m.$1).toSet(), {blank, none});
+      expect(made.map((m) => m.$2).toSet(), {Ean13.store(1, 1), Ean13.store(1, 2)});
+      expect((await load(withCode)).barcode, '4006381333931');
+      expect((await load(archived)).barcode, isNull, reason: 'whole-catalog run = active products only');
+      expect((await load(deleted)).barcode, isNull);
+      for (final (id, code) in made) {
+        expect((await load(id)).barcode, code);
+      }
+      final log = await audits('product.barcode_generate');
+      expect(log, hasLength(1));
+      expect(log.single.details, contains(Ean13.store(1, 1)));
+      expect(await repo.countMissingBarcodes(), 0);
+      expect(await repo.generateMissingBarcodes(), isEmpty);
+      expect(await audits('product.barcode_generate'), hasLength(1), reason: 'nothing to do = no audit row');
+    });
+
+    test('selected ids: archived product included, products with a code untouched', () async {
+      final archived = await repo.saveProduct(ProductDraft(name: 'Archived', price: 1));
+      await repo.setActive({archived}, false);
+      final has = await repo.saveProduct(ProductDraft(name: 'Has', price: 1, barcode: '123'));
+      final made = await repo.generateMissingBarcodes(ids: {archived, has}, userId: f.owner.id);
+      expect(made, [(archived, Ean13.store(0, 1))]);
+      expect((await load(has)).barcode, '123');
+      final log = await audits('product.barcode_generate');
+      expect(log.single.entityId, archived);
+    });
+
+    test('generated codes are written to the sync outbox', () async {
+      final id = await repo.saveProduct(ProductDraft(name: 'X', price: 1));
+      await f.db.customStatement('DELETE FROM sync_outbox');
+      await repo.generateMissingBarcodes(ids: {id});
+      final rows = await f.db.customSelect('SELECT * FROM sync_outbox WHERE entity_id = ?',
+          variables: [Variable.withString(id)]).get();
+      expect(rows, isNotEmpty);
+    });
+
+    test('legacy 1.0 query (MAX over 200…) is not moved by 201 codes', () async {
+      await f.db.setSetting(deviceCodeSettingKey, 'A');
+      await repo.generateMissingBarcodes(ids: {await repo.saveProduct(ProductDraft(name: 'N', price: 1))});
+      await repo.saveProduct(ProductDraft(name: 'Legacy', price: 1, barcode: Ean13.internal(7)));
+      final row = await f.db.customSelect(
+        'SELECT MAX(CAST(SUBSTR(barcode, 4, 9) AS INTEGER)) AS m FROM products '
+        "WHERE LENGTH(barcode) = 13 AND barcode GLOB '200[0-9]*' AND barcode NOT GLOB '*[^0-9]*'",
+      ).getSingle();
+      expect(row.read<int?>('m'), 7);
+    });
+
+    test('editor save of a generated code is audited', () async {
+      final code = await repo.nextStoreBarcode();
+      final id = await repo.saveProduct(ProductDraft(name: 'G', price: 1, barcode: code, generatedBarcode: code),
+          userId: f.owner.id);
+      final log = await audits('product.barcode_generate');
+      expect(log.single.entityId, id);
+      expect(log.single.details, code);
+      // Typed by hand: no generation audit.
+      await repo.saveProduct(ProductDraft(name: 'H', price: 1, barcode: '4006381333931'));
+      expect(await audits('product.barcode_generate'), hasLength(1));
+    });
+
+    test('register code that does not fit into 3 digits is a clear error', () async {
+      await f.db.setSetting(deviceCodeSettingKey, 'ZZZ');
+      expect(() => repo.nextStoreBarcode(), throwsA(isA<BusinessException>()));
     });
   });
 }

@@ -14,6 +14,7 @@ import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import '../settings/sync_widgets.dart' show validateSyncEmail;
 import 'platform_stores.dart';
+import 'platform_updates.dart';
 import 'platform_users.dart';
 import 'platform_widgets.dart';
 
@@ -197,6 +198,9 @@ class _OverviewTab extends ConsumerWidget {
         },
         const SizedBox(height: DdSpace.s16),
         Text(l.platformOverviewHint, style: dd.type.bodySm.copyWith(color: dd.colors.textTertiary)),
+        const SizedBox(height: DdSpace.s16),
+        // Platform-plus R2: this device's update channel (pilot / test).
+        const PlatformUpdateChannelCard(),
       ],
     );
   }

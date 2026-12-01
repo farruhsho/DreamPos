@@ -31,6 +31,10 @@ import '../core/hardware/camera/camera_scan.dart' show cameraScanSupportProvider
 import '../l10n/l10n.dart';
 import '../l10n/status_labels.dart' show syncStateLabel;
 import 'app_status_banner.dart';
+import 'update_ui.dart' show UpdateRequiredGate;
+import 'subscription_ui.dart';
+import '../modules/m22_data/application/subscription_providers.dart';
+import '../modules/m22_data/application/update_controller.dart' show updateControllerProvider;
 import 'background_jobs.dart';
 import 'idle_lock.dart';
 import 'command_palette.dart';
@@ -80,6 +84,9 @@ class _SessionScopeState extends ConsumerState<SessionScope> {
   @override
   void initState() {
     super.initState();
+    // R3: a receipt opened while selling was allowed can still be paid when
+    // the subscription expires before the payment (see SubscriptionGate).
+    SubscriptionGate.noteReceipt(ref.read(databaseProvider), open: ref.read(cartProvider).isNotEmpty);
     if (_desktop && !kIsWeb) _life = AppLifecycleListener(onExitRequested: _onExitRequested);
     if (kIsWeb) {
       // Closing or reloading the tab with lines in the cart asks first (the
@@ -140,6 +147,10 @@ class _SessionScopeState extends ConsumerState<SessionScope> {
 
   @override
   Widget build(BuildContext context) {
+    // R3: the permission guard of this database asks the subscription.
+    ref.watch(subscriptionGateProvider);
+    ref.listen<bool>(cartProvider.select((c) => c.isEmpty),
+        (_, empty) => SubscriptionGate.noteReceipt(ref.read(databaseProvider), open: !empty));
     if (ref.watch(sessionProvider) != null) {
       ref.watch(notificationEngineProvider);
       ref.watch(backgroundJobsProvider);
@@ -259,20 +270,46 @@ class AppShell extends ConsumerWidget {
       bar = _TopBar(title: title, onLock: lock, onSearch: openPalette, touch: !desktop);
     }
 
+    // Platform-plus R2: a release with `enforce: block` stops selling on an
+    // older build, but never over an open receipt (the cart must be empty);
+    // the bar, the till menu and the back office stay reachable.
+    final emptyCart = ref.watch(cartProvider.select((c) => c.isEmpty));
+    final updateBlocks = pos && ref.watch(updateControllerProvider.select((u) => u.blocking)) && emptyCart;
+    // R3: an expired store whose selling the platform owner switched off
+    // (again never over an open receipt).
+    final sub = ref.watch(subscriptionProvider);
+    final sellingBlocked = pos && !sub.sellingAllowed && emptyCart;
+    // R3: the app on a phone needs «Склад на телефоне» in the tariff — but
+    // never over an open receipt (it can still be paid), and Settings (sync,
+    // backup, data, about) stay reachable: the device can sync again after
+    // the owner changed the tariff, be backed up or disconnected.
+    final phoneLockedFeature = ref.watch(mobileOsProvider) && !sub.feature(SubFeature.mobileStock);
+    final phoneLocked =
+        phoneLockedFeature && (pos ? emptyCart : !location.startsWith(AppRoutes.settings));
+
     // ПР-UI-14: the till runs in the POS density (56 px controls), the rest of
     // the app keeps the platform density.
     final content = pos
         ? Theme(
             data: ddTheme(brightness: Theme.of(context).brightness, density: DdDensity.pos),
-            child: KeyedSubtree(key: _posContentKey, child: child),
+            child: phoneLocked
+                ? FeatureLockedView(feature: SubFeature.mobileStock, onLock: lock, settings: true)
+                : updateBlocks
+                    ? UpdateRequiredGate(onLock: lock)
+                    : sellingBlocked
+                        ? SubscriptionSellingGate(onLock: lock)
+                        : KeyedSubtree(key: _posContentKey, child: child),
           )
-        : child;
+        : phoneLocked
+            ? FeatureLockedView(feature: SubFeature.mobileStock, onLock: lock, settings: true)
+            : child;
 
     final body = Column(
       children: [
         bar,
-        // SYS‑32 «Требуется обновление» / bridge 1.9 «Магазин переведён».
-        const AppStatusBanner(),
+        // SYS‑32 «Требуется обновление» / bridge 1.9 «Магазин переведён» /
+        // R2 «Доступна новая версия» (not on the till).
+        AppStatusBanner(showUpdateInfo: !pos),
         Expanded(child: content),
       ],
     );
@@ -834,7 +871,7 @@ DdIconData _syncIcon(DdSyncState s) =>
 
 Future<void> _syncNow(BuildContext context, WidgetRef ref) async {
   try {
-    await ref.read(syncServiceProvider).syncNow();
+    await ref.read(syncServiceProvider).syncNow(checkSubscription: true);
   } catch (e) {
     if (context.mounted) showError(context, e);
   }

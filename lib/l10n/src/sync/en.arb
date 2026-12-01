@@ -178,5 +178,6 @@
   "syncErrMigrated": "The store was moved to the new version — update DreamPOS",
   "syncConflictKindClockSkew": "Register clock",
   "syncConflictClockSkewBody": "The register clock differs from the server by {minutes} min (server: {server}, register: {local}). Check the computer's date, time and time zone.",
-  "syncClockSkew": "The register clock differs from the server by {minutes} min. Check the computer's date, time and time zone."
+  "syncClockSkew": "The register clock differs from the server by {minutes} min. Check the computer's date, time and time zone.",
+  "syncErrTariffRegisters": "The store's plan does not allow another register. Retire an unused register or contact the platform administrator."
 }

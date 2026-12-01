@@ -37,7 +37,7 @@ import 'transport.dart';
 
 const _uuid = Uuid();
 
-class FirebaseTransport extends FirebaseRestClient implements SyncTransport {
+class FirebaseTransport extends FirebaseRestClient implements SyncTransport, StoreRenamer, SubscriptionReader {
   /// [client], [timeout], [clock] and [retryDelay] are for tests; the app
   /// uses the defaults.
   FirebaseTransport(
@@ -234,6 +234,55 @@ class FirebaseTransport extends FirebaseRestClient implements SyncTransport {
           if (f.code == 404 && !f.reasons.contains('NO_DATABASE')) throw SyncException(SyncErrorKind.storeNotFound);
           rethrow;
         }
+      });
+
+  /// R5a: `stores/{id}.name` and this account's index entry (when it has
+  /// one) in one commit. Refused (403) by rules older than R5a; the engine
+  /// then retries later.
+  @override
+  Future<void> renameStore(String storeId, String name) => _guard('rename_store', () async {
+        final uid = requireSession();
+        if (!_docId.hasMatch(storeId)) throw SyncException(SyncErrorKind.storeNotFound);
+        final n = name.trim();
+        if (n.isEmpty || n.length > 200) throw ArgumentError.value(name, 'name');
+        await ensureProfile();
+        final index = doc('users/$uid/stores/$storeId');
+        await _unlessBlocked(storeId, () async {
+          final docs = await batchGet([index]);
+          await commit([
+            _patch(doc('stores/$storeId'), {'name': n}),
+            if (docs[index] != null) _patch(index, {'name': n}),
+          ]);
+        });
+      });
+
+  /// R3: `stores/{store}/subscription/current` (null: none = «Пилот»).
+  /// Rules older than R3 refuse it ([SyncErrorKind.forbidden]).
+  @override
+  Future<Map<String, Object?>?> readSubscription(String storeId) => _guard('read_subscription', () async {
+        requireSession();
+        if (!_docId.hasMatch(storeId)) throw SyncException(SyncErrorKind.storeNotFound);
+        return getFields('stores/$storeId/subscription/current');
+      });
+
+  /// R3 register limit: registers whose `lastSeenAt` (else `createdAt`) is
+  /// within [within].
+  @override
+  Future<int> activeDeviceCount(String storeId,
+          {String? exceptDeviceId, Duration within = const Duration(days: 30)}) =>
+      _guard('device_count', () async {
+        requireSession();
+        if (!_docId.hasMatch(storeId)) throw SyncException(SyncErrorKind.storeNotFound);
+        final since = clock().toUtc().subtract(within);
+        var n = 0;
+        for (final d in await listAll('stores/$storeId/devices')) {
+          final id = FirebaseRestClient.idOf(d['name'] as String);
+          if (id == exceptDeviceId) continue;
+          final f = FirebaseRestClient.fieldsOf(d);
+          final seen = DateTime.tryParse('${f['lastSeenAt'] ?? f['createdAt'] ?? ''}');
+          if (seen == null || seen.toUtc().isAfter(since)) n++;
+        }
+        return n;
       });
 
   @override

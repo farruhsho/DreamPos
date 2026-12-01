@@ -2,6 +2,7 @@
 // [PlatformApi] reads from Firestore. Plain immutable values; timestamps are
 // parsed from the Firestore ISO strings (null when absent or malformed).
 import '../../modules/m22_data/data/transport.dart';
+export 'subscription.dart';
 
 DateTime? _time(Object? v) => v is String ? DateTime.tryParse(v)?.toLocal() : null;
 String? _str(Object? v) => v is String ? v : null;
@@ -354,4 +355,70 @@ class PlatformOverview {
 
   /// Active super admins (the owner not included).
   final int activeAdmins;
+}
+
+/// `stores/{store}/payments/{id}` (R3): a payment recorded by hand.
+class PlatformPayment {
+  const PlatformPayment({
+    required this.id,
+    required this.amount,
+    required this.currency,
+    required this.method,
+    this.paidAt,
+    this.comment = '',
+    this.months = 0,
+    this.createdAt,
+    this.createdBy,
+  });
+
+  factory PlatformPayment.fromFields(String id, Map<String, Object?> f) => PlatformPayment(
+        id: id,
+        amount: _int(f['amount']),
+        currency: _str(f['currency']) ?? '',
+        method: _str(f['method']) ?? '',
+        paidAt: _time(f['paidAt']),
+        comment: _str(f['comment']) ?? '',
+        months: _int(f['months']),
+        createdAt: _time(f['createdAt']),
+        createdBy: _str(f['createdBy']),
+      );
+
+  final String id;
+
+  /// In minor units of [currency] (UZS has none: whole sums).
+  final int amount;
+  final String currency;
+  final String method;
+  final DateTime? paidAt;
+  final String comment;
+
+  /// Months the subscription was extended by with this payment (0: none).
+  final int months;
+  final DateTime? createdAt;
+  final String? createdBy;
+}
+
+/// `stores/{store}/subscriptionLog/{id}` (R3): one change of the
+/// subscription.
+class SubscriptionLogEntry {
+  const SubscriptionLogEntry({required this.id, required this.action, required this.summary, this.createdAt, this.createdBy});
+
+  factory SubscriptionLogEntry.fromFields(String id, Map<String, Object?> f) => SubscriptionLogEntry(
+        id: id,
+        action: _str(f['action']) ?? '',
+        summary: _str(f['summary']) ?? '',
+        createdAt: _time(f['createdAt']),
+        createdBy: _str(f['createdBy']),
+      );
+
+  final String id;
+
+  /// `create`, `tariff`, `extend`, `payment`, `feature`, `limit`, `trial`,
+  /// `selling`, `note`.
+  final String action;
+
+  /// What changed, in the words of the admin's console.
+  final String summary;
+  final DateTime? createdAt;
+  final String? createdBy;
 }

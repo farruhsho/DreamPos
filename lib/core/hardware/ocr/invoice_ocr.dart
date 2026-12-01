@@ -17,6 +17,7 @@ import 'package:tesseract_ocr/tesseract_ocr.dart';
 
 import '../../ocr/hocr.dart';
 import '../../ocr/ocr_page.dart';
+import '../../db/db_location.dart';
 import '../camera/device_channel.dart';
 import '../web_ocr.dart';
 
@@ -174,7 +175,13 @@ class DeviceInvoiceImageSource extends InvoiceImageSource {
   /// only) and purges copies older than [keep].
   Future<InvoiceImage> _keep(List<int> bytes) async {
     final hash = sha256.convert(bytes).toString();
-    final dir = Directory(p.join((await getApplicationDocumentsDirectory()).path, 'invoices'));
+    // one folder per store profile (the purge below must not touch another
+    // store's copies)
+    final dir = Directory(p.joinAll([
+      (await getApplicationDocumentsDirectory()).path,
+      'invoices',
+      if (!DbLocation.isDefaultProfile) DbLocation.activeProfileId,
+    ]));
     await dir.create(recursive: true);
     final dest = File(p.join(dir.path, '$hash.jpg'));
     if (!await dest.exists()) await dest.writeAsBytes(bytes, flush: true);

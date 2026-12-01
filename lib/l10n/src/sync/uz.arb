@@ -178,5 +178,6 @@
   "syncErrMigrated": "Doʻkon yangi versiyaga oʻtkazildi — DreamPOSni yangilang",
   "syncConflictKindClockSkew": "Kassa soati",
   "syncConflictClockSkewBody": "Kassa soati server bilan {minutes} daqiqaga farq qiladi (server: {server}, kassa: {local}). Kompyuter sanasi, vaqti va vaqt mintaqasini tekshiring.",
-  "syncClockSkew": "Kassa soati server bilan {minutes} daqiqaga farq qiladi. Kompyuter sanasi, vaqti va vaqt mintaqasini tekshiring."
+  "syncClockSkew": "Kassa soati server bilan {minutes} daqiqaga farq qiladi. Kompyuter sanasi, vaqti va vaqt mintaqasini tekshiring.",
+  "syncErrTariffRegisters": "Doʻkon tarifi yana bitta kassani ulashga ruxsat bermaydi. Ishlatilmagan kassani oʻchiring yoki platforma administratoriga murojaat qiling."
 }

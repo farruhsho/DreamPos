@@ -8,9 +8,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app/app.dart';
 import 'app/app_hooks.dart';
 import 'app/bootstrap.dart';
+import 'app/instance_lock_platform.dart';
 import 'app/newer_db_screen.dart';
 import 'app/web_tab_screen.dart';
 import 'core/diagnostics/crash_log.dart';
+import 'core/db/db_location.dart';
 import 'core/db/web_db.dart';
 import 'core/diagnostics/crash_log_platform.dart';
 import 'core/platform/web_runtime.dart';
@@ -22,7 +24,18 @@ Future<void> main() async {
   await runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
     log = (await createCrashLog())..install();
-    if (kIsWeb && !await _holdWebTab()) return;
+    // Store profiles (R5b): choose the store's data folder before anything
+    // opens the database; any problem ⇒ the default (single-store) paths.
+    // Web: always the default (one store per browser).
+    await DbLocation.activateProfile();
+    // One running copy per store: on desktop a copy started while another
+    // keeps this store's data open waits for it, then explains and exits;
+    // in the browser one tab holds DreamPOS (docs/WEB.md).
+    if (kIsWeb) {
+      if (!await _holdWebTab()) return;
+    } else if (!await holdAppInstance(_uiLocale)) {
+      return;
+    }
     await _start();
   }, (error, stack) {
     final l = log;

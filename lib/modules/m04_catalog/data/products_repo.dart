@@ -37,6 +37,7 @@ class ProductDraft {
     this.initialStock = 0,
     this.warrantyMonths = 0,
     this.supplierId,
+    this.generatedBarcode,
   });
 
   factory ProductDraft.fromProduct(Product p) => ProductDraft(
@@ -77,6 +78,10 @@ class ProductDraft {
   double initialStock;
   int warrantyMonths;
   String? supplierId;
+
+  /// The store code the generator suggested in the editor (R1): when the
+  /// saved barcode equals it, the save is audited as `product.barcode_generate`.
+  String? generatedBarcode;
 }
 
 class ProductStats {
@@ -312,20 +317,105 @@ class ProductsRepo {
   Future<bool> isBarcodeTaken(String barcode, {String? excludeId}) async =>
       await barcodeOwner(barcode, excludeId: excludeId) != null;
 
-  /// Next free internal EAN-13 (200…). Deleted products count too so a
-  /// deleted product's label never scans as a new item.
-  Future<String> nextInternalBarcode() async {
-    final rows = await db.customSelect(
-      "SELECT MAX(CAST(SUBSTR(barcode, 4, 9) AS INTEGER)) AS m FROM products "
-      "WHERE LENGTH(barcode) = 13 AND barcode GLOB '200[0-9]*' AND barcode NOT GLOB '*[^0-9]*'",
+  /// Device index (DDD of store codes) of this register: from its document
+  /// code (unique per store, assigned by the cloud), 0 when never connected.
+  Future<int> _deviceIndex() async {
+    // A restored / copied file keeps the code of the register it came from
+    // until it syncs: its sequence could repeat codes given out since.
+    if (await db.storeCodesNeedSync()) {
+      throw BusinessException(L.current.prodErrBarcodeSyncFirst, code: LegacyErrorCodes.barcode);
+    }
+    final code = await db.deviceCode();
+    final idx = Ean13.deviceIndexOf(code);
+    if (idx == null) {
+      throw BusinessException(L.current.prodErrBarcodeDeviceRange(code ?? ''), code: LegacyErrorCodes.barcode);
+    }
+    return idx;
+  }
+
+  /// Next free store code of device [deviceIndex] at or after the highest
+  /// sequence used so far (deleted products count too, so a deleted
+  /// product's old label never scans as a new item). [taken] holds codes
+  /// handed out in the same batch but not yet visible to the query.
+  Future<String> _nextStoreCode(int deviceIndex, {Set<String> taken = const {}}) async {
+    final prefix = '${Ean13.storePrefix}${deviceIndex.toString().padLeft(3, '0')}';
+    final row = await db.customSelect(
+      'SELECT MAX(CAST(SUBSTR(barcode, 7, 6) AS INTEGER)) AS m FROM products '
+      "WHERE LENGTH(barcode) = 13 AND barcode GLOB ? AND barcode NOT GLOB '*[^0-9]*'",
+      variables: [Variable.withString('$prefix[0-9]*')],
       readsFrom: {db.products},
     ).getSingle();
-    var seq = (rows.read<int?>('m') ?? 0) + 1;
+    var seq = (row.read<int?>('m') ?? 0) + 1;
     while (true) {
-      final code = Ean13.internal(seq);
-      if (await barcodeOwner(code) == null) return code;
+      if (seq > Ean13.maxStoreSeq) {
+        throw BusinessException(L.current.prodErrBarcodeRangeFull, code: LegacyErrorCodes.barcode);
+      }
+      final code = Ean13.store(deviceIndex, seq);
+      if (!taken.contains(code) && !await _barcodeEverUsed(code)) return code;
       seq++;
     }
+  }
+
+  /// True when any product, deleted ones included, has [code].
+  Future<bool> _barcodeEverUsed(String code) async {
+    final r = await db.customSelect('SELECT 1 FROM products WHERE barcode = ? LIMIT 1',
+        variables: [Variable.withString(code)], readsFrom: {db.products}).getSingleOrNull();
+    return r != null;
+  }
+
+  /// Next free store EAN-13 of this register (`201` + device + sequence,
+  /// see [Ean13.store]). Only suggests a code: nothing is written.
+  Future<String> nextStoreBarcode() async => _nextStoreCode(await _deviceIndex());
+
+  /// How many products [generateMissingBarcodes] would give a code to.
+  Future<int> countMissingBarcodes({Set<String>? ids}) async {
+    if (ids != null && ids.isEmpty) return 0;
+    final q = db.selectOnly(db.products)
+      ..addColumns([db.products.id])
+      ..where(db.products.deletedAt.isNull() &
+          (db.products.barcode.isNull() | db.products.barcode.trim().equals('')));
+    if (ids == null) q.where(db.products.isActive.equals(true));
+    final rows = await q.map((r) => r.read(db.products.id)!).get();
+    return ids == null ? rows.length : rows.where(ids.contains).length;
+  }
+
+  /// Gives a store code to every product WITHOUT a barcode: the products
+  /// [ids] (non-deleted), or, when [ids] is null, every active product. A
+  /// product that already has a barcode is never touched (checked inside
+  /// the transaction). Returns (product id, new code) in catalog order.
+  Future<List<(String, String)>> generateMissingBarcodes({Set<String>? ids, String? userId}) async {
+    if (ids != null && ids.isEmpty) return const [];
+    return db.transaction(() async {
+      final idx = await _deviceIndex();
+      final q = db.select(db.products)
+        ..where((p) => p.deletedAt.isNull() & (p.barcode.isNull() | p.barcode.trim().equals('')))
+        ..orderBy([(p) => OrderingTerm.asc(p.name), (p) => OrderingTerm.asc(p.id)]);
+      if (ids == null) {
+        q.where((p) => p.isActive.equals(true));
+      }
+      var rows = await q.get();
+      if (ids != null) rows = rows.where((p) => ids.contains(p.id)).toList();
+      if (rows.isEmpty) return const <(String, String)>[];
+      final out = <(String, String)>[];
+      final taken = <String>{};
+      final now = DateTime.now();
+      for (final p in rows) {
+        final code = await _nextStoreCode(idx, taken: taken);
+        taken.add(code);
+        await (db.update(db.products)..where((t) => t.id.equals(p.id)))
+            .write(ProductsCompanion(barcode: Value(code), updatedAt: Value(now)));
+        await db.markDirty('products', p.id);
+        out.add((p.id, code));
+      }
+      await db.audit(AuditCodes.productBarcodeGenerate,
+          userId: userId,
+          entity: 'product',
+          entityId: out.length == 1 ? out.first.$1 : null,
+          details: out.length == 1
+              ? out.first.$2
+              : '${out.length} товаров; ${out.first.$2}…${out.last.$2}'); // l10n-ignore
+      return out;
+    });
   }
 
   /// Suggests the next numeric SKU (max numeric SKU + 1, zero-padded to 5).
@@ -429,6 +519,10 @@ class ProductsRepo {
               updatedAt: Value(now),
             ));
         await db.markDirty('products', id);
+        if (barcode != null && barcode == d.generatedBarcode) {
+          await db.audit(AuditCodes.productBarcodeGenerate,
+              userId: userId, entity: 'product', entityId: id, details: barcode);
+        }
         await db.audit(AuditCodes.productCreate,
             userId: userId,
             entity: 'product',
@@ -506,6 +600,10 @@ class ProductsRepo {
       await (db.update(db.products)..where((p) => p.id.equals(cur.id)))
           .write(c.copyWith(updatedAt: Value(now)));
       await db.markDirty('products', cur.id);
+      if (changes.contains('штрихкод') && barcode != null && barcode == d.generatedBarcode) { // l10n-ignore
+        await db.audit(AuditCodes.productBarcodeGenerate,
+            userId: userId, entity: 'product', entityId: cur.id, details: barcode);
+      }
       if (priceChanged) {
         await db.audit(AuditCodes.productPrice,
             userId: userId,

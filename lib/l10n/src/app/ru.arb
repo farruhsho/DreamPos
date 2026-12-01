@@ -90,5 +90,20 @@
   "appWebTabBusyMessage": "В браузере DreamPOS работает только в одной вкладке: две вкладки отправляли бы данные в облако под одним номером кассы. Перейдите в открытую вкладку или откройте DreamPOS здесь — та вкладка остановится.",
   "appWebTabTakenTitle": "DreamPOS открыт в другой вкладке",
   "appWebTabTakenMessage": "Работа продолжается в другой вкладке, эта вкладка остановлена. Данные не потеряны.",
-  "appWebTabOpenHere": "Открыть здесь"
+  "appWebTabOpenHere": "Открыть здесь",
+  "appUpdateAvailableMessage": "Доступна новая версия DreamPOS {version}",
+  "appUpdateWhatsNew": "Что нового",
+  "appUpdateWhatsNewTitle": "Что нового в версии {version}",
+  "appUpdateNoNotes": "Описание изменений не опубликовано.",
+  "appUpdateDataSafe": "Обновление не трогает данные магазина: перед установкой создаётся резервная копия.",
+  "appUpdateOpen": "Обновить",
+  "appUpdateHide": "Скрыть",
+  "appUpdateAskAdmin": "Обновление устанавливает владелец или администратор магазина: «Настройки → О программе».",
+  "appUpdateBlockTitle": "Требуется обновление",
+  "appUpdateBlockMessage": "Продажа на версии {current} остановлена: нужна версия {min} или новее. Все чеки и документы сохранены на этом устройстве, отчёты и остальные разделы доступны.",
+  "appUpdateBlockUpdate": "Обновить сейчас",
+  "appUpdateBlockBackup": "Резервная копия",
+  "appUpdateBlockLock": "Заблокировать",
+  "appAlreadyRunningTitle": "DreamPOS уже открыт",
+  "appAlreadyRunningMessage": "Этот магазин уже открыт в другом окне DreamPOS на этом компьютере. Переключитесь на него (панель задач). Если окна не видно, подождите минуту или перезагрузите компьютер — данные не пострадают."
 }

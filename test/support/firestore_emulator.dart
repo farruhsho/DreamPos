@@ -12,8 +12,8 @@
 // applied (one request time per commit), and every read and write is checked
 // against a Dart mirror of firebase/firestore.rules (D-026, D-027: members,
 // append-only log, platform owner claim, super admins, profiles, blocked
-// stores and accounts, no deletes). Keep the mirror in step with the rules
-// file.
+// stores and accounts, no deletes; R3 subscriptions, payments and their
+// history). Keep the mirror in step with the rules file.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -605,7 +605,11 @@ class FirestoreEmulator {
     if (s[0] == 'stores' && s.length == 2) return !_docs.containsKey(rel) || _member(s[1], uid) || _admin(uid);
     if (s[0] == 'stores' && s.length == 4) {
       if (s[2] == 'changes') return _activeMember(s[1], uid);
-      if (['members', 'devices', 'codes'].contains(s[2])) return _member(s[1], uid) || _admin(uid);
+      if (['members', 'devices', 'codes', 'payments', 'subscriptionLog'].contains(s[2])) {
+        return _member(s[1], uid) || _admin(uid);
+      }
+      // R3: only the document `current`.
+      if (s[2] == 'subscription') return s[3] == 'current' && (_member(s[1], uid) || _admin(uid));
       return false;
     }
     if (s[0] == 'users' && s.length == 4 && s[2] == 'stores') return s[1] == uid || _admin(uid);
@@ -617,7 +621,10 @@ class FirestoreEmulator {
     if (s.length == 1) return ['stores', 'profiles', 'platformAdmins'].contains(s[0]) && _admin(uid);
     if (s[0] == 'stores' && s.length == 3) {
       if (s[2] == 'changes') return _activeMember(s[1], uid);
-      if (['members', 'devices', 'codes'].contains(s[2])) return _member(s[1], uid) || _admin(uid);
+      if (['members', 'devices', 'codes', 'payments', 'subscriptionLog'].contains(s[2])) {
+        return _member(s[1], uid) || _admin(uid);
+      }
+      if (s[2] == 'subscription') return _admin(uid);
       return false;
     }
     if (s[0] == 'users' && s.length == 3 && s[2] == 'stores') return s[1] == uid || _admin(uid);
@@ -654,6 +661,47 @@ class _Rules {
   bool keysWithin(Map<String, Object?> m, Set<String> allowed, [Set<String> required = const {}]) =>
       allowed.containsAll(m.keys) && m.keys.toSet().containsAll(required);
   String get tokenEmail => emu._emailOf(uid);
+
+  /// The field [key] of [rel] after the commit is a timestamp (not a string
+  /// that looks like one).
+  bool isTimestamp(String rel, String key) {
+    final v = after[rel]?.fields[key];
+    return v is Map && v.containsKey('timestampValue');
+  }
+
+  /// rules: validOptTime(d, key).
+  bool optTimestamp(String rel, Map<String, Object?> m, String key) =>
+      !m.containsKey(key) || m[key] == null || isTimestamp(rel, key);
+
+  /// rules: validSubscription(d).
+  bool validSubscription(String rel, Map<String, Object?> d) {
+    final grace = d['graceDays'];
+    final features = d['features'];
+    final limits = d['limits'];
+    return keysWithin(
+          d,
+          {'tariff', 'trialUntil', 'paidUntil', 'graceDays', 'sellWhenExpired', 'features', 'limits', 'note', 'contact',
+           'rev', 'logId', 'updatedAt', 'updatedBy'},
+          {'tariff', 'graceDays', 'sellWhenExpired', 'features', 'limits', 'rev', 'logId', 'updatedAt', 'updatedBy'},
+        ) &&
+        ['start', 'business', 'network', 'pilot'].contains(d['tariff']) &&
+        optTimestamp(rel, d, 'trialUntil') &&
+        optTimestamp(rel, d, 'paidUntil') &&
+        grace is int &&
+        grace >= 0 &&
+        grace <= 60 &&
+        d['sellWhenExpired'] is bool &&
+        features is Map &&
+        features.length <= 20 &&
+        limits is Map &&
+        limits.length <= 20 &&
+        optString(d, 'note', 500) &&
+        optString(d, 'contact', 200) &&
+        d['rev'] is int &&
+        validId(d['logId']) &&
+        d['updatedAt'] == now &&
+        d['updatedBy'] == uid;
+  }
 
   void checkWrite(String rel) {
     final s = rel.split('/');
@@ -726,6 +774,13 @@ class _Rules {
       need(asSelf || asAdmin);
       return;
     }
+    if (s[0] == 'users' && s.length == 4 && s[2] == 'stores' && old != null) {
+      // R5a: own entry, name only, while a member.
+      need(s[1] == uid && {'name'}.containsAll(changed()));
+      need(now['name'] is String && (now['name'] as String).isNotEmpty && (now['name'] as String).length <= 200);
+      need(emu._member(s[3], uid));
+      return;
+    }
     if (s[0] == 'users') {
       need(s.length == 4 && s[2] == 'stores' && old == null && (s[1] == uid || admin));
       need(after.containsKey('stores/${s[3]}/members/${s[1]}'));
@@ -778,6 +833,13 @@ class _Rules {
             emu._member(storeId, uid) &&
             old['blocked'] != true &&
             emu._accountActive(uid);
+        final byMemberRename = {'name'}.containsAll(c) &&
+            now['name'] is String &&
+            (now['name'] as String).isNotEmpty &&
+            (now['name'] as String).length <= 200 &&
+            emu._member(storeId, uid) &&
+            old['blocked'] != true &&
+            emu._accountActive(uid);
         final byAdmin = {'blocked', 'blockedReason', 'blockedBy', 'blockedAt', 'plan', 'notes'}.containsAll(c) &&
             (!c.any({'blocked', 'blockedReason', 'blockedBy', 'blockedAt'}.contains) ||
                 (now['blocked'] is bool &&
@@ -787,7 +849,7 @@ class _Rules {
             optString(now, 'plan', 100) &&
             optString(now, 'notes', 2000) &&
             admin;
-        need(byRegister || byAdmin);
+        need(byRegister || byMemberRename || byAdmin);
       }
       return;
     }
@@ -842,6 +904,36 @@ class _Rules {
         need(old == null && active);
         need(post('$store/devices/${now['deviceId']}')?['code'] == id);
         need(post(store)!['nextCode'] == (before(store)!['nextCode'] as int) + 1);
+      case 'subscription':
+        // R3: platform admins only; every change names its history entry of
+        // the same commit and moves rev up by one.
+        need(id == 'current' && admin && emu._docs.containsKey(store));
+        need(validSubscription(rel, now));
+        need(now['rev'] == (old == null ? 1 : (old['rev'] as int) + 1));
+        final logId = now['logId'] as String;
+        need(!emu._docs.containsKey('$store/subscriptionLog/$logId') && after.containsKey('$store/subscriptionLog/$logId'));
+      case 'payments':
+        need(old == null && admin && validId(id) && emu._docs.containsKey(store));
+        need(keysWithin(now, {'amount', 'currency', 'paidAt', 'method', 'comment', 'months', 'createdAt', 'createdBy'},
+            {'amount', 'currency', 'paidAt', 'method', 'months', 'createdAt', 'createdBy'}));
+        final amount = now['amount'];
+        need(amount is int && amount >= 0 && amount <= 1000000000000000);
+        need(now['currency'] is String && RegExp(r'^[A-Z]{3}$').hasMatch(now['currency'] as String));
+        need(isTimestamp(rel, 'paidAt'));
+        final method = now['method'];
+        need(method is String && method.isNotEmpty && method.length <= 100);
+        need(optString(now, 'comment', 500));
+        final months = now['months'];
+        need(months is int && months >= 0 && months <= 36);
+        need(now['createdAt'] == this.now && now['createdBy'] == uid);
+      case 'subscriptionLog':
+        need(old == null && admin && validId(id) && emu._docs.containsKey(store));
+        need(keysExactly(now, {'action', 'summary', 'createdAt', 'createdBy'}));
+        need(['create', 'tariff', 'extend', 'payment', 'feature', 'limit', 'trial', 'selling', 'note']
+            .contains(now['action']));
+        final summary = now['summary'];
+        need(summary is String && summary.isNotEmpty && summary.length <= 500);
+        need(now['createdAt'] == this.now && now['createdBy'] == uid);
       case 'changes':
         need(old == null && active);
         final seq = now['seq'];

@@ -67,6 +67,10 @@ final syncHasBusinessDataProvider = FutureProvider.autoDispose<bool>(
 /// to finish the interrupted join: a local store must not be created on it).
 final syncConnectedProvider = FutureProvider.autoDispose<bool>((ref) => ref.watch(syncServiceProvider).isConnected());
 
+/// An interrupted join was disconnected («Отключиться от магазина», R4):
+/// the setup wizard offers only joining that store again.
+final syncJoinAbortedProvider = FutureProvider.autoDispose<bool>((ref) => ref.watch(syncServiceProvider).joinAborted());
+
 /// «Тестовый магазин» / «Рабочий магазин» badge.
 class SyncEnvBadge extends StatelessWidget {
   const SyncEnvBadge(this.environment, {super.key});

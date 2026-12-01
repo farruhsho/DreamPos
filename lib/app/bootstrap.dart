@@ -131,6 +131,8 @@ Future<Bootstrap> bootstrap({
   }
   if (restored) {
     await db.audit(AuditCodes.backupRestoreApplied);
+    // R1: no store barcodes until this file synced again (device codes).
+    await db.setSetting(AppDatabase.restoredUnsyncedSettingKey, '1');
     await webRestoreDone();
   }
   final backup = check?.backup;

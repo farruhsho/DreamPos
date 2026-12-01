@@ -90,5 +90,20 @@
   "appWebTabBusyMessage": "In a browser DreamPOS runs in one tab only: two tabs would send data to the cloud under the same register number. Switch to the open tab or open DreamPOS here — that tab will stop.",
   "appWebTabTakenTitle": "DreamPOS was opened in another tab",
   "appWebTabTakenMessage": "Work continues in the other tab; this tab has stopped. No data was lost.",
-  "appWebTabOpenHere": "Open here"
+  "appWebTabOpenHere": "Open here",
+  "appUpdateAvailableMessage": "A new DreamPOS version is available: {version}",
+  "appUpdateWhatsNew": "What's new",
+  "appUpdateWhatsNewTitle": "What's new in {version}",
+  "appUpdateNoNotes": "No release notes were published.",
+  "appUpdateDataSafe": "An update never touches the store data: a backup is made before the install.",
+  "appUpdateOpen": "Update",
+  "appUpdateHide": "Hide",
+  "appUpdateAskAdmin": "The store owner or an administrator installs the update: Settings → About.",
+  "appUpdateBlockTitle": "Update required",
+  "appUpdateBlockMessage": "Selling on version {current} is stopped: version {min} or newer is required. All receipts and documents are kept on this device; reports and other sections stay available.",
+  "appUpdateBlockUpdate": "Update now",
+  "appUpdateBlockBackup": "Backup",
+  "appUpdateBlockLock": "Lock",
+  "appAlreadyRunningTitle": "DreamPOS is already open",
+  "appAlreadyRunningMessage": "This store is already open in another DreamPOS window on this computer. Switch to it (taskbar). If no window is visible, wait a minute or restart the computer — your data is safe."
 }
