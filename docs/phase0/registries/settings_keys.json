@@ -55,6 +55,7 @@
     {"key": "register_id", "scope": "device", "default": null, "source": "DB §3.1.7 (bound register; SharedPreferences in v7)"},
     {"key": "device_code", "scope": "device", "default": null, "source": "DB §3.1.7"},
     {"key": "org_id", "scope": "device", "default": null, "source": "DB §3.1.7 (identity of the file)"},
+    {"key": "own_device_id", "scope": "device", "default": null, "source": "DB §3.1.6 (id of this installation's devices row; E5 G2a: created for the first persisted approval when the file has none)"},
     {"key": "setup_done", "scope": "device", "default": null, "source": "DB §3.1.7"},
     {"key": "installed_at", "scope": "device", "default": null, "source": "DB §3.1.7"},
     {"key": "theme_mode", "scope": "device", "default": null, "source": "DB §3.1.7 (kept in device_settings, see E5 G1b report)"},

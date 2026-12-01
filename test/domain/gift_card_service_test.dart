@@ -15,6 +15,8 @@ import 'package:dreampos/modules/m17_analytics/data/report_queries.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers.dart';
+import '../support/builders.dart';
+import 'package:dreampos/core/permissions.dart';
 
 void main() {
   late Fixture f;
@@ -412,7 +414,7 @@ void main() {
     expect(owner, isEmpty);
     final shiftId = newId();
     final userId = newId();
-    await db.into(db.users).insert(UsersCompanion.insert(id: userId, name: 'U', role: 'owner', pinHash: 'x', pinSalt: 'y'));
+    await createUser(db, id: userId, name: 'U', role: Role.owner);
     await db.into(db.shifts).insert(
         ShiftsCompanion.insert(id: shiftId, number: 1, openedBy: userId, openedAt: DateTime.now()));
     final res = await GiftCardService(db).sell(GiftCardSaleRequest(

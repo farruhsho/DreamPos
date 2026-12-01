@@ -6,7 +6,6 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/permissions.dart';
-import 'package:dreampos/modules/m03_access/domain/pin.dart';
 import 'package:dreampos/core/db/aggregates.dart';
 import 'package:dreampos/modules/m22_data/data/conflict_text.dart';
 import 'package:dreampos/modules/m22_data/data/sync_service.dart';
@@ -22,6 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../helpers.dart';
 import '../../support/fake_sync_server.dart';
 import 'sync_harness.dart';
+import '../../support/builders.dart';
 
 TypeMatcher<BusinessException> _err(String message) =>
     isA<BusinessException>().having((e) => e.message, 'message', message);
@@ -208,9 +208,7 @@ void main() {
       final auth = AuthService(db);
       await auth.createUser(name: 'Первый', role: Role.owner, pin: '3917');
       // created on another register before they synced
-      final salt = PinHasher.newSalt();
-      await db.into(db.users).insert(UsersCompanion.insert(
-          id: newId(), name: 'Второй', role: 'cashier', pinHash: PinHasher.hash('3917', salt), pinSalt: salt));
+      await createUser(db, name: 'Второй', role: Role.cashier, pin: '3917');
       await expectLater(auth.loginWithPin('3917'),
           throwsA(isA<BusinessException>().having((e) => e.code, 'code', 'pin_conflict')));
       expect((await db.select(db.users).get()).every((u) => u.lastLoginAt == null), isTrue);

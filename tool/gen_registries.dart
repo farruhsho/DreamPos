@@ -28,6 +28,7 @@ const registryFiles = [
   'gl_accounts.json',
   'gl_rules.json',
   'permissions.json',
+  'role_templates.json',
   'settings_keys.json',
 ];
 
@@ -117,6 +118,7 @@ Map<String, String> generateRegistries(Map<String, String> jsonTexts) {
   final glAccounts = load('gl_accounts');
   final glRules = load('gl_rules');
   final perms = load('permissions');
+  final roles = load('role_templates');
   final settingKeys = load('settings_keys');
   final out = {
     '$outputDir/audit_codes.g.dart': _auditCodes(audit),
@@ -127,6 +129,7 @@ Map<String, String> generateRegistries(Map<String, String> jsonTexts) {
     '$outputDir/gl_accounts.g.dart': _glAccounts(glAccounts),
     '$outputDir/gl_rules.g.dart': _glRules(glRules),
     '$outputDir/permission_catalog.g.dart': _permissions(perms, audit),
+    '$outputDir/role_templates.g.dart': _roleTemplates(roles, perms),
     '$outputDir/settings_keys.g.dart': _settingsKeys(settingKeys),
   };
   for (final e in out.entries) {
@@ -952,6 +955,11 @@ String _permissions(Map<String, dynamic> j, Map<String, dynamic> audit) {
         'requires: ${listOf(strings(p['requires'], ''))}, ownerOnly: ${p['owner_only']}),');
   }
   b.writeln('  ];');
+  b.writeln();
+  b.writeln('  /// Keys of status "new": rights without a counterpart in 1.x (UR §3,');
+  b.writeln('  /// column status; UR §10.4 compares the v7 roles with the templates');
+  b.writeln('  /// up to these).');
+  b.writeln('  static const Set<String> newInV8 = ${setOf([for (final p in perms) if (p['status'] == 'new') p['key'] as String])};');
   b.writeln('}');
   b.writeln();
   b.writeln('/// UR §10.2: v7 `Perm` (by name) -> catalog keys, the data of the');
@@ -967,6 +975,121 @@ String _permissions(Map<String, dynamic> j, Map<String, dynamic> audit) {
   b.writeln('  static const List<({List<String> allOf, List<String> keys})> conditional = [');
   for (final m in cond) {
     b.writeln('    (allOf: ${listOf(strings(m['all_of'], ''))}, keys: ${listOf(strings(m['keys'], ''))}),');
+  }
+  b.writeln('  ];');
+  b.writeln('}');
+  return b.toString();
+}
+
+// ---------------------------------------------------------------- role templates
+
+const _roleScopes = {'all': 'all', 'any': 'any', 'branches': 'branches', 'branches_or_all': 'branchesOrAll'};
+const _v7Roles = {'manager', 'cashier', 'storekeeper'};
+
+/// Canonical JSON of a limit parameter object (sorted keys at every level):
+/// the stored `role_permissions.params_json` text.
+String canonicalJson(Object? v) {
+  if (v is Map) {
+    final keys = v.keys.cast<String>().toList()..sort();
+    return '{${keys.map((k) => '${jsonEncode(k)}:${canonicalJson(v[k])}').join(',')}}';
+  }
+  return jsonEncode(v);
+}
+
+String _roleTemplates(Map<String, dynamic> j, Map<String, dynamic> perms) {
+  final catalog = {for (final p in objects(perms['permissions'], 'permissions.permissions')) p['key'] as String: p};
+  final version = j['catalog_version'];
+  if (version is! int || version < 1) throw const FormatException('role_templates.catalog_version must be >= 1');
+  final templates = objects(j['templates'], 'role_templates.templates');
+  final codes = [for (final t in templates) str(t, 'code', 'role_templates.templates')];
+  unique(codes, 'role_templates.templates');
+  matchAll(codes, RegExp(r'^[a-z][a-z0-9]*(_[a-z0-9]+)*$'), 'role_templates codes');
+  final legacy = objects(j['legacy_roles'], 'role_templates.legacy_roles');
+  unique([for (final l in legacy) str(l, 'v7_role', 'role_templates.legacy_roles')], 'role_templates.legacy_roles');
+  final b = StringBuffer(header('role_templates.json',
+      'Role templates of USER_ROLES_AND_PERMISSIONS §4 and the 1.x migration roles (§10.4; DB §3.2.2, §4.2).'));
+  b.writeln('/// Scope of assignment of a template (UR §4.1): only every branch, any,');
+  b.writeln('/// branches, branches or every branch.');
+  b.writeln('enum RoleTemplateScope { all, any, branches, branchesOrAll }');
+  b.writeln();
+  b.writeln('/// One template: its permission keys with the default limit parameters');
+  b.writeln('/// (canonical JSON text of `role_permissions.params_json`; null = no limit).');
+  b.writeln('typedef RoleTemplateSpec = ({');
+  b.writeln('  String code,');
+  b.writeln('  String nameKey,');
+  b.writeln('  int pinMinLength,');
+  b.writeln('  RoleTemplateScope scope,');
+  b.writeln('  int sortOrder,');
+  b.writeln('  Map<String, String?> permissions,');
+  b.writeln('});');
+  b.writeln();
+  b.writeln('/// A migration role "... (DreamPOS 1.x)" of the v7 role `v7Role` (UR §10.4).');
+  b.writeln('typedef LegacyRoleSpec = ({String v7Role, String basedOnTemplate, String nameKey, int sortOrder});');
+  b.writeln();
+  b.writeln('/// `roles.template_code` values (DB §3.2.2).');
+  b.writeln('abstract final class RoleTemplateCodes {');
+  constants(b, codes);
+  b.writeln();
+  b.writeln('  static const List<String> values = ${listOf(codes)};');
+  b.writeln('}');
+  b.writeln();
+  b.writeln('abstract final class RoleTemplates {');
+  b.writeln('  /// Version of the permission catalog the templates materialize');
+  b.writeln('  /// (`roles.catalog_version`).');
+  b.writeln('  static const int catalogVersion = $version;');
+  b.writeln();
+  b.writeln('  static const List<RoleTemplateSpec> templates = [');
+  for (final t in templates) {
+    final code = t['code'] as String;
+    final pin = t['pin_min_length'];
+    if (pin is! int || pin < 4 || pin > 8) throw FormatException('template $code: pin_min_length must be 4..8');
+    final scope = _roleScopes[t['scope']];
+    if (scope == null) throw FormatException('template $code: bad scope ${t['scope']}');
+    if (t['sort_order'] is! int) throw FormatException('template $code: sort_order must be an integer');
+    final nameKey = str(t, 'name_key', 'template $code');
+    final ps = t['permissions'];
+    if (ps is! Map<String, dynamic> || ps.isEmpty) {
+      throw FormatException('template $code: permissions must be an object');
+    }
+    b.writeln('    (');
+    b.writeln('      code: ${q(code)},');
+    b.writeln('      nameKey: ${q(nameKey)},');
+    b.writeln('      pinMinLength: $pin,');
+    b.writeln('      scope: RoleTemplateScope.$scope,');
+    b.writeln('      sortOrder: ${t['sort_order']},');
+    b.writeln('      permissions: {');
+    for (final e in ps.entries) {
+      final spec = catalog[e.key];
+      if (spec == null) throw FormatException('template $code: unknown permission ${e.key}');
+      if (spec['owner_only'] == true && code != 'owner') {
+        throw FormatException('template $code: ${e.key} is owner-only (UR §3.27)');
+      }
+      final v = e.value;
+      if (v != null) {
+        if (v is! Map<String, dynamic> || v.isEmpty) {
+          throw FormatException('template $code: ${e.key} params must be an object');
+        }
+        final limits = strings(spec['limits'], '${e.key} limits');
+        for (final k in v.keys) {
+          if (!limits.contains(k)) throw FormatException('template $code: ${e.key} has no limit parameter $k');
+        }
+      }
+      b.writeln('        ${q(e.key)}: ${v == null ? 'null' : q(canonicalJson(v))},');
+    }
+    b.writeln('      },');
+    b.writeln('    ),');
+  }
+  b.writeln('  ];');
+  b.writeln();
+  b.writeln('  static const List<LegacyRoleSpec> legacy = [');
+  for (final l in legacy) {
+    final v7 = l['v7_role'] as String;
+    if (!_v7Roles.contains(v7)) throw FormatException('legacy role $v7: not a v7 role with a legacy form');
+    final base = str(l, 'based_on_template', 'legacy role $v7');
+    if (!codes.contains(base)) throw FormatException('legacy role $v7: unknown template $base');
+    if (l['sort_order'] is! int) throw FormatException('legacy role $v7: sort_order must be an integer');
+    b.writeln('    (v7Role: ${q(v7)}, basedOnTemplate: ${q(base)}, nameKey: ${q(str(l, 'name_key', 'legacy role $v7'))}, '
+        'sortOrder: ${l['sort_order']}),');
   }
   b.writeln('  ];');
   b.writeln('}');

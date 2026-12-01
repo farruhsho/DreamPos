@@ -3,7 +3,6 @@
 // review: the tile stayed locked until something else rebuilt the dialog).
 import 'dart:async';
 
-import 'package:drift/drift.dart' show Value;
 import 'package:dreampos/app/approval_dialog.dart';
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/permissions.dart';
@@ -20,6 +19,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers.dart';
 import '../support/approval_pin.dart';
+import '../support/builders.dart';
 
 class _Session extends SessionNotifier {
   _Session(this.first);
@@ -40,8 +40,7 @@ void main() {
       final auth = AuthService(db);
       final c = await auth.createUser(name: 'Кассир', role: Role.cashier, pin: '1357');
       final m = await auth.createUser(name: 'Менеджер', role: Role.manager, pin: '2468');
-      await (db.update(db.users)..where((u) => u.id.equals(m.id)))
-          .write(UsersCompanion(lockedUntil: Value(DateTime.now().add(const Duration(seconds: 2)))));
+      await setPinLock(db, m.id, lockedUntil: DateTime.now().add(const Duration(seconds: 2)));
       await db.setSetting(SettingKeys.loginPinOnly, '0');
       return (c, m);
     }))!;

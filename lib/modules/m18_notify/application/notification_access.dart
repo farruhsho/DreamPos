@@ -38,7 +38,7 @@ bool canSeeNotification(String kind, Set<String> keys) {
 /// with); empty when nobody is signed in.
 Set<String> sessionPermissionKeys(Session? session, AppDatabase db) => session == null
     ? const {}
-    : PermissionGuard.forDb(db).resolver.keysOfRole(session.user.role);
+    : PermissionGuard.forDb(db).resolver.keysOfRole(session.role.name);
 
 /// Unread notifications by kind. Not tied to the session: the visible count
 /// is [visibleUnreadCount] in the widget (a provider that depended on the

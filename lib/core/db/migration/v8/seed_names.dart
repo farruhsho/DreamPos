@@ -42,3 +42,24 @@ SeedNames seedNamesFor(String? locale) => _names[locale] ?? _names['ru']!;
 
 /// Name of an organization without `store_name`.
 const seedOrgName = 'DreamPOS';
+
+/// Stored names of the role templates (DB §3.2.2: «шаблоны — из ARB по
+/// `template_code`, хранится русское»; the UI shows the ARB name of the code).
+const roleTemplateSeedNames = <String, String>{
+  'owner': 'Владелец', // l10n-ignore: stored seed name
+  'admin': 'Администратор', // l10n-ignore: stored seed name
+  'branch_manager': 'Управляющий филиалом', // l10n-ignore: stored seed name
+  'senior_cashier': 'Старший кассир', // l10n-ignore: stored seed name
+  'cashier': 'Кассир', // l10n-ignore: stored seed name
+  'sales_consultant': 'Продавец-консультант', // l10n-ignore: stored seed name
+  'storekeeper': 'Кладовщик', // l10n-ignore: stored seed name
+  'accountant': 'Бухгалтер', // l10n-ignore: stored seed name
+};
+
+/// Stored names of the migration roles «… (как в DreamPOS 1.x)» (UR §10.4 п. 3)
+/// by v7 role.
+const legacyRoleSeedNames = <String, String>{
+  'manager': 'Менеджер (как в DreamPOS 1.x)', // l10n-ignore: stored seed name
+  'cashier': 'Кассир (как в DreamPOS 1.x)', // l10n-ignore: stored seed name
+  'storekeeper': 'Кладовщик (как в DreamPOS 1.x)', // l10n-ignore: stored seed name
+};

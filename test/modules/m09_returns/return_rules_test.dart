@@ -345,7 +345,7 @@ void main() {
 
     test('without shift.expected_cash.view the refusal shows no amounts', () async {
       PermissionGuard.install(
-          f.db, PermissionGuard(f.db, resolver: LegacyRolePermissionResolver(f.db, entitlements: const _NoDrawerView())));
+          f.db, PermissionGuard(f.db, resolver: TablePermissionResolver(f.db, entitlements: const _NoDrawerView())));
       final s = await _sale([PaymentInput('cash', 2000)]);
       await ShiftService(f.db)
           .cashMovement(shiftId: f.shift.id, kind: 'pay_out', amount: 11500, userId: f.owner.id, reason: 'инкассация');

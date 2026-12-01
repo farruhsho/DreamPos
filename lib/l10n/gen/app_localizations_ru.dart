@@ -449,6 +449,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get roleStorekeeper => 'Кладовщик';
 
   @override
+  String get roleBranchManager => 'Управляющий филиалом';
+
+  @override
+  String get roleSeniorCashier => 'Старший кассир';
+
+  @override
+  String get roleSalesConsultant => 'Продавец-консультант';
+
+  @override
+  String get roleAccountant => 'Бухгалтер';
+
+  @override
   String get coreLanguage => 'Язык';
 
   @override

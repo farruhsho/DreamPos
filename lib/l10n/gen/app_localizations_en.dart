@@ -433,6 +433,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roleStorekeeper => 'Storekeeper';
 
   @override
+  String get roleBranchManager => 'Branch manager';
+
+  @override
+  String get roleSeniorCashier => 'Senior cashier';
+
+  @override
+  String get roleSalesConsultant => 'Sales consultant';
+
+  @override
+  String get roleAccountant => 'Accountant';
+
+  @override
   String get coreLanguage => 'Language';
 
   @override

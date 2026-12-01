@@ -69,6 +69,11 @@ final class MigrationReport {
   /// start while this list is not empty (OQ-E5-29).
   final List<ReportItem> danglingRequired = [];
 
+  /// Roles and PINs (M3, UR §10.4 п. 5): unknown v7 roles mapped to
+  /// cashier (`role_unknown`, the audit `migration.role_unknown` of M12, G2b),
+  /// users sharing one PIN verifier (`pin_duplicate`).
+  final List<ReportItem> roles = [];
+
   /// Conflicts the migration wrote (kind, entity, id).
   final List<ReportItem> conflicts = [];
 
@@ -99,6 +104,7 @@ final class MigrationReport {
         'reconciliation': [for (final w in reconciliation) w.toJson()],
         'dangling_nullified': [for (final w in danglingNullified) w.toJson()],
         'dangling_required': [for (final w in danglingRequired) w.toJson()],
+        'roles': [for (final w in roles) w.toJson()],
         'conflicts': [for (final w in conflicts) w.toJson()],
         'exempt_checks': exemptChecks,
         'steps': [for (final s in steps) s.toJson()],

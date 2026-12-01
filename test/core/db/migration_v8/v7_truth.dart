@@ -17,6 +17,10 @@ import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/money.dart';
 import 'package:dreampos/domain/errors.dart';
 import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
+import 'package:dreampos/core/access/role_model.dart';
+import 'package:dreampos/core/permissions.dart';
+import 'package:dreampos/core/registries/permission_catalog.g.dart';
+import 'package:dreampos/modules/m03_access/domain/access_records.dart';
 import 'package:dreampos/modules/m03_access/domain/permission_resolver.dart';
 import 'package:dreampos/modules/m06_stock/domain/stock_service.dart';
 import 'package:dreampos/modules/m07_purchasing/application/purchasing_logic.dart';
@@ -303,17 +307,50 @@ Future<Map<String, Object?>> computeV7Truth(AppDatabase db, TruthContext ctx) as
   }
 
   // ---- users: v7 permission set, discount limit, login outcome of PINs
-  final resolver = LegacyRolePermissionResolver(db);
+  // (E5 G2a: read from the access tables by the v8 resolver. `role` is the
+  // v7 role: an unknown v7 role was migrated as cashier and kept in its
+  // `migration_v8` conflict; `keys` leave out the rights of the admin
+  // template that 1.x has no feature for (UR §10.4 п. 2, OQ-E5-40); `limits`
+  // are the two keys v7 capped with `max_discount_percent`, for a key the
+  // user does not hold the stored value (personal exception or the role's,
+  // 100 % = none).)
+  final resolver = TablePermissionResolver(db, clock: () => asOf);
+  final access = await AccessRecords(db, clock: () => asOf).all(at: asOf);
   final users = <String, Object?>{};
   for (final u in await q('SELECT id FROM users ORDER BY id')) {
-    final e = await resolver.resolve(u['id']! as String);
-    users[e.userId] = {
+    final id = u['id']! as String;
+    final e = await resolver.resolve(id);
+    final conflict = await q(
+        "SELECT details FROM sync_conflicts WHERE kind = 'migration_v8' AND entity = 'users' AND entity_id = ?", [id]);
+    final unknown = [
+      for (final c in conflict)
+        if ((jsonDecode(c['details']! as String) as Map)['reason'] == 'role_unknown')
+          (jsonDecode(c['details']! as String) as Map)['role'] as String,
+    ];
+    final role = Role.parse(e.role!);
+    final extras = templateExtrasOf1x(role);
+    final limits = <String, Object?>{};
+    for (final key in const [PermKeys.customersDiscountEdit, PermKeys.posDiscountManual]) {
+      num? v;
+      if (e.keys.contains(key)) {
+        v = (e.limit(key, 'max_pct') as num?) ?? 100;
+      } else {
+        final o = await q(
+            "SELECT params_json AS p FROM user_permission_overrides WHERE user_id = ? AND permission_key = ? "
+            "AND effect = 'limit' AND branch_id IS NULL AND deleted_at IS NULL",
+            [id, key]);
+        v = o.isEmpty ? null : (jsonDecode(o.single['p']! as String) as Map)['max_pct'] as num?;
+        v ??= 100; // no exception: the v7 value was the role's (100 % for a key the role does not hold)
+      }
+      limits['$key.max_pct'] = v.toDouble();
+    }
+    users[id] = {
       'name': e.name,
-      'role': e.role,
+      'role': unknown.isNotEmpty ? unknown.first : e.role,
       'active': e.active,
-      'locked': e.lockedAt(asOf),
-      'keys': [...e.keys]..sort(),
-      'limits': e.limits,
+      'locked': access[id]?.lockedAt(asOf) ?? false,
+      'keys': [...e.keys.where((k) => !extras.contains(k))]..sort(),
+      'limits': limits,
     };
   }
   final auth = AuthService(db);

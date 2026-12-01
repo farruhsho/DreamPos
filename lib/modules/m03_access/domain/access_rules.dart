@@ -15,7 +15,7 @@ const double kPercentTolerance = 0.01;
 /// A refusal of the guard: a [BusinessException] whose [code] is a registry
 /// error key (no_permission, approval_required, approver_self, …).
 class AccessDeniedException extends BusinessException {
-  AccessDeniedException(super.message, {required String code, required this.key}) : super(code: code);
+  AccessDeniedException(super.message, {required String code, required this.key, super.details}) : super(code: code);
 
   /// The permission key the command needed.
   final String key;

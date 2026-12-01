@@ -19,6 +19,7 @@ import '../helpers.dart';
 import '../support/canonical_dump.dart';
 import '../support/golden_harness.dart';
 import 'pos_shadow_fixtures.dart';
+import '../support/builders.dart';
 
 GoldenStep _ctxCheckout({double qty = 1}) {
   final r = sale([line(milk, qty, 1000)], [PaymentInput('cash', (qty * 1000).round())], cashier: managerId, orderPct: 25);
@@ -79,7 +80,7 @@ void main() {
     const supplier = '00000000-0000-4000-8000-000000000021';
     final db = memoryDb();
     addTearDown(db.close);
-    await db.into(db.users).insert(UsersCompanion.insert(id: owner, name: 'Owner', role: Role.owner.name, pinHash: 'h', pinSalt: 's'));
+    await createUser(db, id: owner, name: 'Owner', role: Role.owner);
     await db.into(db.suppliers).insert(SuppliersCompanion.insert(id: supplier, name: 'Supplier', balance: const Value(5000)));
     final keep = await allIds(db);
     await ShiftService(db).open(userId: owner, openingCash: 10000);

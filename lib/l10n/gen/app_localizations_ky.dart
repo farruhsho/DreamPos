@@ -425,6 +425,18 @@ class AppLocalizationsKy extends AppLocalizations {
   String get roleStorekeeper => 'Кампачы';
 
   @override
+  String get roleBranchManager => 'Филиал башкаруучусу';
+
+  @override
+  String get roleSeniorCashier => 'Улук кассир';
+
+  @override
+  String get roleSalesConsultant => 'Сатуучу-кеңешчи';
+
+  @override
+  String get roleAccountant => 'Бухгалтер';
+
+  @override
   String get coreLanguage => 'Тил';
 
   @override

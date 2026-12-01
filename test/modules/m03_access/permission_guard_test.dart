@@ -26,6 +26,7 @@ import 'package:dreampos/modules/m14_shifts/domain/shift_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
+import '../../support/builders.dart';
 
 const ownerPin = '2580', cashierPin = '4826', managerPin = '7391', storePin = '5937', adminPin = '6284';
 
@@ -139,7 +140,8 @@ void main() {
           .write(const UsersCompanion(isActive: Value(false)));
       expect((await SaleService(f.db).checkout(req())).sale.total, 800);
       await (f.db.update(f.db.users)..where((u) => u.id.equals(manager.id)))
-          .write(const UsersCompanion(isActive: Value(true), role: Value('cashier')));
+          .write(const UsersCompanion(isActive: Value(true)));
+      await setRole(f.db, manager.id, Role.cashier);
       expect((await SaleService(f.db).checkout(req())).sale.total, 800);
       // The editor still signed in (with the demoted role) is checked as before.
       SessionSnapshots.signIn(manager.id, 'cashier');
@@ -307,7 +309,7 @@ void main() {
       guard = PermissionGuard.install(
           f.db,
           PermissionGuard(f.db,
-              resolver: LegacyRolePermissionResolver(f.db, limitsOverride: {
+              resolver: TablePermissionResolver(f.db, limitsOverride: {
                 'manager': {'pos.return.receipt.max_amount': 1500},
                 'admin': {'pos.return.receipt.max_amount': 800},
               }),
@@ -392,8 +394,7 @@ void main() {
         ApprovalBasis(PermKeys.posReturnReceipt,
             docType: DocTypes.returns, docId: sale.id, values: const {'max_amount': 700}),
       ]);
-      await (f.db.update(f.db.users)..where((u) => u.id.equals(second.id)))
-          .write(const UsersCompanion(role: Value('cashier')));
+      await setRole(f.db, second.id, Role.cashier);
       // 1000 is within the manager's own limit: no approval needed, grant untouched.
       final g2 = await guard.approvals.verifyOnSite(pin: ownerPin, actorId: manager.id, bases: [
         ApprovalBasis(PermKeys.posReturnReceipt,
@@ -571,7 +572,7 @@ void main() {
       final guard = PermissionGuard.install(
           f.db,
           PermissionGuard(f.db,
-              resolver: LegacyRolePermissionResolver(f.db, limitsOverride: {
+              resolver: TablePermissionResolver(f.db, limitsOverride: {
                 'cashier': {'pos.sell.debt.max_amount': 0},
               })));
       final c = await f.customer('Должник', debtLimit: 100000);
@@ -648,8 +649,7 @@ void main() {
 
     test('stale session (OQ-P2): the signed-in role wins over a changed row, and is counted', () async {
       final s = await _sale();
-      await (f.db.update(f.db.users)..where((u) => u.id.equals(manager.id)))
-          .write(const UsersCompanion(role: Value('cashier')));
+      await setRole(f.db, manager.id, Role.cashier);
       await expectDenied(
           () => SaleService(f.db).voidSale(s.id, userId: manager.id, reason: 'x', shiftId: f.shift.id),
           PermKeys.posVoid);

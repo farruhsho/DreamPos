@@ -231,7 +231,7 @@ class PosActions {
       return (false, null, none);
     }
     final need = requestPercent > cumulative ? requestPercent : cumulative;
-    if (need <= 0 || withinDiscountLimit(need, s.user.maxDiscountPercent)) return (true, null, none);
+    if (need <= 0 || withinDiscountLimit(need, s.maxDiscountPercent)) return (true, null, none);
     final values = <String, Object>{'max_pct': need, 'manual_amount': amount};
 
     // a grant already given for this cart may still cover it
@@ -252,7 +252,7 @@ class PosActions {
       context,
       bases: [ApprovalBasis(PermKeys.posDiscountManual, docType: DocTypes.sales, values: values)],
       reasons: [
-        _l.posApprovalDiscountReason(what(_l), need.toStringAsFixed(1), s.user.maxDiscountPercent.toStringAsFixed(0)),
+        _l.posApprovalDiscountReason(what(_l), need.toStringAsFixed(1), s.maxDiscountPercent.toStringAsFixed(0)),
       ],
       registerId: registerId,
     );
@@ -276,7 +276,7 @@ class PosActions {
       context,
       title: _l.posLineDiscount,
       base: line.gross,
-      limitPercent: s.user.maxDiscountPercent,
+      limitPercent: s.maxDiscountPercent,
       currentAmount: line.discountAmount,
       currentPercent: line.discountPercent,
     );
@@ -311,7 +311,7 @@ class PosActions {
       context,
       title: _l.posOrderDiscount,
       base: base,
-      limitPercent: s.user.maxDiscountPercent,
+      limitPercent: s.maxDiscountPercent,
       currentAmount: st.orderDiscountAmount,
       currentPercent: st.orderDiscountPercent,
     );

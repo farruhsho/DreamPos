@@ -73,6 +73,7 @@ final class V8MigrationInputs {
     this.afterStep = const {},
     this.afterCommit,
     this.onCreate,
+    this.untilLevel,
   });
 
   /// Organization id for a file that was never connected (tests, the
@@ -127,6 +128,12 @@ final class V8MigrationInputs {
   /// organization here, OrgFactory).
   final Future<void> Function(LegacySql db)? onCreate;
 
+  /// Test hook: run only the steps and checks of the levels up to this one
+  /// and record this level (a file as an earlier build of E5 left it, for
+  /// the level-upgrade tests of E5_SCHEMA_FREEZE §4 «Повторный запуск
+  /// уровня»). Null: this build's level.
+  final int? untilLevel;
+
   DateTime clock() => (now ?? DateTime.now)();
 
   V8MigrationInputs copyWith({
@@ -153,5 +160,6 @@ final class V8MigrationInputs {
         afterStep: afterStep,
         afterCommit: afterCommit,
         onCreate: onCreate,
+        untilLevel: untilLevel,
       );
 }

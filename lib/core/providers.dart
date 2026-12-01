@@ -78,10 +78,19 @@ final receiptLocaleProvider = Provider<String>((ref) {
 
 // ------------------------------------------------------------------ session
 
+/// The signed-in user with the 1.x role and the manual discount limit read
+/// at sign-in (E5 G2a: from `user_roles` / `user_permission_overrides`; by
+/// default the values AuthService and the staff service noted last,
+/// [UserProfiles]).
 class Session {
-  const Session(this.user);
+  Session(this.user, {Role? role, double? maxDiscountPercent})
+      : role = role ?? UserProfiles.of(user.id)?.role ?? Role.cashier,
+        maxDiscountPercent = maxDiscountPercent ?? UserProfiles.of(user.id)?.maxDiscountPercent ?? 0;
   final User user;
-  Role get role => Role.parse(user.role);
+  final Role role;
+
+  /// `pos.discount.manual.max_pct` of the user (100 = no limit).
+  final double maxDiscountPercent;
   bool can(Perm p) => role.can(p);
 }
 
@@ -92,8 +101,9 @@ class SessionNotifier extends Notifier<Session?> {
   void login(User u) {
     final prev = state;
     if (prev != null) SessionSnapshots.signOut(prev.user.id);
-    SessionSnapshots.signIn(u.id, u.role);
-    state = Session(u);
+    final session = Session(u);
+    SessionSnapshots.signIn(u.id, session.role.name);
+    state = session;
   }
 
   void logout() {

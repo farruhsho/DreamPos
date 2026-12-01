@@ -51,9 +51,6 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         ref.invalidate(syncConnectedProvider);
         return;
       }
-      final user = await ref
-          .read(authServiceProvider)
-          .createUser(name: _owner.text.trim(), role: Role.owner, pin: _pin.text);
       final s = <String, String>{
         'store_name': _store.text.trim(),
         'store_address': _address.text.trim(),
@@ -80,7 +77,12 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         await db.setSetting(e.key, e.value);
       }
       Money.currency = _currency;
-      // The organization rows of the new store (DB §3.1, E5 G1b).
+      // The organization rows of the new store (DB §3.1, E5 G1b) from the
+      // settings above, then its owner (the role rows need the organization,
+      // E5 G2a).
+      final user = await ref
+          .read(authServiceProvider)
+          .createUser(name: _owner.text.trim(), role: Role.owner, pin: _pin.text);
       await ensureOrganization(db, ownerUserId: user.id);
       if (_demo) await DemoSeeder(db).seed(ownerId: user.id);
       await db.setSetting('setup_done', '1');

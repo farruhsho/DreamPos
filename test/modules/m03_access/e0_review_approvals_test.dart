@@ -17,11 +17,11 @@ import 'package:dreampos/domain/posting/session_snapshots.dart';
 import 'package:dreampos/modules/m03_access/domain/access_rules.dart';
 import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
 import 'package:dreampos/modules/m03_access/domain/permission_guard.dart';
-import 'package:dreampos/modules/m03_access/domain/pin.dart';
 import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
+import '../../support/builders.dart';
 
 const ownerPin = '2580', cashierPin = '4826';
 
@@ -50,9 +50,7 @@ void main() {
   group('POS-13 in PIN-only mode: a shared PIN', () {
     test('a cashier whose PIN equals a manager\'s does not approve as that manager', () async {
       // created on another register before they synced (D-025)
-      final salt = PinHasher.newSalt();
-      await f.db.into(f.db.users).insert(UsersCompanion.insert(
-          id: newId(), name: 'Менеджер', role: 'manager', pinHash: PinHasher.hash(cashierPin, salt), pinSalt: salt));
+      await createUser(f.db, name: 'Менеджер', role: Role.manager, pin: cashierPin);
       await expectLater(
           guard.approvals.verifyOnSite(pin: cashierPin, actorId: cashier.id, bases: const [
             ApprovalBasis(PermKeys.posDiscountManual, docType: DocTypes.sales, values: {'max_pct': 8, 'manual_amount': 800}),

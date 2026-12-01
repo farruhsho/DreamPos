@@ -822,6 +822,30 @@ abstract class AppLocalizations {
   /// **'Кладовщик'**
   String get roleStorekeeper;
 
+  /// No description provided for @roleBranchManager.
+  ///
+  /// In ru, this message translates to:
+  /// **'Управляющий филиалом'**
+  String get roleBranchManager;
+
+  /// No description provided for @roleSeniorCashier.
+  ///
+  /// In ru, this message translates to:
+  /// **'Старший кассир'**
+  String get roleSeniorCashier;
+
+  /// No description provided for @roleSalesConsultant.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продавец-консультант'**
+  String get roleSalesConsultant;
+
+  /// No description provided for @roleAccountant.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бухгалтер'**
+  String get roleAccountant;
+
   /// No description provided for @coreLanguage.
   ///
   /// In ru, this message translates to:

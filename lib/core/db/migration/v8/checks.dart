@@ -11,6 +11,11 @@
 // The groups of E5 register their checks in [v8Checks] (I-M1 … I-M14,
 // V1 … V21); level 1 has I-M1, I-M11, I-M12 (local keys), I-M13 and the v7
 // `verifyAll` classifier (replaced by `verifyAll` v8 in G9a).
+import 'dart:convert';
+
+import '../../../access/role_model.dart';
+import '../../../roles.dart';
+import '../../../registries/permission_catalog.g.dart';
 import '../../sync_tables.dart';
 import '../legacy_v7/legacy_sql.dart';
 import '../legacy_v7/legacy_verify.dart';
@@ -45,17 +50,22 @@ final class CheckScope {
 }
 
 final class MigrationCheck {
-  const MigrationCheck(this.id, this.cls, this.run, {this.nonLeaderExempt = false});
+  const MigrationCheck(this.id, this.cls, this.run, {this.nonLeaderExempt = false, this.minLevel = 1});
 
   final String id;
   final CheckClass cls;
   final Future<List<CheckFinding>> Function(CheckScope s) run;
   final bool nonLeaderExempt;
+
+  /// Migration level that introduced the check (the test hook
+  /// `V8MigrationInputs.untilLevel` runs the checks of a lower level only).
+  final int minLevel;
 }
 
 /// The checks of this build, in order.
 const v8Checks = <MigrationCheck>[
   MigrationCheck('I-M1', CheckClass.fatal, _iM1),
+  MigrationCheck('I-M10', CheckClass.fatal, _iM10, minLevel: 2),
   MigrationCheck('I-M11', CheckClass.fatal, _iM11),
   MigrationCheck('I-M12', CheckClass.fatal, _iM12),
   MigrationCheck('I-M13', CheckClass.fatal, _iM13),
@@ -152,3 +162,85 @@ Future<List<CheckFinding>> verifyFindings(CheckScope s) async => [
       for (final m in await legacyVerifyAll(s.db))
         CheckFinding('V-v7', m.table, m.id, {'column': m.column, 'cached': m.cached, 'derived': m.derived}),
     ];
+
+/// I-M10 (DB §4.6; UR §10.4; E5 G2a): every live user has a role; an active
+/// owner stays an active owner; every PIN is in the table of the user's level
+/// with the same verifier; every user keeps exactly the rights of the role
+/// row of their v7 role and the v7 discount limits (`max_pct`).
+Future<List<CheckFinding>> _iM10(CheckScope s) async {
+  final db = s.db;
+  final out = <CheckFinding>[];
+  void add(String entity, String id, Map<String, Object?> data) => out.add(CheckFinding('I-M10', entity, id, data));
+
+  for (final r in await db.select('SELECT u.id AS id FROM users u WHERE u.deleted_at IS NULL AND NOT EXISTS '
+      '(SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.deleted_at IS NULL AND ur.revoked_at IS NULL) '
+      'ORDER BY u.id')) {
+    add('users', '${r['id']}', const {'roles': 0});
+  }
+  final ownerSql = 'SELECT COUNT(DISTINCT u.id) AS n FROM users u JOIN user_roles ur ON ur.user_id = u.id '
+      "JOIN roles r ON r.id = ur.role_id WHERE r.template_code = 'owner' AND ur.deleted_at IS NULL "
+      'AND ur.revoked_at IS NULL AND u.is_active = 1 AND u.deleted_at IS NULL';
+  final owners = await _count(db, ownerSql);
+  final snap = (await db.select("SELECT 1 FROM sqlite_temp_master WHERE type = 'table' AND name = '_v7_users'"))
+      .isNotEmpty;
+  if (!snap) return out;
+  final v7Owners = await _count(
+      db, "SELECT COUNT(*) FROM _v7_users WHERE role = 'owner' AND is_active = 1 AND deleted_at IS NULL");
+  if (v7Owners > 0 && owners == 0) add('users', '', {'active_owners': 0});
+
+  final branch = s.ctx.branch;
+  for (final v in await db.select('SELECT * FROM _v7_users ORDER BY id')) {
+    final id = '${v['id']}';
+    final role = Role.parse('${v['role']}');
+    final privileged = isPrivileged1x(role);
+    // PIN: one live verifier in the main branch, in the table of the level
+    final mine = await db.select(
+        'SELECT pin_hash, pin_salt FROM ${privileged ? 'user_pin_credentials' : 'staff_pin_credentials'} '
+        'WHERE user_id = ? AND branch_id = ?',
+        [id, branch]);
+    if (mine.length != 1 || mine.first['pin_hash'] != v['pin_hash'] || mine.first['pin_salt'] != v['pin_salt']) {
+      add('users', id, {'pin': 'missing_or_different'});
+    }
+    final other = await db.select(
+        'SELECT 1 FROM ${privileged ? 'staff_pin_credentials' : 'user_pin_credentials'} WHERE user_id = ?', [id]);
+    if (other.isNotEmpty) add('users', id, const {'pin': 'other_table'});
+    if (v['deleted_at'] != null) continue; // a deleted user's rows are deleted with it
+    // rights: the keys of the user's live roles are those of the role row
+    // of the v7 role (the v7 set, or the template of owner/admin)
+    final keys = {
+      for (final r in await db.select(
+          'SELECT DISTINCT rp.permission_key AS k FROM user_roles ur JOIN roles ro ON ro.id = ur.role_id '
+          'JOIN role_permissions rp ON rp.role_id = ro.id AND rp.deleted_at IS NULL '
+          'WHERE ur.user_id = ? AND ur.deleted_at IS NULL AND ur.revoked_at IS NULL AND ro.deleted_at IS NULL',
+          [id]))
+        '${r['k']}',
+    };
+    final want = roleRowKeysOf1x(role);
+    if (keys.length != want.length || !keys.containsAll(want)) {
+      add('users', id, {'keys': keys.length, 'expected': want.length});
+    }
+    if (!keys.containsAll(legacyKeysOf(role).difference(PermKeys.self))) add('users', id, const {'keys': 'fewer_than_v7'});
+    // the discount limits: override («все филиалы») -> roles (null = 100 %)
+    final v7 = (v['max_discount_percent'] as num?)?.toDouble() ?? 0;
+    for (final key in const [PermKeys.posDiscountManual, PermKeys.customersDiscountEdit]) {
+      if (!keys.contains(key)) continue;
+      final o = await db.select(
+          "SELECT params_json AS p FROM user_permission_overrides WHERE user_id = ? AND permission_key = ? "
+          "AND branch_id IS NULL AND effect = 'limit' AND deleted_at IS NULL",
+          [id, key]);
+      double? effective;
+      if (o.isNotEmpty) effective = _pct(o.first['p']);
+      effective ??= _pct(roleRowParamsOf1x(role, key)) ?? noLimitPct;
+      if (effective != v7) add('users', id, {'limit': key, 'v8': effective, 'v7': v7});
+    }
+  }
+  return out;
+}
+
+/// `max_pct` of a stored limit object (null when absent).
+double? _pct(Object? json) {
+  if (json == null) return null;
+  final m = jsonDecode('$json');
+  final v = m is Map ? m['max_pct'] : null;
+  return v is num ? v.toDouble() : null;
+}

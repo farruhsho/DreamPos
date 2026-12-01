@@ -24,8 +24,8 @@ abstract interface class GlPostingService {
 }
 
 /// M03 `approval_consumptions`: the grant consumption row in the posting
-/// transaction (UR §6.2; v7 keeps grants in memory).
-// TODO(E5): implement over approval_consumptions.
+/// transaction (UR §6.2). Implemented by `DbApprovalConsumptionStore`
+/// (lib/modules/m03_access/domain/approval_service.dart, E5 G2a).
 abstract interface class ApprovalConsumptionStore {
   Future<void> consume(String approvalRequestId, {required String docType, required String docId});
 }

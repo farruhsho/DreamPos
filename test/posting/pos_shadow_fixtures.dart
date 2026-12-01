@@ -8,6 +8,7 @@ import 'package:dreampos/core/db/sync_tables.dart' show deviceCodeSettingKey;
 import 'package:dreampos/core/permissions.dart';
 import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
 import 'package:dreampos/modules/m11_marketing/domain/gift_card_service.dart';
+import '../support/builders.dart';
 
 const ownerId = '00000000-0000-4000-8000-00000000a001';
 const cashierId = '00000000-0000-4000-8000-00000000a002';
@@ -59,8 +60,7 @@ Future<void> seedPos(AppDatabase db, {String? deviceCode}) async {
     (managerId, Role.manager, 30.0),
     (storekeeperId, Role.storekeeper, 0.0),
   ]) {
-    await db.into(db.users).insert(UsersCompanion.insert(
-        id: id, name: role.name, role: role.name, pinHash: 'h', pinSalt: 's', maxDiscountPercent: Value(maxPct)));
+    await createUser(db, id: id, name: role.name, role: role, maxDiscount: maxPct);
   }
   await db.into(db.categories).insert(CategoriesCompanion.insert(id: breadCategory, name: 'Bakery'));
   Future<void> product(String id, String name, int price, int cost,

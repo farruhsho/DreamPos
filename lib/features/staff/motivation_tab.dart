@@ -284,7 +284,7 @@ class _PlanFactTable extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: DdSpace.s8),
-                    DdBadge(label: Role.parse(r.user.role).labelIn(l)),
+                    DdBadge(label: r.role.labelIn(l)),
                   ],
                 ),
                 twoLine(money(r.netRevenue), l.commonReceiptsCount(r.receipts)),

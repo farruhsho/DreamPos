@@ -149,6 +149,11 @@ Future<Map<String, Object?>> factProjection(AppDatabase db) async {
   }
   out['audit'] = [for (final r in await q('SELECT action FROM audit_log ORDER BY seq')) r['action']];
   for (final r in await q('SELECT entity, op, COUNT(*) AS n FROM sync_outbox GROUP BY entity, op')) {
+    // the v7 entities (E5 G2a: a user also queues its role, PIN and limit
+    // rows, and the first owner fills `organizations.primary_owner_user_id`;
+    // the goldens record v7 facts, the access rows are checked by
+    // test/core/db/migration_v8/access_test.dart)
+    if (!legacyV7Tables.containsKey(r['entity'])) continue;
     out['outbox.${r['entity']}.${r['op']}'] = r['n'];
   }
   for (final r in await q('SELECT name, value FROM counters')) {

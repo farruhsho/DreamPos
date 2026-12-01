@@ -35,6 +35,7 @@ import 'package:dreampos/modules/m14_shifts/domain/shift_service.dart';
 
 import '../../helpers.dart' show memoryDb;
 import '../pos_shadow_fixtures.dart' show rawDump;
+import '../../support/builders.dart';
 
 /// Seed of scenario [index] of a run with [base] (each scenario reproduces
 /// alone from its own seed).
@@ -183,9 +184,7 @@ Future<World> buildWorld(int seed, Setup s, {AppDatabase? db}) async {
   for (final (who, maxPct) in [(Who.owner, 100.0), (Who.manager, 30.0), (Who.cashier, 5.0), (Who.storekeeper, 0.0)]) {
     final id = w.newSetupId();
     w.users[who] = id;
-    await d.into(d.users).insert(UsersCompanion.insert(
-        id: id, name: who.name, role: Role.values.byName(who.name).name, pinHash: 'h', pinSalt: 's',
-        maxDiscountPercent: Value(maxPct)));
+    await createUser(d, id: id, name: who.name, role: Role.values.byName(who.name), maxDiscount: maxPct);
   }
   final owner = w.user(Who.owner);
   for (final (k, v) in [

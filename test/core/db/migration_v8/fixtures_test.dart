@@ -43,7 +43,14 @@ void main() {
   }
 
   test('the rich fixture covers its edge cases', () async {
-    final db = openFixture(loadV7Fixture('rich'));
+    final file = loadV7Fixture('rich');
+    // the v7 columns of `users` leave the table in v8 (E5 G2a): read raw
+    final raw = sql.sqlite3.open(file.path, mode: sql.OpenMode.readOnly);
+    int v7(String q) => raw.select(q).single.values.first! as int;
+    final unknownRoles = v7("SELECT COUNT(*) FROM users WHERE role = 'supervisor'");
+    final locked = v7('SELECT COUNT(*) FROM users WHERE locked_until IS NOT NULL');
+    raw.dispose();
+    final db = openFixture(file);
     addTearDown(db.close);
     Future<int> n(String sql) async => (await db.customSelect(sql).getSingle()).data.values.first! as int;
     expect(await n("SELECT COUNT(*) FROM categories c WHERE c.parent_id IS NOT NULL AND NOT EXISTS "
@@ -61,8 +68,8 @@ void main() {
     expect(await n("SELECT COUNT(DISTINCT method) FROM supplier_payments WHERE method IN ('cash', 'card', 'transfer')"), 3);
     expect(await n("SELECT COUNT(*) FROM warranty_claims WHERE status = 'replaced'"), 1);
     expect(await n("SELECT COUNT(*) FROM warranty_claims WHERE status = 'received'"), 1);
-    expect(await n("SELECT COUNT(*) FROM users WHERE role = 'supervisor'"), 1);
-    expect(await n('SELECT COUNT(*) FROM users WHERE locked_until IS NOT NULL'), 1);
+    expect(unknownRoles, 1);
+    expect(locked, 1);
     expect(await n("SELECT COUNT(DISTINCT device_code) FROM sales WHERE device_code IN ('A', 'B')"), 2);
     expect(await n('SELECT COUNT(*) FROM shifts s WHERE s.register_id IS NOT NULL AND NOT EXISTS '
         '(SELECT 1 FROM registers r WHERE r.id = s.register_id)'), 1);

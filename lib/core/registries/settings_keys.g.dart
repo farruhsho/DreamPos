@@ -114,6 +114,8 @@ abstract final class SettingKeyRegistry {
   static const String deviceCode = 'device_code';
   /// device; DB §3.1.7 (identity of the file)
   static const String orgId = 'org_id';
+  /// device; DB §3.1.6 (id of this installation's devices row; E5 G2a: created for the first persisted approval when the file has none)
+  static const String ownDeviceId = 'own_device_id';
   /// device; DB §3.1.7
   static const String setupDone = 'setup_done';
   /// device; DB §3.1.7
@@ -154,10 +156,10 @@ abstract final class SettingKeyRegistry {
     'scheduler_device_id', 'claim_alert_days', 'count_liable_gross', 'refund_allocation',
     'pos_no_receipt_always_approval', 'return_promo_recalc', 'fiscal_block_shift_close',
     'cash_difference_alert', 'late_tolerance_minutes', 'parked_cart_ttl_days', 'register_offline_minutes',
-    'no_receipt_return_customer_required', 'register_id', 'device_code', 'org_id', 'setup_done',
-    'installed_at', 'theme_mode', 'receipt_width_mm', 'auto_print_receipt', 'auto_backup_daily',
-    'last_backup_at', 'ui_branch_id', 'wipe_on_revoke', 'gl_enabled', 'subscribe_all_branches',
-    'gl_rules_version', 'hot_window_days',
+    'no_receipt_return_customer_required', 'register_id', 'device_code', 'org_id', 'own_device_id',
+    'setup_done', 'installed_at', 'theme_mode', 'receipt_width_mm', 'auto_print_receipt',
+    'auto_backup_daily', 'last_backup_at', 'ui_branch_id', 'wipe_on_revoke', 'gl_enabled',
+    'subscribe_all_branches', 'gl_rules_version', 'hot_window_days',
   };
 
   /// Prefixes of device-local keys (sync bookkeeping, UI, printer, hardware, backups).
@@ -217,6 +219,7 @@ abstract final class SettingKeyRegistry {
     'register_id': SettingScope.device,
     'device_code': SettingScope.device,
     'org_id': SettingScope.device,
+    'own_device_id': SettingScope.device,
     'setup_done': SettingScope.device,
     'installed_at': SettingScope.device,
     'theme_mode': SettingScope.device,

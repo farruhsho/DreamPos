@@ -46,7 +46,7 @@ final class Denied extends AccessDecision {
 /// limit → approval mode → grant).
 final class PermissionGuard implements PostingGuard {
   PermissionGuard(this.db, {PermissionResolver? resolver, DateTime Function()? clock})
-      : resolver = resolver ?? LegacyRolePermissionResolver(db),
+      : resolver = resolver ?? TablePermissionResolver(db, clock: clock),
         _clock = clock ?? DateTime.now {
     approvals = ApprovalService(db, this.resolver, clock: _clock);
   }
@@ -213,7 +213,8 @@ final class PermissionGuard implements PostingGuard {
           L.current.errLimitExceeded(
               permissionDisplayName(d.key), formatLimit(v.param, v.limit), formatLimit(v.param, v.requested)),
           code: d.code,
-          key: d.key),
+          key: d.key,
+          details: {'param': v.param, 'limit': v.limit, 'requested': v.requested}),
       _ => noPermission(d.key),
     };
   }

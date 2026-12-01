@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers.dart';
+import '../../support/builders.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -94,8 +95,8 @@ void main() {
       await typePin(tester, '1111');
     }
     expect(find.text('Учётная запись временно заблокирована. Попробуйте через 5 мин'), findsOneWidget);
-    final u = (await tester.runAsync(() => (db.select(db.users)..where((t) => t.id.equals(cashier.id))).getSingle()))!;
-    expect(u.lockedUntil, isNotNull);
+    final pin = (await tester.runAsync(() => pinRowOf(db, cashier.id)))!;
+    expect(pin['locked_until'], isNotNull);
     expect(find.textContaining('Заблокирован до'), findsWidgets);
 
     // the correct PIN is refused during the lock

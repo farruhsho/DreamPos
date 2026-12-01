@@ -59,7 +59,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _pad = GlobalKey<PinPadState>();
   final _keys = FocusNode(debugLabel: 'login-tiles');
 
-  bool _locked(User u) => u.lockedUntil != null && u.lockedUntil!.isAfter(_now);
+  /// Roles and sign-in locks of the users (the access tables, E5 G2a).
+  Map<String, StaffAccess> _access = const {};
+  DateTime? _lockOf(User u) => _access[u.id]?.lockedAt(_now) ?? false ? _access[u.id]!.lockedUntil : null;
+  bool _locked(User u) => _lockOf(u) != null;
+  Role _roleOf(User u) => _access[u.id]?.role ?? Role.cashier;
 
   void _choose(User u, {bool openPin = true}) {
     _pad.currentState?.clear();
@@ -345,6 +349,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   // PIN as a second step (Esc / «Другой сотрудник» go back).
   Widget _tileMode(BuildContext context, {Widget? badges}) {
     final users = ref.watch(loginUsersProvider);
+    _access = ref.watch(staffAccessProvider).value ?? const {};
     return LayoutBuilder(
       builder: (context, box) {
         final wide = box.maxWidth >= DdBreakpoints.posCartSideMin;
@@ -423,8 +428,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               child: _PersonTile(
                                 key: ValueKey('login-tile-${u.id}'),
                                 user: u,
+                                role: _roleOf(u),
                                 selected: u.id == _userId,
-                                lockedUntil: _locked(u) ? u.lockedUntil : null,
+                                lockedUntil: _lockOf(u),
                                 onTap: _busy ? null : () => _choose(u, openPin: !wide),
                               ),
                             ),
@@ -482,7 +488,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       style: dd.type.posBodyStrong.copyWith(color: c.textPrimary),
                     ),
                     Text(
-                      locked ? l.authLockedUntil(formatTime(u.lockedUntil!)) : Role.parse(u.role).labelIn(l),
+                      locked ? l.authLockedUntil(formatTime(_lockOf(u)!)) : _roleOf(u).labelIn(l),
                       style: dd.type.posLabel.copyWith(color: locked ? c.warningText : c.textTertiary),
                     ),
                   ],
@@ -570,8 +576,10 @@ class _Initials extends StatelessWidget {
 /// `au-person`: one employee tile (initials, name, role); a locked employee
 /// shows «Заблокирован до HH:MM» and cannot be chosen.
 class _PersonTile extends StatelessWidget {
-  const _PersonTile({super.key, required this.user, required this.selected, this.lockedUntil, this.onTap});
+  const _PersonTile(
+      {super.key, required this.user, required this.role, required this.selected, this.lockedUntil, this.onTap});
   final User user;
+  final Role role;
   final bool selected;
   final DateTime? lockedUntil;
   final VoidCallback? onTap;
@@ -614,7 +622,7 @@ class _PersonTile extends StatelessWidget {
                         style: dd.type.posBodyStrong.copyWith(color: locked ? c.textTertiary : c.textPrimary),
                       ),
                       Text(
-                        locked ? l.authLockedUntil(formatTime(lockedUntil!)) : Role.parse(user.role).labelIn(l),
+                        locked ? l.authLockedUntil(formatTime(lockedUntil!)) : role.labelIn(l),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: dd.type.posLabel.copyWith(color: locked ? c.warningText : c.textTertiary),

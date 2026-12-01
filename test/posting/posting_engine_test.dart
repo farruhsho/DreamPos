@@ -157,7 +157,7 @@ void main() {
 
   group('guards', () {
     test('a role without the key is refused inside the transaction and nothing is written', () async {
-      expect(LegacyRolePermissionResolver(db).keysOfRole('storekeeper'), isNot(contains(PermKeys.cashInOut)));
+      expect(TablePermissionResolver(db).keysOfRole('storekeeper'), isNot(contains(PermKeys.cashInOut)));
       await expectLater(engine.post(PayInPoster(), const PayIn(5, userId: storekeeperId), ctxOf(storekeeperId)),
           throwsA(isA<BusinessException>().having((e) => e.code, 'code', ErrorCodes.noPermission)));
       expect(await countRows(db, 'cash_movements'), 0);

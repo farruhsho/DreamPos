@@ -208,1983 +208,6 @@ class SettingsCompanion extends UpdateCompanion<Setting> {
   }
 }
 
-class $UsersTable extends Users with TableInfo<$UsersTable, User> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $UsersTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-    defaultValue: currentDateAndTime,
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-    defaultValue: currentDateAndTime,
-  );
-  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
-    'deletedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
-    'deleted_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _nameMeta = const VerificationMeta('name');
-  @override
-  late final GeneratedColumn<String> name = GeneratedColumn<String>(
-    'name',
-    aliasedName,
-    false,
-    additionalChecks: GeneratedColumn.checkTextLength(
-      minTextLength: 1,
-      maxTextLength: 120,
-    ),
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _phoneMeta = const VerificationMeta('phone');
-  @override
-  late final GeneratedColumn<String> phone = GeneratedColumn<String>(
-    'phone',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _roleMeta = const VerificationMeta('role');
-  @override
-  late final GeneratedColumn<String> role = GeneratedColumn<String>(
-    'role',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _pinHashMeta = const VerificationMeta(
-    'pinHash',
-  );
-  @override
-  late final GeneratedColumn<String> pinHash = GeneratedColumn<String>(
-    'pin_hash',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _pinSaltMeta = const VerificationMeta(
-    'pinSalt',
-  );
-  @override
-  late final GeneratedColumn<String> pinSalt = GeneratedColumn<String>(
-    'pin_salt',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _isActiveMeta = const VerificationMeta(
-    'isActive',
-  );
-  @override
-  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
-    'is_active',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("is_active" IN (0, 1))',
-    ),
-    defaultValue: const Constant(true),
-  );
-  static const VerificationMeta _maxDiscountPercentMeta =
-      const VerificationMeta('maxDiscountPercent');
-  @override
-  late final GeneratedColumn<double> maxDiscountPercent =
-      GeneratedColumn<double>(
-        'max_discount_percent',
-        aliasedName,
-        false,
-        type: DriftSqlType.double,
-        requiredDuringInsert: false,
-        defaultValue: const Constant(0),
-      );
-  static const VerificationMeta _salesPlanMeta = const VerificationMeta(
-    'salesPlan',
-  );
-  @override
-  late final GeneratedColumn<int> salesPlan = GeneratedColumn<int>(
-    'sales_plan',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
-  static const VerificationMeta _commissionPercentMeta = const VerificationMeta(
-    'commissionPercent',
-  );
-  @override
-  late final GeneratedColumn<double> commissionPercent =
-      GeneratedColumn<double>(
-        'commission_percent',
-        aliasedName,
-        false,
-        type: DriftSqlType.double,
-        requiredDuringInsert: false,
-        defaultValue: const Constant(0),
-      );
-  static const VerificationMeta _lastLoginAtMeta = const VerificationMeta(
-    'lastLoginAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> lastLoginAt = GeneratedColumn<DateTime>(
-    'last_login_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _failedPinAttemptsMeta = const VerificationMeta(
-    'failedPinAttempts',
-  );
-  @override
-  late final GeneratedColumn<int> failedPinAttempts = GeneratedColumn<int>(
-    'failed_pin_attempts',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
-  static const VerificationMeta _lockedUntilMeta = const VerificationMeta(
-    'lockedUntil',
-  );
-  @override
-  late final GeneratedColumn<DateTime> lockedUntil = GeneratedColumn<DateTime>(
-    'locked_until',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    createdAt,
-    updatedAt,
-    deletedAt,
-    name,
-    phone,
-    role,
-    pinHash,
-    pinSalt,
-    isActive,
-    maxDiscountPercent,
-    salesPlan,
-    commissionPercent,
-    lastLoginAt,
-    failedPinAttempts,
-    lockedUntil,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'users';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<User> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    } else if (isInserting) {
-      context.missing(_idMeta);
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    }
-    if (data.containsKey('deleted_at')) {
-      context.handle(
-        _deletedAtMeta,
-        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
-      );
-    }
-    if (data.containsKey('name')) {
-      context.handle(
-        _nameMeta,
-        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_nameMeta);
-    }
-    if (data.containsKey('phone')) {
-      context.handle(
-        _phoneMeta,
-        phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
-      );
-    }
-    if (data.containsKey('role')) {
-      context.handle(
-        _roleMeta,
-        role.isAcceptableOrUnknown(data['role']!, _roleMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_roleMeta);
-    }
-    if (data.containsKey('pin_hash')) {
-      context.handle(
-        _pinHashMeta,
-        pinHash.isAcceptableOrUnknown(data['pin_hash']!, _pinHashMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_pinHashMeta);
-    }
-    if (data.containsKey('pin_salt')) {
-      context.handle(
-        _pinSaltMeta,
-        pinSalt.isAcceptableOrUnknown(data['pin_salt']!, _pinSaltMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_pinSaltMeta);
-    }
-    if (data.containsKey('is_active')) {
-      context.handle(
-        _isActiveMeta,
-        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
-      );
-    }
-    if (data.containsKey('max_discount_percent')) {
-      context.handle(
-        _maxDiscountPercentMeta,
-        maxDiscountPercent.isAcceptableOrUnknown(
-          data['max_discount_percent']!,
-          _maxDiscountPercentMeta,
-        ),
-      );
-    }
-    if (data.containsKey('sales_plan')) {
-      context.handle(
-        _salesPlanMeta,
-        salesPlan.isAcceptableOrUnknown(data['sales_plan']!, _salesPlanMeta),
-      );
-    }
-    if (data.containsKey('commission_percent')) {
-      context.handle(
-        _commissionPercentMeta,
-        commissionPercent.isAcceptableOrUnknown(
-          data['commission_percent']!,
-          _commissionPercentMeta,
-        ),
-      );
-    }
-    if (data.containsKey('last_login_at')) {
-      context.handle(
-        _lastLoginAtMeta,
-        lastLoginAt.isAcceptableOrUnknown(
-          data['last_login_at']!,
-          _lastLoginAtMeta,
-        ),
-      );
-    }
-    if (data.containsKey('failed_pin_attempts')) {
-      context.handle(
-        _failedPinAttemptsMeta,
-        failedPinAttempts.isAcceptableOrUnknown(
-          data['failed_pin_attempts']!,
-          _failedPinAttemptsMeta,
-        ),
-      );
-    }
-    if (data.containsKey('locked_until')) {
-      context.handle(
-        _lockedUntilMeta,
-        lockedUntil.isAcceptableOrUnknown(
-          data['locked_until']!,
-          _lockedUntilMeta,
-        ),
-      );
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  User map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return User(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      deletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}deleted_at'],
-      ),
-      name: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}name'],
-      )!,
-      phone: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}phone'],
-      ),
-      role: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}role'],
-      )!,
-      pinHash: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}pin_hash'],
-      )!,
-      pinSalt: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}pin_salt'],
-      )!,
-      isActive: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}is_active'],
-      )!,
-      maxDiscountPercent: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}max_discount_percent'],
-      )!,
-      salesPlan: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}sales_plan'],
-      )!,
-      commissionPercent: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}commission_percent'],
-      )!,
-      lastLoginAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}last_login_at'],
-      ),
-      failedPinAttempts: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}failed_pin_attempts'],
-      )!,
-      lockedUntil: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}locked_until'],
-      ),
-    );
-  }
-
-  @override
-  $UsersTable createAlias(String alias) {
-    return $UsersTable(attachedDatabase, alias);
-  }
-}
-
-class User extends DataClass implements Insertable<User> {
-  final String id;
-  final DateTime createdAt;
-  final DateTime updatedAt;
-  final DateTime? deletedAt;
-  final String name;
-  final String? phone;
-  final String role;
-  final String pinHash;
-  final String pinSalt;
-  final bool isActive;
-
-  /// Max manual discount percent this user may grant without approval.
-  final double maxDiscountPercent;
-
-  /// Monthly sales plan in minor units (0 = none).
-  final int salesPlan;
-
-  /// Commission percent from own sales (seller motivation).
-  final double commissionPercent;
-  final DateTime? lastLoginAt;
-  final int failedPinAttempts;
-  final DateTime? lockedUntil;
-  const User({
-    required this.id,
-    required this.createdAt,
-    required this.updatedAt,
-    this.deletedAt,
-    required this.name,
-    this.phone,
-    required this.role,
-    required this.pinHash,
-    required this.pinSalt,
-    required this.isActive,
-    required this.maxDiscountPercent,
-    required this.salesPlan,
-    required this.commissionPercent,
-    this.lastLoginAt,
-    required this.failedPinAttempts,
-    this.lockedUntil,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
-    map['created_at'] = Variable<DateTime>(createdAt);
-    map['updated_at'] = Variable<DateTime>(updatedAt);
-    if (!nullToAbsent || deletedAt != null) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt);
-    }
-    map['name'] = Variable<String>(name);
-    if (!nullToAbsent || phone != null) {
-      map['phone'] = Variable<String>(phone);
-    }
-    map['role'] = Variable<String>(role);
-    map['pin_hash'] = Variable<String>(pinHash);
-    map['pin_salt'] = Variable<String>(pinSalt);
-    map['is_active'] = Variable<bool>(isActive);
-    map['max_discount_percent'] = Variable<double>(maxDiscountPercent);
-    map['sales_plan'] = Variable<int>(salesPlan);
-    map['commission_percent'] = Variable<double>(commissionPercent);
-    if (!nullToAbsent || lastLoginAt != null) {
-      map['last_login_at'] = Variable<DateTime>(lastLoginAt);
-    }
-    map['failed_pin_attempts'] = Variable<int>(failedPinAttempts);
-    if (!nullToAbsent || lockedUntil != null) {
-      map['locked_until'] = Variable<DateTime>(lockedUntil);
-    }
-    return map;
-  }
-
-  UsersCompanion toCompanion(bool nullToAbsent) {
-    return UsersCompanion(
-      id: Value(id),
-      createdAt: Value(createdAt),
-      updatedAt: Value(updatedAt),
-      deletedAt: deletedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deletedAt),
-      name: Value(name),
-      phone: phone == null && nullToAbsent
-          ? const Value.absent()
-          : Value(phone),
-      role: Value(role),
-      pinHash: Value(pinHash),
-      pinSalt: Value(pinSalt),
-      isActive: Value(isActive),
-      maxDiscountPercent: Value(maxDiscountPercent),
-      salesPlan: Value(salesPlan),
-      commissionPercent: Value(commissionPercent),
-      lastLoginAt: lastLoginAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(lastLoginAt),
-      failedPinAttempts: Value(failedPinAttempts),
-      lockedUntil: lockedUntil == null && nullToAbsent
-          ? const Value.absent()
-          : Value(lockedUntil),
-    );
-  }
-
-  factory User.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return User(
-      id: serializer.fromJson<String>(json['id']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
-      name: serializer.fromJson<String>(json['name']),
-      phone: serializer.fromJson<String?>(json['phone']),
-      role: serializer.fromJson<String>(json['role']),
-      pinHash: serializer.fromJson<String>(json['pinHash']),
-      pinSalt: serializer.fromJson<String>(json['pinSalt']),
-      isActive: serializer.fromJson<bool>(json['isActive']),
-      maxDiscountPercent: serializer.fromJson<double>(
-        json['maxDiscountPercent'],
-      ),
-      salesPlan: serializer.fromJson<int>(json['salesPlan']),
-      commissionPercent: serializer.fromJson<double>(json['commissionPercent']),
-      lastLoginAt: serializer.fromJson<DateTime?>(json['lastLoginAt']),
-      failedPinAttempts: serializer.fromJson<int>(json['failedPinAttempts']),
-      lockedUntil: serializer.fromJson<DateTime?>(json['lockedUntil']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'updatedAt': serializer.toJson<DateTime>(updatedAt),
-      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
-      'name': serializer.toJson<String>(name),
-      'phone': serializer.toJson<String?>(phone),
-      'role': serializer.toJson<String>(role),
-      'pinHash': serializer.toJson<String>(pinHash),
-      'pinSalt': serializer.toJson<String>(pinSalt),
-      'isActive': serializer.toJson<bool>(isActive),
-      'maxDiscountPercent': serializer.toJson<double>(maxDiscountPercent),
-      'salesPlan': serializer.toJson<int>(salesPlan),
-      'commissionPercent': serializer.toJson<double>(commissionPercent),
-      'lastLoginAt': serializer.toJson<DateTime?>(lastLoginAt),
-      'failedPinAttempts': serializer.toJson<int>(failedPinAttempts),
-      'lockedUntil': serializer.toJson<DateTime?>(lockedUntil),
-    };
-  }
-
-  User copyWith({
-    String? id,
-    DateTime? createdAt,
-    DateTime? updatedAt,
-    Value<DateTime?> deletedAt = const Value.absent(),
-    String? name,
-    Value<String?> phone = const Value.absent(),
-    String? role,
-    String? pinHash,
-    String? pinSalt,
-    bool? isActive,
-    double? maxDiscountPercent,
-    int? salesPlan,
-    double? commissionPercent,
-    Value<DateTime?> lastLoginAt = const Value.absent(),
-    int? failedPinAttempts,
-    Value<DateTime?> lockedUntil = const Value.absent(),
-  }) => User(
-    id: id ?? this.id,
-    createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt ?? this.updatedAt,
-    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-    name: name ?? this.name,
-    phone: phone.present ? phone.value : this.phone,
-    role: role ?? this.role,
-    pinHash: pinHash ?? this.pinHash,
-    pinSalt: pinSalt ?? this.pinSalt,
-    isActive: isActive ?? this.isActive,
-    maxDiscountPercent: maxDiscountPercent ?? this.maxDiscountPercent,
-    salesPlan: salesPlan ?? this.salesPlan,
-    commissionPercent: commissionPercent ?? this.commissionPercent,
-    lastLoginAt: lastLoginAt.present ? lastLoginAt.value : this.lastLoginAt,
-    failedPinAttempts: failedPinAttempts ?? this.failedPinAttempts,
-    lockedUntil: lockedUntil.present ? lockedUntil.value : this.lockedUntil,
-  );
-  User copyWithCompanion(UsersCompanion data) {
-    return User(
-      id: data.id.present ? data.id.value : this.id,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
-      name: data.name.present ? data.name.value : this.name,
-      phone: data.phone.present ? data.phone.value : this.phone,
-      role: data.role.present ? data.role.value : this.role,
-      pinHash: data.pinHash.present ? data.pinHash.value : this.pinHash,
-      pinSalt: data.pinSalt.present ? data.pinSalt.value : this.pinSalt,
-      isActive: data.isActive.present ? data.isActive.value : this.isActive,
-      maxDiscountPercent: data.maxDiscountPercent.present
-          ? data.maxDiscountPercent.value
-          : this.maxDiscountPercent,
-      salesPlan: data.salesPlan.present ? data.salesPlan.value : this.salesPlan,
-      commissionPercent: data.commissionPercent.present
-          ? data.commissionPercent.value
-          : this.commissionPercent,
-      lastLoginAt: data.lastLoginAt.present
-          ? data.lastLoginAt.value
-          : this.lastLoginAt,
-      failedPinAttempts: data.failedPinAttempts.present
-          ? data.failedPinAttempts.value
-          : this.failedPinAttempts,
-      lockedUntil: data.lockedUntil.present
-          ? data.lockedUntil.value
-          : this.lockedUntil,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('User(')
-          ..write('id: $id, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('name: $name, ')
-          ..write('phone: $phone, ')
-          ..write('role: $role, ')
-          ..write('pinHash: $pinHash, ')
-          ..write('pinSalt: $pinSalt, ')
-          ..write('isActive: $isActive, ')
-          ..write('maxDiscountPercent: $maxDiscountPercent, ')
-          ..write('salesPlan: $salesPlan, ')
-          ..write('commissionPercent: $commissionPercent, ')
-          ..write('lastLoginAt: $lastLoginAt, ')
-          ..write('failedPinAttempts: $failedPinAttempts, ')
-          ..write('lockedUntil: $lockedUntil')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    createdAt,
-    updatedAt,
-    deletedAt,
-    name,
-    phone,
-    role,
-    pinHash,
-    pinSalt,
-    isActive,
-    maxDiscountPercent,
-    salesPlan,
-    commissionPercent,
-    lastLoginAt,
-    failedPinAttempts,
-    lockedUntil,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is User &&
-          other.id == this.id &&
-          other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt &&
-          other.name == this.name &&
-          other.phone == this.phone &&
-          other.role == this.role &&
-          other.pinHash == this.pinHash &&
-          other.pinSalt == this.pinSalt &&
-          other.isActive == this.isActive &&
-          other.maxDiscountPercent == this.maxDiscountPercent &&
-          other.salesPlan == this.salesPlan &&
-          other.commissionPercent == this.commissionPercent &&
-          other.lastLoginAt == this.lastLoginAt &&
-          other.failedPinAttempts == this.failedPinAttempts &&
-          other.lockedUntil == this.lockedUntil);
-}
-
-class UsersCompanion extends UpdateCompanion<User> {
-  final Value<String> id;
-  final Value<DateTime> createdAt;
-  final Value<DateTime> updatedAt;
-  final Value<DateTime?> deletedAt;
-  final Value<String> name;
-  final Value<String?> phone;
-  final Value<String> role;
-  final Value<String> pinHash;
-  final Value<String> pinSalt;
-  final Value<bool> isActive;
-  final Value<double> maxDiscountPercent;
-  final Value<int> salesPlan;
-  final Value<double> commissionPercent;
-  final Value<DateTime?> lastLoginAt;
-  final Value<int> failedPinAttempts;
-  final Value<DateTime?> lockedUntil;
-  final Value<int> rowid;
-  const UsersCompanion({
-    this.id = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    this.name = const Value.absent(),
-    this.phone = const Value.absent(),
-    this.role = const Value.absent(),
-    this.pinHash = const Value.absent(),
-    this.pinSalt = const Value.absent(),
-    this.isActive = const Value.absent(),
-    this.maxDiscountPercent = const Value.absent(),
-    this.salesPlan = const Value.absent(),
-    this.commissionPercent = const Value.absent(),
-    this.lastLoginAt = const Value.absent(),
-    this.failedPinAttempts = const Value.absent(),
-    this.lockedUntil = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  UsersCompanion.insert({
-    required String id,
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    required String name,
-    this.phone = const Value.absent(),
-    required String role,
-    required String pinHash,
-    required String pinSalt,
-    this.isActive = const Value.absent(),
-    this.maxDiscountPercent = const Value.absent(),
-    this.salesPlan = const Value.absent(),
-    this.commissionPercent = const Value.absent(),
-    this.lastLoginAt = const Value.absent(),
-    this.failedPinAttempts = const Value.absent(),
-    this.lockedUntil = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : id = Value(id),
-       name = Value(name),
-       role = Value(role),
-       pinHash = Value(pinHash),
-       pinSalt = Value(pinSalt);
-  static Insertable<User> custom({
-    Expression<String>? id,
-    Expression<DateTime>? createdAt,
-    Expression<DateTime>? updatedAt,
-    Expression<DateTime>? deletedAt,
-    Expression<String>? name,
-    Expression<String>? phone,
-    Expression<String>? role,
-    Expression<String>? pinHash,
-    Expression<String>? pinSalt,
-    Expression<bool>? isActive,
-    Expression<double>? maxDiscountPercent,
-    Expression<int>? salesPlan,
-    Expression<double>? commissionPercent,
-    Expression<DateTime>? lastLoginAt,
-    Expression<int>? failedPinAttempts,
-    Expression<DateTime>? lockedUntil,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (createdAt != null) 'created_at': createdAt,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (deletedAt != null) 'deleted_at': deletedAt,
-      if (name != null) 'name': name,
-      if (phone != null) 'phone': phone,
-      if (role != null) 'role': role,
-      if (pinHash != null) 'pin_hash': pinHash,
-      if (pinSalt != null) 'pin_salt': pinSalt,
-      if (isActive != null) 'is_active': isActive,
-      if (maxDiscountPercent != null)
-        'max_discount_percent': maxDiscountPercent,
-      if (salesPlan != null) 'sales_plan': salesPlan,
-      if (commissionPercent != null) 'commission_percent': commissionPercent,
-      if (lastLoginAt != null) 'last_login_at': lastLoginAt,
-      if (failedPinAttempts != null) 'failed_pin_attempts': failedPinAttempts,
-      if (lockedUntil != null) 'locked_until': lockedUntil,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  UsersCompanion copyWith({
-    Value<String>? id,
-    Value<DateTime>? createdAt,
-    Value<DateTime>? updatedAt,
-    Value<DateTime?>? deletedAt,
-    Value<String>? name,
-    Value<String?>? phone,
-    Value<String>? role,
-    Value<String>? pinHash,
-    Value<String>? pinSalt,
-    Value<bool>? isActive,
-    Value<double>? maxDiscountPercent,
-    Value<int>? salesPlan,
-    Value<double>? commissionPercent,
-    Value<DateTime?>? lastLoginAt,
-    Value<int>? failedPinAttempts,
-    Value<DateTime?>? lockedUntil,
-    Value<int>? rowid,
-  }) {
-    return UsersCompanion(
-      id: id ?? this.id,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-      deletedAt: deletedAt ?? this.deletedAt,
-      name: name ?? this.name,
-      phone: phone ?? this.phone,
-      role: role ?? this.role,
-      pinHash: pinHash ?? this.pinHash,
-      pinSalt: pinSalt ?? this.pinSalt,
-      isActive: isActive ?? this.isActive,
-      maxDiscountPercent: maxDiscountPercent ?? this.maxDiscountPercent,
-      salesPlan: salesPlan ?? this.salesPlan,
-      commissionPercent: commissionPercent ?? this.commissionPercent,
-      lastLoginAt: lastLoginAt ?? this.lastLoginAt,
-      failedPinAttempts: failedPinAttempts ?? this.failedPinAttempts,
-      lockedUntil: lockedUntil ?? this.lockedUntil,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<DateTime>(updatedAt.value);
-    }
-    if (deletedAt.present) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
-    }
-    if (name.present) {
-      map['name'] = Variable<String>(name.value);
-    }
-    if (phone.present) {
-      map['phone'] = Variable<String>(phone.value);
-    }
-    if (role.present) {
-      map['role'] = Variable<String>(role.value);
-    }
-    if (pinHash.present) {
-      map['pin_hash'] = Variable<String>(pinHash.value);
-    }
-    if (pinSalt.present) {
-      map['pin_salt'] = Variable<String>(pinSalt.value);
-    }
-    if (isActive.present) {
-      map['is_active'] = Variable<bool>(isActive.value);
-    }
-    if (maxDiscountPercent.present) {
-      map['max_discount_percent'] = Variable<double>(maxDiscountPercent.value);
-    }
-    if (salesPlan.present) {
-      map['sales_plan'] = Variable<int>(salesPlan.value);
-    }
-    if (commissionPercent.present) {
-      map['commission_percent'] = Variable<double>(commissionPercent.value);
-    }
-    if (lastLoginAt.present) {
-      map['last_login_at'] = Variable<DateTime>(lastLoginAt.value);
-    }
-    if (failedPinAttempts.present) {
-      map['failed_pin_attempts'] = Variable<int>(failedPinAttempts.value);
-    }
-    if (lockedUntil.present) {
-      map['locked_until'] = Variable<DateTime>(lockedUntil.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('UsersCompanion(')
-          ..write('id: $id, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('name: $name, ')
-          ..write('phone: $phone, ')
-          ..write('role: $role, ')
-          ..write('pinHash: $pinHash, ')
-          ..write('pinSalt: $pinSalt, ')
-          ..write('isActive: $isActive, ')
-          ..write('maxDiscountPercent: $maxDiscountPercent, ')
-          ..write('salesPlan: $salesPlan, ')
-          ..write('commissionPercent: $commissionPercent, ')
-          ..write('lastLoginAt: $lastLoginAt, ')
-          ..write('failedPinAttempts: $failedPinAttempts, ')
-          ..write('lockedUntil: $lockedUntil, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class $OrganizationsTable extends Organizations
-    with TableInfo<$OrganizationsTable, Organization> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $OrganizationsTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-    defaultValue: currentDateAndTime,
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-    defaultValue: currentDateAndTime,
-  );
-  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
-    'deletedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
-    'deleted_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _nameMeta = const VerificationMeta('name');
-  @override
-  late final GeneratedColumn<String> name = GeneratedColumn<String>(
-    'name',
-    aliasedName,
-    false,
-    additionalChecks: GeneratedColumn.checkTextLength(
-      minTextLength: 1,
-      maxTextLength: 120,
-    ),
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _countryCodeMeta = const VerificationMeta(
-    'countryCode',
-  );
-  @override
-  late final GeneratedColumn<String> countryCode = GeneratedColumn<String>(
-    'country_code',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant('UZ'),
-  );
-  static const VerificationMeta _baseCurrencyCodeMeta = const VerificationMeta(
-    'baseCurrencyCode',
-  );
-  @override
-  late final GeneratedColumn<String> baseCurrencyCode = GeneratedColumn<String>(
-    'base_currency_code',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _businessProfileMeta = const VerificationMeta(
-    'businessProfile',
-  );
-  @override
-  late final GeneratedColumn<String> businessProfile = GeneratedColumn<String>(
-    'business_profile',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant('general'),
-  );
-  static const VerificationMeta _defaultLocaleMeta = const VerificationMeta(
-    'defaultLocale',
-  );
-  @override
-  late final GeneratedColumn<String> defaultLocale = GeneratedColumn<String>(
-    'default_locale',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant('ru'),
-  );
-  static const VerificationMeta _timezoneMeta = const VerificationMeta(
-    'timezone',
-  );
-  @override
-  late final GeneratedColumn<String> timezone = GeneratedColumn<String>(
-    'timezone',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _environmentMeta = const VerificationMeta(
-    'environment',
-  );
-  @override
-  late final GeneratedColumn<String> environment = GeneratedColumn<String>(
-    'environment',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant('production'),
-  );
-  static const VerificationMeta _isDemoMeta = const VerificationMeta('isDemo');
-  @override
-  late final GeneratedColumn<bool> isDemo = GeneratedColumn<bool>(
-    'is_demo',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("is_demo" IN (0, 1))',
-    ),
-    defaultValue: const Constant(false),
-  );
-  static const VerificationMeta _phoneMeta = const VerificationMeta('phone');
-  @override
-  late final GeneratedColumn<String> phone = GeneratedColumn<String>(
-    'phone',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _emailMeta = const VerificationMeta('email');
-  @override
-  late final GeneratedColumn<String> email = GeneratedColumn<String>(
-    'email',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _logoPathMeta = const VerificationMeta(
-    'logoPath',
-  );
-  @override
-  late final GeneratedColumn<String> logoPath = GeneratedColumn<String>(
-    'logo_path',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _onboardingCompletedAtMeta =
-      const VerificationMeta('onboardingCompletedAt');
-  @override
-  late final GeneratedColumn<DateTime> onboardingCompletedAt =
-      GeneratedColumn<DateTime>(
-        'onboarding_completed_at',
-        aliasedName,
-        true,
-        type: DriftSqlType.dateTime,
-        requiredDuringInsert: false,
-      );
-  static const VerificationMeta _primaryOwnerUserIdMeta =
-      const VerificationMeta('primaryOwnerUserId');
-  @override
-  late final GeneratedColumn<String> primaryOwnerUserId =
-      GeneratedColumn<String>(
-        'primary_owner_user_id',
-        aliasedName,
-        true,
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-        defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'REFERENCES users (id)',
-        ),
-      );
-  static const VerificationMeta _pinKeyEpochMeta = const VerificationMeta(
-    'pinKeyEpoch',
-  );
-  @override
-  late final GeneratedColumn<int> pinKeyEpoch = GeneratedColumn<int>(
-    'pin_key_epoch',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(1),
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    createdAt,
-    updatedAt,
-    deletedAt,
-    name,
-    countryCode,
-    baseCurrencyCode,
-    businessProfile,
-    defaultLocale,
-    timezone,
-    environment,
-    isDemo,
-    phone,
-    email,
-    logoPath,
-    onboardingCompletedAt,
-    primaryOwnerUserId,
-    pinKeyEpoch,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'organizations';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<Organization> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    } else if (isInserting) {
-      context.missing(_idMeta);
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    }
-    if (data.containsKey('deleted_at')) {
-      context.handle(
-        _deletedAtMeta,
-        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
-      );
-    }
-    if (data.containsKey('name')) {
-      context.handle(
-        _nameMeta,
-        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_nameMeta);
-    }
-    if (data.containsKey('country_code')) {
-      context.handle(
-        _countryCodeMeta,
-        countryCode.isAcceptableOrUnknown(
-          data['country_code']!,
-          _countryCodeMeta,
-        ),
-      );
-    }
-    if (data.containsKey('base_currency_code')) {
-      context.handle(
-        _baseCurrencyCodeMeta,
-        baseCurrencyCode.isAcceptableOrUnknown(
-          data['base_currency_code']!,
-          _baseCurrencyCodeMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_baseCurrencyCodeMeta);
-    }
-    if (data.containsKey('business_profile')) {
-      context.handle(
-        _businessProfileMeta,
-        businessProfile.isAcceptableOrUnknown(
-          data['business_profile']!,
-          _businessProfileMeta,
-        ),
-      );
-    }
-    if (data.containsKey('default_locale')) {
-      context.handle(
-        _defaultLocaleMeta,
-        defaultLocale.isAcceptableOrUnknown(
-          data['default_locale']!,
-          _defaultLocaleMeta,
-        ),
-      );
-    }
-    if (data.containsKey('timezone')) {
-      context.handle(
-        _timezoneMeta,
-        timezone.isAcceptableOrUnknown(data['timezone']!, _timezoneMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_timezoneMeta);
-    }
-    if (data.containsKey('environment')) {
-      context.handle(
-        _environmentMeta,
-        environment.isAcceptableOrUnknown(
-          data['environment']!,
-          _environmentMeta,
-        ),
-      );
-    }
-    if (data.containsKey('is_demo')) {
-      context.handle(
-        _isDemoMeta,
-        isDemo.isAcceptableOrUnknown(data['is_demo']!, _isDemoMeta),
-      );
-    }
-    if (data.containsKey('phone')) {
-      context.handle(
-        _phoneMeta,
-        phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
-      );
-    }
-    if (data.containsKey('email')) {
-      context.handle(
-        _emailMeta,
-        email.isAcceptableOrUnknown(data['email']!, _emailMeta),
-      );
-    }
-    if (data.containsKey('logo_path')) {
-      context.handle(
-        _logoPathMeta,
-        logoPath.isAcceptableOrUnknown(data['logo_path']!, _logoPathMeta),
-      );
-    }
-    if (data.containsKey('onboarding_completed_at')) {
-      context.handle(
-        _onboardingCompletedAtMeta,
-        onboardingCompletedAt.isAcceptableOrUnknown(
-          data['onboarding_completed_at']!,
-          _onboardingCompletedAtMeta,
-        ),
-      );
-    }
-    if (data.containsKey('primary_owner_user_id')) {
-      context.handle(
-        _primaryOwnerUserIdMeta,
-        primaryOwnerUserId.isAcceptableOrUnknown(
-          data['primary_owner_user_id']!,
-          _primaryOwnerUserIdMeta,
-        ),
-      );
-    }
-    if (data.containsKey('pin_key_epoch')) {
-      context.handle(
-        _pinKeyEpochMeta,
-        pinKeyEpoch.isAcceptableOrUnknown(
-          data['pin_key_epoch']!,
-          _pinKeyEpochMeta,
-        ),
-      );
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  Organization map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return Organization(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      deletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}deleted_at'],
-      ),
-      name: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}name'],
-      )!,
-      countryCode: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}country_code'],
-      )!,
-      baseCurrencyCode: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}base_currency_code'],
-      )!,
-      businessProfile: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}business_profile'],
-      )!,
-      defaultLocale: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}default_locale'],
-      )!,
-      timezone: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}timezone'],
-      )!,
-      environment: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}environment'],
-      )!,
-      isDemo: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}is_demo'],
-      )!,
-      phone: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}phone'],
-      ),
-      email: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}email'],
-      ),
-      logoPath: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}logo_path'],
-      ),
-      onboardingCompletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}onboarding_completed_at'],
-      ),
-      primaryOwnerUserId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}primary_owner_user_id'],
-      ),
-      pinKeyEpoch: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}pin_key_epoch'],
-      )!,
-    );
-  }
-
-  @override
-  $OrganizationsTable createAlias(String alias) {
-    return $OrganizationsTable(attachedDatabase, alias);
-  }
-}
-
-class Organization extends DataClass implements Insertable<Organization> {
-  final String id;
-  final DateTime createdAt;
-  final DateTime updatedAt;
-  final DateTime? deletedAt;
-  final String name;
-
-  /// ISO 3166-1 alpha-2: UZ, KG, KZ, TJ, RU.
-  final String countryCode;
-
-  /// ISO 4217; fixed after the first money document (D-004).
-  final String baseCurrencyCode;
-  final String businessProfile;
-
-  /// ru | uz | ky | en (D-024): language of documents.
-  final String defaultLocale;
-
-  /// IANA time zone (Asia/Tashkent ...).
-  final String timezone;
-
-  /// test | production (D-026); never changes.
-  final String environment;
-  final bool isDemo;
-  final String? phone;
-  final String? email;
-  final String? logoPath;
-  final DateTime? onboardingCompletedAt;
-
-  /// The primary owner (SUBSCRIPTION_LOGIC §1.2). Required by the service;
-  /// physically nullable (a file without users).
-  final String? primaryOwnerUserId;
-
-  /// Epoch of the PIN pepper (SA ПР-116, E6); 1 until then (E5_SCHEMA_FREEZE Р-8).
-  final int pinKeyEpoch;
-  const Organization({
-    required this.id,
-    required this.createdAt,
-    required this.updatedAt,
-    this.deletedAt,
-    required this.name,
-    required this.countryCode,
-    required this.baseCurrencyCode,
-    required this.businessProfile,
-    required this.defaultLocale,
-    required this.timezone,
-    required this.environment,
-    required this.isDemo,
-    this.phone,
-    this.email,
-    this.logoPath,
-    this.onboardingCompletedAt,
-    this.primaryOwnerUserId,
-    required this.pinKeyEpoch,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
-    map['created_at'] = Variable<DateTime>(createdAt);
-    map['updated_at'] = Variable<DateTime>(updatedAt);
-    if (!nullToAbsent || deletedAt != null) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt);
-    }
-    map['name'] = Variable<String>(name);
-    map['country_code'] = Variable<String>(countryCode);
-    map['base_currency_code'] = Variable<String>(baseCurrencyCode);
-    map['business_profile'] = Variable<String>(businessProfile);
-    map['default_locale'] = Variable<String>(defaultLocale);
-    map['timezone'] = Variable<String>(timezone);
-    map['environment'] = Variable<String>(environment);
-    map['is_demo'] = Variable<bool>(isDemo);
-    if (!nullToAbsent || phone != null) {
-      map['phone'] = Variable<String>(phone);
-    }
-    if (!nullToAbsent || email != null) {
-      map['email'] = Variable<String>(email);
-    }
-    if (!nullToAbsent || logoPath != null) {
-      map['logo_path'] = Variable<String>(logoPath);
-    }
-    if (!nullToAbsent || onboardingCompletedAt != null) {
-      map['onboarding_completed_at'] = Variable<DateTime>(
-        onboardingCompletedAt,
-      );
-    }
-    if (!nullToAbsent || primaryOwnerUserId != null) {
-      map['primary_owner_user_id'] = Variable<String>(primaryOwnerUserId);
-    }
-    map['pin_key_epoch'] = Variable<int>(pinKeyEpoch);
-    return map;
-  }
-
-  OrganizationsCompanion toCompanion(bool nullToAbsent) {
-    return OrganizationsCompanion(
-      id: Value(id),
-      createdAt: Value(createdAt),
-      updatedAt: Value(updatedAt),
-      deletedAt: deletedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deletedAt),
-      name: Value(name),
-      countryCode: Value(countryCode),
-      baseCurrencyCode: Value(baseCurrencyCode),
-      businessProfile: Value(businessProfile),
-      defaultLocale: Value(defaultLocale),
-      timezone: Value(timezone),
-      environment: Value(environment),
-      isDemo: Value(isDemo),
-      phone: phone == null && nullToAbsent
-          ? const Value.absent()
-          : Value(phone),
-      email: email == null && nullToAbsent
-          ? const Value.absent()
-          : Value(email),
-      logoPath: logoPath == null && nullToAbsent
-          ? const Value.absent()
-          : Value(logoPath),
-      onboardingCompletedAt: onboardingCompletedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(onboardingCompletedAt),
-      primaryOwnerUserId: primaryOwnerUserId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(primaryOwnerUserId),
-      pinKeyEpoch: Value(pinKeyEpoch),
-    );
-  }
-
-  factory Organization.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return Organization(
-      id: serializer.fromJson<String>(json['id']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
-      name: serializer.fromJson<String>(json['name']),
-      countryCode: serializer.fromJson<String>(json['countryCode']),
-      baseCurrencyCode: serializer.fromJson<String>(json['baseCurrencyCode']),
-      businessProfile: serializer.fromJson<String>(json['businessProfile']),
-      defaultLocale: serializer.fromJson<String>(json['defaultLocale']),
-      timezone: serializer.fromJson<String>(json['timezone']),
-      environment: serializer.fromJson<String>(json['environment']),
-      isDemo: serializer.fromJson<bool>(json['isDemo']),
-      phone: serializer.fromJson<String?>(json['phone']),
-      email: serializer.fromJson<String?>(json['email']),
-      logoPath: serializer.fromJson<String?>(json['logoPath']),
-      onboardingCompletedAt: serializer.fromJson<DateTime?>(
-        json['onboardingCompletedAt'],
-      ),
-      primaryOwnerUserId: serializer.fromJson<String?>(
-        json['primaryOwnerUserId'],
-      ),
-      pinKeyEpoch: serializer.fromJson<int>(json['pinKeyEpoch']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'updatedAt': serializer.toJson<DateTime>(updatedAt),
-      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
-      'name': serializer.toJson<String>(name),
-      'countryCode': serializer.toJson<String>(countryCode),
-      'baseCurrencyCode': serializer.toJson<String>(baseCurrencyCode),
-      'businessProfile': serializer.toJson<String>(businessProfile),
-      'defaultLocale': serializer.toJson<String>(defaultLocale),
-      'timezone': serializer.toJson<String>(timezone),
-      'environment': serializer.toJson<String>(environment),
-      'isDemo': serializer.toJson<bool>(isDemo),
-      'phone': serializer.toJson<String?>(phone),
-      'email': serializer.toJson<String?>(email),
-      'logoPath': serializer.toJson<String?>(logoPath),
-      'onboardingCompletedAt': serializer.toJson<DateTime?>(
-        onboardingCompletedAt,
-      ),
-      'primaryOwnerUserId': serializer.toJson<String?>(primaryOwnerUserId),
-      'pinKeyEpoch': serializer.toJson<int>(pinKeyEpoch),
-    };
-  }
-
-  Organization copyWith({
-    String? id,
-    DateTime? createdAt,
-    DateTime? updatedAt,
-    Value<DateTime?> deletedAt = const Value.absent(),
-    String? name,
-    String? countryCode,
-    String? baseCurrencyCode,
-    String? businessProfile,
-    String? defaultLocale,
-    String? timezone,
-    String? environment,
-    bool? isDemo,
-    Value<String?> phone = const Value.absent(),
-    Value<String?> email = const Value.absent(),
-    Value<String?> logoPath = const Value.absent(),
-    Value<DateTime?> onboardingCompletedAt = const Value.absent(),
-    Value<String?> primaryOwnerUserId = const Value.absent(),
-    int? pinKeyEpoch,
-  }) => Organization(
-    id: id ?? this.id,
-    createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt ?? this.updatedAt,
-    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-    name: name ?? this.name,
-    countryCode: countryCode ?? this.countryCode,
-    baseCurrencyCode: baseCurrencyCode ?? this.baseCurrencyCode,
-    businessProfile: businessProfile ?? this.businessProfile,
-    defaultLocale: defaultLocale ?? this.defaultLocale,
-    timezone: timezone ?? this.timezone,
-    environment: environment ?? this.environment,
-    isDemo: isDemo ?? this.isDemo,
-    phone: phone.present ? phone.value : this.phone,
-    email: email.present ? email.value : this.email,
-    logoPath: logoPath.present ? logoPath.value : this.logoPath,
-    onboardingCompletedAt: onboardingCompletedAt.present
-        ? onboardingCompletedAt.value
-        : this.onboardingCompletedAt,
-    primaryOwnerUserId: primaryOwnerUserId.present
-        ? primaryOwnerUserId.value
-        : this.primaryOwnerUserId,
-    pinKeyEpoch: pinKeyEpoch ?? this.pinKeyEpoch,
-  );
-  Organization copyWithCompanion(OrganizationsCompanion data) {
-    return Organization(
-      id: data.id.present ? data.id.value : this.id,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
-      name: data.name.present ? data.name.value : this.name,
-      countryCode: data.countryCode.present
-          ? data.countryCode.value
-          : this.countryCode,
-      baseCurrencyCode: data.baseCurrencyCode.present
-          ? data.baseCurrencyCode.value
-          : this.baseCurrencyCode,
-      businessProfile: data.businessProfile.present
-          ? data.businessProfile.value
-          : this.businessProfile,
-      defaultLocale: data.defaultLocale.present
-          ? data.defaultLocale.value
-          : this.defaultLocale,
-      timezone: data.timezone.present ? data.timezone.value : this.timezone,
-      environment: data.environment.present
-          ? data.environment.value
-          : this.environment,
-      isDemo: data.isDemo.present ? data.isDemo.value : this.isDemo,
-      phone: data.phone.present ? data.phone.value : this.phone,
-      email: data.email.present ? data.email.value : this.email,
-      logoPath: data.logoPath.present ? data.logoPath.value : this.logoPath,
-      onboardingCompletedAt: data.onboardingCompletedAt.present
-          ? data.onboardingCompletedAt.value
-          : this.onboardingCompletedAt,
-      primaryOwnerUserId: data.primaryOwnerUserId.present
-          ? data.primaryOwnerUserId.value
-          : this.primaryOwnerUserId,
-      pinKeyEpoch: data.pinKeyEpoch.present
-          ? data.pinKeyEpoch.value
-          : this.pinKeyEpoch,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('Organization(')
-          ..write('id: $id, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('name: $name, ')
-          ..write('countryCode: $countryCode, ')
-          ..write('baseCurrencyCode: $baseCurrencyCode, ')
-          ..write('businessProfile: $businessProfile, ')
-          ..write('defaultLocale: $defaultLocale, ')
-          ..write('timezone: $timezone, ')
-          ..write('environment: $environment, ')
-          ..write('isDemo: $isDemo, ')
-          ..write('phone: $phone, ')
-          ..write('email: $email, ')
-          ..write('logoPath: $logoPath, ')
-          ..write('onboardingCompletedAt: $onboardingCompletedAt, ')
-          ..write('primaryOwnerUserId: $primaryOwnerUserId, ')
-          ..write('pinKeyEpoch: $pinKeyEpoch')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    createdAt,
-    updatedAt,
-    deletedAt,
-    name,
-    countryCode,
-    baseCurrencyCode,
-    businessProfile,
-    defaultLocale,
-    timezone,
-    environment,
-    isDemo,
-    phone,
-    email,
-    logoPath,
-    onboardingCompletedAt,
-    primaryOwnerUserId,
-    pinKeyEpoch,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is Organization &&
-          other.id == this.id &&
-          other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt &&
-          other.name == this.name &&
-          other.countryCode == this.countryCode &&
-          other.baseCurrencyCode == this.baseCurrencyCode &&
-          other.businessProfile == this.businessProfile &&
-          other.defaultLocale == this.defaultLocale &&
-          other.timezone == this.timezone &&
-          other.environment == this.environment &&
-          other.isDemo == this.isDemo &&
-          other.phone == this.phone &&
-          other.email == this.email &&
-          other.logoPath == this.logoPath &&
-          other.onboardingCompletedAt == this.onboardingCompletedAt &&
-          other.primaryOwnerUserId == this.primaryOwnerUserId &&
-          other.pinKeyEpoch == this.pinKeyEpoch);
-}
-
-class OrganizationsCompanion extends UpdateCompanion<Organization> {
-  final Value<String> id;
-  final Value<DateTime> createdAt;
-  final Value<DateTime> updatedAt;
-  final Value<DateTime?> deletedAt;
-  final Value<String> name;
-  final Value<String> countryCode;
-  final Value<String> baseCurrencyCode;
-  final Value<String> businessProfile;
-  final Value<String> defaultLocale;
-  final Value<String> timezone;
-  final Value<String> environment;
-  final Value<bool> isDemo;
-  final Value<String?> phone;
-  final Value<String?> email;
-  final Value<String?> logoPath;
-  final Value<DateTime?> onboardingCompletedAt;
-  final Value<String?> primaryOwnerUserId;
-  final Value<int> pinKeyEpoch;
-  final Value<int> rowid;
-  const OrganizationsCompanion({
-    this.id = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    this.name = const Value.absent(),
-    this.countryCode = const Value.absent(),
-    this.baseCurrencyCode = const Value.absent(),
-    this.businessProfile = const Value.absent(),
-    this.defaultLocale = const Value.absent(),
-    this.timezone = const Value.absent(),
-    this.environment = const Value.absent(),
-    this.isDemo = const Value.absent(),
-    this.phone = const Value.absent(),
-    this.email = const Value.absent(),
-    this.logoPath = const Value.absent(),
-    this.onboardingCompletedAt = const Value.absent(),
-    this.primaryOwnerUserId = const Value.absent(),
-    this.pinKeyEpoch = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  OrganizationsCompanion.insert({
-    required String id,
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    required String name,
-    this.countryCode = const Value.absent(),
-    required String baseCurrencyCode,
-    this.businessProfile = const Value.absent(),
-    this.defaultLocale = const Value.absent(),
-    required String timezone,
-    this.environment = const Value.absent(),
-    this.isDemo = const Value.absent(),
-    this.phone = const Value.absent(),
-    this.email = const Value.absent(),
-    this.logoPath = const Value.absent(),
-    this.onboardingCompletedAt = const Value.absent(),
-    this.primaryOwnerUserId = const Value.absent(),
-    this.pinKeyEpoch = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : id = Value(id),
-       name = Value(name),
-       baseCurrencyCode = Value(baseCurrencyCode),
-       timezone = Value(timezone);
-  static Insertable<Organization> custom({
-    Expression<String>? id,
-    Expression<DateTime>? createdAt,
-    Expression<DateTime>? updatedAt,
-    Expression<DateTime>? deletedAt,
-    Expression<String>? name,
-    Expression<String>? countryCode,
-    Expression<String>? baseCurrencyCode,
-    Expression<String>? businessProfile,
-    Expression<String>? defaultLocale,
-    Expression<String>? timezone,
-    Expression<String>? environment,
-    Expression<bool>? isDemo,
-    Expression<String>? phone,
-    Expression<String>? email,
-    Expression<String>? logoPath,
-    Expression<DateTime>? onboardingCompletedAt,
-    Expression<String>? primaryOwnerUserId,
-    Expression<int>? pinKeyEpoch,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (createdAt != null) 'created_at': createdAt,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (deletedAt != null) 'deleted_at': deletedAt,
-      if (name != null) 'name': name,
-      if (countryCode != null) 'country_code': countryCode,
-      if (baseCurrencyCode != null) 'base_currency_code': baseCurrencyCode,
-      if (businessProfile != null) 'business_profile': businessProfile,
-      if (defaultLocale != null) 'default_locale': defaultLocale,
-      if (timezone != null) 'timezone': timezone,
-      if (environment != null) 'environment': environment,
-      if (isDemo != null) 'is_demo': isDemo,
-      if (phone != null) 'phone': phone,
-      if (email != null) 'email': email,
-      if (logoPath != null) 'logo_path': logoPath,
-      if (onboardingCompletedAt != null)
-        'onboarding_completed_at': onboardingCompletedAt,
-      if (primaryOwnerUserId != null)
-        'primary_owner_user_id': primaryOwnerUserId,
-      if (pinKeyEpoch != null) 'pin_key_epoch': pinKeyEpoch,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  OrganizationsCompanion copyWith({
-    Value<String>? id,
-    Value<DateTime>? createdAt,
-    Value<DateTime>? updatedAt,
-    Value<DateTime?>? deletedAt,
-    Value<String>? name,
-    Value<String>? countryCode,
-    Value<String>? baseCurrencyCode,
-    Value<String>? businessProfile,
-    Value<String>? defaultLocale,
-    Value<String>? timezone,
-    Value<String>? environment,
-    Value<bool>? isDemo,
-    Value<String?>? phone,
-    Value<String?>? email,
-    Value<String?>? logoPath,
-    Value<DateTime?>? onboardingCompletedAt,
-    Value<String?>? primaryOwnerUserId,
-    Value<int>? pinKeyEpoch,
-    Value<int>? rowid,
-  }) {
-    return OrganizationsCompanion(
-      id: id ?? this.id,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-      deletedAt: deletedAt ?? this.deletedAt,
-      name: name ?? this.name,
-      countryCode: countryCode ?? this.countryCode,
-      baseCurrencyCode: baseCurrencyCode ?? this.baseCurrencyCode,
-      businessProfile: businessProfile ?? this.businessProfile,
-      defaultLocale: defaultLocale ?? this.defaultLocale,
-      timezone: timezone ?? this.timezone,
-      environment: environment ?? this.environment,
-      isDemo: isDemo ?? this.isDemo,
-      phone: phone ?? this.phone,
-      email: email ?? this.email,
-      logoPath: logoPath ?? this.logoPath,
-      onboardingCompletedAt:
-          onboardingCompletedAt ?? this.onboardingCompletedAt,
-      primaryOwnerUserId: primaryOwnerUserId ?? this.primaryOwnerUserId,
-      pinKeyEpoch: pinKeyEpoch ?? this.pinKeyEpoch,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<DateTime>(updatedAt.value);
-    }
-    if (deletedAt.present) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
-    }
-    if (name.present) {
-      map['name'] = Variable<String>(name.value);
-    }
-    if (countryCode.present) {
-      map['country_code'] = Variable<String>(countryCode.value);
-    }
-    if (baseCurrencyCode.present) {
-      map['base_currency_code'] = Variable<String>(baseCurrencyCode.value);
-    }
-    if (businessProfile.present) {
-      map['business_profile'] = Variable<String>(businessProfile.value);
-    }
-    if (defaultLocale.present) {
-      map['default_locale'] = Variable<String>(defaultLocale.value);
-    }
-    if (timezone.present) {
-      map['timezone'] = Variable<String>(timezone.value);
-    }
-    if (environment.present) {
-      map['environment'] = Variable<String>(environment.value);
-    }
-    if (isDemo.present) {
-      map['is_demo'] = Variable<bool>(isDemo.value);
-    }
-    if (phone.present) {
-      map['phone'] = Variable<String>(phone.value);
-    }
-    if (email.present) {
-      map['email'] = Variable<String>(email.value);
-    }
-    if (logoPath.present) {
-      map['logo_path'] = Variable<String>(logoPath.value);
-    }
-    if (onboardingCompletedAt.present) {
-      map['onboarding_completed_at'] = Variable<DateTime>(
-        onboardingCompletedAt.value,
-      );
-    }
-    if (primaryOwnerUserId.present) {
-      map['primary_owner_user_id'] = Variable<String>(primaryOwnerUserId.value);
-    }
-    if (pinKeyEpoch.present) {
-      map['pin_key_epoch'] = Variable<int>(pinKeyEpoch.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('OrganizationsCompanion(')
-          ..write('id: $id, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('name: $name, ')
-          ..write('countryCode: $countryCode, ')
-          ..write('baseCurrencyCode: $baseCurrencyCode, ')
-          ..write('businessProfile: $businessProfile, ')
-          ..write('defaultLocale: $defaultLocale, ')
-          ..write('timezone: $timezone, ')
-          ..write('environment: $environment, ')
-          ..write('isDemo: $isDemo, ')
-          ..write('phone: $phone, ')
-          ..write('email: $email, ')
-          ..write('logoPath: $logoPath, ')
-          ..write('onboardingCompletedAt: $onboardingCompletedAt, ')
-          ..write('primaryOwnerUserId: $primaryOwnerUserId, ')
-          ..write('pinKeyEpoch: $pinKeyEpoch, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
 class $LegalEntitiesTable extends LegalEntities
     with TableInfo<$LegalEntitiesTable, LegalEntity> {
   @override
@@ -4712,6 +2735,2060 @@ class BranchesCompanion extends UpdateCompanion<Branche> {
           ..write('sortOrder: $sortOrder, ')
           ..write('isActive: $isActive, ')
           ..write('inactiveReason: $inactiveReason, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $UsersTable extends Users with TableInfo<$UsersTable, User> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UsersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 120,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _phoneMeta = const VerificationMeta('phone');
+  @override
+  late final GeneratedColumn<String> phone = GeneratedColumn<String>(
+    'phone',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _emailMeta = const VerificationMeta('email');
+  @override
+  late final GeneratedColumn<String> email = GeneratedColumn<String>(
+    'email',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cloudUidMeta = const VerificationMeta(
+    'cloudUid',
+  );
+  @override
+  late final GeneratedColumn<String> cloudUid = GeneratedColumn<String>(
+    'cloud_uid',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _inactiveReasonMeta = const VerificationMeta(
+    'inactiveReason',
+  );
+  @override
+  late final GeneratedColumn<String> inactiveReason = GeneratedColumn<String>(
+    'inactive_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deactivatedAtMeta = const VerificationMeta(
+    'deactivatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deactivatedAt =
+      GeneratedColumn<DateTime>(
+        'deactivated_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _inviteStatusMeta = const VerificationMeta(
+    'inviteStatus',
+  );
+  @override
+  late final GeneratedColumn<String> inviteStatus = GeneratedColumn<String>(
+    'invite_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('none'),
+  );
+  static const VerificationMeta _homeBranchIdMeta = const VerificationMeta(
+    'homeBranchId',
+  );
+  @override
+  late final GeneratedColumn<String> homeBranchId = GeneratedColumn<String>(
+    'home_branch_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES branches (id)',
+    ),
+  );
+  static const VerificationMeta _pinMinLengthMeta = const VerificationMeta(
+    'pinMinLength',
+  );
+  @override
+  late final GeneratedColumn<int> pinMinLength = GeneratedColumn<int>(
+    'pin_min_length',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(4),
+  );
+  static const VerificationMeta _salesPlanMeta = const VerificationMeta(
+    'salesPlan',
+  );
+  @override
+  late final GeneratedColumn<int> salesPlan = GeneratedColumn<int>(
+    'sales_plan',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _commissionPercentMeta = const VerificationMeta(
+    'commissionPercent',
+  );
+  @override
+  late final GeneratedColumn<double> commissionPercent =
+      GeneratedColumn<double>(
+        'commission_percent',
+        aliasedName,
+        false,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      );
+  static const VerificationMeta _lastLoginAtMeta = const VerificationMeta(
+    'lastLoginAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastLoginAt = GeneratedColumn<DateTime>(
+    'last_login_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    name,
+    phone,
+    email,
+    cloudUid,
+    isActive,
+    inactiveReason,
+    deactivatedAt,
+    inviteStatus,
+    homeBranchId,
+    pinMinLength,
+    salesPlan,
+    commissionPercent,
+    lastLoginAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'users';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<User> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('phone')) {
+      context.handle(
+        _phoneMeta,
+        phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
+      );
+    }
+    if (data.containsKey('email')) {
+      context.handle(
+        _emailMeta,
+        email.isAcceptableOrUnknown(data['email']!, _emailMeta),
+      );
+    }
+    if (data.containsKey('cloud_uid')) {
+      context.handle(
+        _cloudUidMeta,
+        cloudUid.isAcceptableOrUnknown(data['cloud_uid']!, _cloudUidMeta),
+      );
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
+      );
+    }
+    if (data.containsKey('inactive_reason')) {
+      context.handle(
+        _inactiveReasonMeta,
+        inactiveReason.isAcceptableOrUnknown(
+          data['inactive_reason']!,
+          _inactiveReasonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('deactivated_at')) {
+      context.handle(
+        _deactivatedAtMeta,
+        deactivatedAt.isAcceptableOrUnknown(
+          data['deactivated_at']!,
+          _deactivatedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('invite_status')) {
+      context.handle(
+        _inviteStatusMeta,
+        inviteStatus.isAcceptableOrUnknown(
+          data['invite_status']!,
+          _inviteStatusMeta,
+        ),
+      );
+    }
+    if (data.containsKey('home_branch_id')) {
+      context.handle(
+        _homeBranchIdMeta,
+        homeBranchId.isAcceptableOrUnknown(
+          data['home_branch_id']!,
+          _homeBranchIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('pin_min_length')) {
+      context.handle(
+        _pinMinLengthMeta,
+        pinMinLength.isAcceptableOrUnknown(
+          data['pin_min_length']!,
+          _pinMinLengthMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sales_plan')) {
+      context.handle(
+        _salesPlanMeta,
+        salesPlan.isAcceptableOrUnknown(data['sales_plan']!, _salesPlanMeta),
+      );
+    }
+    if (data.containsKey('commission_percent')) {
+      context.handle(
+        _commissionPercentMeta,
+        commissionPercent.isAcceptableOrUnknown(
+          data['commission_percent']!,
+          _commissionPercentMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_login_at')) {
+      context.handle(
+        _lastLoginAtMeta,
+        lastLoginAt.isAcceptableOrUnknown(
+          data['last_login_at']!,
+          _lastLoginAtMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  User map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return User(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      phone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phone'],
+      ),
+      email: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}email'],
+      ),
+      cloudUid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cloud_uid'],
+      ),
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active'],
+      )!,
+      inactiveReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}inactive_reason'],
+      ),
+      deactivatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deactivated_at'],
+      ),
+      inviteStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}invite_status'],
+      )!,
+      homeBranchId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}home_branch_id'],
+      ),
+      pinMinLength: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pin_min_length'],
+      )!,
+      salesPlan: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sales_plan'],
+      )!,
+      commissionPercent: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}commission_percent'],
+      )!,
+      lastLoginAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_login_at'],
+      ),
+    );
+  }
+
+  @override
+  $UsersTable createAlias(String alias) {
+    return $UsersTable(attachedDatabase, alias);
+  }
+}
+
+class User extends DataClass implements Insertable<User> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String name;
+  final String? phone;
+
+  /// E-mail of the cloud account (owner, manager, accountant).
+  final String? email;
+
+  /// Firebase Auth uid; null: a PIN-only employee.
+  final String? cloudUid;
+  final bool isActive;
+
+  /// manual | over_limit | dismissed
+  final String? inactiveReason;
+
+  /// When the user was switched off (UR §11.4 dating, INV-14).
+  final DateTime? deactivatedAt;
+
+  /// none | pending | accepted (cloud account invitation, DB §1.18 C-12).
+  final String inviteStatus;
+  final String? homeBranchId;
+
+  /// Minimum PIN length by the user's roles (4..8; INV-11).
+  final int pinMinLength;
+
+  /// Monthly sales plan in minor units (0 = none); M16 (part 2 step 16).
+  final int salesPlan;
+
+  /// Commission percent from own sales (seller motivation); M16.
+  final double commissionPercent;
+  final DateTime? lastLoginAt;
+  const User({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.name,
+    this.phone,
+    this.email,
+    this.cloudUid,
+    required this.isActive,
+    this.inactiveReason,
+    this.deactivatedAt,
+    required this.inviteStatus,
+    this.homeBranchId,
+    required this.pinMinLength,
+    required this.salesPlan,
+    required this.commissionPercent,
+    this.lastLoginAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || phone != null) {
+      map['phone'] = Variable<String>(phone);
+    }
+    if (!nullToAbsent || email != null) {
+      map['email'] = Variable<String>(email);
+    }
+    if (!nullToAbsent || cloudUid != null) {
+      map['cloud_uid'] = Variable<String>(cloudUid);
+    }
+    map['is_active'] = Variable<bool>(isActive);
+    if (!nullToAbsent || inactiveReason != null) {
+      map['inactive_reason'] = Variable<String>(inactiveReason);
+    }
+    if (!nullToAbsent || deactivatedAt != null) {
+      map['deactivated_at'] = Variable<DateTime>(deactivatedAt);
+    }
+    map['invite_status'] = Variable<String>(inviteStatus);
+    if (!nullToAbsent || homeBranchId != null) {
+      map['home_branch_id'] = Variable<String>(homeBranchId);
+    }
+    map['pin_min_length'] = Variable<int>(pinMinLength);
+    map['sales_plan'] = Variable<int>(salesPlan);
+    map['commission_percent'] = Variable<double>(commissionPercent);
+    if (!nullToAbsent || lastLoginAt != null) {
+      map['last_login_at'] = Variable<DateTime>(lastLoginAt);
+    }
+    return map;
+  }
+
+  UsersCompanion toCompanion(bool nullToAbsent) {
+    return UsersCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      name: Value(name),
+      phone: phone == null && nullToAbsent
+          ? const Value.absent()
+          : Value(phone),
+      email: email == null && nullToAbsent
+          ? const Value.absent()
+          : Value(email),
+      cloudUid: cloudUid == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cloudUid),
+      isActive: Value(isActive),
+      inactiveReason: inactiveReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(inactiveReason),
+      deactivatedAt: deactivatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deactivatedAt),
+      inviteStatus: Value(inviteStatus),
+      homeBranchId: homeBranchId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(homeBranchId),
+      pinMinLength: Value(pinMinLength),
+      salesPlan: Value(salesPlan),
+      commissionPercent: Value(commissionPercent),
+      lastLoginAt: lastLoginAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastLoginAt),
+    );
+  }
+
+  factory User.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return User(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      name: serializer.fromJson<String>(json['name']),
+      phone: serializer.fromJson<String?>(json['phone']),
+      email: serializer.fromJson<String?>(json['email']),
+      cloudUid: serializer.fromJson<String?>(json['cloudUid']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+      inactiveReason: serializer.fromJson<String?>(json['inactiveReason']),
+      deactivatedAt: serializer.fromJson<DateTime?>(json['deactivatedAt']),
+      inviteStatus: serializer.fromJson<String>(json['inviteStatus']),
+      homeBranchId: serializer.fromJson<String?>(json['homeBranchId']),
+      pinMinLength: serializer.fromJson<int>(json['pinMinLength']),
+      salesPlan: serializer.fromJson<int>(json['salesPlan']),
+      commissionPercent: serializer.fromJson<double>(json['commissionPercent']),
+      lastLoginAt: serializer.fromJson<DateTime?>(json['lastLoginAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'name': serializer.toJson<String>(name),
+      'phone': serializer.toJson<String?>(phone),
+      'email': serializer.toJson<String?>(email),
+      'cloudUid': serializer.toJson<String?>(cloudUid),
+      'isActive': serializer.toJson<bool>(isActive),
+      'inactiveReason': serializer.toJson<String?>(inactiveReason),
+      'deactivatedAt': serializer.toJson<DateTime?>(deactivatedAt),
+      'inviteStatus': serializer.toJson<String>(inviteStatus),
+      'homeBranchId': serializer.toJson<String?>(homeBranchId),
+      'pinMinLength': serializer.toJson<int>(pinMinLength),
+      'salesPlan': serializer.toJson<int>(salesPlan),
+      'commissionPercent': serializer.toJson<double>(commissionPercent),
+      'lastLoginAt': serializer.toJson<DateTime?>(lastLoginAt),
+    };
+  }
+
+  User copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? name,
+    Value<String?> phone = const Value.absent(),
+    Value<String?> email = const Value.absent(),
+    Value<String?> cloudUid = const Value.absent(),
+    bool? isActive,
+    Value<String?> inactiveReason = const Value.absent(),
+    Value<DateTime?> deactivatedAt = const Value.absent(),
+    String? inviteStatus,
+    Value<String?> homeBranchId = const Value.absent(),
+    int? pinMinLength,
+    int? salesPlan,
+    double? commissionPercent,
+    Value<DateTime?> lastLoginAt = const Value.absent(),
+  }) => User(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    name: name ?? this.name,
+    phone: phone.present ? phone.value : this.phone,
+    email: email.present ? email.value : this.email,
+    cloudUid: cloudUid.present ? cloudUid.value : this.cloudUid,
+    isActive: isActive ?? this.isActive,
+    inactiveReason: inactiveReason.present
+        ? inactiveReason.value
+        : this.inactiveReason,
+    deactivatedAt: deactivatedAt.present
+        ? deactivatedAt.value
+        : this.deactivatedAt,
+    inviteStatus: inviteStatus ?? this.inviteStatus,
+    homeBranchId: homeBranchId.present ? homeBranchId.value : this.homeBranchId,
+    pinMinLength: pinMinLength ?? this.pinMinLength,
+    salesPlan: salesPlan ?? this.salesPlan,
+    commissionPercent: commissionPercent ?? this.commissionPercent,
+    lastLoginAt: lastLoginAt.present ? lastLoginAt.value : this.lastLoginAt,
+  );
+  User copyWithCompanion(UsersCompanion data) {
+    return User(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      name: data.name.present ? data.name.value : this.name,
+      phone: data.phone.present ? data.phone.value : this.phone,
+      email: data.email.present ? data.email.value : this.email,
+      cloudUid: data.cloudUid.present ? data.cloudUid.value : this.cloudUid,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      inactiveReason: data.inactiveReason.present
+          ? data.inactiveReason.value
+          : this.inactiveReason,
+      deactivatedAt: data.deactivatedAt.present
+          ? data.deactivatedAt.value
+          : this.deactivatedAt,
+      inviteStatus: data.inviteStatus.present
+          ? data.inviteStatus.value
+          : this.inviteStatus,
+      homeBranchId: data.homeBranchId.present
+          ? data.homeBranchId.value
+          : this.homeBranchId,
+      pinMinLength: data.pinMinLength.present
+          ? data.pinMinLength.value
+          : this.pinMinLength,
+      salesPlan: data.salesPlan.present ? data.salesPlan.value : this.salesPlan,
+      commissionPercent: data.commissionPercent.present
+          ? data.commissionPercent.value
+          : this.commissionPercent,
+      lastLoginAt: data.lastLoginAt.present
+          ? data.lastLoginAt.value
+          : this.lastLoginAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('User(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('name: $name, ')
+          ..write('phone: $phone, ')
+          ..write('email: $email, ')
+          ..write('cloudUid: $cloudUid, ')
+          ..write('isActive: $isActive, ')
+          ..write('inactiveReason: $inactiveReason, ')
+          ..write('deactivatedAt: $deactivatedAt, ')
+          ..write('inviteStatus: $inviteStatus, ')
+          ..write('homeBranchId: $homeBranchId, ')
+          ..write('pinMinLength: $pinMinLength, ')
+          ..write('salesPlan: $salesPlan, ')
+          ..write('commissionPercent: $commissionPercent, ')
+          ..write('lastLoginAt: $lastLoginAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    name,
+    phone,
+    email,
+    cloudUid,
+    isActive,
+    inactiveReason,
+    deactivatedAt,
+    inviteStatus,
+    homeBranchId,
+    pinMinLength,
+    salesPlan,
+    commissionPercent,
+    lastLoginAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is User &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.name == this.name &&
+          other.phone == this.phone &&
+          other.email == this.email &&
+          other.cloudUid == this.cloudUid &&
+          other.isActive == this.isActive &&
+          other.inactiveReason == this.inactiveReason &&
+          other.deactivatedAt == this.deactivatedAt &&
+          other.inviteStatus == this.inviteStatus &&
+          other.homeBranchId == this.homeBranchId &&
+          other.pinMinLength == this.pinMinLength &&
+          other.salesPlan == this.salesPlan &&
+          other.commissionPercent == this.commissionPercent &&
+          other.lastLoginAt == this.lastLoginAt);
+}
+
+class UsersCompanion extends UpdateCompanion<User> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> name;
+  final Value<String?> phone;
+  final Value<String?> email;
+  final Value<String?> cloudUid;
+  final Value<bool> isActive;
+  final Value<String?> inactiveReason;
+  final Value<DateTime?> deactivatedAt;
+  final Value<String> inviteStatus;
+  final Value<String?> homeBranchId;
+  final Value<int> pinMinLength;
+  final Value<int> salesPlan;
+  final Value<double> commissionPercent;
+  final Value<DateTime?> lastLoginAt;
+  final Value<int> rowid;
+  const UsersCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.name = const Value.absent(),
+    this.phone = const Value.absent(),
+    this.email = const Value.absent(),
+    this.cloudUid = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.inactiveReason = const Value.absent(),
+    this.deactivatedAt = const Value.absent(),
+    this.inviteStatus = const Value.absent(),
+    this.homeBranchId = const Value.absent(),
+    this.pinMinLength = const Value.absent(),
+    this.salesPlan = const Value.absent(),
+    this.commissionPercent = const Value.absent(),
+    this.lastLoginAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  UsersCompanion.insert({
+    required String id,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String name,
+    this.phone = const Value.absent(),
+    this.email = const Value.absent(),
+    this.cloudUid = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.inactiveReason = const Value.absent(),
+    this.deactivatedAt = const Value.absent(),
+    this.inviteStatus = const Value.absent(),
+    this.homeBranchId = const Value.absent(),
+    this.pinMinLength = const Value.absent(),
+    this.salesPlan = const Value.absent(),
+    this.commissionPercent = const Value.absent(),
+    this.lastLoginAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name);
+  static Insertable<User> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? name,
+    Expression<String>? phone,
+    Expression<String>? email,
+    Expression<String>? cloudUid,
+    Expression<bool>? isActive,
+    Expression<String>? inactiveReason,
+    Expression<DateTime>? deactivatedAt,
+    Expression<String>? inviteStatus,
+    Expression<String>? homeBranchId,
+    Expression<int>? pinMinLength,
+    Expression<int>? salesPlan,
+    Expression<double>? commissionPercent,
+    Expression<DateTime>? lastLoginAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (name != null) 'name': name,
+      if (phone != null) 'phone': phone,
+      if (email != null) 'email': email,
+      if (cloudUid != null) 'cloud_uid': cloudUid,
+      if (isActive != null) 'is_active': isActive,
+      if (inactiveReason != null) 'inactive_reason': inactiveReason,
+      if (deactivatedAt != null) 'deactivated_at': deactivatedAt,
+      if (inviteStatus != null) 'invite_status': inviteStatus,
+      if (homeBranchId != null) 'home_branch_id': homeBranchId,
+      if (pinMinLength != null) 'pin_min_length': pinMinLength,
+      if (salesPlan != null) 'sales_plan': salesPlan,
+      if (commissionPercent != null) 'commission_percent': commissionPercent,
+      if (lastLoginAt != null) 'last_login_at': lastLoginAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  UsersCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? name,
+    Value<String?>? phone,
+    Value<String?>? email,
+    Value<String?>? cloudUid,
+    Value<bool>? isActive,
+    Value<String?>? inactiveReason,
+    Value<DateTime?>? deactivatedAt,
+    Value<String>? inviteStatus,
+    Value<String?>? homeBranchId,
+    Value<int>? pinMinLength,
+    Value<int>? salesPlan,
+    Value<double>? commissionPercent,
+    Value<DateTime?>? lastLoginAt,
+    Value<int>? rowid,
+  }) {
+    return UsersCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      name: name ?? this.name,
+      phone: phone ?? this.phone,
+      email: email ?? this.email,
+      cloudUid: cloudUid ?? this.cloudUid,
+      isActive: isActive ?? this.isActive,
+      inactiveReason: inactiveReason ?? this.inactiveReason,
+      deactivatedAt: deactivatedAt ?? this.deactivatedAt,
+      inviteStatus: inviteStatus ?? this.inviteStatus,
+      homeBranchId: homeBranchId ?? this.homeBranchId,
+      pinMinLength: pinMinLength ?? this.pinMinLength,
+      salesPlan: salesPlan ?? this.salesPlan,
+      commissionPercent: commissionPercent ?? this.commissionPercent,
+      lastLoginAt: lastLoginAt ?? this.lastLoginAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (phone.present) {
+      map['phone'] = Variable<String>(phone.value);
+    }
+    if (email.present) {
+      map['email'] = Variable<String>(email.value);
+    }
+    if (cloudUid.present) {
+      map['cloud_uid'] = Variable<String>(cloudUid.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
+    if (inactiveReason.present) {
+      map['inactive_reason'] = Variable<String>(inactiveReason.value);
+    }
+    if (deactivatedAt.present) {
+      map['deactivated_at'] = Variable<DateTime>(deactivatedAt.value);
+    }
+    if (inviteStatus.present) {
+      map['invite_status'] = Variable<String>(inviteStatus.value);
+    }
+    if (homeBranchId.present) {
+      map['home_branch_id'] = Variable<String>(homeBranchId.value);
+    }
+    if (pinMinLength.present) {
+      map['pin_min_length'] = Variable<int>(pinMinLength.value);
+    }
+    if (salesPlan.present) {
+      map['sales_plan'] = Variable<int>(salesPlan.value);
+    }
+    if (commissionPercent.present) {
+      map['commission_percent'] = Variable<double>(commissionPercent.value);
+    }
+    if (lastLoginAt.present) {
+      map['last_login_at'] = Variable<DateTime>(lastLoginAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UsersCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('name: $name, ')
+          ..write('phone: $phone, ')
+          ..write('email: $email, ')
+          ..write('cloudUid: $cloudUid, ')
+          ..write('isActive: $isActive, ')
+          ..write('inactiveReason: $inactiveReason, ')
+          ..write('deactivatedAt: $deactivatedAt, ')
+          ..write('inviteStatus: $inviteStatus, ')
+          ..write('homeBranchId: $homeBranchId, ')
+          ..write('pinMinLength: $pinMinLength, ')
+          ..write('salesPlan: $salesPlan, ')
+          ..write('commissionPercent: $commissionPercent, ')
+          ..write('lastLoginAt: $lastLoginAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $OrganizationsTable extends Organizations
+    with TableInfo<$OrganizationsTable, Organization> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $OrganizationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 120,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _countryCodeMeta = const VerificationMeta(
+    'countryCode',
+  );
+  @override
+  late final GeneratedColumn<String> countryCode = GeneratedColumn<String>(
+    'country_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('UZ'),
+  );
+  static const VerificationMeta _baseCurrencyCodeMeta = const VerificationMeta(
+    'baseCurrencyCode',
+  );
+  @override
+  late final GeneratedColumn<String> baseCurrencyCode = GeneratedColumn<String>(
+    'base_currency_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _businessProfileMeta = const VerificationMeta(
+    'businessProfile',
+  );
+  @override
+  late final GeneratedColumn<String> businessProfile = GeneratedColumn<String>(
+    'business_profile',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('general'),
+  );
+  static const VerificationMeta _defaultLocaleMeta = const VerificationMeta(
+    'defaultLocale',
+  );
+  @override
+  late final GeneratedColumn<String> defaultLocale = GeneratedColumn<String>(
+    'default_locale',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('ru'),
+  );
+  static const VerificationMeta _timezoneMeta = const VerificationMeta(
+    'timezone',
+  );
+  @override
+  late final GeneratedColumn<String> timezone = GeneratedColumn<String>(
+    'timezone',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _environmentMeta = const VerificationMeta(
+    'environment',
+  );
+  @override
+  late final GeneratedColumn<String> environment = GeneratedColumn<String>(
+    'environment',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('production'),
+  );
+  static const VerificationMeta _isDemoMeta = const VerificationMeta('isDemo');
+  @override
+  late final GeneratedColumn<bool> isDemo = GeneratedColumn<bool>(
+    'is_demo',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_demo" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _phoneMeta = const VerificationMeta('phone');
+  @override
+  late final GeneratedColumn<String> phone = GeneratedColumn<String>(
+    'phone',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _emailMeta = const VerificationMeta('email');
+  @override
+  late final GeneratedColumn<String> email = GeneratedColumn<String>(
+    'email',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _logoPathMeta = const VerificationMeta(
+    'logoPath',
+  );
+  @override
+  late final GeneratedColumn<String> logoPath = GeneratedColumn<String>(
+    'logo_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _onboardingCompletedAtMeta =
+      const VerificationMeta('onboardingCompletedAt');
+  @override
+  late final GeneratedColumn<DateTime> onboardingCompletedAt =
+      GeneratedColumn<DateTime>(
+        'onboarding_completed_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _primaryOwnerUserIdMeta =
+      const VerificationMeta('primaryOwnerUserId');
+  @override
+  late final GeneratedColumn<String> primaryOwnerUserId =
+      GeneratedColumn<String>(
+        'primary_owner_user_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES users (id)',
+        ),
+      );
+  static const VerificationMeta _pinKeyEpochMeta = const VerificationMeta(
+    'pinKeyEpoch',
+  );
+  @override
+  late final GeneratedColumn<int> pinKeyEpoch = GeneratedColumn<int>(
+    'pin_key_epoch',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    name,
+    countryCode,
+    baseCurrencyCode,
+    businessProfile,
+    defaultLocale,
+    timezone,
+    environment,
+    isDemo,
+    phone,
+    email,
+    logoPath,
+    onboardingCompletedAt,
+    primaryOwnerUserId,
+    pinKeyEpoch,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'organizations';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Organization> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('country_code')) {
+      context.handle(
+        _countryCodeMeta,
+        countryCode.isAcceptableOrUnknown(
+          data['country_code']!,
+          _countryCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('base_currency_code')) {
+      context.handle(
+        _baseCurrencyCodeMeta,
+        baseCurrencyCode.isAcceptableOrUnknown(
+          data['base_currency_code']!,
+          _baseCurrencyCodeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_baseCurrencyCodeMeta);
+    }
+    if (data.containsKey('business_profile')) {
+      context.handle(
+        _businessProfileMeta,
+        businessProfile.isAcceptableOrUnknown(
+          data['business_profile']!,
+          _businessProfileMeta,
+        ),
+      );
+    }
+    if (data.containsKey('default_locale')) {
+      context.handle(
+        _defaultLocaleMeta,
+        defaultLocale.isAcceptableOrUnknown(
+          data['default_locale']!,
+          _defaultLocaleMeta,
+        ),
+      );
+    }
+    if (data.containsKey('timezone')) {
+      context.handle(
+        _timezoneMeta,
+        timezone.isAcceptableOrUnknown(data['timezone']!, _timezoneMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_timezoneMeta);
+    }
+    if (data.containsKey('environment')) {
+      context.handle(
+        _environmentMeta,
+        environment.isAcceptableOrUnknown(
+          data['environment']!,
+          _environmentMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_demo')) {
+      context.handle(
+        _isDemoMeta,
+        isDemo.isAcceptableOrUnknown(data['is_demo']!, _isDemoMeta),
+      );
+    }
+    if (data.containsKey('phone')) {
+      context.handle(
+        _phoneMeta,
+        phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
+      );
+    }
+    if (data.containsKey('email')) {
+      context.handle(
+        _emailMeta,
+        email.isAcceptableOrUnknown(data['email']!, _emailMeta),
+      );
+    }
+    if (data.containsKey('logo_path')) {
+      context.handle(
+        _logoPathMeta,
+        logoPath.isAcceptableOrUnknown(data['logo_path']!, _logoPathMeta),
+      );
+    }
+    if (data.containsKey('onboarding_completed_at')) {
+      context.handle(
+        _onboardingCompletedAtMeta,
+        onboardingCompletedAt.isAcceptableOrUnknown(
+          data['onboarding_completed_at']!,
+          _onboardingCompletedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('primary_owner_user_id')) {
+      context.handle(
+        _primaryOwnerUserIdMeta,
+        primaryOwnerUserId.isAcceptableOrUnknown(
+          data['primary_owner_user_id']!,
+          _primaryOwnerUserIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('pin_key_epoch')) {
+      context.handle(
+        _pinKeyEpochMeta,
+        pinKeyEpoch.isAcceptableOrUnknown(
+          data['pin_key_epoch']!,
+          _pinKeyEpochMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Organization map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Organization(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      countryCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}country_code'],
+      )!,
+      baseCurrencyCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}base_currency_code'],
+      )!,
+      businessProfile: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}business_profile'],
+      )!,
+      defaultLocale: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}default_locale'],
+      )!,
+      timezone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}timezone'],
+      )!,
+      environment: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}environment'],
+      )!,
+      isDemo: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_demo'],
+      )!,
+      phone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phone'],
+      ),
+      email: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}email'],
+      ),
+      logoPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}logo_path'],
+      ),
+      onboardingCompletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}onboarding_completed_at'],
+      ),
+      primaryOwnerUserId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}primary_owner_user_id'],
+      ),
+      pinKeyEpoch: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pin_key_epoch'],
+      )!,
+    );
+  }
+
+  @override
+  $OrganizationsTable createAlias(String alias) {
+    return $OrganizationsTable(attachedDatabase, alias);
+  }
+}
+
+class Organization extends DataClass implements Insertable<Organization> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String name;
+
+  /// ISO 3166-1 alpha-2: UZ, KG, KZ, TJ, RU.
+  final String countryCode;
+
+  /// ISO 4217; fixed after the first money document (D-004).
+  final String baseCurrencyCode;
+  final String businessProfile;
+
+  /// ru | uz | ky | en (D-024): language of documents.
+  final String defaultLocale;
+
+  /// IANA time zone (Asia/Tashkent ...).
+  final String timezone;
+
+  /// test | production (D-026); never changes.
+  final String environment;
+  final bool isDemo;
+  final String? phone;
+  final String? email;
+  final String? logoPath;
+  final DateTime? onboardingCompletedAt;
+
+  /// The primary owner (SUBSCRIPTION_LOGIC §1.2). Required by the service;
+  /// physically nullable (a file without users).
+  final String? primaryOwnerUserId;
+
+  /// Epoch of the PIN pepper (SA ПР-116, E6); 1 until then (E5_SCHEMA_FREEZE Р-8).
+  final int pinKeyEpoch;
+  const Organization({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.name,
+    required this.countryCode,
+    required this.baseCurrencyCode,
+    required this.businessProfile,
+    required this.defaultLocale,
+    required this.timezone,
+    required this.environment,
+    required this.isDemo,
+    this.phone,
+    this.email,
+    this.logoPath,
+    this.onboardingCompletedAt,
+    this.primaryOwnerUserId,
+    required this.pinKeyEpoch,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['name'] = Variable<String>(name);
+    map['country_code'] = Variable<String>(countryCode);
+    map['base_currency_code'] = Variable<String>(baseCurrencyCode);
+    map['business_profile'] = Variable<String>(businessProfile);
+    map['default_locale'] = Variable<String>(defaultLocale);
+    map['timezone'] = Variable<String>(timezone);
+    map['environment'] = Variable<String>(environment);
+    map['is_demo'] = Variable<bool>(isDemo);
+    if (!nullToAbsent || phone != null) {
+      map['phone'] = Variable<String>(phone);
+    }
+    if (!nullToAbsent || email != null) {
+      map['email'] = Variable<String>(email);
+    }
+    if (!nullToAbsent || logoPath != null) {
+      map['logo_path'] = Variable<String>(logoPath);
+    }
+    if (!nullToAbsent || onboardingCompletedAt != null) {
+      map['onboarding_completed_at'] = Variable<DateTime>(
+        onboardingCompletedAt,
+      );
+    }
+    if (!nullToAbsent || primaryOwnerUserId != null) {
+      map['primary_owner_user_id'] = Variable<String>(primaryOwnerUserId);
+    }
+    map['pin_key_epoch'] = Variable<int>(pinKeyEpoch);
+    return map;
+  }
+
+  OrganizationsCompanion toCompanion(bool nullToAbsent) {
+    return OrganizationsCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      name: Value(name),
+      countryCode: Value(countryCode),
+      baseCurrencyCode: Value(baseCurrencyCode),
+      businessProfile: Value(businessProfile),
+      defaultLocale: Value(defaultLocale),
+      timezone: Value(timezone),
+      environment: Value(environment),
+      isDemo: Value(isDemo),
+      phone: phone == null && nullToAbsent
+          ? const Value.absent()
+          : Value(phone),
+      email: email == null && nullToAbsent
+          ? const Value.absent()
+          : Value(email),
+      logoPath: logoPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(logoPath),
+      onboardingCompletedAt: onboardingCompletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(onboardingCompletedAt),
+      primaryOwnerUserId: primaryOwnerUserId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(primaryOwnerUserId),
+      pinKeyEpoch: Value(pinKeyEpoch),
+    );
+  }
+
+  factory Organization.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Organization(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      name: serializer.fromJson<String>(json['name']),
+      countryCode: serializer.fromJson<String>(json['countryCode']),
+      baseCurrencyCode: serializer.fromJson<String>(json['baseCurrencyCode']),
+      businessProfile: serializer.fromJson<String>(json['businessProfile']),
+      defaultLocale: serializer.fromJson<String>(json['defaultLocale']),
+      timezone: serializer.fromJson<String>(json['timezone']),
+      environment: serializer.fromJson<String>(json['environment']),
+      isDemo: serializer.fromJson<bool>(json['isDemo']),
+      phone: serializer.fromJson<String?>(json['phone']),
+      email: serializer.fromJson<String?>(json['email']),
+      logoPath: serializer.fromJson<String?>(json['logoPath']),
+      onboardingCompletedAt: serializer.fromJson<DateTime?>(
+        json['onboardingCompletedAt'],
+      ),
+      primaryOwnerUserId: serializer.fromJson<String?>(
+        json['primaryOwnerUserId'],
+      ),
+      pinKeyEpoch: serializer.fromJson<int>(json['pinKeyEpoch']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'name': serializer.toJson<String>(name),
+      'countryCode': serializer.toJson<String>(countryCode),
+      'baseCurrencyCode': serializer.toJson<String>(baseCurrencyCode),
+      'businessProfile': serializer.toJson<String>(businessProfile),
+      'defaultLocale': serializer.toJson<String>(defaultLocale),
+      'timezone': serializer.toJson<String>(timezone),
+      'environment': serializer.toJson<String>(environment),
+      'isDemo': serializer.toJson<bool>(isDemo),
+      'phone': serializer.toJson<String?>(phone),
+      'email': serializer.toJson<String?>(email),
+      'logoPath': serializer.toJson<String?>(logoPath),
+      'onboardingCompletedAt': serializer.toJson<DateTime?>(
+        onboardingCompletedAt,
+      ),
+      'primaryOwnerUserId': serializer.toJson<String?>(primaryOwnerUserId),
+      'pinKeyEpoch': serializer.toJson<int>(pinKeyEpoch),
+    };
+  }
+
+  Organization copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? name,
+    String? countryCode,
+    String? baseCurrencyCode,
+    String? businessProfile,
+    String? defaultLocale,
+    String? timezone,
+    String? environment,
+    bool? isDemo,
+    Value<String?> phone = const Value.absent(),
+    Value<String?> email = const Value.absent(),
+    Value<String?> logoPath = const Value.absent(),
+    Value<DateTime?> onboardingCompletedAt = const Value.absent(),
+    Value<String?> primaryOwnerUserId = const Value.absent(),
+    int? pinKeyEpoch,
+  }) => Organization(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    name: name ?? this.name,
+    countryCode: countryCode ?? this.countryCode,
+    baseCurrencyCode: baseCurrencyCode ?? this.baseCurrencyCode,
+    businessProfile: businessProfile ?? this.businessProfile,
+    defaultLocale: defaultLocale ?? this.defaultLocale,
+    timezone: timezone ?? this.timezone,
+    environment: environment ?? this.environment,
+    isDemo: isDemo ?? this.isDemo,
+    phone: phone.present ? phone.value : this.phone,
+    email: email.present ? email.value : this.email,
+    logoPath: logoPath.present ? logoPath.value : this.logoPath,
+    onboardingCompletedAt: onboardingCompletedAt.present
+        ? onboardingCompletedAt.value
+        : this.onboardingCompletedAt,
+    primaryOwnerUserId: primaryOwnerUserId.present
+        ? primaryOwnerUserId.value
+        : this.primaryOwnerUserId,
+    pinKeyEpoch: pinKeyEpoch ?? this.pinKeyEpoch,
+  );
+  Organization copyWithCompanion(OrganizationsCompanion data) {
+    return Organization(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      name: data.name.present ? data.name.value : this.name,
+      countryCode: data.countryCode.present
+          ? data.countryCode.value
+          : this.countryCode,
+      baseCurrencyCode: data.baseCurrencyCode.present
+          ? data.baseCurrencyCode.value
+          : this.baseCurrencyCode,
+      businessProfile: data.businessProfile.present
+          ? data.businessProfile.value
+          : this.businessProfile,
+      defaultLocale: data.defaultLocale.present
+          ? data.defaultLocale.value
+          : this.defaultLocale,
+      timezone: data.timezone.present ? data.timezone.value : this.timezone,
+      environment: data.environment.present
+          ? data.environment.value
+          : this.environment,
+      isDemo: data.isDemo.present ? data.isDemo.value : this.isDemo,
+      phone: data.phone.present ? data.phone.value : this.phone,
+      email: data.email.present ? data.email.value : this.email,
+      logoPath: data.logoPath.present ? data.logoPath.value : this.logoPath,
+      onboardingCompletedAt: data.onboardingCompletedAt.present
+          ? data.onboardingCompletedAt.value
+          : this.onboardingCompletedAt,
+      primaryOwnerUserId: data.primaryOwnerUserId.present
+          ? data.primaryOwnerUserId.value
+          : this.primaryOwnerUserId,
+      pinKeyEpoch: data.pinKeyEpoch.present
+          ? data.pinKeyEpoch.value
+          : this.pinKeyEpoch,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Organization(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('name: $name, ')
+          ..write('countryCode: $countryCode, ')
+          ..write('baseCurrencyCode: $baseCurrencyCode, ')
+          ..write('businessProfile: $businessProfile, ')
+          ..write('defaultLocale: $defaultLocale, ')
+          ..write('timezone: $timezone, ')
+          ..write('environment: $environment, ')
+          ..write('isDemo: $isDemo, ')
+          ..write('phone: $phone, ')
+          ..write('email: $email, ')
+          ..write('logoPath: $logoPath, ')
+          ..write('onboardingCompletedAt: $onboardingCompletedAt, ')
+          ..write('primaryOwnerUserId: $primaryOwnerUserId, ')
+          ..write('pinKeyEpoch: $pinKeyEpoch')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    name,
+    countryCode,
+    baseCurrencyCode,
+    businessProfile,
+    defaultLocale,
+    timezone,
+    environment,
+    isDemo,
+    phone,
+    email,
+    logoPath,
+    onboardingCompletedAt,
+    primaryOwnerUserId,
+    pinKeyEpoch,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Organization &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.name == this.name &&
+          other.countryCode == this.countryCode &&
+          other.baseCurrencyCode == this.baseCurrencyCode &&
+          other.businessProfile == this.businessProfile &&
+          other.defaultLocale == this.defaultLocale &&
+          other.timezone == this.timezone &&
+          other.environment == this.environment &&
+          other.isDemo == this.isDemo &&
+          other.phone == this.phone &&
+          other.email == this.email &&
+          other.logoPath == this.logoPath &&
+          other.onboardingCompletedAt == this.onboardingCompletedAt &&
+          other.primaryOwnerUserId == this.primaryOwnerUserId &&
+          other.pinKeyEpoch == this.pinKeyEpoch);
+}
+
+class OrganizationsCompanion extends UpdateCompanion<Organization> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> name;
+  final Value<String> countryCode;
+  final Value<String> baseCurrencyCode;
+  final Value<String> businessProfile;
+  final Value<String> defaultLocale;
+  final Value<String> timezone;
+  final Value<String> environment;
+  final Value<bool> isDemo;
+  final Value<String?> phone;
+  final Value<String?> email;
+  final Value<String?> logoPath;
+  final Value<DateTime?> onboardingCompletedAt;
+  final Value<String?> primaryOwnerUserId;
+  final Value<int> pinKeyEpoch;
+  final Value<int> rowid;
+  const OrganizationsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.name = const Value.absent(),
+    this.countryCode = const Value.absent(),
+    this.baseCurrencyCode = const Value.absent(),
+    this.businessProfile = const Value.absent(),
+    this.defaultLocale = const Value.absent(),
+    this.timezone = const Value.absent(),
+    this.environment = const Value.absent(),
+    this.isDemo = const Value.absent(),
+    this.phone = const Value.absent(),
+    this.email = const Value.absent(),
+    this.logoPath = const Value.absent(),
+    this.onboardingCompletedAt = const Value.absent(),
+    this.primaryOwnerUserId = const Value.absent(),
+    this.pinKeyEpoch = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  OrganizationsCompanion.insert({
+    required String id,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String name,
+    this.countryCode = const Value.absent(),
+    required String baseCurrencyCode,
+    this.businessProfile = const Value.absent(),
+    this.defaultLocale = const Value.absent(),
+    required String timezone,
+    this.environment = const Value.absent(),
+    this.isDemo = const Value.absent(),
+    this.phone = const Value.absent(),
+    this.email = const Value.absent(),
+    this.logoPath = const Value.absent(),
+    this.onboardingCompletedAt = const Value.absent(),
+    this.primaryOwnerUserId = const Value.absent(),
+    this.pinKeyEpoch = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       baseCurrencyCode = Value(baseCurrencyCode),
+       timezone = Value(timezone);
+  static Insertable<Organization> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? name,
+    Expression<String>? countryCode,
+    Expression<String>? baseCurrencyCode,
+    Expression<String>? businessProfile,
+    Expression<String>? defaultLocale,
+    Expression<String>? timezone,
+    Expression<String>? environment,
+    Expression<bool>? isDemo,
+    Expression<String>? phone,
+    Expression<String>? email,
+    Expression<String>? logoPath,
+    Expression<DateTime>? onboardingCompletedAt,
+    Expression<String>? primaryOwnerUserId,
+    Expression<int>? pinKeyEpoch,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (name != null) 'name': name,
+      if (countryCode != null) 'country_code': countryCode,
+      if (baseCurrencyCode != null) 'base_currency_code': baseCurrencyCode,
+      if (businessProfile != null) 'business_profile': businessProfile,
+      if (defaultLocale != null) 'default_locale': defaultLocale,
+      if (timezone != null) 'timezone': timezone,
+      if (environment != null) 'environment': environment,
+      if (isDemo != null) 'is_demo': isDemo,
+      if (phone != null) 'phone': phone,
+      if (email != null) 'email': email,
+      if (logoPath != null) 'logo_path': logoPath,
+      if (onboardingCompletedAt != null)
+        'onboarding_completed_at': onboardingCompletedAt,
+      if (primaryOwnerUserId != null)
+        'primary_owner_user_id': primaryOwnerUserId,
+      if (pinKeyEpoch != null) 'pin_key_epoch': pinKeyEpoch,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  OrganizationsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? name,
+    Value<String>? countryCode,
+    Value<String>? baseCurrencyCode,
+    Value<String>? businessProfile,
+    Value<String>? defaultLocale,
+    Value<String>? timezone,
+    Value<String>? environment,
+    Value<bool>? isDemo,
+    Value<String?>? phone,
+    Value<String?>? email,
+    Value<String?>? logoPath,
+    Value<DateTime?>? onboardingCompletedAt,
+    Value<String?>? primaryOwnerUserId,
+    Value<int>? pinKeyEpoch,
+    Value<int>? rowid,
+  }) {
+    return OrganizationsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      name: name ?? this.name,
+      countryCode: countryCode ?? this.countryCode,
+      baseCurrencyCode: baseCurrencyCode ?? this.baseCurrencyCode,
+      businessProfile: businessProfile ?? this.businessProfile,
+      defaultLocale: defaultLocale ?? this.defaultLocale,
+      timezone: timezone ?? this.timezone,
+      environment: environment ?? this.environment,
+      isDemo: isDemo ?? this.isDemo,
+      phone: phone ?? this.phone,
+      email: email ?? this.email,
+      logoPath: logoPath ?? this.logoPath,
+      onboardingCompletedAt:
+          onboardingCompletedAt ?? this.onboardingCompletedAt,
+      primaryOwnerUserId: primaryOwnerUserId ?? this.primaryOwnerUserId,
+      pinKeyEpoch: pinKeyEpoch ?? this.pinKeyEpoch,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (countryCode.present) {
+      map['country_code'] = Variable<String>(countryCode.value);
+    }
+    if (baseCurrencyCode.present) {
+      map['base_currency_code'] = Variable<String>(baseCurrencyCode.value);
+    }
+    if (businessProfile.present) {
+      map['business_profile'] = Variable<String>(businessProfile.value);
+    }
+    if (defaultLocale.present) {
+      map['default_locale'] = Variable<String>(defaultLocale.value);
+    }
+    if (timezone.present) {
+      map['timezone'] = Variable<String>(timezone.value);
+    }
+    if (environment.present) {
+      map['environment'] = Variable<String>(environment.value);
+    }
+    if (isDemo.present) {
+      map['is_demo'] = Variable<bool>(isDemo.value);
+    }
+    if (phone.present) {
+      map['phone'] = Variable<String>(phone.value);
+    }
+    if (email.present) {
+      map['email'] = Variable<String>(email.value);
+    }
+    if (logoPath.present) {
+      map['logo_path'] = Variable<String>(logoPath.value);
+    }
+    if (onboardingCompletedAt.present) {
+      map['onboarding_completed_at'] = Variable<DateTime>(
+        onboardingCompletedAt.value,
+      );
+    }
+    if (primaryOwnerUserId.present) {
+      map['primary_owner_user_id'] = Variable<String>(primaryOwnerUserId.value);
+    }
+    if (pinKeyEpoch.present) {
+      map['pin_key_epoch'] = Variable<int>(pinKeyEpoch.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OrganizationsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('name: $name, ')
+          ..write('countryCode: $countryCode, ')
+          ..write('baseCurrencyCode: $baseCurrencyCode, ')
+          ..write('businessProfile: $businessProfile, ')
+          ..write('defaultLocale: $defaultLocale, ')
+          ..write('timezone: $timezone, ')
+          ..write('environment: $environment, ')
+          ..write('isDemo: $isDemo, ')
+          ..write('phone: $phone, ')
+          ..write('email: $email, ')
+          ..write('logoPath: $logoPath, ')
+          ..write('onboardingCompletedAt: $onboardingCompletedAt, ')
+          ..write('primaryOwnerUserId: $primaryOwnerUserId, ')
+          ..write('pinKeyEpoch: $pinKeyEpoch, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -8010,6 +8087,8404 @@ class DeviceSettingsCompanion extends UpdateCompanion<DeviceSetting> {
   }
 }
 
+class $RolesTable extends Roles with TableInfo<$RolesTable, RoleRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RolesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 60,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameKeyMeta = const VerificationMeta(
+    'nameKey',
+  );
+  @override
+  late final GeneratedColumn<String> nameKey = GeneratedColumn<String>(
+    'name_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isTemplateMeta = const VerificationMeta(
+    'isTemplate',
+  );
+  @override
+  late final GeneratedColumn<bool> isTemplate = GeneratedColumn<bool>(
+    'is_template',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_template" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _templateCodeMeta = const VerificationMeta(
+    'templateCode',
+  );
+  @override
+  late final GeneratedColumn<String> templateCode = GeneratedColumn<String>(
+    'template_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _basedOnTemplateMeta = const VerificationMeta(
+    'basedOnTemplate',
+  );
+  @override
+  late final GeneratedColumn<String> basedOnTemplate = GeneratedColumn<String>(
+    'based_on_template',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isLegacyMeta = const VerificationMeta(
+    'isLegacy',
+  );
+  @override
+  late final GeneratedColumn<bool> isLegacy = GeneratedColumn<bool>(
+    'is_legacy',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_legacy" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _catalogVersionMeta = const VerificationMeta(
+    'catalogVersion',
+  );
+  @override
+  late final GeneratedColumn<int> catalogVersion = GeneratedColumn<int>(
+    'catalog_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    name,
+    nameKey,
+    description,
+    isTemplate,
+    templateCode,
+    basedOnTemplate,
+    isLegacy,
+    catalogVersion,
+    sortOrder,
+    isActive,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'roles';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RoleRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('name_key')) {
+      context.handle(
+        _nameKeyMeta,
+        nameKey.isAcceptableOrUnknown(data['name_key']!, _nameKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameKeyMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_template')) {
+      context.handle(
+        _isTemplateMeta,
+        isTemplate.isAcceptableOrUnknown(data['is_template']!, _isTemplateMeta),
+      );
+    }
+    if (data.containsKey('template_code')) {
+      context.handle(
+        _templateCodeMeta,
+        templateCode.isAcceptableOrUnknown(
+          data['template_code']!,
+          _templateCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('based_on_template')) {
+      context.handle(
+        _basedOnTemplateMeta,
+        basedOnTemplate.isAcceptableOrUnknown(
+          data['based_on_template']!,
+          _basedOnTemplateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_legacy')) {
+      context.handle(
+        _isLegacyMeta,
+        isLegacy.isAcceptableOrUnknown(data['is_legacy']!, _isLegacyMeta),
+      );
+    }
+    if (data.containsKey('catalog_version')) {
+      context.handle(
+        _catalogVersionMeta,
+        catalogVersion.isAcceptableOrUnknown(
+          data['catalog_version']!,
+          _catalogVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  RoleRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RoleRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      nameKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_key'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
+      isTemplate: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_template'],
+      )!,
+      templateCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}template_code'],
+      ),
+      basedOnTemplate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}based_on_template'],
+      ),
+      isLegacy: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_legacy'],
+      )!,
+      catalogVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}catalog_version'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active'],
+      )!,
+    );
+  }
+
+  @override
+  $RolesTable createAlias(String alias) {
+    return $RolesTable(attachedDatabase, alias);
+  }
+}
+
+class RoleRow extends DataClass implements Insertable<RoleRow> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String name;
+
+  /// `norm(name)`; unique among the active roles.
+  final String nameKey;
+  final String? description;
+  final bool isTemplate;
+
+  /// Templates only: owner, admin, branch_manager, senior_cashier, cashier,
+  /// sales_consultant, storekeeper, accountant.
+  final String? templateCode;
+
+  /// Copies and legacy roles: the template they are based on.
+  final String? basedOnTemplate;
+  final bool isLegacy;
+  final int catalogVersion;
+  final int sortOrder;
+  final bool isActive;
+  const RoleRow({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.name,
+    required this.nameKey,
+    this.description,
+    required this.isTemplate,
+    this.templateCode,
+    this.basedOnTemplate,
+    required this.isLegacy,
+    required this.catalogVersion,
+    required this.sortOrder,
+    required this.isActive,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['name'] = Variable<String>(name);
+    map['name_key'] = Variable<String>(nameKey);
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    map['is_template'] = Variable<bool>(isTemplate);
+    if (!nullToAbsent || templateCode != null) {
+      map['template_code'] = Variable<String>(templateCode);
+    }
+    if (!nullToAbsent || basedOnTemplate != null) {
+      map['based_on_template'] = Variable<String>(basedOnTemplate);
+    }
+    map['is_legacy'] = Variable<bool>(isLegacy);
+    map['catalog_version'] = Variable<int>(catalogVersion);
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['is_active'] = Variable<bool>(isActive);
+    return map;
+  }
+
+  RolesCompanion toCompanion(bool nullToAbsent) {
+    return RolesCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      name: Value(name),
+      nameKey: Value(nameKey),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
+      isTemplate: Value(isTemplate),
+      templateCode: templateCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(templateCode),
+      basedOnTemplate: basedOnTemplate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(basedOnTemplate),
+      isLegacy: Value(isLegacy),
+      catalogVersion: Value(catalogVersion),
+      sortOrder: Value(sortOrder),
+      isActive: Value(isActive),
+    );
+  }
+
+  factory RoleRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RoleRow(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      name: serializer.fromJson<String>(json['name']),
+      nameKey: serializer.fromJson<String>(json['nameKey']),
+      description: serializer.fromJson<String?>(json['description']),
+      isTemplate: serializer.fromJson<bool>(json['isTemplate']),
+      templateCode: serializer.fromJson<String?>(json['templateCode']),
+      basedOnTemplate: serializer.fromJson<String?>(json['basedOnTemplate']),
+      isLegacy: serializer.fromJson<bool>(json['isLegacy']),
+      catalogVersion: serializer.fromJson<int>(json['catalogVersion']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'name': serializer.toJson<String>(name),
+      'nameKey': serializer.toJson<String>(nameKey),
+      'description': serializer.toJson<String?>(description),
+      'isTemplate': serializer.toJson<bool>(isTemplate),
+      'templateCode': serializer.toJson<String?>(templateCode),
+      'basedOnTemplate': serializer.toJson<String?>(basedOnTemplate),
+      'isLegacy': serializer.toJson<bool>(isLegacy),
+      'catalogVersion': serializer.toJson<int>(catalogVersion),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'isActive': serializer.toJson<bool>(isActive),
+    };
+  }
+
+  RoleRow copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? name,
+    String? nameKey,
+    Value<String?> description = const Value.absent(),
+    bool? isTemplate,
+    Value<String?> templateCode = const Value.absent(),
+    Value<String?> basedOnTemplate = const Value.absent(),
+    bool? isLegacy,
+    int? catalogVersion,
+    int? sortOrder,
+    bool? isActive,
+  }) => RoleRow(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    name: name ?? this.name,
+    nameKey: nameKey ?? this.nameKey,
+    description: description.present ? description.value : this.description,
+    isTemplate: isTemplate ?? this.isTemplate,
+    templateCode: templateCode.present ? templateCode.value : this.templateCode,
+    basedOnTemplate: basedOnTemplate.present
+        ? basedOnTemplate.value
+        : this.basedOnTemplate,
+    isLegacy: isLegacy ?? this.isLegacy,
+    catalogVersion: catalogVersion ?? this.catalogVersion,
+    sortOrder: sortOrder ?? this.sortOrder,
+    isActive: isActive ?? this.isActive,
+  );
+  RoleRow copyWithCompanion(RolesCompanion data) {
+    return RoleRow(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      name: data.name.present ? data.name.value : this.name,
+      nameKey: data.nameKey.present ? data.nameKey.value : this.nameKey,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      isTemplate: data.isTemplate.present
+          ? data.isTemplate.value
+          : this.isTemplate,
+      templateCode: data.templateCode.present
+          ? data.templateCode.value
+          : this.templateCode,
+      basedOnTemplate: data.basedOnTemplate.present
+          ? data.basedOnTemplate.value
+          : this.basedOnTemplate,
+      isLegacy: data.isLegacy.present ? data.isLegacy.value : this.isLegacy,
+      catalogVersion: data.catalogVersion.present
+          ? data.catalogVersion.value
+          : this.catalogVersion,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RoleRow(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('name: $name, ')
+          ..write('nameKey: $nameKey, ')
+          ..write('description: $description, ')
+          ..write('isTemplate: $isTemplate, ')
+          ..write('templateCode: $templateCode, ')
+          ..write('basedOnTemplate: $basedOnTemplate, ')
+          ..write('isLegacy: $isLegacy, ')
+          ..write('catalogVersion: $catalogVersion, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('isActive: $isActive')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    name,
+    nameKey,
+    description,
+    isTemplate,
+    templateCode,
+    basedOnTemplate,
+    isLegacy,
+    catalogVersion,
+    sortOrder,
+    isActive,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RoleRow &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.name == this.name &&
+          other.nameKey == this.nameKey &&
+          other.description == this.description &&
+          other.isTemplate == this.isTemplate &&
+          other.templateCode == this.templateCode &&
+          other.basedOnTemplate == this.basedOnTemplate &&
+          other.isLegacy == this.isLegacy &&
+          other.catalogVersion == this.catalogVersion &&
+          other.sortOrder == this.sortOrder &&
+          other.isActive == this.isActive);
+}
+
+class RolesCompanion extends UpdateCompanion<RoleRow> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> name;
+  final Value<String> nameKey;
+  final Value<String?> description;
+  final Value<bool> isTemplate;
+  final Value<String?> templateCode;
+  final Value<String?> basedOnTemplate;
+  final Value<bool> isLegacy;
+  final Value<int> catalogVersion;
+  final Value<int> sortOrder;
+  final Value<bool> isActive;
+  final Value<int> rowid;
+  const RolesCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.name = const Value.absent(),
+    this.nameKey = const Value.absent(),
+    this.description = const Value.absent(),
+    this.isTemplate = const Value.absent(),
+    this.templateCode = const Value.absent(),
+    this.basedOnTemplate = const Value.absent(),
+    this.isLegacy = const Value.absent(),
+    this.catalogVersion = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RolesCompanion.insert({
+    required String id,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String name,
+    required String nameKey,
+    this.description = const Value.absent(),
+    this.isTemplate = const Value.absent(),
+    this.templateCode = const Value.absent(),
+    this.basedOnTemplate = const Value.absent(),
+    this.isLegacy = const Value.absent(),
+    this.catalogVersion = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       nameKey = Value(nameKey);
+  static Insertable<RoleRow> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? name,
+    Expression<String>? nameKey,
+    Expression<String>? description,
+    Expression<bool>? isTemplate,
+    Expression<String>? templateCode,
+    Expression<String>? basedOnTemplate,
+    Expression<bool>? isLegacy,
+    Expression<int>? catalogVersion,
+    Expression<int>? sortOrder,
+    Expression<bool>? isActive,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (name != null) 'name': name,
+      if (nameKey != null) 'name_key': nameKey,
+      if (description != null) 'description': description,
+      if (isTemplate != null) 'is_template': isTemplate,
+      if (templateCode != null) 'template_code': templateCode,
+      if (basedOnTemplate != null) 'based_on_template': basedOnTemplate,
+      if (isLegacy != null) 'is_legacy': isLegacy,
+      if (catalogVersion != null) 'catalog_version': catalogVersion,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (isActive != null) 'is_active': isActive,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RolesCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? name,
+    Value<String>? nameKey,
+    Value<String?>? description,
+    Value<bool>? isTemplate,
+    Value<String?>? templateCode,
+    Value<String?>? basedOnTemplate,
+    Value<bool>? isLegacy,
+    Value<int>? catalogVersion,
+    Value<int>? sortOrder,
+    Value<bool>? isActive,
+    Value<int>? rowid,
+  }) {
+    return RolesCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      name: name ?? this.name,
+      nameKey: nameKey ?? this.nameKey,
+      description: description ?? this.description,
+      isTemplate: isTemplate ?? this.isTemplate,
+      templateCode: templateCode ?? this.templateCode,
+      basedOnTemplate: basedOnTemplate ?? this.basedOnTemplate,
+      isLegacy: isLegacy ?? this.isLegacy,
+      catalogVersion: catalogVersion ?? this.catalogVersion,
+      sortOrder: sortOrder ?? this.sortOrder,
+      isActive: isActive ?? this.isActive,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (nameKey.present) {
+      map['name_key'] = Variable<String>(nameKey.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (isTemplate.present) {
+      map['is_template'] = Variable<bool>(isTemplate.value);
+    }
+    if (templateCode.present) {
+      map['template_code'] = Variable<String>(templateCode.value);
+    }
+    if (basedOnTemplate.present) {
+      map['based_on_template'] = Variable<String>(basedOnTemplate.value);
+    }
+    if (isLegacy.present) {
+      map['is_legacy'] = Variable<bool>(isLegacy.value);
+    }
+    if (catalogVersion.present) {
+      map['catalog_version'] = Variable<int>(catalogVersion.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RolesCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('name: $name, ')
+          ..write('nameKey: $nameKey, ')
+          ..write('description: $description, ')
+          ..write('isTemplate: $isTemplate, ')
+          ..write('templateCode: $templateCode, ')
+          ..write('basedOnTemplate: $basedOnTemplate, ')
+          ..write('isLegacy: $isLegacy, ')
+          ..write('catalogVersion: $catalogVersion, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('isActive: $isActive, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RolePermissionsTable extends RolePermissions
+    with TableInfo<$RolePermissionsTable, RolePermission> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RolePermissionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _roleIdMeta = const VerificationMeta('roleId');
+  @override
+  late final GeneratedColumn<String> roleId = GeneratedColumn<String>(
+    'role_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES roles (id)',
+    ),
+  );
+  static const VerificationMeta _permissionKeyMeta = const VerificationMeta(
+    'permissionKey',
+  );
+  @override
+  late final GeneratedColumn<String> permissionKey = GeneratedColumn<String>(
+    'permission_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _paramsJsonMeta = const VerificationMeta(
+    'paramsJson',
+  );
+  @override
+  late final GeneratedColumn<String> paramsJson = GeneratedColumn<String>(
+    'params_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    roleId,
+    permissionKey,
+    paramsJson,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'role_permissions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RolePermission> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('role_id')) {
+      context.handle(
+        _roleIdMeta,
+        roleId.isAcceptableOrUnknown(data['role_id']!, _roleIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_roleIdMeta);
+    }
+    if (data.containsKey('permission_key')) {
+      context.handle(
+        _permissionKeyMeta,
+        permissionKey.isAcceptableOrUnknown(
+          data['permission_key']!,
+          _permissionKeyMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_permissionKeyMeta);
+    }
+    if (data.containsKey('params_json')) {
+      context.handle(
+        _paramsJsonMeta,
+        paramsJson.isAcceptableOrUnknown(data['params_json']!, _paramsJsonMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  RolePermission map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RolePermission(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      roleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}role_id'],
+      )!,
+      permissionKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}permission_key'],
+      )!,
+      paramsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}params_json'],
+      ),
+    );
+  }
+
+  @override
+  $RolePermissionsTable createAlias(String alias) {
+    return $RolePermissionsTable(attachedDatabase, alias);
+  }
+}
+
+class RolePermission extends DataClass implements Insertable<RolePermission> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String roleId;
+  final String permissionKey;
+
+  /// Limit parameters (UR §2.5), e.g. `{"max_pct": 10}`; null: no limit.
+  final String? paramsJson;
+  const RolePermission({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.roleId,
+    required this.permissionKey,
+    this.paramsJson,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['role_id'] = Variable<String>(roleId);
+    map['permission_key'] = Variable<String>(permissionKey);
+    if (!nullToAbsent || paramsJson != null) {
+      map['params_json'] = Variable<String>(paramsJson);
+    }
+    return map;
+  }
+
+  RolePermissionsCompanion toCompanion(bool nullToAbsent) {
+    return RolePermissionsCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      roleId: Value(roleId),
+      permissionKey: Value(permissionKey),
+      paramsJson: paramsJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(paramsJson),
+    );
+  }
+
+  factory RolePermission.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RolePermission(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      roleId: serializer.fromJson<String>(json['roleId']),
+      permissionKey: serializer.fromJson<String>(json['permissionKey']),
+      paramsJson: serializer.fromJson<String?>(json['paramsJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'roleId': serializer.toJson<String>(roleId),
+      'permissionKey': serializer.toJson<String>(permissionKey),
+      'paramsJson': serializer.toJson<String?>(paramsJson),
+    };
+  }
+
+  RolePermission copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? roleId,
+    String? permissionKey,
+    Value<String?> paramsJson = const Value.absent(),
+  }) => RolePermission(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    roleId: roleId ?? this.roleId,
+    permissionKey: permissionKey ?? this.permissionKey,
+    paramsJson: paramsJson.present ? paramsJson.value : this.paramsJson,
+  );
+  RolePermission copyWithCompanion(RolePermissionsCompanion data) {
+    return RolePermission(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      roleId: data.roleId.present ? data.roleId.value : this.roleId,
+      permissionKey: data.permissionKey.present
+          ? data.permissionKey.value
+          : this.permissionKey,
+      paramsJson: data.paramsJson.present
+          ? data.paramsJson.value
+          : this.paramsJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RolePermission(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('roleId: $roleId, ')
+          ..write('permissionKey: $permissionKey, ')
+          ..write('paramsJson: $paramsJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    roleId,
+    permissionKey,
+    paramsJson,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RolePermission &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.roleId == this.roleId &&
+          other.permissionKey == this.permissionKey &&
+          other.paramsJson == this.paramsJson);
+}
+
+class RolePermissionsCompanion extends UpdateCompanion<RolePermission> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> roleId;
+  final Value<String> permissionKey;
+  final Value<String?> paramsJson;
+  final Value<int> rowid;
+  const RolePermissionsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.roleId = const Value.absent(),
+    this.permissionKey = const Value.absent(),
+    this.paramsJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RolePermissionsCompanion.insert({
+    required String id,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String roleId,
+    required String permissionKey,
+    this.paramsJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       roleId = Value(roleId),
+       permissionKey = Value(permissionKey);
+  static Insertable<RolePermission> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? roleId,
+    Expression<String>? permissionKey,
+    Expression<String>? paramsJson,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (roleId != null) 'role_id': roleId,
+      if (permissionKey != null) 'permission_key': permissionKey,
+      if (paramsJson != null) 'params_json': paramsJson,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RolePermissionsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? roleId,
+    Value<String>? permissionKey,
+    Value<String?>? paramsJson,
+    Value<int>? rowid,
+  }) {
+    return RolePermissionsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      roleId: roleId ?? this.roleId,
+      permissionKey: permissionKey ?? this.permissionKey,
+      paramsJson: paramsJson ?? this.paramsJson,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (roleId.present) {
+      map['role_id'] = Variable<String>(roleId.value);
+    }
+    if (permissionKey.present) {
+      map['permission_key'] = Variable<String>(permissionKey.value);
+    }
+    if (paramsJson.present) {
+      map['params_json'] = Variable<String>(paramsJson.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RolePermissionsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('roleId: $roleId, ')
+          ..write('permissionKey: $permissionKey, ')
+          ..write('paramsJson: $paramsJson, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $UserRolesTable extends UserRoles
+    with TableInfo<$UserRolesTable, UserRole> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UserRolesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _roleIdMeta = const VerificationMeta('roleId');
+  @override
+  late final GeneratedColumn<String> roleId = GeneratedColumn<String>(
+    'role_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES roles (id)',
+    ),
+  );
+  static const VerificationMeta _branchIdMeta = const VerificationMeta(
+    'branchId',
+  );
+  @override
+  late final GeneratedColumn<String> branchId = GeneratedColumn<String>(
+    'branch_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES branches (id)',
+    ),
+  );
+  static const VerificationMeta _validFromMeta = const VerificationMeta(
+    'validFrom',
+  );
+  @override
+  late final GeneratedColumn<DateTime> validFrom = GeneratedColumn<DateTime>(
+    'valid_from',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _validToMeta = const VerificationMeta(
+    'validTo',
+  );
+  @override
+  late final GeneratedColumn<DateTime> validTo = GeneratedColumn<DateTime>(
+    'valid_to',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _grantedByMeta = const VerificationMeta(
+    'grantedBy',
+  );
+  @override
+  late final GeneratedColumn<String> grantedBy = GeneratedColumn<String>(
+    'granted_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _revokedAtMeta = const VerificationMeta(
+    'revokedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> revokedAt = GeneratedColumn<DateTime>(
+    'revoked_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _revokedByMeta = const VerificationMeta(
+    'revokedBy',
+  );
+  @override
+  late final GeneratedColumn<String> revokedBy = GeneratedColumn<String>(
+    'revoked_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    userId,
+    roleId,
+    branchId,
+    validFrom,
+    validTo,
+    grantedBy,
+    revokedAt,
+    revokedBy,
+    note,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'user_roles';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<UserRole> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('role_id')) {
+      context.handle(
+        _roleIdMeta,
+        roleId.isAcceptableOrUnknown(data['role_id']!, _roleIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_roleIdMeta);
+    }
+    if (data.containsKey('branch_id')) {
+      context.handle(
+        _branchIdMeta,
+        branchId.isAcceptableOrUnknown(data['branch_id']!, _branchIdMeta),
+      );
+    }
+    if (data.containsKey('valid_from')) {
+      context.handle(
+        _validFromMeta,
+        validFrom.isAcceptableOrUnknown(data['valid_from']!, _validFromMeta),
+      );
+    }
+    if (data.containsKey('valid_to')) {
+      context.handle(
+        _validToMeta,
+        validTo.isAcceptableOrUnknown(data['valid_to']!, _validToMeta),
+      );
+    }
+    if (data.containsKey('granted_by')) {
+      context.handle(
+        _grantedByMeta,
+        grantedBy.isAcceptableOrUnknown(data['granted_by']!, _grantedByMeta),
+      );
+    }
+    if (data.containsKey('revoked_at')) {
+      context.handle(
+        _revokedAtMeta,
+        revokedAt.isAcceptableOrUnknown(data['revoked_at']!, _revokedAtMeta),
+      );
+    }
+    if (data.containsKey('revoked_by')) {
+      context.handle(
+        _revokedByMeta,
+        revokedBy.isAcceptableOrUnknown(data['revoked_by']!, _revokedByMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  UserRole map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UserRole(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      roleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}role_id'],
+      )!,
+      branchId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}branch_id'],
+      ),
+      validFrom: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}valid_from'],
+      ),
+      validTo: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}valid_to'],
+      ),
+      grantedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}granted_by'],
+      ),
+      revokedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}revoked_at'],
+      ),
+      revokedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}revoked_by'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+    );
+  }
+
+  @override
+  $UserRolesTable createAlias(String alias) {
+    return $UserRolesTable(attachedDatabase, alias);
+  }
+}
+
+class UserRole extends DataClass implements Insertable<UserRole> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String userId;
+  final String roleId;
+
+  /// Null: every branch (also the ones created later).
+  final String? branchId;
+  final DateTime? validFrom;
+  final DateTime? validTo;
+  final String? grantedBy;
+  final DateTime? revokedAt;
+  final String? revokedBy;
+  final String? note;
+  const UserRole({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.userId,
+    required this.roleId,
+    this.branchId,
+    this.validFrom,
+    this.validTo,
+    this.grantedBy,
+    this.revokedAt,
+    this.revokedBy,
+    this.note,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['user_id'] = Variable<String>(userId);
+    map['role_id'] = Variable<String>(roleId);
+    if (!nullToAbsent || branchId != null) {
+      map['branch_id'] = Variable<String>(branchId);
+    }
+    if (!nullToAbsent || validFrom != null) {
+      map['valid_from'] = Variable<DateTime>(validFrom);
+    }
+    if (!nullToAbsent || validTo != null) {
+      map['valid_to'] = Variable<DateTime>(validTo);
+    }
+    if (!nullToAbsent || grantedBy != null) {
+      map['granted_by'] = Variable<String>(grantedBy);
+    }
+    if (!nullToAbsent || revokedAt != null) {
+      map['revoked_at'] = Variable<DateTime>(revokedAt);
+    }
+    if (!nullToAbsent || revokedBy != null) {
+      map['revoked_by'] = Variable<String>(revokedBy);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    return map;
+  }
+
+  UserRolesCompanion toCompanion(bool nullToAbsent) {
+    return UserRolesCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      userId: Value(userId),
+      roleId: Value(roleId),
+      branchId: branchId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(branchId),
+      validFrom: validFrom == null && nullToAbsent
+          ? const Value.absent()
+          : Value(validFrom),
+      validTo: validTo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(validTo),
+      grantedBy: grantedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(grantedBy),
+      revokedAt: revokedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(revokedAt),
+      revokedBy: revokedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(revokedBy),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+    );
+  }
+
+  factory UserRole.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UserRole(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      userId: serializer.fromJson<String>(json['userId']),
+      roleId: serializer.fromJson<String>(json['roleId']),
+      branchId: serializer.fromJson<String?>(json['branchId']),
+      validFrom: serializer.fromJson<DateTime?>(json['validFrom']),
+      validTo: serializer.fromJson<DateTime?>(json['validTo']),
+      grantedBy: serializer.fromJson<String?>(json['grantedBy']),
+      revokedAt: serializer.fromJson<DateTime?>(json['revokedAt']),
+      revokedBy: serializer.fromJson<String?>(json['revokedBy']),
+      note: serializer.fromJson<String?>(json['note']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'userId': serializer.toJson<String>(userId),
+      'roleId': serializer.toJson<String>(roleId),
+      'branchId': serializer.toJson<String?>(branchId),
+      'validFrom': serializer.toJson<DateTime?>(validFrom),
+      'validTo': serializer.toJson<DateTime?>(validTo),
+      'grantedBy': serializer.toJson<String?>(grantedBy),
+      'revokedAt': serializer.toJson<DateTime?>(revokedAt),
+      'revokedBy': serializer.toJson<String?>(revokedBy),
+      'note': serializer.toJson<String?>(note),
+    };
+  }
+
+  UserRole copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? userId,
+    String? roleId,
+    Value<String?> branchId = const Value.absent(),
+    Value<DateTime?> validFrom = const Value.absent(),
+    Value<DateTime?> validTo = const Value.absent(),
+    Value<String?> grantedBy = const Value.absent(),
+    Value<DateTime?> revokedAt = const Value.absent(),
+    Value<String?> revokedBy = const Value.absent(),
+    Value<String?> note = const Value.absent(),
+  }) => UserRole(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    userId: userId ?? this.userId,
+    roleId: roleId ?? this.roleId,
+    branchId: branchId.present ? branchId.value : this.branchId,
+    validFrom: validFrom.present ? validFrom.value : this.validFrom,
+    validTo: validTo.present ? validTo.value : this.validTo,
+    grantedBy: grantedBy.present ? grantedBy.value : this.grantedBy,
+    revokedAt: revokedAt.present ? revokedAt.value : this.revokedAt,
+    revokedBy: revokedBy.present ? revokedBy.value : this.revokedBy,
+    note: note.present ? note.value : this.note,
+  );
+  UserRole copyWithCompanion(UserRolesCompanion data) {
+    return UserRole(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      roleId: data.roleId.present ? data.roleId.value : this.roleId,
+      branchId: data.branchId.present ? data.branchId.value : this.branchId,
+      validFrom: data.validFrom.present ? data.validFrom.value : this.validFrom,
+      validTo: data.validTo.present ? data.validTo.value : this.validTo,
+      grantedBy: data.grantedBy.present ? data.grantedBy.value : this.grantedBy,
+      revokedAt: data.revokedAt.present ? data.revokedAt.value : this.revokedAt,
+      revokedBy: data.revokedBy.present ? data.revokedBy.value : this.revokedBy,
+      note: data.note.present ? data.note.value : this.note,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserRole(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('userId: $userId, ')
+          ..write('roleId: $roleId, ')
+          ..write('branchId: $branchId, ')
+          ..write('validFrom: $validFrom, ')
+          ..write('validTo: $validTo, ')
+          ..write('grantedBy: $grantedBy, ')
+          ..write('revokedAt: $revokedAt, ')
+          ..write('revokedBy: $revokedBy, ')
+          ..write('note: $note')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    userId,
+    roleId,
+    branchId,
+    validFrom,
+    validTo,
+    grantedBy,
+    revokedAt,
+    revokedBy,
+    note,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UserRole &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.userId == this.userId &&
+          other.roleId == this.roleId &&
+          other.branchId == this.branchId &&
+          other.validFrom == this.validFrom &&
+          other.validTo == this.validTo &&
+          other.grantedBy == this.grantedBy &&
+          other.revokedAt == this.revokedAt &&
+          other.revokedBy == this.revokedBy &&
+          other.note == this.note);
+}
+
+class UserRolesCompanion extends UpdateCompanion<UserRole> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> userId;
+  final Value<String> roleId;
+  final Value<String?> branchId;
+  final Value<DateTime?> validFrom;
+  final Value<DateTime?> validTo;
+  final Value<String?> grantedBy;
+  final Value<DateTime?> revokedAt;
+  final Value<String?> revokedBy;
+  final Value<String?> note;
+  final Value<int> rowid;
+  const UserRolesCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.roleId = const Value.absent(),
+    this.branchId = const Value.absent(),
+    this.validFrom = const Value.absent(),
+    this.validTo = const Value.absent(),
+    this.grantedBy = const Value.absent(),
+    this.revokedAt = const Value.absent(),
+    this.revokedBy = const Value.absent(),
+    this.note = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  UserRolesCompanion.insert({
+    required String id,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String userId,
+    required String roleId,
+    this.branchId = const Value.absent(),
+    this.validFrom = const Value.absent(),
+    this.validTo = const Value.absent(),
+    this.grantedBy = const Value.absent(),
+    this.revokedAt = const Value.absent(),
+    this.revokedBy = const Value.absent(),
+    this.note = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       userId = Value(userId),
+       roleId = Value(roleId);
+  static Insertable<UserRole> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? userId,
+    Expression<String>? roleId,
+    Expression<String>? branchId,
+    Expression<DateTime>? validFrom,
+    Expression<DateTime>? validTo,
+    Expression<String>? grantedBy,
+    Expression<DateTime>? revokedAt,
+    Expression<String>? revokedBy,
+    Expression<String>? note,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (userId != null) 'user_id': userId,
+      if (roleId != null) 'role_id': roleId,
+      if (branchId != null) 'branch_id': branchId,
+      if (validFrom != null) 'valid_from': validFrom,
+      if (validTo != null) 'valid_to': validTo,
+      if (grantedBy != null) 'granted_by': grantedBy,
+      if (revokedAt != null) 'revoked_at': revokedAt,
+      if (revokedBy != null) 'revoked_by': revokedBy,
+      if (note != null) 'note': note,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  UserRolesCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? userId,
+    Value<String>? roleId,
+    Value<String?>? branchId,
+    Value<DateTime?>? validFrom,
+    Value<DateTime?>? validTo,
+    Value<String?>? grantedBy,
+    Value<DateTime?>? revokedAt,
+    Value<String?>? revokedBy,
+    Value<String?>? note,
+    Value<int>? rowid,
+  }) {
+    return UserRolesCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      userId: userId ?? this.userId,
+      roleId: roleId ?? this.roleId,
+      branchId: branchId ?? this.branchId,
+      validFrom: validFrom ?? this.validFrom,
+      validTo: validTo ?? this.validTo,
+      grantedBy: grantedBy ?? this.grantedBy,
+      revokedAt: revokedAt ?? this.revokedAt,
+      revokedBy: revokedBy ?? this.revokedBy,
+      note: note ?? this.note,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (roleId.present) {
+      map['role_id'] = Variable<String>(roleId.value);
+    }
+    if (branchId.present) {
+      map['branch_id'] = Variable<String>(branchId.value);
+    }
+    if (validFrom.present) {
+      map['valid_from'] = Variable<DateTime>(validFrom.value);
+    }
+    if (validTo.present) {
+      map['valid_to'] = Variable<DateTime>(validTo.value);
+    }
+    if (grantedBy.present) {
+      map['granted_by'] = Variable<String>(grantedBy.value);
+    }
+    if (revokedAt.present) {
+      map['revoked_at'] = Variable<DateTime>(revokedAt.value);
+    }
+    if (revokedBy.present) {
+      map['revoked_by'] = Variable<String>(revokedBy.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserRolesCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('userId: $userId, ')
+          ..write('roleId: $roleId, ')
+          ..write('branchId: $branchId, ')
+          ..write('validFrom: $validFrom, ')
+          ..write('validTo: $validTo, ')
+          ..write('grantedBy: $grantedBy, ')
+          ..write('revokedAt: $revokedAt, ')
+          ..write('revokedBy: $revokedBy, ')
+          ..write('note: $note, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $UserPinCredentialsTable extends UserPinCredentials
+    with TableInfo<$UserPinCredentialsTable, UserPinCredential> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UserPinCredentialsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _branchIdMeta = const VerificationMeta(
+    'branchId',
+  );
+  @override
+  late final GeneratedColumn<String> branchId = GeneratedColumn<String>(
+    'branch_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES branches (id)',
+    ),
+  );
+  static const VerificationMeta _pinHashMeta = const VerificationMeta(
+    'pinHash',
+  );
+  @override
+  late final GeneratedColumn<String> pinHash = GeneratedColumn<String>(
+    'pin_hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pinSaltMeta = const VerificationMeta(
+    'pinSalt',
+  );
+  @override
+  late final GeneratedColumn<String> pinSalt = GeneratedColumn<String>(
+    'pin_salt',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pinAlgoMeta = const VerificationMeta(
+    'pinAlgo',
+  );
+  @override
+  late final GeneratedColumn<String> pinAlgo = GeneratedColumn<String>(
+    'pin_algo',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pbkdf2_sha256_pepper_v1'),
+  );
+  static const VerificationMeta _pinIterationsMeta = const VerificationMeta(
+    'pinIterations',
+  );
+  @override
+  late final GeneratedColumn<int> pinIterations = GeneratedColumn<int>(
+    'pin_iterations',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pinKeyEpochMeta = const VerificationMeta(
+    'pinKeyEpoch',
+  );
+  @override
+  late final GeneratedColumn<int> pinKeyEpoch = GeneratedColumn<int>(
+    'pin_key_epoch',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _mustChangeMeta = const VerificationMeta(
+    'mustChange',
+  );
+  @override
+  late final GeneratedColumn<bool> mustChange = GeneratedColumn<bool>(
+    'must_change',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("must_change" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _pinSetAtMeta = const VerificationMeta(
+    'pinSetAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> pinSetAt = GeneratedColumn<DateTime>(
+    'pin_set_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _failedAttemptsMeta = const VerificationMeta(
+    'failedAttempts',
+  );
+  @override
+  late final GeneratedColumn<int> failedAttempts = GeneratedColumn<int>(
+    'failed_attempts',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _lockedUntilMeta = const VerificationMeta(
+    'lockedUntil',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lockedUntil = GeneratedColumn<DateTime>(
+    'locked_until',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lockLevelMeta = const VerificationMeta(
+    'lockLevel',
+  );
+  @override
+  late final GeneratedColumn<int> lockLevel = GeneratedColumn<int>(
+    'lock_level',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _approveFailedAttemptsMeta =
+      const VerificationMeta('approveFailedAttempts');
+  @override
+  late final GeneratedColumn<int> approveFailedAttempts = GeneratedColumn<int>(
+    'approve_failed_attempts',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _approveLockedUntilMeta =
+      const VerificationMeta('approveLockedUntil');
+  @override
+  late final GeneratedColumn<DateTime> approveLockedUntil =
+      GeneratedColumn<DateTime>(
+        'approve_locked_until',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    userId,
+    branchId,
+    pinHash,
+    pinSalt,
+    pinAlgo,
+    pinIterations,
+    pinKeyEpoch,
+    mustChange,
+    pinSetAt,
+    failedAttempts,
+    lockedUntil,
+    lockLevel,
+    approveFailedAttempts,
+    approveLockedUntil,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'user_pin_credentials';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<UserPinCredential> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('branch_id')) {
+      context.handle(
+        _branchIdMeta,
+        branchId.isAcceptableOrUnknown(data['branch_id']!, _branchIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_branchIdMeta);
+    }
+    if (data.containsKey('pin_hash')) {
+      context.handle(
+        _pinHashMeta,
+        pinHash.isAcceptableOrUnknown(data['pin_hash']!, _pinHashMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pinHashMeta);
+    }
+    if (data.containsKey('pin_salt')) {
+      context.handle(
+        _pinSaltMeta,
+        pinSalt.isAcceptableOrUnknown(data['pin_salt']!, _pinSaltMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pinSaltMeta);
+    }
+    if (data.containsKey('pin_algo')) {
+      context.handle(
+        _pinAlgoMeta,
+        pinAlgo.isAcceptableOrUnknown(data['pin_algo']!, _pinAlgoMeta),
+      );
+    }
+    if (data.containsKey('pin_iterations')) {
+      context.handle(
+        _pinIterationsMeta,
+        pinIterations.isAcceptableOrUnknown(
+          data['pin_iterations']!,
+          _pinIterationsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_pinIterationsMeta);
+    }
+    if (data.containsKey('pin_key_epoch')) {
+      context.handle(
+        _pinKeyEpochMeta,
+        pinKeyEpoch.isAcceptableOrUnknown(
+          data['pin_key_epoch']!,
+          _pinKeyEpochMeta,
+        ),
+      );
+    }
+    if (data.containsKey('must_change')) {
+      context.handle(
+        _mustChangeMeta,
+        mustChange.isAcceptableOrUnknown(data['must_change']!, _mustChangeMeta),
+      );
+    }
+    if (data.containsKey('pin_set_at')) {
+      context.handle(
+        _pinSetAtMeta,
+        pinSetAt.isAcceptableOrUnknown(data['pin_set_at']!, _pinSetAtMeta),
+      );
+    }
+    if (data.containsKey('failed_attempts')) {
+      context.handle(
+        _failedAttemptsMeta,
+        failedAttempts.isAcceptableOrUnknown(
+          data['failed_attempts']!,
+          _failedAttemptsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('locked_until')) {
+      context.handle(
+        _lockedUntilMeta,
+        lockedUntil.isAcceptableOrUnknown(
+          data['locked_until']!,
+          _lockedUntilMeta,
+        ),
+      );
+    }
+    if (data.containsKey('lock_level')) {
+      context.handle(
+        _lockLevelMeta,
+        lockLevel.isAcceptableOrUnknown(data['lock_level']!, _lockLevelMeta),
+      );
+    }
+    if (data.containsKey('approve_failed_attempts')) {
+      context.handle(
+        _approveFailedAttemptsMeta,
+        approveFailedAttempts.isAcceptableOrUnknown(
+          data['approve_failed_attempts']!,
+          _approveFailedAttemptsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('approve_locked_until')) {
+      context.handle(
+        _approveLockedUntilMeta,
+        approveLockedUntil.isAcceptableOrUnknown(
+          data['approve_locked_until']!,
+          _approveLockedUntilMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  UserPinCredential map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UserPinCredential(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      branchId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}branch_id'],
+      )!,
+      pinHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pin_hash'],
+      )!,
+      pinSalt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pin_salt'],
+      )!,
+      pinAlgo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pin_algo'],
+      )!,
+      pinIterations: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pin_iterations'],
+      )!,
+      pinKeyEpoch: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pin_key_epoch'],
+      )!,
+      mustChange: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}must_change'],
+      )!,
+      pinSetAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}pin_set_at'],
+      )!,
+      failedAttempts: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}failed_attempts'],
+      )!,
+      lockedUntil: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}locked_until'],
+      ),
+      lockLevel: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}lock_level'],
+      )!,
+      approveFailedAttempts: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}approve_failed_attempts'],
+      )!,
+      approveLockedUntil: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}approve_locked_until'],
+      ),
+    );
+  }
+
+  @override
+  $UserPinCredentialsTable createAlias(String alias) {
+    return $UserPinCredentialsTable(attachedDatabase, alias);
+  }
+}
+
+class UserPinCredential extends DataClass
+    implements Insertable<UserPinCredential> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String userId;
+  final String branchId;
+  final String pinHash;
+  final String pinSalt;
+
+  /// sha256_i20000 (v7 and E5, Р-8) | pbkdf2_sha256_pepper_v1 (E6).
+  final String pinAlgo;
+  final int pinIterations;
+  final int pinKeyEpoch;
+  final bool mustChange;
+  final DateTime pinSetAt;
+  final int failedAttempts;
+  final DateTime? lockedUntil;
+
+  /// Consecutive lock step (INV-12): 1 = 5 min, 2 = 15 min, 3 = 60 min.
+  final int lockLevel;
+
+  /// Wrong PINs of this approver (separate from the login counter).
+  final int approveFailedAttempts;
+  final DateTime? approveLockedUntil;
+  const UserPinCredential({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.userId,
+    required this.branchId,
+    required this.pinHash,
+    required this.pinSalt,
+    required this.pinAlgo,
+    required this.pinIterations,
+    required this.pinKeyEpoch,
+    required this.mustChange,
+    required this.pinSetAt,
+    required this.failedAttempts,
+    this.lockedUntil,
+    required this.lockLevel,
+    required this.approveFailedAttempts,
+    this.approveLockedUntil,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['user_id'] = Variable<String>(userId);
+    map['branch_id'] = Variable<String>(branchId);
+    map['pin_hash'] = Variable<String>(pinHash);
+    map['pin_salt'] = Variable<String>(pinSalt);
+    map['pin_algo'] = Variable<String>(pinAlgo);
+    map['pin_iterations'] = Variable<int>(pinIterations);
+    map['pin_key_epoch'] = Variable<int>(pinKeyEpoch);
+    map['must_change'] = Variable<bool>(mustChange);
+    map['pin_set_at'] = Variable<DateTime>(pinSetAt);
+    map['failed_attempts'] = Variable<int>(failedAttempts);
+    if (!nullToAbsent || lockedUntil != null) {
+      map['locked_until'] = Variable<DateTime>(lockedUntil);
+    }
+    map['lock_level'] = Variable<int>(lockLevel);
+    map['approve_failed_attempts'] = Variable<int>(approveFailedAttempts);
+    if (!nullToAbsent || approveLockedUntil != null) {
+      map['approve_locked_until'] = Variable<DateTime>(approveLockedUntil);
+    }
+    return map;
+  }
+
+  UserPinCredentialsCompanion toCompanion(bool nullToAbsent) {
+    return UserPinCredentialsCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      userId: Value(userId),
+      branchId: Value(branchId),
+      pinHash: Value(pinHash),
+      pinSalt: Value(pinSalt),
+      pinAlgo: Value(pinAlgo),
+      pinIterations: Value(pinIterations),
+      pinKeyEpoch: Value(pinKeyEpoch),
+      mustChange: Value(mustChange),
+      pinSetAt: Value(pinSetAt),
+      failedAttempts: Value(failedAttempts),
+      lockedUntil: lockedUntil == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lockedUntil),
+      lockLevel: Value(lockLevel),
+      approveFailedAttempts: Value(approveFailedAttempts),
+      approveLockedUntil: approveLockedUntil == null && nullToAbsent
+          ? const Value.absent()
+          : Value(approveLockedUntil),
+    );
+  }
+
+  factory UserPinCredential.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UserPinCredential(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      userId: serializer.fromJson<String>(json['userId']),
+      branchId: serializer.fromJson<String>(json['branchId']),
+      pinHash: serializer.fromJson<String>(json['pinHash']),
+      pinSalt: serializer.fromJson<String>(json['pinSalt']),
+      pinAlgo: serializer.fromJson<String>(json['pinAlgo']),
+      pinIterations: serializer.fromJson<int>(json['pinIterations']),
+      pinKeyEpoch: serializer.fromJson<int>(json['pinKeyEpoch']),
+      mustChange: serializer.fromJson<bool>(json['mustChange']),
+      pinSetAt: serializer.fromJson<DateTime>(json['pinSetAt']),
+      failedAttempts: serializer.fromJson<int>(json['failedAttempts']),
+      lockedUntil: serializer.fromJson<DateTime?>(json['lockedUntil']),
+      lockLevel: serializer.fromJson<int>(json['lockLevel']),
+      approveFailedAttempts: serializer.fromJson<int>(
+        json['approveFailedAttempts'],
+      ),
+      approveLockedUntil: serializer.fromJson<DateTime?>(
+        json['approveLockedUntil'],
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'userId': serializer.toJson<String>(userId),
+      'branchId': serializer.toJson<String>(branchId),
+      'pinHash': serializer.toJson<String>(pinHash),
+      'pinSalt': serializer.toJson<String>(pinSalt),
+      'pinAlgo': serializer.toJson<String>(pinAlgo),
+      'pinIterations': serializer.toJson<int>(pinIterations),
+      'pinKeyEpoch': serializer.toJson<int>(pinKeyEpoch),
+      'mustChange': serializer.toJson<bool>(mustChange),
+      'pinSetAt': serializer.toJson<DateTime>(pinSetAt),
+      'failedAttempts': serializer.toJson<int>(failedAttempts),
+      'lockedUntil': serializer.toJson<DateTime?>(lockedUntil),
+      'lockLevel': serializer.toJson<int>(lockLevel),
+      'approveFailedAttempts': serializer.toJson<int>(approveFailedAttempts),
+      'approveLockedUntil': serializer.toJson<DateTime?>(approveLockedUntil),
+    };
+  }
+
+  UserPinCredential copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? userId,
+    String? branchId,
+    String? pinHash,
+    String? pinSalt,
+    String? pinAlgo,
+    int? pinIterations,
+    int? pinKeyEpoch,
+    bool? mustChange,
+    DateTime? pinSetAt,
+    int? failedAttempts,
+    Value<DateTime?> lockedUntil = const Value.absent(),
+    int? lockLevel,
+    int? approveFailedAttempts,
+    Value<DateTime?> approveLockedUntil = const Value.absent(),
+  }) => UserPinCredential(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    userId: userId ?? this.userId,
+    branchId: branchId ?? this.branchId,
+    pinHash: pinHash ?? this.pinHash,
+    pinSalt: pinSalt ?? this.pinSalt,
+    pinAlgo: pinAlgo ?? this.pinAlgo,
+    pinIterations: pinIterations ?? this.pinIterations,
+    pinKeyEpoch: pinKeyEpoch ?? this.pinKeyEpoch,
+    mustChange: mustChange ?? this.mustChange,
+    pinSetAt: pinSetAt ?? this.pinSetAt,
+    failedAttempts: failedAttempts ?? this.failedAttempts,
+    lockedUntil: lockedUntil.present ? lockedUntil.value : this.lockedUntil,
+    lockLevel: lockLevel ?? this.lockLevel,
+    approveFailedAttempts: approveFailedAttempts ?? this.approveFailedAttempts,
+    approveLockedUntil: approveLockedUntil.present
+        ? approveLockedUntil.value
+        : this.approveLockedUntil,
+  );
+  UserPinCredential copyWithCompanion(UserPinCredentialsCompanion data) {
+    return UserPinCredential(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      branchId: data.branchId.present ? data.branchId.value : this.branchId,
+      pinHash: data.pinHash.present ? data.pinHash.value : this.pinHash,
+      pinSalt: data.pinSalt.present ? data.pinSalt.value : this.pinSalt,
+      pinAlgo: data.pinAlgo.present ? data.pinAlgo.value : this.pinAlgo,
+      pinIterations: data.pinIterations.present
+          ? data.pinIterations.value
+          : this.pinIterations,
+      pinKeyEpoch: data.pinKeyEpoch.present
+          ? data.pinKeyEpoch.value
+          : this.pinKeyEpoch,
+      mustChange: data.mustChange.present
+          ? data.mustChange.value
+          : this.mustChange,
+      pinSetAt: data.pinSetAt.present ? data.pinSetAt.value : this.pinSetAt,
+      failedAttempts: data.failedAttempts.present
+          ? data.failedAttempts.value
+          : this.failedAttempts,
+      lockedUntil: data.lockedUntil.present
+          ? data.lockedUntil.value
+          : this.lockedUntil,
+      lockLevel: data.lockLevel.present ? data.lockLevel.value : this.lockLevel,
+      approveFailedAttempts: data.approveFailedAttempts.present
+          ? data.approveFailedAttempts.value
+          : this.approveFailedAttempts,
+      approveLockedUntil: data.approveLockedUntil.present
+          ? data.approveLockedUntil.value
+          : this.approveLockedUntil,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserPinCredential(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('userId: $userId, ')
+          ..write('branchId: $branchId, ')
+          ..write('pinHash: $pinHash, ')
+          ..write('pinSalt: $pinSalt, ')
+          ..write('pinAlgo: $pinAlgo, ')
+          ..write('pinIterations: $pinIterations, ')
+          ..write('pinKeyEpoch: $pinKeyEpoch, ')
+          ..write('mustChange: $mustChange, ')
+          ..write('pinSetAt: $pinSetAt, ')
+          ..write('failedAttempts: $failedAttempts, ')
+          ..write('lockedUntil: $lockedUntil, ')
+          ..write('lockLevel: $lockLevel, ')
+          ..write('approveFailedAttempts: $approveFailedAttempts, ')
+          ..write('approveLockedUntil: $approveLockedUntil')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    userId,
+    branchId,
+    pinHash,
+    pinSalt,
+    pinAlgo,
+    pinIterations,
+    pinKeyEpoch,
+    mustChange,
+    pinSetAt,
+    failedAttempts,
+    lockedUntil,
+    lockLevel,
+    approveFailedAttempts,
+    approveLockedUntil,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UserPinCredential &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.userId == this.userId &&
+          other.branchId == this.branchId &&
+          other.pinHash == this.pinHash &&
+          other.pinSalt == this.pinSalt &&
+          other.pinAlgo == this.pinAlgo &&
+          other.pinIterations == this.pinIterations &&
+          other.pinKeyEpoch == this.pinKeyEpoch &&
+          other.mustChange == this.mustChange &&
+          other.pinSetAt == this.pinSetAt &&
+          other.failedAttempts == this.failedAttempts &&
+          other.lockedUntil == this.lockedUntil &&
+          other.lockLevel == this.lockLevel &&
+          other.approveFailedAttempts == this.approveFailedAttempts &&
+          other.approveLockedUntil == this.approveLockedUntil);
+}
+
+class UserPinCredentialsCompanion extends UpdateCompanion<UserPinCredential> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> userId;
+  final Value<String> branchId;
+  final Value<String> pinHash;
+  final Value<String> pinSalt;
+  final Value<String> pinAlgo;
+  final Value<int> pinIterations;
+  final Value<int> pinKeyEpoch;
+  final Value<bool> mustChange;
+  final Value<DateTime> pinSetAt;
+  final Value<int> failedAttempts;
+  final Value<DateTime?> lockedUntil;
+  final Value<int> lockLevel;
+  final Value<int> approveFailedAttempts;
+  final Value<DateTime?> approveLockedUntil;
+  final Value<int> rowid;
+  const UserPinCredentialsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.branchId = const Value.absent(),
+    this.pinHash = const Value.absent(),
+    this.pinSalt = const Value.absent(),
+    this.pinAlgo = const Value.absent(),
+    this.pinIterations = const Value.absent(),
+    this.pinKeyEpoch = const Value.absent(),
+    this.mustChange = const Value.absent(),
+    this.pinSetAt = const Value.absent(),
+    this.failedAttempts = const Value.absent(),
+    this.lockedUntil = const Value.absent(),
+    this.lockLevel = const Value.absent(),
+    this.approveFailedAttempts = const Value.absent(),
+    this.approveLockedUntil = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  UserPinCredentialsCompanion.insert({
+    required String id,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String userId,
+    required String branchId,
+    required String pinHash,
+    required String pinSalt,
+    this.pinAlgo = const Value.absent(),
+    required int pinIterations,
+    this.pinKeyEpoch = const Value.absent(),
+    this.mustChange = const Value.absent(),
+    this.pinSetAt = const Value.absent(),
+    this.failedAttempts = const Value.absent(),
+    this.lockedUntil = const Value.absent(),
+    this.lockLevel = const Value.absent(),
+    this.approveFailedAttempts = const Value.absent(),
+    this.approveLockedUntil = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       userId = Value(userId),
+       branchId = Value(branchId),
+       pinHash = Value(pinHash),
+       pinSalt = Value(pinSalt),
+       pinIterations = Value(pinIterations);
+  static Insertable<UserPinCredential> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? userId,
+    Expression<String>? branchId,
+    Expression<String>? pinHash,
+    Expression<String>? pinSalt,
+    Expression<String>? pinAlgo,
+    Expression<int>? pinIterations,
+    Expression<int>? pinKeyEpoch,
+    Expression<bool>? mustChange,
+    Expression<DateTime>? pinSetAt,
+    Expression<int>? failedAttempts,
+    Expression<DateTime>? lockedUntil,
+    Expression<int>? lockLevel,
+    Expression<int>? approveFailedAttempts,
+    Expression<DateTime>? approveLockedUntil,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (userId != null) 'user_id': userId,
+      if (branchId != null) 'branch_id': branchId,
+      if (pinHash != null) 'pin_hash': pinHash,
+      if (pinSalt != null) 'pin_salt': pinSalt,
+      if (pinAlgo != null) 'pin_algo': pinAlgo,
+      if (pinIterations != null) 'pin_iterations': pinIterations,
+      if (pinKeyEpoch != null) 'pin_key_epoch': pinKeyEpoch,
+      if (mustChange != null) 'must_change': mustChange,
+      if (pinSetAt != null) 'pin_set_at': pinSetAt,
+      if (failedAttempts != null) 'failed_attempts': failedAttempts,
+      if (lockedUntil != null) 'locked_until': lockedUntil,
+      if (lockLevel != null) 'lock_level': lockLevel,
+      if (approveFailedAttempts != null)
+        'approve_failed_attempts': approveFailedAttempts,
+      if (approveLockedUntil != null)
+        'approve_locked_until': approveLockedUntil,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  UserPinCredentialsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? userId,
+    Value<String>? branchId,
+    Value<String>? pinHash,
+    Value<String>? pinSalt,
+    Value<String>? pinAlgo,
+    Value<int>? pinIterations,
+    Value<int>? pinKeyEpoch,
+    Value<bool>? mustChange,
+    Value<DateTime>? pinSetAt,
+    Value<int>? failedAttempts,
+    Value<DateTime?>? lockedUntil,
+    Value<int>? lockLevel,
+    Value<int>? approveFailedAttempts,
+    Value<DateTime?>? approveLockedUntil,
+    Value<int>? rowid,
+  }) {
+    return UserPinCredentialsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      userId: userId ?? this.userId,
+      branchId: branchId ?? this.branchId,
+      pinHash: pinHash ?? this.pinHash,
+      pinSalt: pinSalt ?? this.pinSalt,
+      pinAlgo: pinAlgo ?? this.pinAlgo,
+      pinIterations: pinIterations ?? this.pinIterations,
+      pinKeyEpoch: pinKeyEpoch ?? this.pinKeyEpoch,
+      mustChange: mustChange ?? this.mustChange,
+      pinSetAt: pinSetAt ?? this.pinSetAt,
+      failedAttempts: failedAttempts ?? this.failedAttempts,
+      lockedUntil: lockedUntil ?? this.lockedUntil,
+      lockLevel: lockLevel ?? this.lockLevel,
+      approveFailedAttempts:
+          approveFailedAttempts ?? this.approveFailedAttempts,
+      approveLockedUntil: approveLockedUntil ?? this.approveLockedUntil,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (branchId.present) {
+      map['branch_id'] = Variable<String>(branchId.value);
+    }
+    if (pinHash.present) {
+      map['pin_hash'] = Variable<String>(pinHash.value);
+    }
+    if (pinSalt.present) {
+      map['pin_salt'] = Variable<String>(pinSalt.value);
+    }
+    if (pinAlgo.present) {
+      map['pin_algo'] = Variable<String>(pinAlgo.value);
+    }
+    if (pinIterations.present) {
+      map['pin_iterations'] = Variable<int>(pinIterations.value);
+    }
+    if (pinKeyEpoch.present) {
+      map['pin_key_epoch'] = Variable<int>(pinKeyEpoch.value);
+    }
+    if (mustChange.present) {
+      map['must_change'] = Variable<bool>(mustChange.value);
+    }
+    if (pinSetAt.present) {
+      map['pin_set_at'] = Variable<DateTime>(pinSetAt.value);
+    }
+    if (failedAttempts.present) {
+      map['failed_attempts'] = Variable<int>(failedAttempts.value);
+    }
+    if (lockedUntil.present) {
+      map['locked_until'] = Variable<DateTime>(lockedUntil.value);
+    }
+    if (lockLevel.present) {
+      map['lock_level'] = Variable<int>(lockLevel.value);
+    }
+    if (approveFailedAttempts.present) {
+      map['approve_failed_attempts'] = Variable<int>(
+        approveFailedAttempts.value,
+      );
+    }
+    if (approveLockedUntil.present) {
+      map['approve_locked_until'] = Variable<DateTime>(
+        approveLockedUntil.value,
+      );
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserPinCredentialsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('userId: $userId, ')
+          ..write('branchId: $branchId, ')
+          ..write('pinHash: $pinHash, ')
+          ..write('pinSalt: $pinSalt, ')
+          ..write('pinAlgo: $pinAlgo, ')
+          ..write('pinIterations: $pinIterations, ')
+          ..write('pinKeyEpoch: $pinKeyEpoch, ')
+          ..write('mustChange: $mustChange, ')
+          ..write('pinSetAt: $pinSetAt, ')
+          ..write('failedAttempts: $failedAttempts, ')
+          ..write('lockedUntil: $lockedUntil, ')
+          ..write('lockLevel: $lockLevel, ')
+          ..write('approveFailedAttempts: $approveFailedAttempts, ')
+          ..write('approveLockedUntil: $approveLockedUntil, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $StaffPinCredentialsTable extends StaffPinCredentials
+    with TableInfo<$StaffPinCredentialsTable, StaffPinCredential> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StaffPinCredentialsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _branchIdMeta = const VerificationMeta(
+    'branchId',
+  );
+  @override
+  late final GeneratedColumn<String> branchId = GeneratedColumn<String>(
+    'branch_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES branches (id)',
+    ),
+  );
+  static const VerificationMeta _pinHashMeta = const VerificationMeta(
+    'pinHash',
+  );
+  @override
+  late final GeneratedColumn<String> pinHash = GeneratedColumn<String>(
+    'pin_hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pinSaltMeta = const VerificationMeta(
+    'pinSalt',
+  );
+  @override
+  late final GeneratedColumn<String> pinSalt = GeneratedColumn<String>(
+    'pin_salt',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pinAlgoMeta = const VerificationMeta(
+    'pinAlgo',
+  );
+  @override
+  late final GeneratedColumn<String> pinAlgo = GeneratedColumn<String>(
+    'pin_algo',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pbkdf2_sha256_pepper_v1'),
+  );
+  static const VerificationMeta _pinIterationsMeta = const VerificationMeta(
+    'pinIterations',
+  );
+  @override
+  late final GeneratedColumn<int> pinIterations = GeneratedColumn<int>(
+    'pin_iterations',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pinKeyEpochMeta = const VerificationMeta(
+    'pinKeyEpoch',
+  );
+  @override
+  late final GeneratedColumn<int> pinKeyEpoch = GeneratedColumn<int>(
+    'pin_key_epoch',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _mustChangeMeta = const VerificationMeta(
+    'mustChange',
+  );
+  @override
+  late final GeneratedColumn<bool> mustChange = GeneratedColumn<bool>(
+    'must_change',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("must_change" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _pinSetAtMeta = const VerificationMeta(
+    'pinSetAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> pinSetAt = GeneratedColumn<DateTime>(
+    'pin_set_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _failedAttemptsMeta = const VerificationMeta(
+    'failedAttempts',
+  );
+  @override
+  late final GeneratedColumn<int> failedAttempts = GeneratedColumn<int>(
+    'failed_attempts',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _lockedUntilMeta = const VerificationMeta(
+    'lockedUntil',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lockedUntil = GeneratedColumn<DateTime>(
+    'locked_until',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lockLevelMeta = const VerificationMeta(
+    'lockLevel',
+  );
+  @override
+  late final GeneratedColumn<int> lockLevel = GeneratedColumn<int>(
+    'lock_level',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    userId,
+    branchId,
+    pinHash,
+    pinSalt,
+    pinAlgo,
+    pinIterations,
+    pinKeyEpoch,
+    mustChange,
+    pinSetAt,
+    failedAttempts,
+    lockedUntil,
+    lockLevel,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'staff_pin_credentials';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StaffPinCredential> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('branch_id')) {
+      context.handle(
+        _branchIdMeta,
+        branchId.isAcceptableOrUnknown(data['branch_id']!, _branchIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_branchIdMeta);
+    }
+    if (data.containsKey('pin_hash')) {
+      context.handle(
+        _pinHashMeta,
+        pinHash.isAcceptableOrUnknown(data['pin_hash']!, _pinHashMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pinHashMeta);
+    }
+    if (data.containsKey('pin_salt')) {
+      context.handle(
+        _pinSaltMeta,
+        pinSalt.isAcceptableOrUnknown(data['pin_salt']!, _pinSaltMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pinSaltMeta);
+    }
+    if (data.containsKey('pin_algo')) {
+      context.handle(
+        _pinAlgoMeta,
+        pinAlgo.isAcceptableOrUnknown(data['pin_algo']!, _pinAlgoMeta),
+      );
+    }
+    if (data.containsKey('pin_iterations')) {
+      context.handle(
+        _pinIterationsMeta,
+        pinIterations.isAcceptableOrUnknown(
+          data['pin_iterations']!,
+          _pinIterationsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_pinIterationsMeta);
+    }
+    if (data.containsKey('pin_key_epoch')) {
+      context.handle(
+        _pinKeyEpochMeta,
+        pinKeyEpoch.isAcceptableOrUnknown(
+          data['pin_key_epoch']!,
+          _pinKeyEpochMeta,
+        ),
+      );
+    }
+    if (data.containsKey('must_change')) {
+      context.handle(
+        _mustChangeMeta,
+        mustChange.isAcceptableOrUnknown(data['must_change']!, _mustChangeMeta),
+      );
+    }
+    if (data.containsKey('pin_set_at')) {
+      context.handle(
+        _pinSetAtMeta,
+        pinSetAt.isAcceptableOrUnknown(data['pin_set_at']!, _pinSetAtMeta),
+      );
+    }
+    if (data.containsKey('failed_attempts')) {
+      context.handle(
+        _failedAttemptsMeta,
+        failedAttempts.isAcceptableOrUnknown(
+          data['failed_attempts']!,
+          _failedAttemptsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('locked_until')) {
+      context.handle(
+        _lockedUntilMeta,
+        lockedUntil.isAcceptableOrUnknown(
+          data['locked_until']!,
+          _lockedUntilMeta,
+        ),
+      );
+    }
+    if (data.containsKey('lock_level')) {
+      context.handle(
+        _lockLevelMeta,
+        lockLevel.isAcceptableOrUnknown(data['lock_level']!, _lockLevelMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  StaffPinCredential map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StaffPinCredential(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      branchId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}branch_id'],
+      )!,
+      pinHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pin_hash'],
+      )!,
+      pinSalt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pin_salt'],
+      )!,
+      pinAlgo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pin_algo'],
+      )!,
+      pinIterations: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pin_iterations'],
+      )!,
+      pinKeyEpoch: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pin_key_epoch'],
+      )!,
+      mustChange: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}must_change'],
+      )!,
+      pinSetAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}pin_set_at'],
+      )!,
+      failedAttempts: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}failed_attempts'],
+      )!,
+      lockedUntil: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}locked_until'],
+      ),
+      lockLevel: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}lock_level'],
+      )!,
+    );
+  }
+
+  @override
+  $StaffPinCredentialsTable createAlias(String alias) {
+    return $StaffPinCredentialsTable(attachedDatabase, alias);
+  }
+}
+
+class StaffPinCredential extends DataClass
+    implements Insertable<StaffPinCredential> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String userId;
+  final String branchId;
+  final String pinHash;
+  final String pinSalt;
+  final String pinAlgo;
+  final int pinIterations;
+  final int pinKeyEpoch;
+  final bool mustChange;
+  final DateTime pinSetAt;
+  final int failedAttempts;
+  final DateTime? lockedUntil;
+  final int lockLevel;
+  const StaffPinCredential({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.userId,
+    required this.branchId,
+    required this.pinHash,
+    required this.pinSalt,
+    required this.pinAlgo,
+    required this.pinIterations,
+    required this.pinKeyEpoch,
+    required this.mustChange,
+    required this.pinSetAt,
+    required this.failedAttempts,
+    this.lockedUntil,
+    required this.lockLevel,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['user_id'] = Variable<String>(userId);
+    map['branch_id'] = Variable<String>(branchId);
+    map['pin_hash'] = Variable<String>(pinHash);
+    map['pin_salt'] = Variable<String>(pinSalt);
+    map['pin_algo'] = Variable<String>(pinAlgo);
+    map['pin_iterations'] = Variable<int>(pinIterations);
+    map['pin_key_epoch'] = Variable<int>(pinKeyEpoch);
+    map['must_change'] = Variable<bool>(mustChange);
+    map['pin_set_at'] = Variable<DateTime>(pinSetAt);
+    map['failed_attempts'] = Variable<int>(failedAttempts);
+    if (!nullToAbsent || lockedUntil != null) {
+      map['locked_until'] = Variable<DateTime>(lockedUntil);
+    }
+    map['lock_level'] = Variable<int>(lockLevel);
+    return map;
+  }
+
+  StaffPinCredentialsCompanion toCompanion(bool nullToAbsent) {
+    return StaffPinCredentialsCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      userId: Value(userId),
+      branchId: Value(branchId),
+      pinHash: Value(pinHash),
+      pinSalt: Value(pinSalt),
+      pinAlgo: Value(pinAlgo),
+      pinIterations: Value(pinIterations),
+      pinKeyEpoch: Value(pinKeyEpoch),
+      mustChange: Value(mustChange),
+      pinSetAt: Value(pinSetAt),
+      failedAttempts: Value(failedAttempts),
+      lockedUntil: lockedUntil == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lockedUntil),
+      lockLevel: Value(lockLevel),
+    );
+  }
+
+  factory StaffPinCredential.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StaffPinCredential(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      userId: serializer.fromJson<String>(json['userId']),
+      branchId: serializer.fromJson<String>(json['branchId']),
+      pinHash: serializer.fromJson<String>(json['pinHash']),
+      pinSalt: serializer.fromJson<String>(json['pinSalt']),
+      pinAlgo: serializer.fromJson<String>(json['pinAlgo']),
+      pinIterations: serializer.fromJson<int>(json['pinIterations']),
+      pinKeyEpoch: serializer.fromJson<int>(json['pinKeyEpoch']),
+      mustChange: serializer.fromJson<bool>(json['mustChange']),
+      pinSetAt: serializer.fromJson<DateTime>(json['pinSetAt']),
+      failedAttempts: serializer.fromJson<int>(json['failedAttempts']),
+      lockedUntil: serializer.fromJson<DateTime?>(json['lockedUntil']),
+      lockLevel: serializer.fromJson<int>(json['lockLevel']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'userId': serializer.toJson<String>(userId),
+      'branchId': serializer.toJson<String>(branchId),
+      'pinHash': serializer.toJson<String>(pinHash),
+      'pinSalt': serializer.toJson<String>(pinSalt),
+      'pinAlgo': serializer.toJson<String>(pinAlgo),
+      'pinIterations': serializer.toJson<int>(pinIterations),
+      'pinKeyEpoch': serializer.toJson<int>(pinKeyEpoch),
+      'mustChange': serializer.toJson<bool>(mustChange),
+      'pinSetAt': serializer.toJson<DateTime>(pinSetAt),
+      'failedAttempts': serializer.toJson<int>(failedAttempts),
+      'lockedUntil': serializer.toJson<DateTime?>(lockedUntil),
+      'lockLevel': serializer.toJson<int>(lockLevel),
+    };
+  }
+
+  StaffPinCredential copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? userId,
+    String? branchId,
+    String? pinHash,
+    String? pinSalt,
+    String? pinAlgo,
+    int? pinIterations,
+    int? pinKeyEpoch,
+    bool? mustChange,
+    DateTime? pinSetAt,
+    int? failedAttempts,
+    Value<DateTime?> lockedUntil = const Value.absent(),
+    int? lockLevel,
+  }) => StaffPinCredential(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    userId: userId ?? this.userId,
+    branchId: branchId ?? this.branchId,
+    pinHash: pinHash ?? this.pinHash,
+    pinSalt: pinSalt ?? this.pinSalt,
+    pinAlgo: pinAlgo ?? this.pinAlgo,
+    pinIterations: pinIterations ?? this.pinIterations,
+    pinKeyEpoch: pinKeyEpoch ?? this.pinKeyEpoch,
+    mustChange: mustChange ?? this.mustChange,
+    pinSetAt: pinSetAt ?? this.pinSetAt,
+    failedAttempts: failedAttempts ?? this.failedAttempts,
+    lockedUntil: lockedUntil.present ? lockedUntil.value : this.lockedUntil,
+    lockLevel: lockLevel ?? this.lockLevel,
+  );
+  StaffPinCredential copyWithCompanion(StaffPinCredentialsCompanion data) {
+    return StaffPinCredential(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      branchId: data.branchId.present ? data.branchId.value : this.branchId,
+      pinHash: data.pinHash.present ? data.pinHash.value : this.pinHash,
+      pinSalt: data.pinSalt.present ? data.pinSalt.value : this.pinSalt,
+      pinAlgo: data.pinAlgo.present ? data.pinAlgo.value : this.pinAlgo,
+      pinIterations: data.pinIterations.present
+          ? data.pinIterations.value
+          : this.pinIterations,
+      pinKeyEpoch: data.pinKeyEpoch.present
+          ? data.pinKeyEpoch.value
+          : this.pinKeyEpoch,
+      mustChange: data.mustChange.present
+          ? data.mustChange.value
+          : this.mustChange,
+      pinSetAt: data.pinSetAt.present ? data.pinSetAt.value : this.pinSetAt,
+      failedAttempts: data.failedAttempts.present
+          ? data.failedAttempts.value
+          : this.failedAttempts,
+      lockedUntil: data.lockedUntil.present
+          ? data.lockedUntil.value
+          : this.lockedUntil,
+      lockLevel: data.lockLevel.present ? data.lockLevel.value : this.lockLevel,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StaffPinCredential(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('userId: $userId, ')
+          ..write('branchId: $branchId, ')
+          ..write('pinHash: $pinHash, ')
+          ..write('pinSalt: $pinSalt, ')
+          ..write('pinAlgo: $pinAlgo, ')
+          ..write('pinIterations: $pinIterations, ')
+          ..write('pinKeyEpoch: $pinKeyEpoch, ')
+          ..write('mustChange: $mustChange, ')
+          ..write('pinSetAt: $pinSetAt, ')
+          ..write('failedAttempts: $failedAttempts, ')
+          ..write('lockedUntil: $lockedUntil, ')
+          ..write('lockLevel: $lockLevel')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    userId,
+    branchId,
+    pinHash,
+    pinSalt,
+    pinAlgo,
+    pinIterations,
+    pinKeyEpoch,
+    mustChange,
+    pinSetAt,
+    failedAttempts,
+    lockedUntil,
+    lockLevel,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StaffPinCredential &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.userId == this.userId &&
+          other.branchId == this.branchId &&
+          other.pinHash == this.pinHash &&
+          other.pinSalt == this.pinSalt &&
+          other.pinAlgo == this.pinAlgo &&
+          other.pinIterations == this.pinIterations &&
+          other.pinKeyEpoch == this.pinKeyEpoch &&
+          other.mustChange == this.mustChange &&
+          other.pinSetAt == this.pinSetAt &&
+          other.failedAttempts == this.failedAttempts &&
+          other.lockedUntil == this.lockedUntil &&
+          other.lockLevel == this.lockLevel);
+}
+
+class StaffPinCredentialsCompanion extends UpdateCompanion<StaffPinCredential> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> userId;
+  final Value<String> branchId;
+  final Value<String> pinHash;
+  final Value<String> pinSalt;
+  final Value<String> pinAlgo;
+  final Value<int> pinIterations;
+  final Value<int> pinKeyEpoch;
+  final Value<bool> mustChange;
+  final Value<DateTime> pinSetAt;
+  final Value<int> failedAttempts;
+  final Value<DateTime?> lockedUntil;
+  final Value<int> lockLevel;
+  final Value<int> rowid;
+  const StaffPinCredentialsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.branchId = const Value.absent(),
+    this.pinHash = const Value.absent(),
+    this.pinSalt = const Value.absent(),
+    this.pinAlgo = const Value.absent(),
+    this.pinIterations = const Value.absent(),
+    this.pinKeyEpoch = const Value.absent(),
+    this.mustChange = const Value.absent(),
+    this.pinSetAt = const Value.absent(),
+    this.failedAttempts = const Value.absent(),
+    this.lockedUntil = const Value.absent(),
+    this.lockLevel = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StaffPinCredentialsCompanion.insert({
+    required String id,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String userId,
+    required String branchId,
+    required String pinHash,
+    required String pinSalt,
+    this.pinAlgo = const Value.absent(),
+    required int pinIterations,
+    this.pinKeyEpoch = const Value.absent(),
+    this.mustChange = const Value.absent(),
+    this.pinSetAt = const Value.absent(),
+    this.failedAttempts = const Value.absent(),
+    this.lockedUntil = const Value.absent(),
+    this.lockLevel = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       userId = Value(userId),
+       branchId = Value(branchId),
+       pinHash = Value(pinHash),
+       pinSalt = Value(pinSalt),
+       pinIterations = Value(pinIterations);
+  static Insertable<StaffPinCredential> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? userId,
+    Expression<String>? branchId,
+    Expression<String>? pinHash,
+    Expression<String>? pinSalt,
+    Expression<String>? pinAlgo,
+    Expression<int>? pinIterations,
+    Expression<int>? pinKeyEpoch,
+    Expression<bool>? mustChange,
+    Expression<DateTime>? pinSetAt,
+    Expression<int>? failedAttempts,
+    Expression<DateTime>? lockedUntil,
+    Expression<int>? lockLevel,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (userId != null) 'user_id': userId,
+      if (branchId != null) 'branch_id': branchId,
+      if (pinHash != null) 'pin_hash': pinHash,
+      if (pinSalt != null) 'pin_salt': pinSalt,
+      if (pinAlgo != null) 'pin_algo': pinAlgo,
+      if (pinIterations != null) 'pin_iterations': pinIterations,
+      if (pinKeyEpoch != null) 'pin_key_epoch': pinKeyEpoch,
+      if (mustChange != null) 'must_change': mustChange,
+      if (pinSetAt != null) 'pin_set_at': pinSetAt,
+      if (failedAttempts != null) 'failed_attempts': failedAttempts,
+      if (lockedUntil != null) 'locked_until': lockedUntil,
+      if (lockLevel != null) 'lock_level': lockLevel,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StaffPinCredentialsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? userId,
+    Value<String>? branchId,
+    Value<String>? pinHash,
+    Value<String>? pinSalt,
+    Value<String>? pinAlgo,
+    Value<int>? pinIterations,
+    Value<int>? pinKeyEpoch,
+    Value<bool>? mustChange,
+    Value<DateTime>? pinSetAt,
+    Value<int>? failedAttempts,
+    Value<DateTime?>? lockedUntil,
+    Value<int>? lockLevel,
+    Value<int>? rowid,
+  }) {
+    return StaffPinCredentialsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      userId: userId ?? this.userId,
+      branchId: branchId ?? this.branchId,
+      pinHash: pinHash ?? this.pinHash,
+      pinSalt: pinSalt ?? this.pinSalt,
+      pinAlgo: pinAlgo ?? this.pinAlgo,
+      pinIterations: pinIterations ?? this.pinIterations,
+      pinKeyEpoch: pinKeyEpoch ?? this.pinKeyEpoch,
+      mustChange: mustChange ?? this.mustChange,
+      pinSetAt: pinSetAt ?? this.pinSetAt,
+      failedAttempts: failedAttempts ?? this.failedAttempts,
+      lockedUntil: lockedUntil ?? this.lockedUntil,
+      lockLevel: lockLevel ?? this.lockLevel,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (branchId.present) {
+      map['branch_id'] = Variable<String>(branchId.value);
+    }
+    if (pinHash.present) {
+      map['pin_hash'] = Variable<String>(pinHash.value);
+    }
+    if (pinSalt.present) {
+      map['pin_salt'] = Variable<String>(pinSalt.value);
+    }
+    if (pinAlgo.present) {
+      map['pin_algo'] = Variable<String>(pinAlgo.value);
+    }
+    if (pinIterations.present) {
+      map['pin_iterations'] = Variable<int>(pinIterations.value);
+    }
+    if (pinKeyEpoch.present) {
+      map['pin_key_epoch'] = Variable<int>(pinKeyEpoch.value);
+    }
+    if (mustChange.present) {
+      map['must_change'] = Variable<bool>(mustChange.value);
+    }
+    if (pinSetAt.present) {
+      map['pin_set_at'] = Variable<DateTime>(pinSetAt.value);
+    }
+    if (failedAttempts.present) {
+      map['failed_attempts'] = Variable<int>(failedAttempts.value);
+    }
+    if (lockedUntil.present) {
+      map['locked_until'] = Variable<DateTime>(lockedUntil.value);
+    }
+    if (lockLevel.present) {
+      map['lock_level'] = Variable<int>(lockLevel.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StaffPinCredentialsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('userId: $userId, ')
+          ..write('branchId: $branchId, ')
+          ..write('pinHash: $pinHash, ')
+          ..write('pinSalt: $pinSalt, ')
+          ..write('pinAlgo: $pinAlgo, ')
+          ..write('pinIterations: $pinIterations, ')
+          ..write('pinKeyEpoch: $pinKeyEpoch, ')
+          ..write('mustChange: $mustChange, ')
+          ..write('pinSetAt: $pinSetAt, ')
+          ..write('failedAttempts: $failedAttempts, ')
+          ..write('lockedUntil: $lockedUntil, ')
+          ..write('lockLevel: $lockLevel, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $UserPermissionOverridesTable extends UserPermissionOverrides
+    with TableInfo<$UserPermissionOverridesTable, UserPermissionOverride> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UserPermissionOverridesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _permissionKeyMeta = const VerificationMeta(
+    'permissionKey',
+  );
+  @override
+  late final GeneratedColumn<String> permissionKey = GeneratedColumn<String>(
+    'permission_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _branchIdMeta = const VerificationMeta(
+    'branchId',
+  );
+  @override
+  late final GeneratedColumn<String> branchId = GeneratedColumn<String>(
+    'branch_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES branches (id)',
+    ),
+  );
+  static const VerificationMeta _effectMeta = const VerificationMeta('effect');
+  @override
+  late final GeneratedColumn<String> effect = GeneratedColumn<String>(
+    'effect',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('limit'),
+  );
+  static const VerificationMeta _paramsJsonMeta = const VerificationMeta(
+    'paramsJson',
+  );
+  @override
+  late final GeneratedColumn<String> paramsJson = GeneratedColumn<String>(
+    'params_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _setByMeta = const VerificationMeta('setBy');
+  @override
+  late final GeneratedColumn<String> setBy = GeneratedColumn<String>(
+    'set_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    userId,
+    permissionKey,
+    branchId,
+    effect,
+    paramsJson,
+    setBy,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'user_permission_overrides';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<UserPermissionOverride> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('permission_key')) {
+      context.handle(
+        _permissionKeyMeta,
+        permissionKey.isAcceptableOrUnknown(
+          data['permission_key']!,
+          _permissionKeyMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_permissionKeyMeta);
+    }
+    if (data.containsKey('branch_id')) {
+      context.handle(
+        _branchIdMeta,
+        branchId.isAcceptableOrUnknown(data['branch_id']!, _branchIdMeta),
+      );
+    }
+    if (data.containsKey('effect')) {
+      context.handle(
+        _effectMeta,
+        effect.isAcceptableOrUnknown(data['effect']!, _effectMeta),
+      );
+    }
+    if (data.containsKey('params_json')) {
+      context.handle(
+        _paramsJsonMeta,
+        paramsJson.isAcceptableOrUnknown(data['params_json']!, _paramsJsonMeta),
+      );
+    }
+    if (data.containsKey('set_by')) {
+      context.handle(
+        _setByMeta,
+        setBy.isAcceptableOrUnknown(data['set_by']!, _setByMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  UserPermissionOverride map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UserPermissionOverride(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      permissionKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}permission_key'],
+      )!,
+      branchId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}branch_id'],
+      ),
+      effect: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}effect'],
+      )!,
+      paramsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}params_json'],
+      ),
+      setBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}set_by'],
+      ),
+    );
+  }
+
+  @override
+  $UserPermissionOverridesTable createAlias(String alias) {
+    return $UserPermissionOverridesTable(attachedDatabase, alias);
+  }
+}
+
+class UserPermissionOverride extends DataClass
+    implements Insertable<UserPermissionOverride> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String userId;
+  final String permissionKey;
+
+  /// Null: every branch of the user.
+  final String? branchId;
+
+  /// limit | deny
+  final String effect;
+  final String? paramsJson;
+  final String? setBy;
+  const UserPermissionOverride({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.userId,
+    required this.permissionKey,
+    this.branchId,
+    required this.effect,
+    this.paramsJson,
+    this.setBy,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['user_id'] = Variable<String>(userId);
+    map['permission_key'] = Variable<String>(permissionKey);
+    if (!nullToAbsent || branchId != null) {
+      map['branch_id'] = Variable<String>(branchId);
+    }
+    map['effect'] = Variable<String>(effect);
+    if (!nullToAbsent || paramsJson != null) {
+      map['params_json'] = Variable<String>(paramsJson);
+    }
+    if (!nullToAbsent || setBy != null) {
+      map['set_by'] = Variable<String>(setBy);
+    }
+    return map;
+  }
+
+  UserPermissionOverridesCompanion toCompanion(bool nullToAbsent) {
+    return UserPermissionOverridesCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      userId: Value(userId),
+      permissionKey: Value(permissionKey),
+      branchId: branchId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(branchId),
+      effect: Value(effect),
+      paramsJson: paramsJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(paramsJson),
+      setBy: setBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(setBy),
+    );
+  }
+
+  factory UserPermissionOverride.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UserPermissionOverride(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      userId: serializer.fromJson<String>(json['userId']),
+      permissionKey: serializer.fromJson<String>(json['permissionKey']),
+      branchId: serializer.fromJson<String?>(json['branchId']),
+      effect: serializer.fromJson<String>(json['effect']),
+      paramsJson: serializer.fromJson<String?>(json['paramsJson']),
+      setBy: serializer.fromJson<String?>(json['setBy']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'userId': serializer.toJson<String>(userId),
+      'permissionKey': serializer.toJson<String>(permissionKey),
+      'branchId': serializer.toJson<String?>(branchId),
+      'effect': serializer.toJson<String>(effect),
+      'paramsJson': serializer.toJson<String?>(paramsJson),
+      'setBy': serializer.toJson<String?>(setBy),
+    };
+  }
+
+  UserPermissionOverride copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? userId,
+    String? permissionKey,
+    Value<String?> branchId = const Value.absent(),
+    String? effect,
+    Value<String?> paramsJson = const Value.absent(),
+    Value<String?> setBy = const Value.absent(),
+  }) => UserPermissionOverride(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    userId: userId ?? this.userId,
+    permissionKey: permissionKey ?? this.permissionKey,
+    branchId: branchId.present ? branchId.value : this.branchId,
+    effect: effect ?? this.effect,
+    paramsJson: paramsJson.present ? paramsJson.value : this.paramsJson,
+    setBy: setBy.present ? setBy.value : this.setBy,
+  );
+  UserPermissionOverride copyWithCompanion(
+    UserPermissionOverridesCompanion data,
+  ) {
+    return UserPermissionOverride(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      permissionKey: data.permissionKey.present
+          ? data.permissionKey.value
+          : this.permissionKey,
+      branchId: data.branchId.present ? data.branchId.value : this.branchId,
+      effect: data.effect.present ? data.effect.value : this.effect,
+      paramsJson: data.paramsJson.present
+          ? data.paramsJson.value
+          : this.paramsJson,
+      setBy: data.setBy.present ? data.setBy.value : this.setBy,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserPermissionOverride(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('userId: $userId, ')
+          ..write('permissionKey: $permissionKey, ')
+          ..write('branchId: $branchId, ')
+          ..write('effect: $effect, ')
+          ..write('paramsJson: $paramsJson, ')
+          ..write('setBy: $setBy')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    userId,
+    permissionKey,
+    branchId,
+    effect,
+    paramsJson,
+    setBy,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UserPermissionOverride &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.userId == this.userId &&
+          other.permissionKey == this.permissionKey &&
+          other.branchId == this.branchId &&
+          other.effect == this.effect &&
+          other.paramsJson == this.paramsJson &&
+          other.setBy == this.setBy);
+}
+
+class UserPermissionOverridesCompanion
+    extends UpdateCompanion<UserPermissionOverride> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> userId;
+  final Value<String> permissionKey;
+  final Value<String?> branchId;
+  final Value<String> effect;
+  final Value<String?> paramsJson;
+  final Value<String?> setBy;
+  final Value<int> rowid;
+  const UserPermissionOverridesCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.permissionKey = const Value.absent(),
+    this.branchId = const Value.absent(),
+    this.effect = const Value.absent(),
+    this.paramsJson = const Value.absent(),
+    this.setBy = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  UserPermissionOverridesCompanion.insert({
+    required String id,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String userId,
+    required String permissionKey,
+    this.branchId = const Value.absent(),
+    this.effect = const Value.absent(),
+    this.paramsJson = const Value.absent(),
+    this.setBy = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       userId = Value(userId),
+       permissionKey = Value(permissionKey);
+  static Insertable<UserPermissionOverride> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? userId,
+    Expression<String>? permissionKey,
+    Expression<String>? branchId,
+    Expression<String>? effect,
+    Expression<String>? paramsJson,
+    Expression<String>? setBy,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (userId != null) 'user_id': userId,
+      if (permissionKey != null) 'permission_key': permissionKey,
+      if (branchId != null) 'branch_id': branchId,
+      if (effect != null) 'effect': effect,
+      if (paramsJson != null) 'params_json': paramsJson,
+      if (setBy != null) 'set_by': setBy,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  UserPermissionOverridesCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? userId,
+    Value<String>? permissionKey,
+    Value<String?>? branchId,
+    Value<String>? effect,
+    Value<String?>? paramsJson,
+    Value<String?>? setBy,
+    Value<int>? rowid,
+  }) {
+    return UserPermissionOverridesCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      userId: userId ?? this.userId,
+      permissionKey: permissionKey ?? this.permissionKey,
+      branchId: branchId ?? this.branchId,
+      effect: effect ?? this.effect,
+      paramsJson: paramsJson ?? this.paramsJson,
+      setBy: setBy ?? this.setBy,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (permissionKey.present) {
+      map['permission_key'] = Variable<String>(permissionKey.value);
+    }
+    if (branchId.present) {
+      map['branch_id'] = Variable<String>(branchId.value);
+    }
+    if (effect.present) {
+      map['effect'] = Variable<String>(effect.value);
+    }
+    if (paramsJson.present) {
+      map['params_json'] = Variable<String>(paramsJson.value);
+    }
+    if (setBy.present) {
+      map['set_by'] = Variable<String>(setBy.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserPermissionOverridesCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('userId: $userId, ')
+          ..write('permissionKey: $permissionKey, ')
+          ..write('branchId: $branchId, ')
+          ..write('effect: $effect, ')
+          ..write('paramsJson: $paramsJson, ')
+          ..write('setBy: $setBy, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ApprovalRequestsTable extends ApprovalRequests
+    with TableInfo<$ApprovalRequestsTable, ApprovalRequest> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ApprovalRequestsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _branchIdMeta = const VerificationMeta(
+    'branchId',
+  );
+  @override
+  late final GeneratedColumn<String> branchId = GeneratedColumn<String>(
+    'branch_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES branches (id)',
+    ),
+  );
+  static const VerificationMeta _registerIdMeta = const VerificationMeta(
+    'registerId',
+  );
+  @override
+  late final GeneratedColumn<String> registerId = GeneratedColumn<String>(
+    'register_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES registers (id)',
+    ),
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES devices (id)',
+    ),
+  );
+  static const VerificationMeta _requestedByMeta = const VerificationMeta(
+    'requestedBy',
+  );
+  @override
+  late final GeneratedColumn<String> requestedBy = GeneratedColumn<String>(
+    'requested_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _requestedAtMeta = const VerificationMeta(
+    'requestedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> requestedAt = GeneratedColumn<DateTime>(
+    'requested_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _permissionKeyMeta = const VerificationMeta(
+    'permissionKey',
+  );
+  @override
+  late final GeneratedColumn<String> permissionKey = GeneratedColumn<String>(
+    'permission_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _reasonCodeMeta = const VerificationMeta(
+    'reasonCode',
+  );
+  @override
+  late final GeneratedColumn<String> reasonCode = GeneratedColumn<String>(
+    'reason_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _requestedValueMeta = const VerificationMeta(
+    'requestedValue',
+  );
+  @override
+  late final GeneratedColumn<int> requestedValue = GeneratedColumn<int>(
+    'requested_value',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _requestedPctMeta = const VerificationMeta(
+    'requestedPct',
+  );
+  @override
+  late final GeneratedColumn<double> requestedPct = GeneratedColumn<double>(
+    'requested_pct',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _actorLimitJsonMeta = const VerificationMeta(
+    'actorLimitJson',
+  );
+  @override
+  late final GeneratedColumn<String> actorLimitJson = GeneratedColumn<String>(
+    'actor_limit_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _docTypeMeta = const VerificationMeta(
+    'docType',
+  );
+  @override
+  late final GeneratedColumn<String> docType = GeneratedColumn<String>(
+    'doc_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _docIdMeta = const VerificationMeta('docId');
+  @override
+  late final GeneratedColumn<String> docId = GeneratedColumn<String>(
+    'doc_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fingerprintMeta = const VerificationMeta(
+    'fingerprint',
+  );
+  @override
+  late final GeneratedColumn<String> fingerprint = GeneratedColumn<String>(
+    'fingerprint',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _summaryJsonMeta = const VerificationMeta(
+    'summaryJson',
+  );
+  @override
+  late final GeneratedColumn<String> summaryJson = GeneratedColumn<String>(
+    'summary_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _channelMeta = const VerificationMeta(
+    'channel',
+  );
+  @override
+  late final GeneratedColumn<String> channel = GeneratedColumn<String>(
+    'channel',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _expiresAtMeta = const VerificationMeta(
+    'expiresAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> expiresAt = GeneratedColumn<DateTime>(
+    'expires_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pending'),
+  );
+  static const VerificationMeta _decidedByMeta = const VerificationMeta(
+    'decidedBy',
+  );
+  @override
+  late final GeneratedColumn<String> decidedBy = GeneratedColumn<String>(
+    'decided_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _decidedAtMeta = const VerificationMeta(
+    'decidedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> decidedAt = GeneratedColumn<DateTime>(
+    'decided_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _decisionNoteMeta = const VerificationMeta(
+    'decisionNote',
+  );
+  @override
+  late final GeneratedColumn<String> decisionNote = GeneratedColumn<String>(
+    'decision_note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _decidedByCloudUidMeta = const VerificationMeta(
+    'decidedByCloudUid',
+  );
+  @override
+  late final GeneratedColumn<String> decidedByCloudUid =
+      GeneratedColumn<String>(
+        'decided_by_cloud_uid',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _grantExpiresAtMeta = const VerificationMeta(
+    'grantExpiresAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> grantExpiresAt =
+      GeneratedColumn<DateTime>(
+        'grant_expires_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _consumedAtMeta = const VerificationMeta(
+    'consumedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> consumedAt = GeneratedColumn<DateTime>(
+    'consumed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _consumedDocTypeMeta = const VerificationMeta(
+    'consumedDocType',
+  );
+  @override
+  late final GeneratedColumn<String> consumedDocType = GeneratedColumn<String>(
+    'consumed_doc_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _consumedDocIdMeta = const VerificationMeta(
+    'consumedDocId',
+  );
+  @override
+  late final GeneratedColumn<String> consumedDocId = GeneratedColumn<String>(
+    'consumed_doc_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    branchId,
+    registerId,
+    deviceId,
+    requestedBy,
+    requestedAt,
+    permissionKey,
+    reasonCode,
+    requestedValue,
+    requestedPct,
+    actorLimitJson,
+    docType,
+    docId,
+    fingerprint,
+    summaryJson,
+    channel,
+    expiresAt,
+    status,
+    decidedBy,
+    decidedAt,
+    decisionNote,
+    decidedByCloudUid,
+    grantExpiresAt,
+    consumedAt,
+    consumedDocType,
+    consumedDocId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'approval_requests';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ApprovalRequest> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('branch_id')) {
+      context.handle(
+        _branchIdMeta,
+        branchId.isAcceptableOrUnknown(data['branch_id']!, _branchIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_branchIdMeta);
+    }
+    if (data.containsKey('register_id')) {
+      context.handle(
+        _registerIdMeta,
+        registerId.isAcceptableOrUnknown(data['register_id']!, _registerIdMeta),
+      );
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deviceIdMeta);
+    }
+    if (data.containsKey('requested_by')) {
+      context.handle(
+        _requestedByMeta,
+        requestedBy.isAcceptableOrUnknown(
+          data['requested_by']!,
+          _requestedByMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_requestedByMeta);
+    }
+    if (data.containsKey('requested_at')) {
+      context.handle(
+        _requestedAtMeta,
+        requestedAt.isAcceptableOrUnknown(
+          data['requested_at']!,
+          _requestedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('permission_key')) {
+      context.handle(
+        _permissionKeyMeta,
+        permissionKey.isAcceptableOrUnknown(
+          data['permission_key']!,
+          _permissionKeyMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_permissionKeyMeta);
+    }
+    if (data.containsKey('reason_code')) {
+      context.handle(
+        _reasonCodeMeta,
+        reasonCode.isAcceptableOrUnknown(data['reason_code']!, _reasonCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_reasonCodeMeta);
+    }
+    if (data.containsKey('requested_value')) {
+      context.handle(
+        _requestedValueMeta,
+        requestedValue.isAcceptableOrUnknown(
+          data['requested_value']!,
+          _requestedValueMeta,
+        ),
+      );
+    }
+    if (data.containsKey('requested_pct')) {
+      context.handle(
+        _requestedPctMeta,
+        requestedPct.isAcceptableOrUnknown(
+          data['requested_pct']!,
+          _requestedPctMeta,
+        ),
+      );
+    }
+    if (data.containsKey('actor_limit_json')) {
+      context.handle(
+        _actorLimitJsonMeta,
+        actorLimitJson.isAcceptableOrUnknown(
+          data['actor_limit_json']!,
+          _actorLimitJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('doc_type')) {
+      context.handle(
+        _docTypeMeta,
+        docType.isAcceptableOrUnknown(data['doc_type']!, _docTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_docTypeMeta);
+    }
+    if (data.containsKey('doc_id')) {
+      context.handle(
+        _docIdMeta,
+        docId.isAcceptableOrUnknown(data['doc_id']!, _docIdMeta),
+      );
+    }
+    if (data.containsKey('fingerprint')) {
+      context.handle(
+        _fingerprintMeta,
+        fingerprint.isAcceptableOrUnknown(
+          data['fingerprint']!,
+          _fingerprintMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_fingerprintMeta);
+    }
+    if (data.containsKey('summary_json')) {
+      context.handle(
+        _summaryJsonMeta,
+        summaryJson.isAcceptableOrUnknown(
+          data['summary_json']!,
+          _summaryJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_summaryJsonMeta);
+    }
+    if (data.containsKey('channel')) {
+      context.handle(
+        _channelMeta,
+        channel.isAcceptableOrUnknown(data['channel']!, _channelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_channelMeta);
+    }
+    if (data.containsKey('expires_at')) {
+      context.handle(
+        _expiresAtMeta,
+        expiresAt.isAcceptableOrUnknown(data['expires_at']!, _expiresAtMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('decided_by')) {
+      context.handle(
+        _decidedByMeta,
+        decidedBy.isAcceptableOrUnknown(data['decided_by']!, _decidedByMeta),
+      );
+    }
+    if (data.containsKey('decided_at')) {
+      context.handle(
+        _decidedAtMeta,
+        decidedAt.isAcceptableOrUnknown(data['decided_at']!, _decidedAtMeta),
+      );
+    }
+    if (data.containsKey('decision_note')) {
+      context.handle(
+        _decisionNoteMeta,
+        decisionNote.isAcceptableOrUnknown(
+          data['decision_note']!,
+          _decisionNoteMeta,
+        ),
+      );
+    }
+    if (data.containsKey('decided_by_cloud_uid')) {
+      context.handle(
+        _decidedByCloudUidMeta,
+        decidedByCloudUid.isAcceptableOrUnknown(
+          data['decided_by_cloud_uid']!,
+          _decidedByCloudUidMeta,
+        ),
+      );
+    }
+    if (data.containsKey('grant_expires_at')) {
+      context.handle(
+        _grantExpiresAtMeta,
+        grantExpiresAt.isAcceptableOrUnknown(
+          data['grant_expires_at']!,
+          _grantExpiresAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('consumed_at')) {
+      context.handle(
+        _consumedAtMeta,
+        consumedAt.isAcceptableOrUnknown(data['consumed_at']!, _consumedAtMeta),
+      );
+    }
+    if (data.containsKey('consumed_doc_type')) {
+      context.handle(
+        _consumedDocTypeMeta,
+        consumedDocType.isAcceptableOrUnknown(
+          data['consumed_doc_type']!,
+          _consumedDocTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('consumed_doc_id')) {
+      context.handle(
+        _consumedDocIdMeta,
+        consumedDocId.isAcceptableOrUnknown(
+          data['consumed_doc_id']!,
+          _consumedDocIdMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ApprovalRequest map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ApprovalRequest(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      branchId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}branch_id'],
+      )!,
+      registerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}register_id'],
+      ),
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+      requestedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}requested_by'],
+      )!,
+      requestedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}requested_at'],
+      )!,
+      permissionKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}permission_key'],
+      )!,
+      reasonCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reason_code'],
+      )!,
+      requestedValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}requested_value'],
+      ),
+      requestedPct: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}requested_pct'],
+      ),
+      actorLimitJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}actor_limit_json'],
+      ),
+      docType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}doc_type'],
+      )!,
+      docId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}doc_id'],
+      ),
+      fingerprint: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fingerprint'],
+      )!,
+      summaryJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}summary_json'],
+      )!,
+      channel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}channel'],
+      )!,
+      expiresAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}expires_at'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      decidedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}decided_by'],
+      ),
+      decidedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}decided_at'],
+      ),
+      decisionNote: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}decision_note'],
+      ),
+      decidedByCloudUid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}decided_by_cloud_uid'],
+      ),
+      grantExpiresAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}grant_expires_at'],
+      ),
+      consumedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}consumed_at'],
+      ),
+      consumedDocType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}consumed_doc_type'],
+      ),
+      consumedDocId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}consumed_doc_id'],
+      ),
+    );
+  }
+
+  @override
+  $ApprovalRequestsTable createAlias(String alias) {
+    return $ApprovalRequestsTable(attachedDatabase, alias);
+  }
+}
+
+class ApprovalRequest extends DataClass implements Insertable<ApprovalRequest> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String branchId;
+  final String? registerId;
+  final String deviceId;
+  final String requestedBy;
+  final DateTime requestedAt;
+  final String permissionKey;
+
+  /// missing_permission | over_limit | over_limit_cumulative | policy
+  final String reasonCode;
+  final int? requestedValue;
+  final double? requestedPct;
+  final String? actorLimitJson;
+  final String docType;
+  final String? docId;
+  final String fingerprint;
+  final String summaryJson;
+
+  /// pin | remote | post_factum
+  final String channel;
+  final DateTime? expiresAt;
+
+  /// pending | approved | rejected | cancelled | expired | consumed
+  final String status;
+  final String? decidedBy;
+  final DateTime? decidedAt;
+  final String? decisionNote;
+  final String? decidedByCloudUid;
+  final DateTime? grantExpiresAt;
+  final DateTime? consumedAt;
+  final String? consumedDocType;
+  final String? consumedDocId;
+  const ApprovalRequest({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.branchId,
+    this.registerId,
+    required this.deviceId,
+    required this.requestedBy,
+    required this.requestedAt,
+    required this.permissionKey,
+    required this.reasonCode,
+    this.requestedValue,
+    this.requestedPct,
+    this.actorLimitJson,
+    required this.docType,
+    this.docId,
+    required this.fingerprint,
+    required this.summaryJson,
+    required this.channel,
+    this.expiresAt,
+    required this.status,
+    this.decidedBy,
+    this.decidedAt,
+    this.decisionNote,
+    this.decidedByCloudUid,
+    this.grantExpiresAt,
+    this.consumedAt,
+    this.consumedDocType,
+    this.consumedDocId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['branch_id'] = Variable<String>(branchId);
+    if (!nullToAbsent || registerId != null) {
+      map['register_id'] = Variable<String>(registerId);
+    }
+    map['device_id'] = Variable<String>(deviceId);
+    map['requested_by'] = Variable<String>(requestedBy);
+    map['requested_at'] = Variable<DateTime>(requestedAt);
+    map['permission_key'] = Variable<String>(permissionKey);
+    map['reason_code'] = Variable<String>(reasonCode);
+    if (!nullToAbsent || requestedValue != null) {
+      map['requested_value'] = Variable<int>(requestedValue);
+    }
+    if (!nullToAbsent || requestedPct != null) {
+      map['requested_pct'] = Variable<double>(requestedPct);
+    }
+    if (!nullToAbsent || actorLimitJson != null) {
+      map['actor_limit_json'] = Variable<String>(actorLimitJson);
+    }
+    map['doc_type'] = Variable<String>(docType);
+    if (!nullToAbsent || docId != null) {
+      map['doc_id'] = Variable<String>(docId);
+    }
+    map['fingerprint'] = Variable<String>(fingerprint);
+    map['summary_json'] = Variable<String>(summaryJson);
+    map['channel'] = Variable<String>(channel);
+    if (!nullToAbsent || expiresAt != null) {
+      map['expires_at'] = Variable<DateTime>(expiresAt);
+    }
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || decidedBy != null) {
+      map['decided_by'] = Variable<String>(decidedBy);
+    }
+    if (!nullToAbsent || decidedAt != null) {
+      map['decided_at'] = Variable<DateTime>(decidedAt);
+    }
+    if (!nullToAbsent || decisionNote != null) {
+      map['decision_note'] = Variable<String>(decisionNote);
+    }
+    if (!nullToAbsent || decidedByCloudUid != null) {
+      map['decided_by_cloud_uid'] = Variable<String>(decidedByCloudUid);
+    }
+    if (!nullToAbsent || grantExpiresAt != null) {
+      map['grant_expires_at'] = Variable<DateTime>(grantExpiresAt);
+    }
+    if (!nullToAbsent || consumedAt != null) {
+      map['consumed_at'] = Variable<DateTime>(consumedAt);
+    }
+    if (!nullToAbsent || consumedDocType != null) {
+      map['consumed_doc_type'] = Variable<String>(consumedDocType);
+    }
+    if (!nullToAbsent || consumedDocId != null) {
+      map['consumed_doc_id'] = Variable<String>(consumedDocId);
+    }
+    return map;
+  }
+
+  ApprovalRequestsCompanion toCompanion(bool nullToAbsent) {
+    return ApprovalRequestsCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      branchId: Value(branchId),
+      registerId: registerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(registerId),
+      deviceId: Value(deviceId),
+      requestedBy: Value(requestedBy),
+      requestedAt: Value(requestedAt),
+      permissionKey: Value(permissionKey),
+      reasonCode: Value(reasonCode),
+      requestedValue: requestedValue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(requestedValue),
+      requestedPct: requestedPct == null && nullToAbsent
+          ? const Value.absent()
+          : Value(requestedPct),
+      actorLimitJson: actorLimitJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(actorLimitJson),
+      docType: Value(docType),
+      docId: docId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(docId),
+      fingerprint: Value(fingerprint),
+      summaryJson: Value(summaryJson),
+      channel: Value(channel),
+      expiresAt: expiresAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(expiresAt),
+      status: Value(status),
+      decidedBy: decidedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(decidedBy),
+      decidedAt: decidedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(decidedAt),
+      decisionNote: decisionNote == null && nullToAbsent
+          ? const Value.absent()
+          : Value(decisionNote),
+      decidedByCloudUid: decidedByCloudUid == null && nullToAbsent
+          ? const Value.absent()
+          : Value(decidedByCloudUid),
+      grantExpiresAt: grantExpiresAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(grantExpiresAt),
+      consumedAt: consumedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(consumedAt),
+      consumedDocType: consumedDocType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(consumedDocType),
+      consumedDocId: consumedDocId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(consumedDocId),
+    );
+  }
+
+  factory ApprovalRequest.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ApprovalRequest(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      branchId: serializer.fromJson<String>(json['branchId']),
+      registerId: serializer.fromJson<String?>(json['registerId']),
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+      requestedBy: serializer.fromJson<String>(json['requestedBy']),
+      requestedAt: serializer.fromJson<DateTime>(json['requestedAt']),
+      permissionKey: serializer.fromJson<String>(json['permissionKey']),
+      reasonCode: serializer.fromJson<String>(json['reasonCode']),
+      requestedValue: serializer.fromJson<int?>(json['requestedValue']),
+      requestedPct: serializer.fromJson<double?>(json['requestedPct']),
+      actorLimitJson: serializer.fromJson<String?>(json['actorLimitJson']),
+      docType: serializer.fromJson<String>(json['docType']),
+      docId: serializer.fromJson<String?>(json['docId']),
+      fingerprint: serializer.fromJson<String>(json['fingerprint']),
+      summaryJson: serializer.fromJson<String>(json['summaryJson']),
+      channel: serializer.fromJson<String>(json['channel']),
+      expiresAt: serializer.fromJson<DateTime?>(json['expiresAt']),
+      status: serializer.fromJson<String>(json['status']),
+      decidedBy: serializer.fromJson<String?>(json['decidedBy']),
+      decidedAt: serializer.fromJson<DateTime?>(json['decidedAt']),
+      decisionNote: serializer.fromJson<String?>(json['decisionNote']),
+      decidedByCloudUid: serializer.fromJson<String?>(
+        json['decidedByCloudUid'],
+      ),
+      grantExpiresAt: serializer.fromJson<DateTime?>(json['grantExpiresAt']),
+      consumedAt: serializer.fromJson<DateTime?>(json['consumedAt']),
+      consumedDocType: serializer.fromJson<String?>(json['consumedDocType']),
+      consumedDocId: serializer.fromJson<String?>(json['consumedDocId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'branchId': serializer.toJson<String>(branchId),
+      'registerId': serializer.toJson<String?>(registerId),
+      'deviceId': serializer.toJson<String>(deviceId),
+      'requestedBy': serializer.toJson<String>(requestedBy),
+      'requestedAt': serializer.toJson<DateTime>(requestedAt),
+      'permissionKey': serializer.toJson<String>(permissionKey),
+      'reasonCode': serializer.toJson<String>(reasonCode),
+      'requestedValue': serializer.toJson<int?>(requestedValue),
+      'requestedPct': serializer.toJson<double?>(requestedPct),
+      'actorLimitJson': serializer.toJson<String?>(actorLimitJson),
+      'docType': serializer.toJson<String>(docType),
+      'docId': serializer.toJson<String?>(docId),
+      'fingerprint': serializer.toJson<String>(fingerprint),
+      'summaryJson': serializer.toJson<String>(summaryJson),
+      'channel': serializer.toJson<String>(channel),
+      'expiresAt': serializer.toJson<DateTime?>(expiresAt),
+      'status': serializer.toJson<String>(status),
+      'decidedBy': serializer.toJson<String?>(decidedBy),
+      'decidedAt': serializer.toJson<DateTime?>(decidedAt),
+      'decisionNote': serializer.toJson<String?>(decisionNote),
+      'decidedByCloudUid': serializer.toJson<String?>(decidedByCloudUid),
+      'grantExpiresAt': serializer.toJson<DateTime?>(grantExpiresAt),
+      'consumedAt': serializer.toJson<DateTime?>(consumedAt),
+      'consumedDocType': serializer.toJson<String?>(consumedDocType),
+      'consumedDocId': serializer.toJson<String?>(consumedDocId),
+    };
+  }
+
+  ApprovalRequest copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? branchId,
+    Value<String?> registerId = const Value.absent(),
+    String? deviceId,
+    String? requestedBy,
+    DateTime? requestedAt,
+    String? permissionKey,
+    String? reasonCode,
+    Value<int?> requestedValue = const Value.absent(),
+    Value<double?> requestedPct = const Value.absent(),
+    Value<String?> actorLimitJson = const Value.absent(),
+    String? docType,
+    Value<String?> docId = const Value.absent(),
+    String? fingerprint,
+    String? summaryJson,
+    String? channel,
+    Value<DateTime?> expiresAt = const Value.absent(),
+    String? status,
+    Value<String?> decidedBy = const Value.absent(),
+    Value<DateTime?> decidedAt = const Value.absent(),
+    Value<String?> decisionNote = const Value.absent(),
+    Value<String?> decidedByCloudUid = const Value.absent(),
+    Value<DateTime?> grantExpiresAt = const Value.absent(),
+    Value<DateTime?> consumedAt = const Value.absent(),
+    Value<String?> consumedDocType = const Value.absent(),
+    Value<String?> consumedDocId = const Value.absent(),
+  }) => ApprovalRequest(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    branchId: branchId ?? this.branchId,
+    registerId: registerId.present ? registerId.value : this.registerId,
+    deviceId: deviceId ?? this.deviceId,
+    requestedBy: requestedBy ?? this.requestedBy,
+    requestedAt: requestedAt ?? this.requestedAt,
+    permissionKey: permissionKey ?? this.permissionKey,
+    reasonCode: reasonCode ?? this.reasonCode,
+    requestedValue: requestedValue.present
+        ? requestedValue.value
+        : this.requestedValue,
+    requestedPct: requestedPct.present ? requestedPct.value : this.requestedPct,
+    actorLimitJson: actorLimitJson.present
+        ? actorLimitJson.value
+        : this.actorLimitJson,
+    docType: docType ?? this.docType,
+    docId: docId.present ? docId.value : this.docId,
+    fingerprint: fingerprint ?? this.fingerprint,
+    summaryJson: summaryJson ?? this.summaryJson,
+    channel: channel ?? this.channel,
+    expiresAt: expiresAt.present ? expiresAt.value : this.expiresAt,
+    status: status ?? this.status,
+    decidedBy: decidedBy.present ? decidedBy.value : this.decidedBy,
+    decidedAt: decidedAt.present ? decidedAt.value : this.decidedAt,
+    decisionNote: decisionNote.present ? decisionNote.value : this.decisionNote,
+    decidedByCloudUid: decidedByCloudUid.present
+        ? decidedByCloudUid.value
+        : this.decidedByCloudUid,
+    grantExpiresAt: grantExpiresAt.present
+        ? grantExpiresAt.value
+        : this.grantExpiresAt,
+    consumedAt: consumedAt.present ? consumedAt.value : this.consumedAt,
+    consumedDocType: consumedDocType.present
+        ? consumedDocType.value
+        : this.consumedDocType,
+    consumedDocId: consumedDocId.present
+        ? consumedDocId.value
+        : this.consumedDocId,
+  );
+  ApprovalRequest copyWithCompanion(ApprovalRequestsCompanion data) {
+    return ApprovalRequest(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      branchId: data.branchId.present ? data.branchId.value : this.branchId,
+      registerId: data.registerId.present
+          ? data.registerId.value
+          : this.registerId,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      requestedBy: data.requestedBy.present
+          ? data.requestedBy.value
+          : this.requestedBy,
+      requestedAt: data.requestedAt.present
+          ? data.requestedAt.value
+          : this.requestedAt,
+      permissionKey: data.permissionKey.present
+          ? data.permissionKey.value
+          : this.permissionKey,
+      reasonCode: data.reasonCode.present
+          ? data.reasonCode.value
+          : this.reasonCode,
+      requestedValue: data.requestedValue.present
+          ? data.requestedValue.value
+          : this.requestedValue,
+      requestedPct: data.requestedPct.present
+          ? data.requestedPct.value
+          : this.requestedPct,
+      actorLimitJson: data.actorLimitJson.present
+          ? data.actorLimitJson.value
+          : this.actorLimitJson,
+      docType: data.docType.present ? data.docType.value : this.docType,
+      docId: data.docId.present ? data.docId.value : this.docId,
+      fingerprint: data.fingerprint.present
+          ? data.fingerprint.value
+          : this.fingerprint,
+      summaryJson: data.summaryJson.present
+          ? data.summaryJson.value
+          : this.summaryJson,
+      channel: data.channel.present ? data.channel.value : this.channel,
+      expiresAt: data.expiresAt.present ? data.expiresAt.value : this.expiresAt,
+      status: data.status.present ? data.status.value : this.status,
+      decidedBy: data.decidedBy.present ? data.decidedBy.value : this.decidedBy,
+      decidedAt: data.decidedAt.present ? data.decidedAt.value : this.decidedAt,
+      decisionNote: data.decisionNote.present
+          ? data.decisionNote.value
+          : this.decisionNote,
+      decidedByCloudUid: data.decidedByCloudUid.present
+          ? data.decidedByCloudUid.value
+          : this.decidedByCloudUid,
+      grantExpiresAt: data.grantExpiresAt.present
+          ? data.grantExpiresAt.value
+          : this.grantExpiresAt,
+      consumedAt: data.consumedAt.present
+          ? data.consumedAt.value
+          : this.consumedAt,
+      consumedDocType: data.consumedDocType.present
+          ? data.consumedDocType.value
+          : this.consumedDocType,
+      consumedDocId: data.consumedDocId.present
+          ? data.consumedDocId.value
+          : this.consumedDocId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ApprovalRequest(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('branchId: $branchId, ')
+          ..write('registerId: $registerId, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('requestedBy: $requestedBy, ')
+          ..write('requestedAt: $requestedAt, ')
+          ..write('permissionKey: $permissionKey, ')
+          ..write('reasonCode: $reasonCode, ')
+          ..write('requestedValue: $requestedValue, ')
+          ..write('requestedPct: $requestedPct, ')
+          ..write('actorLimitJson: $actorLimitJson, ')
+          ..write('docType: $docType, ')
+          ..write('docId: $docId, ')
+          ..write('fingerprint: $fingerprint, ')
+          ..write('summaryJson: $summaryJson, ')
+          ..write('channel: $channel, ')
+          ..write('expiresAt: $expiresAt, ')
+          ..write('status: $status, ')
+          ..write('decidedBy: $decidedBy, ')
+          ..write('decidedAt: $decidedAt, ')
+          ..write('decisionNote: $decisionNote, ')
+          ..write('decidedByCloudUid: $decidedByCloudUid, ')
+          ..write('grantExpiresAt: $grantExpiresAt, ')
+          ..write('consumedAt: $consumedAt, ')
+          ..write('consumedDocType: $consumedDocType, ')
+          ..write('consumedDocId: $consumedDocId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    branchId,
+    registerId,
+    deviceId,
+    requestedBy,
+    requestedAt,
+    permissionKey,
+    reasonCode,
+    requestedValue,
+    requestedPct,
+    actorLimitJson,
+    docType,
+    docId,
+    fingerprint,
+    summaryJson,
+    channel,
+    expiresAt,
+    status,
+    decidedBy,
+    decidedAt,
+    decisionNote,
+    decidedByCloudUid,
+    grantExpiresAt,
+    consumedAt,
+    consumedDocType,
+    consumedDocId,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ApprovalRequest &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.branchId == this.branchId &&
+          other.registerId == this.registerId &&
+          other.deviceId == this.deviceId &&
+          other.requestedBy == this.requestedBy &&
+          other.requestedAt == this.requestedAt &&
+          other.permissionKey == this.permissionKey &&
+          other.reasonCode == this.reasonCode &&
+          other.requestedValue == this.requestedValue &&
+          other.requestedPct == this.requestedPct &&
+          other.actorLimitJson == this.actorLimitJson &&
+          other.docType == this.docType &&
+          other.docId == this.docId &&
+          other.fingerprint == this.fingerprint &&
+          other.summaryJson == this.summaryJson &&
+          other.channel == this.channel &&
+          other.expiresAt == this.expiresAt &&
+          other.status == this.status &&
+          other.decidedBy == this.decidedBy &&
+          other.decidedAt == this.decidedAt &&
+          other.decisionNote == this.decisionNote &&
+          other.decidedByCloudUid == this.decidedByCloudUid &&
+          other.grantExpiresAt == this.grantExpiresAt &&
+          other.consumedAt == this.consumedAt &&
+          other.consumedDocType == this.consumedDocType &&
+          other.consumedDocId == this.consumedDocId);
+}
+
+class ApprovalRequestsCompanion extends UpdateCompanion<ApprovalRequest> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> branchId;
+  final Value<String?> registerId;
+  final Value<String> deviceId;
+  final Value<String> requestedBy;
+  final Value<DateTime> requestedAt;
+  final Value<String> permissionKey;
+  final Value<String> reasonCode;
+  final Value<int?> requestedValue;
+  final Value<double?> requestedPct;
+  final Value<String?> actorLimitJson;
+  final Value<String> docType;
+  final Value<String?> docId;
+  final Value<String> fingerprint;
+  final Value<String> summaryJson;
+  final Value<String> channel;
+  final Value<DateTime?> expiresAt;
+  final Value<String> status;
+  final Value<String?> decidedBy;
+  final Value<DateTime?> decidedAt;
+  final Value<String?> decisionNote;
+  final Value<String?> decidedByCloudUid;
+  final Value<DateTime?> grantExpiresAt;
+  final Value<DateTime?> consumedAt;
+  final Value<String?> consumedDocType;
+  final Value<String?> consumedDocId;
+  final Value<int> rowid;
+  const ApprovalRequestsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.branchId = const Value.absent(),
+    this.registerId = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.requestedBy = const Value.absent(),
+    this.requestedAt = const Value.absent(),
+    this.permissionKey = const Value.absent(),
+    this.reasonCode = const Value.absent(),
+    this.requestedValue = const Value.absent(),
+    this.requestedPct = const Value.absent(),
+    this.actorLimitJson = const Value.absent(),
+    this.docType = const Value.absent(),
+    this.docId = const Value.absent(),
+    this.fingerprint = const Value.absent(),
+    this.summaryJson = const Value.absent(),
+    this.channel = const Value.absent(),
+    this.expiresAt = const Value.absent(),
+    this.status = const Value.absent(),
+    this.decidedBy = const Value.absent(),
+    this.decidedAt = const Value.absent(),
+    this.decisionNote = const Value.absent(),
+    this.decidedByCloudUid = const Value.absent(),
+    this.grantExpiresAt = const Value.absent(),
+    this.consumedAt = const Value.absent(),
+    this.consumedDocType = const Value.absent(),
+    this.consumedDocId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ApprovalRequestsCompanion.insert({
+    required String id,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String branchId,
+    this.registerId = const Value.absent(),
+    required String deviceId,
+    required String requestedBy,
+    this.requestedAt = const Value.absent(),
+    required String permissionKey,
+    required String reasonCode,
+    this.requestedValue = const Value.absent(),
+    this.requestedPct = const Value.absent(),
+    this.actorLimitJson = const Value.absent(),
+    required String docType,
+    this.docId = const Value.absent(),
+    required String fingerprint,
+    required String summaryJson,
+    required String channel,
+    this.expiresAt = const Value.absent(),
+    this.status = const Value.absent(),
+    this.decidedBy = const Value.absent(),
+    this.decidedAt = const Value.absent(),
+    this.decisionNote = const Value.absent(),
+    this.decidedByCloudUid = const Value.absent(),
+    this.grantExpiresAt = const Value.absent(),
+    this.consumedAt = const Value.absent(),
+    this.consumedDocType = const Value.absent(),
+    this.consumedDocId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       branchId = Value(branchId),
+       deviceId = Value(deviceId),
+       requestedBy = Value(requestedBy),
+       permissionKey = Value(permissionKey),
+       reasonCode = Value(reasonCode),
+       docType = Value(docType),
+       fingerprint = Value(fingerprint),
+       summaryJson = Value(summaryJson),
+       channel = Value(channel);
+  static Insertable<ApprovalRequest> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? branchId,
+    Expression<String>? registerId,
+    Expression<String>? deviceId,
+    Expression<String>? requestedBy,
+    Expression<DateTime>? requestedAt,
+    Expression<String>? permissionKey,
+    Expression<String>? reasonCode,
+    Expression<int>? requestedValue,
+    Expression<double>? requestedPct,
+    Expression<String>? actorLimitJson,
+    Expression<String>? docType,
+    Expression<String>? docId,
+    Expression<String>? fingerprint,
+    Expression<String>? summaryJson,
+    Expression<String>? channel,
+    Expression<DateTime>? expiresAt,
+    Expression<String>? status,
+    Expression<String>? decidedBy,
+    Expression<DateTime>? decidedAt,
+    Expression<String>? decisionNote,
+    Expression<String>? decidedByCloudUid,
+    Expression<DateTime>? grantExpiresAt,
+    Expression<DateTime>? consumedAt,
+    Expression<String>? consumedDocType,
+    Expression<String>? consumedDocId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (branchId != null) 'branch_id': branchId,
+      if (registerId != null) 'register_id': registerId,
+      if (deviceId != null) 'device_id': deviceId,
+      if (requestedBy != null) 'requested_by': requestedBy,
+      if (requestedAt != null) 'requested_at': requestedAt,
+      if (permissionKey != null) 'permission_key': permissionKey,
+      if (reasonCode != null) 'reason_code': reasonCode,
+      if (requestedValue != null) 'requested_value': requestedValue,
+      if (requestedPct != null) 'requested_pct': requestedPct,
+      if (actorLimitJson != null) 'actor_limit_json': actorLimitJson,
+      if (docType != null) 'doc_type': docType,
+      if (docId != null) 'doc_id': docId,
+      if (fingerprint != null) 'fingerprint': fingerprint,
+      if (summaryJson != null) 'summary_json': summaryJson,
+      if (channel != null) 'channel': channel,
+      if (expiresAt != null) 'expires_at': expiresAt,
+      if (status != null) 'status': status,
+      if (decidedBy != null) 'decided_by': decidedBy,
+      if (decidedAt != null) 'decided_at': decidedAt,
+      if (decisionNote != null) 'decision_note': decisionNote,
+      if (decidedByCloudUid != null) 'decided_by_cloud_uid': decidedByCloudUid,
+      if (grantExpiresAt != null) 'grant_expires_at': grantExpiresAt,
+      if (consumedAt != null) 'consumed_at': consumedAt,
+      if (consumedDocType != null) 'consumed_doc_type': consumedDocType,
+      if (consumedDocId != null) 'consumed_doc_id': consumedDocId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ApprovalRequestsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? branchId,
+    Value<String?>? registerId,
+    Value<String>? deviceId,
+    Value<String>? requestedBy,
+    Value<DateTime>? requestedAt,
+    Value<String>? permissionKey,
+    Value<String>? reasonCode,
+    Value<int?>? requestedValue,
+    Value<double?>? requestedPct,
+    Value<String?>? actorLimitJson,
+    Value<String>? docType,
+    Value<String?>? docId,
+    Value<String>? fingerprint,
+    Value<String>? summaryJson,
+    Value<String>? channel,
+    Value<DateTime?>? expiresAt,
+    Value<String>? status,
+    Value<String?>? decidedBy,
+    Value<DateTime?>? decidedAt,
+    Value<String?>? decisionNote,
+    Value<String?>? decidedByCloudUid,
+    Value<DateTime?>? grantExpiresAt,
+    Value<DateTime?>? consumedAt,
+    Value<String?>? consumedDocType,
+    Value<String?>? consumedDocId,
+    Value<int>? rowid,
+  }) {
+    return ApprovalRequestsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      branchId: branchId ?? this.branchId,
+      registerId: registerId ?? this.registerId,
+      deviceId: deviceId ?? this.deviceId,
+      requestedBy: requestedBy ?? this.requestedBy,
+      requestedAt: requestedAt ?? this.requestedAt,
+      permissionKey: permissionKey ?? this.permissionKey,
+      reasonCode: reasonCode ?? this.reasonCode,
+      requestedValue: requestedValue ?? this.requestedValue,
+      requestedPct: requestedPct ?? this.requestedPct,
+      actorLimitJson: actorLimitJson ?? this.actorLimitJson,
+      docType: docType ?? this.docType,
+      docId: docId ?? this.docId,
+      fingerprint: fingerprint ?? this.fingerprint,
+      summaryJson: summaryJson ?? this.summaryJson,
+      channel: channel ?? this.channel,
+      expiresAt: expiresAt ?? this.expiresAt,
+      status: status ?? this.status,
+      decidedBy: decidedBy ?? this.decidedBy,
+      decidedAt: decidedAt ?? this.decidedAt,
+      decisionNote: decisionNote ?? this.decisionNote,
+      decidedByCloudUid: decidedByCloudUid ?? this.decidedByCloudUid,
+      grantExpiresAt: grantExpiresAt ?? this.grantExpiresAt,
+      consumedAt: consumedAt ?? this.consumedAt,
+      consumedDocType: consumedDocType ?? this.consumedDocType,
+      consumedDocId: consumedDocId ?? this.consumedDocId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (branchId.present) {
+      map['branch_id'] = Variable<String>(branchId.value);
+    }
+    if (registerId.present) {
+      map['register_id'] = Variable<String>(registerId.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (requestedBy.present) {
+      map['requested_by'] = Variable<String>(requestedBy.value);
+    }
+    if (requestedAt.present) {
+      map['requested_at'] = Variable<DateTime>(requestedAt.value);
+    }
+    if (permissionKey.present) {
+      map['permission_key'] = Variable<String>(permissionKey.value);
+    }
+    if (reasonCode.present) {
+      map['reason_code'] = Variable<String>(reasonCode.value);
+    }
+    if (requestedValue.present) {
+      map['requested_value'] = Variable<int>(requestedValue.value);
+    }
+    if (requestedPct.present) {
+      map['requested_pct'] = Variable<double>(requestedPct.value);
+    }
+    if (actorLimitJson.present) {
+      map['actor_limit_json'] = Variable<String>(actorLimitJson.value);
+    }
+    if (docType.present) {
+      map['doc_type'] = Variable<String>(docType.value);
+    }
+    if (docId.present) {
+      map['doc_id'] = Variable<String>(docId.value);
+    }
+    if (fingerprint.present) {
+      map['fingerprint'] = Variable<String>(fingerprint.value);
+    }
+    if (summaryJson.present) {
+      map['summary_json'] = Variable<String>(summaryJson.value);
+    }
+    if (channel.present) {
+      map['channel'] = Variable<String>(channel.value);
+    }
+    if (expiresAt.present) {
+      map['expires_at'] = Variable<DateTime>(expiresAt.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (decidedBy.present) {
+      map['decided_by'] = Variable<String>(decidedBy.value);
+    }
+    if (decidedAt.present) {
+      map['decided_at'] = Variable<DateTime>(decidedAt.value);
+    }
+    if (decisionNote.present) {
+      map['decision_note'] = Variable<String>(decisionNote.value);
+    }
+    if (decidedByCloudUid.present) {
+      map['decided_by_cloud_uid'] = Variable<String>(decidedByCloudUid.value);
+    }
+    if (grantExpiresAt.present) {
+      map['grant_expires_at'] = Variable<DateTime>(grantExpiresAt.value);
+    }
+    if (consumedAt.present) {
+      map['consumed_at'] = Variable<DateTime>(consumedAt.value);
+    }
+    if (consumedDocType.present) {
+      map['consumed_doc_type'] = Variable<String>(consumedDocType.value);
+    }
+    if (consumedDocId.present) {
+      map['consumed_doc_id'] = Variable<String>(consumedDocId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ApprovalRequestsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('branchId: $branchId, ')
+          ..write('registerId: $registerId, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('requestedBy: $requestedBy, ')
+          ..write('requestedAt: $requestedAt, ')
+          ..write('permissionKey: $permissionKey, ')
+          ..write('reasonCode: $reasonCode, ')
+          ..write('requestedValue: $requestedValue, ')
+          ..write('requestedPct: $requestedPct, ')
+          ..write('actorLimitJson: $actorLimitJson, ')
+          ..write('docType: $docType, ')
+          ..write('docId: $docId, ')
+          ..write('fingerprint: $fingerprint, ')
+          ..write('summaryJson: $summaryJson, ')
+          ..write('channel: $channel, ')
+          ..write('expiresAt: $expiresAt, ')
+          ..write('status: $status, ')
+          ..write('decidedBy: $decidedBy, ')
+          ..write('decidedAt: $decidedAt, ')
+          ..write('decisionNote: $decisionNote, ')
+          ..write('decidedByCloudUid: $decidedByCloudUid, ')
+          ..write('grantExpiresAt: $grantExpiresAt, ')
+          ..write('consumedAt: $consumedAt, ')
+          ..write('consumedDocType: $consumedDocType, ')
+          ..write('consumedDocId: $consumedDocId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ApprovalConsumptionsTable extends ApprovalConsumptions
+    with TableInfo<$ApprovalConsumptionsTable, ApprovalConsumption> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ApprovalConsumptionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _approvalRequestIdMeta = const VerificationMeta(
+    'approvalRequestId',
+  );
+  @override
+  late final GeneratedColumn<String> approvalRequestId =
+      GeneratedColumn<String>(
+        'approval_request_id',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES approval_requests (id)',
+        ),
+      );
+  static const VerificationMeta _docTypeMeta = const VerificationMeta(
+    'docType',
+  );
+  @override
+  late final GeneratedColumn<String> docType = GeneratedColumn<String>(
+    'doc_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _docIdMeta = const VerificationMeta('docId');
+  @override
+  late final GeneratedColumn<String> docId = GeneratedColumn<String>(
+    'doc_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _consumedAtMeta = const VerificationMeta(
+    'consumedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> consumedAt = GeneratedColumn<DateTime>(
+    'consumed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    approvalRequestId,
+    docType,
+    docId,
+    consumedAt,
+    deviceId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'approval_consumptions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ApprovalConsumption> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('approval_request_id')) {
+      context.handle(
+        _approvalRequestIdMeta,
+        approvalRequestId.isAcceptableOrUnknown(
+          data['approval_request_id']!,
+          _approvalRequestIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_approvalRequestIdMeta);
+    }
+    if (data.containsKey('doc_type')) {
+      context.handle(
+        _docTypeMeta,
+        docType.isAcceptableOrUnknown(data['doc_type']!, _docTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_docTypeMeta);
+    }
+    if (data.containsKey('doc_id')) {
+      context.handle(
+        _docIdMeta,
+        docId.isAcceptableOrUnknown(data['doc_id']!, _docIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_docIdMeta);
+    }
+    if (data.containsKey('consumed_at')) {
+      context.handle(
+        _consumedAtMeta,
+        consumedAt.isAcceptableOrUnknown(data['consumed_at']!, _consumedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_consumedAtMeta);
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deviceIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ApprovalConsumption map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ApprovalConsumption(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      approvalRequestId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}approval_request_id'],
+      )!,
+      docType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}doc_type'],
+      )!,
+      docId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}doc_id'],
+      )!,
+      consumedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}consumed_at'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+    );
+  }
+
+  @override
+  $ApprovalConsumptionsTable createAlias(String alias) {
+    return $ApprovalConsumptionsTable(attachedDatabase, alias);
+  }
+}
+
+class ApprovalConsumption extends DataClass
+    implements Insertable<ApprovalConsumption> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String approvalRequestId;
+  final String docType;
+  final String docId;
+  final DateTime consumedAt;
+  final String deviceId;
+  const ApprovalConsumption({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.approvalRequestId,
+    required this.docType,
+    required this.docId,
+    required this.consumedAt,
+    required this.deviceId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['approval_request_id'] = Variable<String>(approvalRequestId);
+    map['doc_type'] = Variable<String>(docType);
+    map['doc_id'] = Variable<String>(docId);
+    map['consumed_at'] = Variable<DateTime>(consumedAt);
+    map['device_id'] = Variable<String>(deviceId);
+    return map;
+  }
+
+  ApprovalConsumptionsCompanion toCompanion(bool nullToAbsent) {
+    return ApprovalConsumptionsCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      approvalRequestId: Value(approvalRequestId),
+      docType: Value(docType),
+      docId: Value(docId),
+      consumedAt: Value(consumedAt),
+      deviceId: Value(deviceId),
+    );
+  }
+
+  factory ApprovalConsumption.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ApprovalConsumption(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      approvalRequestId: serializer.fromJson<String>(json['approvalRequestId']),
+      docType: serializer.fromJson<String>(json['docType']),
+      docId: serializer.fromJson<String>(json['docId']),
+      consumedAt: serializer.fromJson<DateTime>(json['consumedAt']),
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'approvalRequestId': serializer.toJson<String>(approvalRequestId),
+      'docType': serializer.toJson<String>(docType),
+      'docId': serializer.toJson<String>(docId),
+      'consumedAt': serializer.toJson<DateTime>(consumedAt),
+      'deviceId': serializer.toJson<String>(deviceId),
+    };
+  }
+
+  ApprovalConsumption copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? approvalRequestId,
+    String? docType,
+    String? docId,
+    DateTime? consumedAt,
+    String? deviceId,
+  }) => ApprovalConsumption(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    approvalRequestId: approvalRequestId ?? this.approvalRequestId,
+    docType: docType ?? this.docType,
+    docId: docId ?? this.docId,
+    consumedAt: consumedAt ?? this.consumedAt,
+    deviceId: deviceId ?? this.deviceId,
+  );
+  ApprovalConsumption copyWithCompanion(ApprovalConsumptionsCompanion data) {
+    return ApprovalConsumption(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      approvalRequestId: data.approvalRequestId.present
+          ? data.approvalRequestId.value
+          : this.approvalRequestId,
+      docType: data.docType.present ? data.docType.value : this.docType,
+      docId: data.docId.present ? data.docId.value : this.docId,
+      consumedAt: data.consumedAt.present
+          ? data.consumedAt.value
+          : this.consumedAt,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ApprovalConsumption(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('approvalRequestId: $approvalRequestId, ')
+          ..write('docType: $docType, ')
+          ..write('docId: $docId, ')
+          ..write('consumedAt: $consumedAt, ')
+          ..write('deviceId: $deviceId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    approvalRequestId,
+    docType,
+    docId,
+    consumedAt,
+    deviceId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ApprovalConsumption &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.approvalRequestId == this.approvalRequestId &&
+          other.docType == this.docType &&
+          other.docId == this.docId &&
+          other.consumedAt == this.consumedAt &&
+          other.deviceId == this.deviceId);
+}
+
+class ApprovalConsumptionsCompanion
+    extends UpdateCompanion<ApprovalConsumption> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> approvalRequestId;
+  final Value<String> docType;
+  final Value<String> docId;
+  final Value<DateTime> consumedAt;
+  final Value<String> deviceId;
+  final Value<int> rowid;
+  const ApprovalConsumptionsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.approvalRequestId = const Value.absent(),
+    this.docType = const Value.absent(),
+    this.docId = const Value.absent(),
+    this.consumedAt = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ApprovalConsumptionsCompanion.insert({
+    required String id,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String approvalRequestId,
+    required String docType,
+    required String docId,
+    required DateTime consumedAt,
+    required String deviceId,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       approvalRequestId = Value(approvalRequestId),
+       docType = Value(docType),
+       docId = Value(docId),
+       consumedAt = Value(consumedAt),
+       deviceId = Value(deviceId);
+  static Insertable<ApprovalConsumption> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? approvalRequestId,
+    Expression<String>? docType,
+    Expression<String>? docId,
+    Expression<DateTime>? consumedAt,
+    Expression<String>? deviceId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (approvalRequestId != null) 'approval_request_id': approvalRequestId,
+      if (docType != null) 'doc_type': docType,
+      if (docId != null) 'doc_id': docId,
+      if (consumedAt != null) 'consumed_at': consumedAt,
+      if (deviceId != null) 'device_id': deviceId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ApprovalConsumptionsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? approvalRequestId,
+    Value<String>? docType,
+    Value<String>? docId,
+    Value<DateTime>? consumedAt,
+    Value<String>? deviceId,
+    Value<int>? rowid,
+  }) {
+    return ApprovalConsumptionsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      approvalRequestId: approvalRequestId ?? this.approvalRequestId,
+      docType: docType ?? this.docType,
+      docId: docId ?? this.docId,
+      consumedAt: consumedAt ?? this.consumedAt,
+      deviceId: deviceId ?? this.deviceId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (approvalRequestId.present) {
+      map['approval_request_id'] = Variable<String>(approvalRequestId.value);
+    }
+    if (docType.present) {
+      map['doc_type'] = Variable<String>(docType.value);
+    }
+    if (docId.present) {
+      map['doc_id'] = Variable<String>(docId.value);
+    }
+    if (consumedAt.present) {
+      map['consumed_at'] = Variable<DateTime>(consumedAt.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ApprovalConsumptionsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('approvalRequestId: $approvalRequestId, ')
+          ..write('docType: $docType, ')
+          ..write('docId: $docId, ')
+          ..write('consumedAt: $consumedAt, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ApprovalDecisionsTable extends ApprovalDecisions
+    with TableInfo<$ApprovalDecisionsTable, ApprovalDecision> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ApprovalDecisionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _approvalRequestIdMeta = const VerificationMeta(
+    'approvalRequestId',
+  );
+  @override
+  late final GeneratedColumn<String> approvalRequestId =
+      GeneratedColumn<String>(
+        'approval_request_id',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES approval_requests (id)',
+        ),
+      );
+  static const VerificationMeta _decisionMeta = const VerificationMeta(
+    'decision',
+  );
+  @override
+  late final GeneratedColumn<String> decision = GeneratedColumn<String>(
+    'decision',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _decidedByMeta = const VerificationMeta(
+    'decidedBy',
+  );
+  @override
+  late final GeneratedColumn<String> decidedBy = GeneratedColumn<String>(
+    'decided_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _decidedAtMeta = const VerificationMeta(
+    'decidedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> decidedAt = GeneratedColumn<DateTime>(
+    'decided_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _grantExpiresAtMeta = const VerificationMeta(
+    'grantExpiresAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> grantExpiresAt =
+      GeneratedColumn<DateTime>(
+        'grant_expires_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    approvalRequestId,
+    decision,
+    decidedBy,
+    decidedAt,
+    note,
+    grantExpiresAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'approval_decisions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ApprovalDecision> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('approval_request_id')) {
+      context.handle(
+        _approvalRequestIdMeta,
+        approvalRequestId.isAcceptableOrUnknown(
+          data['approval_request_id']!,
+          _approvalRequestIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_approvalRequestIdMeta);
+    }
+    if (data.containsKey('decision')) {
+      context.handle(
+        _decisionMeta,
+        decision.isAcceptableOrUnknown(data['decision']!, _decisionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_decisionMeta);
+    }
+    if (data.containsKey('decided_by')) {
+      context.handle(
+        _decidedByMeta,
+        decidedBy.isAcceptableOrUnknown(data['decided_by']!, _decidedByMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_decidedByMeta);
+    }
+    if (data.containsKey('decided_at')) {
+      context.handle(
+        _decidedAtMeta,
+        decidedAt.isAcceptableOrUnknown(data['decided_at']!, _decidedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_decidedAtMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('grant_expires_at')) {
+      context.handle(
+        _grantExpiresAtMeta,
+        grantExpiresAt.isAcceptableOrUnknown(
+          data['grant_expires_at']!,
+          _grantExpiresAtMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ApprovalDecision map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ApprovalDecision(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      approvalRequestId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}approval_request_id'],
+      )!,
+      decision: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}decision'],
+      )!,
+      decidedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}decided_by'],
+      )!,
+      decidedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}decided_at'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      grantExpiresAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}grant_expires_at'],
+      ),
+    );
+  }
+
+  @override
+  $ApprovalDecisionsTable createAlias(String alias) {
+    return $ApprovalDecisionsTable(attachedDatabase, alias);
+  }
+}
+
+class ApprovalDecision extends DataClass
+    implements Insertable<ApprovalDecision> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String approvalRequestId;
+
+  /// approved | rejected
+  final String decision;
+  final String decidedBy;
+  final DateTime decidedAt;
+  final String? note;
+  final DateTime? grantExpiresAt;
+  const ApprovalDecision({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.approvalRequestId,
+    required this.decision,
+    required this.decidedBy,
+    required this.decidedAt,
+    this.note,
+    this.grantExpiresAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['approval_request_id'] = Variable<String>(approvalRequestId);
+    map['decision'] = Variable<String>(decision);
+    map['decided_by'] = Variable<String>(decidedBy);
+    map['decided_at'] = Variable<DateTime>(decidedAt);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    if (!nullToAbsent || grantExpiresAt != null) {
+      map['grant_expires_at'] = Variable<DateTime>(grantExpiresAt);
+    }
+    return map;
+  }
+
+  ApprovalDecisionsCompanion toCompanion(bool nullToAbsent) {
+    return ApprovalDecisionsCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      approvalRequestId: Value(approvalRequestId),
+      decision: Value(decision),
+      decidedBy: Value(decidedBy),
+      decidedAt: Value(decidedAt),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      grantExpiresAt: grantExpiresAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(grantExpiresAt),
+    );
+  }
+
+  factory ApprovalDecision.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ApprovalDecision(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      approvalRequestId: serializer.fromJson<String>(json['approvalRequestId']),
+      decision: serializer.fromJson<String>(json['decision']),
+      decidedBy: serializer.fromJson<String>(json['decidedBy']),
+      decidedAt: serializer.fromJson<DateTime>(json['decidedAt']),
+      note: serializer.fromJson<String?>(json['note']),
+      grantExpiresAt: serializer.fromJson<DateTime?>(json['grantExpiresAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'approvalRequestId': serializer.toJson<String>(approvalRequestId),
+      'decision': serializer.toJson<String>(decision),
+      'decidedBy': serializer.toJson<String>(decidedBy),
+      'decidedAt': serializer.toJson<DateTime>(decidedAt),
+      'note': serializer.toJson<String?>(note),
+      'grantExpiresAt': serializer.toJson<DateTime?>(grantExpiresAt),
+    };
+  }
+
+  ApprovalDecision copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? approvalRequestId,
+    String? decision,
+    String? decidedBy,
+    DateTime? decidedAt,
+    Value<String?> note = const Value.absent(),
+    Value<DateTime?> grantExpiresAt = const Value.absent(),
+  }) => ApprovalDecision(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    approvalRequestId: approvalRequestId ?? this.approvalRequestId,
+    decision: decision ?? this.decision,
+    decidedBy: decidedBy ?? this.decidedBy,
+    decidedAt: decidedAt ?? this.decidedAt,
+    note: note.present ? note.value : this.note,
+    grantExpiresAt: grantExpiresAt.present
+        ? grantExpiresAt.value
+        : this.grantExpiresAt,
+  );
+  ApprovalDecision copyWithCompanion(ApprovalDecisionsCompanion data) {
+    return ApprovalDecision(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      approvalRequestId: data.approvalRequestId.present
+          ? data.approvalRequestId.value
+          : this.approvalRequestId,
+      decision: data.decision.present ? data.decision.value : this.decision,
+      decidedBy: data.decidedBy.present ? data.decidedBy.value : this.decidedBy,
+      decidedAt: data.decidedAt.present ? data.decidedAt.value : this.decidedAt,
+      note: data.note.present ? data.note.value : this.note,
+      grantExpiresAt: data.grantExpiresAt.present
+          ? data.grantExpiresAt.value
+          : this.grantExpiresAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ApprovalDecision(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('approvalRequestId: $approvalRequestId, ')
+          ..write('decision: $decision, ')
+          ..write('decidedBy: $decidedBy, ')
+          ..write('decidedAt: $decidedAt, ')
+          ..write('note: $note, ')
+          ..write('grantExpiresAt: $grantExpiresAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    approvalRequestId,
+    decision,
+    decidedBy,
+    decidedAt,
+    note,
+    grantExpiresAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ApprovalDecision &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.approvalRequestId == this.approvalRequestId &&
+          other.decision == this.decision &&
+          other.decidedBy == this.decidedBy &&
+          other.decidedAt == this.decidedAt &&
+          other.note == this.note &&
+          other.grantExpiresAt == this.grantExpiresAt);
+}
+
+class ApprovalDecisionsCompanion extends UpdateCompanion<ApprovalDecision> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> approvalRequestId;
+  final Value<String> decision;
+  final Value<String> decidedBy;
+  final Value<DateTime> decidedAt;
+  final Value<String?> note;
+  final Value<DateTime?> grantExpiresAt;
+  final Value<int> rowid;
+  const ApprovalDecisionsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.approvalRequestId = const Value.absent(),
+    this.decision = const Value.absent(),
+    this.decidedBy = const Value.absent(),
+    this.decidedAt = const Value.absent(),
+    this.note = const Value.absent(),
+    this.grantExpiresAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ApprovalDecisionsCompanion.insert({
+    required String id,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String approvalRequestId,
+    required String decision,
+    required String decidedBy,
+    required DateTime decidedAt,
+    this.note = const Value.absent(),
+    this.grantExpiresAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       approvalRequestId = Value(approvalRequestId),
+       decision = Value(decision),
+       decidedBy = Value(decidedBy),
+       decidedAt = Value(decidedAt);
+  static Insertable<ApprovalDecision> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? approvalRequestId,
+    Expression<String>? decision,
+    Expression<String>? decidedBy,
+    Expression<DateTime>? decidedAt,
+    Expression<String>? note,
+    Expression<DateTime>? grantExpiresAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (approvalRequestId != null) 'approval_request_id': approvalRequestId,
+      if (decision != null) 'decision': decision,
+      if (decidedBy != null) 'decided_by': decidedBy,
+      if (decidedAt != null) 'decided_at': decidedAt,
+      if (note != null) 'note': note,
+      if (grantExpiresAt != null) 'grant_expires_at': grantExpiresAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ApprovalDecisionsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? approvalRequestId,
+    Value<String>? decision,
+    Value<String>? decidedBy,
+    Value<DateTime>? decidedAt,
+    Value<String?>? note,
+    Value<DateTime?>? grantExpiresAt,
+    Value<int>? rowid,
+  }) {
+    return ApprovalDecisionsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      approvalRequestId: approvalRequestId ?? this.approvalRequestId,
+      decision: decision ?? this.decision,
+      decidedBy: decidedBy ?? this.decidedBy,
+      decidedAt: decidedAt ?? this.decidedAt,
+      note: note ?? this.note,
+      grantExpiresAt: grantExpiresAt ?? this.grantExpiresAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (approvalRequestId.present) {
+      map['approval_request_id'] = Variable<String>(approvalRequestId.value);
+    }
+    if (decision.present) {
+      map['decision'] = Variable<String>(decision.value);
+    }
+    if (decidedBy.present) {
+      map['decided_by'] = Variable<String>(decidedBy.value);
+    }
+    if (decidedAt.present) {
+      map['decided_at'] = Variable<DateTime>(decidedAt.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (grantExpiresAt.present) {
+      map['grant_expires_at'] = Variable<DateTime>(grantExpiresAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ApprovalDecisionsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('approvalRequestId: $approvalRequestId, ')
+          ..write('decision: $decision, ')
+          ..write('decidedBy: $decidedBy, ')
+          ..write('decidedAt: $decidedAt, ')
+          ..write('note: $note, ')
+          ..write('grantExpiresAt: $grantExpiresAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AccessRequestsTable extends AccessRequests
+    with TableInfo<$AccessRequestsTable, AccessRequest> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AccessRequestsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _requestedByMeta = const VerificationMeta(
+    'requestedBy',
+  );
+  @override
+  late final GeneratedColumn<String> requestedBy = GeneratedColumn<String>(
+    'requested_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _permissionKeyMeta = const VerificationMeta(
+    'permissionKey',
+  );
+  @override
+  late final GeneratedColumn<String> permissionKey = GeneratedColumn<String>(
+    'permission_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _branchIdMeta = const VerificationMeta(
+    'branchId',
+  );
+  @override
+  late final GeneratedColumn<String> branchId = GeneratedColumn<String>(
+    'branch_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES branches (id)',
+    ),
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES devices (id)',
+    ),
+  );
+  static const VerificationMeta _commentMeta = const VerificationMeta(
+    'comment',
+  );
+  @override
+  late final GeneratedColumn<String> comment = GeneratedColumn<String>(
+    'comment',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 500),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _routeMeta = const VerificationMeta('route');
+  @override
+  late final GeneratedColumn<String> route = GeneratedColumn<String>(
+    'route',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('open'),
+  );
+  static const VerificationMeta _resolvedByMeta = const VerificationMeta(
+    'resolvedBy',
+  );
+  @override
+  late final GeneratedColumn<String> resolvedBy = GeneratedColumn<String>(
+    'resolved_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _resolvedAtMeta = const VerificationMeta(
+    'resolvedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> resolvedAt = GeneratedColumn<DateTime>(
+    'resolved_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _declineReasonMeta = const VerificationMeta(
+    'declineReason',
+  );
+  @override
+  late final GeneratedColumn<String> declineReason = GeneratedColumn<String>(
+    'decline_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _expiresAtMeta = const VerificationMeta(
+    'expiresAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> expiresAt = GeneratedColumn<DateTime>(
+    'expires_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    requestedBy,
+    kind,
+    permissionKey,
+    branchId,
+    deviceId,
+    comment,
+    route,
+    status,
+    resolvedBy,
+    resolvedAt,
+    declineReason,
+    expiresAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'access_requests';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AccessRequest> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('requested_by')) {
+      context.handle(
+        _requestedByMeta,
+        requestedBy.isAcceptableOrUnknown(
+          data['requested_by']!,
+          _requestedByMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_requestedByMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('permission_key')) {
+      context.handle(
+        _permissionKeyMeta,
+        permissionKey.isAcceptableOrUnknown(
+          data['permission_key']!,
+          _permissionKeyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('branch_id')) {
+      context.handle(
+        _branchIdMeta,
+        branchId.isAcceptableOrUnknown(data['branch_id']!, _branchIdMeta),
+      );
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    }
+    if (data.containsKey('comment')) {
+      context.handle(
+        _commentMeta,
+        comment.isAcceptableOrUnknown(data['comment']!, _commentMeta),
+      );
+    }
+    if (data.containsKey('route')) {
+      context.handle(
+        _routeMeta,
+        route.isAcceptableOrUnknown(data['route']!, _routeMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('resolved_by')) {
+      context.handle(
+        _resolvedByMeta,
+        resolvedBy.isAcceptableOrUnknown(data['resolved_by']!, _resolvedByMeta),
+      );
+    }
+    if (data.containsKey('resolved_at')) {
+      context.handle(
+        _resolvedAtMeta,
+        resolvedAt.isAcceptableOrUnknown(data['resolved_at']!, _resolvedAtMeta),
+      );
+    }
+    if (data.containsKey('decline_reason')) {
+      context.handle(
+        _declineReasonMeta,
+        declineReason.isAcceptableOrUnknown(
+          data['decline_reason']!,
+          _declineReasonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('expires_at')) {
+      context.handle(
+        _expiresAtMeta,
+        expiresAt.isAcceptableOrUnknown(data['expires_at']!, _expiresAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AccessRequest map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AccessRequest(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      requestedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}requested_by'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      permissionKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}permission_key'],
+      ),
+      branchId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}branch_id'],
+      ),
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      ),
+      comment: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}comment'],
+      ),
+      route: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}route'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      resolvedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}resolved_by'],
+      ),
+      resolvedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}resolved_at'],
+      ),
+      declineReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}decline_reason'],
+      ),
+      expiresAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}expires_at'],
+      ),
+    );
+  }
+
+  @override
+  $AccessRequestsTable createAlias(String alias) {
+    return $AccessRequestsTable(attachedDatabase, alias);
+  }
+}
+
+class AccessRequest extends DataClass implements Insertable<AccessRequest> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String requestedBy;
+
+  /// permission | branch | device
+  final String kind;
+  final String? permissionKey;
+  final String? branchId;
+  final String? deviceId;
+  final String? comment;
+  final String? route;
+
+  /// open | granted | declined | expired
+  final String status;
+  final String? resolvedBy;
+  final DateTime? resolvedAt;
+  final String? declineReason;
+  final DateTime? expiresAt;
+  const AccessRequest({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.requestedBy,
+    required this.kind,
+    this.permissionKey,
+    this.branchId,
+    this.deviceId,
+    this.comment,
+    this.route,
+    required this.status,
+    this.resolvedBy,
+    this.resolvedAt,
+    this.declineReason,
+    this.expiresAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['requested_by'] = Variable<String>(requestedBy);
+    map['kind'] = Variable<String>(kind);
+    if (!nullToAbsent || permissionKey != null) {
+      map['permission_key'] = Variable<String>(permissionKey);
+    }
+    if (!nullToAbsent || branchId != null) {
+      map['branch_id'] = Variable<String>(branchId);
+    }
+    if (!nullToAbsent || deviceId != null) {
+      map['device_id'] = Variable<String>(deviceId);
+    }
+    if (!nullToAbsent || comment != null) {
+      map['comment'] = Variable<String>(comment);
+    }
+    if (!nullToAbsent || route != null) {
+      map['route'] = Variable<String>(route);
+    }
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || resolvedBy != null) {
+      map['resolved_by'] = Variable<String>(resolvedBy);
+    }
+    if (!nullToAbsent || resolvedAt != null) {
+      map['resolved_at'] = Variable<DateTime>(resolvedAt);
+    }
+    if (!nullToAbsent || declineReason != null) {
+      map['decline_reason'] = Variable<String>(declineReason);
+    }
+    if (!nullToAbsent || expiresAt != null) {
+      map['expires_at'] = Variable<DateTime>(expiresAt);
+    }
+    return map;
+  }
+
+  AccessRequestsCompanion toCompanion(bool nullToAbsent) {
+    return AccessRequestsCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      requestedBy: Value(requestedBy),
+      kind: Value(kind),
+      permissionKey: permissionKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(permissionKey),
+      branchId: branchId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(branchId),
+      deviceId: deviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceId),
+      comment: comment == null && nullToAbsent
+          ? const Value.absent()
+          : Value(comment),
+      route: route == null && nullToAbsent
+          ? const Value.absent()
+          : Value(route),
+      status: Value(status),
+      resolvedBy: resolvedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(resolvedBy),
+      resolvedAt: resolvedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(resolvedAt),
+      declineReason: declineReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(declineReason),
+      expiresAt: expiresAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(expiresAt),
+    );
+  }
+
+  factory AccessRequest.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AccessRequest(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      requestedBy: serializer.fromJson<String>(json['requestedBy']),
+      kind: serializer.fromJson<String>(json['kind']),
+      permissionKey: serializer.fromJson<String?>(json['permissionKey']),
+      branchId: serializer.fromJson<String?>(json['branchId']),
+      deviceId: serializer.fromJson<String?>(json['deviceId']),
+      comment: serializer.fromJson<String?>(json['comment']),
+      route: serializer.fromJson<String?>(json['route']),
+      status: serializer.fromJson<String>(json['status']),
+      resolvedBy: serializer.fromJson<String?>(json['resolvedBy']),
+      resolvedAt: serializer.fromJson<DateTime?>(json['resolvedAt']),
+      declineReason: serializer.fromJson<String?>(json['declineReason']),
+      expiresAt: serializer.fromJson<DateTime?>(json['expiresAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'requestedBy': serializer.toJson<String>(requestedBy),
+      'kind': serializer.toJson<String>(kind),
+      'permissionKey': serializer.toJson<String?>(permissionKey),
+      'branchId': serializer.toJson<String?>(branchId),
+      'deviceId': serializer.toJson<String?>(deviceId),
+      'comment': serializer.toJson<String?>(comment),
+      'route': serializer.toJson<String?>(route),
+      'status': serializer.toJson<String>(status),
+      'resolvedBy': serializer.toJson<String?>(resolvedBy),
+      'resolvedAt': serializer.toJson<DateTime?>(resolvedAt),
+      'declineReason': serializer.toJson<String?>(declineReason),
+      'expiresAt': serializer.toJson<DateTime?>(expiresAt),
+    };
+  }
+
+  AccessRequest copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? requestedBy,
+    String? kind,
+    Value<String?> permissionKey = const Value.absent(),
+    Value<String?> branchId = const Value.absent(),
+    Value<String?> deviceId = const Value.absent(),
+    Value<String?> comment = const Value.absent(),
+    Value<String?> route = const Value.absent(),
+    String? status,
+    Value<String?> resolvedBy = const Value.absent(),
+    Value<DateTime?> resolvedAt = const Value.absent(),
+    Value<String?> declineReason = const Value.absent(),
+    Value<DateTime?> expiresAt = const Value.absent(),
+  }) => AccessRequest(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    requestedBy: requestedBy ?? this.requestedBy,
+    kind: kind ?? this.kind,
+    permissionKey: permissionKey.present
+        ? permissionKey.value
+        : this.permissionKey,
+    branchId: branchId.present ? branchId.value : this.branchId,
+    deviceId: deviceId.present ? deviceId.value : this.deviceId,
+    comment: comment.present ? comment.value : this.comment,
+    route: route.present ? route.value : this.route,
+    status: status ?? this.status,
+    resolvedBy: resolvedBy.present ? resolvedBy.value : this.resolvedBy,
+    resolvedAt: resolvedAt.present ? resolvedAt.value : this.resolvedAt,
+    declineReason: declineReason.present
+        ? declineReason.value
+        : this.declineReason,
+    expiresAt: expiresAt.present ? expiresAt.value : this.expiresAt,
+  );
+  AccessRequest copyWithCompanion(AccessRequestsCompanion data) {
+    return AccessRequest(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      requestedBy: data.requestedBy.present
+          ? data.requestedBy.value
+          : this.requestedBy,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      permissionKey: data.permissionKey.present
+          ? data.permissionKey.value
+          : this.permissionKey,
+      branchId: data.branchId.present ? data.branchId.value : this.branchId,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      comment: data.comment.present ? data.comment.value : this.comment,
+      route: data.route.present ? data.route.value : this.route,
+      status: data.status.present ? data.status.value : this.status,
+      resolvedBy: data.resolvedBy.present
+          ? data.resolvedBy.value
+          : this.resolvedBy,
+      resolvedAt: data.resolvedAt.present
+          ? data.resolvedAt.value
+          : this.resolvedAt,
+      declineReason: data.declineReason.present
+          ? data.declineReason.value
+          : this.declineReason,
+      expiresAt: data.expiresAt.present ? data.expiresAt.value : this.expiresAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AccessRequest(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('requestedBy: $requestedBy, ')
+          ..write('kind: $kind, ')
+          ..write('permissionKey: $permissionKey, ')
+          ..write('branchId: $branchId, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('comment: $comment, ')
+          ..write('route: $route, ')
+          ..write('status: $status, ')
+          ..write('resolvedBy: $resolvedBy, ')
+          ..write('resolvedAt: $resolvedAt, ')
+          ..write('declineReason: $declineReason, ')
+          ..write('expiresAt: $expiresAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    requestedBy,
+    kind,
+    permissionKey,
+    branchId,
+    deviceId,
+    comment,
+    route,
+    status,
+    resolvedBy,
+    resolvedAt,
+    declineReason,
+    expiresAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AccessRequest &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.requestedBy == this.requestedBy &&
+          other.kind == this.kind &&
+          other.permissionKey == this.permissionKey &&
+          other.branchId == this.branchId &&
+          other.deviceId == this.deviceId &&
+          other.comment == this.comment &&
+          other.route == this.route &&
+          other.status == this.status &&
+          other.resolvedBy == this.resolvedBy &&
+          other.resolvedAt == this.resolvedAt &&
+          other.declineReason == this.declineReason &&
+          other.expiresAt == this.expiresAt);
+}
+
+class AccessRequestsCompanion extends UpdateCompanion<AccessRequest> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> requestedBy;
+  final Value<String> kind;
+  final Value<String?> permissionKey;
+  final Value<String?> branchId;
+  final Value<String?> deviceId;
+  final Value<String?> comment;
+  final Value<String?> route;
+  final Value<String> status;
+  final Value<String?> resolvedBy;
+  final Value<DateTime?> resolvedAt;
+  final Value<String?> declineReason;
+  final Value<DateTime?> expiresAt;
+  final Value<int> rowid;
+  const AccessRequestsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.requestedBy = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.permissionKey = const Value.absent(),
+    this.branchId = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.comment = const Value.absent(),
+    this.route = const Value.absent(),
+    this.status = const Value.absent(),
+    this.resolvedBy = const Value.absent(),
+    this.resolvedAt = const Value.absent(),
+    this.declineReason = const Value.absent(),
+    this.expiresAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AccessRequestsCompanion.insert({
+    required String id,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String requestedBy,
+    required String kind,
+    this.permissionKey = const Value.absent(),
+    this.branchId = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.comment = const Value.absent(),
+    this.route = const Value.absent(),
+    this.status = const Value.absent(),
+    this.resolvedBy = const Value.absent(),
+    this.resolvedAt = const Value.absent(),
+    this.declineReason = const Value.absent(),
+    this.expiresAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       requestedBy = Value(requestedBy),
+       kind = Value(kind);
+  static Insertable<AccessRequest> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? requestedBy,
+    Expression<String>? kind,
+    Expression<String>? permissionKey,
+    Expression<String>? branchId,
+    Expression<String>? deviceId,
+    Expression<String>? comment,
+    Expression<String>? route,
+    Expression<String>? status,
+    Expression<String>? resolvedBy,
+    Expression<DateTime>? resolvedAt,
+    Expression<String>? declineReason,
+    Expression<DateTime>? expiresAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (requestedBy != null) 'requested_by': requestedBy,
+      if (kind != null) 'kind': kind,
+      if (permissionKey != null) 'permission_key': permissionKey,
+      if (branchId != null) 'branch_id': branchId,
+      if (deviceId != null) 'device_id': deviceId,
+      if (comment != null) 'comment': comment,
+      if (route != null) 'route': route,
+      if (status != null) 'status': status,
+      if (resolvedBy != null) 'resolved_by': resolvedBy,
+      if (resolvedAt != null) 'resolved_at': resolvedAt,
+      if (declineReason != null) 'decline_reason': declineReason,
+      if (expiresAt != null) 'expires_at': expiresAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AccessRequestsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? requestedBy,
+    Value<String>? kind,
+    Value<String?>? permissionKey,
+    Value<String?>? branchId,
+    Value<String?>? deviceId,
+    Value<String?>? comment,
+    Value<String?>? route,
+    Value<String>? status,
+    Value<String?>? resolvedBy,
+    Value<DateTime?>? resolvedAt,
+    Value<String?>? declineReason,
+    Value<DateTime?>? expiresAt,
+    Value<int>? rowid,
+  }) {
+    return AccessRequestsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      requestedBy: requestedBy ?? this.requestedBy,
+      kind: kind ?? this.kind,
+      permissionKey: permissionKey ?? this.permissionKey,
+      branchId: branchId ?? this.branchId,
+      deviceId: deviceId ?? this.deviceId,
+      comment: comment ?? this.comment,
+      route: route ?? this.route,
+      status: status ?? this.status,
+      resolvedBy: resolvedBy ?? this.resolvedBy,
+      resolvedAt: resolvedAt ?? this.resolvedAt,
+      declineReason: declineReason ?? this.declineReason,
+      expiresAt: expiresAt ?? this.expiresAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (requestedBy.present) {
+      map['requested_by'] = Variable<String>(requestedBy.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (permissionKey.present) {
+      map['permission_key'] = Variable<String>(permissionKey.value);
+    }
+    if (branchId.present) {
+      map['branch_id'] = Variable<String>(branchId.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (comment.present) {
+      map['comment'] = Variable<String>(comment.value);
+    }
+    if (route.present) {
+      map['route'] = Variable<String>(route.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (resolvedBy.present) {
+      map['resolved_by'] = Variable<String>(resolvedBy.value);
+    }
+    if (resolvedAt.present) {
+      map['resolved_at'] = Variable<DateTime>(resolvedAt.value);
+    }
+    if (declineReason.present) {
+      map['decline_reason'] = Variable<String>(declineReason.value);
+    }
+    if (expiresAt.present) {
+      map['expires_at'] = Variable<DateTime>(expiresAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AccessRequestsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('requestedBy: $requestedBy, ')
+          ..write('kind: $kind, ')
+          ..write('permissionKey: $permissionKey, ')
+          ..write('branchId: $branchId, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('comment: $comment, ')
+          ..write('route: $route, ')
+          ..write('status: $status, ')
+          ..write('resolvedBy: $resolvedBy, ')
+          ..write('resolvedAt: $resolvedAt, ')
+          ..write('declineReason: $declineReason, ')
+          ..write('expiresAt: $expiresAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $WorkSessionsTable extends WorkSessions
     with TableInfo<$WorkSessionsTable, WorkSession> {
   @override
@@ -8103,6 +16578,58 @@ class $WorkSessionsTable extends WorkSessions
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _branchIdMeta = const VerificationMeta(
+    'branchId',
+  );
+  @override
+  late final GeneratedColumn<String> branchId = GeneratedColumn<String>(
+    'branch_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES branches (id)',
+    ),
+  );
+  static const VerificationMeta _registerIdMeta = const VerificationMeta(
+    'registerId',
+  );
+  @override
+  late final GeneratedColumn<String> registerId = GeneratedColumn<String>(
+    'register_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES registers (id)',
+    ),
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('manual'),
+  );
+  static const VerificationMeta _editedByMeta = const VerificationMeta(
+    'editedBy',
+  );
+  @override
+  late final GeneratedColumn<String> editedBy = GeneratedColumn<String>(
+    'edited_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -8113,6 +16640,10 @@ class $WorkSessionsTable extends WorkSessions
     startedAt,
     endedAt,
     note,
+    branchId,
+    registerId,
+    source,
+    editedBy,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -8177,6 +16708,30 @@ class $WorkSessionsTable extends WorkSessions
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('branch_id')) {
+      context.handle(
+        _branchIdMeta,
+        branchId.isAcceptableOrUnknown(data['branch_id']!, _branchIdMeta),
+      );
+    }
+    if (data.containsKey('register_id')) {
+      context.handle(
+        _registerIdMeta,
+        registerId.isAcceptableOrUnknown(data['register_id']!, _registerIdMeta),
+      );
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    }
+    if (data.containsKey('edited_by')) {
+      context.handle(
+        _editedByMeta,
+        editedBy.isAcceptableOrUnknown(data['edited_by']!, _editedByMeta),
+      );
+    }
     return context;
   }
 
@@ -8218,6 +16773,22 @@ class $WorkSessionsTable extends WorkSessions
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       ),
+      branchId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}branch_id'],
+      ),
+      registerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}register_id'],
+      ),
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      editedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}edited_by'],
+      ),
     );
   }
 
@@ -8236,6 +16807,14 @@ class WorkSession extends DataClass implements Insertable<WorkSession> {
   final DateTime startedAt;
   final DateTime? endedAt;
   final String? note;
+
+  /// The branch of the session (the main branch for v7 rows).
+  final String? branchId;
+  final String? registerId;
+
+  /// clock_button | pin_login | manual | auto_close
+  final String source;
+  final String? editedBy;
   const WorkSession({
     required this.id,
     required this.createdAt,
@@ -8245,6 +16824,10 @@ class WorkSession extends DataClass implements Insertable<WorkSession> {
     required this.startedAt,
     this.endedAt,
     this.note,
+    this.branchId,
+    this.registerId,
+    required this.source,
+    this.editedBy,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -8263,6 +16846,16 @@ class WorkSession extends DataClass implements Insertable<WorkSession> {
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
+    if (!nullToAbsent || branchId != null) {
+      map['branch_id'] = Variable<String>(branchId);
+    }
+    if (!nullToAbsent || registerId != null) {
+      map['register_id'] = Variable<String>(registerId);
+    }
+    map['source'] = Variable<String>(source);
+    if (!nullToAbsent || editedBy != null) {
+      map['edited_by'] = Variable<String>(editedBy);
+    }
     return map;
   }
 
@@ -8280,6 +16873,16 @@ class WorkSession extends DataClass implements Insertable<WorkSession> {
           ? const Value.absent()
           : Value(endedAt),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      branchId: branchId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(branchId),
+      registerId: registerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(registerId),
+      source: Value(source),
+      editedBy: editedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(editedBy),
     );
   }
 
@@ -8297,6 +16900,10 @@ class WorkSession extends DataClass implements Insertable<WorkSession> {
       startedAt: serializer.fromJson<DateTime>(json['startedAt']),
       endedAt: serializer.fromJson<DateTime?>(json['endedAt']),
       note: serializer.fromJson<String?>(json['note']),
+      branchId: serializer.fromJson<String?>(json['branchId']),
+      registerId: serializer.fromJson<String?>(json['registerId']),
+      source: serializer.fromJson<String>(json['source']),
+      editedBy: serializer.fromJson<String?>(json['editedBy']),
     );
   }
   @override
@@ -8311,6 +16918,10 @@ class WorkSession extends DataClass implements Insertable<WorkSession> {
       'startedAt': serializer.toJson<DateTime>(startedAt),
       'endedAt': serializer.toJson<DateTime?>(endedAt),
       'note': serializer.toJson<String?>(note),
+      'branchId': serializer.toJson<String?>(branchId),
+      'registerId': serializer.toJson<String?>(registerId),
+      'source': serializer.toJson<String>(source),
+      'editedBy': serializer.toJson<String?>(editedBy),
     };
   }
 
@@ -8323,6 +16934,10 @@ class WorkSession extends DataClass implements Insertable<WorkSession> {
     DateTime? startedAt,
     Value<DateTime?> endedAt = const Value.absent(),
     Value<String?> note = const Value.absent(),
+    Value<String?> branchId = const Value.absent(),
+    Value<String?> registerId = const Value.absent(),
+    String? source,
+    Value<String?> editedBy = const Value.absent(),
   }) => WorkSession(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -8332,6 +16947,10 @@ class WorkSession extends DataClass implements Insertable<WorkSession> {
     startedAt: startedAt ?? this.startedAt,
     endedAt: endedAt.present ? endedAt.value : this.endedAt,
     note: note.present ? note.value : this.note,
+    branchId: branchId.present ? branchId.value : this.branchId,
+    registerId: registerId.present ? registerId.value : this.registerId,
+    source: source ?? this.source,
+    editedBy: editedBy.present ? editedBy.value : this.editedBy,
   );
   WorkSession copyWithCompanion(WorkSessionsCompanion data) {
     return WorkSession(
@@ -8343,6 +16962,12 @@ class WorkSession extends DataClass implements Insertable<WorkSession> {
       startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
       endedAt: data.endedAt.present ? data.endedAt.value : this.endedAt,
       note: data.note.present ? data.note.value : this.note,
+      branchId: data.branchId.present ? data.branchId.value : this.branchId,
+      registerId: data.registerId.present
+          ? data.registerId.value
+          : this.registerId,
+      source: data.source.present ? data.source.value : this.source,
+      editedBy: data.editedBy.present ? data.editedBy.value : this.editedBy,
     );
   }
 
@@ -8356,7 +16981,11 @@ class WorkSession extends DataClass implements Insertable<WorkSession> {
           ..write('userId: $userId, ')
           ..write('startedAt: $startedAt, ')
           ..write('endedAt: $endedAt, ')
-          ..write('note: $note')
+          ..write('note: $note, ')
+          ..write('branchId: $branchId, ')
+          ..write('registerId: $registerId, ')
+          ..write('source: $source, ')
+          ..write('editedBy: $editedBy')
           ..write(')'))
         .toString();
   }
@@ -8371,6 +17000,10 @@ class WorkSession extends DataClass implements Insertable<WorkSession> {
     startedAt,
     endedAt,
     note,
+    branchId,
+    registerId,
+    source,
+    editedBy,
   );
   @override
   bool operator ==(Object other) =>
@@ -8383,7 +17016,11 @@ class WorkSession extends DataClass implements Insertable<WorkSession> {
           other.userId == this.userId &&
           other.startedAt == this.startedAt &&
           other.endedAt == this.endedAt &&
-          other.note == this.note);
+          other.note == this.note &&
+          other.branchId == this.branchId &&
+          other.registerId == this.registerId &&
+          other.source == this.source &&
+          other.editedBy == this.editedBy);
 }
 
 class WorkSessionsCompanion extends UpdateCompanion<WorkSession> {
@@ -8395,6 +17032,10 @@ class WorkSessionsCompanion extends UpdateCompanion<WorkSession> {
   final Value<DateTime> startedAt;
   final Value<DateTime?> endedAt;
   final Value<String?> note;
+  final Value<String?> branchId;
+  final Value<String?> registerId;
+  final Value<String> source;
+  final Value<String?> editedBy;
   final Value<int> rowid;
   const WorkSessionsCompanion({
     this.id = const Value.absent(),
@@ -8405,6 +17046,10 @@ class WorkSessionsCompanion extends UpdateCompanion<WorkSession> {
     this.startedAt = const Value.absent(),
     this.endedAt = const Value.absent(),
     this.note = const Value.absent(),
+    this.branchId = const Value.absent(),
+    this.registerId = const Value.absent(),
+    this.source = const Value.absent(),
+    this.editedBy = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   WorkSessionsCompanion.insert({
@@ -8416,6 +17061,10 @@ class WorkSessionsCompanion extends UpdateCompanion<WorkSession> {
     required DateTime startedAt,
     this.endedAt = const Value.absent(),
     this.note = const Value.absent(),
+    this.branchId = const Value.absent(),
+    this.registerId = const Value.absent(),
+    this.source = const Value.absent(),
+    this.editedBy = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        userId = Value(userId),
@@ -8429,6 +17078,10 @@ class WorkSessionsCompanion extends UpdateCompanion<WorkSession> {
     Expression<DateTime>? startedAt,
     Expression<DateTime>? endedAt,
     Expression<String>? note,
+    Expression<String>? branchId,
+    Expression<String>? registerId,
+    Expression<String>? source,
+    Expression<String>? editedBy,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -8440,6 +17093,10 @@ class WorkSessionsCompanion extends UpdateCompanion<WorkSession> {
       if (startedAt != null) 'started_at': startedAt,
       if (endedAt != null) 'ended_at': endedAt,
       if (note != null) 'note': note,
+      if (branchId != null) 'branch_id': branchId,
+      if (registerId != null) 'register_id': registerId,
+      if (source != null) 'source': source,
+      if (editedBy != null) 'edited_by': editedBy,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -8453,6 +17110,10 @@ class WorkSessionsCompanion extends UpdateCompanion<WorkSession> {
     Value<DateTime>? startedAt,
     Value<DateTime?>? endedAt,
     Value<String?>? note,
+    Value<String?>? branchId,
+    Value<String?>? registerId,
+    Value<String>? source,
+    Value<String?>? editedBy,
     Value<int>? rowid,
   }) {
     return WorkSessionsCompanion(
@@ -8464,6 +17125,10 @@ class WorkSessionsCompanion extends UpdateCompanion<WorkSession> {
       startedAt: startedAt ?? this.startedAt,
       endedAt: endedAt ?? this.endedAt,
       note: note ?? this.note,
+      branchId: branchId ?? this.branchId,
+      registerId: registerId ?? this.registerId,
+      source: source ?? this.source,
+      editedBy: editedBy ?? this.editedBy,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -8495,6 +17160,18 @@ class WorkSessionsCompanion extends UpdateCompanion<WorkSession> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (branchId.present) {
+      map['branch_id'] = Variable<String>(branchId.value);
+    }
+    if (registerId.present) {
+      map['register_id'] = Variable<String>(registerId.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (editedBy.present) {
+      map['edited_by'] = Variable<String>(editedBy.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -8512,6 +17189,10 @@ class WorkSessionsCompanion extends UpdateCompanion<WorkSession> {
           ..write('startedAt: $startedAt, ')
           ..write('endedAt: $endedAt, ')
           ..write('note: $note, ')
+          ..write('branchId: $branchId, ')
+          ..write('registerId: $registerId, ')
+          ..write('source: $source, ')
+          ..write('editedBy: $editedBy, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -33331,15 +42012,34 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $SettingsTable settings = $SettingsTable(this);
-  late final $UsersTable users = $UsersTable(this);
-  late final $OrganizationsTable organizations = $OrganizationsTable(this);
   late final $LegalEntitiesTable legalEntities = $LegalEntitiesTable(this);
   late final $BranchesTable branches = $BranchesTable(this);
+  late final $UsersTable users = $UsersTable(this);
+  late final $OrganizationsTable organizations = $OrganizationsTable(this);
   late final $WarehousesTable warehouses = $WarehousesTable(this);
   late final $RegistersTable registers = $RegistersTable(this);
   late final $DevicesTable devices = $DevicesTable(this);
   late final $BranchSettingsTable branchSettings = $BranchSettingsTable(this);
   late final $DeviceSettingsTable deviceSettings = $DeviceSettingsTable(this);
+  late final $RolesTable roles = $RolesTable(this);
+  late final $RolePermissionsTable rolePermissions = $RolePermissionsTable(
+    this,
+  );
+  late final $UserRolesTable userRoles = $UserRolesTable(this);
+  late final $UserPinCredentialsTable userPinCredentials =
+      $UserPinCredentialsTable(this);
+  late final $StaffPinCredentialsTable staffPinCredentials =
+      $StaffPinCredentialsTable(this);
+  late final $UserPermissionOverridesTable userPermissionOverrides =
+      $UserPermissionOverridesTable(this);
+  late final $ApprovalRequestsTable approvalRequests = $ApprovalRequestsTable(
+    this,
+  );
+  late final $ApprovalConsumptionsTable approvalConsumptions =
+      $ApprovalConsumptionsTable(this);
+  late final $ApprovalDecisionsTable approvalDecisions =
+      $ApprovalDecisionsTable(this);
+  late final $AccessRequestsTable accessRequests = $AccessRequestsTable(this);
   late final $WorkSessionsTable workSessions = $WorkSessionsTable(this);
   late final $CategoriesTable categories = $CategoriesTable(this);
   late final $ProductsTable products = $ProductsTable(this);
@@ -33394,15 +42094,25 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     settings,
-    users,
-    organizations,
     legalEntities,
     branches,
+    users,
+    organizations,
     warehouses,
     registers,
     devices,
     branchSettings,
     deviceSettings,
+    roles,
+    rolePermissions,
+    userRoles,
+    userPinCredentials,
+    staffPinCredentials,
+    userPermissionOverrides,
+    approvalRequests,
+    approvalConsumptions,
+    approvalDecisions,
+    accessRequests,
     workSessions,
     categories,
     products,
@@ -33576,1386 +42286,6 @@ typedef $$SettingsTableProcessedTableManager =
       (Setting, BaseReferences<_$AppDatabase, $SettingsTable, Setting>),
       Setting,
       PrefetchHooks Function()
-    >;
-typedef $$UsersTableCreateCompanionBuilder =
-    UsersCompanion Function({
-      required String id,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<DateTime?> deletedAt,
-      required String name,
-      Value<String?> phone,
-      required String role,
-      required String pinHash,
-      required String pinSalt,
-      Value<bool> isActive,
-      Value<double> maxDiscountPercent,
-      Value<int> salesPlan,
-      Value<double> commissionPercent,
-      Value<DateTime?> lastLoginAt,
-      Value<int> failedPinAttempts,
-      Value<DateTime?> lockedUntil,
-      Value<int> rowid,
-    });
-typedef $$UsersTableUpdateCompanionBuilder =
-    UsersCompanion Function({
-      Value<String> id,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<DateTime?> deletedAt,
-      Value<String> name,
-      Value<String?> phone,
-      Value<String> role,
-      Value<String> pinHash,
-      Value<String> pinSalt,
-      Value<bool> isActive,
-      Value<double> maxDiscountPercent,
-      Value<int> salesPlan,
-      Value<double> commissionPercent,
-      Value<DateTime?> lastLoginAt,
-      Value<int> failedPinAttempts,
-      Value<DateTime?> lockedUntil,
-      Value<int> rowid,
-    });
-
-final class $$UsersTableReferences
-    extends BaseReferences<_$AppDatabase, $UsersTable, User> {
-  $$UsersTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static MultiTypedResultKey<$OrganizationsTable, List<Organization>>
-  _organizationsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.organizations,
-    aliasName: $_aliasNameGenerator(
-      db.users.id,
-      db.organizations.primaryOwnerUserId,
-    ),
-  );
-
-  $$OrganizationsTableProcessedTableManager get organizationsRefs {
-    final manager = $$OrganizationsTableTableManager($_db, $_db.organizations)
-        .filter(
-          (f) => f.primaryOwnerUserId.id.sqlEquals($_itemColumn<String>('id')!),
-        );
-
-    final cache = $_typedResult.readTableOrNull(_organizationsRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-
-  static MultiTypedResultKey<$DevicesTable, List<Device>> _devicesRefsTable(
-    _$AppDatabase db,
-  ) => MultiTypedResultKey.fromTable(
-    db.devices,
-    aliasName: $_aliasNameGenerator(db.users.id, db.devices.boundBy),
-  );
-
-  $$DevicesTableProcessedTableManager get devicesRefs {
-    final manager = $$DevicesTableTableManager(
-      $_db,
-      $_db.devices,
-    ).filter((f) => f.boundBy.id.sqlEquals($_itemColumn<String>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_devicesRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-
-  static MultiTypedResultKey<$WorkSessionsTable, List<WorkSession>>
-  _workSessionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.workSessions,
-    aliasName: $_aliasNameGenerator(db.users.id, db.workSessions.userId),
-  );
-
-  $$WorkSessionsTableProcessedTableManager get workSessionsRefs {
-    final manager = $$WorkSessionsTableTableManager(
-      $_db,
-      $_db.workSessions,
-    ).filter((f) => f.userId.id.sqlEquals($_itemColumn<String>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_workSessionsRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-
-  static MultiTypedResultKey<$ShiftsTable, List<Shift>> _shiftsRefsTable(
-    _$AppDatabase db,
-  ) => MultiTypedResultKey.fromTable(
-    db.shifts,
-    aliasName: $_aliasNameGenerator(db.users.id, db.shifts.openedBy),
-  );
-
-  $$ShiftsTableProcessedTableManager get shiftsRefs {
-    final manager = $$ShiftsTableTableManager(
-      $_db,
-      $_db.shifts,
-    ).filter((f) => f.openedBy.id.sqlEquals($_itemColumn<String>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_shiftsRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-}
-
-class $$UsersTableFilterComposer extends Composer<_$AppDatabase, $UsersTable> {
-  $$UsersTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get phone => $composableBuilder(
-    column: $table.phone,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get role => $composableBuilder(
-    column: $table.role,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get pinHash => $composableBuilder(
-    column: $table.pinHash,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get pinSalt => $composableBuilder(
-    column: $table.pinSalt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get isActive => $composableBuilder(
-    column: $table.isActive,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get maxDiscountPercent => $composableBuilder(
-    column: $table.maxDiscountPercent,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get salesPlan => $composableBuilder(
-    column: $table.salesPlan,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get commissionPercent => $composableBuilder(
-    column: $table.commissionPercent,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get lastLoginAt => $composableBuilder(
-    column: $table.lastLoginAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get failedPinAttempts => $composableBuilder(
-    column: $table.failedPinAttempts,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get lockedUntil => $composableBuilder(
-    column: $table.lockedUntil,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  Expression<bool> organizationsRefs(
-    Expression<bool> Function($$OrganizationsTableFilterComposer f) f,
-  ) {
-    final $$OrganizationsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.organizations,
-      getReferencedColumn: (t) => t.primaryOwnerUserId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$OrganizationsTableFilterComposer(
-            $db: $db,
-            $table: $db.organizations,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<bool> devicesRefs(
-    Expression<bool> Function($$DevicesTableFilterComposer f) f,
-  ) {
-    final $$DevicesTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.devices,
-      getReferencedColumn: (t) => t.boundBy,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$DevicesTableFilterComposer(
-            $db: $db,
-            $table: $db.devices,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<bool> workSessionsRefs(
-    Expression<bool> Function($$WorkSessionsTableFilterComposer f) f,
-  ) {
-    final $$WorkSessionsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.workSessions,
-      getReferencedColumn: (t) => t.userId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$WorkSessionsTableFilterComposer(
-            $db: $db,
-            $table: $db.workSessions,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<bool> shiftsRefs(
-    Expression<bool> Function($$ShiftsTableFilterComposer f) f,
-  ) {
-    final $$ShiftsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.shifts,
-      getReferencedColumn: (t) => t.openedBy,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$ShiftsTableFilterComposer(
-            $db: $db,
-            $table: $db.shifts,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-}
-
-class $$UsersTableOrderingComposer
-    extends Composer<_$AppDatabase, $UsersTable> {
-  $$UsersTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get phone => $composableBuilder(
-    column: $table.phone,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get role => $composableBuilder(
-    column: $table.role,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get pinHash => $composableBuilder(
-    column: $table.pinHash,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get pinSalt => $composableBuilder(
-    column: $table.pinSalt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<bool> get isActive => $composableBuilder(
-    column: $table.isActive,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<double> get maxDiscountPercent => $composableBuilder(
-    column: $table.maxDiscountPercent,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get salesPlan => $composableBuilder(
-    column: $table.salesPlan,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<double> get commissionPercent => $composableBuilder(
-    column: $table.commissionPercent,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get lastLoginAt => $composableBuilder(
-    column: $table.lastLoginAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get failedPinAttempts => $composableBuilder(
-    column: $table.failedPinAttempts,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get lockedUntil => $composableBuilder(
-    column: $table.lockedUntil,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $$UsersTableAnnotationComposer
-    extends Composer<_$AppDatabase, $UsersTable> {
-  $$UsersTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get deletedAt =>
-      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
-
-  GeneratedColumn<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => column);
-
-  GeneratedColumn<String> get phone =>
-      $composableBuilder(column: $table.phone, builder: (column) => column);
-
-  GeneratedColumn<String> get role =>
-      $composableBuilder(column: $table.role, builder: (column) => column);
-
-  GeneratedColumn<String> get pinHash =>
-      $composableBuilder(column: $table.pinHash, builder: (column) => column);
-
-  GeneratedColumn<String> get pinSalt =>
-      $composableBuilder(column: $table.pinSalt, builder: (column) => column);
-
-  GeneratedColumn<bool> get isActive =>
-      $composableBuilder(column: $table.isActive, builder: (column) => column);
-
-  GeneratedColumn<double> get maxDiscountPercent => $composableBuilder(
-    column: $table.maxDiscountPercent,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get salesPlan =>
-      $composableBuilder(column: $table.salesPlan, builder: (column) => column);
-
-  GeneratedColumn<double> get commissionPercent => $composableBuilder(
-    column: $table.commissionPercent,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<DateTime> get lastLoginAt => $composableBuilder(
-    column: $table.lastLoginAt,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get failedPinAttempts => $composableBuilder(
-    column: $table.failedPinAttempts,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<DateTime> get lockedUntil => $composableBuilder(
-    column: $table.lockedUntil,
-    builder: (column) => column,
-  );
-
-  Expression<T> organizationsRefs<T extends Object>(
-    Expression<T> Function($$OrganizationsTableAnnotationComposer a) f,
-  ) {
-    final $$OrganizationsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.organizations,
-      getReferencedColumn: (t) => t.primaryOwnerUserId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$OrganizationsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.organizations,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<T> devicesRefs<T extends Object>(
-    Expression<T> Function($$DevicesTableAnnotationComposer a) f,
-  ) {
-    final $$DevicesTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.devices,
-      getReferencedColumn: (t) => t.boundBy,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$DevicesTableAnnotationComposer(
-            $db: $db,
-            $table: $db.devices,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<T> workSessionsRefs<T extends Object>(
-    Expression<T> Function($$WorkSessionsTableAnnotationComposer a) f,
-  ) {
-    final $$WorkSessionsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.workSessions,
-      getReferencedColumn: (t) => t.userId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$WorkSessionsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.workSessions,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<T> shiftsRefs<T extends Object>(
-    Expression<T> Function($$ShiftsTableAnnotationComposer a) f,
-  ) {
-    final $$ShiftsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.shifts,
-      getReferencedColumn: (t) => t.openedBy,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$ShiftsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.shifts,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-}
-
-class $$UsersTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $UsersTable,
-          User,
-          $$UsersTableFilterComposer,
-          $$UsersTableOrderingComposer,
-          $$UsersTableAnnotationComposer,
-          $$UsersTableCreateCompanionBuilder,
-          $$UsersTableUpdateCompanionBuilder,
-          (User, $$UsersTableReferences),
-          User,
-          PrefetchHooks Function({
-            bool organizationsRefs,
-            bool devicesRefs,
-            bool workSessionsRefs,
-            bool shiftsRefs,
-          })
-        > {
-  $$UsersTableTableManager(_$AppDatabase db, $UsersTable table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$UsersTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$UsersTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$UsersTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
-                Value<String> name = const Value.absent(),
-                Value<String?> phone = const Value.absent(),
-                Value<String> role = const Value.absent(),
-                Value<String> pinHash = const Value.absent(),
-                Value<String> pinSalt = const Value.absent(),
-                Value<bool> isActive = const Value.absent(),
-                Value<double> maxDiscountPercent = const Value.absent(),
-                Value<int> salesPlan = const Value.absent(),
-                Value<double> commissionPercent = const Value.absent(),
-                Value<DateTime?> lastLoginAt = const Value.absent(),
-                Value<int> failedPinAttempts = const Value.absent(),
-                Value<DateTime?> lockedUntil = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => UsersCompanion(
-                id: id,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
-                name: name,
-                phone: phone,
-                role: role,
-                pinHash: pinHash,
-                pinSalt: pinSalt,
-                isActive: isActive,
-                maxDiscountPercent: maxDiscountPercent,
-                salesPlan: salesPlan,
-                commissionPercent: commissionPercent,
-                lastLoginAt: lastLoginAt,
-                failedPinAttempts: failedPinAttempts,
-                lockedUntil: lockedUntil,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String id,
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
-                required String name,
-                Value<String?> phone = const Value.absent(),
-                required String role,
-                required String pinHash,
-                required String pinSalt,
-                Value<bool> isActive = const Value.absent(),
-                Value<double> maxDiscountPercent = const Value.absent(),
-                Value<int> salesPlan = const Value.absent(),
-                Value<double> commissionPercent = const Value.absent(),
-                Value<DateTime?> lastLoginAt = const Value.absent(),
-                Value<int> failedPinAttempts = const Value.absent(),
-                Value<DateTime?> lockedUntil = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => UsersCompanion.insert(
-                id: id,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
-                name: name,
-                phone: phone,
-                role: role,
-                pinHash: pinHash,
-                pinSalt: pinSalt,
-                isActive: isActive,
-                maxDiscountPercent: maxDiscountPercent,
-                salesPlan: salesPlan,
-                commissionPercent: commissionPercent,
-                lastLoginAt: lastLoginAt,
-                failedPinAttempts: failedPinAttempts,
-                lockedUntil: lockedUntil,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) =>
-                    (e.readTable(table), $$UsersTableReferences(db, table, e)),
-              )
-              .toList(),
-          prefetchHooksCallback:
-              ({
-                organizationsRefs = false,
-                devicesRefs = false,
-                workSessionsRefs = false,
-                shiftsRefs = false,
-              }) {
-                return PrefetchHooks(
-                  db: db,
-                  explicitlyWatchedTables: [
-                    if (organizationsRefs) db.organizations,
-                    if (devicesRefs) db.devices,
-                    if (workSessionsRefs) db.workSessions,
-                    if (shiftsRefs) db.shifts,
-                  ],
-                  addJoins: null,
-                  getPrefetchedDataCallback: (items) async {
-                    return [
-                      if (organizationsRefs)
-                        await $_getPrefetchedData<
-                          User,
-                          $UsersTable,
-                          Organization
-                        >(
-                          currentTable: table,
-                          referencedTable: $$UsersTableReferences
-                              ._organizationsRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$UsersTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).organizationsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.primaryOwnerUserId == item.id,
-                              ),
-                          typedResults: items,
-                        ),
-                      if (devicesRefs)
-                        await $_getPrefetchedData<User, $UsersTable, Device>(
-                          currentTable: table,
-                          referencedTable: $$UsersTableReferences
-                              ._devicesRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$UsersTableReferences(db, table, p0).devicesRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.boundBy == item.id,
-                              ),
-                          typedResults: items,
-                        ),
-                      if (workSessionsRefs)
-                        await $_getPrefetchedData<
-                          User,
-                          $UsersTable,
-                          WorkSession
-                        >(
-                          currentTable: table,
-                          referencedTable: $$UsersTableReferences
-                              ._workSessionsRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$UsersTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).workSessionsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.userId == item.id,
-                              ),
-                          typedResults: items,
-                        ),
-                      if (shiftsRefs)
-                        await $_getPrefetchedData<User, $UsersTable, Shift>(
-                          currentTable: table,
-                          referencedTable: $$UsersTableReferences
-                              ._shiftsRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$UsersTableReferences(db, table, p0).shiftsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.openedBy == item.id,
-                              ),
-                          typedResults: items,
-                        ),
-                    ];
-                  },
-                );
-              },
-        ),
-      );
-}
-
-typedef $$UsersTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $UsersTable,
-      User,
-      $$UsersTableFilterComposer,
-      $$UsersTableOrderingComposer,
-      $$UsersTableAnnotationComposer,
-      $$UsersTableCreateCompanionBuilder,
-      $$UsersTableUpdateCompanionBuilder,
-      (User, $$UsersTableReferences),
-      User,
-      PrefetchHooks Function({
-        bool organizationsRefs,
-        bool devicesRefs,
-        bool workSessionsRefs,
-        bool shiftsRefs,
-      })
-    >;
-typedef $$OrganizationsTableCreateCompanionBuilder =
-    OrganizationsCompanion Function({
-      required String id,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<DateTime?> deletedAt,
-      required String name,
-      Value<String> countryCode,
-      required String baseCurrencyCode,
-      Value<String> businessProfile,
-      Value<String> defaultLocale,
-      required String timezone,
-      Value<String> environment,
-      Value<bool> isDemo,
-      Value<String?> phone,
-      Value<String?> email,
-      Value<String?> logoPath,
-      Value<DateTime?> onboardingCompletedAt,
-      Value<String?> primaryOwnerUserId,
-      Value<int> pinKeyEpoch,
-      Value<int> rowid,
-    });
-typedef $$OrganizationsTableUpdateCompanionBuilder =
-    OrganizationsCompanion Function({
-      Value<String> id,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<DateTime?> deletedAt,
-      Value<String> name,
-      Value<String> countryCode,
-      Value<String> baseCurrencyCode,
-      Value<String> businessProfile,
-      Value<String> defaultLocale,
-      Value<String> timezone,
-      Value<String> environment,
-      Value<bool> isDemo,
-      Value<String?> phone,
-      Value<String?> email,
-      Value<String?> logoPath,
-      Value<DateTime?> onboardingCompletedAt,
-      Value<String?> primaryOwnerUserId,
-      Value<int> pinKeyEpoch,
-      Value<int> rowid,
-    });
-
-final class $$OrganizationsTableReferences
-    extends BaseReferences<_$AppDatabase, $OrganizationsTable, Organization> {
-  $$OrganizationsTableReferences(
-    super.$_db,
-    super.$_table,
-    super.$_typedResult,
-  );
-
-  static $UsersTable _primaryOwnerUserIdTable(_$AppDatabase db) =>
-      db.users.createAlias(
-        $_aliasNameGenerator(db.organizations.primaryOwnerUserId, db.users.id),
-      );
-
-  $$UsersTableProcessedTableManager? get primaryOwnerUserId {
-    final $_column = $_itemColumn<String>('primary_owner_user_id');
-    if ($_column == null) return null;
-    final manager = $$UsersTableTableManager(
-      $_db,
-      $_db.users,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_primaryOwnerUserIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-}
-
-class $$OrganizationsTableFilterComposer
-    extends Composer<_$AppDatabase, $OrganizationsTable> {
-  $$OrganizationsTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get countryCode => $composableBuilder(
-    column: $table.countryCode,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get baseCurrencyCode => $composableBuilder(
-    column: $table.baseCurrencyCode,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get businessProfile => $composableBuilder(
-    column: $table.businessProfile,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get defaultLocale => $composableBuilder(
-    column: $table.defaultLocale,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get timezone => $composableBuilder(
-    column: $table.timezone,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get environment => $composableBuilder(
-    column: $table.environment,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get isDemo => $composableBuilder(
-    column: $table.isDemo,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get phone => $composableBuilder(
-    column: $table.phone,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get email => $composableBuilder(
-    column: $table.email,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get logoPath => $composableBuilder(
-    column: $table.logoPath,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get onboardingCompletedAt => $composableBuilder(
-    column: $table.onboardingCompletedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get pinKeyEpoch => $composableBuilder(
-    column: $table.pinKeyEpoch,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  $$UsersTableFilterComposer get primaryOwnerUserId {
-    final $$UsersTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.primaryOwnerUserId,
-      referencedTable: $db.users,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$UsersTableFilterComposer(
-            $db: $db,
-            $table: $db.users,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$OrganizationsTableOrderingComposer
-    extends Composer<_$AppDatabase, $OrganizationsTable> {
-  $$OrganizationsTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get countryCode => $composableBuilder(
-    column: $table.countryCode,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get baseCurrencyCode => $composableBuilder(
-    column: $table.baseCurrencyCode,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get businessProfile => $composableBuilder(
-    column: $table.businessProfile,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get defaultLocale => $composableBuilder(
-    column: $table.defaultLocale,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get timezone => $composableBuilder(
-    column: $table.timezone,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get environment => $composableBuilder(
-    column: $table.environment,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<bool> get isDemo => $composableBuilder(
-    column: $table.isDemo,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get phone => $composableBuilder(
-    column: $table.phone,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get email => $composableBuilder(
-    column: $table.email,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get logoPath => $composableBuilder(
-    column: $table.logoPath,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get onboardingCompletedAt => $composableBuilder(
-    column: $table.onboardingCompletedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get pinKeyEpoch => $composableBuilder(
-    column: $table.pinKeyEpoch,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  $$UsersTableOrderingComposer get primaryOwnerUserId {
-    final $$UsersTableOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.primaryOwnerUserId,
-      referencedTable: $db.users,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$UsersTableOrderingComposer(
-            $db: $db,
-            $table: $db.users,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$OrganizationsTableAnnotationComposer
-    extends Composer<_$AppDatabase, $OrganizationsTable> {
-  $$OrganizationsTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get deletedAt =>
-      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
-
-  GeneratedColumn<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => column);
-
-  GeneratedColumn<String> get countryCode => $composableBuilder(
-    column: $table.countryCode,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get baseCurrencyCode => $composableBuilder(
-    column: $table.baseCurrencyCode,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get businessProfile => $composableBuilder(
-    column: $table.businessProfile,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get defaultLocale => $composableBuilder(
-    column: $table.defaultLocale,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get timezone =>
-      $composableBuilder(column: $table.timezone, builder: (column) => column);
-
-  GeneratedColumn<String> get environment => $composableBuilder(
-    column: $table.environment,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<bool> get isDemo =>
-      $composableBuilder(column: $table.isDemo, builder: (column) => column);
-
-  GeneratedColumn<String> get phone =>
-      $composableBuilder(column: $table.phone, builder: (column) => column);
-
-  GeneratedColumn<String> get email =>
-      $composableBuilder(column: $table.email, builder: (column) => column);
-
-  GeneratedColumn<String> get logoPath =>
-      $composableBuilder(column: $table.logoPath, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get onboardingCompletedAt => $composableBuilder(
-    column: $table.onboardingCompletedAt,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get pinKeyEpoch => $composableBuilder(
-    column: $table.pinKeyEpoch,
-    builder: (column) => column,
-  );
-
-  $$UsersTableAnnotationComposer get primaryOwnerUserId {
-    final $$UsersTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.primaryOwnerUserId,
-      referencedTable: $db.users,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$UsersTableAnnotationComposer(
-            $db: $db,
-            $table: $db.users,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$OrganizationsTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $OrganizationsTable,
-          Organization,
-          $$OrganizationsTableFilterComposer,
-          $$OrganizationsTableOrderingComposer,
-          $$OrganizationsTableAnnotationComposer,
-          $$OrganizationsTableCreateCompanionBuilder,
-          $$OrganizationsTableUpdateCompanionBuilder,
-          (Organization, $$OrganizationsTableReferences),
-          Organization,
-          PrefetchHooks Function({bool primaryOwnerUserId})
-        > {
-  $$OrganizationsTableTableManager(_$AppDatabase db, $OrganizationsTable table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$OrganizationsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$OrganizationsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$OrganizationsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
-                Value<String> name = const Value.absent(),
-                Value<String> countryCode = const Value.absent(),
-                Value<String> baseCurrencyCode = const Value.absent(),
-                Value<String> businessProfile = const Value.absent(),
-                Value<String> defaultLocale = const Value.absent(),
-                Value<String> timezone = const Value.absent(),
-                Value<String> environment = const Value.absent(),
-                Value<bool> isDemo = const Value.absent(),
-                Value<String?> phone = const Value.absent(),
-                Value<String?> email = const Value.absent(),
-                Value<String?> logoPath = const Value.absent(),
-                Value<DateTime?> onboardingCompletedAt = const Value.absent(),
-                Value<String?> primaryOwnerUserId = const Value.absent(),
-                Value<int> pinKeyEpoch = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => OrganizationsCompanion(
-                id: id,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
-                name: name,
-                countryCode: countryCode,
-                baseCurrencyCode: baseCurrencyCode,
-                businessProfile: businessProfile,
-                defaultLocale: defaultLocale,
-                timezone: timezone,
-                environment: environment,
-                isDemo: isDemo,
-                phone: phone,
-                email: email,
-                logoPath: logoPath,
-                onboardingCompletedAt: onboardingCompletedAt,
-                primaryOwnerUserId: primaryOwnerUserId,
-                pinKeyEpoch: pinKeyEpoch,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String id,
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
-                required String name,
-                Value<String> countryCode = const Value.absent(),
-                required String baseCurrencyCode,
-                Value<String> businessProfile = const Value.absent(),
-                Value<String> defaultLocale = const Value.absent(),
-                required String timezone,
-                Value<String> environment = const Value.absent(),
-                Value<bool> isDemo = const Value.absent(),
-                Value<String?> phone = const Value.absent(),
-                Value<String?> email = const Value.absent(),
-                Value<String?> logoPath = const Value.absent(),
-                Value<DateTime?> onboardingCompletedAt = const Value.absent(),
-                Value<String?> primaryOwnerUserId = const Value.absent(),
-                Value<int> pinKeyEpoch = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => OrganizationsCompanion.insert(
-                id: id,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
-                name: name,
-                countryCode: countryCode,
-                baseCurrencyCode: baseCurrencyCode,
-                businessProfile: businessProfile,
-                defaultLocale: defaultLocale,
-                timezone: timezone,
-                environment: environment,
-                isDemo: isDemo,
-                phone: phone,
-                email: email,
-                logoPath: logoPath,
-                onboardingCompletedAt: onboardingCompletedAt,
-                primaryOwnerUserId: primaryOwnerUserId,
-                pinKeyEpoch: pinKeyEpoch,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable(table),
-                  $$OrganizationsTableReferences(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: ({primaryOwnerUserId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (primaryOwnerUserId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.primaryOwnerUserId,
-                                referencedTable: $$OrganizationsTableReferences
-                                    ._primaryOwnerUserIdTable(db),
-                                referencedColumn: $$OrganizationsTableReferences
-                                    ._primaryOwnerUserIdTable(db)
-                                    .id,
-                              )
-                              as T;
-                    }
-
-                    return state;
-                  },
-              getPrefetchedDataCallback: (items) async {
-                return [];
-              },
-            );
-          },
-        ),
-      );
-}
-
-typedef $$OrganizationsTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $OrganizationsTable,
-      Organization,
-      $$OrganizationsTableFilterComposer,
-      $$OrganizationsTableOrderingComposer,
-      $$OrganizationsTableAnnotationComposer,
-      $$OrganizationsTableCreateCompanionBuilder,
-      $$OrganizationsTableUpdateCompanionBuilder,
-      (Organization, $$OrganizationsTableReferences),
-      Organization,
-      PrefetchHooks Function({bool primaryOwnerUserId})
     >;
 typedef $$LegalEntitiesTableCreateCompanionBuilder =
     LegalEntitiesCompanion Function({
@@ -35795,6 +43125,25 @@ final class $$BranchesTableReferences
     );
   }
 
+  static MultiTypedResultKey<$UsersTable, List<User>> _usersRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.users,
+    aliasName: $_aliasNameGenerator(db.branches.id, db.users.homeBranchId),
+  );
+
+  $$UsersTableProcessedTableManager get usersRefs {
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.homeBranchId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_usersRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<$WarehousesTable, List<Warehouse>>
   _warehousesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.warehouses,
@@ -35863,6 +43212,162 @@ final class $$BranchesTableReferences
     ).filter((f) => f.branchId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_branchSettingsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$UserRolesTable, List<UserRole>>
+  _userRolesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.userRoles,
+    aliasName: $_aliasNameGenerator(db.branches.id, db.userRoles.branchId),
+  );
+
+  $$UserRolesTableProcessedTableManager get userRolesRefs {
+    final manager = $$UserRolesTableTableManager(
+      $_db,
+      $_db.userRoles,
+    ).filter((f) => f.branchId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_userRolesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$UserPinCredentialsTable, List<UserPinCredential>>
+  _userPinCredentialsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.userPinCredentials,
+        aliasName: $_aliasNameGenerator(
+          db.branches.id,
+          db.userPinCredentials.branchId,
+        ),
+      );
+
+  $$UserPinCredentialsTableProcessedTableManager get userPinCredentialsRefs {
+    final manager = $$UserPinCredentialsTableTableManager(
+      $_db,
+      $_db.userPinCredentials,
+    ).filter((f) => f.branchId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _userPinCredentialsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $StaffPinCredentialsTable,
+    List<StaffPinCredential>
+  >
+  _staffPinCredentialsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.staffPinCredentials,
+        aliasName: $_aliasNameGenerator(
+          db.branches.id,
+          db.staffPinCredentials.branchId,
+        ),
+      );
+
+  $$StaffPinCredentialsTableProcessedTableManager get staffPinCredentialsRefs {
+    final manager = $$StaffPinCredentialsTableTableManager(
+      $_db,
+      $_db.staffPinCredentials,
+    ).filter((f) => f.branchId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _staffPinCredentialsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $UserPermissionOverridesTable,
+    List<UserPermissionOverride>
+  >
+  _userPermissionOverridesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.userPermissionOverrides,
+        aliasName: $_aliasNameGenerator(
+          db.branches.id,
+          db.userPermissionOverrides.branchId,
+        ),
+      );
+
+  $$UserPermissionOverridesTableProcessedTableManager
+  get userPermissionOverridesRefs {
+    final manager = $$UserPermissionOverridesTableTableManager(
+      $_db,
+      $_db.userPermissionOverrides,
+    ).filter((f) => f.branchId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _userPermissionOverridesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$ApprovalRequestsTable, List<ApprovalRequest>>
+  _approvalRequestsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.approvalRequests,
+    aliasName: $_aliasNameGenerator(
+      db.branches.id,
+      db.approvalRequests.branchId,
+    ),
+  );
+
+  $$ApprovalRequestsTableProcessedTableManager get approvalRequestsRefs {
+    final manager = $$ApprovalRequestsTableTableManager(
+      $_db,
+      $_db.approvalRequests,
+    ).filter((f) => f.branchId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _approvalRequestsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$AccessRequestsTable, List<AccessRequest>>
+  _accessRequestsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.accessRequests,
+    aliasName: $_aliasNameGenerator(db.branches.id, db.accessRequests.branchId),
+  );
+
+  $$AccessRequestsTableProcessedTableManager get accessRequestsRefs {
+    final manager = $$AccessRequestsTableTableManager(
+      $_db,
+      $_db.accessRequests,
+    ).filter((f) => f.branchId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_accessRequestsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$WorkSessionsTable, List<WorkSession>>
+  _workSessionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.workSessions,
+    aliasName: $_aliasNameGenerator(db.branches.id, db.workSessions.branchId),
+  );
+
+  $$WorkSessionsTableProcessedTableManager get workSessionsRefs {
+    final manager = $$WorkSessionsTableTableManager(
+      $_db,
+      $_db.workSessions,
+    ).filter((f) => f.branchId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_workSessionsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -35976,6 +43481,31 @@ class $$BranchesTableFilterComposer
     return composer;
   }
 
+  Expression<bool> usersRefs(
+    Expression<bool> Function($$UsersTableFilterComposer f) f,
+  ) {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.homeBranchId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<bool> warehousesRefs(
     Expression<bool> Function($$WarehousesTableFilterComposer f) f,
   ) {
@@ -36067,6 +43597,182 @@ class $$BranchesTableFilterComposer
           }) => $$BranchSettingsTableFilterComposer(
             $db: $db,
             $table: $db.branchSettings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> userRolesRefs(
+    Expression<bool> Function($$UserRolesTableFilterComposer f) f,
+  ) {
+    final $$UserRolesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.userRoles,
+      getReferencedColumn: (t) => t.branchId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UserRolesTableFilterComposer(
+            $db: $db,
+            $table: $db.userRoles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> userPinCredentialsRefs(
+    Expression<bool> Function($$UserPinCredentialsTableFilterComposer f) f,
+  ) {
+    final $$UserPinCredentialsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.userPinCredentials,
+      getReferencedColumn: (t) => t.branchId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UserPinCredentialsTableFilterComposer(
+            $db: $db,
+            $table: $db.userPinCredentials,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> staffPinCredentialsRefs(
+    Expression<bool> Function($$StaffPinCredentialsTableFilterComposer f) f,
+  ) {
+    final $$StaffPinCredentialsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.staffPinCredentials,
+      getReferencedColumn: (t) => t.branchId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StaffPinCredentialsTableFilterComposer(
+            $db: $db,
+            $table: $db.staffPinCredentials,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> userPermissionOverridesRefs(
+    Expression<bool> Function($$UserPermissionOverridesTableFilterComposer f) f,
+  ) {
+    final $$UserPermissionOverridesTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.userPermissionOverrides,
+          getReferencedColumn: (t) => t.branchId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$UserPermissionOverridesTableFilterComposer(
+                $db: $db,
+                $table: $db.userPermissionOverrides,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<bool> approvalRequestsRefs(
+    Expression<bool> Function($$ApprovalRequestsTableFilterComposer f) f,
+  ) {
+    final $$ApprovalRequestsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.approvalRequests,
+      getReferencedColumn: (t) => t.branchId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ApprovalRequestsTableFilterComposer(
+            $db: $db,
+            $table: $db.approvalRequests,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> accessRequestsRefs(
+    Expression<bool> Function($$AccessRequestsTableFilterComposer f) f,
+  ) {
+    final $$AccessRequestsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.accessRequests,
+      getReferencedColumn: (t) => t.branchId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AccessRequestsTableFilterComposer(
+            $db: $db,
+            $table: $db.accessRequests,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> workSessionsRefs(
+    Expression<bool> Function($$WorkSessionsTableFilterComposer f) f,
+  ) {
+    final $$WorkSessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.workSessions,
+      getReferencedColumn: (t) => t.branchId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WorkSessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.workSessions,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -36268,6 +43974,31 @@ class $$BranchesTableAnnotationComposer
     return composer;
   }
 
+  Expression<T> usersRefs<T extends Object>(
+    Expression<T> Function($$UsersTableAnnotationComposer a) f,
+  ) {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.homeBranchId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> warehousesRefs<T extends Object>(
     Expression<T> Function($$WarehousesTableAnnotationComposer a) f,
   ) {
@@ -36367,6 +44098,185 @@ class $$BranchesTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> userRolesRefs<T extends Object>(
+    Expression<T> Function($$UserRolesTableAnnotationComposer a) f,
+  ) {
+    final $$UserRolesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.userRoles,
+      getReferencedColumn: (t) => t.branchId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UserRolesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.userRoles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> userPinCredentialsRefs<T extends Object>(
+    Expression<T> Function($$UserPinCredentialsTableAnnotationComposer a) f,
+  ) {
+    final $$UserPinCredentialsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.userPinCredentials,
+          getReferencedColumn: (t) => t.branchId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$UserPinCredentialsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.userPinCredentials,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> staffPinCredentialsRefs<T extends Object>(
+    Expression<T> Function($$StaffPinCredentialsTableAnnotationComposer a) f,
+  ) {
+    final $$StaffPinCredentialsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.staffPinCredentials,
+          getReferencedColumn: (t) => t.branchId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StaffPinCredentialsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.staffPinCredentials,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> userPermissionOverridesRefs<T extends Object>(
+    Expression<T> Function($$UserPermissionOverridesTableAnnotationComposer a)
+    f,
+  ) {
+    final $$UserPermissionOverridesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.userPermissionOverrides,
+          getReferencedColumn: (t) => t.branchId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$UserPermissionOverridesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.userPermissionOverrides,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> approvalRequestsRefs<T extends Object>(
+    Expression<T> Function($$ApprovalRequestsTableAnnotationComposer a) f,
+  ) {
+    final $$ApprovalRequestsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.approvalRequests,
+      getReferencedColumn: (t) => t.branchId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ApprovalRequestsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.approvalRequests,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> accessRequestsRefs<T extends Object>(
+    Expression<T> Function($$AccessRequestsTableAnnotationComposer a) f,
+  ) {
+    final $$AccessRequestsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.accessRequests,
+      getReferencedColumn: (t) => t.branchId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AccessRequestsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.accessRequests,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> workSessionsRefs<T extends Object>(
+    Expression<T> Function($$WorkSessionsTableAnnotationComposer a) f,
+  ) {
+    final $$WorkSessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.workSessions,
+      getReferencedColumn: (t) => t.branchId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WorkSessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.workSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$BranchesTableTableManager
@@ -36384,10 +44294,18 @@ class $$BranchesTableTableManager
           Branche,
           PrefetchHooks Function({
             bool legalEntityId,
+            bool usersRefs,
             bool warehousesRefs,
             bool registersRefs,
             bool devicesRefs,
             bool branchSettingsRefs,
+            bool userRolesRefs,
+            bool userPinCredentialsRefs,
+            bool staffPinCredentialsRefs,
+            bool userPermissionOverridesRefs,
+            bool approvalRequestsRefs,
+            bool accessRequestsRefs,
+            bool workSessionsRefs,
           })
         > {
   $$BranchesTableTableManager(_$AppDatabase db, $BranchesTable table)
@@ -36488,18 +44406,34 @@ class $$BranchesTableTableManager
           prefetchHooksCallback:
               ({
                 legalEntityId = false,
+                usersRefs = false,
                 warehousesRefs = false,
                 registersRefs = false,
                 devicesRefs = false,
                 branchSettingsRefs = false,
+                userRolesRefs = false,
+                userPinCredentialsRefs = false,
+                staffPinCredentialsRefs = false,
+                userPermissionOverridesRefs = false,
+                approvalRequestsRefs = false,
+                accessRequestsRefs = false,
+                workSessionsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
+                    if (usersRefs) db.users,
                     if (warehousesRefs) db.warehouses,
                     if (registersRefs) db.registers,
                     if (devicesRefs) db.devices,
                     if (branchSettingsRefs) db.branchSettings,
+                    if (userRolesRefs) db.userRoles,
+                    if (userPinCredentialsRefs) db.userPinCredentials,
+                    if (staffPinCredentialsRefs) db.staffPinCredentials,
+                    if (userPermissionOverridesRefs) db.userPermissionOverrides,
+                    if (approvalRequestsRefs) db.approvalRequests,
+                    if (accessRequestsRefs) db.accessRequests,
+                    if (workSessionsRefs) db.workSessions,
                   ],
                   addJoins:
                       <
@@ -36535,6 +44469,27 @@ class $$BranchesTableTableManager
                       },
                   getPrefetchedDataCallback: (items) async {
                     return [
+                      if (usersRefs)
+                        await $_getPrefetchedData<
+                          Branche,
+                          $BranchesTable,
+                          User
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BranchesTableReferences
+                              ._usersRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BranchesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).usersRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.homeBranchId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                       if (warehousesRefs)
                         await $_getPrefetchedData<
                           Branche,
@@ -36619,6 +44574,153 @@ class $$BranchesTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (userRolesRefs)
+                        await $_getPrefetchedData<
+                          Branche,
+                          $BranchesTable,
+                          UserRole
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BranchesTableReferences
+                              ._userRolesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BranchesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).userRolesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.branchId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (userPinCredentialsRefs)
+                        await $_getPrefetchedData<
+                          Branche,
+                          $BranchesTable,
+                          UserPinCredential
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BranchesTableReferences
+                              ._userPinCredentialsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BranchesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).userPinCredentialsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.branchId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (staffPinCredentialsRefs)
+                        await $_getPrefetchedData<
+                          Branche,
+                          $BranchesTable,
+                          StaffPinCredential
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BranchesTableReferences
+                              ._staffPinCredentialsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BranchesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).staffPinCredentialsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.branchId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (userPermissionOverridesRefs)
+                        await $_getPrefetchedData<
+                          Branche,
+                          $BranchesTable,
+                          UserPermissionOverride
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BranchesTableReferences
+                              ._userPermissionOverridesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BranchesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).userPermissionOverridesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.branchId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (approvalRequestsRefs)
+                        await $_getPrefetchedData<
+                          Branche,
+                          $BranchesTable,
+                          ApprovalRequest
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BranchesTableReferences
+                              ._approvalRequestsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BranchesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).approvalRequestsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.branchId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (accessRequestsRefs)
+                        await $_getPrefetchedData<
+                          Branche,
+                          $BranchesTable,
+                          AccessRequest
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BranchesTableReferences
+                              ._accessRequestsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BranchesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).accessRequestsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.branchId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (workSessionsRefs)
+                        await $_getPrefetchedData<
+                          Branche,
+                          $BranchesTable,
+                          WorkSession
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BranchesTableReferences
+                              ._workSessionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BranchesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).workSessionsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.branchId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -36641,11 +44743,1737 @@ typedef $$BranchesTableProcessedTableManager =
       Branche,
       PrefetchHooks Function({
         bool legalEntityId,
+        bool usersRefs,
         bool warehousesRefs,
         bool registersRefs,
         bool devicesRefs,
         bool branchSettingsRefs,
+        bool userRolesRefs,
+        bool userPinCredentialsRefs,
+        bool staffPinCredentialsRefs,
+        bool userPermissionOverridesRefs,
+        bool approvalRequestsRefs,
+        bool accessRequestsRefs,
+        bool workSessionsRefs,
       })
+    >;
+typedef $$UsersTableCreateCompanionBuilder =
+    UsersCompanion Function({
+      required String id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      required String name,
+      Value<String?> phone,
+      Value<String?> email,
+      Value<String?> cloudUid,
+      Value<bool> isActive,
+      Value<String?> inactiveReason,
+      Value<DateTime?> deactivatedAt,
+      Value<String> inviteStatus,
+      Value<String?> homeBranchId,
+      Value<int> pinMinLength,
+      Value<int> salesPlan,
+      Value<double> commissionPercent,
+      Value<DateTime?> lastLoginAt,
+      Value<int> rowid,
+    });
+typedef $$UsersTableUpdateCompanionBuilder =
+    UsersCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String> name,
+      Value<String?> phone,
+      Value<String?> email,
+      Value<String?> cloudUid,
+      Value<bool> isActive,
+      Value<String?> inactiveReason,
+      Value<DateTime?> deactivatedAt,
+      Value<String> inviteStatus,
+      Value<String?> homeBranchId,
+      Value<int> pinMinLength,
+      Value<int> salesPlan,
+      Value<double> commissionPercent,
+      Value<DateTime?> lastLoginAt,
+      Value<int> rowid,
+    });
+
+final class $$UsersTableReferences
+    extends BaseReferences<_$AppDatabase, $UsersTable, User> {
+  $$UsersTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $BranchesTable _homeBranchIdTable(_$AppDatabase db) => db.branches
+      .createAlias($_aliasNameGenerator(db.users.homeBranchId, db.branches.id));
+
+  $$BranchesTableProcessedTableManager? get homeBranchId {
+    final $_column = $_itemColumn<String>('home_branch_id');
+    if ($_column == null) return null;
+    final manager = $$BranchesTableTableManager(
+      $_db,
+      $_db.branches,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_homeBranchIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$OrganizationsTable, List<Organization>>
+  _organizationsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.organizations,
+    aliasName: $_aliasNameGenerator(
+      db.users.id,
+      db.organizations.primaryOwnerUserId,
+    ),
+  );
+
+  $$OrganizationsTableProcessedTableManager get organizationsRefs {
+    final manager = $$OrganizationsTableTableManager($_db, $_db.organizations)
+        .filter(
+          (f) => f.primaryOwnerUserId.id.sqlEquals($_itemColumn<String>('id')!),
+        );
+
+    final cache = $_typedResult.readTableOrNull(_organizationsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$DevicesTable, List<Device>> _devicesRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.devices,
+    aliasName: $_aliasNameGenerator(db.users.id, db.devices.boundBy),
+  );
+
+  $$DevicesTableProcessedTableManager get devicesRefs {
+    final manager = $$DevicesTableTableManager(
+      $_db,
+      $_db.devices,
+    ).filter((f) => f.boundBy.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_devicesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$UserPinCredentialsTable, List<UserPinCredential>>
+  _userPinCredentialsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.userPinCredentials,
+        aliasName: $_aliasNameGenerator(
+          db.users.id,
+          db.userPinCredentials.userId,
+        ),
+      );
+
+  $$UserPinCredentialsTableProcessedTableManager get userPinCredentialsRefs {
+    final manager = $$UserPinCredentialsTableTableManager(
+      $_db,
+      $_db.userPinCredentials,
+    ).filter((f) => f.userId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _userPinCredentialsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $StaffPinCredentialsTable,
+    List<StaffPinCredential>
+  >
+  _staffPinCredentialsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.staffPinCredentials,
+        aliasName: $_aliasNameGenerator(
+          db.users.id,
+          db.staffPinCredentials.userId,
+        ),
+      );
+
+  $$StaffPinCredentialsTableProcessedTableManager get staffPinCredentialsRefs {
+    final manager = $$StaffPinCredentialsTableTableManager(
+      $_db,
+      $_db.staffPinCredentials,
+    ).filter((f) => f.userId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _staffPinCredentialsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$ApprovalDecisionsTable, List<ApprovalDecision>>
+  _approvalDecisionsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.approvalDecisions,
+        aliasName: $_aliasNameGenerator(
+          db.users.id,
+          db.approvalDecisions.decidedBy,
+        ),
+      );
+
+  $$ApprovalDecisionsTableProcessedTableManager get approvalDecisionsRefs {
+    final manager = $$ApprovalDecisionsTableTableManager(
+      $_db,
+      $_db.approvalDecisions,
+    ).filter((f) => f.decidedBy.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _approvalDecisionsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$ShiftsTable, List<Shift>> _shiftsRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.shifts,
+    aliasName: $_aliasNameGenerator(db.users.id, db.shifts.openedBy),
+  );
+
+  $$ShiftsTableProcessedTableManager get shiftsRefs {
+    final manager = $$ShiftsTableTableManager(
+      $_db,
+      $_db.shifts,
+    ).filter((f) => f.openedBy.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_shiftsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$UsersTableFilterComposer extends Composer<_$AppDatabase, $UsersTable> {
+  $$UsersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cloudUid => $composableBuilder(
+    column: $table.cloudUid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get inactiveReason => $composableBuilder(
+    column: $table.inactiveReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deactivatedAt => $composableBuilder(
+    column: $table.deactivatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get inviteStatus => $composableBuilder(
+    column: $table.inviteStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pinMinLength => $composableBuilder(
+    column: $table.pinMinLength,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get salesPlan => $composableBuilder(
+    column: $table.salesPlan,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get commissionPercent => $composableBuilder(
+    column: $table.commissionPercent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastLoginAt => $composableBuilder(
+    column: $table.lastLoginAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$BranchesTableFilterComposer get homeBranchId {
+    final $$BranchesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.homeBranchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableFilterComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> organizationsRefs(
+    Expression<bool> Function($$OrganizationsTableFilterComposer f) f,
+  ) {
+    final $$OrganizationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.organizations,
+      getReferencedColumn: (t) => t.primaryOwnerUserId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$OrganizationsTableFilterComposer(
+            $db: $db,
+            $table: $db.organizations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> devicesRefs(
+    Expression<bool> Function($$DevicesTableFilterComposer f) f,
+  ) {
+    final $$DevicesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.devices,
+      getReferencedColumn: (t) => t.boundBy,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DevicesTableFilterComposer(
+            $db: $db,
+            $table: $db.devices,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> userPinCredentialsRefs(
+    Expression<bool> Function($$UserPinCredentialsTableFilterComposer f) f,
+  ) {
+    final $$UserPinCredentialsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.userPinCredentials,
+      getReferencedColumn: (t) => t.userId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UserPinCredentialsTableFilterComposer(
+            $db: $db,
+            $table: $db.userPinCredentials,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> staffPinCredentialsRefs(
+    Expression<bool> Function($$StaffPinCredentialsTableFilterComposer f) f,
+  ) {
+    final $$StaffPinCredentialsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.staffPinCredentials,
+      getReferencedColumn: (t) => t.userId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StaffPinCredentialsTableFilterComposer(
+            $db: $db,
+            $table: $db.staffPinCredentials,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> approvalDecisionsRefs(
+    Expression<bool> Function($$ApprovalDecisionsTableFilterComposer f) f,
+  ) {
+    final $$ApprovalDecisionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.approvalDecisions,
+      getReferencedColumn: (t) => t.decidedBy,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ApprovalDecisionsTableFilterComposer(
+            $db: $db,
+            $table: $db.approvalDecisions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> shiftsRefs(
+    Expression<bool> Function($$ShiftsTableFilterComposer f) f,
+  ) {
+    final $$ShiftsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.shifts,
+      getReferencedColumn: (t) => t.openedBy,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ShiftsTableFilterComposer(
+            $db: $db,
+            $table: $db.shifts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$UsersTableOrderingComposer
+    extends Composer<_$AppDatabase, $UsersTable> {
+  $$UsersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cloudUid => $composableBuilder(
+    column: $table.cloudUid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get inactiveReason => $composableBuilder(
+    column: $table.inactiveReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deactivatedAt => $composableBuilder(
+    column: $table.deactivatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get inviteStatus => $composableBuilder(
+    column: $table.inviteStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pinMinLength => $composableBuilder(
+    column: $table.pinMinLength,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get salesPlan => $composableBuilder(
+    column: $table.salesPlan,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get commissionPercent => $composableBuilder(
+    column: $table.commissionPercent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastLoginAt => $composableBuilder(
+    column: $table.lastLoginAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$BranchesTableOrderingComposer get homeBranchId {
+    final $$BranchesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.homeBranchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableOrderingComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$UsersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $UsersTable> {
+  $$UsersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get phone =>
+      $composableBuilder(column: $table.phone, builder: (column) => column);
+
+  GeneratedColumn<String> get email =>
+      $composableBuilder(column: $table.email, builder: (column) => column);
+
+  GeneratedColumn<String> get cloudUid =>
+      $composableBuilder(column: $table.cloudUid, builder: (column) => column);
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<String> get inactiveReason => $composableBuilder(
+    column: $table.inactiveReason,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get deactivatedAt => $composableBuilder(
+    column: $table.deactivatedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get inviteStatus => $composableBuilder(
+    column: $table.inviteStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get pinMinLength => $composableBuilder(
+    column: $table.pinMinLength,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get salesPlan =>
+      $composableBuilder(column: $table.salesPlan, builder: (column) => column);
+
+  GeneratedColumn<double> get commissionPercent => $composableBuilder(
+    column: $table.commissionPercent,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastLoginAt => $composableBuilder(
+    column: $table.lastLoginAt,
+    builder: (column) => column,
+  );
+
+  $$BranchesTableAnnotationComposer get homeBranchId {
+    final $$BranchesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.homeBranchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> organizationsRefs<T extends Object>(
+    Expression<T> Function($$OrganizationsTableAnnotationComposer a) f,
+  ) {
+    final $$OrganizationsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.organizations,
+      getReferencedColumn: (t) => t.primaryOwnerUserId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$OrganizationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.organizations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> devicesRefs<T extends Object>(
+    Expression<T> Function($$DevicesTableAnnotationComposer a) f,
+  ) {
+    final $$DevicesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.devices,
+      getReferencedColumn: (t) => t.boundBy,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DevicesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.devices,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> userPinCredentialsRefs<T extends Object>(
+    Expression<T> Function($$UserPinCredentialsTableAnnotationComposer a) f,
+  ) {
+    final $$UserPinCredentialsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.userPinCredentials,
+          getReferencedColumn: (t) => t.userId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$UserPinCredentialsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.userPinCredentials,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> staffPinCredentialsRefs<T extends Object>(
+    Expression<T> Function($$StaffPinCredentialsTableAnnotationComposer a) f,
+  ) {
+    final $$StaffPinCredentialsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.staffPinCredentials,
+          getReferencedColumn: (t) => t.userId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StaffPinCredentialsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.staffPinCredentials,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> approvalDecisionsRefs<T extends Object>(
+    Expression<T> Function($$ApprovalDecisionsTableAnnotationComposer a) f,
+  ) {
+    final $$ApprovalDecisionsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.approvalDecisions,
+          getReferencedColumn: (t) => t.decidedBy,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ApprovalDecisionsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.approvalDecisions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> shiftsRefs<T extends Object>(
+    Expression<T> Function($$ShiftsTableAnnotationComposer a) f,
+  ) {
+    final $$ShiftsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.shifts,
+      getReferencedColumn: (t) => t.openedBy,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ShiftsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.shifts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$UsersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $UsersTable,
+          User,
+          $$UsersTableFilterComposer,
+          $$UsersTableOrderingComposer,
+          $$UsersTableAnnotationComposer,
+          $$UsersTableCreateCompanionBuilder,
+          $$UsersTableUpdateCompanionBuilder,
+          (User, $$UsersTableReferences),
+          User,
+          PrefetchHooks Function({
+            bool homeBranchId,
+            bool organizationsRefs,
+            bool devicesRefs,
+            bool userPinCredentialsRefs,
+            bool staffPinCredentialsRefs,
+            bool approvalDecisionsRefs,
+            bool shiftsRefs,
+          })
+        > {
+  $$UsersTableTableManager(_$AppDatabase db, $UsersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UsersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UsersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UsersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> phone = const Value.absent(),
+                Value<String?> email = const Value.absent(),
+                Value<String?> cloudUid = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<String?> inactiveReason = const Value.absent(),
+                Value<DateTime?> deactivatedAt = const Value.absent(),
+                Value<String> inviteStatus = const Value.absent(),
+                Value<String?> homeBranchId = const Value.absent(),
+                Value<int> pinMinLength = const Value.absent(),
+                Value<int> salesPlan = const Value.absent(),
+                Value<double> commissionPercent = const Value.absent(),
+                Value<DateTime?> lastLoginAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UsersCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                name: name,
+                phone: phone,
+                email: email,
+                cloudUid: cloudUid,
+                isActive: isActive,
+                inactiveReason: inactiveReason,
+                deactivatedAt: deactivatedAt,
+                inviteStatus: inviteStatus,
+                homeBranchId: homeBranchId,
+                pinMinLength: pinMinLength,
+                salesPlan: salesPlan,
+                commissionPercent: commissionPercent,
+                lastLoginAt: lastLoginAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                required String name,
+                Value<String?> phone = const Value.absent(),
+                Value<String?> email = const Value.absent(),
+                Value<String?> cloudUid = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<String?> inactiveReason = const Value.absent(),
+                Value<DateTime?> deactivatedAt = const Value.absent(),
+                Value<String> inviteStatus = const Value.absent(),
+                Value<String?> homeBranchId = const Value.absent(),
+                Value<int> pinMinLength = const Value.absent(),
+                Value<int> salesPlan = const Value.absent(),
+                Value<double> commissionPercent = const Value.absent(),
+                Value<DateTime?> lastLoginAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UsersCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                name: name,
+                phone: phone,
+                email: email,
+                cloudUid: cloudUid,
+                isActive: isActive,
+                inactiveReason: inactiveReason,
+                deactivatedAt: deactivatedAt,
+                inviteStatus: inviteStatus,
+                homeBranchId: homeBranchId,
+                pinMinLength: pinMinLength,
+                salesPlan: salesPlan,
+                commissionPercent: commissionPercent,
+                lastLoginAt: lastLoginAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) =>
+                    (e.readTable(table), $$UsersTableReferences(db, table, e)),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                homeBranchId = false,
+                organizationsRefs = false,
+                devicesRefs = false,
+                userPinCredentialsRefs = false,
+                staffPinCredentialsRefs = false,
+                approvalDecisionsRefs = false,
+                shiftsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (organizationsRefs) db.organizations,
+                    if (devicesRefs) db.devices,
+                    if (userPinCredentialsRefs) db.userPinCredentials,
+                    if (staffPinCredentialsRefs) db.staffPinCredentials,
+                    if (approvalDecisionsRefs) db.approvalDecisions,
+                    if (shiftsRefs) db.shifts,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (homeBranchId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.homeBranchId,
+                                    referencedTable: $$UsersTableReferences
+                                        ._homeBranchIdTable(db),
+                                    referencedColumn: $$UsersTableReferences
+                                        ._homeBranchIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (organizationsRefs)
+                        await $_getPrefetchedData<
+                          User,
+                          $UsersTable,
+                          Organization
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UsersTableReferences
+                              ._organizationsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).organizationsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.primaryOwnerUserId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (devicesRefs)
+                        await $_getPrefetchedData<User, $UsersTable, Device>(
+                          currentTable: table,
+                          referencedTable: $$UsersTableReferences
+                              ._devicesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsersTableReferences(db, table, p0).devicesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.boundBy == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (userPinCredentialsRefs)
+                        await $_getPrefetchedData<
+                          User,
+                          $UsersTable,
+                          UserPinCredential
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UsersTableReferences
+                              ._userPinCredentialsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).userPinCredentialsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.userId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (staffPinCredentialsRefs)
+                        await $_getPrefetchedData<
+                          User,
+                          $UsersTable,
+                          StaffPinCredential
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UsersTableReferences
+                              ._staffPinCredentialsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).staffPinCredentialsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.userId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (approvalDecisionsRefs)
+                        await $_getPrefetchedData<
+                          User,
+                          $UsersTable,
+                          ApprovalDecision
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UsersTableReferences
+                              ._approvalDecisionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).approvalDecisionsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.decidedBy == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (shiftsRefs)
+                        await $_getPrefetchedData<User, $UsersTable, Shift>(
+                          currentTable: table,
+                          referencedTable: $$UsersTableReferences
+                              ._shiftsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsersTableReferences(db, table, p0).shiftsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.openedBy == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$UsersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $UsersTable,
+      User,
+      $$UsersTableFilterComposer,
+      $$UsersTableOrderingComposer,
+      $$UsersTableAnnotationComposer,
+      $$UsersTableCreateCompanionBuilder,
+      $$UsersTableUpdateCompanionBuilder,
+      (User, $$UsersTableReferences),
+      User,
+      PrefetchHooks Function({
+        bool homeBranchId,
+        bool organizationsRefs,
+        bool devicesRefs,
+        bool userPinCredentialsRefs,
+        bool staffPinCredentialsRefs,
+        bool approvalDecisionsRefs,
+        bool shiftsRefs,
+      })
+    >;
+typedef $$OrganizationsTableCreateCompanionBuilder =
+    OrganizationsCompanion Function({
+      required String id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      required String name,
+      Value<String> countryCode,
+      required String baseCurrencyCode,
+      Value<String> businessProfile,
+      Value<String> defaultLocale,
+      required String timezone,
+      Value<String> environment,
+      Value<bool> isDemo,
+      Value<String?> phone,
+      Value<String?> email,
+      Value<String?> logoPath,
+      Value<DateTime?> onboardingCompletedAt,
+      Value<String?> primaryOwnerUserId,
+      Value<int> pinKeyEpoch,
+      Value<int> rowid,
+    });
+typedef $$OrganizationsTableUpdateCompanionBuilder =
+    OrganizationsCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String> name,
+      Value<String> countryCode,
+      Value<String> baseCurrencyCode,
+      Value<String> businessProfile,
+      Value<String> defaultLocale,
+      Value<String> timezone,
+      Value<String> environment,
+      Value<bool> isDemo,
+      Value<String?> phone,
+      Value<String?> email,
+      Value<String?> logoPath,
+      Value<DateTime?> onboardingCompletedAt,
+      Value<String?> primaryOwnerUserId,
+      Value<int> pinKeyEpoch,
+      Value<int> rowid,
+    });
+
+final class $$OrganizationsTableReferences
+    extends BaseReferences<_$AppDatabase, $OrganizationsTable, Organization> {
+  $$OrganizationsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $UsersTable _primaryOwnerUserIdTable(_$AppDatabase db) =>
+      db.users.createAlias(
+        $_aliasNameGenerator(db.organizations.primaryOwnerUserId, db.users.id),
+      );
+
+  $$UsersTableProcessedTableManager? get primaryOwnerUserId {
+    final $_column = $_itemColumn<String>('primary_owner_user_id');
+    if ($_column == null) return null;
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_primaryOwnerUserIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$OrganizationsTableFilterComposer
+    extends Composer<_$AppDatabase, $OrganizationsTable> {
+  $$OrganizationsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get countryCode => $composableBuilder(
+    column: $table.countryCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get baseCurrencyCode => $composableBuilder(
+    column: $table.baseCurrencyCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get businessProfile => $composableBuilder(
+    column: $table.businessProfile,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get defaultLocale => $composableBuilder(
+    column: $table.defaultLocale,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get timezone => $composableBuilder(
+    column: $table.timezone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get environment => $composableBuilder(
+    column: $table.environment,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDemo => $composableBuilder(
+    column: $table.isDemo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get logoPath => $composableBuilder(
+    column: $table.logoPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get onboardingCompletedAt => $composableBuilder(
+    column: $table.onboardingCompletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pinKeyEpoch => $composableBuilder(
+    column: $table.pinKeyEpoch,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$UsersTableFilterComposer get primaryOwnerUserId {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.primaryOwnerUserId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$OrganizationsTableOrderingComposer
+    extends Composer<_$AppDatabase, $OrganizationsTable> {
+  $$OrganizationsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get countryCode => $composableBuilder(
+    column: $table.countryCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get baseCurrencyCode => $composableBuilder(
+    column: $table.baseCurrencyCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get businessProfile => $composableBuilder(
+    column: $table.businessProfile,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get defaultLocale => $composableBuilder(
+    column: $table.defaultLocale,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get timezone => $composableBuilder(
+    column: $table.timezone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get environment => $composableBuilder(
+    column: $table.environment,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDemo => $composableBuilder(
+    column: $table.isDemo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get logoPath => $composableBuilder(
+    column: $table.logoPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get onboardingCompletedAt => $composableBuilder(
+    column: $table.onboardingCompletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pinKeyEpoch => $composableBuilder(
+    column: $table.pinKeyEpoch,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$UsersTableOrderingComposer get primaryOwnerUserId {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.primaryOwnerUserId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$OrganizationsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $OrganizationsTable> {
+  $$OrganizationsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get countryCode => $composableBuilder(
+    column: $table.countryCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get baseCurrencyCode => $composableBuilder(
+    column: $table.baseCurrencyCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get businessProfile => $composableBuilder(
+    column: $table.businessProfile,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get defaultLocale => $composableBuilder(
+    column: $table.defaultLocale,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get timezone =>
+      $composableBuilder(column: $table.timezone, builder: (column) => column);
+
+  GeneratedColumn<String> get environment => $composableBuilder(
+    column: $table.environment,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isDemo =>
+      $composableBuilder(column: $table.isDemo, builder: (column) => column);
+
+  GeneratedColumn<String> get phone =>
+      $composableBuilder(column: $table.phone, builder: (column) => column);
+
+  GeneratedColumn<String> get email =>
+      $composableBuilder(column: $table.email, builder: (column) => column);
+
+  GeneratedColumn<String> get logoPath =>
+      $composableBuilder(column: $table.logoPath, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get onboardingCompletedAt => $composableBuilder(
+    column: $table.onboardingCompletedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get pinKeyEpoch => $composableBuilder(
+    column: $table.pinKeyEpoch,
+    builder: (column) => column,
+  );
+
+  $$UsersTableAnnotationComposer get primaryOwnerUserId {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.primaryOwnerUserId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$OrganizationsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $OrganizationsTable,
+          Organization,
+          $$OrganizationsTableFilterComposer,
+          $$OrganizationsTableOrderingComposer,
+          $$OrganizationsTableAnnotationComposer,
+          $$OrganizationsTableCreateCompanionBuilder,
+          $$OrganizationsTableUpdateCompanionBuilder,
+          (Organization, $$OrganizationsTableReferences),
+          Organization,
+          PrefetchHooks Function({bool primaryOwnerUserId})
+        > {
+  $$OrganizationsTableTableManager(_$AppDatabase db, $OrganizationsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$OrganizationsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$OrganizationsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$OrganizationsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> countryCode = const Value.absent(),
+                Value<String> baseCurrencyCode = const Value.absent(),
+                Value<String> businessProfile = const Value.absent(),
+                Value<String> defaultLocale = const Value.absent(),
+                Value<String> timezone = const Value.absent(),
+                Value<String> environment = const Value.absent(),
+                Value<bool> isDemo = const Value.absent(),
+                Value<String?> phone = const Value.absent(),
+                Value<String?> email = const Value.absent(),
+                Value<String?> logoPath = const Value.absent(),
+                Value<DateTime?> onboardingCompletedAt = const Value.absent(),
+                Value<String?> primaryOwnerUserId = const Value.absent(),
+                Value<int> pinKeyEpoch = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => OrganizationsCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                name: name,
+                countryCode: countryCode,
+                baseCurrencyCode: baseCurrencyCode,
+                businessProfile: businessProfile,
+                defaultLocale: defaultLocale,
+                timezone: timezone,
+                environment: environment,
+                isDemo: isDemo,
+                phone: phone,
+                email: email,
+                logoPath: logoPath,
+                onboardingCompletedAt: onboardingCompletedAt,
+                primaryOwnerUserId: primaryOwnerUserId,
+                pinKeyEpoch: pinKeyEpoch,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                required String name,
+                Value<String> countryCode = const Value.absent(),
+                required String baseCurrencyCode,
+                Value<String> businessProfile = const Value.absent(),
+                Value<String> defaultLocale = const Value.absent(),
+                required String timezone,
+                Value<String> environment = const Value.absent(),
+                Value<bool> isDemo = const Value.absent(),
+                Value<String?> phone = const Value.absent(),
+                Value<String?> email = const Value.absent(),
+                Value<String?> logoPath = const Value.absent(),
+                Value<DateTime?> onboardingCompletedAt = const Value.absent(),
+                Value<String?> primaryOwnerUserId = const Value.absent(),
+                Value<int> pinKeyEpoch = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => OrganizationsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                name: name,
+                countryCode: countryCode,
+                baseCurrencyCode: baseCurrencyCode,
+                businessProfile: businessProfile,
+                defaultLocale: defaultLocale,
+                timezone: timezone,
+                environment: environment,
+                isDemo: isDemo,
+                phone: phone,
+                email: email,
+                logoPath: logoPath,
+                onboardingCompletedAt: onboardingCompletedAt,
+                primaryOwnerUserId: primaryOwnerUserId,
+                pinKeyEpoch: pinKeyEpoch,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$OrganizationsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({primaryOwnerUserId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (primaryOwnerUserId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.primaryOwnerUserId,
+                                referencedTable: $$OrganizationsTableReferences
+                                    ._primaryOwnerUserIdTable(db),
+                                referencedColumn: $$OrganizationsTableReferences
+                                    ._primaryOwnerUserIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$OrganizationsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $OrganizationsTable,
+      Organization,
+      $$OrganizationsTableFilterComposer,
+      $$OrganizationsTableOrderingComposer,
+      $$OrganizationsTableAnnotationComposer,
+      $$OrganizationsTableCreateCompanionBuilder,
+      $$OrganizationsTableUpdateCompanionBuilder,
+      (Organization, $$OrganizationsTableReferences),
+      Organization,
+      PrefetchHooks Function({bool primaryOwnerUserId})
     >;
 typedef $$WarehousesTableCreateCompanionBuilder =
     WarehousesCompanion Function({
@@ -37324,6 +47152,50 @@ final class $$RegistersTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$ApprovalRequestsTable, List<ApprovalRequest>>
+  _approvalRequestsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.approvalRequests,
+    aliasName: $_aliasNameGenerator(
+      db.registers.id,
+      db.approvalRequests.registerId,
+    ),
+  );
+
+  $$ApprovalRequestsTableProcessedTableManager get approvalRequestsRefs {
+    final manager = $$ApprovalRequestsTableTableManager(
+      $_db,
+      $_db.approvalRequests,
+    ).filter((f) => f.registerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _approvalRequestsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$WorkSessionsTable, List<WorkSession>>
+  _workSessionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.workSessions,
+    aliasName: $_aliasNameGenerator(
+      db.registers.id,
+      db.workSessions.registerId,
+    ),
+  );
+
+  $$WorkSessionsTableProcessedTableManager get workSessionsRefs {
+    final manager = $$WorkSessionsTableTableManager(
+      $_db,
+      $_db.workSessions,
+    ).filter((f) => f.registerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_workSessionsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$RegistersTableFilterComposer
@@ -37447,6 +47319,56 @@ class $$RegistersTableFilterComposer
           }) => $$DevicesTableFilterComposer(
             $db: $db,
             $table: $db.devices,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> approvalRequestsRefs(
+    Expression<bool> Function($$ApprovalRequestsTableFilterComposer f) f,
+  ) {
+    final $$ApprovalRequestsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.approvalRequests,
+      getReferencedColumn: (t) => t.registerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ApprovalRequestsTableFilterComposer(
+            $db: $db,
+            $table: $db.approvalRequests,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> workSessionsRefs(
+    Expression<bool> Function($$WorkSessionsTableFilterComposer f) f,
+  ) {
+    final $$WorkSessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.workSessions,
+      getReferencedColumn: (t) => t.registerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WorkSessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.workSessions,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -37678,6 +47600,56 @@ class $$RegistersTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> approvalRequestsRefs<T extends Object>(
+    Expression<T> Function($$ApprovalRequestsTableAnnotationComposer a) f,
+  ) {
+    final $$ApprovalRequestsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.approvalRequests,
+      getReferencedColumn: (t) => t.registerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ApprovalRequestsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.approvalRequests,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> workSessionsRefs<T extends Object>(
+    Expression<T> Function($$WorkSessionsTableAnnotationComposer a) f,
+  ) {
+    final $$WorkSessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.workSessions,
+      getReferencedColumn: (t) => t.registerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WorkSessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.workSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$RegistersTableTableManager
@@ -37697,6 +47669,8 @@ class $$RegistersTableTableManager
             bool branchId,
             bool warehouseId,
             bool devicesRefs,
+            bool approvalRequestsRefs,
+            bool workSessionsRefs,
           })
         > {
   $$RegistersTableTableManager(_$AppDatabase db, $RegistersTable table)
@@ -37779,10 +47753,20 @@ class $$RegistersTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({branchId = false, warehouseId = false, devicesRefs = false}) {
+              ({
+                branchId = false,
+                warehouseId = false,
+                devicesRefs = false,
+                approvalRequestsRefs = false,
+                workSessionsRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
-                  explicitlyWatchedTables: [if (devicesRefs) db.devices],
+                  explicitlyWatchedTables: [
+                    if (devicesRefs) db.devices,
+                    if (approvalRequestsRefs) db.approvalRequests,
+                    if (workSessionsRefs) db.workSessions,
+                  ],
                   addJoins:
                       <
                         T extends TableManagerState<
@@ -37851,6 +47835,48 @@ class $$RegistersTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (approvalRequestsRefs)
+                        await $_getPrefetchedData<
+                          Register,
+                          $RegistersTable,
+                          ApprovalRequest
+                        >(
+                          currentTable: table,
+                          referencedTable: $$RegistersTableReferences
+                              ._approvalRequestsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$RegistersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).approvalRequestsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.registerId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (workSessionsRefs)
+                        await $_getPrefetchedData<
+                          Register,
+                          $RegistersTable,
+                          WorkSession
+                        >(
+                          currentTable: table,
+                          referencedTable: $$RegistersTableReferences
+                              ._workSessionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$RegistersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).workSessionsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.registerId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -37875,6 +47901,8 @@ typedef $$RegistersTableProcessedTableManager =
         bool branchId,
         bool warehouseId,
         bool devicesRefs,
+        bool approvalRequestsRefs,
+        bool workSessionsRefs,
       })
     >;
 typedef $$DevicesTableCreateCompanionBuilder =
@@ -37977,6 +48005,47 @@ final class $$DevicesTableReferences
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$ApprovalRequestsTable, List<ApprovalRequest>>
+  _approvalRequestsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.approvalRequests,
+    aliasName: $_aliasNameGenerator(
+      db.devices.id,
+      db.approvalRequests.deviceId,
+    ),
+  );
+
+  $$ApprovalRequestsTableProcessedTableManager get approvalRequestsRefs {
+    final manager = $$ApprovalRequestsTableTableManager(
+      $_db,
+      $_db.approvalRequests,
+    ).filter((f) => f.deviceId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _approvalRequestsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$AccessRequestsTable, List<AccessRequest>>
+  _accessRequestsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.accessRequests,
+    aliasName: $_aliasNameGenerator(db.devices.id, db.accessRequests.deviceId),
+  );
+
+  $$AccessRequestsTableProcessedTableManager get accessRequestsRefs {
+    final manager = $$AccessRequestsTableTableManager(
+      $_db,
+      $_db.accessRequests,
+    ).filter((f) => f.deviceId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_accessRequestsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
     );
   }
 }
@@ -38132,6 +48201,56 @@ class $$DevicesTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> approvalRequestsRefs(
+    Expression<bool> Function($$ApprovalRequestsTableFilterComposer f) f,
+  ) {
+    final $$ApprovalRequestsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.approvalRequests,
+      getReferencedColumn: (t) => t.deviceId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ApprovalRequestsTableFilterComposer(
+            $db: $db,
+            $table: $db.approvalRequests,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> accessRequestsRefs(
+    Expression<bool> Function($$AccessRequestsTableFilterComposer f) f,
+  ) {
+    final $$AccessRequestsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.accessRequests,
+      getReferencedColumn: (t) => t.deviceId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AccessRequestsTableFilterComposer(
+            $db: $db,
+            $table: $db.accessRequests,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -38419,6 +48538,56 @@ class $$DevicesTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> approvalRequestsRefs<T extends Object>(
+    Expression<T> Function($$ApprovalRequestsTableAnnotationComposer a) f,
+  ) {
+    final $$ApprovalRequestsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.approvalRequests,
+      getReferencedColumn: (t) => t.deviceId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ApprovalRequestsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.approvalRequests,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> accessRequestsRefs<T extends Object>(
+    Expression<T> Function($$AccessRequestsTableAnnotationComposer a) f,
+  ) {
+    final $$AccessRequestsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.accessRequests,
+      getReferencedColumn: (t) => t.deviceId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AccessRequestsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.accessRequests,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$DevicesTableTableManager
@@ -38434,7 +48603,13 @@ class $$DevicesTableTableManager
           $$DevicesTableUpdateCompanionBuilder,
           (Device, $$DevicesTableReferences),
           Device,
-          PrefetchHooks Function({bool registerId, bool branchId, bool boundBy})
+          PrefetchHooks Function({
+            bool registerId,
+            bool branchId,
+            bool boundBy,
+            bool approvalRequestsRefs,
+            bool accessRequestsRefs,
+          })
         > {
   $$DevicesTableTableManager(_$AppDatabase db, $DevicesTable table)
     : super(
@@ -38540,10 +48715,19 @@ class $$DevicesTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({registerId = false, branchId = false, boundBy = false}) {
+              ({
+                registerId = false,
+                branchId = false,
+                boundBy = false,
+                approvalRequestsRefs = false,
+                accessRequestsRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
-                  explicitlyWatchedTables: [],
+                  explicitlyWatchedTables: [
+                    if (approvalRequestsRefs) db.approvalRequests,
+                    if (accessRequestsRefs) db.accessRequests,
+                  ],
                   addJoins:
                       <
                         T extends TableManagerState<
@@ -38603,7 +48787,50 @@ class $$DevicesTableTableManager
                         return state;
                       },
                   getPrefetchedDataCallback: (items) async {
-                    return [];
+                    return [
+                      if (approvalRequestsRefs)
+                        await $_getPrefetchedData<
+                          Device,
+                          $DevicesTable,
+                          ApprovalRequest
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DevicesTableReferences
+                              ._approvalRequestsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DevicesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).approvalRequestsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.deviceId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (accessRequestsRefs)
+                        await $_getPrefetchedData<
+                          Device,
+                          $DevicesTable,
+                          AccessRequest
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DevicesTableReferences
+                              ._accessRequestsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DevicesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).accessRequestsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.deviceId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
                   },
                 );
               },
@@ -38623,7 +48850,13 @@ typedef $$DevicesTableProcessedTableManager =
       $$DevicesTableUpdateCompanionBuilder,
       (Device, $$DevicesTableReferences),
       Device,
-      PrefetchHooks Function({bool registerId, bool branchId, bool boundBy})
+      PrefetchHooks Function({
+        bool registerId,
+        bool branchId,
+        bool boundBy,
+        bool approvalRequestsRefs,
+        bool accessRequestsRefs,
+      })
     >;
 typedef $$BranchSettingsTableCreateCompanionBuilder =
     BranchSettingsCompanion Function({
@@ -39153,6 +49386,6913 @@ typedef $$DeviceSettingsTableProcessedTableManager =
       DeviceSetting,
       PrefetchHooks Function()
     >;
+typedef $$RolesTableCreateCompanionBuilder =
+    RolesCompanion Function({
+      required String id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      required String name,
+      required String nameKey,
+      Value<String?> description,
+      Value<bool> isTemplate,
+      Value<String?> templateCode,
+      Value<String?> basedOnTemplate,
+      Value<bool> isLegacy,
+      Value<int> catalogVersion,
+      Value<int> sortOrder,
+      Value<bool> isActive,
+      Value<int> rowid,
+    });
+typedef $$RolesTableUpdateCompanionBuilder =
+    RolesCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String> name,
+      Value<String> nameKey,
+      Value<String?> description,
+      Value<bool> isTemplate,
+      Value<String?> templateCode,
+      Value<String?> basedOnTemplate,
+      Value<bool> isLegacy,
+      Value<int> catalogVersion,
+      Value<int> sortOrder,
+      Value<bool> isActive,
+      Value<int> rowid,
+    });
+
+final class $$RolesTableReferences
+    extends BaseReferences<_$AppDatabase, $RolesTable, RoleRow> {
+  $$RolesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$RolePermissionsTable, List<RolePermission>>
+  _rolePermissionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.rolePermissions,
+    aliasName: $_aliasNameGenerator(db.roles.id, db.rolePermissions.roleId),
+  );
+
+  $$RolePermissionsTableProcessedTableManager get rolePermissionsRefs {
+    final manager = $$RolePermissionsTableTableManager(
+      $_db,
+      $_db.rolePermissions,
+    ).filter((f) => f.roleId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _rolePermissionsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$UserRolesTable, List<UserRole>>
+  _userRolesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.userRoles,
+    aliasName: $_aliasNameGenerator(db.roles.id, db.userRoles.roleId),
+  );
+
+  $$UserRolesTableProcessedTableManager get userRolesRefs {
+    final manager = $$UserRolesTableTableManager(
+      $_db,
+      $_db.userRoles,
+    ).filter((f) => f.roleId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_userRolesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$RolesTableFilterComposer extends Composer<_$AppDatabase, $RolesTable> {
+  $$RolesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nameKey => $composableBuilder(
+    column: $table.nameKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isTemplate => $composableBuilder(
+    column: $table.isTemplate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get templateCode => $composableBuilder(
+    column: $table.templateCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get basedOnTemplate => $composableBuilder(
+    column: $table.basedOnTemplate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isLegacy => $composableBuilder(
+    column: $table.isLegacy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get catalogVersion => $composableBuilder(
+    column: $table.catalogVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> rolePermissionsRefs(
+    Expression<bool> Function($$RolePermissionsTableFilterComposer f) f,
+  ) {
+    final $$RolePermissionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.rolePermissions,
+      getReferencedColumn: (t) => t.roleId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RolePermissionsTableFilterComposer(
+            $db: $db,
+            $table: $db.rolePermissions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> userRolesRefs(
+    Expression<bool> Function($$UserRolesTableFilterComposer f) f,
+  ) {
+    final $$UserRolesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.userRoles,
+      getReferencedColumn: (t) => t.roleId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UserRolesTableFilterComposer(
+            $db: $db,
+            $table: $db.userRoles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$RolesTableOrderingComposer
+    extends Composer<_$AppDatabase, $RolesTable> {
+  $$RolesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nameKey => $composableBuilder(
+    column: $table.nameKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isTemplate => $composableBuilder(
+    column: $table.isTemplate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get templateCode => $composableBuilder(
+    column: $table.templateCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get basedOnTemplate => $composableBuilder(
+    column: $table.basedOnTemplate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isLegacy => $composableBuilder(
+    column: $table.isLegacy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get catalogVersion => $composableBuilder(
+    column: $table.catalogVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RolesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RolesTable> {
+  $$RolesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get nameKey =>
+      $composableBuilder(column: $table.nameKey, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isTemplate => $composableBuilder(
+    column: $table.isTemplate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get templateCode => $composableBuilder(
+    column: $table.templateCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get basedOnTemplate => $composableBuilder(
+    column: $table.basedOnTemplate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isLegacy =>
+      $composableBuilder(column: $table.isLegacy, builder: (column) => column);
+
+  GeneratedColumn<int> get catalogVersion => $composableBuilder(
+    column: $table.catalogVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  Expression<T> rolePermissionsRefs<T extends Object>(
+    Expression<T> Function($$RolePermissionsTableAnnotationComposer a) f,
+  ) {
+    final $$RolePermissionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.rolePermissions,
+      getReferencedColumn: (t) => t.roleId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RolePermissionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.rolePermissions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> userRolesRefs<T extends Object>(
+    Expression<T> Function($$UserRolesTableAnnotationComposer a) f,
+  ) {
+    final $$UserRolesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.userRoles,
+      getReferencedColumn: (t) => t.roleId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UserRolesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.userRoles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$RolesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RolesTable,
+          RoleRow,
+          $$RolesTableFilterComposer,
+          $$RolesTableOrderingComposer,
+          $$RolesTableAnnotationComposer,
+          $$RolesTableCreateCompanionBuilder,
+          $$RolesTableUpdateCompanionBuilder,
+          (RoleRow, $$RolesTableReferences),
+          RoleRow,
+          PrefetchHooks Function({bool rolePermissionsRefs, bool userRolesRefs})
+        > {
+  $$RolesTableTableManager(_$AppDatabase db, $RolesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RolesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RolesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RolesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> nameKey = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<bool> isTemplate = const Value.absent(),
+                Value<String?> templateCode = const Value.absent(),
+                Value<String?> basedOnTemplate = const Value.absent(),
+                Value<bool> isLegacy = const Value.absent(),
+                Value<int> catalogVersion = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RolesCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                name: name,
+                nameKey: nameKey,
+                description: description,
+                isTemplate: isTemplate,
+                templateCode: templateCode,
+                basedOnTemplate: basedOnTemplate,
+                isLegacy: isLegacy,
+                catalogVersion: catalogVersion,
+                sortOrder: sortOrder,
+                isActive: isActive,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                required String name,
+                required String nameKey,
+                Value<String?> description = const Value.absent(),
+                Value<bool> isTemplate = const Value.absent(),
+                Value<String?> templateCode = const Value.absent(),
+                Value<String?> basedOnTemplate = const Value.absent(),
+                Value<bool> isLegacy = const Value.absent(),
+                Value<int> catalogVersion = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RolesCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                name: name,
+                nameKey: nameKey,
+                description: description,
+                isTemplate: isTemplate,
+                templateCode: templateCode,
+                basedOnTemplate: basedOnTemplate,
+                isLegacy: isLegacy,
+                catalogVersion: catalogVersion,
+                sortOrder: sortOrder,
+                isActive: isActive,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) =>
+                    (e.readTable(table), $$RolesTableReferences(db, table, e)),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({rolePermissionsRefs = false, userRolesRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (rolePermissionsRefs) db.rolePermissions,
+                    if (userRolesRefs) db.userRoles,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (rolePermissionsRefs)
+                        await $_getPrefetchedData<
+                          RoleRow,
+                          $RolesTable,
+                          RolePermission
+                        >(
+                          currentTable: table,
+                          referencedTable: $$RolesTableReferences
+                              ._rolePermissionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$RolesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).rolePermissionsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.roleId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (userRolesRefs)
+                        await $_getPrefetchedData<
+                          RoleRow,
+                          $RolesTable,
+                          UserRole
+                        >(
+                          currentTable: table,
+                          referencedTable: $$RolesTableReferences
+                              ._userRolesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$RolesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).userRolesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.roleId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$RolesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RolesTable,
+      RoleRow,
+      $$RolesTableFilterComposer,
+      $$RolesTableOrderingComposer,
+      $$RolesTableAnnotationComposer,
+      $$RolesTableCreateCompanionBuilder,
+      $$RolesTableUpdateCompanionBuilder,
+      (RoleRow, $$RolesTableReferences),
+      RoleRow,
+      PrefetchHooks Function({bool rolePermissionsRefs, bool userRolesRefs})
+    >;
+typedef $$RolePermissionsTableCreateCompanionBuilder =
+    RolePermissionsCompanion Function({
+      required String id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      required String roleId,
+      required String permissionKey,
+      Value<String?> paramsJson,
+      Value<int> rowid,
+    });
+typedef $$RolePermissionsTableUpdateCompanionBuilder =
+    RolePermissionsCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String> roleId,
+      Value<String> permissionKey,
+      Value<String?> paramsJson,
+      Value<int> rowid,
+    });
+
+final class $$RolePermissionsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $RolePermissionsTable, RolePermission> {
+  $$RolePermissionsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $RolesTable _roleIdTable(_$AppDatabase db) => db.roles.createAlias(
+    $_aliasNameGenerator(db.rolePermissions.roleId, db.roles.id),
+  );
+
+  $$RolesTableProcessedTableManager get roleId {
+    final $_column = $_itemColumn<String>('role_id')!;
+
+    final manager = $$RolesTableTableManager(
+      $_db,
+      $_db.roles,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_roleIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$RolePermissionsTableFilterComposer
+    extends Composer<_$AppDatabase, $RolePermissionsTable> {
+  $$RolePermissionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get permissionKey => $composableBuilder(
+    column: $table.permissionKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get paramsJson => $composableBuilder(
+    column: $table.paramsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$RolesTableFilterComposer get roleId {
+    final $$RolesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.roleId,
+      referencedTable: $db.roles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RolesTableFilterComposer(
+            $db: $db,
+            $table: $db.roles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RolePermissionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $RolePermissionsTable> {
+  $$RolePermissionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get permissionKey => $composableBuilder(
+    column: $table.permissionKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get paramsJson => $composableBuilder(
+    column: $table.paramsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$RolesTableOrderingComposer get roleId {
+    final $$RolesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.roleId,
+      referencedTable: $db.roles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RolesTableOrderingComposer(
+            $db: $db,
+            $table: $db.roles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RolePermissionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RolePermissionsTable> {
+  $$RolePermissionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get permissionKey => $composableBuilder(
+    column: $table.permissionKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get paramsJson => $composableBuilder(
+    column: $table.paramsJson,
+    builder: (column) => column,
+  );
+
+  $$RolesTableAnnotationComposer get roleId {
+    final $$RolesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.roleId,
+      referencedTable: $db.roles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RolesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.roles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RolePermissionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RolePermissionsTable,
+          RolePermission,
+          $$RolePermissionsTableFilterComposer,
+          $$RolePermissionsTableOrderingComposer,
+          $$RolePermissionsTableAnnotationComposer,
+          $$RolePermissionsTableCreateCompanionBuilder,
+          $$RolePermissionsTableUpdateCompanionBuilder,
+          (RolePermission, $$RolePermissionsTableReferences),
+          RolePermission,
+          PrefetchHooks Function({bool roleId})
+        > {
+  $$RolePermissionsTableTableManager(
+    _$AppDatabase db,
+    $RolePermissionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RolePermissionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RolePermissionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RolePermissionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> roleId = const Value.absent(),
+                Value<String> permissionKey = const Value.absent(),
+                Value<String?> paramsJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RolePermissionsCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                roleId: roleId,
+                permissionKey: permissionKey,
+                paramsJson: paramsJson,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                required String roleId,
+                required String permissionKey,
+                Value<String?> paramsJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RolePermissionsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                roleId: roleId,
+                permissionKey: permissionKey,
+                paramsJson: paramsJson,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$RolePermissionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({roleId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (roleId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.roleId,
+                                referencedTable:
+                                    $$RolePermissionsTableReferences
+                                        ._roleIdTable(db),
+                                referencedColumn:
+                                    $$RolePermissionsTableReferences
+                                        ._roleIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$RolePermissionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RolePermissionsTable,
+      RolePermission,
+      $$RolePermissionsTableFilterComposer,
+      $$RolePermissionsTableOrderingComposer,
+      $$RolePermissionsTableAnnotationComposer,
+      $$RolePermissionsTableCreateCompanionBuilder,
+      $$RolePermissionsTableUpdateCompanionBuilder,
+      (RolePermission, $$RolePermissionsTableReferences),
+      RolePermission,
+      PrefetchHooks Function({bool roleId})
+    >;
+typedef $$UserRolesTableCreateCompanionBuilder =
+    UserRolesCompanion Function({
+      required String id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      required String userId,
+      required String roleId,
+      Value<String?> branchId,
+      Value<DateTime?> validFrom,
+      Value<DateTime?> validTo,
+      Value<String?> grantedBy,
+      Value<DateTime?> revokedAt,
+      Value<String?> revokedBy,
+      Value<String?> note,
+      Value<int> rowid,
+    });
+typedef $$UserRolesTableUpdateCompanionBuilder =
+    UserRolesCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String> userId,
+      Value<String> roleId,
+      Value<String?> branchId,
+      Value<DateTime?> validFrom,
+      Value<DateTime?> validTo,
+      Value<String?> grantedBy,
+      Value<DateTime?> revokedAt,
+      Value<String?> revokedBy,
+      Value<String?> note,
+      Value<int> rowid,
+    });
+
+final class $$UserRolesTableReferences
+    extends BaseReferences<_$AppDatabase, $UserRolesTable, UserRole> {
+  $$UserRolesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $UsersTable _userIdTable(_$AppDatabase db) => db.users.createAlias(
+    $_aliasNameGenerator(db.userRoles.userId, db.users.id),
+  );
+
+  $$UsersTableProcessedTableManager get userId {
+    final $_column = $_itemColumn<String>('user_id')!;
+
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_userIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $RolesTable _roleIdTable(_$AppDatabase db) => db.roles.createAlias(
+    $_aliasNameGenerator(db.userRoles.roleId, db.roles.id),
+  );
+
+  $$RolesTableProcessedTableManager get roleId {
+    final $_column = $_itemColumn<String>('role_id')!;
+
+    final manager = $$RolesTableTableManager(
+      $_db,
+      $_db.roles,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_roleIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $BranchesTable _branchIdTable(_$AppDatabase db) => db.branches
+      .createAlias($_aliasNameGenerator(db.userRoles.branchId, db.branches.id));
+
+  $$BranchesTableProcessedTableManager? get branchId {
+    final $_column = $_itemColumn<String>('branch_id');
+    if ($_column == null) return null;
+    final manager = $$BranchesTableTableManager(
+      $_db,
+      $_db.branches,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_branchIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $UsersTable _grantedByTable(_$AppDatabase db) => db.users.createAlias(
+    $_aliasNameGenerator(db.userRoles.grantedBy, db.users.id),
+  );
+
+  $$UsersTableProcessedTableManager? get grantedBy {
+    final $_column = $_itemColumn<String>('granted_by');
+    if ($_column == null) return null;
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_grantedByTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $UsersTable _revokedByTable(_$AppDatabase db) => db.users.createAlias(
+    $_aliasNameGenerator(db.userRoles.revokedBy, db.users.id),
+  );
+
+  $$UsersTableProcessedTableManager? get revokedBy {
+    final $_column = $_itemColumn<String>('revoked_by');
+    if ($_column == null) return null;
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_revokedByTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$UserRolesTableFilterComposer
+    extends Composer<_$AppDatabase, $UserRolesTable> {
+  $$UserRolesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get validFrom => $composableBuilder(
+    column: $table.validFrom,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get validTo => $composableBuilder(
+    column: $table.validTo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get revokedAt => $composableBuilder(
+    column: $table.revokedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$UsersTableFilterComposer get userId {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$RolesTableFilterComposer get roleId {
+    final $$RolesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.roleId,
+      referencedTable: $db.roles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RolesTableFilterComposer(
+            $db: $db,
+            $table: $db.roles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BranchesTableFilterComposer get branchId {
+    final $$BranchesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableFilterComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableFilterComposer get grantedBy {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.grantedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableFilterComposer get revokedBy {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.revokedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$UserRolesTableOrderingComposer
+    extends Composer<_$AppDatabase, $UserRolesTable> {
+  $$UserRolesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get validFrom => $composableBuilder(
+    column: $table.validFrom,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get validTo => $composableBuilder(
+    column: $table.validTo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get revokedAt => $composableBuilder(
+    column: $table.revokedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$UsersTableOrderingComposer get userId {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$RolesTableOrderingComposer get roleId {
+    final $$RolesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.roleId,
+      referencedTable: $db.roles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RolesTableOrderingComposer(
+            $db: $db,
+            $table: $db.roles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BranchesTableOrderingComposer get branchId {
+    final $$BranchesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableOrderingComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableOrderingComposer get grantedBy {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.grantedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableOrderingComposer get revokedBy {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.revokedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$UserRolesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $UserRolesTable> {
+  $$UserRolesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get validFrom =>
+      $composableBuilder(column: $table.validFrom, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get validTo =>
+      $composableBuilder(column: $table.validTo, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get revokedAt =>
+      $composableBuilder(column: $table.revokedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  $$UsersTableAnnotationComposer get userId {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$RolesTableAnnotationComposer get roleId {
+    final $$RolesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.roleId,
+      referencedTable: $db.roles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RolesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.roles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BranchesTableAnnotationComposer get branchId {
+    final $$BranchesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableAnnotationComposer get grantedBy {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.grantedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableAnnotationComposer get revokedBy {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.revokedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$UserRolesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $UserRolesTable,
+          UserRole,
+          $$UserRolesTableFilterComposer,
+          $$UserRolesTableOrderingComposer,
+          $$UserRolesTableAnnotationComposer,
+          $$UserRolesTableCreateCompanionBuilder,
+          $$UserRolesTableUpdateCompanionBuilder,
+          (UserRole, $$UserRolesTableReferences),
+          UserRole,
+          PrefetchHooks Function({
+            bool userId,
+            bool roleId,
+            bool branchId,
+            bool grantedBy,
+            bool revokedBy,
+          })
+        > {
+  $$UserRolesTableTableManager(_$AppDatabase db, $UserRolesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UserRolesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UserRolesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UserRolesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<String> roleId = const Value.absent(),
+                Value<String?> branchId = const Value.absent(),
+                Value<DateTime?> validFrom = const Value.absent(),
+                Value<DateTime?> validTo = const Value.absent(),
+                Value<String?> grantedBy = const Value.absent(),
+                Value<DateTime?> revokedAt = const Value.absent(),
+                Value<String?> revokedBy = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UserRolesCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                userId: userId,
+                roleId: roleId,
+                branchId: branchId,
+                validFrom: validFrom,
+                validTo: validTo,
+                grantedBy: grantedBy,
+                revokedAt: revokedAt,
+                revokedBy: revokedBy,
+                note: note,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                required String userId,
+                required String roleId,
+                Value<String?> branchId = const Value.absent(),
+                Value<DateTime?> validFrom = const Value.absent(),
+                Value<DateTime?> validTo = const Value.absent(),
+                Value<String?> grantedBy = const Value.absent(),
+                Value<DateTime?> revokedAt = const Value.absent(),
+                Value<String?> revokedBy = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UserRolesCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                userId: userId,
+                roleId: roleId,
+                branchId: branchId,
+                validFrom: validFrom,
+                validTo: validTo,
+                grantedBy: grantedBy,
+                revokedAt: revokedAt,
+                revokedBy: revokedBy,
+                note: note,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$UserRolesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                userId = false,
+                roleId = false,
+                branchId = false,
+                grantedBy = false,
+                revokedBy = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (userId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.userId,
+                                    referencedTable: $$UserRolesTableReferences
+                                        ._userIdTable(db),
+                                    referencedColumn: $$UserRolesTableReferences
+                                        ._userIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+                        if (roleId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.roleId,
+                                    referencedTable: $$UserRolesTableReferences
+                                        ._roleIdTable(db),
+                                    referencedColumn: $$UserRolesTableReferences
+                                        ._roleIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+                        if (branchId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.branchId,
+                                    referencedTable: $$UserRolesTableReferences
+                                        ._branchIdTable(db),
+                                    referencedColumn: $$UserRolesTableReferences
+                                        ._branchIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+                        if (grantedBy) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.grantedBy,
+                                    referencedTable: $$UserRolesTableReferences
+                                        ._grantedByTable(db),
+                                    referencedColumn: $$UserRolesTableReferences
+                                        ._grantedByTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+                        if (revokedBy) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.revokedBy,
+                                    referencedTable: $$UserRolesTableReferences
+                                        ._revokedByTable(db),
+                                    referencedColumn: $$UserRolesTableReferences
+                                        ._revokedByTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$UserRolesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $UserRolesTable,
+      UserRole,
+      $$UserRolesTableFilterComposer,
+      $$UserRolesTableOrderingComposer,
+      $$UserRolesTableAnnotationComposer,
+      $$UserRolesTableCreateCompanionBuilder,
+      $$UserRolesTableUpdateCompanionBuilder,
+      (UserRole, $$UserRolesTableReferences),
+      UserRole,
+      PrefetchHooks Function({
+        bool userId,
+        bool roleId,
+        bool branchId,
+        bool grantedBy,
+        bool revokedBy,
+      })
+    >;
+typedef $$UserPinCredentialsTableCreateCompanionBuilder =
+    UserPinCredentialsCompanion Function({
+      required String id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      required String userId,
+      required String branchId,
+      required String pinHash,
+      required String pinSalt,
+      Value<String> pinAlgo,
+      required int pinIterations,
+      Value<int> pinKeyEpoch,
+      Value<bool> mustChange,
+      Value<DateTime> pinSetAt,
+      Value<int> failedAttempts,
+      Value<DateTime?> lockedUntil,
+      Value<int> lockLevel,
+      Value<int> approveFailedAttempts,
+      Value<DateTime?> approveLockedUntil,
+      Value<int> rowid,
+    });
+typedef $$UserPinCredentialsTableUpdateCompanionBuilder =
+    UserPinCredentialsCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String> userId,
+      Value<String> branchId,
+      Value<String> pinHash,
+      Value<String> pinSalt,
+      Value<String> pinAlgo,
+      Value<int> pinIterations,
+      Value<int> pinKeyEpoch,
+      Value<bool> mustChange,
+      Value<DateTime> pinSetAt,
+      Value<int> failedAttempts,
+      Value<DateTime?> lockedUntil,
+      Value<int> lockLevel,
+      Value<int> approveFailedAttempts,
+      Value<DateTime?> approveLockedUntil,
+      Value<int> rowid,
+    });
+
+final class $$UserPinCredentialsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $UserPinCredentialsTable,
+          UserPinCredential
+        > {
+  $$UserPinCredentialsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $UsersTable _userIdTable(_$AppDatabase db) => db.users.createAlias(
+    $_aliasNameGenerator(db.userPinCredentials.userId, db.users.id),
+  );
+
+  $$UsersTableProcessedTableManager get userId {
+    final $_column = $_itemColumn<String>('user_id')!;
+
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_userIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $BranchesTable _branchIdTable(_$AppDatabase db) =>
+      db.branches.createAlias(
+        $_aliasNameGenerator(db.userPinCredentials.branchId, db.branches.id),
+      );
+
+  $$BranchesTableProcessedTableManager get branchId {
+    final $_column = $_itemColumn<String>('branch_id')!;
+
+    final manager = $$BranchesTableTableManager(
+      $_db,
+      $_db.branches,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_branchIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$UserPinCredentialsTableFilterComposer
+    extends Composer<_$AppDatabase, $UserPinCredentialsTable> {
+  $$UserPinCredentialsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pinHash => $composableBuilder(
+    column: $table.pinHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pinSalt => $composableBuilder(
+    column: $table.pinSalt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pinAlgo => $composableBuilder(
+    column: $table.pinAlgo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pinIterations => $composableBuilder(
+    column: $table.pinIterations,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pinKeyEpoch => $composableBuilder(
+    column: $table.pinKeyEpoch,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get mustChange => $composableBuilder(
+    column: $table.mustChange,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get pinSetAt => $composableBuilder(
+    column: $table.pinSetAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get failedAttempts => $composableBuilder(
+    column: $table.failedAttempts,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lockedUntil => $composableBuilder(
+    column: $table.lockedUntil,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lockLevel => $composableBuilder(
+    column: $table.lockLevel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get approveFailedAttempts => $composableBuilder(
+    column: $table.approveFailedAttempts,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get approveLockedUntil => $composableBuilder(
+    column: $table.approveLockedUntil,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$UsersTableFilterComposer get userId {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BranchesTableFilterComposer get branchId {
+    final $$BranchesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableFilterComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$UserPinCredentialsTableOrderingComposer
+    extends Composer<_$AppDatabase, $UserPinCredentialsTable> {
+  $$UserPinCredentialsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pinHash => $composableBuilder(
+    column: $table.pinHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pinSalt => $composableBuilder(
+    column: $table.pinSalt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pinAlgo => $composableBuilder(
+    column: $table.pinAlgo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pinIterations => $composableBuilder(
+    column: $table.pinIterations,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pinKeyEpoch => $composableBuilder(
+    column: $table.pinKeyEpoch,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get mustChange => $composableBuilder(
+    column: $table.mustChange,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get pinSetAt => $composableBuilder(
+    column: $table.pinSetAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get failedAttempts => $composableBuilder(
+    column: $table.failedAttempts,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lockedUntil => $composableBuilder(
+    column: $table.lockedUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lockLevel => $composableBuilder(
+    column: $table.lockLevel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get approveFailedAttempts => $composableBuilder(
+    column: $table.approveFailedAttempts,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get approveLockedUntil => $composableBuilder(
+    column: $table.approveLockedUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$UsersTableOrderingComposer get userId {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BranchesTableOrderingComposer get branchId {
+    final $$BranchesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableOrderingComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$UserPinCredentialsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $UserPinCredentialsTable> {
+  $$UserPinCredentialsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get pinHash =>
+      $composableBuilder(column: $table.pinHash, builder: (column) => column);
+
+  GeneratedColumn<String> get pinSalt =>
+      $composableBuilder(column: $table.pinSalt, builder: (column) => column);
+
+  GeneratedColumn<String> get pinAlgo =>
+      $composableBuilder(column: $table.pinAlgo, builder: (column) => column);
+
+  GeneratedColumn<int> get pinIterations => $composableBuilder(
+    column: $table.pinIterations,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get pinKeyEpoch => $composableBuilder(
+    column: $table.pinKeyEpoch,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get mustChange => $composableBuilder(
+    column: $table.mustChange,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get pinSetAt =>
+      $composableBuilder(column: $table.pinSetAt, builder: (column) => column);
+
+  GeneratedColumn<int> get failedAttempts => $composableBuilder(
+    column: $table.failedAttempts,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lockedUntil => $composableBuilder(
+    column: $table.lockedUntil,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get lockLevel =>
+      $composableBuilder(column: $table.lockLevel, builder: (column) => column);
+
+  GeneratedColumn<int> get approveFailedAttempts => $composableBuilder(
+    column: $table.approveFailedAttempts,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get approveLockedUntil => $composableBuilder(
+    column: $table.approveLockedUntil,
+    builder: (column) => column,
+  );
+
+  $$UsersTableAnnotationComposer get userId {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BranchesTableAnnotationComposer get branchId {
+    final $$BranchesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$UserPinCredentialsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $UserPinCredentialsTable,
+          UserPinCredential,
+          $$UserPinCredentialsTableFilterComposer,
+          $$UserPinCredentialsTableOrderingComposer,
+          $$UserPinCredentialsTableAnnotationComposer,
+          $$UserPinCredentialsTableCreateCompanionBuilder,
+          $$UserPinCredentialsTableUpdateCompanionBuilder,
+          (UserPinCredential, $$UserPinCredentialsTableReferences),
+          UserPinCredential,
+          PrefetchHooks Function({bool userId, bool branchId})
+        > {
+  $$UserPinCredentialsTableTableManager(
+    _$AppDatabase db,
+    $UserPinCredentialsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UserPinCredentialsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UserPinCredentialsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UserPinCredentialsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<String> branchId = const Value.absent(),
+                Value<String> pinHash = const Value.absent(),
+                Value<String> pinSalt = const Value.absent(),
+                Value<String> pinAlgo = const Value.absent(),
+                Value<int> pinIterations = const Value.absent(),
+                Value<int> pinKeyEpoch = const Value.absent(),
+                Value<bool> mustChange = const Value.absent(),
+                Value<DateTime> pinSetAt = const Value.absent(),
+                Value<int> failedAttempts = const Value.absent(),
+                Value<DateTime?> lockedUntil = const Value.absent(),
+                Value<int> lockLevel = const Value.absent(),
+                Value<int> approveFailedAttempts = const Value.absent(),
+                Value<DateTime?> approveLockedUntil = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UserPinCredentialsCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                userId: userId,
+                branchId: branchId,
+                pinHash: pinHash,
+                pinSalt: pinSalt,
+                pinAlgo: pinAlgo,
+                pinIterations: pinIterations,
+                pinKeyEpoch: pinKeyEpoch,
+                mustChange: mustChange,
+                pinSetAt: pinSetAt,
+                failedAttempts: failedAttempts,
+                lockedUntil: lockedUntil,
+                lockLevel: lockLevel,
+                approveFailedAttempts: approveFailedAttempts,
+                approveLockedUntil: approveLockedUntil,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                required String userId,
+                required String branchId,
+                required String pinHash,
+                required String pinSalt,
+                Value<String> pinAlgo = const Value.absent(),
+                required int pinIterations,
+                Value<int> pinKeyEpoch = const Value.absent(),
+                Value<bool> mustChange = const Value.absent(),
+                Value<DateTime> pinSetAt = const Value.absent(),
+                Value<int> failedAttempts = const Value.absent(),
+                Value<DateTime?> lockedUntil = const Value.absent(),
+                Value<int> lockLevel = const Value.absent(),
+                Value<int> approveFailedAttempts = const Value.absent(),
+                Value<DateTime?> approveLockedUntil = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UserPinCredentialsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                userId: userId,
+                branchId: branchId,
+                pinHash: pinHash,
+                pinSalt: pinSalt,
+                pinAlgo: pinAlgo,
+                pinIterations: pinIterations,
+                pinKeyEpoch: pinKeyEpoch,
+                mustChange: mustChange,
+                pinSetAt: pinSetAt,
+                failedAttempts: failedAttempts,
+                lockedUntil: lockedUntil,
+                lockLevel: lockLevel,
+                approveFailedAttempts: approveFailedAttempts,
+                approveLockedUntil: approveLockedUntil,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$UserPinCredentialsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({userId = false, branchId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (userId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.userId,
+                                referencedTable:
+                                    $$UserPinCredentialsTableReferences
+                                        ._userIdTable(db),
+                                referencedColumn:
+                                    $$UserPinCredentialsTableReferences
+                                        ._userIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+                    if (branchId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.branchId,
+                                referencedTable:
+                                    $$UserPinCredentialsTableReferences
+                                        ._branchIdTable(db),
+                                referencedColumn:
+                                    $$UserPinCredentialsTableReferences
+                                        ._branchIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$UserPinCredentialsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $UserPinCredentialsTable,
+      UserPinCredential,
+      $$UserPinCredentialsTableFilterComposer,
+      $$UserPinCredentialsTableOrderingComposer,
+      $$UserPinCredentialsTableAnnotationComposer,
+      $$UserPinCredentialsTableCreateCompanionBuilder,
+      $$UserPinCredentialsTableUpdateCompanionBuilder,
+      (UserPinCredential, $$UserPinCredentialsTableReferences),
+      UserPinCredential,
+      PrefetchHooks Function({bool userId, bool branchId})
+    >;
+typedef $$StaffPinCredentialsTableCreateCompanionBuilder =
+    StaffPinCredentialsCompanion Function({
+      required String id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      required String userId,
+      required String branchId,
+      required String pinHash,
+      required String pinSalt,
+      Value<String> pinAlgo,
+      required int pinIterations,
+      Value<int> pinKeyEpoch,
+      Value<bool> mustChange,
+      Value<DateTime> pinSetAt,
+      Value<int> failedAttempts,
+      Value<DateTime?> lockedUntil,
+      Value<int> lockLevel,
+      Value<int> rowid,
+    });
+typedef $$StaffPinCredentialsTableUpdateCompanionBuilder =
+    StaffPinCredentialsCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String> userId,
+      Value<String> branchId,
+      Value<String> pinHash,
+      Value<String> pinSalt,
+      Value<String> pinAlgo,
+      Value<int> pinIterations,
+      Value<int> pinKeyEpoch,
+      Value<bool> mustChange,
+      Value<DateTime> pinSetAt,
+      Value<int> failedAttempts,
+      Value<DateTime?> lockedUntil,
+      Value<int> lockLevel,
+      Value<int> rowid,
+    });
+
+final class $$StaffPinCredentialsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $StaffPinCredentialsTable,
+          StaffPinCredential
+        > {
+  $$StaffPinCredentialsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $UsersTable _userIdTable(_$AppDatabase db) => db.users.createAlias(
+    $_aliasNameGenerator(db.staffPinCredentials.userId, db.users.id),
+  );
+
+  $$UsersTableProcessedTableManager get userId {
+    final $_column = $_itemColumn<String>('user_id')!;
+
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_userIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $BranchesTable _branchIdTable(_$AppDatabase db) =>
+      db.branches.createAlias(
+        $_aliasNameGenerator(db.staffPinCredentials.branchId, db.branches.id),
+      );
+
+  $$BranchesTableProcessedTableManager get branchId {
+    final $_column = $_itemColumn<String>('branch_id')!;
+
+    final manager = $$BranchesTableTableManager(
+      $_db,
+      $_db.branches,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_branchIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$StaffPinCredentialsTableFilterComposer
+    extends Composer<_$AppDatabase, $StaffPinCredentialsTable> {
+  $$StaffPinCredentialsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pinHash => $composableBuilder(
+    column: $table.pinHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pinSalt => $composableBuilder(
+    column: $table.pinSalt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pinAlgo => $composableBuilder(
+    column: $table.pinAlgo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pinIterations => $composableBuilder(
+    column: $table.pinIterations,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pinKeyEpoch => $composableBuilder(
+    column: $table.pinKeyEpoch,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get mustChange => $composableBuilder(
+    column: $table.mustChange,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get pinSetAt => $composableBuilder(
+    column: $table.pinSetAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get failedAttempts => $composableBuilder(
+    column: $table.failedAttempts,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lockedUntil => $composableBuilder(
+    column: $table.lockedUntil,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lockLevel => $composableBuilder(
+    column: $table.lockLevel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$UsersTableFilterComposer get userId {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BranchesTableFilterComposer get branchId {
+    final $$BranchesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableFilterComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StaffPinCredentialsTableOrderingComposer
+    extends Composer<_$AppDatabase, $StaffPinCredentialsTable> {
+  $$StaffPinCredentialsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pinHash => $composableBuilder(
+    column: $table.pinHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pinSalt => $composableBuilder(
+    column: $table.pinSalt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pinAlgo => $composableBuilder(
+    column: $table.pinAlgo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pinIterations => $composableBuilder(
+    column: $table.pinIterations,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pinKeyEpoch => $composableBuilder(
+    column: $table.pinKeyEpoch,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get mustChange => $composableBuilder(
+    column: $table.mustChange,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get pinSetAt => $composableBuilder(
+    column: $table.pinSetAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get failedAttempts => $composableBuilder(
+    column: $table.failedAttempts,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lockedUntil => $composableBuilder(
+    column: $table.lockedUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lockLevel => $composableBuilder(
+    column: $table.lockLevel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$UsersTableOrderingComposer get userId {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BranchesTableOrderingComposer get branchId {
+    final $$BranchesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableOrderingComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StaffPinCredentialsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StaffPinCredentialsTable> {
+  $$StaffPinCredentialsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get pinHash =>
+      $composableBuilder(column: $table.pinHash, builder: (column) => column);
+
+  GeneratedColumn<String> get pinSalt =>
+      $composableBuilder(column: $table.pinSalt, builder: (column) => column);
+
+  GeneratedColumn<String> get pinAlgo =>
+      $composableBuilder(column: $table.pinAlgo, builder: (column) => column);
+
+  GeneratedColumn<int> get pinIterations => $composableBuilder(
+    column: $table.pinIterations,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get pinKeyEpoch => $composableBuilder(
+    column: $table.pinKeyEpoch,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get mustChange => $composableBuilder(
+    column: $table.mustChange,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get pinSetAt =>
+      $composableBuilder(column: $table.pinSetAt, builder: (column) => column);
+
+  GeneratedColumn<int> get failedAttempts => $composableBuilder(
+    column: $table.failedAttempts,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lockedUntil => $composableBuilder(
+    column: $table.lockedUntil,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get lockLevel =>
+      $composableBuilder(column: $table.lockLevel, builder: (column) => column);
+
+  $$UsersTableAnnotationComposer get userId {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BranchesTableAnnotationComposer get branchId {
+    final $$BranchesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StaffPinCredentialsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StaffPinCredentialsTable,
+          StaffPinCredential,
+          $$StaffPinCredentialsTableFilterComposer,
+          $$StaffPinCredentialsTableOrderingComposer,
+          $$StaffPinCredentialsTableAnnotationComposer,
+          $$StaffPinCredentialsTableCreateCompanionBuilder,
+          $$StaffPinCredentialsTableUpdateCompanionBuilder,
+          (StaffPinCredential, $$StaffPinCredentialsTableReferences),
+          StaffPinCredential,
+          PrefetchHooks Function({bool userId, bool branchId})
+        > {
+  $$StaffPinCredentialsTableTableManager(
+    _$AppDatabase db,
+    $StaffPinCredentialsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StaffPinCredentialsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StaffPinCredentialsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$StaffPinCredentialsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<String> branchId = const Value.absent(),
+                Value<String> pinHash = const Value.absent(),
+                Value<String> pinSalt = const Value.absent(),
+                Value<String> pinAlgo = const Value.absent(),
+                Value<int> pinIterations = const Value.absent(),
+                Value<int> pinKeyEpoch = const Value.absent(),
+                Value<bool> mustChange = const Value.absent(),
+                Value<DateTime> pinSetAt = const Value.absent(),
+                Value<int> failedAttempts = const Value.absent(),
+                Value<DateTime?> lockedUntil = const Value.absent(),
+                Value<int> lockLevel = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StaffPinCredentialsCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                userId: userId,
+                branchId: branchId,
+                pinHash: pinHash,
+                pinSalt: pinSalt,
+                pinAlgo: pinAlgo,
+                pinIterations: pinIterations,
+                pinKeyEpoch: pinKeyEpoch,
+                mustChange: mustChange,
+                pinSetAt: pinSetAt,
+                failedAttempts: failedAttempts,
+                lockedUntil: lockedUntil,
+                lockLevel: lockLevel,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                required String userId,
+                required String branchId,
+                required String pinHash,
+                required String pinSalt,
+                Value<String> pinAlgo = const Value.absent(),
+                required int pinIterations,
+                Value<int> pinKeyEpoch = const Value.absent(),
+                Value<bool> mustChange = const Value.absent(),
+                Value<DateTime> pinSetAt = const Value.absent(),
+                Value<int> failedAttempts = const Value.absent(),
+                Value<DateTime?> lockedUntil = const Value.absent(),
+                Value<int> lockLevel = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StaffPinCredentialsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                userId: userId,
+                branchId: branchId,
+                pinHash: pinHash,
+                pinSalt: pinSalt,
+                pinAlgo: pinAlgo,
+                pinIterations: pinIterations,
+                pinKeyEpoch: pinKeyEpoch,
+                mustChange: mustChange,
+                pinSetAt: pinSetAt,
+                failedAttempts: failedAttempts,
+                lockedUntil: lockedUntil,
+                lockLevel: lockLevel,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$StaffPinCredentialsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({userId = false, branchId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (userId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.userId,
+                                referencedTable:
+                                    $$StaffPinCredentialsTableReferences
+                                        ._userIdTable(db),
+                                referencedColumn:
+                                    $$StaffPinCredentialsTableReferences
+                                        ._userIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+                    if (branchId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.branchId,
+                                referencedTable:
+                                    $$StaffPinCredentialsTableReferences
+                                        ._branchIdTable(db),
+                                referencedColumn:
+                                    $$StaffPinCredentialsTableReferences
+                                        ._branchIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$StaffPinCredentialsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StaffPinCredentialsTable,
+      StaffPinCredential,
+      $$StaffPinCredentialsTableFilterComposer,
+      $$StaffPinCredentialsTableOrderingComposer,
+      $$StaffPinCredentialsTableAnnotationComposer,
+      $$StaffPinCredentialsTableCreateCompanionBuilder,
+      $$StaffPinCredentialsTableUpdateCompanionBuilder,
+      (StaffPinCredential, $$StaffPinCredentialsTableReferences),
+      StaffPinCredential,
+      PrefetchHooks Function({bool userId, bool branchId})
+    >;
+typedef $$UserPermissionOverridesTableCreateCompanionBuilder =
+    UserPermissionOverridesCompanion Function({
+      required String id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      required String userId,
+      required String permissionKey,
+      Value<String?> branchId,
+      Value<String> effect,
+      Value<String?> paramsJson,
+      Value<String?> setBy,
+      Value<int> rowid,
+    });
+typedef $$UserPermissionOverridesTableUpdateCompanionBuilder =
+    UserPermissionOverridesCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String> userId,
+      Value<String> permissionKey,
+      Value<String?> branchId,
+      Value<String> effect,
+      Value<String?> paramsJson,
+      Value<String?> setBy,
+      Value<int> rowid,
+    });
+
+final class $$UserPermissionOverridesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $UserPermissionOverridesTable,
+          UserPermissionOverride
+        > {
+  $$UserPermissionOverridesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $UsersTable _userIdTable(_$AppDatabase db) => db.users.createAlias(
+    $_aliasNameGenerator(db.userPermissionOverrides.userId, db.users.id),
+  );
+
+  $$UsersTableProcessedTableManager get userId {
+    final $_column = $_itemColumn<String>('user_id')!;
+
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_userIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $BranchesTable _branchIdTable(_$AppDatabase db) =>
+      db.branches.createAlias(
+        $_aliasNameGenerator(
+          db.userPermissionOverrides.branchId,
+          db.branches.id,
+        ),
+      );
+
+  $$BranchesTableProcessedTableManager? get branchId {
+    final $_column = $_itemColumn<String>('branch_id');
+    if ($_column == null) return null;
+    final manager = $$BranchesTableTableManager(
+      $_db,
+      $_db.branches,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_branchIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $UsersTable _setByTable(_$AppDatabase db) => db.users.createAlias(
+    $_aliasNameGenerator(db.userPermissionOverrides.setBy, db.users.id),
+  );
+
+  $$UsersTableProcessedTableManager? get setBy {
+    final $_column = $_itemColumn<String>('set_by');
+    if ($_column == null) return null;
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_setByTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$UserPermissionOverridesTableFilterComposer
+    extends Composer<_$AppDatabase, $UserPermissionOverridesTable> {
+  $$UserPermissionOverridesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get permissionKey => $composableBuilder(
+    column: $table.permissionKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get effect => $composableBuilder(
+    column: $table.effect,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get paramsJson => $composableBuilder(
+    column: $table.paramsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$UsersTableFilterComposer get userId {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BranchesTableFilterComposer get branchId {
+    final $$BranchesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableFilterComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableFilterComposer get setBy {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.setBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$UserPermissionOverridesTableOrderingComposer
+    extends Composer<_$AppDatabase, $UserPermissionOverridesTable> {
+  $$UserPermissionOverridesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get permissionKey => $composableBuilder(
+    column: $table.permissionKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get effect => $composableBuilder(
+    column: $table.effect,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get paramsJson => $composableBuilder(
+    column: $table.paramsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$UsersTableOrderingComposer get userId {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BranchesTableOrderingComposer get branchId {
+    final $$BranchesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableOrderingComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableOrderingComposer get setBy {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.setBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$UserPermissionOverridesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $UserPermissionOverridesTable> {
+  $$UserPermissionOverridesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get permissionKey => $composableBuilder(
+    column: $table.permissionKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get effect =>
+      $composableBuilder(column: $table.effect, builder: (column) => column);
+
+  GeneratedColumn<String> get paramsJson => $composableBuilder(
+    column: $table.paramsJson,
+    builder: (column) => column,
+  );
+
+  $$UsersTableAnnotationComposer get userId {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BranchesTableAnnotationComposer get branchId {
+    final $$BranchesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableAnnotationComposer get setBy {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.setBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$UserPermissionOverridesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $UserPermissionOverridesTable,
+          UserPermissionOverride,
+          $$UserPermissionOverridesTableFilterComposer,
+          $$UserPermissionOverridesTableOrderingComposer,
+          $$UserPermissionOverridesTableAnnotationComposer,
+          $$UserPermissionOverridesTableCreateCompanionBuilder,
+          $$UserPermissionOverridesTableUpdateCompanionBuilder,
+          (UserPermissionOverride, $$UserPermissionOverridesTableReferences),
+          UserPermissionOverride,
+          PrefetchHooks Function({bool userId, bool branchId, bool setBy})
+        > {
+  $$UserPermissionOverridesTableTableManager(
+    _$AppDatabase db,
+    $UserPermissionOverridesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UserPermissionOverridesTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$UserPermissionOverridesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$UserPermissionOverridesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<String> permissionKey = const Value.absent(),
+                Value<String?> branchId = const Value.absent(),
+                Value<String> effect = const Value.absent(),
+                Value<String?> paramsJson = const Value.absent(),
+                Value<String?> setBy = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UserPermissionOverridesCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                userId: userId,
+                permissionKey: permissionKey,
+                branchId: branchId,
+                effect: effect,
+                paramsJson: paramsJson,
+                setBy: setBy,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                required String userId,
+                required String permissionKey,
+                Value<String?> branchId = const Value.absent(),
+                Value<String> effect = const Value.absent(),
+                Value<String?> paramsJson = const Value.absent(),
+                Value<String?> setBy = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UserPermissionOverridesCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                userId: userId,
+                permissionKey: permissionKey,
+                branchId: branchId,
+                effect: effect,
+                paramsJson: paramsJson,
+                setBy: setBy,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$UserPermissionOverridesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({userId = false, branchId = false, setBy = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (userId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.userId,
+                                    referencedTable:
+                                        $$UserPermissionOverridesTableReferences
+                                            ._userIdTable(db),
+                                    referencedColumn:
+                                        $$UserPermissionOverridesTableReferences
+                                            ._userIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (branchId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.branchId,
+                                    referencedTable:
+                                        $$UserPermissionOverridesTableReferences
+                                            ._branchIdTable(db),
+                                    referencedColumn:
+                                        $$UserPermissionOverridesTableReferences
+                                            ._branchIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (setBy) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.setBy,
+                                    referencedTable:
+                                        $$UserPermissionOverridesTableReferences
+                                            ._setByTable(db),
+                                    referencedColumn:
+                                        $$UserPermissionOverridesTableReferences
+                                            ._setByTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$UserPermissionOverridesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $UserPermissionOverridesTable,
+      UserPermissionOverride,
+      $$UserPermissionOverridesTableFilterComposer,
+      $$UserPermissionOverridesTableOrderingComposer,
+      $$UserPermissionOverridesTableAnnotationComposer,
+      $$UserPermissionOverridesTableCreateCompanionBuilder,
+      $$UserPermissionOverridesTableUpdateCompanionBuilder,
+      (UserPermissionOverride, $$UserPermissionOverridesTableReferences),
+      UserPermissionOverride,
+      PrefetchHooks Function({bool userId, bool branchId, bool setBy})
+    >;
+typedef $$ApprovalRequestsTableCreateCompanionBuilder =
+    ApprovalRequestsCompanion Function({
+      required String id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      required String branchId,
+      Value<String?> registerId,
+      required String deviceId,
+      required String requestedBy,
+      Value<DateTime> requestedAt,
+      required String permissionKey,
+      required String reasonCode,
+      Value<int?> requestedValue,
+      Value<double?> requestedPct,
+      Value<String?> actorLimitJson,
+      required String docType,
+      Value<String?> docId,
+      required String fingerprint,
+      required String summaryJson,
+      required String channel,
+      Value<DateTime?> expiresAt,
+      Value<String> status,
+      Value<String?> decidedBy,
+      Value<DateTime?> decidedAt,
+      Value<String?> decisionNote,
+      Value<String?> decidedByCloudUid,
+      Value<DateTime?> grantExpiresAt,
+      Value<DateTime?> consumedAt,
+      Value<String?> consumedDocType,
+      Value<String?> consumedDocId,
+      Value<int> rowid,
+    });
+typedef $$ApprovalRequestsTableUpdateCompanionBuilder =
+    ApprovalRequestsCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String> branchId,
+      Value<String?> registerId,
+      Value<String> deviceId,
+      Value<String> requestedBy,
+      Value<DateTime> requestedAt,
+      Value<String> permissionKey,
+      Value<String> reasonCode,
+      Value<int?> requestedValue,
+      Value<double?> requestedPct,
+      Value<String?> actorLimitJson,
+      Value<String> docType,
+      Value<String?> docId,
+      Value<String> fingerprint,
+      Value<String> summaryJson,
+      Value<String> channel,
+      Value<DateTime?> expiresAt,
+      Value<String> status,
+      Value<String?> decidedBy,
+      Value<DateTime?> decidedAt,
+      Value<String?> decisionNote,
+      Value<String?> decidedByCloudUid,
+      Value<DateTime?> grantExpiresAt,
+      Value<DateTime?> consumedAt,
+      Value<String?> consumedDocType,
+      Value<String?> consumedDocId,
+      Value<int> rowid,
+    });
+
+final class $$ApprovalRequestsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $ApprovalRequestsTable, ApprovalRequest> {
+  $$ApprovalRequestsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $BranchesTable _branchIdTable(_$AppDatabase db) =>
+      db.branches.createAlias(
+        $_aliasNameGenerator(db.approvalRequests.branchId, db.branches.id),
+      );
+
+  $$BranchesTableProcessedTableManager get branchId {
+    final $_column = $_itemColumn<String>('branch_id')!;
+
+    final manager = $$BranchesTableTableManager(
+      $_db,
+      $_db.branches,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_branchIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $RegistersTable _registerIdTable(_$AppDatabase db) =>
+      db.registers.createAlias(
+        $_aliasNameGenerator(db.approvalRequests.registerId, db.registers.id),
+      );
+
+  $$RegistersTableProcessedTableManager? get registerId {
+    final $_column = $_itemColumn<String>('register_id');
+    if ($_column == null) return null;
+    final manager = $$RegistersTableTableManager(
+      $_db,
+      $_db.registers,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_registerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $DevicesTable _deviceIdTable(_$AppDatabase db) =>
+      db.devices.createAlias(
+        $_aliasNameGenerator(db.approvalRequests.deviceId, db.devices.id),
+      );
+
+  $$DevicesTableProcessedTableManager get deviceId {
+    final $_column = $_itemColumn<String>('device_id')!;
+
+    final manager = $$DevicesTableTableManager(
+      $_db,
+      $_db.devices,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_deviceIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $UsersTable _requestedByTable(_$AppDatabase db) =>
+      db.users.createAlias(
+        $_aliasNameGenerator(db.approvalRequests.requestedBy, db.users.id),
+      );
+
+  $$UsersTableProcessedTableManager get requestedBy {
+    final $_column = $_itemColumn<String>('requested_by')!;
+
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_requestedByTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $UsersTable _decidedByTable(_$AppDatabase db) => db.users.createAlias(
+    $_aliasNameGenerator(db.approvalRequests.decidedBy, db.users.id),
+  );
+
+  $$UsersTableProcessedTableManager? get decidedBy {
+    final $_column = $_itemColumn<String>('decided_by');
+    if ($_column == null) return null;
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_decidedByTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $ApprovalConsumptionsTable,
+    List<ApprovalConsumption>
+  >
+  _approvalConsumptionsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.approvalConsumptions,
+        aliasName: $_aliasNameGenerator(
+          db.approvalRequests.id,
+          db.approvalConsumptions.approvalRequestId,
+        ),
+      );
+
+  $$ApprovalConsumptionsTableProcessedTableManager
+  get approvalConsumptionsRefs {
+    final manager =
+        $$ApprovalConsumptionsTableTableManager(
+          $_db,
+          $_db.approvalConsumptions,
+        ).filter(
+          (f) => f.approvalRequestId.id.sqlEquals($_itemColumn<String>('id')!),
+        );
+
+    final cache = $_typedResult.readTableOrNull(
+      _approvalConsumptionsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$ApprovalDecisionsTable, List<ApprovalDecision>>
+  _approvalDecisionsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.approvalDecisions,
+        aliasName: $_aliasNameGenerator(
+          db.approvalRequests.id,
+          db.approvalDecisions.approvalRequestId,
+        ),
+      );
+
+  $$ApprovalDecisionsTableProcessedTableManager get approvalDecisionsRefs {
+    final manager =
+        $$ApprovalDecisionsTableTableManager(
+          $_db,
+          $_db.approvalDecisions,
+        ).filter(
+          (f) => f.approvalRequestId.id.sqlEquals($_itemColumn<String>('id')!),
+        );
+
+    final cache = $_typedResult.readTableOrNull(
+      _approvalDecisionsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$ApprovalRequestsTableFilterComposer
+    extends Composer<_$AppDatabase, $ApprovalRequestsTable> {
+  $$ApprovalRequestsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get requestedAt => $composableBuilder(
+    column: $table.requestedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get permissionKey => $composableBuilder(
+    column: $table.permissionKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reasonCode => $composableBuilder(
+    column: $table.reasonCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get requestedValue => $composableBuilder(
+    column: $table.requestedValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get requestedPct => $composableBuilder(
+    column: $table.requestedPct,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get actorLimitJson => $composableBuilder(
+    column: $table.actorLimitJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get docType => $composableBuilder(
+    column: $table.docType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get docId => $composableBuilder(
+    column: $table.docId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fingerprint => $composableBuilder(
+    column: $table.fingerprint,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get summaryJson => $composableBuilder(
+    column: $table.summaryJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get channel => $composableBuilder(
+    column: $table.channel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get expiresAt => $composableBuilder(
+    column: $table.expiresAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get decidedAt => $composableBuilder(
+    column: $table.decidedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get decisionNote => $composableBuilder(
+    column: $table.decisionNote,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get decidedByCloudUid => $composableBuilder(
+    column: $table.decidedByCloudUid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get grantExpiresAt => $composableBuilder(
+    column: $table.grantExpiresAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get consumedAt => $composableBuilder(
+    column: $table.consumedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get consumedDocType => $composableBuilder(
+    column: $table.consumedDocType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get consumedDocId => $composableBuilder(
+    column: $table.consumedDocId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$BranchesTableFilterComposer get branchId {
+    final $$BranchesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableFilterComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$RegistersTableFilterComposer get registerId {
+    final $$RegistersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.registerId,
+      referencedTable: $db.registers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RegistersTableFilterComposer(
+            $db: $db,
+            $table: $db.registers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DevicesTableFilterComposer get deviceId {
+    final $$DevicesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.deviceId,
+      referencedTable: $db.devices,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DevicesTableFilterComposer(
+            $db: $db,
+            $table: $db.devices,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableFilterComposer get requestedBy {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.requestedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableFilterComposer get decidedBy {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.decidedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> approvalConsumptionsRefs(
+    Expression<bool> Function($$ApprovalConsumptionsTableFilterComposer f) f,
+  ) {
+    final $$ApprovalConsumptionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.approvalConsumptions,
+      getReferencedColumn: (t) => t.approvalRequestId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ApprovalConsumptionsTableFilterComposer(
+            $db: $db,
+            $table: $db.approvalConsumptions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> approvalDecisionsRefs(
+    Expression<bool> Function($$ApprovalDecisionsTableFilterComposer f) f,
+  ) {
+    final $$ApprovalDecisionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.approvalDecisions,
+      getReferencedColumn: (t) => t.approvalRequestId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ApprovalDecisionsTableFilterComposer(
+            $db: $db,
+            $table: $db.approvalDecisions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$ApprovalRequestsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ApprovalRequestsTable> {
+  $$ApprovalRequestsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get requestedAt => $composableBuilder(
+    column: $table.requestedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get permissionKey => $composableBuilder(
+    column: $table.permissionKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reasonCode => $composableBuilder(
+    column: $table.reasonCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get requestedValue => $composableBuilder(
+    column: $table.requestedValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get requestedPct => $composableBuilder(
+    column: $table.requestedPct,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get actorLimitJson => $composableBuilder(
+    column: $table.actorLimitJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get docType => $composableBuilder(
+    column: $table.docType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get docId => $composableBuilder(
+    column: $table.docId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fingerprint => $composableBuilder(
+    column: $table.fingerprint,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get summaryJson => $composableBuilder(
+    column: $table.summaryJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get channel => $composableBuilder(
+    column: $table.channel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get expiresAt => $composableBuilder(
+    column: $table.expiresAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get decidedAt => $composableBuilder(
+    column: $table.decidedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get decisionNote => $composableBuilder(
+    column: $table.decisionNote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get decidedByCloudUid => $composableBuilder(
+    column: $table.decidedByCloudUid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get grantExpiresAt => $composableBuilder(
+    column: $table.grantExpiresAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get consumedAt => $composableBuilder(
+    column: $table.consumedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get consumedDocType => $composableBuilder(
+    column: $table.consumedDocType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get consumedDocId => $composableBuilder(
+    column: $table.consumedDocId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$BranchesTableOrderingComposer get branchId {
+    final $$BranchesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableOrderingComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$RegistersTableOrderingComposer get registerId {
+    final $$RegistersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.registerId,
+      referencedTable: $db.registers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RegistersTableOrderingComposer(
+            $db: $db,
+            $table: $db.registers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DevicesTableOrderingComposer get deviceId {
+    final $$DevicesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.deviceId,
+      referencedTable: $db.devices,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DevicesTableOrderingComposer(
+            $db: $db,
+            $table: $db.devices,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableOrderingComposer get requestedBy {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.requestedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableOrderingComposer get decidedBy {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.decidedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ApprovalRequestsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ApprovalRequestsTable> {
+  $$ApprovalRequestsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get requestedAt => $composableBuilder(
+    column: $table.requestedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get permissionKey => $composableBuilder(
+    column: $table.permissionKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reasonCode => $composableBuilder(
+    column: $table.reasonCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get requestedValue => $composableBuilder(
+    column: $table.requestedValue,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get requestedPct => $composableBuilder(
+    column: $table.requestedPct,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get actorLimitJson => $composableBuilder(
+    column: $table.actorLimitJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get docType =>
+      $composableBuilder(column: $table.docType, builder: (column) => column);
+
+  GeneratedColumn<String> get docId =>
+      $composableBuilder(column: $table.docId, builder: (column) => column);
+
+  GeneratedColumn<String> get fingerprint => $composableBuilder(
+    column: $table.fingerprint,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get summaryJson => $composableBuilder(
+    column: $table.summaryJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get expiresAt =>
+      $composableBuilder(column: $table.expiresAt, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get decidedAt =>
+      $composableBuilder(column: $table.decidedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get decisionNote => $composableBuilder(
+    column: $table.decisionNote,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get decidedByCloudUid => $composableBuilder(
+    column: $table.decidedByCloudUid,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get grantExpiresAt => $composableBuilder(
+    column: $table.grantExpiresAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get consumedAt => $composableBuilder(
+    column: $table.consumedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get consumedDocType => $composableBuilder(
+    column: $table.consumedDocType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get consumedDocId => $composableBuilder(
+    column: $table.consumedDocId,
+    builder: (column) => column,
+  );
+
+  $$BranchesTableAnnotationComposer get branchId {
+    final $$BranchesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$RegistersTableAnnotationComposer get registerId {
+    final $$RegistersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.registerId,
+      referencedTable: $db.registers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RegistersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.registers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DevicesTableAnnotationComposer get deviceId {
+    final $$DevicesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.deviceId,
+      referencedTable: $db.devices,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DevicesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.devices,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableAnnotationComposer get requestedBy {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.requestedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableAnnotationComposer get decidedBy {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.decidedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> approvalConsumptionsRefs<T extends Object>(
+    Expression<T> Function($$ApprovalConsumptionsTableAnnotationComposer a) f,
+  ) {
+    final $$ApprovalConsumptionsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.approvalConsumptions,
+          getReferencedColumn: (t) => t.approvalRequestId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ApprovalConsumptionsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.approvalConsumptions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> approvalDecisionsRefs<T extends Object>(
+    Expression<T> Function($$ApprovalDecisionsTableAnnotationComposer a) f,
+  ) {
+    final $$ApprovalDecisionsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.approvalDecisions,
+          getReferencedColumn: (t) => t.approvalRequestId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ApprovalDecisionsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.approvalDecisions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$ApprovalRequestsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ApprovalRequestsTable,
+          ApprovalRequest,
+          $$ApprovalRequestsTableFilterComposer,
+          $$ApprovalRequestsTableOrderingComposer,
+          $$ApprovalRequestsTableAnnotationComposer,
+          $$ApprovalRequestsTableCreateCompanionBuilder,
+          $$ApprovalRequestsTableUpdateCompanionBuilder,
+          (ApprovalRequest, $$ApprovalRequestsTableReferences),
+          ApprovalRequest,
+          PrefetchHooks Function({
+            bool branchId,
+            bool registerId,
+            bool deviceId,
+            bool requestedBy,
+            bool decidedBy,
+            bool approvalConsumptionsRefs,
+            bool approvalDecisionsRefs,
+          })
+        > {
+  $$ApprovalRequestsTableTableManager(
+    _$AppDatabase db,
+    $ApprovalRequestsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ApprovalRequestsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ApprovalRequestsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ApprovalRequestsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> branchId = const Value.absent(),
+                Value<String?> registerId = const Value.absent(),
+                Value<String> deviceId = const Value.absent(),
+                Value<String> requestedBy = const Value.absent(),
+                Value<DateTime> requestedAt = const Value.absent(),
+                Value<String> permissionKey = const Value.absent(),
+                Value<String> reasonCode = const Value.absent(),
+                Value<int?> requestedValue = const Value.absent(),
+                Value<double?> requestedPct = const Value.absent(),
+                Value<String?> actorLimitJson = const Value.absent(),
+                Value<String> docType = const Value.absent(),
+                Value<String?> docId = const Value.absent(),
+                Value<String> fingerprint = const Value.absent(),
+                Value<String> summaryJson = const Value.absent(),
+                Value<String> channel = const Value.absent(),
+                Value<DateTime?> expiresAt = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> decidedBy = const Value.absent(),
+                Value<DateTime?> decidedAt = const Value.absent(),
+                Value<String?> decisionNote = const Value.absent(),
+                Value<String?> decidedByCloudUid = const Value.absent(),
+                Value<DateTime?> grantExpiresAt = const Value.absent(),
+                Value<DateTime?> consumedAt = const Value.absent(),
+                Value<String?> consumedDocType = const Value.absent(),
+                Value<String?> consumedDocId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ApprovalRequestsCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                branchId: branchId,
+                registerId: registerId,
+                deviceId: deviceId,
+                requestedBy: requestedBy,
+                requestedAt: requestedAt,
+                permissionKey: permissionKey,
+                reasonCode: reasonCode,
+                requestedValue: requestedValue,
+                requestedPct: requestedPct,
+                actorLimitJson: actorLimitJson,
+                docType: docType,
+                docId: docId,
+                fingerprint: fingerprint,
+                summaryJson: summaryJson,
+                channel: channel,
+                expiresAt: expiresAt,
+                status: status,
+                decidedBy: decidedBy,
+                decidedAt: decidedAt,
+                decisionNote: decisionNote,
+                decidedByCloudUid: decidedByCloudUid,
+                grantExpiresAt: grantExpiresAt,
+                consumedAt: consumedAt,
+                consumedDocType: consumedDocType,
+                consumedDocId: consumedDocId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                required String branchId,
+                Value<String?> registerId = const Value.absent(),
+                required String deviceId,
+                required String requestedBy,
+                Value<DateTime> requestedAt = const Value.absent(),
+                required String permissionKey,
+                required String reasonCode,
+                Value<int?> requestedValue = const Value.absent(),
+                Value<double?> requestedPct = const Value.absent(),
+                Value<String?> actorLimitJson = const Value.absent(),
+                required String docType,
+                Value<String?> docId = const Value.absent(),
+                required String fingerprint,
+                required String summaryJson,
+                required String channel,
+                Value<DateTime?> expiresAt = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> decidedBy = const Value.absent(),
+                Value<DateTime?> decidedAt = const Value.absent(),
+                Value<String?> decisionNote = const Value.absent(),
+                Value<String?> decidedByCloudUid = const Value.absent(),
+                Value<DateTime?> grantExpiresAt = const Value.absent(),
+                Value<DateTime?> consumedAt = const Value.absent(),
+                Value<String?> consumedDocType = const Value.absent(),
+                Value<String?> consumedDocId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ApprovalRequestsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                branchId: branchId,
+                registerId: registerId,
+                deviceId: deviceId,
+                requestedBy: requestedBy,
+                requestedAt: requestedAt,
+                permissionKey: permissionKey,
+                reasonCode: reasonCode,
+                requestedValue: requestedValue,
+                requestedPct: requestedPct,
+                actorLimitJson: actorLimitJson,
+                docType: docType,
+                docId: docId,
+                fingerprint: fingerprint,
+                summaryJson: summaryJson,
+                channel: channel,
+                expiresAt: expiresAt,
+                status: status,
+                decidedBy: decidedBy,
+                decidedAt: decidedAt,
+                decisionNote: decisionNote,
+                decidedByCloudUid: decidedByCloudUid,
+                grantExpiresAt: grantExpiresAt,
+                consumedAt: consumedAt,
+                consumedDocType: consumedDocType,
+                consumedDocId: consumedDocId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$ApprovalRequestsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                branchId = false,
+                registerId = false,
+                deviceId = false,
+                requestedBy = false,
+                decidedBy = false,
+                approvalConsumptionsRefs = false,
+                approvalDecisionsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (approvalConsumptionsRefs) db.approvalConsumptions,
+                    if (approvalDecisionsRefs) db.approvalDecisions,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (branchId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.branchId,
+                                    referencedTable:
+                                        $$ApprovalRequestsTableReferences
+                                            ._branchIdTable(db),
+                                    referencedColumn:
+                                        $$ApprovalRequestsTableReferences
+                                            ._branchIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (registerId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.registerId,
+                                    referencedTable:
+                                        $$ApprovalRequestsTableReferences
+                                            ._registerIdTable(db),
+                                    referencedColumn:
+                                        $$ApprovalRequestsTableReferences
+                                            ._registerIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (deviceId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.deviceId,
+                                    referencedTable:
+                                        $$ApprovalRequestsTableReferences
+                                            ._deviceIdTable(db),
+                                    referencedColumn:
+                                        $$ApprovalRequestsTableReferences
+                                            ._deviceIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (requestedBy) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.requestedBy,
+                                    referencedTable:
+                                        $$ApprovalRequestsTableReferences
+                                            ._requestedByTable(db),
+                                    referencedColumn:
+                                        $$ApprovalRequestsTableReferences
+                                            ._requestedByTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (decidedBy) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.decidedBy,
+                                    referencedTable:
+                                        $$ApprovalRequestsTableReferences
+                                            ._decidedByTable(db),
+                                    referencedColumn:
+                                        $$ApprovalRequestsTableReferences
+                                            ._decidedByTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (approvalConsumptionsRefs)
+                        await $_getPrefetchedData<
+                          ApprovalRequest,
+                          $ApprovalRequestsTable,
+                          ApprovalConsumption
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ApprovalRequestsTableReferences
+                              ._approvalConsumptionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ApprovalRequestsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).approvalConsumptionsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.approvalRequestId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (approvalDecisionsRefs)
+                        await $_getPrefetchedData<
+                          ApprovalRequest,
+                          $ApprovalRequestsTable,
+                          ApprovalDecision
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ApprovalRequestsTableReferences
+                              ._approvalDecisionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ApprovalRequestsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).approvalDecisionsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.approvalRequestId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$ApprovalRequestsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ApprovalRequestsTable,
+      ApprovalRequest,
+      $$ApprovalRequestsTableFilterComposer,
+      $$ApprovalRequestsTableOrderingComposer,
+      $$ApprovalRequestsTableAnnotationComposer,
+      $$ApprovalRequestsTableCreateCompanionBuilder,
+      $$ApprovalRequestsTableUpdateCompanionBuilder,
+      (ApprovalRequest, $$ApprovalRequestsTableReferences),
+      ApprovalRequest,
+      PrefetchHooks Function({
+        bool branchId,
+        bool registerId,
+        bool deviceId,
+        bool requestedBy,
+        bool decidedBy,
+        bool approvalConsumptionsRefs,
+        bool approvalDecisionsRefs,
+      })
+    >;
+typedef $$ApprovalConsumptionsTableCreateCompanionBuilder =
+    ApprovalConsumptionsCompanion Function({
+      required String id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      required String approvalRequestId,
+      required String docType,
+      required String docId,
+      required DateTime consumedAt,
+      required String deviceId,
+      Value<int> rowid,
+    });
+typedef $$ApprovalConsumptionsTableUpdateCompanionBuilder =
+    ApprovalConsumptionsCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String> approvalRequestId,
+      Value<String> docType,
+      Value<String> docId,
+      Value<DateTime> consumedAt,
+      Value<String> deviceId,
+      Value<int> rowid,
+    });
+
+final class $$ApprovalConsumptionsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $ApprovalConsumptionsTable,
+          ApprovalConsumption
+        > {
+  $$ApprovalConsumptionsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ApprovalRequestsTable _approvalRequestIdTable(_$AppDatabase db) =>
+      db.approvalRequests.createAlias(
+        $_aliasNameGenerator(
+          db.approvalConsumptions.approvalRequestId,
+          db.approvalRequests.id,
+        ),
+      );
+
+  $$ApprovalRequestsTableProcessedTableManager get approvalRequestId {
+    final $_column = $_itemColumn<String>('approval_request_id')!;
+
+    final manager = $$ApprovalRequestsTableTableManager(
+      $_db,
+      $_db.approvalRequests,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_approvalRequestIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ApprovalConsumptionsTableFilterComposer
+    extends Composer<_$AppDatabase, $ApprovalConsumptionsTable> {
+  $$ApprovalConsumptionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get docType => $composableBuilder(
+    column: $table.docType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get docId => $composableBuilder(
+    column: $table.docId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get consumedAt => $composableBuilder(
+    column: $table.consumedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ApprovalRequestsTableFilterComposer get approvalRequestId {
+    final $$ApprovalRequestsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.approvalRequestId,
+      referencedTable: $db.approvalRequests,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ApprovalRequestsTableFilterComposer(
+            $db: $db,
+            $table: $db.approvalRequests,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ApprovalConsumptionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ApprovalConsumptionsTable> {
+  $$ApprovalConsumptionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get docType => $composableBuilder(
+    column: $table.docType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get docId => $composableBuilder(
+    column: $table.docId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get consumedAt => $composableBuilder(
+    column: $table.consumedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ApprovalRequestsTableOrderingComposer get approvalRequestId {
+    final $$ApprovalRequestsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.approvalRequestId,
+      referencedTable: $db.approvalRequests,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ApprovalRequestsTableOrderingComposer(
+            $db: $db,
+            $table: $db.approvalRequests,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ApprovalConsumptionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ApprovalConsumptionsTable> {
+  $$ApprovalConsumptionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get docType =>
+      $composableBuilder(column: $table.docType, builder: (column) => column);
+
+  GeneratedColumn<String> get docId =>
+      $composableBuilder(column: $table.docId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get consumedAt => $composableBuilder(
+    column: $table.consumedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  $$ApprovalRequestsTableAnnotationComposer get approvalRequestId {
+    final $$ApprovalRequestsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.approvalRequestId,
+      referencedTable: $db.approvalRequests,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ApprovalRequestsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.approvalRequests,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ApprovalConsumptionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ApprovalConsumptionsTable,
+          ApprovalConsumption,
+          $$ApprovalConsumptionsTableFilterComposer,
+          $$ApprovalConsumptionsTableOrderingComposer,
+          $$ApprovalConsumptionsTableAnnotationComposer,
+          $$ApprovalConsumptionsTableCreateCompanionBuilder,
+          $$ApprovalConsumptionsTableUpdateCompanionBuilder,
+          (ApprovalConsumption, $$ApprovalConsumptionsTableReferences),
+          ApprovalConsumption,
+          PrefetchHooks Function({bool approvalRequestId})
+        > {
+  $$ApprovalConsumptionsTableTableManager(
+    _$AppDatabase db,
+    $ApprovalConsumptionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ApprovalConsumptionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ApprovalConsumptionsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$ApprovalConsumptionsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> approvalRequestId = const Value.absent(),
+                Value<String> docType = const Value.absent(),
+                Value<String> docId = const Value.absent(),
+                Value<DateTime> consumedAt = const Value.absent(),
+                Value<String> deviceId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ApprovalConsumptionsCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                approvalRequestId: approvalRequestId,
+                docType: docType,
+                docId: docId,
+                consumedAt: consumedAt,
+                deviceId: deviceId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                required String approvalRequestId,
+                required String docType,
+                required String docId,
+                required DateTime consumedAt,
+                required String deviceId,
+                Value<int> rowid = const Value.absent(),
+              }) => ApprovalConsumptionsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                approvalRequestId: approvalRequestId,
+                docType: docType,
+                docId: docId,
+                consumedAt: consumedAt,
+                deviceId: deviceId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$ApprovalConsumptionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({approvalRequestId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (approvalRequestId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.approvalRequestId,
+                                referencedTable:
+                                    $$ApprovalConsumptionsTableReferences
+                                        ._approvalRequestIdTable(db),
+                                referencedColumn:
+                                    $$ApprovalConsumptionsTableReferences
+                                        ._approvalRequestIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ApprovalConsumptionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ApprovalConsumptionsTable,
+      ApprovalConsumption,
+      $$ApprovalConsumptionsTableFilterComposer,
+      $$ApprovalConsumptionsTableOrderingComposer,
+      $$ApprovalConsumptionsTableAnnotationComposer,
+      $$ApprovalConsumptionsTableCreateCompanionBuilder,
+      $$ApprovalConsumptionsTableUpdateCompanionBuilder,
+      (ApprovalConsumption, $$ApprovalConsumptionsTableReferences),
+      ApprovalConsumption,
+      PrefetchHooks Function({bool approvalRequestId})
+    >;
+typedef $$ApprovalDecisionsTableCreateCompanionBuilder =
+    ApprovalDecisionsCompanion Function({
+      required String id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      required String approvalRequestId,
+      required String decision,
+      required String decidedBy,
+      required DateTime decidedAt,
+      Value<String?> note,
+      Value<DateTime?> grantExpiresAt,
+      Value<int> rowid,
+    });
+typedef $$ApprovalDecisionsTableUpdateCompanionBuilder =
+    ApprovalDecisionsCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String> approvalRequestId,
+      Value<String> decision,
+      Value<String> decidedBy,
+      Value<DateTime> decidedAt,
+      Value<String?> note,
+      Value<DateTime?> grantExpiresAt,
+      Value<int> rowid,
+    });
+
+final class $$ApprovalDecisionsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $ApprovalDecisionsTable,
+          ApprovalDecision
+        > {
+  $$ApprovalDecisionsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ApprovalRequestsTable _approvalRequestIdTable(_$AppDatabase db) =>
+      db.approvalRequests.createAlias(
+        $_aliasNameGenerator(
+          db.approvalDecisions.approvalRequestId,
+          db.approvalRequests.id,
+        ),
+      );
+
+  $$ApprovalRequestsTableProcessedTableManager get approvalRequestId {
+    final $_column = $_itemColumn<String>('approval_request_id')!;
+
+    final manager = $$ApprovalRequestsTableTableManager(
+      $_db,
+      $_db.approvalRequests,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_approvalRequestIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $UsersTable _decidedByTable(_$AppDatabase db) => db.users.createAlias(
+    $_aliasNameGenerator(db.approvalDecisions.decidedBy, db.users.id),
+  );
+
+  $$UsersTableProcessedTableManager get decidedBy {
+    final $_column = $_itemColumn<String>('decided_by')!;
+
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_decidedByTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ApprovalDecisionsTableFilterComposer
+    extends Composer<_$AppDatabase, $ApprovalDecisionsTable> {
+  $$ApprovalDecisionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get decision => $composableBuilder(
+    column: $table.decision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get decidedAt => $composableBuilder(
+    column: $table.decidedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get grantExpiresAt => $composableBuilder(
+    column: $table.grantExpiresAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ApprovalRequestsTableFilterComposer get approvalRequestId {
+    final $$ApprovalRequestsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.approvalRequestId,
+      referencedTable: $db.approvalRequests,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ApprovalRequestsTableFilterComposer(
+            $db: $db,
+            $table: $db.approvalRequests,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableFilterComposer get decidedBy {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.decidedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ApprovalDecisionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ApprovalDecisionsTable> {
+  $$ApprovalDecisionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get decision => $composableBuilder(
+    column: $table.decision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get decidedAt => $composableBuilder(
+    column: $table.decidedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get grantExpiresAt => $composableBuilder(
+    column: $table.grantExpiresAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ApprovalRequestsTableOrderingComposer get approvalRequestId {
+    final $$ApprovalRequestsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.approvalRequestId,
+      referencedTable: $db.approvalRequests,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ApprovalRequestsTableOrderingComposer(
+            $db: $db,
+            $table: $db.approvalRequests,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableOrderingComposer get decidedBy {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.decidedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ApprovalDecisionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ApprovalDecisionsTable> {
+  $$ApprovalDecisionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get decision =>
+      $composableBuilder(column: $table.decision, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get decidedAt =>
+      $composableBuilder(column: $table.decidedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get grantExpiresAt => $composableBuilder(
+    column: $table.grantExpiresAt,
+    builder: (column) => column,
+  );
+
+  $$ApprovalRequestsTableAnnotationComposer get approvalRequestId {
+    final $$ApprovalRequestsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.approvalRequestId,
+      referencedTable: $db.approvalRequests,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ApprovalRequestsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.approvalRequests,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableAnnotationComposer get decidedBy {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.decidedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ApprovalDecisionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ApprovalDecisionsTable,
+          ApprovalDecision,
+          $$ApprovalDecisionsTableFilterComposer,
+          $$ApprovalDecisionsTableOrderingComposer,
+          $$ApprovalDecisionsTableAnnotationComposer,
+          $$ApprovalDecisionsTableCreateCompanionBuilder,
+          $$ApprovalDecisionsTableUpdateCompanionBuilder,
+          (ApprovalDecision, $$ApprovalDecisionsTableReferences),
+          ApprovalDecision,
+          PrefetchHooks Function({bool approvalRequestId, bool decidedBy})
+        > {
+  $$ApprovalDecisionsTableTableManager(
+    _$AppDatabase db,
+    $ApprovalDecisionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ApprovalDecisionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ApprovalDecisionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ApprovalDecisionsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> approvalRequestId = const Value.absent(),
+                Value<String> decision = const Value.absent(),
+                Value<String> decidedBy = const Value.absent(),
+                Value<DateTime> decidedAt = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<DateTime?> grantExpiresAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ApprovalDecisionsCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                approvalRequestId: approvalRequestId,
+                decision: decision,
+                decidedBy: decidedBy,
+                decidedAt: decidedAt,
+                note: note,
+                grantExpiresAt: grantExpiresAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                required String approvalRequestId,
+                required String decision,
+                required String decidedBy,
+                required DateTime decidedAt,
+                Value<String?> note = const Value.absent(),
+                Value<DateTime?> grantExpiresAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ApprovalDecisionsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                approvalRequestId: approvalRequestId,
+                decision: decision,
+                decidedBy: decidedBy,
+                decidedAt: decidedAt,
+                note: note,
+                grantExpiresAt: grantExpiresAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$ApprovalDecisionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({approvalRequestId = false, decidedBy = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (approvalRequestId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.approvalRequestId,
+                                    referencedTable:
+                                        $$ApprovalDecisionsTableReferences
+                                            ._approvalRequestIdTable(db),
+                                    referencedColumn:
+                                        $$ApprovalDecisionsTableReferences
+                                            ._approvalRequestIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (decidedBy) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.decidedBy,
+                                    referencedTable:
+                                        $$ApprovalDecisionsTableReferences
+                                            ._decidedByTable(db),
+                                    referencedColumn:
+                                        $$ApprovalDecisionsTableReferences
+                                            ._decidedByTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$ApprovalDecisionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ApprovalDecisionsTable,
+      ApprovalDecision,
+      $$ApprovalDecisionsTableFilterComposer,
+      $$ApprovalDecisionsTableOrderingComposer,
+      $$ApprovalDecisionsTableAnnotationComposer,
+      $$ApprovalDecisionsTableCreateCompanionBuilder,
+      $$ApprovalDecisionsTableUpdateCompanionBuilder,
+      (ApprovalDecision, $$ApprovalDecisionsTableReferences),
+      ApprovalDecision,
+      PrefetchHooks Function({bool approvalRequestId, bool decidedBy})
+    >;
+typedef $$AccessRequestsTableCreateCompanionBuilder =
+    AccessRequestsCompanion Function({
+      required String id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      required String requestedBy,
+      required String kind,
+      Value<String?> permissionKey,
+      Value<String?> branchId,
+      Value<String?> deviceId,
+      Value<String?> comment,
+      Value<String?> route,
+      Value<String> status,
+      Value<String?> resolvedBy,
+      Value<DateTime?> resolvedAt,
+      Value<String?> declineReason,
+      Value<DateTime?> expiresAt,
+      Value<int> rowid,
+    });
+typedef $$AccessRequestsTableUpdateCompanionBuilder =
+    AccessRequestsCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String> requestedBy,
+      Value<String> kind,
+      Value<String?> permissionKey,
+      Value<String?> branchId,
+      Value<String?> deviceId,
+      Value<String?> comment,
+      Value<String?> route,
+      Value<String> status,
+      Value<String?> resolvedBy,
+      Value<DateTime?> resolvedAt,
+      Value<String?> declineReason,
+      Value<DateTime?> expiresAt,
+      Value<int> rowid,
+    });
+
+final class $$AccessRequestsTableReferences
+    extends BaseReferences<_$AppDatabase, $AccessRequestsTable, AccessRequest> {
+  $$AccessRequestsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $UsersTable _requestedByTable(_$AppDatabase db) =>
+      db.users.createAlias(
+        $_aliasNameGenerator(db.accessRequests.requestedBy, db.users.id),
+      );
+
+  $$UsersTableProcessedTableManager get requestedBy {
+    final $_column = $_itemColumn<String>('requested_by')!;
+
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_requestedByTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $BranchesTable _branchIdTable(_$AppDatabase db) =>
+      db.branches.createAlias(
+        $_aliasNameGenerator(db.accessRequests.branchId, db.branches.id),
+      );
+
+  $$BranchesTableProcessedTableManager? get branchId {
+    final $_column = $_itemColumn<String>('branch_id');
+    if ($_column == null) return null;
+    final manager = $$BranchesTableTableManager(
+      $_db,
+      $_db.branches,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_branchIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $DevicesTable _deviceIdTable(_$AppDatabase db) =>
+      db.devices.createAlias(
+        $_aliasNameGenerator(db.accessRequests.deviceId, db.devices.id),
+      );
+
+  $$DevicesTableProcessedTableManager? get deviceId {
+    final $_column = $_itemColumn<String>('device_id');
+    if ($_column == null) return null;
+    final manager = $$DevicesTableTableManager(
+      $_db,
+      $_db.devices,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_deviceIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $UsersTable _resolvedByTable(_$AppDatabase db) => db.users.createAlias(
+    $_aliasNameGenerator(db.accessRequests.resolvedBy, db.users.id),
+  );
+
+  $$UsersTableProcessedTableManager? get resolvedBy {
+    final $_column = $_itemColumn<String>('resolved_by');
+    if ($_column == null) return null;
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_resolvedByTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$AccessRequestsTableFilterComposer
+    extends Composer<_$AppDatabase, $AccessRequestsTable> {
+  $$AccessRequestsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get permissionKey => $composableBuilder(
+    column: $table.permissionKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get comment => $composableBuilder(
+    column: $table.comment,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get route => $composableBuilder(
+    column: $table.route,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get resolvedAt => $composableBuilder(
+    column: $table.resolvedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get declineReason => $composableBuilder(
+    column: $table.declineReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get expiresAt => $composableBuilder(
+    column: $table.expiresAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$UsersTableFilterComposer get requestedBy {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.requestedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BranchesTableFilterComposer get branchId {
+    final $$BranchesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableFilterComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DevicesTableFilterComposer get deviceId {
+    final $$DevicesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.deviceId,
+      referencedTable: $db.devices,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DevicesTableFilterComposer(
+            $db: $db,
+            $table: $db.devices,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableFilterComposer get resolvedBy {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.resolvedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AccessRequestsTableOrderingComposer
+    extends Composer<_$AppDatabase, $AccessRequestsTable> {
+  $$AccessRequestsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get permissionKey => $composableBuilder(
+    column: $table.permissionKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get comment => $composableBuilder(
+    column: $table.comment,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get route => $composableBuilder(
+    column: $table.route,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get resolvedAt => $composableBuilder(
+    column: $table.resolvedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get declineReason => $composableBuilder(
+    column: $table.declineReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get expiresAt => $composableBuilder(
+    column: $table.expiresAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$UsersTableOrderingComposer get requestedBy {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.requestedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BranchesTableOrderingComposer get branchId {
+    final $$BranchesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableOrderingComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DevicesTableOrderingComposer get deviceId {
+    final $$DevicesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.deviceId,
+      referencedTable: $db.devices,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DevicesTableOrderingComposer(
+            $db: $db,
+            $table: $db.devices,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableOrderingComposer get resolvedBy {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.resolvedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AccessRequestsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AccessRequestsTable> {
+  $$AccessRequestsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get permissionKey => $composableBuilder(
+    column: $table.permissionKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get comment =>
+      $composableBuilder(column: $table.comment, builder: (column) => column);
+
+  GeneratedColumn<String> get route =>
+      $composableBuilder(column: $table.route, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get resolvedAt => $composableBuilder(
+    column: $table.resolvedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get declineReason => $composableBuilder(
+    column: $table.declineReason,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get expiresAt =>
+      $composableBuilder(column: $table.expiresAt, builder: (column) => column);
+
+  $$UsersTableAnnotationComposer get requestedBy {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.requestedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BranchesTableAnnotationComposer get branchId {
+    final $$BranchesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DevicesTableAnnotationComposer get deviceId {
+    final $$DevicesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.deviceId,
+      referencedTable: $db.devices,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DevicesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.devices,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableAnnotationComposer get resolvedBy {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.resolvedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AccessRequestsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AccessRequestsTable,
+          AccessRequest,
+          $$AccessRequestsTableFilterComposer,
+          $$AccessRequestsTableOrderingComposer,
+          $$AccessRequestsTableAnnotationComposer,
+          $$AccessRequestsTableCreateCompanionBuilder,
+          $$AccessRequestsTableUpdateCompanionBuilder,
+          (AccessRequest, $$AccessRequestsTableReferences),
+          AccessRequest,
+          PrefetchHooks Function({
+            bool requestedBy,
+            bool branchId,
+            bool deviceId,
+            bool resolvedBy,
+          })
+        > {
+  $$AccessRequestsTableTableManager(
+    _$AppDatabase db,
+    $AccessRequestsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AccessRequestsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AccessRequestsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AccessRequestsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> requestedBy = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String?> permissionKey = const Value.absent(),
+                Value<String?> branchId = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                Value<String?> comment = const Value.absent(),
+                Value<String?> route = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> resolvedBy = const Value.absent(),
+                Value<DateTime?> resolvedAt = const Value.absent(),
+                Value<String?> declineReason = const Value.absent(),
+                Value<DateTime?> expiresAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AccessRequestsCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                requestedBy: requestedBy,
+                kind: kind,
+                permissionKey: permissionKey,
+                branchId: branchId,
+                deviceId: deviceId,
+                comment: comment,
+                route: route,
+                status: status,
+                resolvedBy: resolvedBy,
+                resolvedAt: resolvedAt,
+                declineReason: declineReason,
+                expiresAt: expiresAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                required String requestedBy,
+                required String kind,
+                Value<String?> permissionKey = const Value.absent(),
+                Value<String?> branchId = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                Value<String?> comment = const Value.absent(),
+                Value<String?> route = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> resolvedBy = const Value.absent(),
+                Value<DateTime?> resolvedAt = const Value.absent(),
+                Value<String?> declineReason = const Value.absent(),
+                Value<DateTime?> expiresAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AccessRequestsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                requestedBy: requestedBy,
+                kind: kind,
+                permissionKey: permissionKey,
+                branchId: branchId,
+                deviceId: deviceId,
+                comment: comment,
+                route: route,
+                status: status,
+                resolvedBy: resolvedBy,
+                resolvedAt: resolvedAt,
+                declineReason: declineReason,
+                expiresAt: expiresAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$AccessRequestsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                requestedBy = false,
+                branchId = false,
+                deviceId = false,
+                resolvedBy = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (requestedBy) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.requestedBy,
+                                    referencedTable:
+                                        $$AccessRequestsTableReferences
+                                            ._requestedByTable(db),
+                                    referencedColumn:
+                                        $$AccessRequestsTableReferences
+                                            ._requestedByTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (branchId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.branchId,
+                                    referencedTable:
+                                        $$AccessRequestsTableReferences
+                                            ._branchIdTable(db),
+                                    referencedColumn:
+                                        $$AccessRequestsTableReferences
+                                            ._branchIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (deviceId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.deviceId,
+                                    referencedTable:
+                                        $$AccessRequestsTableReferences
+                                            ._deviceIdTable(db),
+                                    referencedColumn:
+                                        $$AccessRequestsTableReferences
+                                            ._deviceIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (resolvedBy) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.resolvedBy,
+                                    referencedTable:
+                                        $$AccessRequestsTableReferences
+                                            ._resolvedByTable(db),
+                                    referencedColumn:
+                                        $$AccessRequestsTableReferences
+                                            ._resolvedByTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$AccessRequestsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AccessRequestsTable,
+      AccessRequest,
+      $$AccessRequestsTableFilterComposer,
+      $$AccessRequestsTableOrderingComposer,
+      $$AccessRequestsTableAnnotationComposer,
+      $$AccessRequestsTableCreateCompanionBuilder,
+      $$AccessRequestsTableUpdateCompanionBuilder,
+      (AccessRequest, $$AccessRequestsTableReferences),
+      AccessRequest,
+      PrefetchHooks Function({
+        bool requestedBy,
+        bool branchId,
+        bool deviceId,
+        bool resolvedBy,
+      })
+    >;
 typedef $$WorkSessionsTableCreateCompanionBuilder =
     WorkSessionsCompanion Function({
       required String id,
@@ -39163,6 +56303,10 @@ typedef $$WorkSessionsTableCreateCompanionBuilder =
       required DateTime startedAt,
       Value<DateTime?> endedAt,
       Value<String?> note,
+      Value<String?> branchId,
+      Value<String?> registerId,
+      Value<String> source,
+      Value<String?> editedBy,
       Value<int> rowid,
     });
 typedef $$WorkSessionsTableUpdateCompanionBuilder =
@@ -39175,6 +56319,10 @@ typedef $$WorkSessionsTableUpdateCompanionBuilder =
       Value<DateTime> startedAt,
       Value<DateTime?> endedAt,
       Value<String?> note,
+      Value<String?> branchId,
+      Value<String?> registerId,
+      Value<String> source,
+      Value<String?> editedBy,
       Value<int> rowid,
     });
 
@@ -39194,6 +56342,62 @@ final class $$WorkSessionsTableReferences
       $_db.users,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_userIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $BranchesTable _branchIdTable(_$AppDatabase db) =>
+      db.branches.createAlias(
+        $_aliasNameGenerator(db.workSessions.branchId, db.branches.id),
+      );
+
+  $$BranchesTableProcessedTableManager? get branchId {
+    final $_column = $_itemColumn<String>('branch_id');
+    if ($_column == null) return null;
+    final manager = $$BranchesTableTableManager(
+      $_db,
+      $_db.branches,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_branchIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $RegistersTable _registerIdTable(_$AppDatabase db) =>
+      db.registers.createAlias(
+        $_aliasNameGenerator(db.workSessions.registerId, db.registers.id),
+      );
+
+  $$RegistersTableProcessedTableManager? get registerId {
+    final $_column = $_itemColumn<String>('register_id');
+    if ($_column == null) return null;
+    final manager = $$RegistersTableTableManager(
+      $_db,
+      $_db.registers,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_registerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $UsersTable _editedByTable(_$AppDatabase db) => db.users.createAlias(
+    $_aliasNameGenerator(db.workSessions.editedBy, db.users.id),
+  );
+
+  $$UsersTableProcessedTableManager? get editedBy {
+    final $_column = $_itemColumn<String>('edited_by');
+    if ($_column == null) return null;
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_editedByTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -39245,10 +56449,84 @@ class $$WorkSessionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$UsersTableFilterComposer get userId {
     final $$UsersTableFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BranchesTableFilterComposer get branchId {
+    final $$BranchesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableFilterComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$RegistersTableFilterComposer get registerId {
+    final $$RegistersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.registerId,
+      referencedTable: $db.registers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RegistersTableFilterComposer(
+            $db: $db,
+            $table: $db.registers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableFilterComposer get editedBy {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.editedBy,
       referencedTable: $db.users,
       getReferencedColumn: (t) => t.id,
       builder:
@@ -39313,10 +56591,84 @@ class $$WorkSessionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$UsersTableOrderingComposer get userId {
     final $$UsersTableOrderingComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BranchesTableOrderingComposer get branchId {
+    final $$BranchesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableOrderingComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$RegistersTableOrderingComposer get registerId {
+    final $$RegistersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.registerId,
+      referencedTable: $db.registers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RegistersTableOrderingComposer(
+            $db: $db,
+            $table: $db.registers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableOrderingComposer get editedBy {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.editedBy,
       referencedTable: $db.users,
       getReferencedColumn: (t) => t.id,
       builder:
@@ -39367,10 +56719,82 @@ class $$WorkSessionsTableAnnotationComposer
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
 
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
   $$UsersTableAnnotationComposer get userId {
     final $$UsersTableAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BranchesTableAnnotationComposer get branchId {
+    final $$BranchesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$RegistersTableAnnotationComposer get registerId {
+    final $$RegistersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.registerId,
+      referencedTable: $db.registers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RegistersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.registers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableAnnotationComposer get editedBy {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.editedBy,
       referencedTable: $db.users,
       getReferencedColumn: (t) => t.id,
       builder:
@@ -39404,7 +56828,12 @@ class $$WorkSessionsTableTableManager
           $$WorkSessionsTableUpdateCompanionBuilder,
           (WorkSession, $$WorkSessionsTableReferences),
           WorkSession,
-          PrefetchHooks Function({bool userId})
+          PrefetchHooks Function({
+            bool userId,
+            bool branchId,
+            bool registerId,
+            bool editedBy,
+          })
         > {
   $$WorkSessionsTableTableManager(_$AppDatabase db, $WorkSessionsTable table)
     : super(
@@ -39427,6 +56856,10 @@ class $$WorkSessionsTableTableManager
                 Value<DateTime> startedAt = const Value.absent(),
                 Value<DateTime?> endedAt = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<String?> branchId = const Value.absent(),
+                Value<String?> registerId = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String?> editedBy = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WorkSessionsCompanion(
                 id: id,
@@ -39437,6 +56870,10 @@ class $$WorkSessionsTableTableManager
                 startedAt: startedAt,
                 endedAt: endedAt,
                 note: note,
+                branchId: branchId,
+                registerId: registerId,
+                source: source,
+                editedBy: editedBy,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -39449,6 +56886,10 @@ class $$WorkSessionsTableTableManager
                 required DateTime startedAt,
                 Value<DateTime?> endedAt = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<String?> branchId = const Value.absent(),
+                Value<String?> registerId = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String?> editedBy = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WorkSessionsCompanion.insert(
                 id: id,
@@ -39459,6 +56900,10 @@ class $$WorkSessionsTableTableManager
                 startedAt: startedAt,
                 endedAt: endedAt,
                 note: note,
+                branchId: branchId,
+                registerId: registerId,
+                source: source,
+                editedBy: editedBy,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -39469,47 +56914,100 @@ class $$WorkSessionsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({userId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (userId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.userId,
-                                referencedTable: $$WorkSessionsTableReferences
-                                    ._userIdTable(db),
-                                referencedColumn: $$WorkSessionsTableReferences
-                                    ._userIdTable(db)
-                                    .id,
-                              )
-                              as T;
-                    }
+          prefetchHooksCallback:
+              ({
+                userId = false,
+                branchId = false,
+                registerId = false,
+                editedBy = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (userId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.userId,
+                                    referencedTable:
+                                        $$WorkSessionsTableReferences
+                                            ._userIdTable(db),
+                                    referencedColumn:
+                                        $$WorkSessionsTableReferences
+                                            ._userIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (branchId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.branchId,
+                                    referencedTable:
+                                        $$WorkSessionsTableReferences
+                                            ._branchIdTable(db),
+                                    referencedColumn:
+                                        $$WorkSessionsTableReferences
+                                            ._branchIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (registerId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.registerId,
+                                    referencedTable:
+                                        $$WorkSessionsTableReferences
+                                            ._registerIdTable(db),
+                                    referencedColumn:
+                                        $$WorkSessionsTableReferences
+                                            ._registerIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (editedBy) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.editedBy,
+                                    referencedTable:
+                                        $$WorkSessionsTableReferences
+                                            ._editedByTable(db),
+                                    referencedColumn:
+                                        $$WorkSessionsTableReferences
+                                            ._editedByTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -39526,7 +57024,12 @@ typedef $$WorkSessionsTableProcessedTableManager =
       $$WorkSessionsTableUpdateCompanionBuilder,
       (WorkSession, $$WorkSessionsTableReferences),
       WorkSession,
-      PrefetchHooks Function({bool userId})
+      PrefetchHooks Function({
+        bool userId,
+        bool branchId,
+        bool registerId,
+        bool editedBy,
+      })
     >;
 typedef $$CategoriesTableCreateCompanionBuilder =
     CategoriesCompanion Function({
@@ -56375,14 +73878,14 @@ class $AppDatabaseManager {
   $AppDatabaseManager(this._db);
   $$SettingsTableTableManager get settings =>
       $$SettingsTableTableManager(_db, _db.settings);
-  $$UsersTableTableManager get users =>
-      $$UsersTableTableManager(_db, _db.users);
-  $$OrganizationsTableTableManager get organizations =>
-      $$OrganizationsTableTableManager(_db, _db.organizations);
   $$LegalEntitiesTableTableManager get legalEntities =>
       $$LegalEntitiesTableTableManager(_db, _db.legalEntities);
   $$BranchesTableTableManager get branches =>
       $$BranchesTableTableManager(_db, _db.branches);
+  $$UsersTableTableManager get users =>
+      $$UsersTableTableManager(_db, _db.users);
+  $$OrganizationsTableTableManager get organizations =>
+      $$OrganizationsTableTableManager(_db, _db.organizations);
   $$WarehousesTableTableManager get warehouses =>
       $$WarehousesTableTableManager(_db, _db.warehouses);
   $$RegistersTableTableManager get registers =>
@@ -56393,6 +73896,29 @@ class $AppDatabaseManager {
       $$BranchSettingsTableTableManager(_db, _db.branchSettings);
   $$DeviceSettingsTableTableManager get deviceSettings =>
       $$DeviceSettingsTableTableManager(_db, _db.deviceSettings);
+  $$RolesTableTableManager get roles =>
+      $$RolesTableTableManager(_db, _db.roles);
+  $$RolePermissionsTableTableManager get rolePermissions =>
+      $$RolePermissionsTableTableManager(_db, _db.rolePermissions);
+  $$UserRolesTableTableManager get userRoles =>
+      $$UserRolesTableTableManager(_db, _db.userRoles);
+  $$UserPinCredentialsTableTableManager get userPinCredentials =>
+      $$UserPinCredentialsTableTableManager(_db, _db.userPinCredentials);
+  $$StaffPinCredentialsTableTableManager get staffPinCredentials =>
+      $$StaffPinCredentialsTableTableManager(_db, _db.staffPinCredentials);
+  $$UserPermissionOverridesTableTableManager get userPermissionOverrides =>
+      $$UserPermissionOverridesTableTableManager(
+        _db,
+        _db.userPermissionOverrides,
+      );
+  $$ApprovalRequestsTableTableManager get approvalRequests =>
+      $$ApprovalRequestsTableTableManager(_db, _db.approvalRequests);
+  $$ApprovalConsumptionsTableTableManager get approvalConsumptions =>
+      $$ApprovalConsumptionsTableTableManager(_db, _db.approvalConsumptions);
+  $$ApprovalDecisionsTableTableManager get approvalDecisions =>
+      $$ApprovalDecisionsTableTableManager(_db, _db.approvalDecisions);
+  $$AccessRequestsTableTableManager get accessRequests =>
+      $$AccessRequestsTableTableManager(_db, _db.accessRequests);
   $$WorkSessionsTableTableManager get workSessions =>
       $$WorkSessionsTableTableManager(_db, _db.workSessions);
   $$CategoriesTableTableManager get categories =>

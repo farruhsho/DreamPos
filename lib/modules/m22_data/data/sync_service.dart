@@ -953,9 +953,10 @@ class SyncService {
             await enqueueEverything();
             // Fresh install: the store's settings win over local defaults,
             // and its organization rows over the ones the new file seeded
-            // (E5 G1b, OrgFactory).
+            // (E5 G1b, OrgFactory; the role rows since G2a).
             await db.customStatement("DELETE FROM sync_outbox WHERE entity IN ('settings', 'organizations', "
-                "'legal_entities', 'branches', 'warehouses', 'branch_settings') AND synced_at IS NULL");
+                "'legal_entities', 'branches', 'warehouses', 'branch_settings', 'roles', 'role_permissions') "
+                'AND synced_at IS NULL');
             await _set(SyncKeys.joinPending, '1');
             // Users made here before joining (the local setup wizard's
             // owner…) can share a PIN with a store user: salted hashes
@@ -1134,9 +1135,12 @@ class SyncService {
       await _del(SyncKeys.joinLocalUsers);
       if (ids.isEmpty) return false;
       final marks = List.filled(ids.length, '?').join(', ');
+      // an active owner or administrator of the store (E5 G2a: user_roles)
       final storeAdmin = await db.customSelect(
-          'SELECT 1 FROM users WHERE is_active = 1 AND deleted_at IS NULL '
-          "AND role IN ('owner', 'admin') AND id NOT IN ($marks) LIMIT 1",
+          'SELECT 1 FROM users u JOIN user_roles ur ON ur.user_id = u.id AND ur.deleted_at IS NULL '
+          'AND ur.revoked_at IS NULL JOIN roles r ON r.id = ur.role_id '
+          "WHERE u.is_active = 1 AND u.deleted_at IS NULL AND r.template_code IN ('owner', 'admin') "
+          'AND u.id NOT IN ($marks) LIMIT 1',
           variables: [for (final id in ids) Variable.withString(id)]).get();
       if (storeAdmin.isEmpty) return false;
       final local = await (db.select(db.users)

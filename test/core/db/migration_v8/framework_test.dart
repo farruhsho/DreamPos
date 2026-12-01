@@ -25,8 +25,8 @@ import 'fixture_loader.dart';
 import 'harness.dart';
 import 'v7_truth.dart';
 
-/// The steps of level 1 (E5_SCHEMA_FREEZE §4).
-const _steps = ['M0', 'P6', 'M1', 'M2', 'M8', 'M9', 'M10', 'M11', 'M12'];
+/// The steps of this level (E5_SCHEMA_FREEZE §4; M3 since level 2, G2a).
+const _steps = ['M0', 'P6', 'M1', 'M2', 'M3', 'M8', 'M9', 'M10', 'M11', 'M12'];
 
 /// DP_MIGRATION_FULL=1: the whole failAt x fixture matrix.
 final _full = Platform.environment['DP_MIGRATION_FULL'] == '1';

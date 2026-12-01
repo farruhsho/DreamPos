@@ -33,7 +33,45 @@ const v8NewTables = <String, String>{
   'backups':
       r'''CREATE TABLE IF NOT EXISTS "backups" ("id" TEXT NOT NULL, "kind" TEXT NOT NULL, "path" TEXT NOT NULL, "size_bytes" INTEGER NULL, "sha256" TEXT NULL, "schema_version" INTEGER NOT NULL, "app_version" TEXT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "created_by" TEXT NULL, "verified_at" INTEGER NULL, "cloud_uploaded_at" INTEGER NULL, "restored_at" INTEGER NULL, "deleted_at" INTEGER NULL, PRIMARY KEY ("id"))''',
   'v8_legacy_rows': v8LegacyRowsDdl,
+  // §3.2.2-§3.2.7, App. Б.1 (E5 G2a)
+  'roles':
+      r'''CREATE TABLE IF NOT EXISTS "roles" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "name" TEXT NOT NULL, "name_key" TEXT NOT NULL, "description" TEXT NULL, "is_template" INTEGER NOT NULL DEFAULT 0 CHECK ("is_template" IN (0, 1)), "template_code" TEXT NULL, "based_on_template" TEXT NULL, "is_legacy" INTEGER NOT NULL DEFAULT 0 CHECK ("is_legacy" IN (0, 1)), "catalog_version" INTEGER NOT NULL DEFAULT 1, "sort_order" INTEGER NOT NULL DEFAULT 0, "is_active" INTEGER NOT NULL DEFAULT 1 CHECK ("is_active" IN (0, 1)), PRIMARY KEY ("id"))''',
+  'role_permissions':
+      r'''CREATE TABLE IF NOT EXISTS "role_permissions" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "role_id" TEXT NOT NULL REFERENCES roles (id), "permission_key" TEXT NOT NULL, "params_json" TEXT NULL, PRIMARY KEY ("id"))''',
+  'user_roles':
+      r'''CREATE TABLE IF NOT EXISTS "user_roles" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "user_id" TEXT NOT NULL REFERENCES users (id), "role_id" TEXT NOT NULL REFERENCES roles (id), "branch_id" TEXT NULL REFERENCES branches (id), "valid_from" INTEGER NULL, "valid_to" INTEGER NULL, "granted_by" TEXT NULL REFERENCES users (id), "revoked_at" INTEGER NULL, "revoked_by" TEXT NULL REFERENCES users (id), "note" TEXT NULL, PRIMARY KEY ("id"))''',
+  'user_pin_credentials':
+      r'''CREATE TABLE IF NOT EXISTS "user_pin_credentials" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "user_id" TEXT NOT NULL REFERENCES users (id), "branch_id" TEXT NOT NULL REFERENCES branches (id), "pin_hash" TEXT NOT NULL, "pin_salt" TEXT NOT NULL, "pin_algo" TEXT NOT NULL DEFAULT 'pbkdf2_sha256_pepper_v1', "pin_iterations" INTEGER NOT NULL, "pin_key_epoch" INTEGER NOT NULL DEFAULT 1, "must_change" INTEGER NOT NULL DEFAULT 0 CHECK ("must_change" IN (0, 1)), "pin_set_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "failed_attempts" INTEGER NOT NULL DEFAULT 0, "locked_until" INTEGER NULL, "lock_level" INTEGER NOT NULL DEFAULT 0, "approve_failed_attempts" INTEGER NOT NULL DEFAULT 0, "approve_locked_until" INTEGER NULL, PRIMARY KEY ("id"))''',
+  'staff_pin_credentials':
+      r'''CREATE TABLE IF NOT EXISTS "staff_pin_credentials" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "user_id" TEXT NOT NULL REFERENCES users (id), "branch_id" TEXT NOT NULL REFERENCES branches (id), "pin_hash" TEXT NOT NULL, "pin_salt" TEXT NOT NULL, "pin_algo" TEXT NOT NULL DEFAULT 'pbkdf2_sha256_pepper_v1', "pin_iterations" INTEGER NOT NULL, "pin_key_epoch" INTEGER NOT NULL DEFAULT 1, "must_change" INTEGER NOT NULL DEFAULT 0 CHECK ("must_change" IN (0, 1)), "pin_set_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "failed_attempts" INTEGER NOT NULL DEFAULT 0, "locked_until" INTEGER NULL, "lock_level" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY ("id"))''',
+  'user_permission_overrides':
+      r'''CREATE TABLE IF NOT EXISTS "user_permission_overrides" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "user_id" TEXT NOT NULL REFERENCES users (id), "permission_key" TEXT NOT NULL, "branch_id" TEXT NULL REFERENCES branches (id), "effect" TEXT NOT NULL DEFAULT 'limit', "params_json" TEXT NULL, "set_by" TEXT NULL REFERENCES users (id), PRIMARY KEY ("id"))''',
+  'approval_requests':
+      r'''CREATE TABLE IF NOT EXISTS "approval_requests" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "branch_id" TEXT NOT NULL REFERENCES branches (id), "register_id" TEXT NULL REFERENCES registers (id), "device_id" TEXT NOT NULL REFERENCES devices (id), "requested_by" TEXT NOT NULL REFERENCES users (id), "requested_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "permission_key" TEXT NOT NULL, "reason_code" TEXT NOT NULL, "requested_value" INTEGER NULL, "requested_pct" REAL NULL, "actor_limit_json" TEXT NULL, "doc_type" TEXT NOT NULL, "doc_id" TEXT NULL, "fingerprint" TEXT NOT NULL, "summary_json" TEXT NOT NULL, "channel" TEXT NOT NULL, "expires_at" INTEGER NULL, "status" TEXT NOT NULL DEFAULT 'pending', "decided_by" TEXT NULL REFERENCES users (id), "decided_at" INTEGER NULL, "decision_note" TEXT NULL, "decided_by_cloud_uid" TEXT NULL, "grant_expires_at" INTEGER NULL, "consumed_at" INTEGER NULL, "consumed_doc_type" TEXT NULL, "consumed_doc_id" TEXT NULL, PRIMARY KEY ("id"))''',
+  'approval_consumptions':
+      r'''CREATE TABLE IF NOT EXISTS "approval_consumptions" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "approval_request_id" TEXT NOT NULL REFERENCES approval_requests (id), "doc_type" TEXT NOT NULL, "doc_id" TEXT NOT NULL, "consumed_at" INTEGER NOT NULL, "device_id" TEXT NOT NULL, PRIMARY KEY ("id"))''',
+  'approval_decisions':
+      r'''CREATE TABLE IF NOT EXISTS "approval_decisions" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "approval_request_id" TEXT NOT NULL REFERENCES approval_requests (id), "decision" TEXT NOT NULL, "decided_by" TEXT NOT NULL REFERENCES users (id), "decided_at" INTEGER NOT NULL, "note" TEXT NULL, "grant_expires_at" INTEGER NULL, PRIMARY KEY ("id"))''',
+  'access_requests':
+      r'''CREATE TABLE IF NOT EXISTS "access_requests" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "requested_by" TEXT NOT NULL REFERENCES users (id), "kind" TEXT NOT NULL, "permission_key" TEXT NULL, "branch_id" TEXT NULL REFERENCES branches (id), "device_id" TEXT NULL REFERENCES devices (id), "comment" TEXT NULL, "route" TEXT NULL, "status" TEXT NOT NULL DEFAULT 'open', "resolved_by" TEXT NULL REFERENCES users (id), "resolved_at" INTEGER NULL, "decline_reason" TEXT NULL, "expires_at" INTEGER NULL, PRIMARY KEY ("id"))''',
 };
+
+/// `users` in its final v8 shape (DB §3.2.1), created as `users_v8` by the
+/// one rebuild of M3 (copy, drop, rename; DB §1.12 п. 2b).
+const v8UsersDdl =
+    r'''CREATE TABLE "users_v8" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "name" TEXT NOT NULL, "phone" TEXT NULL, "email" TEXT NULL, "cloud_uid" TEXT NULL, "is_active" INTEGER NOT NULL DEFAULT 1 CHECK ("is_active" IN (0, 1)), "inactive_reason" TEXT NULL, "deactivated_at" INTEGER NULL, "invite_status" TEXT NOT NULL DEFAULT 'none', "home_branch_id" TEXT NULL REFERENCES branches (id), "pin_min_length" INTEGER NOT NULL DEFAULT 4, "sales_plan" INTEGER NOT NULL DEFAULT 0, "commission_percent" REAL NOT NULL DEFAULT 0.0, "last_login_at" INTEGER NULL, PRIMARY KEY ("id"))''';
+
+/// Indexes of the rebuilt `users` (M3 after the rebuild; onCreate).
+const v8UsersIndexes = <String>[
+  'CREATE UNIQUE INDEX IF NOT EXISTS ux_users_cloud_uid ON users(cloud_uid) '
+      'WHERE cloud_uid IS NOT NULL AND deleted_at IS NULL',
+  // DB §3.2.1 writes UNIQUE(lower(email)); `lower` is replaced on every
+  // connection by the Unicode version of sql_functions.dart, which SQLite
+  // refuses in a schema (and a connection without it could not write
+  // `users`): the built-in NOCASE collation (ASCII e-mail addresses) instead.
+  'CREATE UNIQUE INDEX IF NOT EXISTS ux_users_email ON users(email COLLATE NOCASE) '
+      'WHERE email IS NOT NULL AND deleted_at IS NULL',
+];
 
 /// Columns v8 adds to existing tables (ADD COLUMN when missing; DB §1.12
 /// п. 2b: a column with REFERENCES gets the default NULL).
@@ -45,6 +83,13 @@ const v8AddedColumns = <String, Map<String, String>>{
     'cash_account_id': 'TEXT NULL',
     'fiscal_mode': "TEXT NOT NULL DEFAULT 'none'",
     'inactive_reason': 'TEXT NULL',
+  },
+  // §3.2.8 (E5 G2a)
+  'work_sessions': {
+    'branch_id': 'TEXT NULL REFERENCES branches (id)',
+    'register_id': 'TEXT NULL REFERENCES registers (id)',
+    'source': "TEXT NOT NULL DEFAULT 'manual'",
+    'edited_by': 'TEXT NULL REFERENCES users (id)',
   },
 };
 
@@ -78,4 +123,41 @@ const v8Indexes = <String>[
   // §5.10.9, §5.10.10
   'CREATE INDEX IF NOT EXISTS ix_import_jobs_kind ON import_jobs(kind, created_at)',
   'CREATE INDEX IF NOT EXISTS ix_backups_kind ON backups(kind, created_at)',
+  // §3.2.2
+  'CREATE UNIQUE INDEX IF NOT EXISTS ux_roles_template ON roles(template_code) '
+      'WHERE template_code IS NOT NULL AND deleted_at IS NULL',
+  'CREATE UNIQUE INDEX IF NOT EXISTS ux_roles_name_key ON roles(name_key) WHERE is_active = 1 AND deleted_at IS NULL',
+  // §3.2.3
+  'CREATE UNIQUE INDEX IF NOT EXISTS ux_role_permissions ON role_permissions(role_id, permission_key) '
+      'WHERE deleted_at IS NULL',
+  'CREATE INDEX IF NOT EXISTS ix_role_permissions_role ON role_permissions(role_id)',
+  // §3.2.4
+  "CREATE UNIQUE INDEX IF NOT EXISTS ux_user_roles ON user_roles(user_id, role_id, ifnull(branch_id, '*')) "
+      'WHERE deleted_at IS NULL',
+  'CREATE INDEX IF NOT EXISTS ix_user_roles_user ON user_roles(user_id)',
+  'CREATE INDEX IF NOT EXISTS ix_user_roles_branch ON user_roles(branch_id)',
+  // §3.2.5
+  'CREATE UNIQUE INDEX IF NOT EXISTS ux_user_pin_credentials ON user_pin_credentials(user_id, branch_id) '
+      'WHERE deleted_at IS NULL',
+  'CREATE INDEX IF NOT EXISTS ix_user_pin_branch ON user_pin_credentials(branch_id)',
+  'CREATE UNIQUE INDEX IF NOT EXISTS ux_staff_pin_credentials ON staff_pin_credentials(user_id, branch_id) '
+      'WHERE deleted_at IS NULL',
+  'CREATE INDEX IF NOT EXISTS ix_staff_pin_branch ON staff_pin_credentials(branch_id)',
+  // §3.2.6
+  'CREATE UNIQUE INDEX IF NOT EXISTS ux_user_permission_overrides ON user_permission_overrides(user_id, '
+      "permission_key, ifnull(branch_id, '*')) WHERE deleted_at IS NULL",
+  'CREATE INDEX IF NOT EXISTS ix_user_permission_overrides_user ON user_permission_overrides(user_id, branch_id)',
+  // §3.2.7
+  'CREATE INDEX IF NOT EXISTS ix_approval_requests_branch ON approval_requests(branch_id, status, expires_at)',
+  'CREATE INDEX IF NOT EXISTS ix_approval_requests_requester ON approval_requests(requested_by, requested_at)',
+  'CREATE INDEX IF NOT EXISTS ix_approval_requests_channel ON approval_requests(status, channel)',
+  'CREATE INDEX IF NOT EXISTS ix_approval_requests_decider ON approval_requests(decided_by)',
+  'CREATE UNIQUE INDEX IF NOT EXISTS ux_approval_consumptions_request ON approval_consumptions(approval_request_id)',
+  'CREATE INDEX IF NOT EXISTS ix_approval_consumptions_doc ON approval_consumptions(doc_type, doc_id)',
+  'CREATE INDEX IF NOT EXISTS ix_approval_decisions_decider ON approval_decisions(decided_by, decided_at)',
+  // App. Б.1 (OP-M03-20)
+  'CREATE INDEX IF NOT EXISTS ix_access_requests_open ON access_requests(requested_by, status)',
+  // §3.2.8
+  'CREATE INDEX IF NOT EXISTS ix_work_sessions_user ON work_sessions(user_id, started_at)',
+  'CREATE INDEX IF NOT EXISTS ix_work_sessions_branch ON work_sessions(branch_id, started_at)',
 ];

@@ -31,20 +31,19 @@ import '../ux/harness.dart';
 
 Session _session(Role role) {
   final t = DateTime(2026);
-  return Session(User(
-    id: 'u-${role.name}',
-    createdAt: t,
-    updatedAt: t,
-    name: role.name,
-    role: role.name,
-    pinHash: '',
-    pinSalt: '',
-    isActive: true,
-    maxDiscountPercent: 0,
-    salesPlan: 0,
-    commissionPercent: 0,
-    failedPinAttempts: 0,
-  ));
+  return Session(
+      User(
+        id: 'u-${role.name}',
+        createdAt: t,
+        updatedAt: t,
+        name: role.name,
+        isActive: true,
+        inviteStatus: 'none',
+        pinMinLength: 4,
+        salesPlan: 0,
+        commissionPercent: 0,
+      ),
+      role: role);
 }
 
 GuardState _state({bool loading = false, bool done = true, Role? role}) =>

@@ -195,7 +195,7 @@ class _CustomerEditorState extends ConsumerState<CustomerEditor> {
     final canDebt = session.can(Perm.manageDebts);
     // CANON §22 #9: the editor may set a personal discount up to their own
     // max_discount_percent; the owner is not limited in the hint.
-    final discountLimit = session.role == Role.owner ? null : session.user.maxDiscountPercent;
+    final discountLimit = session.role == Role.owner ? null : session.maxDiscountPercent;
     // CANON §22 #5: what a debt limit of 0 means follows debt_requires_limit
     // (no behaviour change: SalePoster decides as before).
     final zeroIsNoCredit = ref.watch(settingProvider(SettingKeys.debtRequiresLimit)) == '1';

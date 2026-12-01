@@ -5,6 +5,8 @@ import 'package:drift/drift.dart';
 import '../../../core/db/database.dart';
 import '../../../core/money.dart';
 import '../../../core/permissions.dart';
+import '../../m01_tenancy/data/org_factory.dart';
+import '../../m03_access/domain/access_records.dart';
 import '../../m03_access/domain/pin.dart';
 import '../../../domain/errors.dart';
 import '../../m03_access/domain/auth_service.dart';
@@ -17,14 +19,17 @@ export '../../../core/permissions.dart' show permLabel;
 // ------------------------------------------------------------ owner guard
 
 /// Returns an error if changing [userId] to ([newRole], [newActive]) would
-/// leave the store without an active owner.
-String? lastOwnerGuard(List<User> users, {required String userId, required Role newRole, required bool newActive}) {
+/// leave the store without an active owner. [roles]: the 1.x role of each
+/// user (`user_roles`, E5 G2a).
+String? lastOwnerGuard(List<User> users, Map<String, Role> roles,
+    {required String userId, required Role newRole, required bool newActive}) {
   final target = users.where((u) => u.id == userId).firstOrNull;
   if (target == null) return null;
-  final wasOwner = target.role == Role.owner.name && target.isActive && target.deletedAt == null;
+  bool owner(User u) => roles[u.id] == Role.owner && u.isActive && u.deletedAt == null;
+  final wasOwner = owner(target);
   final staysOwner = newRole == Role.owner && newActive;
   if (!wasOwner || staysOwner) return null;
-  final others = users.where((u) => u.id != userId && u.role == Role.owner.name && u.isActive && u.deletedAt == null);
+  final others = users.where((u) => u.id != userId && owner(u));
   if (others.isEmpty) {
     return L.current.staffErrLastOwner;
   }
@@ -83,14 +88,28 @@ class StaffService {
   final AppDatabase db;
   final AuthService auth;
 
+  /// Roles, PINs and limits of the users (M03, `user_roles` and friends).
+  AccessRecords get access => auth.records;
+
   Future<List<User>> _allUsers() => (db.select(db.users)..where((u) => u.deletedAt.isNull())).get();
 
+  Future<Map<String, Role>> _roles() async => {for (final e in (await access.all()).entries) e.key: e.value.role};
+
+  Future<Role> _roleOf(String userId) async => (await access.of(userId))?.role ?? Role.cashier;
+
   Future<User> _get(String id) => (db.select(db.users)..where((u) => u.id.equals(id))).getSingle();
+
+  /// [_get] after noting the session values of the user (role, limit).
+  Future<User> _noted(String id) async {
+    final a = await access.of(id);
+    UserProfiles.note(id, a?.role ?? Role.cashier, a?.maxDiscountPercent ?? 0);
+    return _get(id);
+  }
 
   Future<User> create(UserInput i, {required User actor}) async {
     final err = i.validate(creating: true);
     if (err != null) throw BusinessException(err);
-    if (!canAssignRole(Role.parse(actor.role), i.role)) {
+    if (!canAssignRole(await _roleOf(actor.id), i.role)) {
       throw BusinessException(L.current.staffErrOwnerRoleOnlyOwner);
     }
     // One transaction: the user never exists without plan/commission/limits.
@@ -101,34 +120,32 @@ class StaffService {
         pin: i.pin!,
         phone: _clean(i.phone),
         maxDiscountPercent: i.maxDiscountPercent,
+        salesPlan: i.salesPlan,
+        commissionPercent: i.commissionPercent,
         actorId: actor.id,
       );
-      await (db.update(db.users)..where((t) => t.id.equals(u.id))).write(
-        UsersCompanion(
-          maxDiscountPercent: Value(i.maxDiscountPercent),
-          salesPlan: Value(i.salesPlan),
-          commissionPercent: Value(i.commissionPercent),
-          updatedAt: Value(DateTime.now()),
-        ),
-      );
-      await db.markDirty('users', u.id);
-      return _get(u.id);
+      // 1.x stores the entered limit for every role (owner/admin included).
+      await access.setDiscountLimit(u.id, i.maxDiscountPercent, actorId: actor.id);
+      return _noted(u.id);
     });
   }
 
   Future<User> update(String userId, UserInput i, {required User actor}) async {
     final err = i.validate(creating: false);
     if (err != null) throw BusinessException(err);
-    final actorRole = Role.parse(actor.role);
+    final actorRole = await _roleOf(actor.id);
     final before = await _get(userId);
-    final beforeRole = Role.parse(before.role);
+    final beforeAccess = await access.of(userId);
+    final beforeRole = beforeAccess?.role ?? Role.cashier;
+    final beforeDiscount = beforeAccess?.maxDiscountPercent ?? 0;
     if (!canEditUserWithRole(actorRole, beforeRole)) {
       throw BusinessException(L.current.staffErrOwnerEditOnlyOwner);
     }
     if (i.role != beforeRole && !canAssignRole(actorRole, i.role)) {
       throw BusinessException(L.current.staffErrOwnerRoleOnlyOwner);
     }
-    final guard = lastOwnerGuard(await _allUsers(), userId: userId, newRole: i.role, newActive: before.isActive);
+    final guard =
+        lastOwnerGuard(await _allUsers(), await _roles(), userId: userId, newRole: i.role, newActive: before.isActive);
     if (guard != null) throw BusinessException(guard);
     // PIN reset and field changes are applied atomically: a rejected PIN
     // (already in use) leaves the user untouched.
@@ -140,19 +157,19 @@ class StaffService {
         UsersCompanion(
           name: Value(i.name.trim()),
           phone: Value(_clean(i.phone)),
-          role: Value(i.role.name),
-          maxDiscountPercent: Value(i.maxDiscountPercent),
           salesPlan: Value(i.salesPlan),
           commissionPercent: Value(i.commissionPercent),
           updatedAt: Value(DateTime.now()),
         ),
       );
       await db.markDirty('users', userId);
+      if (beforeRole != i.role) await access.assign1xRole(userId, i.role, actorId: actor.id);
+      await access.setDiscountLimit(userId, i.maxDiscountPercent, actorId: actor.id);
       final changes = <String>[
         if (before.name != i.name.trim()) 'имя: ${before.name} → ${i.name.trim()}', // l10n-ignore
         if ((before.phone ?? '') != (_clean(i.phone) ?? '')) 'телефон', // l10n-ignore
-        if (before.maxDiscountPercent != i.maxDiscountPercent)
-          'скидка: ${before.maxDiscountPercent}% → ${i.maxDiscountPercent}%', // l10n-ignore
+        if (beforeDiscount != i.maxDiscountPercent)
+          'скидка: $beforeDiscount% → ${i.maxDiscountPercent}%', // l10n-ignore
         if (before.salesPlan != i.salesPlan) 'план: ${Money.format(before.salesPlan)} → ${Money.format(i.salesPlan)}', // l10n-ignore
         if (before.commissionPercent != i.commissionPercent)
           'комиссия: ${before.commissionPercent}% → ${i.commissionPercent}%', // l10n-ignore
@@ -170,7 +187,7 @@ class StaffService {
         await db.audit(AuditCodes.userUpdate, userId: actor.id, entity: 'user', entityId: userId, details: changes.join('; '));
       }
     });
-    return _get(userId);
+    return _noted(userId);
   }
 
   /// Soft (de)activation. Deactivation also ends the user's open work session.
@@ -180,12 +197,14 @@ class StaffService {
     if (!active && userId == actor.id) {
       throw BusinessException(L.current.staffErrCannotDeactivateSelf);
     }
-    if (!canEditUserWithRole(Role.parse(actor.role), Role.parse(user.role))) {
+    final roles = await _roles();
+    final userRole = roles[userId] ?? Role.cashier;
+    if (!canEditUserWithRole(roles[actor.id] ?? Role.cashier, userRole)) {
       throw BusinessException(L.current.staffErrOwnerEditOnlyOwner);
     }
     final all = await _allUsers();
     if (!active) {
-      final guard = lastOwnerGuard(all, userId: userId, newRole: Role.parse(user.role), newActive: false);
+      final guard = lastOwnerGuard(all, roles, userId: userId, newRole: userRole, newActive: false);
       if (guard != null) throw BusinessException(guard);
     } else {
       // Another active user may have received the same PIN while this one
@@ -200,7 +219,13 @@ class StaffService {
       if (active) await auth.changePin(userId, newPin!, actorId: actor.id);
       await (db.update(
         db.users,
-      )..where((t) => t.id.equals(userId))).write(UsersCompanion(isActive: Value(active), updatedAt: Value(now)));
+      )..where((t) => t.id.equals(userId))).write(UsersCompanion(
+          isActive: Value(active),
+          // DB §3.2.1: when the user was switched off (UR §11.4); cleared on
+          // switching on
+          inactiveReason: Value(active ? null : 'manual'),
+          deactivatedAt: Value(active ? null : now),
+          updatedAt: Value(now)));
       await db.markDirty('users', userId);
       if (!active) {
         final open = await (db.select(
@@ -258,6 +283,9 @@ class TimeClock {
   TimeClock(this.db);
   final AppDatabase db;
 
+  /// Branch of new sessions: the main branch (one branch in E5, DB §3.2.8).
+  Future<String?> _branch() async => (await OrgFactory(db).current())?.branchId;
+
   Future<WorkSession?> openSession(String userId) =>
       (db.select(db.workSessions)
             ..where((w) => w.userId.equals(userId) & w.endedAt.isNull() & w.deletedAt.isNull())
@@ -273,7 +301,8 @@ class TimeClock {
       }
       final id = newId();
       final t = at ?? DateTime.now();
-      await db.into(db.workSessions).insert(WorkSessionsCompanion.insert(id: id, userId: userId, startedAt: t));
+      await db.into(db.workSessions).insert(WorkSessionsCompanion.insert(
+          id: id, userId: userId, startedAt: t, branchId: Value(await _branch()), source: const Value('clock_button')));
       await db.markDirty('work_sessions', id);
       await db.audit(AuditCodes.timeClockIn, userId: userId, entity: 'work_session', entityId: id);
       return (db.select(db.workSessions)..where((w) => w.id.equals(id))).getSingle();
@@ -352,6 +381,8 @@ class TimeClock {
                 startedAt: start,
                 endedAt: Value(end),
                 note: Value(cleanNote),
+                branchId: Value(await _branch()),
+                editedBy: Value(actorId),
               ),
             );
         await db.markDirty('work_sessions', nid);
@@ -369,6 +400,7 @@ class TimeClock {
             startedAt: Value(start),
             endedAt: Value(end),
             note: Value(cleanNote),
+            editedBy: Value(actorId),
             updatedAt: Value(DateTime.now()),
           ),
         );
@@ -424,9 +456,17 @@ class TimeClock {
 // ------------------------------------------------------------ motivation
 
 class MotivationRow {
-  MotivationRow({required this.user, required this.grossRevenue, required this.refunds, required this.receipts});
+  MotivationRow(
+      {required this.user,
+      required this.grossRevenue,
+      required this.refunds,
+      required this.receipts,
+      this.role = Role.cashier});
 
   final User user;
+
+  /// The 1.x role of the user (badge).
+  final Role role;
   final int grossRevenue;
   final int refunds;
   final int receipts;
@@ -487,13 +527,20 @@ Future<List<MotivationRow>> computeMotivation(AppDatabase db, DateTime from, Dat
     if (uid == null) continue;
     ref[uid] = r.read<int>('refunded');
   }
+  final roles = await AccessRecords(db).all();
   final rows = <MotivationRow>[];
   for (final u in users) {
     final has = rev.containsKey(u.id) || ref.containsKey(u.id);
-    final sells = Role.parse(u.role).can(Perm.sell);
+    final role = roles[u.id]?.role ?? Role.cashier;
+    final sells = role.can(Perm.sell);
     if (!has && !(u.isActive && sells)) continue;
     rows.add(
-      MotivationRow(user: u, grossRevenue: rev[u.id]?.$1 ?? 0, receipts: rev[u.id]?.$2 ?? 0, refunds: ref[u.id] ?? 0),
+      MotivationRow(
+          user: u,
+          role: role,
+          grossRevenue: rev[u.id]?.$1 ?? 0,
+          receipts: rev[u.id]?.$2 ?? 0,
+          refunds: ref[u.id] ?? 0),
     );
   }
   rows.sort((a, b) {

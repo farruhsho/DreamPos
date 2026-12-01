@@ -227,7 +227,9 @@ void main() {
       final added = [for (final r in await rows(db, 'SELECT entity FROM sync_outbox')) r['entity']! as String]
         ..removeWhere((e) => !const {'devices', 'organizations', 'branches', 'legal_entities'}.contains(e));
       expect(added..sort(), ['branches', 'devices', 'legal_entities', 'organizations']);
-      expect(after.length - before.length, 4);
+      // ... and (E5 G2a) the unsent v7 user edit: its role (+ 21 tombstones of
+      // the other role candidates), PIN verifier and 2 limits (access_test.dart)
+      expect(after.length - before.length, 4 + 1 + 21 + 1 + 2);
       var transports = 0;
       final sync = SyncService(db, transportFactory: (_) {
         transports++;

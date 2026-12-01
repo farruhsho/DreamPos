@@ -17,6 +17,7 @@ import '../../../modules/m08_pos/application/cart_controller.dart';
 import '../../../modules/m08_pos/application/parked_carts.dart';
 import '../pos_providers.dart';
 import 'pos_ui.dart';
+import '../../../modules/m03_access/application/providers.dart';
 import '../../../modules/m14_shifts/application/providers.dart';
 
 /// Footer buttons of the small till dialogs (`DdButtonSize.pos`).
@@ -466,21 +467,23 @@ class _DiscountDialogState extends State<_DiscountDialog> {
 // ------------------------------------------------------------------ approval
 
 /// Pure approval rule of the pre-Э0 discount dialog (unit-tested; kept as a
-/// quick display check): may [approver] authorise a manual discount of
-/// [percent] requested by [cashier]? Returns an error or null. The binding
-/// check is `ApprovalService.checkApprover` at PIN entry and in the command.
-String? approvalError(User approver, User cashier, double percent, [AppLocalizations? l]) {
+/// quick display check): may [approver] (1.x role and discount limit,
+/// `StaffAccess`) authorise a manual discount of [percent] requested by a
+/// cashier whose limit is [cashierLimit]? Returns an error or null. The
+/// binding check is `ApprovalService.checkApprover` at PIN entry and in the
+/// command.
+String? approvalError(User approver, StaffAccess approverAccess, double cashierLimit, double percent,
+    [AppLocalizations? l]) {
   final t = l ?? L.current;
-  final role = Role.parse(approver.role);
-  if (!role.can(Perm.applyDiscount)) {
+  if (!approverAccess.role.can(Perm.applyDiscount)) {
     return t.posApproverNoPerm(approver.name);
   }
-  if (approver.maxDiscountPercent <= cashier.maxDiscountPercent) {
+  final limit = approverAccess.maxDiscountPercent;
+  if (limit <= cashierLimit) {
     return t.posApproverLimitNotHigher(approver.name);
   }
-  if (!withinDiscountLimit(percent, approver.maxDiscountPercent)) {
-    return t.posApproverLimit(
-        approver.name, approver.maxDiscountPercent.toStringAsFixed(0), percent.toStringAsFixed(1));
+  if (!withinDiscountLimit(percent, limit)) {
+    return t.posApproverLimit(approver.name, limit.toStringAsFixed(0), percent.toStringAsFixed(1));
   }
   return null;
 }
@@ -598,6 +601,7 @@ Future<String?> pickSeller(BuildContext context, {String? current}) {
     child: Consumer(
       builder: (context, ref, _) {
         final users = ref.watch(posActiveUsersProvider);
+        final access = ref.watch(staffAccessProvider).value ?? const <String, StaffAccess>{};
         final c = context.dd.colors;
         return Padding(
           padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s12, DdSpace.s24, DdSpace.s24),
@@ -623,7 +627,7 @@ Future<String?> pickSeller(BuildContext context, {String? current}) {
                     for (final u in list)
                       _SellerRow(
                         name: u.name,
-                        role: Role.parse(u.role).labelIn(context.l10n),
+                        role: (access[u.id]?.role ?? Role.cashier).labelIn(context.l10n),
                         selected: u.id == current,
                         onTap: () => Navigator.pop(context, u.id),
                       ),

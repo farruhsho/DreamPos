@@ -31,6 +31,7 @@ import 'ddl.dart';
 import 'failure.dart';
 import 'inputs.dart';
 import 'level.dart';
+import 'm3_access.dart';
 import 'report.dart';
 import 'seed_names.dart';
 
@@ -52,6 +53,9 @@ final class V8Run {
 
   bool get firstMigration => fromVersion < kSchemaV8;
 
+  /// The level this run writes (the test hook `untilLevel` or this build's).
+  int get level => inputs.untilLevel ?? kV8MigrationLevel;
+
   /// Writes a `migration_v8` conflict once (idempotent over level re-runs).
   /// Until E5 G2b rebuilds `sync_conflicts` (SA ПР-110 ids) the row has the
   /// v7 shape.
@@ -64,6 +68,9 @@ final class V8Run {
     report.conflicts.add(ReportItem(ConflictKinds.migrationV8, {'entity': entity, 'entity_id': entityId}));
   }
 }
+
+/// Migration level of each E5 group's steps and checks (level.dart).
+const v8GroupLevels = {'G1b': 1, 'G2a': 2};
 
 /// One step of the migration.
 final class V8Step {
@@ -86,6 +93,7 @@ const v8Steps = <V8Step>[
   V8Step('P6', 'G1b', _p6),
   V8Step('M1', 'G1b', _m1),
   V8Step('M2', 'G1b', _m2),
+  V8Step('M3', 'G2a', m3Access),
   V8Step('M8', 'G1b', _m8),
   V8Step('M9', 'G1b', _m9),
   V8Step('M10', 'G1b', _m10),
@@ -142,6 +150,7 @@ Future<MigrationReport> runV8Migration(LegacySql db, V8MigrationInputs inputs, {
 
     final run = V8Run(db, inputs, ctx, report, fromVersion, dangling, before);
     for (final step in v8Steps) {
+      if ((v8GroupLevels[step.group] ?? kV8MigrationLevel) > (inputs.untilLevel ?? kV8MigrationLevel)) continue;
       if (step.leaderOnly && !ctx.leader) {
         report.steps.add(StepTiming(step.id, Duration.zero, skipped: true));
         continue;
@@ -196,6 +205,7 @@ const v8Snapshots = <M0Snapshot>[
     'sync_outbox': ['entity', 'entity_id', 'op', 'at', 'synced_at']
   }, "SELECT entity, entity_id, MAX(CASE WHEN op = 'upsert' THEN at END) AS upsert_at "
       'FROM sync_outbox WHERE synced_at IS NULL GROUP BY entity, entity_id'),
+  m3UsersSnapshot,
 ];
 
 /// Temporary indexes on v7 columns for the heavy steps (dropped in M12).
@@ -304,8 +314,6 @@ Future<void> _m2(V8Run run) async {
     }
   }
   final regime = run.inputs.decisions.taxRegime ?? (vat > 0 ? 'vat_general' : 'turnover_tax');
-  final owner = await db.select("SELECT id FROM users WHERE role = 'owner' "
-      'ORDER BY deleted_at IS NOT NULL, created_at, id LIMIT 1');
   final ts = c.seedTs;
 
   await db.exec(
@@ -314,7 +322,8 @@ Future<void> _m2(V8Run run) async {
       "VALUES (?, ?, ?, ?, ?, ?, 'general', ?, ?, ?, ?, ?, ?, 1)",
       [
         c.org, ts, ts, storeName ?? seedOrgName, c.country, c.currency, c.locale, c.timezone, c.env, //
-        c.isDemo ? 1 : 0, phone, owner.isEmpty ? null : owner.first['id'],
+        // the primary owner is set by M3 from `user_roles` (E5 G2a)
+        c.isDemo ? 1 : 0, phone, null,
       ]);
   await db.exec(
       'INSERT OR IGNORE INTO legal_entities (id, created_at, updated_at, name, kind, tin, tax_regime, '
@@ -478,6 +487,7 @@ Future<void> _m10(V8Run run) async {
   }
   final scope = CheckScope(run.db, run.ctx, run.dangling);
   for (final check in v8Checks) {
+    if (check.minLevel > (run.inputs.untilLevel ?? kV8MigrationLevel)) continue;
     if (check.nonLeaderExempt && !run.ctx.leader) {
       run.report.exemptChecks.add(check.id);
       continue;
@@ -534,6 +544,8 @@ Future<void> _m11(V8Run run) async {
       out.add((e.key, switch (e.key) { 'organizations' => c.org, 'branches' => c.branch, _ => c.legalEntity }));
     }
   }
+  // users with unsent edits: role, PIN and limit rows + tombstones (G2a).
+  if (run.level >= 2) out.addAll(await m11AccessRows(run));
   for (final (entity, id) in out) {
     // once: a re-run of the level finds the row still unsent
     await db.exec(
@@ -566,6 +578,6 @@ Future<void> _m12(V8Run run) async {
       "errors_json, created_at, started_at, finished_at) VALUES (?, 'internal', 'migration_report', 'app', ?, "
       "'completed', ?, ?, 0, ?, ?, ?, ?)",
       [const Uuid().v7(), _json(run.report.decisions), steps, steps, run.report.encode(), c.nowS, c.nowS, c.nowS]);
-  await writeV8Level(db);
+  await writeV8Level(db, level: run.inputs.untilLevel ?? kV8MigrationLevel);
   await db.exec('PRAGMA user_version = $kSchemaV8');
 }

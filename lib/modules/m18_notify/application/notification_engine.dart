@@ -154,16 +154,25 @@ Future<NotificationCheckResult> runNotificationChecksDetailed(AppDatabase db, {D
   // OQ-E0-06): a `system` notice for the managers (`staff.manage` holders see
   // «Персонал», where the lock is lifted). The lock itself is written by
   // AuthService (M03); the notice is raised here, in its owning module.
-  final locked = await (db.select(db.users)
-        ..where((u) =>
-            u.deletedAt.isNull() &
-            u.isActive.equals(true) &
-            u.lockedUntil.isBiggerThanValue(at) &
-            u.failedPinAttempts.isBiggerOrEqualValue(AuthService.lockStep * AuthService.notifyLockLevel)))
-      .get();
-  for (final u in locked) {
-    candidates.add(_Candidate(NotificationKind.system, 'user', u.id, l.notifUserLockedTitle(u.name),
-        l.notifUserLockedBody('${u.failedPinAttempts}', formatTime(u.lockedUntil!))));
+  // E5 G2a: the lock lives on the PIN verifier (DB §3.2.5 `lock_level`).
+  final locked = await db.customSelect(
+    'SELECT u.id AS id, u.name AS name, c.lock_level AS lvl, c.failed_attempts AS n, c.locked_until AS until '
+    'FROM users u JOIN (SELECT user_id, lock_level, failed_attempts, locked_until FROM user_pin_credentials '
+    'WHERE deleted_at IS NULL UNION ALL SELECT user_id, lock_level, failed_attempts, locked_until '
+    'FROM staff_pin_credentials WHERE deleted_at IS NULL) c ON c.user_id = u.id '
+    'WHERE u.deleted_at IS NULL AND u.is_active = 1 AND c.locked_until > ?1 AND c.lock_level >= ?2 '
+    'ORDER BY u.name, u.id',
+    variables: [Variable.withDateTime(at), Variable.withInt(AuthService.notifyLockLevel)],
+    readsFrom: {db.users, db.userPinCredentials, db.staffPinCredentials},
+  ).get();
+  final seen = <String>{};
+  for (final r in locked) {
+    final id = r.read<String>('id');
+    if (!seen.add(id)) continue;
+    final attempts = r.read<int>('lvl') * AuthService.lockStep + r.read<int>('n');
+    final until = DateTime.fromMillisecondsSinceEpoch(r.read<int>('until') * 1000);
+    candidates.add(_Candidate(NotificationKind.system, 'user', id, l.notifUserLockedTitle(r.read<String>('name')),
+        l.notifUserLockedBody('$attempts', formatTime(until))));
   }
 
   return db.transaction(() async {

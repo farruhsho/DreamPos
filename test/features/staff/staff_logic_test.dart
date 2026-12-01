@@ -7,6 +7,7 @@ import 'package:dreampos/modules/m16_staff/domain/staff_logic.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
+import '../../support/builders.dart';
 
 void main() {
   late Fixture f;
@@ -34,7 +35,7 @@ void main() {
         ),
         throwsA(isA<BusinessException>()),
       );
-      expect((await reload(f.owner.id)).role, 'owner');
+      expect(await roleOf(f.db, f.owner.id), Role.owner);
       expect((await reload(f.owner.id)).isActive, isTrue);
     });
 
@@ -48,12 +49,13 @@ void main() {
         UserInput(name: 'Owner', role: Role.admin),
         actor: o2,
       );
-      expect((await reload(f.owner.id)).role, 'admin');
+      expect(await roleOf(f.db, f.owner.id), Role.admin);
       final audit = await f.db.select(f.db.auditLog).get();
       expect(audit.map((a) => a.action), contains('user.role'));
       // and now o2 is the last owner
       expect(
-        lastOwnerGuard(await f.db.select(f.db.users).get(), userId: o2.id, newRole: Role.owner, newActive: false),
+        lastOwnerGuard(await f.db.select(f.db.users).get(), {o2.id: Role.owner, f.owner.id: Role.admin},
+            userId: o2.id, newRole: Role.owner, newActive: false),
         isNotNull,
       );
     });
@@ -247,14 +249,11 @@ void main() {
         createdAt: DateTime(2026),
         updatedAt: DateTime(2026),
         name: 'U',
-        role: 'cashier',
-        pinHash: '',
-        pinSalt: '',
         isActive: true,
-        maxDiscountPercent: 0,
+        inviteStatus: 'none',
+        pinMinLength: 4,
         salesPlan: 0,
         commissionPercent: 10,
-        failedPinAttempts: 0,
       );
       expect(MotivationRow(user: u, grossRevenue: 0, refunds: 500, receipts: 0).commission, 0);
     });
@@ -276,7 +275,7 @@ void main() {
       );
       final after = await reload(a.id);
       expect(after.name, 'Анна');
-      expect(after.role, Role.cashier.name);
+      expect(await roleOf(f.db, a.id), Role.cashier);
       expect(after.salesPlan, 0);
     });
 
@@ -294,7 +293,7 @@ void main() {
       );
       expect(u.salesPlan, 1000000);
       expect(u.commissionPercent, 2.5);
-      expect(u.maxDiscountPercent, 10);
+      expect(await discountLimitOf(f.db, u.id), 10);
       // a duplicate PIN fails without leaving a half-created user
       await expectLater(
         staff.create(

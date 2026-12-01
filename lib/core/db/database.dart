@@ -74,6 +74,16 @@ final class DriftLegacySql implements LegacySql {
   BranchSettings,
   DeviceSettings,
   Users,
+  Roles,
+  RolePermissions,
+  UserRoles,
+  UserPinCredentials,
+  StaffPinCredentials,
+  UserPermissionOverrides,
+  ApprovalRequests,
+  ApprovalConsumptions,
+  ApprovalDecisions,
+  AccessRequests,
   WorkSessions,
   Registers,
   Categories,
@@ -144,7 +154,7 @@ class AppDatabase extends _$AppDatabase {
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
           await m.createAll();
-          for (final sql in [..._indexes, ..._syncIndexes, ...v8Indexes]) {
+          for (final sql in [..._indexes, ..._syncIndexes, ...v8Indexes, ...v8UsersIndexes]) {
             await customStatement(sql);
           }
           await _installSync();

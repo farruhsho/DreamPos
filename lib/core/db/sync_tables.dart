@@ -13,16 +13,27 @@ import 'tables/common.dart' show sqlNowMs;
 ///
 /// v8 (DB §4.7 п. 1, E5 G1b): the tenancy tables come right after `users`
 /// (`organizations.primary_owner_user_id` and `devices.bound_by` point at
-/// users).
+/// users); the access tables after `devices` (E5 G2a; `work_sessions` points
+/// at registers since v8).
 const syncedTables = <String>[
   'users',
   'organizations',
   'legal_entities',
   'branches',
   'warehouses',
-  'work_sessions',
   'registers',
   'devices',
+  'roles',
+  'role_permissions',
+  'user_roles',
+  'user_permission_overrides',
+  'user_pin_credentials',
+  'staff_pin_credentials',
+  'approval_requests',
+  'approval_consumptions',
+  'approval_decisions',
+  'access_requests',
+  'work_sessions',
   'branch_settings',
   'categories',
   'products',
@@ -89,6 +100,7 @@ const appendOnlyTables = <String>{
   'gift_card_sale_payments',
   'cash_movements',
   'goods_receipt_items',
+  'approval_consumptions',
 };
 
 /// Cached (derived) columns per table, SQL names. A remote upsert of an
@@ -115,12 +127,16 @@ const cachedColumns = <String, Set<String>>{
 /// Includes every [cachedColumns] column (those are recomputed, never
 /// applied) plus statistics that cannot be derived (kept LWW).
 ///
-/// `users`: a PIN login writes the last login time and resets the failed
-/// attempts / lock (schema v7). As a user-part write it would make the stale
-/// copy of the row on the login register beat the owner's deactivation, PIN
-/// or role change made on another register.
+/// `users`: a PIN login writes the last login time; the PIN verifiers keep
+/// the wrong-PIN counters and locks (DB §3.2.5, §4.7 п. 2). As a user-part
+/// write it would make the stale copy of the row on the login register beat
+/// the owner's deactivation, PIN or role change made on another register.
 const statColumns = <String, Set<String>>{
-  'users': {'last_login_at', 'failed_pin_attempts', 'locked_until'},
+  'users': {'last_login_at'},
+  'user_pin_credentials': {
+    'failed_attempts', 'locked_until', 'lock_level', 'approve_failed_attempts', 'approve_locked_until', //
+  },
+  'staff_pin_credentials': {'failed_attempts', 'locked_until', 'lock_level'},
   'products': {'stock_qty', 'cost_price'},
   'customers': {'debt_balance', 'bonus_balance', 'total_spent', 'visits', 'last_visit_at'},
   'suppliers': {'balance'},

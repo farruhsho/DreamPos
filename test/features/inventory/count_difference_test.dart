@@ -168,7 +168,7 @@ void main() {
     PermissionGuard.install(
         f.db,
         PermissionGuard(f.db,
-            resolver: LegacyRolePermissionResolver(f.db, limitsOverride: {
+            resolver: TablePermissionResolver(f.db, limitsOverride: {
               'owner': {'stock.count.post.max_shortage_value': 150},
             })));
     try {
@@ -180,7 +180,7 @@ void main() {
     PermissionGuard.install(
         f.db,
         PermissionGuard(f.db,
-            resolver: LegacyRolePermissionResolver(f.db, limitsOverride: {
+            resolver: TablePermissionResolver(f.db, limitsOverride: {
               'owner': {'stock.count.post.max_shortage_value': 250},
             })));
     await InventoryRepo(f.db, StockService(f.db)).completeCount(countId, userId: f.owner.id);

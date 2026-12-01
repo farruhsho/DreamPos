@@ -118,7 +118,7 @@ void main() {
     ctl.setOrderDiscount(percent: 4);
     final pct = await cartManualDiscountPercent(c.read(saleServiceProvider), c.read(cartProvider));
     expect(pct, closeTo(7.84, 0.01));
-    expect(withinDiscountLimit(pct, cashier.maxDiscountPercent), isFalse);
+    expect(withinDiscountLimit(pct, Session(cashier).maxDiscountPercent), isFalse);
 
     CheckoutRequest req() => c.read(cartProvider).toRequest(
           cashierId: cashier.id,

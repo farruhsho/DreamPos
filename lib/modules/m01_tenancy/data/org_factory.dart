@@ -4,7 +4,9 @@
 // sales floor, the transit warehouse and `device_settings.org_id`. Used by
 // the setup wizard (lib/features/onboarding/setup_screen.dart), the demo
 // seeder and the in-memory databases of the tests. Later E5 groups extend it
-// with their seed rows (roles, price lists, currencies, accounts …).
+// with their seed rows (price lists, currencies, accounts …). G2a: the role
+// templates and the 1.x roles (lib/core/db/migration/v8/access_seed.dart, the
+// rows of migration step M3).
 //
 // Raw SQL over [LegacySql], so it also runs inside `onCreate` (test
 // databases). Idempotent: a file that has an organization keeps it.
@@ -12,6 +14,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../core/db/database.dart';
 import '../../../core/db/migration/legacy_v7/legacy_sql.dart';
+import '../../../core/db/migration/v8/access_seed.dart';
 import '../../../core/db/migration/v8/context.dart'
     show countryTimezones, currencyCountries;
 import '../../../core/db/migration/v8/seed_names.dart';
@@ -79,7 +82,12 @@ final class OrgFactory {
     int? at,
   }) async {
     final existing = await current();
-    if (existing != null) return existing;
+    if (existing != null) {
+      // a file of level 1 (G1b) has its organization but no roles yet
+      final roles = await sql.select('SELECT 1 FROM roles LIMIT 1');
+      if (roles.isEmpty) await _seedRoles(existing.orgId, at);
+      return existing;
+    }
     Future<String?> setting(String key) async {
       final r = await sql.select('SELECT value FROM settings WHERE key = ?', [
         key,
@@ -186,6 +194,25 @@ final class OrgFactory {
       "INSERT OR REPLACE INTO device_settings (key, value, updated_at) VALUES ('org_id', ?, ?)",
       [org, ts],
     );
+    await _seedRoles(org, ts);
     return OrgDefaults(orgId: org, branchId: branch, warehouseId: wh);
+  }
+
+  /// The role rows of the organization (templates + 1.x roles, DB §4.2).
+  /// Identical on every register (deterministic ids): not queued for sync.
+  Future<void> _seedRoles(String org, int? at) =>
+      seedOrgRoles(sql, org: org, ts: at ?? DateTime.now().millisecondsSinceEpoch ~/ 1000, quiet: true);
+
+  /// The primary owner of the organization (SUBSCRIPTION_LOGIC §1.2) when it
+  /// has none yet: the first owner assigned (E5 G2a). Filling the empty
+  /// reference of the seed row keeps its time stamp (Р-28: two registers of
+  /// one shop keep identical organization rows).
+  Future<void> setPrimaryOwnerIfMissing(String userId) async {
+    final o = await current();
+    if (o == null) return;
+    await sql.exec(
+      'UPDATE organizations SET primary_owner_user_id = ? WHERE id = ? AND primary_owner_user_id IS NULL',
+      [userId, o.orgId],
+    );
   }
 }

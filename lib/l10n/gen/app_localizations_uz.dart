@@ -425,6 +425,18 @@ class AppLocalizationsUz extends AppLocalizations {
   String get roleStorekeeper => 'Omborchi';
 
   @override
+  String get roleBranchManager => 'Filial boshqaruvchisi';
+
+  @override
+  String get roleSeniorCashier => 'Katta kassir';
+
+  @override
+  String get roleSalesConsultant => 'Sotuvchi-maslahatchi';
+
+  @override
+  String get roleAccountant => 'Buxgalter';
+
+  @override
   String get coreLanguage => 'Til';
 
   @override
