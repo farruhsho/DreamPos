@@ -9,7 +9,7 @@ import '../../../core/money.dart';
 import '../../../core/permissions.dart';
 import '../../m01_tenancy/application/org_setup.dart';
 import '../../m03_access/domain/auth_service.dart';
-import 'demo_seed.dart';
+import '../data/demo_seed.dart';
 
 /// Creates the local store; returns the owner. Nothing is written when any
 /// step throws. [seeder] replaces the demo seeder (tests).

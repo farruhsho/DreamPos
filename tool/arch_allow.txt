@@ -118,7 +118,6 @@ features-no-module-data 1 lib/features/marketing/promotion_editor.dart -> lib/mo
 features-no-module-data 1 lib/features/marketing/promotions_tab.dart -> lib/modules/m11_marketing/data/marketing_repo.dart
 features-no-module-data 1 lib/features/onboarding/setup_join.dart -> lib/modules/m22_data/data/sync_service.dart
 features-no-module-data 1 lib/features/onboarding/setup_join.dart -> lib/modules/m22_data/data/transport.dart
-features-no-module-data 1 lib/features/onboarding/setup_screen.dart -> lib/modules/m02_onboarding/data/demo_seed.dart
 features-no-module-data 1 lib/features/platform/platform_claim.dart -> lib/modules/m22_data/data/transport.dart
 features-no-module-data 1 lib/features/platform/platform_stores.dart -> lib/modules/m22_data/data/transport.dart
 features-no-module-data 1 lib/features/reports/report_providers.dart -> lib/modules/m17_analytics/data/analytics.dart

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../modules/m02_onboarding/data/store_setup.dart';
+import '../../modules/m02_onboarding/application/store_setup.dart';
 import '../../core/money.dart';
 import '../../core/providers.dart';
 import '../../modules/m01_tenancy/domain/settings_logic.dart' show newStoreSettings;
