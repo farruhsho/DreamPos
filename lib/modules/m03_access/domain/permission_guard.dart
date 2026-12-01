@@ -111,7 +111,7 @@ final class PermissionGuard implements PostingGuard {
         // Platform-plus R3: the store's subscription (expired = no new
         // back-office documents; selling switched off; a feature outside
         // the tariff) comes before the permission itself.
-        final refused = SubscriptionGate.of(db)?.refusal(key);
+        final refused = SubscriptionGate.check(db, key);
         if (refused != null) return Denied(refused, key);
         final p = await resolver.resolve(a.userId!, branchId: ctx.branchId);
         final d = check(p, key, values: values);
@@ -222,7 +222,8 @@ final class PermissionGuard implements PostingGuard {
       ErrorCodes.posBlockedSubscription =>
         AccessDeniedException(L.current.subscriptionErrSelling, code: d.code, key: d.key),
       ErrorCodes.moduleNotInPlan => AccessDeniedException(
-          subscriptionFeatureError(L.current, SubscriptionGate.featureOf(d.key) ?? d.key),
+          subscriptionFeatureError(L.current, SubscriptionGate.featureOf(d.key) ?? d.key,
+              state: SubscriptionGate.of(db)?.state),
           code: d.code,
           key: d.key),
       ErrorCodes.limitExceeded when v != null => AccessDeniedException(

@@ -22,7 +22,9 @@ import 'package:dreampos/features/platform/platform_screen.dart';
 import 'package:dreampos/features/settings/settings_providers.dart';
 import 'package:dreampos/features/settings/settings_screen.dart';
 import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
+import 'package:dreampos/core/db/store_profiles.dart';
 import 'package:dreampos/modules/m22_data/application/providers.dart';
+import 'package:dreampos/modules/m22_data/application/store_profiles.dart';
 import 'package:dreampos/modules/m22_data/data/sync_service.dart';
 import 'package:dreampos/modules/m22_data/data/transport.dart';
 import 'package:dreampos/modules/m04_catalog/application/product_photo_store.dart';
@@ -408,6 +410,48 @@ void main() {
     expect(storeId, isNotEmpty);
     await app.dispose();
   });
+
+  for (final MapEntry(key: name, value: size) in _sizes.entries) {
+    testWidgets('$name: interrupted join left behind: the console and «Добавить магазин» are ways out',
+        (tester) async {
+      // The store of the interrupted join was deleted or the account lost
+      // access: rejoining is impossible, a local store on top is refused.
+      final server = FakeSyncServer()..addUser(testEmail, testPassword);
+      final db = memoryDb();
+      await tester.runAsync(() => db.customStatement(
+          "INSERT OR REPLACE INTO sync_state (key, value) VALUES ('${SyncKeys.joinAborted}', '1')"));
+      final support = (await tester.runAsync(() async => Directory.systemTemp.createTempSync('dreampos_leftover')))!;
+      addTearDown(() {
+        try {
+          support.deleteSync(recursive: true);
+        } catch (_) {}
+      });
+      final fs = StoreProfilesFs(support);
+      final load = (await tester.runAsync(fs.load))!;
+      var restarts = 0;
+      final app = await _pumpApp(tester, db, size, overrides: [
+        syncTransportFactoryProvider.overrideWithValue((_) => server.client()),
+        storeProfilesBootProvider.overrideWithValue(StoreProfilesBoot(fs, load)),
+        appRestartProvider.overrideWithValue(() async => restarts++),
+      ]);
+      expect(find.byKey(const ValueKey('setup-join-leftover')), findsOneWidget);
+      expect(find.byKey(const ValueKey('setup-join-back')), findsNothing, reason: 'no local store on top');
+      expect(find.byKey(const ValueKey('setup-platform')), findsOneWidget);
+      expect(find.byKey(const ValueKey('setup-add-store')), findsOneWidget);
+      await app.tapKey('setup-add-store');
+      expect(find.text('Добавить магазин на это устройство?'), findsOneWidget);
+      await app.tap(find.text('Добавить и перезапустить'));
+      for (var i = 0; i < 40 && restarts == 0; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(restarts, 1, reason: 'restarts into a new, empty store');
+      final reg = (await tester.runAsync(fs.load))!.registry;
+      expect(reg.active, isNot(kDefaultProfileId));
+      expect(reg.previous, kDefaultProfileId, reason: '«Вернуться к …» leads back to the left-behind data');
+      await app.dispose();
+    });
+  }
 }
 
 Future<void> _signIn(_App app, String email) async {

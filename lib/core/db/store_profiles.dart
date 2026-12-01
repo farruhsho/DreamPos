@@ -43,7 +43,14 @@ bool isValidProfileId(String id) => _idRe.hasMatch(id);
 
 /// One store on this device.
 class StoreProfile {
-  const StoreProfile({required this.id, this.label, this.storeId, this.createdAt, this.hidden = false});
+  const StoreProfile({
+    required this.id,
+    this.label,
+    this.storeId,
+    this.createdAt,
+    this.hidden = false,
+    this.customLabel = false,
+  });
 
   final String id;
 
@@ -58,6 +65,10 @@ class StoreProfile {
   /// Hidden from the switch list («Скрыть»); the files are kept.
   final bool hidden;
 
+  /// [label] was typed by the user («Переименовать в списке»): it is no
+  /// longer replaced by the store's name when the profile is opened.
+  final bool customLabel;
+
   bool get isDefault => id == kDefaultProfileId;
 
   StoreProfile copyWith({String? label, String? storeId, bool? hidden}) => StoreProfile(
@@ -66,6 +77,7 @@ class StoreProfile {
     storeId: storeId ?? this.storeId,
     createdAt: createdAt,
     hidden: hidden ?? this.hidden,
+    customLabel: customLabel,
   );
 
   Map<String, Object?> toJson() => {
@@ -74,6 +86,7 @@ class StoreProfile {
     if (storeId != null) 'storeId': storeId,
     if (createdAt != null) 'createdAt': createdAt!.toUtc().toIso8601String(),
     if (hidden) 'hidden': true,
+    if (customLabel && label != null) 'customLabel': true,
   };
 
   /// Null when [j] is not a valid entry.
@@ -85,12 +98,14 @@ class StoreProfile {
     final storeId = j['storeId'];
     final created = j['createdAt'];
     final hidden = j['hidden'];
+    final validLabel = label is String && label.trim().isNotEmpty ? label.trim() : null;
     return StoreProfile(
       id: id,
-      label: label is String && label.trim().isNotEmpty ? label.trim() : null,
+      label: validLabel,
       storeId: storeId is String && storeId.isNotEmpty ? storeId : null,
       createdAt: created is String ? DateTime.tryParse(created) : null,
       hidden: hidden == true,
+      customLabel: validLabel != null && j['customLabel'] == true,
     );
   }
 }

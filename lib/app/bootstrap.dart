@@ -176,7 +176,11 @@ Future<Bootstrap> bootstrap({
   installPosting();
   final db = (openDb ?? AppDatabase.new)();
   assertPostingEkSupported(db.schemaVersion);
-  if (restored) await db.audit(AuditCodes.backupRestoreApplied);
+  if (restored) {
+    await db.audit(AuditCodes.backupRestoreApplied);
+    // R1: no store barcodes until this file synced again (device codes).
+    await db.setSetting(AppDatabase.restoredUnsyncedSettingKey, '1');
+  }
   final backup = check?.backup;
   if (backup != null) {
     await db.audit(AuditCodes.backupAuto, entity: 'backup', details: backup.uri.pathSegments.last);

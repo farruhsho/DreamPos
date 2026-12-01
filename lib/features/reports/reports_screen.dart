@@ -119,7 +119,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> with SingleTicker
             controller: _tc,
             children: [
               for (final t in _tabs)
-                t.advanced ? FeatureGate(feature: SubFeature.reportsAdvanced, child: t.builder()) : t.builder(),
+                t.advanced ? FeatureGate(feature: SubFeature.reportsAdvanced, lock: true, child: t.builder()) : t.builder(),
             ],
           ),
         ),

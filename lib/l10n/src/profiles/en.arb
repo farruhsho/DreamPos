@@ -20,5 +20,6 @@
   "profilesHide": "Hide from the list",
   "profilesShow": "Show in the list",
   "profilesHidden": "Hidden, data kept",
-  "profilesSwitchWhere": "Switch stores on the sign-in screen: Lock, then Switch store."
+  "profilesSwitchWhere": "Switch stores on the sign-in screen: Lock, then Switch store.",
+  "profilesLeftoverHint": "No access to this store (it was deleted or you were removed)? Add another store to this device — this store’s data stays in its own folder."
 }

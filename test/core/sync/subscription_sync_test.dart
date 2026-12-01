@@ -7,14 +7,21 @@
 // an expired store, selling when the platform owner switched it off, and
 // sale on credit outside the tariff — existing data is untouched.
 // FakeSyncServer only.
+import 'package:dreampos/core/db/database.dart' show AppDatabase;
 import 'package:dreampos/core/platform/subscription.dart';
+import 'package:dreampos/core/providers.dart' show databaseProvider;
 import 'package:dreampos/core/registries/error_codes.g.dart';
 import 'package:dreampos/modules/m03_access/domain/access_rules.dart';
 import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
+import 'package:dreampos/modules/m22_data/application/providers.dart' show syncServiceProvider;
+import 'package:dreampos/modules/m22_data/application/subscription_providers.dart'
+    show subscriptionClockProvider, subscriptionGateProvider, subscriptionProvider;
 import 'package:dreampos/modules/m22_data/data/sync_service.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dreampos/modules/m22_data/data/transport.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers.dart' show memoryDb;
 import '../../support/fake_sync_server.dart';
 import 'sync_harness.dart';
 
@@ -201,5 +208,113 @@ void main() {
     expect(await b.sync.isConnected(), isTrue);
     await a.close();
     await b.close();
+  });
+
+  // The app's own wiring (subscriptionProvider / subscriptionGateProvider)
+  // over the device's real sync service.
+  ProviderContainer app(SyncDevice d, {DateTime Function()? clock}) {
+    final c = ProviderContainer(overrides: [
+      databaseProvider.overrideWithValue(d.db),
+      syncServiceProvider.overrideWithValue(d.sync),
+      if (clock != null) subscriptionClockProvider.overrideWithValue(clock),
+    ]);
+    c.read(subscriptionGateProvider);
+    return c;
+  }
+
+  test('«Отключить» does not lift an expired subscription (the cache keeps applying)', () async {
+    final [a] = await cluster(1);
+    final storeId = a.sync.status.storeId!;
+    final p = await a.product('Чай', qty: 5);
+    a.server.setSubscription(
+        storeId, _doc(paidUntil: DateTime.now().subtract(const Duration(days: 30)), sellWhenExpired: false));
+    await a.sync.syncNow(checkSubscription: true);
+    await a.sync.disconnect();
+    expect(a.sync.status.storeId, isNull, reason: 'disconnected');
+    expect(a.sync.status.subscription, isNotNull, reason: 'the cache is kept');
+    final c = app(a);
+    expect(c.read(subscriptionProvider).status, SubStatus.expired);
+    expect(SubscriptionGate.of(a.db), isNotNull, reason: 'the gate stays installed');
+    await expectLater(
+      a.sell(p.id, 1),
+      throwsA(isA<AccessDeniedException>().having((e) => e.code, 'code', ErrorCodes.posBlockedSubscription)),
+    );
+    await expectLater(
+      a.stock.writeOff(productId: p.id, qty: 1, reason: 'Брак', userId: a.userId),
+      throwsA(isA<AccessDeniedException>().having((e) => e.code, 'code', ErrorCodes.subscriptionReadonly)),
+    );
+    c.dispose();
+    SubscriptionGate.install(a.db, null);
+    await a.close();
+  });
+
+  test('a database that never cached a subscription stays «Пилот» when not connected', () async {
+    final db = memoryDb();
+    final sync = SyncService(db);
+    await sync.refreshStatus();
+    final c = ProviderContainer(overrides: [
+      databaseProvider.overrideWithValue(db),
+      syncServiceProvider.overrideWithValue(sync),
+    ]);
+    c.read(subscriptionGateProvider);
+    expect(c.read(subscriptionProvider).status, SubStatus.pilot);
+    expect(SubscriptionGate.of(db), isNull);
+    c.dispose();
+    sync.dispose();
+    await db.close();
+  });
+
+  test('a clock set back while offline keeps an expired subscription expired', () async {
+    final [a] = await cluster(1);
+    final storeId = a.sync.status.storeId!;
+    final p = await a.product('Чай', qty: 5);
+    final now = DateTime.now();
+    // Paid until 10 days ago: expired 3 days ago (7 days grace).
+    a.server.setSubscription(storeId, _doc(paidUntil: now.subtract(const Duration(days: 10)), sellWhenExpired: false));
+    await a.sync.syncNow(checkSubscription: true);
+    final mark = a.sync.status.timeMark;
+    expect(mark, isNotNull);
+    expect(mark!.difference(now).inMinutes.abs(), lessThan(5), reason: 'the server time of the last sync');
+    // Offline, the register clock is set back to before the paid term ended.
+    final rolledBack = now.subtract(const Duration(days: 20));
+    final c = app(a, clock: () => rolledBack);
+    expect(c.read(subscriptionProvider).status, SubStatus.expired);
+    await expectLater(
+      a.sell(p.id, 1),
+      throwsA(isA<AccessDeniedException>().having((e) => e.code, 'code', ErrorCodes.posBlockedSubscription)),
+    );
+    c.dispose();
+    SubscriptionGate.install(a.db, null);
+
+    // A second engine on the same file whose clock is set back: the stored
+    // mark is not lowered, and unsynced local changes raise it.
+    final back = SyncService(a.db, clock: () => rolledBack);
+    final st = await back.refreshStatus();
+    expect(st.timeMark, isNotNull);
+    expect(st.timeMark!.isBefore(now.subtract(const Duration(minutes: 5))), isFalse);
+    expect(await _state(a, SyncKeys.timeMark), isNotNull);
+    back.dispose();
+    await a.close();
+  });
+
+  test('a successful sync sets the mark to the server time (a clock that was ahead heals)', () async {
+    final [a] = await cluster(1);
+    final ahead = DateTime.now().add(const Duration(days: 400));
+    await _setState(a, SyncKeys.timeMark, '${ahead.millisecondsSinceEpoch}');
+    a.server.clockOffset = Duration.zero; // the server tells its time
+    await a.syncNow();
+    final mark = a.sync.status.timeMark!;
+    expect(mark.isBefore(ahead.subtract(const Duration(days: 300))), isTrue);
+    await a.close();
+  });
+
+  test('R1: the first successful sync of a restored file allows store barcodes again', () async {
+    final [a] = await cluster(1);
+    await a.db.setSetting(AppDatabase.restoredUnsyncedSettingKey, '1');
+    expect(await a.db.storeCodesNeedSync(), isTrue);
+    await a.syncNow();
+    expect(await a.db.storeCodesNeedSync(), isFalse);
+    expect(await a.db.getSetting(AppDatabase.restoredUnsyncedSettingKey), isNull);
+    await a.close();
   });
 }

@@ -20,5 +20,6 @@
   "profilesHide": "Ro'yxatdan yashirish",
   "profilesShow": "Ro'yxatda ko'rsatish",
   "profilesHidden": "Yashirilgan, ma'lumotlar saqlangan",
-  "profilesSwitchWhere": "Do'konni kirish ekranida almashtirish mumkin: «Bloklash», so'ng «Do'konni almashtirish»."
+  "profilesSwitchWhere": "Do'konni kirish ekranida almashtirish mumkin: «Bloklash», so'ng «Do'konni almashtirish».",
+  "profilesLeftoverHint": "Bu doʻkonga kirish yoʻqmi (u oʻchirilgan yoki sizni uzib qoʻyishgan)? Qurilmaga boshqa doʻkon qoʻshing — bu doʻkon maʼlumotlari oʻz papkasida qoladi."
 }

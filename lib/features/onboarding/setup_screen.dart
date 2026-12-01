@@ -14,7 +14,7 @@ import '../settings/sync_widgets.dart' show syncConnectedProvider, syncHasBusine
 import 'package:go_router/go_router.dart';
 
 import '../../app/routes.dart' show AppRoutes;
-import '../../app/store_profiles_ui.dart' show StoreReturnButton;
+import '../../app/store_profiles_ui.dart' show StoreAddButton, StoreReturnButton;
 import 'setup_join.dart';
 import '../../modules/m22_data/application/providers.dart';
 
@@ -126,7 +126,11 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     if (connected) {
       page = _joinFrame(context, SetupJoinPanel(resume: true, onBack: () {}, onAborted: _onJoinAborted));
     } else if (leftover) {
-      page = _joinFrame(context, SetupJoinPanel(canCreate: false, onBack: () {}));
+      // R4: when that store cannot be joined again (deleted, access lost),
+      // the platform console and «Добавить магазин» (a new store in its own
+      // folder; the rows already pulled stay in theirs) are the way out.
+      page = _joinFrame(context, SetupJoinPanel(canCreate: false, onBack: () {}),
+          extra: [const StoreAddButton(), _platformLink()]);
     } else if (_joining) {
       page = _joinFrame(context, SetupJoinPanel(key: _joinKey, onBack: () => setState(() => _joining = false)));
     } else {
@@ -333,7 +337,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   }
 
   /// `au-frame`: the DreamPOS bar and a centred card holding [panel].
-  Widget _joinFrame(BuildContext context, Widget panel) {
+  Widget _joinFrame(BuildContext context, Widget panel, {List<Widget> extra = const []}) {
     final l = context.l10n;
     final dd = context.dd;
     final c = dd.colors;
@@ -396,7 +400,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [panel, const StoreReturnButton()],
+                        children: [panel, ...extra, const StoreReturnButton()],
                       ),
                     ),
                   ),

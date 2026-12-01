@@ -16,15 +16,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/db/store_profiles.dart';
 import '../../../core/hardware/camera/device_channel.dart';
 import '../../../core/providers.dart';
+import 'app_exit.dart';
 import 'providers.dart' show syncStatusProvider;
+
+export 'app_exit.dart' show restartCloseTimeout;
 
 /// What main() found before the database was opened; null on the web and in
 /// tests (no profiles there unless a test overrides it).
 final storeProfilesBootProvider = Provider<StoreProfilesBoot?>((ref) => kIsWeb ? null : StoreProfilesBoot.current);
-
-/// How long a store switch waits for the open database to close before the
-/// app restarts anyway.
-const restartCloseTimeout = Duration(seconds: 3);
 
 /// Closes the open database and restarts the app; null where a restart is
 /// not possible (web, iOS). Tests override it with a fake.
@@ -35,13 +34,7 @@ final appRestartProvider = Provider<Future<void> Function()?>((ref) {
   // on the old store while the registry already named the new one. Every
   // write is committed (SQLite WAL), and the new process opens ANOTHER
   // store's file, so leaving without a finished close is safe.
-  Future<void> closeDb() async {
-    try {
-      await ref.read(databaseProvider).close().timeout(restartCloseTimeout);
-    } catch (e) {
-      debugPrint('Store profiles: database not closed: $e');
-    }
-  }
+  Future<void> closeDb() => closeBounded(ref.read(databaseProvider).close);
 
   if (Platform.isAndroid) {
     return () async {
@@ -161,7 +154,8 @@ class StoreProfilesController extends Notifier<StoreProfilesState> {
       final cur = s.registry.byId(_openId) ?? s.current;
       if (cur.id != s.registry.active) return; // a restart is pending
       final name = label?.trim();
-      final wantLabel = name != null && name.isNotEmpty && name != cur.label;
+      // A name typed in the list («Переименовать в списке») is kept.
+      final wantLabel = !cur.customLabel && name != null && name.isNotEmpty && name != cur.label;
       final wantStore = storeId != null && storeId.isNotEmpty && storeId != cur.storeId;
       if (!wantLabel && !wantStore) return;
       final next = s.registry.update(
@@ -224,7 +218,8 @@ class StoreProfilesController extends Notifier<StoreProfilesState> {
     await _restart();
   }
 
-  /// Name of [id] in the list (empty: back to the store's own name).
+  /// Name of [id] in the list, kept across restarts (empty: back to the
+  /// store's own name, which then follows the store again).
   Future<void> rename(String id, String label) async {
     final reg = state.registry;
     if (reg.byId(id) == null) return;
@@ -232,12 +227,21 @@ class StoreProfilesController extends Notifier<StoreProfilesState> {
     final next = reg.copyWith(profiles: [
       for (final e in reg.profiles)
         if (e.id == id)
-          StoreProfile(id: e.id, label: t.isEmpty ? null : t, storeId: e.storeId, createdAt: e.createdAt, hidden: e.hidden)
+          StoreProfile(
+            id: e.id,
+            label: t.isEmpty ? null : t,
+            storeId: e.storeId,
+            createdAt: e.createdAt,
+            hidden: e.hidden,
+            customLabel: t.isNotEmpty,
+          )
         else
           e,
     ]);
     await _save(next);
     state = state.copyWith(registry: next, persisted: true);
+    // Cleared for the open store: its own name comes back at once.
+    if (t.isEmpty && id == _openId) _syncCurrent(label: ref.read(settingProvider('store_name')));
   }
 
   /// Hides [id] from the switch list (not the open store, not the default

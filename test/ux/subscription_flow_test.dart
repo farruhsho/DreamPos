@@ -133,12 +133,16 @@ void main() {
         await app.dispose();
       });
 
-      testWidgets('«Старт»: customers locked with the tariff and the contact; report tabs too', (tester) async {
+      testWidgets('«Старт»: customers stay open with the tariff strip and the contact; report tabs locked',
+          (tester) async {
         final (f, _) = await _store(tester);
+        await tester.runAsync(() => f.customer('Борис Должников'));
         final app = await _pump(tester, f.db, size, sub: _startActive, login: f.owner);
         await app.go('/app/customers');
-        expect(find.byKey(const ValueKey('feature-locked-crm_loyalty')), findsOneWidget);
-        expect(find.text('Недоступно в вашем тарифе'), findsOneWidget);
+        // Existing customers are never hidden: the screen opens with a strip.
+        expect(find.byKey(const ValueKey('feature-limited-crm_loyalty')), findsOneWidget);
+        expect(find.byKey(const ValueKey('feature-locked-crm_loyalty')), findsNothing);
+        expect(find.text('Борис Должников'), findsWidgets);
         expect(find.textContaining('доступно в тарифе «Бизнес»'), findsOneWidget);
         expect(find.textContaining('Ваш тариф — «Старт»'), findsOneWidget);
         expect(find.textContaining('+998 90 000-00-00'), findsOneWidget);
@@ -148,7 +152,7 @@ void main() {
         }
         // Purchasing is in «Старт».
         await app.go('/app/purchasing');
-        expect(find.byKey(const ValueKey('feature-locked-purchasing')), findsNothing);
+        expect(find.byKey(const ValueKey('feature-limited-purchasing')), findsNothing);
         // Reports: the basics open, advanced tabs explain.
         await app.go('/app/analytics');
         expect(find.byKey(const ValueKey('feature-locked-reports_advanced')), findsNothing, reason: 'sales tab');
@@ -215,6 +219,38 @@ void main() {
         expect(find.byKey(const ValueKey('feature-locked-mobile_stock')), findsOneWidget);
         await app.tapKey('feature-locked-lock');
         expect(find.byType(LoginScreen), findsOneWidget);
+        await app.dispose();
+      });
+
+      testWidgets('phone without «Склад на телефоне»: never over an open receipt; Settings stay reachable',
+          (tester) async {
+        final (f, _) = await _store(tester);
+        final product = (await tester.runAsync(() => f.product('Чай', price: 5000)))!;
+        final app = await _pump(tester, f.db, size, sub: _startActive, login: f.owner, mobileOs: true);
+        await app.go('/pos');
+        expect(find.byKey(const ValueKey('feature-locked-mobile_stock')), findsOneWidget);
+        // A receipt already open (the tariff changed mid-sale) stays usable.
+        app.container.read(cartProvider.notifier).addProduct(product);
+        await app.settle();
+        expect(find.byKey(const ValueKey('feature-locked-mobile_stock')), findsNothing);
+        app.container.read(cartProvider.notifier).clear();
+        await app.settle();
+        expect(find.byKey(const ValueKey('feature-locked-mobile_stock')), findsOneWidget);
+        // «Настройки» from the lock view: sync, backup, data are reachable.
+        await app.tapKey('feature-locked-settings');
+        expect(app.container.read(routerProvider).state.uri.path, '/app/settings');
+        expect(find.byKey(const ValueKey('feature-locked-mobile_stock')), findsNothing);
+        await app.go('/app/dashboard');
+        expect(find.byKey(const ValueKey('feature-locked-mobile_stock')), findsOneWidget);
+        await app.dispose();
+      });
+
+      testWidgets('phone gate: a cashier gets no «Настройки», only «Заблокировать»', (tester) async {
+        final (f, cashier) = await _store(tester);
+        final app = await _pump(tester, f.db, size, sub: _startActive, login: cashier, mobileOs: true);
+        expect(find.byKey(const ValueKey('feature-locked-mobile_stock')), findsOneWidget);
+        expect(find.byKey(const ValueKey('feature-locked-settings')), findsNothing);
+        expect(find.byKey(const ValueKey('feature-locked-lock')), findsOneWidget);
         await app.dispose();
       });
 

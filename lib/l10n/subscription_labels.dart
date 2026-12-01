@@ -46,6 +46,20 @@ String subStatusLabel(AppLocalizations l, SubStatus s) => switch (s) {
 String subscriptionContactLine(AppLocalizations l, StoreSubscription s) =>
     s.contact.trim().isEmpty ? l.subscriptionContactDefault : l.subscriptionContact(s.contact.trim());
 
-/// «"Продажа в долг" не входит в ваш тариф. Доступно в тарифе "Бизнес".»
-String subscriptionFeatureError(AppLocalizations l, String feature) =>
-    l.subscriptionErrFeature(featureLabel(l, feature), tariffLabel(l, SubscriptionState.tariffWith(feature)));
+/// «"Продажа в долг" не входит в ваш тариф. Доступно в тарифе "Бизнес".»,
+/// or, when the store's own tariff has it and the platform owner switched it
+/// off for this store ([state]), «… отключено для вашего магазина».
+String subscriptionFeatureError(AppLocalizations l, String feature, {SubscriptionState? state}) =>
+    state != null && state.disabledForStore(feature)
+        ? l.subscriptionErrFeatureDisabled(featureLabel(l, feature))
+        : l.subscriptionErrFeature(featureLabel(l, feature), tariffLabel(l, SubscriptionState.tariffWith(feature)));
+
+/// The text of «Недоступно в вашем тарифе» for [feature] in [state]: which
+/// tariff has it and the store's own tariff, or — for a feature the platform
+/// owner switched off for this store although its tariff includes it —
+/// that it was switched off for this store.
+String subscriptionLockedText(AppLocalizations l, SubscriptionState state, String feature) =>
+    state.disabledForStore(feature)
+        ? l.subscriptionDisabledForStore(featureLabel(l, feature))
+        : l.subscriptionLockedMessage(
+            featureLabel(l, feature), tariffLabel(l, SubscriptionState.tariffWith(feature)), tariffLabel(l, state.tariff));

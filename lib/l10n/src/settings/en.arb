@@ -328,5 +328,6 @@
   "settingsUpdateLaunchConfirmAndroid": "The Android installer opens for version {version}. Confirm the install: DreamPOS is updated and its data is kept.",
   "settingsUpdateAndroidOpened": "The Android installer is open: confirm the install",
   "settingsUpdateWebReload": "Reload page",
-  "settingsUpdateWebHint": "The new version loads after the page reloads. Unsaved changes on open screens are lost."
+  "settingsUpdateWebHint": "The new version loads after the page reloads. Unsaved changes on open screens are lost.",
+  "settingsUpdateCartOpen": "A receipt is open in the till. Pay, park or clear it, then start the installation."
 }

@@ -328,5 +328,6 @@
   "prodGenBarcodesNone": "No products without a barcode, nothing changed",
   "prodGenBarcodesDone": "Barcodes created: {count}",
   "prodGenBarcodesDoneMessage": "Print price tags and stick them on the products so the register can scan the new codes.",
-  "prodGenBarcodesPrint": "Print price tags"
+  "prodGenBarcodesPrint": "Print price tags",
+  "prodErrBarcodeSyncFirst": "The database was restored from a backup and has not synced yet. Sync it (Settings → Sync) before generating barcodes, or they may repeat codes of other registers."
 }

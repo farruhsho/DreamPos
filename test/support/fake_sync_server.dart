@@ -71,6 +71,10 @@ class _State {
   bool refuseSubscription = false;
   int subscriptionReads = 0;
 
+  /// Server clock − register clock reported to the engine
+  /// ([ClockSkewSource]); null (default): the server tells no time.
+  Duration? clockOffset;
+
   FakeFailure? failNextPush;
   bool failNextPull = false;
   bool offline = false;
@@ -80,7 +84,7 @@ class _State {
 
 /// One client view (session) of a shared in-memory server. [client] makes
 /// another view of the same server for another device.
-class FakeSyncServer implements SyncTransport, StoreRenamer, SubscriptionReader {
+class FakeSyncServer implements SyncTransport, StoreRenamer, SubscriptionReader, ClockSkewSource {
   FakeSyncServer() : _s = _State();
   FakeSyncServer._(this._s);
 
@@ -89,6 +93,17 @@ class FakeSyncServer implements SyncTransport, StoreRenamer, SubscriptionReader 
 
   /// A new transport (own session) talking to the same server.
   FakeSyncServer client() => FakeSyncServer._(_s);
+
+  /// The server's clock as the engine measures it (see [clockOffset]).
+  set clockOffset(Duration? v) => _s.clockOffset = v;
+
+  @override
+  ClockSkew? get clockSkew {
+    final o = _s.clockOffset;
+    if (o == null) return null;
+    final local = DateTime.now();
+    return ClockSkew(o, server: local.add(o), local: local);
+  }
 
   // ------------------------------------------------------------ test helpers
 

@@ -96,5 +96,7 @@
   "appUpdateBlockMessage": "{current} versiyasida savdo toʻxtatildi: {min} yoki yangiroq versiya kerak. Barcha cheklar va hujjatlar ushbu qurilmada saqlangan, hisobotlar va boshqa boʻlimlar ochiq.",
   "appUpdateBlockUpdate": "Hozir yangilash",
   "appUpdateBlockBackup": "Zaxira nusxa",
-  "appUpdateBlockLock": "Bloklash"
+  "appUpdateBlockLock": "Bloklash",
+  "appAlreadyRunningTitle": "DreamPOS allaqachon ochiq",
+  "appAlreadyRunningMessage": "Bu doʻkon shu kompyuterda boshqa DreamPOS oynasida ochiq. Unga oʻting (vazifalar paneli). Oyna koʻrinmasa, bir daqiqa kuting yoki kompyuterni qayta ishga tushiring — maʼlumotlar zarar koʻrmaydi."
 }

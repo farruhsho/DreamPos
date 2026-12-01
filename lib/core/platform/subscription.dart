@@ -445,6 +445,11 @@ class SubscriptionState {
     return d > staleAfter ? d.inDays : null;
   }
 
+  /// [feature] is in the store's tariff but the platform owner switched it
+  /// off for this store (a per-store override): the message must not offer
+  /// a tariff the store already has.
+  bool disabledForStore(String feature) => !subscription.feature(feature) && subscription.tariffFeature(feature);
+
   /// The cheapest offered tariff that includes [feature] (for «Доступно в
   /// тарифе …»).
   static Tariff tariffWith(String feature) =>
@@ -458,7 +463,8 @@ class SubscriptionState {
 /// when a button was not hidden. One per database (installed by the app from
 /// the cached subscription; never in tests unless they install one).
 final class SubscriptionGate {
-  SubscriptionGate(this.cache, {required this.storeId, Duration clockOffset = Duration.zero, DateTime Function()? clock})
+  SubscriptionGate(this.cache,
+      {required this.storeId, Duration clockOffset = Duration.zero, DateTime Function()? clock, this.timeFloor})
       : _offset = clockOffset,
         _clock = clock ?? DateTime.now;
 
@@ -467,13 +473,62 @@ final class SubscriptionGate {
   final Duration _offset;
   final DateTime Function() _clock;
 
+  /// The latest time this database is known to have reached
+  /// (`SyncStatus.timeMark`): the enforcement time never goes below it, so
+  /// a clock set back does not bring an expired subscription back.
+  final DateTime? timeFloor;
+
+  /// Highest enforcement time this gate handed out (monotonic while the app
+  /// runs, also when the clock is set back in the meantime).
+  DateTime? _highWater;
+
   static final Expando<SubscriptionGate> _byDb = Expando('SubscriptionGate');
+
+  /// The receipt open in the till of a database, and whether selling was
+  /// allowed when its first line was added.
+  static final Expando<_OpenReceipt> _receiptByDb = Expando('SubscriptionGate.receipt');
 
   /// The gate of [db], or null (nothing restricted).
   static SubscriptionGate? of(Object db) => _byDb[db];
 
-  /// Installs (or with null removes) the gate of [db].
-  static void install(Object db, SubscriptionGate? gate) => _byDb[db] = gate;
+  /// Installs (or with null removes) the gate of [db]. The high-water mark
+  /// of the replaced gate carries over (the enforcement time never goes
+  /// back while the app runs).
+  static void install(Object db, SubscriptionGate? gate) {
+    final old = _byDb[db];
+    if (gate != null && old != null) gate._highWater = old._highWater;
+    _byDb[db] = gate;
+  }
+
+  /// The till's cart got its first line ([open] true) or became empty.
+  /// A receipt opened while selling was allowed may still be paid after the
+  /// subscription expired in the meantime («never over an open receipt»):
+  /// only a NEW receipt is refused (the till shows the selling gate then).
+  static void noteReceipt(Object db, {required bool open}) {
+    if (!open) {
+      _receiptByDb[db] = null;
+      return;
+    }
+    if (_receiptByDb[db] != null) return;
+    final g = of(db);
+    _receiptByDb[db] = _OpenReceipt(g == null || g.state.sellingAllowed);
+  }
+
+  /// The registry error code refusing [key] on [db] now, or null (also
+  /// without a gate). Used by the permission guard.
+  static String? check(Object db, String key) =>
+      of(db)?.refusal(key, openReceiptMaySell: _receiptByDb[db]?.maySell ?? false);
+
+  /// The enforcement time: the clock corrected by the server difference,
+  /// never below [timeFloor] nor below a time handed out before.
+  DateTime get now {
+    var t = _clock().add(_offset);
+    final f = timeFloor, h = _highWater;
+    if (f != null && f.isAfter(t)) t = f;
+    if (h != null && h.isAfter(t)) t = h;
+    _highWater = t;
+    return t;
+  }
 
   /// Permission keys of NEW back-office documents, refused once expired
   /// (`subscription_readonly`): receipts of goods (and their drafts),
@@ -503,19 +558,30 @@ final class SubscriptionGate {
   static const codeSelling = 'pos_blocked_subscription';
   static const codeFeature = 'module_not_in_plan';
 
-  SubscriptionState get state => SubscriptionState.of(cache, storeId: storeId, now: _clock().add(_offset));
+  SubscriptionState get state => SubscriptionState.of(cache, storeId: storeId, now: now);
 
   /// The registry error code refusing [key] now, or null when allowed.
-  String? refusal(String key) {
+  /// [openReceiptMaySell]: the receipt being paid was opened while selling
+  /// was allowed ([noteReceipt]); selling it is not refused.
+  String? refusal(String key, {bool openReceiptMaySell = false}) {
     final s = state;
     if (s.status == SubStatus.pilot) return null;
     final f = featureKeys[key];
     if (f != null && !s.feature(f)) return codeFeature;
     if (s.readOnly && readOnlyKeys.contains(key)) return codeReadOnly;
-    if (!s.sellingAllowed && sellKeys.contains(key)) return codeSelling;
+    if (!s.sellingAllowed && sellKeys.contains(key) && !openReceiptMaySell) return codeSelling;
     return null;
   }
 
   /// The feature [key] belongs to (for the message), or null.
   static String? featureOf(String key) => featureKeys[key];
 }
+
+final class _OpenReceipt {
+  const _OpenReceipt(this.maySell);
+  final bool maySell;
+}
+
+/// The enforcement time of the shop app: [clock] (already corrected by the
+/// server difference), never below [floor] (`SyncStatus.timeMark`).
+DateTime subscriptionNow(DateTime clock, DateTime? floor) => floor != null && floor.isAfter(clock) ? floor : clock;

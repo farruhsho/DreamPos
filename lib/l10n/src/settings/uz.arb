@@ -328,5 +328,6 @@
   "settingsUpdateLaunchConfirmAndroid": "{version} versiyasi uchun Android oʻrnatuvchisi ochiladi. Oʻrnatishni tasdiqlang: DreamPOS yangilanadi, maʼlumotlar saqlanadi.",
   "settingsUpdateAndroidOpened": "Android oʻrnatuvchisi ochildi — oʻrnatishni tasdiqlang",
   "settingsUpdateWebReload": "Sahifani yangilash",
-  "settingsUpdateWebHint": "Yangi versiya sahifa yangilangandan keyin yuklanadi. Ochiq ekranlardagi saqlanmagan oʻzgarishlar yoʻqoladi."
+  "settingsUpdateWebHint": "Yangi versiya sahifa yangilangandan keyin yuklanadi. Ochiq ekranlardagi saqlanmagan oʻzgarishlar yoʻqoladi.",
+  "settingsUpdateCartOpen": "Kassada chek ochiq. Uni toʻlang, kechiktiring yoki tozalang, keyin oʻrnatishni boshlang."
 }

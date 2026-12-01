@@ -219,4 +219,77 @@ void main() {
       expect(g.state.status, SubStatus.expired);
     });
   });
+
+  group('fixes after review', () {
+    CachedSubscription cache(StoreSubscription s) => CachedSubscription(storeId: 's', subscription: s, fetchedAt: _now);
+
+    test('a clock set back below the time mark does not bring an expired subscription back', () {
+      // Paid until 10 days ago: expired 3 days ago (7 days grace).
+      final c = cache(_sub(paid: _now.subtract(const Duration(days: 10))));
+      final rolledBack = _now.subtract(const Duration(days: 20));
+      final noFloor = SubscriptionGate(c, storeId: 's', clock: () => rolledBack);
+      expect(noFloor.state.status, SubStatus.active, reason: 'the bare clock would say active');
+      final g = SubscriptionGate(c, storeId: 's', clock: () => rolledBack, timeFloor: _now);
+      expect(g.state.status, SubStatus.expired);
+      expect(g.refusal('stock.receive'), ErrorCodes.subscriptionReadonly);
+      expect(subscriptionNow(rolledBack, _now), _now);
+      expect(subscriptionNow(_now, rolledBack), _now);
+      expect(subscriptionNow(_now, null), _now);
+    });
+
+    test('the gate never hands out an earlier time, also across reinstalls', () {
+      final db = Object();
+      final c = cache(_sub(paid: _now.subtract(const Duration(days: 10))));
+      var t = _now;
+      SubscriptionGate.install(db, SubscriptionGate(c, storeId: 's', clock: () => t));
+      expect(SubscriptionGate.of(db)!.state.status, SubStatus.expired);
+      t = _now.subtract(const Duration(days: 20)); // set back while running
+      expect(SubscriptionGate.of(db)!.state.status, SubStatus.expired);
+      SubscriptionGate.install(db, SubscriptionGate(c, storeId: 's', clock: () => t));
+      expect(SubscriptionGate.of(db)!.state.status, SubStatus.expired, reason: 'the high-water mark carries over');
+      SubscriptionGate.install(db, null);
+    });
+
+    test('a receipt opened while selling was allowed can be paid after the expiry; a new one cannot', () {
+      final db = Object();
+      final active = cache(_sub(paid: _now.add(const Duration(days: 1)), sell: false));
+      final expired = cache(_sub(paid: _now.subtract(const Duration(days: 30)), sell: false));
+      SubscriptionGate.install(db, SubscriptionGate(active, storeId: 's', clock: () => _now));
+      SubscriptionGate.noteReceipt(db, open: true); // first line added
+      // The sync delivers the expired state mid-receipt.
+      SubscriptionGate.install(db, SubscriptionGate(expired, storeId: 's', clock: () => _now));
+      expect(SubscriptionGate.check(db, 'pos.sell'), isNull, reason: 'the open receipt is paid');
+      expect(SubscriptionGate.check(db, 'stock.receive'), ErrorCodes.subscriptionReadonly);
+      SubscriptionGate.noteReceipt(db, open: false); // paid: the cart is empty
+      SubscriptionGate.noteReceipt(db, open: true); // a new receipt
+      expect(SubscriptionGate.check(db, 'pos.sell'), ErrorCodes.posBlockedSubscription);
+      SubscriptionGate.noteReceipt(db, open: false);
+      SubscriptionGate.install(db, null);
+    });
+
+    test('an open receipt does not lift a feature outside the tariff', () {
+      final db = Object();
+      SubscriptionGate.install(
+          db,
+          SubscriptionGate(cache(_sub(tariff: Tariff.start, paid: _now.add(const Duration(days: 9)))),
+              storeId: 's', clock: () => _now));
+      SubscriptionGate.noteReceipt(db, open: true);
+      expect(SubscriptionGate.check(db, 'pos.sell.debt'), ErrorCodes.moduleNotInPlan);
+      expect(SubscriptionGate.check(db, 'pos.sell'), isNull);
+      SubscriptionGate.noteReceipt(db, open: false);
+      SubscriptionGate.install(db, null);
+    });
+
+    test('a feature switched off for this store although the tariff has it', () {
+      final s = SubscriptionState.of(
+          cache(_sub(tariff: Tariff.network, paid: _now.add(const Duration(days: 9)), features: {SubFeature.crmLoyalty: false})),
+          storeId: 's',
+          now: _now);
+      expect(s.feature(SubFeature.crmLoyalty), isFalse);
+      expect(s.disabledForStore(SubFeature.crmLoyalty), isTrue);
+      final start = SubscriptionState.of(cache(_sub(tariff: Tariff.start, paid: _now.add(const Duration(days: 9)))),
+          storeId: 's', now: _now);
+      expect(start.disabledForStore(SubFeature.crmLoyalty), isFalse, reason: 'not in the tariff at all');
+    });
+  });
 }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/subscription_ui.dart' show SubFeature, ensureFeature;
 import '../../core/doc_number.dart';
 import '../../core/providers.dart';
 import '../../core/design/design.dart';
@@ -50,6 +51,8 @@ class _WarrantyScreenState extends ConsumerState<WarrantyScreen> {
   }
 
   Future<void> _create({String? receipt}) async {
+    // R3: no NEW claims outside the tariff (open ones can still be closed).
+    if (!ensureFeature(context, ref, SubFeature.warranty)) return;
     final claim = await showNewClaim(context, receipt: receipt);
     if (claim == null || !mounted) return;
     setState(() => _selected = claim.id);

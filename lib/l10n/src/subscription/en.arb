@@ -37,5 +37,8 @@
   "subscriptionSettingsRow": "Subscription",
   "subscriptionSettingsValue": "{tariff} · {status}",
   "subscriptionUntil": "until {date}",
-  "subscriptionNavLocked": "{label} — not in the plan"
+  "subscriptionNavLocked": "{label} — not in the plan",
+  "subscriptionErrFeatureDisabled": "“{feature}” was switched off for your store by the platform administrator.",
+  "subscriptionDisabledForStore": "“{feature}” is in your plan, but the platform administrator switched it off for your store. Data created earlier is kept.",
+  "subscriptionLimitedNote": "New records are not available; everything created earlier can be opened and completed (for example, accepting a debt payment)."
 }

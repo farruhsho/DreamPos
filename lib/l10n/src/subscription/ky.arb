@@ -37,5 +37,8 @@
   "subscriptionSettingsRow": "Жазылуу",
   "subscriptionSettingsValue": "{tariff} · {status}",
   "subscriptionUntil": "{date} чейин",
-  "subscriptionNavLocked": "{label} — тарифте жок"
+  "subscriptionNavLocked": "{label} — тарифте жок",
+  "subscriptionErrFeatureDisabled": "«{feature}» платформа администратору тарабынан дүкөнүңүз үчүн өчүрүлгөн.",
+  "subscriptionDisabledForStore": "«{feature}» тарифиңизге кирет, бирок платформа администратору аны дүкөнүңүз үчүн өчүргөн. Мурда түзүлгөн маалыматтар сакталган.",
+  "subscriptionLimitedNote": "Жаңы жазуулар жеткиликсиз; мурда түзүлгөндөрдү ачып, аягына чыгарууга болот (мисалы, карызды төлөөнү кабыл алуу)."
 }

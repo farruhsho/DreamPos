@@ -37,5 +37,8 @@
   "subscriptionSettingsRow": "Подписка",
   "subscriptionSettingsValue": "{tariff} · {status}",
   "subscriptionUntil": "до {date}",
-  "subscriptionNavLocked": "{label} — недоступно в тарифе"
+  "subscriptionNavLocked": "{label} — недоступно в тарифе",
+  "subscriptionErrFeatureDisabled": "«{feature}» отключено администратором платформы для вашего магазина.",
+  "subscriptionDisabledForStore": "«{feature}» входит в ваш тариф, но администратор платформы отключил эту функцию для вашего магазина. Данные, созданные раньше, сохранены.",
+  "subscriptionLimitedNote": "Новые записи недоступны; всё, что создано раньше, можно открыть и довести до конца (например, принять оплату долга)."
 }

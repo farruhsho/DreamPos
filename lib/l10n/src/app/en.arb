@@ -96,5 +96,7 @@
   "appUpdateBlockMessage": "Selling on version {current} is stopped: version {min} or newer is required. All receipts and documents are kept on this device; reports and other sections stay available.",
   "appUpdateBlockUpdate": "Update now",
   "appUpdateBlockBackup": "Backup",
-  "appUpdateBlockLock": "Lock"
+  "appUpdateBlockLock": "Lock",
+  "appAlreadyRunningTitle": "DreamPOS is already open",
+  "appAlreadyRunningMessage": "This store is already open in another DreamPOS window on this computer. Switch to it (taskbar). If no window is visible, wait a minute or restart the computer — your data is safe."
 }

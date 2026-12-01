@@ -362,6 +362,23 @@ void main() {
   group('store barcode generation (R1)', () {
     Future<Product> load(String id) => (f.db.select(f.db.products)..where((p) => p.id.equals(id))).getSingle();
 
+    test('a restored file of a store register refuses to generate until it synced', () async {
+      await f.db.setSetting(deviceCodeSettingKey, 'A');
+      await f.db.setSetting(AppDatabase.restoredUnsyncedSettingKey, '1'); // bootstrap after a restore
+      final none = await repo.saveProduct(ProductDraft(name: 'None', price: 1));
+      await expectLater(repo.nextStoreBarcode(), throwsA(isA<BusinessException>()));
+      await expectLater(repo.generateMissingBarcodes(), throwsA(isA<BusinessException>()));
+      expect((await load(none)).barcode, isNull, reason: 'nothing written');
+      // The first successful sync clears the marker (sync_service.dart).
+      await f.db.customStatement('DELETE FROM settings WHERE key = ?', [AppDatabase.restoredUnsyncedSettingKey]);
+      expect(await repo.nextStoreBarcode(), Ean13.store(1, 1));
+    });
+
+    test('a restored file that never belonged to a store may generate (no other register)', () async {
+      await f.db.setSetting(AppDatabase.restoredUnsyncedSettingKey, '1');
+      expect(await repo.nextStoreBarcode(), Ean13.store(0, 1));
+    });
+
     test('uses the register code: two registers never produce the same code', () async {
       final other = await Fixture.create();
       addTearDown(other.db.close);

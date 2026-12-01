@@ -116,7 +116,10 @@ class _StoresDialog extends ConsumerWidget {
     await runGuarded(context, () => ref.read(storeProfilesProvider.notifier).switchTo(id));
   }
 
-  Future<void> _add(BuildContext context, WidgetRef ref, String openName) async {
+  Future<void> _add(BuildContext context, WidgetRef ref, String openName) => addStore(context, ref, openName);
+
+  /// Confirms, then adds an empty store profile and restarts into it.
+  static Future<void> addStore(BuildContext context, WidgetRef ref, String openName) async {
     final l = context.l10n;
     final ok = await confirm(context,
         title: l.profilesAddTitle, message: l.profilesAddText(openName), ok: l.profilesAddOk);
@@ -213,6 +216,53 @@ class _StoreTile extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// «Добавить магазин» outside the stores dialog: the onboarding left by an
+/// interrupted join (R4: that store cannot be joined again — deleted, or the
+/// account lost access — and no local store may be created on top of its
+/// rows): the device starts a NEW store in its own folder, the rows already
+/// pulled stay untouched in theirs. Nothing where profiles are not available.
+class StoreAddButton extends ConsumerWidget {
+  const StoreAddButton({super.key, this.enabled = true});
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(storeProfilesProvider);
+    if (!s.available) return const SizedBox.shrink();
+    final l = context.l10n;
+    final dd = context.dd;
+    return Padding(
+      padding: const EdgeInsets.only(top: DdSpace.s16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l.profilesLeftoverHint,
+            key: const ValueKey('setup-leftover-hint'),
+            textAlign: TextAlign.center,
+            style: dd.type.bodySm.copyWith(color: dd.colors.textSecondary),
+          ),
+          const SizedBox(height: DdSpace.s8),
+          Center(
+            child: OutlinedButton.icon(
+              key: const ValueKey('setup-add-store'),
+              onPressed: enabled
+                  ? () {
+                      final name = storeProfileName(l, s, s.registry.current,
+                          openStoreName: ref.read(settingProvider('store_name')));
+                      _StoresDialog.addStore(context, ref, name);
+                    }
+                  : null,
+              icon: const DdIcon(DdIcons.plus, size: DdSizesTokens.iconSm),
+              label: Text(l.profilesAdd),
+            ),
+          ),
+        ],
       ),
     );
   }

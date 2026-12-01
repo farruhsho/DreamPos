@@ -977,6 +977,13 @@ class AppLocalizationsKy extends AppLocalizations {
   String get appUpdateBlockLock => 'Бөгөттөө';
 
   @override
+  String get appAlreadyRunningTitle => 'DreamPOS ачык турат';
+
+  @override
+  String get appAlreadyRunningMessage =>
+      'Бул дүкөн ушул компьютерде башка DreamPOS терезесинде ачык. Ага өтүңүз (тапшырмалар панели). Терезе көрүнбөсө, бир мүнөт күтүңүз же компьютерди кайра жүргүзүңүз — маалыматтар бузулбайт.';
+
+  @override
   String get domCustomerDiscount => 'Кардардын арзандатуусу';
 
   @override
@@ -8370,6 +8377,10 @@ class AppLocalizationsKy extends AppLocalizations {
   String get prodGenBarcodesPrint => 'Ценниктерди басып чыгаруу';
 
   @override
+  String get prodErrBarcodeSyncFirst =>
+      'База резервдик көчүрмөдөн калыбына келтирилген жана али синхрондолгон эмес. Аны синхрондоңуз («Жөндөөлөр → Синхрондоо»), андан кийин штрихкоддорду түзүңүз — болбосо алар башка кассалардын коддору менен кайталанышы мүмкүн.';
+
+  @override
   String get profilesSwitch => 'Дүкөндү алмаштыруу';
 
   @override
@@ -8449,6 +8460,10 @@ class AppLocalizationsKy extends AppLocalizations {
   @override
   String get profilesSwitchWhere =>
       'Дүкөндү кирүү экранында алмаштырса болот: «Бөгөттөө», андан кийин «Дүкөндү алмаштыруу».';
+
+  @override
+  String get profilesLeftoverHint =>
+      'Бул дүкөнгө кирүү жокпу (ал өчүрүлгөн же сизди ажыратышкан)? Түзмөккө башка дүкөн кошуңуз — бул дүкөндүн маалыматтары өз папкасында калат.';
 
   @override
   String get purActCopied => 'Салыштыруу актысы көчүрүлдү — Excelге коюңуз';
@@ -12171,6 +12186,10 @@ class AppLocalizationsKy extends AppLocalizations {
       'Жаңы версия барак жаңыргандан кийин жүктөлөт. Ачык экрандардагы сакталбаган өзгөрүүлөр жоголот.';
 
   @override
+  String get settingsUpdateCartOpen =>
+      'Кассада чек ачык. Аны төлөңүз, кийинкиге калтырыңыз же тазалаңыз, андан кийин орнотууну баштаңыз.';
+
+  @override
   String get shiftClosingTitle => 'Сменаны жабуу';
 
   @override
@@ -13762,6 +13781,20 @@ class AppLocalizationsKy extends AppLocalizations {
   String subscriptionNavLocked(String label) {
     return '$label — тарифте жок';
   }
+
+  @override
+  String subscriptionErrFeatureDisabled(String feature) {
+    return '«$feature» платформа администратору тарабынан дүкөнүңүз үчүн өчүрүлгөн.';
+  }
+
+  @override
+  String subscriptionDisabledForStore(String feature) {
+    return '«$feature» тарифиңизге кирет, бирок платформа администратору аны дүкөнүңүз үчүн өчүргөн. Мурда түзүлгөн маалыматтар сакталган.';
+  }
+
+  @override
+  String get subscriptionLimitedNote =>
+      'Жаңы жазуулар жеткиликсиз; мурда түзүлгөндөрдү ачып, аягына чыгарууга болот (мисалы, карызды төлөөнү кабыл алуу).';
 
   @override
   String get syncErrNetwork =>

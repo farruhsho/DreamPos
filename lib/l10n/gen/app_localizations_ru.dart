@@ -1000,6 +1000,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appUpdateBlockLock => 'Заблокировать';
 
   @override
+  String get appAlreadyRunningTitle => 'DreamPOS уже открыт';
+
+  @override
+  String get appAlreadyRunningMessage =>
+      'Этот магазин уже открыт в другом окне DreamPOS на этом компьютере. Переключитесь на него (панель задач). Если окна не видно, подождите минуту или перезагрузите компьютер — данные не пострадают.';
+
+  @override
   String get domCustomerDiscount => 'Скидка клиента';
 
   @override
@@ -8383,6 +8390,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get prodGenBarcodesPrint => 'Печать ценников';
 
   @override
+  String get prodErrBarcodeSyncFirst =>
+      'База восстановлена из резервной копии и ещё не синхронизирована. Синхронизируйте её («Настройки → Синхронизация»), затем создавайте штрихкоды — иначе они могут повториться с кодами других касс.';
+
+  @override
   String get profilesSwitch => 'Сменить магазин';
 
   @override
@@ -8462,6 +8473,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get profilesSwitchWhere =>
       'Сменить магазин можно на экране входа: «Заблокировать», затем «Сменить магазин».';
+
+  @override
+  String get profilesLeftoverHint =>
+      'Нет доступа к этому магазину (он удалён или вас отключили)? Добавьте на устройство другой магазин — данные этого останутся в своей папке.';
 
   @override
   String get purActCopied => 'Акт сверки скопирован — вставьте в Excel';
@@ -12173,6 +12188,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Новая версия загрузится после обновления страницы. Несохранённые изменения на открытых экранах будут потеряны.';
 
   @override
+  String get settingsUpdateCartOpen =>
+      'В кассе открыт чек. Оплатите, отложите или очистите его, затем запустите установку.';
+
+  @override
   String get shiftClosingTitle => 'Закрытие смены';
 
   @override
@@ -13763,6 +13782,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String subscriptionNavLocked(String label) {
     return '$label — недоступно в тарифе';
   }
+
+  @override
+  String subscriptionErrFeatureDisabled(String feature) {
+    return '«$feature» отключено администратором платформы для вашего магазина.';
+  }
+
+  @override
+  String subscriptionDisabledForStore(String feature) {
+    return '«$feature» входит в ваш тариф, но администратор платформы отключил эту функцию для вашего магазина. Данные, созданные раньше, сохранены.';
+  }
+
+  @override
+  String get subscriptionLimitedNote =>
+      'Новые записи недоступны; всё, что создано раньше, можно открыть и довести до конца (например, принять оплату долга).';
 
   @override
   String get syncErrNetwork =>

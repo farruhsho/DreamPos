@@ -978,6 +978,13 @@ class AppLocalizationsUz extends AppLocalizations {
   String get appUpdateBlockLock => 'Bloklash';
 
   @override
+  String get appAlreadyRunningTitle => 'DreamPOS allaqachon ochiq';
+
+  @override
+  String get appAlreadyRunningMessage =>
+      'Bu doʻkon shu kompyuterda boshqa DreamPOS oynasida ochiq. Unga oʻting (vazifalar paneli). Oyna koʻrinmasa, bir daqiqa kuting yoki kompyuterni qayta ishga tushiring — maʼlumotlar zarar koʻrmaydi.';
+
+  @override
   String get domCustomerDiscount => 'Mijoz chegirmasi';
 
   @override
@@ -8385,6 +8392,10 @@ class AppLocalizationsUz extends AppLocalizations {
   String get prodGenBarcodesPrint => 'Narx yorliqlarini chop etish';
 
   @override
+  String get prodErrBarcodeSyncFirst =>
+      'Baza zaxira nusxadan tiklangan va hali sinxronlanmagan. Uni sinxronlang («Sozlamalar → Sinxronlash»), keyin shtrix-kodlar yarating — aks holda ular boshqa kassalar kodlari bilan takrorlanishi mumkin.';
+
+  @override
   String get profilesSwitch => 'Do\'konni almashtirish';
 
   @override
@@ -8464,6 +8475,10 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get profilesSwitchWhere =>
       'Do\'konni kirish ekranida almashtirish mumkin: «Bloklash», so\'ng «Do\'konni almashtirish».';
+
+  @override
+  String get profilesLeftoverHint =>
+      'Bu doʻkonga kirish yoʻqmi (u oʻchirilgan yoki sizni uzib qoʻyishgan)? Qurilmaga boshqa doʻkon qoʻshing — bu doʻkon maʼlumotlari oʻz papkasida qoladi.';
 
   @override
   String get purActCopied =>
@@ -12192,6 +12207,10 @@ class AppLocalizationsUz extends AppLocalizations {
       'Yangi versiya sahifa yangilangandan keyin yuklanadi. Ochiq ekranlardagi saqlanmagan oʻzgarishlar yoʻqoladi.';
 
   @override
+  String get settingsUpdateCartOpen =>
+      'Kassada chek ochiq. Uni toʻlang, kechiktiring yoki tozalang, keyin oʻrnatishni boshlang.';
+
+  @override
   String get shiftClosingTitle => 'Smenani yopish';
 
   @override
@@ -13785,6 +13804,20 @@ class AppLocalizationsUz extends AppLocalizations {
   String subscriptionNavLocked(String label) {
     return '$label — tarifda mavjud emas';
   }
+
+  @override
+  String subscriptionErrFeatureDisabled(String feature) {
+    return '«$feature» platforma administratori tomonidan doʻkoningiz uchun oʻchirilgan.';
+  }
+
+  @override
+  String subscriptionDisabledForStore(String feature) {
+    return '«$feature» tarifingizga kiradi, lekin platforma administratori uni doʻkoningiz uchun oʻchirgan. Avval yaratilgan maʼlumotlar saqlangan.';
+  }
+
+  @override
+  String get subscriptionLimitedNote =>
+      'Yangi yozuvlar mavjud emas; avval yaratilganlarni ochish va yakunlash mumkin (masalan, qarz toʻlovini qabul qilish).';
 
   @override
   String get syncErrNetwork =>

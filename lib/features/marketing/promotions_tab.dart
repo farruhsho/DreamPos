@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/commands.dart';
+import '../../app/subscription_ui.dart' show SubFeature, ensureFeature;
 import '../../core/db/database.dart';
 import '../../core/permissions.dart';
 import '../../core/design/design.dart';
@@ -64,6 +65,8 @@ class _PromotionsTabState extends ConsumerState<PromotionsTab> {
   }
 
   Future<void> _create() async {
+    // R3: no NEW promotions outside the tariff (existing ones stay open).
+    if (!ensureFeature(context, ref, SubFeature.crmLoyalty)) return;
     final id = await showPromotionEditor(context);
     if (id != null && mounted) showSuccess(context, context.l10n.mktPromoSaved);
   }
@@ -232,7 +235,11 @@ class _PromotionsTabState extends ConsumerState<PromotionsTab> {
       status: statusOf(p, now),
       description: describePromo(p, targetName: target, l: l),
       onEdit: () => showPromotionEditor(context, promotion: p),
-      onDuplicate: () => showPromotionEditor(context, promotion: p, duplicate: true),
+      onDuplicate: () {
+        if (ensureFeature(context, ref, SubFeature.crmLoyalty)) {
+          showPromotionEditor(context, promotion: p, duplicate: true);
+        }
+      },
       onDelete: () => _delete(p),
       onToggle: (v) => runGuarded(
         context,

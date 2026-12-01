@@ -75,6 +75,9 @@ class _SessionScopeState extends ConsumerState<SessionScope> {
   @override
   void initState() {
     super.initState();
+    // R3: a receipt opened while selling was allowed can still be paid when
+    // the subscription expires before the payment (see SubscriptionGate).
+    SubscriptionGate.noteReceipt(ref.read(databaseProvider), open: ref.read(cartProvider).isNotEmpty);
     if (_desktop) _life = AppLifecycleListener(onExitRequested: _onExitRequested);
     if (ref.read(idleLockEnabledProvider)) {
       final timer = _idleTimer = IdleLockTimer(
@@ -120,6 +123,8 @@ class _SessionScopeState extends ConsumerState<SessionScope> {
   Widget build(BuildContext context) {
     // R3: the permission guard of this database asks the subscription.
     ref.watch(subscriptionGateProvider);
+    ref.listen<bool>(cartProvider.select((c) => c.isEmpty),
+        (_, empty) => SubscriptionGate.noteReceipt(ref.read(databaseProvider), open: !empty));
     if (ref.watch(sessionProvider) != null) {
       ref.watch(notificationEngineProvider);
       ref.watch(backgroundJobsProvider);
@@ -223,8 +228,13 @@ class AppShell extends ConsumerWidget {
     // (again never over an open receipt).
     final sub = ref.watch(subscriptionProvider);
     final sellingBlocked = pos && !sub.sellingAllowed && emptyCart;
-    // R3: the app on a phone needs «Склад на телефоне» in the tariff.
-    final phoneLocked = ref.watch(mobileOsProvider) && !sub.feature(SubFeature.mobileStock);
+    // R3: the app on a phone needs «Склад на телефоне» in the tariff — but
+    // never over an open receipt (it can still be paid), and Settings (sync,
+    // backup, data, about) stay reachable: the device can sync again after
+    // the owner changed the tariff, be backed up or disconnected.
+    final phoneLockedFeature = ref.watch(mobileOsProvider) && !sub.feature(SubFeature.mobileStock);
+    final phoneLocked =
+        phoneLockedFeature && (pos ? emptyCart : !location.startsWith(AppRoutes.settings));
 
     // ПР-UI-14: the till runs in the POS density (56 px controls), the rest of
     // the app keeps the platform density.
@@ -232,7 +242,7 @@ class AppShell extends ConsumerWidget {
         ? Theme(
             data: ddTheme(brightness: Theme.of(context).brightness, density: DdDensity.pos),
             child: phoneLocked
-                ? FeatureLockedView(feature: SubFeature.mobileStock, onLock: lock)
+                ? FeatureLockedView(feature: SubFeature.mobileStock, onLock: lock, settings: true)
                 : updateBlocks
                     ? UpdateRequiredGate(onLock: lock)
                     : sellingBlocked
@@ -240,7 +250,7 @@ class AppShell extends ConsumerWidget {
                         : KeyedSubtree(key: _posContentKey, child: child),
           )
         : phoneLocked
-            ? FeatureLockedView(feature: SubFeature.mobileStock, onLock: lock)
+            ? FeatureLockedView(feature: SubFeature.mobileStock, onLock: lock, settings: true)
             : child;
 
     final body = Column(

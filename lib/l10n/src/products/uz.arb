@@ -328,5 +328,6 @@
   "prodGenBarcodesNone": "Shtrix-kodsiz tovarlar yoʻq, hech narsa oʻzgarmadi",
   "prodGenBarcodesDone": "Yaratilgan shtrix-kodlar: {count}",
   "prodGenBarcodesDoneMessage": "Kassa yangi kodlarni skanerlashi uchun narx yorliqlarini chop etib, tovarlarga yopishtiring.",
-  "prodGenBarcodesPrint": "Narx yorliqlarini chop etish"
+  "prodGenBarcodesPrint": "Narx yorliqlarini chop etish",
+  "prodErrBarcodeSyncFirst": "Baza zaxira nusxadan tiklangan va hali sinxronlanmagan. Uni sinxronlang («Sozlamalar → Sinxronlash»), keyin shtrix-kodlar yarating — aks holda ular boshqa kassalar kodlari bilan takrorlanishi mumkin."
 }

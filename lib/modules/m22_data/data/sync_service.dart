@@ -136,6 +136,14 @@ abstract final class SyncKeys {
   static const clockSkewMs = 'clock_skew_ms';
   static const clockSkewAt = 'clock_skew_at';
 
+  /// R3: the latest time this database is known to have reached (epoch ms):
+  /// the server time at each successful sync (overwrites: the server is the
+  /// truth, so a clock that was wrong ahead heals), else the highest
+  /// register time seen since (raised by [SyncService.refreshStatus]). The
+  /// subscription is enforced at no earlier time than this, so setting the
+  /// clock back while offline does not bring an expired subscription back.
+  static const timeMark = 'time_mark';
+
   /// JSON list of the ids of the active users this database had when it
   /// joined a store (not a reconnect). They are deactivated once the store's
   /// users have been pulled (see `SyncService._retireJoinLocalUsers`).
@@ -270,6 +278,7 @@ class SyncStatus {
     this.nextRetryAt,
     this.clockSkew,
     this.subscription,
+    this.timeMark,
   });
 
   final SyncPhase phase;
@@ -295,10 +304,15 @@ class SyncStatus {
   /// Last measured server − register clock difference (null: unknown).
   final Duration? clockSkew;
 
-  /// R3: the cached subscription (null: never read = «Пилот»). It applies
-  /// only while this database is connected to the store it belongs to
-  /// (`subscriptionProvider`).
+  /// R3: the cached subscription (null: never read = «Пилот»). It keeps
+  /// applying after «Отключить» (disconnecting must not lift a limit); only
+  /// joining ANOTHER store replaces it (`subscriptionProvider`).
   final CachedSubscription? subscription;
+
+  /// R3: the latest time this database is known to have reached
+  /// ([SyncKeys.timeMark], unsynced local changes, the subscription read):
+  /// the subscription is never enforced at an earlier time.
+  final DateTime? timeMark;
 
   /// The register clock is off by more than [SyncService.clockSkewLimit].
   bool get clockSkewed => clockSkew != null && clockSkew!.abs() > SyncService.clockSkewLimit;
@@ -339,6 +353,7 @@ class SyncStatus {
         nextRetryAt: clearRetry ? null : (nextRetryAt ?? this.nextRetryAt),
         clockSkew: clockSkew,
         subscription: subscription,
+        timeMark: timeMark,
       );
 
   @override
@@ -580,6 +595,11 @@ class SyncService {
   /// Re-reads the persisted state into [status].
   Future<SyncStatus> refreshStatus() async {
     final st = await _allState();
+    final skew = switch (int.tryParse(st[SyncKeys.clockSkewMs] ?? '')) {
+      final int ms => Duration(milliseconds: ms),
+      null => null,
+    };
+    final sub = CachedSubscription.decode(st[SyncKeys.subscription]);
     final connected = st[SyncKeys.connected] == '1';
     final lastSync = int.tryParse(st[SyncKeys.lastSyncAt] ?? '');
     final lastError = SyncException.fromStored(st[SyncKeys.lastError]);
@@ -604,14 +624,36 @@ class SyncService {
       email: st[SyncKeys.email],
       signedIn: st[SyncKeys.refreshToken] != null,
       nextRetryAt: _nextAttemptAt,
-      clockSkew: switch (int.tryParse(st[SyncKeys.clockSkewMs] ?? '')) {
-        final int ms => Duration(milliseconds: ms),
-        null => null,
-      },
-      subscription: CachedSubscription.decode(st[SyncKeys.subscription]),
+      clockSkew: skew,
+      subscription: sub,
+      timeMark: await _timeMark(st, skew, sub),
     );
     _emit(s);
     return s;
+  }
+
+  /// [SyncStatus.timeMark]: raises the stored mark to the register's
+  /// corrected clock (at most once a minute), then the latest of the mark,
+  /// the newest unsynced local change and the subscription read.
+  Future<DateTime?> _timeMark(Map<String, String> st, Duration? skew, CachedSubscription? sub) async {
+    try {
+      final now = _clock().add(skew ?? Duration.zero).millisecondsSinceEpoch;
+      var mark = int.tryParse(st[SyncKeys.timeMark] ?? '');
+      if (mark == null || now > mark + 60000) {
+        await _set(SyncKeys.timeMark, '$now');
+        mark = now;
+      }
+      final row = await db.customSelect('SELECT MAX(at) AS m FROM sync_outbox WHERE synced_at IS NULL').getSingle();
+      var best = mark;
+      final local = row.read<int?>('m');
+      if (local != null && local > best) best = local;
+      final fetched = sub?.fetchedAt.millisecondsSinceEpoch;
+      if (fetched != null && fetched > best) best = fetched;
+      return DateTime.fromMillisecondsSinceEpoch(best, isUtc: true);
+    } catch (e) {
+      debugPrint('Time mark not read: $e');
+      return null;
+    }
   }
 
   // ---------------------------------------------------------- sync_state io
@@ -1234,6 +1276,9 @@ class SyncService {
       await cleanupOutbox();
       await _set(SyncKeys.lastSyncAt, '${DateTime.now().millisecondsSinceEpoch}');
       await _del(SyncKeys.lastError);
+      // R1: a restored file has synced (and been re-identified if needed):
+      // store barcodes may be generated again.
+      await db.customStatement('DELETE FROM settings WHERE key = ?', [AppDatabase.restoredUnsyncedSettingKey]);
       if (await _get(SyncKeys.joinPending) == '1') {
         await db.setSetting('setup_done', '1');
         await _del(SyncKeys.joinPending);
@@ -2395,6 +2440,9 @@ class SyncService {
     if (k == null) return;
     await _set(SyncKeys.clockSkewMs, '${k.skew.inMilliseconds}');
     await _set(SyncKeys.clockSkewAt, '${k.local.millisecondsSinceEpoch}');
+    // R3: the server's time is the new mark (it may go down: a register
+    // clock that was wrong ahead stops expiring the subscription early).
+    await _set(SyncKeys.timeMark, '${k.local.add(k.skew).millisecondsSinceEpoch}');
     if (k.skew.abs() <= clockSkewLimit) return;
     final d = _clock();
     final day = '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';

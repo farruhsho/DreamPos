@@ -37,5 +37,8 @@
   "subscriptionSettingsRow": "Obuna",
   "subscriptionSettingsValue": "{tariff} · {status}",
   "subscriptionUntil": "{date} gacha",
-  "subscriptionNavLocked": "{label} — tarifda mavjud emas"
+  "subscriptionNavLocked": "{label} — tarifda mavjud emas",
+  "subscriptionErrFeatureDisabled": "«{feature}» platforma administratori tomonidan doʻkoningiz uchun oʻchirilgan.",
+  "subscriptionDisabledForStore": "«{feature}» tarifingizga kiradi, lekin platforma administratori uni doʻkoningiz uchun oʻchirgan. Avval yaratilgan maʼlumotlar saqlangan.",
+  "subscriptionLimitedNote": "Yangi yozuvlar mavjud emas; avval yaratilganlarni ochish va yakunlash mumkin (masalan, qarz toʻlovini qabul qilish)."
 }

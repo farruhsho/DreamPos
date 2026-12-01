@@ -311,6 +311,41 @@ void main() {
     await w.dispose(f.db);
   });
 
+  testWidgets('a name typed for the open store survives the restart; cleared, the store name comes back',
+      (tester) async {
+    final f = await _store(tester);
+    final support = await _support(tester);
+    var w = await _pump(tester, f.db, const Size(1280, 800), support,
+        reg: _two(), home: const SettingsScreen(), login: f.owner);
+    await w.io();
+    await w.tapKey('nav-data');
+    await w.tapKey('settings-profile-rename-default');
+    await tester.enterText(find.byType(TextField).last, 'Чиланзар');
+    await w.tap(find.widgetWithText(FilledButton, 'OK'));
+    await w.io();
+    expect((await w.load()).registry.byId(kDefaultProfileId)!.label, 'Чиланзар');
+    // «Restart»: a new process reads the registry file; the store's own
+    // name (setting) is unchanged and must not overwrite the typed one.
+    await tester.pumpWidget(const SizedBox());
+    w.container.dispose();
+    await tester.pump(const Duration(milliseconds: 200));
+    w = await _pump(tester, f.db, const Size(1280, 800), support, home: const SettingsScreen(), login: f.owner);
+    await w.io();
+    final kept = (await w.load()).registry.byId(kDefaultProfileId)!;
+    expect(kept.label, 'Чиланзар');
+    expect(kept.customLabel, isTrue);
+    // Cleared: back to the store's own name, which follows the store again.
+    await w.tapKey('nav-data');
+    await w.tapKey('settings-profile-rename-default');
+    await tester.enterText(find.byType(TextField).last, '');
+    await w.tap(find.widgetWithText(FilledButton, 'OK'));
+    await w.io();
+    final back = (await w.load()).registry.byId(kDefaultProfileId)!;
+    expect(back.label, 'Тестовый магазин');
+    expect(back.customLabel, isFalse);
+    await w.dispose(f.db);
+  });
+
   testWidgets('no profiles where they are not available (web / iOS / no boot)', (tester) async {
     final f = await _store(tester);
     _size(tester, const Size(1280, 800));

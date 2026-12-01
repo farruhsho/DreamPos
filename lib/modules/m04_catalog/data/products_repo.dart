@@ -320,6 +320,11 @@ class ProductsRepo {
   /// Device index (DDD of store codes) of this register: from its document
   /// code (unique per store, assigned by the cloud), 0 when never connected.
   Future<int> _deviceIndex() async {
+    // A restored / copied file keeps the code of the register it came from
+    // until it syncs: its sequence could repeat codes given out since.
+    if (await db.storeCodesNeedSync()) {
+      throw BusinessException(L.current.prodErrBarcodeSyncFirst, code: LegacyErrorCodes.barcode);
+    }
     final code = await db.deviceCode();
     final idx = Ean13.deviceIndexOf(code);
     if (idx == null) {

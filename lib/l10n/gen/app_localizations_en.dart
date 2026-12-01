@@ -985,6 +985,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appUpdateBlockLock => 'Lock';
 
   @override
+  String get appAlreadyRunningTitle => 'DreamPOS is already open';
+
+  @override
+  String get appAlreadyRunningMessage =>
+      'This store is already open in another DreamPOS window on this computer. Switch to it (taskbar). If no window is visible, wait a minute or restart the computer — your data is safe.';
+
+  @override
   String get domCustomerDiscount => 'Customer discount';
 
   @override
@@ -8365,6 +8372,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prodGenBarcodesPrint => 'Print price tags';
 
   @override
+  String get prodErrBarcodeSyncFirst =>
+      'The database was restored from a backup and has not synced yet. Sync it (Settings → Sync) before generating barcodes, or they may repeat codes of other registers.';
+
+  @override
   String get profilesSwitch => 'Switch store';
 
   @override
@@ -8444,6 +8455,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get profilesSwitchWhere =>
       'Switch stores on the sign-in screen: Lock, then Switch store.';
+
+  @override
+  String get profilesLeftoverHint =>
+      'No access to this store (it was deleted or you were removed)? Add another store to this device — this store’s data stays in its own folder.';
 
   @override
   String get purActCopied =>
@@ -12156,6 +12171,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The new version loads after the page reloads. Unsaved changes on open screens are lost.';
 
   @override
+  String get settingsUpdateCartOpen =>
+      'A receipt is open in the till. Pay, park or clear it, then start the installation.';
+
+  @override
   String get shiftClosingTitle => 'Close shift';
 
   @override
@@ -13749,6 +13768,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String subscriptionNavLocked(String label) {
     return '$label — not in the plan';
   }
+
+  @override
+  String subscriptionErrFeatureDisabled(String feature) {
+    return '“$feature” was switched off for your store by the platform administrator.';
+  }
+
+  @override
+  String subscriptionDisabledForStore(String feature) {
+    return '“$feature” is in your plan, but the platform administrator switched it off for your store. Data created earlier is kept.';
+  }
+
+  @override
+  String get subscriptionLimitedNote =>
+      'New records are not available; everything created earlier can be opened and completed (for example, accepting a debt payment).';
 
   @override
   String get syncErrNetwork =>

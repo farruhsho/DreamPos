@@ -1782,6 +1782,18 @@ abstract class AppLocalizations {
   /// **'Заблокировать'**
   String get appUpdateBlockLock;
 
+  /// No description provided for @appAlreadyRunningTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'DreamPOS уже открыт'**
+  String get appAlreadyRunningTitle;
+
+  /// No description provided for @appAlreadyRunningMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Этот магазин уже открыт в другом окне DreamPOS на этом компьютере. Переключитесь на него (панель задач). Если окна не видно, подождите минуту или перезагрузите компьютер — данные не пострадают.'**
+  String get appAlreadyRunningMessage;
+
   /// No description provided for @domCustomerDiscount.
   ///
   /// In ru, this message translates to:
@@ -14039,6 +14051,12 @@ abstract class AppLocalizations {
   /// **'Печать ценников'**
   String get prodGenBarcodesPrint;
 
+  /// No description provided for @prodErrBarcodeSyncFirst.
+  ///
+  /// In ru, this message translates to:
+  /// **'База восстановлена из резервной копии и ещё не синхронизирована. Синхронизируйте её («Настройки → Синхронизация»), затем создавайте штрихкоды — иначе они могут повториться с кодами других касс.'**
+  String get prodErrBarcodeSyncFirst;
+
   /// No description provided for @profilesSwitch.
   ///
   /// In ru, this message translates to:
@@ -14170,6 +14188,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Сменить магазин можно на экране входа: «Заблокировать», затем «Сменить магазин».'**
   String get profilesSwitchWhere;
+
+  /// No description provided for @profilesLeftoverHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет доступа к этому магазину (он удалён или вас отключили)? Добавьте на устройство другой магазин — данные этого останутся в своей папке.'**
+  String get profilesLeftoverHint;
 
   /// No description provided for @purActCopied.
   ///
@@ -20264,6 +20288,12 @@ abstract class AppLocalizations {
   /// **'Новая версия загрузится после обновления страницы. Несохранённые изменения на открытых экранах будут потеряны.'**
   String get settingsUpdateWebHint;
 
+  /// No description provided for @settingsUpdateCartOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'В кассе открыт чек. Оплатите, отложите или очистите его, затем запустите установку.'**
+  String get settingsUpdateCartOpen;
+
   /// No description provided for @shiftClosingTitle.
   ///
   /// In ru, this message translates to:
@@ -23129,6 +23159,24 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'{label} — недоступно в тарифе'**
   String subscriptionNavLocked(String label);
+
+  /// No description provided for @subscriptionErrFeatureDisabled.
+  ///
+  /// In ru, this message translates to:
+  /// **'«{feature}» отключено администратором платформы для вашего магазина.'**
+  String subscriptionErrFeatureDisabled(String feature);
+
+  /// No description provided for @subscriptionDisabledForStore.
+  ///
+  /// In ru, this message translates to:
+  /// **'«{feature}» входит в ваш тариф, но администратор платформы отключил эту функцию для вашего магазина. Данные, созданные раньше, сохранены.'**
+  String subscriptionDisabledForStore(String feature);
+
+  /// No description provided for @subscriptionLimitedNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новые записи недоступны; всё, что создано раньше, можно открыть и довести до конца (например, принять оплату долга).'**
+  String get subscriptionLimitedNote;
 
   /// No description provided for @syncErrNetwork.
   ///

@@ -1,8 +1,16 @@
 // Platform-plus R3 in the shop's UI: what a store sees of its subscription.
 //
-//  * A screen of a feature outside the tariff shows «Недоступно в вашем
-//    тарифе» with the tariff that has it and who to contact (the menu item
-//    stays, with a lock, so the feature can be found).
+//  * A screen of a feature outside the tariff stays open with a strip «… не
+//    входит в ваш тариф: новые записи недоступны» (the tariff that has it,
+//    who to contact): existing customers and their debts, warranty claims,
+//    purchase orders stay visible and can be finished (debt repayment,
+//    closing a claim, receiving an order); only NEW records of the feature
+//    are refused ([ensureFeature]). The menu item keeps its lock.
+//  * A feature the platform owner switched off for this one store although
+//    its tariff has it says so (not «доступно в тарифе …»).
+//  * A phone without «Склад на телефоне» shows the lock view instead of the
+//    app, but never over an open receipt, and Settings (sync, backup, data,
+//    about) stays reachable.
 //  * The till of an expired store whose selling the platform owner switched
 //    off shows «Продажи приостановлены» (only with an empty cart; lock,
 //    backup and the back office stay reachable — never a dead end).
@@ -28,6 +36,8 @@ import '../l10n/subscription_labels.dart';
 import '../modules/m22_data/application/subscription_providers.dart';
 import 'update_ui.dart' show canOpenUpdateSettings, openUpdateSettings;
 
+export '../core/platform/subscription.dart' show SubFeature;
+
 /// The feature [id] is in the store's tariff (always true for «Пилот» and
 /// stores without a cloud subscription).
 bool subscriptionFeatureOn(WidgetRef ref, String id) => ref.watch(subscriptionProvider).feature(id);
@@ -46,6 +56,21 @@ bool ensureNewDocumentsAllowed(BuildContext context, WidgetRef ref) {
   return false;
 }
 
+/// Refuses (with the message) when [feature] is not in the store's tariff:
+/// for buttons that create a NEW record of a feature (a customer, a
+/// promotion, a purchase order, a warranty claim). Returns true to go on.
+bool ensureFeature(BuildContext context, WidgetRef ref, String feature) {
+  final s = ref.read(subscriptionProvider);
+  if (s.feature(feature)) return true;
+  final l = context.l10n;
+  showError(
+    context,
+    BusinessException('${subscriptionLockedText(l, s, feature)} ${subscriptionContactLine(l, s.subscription)}',
+        code: ErrorCodes.moduleNotInPlan),
+  );
+  return false;
+}
+
 /// Refuses (with the message) when the tariff has no room for one more
 /// active staff account ([active] = active now). Returns true to go on.
 bool ensureStaffLimit(BuildContext context, WidgetRef ref, int active) {
@@ -55,29 +80,53 @@ bool ensureStaffLimit(BuildContext context, WidgetRef ref, int active) {
   return false;
 }
 
-/// [child], or «Недоступно в вашем тарифе» when [feature] is not in the
-/// store's tariff.
+/// [child]; when [feature] is not in the store's tariff, with a strip on
+/// top: new records of the feature are not available, existing ones stay
+/// (R3: existing data is never hidden — customers with debts, warranty
+/// claims, purchase orders in progress). [lock]: «Недоступно в вашем
+/// тарифе» instead of [child] — only for views computed from data that stays
+/// reachable elsewhere (the advanced report tabs), never for records.
 class FeatureGate extends ConsumerWidget {
-  const FeatureGate({super.key, required this.feature, required this.child});
+  const FeatureGate({super.key, required this.feature, required this.child, this.lock = false});
   final String? feature;
   final Widget child;
+  final bool lock;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final f = feature;
     if (f == null || subscriptionFeatureOn(ref, f)) return child;
-    return FeatureLockedView(feature: f);
+    if (lock) return FeatureLockedView(feature: f);
+    final l = context.l10n;
+    final s = ref.watch(subscriptionProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DdBanner(
+          key: ValueKey('feature-limited-$f'),
+          variant: DdBannerVariant.warning,
+          message: '${subscriptionLockedText(l, s, f)} ${l.subscriptionLimitedNote} '
+              '${subscriptionContactLine(l, s.subscription)}',
+          strip: true,
+        ),
+        Expanded(child: child),
+      ],
+    );
   }
 }
 
 /// «Недоступно в вашем тарифе»: which tariff has [feature], the store's own
 /// tariff, and who to contact.
 class FeatureLockedView extends ConsumerWidget {
-  const FeatureLockedView({super.key, required this.feature, this.onLock});
+  const FeatureLockedView({super.key, required this.feature, this.onLock, this.settings = false});
   final String feature;
 
   /// Shows «Заблокировать» (the phone «Склад» gate covers the whole app).
   final VoidCallback? onLock;
+
+  /// Shows «Настройки» (sync, backup, data) for those who manage settings:
+  /// the phone gate must not be a dead end.
+  final bool settings;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -105,11 +154,7 @@ class FeatureLockedView extends ConsumerWidget {
                 ),
                 const SizedBox(height: DdSpace.s8),
                 Text(
-                  l.subscriptionLockedMessage(
-                    featureLabel(l, feature),
-                    tariffLabel(l, SubscriptionState.tariffWith(feature)),
-                    tariffLabel(l, s.tariff),
-                  ),
+                  subscriptionLockedText(l, s, feature),
                   textAlign: TextAlign.center,
                   style: dd.type.body.copyWith(color: dd.colors.textSecondary),
                 ),
@@ -120,15 +165,28 @@ class FeatureLockedView extends ConsumerWidget {
                   textAlign: TextAlign.center,
                   style: dd.type.bodySm.copyWith(color: dd.colors.textTertiary),
                 ),
-                if (onLock != null) ...[
+                if (onLock != null || (settings && canOpenUpdateSettings(ref))) ...[
                   const SizedBox(height: DdSpace.s16),
-                  Center(
-                    child: OutlinedButton.icon(
-                      key: const ValueKey('feature-locked-lock'),
-                      onPressed: onLock,
-                      icon: const DdIcon(DdIcons.lock, size: DdSizesTokens.iconSm),
-                      label: Text(l.appUpdateBlockLock),
-                    ),
+                  Wrap(
+                    spacing: DdSpace.s8,
+                    runSpacing: DdSpace.s8,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      if (settings && canOpenUpdateSettings(ref))
+                        OutlinedButton.icon(
+                          key: const ValueKey('feature-locked-settings'),
+                          onPressed: () => openUpdateSettings(context, ref, section: 'sync'),
+                          icon: const DdIcon(DdIcons.settings, size: DdSizesTokens.iconSm),
+                          label: Text(l.navSettings),
+                        ),
+                      if (onLock != null)
+                        OutlinedButton.icon(
+                          key: const ValueKey('feature-locked-lock'),
+                          onPressed: onLock,
+                          icon: const DdIcon(DdIcons.lock, size: DdSizesTokens.iconSm),
+                          label: Text(l.appUpdateBlockLock),
+                        ),
+                    ],
                   ),
                 ],
               ],
