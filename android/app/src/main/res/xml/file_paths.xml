@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FileProvider roots (AndroidManifest.xml): the system camera app may write
+     the invoice photo into cache/invoices/ only. -->
+<paths>
+    <cache-path name="invoices" path="invoices/"/>
+</paths>

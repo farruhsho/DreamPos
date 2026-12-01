@@ -26,6 +26,14 @@ x 72 w 28, x 112 w 22, x 146 w 18 (white), x 176 w 20 (lilac), all y 56 h 144.
   256): exe, title bar, taskbar, shortcuts; the Inno Setup installer
   (`installer/dreampos.iss` `SetupIconFile`, `UninstallDisplayIcon`).
 - `web/favicon.png`, `web/icons/*` (test web build).
+- Android launcher (`android/app/src/main/res`): legacy `mipmap-*/ic_launcher.png`
+  (48/72/96/144/192, rounded tile, Android 7.x) and the adaptive icon
+  `mipmap-anydpi-v26/ic_launcher.xml` (API 26+): background `#4F46E5`
+  (`values/ic_launcher_colors.xml`), foreground `mipmap-*/ic_launcher_foreground.png`
+  (108 dp canvas; the 256 tile maps to the central 72 dp, so the D stays inside
+  the 66 dp safe circle of any launcher mask) and `ic_launcher_monochrome.png`
+  (Android 13 themed icons, all strokes white). The app name is «DreamPOS»
+  (`android:label`).
 - In the app: `DdBrandMark` (`lib/core/design/brand/dd_brand_mark.dart`),
   painted from the same numbers (16 grid up to 24 device px, like the ICO
   16/20/24 frames; edges snapped to device pixels): back-office sidebar and rail, PIN login bar, onboarding
@@ -35,6 +43,7 @@ x 72 w 28, x 112 w 22, x 146 w 18 (white), x 176 w 20 (lilac), all y 56 h 144.
 
     python -I tool/gen_brand.py
     python -I tool/gen_brand.py --hosting <dir>   # favicon.ico/.svg, apple-touch-icon, icon-512, outlined lockups
+    python -I tool/gen_brand.py --android         # only the Android launcher icons
 
 The script draws from the geometry above with Pillow (no browser needed);
 `--hosting` also needs fontTools (`pip install fonttools`) to outline the

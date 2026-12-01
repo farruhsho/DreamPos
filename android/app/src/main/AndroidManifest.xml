@@ -1,4 +1,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Cloud sync and «Подключиться к существующему магазину» (docs/MOBILE.md).
+         The Flutter template only had it in the debug/profile manifests, so a
+         release APK had no network. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Barcode scanning (mobile_scanner) and the invoice photo (system camera
+         app through ACTION_IMAGE_CAPTURE). Phones without a camera can still
+         install the app: scanning is hidden there, HID/keyboard input stays. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
+
     <application
         android:label="DreamPOS"
         android:name="${applicationName}"
@@ -25,6 +36,17 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Invoice photos: the system camera app writes into cache/invoices/
+             only (res/xml/file_paths.xml). Not exported. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths"/>
+        </provider>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
@@ -40,6 +62,10 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- Invoice photo: find the system camera app (Android 11+ package visibility). -->
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE"/>
         </intent>
     </queries>
 </manifest>

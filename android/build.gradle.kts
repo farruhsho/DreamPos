@@ -2,6 +2,12 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+        // Tesseract4Android (tesseract_ocr plugin) is published on jitpack only.
+        // Declared here explicitly and scoped to that one group (docs/MOBILE.md);
+        // the plugin adds the same scoped repo itself.
+        maven("https://jitpack.io") {
+            content { includeGroup("cz.adaptech.tesseract4android") }
+        }
     }
 }
 
