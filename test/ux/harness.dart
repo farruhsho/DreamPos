@@ -210,7 +210,9 @@ class UxHarness {
 
   /// Decodes the product photos on screen (image decoding needs real async).
   Future<void> _precachePhotos() async {
-    final images = find.byWidgetPredicate((w) => w is Image && w.image is ProductPhotoImage);
+    final images = find.byWidgetPredicate((w) =>
+        w is Image &&
+        (w.image is ProductPhotoImage || (w.image is ResizeImage && (w.image as ResizeImage).imageProvider is ProductPhotoImage)));
     final els = images.evaluate().toList();
     if (els.isEmpty) return;
     for (final e in els) {
@@ -218,6 +220,8 @@ class UxHarness {
       await tester.runAsync(() => precacheImage(img, e, onError: (_, _) {}));
     }
     await tester.pump();
+    // let the first-frame fade of the photos finish
+    await tester.pump(const Duration(milliseconds: 300));
   }
 
   Future<void> finish() async {

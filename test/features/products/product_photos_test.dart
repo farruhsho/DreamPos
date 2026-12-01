@@ -200,8 +200,9 @@ void main() {
       addTearDown(db.close);
       final owner = await AuthService(db).createUser(name: 'Owner', role: Role.owner, pin: '2580');
       final repo = ProductsRepo(db);
-      final withId = await repo.saveProduct(ProductDraft(name: 'С фото', price: 1000), userId: owner.id);
-      final withoutId = await repo.saveProduct(ProductDraft(name: 'Без фото', price: 2000), userId: owner.id);
+      // in stock: an item that checkout would refuse is not tappable
+      final withId = await repo.saveProduct(ProductDraft(name: 'С фото', price: 1000, initialStock: 5), userId: owner.id);
+      final withoutId = await repo.saveProduct(ProductDraft(name: 'Без фото', price: 2000, initialStock: 5), userId: owner.id);
       final products = await db.select(db.products).get();
       final withPhoto = products.firstWhere((x) => x.id == withId);
       final withoutPhoto = products.firstWhere((x) => x.id == withoutId);
@@ -231,7 +232,9 @@ void main() {
       await _precache(tester, tileWith);
       final img = tester.widget<Image>(
           find.descendant(of: tileWith, matching: find.byKey(const ValueKey('product-photo-image'))));
-      expect(img.image, isA<ProductPhotoImage>());
+      final provider = img.image;
+      expect(provider is ResizeImage ? provider.imageProvider : provider, isA<ProductPhotoImage>());
+      if (provider is ResizeImage) expect(provider.width, lessThanOrEqualTo(400), reason: 'decoded at the shown size');
       expect(find.descendant(of: tileWith, matching: find.byKey(const ValueKey('product-photo-placeholder'))),
           findsNothing,
           reason: 'the photo has loaded');

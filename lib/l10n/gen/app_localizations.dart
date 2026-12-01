@@ -10481,6 +10481,228 @@ abstract class AppLocalizations {
   /// **'способ оплаты'**
   String get posHintMethod;
 
+  /// No description provided for @posCatalog.
+  ///
+  /// In ru, this message translates to:
+  /// **'Каталог'**
+  String get posCatalog;
+
+  /// No description provided for @posAllProducts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все товары'**
+  String get posAllProducts;
+
+  /// No description provided for @posAllCategories.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все категории'**
+  String get posAllCategories;
+
+  /// No description provided for @posInStockOnly.
+  ///
+  /// In ru, this message translates to:
+  /// **'В наличии'**
+  String get posInStockOnly;
+
+  /// No description provided for @posFoundCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{Найдено: {count} товар} few{Найдено: {count} товара} many{Найдено: {count} товаров} other{Найдено: {count} товара}}'**
+  String posFoundCount(int count);
+
+  /// No description provided for @posShownOf.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показано {shown} из {total}'**
+  String posShownOf(String shown, String total);
+
+  /// No description provided for @posViewGrid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сетка'**
+  String get posViewGrid;
+
+  /// No description provided for @posViewList.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список'**
+  String get posViewList;
+
+  /// No description provided for @posViewTable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Таблица'**
+  String get posViewTable;
+
+  /// No description provided for @posSortTooltip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сортировка'**
+  String get posSortTooltip;
+
+  /// No description provided for @posSortNameAsc.
+  ///
+  /// In ru, this message translates to:
+  /// **'По названию А–Я'**
+  String get posSortNameAsc;
+
+  /// No description provided for @posSortNameDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'По названию Я–А'**
+  String get posSortNameDesc;
+
+  /// No description provided for @posSortPriceAsc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала дешёвые'**
+  String get posSortPriceAsc;
+
+  /// No description provided for @posSortPriceDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала дорогие'**
+  String get posSortPriceDesc;
+
+  /// No description provided for @posAdd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить'**
+  String get posAdd;
+
+  /// No description provided for @posWeigh.
+  ///
+  /// In ru, this message translates to:
+  /// **'Взвесить'**
+  String get posWeigh;
+
+  /// No description provided for @posInCartMore.
+  ///
+  /// In ru, this message translates to:
+  /// **'В чеке · {qty} — ещё +1'**
+  String posInCartMore(String qty);
+
+  /// No description provided for @posInCartWeigh.
+  ///
+  /// In ru, this message translates to:
+  /// **'В чеке · {qty} — ещё'**
+  String posInCartWeigh(String qty);
+
+  /// No description provided for @posMoreShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ещё · {qty}'**
+  String posMoreShort(String qty);
+
+  /// No description provided for @posOutShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет'**
+  String get posOutShort;
+
+  /// No description provided for @posSku.
+  ///
+  /// In ru, this message translates to:
+  /// **'Арт. {sku}'**
+  String posSku(String sku);
+
+  /// No description provided for @posSkuMissing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Артикул не указан'**
+  String get posSkuMissing;
+
+  /// No description provided for @posNoPhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет фото'**
+  String get posNoPhoto;
+
+  /// No description provided for @posAdded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавлено: {name}'**
+  String posAdded(String name);
+
+  /// No description provided for @posOpenCart.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть'**
+  String get posOpenCart;
+
+  /// No description provided for @posSearchResults.
+  ///
+  /// In ru, this message translates to:
+  /// **'Результаты: «{q}»'**
+  String posSearchResults(String q);
+
+  /// No description provided for @posResetFilters.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить фильтры'**
+  String get posResetFilters;
+
+  /// No description provided for @posKeyView.
+  ///
+  /// In ru, this message translates to:
+  /// **'вид'**
+  String get posKeyView;
+
+  /// No description provided for @posCollapseCategories.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свернуть категории'**
+  String get posCollapseCategories;
+
+  /// No description provided for @posExpandCategories.
+  ///
+  /// In ru, this message translates to:
+  /// **'Развернуть категории'**
+  String get posExpandCategories;
+
+  /// No description provided for @posScrollBack.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предыдущие категории'**
+  String get posScrollBack;
+
+  /// No description provided for @posScrollForward.
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующие категории'**
+  String get posScrollForward;
+
+  /// No description provided for @posColSku.
+  ///
+  /// In ru, this message translates to:
+  /// **'Артикул'**
+  String get posColSku;
+
+  /// No description provided for @posColName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наименование'**
+  String get posColName;
+
+  /// No description provided for @posColStock.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наличие'**
+  String get posColStock;
+
+  /// No description provided for @posColPrice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цена'**
+  String get posColPrice;
+
+  /// No description provided for @posKeyViewHelp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Товары: сетка или таблица'**
+  String get posKeyViewHelp;
+
   /// No description provided for @prodRoundNearest.
   ///
   /// In ru, this message translates to:

@@ -6253,6 +6253,141 @@ class AppLocalizationsRu extends AppLocalizations {
   String get posHintMethod => 'способ оплаты';
 
   @override
+  String get posCatalog => 'Каталог';
+
+  @override
+  String get posAllProducts => 'Все товары';
+
+  @override
+  String get posAllCategories => 'Все категории';
+
+  @override
+  String get posInStockOnly => 'В наличии';
+
+  @override
+  String posFoundCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Найдено: $count товара',
+      many: 'Найдено: $count товаров',
+      few: 'Найдено: $count товара',
+      one: 'Найдено: $count товар',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String posShownOf(String shown, String total) {
+    return 'Показано $shown из $total';
+  }
+
+  @override
+  String get posViewGrid => 'Сетка';
+
+  @override
+  String get posViewList => 'Список';
+
+  @override
+  String get posViewTable => 'Таблица';
+
+  @override
+  String get posSortTooltip => 'Сортировка';
+
+  @override
+  String get posSortNameAsc => 'По названию А–Я';
+
+  @override
+  String get posSortNameDesc => 'По названию Я–А';
+
+  @override
+  String get posSortPriceAsc => 'Сначала дешёвые';
+
+  @override
+  String get posSortPriceDesc => 'Сначала дорогие';
+
+  @override
+  String get posAdd => 'Добавить';
+
+  @override
+  String get posWeigh => 'Взвесить';
+
+  @override
+  String posInCartMore(String qty) {
+    return 'В чеке · $qty — ещё +1';
+  }
+
+  @override
+  String posInCartWeigh(String qty) {
+    return 'В чеке · $qty — ещё';
+  }
+
+  @override
+  String posMoreShort(String qty) {
+    return 'Ещё · $qty';
+  }
+
+  @override
+  String get posOutShort => 'Нет';
+
+  @override
+  String posSku(String sku) {
+    return 'Арт. $sku';
+  }
+
+  @override
+  String get posSkuMissing => 'Артикул не указан';
+
+  @override
+  String get posNoPhoto => 'Нет фото';
+
+  @override
+  String posAdded(String name) {
+    return 'Добавлено: $name';
+  }
+
+  @override
+  String get posOpenCart => 'Открыть';
+
+  @override
+  String posSearchResults(String q) {
+    return 'Результаты: «$q»';
+  }
+
+  @override
+  String get posResetFilters => 'Сбросить фильтры';
+
+  @override
+  String get posKeyView => 'вид';
+
+  @override
+  String get posCollapseCategories => 'Свернуть категории';
+
+  @override
+  String get posExpandCategories => 'Развернуть категории';
+
+  @override
+  String get posScrollBack => 'Предыдущие категории';
+
+  @override
+  String get posScrollForward => 'Следующие категории';
+
+  @override
+  String get posColSku => 'Артикул';
+
+  @override
+  String get posColName => 'Наименование';
+
+  @override
+  String get posColStock => 'Наличие';
+
+  @override
+  String get posColPrice => 'Цена';
+
+  @override
+  String get posKeyViewHelp => 'Товары: сетка или таблица';
+
+  @override
   String get prodRoundNearest => 'До ближайшего';
 
   @override

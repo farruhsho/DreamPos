@@ -14,6 +14,7 @@ import '../../../l10n/l10n.dart';
 import '../../../modules/m11_marketing/domain/pricing.dart';
 import '../../../modules/m08_pos/application/cart_controller.dart';
 import '../../../modules/m08_pos/application/parked_carts.dart';
+import '../../../modules/m04_catalog/application/product_photo_store.dart';
 import '../pos_actions.dart';
 import '../pos_providers.dart';
 import 'pos_ui.dart';
@@ -647,7 +648,13 @@ class CartLineTile extends ConsumerWidget {
           decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: c.borderSubtle)),
           ),
-          child: Column(
+          // photo of the product on the left (OptomStroy cart line); the
+          // stepper row of a selected line takes the full width below
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            _LineThumb(productId: l.productId),
+            const SizedBox(width: DdSpace.s12),
+            Expanded(child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
@@ -702,12 +709,21 @@ class CartLineTile extends ConsumerWidget {
                   n.$1,
                   style: metaStyle.copyWith(color: n.$2, fontWeight: n.$3 ? FontWeight.w600 : null),
                 ),
+            ],
+          )),
+          ]),
               if (selected) ...[
                 const SizedBox(height: DdSpace.s8),
                 Row(
                   children: [
-                    _QtyStepper(line: l, actions: actions, qtyText: qtyText),
-                    const Spacer(),
+                    // the stepper gives way (long weights) instead of overflowing
+                    Expanded(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: _QtyStepper(line: l, actions: actions, qtyText: qtyText),
+                      ),
+                    ),
+                    const SizedBox(width: DdSpace.s8),
                     PosIconButton(
                       icon: DdIcons.percent,
                       tooltip: tr.posLineDiscount,
@@ -726,11 +742,23 @@ class CartLineTile extends ConsumerWidget {
                   ],
                 ),
               ],
-            ],
-          ),
+          ]),
         ),
       ),
     );
+  }
+}
+
+/// 48 px photo of a receipt line (decoded at its size); watches only this
+/// product's photo.
+class _LineThumb extends ConsumerWidget {
+  const _LineThumb({required this.productId});
+  final String productId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final image = ref.watch(productPhotosProvider.select((s) => s.imageOf(productId)));
+    return DdProductThumb(key: Key('cart-thumb-$productId'), image: image, size: 48);
   }
 }
 
@@ -763,7 +791,8 @@ class _QtyStepper extends ConsumerWidget {
             tooltip: tr.posLess,
             onPressed: l.qty > 1 ? () => ctl.changeQty(l.key, -1) : null,
           ),
-          InkWell(
+          Flexible(
+            child: InkWell(
             canRequestFocus: false,
             onTap: () => actions.editQty(l),
             child: Container(
@@ -777,16 +806,20 @@ class _QtyStepper extends ConsumerWidget {
                   right: BorderSide(color: c.borderSubtle),
                 ),
               ),
-              child: Text(
-                qtyText,
-                key: Key('qty-${l.productId}'),
-                style: dd.type.posHeading.copyWith(
-                  color: c.textPrimary,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  qtyText,
+                  key: Key('qty-${l.productId}'),
+                  maxLines: 1,
+                  style: dd.type.posHeading.copyWith(
+                    color: c.textPrimary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ),
             ),
-          ),
+          )),
           _StepButton(icon: DdIcons.plus, tooltip: tr.posMore, onPressed: () => ctl.changeQty(l.key, 1)),
         ],
       ),

@@ -6245,6 +6245,138 @@ class AppLocalizationsKy extends AppLocalizations {
   String get posHintMethod => 'төлөө ыкмасы';
 
   @override
+  String get posCatalog => 'Каталог';
+
+  @override
+  String get posAllProducts => 'Бардык товарлар';
+
+  @override
+  String get posAllCategories => 'Бардык категориялар';
+
+  @override
+  String get posInStockOnly => 'Кампада бар';
+
+  @override
+  String posFoundCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Табылды: $count товар',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String posShownOf(String shown, String total) {
+    return '$total ичинен $shown көрсөтүлдү';
+  }
+
+  @override
+  String get posViewGrid => 'Карточкалар';
+
+  @override
+  String get posViewList => 'Тизме';
+
+  @override
+  String get posViewTable => 'Таблица';
+
+  @override
+  String get posSortTooltip => 'Иреттөө';
+
+  @override
+  String get posSortNameAsc => 'Аталышы боюнча А–Я';
+
+  @override
+  String get posSortNameDesc => 'Аталышы боюнча Я–А';
+
+  @override
+  String get posSortPriceAsc => 'Адегенде арзандары';
+
+  @override
+  String get posSortPriceDesc => 'Адегенде кымбаттары';
+
+  @override
+  String get posAdd => 'Кошуу';
+
+  @override
+  String get posWeigh => 'Таразалоо';
+
+  @override
+  String posInCartMore(String qty) {
+    return 'Чекте · $qty — дагы +1';
+  }
+
+  @override
+  String posInCartWeigh(String qty) {
+    return 'Чекте · $qty — дагы';
+  }
+
+  @override
+  String posMoreShort(String qty) {
+    return 'Дагы · $qty';
+  }
+
+  @override
+  String get posOutShort => 'Жок';
+
+  @override
+  String posSku(String sku) {
+    return 'Арт. $sku';
+  }
+
+  @override
+  String get posSkuMissing => 'Артикул көрсөтүлгөн эмес';
+
+  @override
+  String get posNoPhoto => 'Сүрөт жок';
+
+  @override
+  String posAdded(String name) {
+    return 'Кошулду: $name';
+  }
+
+  @override
+  String get posOpenCart => 'Ачуу';
+
+  @override
+  String posSearchResults(String q) {
+    return 'Жыйынтыктар: «$q»';
+  }
+
+  @override
+  String get posResetFilters => 'Чыпкаларды тазалоо';
+
+  @override
+  String get posKeyView => 'көрүнүш';
+
+  @override
+  String get posCollapseCategories => 'Категорияларды жыйноо';
+
+  @override
+  String get posExpandCategories => 'Категорияларды жайып көрсөтүү';
+
+  @override
+  String get posScrollBack => 'Мурунку категориялар';
+
+  @override
+  String get posScrollForward => 'Кийинки категориялар';
+
+  @override
+  String get posColSku => 'Артикул';
+
+  @override
+  String get posColName => 'Аталышы';
+
+  @override
+  String get posColStock => 'Калдык';
+
+  @override
+  String get posColPrice => 'Баа';
+
+  @override
+  String get posKeyViewHelp => 'Товарлар: карточкалар же таблица';
+
+  @override
   String get prodRoundNearest => 'Жакынкыга';
 
   @override

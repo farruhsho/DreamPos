@@ -1,20 +1,22 @@
-// Left side of the till: scanner/search field, category chips, product tiles
-// (POS-01-main `sh-catalog`, POS-02/03, POS-04).
+// Left side of the till: scanner/search field and the picker body (cards,
+// list or table) after the OptomStroy catalog (POS-01-main `sh-catalog`,
+// POS-02/03, POS-04). Items: product_tile.dart; categories: category_nav.dart.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/db/database.dart';
 import '../../../core/design/design.dart';
-import '../../../core/money.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
-import '../../../modules/m04_catalog/application/product_photo_store.dart';
 import '../../../modules/m08_pos/application/cart_controller.dart';
 import '../pos_providers.dart';
+import 'picker_toolbar.dart';
 import 'pos_ui.dart';
+import 'product_table.dart';
+import 'product_tile.dart';
 
-/// Line height of the till body text (`pos-body`, 16/24).
-double _posLine(DdType t) => (t.posBody.fontSize ?? 16) * (t.posBody.height ?? 1.5);
+export 'category_nav.dart' show CategoryChips, SubcategoryChips;
+export 'product_tile.dart';
 
 class PosSearchBar extends StatelessWidget {
   const PosSearchBar({
@@ -97,370 +99,321 @@ class PosSearchBar extends StatelessWidget {
   }
 }
 
-class CategoryChips extends ConsumerWidget {
-  const CategoryChips({super.key, required this.selected, required this.onSelected});
-  final String? selected;
-  final ValueChanged<String?> onSelected;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final dd = context.dd;
-    final c = dd.colors;
-    final compact = context.isCompact;
-    final cats = ref.watch(posCategoriesProvider).value ?? const <Category>[];
-    final hasFav = ref.watch(posHasFavoritesProvider).value ?? false;
-
-    // `dd-chip--pos`: radius full, inactive surface + border-default, active
-    // primary-subtle + primary border + primary-text, no check mark.
-    Widget chip({required String label, required bool sel, required VoidCallback onTap, Widget? avatar}) =>
-        ChoiceChip(
-          avatar: avatar,
-          label: Text(label),
-          selected: sel,
-          showCheckmark: false,
-          onSelected: (_) => onTap(),
-          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          visualDensity: VisualDensity.standard,
-          // `dd-chip--pos`: 56 tall (control-pos) with 20 px sides (16 + the
-          // 4 px label padding); the vertical padding is what is left of 56
-          // after the 24 px label line and the 1 px border.
-          padding: EdgeInsets.symmetric(
-            horizontal: compact ? DdSpace.s12 : DdSpace.s16,
-            vertical: compact ? DdSpace.s8 : (DdSizesTokens.controlPos - _posLine(dd.type) - 2) / 2,
-          ),
-          labelPadding: const EdgeInsets.symmetric(horizontal: DdSpace.s4),
-          shape: const StadiumBorder(),
-          side: BorderSide(color: sel ? c.primary : c.borderDefault),
-          backgroundColor: c.surface,
-          selectedColor: c.primarySubtle,
-          surfaceTintColor: Colors.transparent,
-          labelStyle: (sel ? dd.type.posBodyStrong : dd.type.posBody).copyWith(
-            color: sel ? c.primaryText : c.textPrimary,
-          ),
-        );
-
-    final chips = <Widget>[
-      chip(label: context.l10n.commonAll, sel: selected == null, onTap: () => onSelected(null)),
-      if (hasFav)
-        chip(
-          avatar: DdIcon(DdIcons.star, size: 18, color: c.warningText),
-          label: context.l10n.posFavorites,
-          sel: selected == kFavorites,
-          onTap: () => onSelected(kFavorites),
-        ),
-      for (final cat in cats)
-        chip(
-          // the category colour is user data
-          avatar: Container(
-            width: 12,
-            height: 12,
-            decoration: BoxDecoration(color: Color(cat.color), borderRadius: DdRadius.borderFull),
-          ),
-          label: cat.name,
-          sel: selected == cat.id,
-          onTap: () => onSelected(selected == cat.id ? null : cat.id),
-        ),
-    ];
-    // The row scrolls sideways; a soft fade at the right edge tells the
-    // cashier there are more categories (a hard cut looked like a bug). The
-    // end padding lets the last chip scroll fully out of the fade.
-    return SizedBox(
-      height: compact ? DdSizesTokens.controlLg : DdSizesTokens.controlPos,
-      child: ShaderMask(
-        blendMode: BlendMode.dstIn,
-        shaderCallback: (r) => LinearGradient(
-          colors: [c.textPrimary, c.textPrimary, Colors.transparent],
-          stops: [0, r.width <= 32 ? 0 : 1 - 32 / r.width, 1],
-        ).createShader(r),
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.only(right: 32),
-          itemCount: chips.length,
-          separatorBuilder: (_, _) => const SizedBox(width: DdSpace.s8),
-          // 56 px chips on the till (`control-pos`), centred on phones.
-          itemBuilder: (_, i) =>
-              compact ? Center(child: chips[i]) : SizedBox(height: DdSizesTokens.controlPos, child: chips[i]),
-        ),
-      ),
-    );
-  }
-}
-
-class ProductGrid extends ConsumerWidget {
-  const ProductGrid({super.key, required this.filter, required this.onTap, this.onClearSearch});
+/// The picker body: [headerSlivers] (title, ribbon or chips, the pinned
+/// toolbar) above the products as a card grid, a list or a table, in one
+/// scroll view (OptomStroy `catalog_product_view.dart`).
+///
+/// While a new filter loads, the previous products stay on screen, inert,
+/// under a thin progress bar (they used to be replaced by a spinner on every
+/// keystroke, recreating every photo). Products load a page at a time; the
+/// next page is asked for two rows before the end. Each item watches only
+/// its own quantity in the receipt, so an add rebuilds one item.
+class ProductGrid extends ConsumerStatefulWidget {
+  const ProductGrid({
+    super.key,
+    required this.filter,
+    required this.onTap,
+    this.onClearSearch,
+    this.onQty,
+    this.onResetFilters,
+    this.headerSlivers = const [],
+    this.layout,
+    this.adding = const {},
+    this.areaWidth,
+  });
   final ProductFilter filter;
   final ValueChanged<Product> onTap;
 
   /// «Очистить поиск» in the no-results state (POS-02).
   final VoidCallback? onClearSearch;
 
-  /// Height of the tile body under the photo: padding 8+12, name 48 (two
-  /// lines), meta 20, price 28, gaps 2+4, border 2.
-  static const double bodyExtent = 124;
+  /// Right click / long press on an item: ask the quantity, then add.
+  final ValueChanged<Product>? onQty;
 
-  /// Tile height for a column [width]: photo 4:3 (`dd-tile__media`) + body.
-  static double tileExtent(double width) => width * 3 / 4 + bodyExtent;
+  /// «Сбросить фильтры» in the empty state (a category or «В наличии» on).
+  final VoidCallback? onResetFilters;
+  final List<Widget> headerSlivers;
+
+  /// Layout of the product area; null: measured from this widget.
+  final PickerLayout? layout;
+
+  /// Width of the whole product area (category column included): the
+  /// column cap of the grid; null: this widget's width.
+  final double? areaWidth;
+
+  /// Products whose add is running (their buttons show a spinner).
+  final Set<String> adding;
+
+  /// Card height for a column [width] (see [productCardExtent]).
+  static double tileExtent(double width, {TextScaler textScaler = TextScaler.noScaling, bool phone = false}) =>
+      productCardExtent(width, textScaler: textScaler, phone: phone);
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final products = ref.watch(posProductsProvider(filter));
-    // quantities already in the receipt, for the «В чеке: N» state
-    final inCart = ref.watch(
-      cartProvider.select((c) {
-        final m = <String, double>{};
-        for (final l in c.lines) {
-          m[l.productId] = (m[l.productId] ?? 0) + l.qty;
-        }
-        return _QtyMap(m);
-      }),
-    );
-    final l = context.l10n;
-    return AsyncView(
-      value: products,
-      onRetry: () => ref.invalidate(posProductsProvider(filter)),
-      data: (list) {
-        if (list.isEmpty) {
-          final Widget empty;
-          if (filter.query.isNotEmpty) {
-            empty = DdEmptyState(
-              kind: DdEmptyKind.noResults,
-              title: l.commonNothingFound,
-              message: l.posNoResults(filter.query),
-              actionLabel: onClearSearch == null ? null : l.posClearEsc,
-              onAction: onClearSearch,
-            );
-          } else if (filter.categoryId != null) {
-            empty = DdEmptyState(kind: DdEmptyKind.noResults, title: l.posCategoryEmpty);
-          } else {
-            empty = DdEmptyState(title: l.posCatalogEmpty, message: l.posCatalogEmptyHint);
-          }
-          // centred in the grid area, scrolls when the window is short
-          return LayoutBuilder(
-            builder: (context, box) => SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: box.maxHeight),
-                child: Center(child: empty),
-              ),
-            ),
-          );
-        }
-        return LayoutBuilder(
-          builder: (context, box) {
-            final phone = context.isCompact;
-            final cols = phone
-                ? 2
-                : ((box.maxWidth + DdSpace.s12) / (DdSizesTokens.tileMin + DdSpace.s12)).floor().clamp(1, 12);
-            final gap = phone ? DdSpace.s8 : DdSpace.s12;
-            final colWidth = (box.maxWidth - 2 * DdSpace.s16 - gap * (cols - 1)) / cols;
-            return GridView.builder(
-              padding: EdgeInsets.fromLTRB(
-                phone ? DdSpace.s16 : DdSpace.s16,
-                DdSpace.s8,
-                phone ? DdSpace.s16 : DdSpace.s16,
-                DdSpace.s16,
-              ),
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: cols,
-                mainAxisExtent: tileExtent(colWidth < 0 ? 0 : colWidth),
-                crossAxisSpacing: gap,
-                mainAxisSpacing: gap,
-              ),
-              itemCount: list.length,
-              itemBuilder: (_, i) => ProductTile(
-                product: list[i],
-                inCartQty: inCart.m[list[i].id] ?? 0,
-                onTap: () => onTap(list[i]),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
+  ConsumerState<ProductGrid> createState() => _ProductGridState();
 }
 
-/// Value-equal map wrapper so the cart selector rebuilds only on changes.
-class _QtyMap {
-  const _QtyMap(this.m);
-  final Map<String, double> m;
+/// Whether [a] and [b] differ only in their page limit.
+bool _samePaging(ProductFilter? a, ProductFilter b) =>
+    a != null && a.query == b.query && a.categoryId == b.categoryId && a.inStock == b.inStock && a.sort == b.sort;
+
+class _ProductGridState extends ConsumerState<ProductGrid> {
+  int _pages = 1;
+  List<Product>? _last;
+  ProductFilter? _lastKey;
+  bool _moreAsked = false;
+  List<Product>? _indexed;
+  Map<String, int> _index = const {};
 
   @override
-  bool operator ==(Object other) {
-    if (other is! _QtyMap || other.m.length != m.length) return false;
-    for (final e in m.entries) {
-      if (other.m[e.key] != e.value) return false;
+  void didUpdateWidget(ProductGrid old) {
+    super.didUpdateWidget(old);
+    if (old.filter != widget.filter) {
+      _pages = 1;
+      _moreAsked = false;
     }
-    return true;
   }
 
-  @override
-  int get hashCode => Object.hashAllUnordered(m.entries.map((e) => Object.hash(e.key, e.value)));
-}
+  ProductFilter get _effective {
+    final f = widget.filter;
+    return (query: f.query, categoryId: f.categoryId, inStock: f.inStock, sort: f.sort, limit: f.limit * _pages);
+  }
 
-/// Stock state of a tile (`dd-tile--low` / `--out`).
-enum PosStockState { untracked, normal, low, out }
+  int? _findIndex(Key key) {
+    if (key is! ValueKey<String>) return null;
+    final v = key.value;
+    if (!v.startsWith('product-')) return null;
+    return _index[v.substring(8)];
+  }
 
-PosStockState posStockState(Product p) {
-  if (!p.trackStock) return PosStockState.untracked;
-  if (p.stockQty <= 0) return PosStockState.out;
-  if (p.minStock > 0 && p.stockQty <= p.minStock) return PosStockState.low;
-  return PosStockState.normal;
-}
+  void _maybeLoadMore(int index, int length, int columns, int? total) {
+    if (_moreAsked || total == null || length >= total) return;
+    if (index < length - 2 * columns) return;
+    _moreAsked = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _pages++);
+    });
+  }
 
-/// Product tile (`dd-tile`, PICK-02/16): photo 4:3 or its placeholder
-/// (`dd-tile__media`), then name, one meta line (in receipt / stock), price.
-class ProductTile extends ConsumerStatefulWidget {
-  const ProductTile({super.key, required this.product, required this.onTap, this.inCartQty = 0});
-  final Product product;
-  final VoidCallback onTap;
-  final double inCartQty;
-
-  @override
-  ConsumerState<ProductTile> createState() => _ProductTileState();
-}
-
-class _ProductTileState extends ConsumerState<ProductTile> {
-  bool _hover = false;
+  Widget _item(Product p, PosPickerView view, bool phone) => _PickerItem(
+        key: ValueKey('product-${p.id}'),
+        product: p,
+        view: view,
+        phone: phone,
+        busy: widget.adding.contains(p.id),
+        onTap: () => widget.onTap(p),
+        onQty: widget.onQty == null ? null : () => widget.onQty!(p),
+      );
 
   @override
   Widget build(BuildContext context) {
-    final dd = context.dd;
-    final c = dd.colors;
-    final l = context.l10n;
-    final p = widget.product;
-    final state = posStockState(p);
-    final selected = widget.inCartQty > 0;
-    final out = state == PosStockState.out;
-    final photo = ref.watch(productPhotosProvider.select((s) => s.imageOf(p.id)));
-
-    final String meta;
-    Color metaColor = c.textTertiary;
-    if (selected) {
-      meta = l.posTileInCart(Qty.format(widget.inCartQty, p.unit, l));
-    } else {
-      switch (state) {
-        case PosStockState.untracked:
-          meta = l.posNoStockTracking;
-        case PosStockState.out:
-          meta = l.posTileOut;
-        case PosStockState.low:
-          meta = l.posTileLow(Qty.format(p.stockQty, p.unit, l));
-          metaColor = c.warningText;
-        case PosStockState.normal:
-          meta = l.posTileStock(Qty.format(p.stockQty, p.unit, l));
-      }
+    final eff = _effective;
+    final products = ref.watch(posProductsProvider(eff));
+    final total = ref.watch(posProductCountProvider(posCountKey(eff))).value;
+    final fresh = products.value;
+    if (fresh != null) {
+      if (_lastKey != eff) _moreAsked = false;
+      _last = fresh;
+      _lastKey = eff;
     }
+    final shown = fresh ?? _last;
+    final loading = fresh == null && !products.hasError;
+    final loadingMore = loading && _samePaging(_lastKey, eff) && _last != null;
+    final inert = loading && !loadingMore && shown != null;
+    if (!identical(_indexed, shown)) {
+      _indexed = shown;
+      _index = {for (var i = 0; i < (shown?.length ?? 0); i++) shown![i].id: i};
+    }
+    final l = context.l10n;
+    final c = context.dd.colors;
+    final scaler = MediaQuery.textScalerOf(context);
 
-    final border = selected
-        ? c.primary
-        : _hover && !out
-        ? c.borderStrong
-        : c.borderDefault;
-    final shadows = <BoxShadow>[
-      if (selected) BoxShadow(color: c.primary, spreadRadius: 1),
-      if (!out) ...(_hover ? dd.shadows.md : dd.shadows.xs),
-    ];
+    return LayoutBuilder(builder: (context, box) {
+      final layout = widget.layout ?? PickerLayout.of(box.maxWidth, box.maxHeight);
+      final phone = layout.phone;
+      final inner = box.maxWidth - 2 * DdSpace.s16;
+      final chosen = ref.watch(posPickerViewProvider);
+      // the table needs its fixed columns: a narrow grid shows the list
+      final view = layout.forceList || (chosen == PosPickerView.table && inner < kPickerTableMinWidth)
+          ? PosPickerView.list
+          : chosen;
+      final slivers = <Widget>[...widget.headerSlivers];
 
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hover = true),
-      onExit: (_) => setState(() => _hover = false),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 120),
-        decoration: BoxDecoration(
-          color: c.surface,
-          borderRadius: DdRadius.borderLg,
-          border: Border.all(color: border),
-          boxShadow: shadows,
-        ),
-        // the tap feedback is an overlay above the content: ink is painted on
-        // its Material, and the opaque photo would otherwise hide it
-        // (one merged button for screen readers, as before)
-        child: ClipRRect(
-          borderRadius: DdRadius.borderLg,
-          child: MergeSemantics(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    AspectRatio(
-                      aspectRatio: 4 / 3,
-                      child: DecoratedBox(
-                        position: DecorationPosition.foreground,
-                        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.borderSubtle))),
-                        child: DdProductPhoto(
-                          image: photo,
-                          iconSize: DdSizesTokens.iconLg,
-                          placeholderColor: c.surface2,
-                          dimmed: out,
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(DdSpace.s12, DdSpace.s8, DdSpace.s12, DdSpace.s12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      p.name,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: dd.type.posBodyStrong.copyWith(color: c.textPrimary),
-                                    ),
-                                  ),
-                                  if (p.isFavorite)
-                                    Padding(
-                                      padding: const EdgeInsetsDirectional.only(start: DdSpace.s4, top: DdSpace.s4),
-                                      child: DdIcon(DdIcons.star, size: DdSizesTokens.iconSm, color: c.warningText),
-                                    ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: DdSpace.s2),
-                            Text(
-                              meta,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: dd.type.posLabel.copyWith(color: selected ? c.primaryText : metaColor),
-                            ),
-                            const SizedBox(height: DdSpace.s4),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: AlignmentDirectional.centerStart,
-                              child: Text(
-                                Money.format(p.price) + (p.unit == 'pcs' ? '' : ' / ${Qty.unitLabel(p.unit, l)}'),
-                                maxLines: 1,
-                                style: dd.type.posPrice.copyWith(color: out ? c.textTertiary : c.textPrimary),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                Positioned.fill(
-                  child: Material(
-                    type: MaterialType.transparency,
-                    child: InkWell(
-                      onTap: widget.onTap,
-                      // keep keyboard focus on the scanner field
-                      canRequestFocus: false,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+      if (products.hasError && shown == null) {
+        slivers.add(SliverFillRemaining(
+          hasScrollBody: false,
+          child: ErrorView(error: products.error!, onRetry: () => ref.invalidate(posProductsProvider(eff))),
+        ));
+      } else if (products.hasError) {
+        slivers.add(SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s8),
+            child: Row(children: [
+              DdIcon(DdIcons.alertCircle, size: DdSizesTokens.iconSm, color: c.dangerText),
+              const SizedBox(width: DdSpace.s8),
+              Expanded(child: Text(l.commonError, style: context.dd.type.bodySm.copyWith(color: c.dangerText))),
+              TextButton(onPressed: () => ref.invalidate(posProductsProvider(eff)), child: Text(l.commonRetry)),
+            ]),
           ),
+        ));
+      }
+
+      final list = shown;
+      if (list != null && list.isEmpty && !loading) {
+        final Widget empty;
+        final f = widget.filter;
+        if (f.query.isNotEmpty) {
+          empty = DdEmptyState(
+            kind: DdEmptyKind.noResults,
+            title: l.commonNothingFound,
+            message: l.posNoResults(f.query),
+            actionLabel: widget.onClearSearch == null ? null : l.posClearEsc,
+            onAction: widget.onClearSearch,
+          );
+        } else if (f.categoryId != null || f.inStock) {
+          empty = DdEmptyState(
+            kind: DdEmptyKind.noResults,
+            title: l.posCategoryEmpty,
+            actionLabel: widget.onResetFilters == null ? null : l.posResetFilters,
+            onAction: widget.onResetFilters,
+          );
+        } else {
+          empty = DdEmptyState(title: l.posCatalogEmpty, message: l.posCatalogEmptyHint);
+        }
+        slivers.add(SliverFillRemaining(
+          hasScrollBody: false,
+          child: Padding(padding: const EdgeInsets.all(DdSpace.s16), child: Center(child: empty)),
+        ));
+      } else if (list != null && list.isNotEmpty) {
+        final Widget content;
+        switch (view) {
+          case PosPickerView.grid:
+            final gap = layout.gap;
+            final cols = PickerLayout.columnsFor(inner, widget.areaWidth ?? box.maxWidth);
+            var colWidth = (inner - gap * (cols - 1)) / cols;
+            var side = DdSpace.s16;
+            if (colWidth > PickerLayout.maxCardWidth) {
+              colWidth = PickerLayout.maxCardWidth;
+              side = (box.maxWidth - colWidth * cols - gap * (cols - 1)) / 2;
+            }
+            content = SliverPadding(
+              padding: EdgeInsets.fromLTRB(side, DdSpace.s8, side, 0),
+              sliver: SliverGrid(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: cols,
+                  mainAxisExtent: ProductGrid.tileExtent(colWidth, textScaler: scaler, phone: phone),
+                  crossAxisSpacing: gap,
+                  mainAxisSpacing: gap,
+                ),
+                delegate: SliverChildBuilderDelegate(
+                  (context, i) {
+                    _maybeLoadMore(i, list.length, cols, total);
+                    return _item(list[i], view, phone);
+                  },
+                  childCount: list.length,
+                  findChildIndexCallback: _findIndex,
+                  addAutomaticKeepAlives: false,
+                ),
+              ),
+            );
+          case PosPickerView.list:
+            final gap = phone ? DdSpace.s8 : DdSpace.s8;
+            content = SliverPadding(
+              padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s8, DdSpace.s16, 0),
+              sliver: SliverFixedExtentList(
+                itemExtent: ProductListRow.extent(phone: phone, textScaler: scaler) + gap,
+                delegate: SliverChildBuilderDelegate(
+                  (context, i) {
+                    _maybeLoadMore(i, list.length, 1, total);
+                    return Padding(padding: EdgeInsets.only(bottom: gap), child: _item(list[i], view, phone));
+                  },
+                  childCount: list.length,
+                  findChildIndexCallback: _findIndex,
+                  addAutomaticKeepAlives: false,
+                ),
+              ),
+            );
+          case PosPickerView.table:
+            content = SliverPadding(
+              padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s8, DdSpace.s16, 0),
+              sliver: PickerTable(
+                count: list.length,
+                findIndex: _findIndex,
+                rowBuilder: (context, i) {
+                  _maybeLoadMore(i, list.length, 1, total);
+                  return _item(list[i], view, phone);
+                },
+              ),
+            );
+        }
+        slivers.add(SliverIgnorePointer(ignoring: inert, sliver: content));
+        if (total != null && list.length < total) {
+          slivers.add(SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.all(DdSpace.s16),
+              child: Center(
+                child: loadingMore
+                    ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                    : Text(
+                        l.posShownOf('${list.length}', '$total'),
+                        key: const Key('pos-shown-of'),
+                        style: context.dd.type.bodySm.copyWith(color: c.textTertiary),
+                      ),
+              ),
+            ),
+          ));
+        }
+      } else {
+        // first load: an empty area under the progress bar (the till
+        // catalogue never shows skeletons, UI §7.9)
+        slivers.add(const SliverToBoxAdapter(child: SizedBox(height: DdSpace.s64)));
+      }
+      slivers.add(const SliverToBoxAdapter(child: SizedBox(height: DdSpace.s16)));
+
+      return Stack(children: [
+        CustomScrollView(
+          key: const Key('pos-picker-scroll'),
+          cacheExtent: 600,
+          slivers: slivers,
         ),
-      ),
-    );
+        if (loading && !loadingMore)
+          const Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: LinearProgressIndicator(key: Key('pos-picker-progress'), minHeight: 2),
+          ),
+      ]);
+    });
+  }
+}
+
+/// One picker item with its own receipt quantity (rebuilds alone on adds).
+class _PickerItem extends ConsumerWidget {
+  const _PickerItem({
+    super.key,
+    required this.product,
+    required this.view,
+    required this.phone,
+    required this.busy,
+    required this.onTap,
+    this.onQty,
+  });
+  final Product product;
+  final PosPickerView view;
+  final bool phone;
+  final bool busy;
+  final VoidCallback onTap;
+  final VoidCallback? onQty;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final qty = ref.watch(cartProvider.select((c) => c.qtyOf(product.id)));
+    return switch (view) {
+      PosPickerView.grid =>
+        ProductTile(product: product, onTap: onTap, onQty: onQty, inCartQty: qty, busy: busy, phone: phone),
+      PosPickerView.list =>
+        ProductListRow(product: product, onTap: onTap, onQty: onQty, inCartQty: qty, busy: busy, phone: phone),
+      PosPickerView.table => ProductTableRow(product: product, onTap: onTap, onQty: onQty, inCartQty: qty, busy: busy),
+    };
   }
 }

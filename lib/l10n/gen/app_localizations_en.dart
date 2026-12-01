@@ -6246,6 +6246,139 @@ class AppLocalizationsEn extends AppLocalizations {
   String get posHintMethod => 'payment method';
 
   @override
+  String get posCatalog => 'Catalog';
+
+  @override
+  String get posAllProducts => 'All products';
+
+  @override
+  String get posAllCategories => 'All categories';
+
+  @override
+  String get posInStockOnly => 'In stock';
+
+  @override
+  String posFoundCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Found: $count products',
+      one: 'Found: $count product',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String posShownOf(String shown, String total) {
+    return 'Showing $shown of $total';
+  }
+
+  @override
+  String get posViewGrid => 'Grid';
+
+  @override
+  String get posViewList => 'List';
+
+  @override
+  String get posViewTable => 'Table';
+
+  @override
+  String get posSortTooltip => 'Sort';
+
+  @override
+  String get posSortNameAsc => 'Name A–Z';
+
+  @override
+  String get posSortNameDesc => 'Name Z–A';
+
+  @override
+  String get posSortPriceAsc => 'Cheapest first';
+
+  @override
+  String get posSortPriceDesc => 'Most expensive first';
+
+  @override
+  String get posAdd => 'Add';
+
+  @override
+  String get posWeigh => 'Weigh';
+
+  @override
+  String posInCartMore(String qty) {
+    return 'In receipt · $qty — add +1';
+  }
+
+  @override
+  String posInCartWeigh(String qty) {
+    return 'In receipt · $qty — add more';
+  }
+
+  @override
+  String posMoreShort(String qty) {
+    return 'More · $qty';
+  }
+
+  @override
+  String get posOutShort => 'Out';
+
+  @override
+  String posSku(String sku) {
+    return 'SKU $sku';
+  }
+
+  @override
+  String get posSkuMissing => 'SKU not set';
+
+  @override
+  String get posNoPhoto => 'No photo';
+
+  @override
+  String posAdded(String name) {
+    return 'Added: $name';
+  }
+
+  @override
+  String get posOpenCart => 'Open';
+
+  @override
+  String posSearchResults(String q) {
+    return 'Results: “$q”';
+  }
+
+  @override
+  String get posResetFilters => 'Reset filters';
+
+  @override
+  String get posKeyView => 'view';
+
+  @override
+  String get posCollapseCategories => 'Collapse categories';
+
+  @override
+  String get posExpandCategories => 'Expand categories';
+
+  @override
+  String get posScrollBack => 'Previous categories';
+
+  @override
+  String get posScrollForward => 'Next categories';
+
+  @override
+  String get posColSku => 'SKU';
+
+  @override
+  String get posColName => 'Name';
+
+  @override
+  String get posColStock => 'Stock';
+
+  @override
+  String get posColPrice => 'Price';
+
+  @override
+  String get posKeyViewHelp => 'Products: grid or table';
+
+  @override
   String get prodRoundNearest => 'To nearest';
 
   @override

@@ -5074,6 +5074,102 @@
   },
   "posPayNonCash": "Безнал и бонусы",
   "posHintMethod": "способ оплаты",
+  "posCatalog": "Каталог",
+  "posAllProducts": "Все товары",
+  "posAllCategories": "Все категории",
+  "posInStockOnly": "В наличии",
+  "posFoundCount": "{count, plural, one{Найдено: {count} товар} few{Найдено: {count} товара} many{Найдено: {count} товаров} other{Найдено: {count} товара}}",
+  "@posFoundCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "posShownOf": "Показано {shown} из {total}",
+  "@posShownOf": {
+    "placeholders": {
+      "shown": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "posViewGrid": "Сетка",
+  "posViewList": "Список",
+  "posViewTable": "Таблица",
+  "posSortTooltip": "Сортировка",
+  "posSortNameAsc": "По названию А–Я",
+  "posSortNameDesc": "По названию Я–А",
+  "posSortPriceAsc": "Сначала дешёвые",
+  "posSortPriceDesc": "Сначала дорогие",
+  "posAdd": "Добавить",
+  "posWeigh": "Взвесить",
+  "posInCartMore": "В чеке · {qty} — ещё +1",
+  "@posInCartMore": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "posInCartWeigh": "В чеке · {qty} — ещё",
+  "@posInCartWeigh": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "posMoreShort": "Ещё · {qty}",
+  "@posMoreShort": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "posOutShort": "Нет",
+  "posSku": "Арт. {sku}",
+  "@posSku": {
+    "placeholders": {
+      "sku": {
+        "type": "String"
+      }
+    }
+  },
+  "posSkuMissing": "Артикул не указан",
+  "posNoPhoto": "Нет фото",
+  "posAdded": "Добавлено: {name}",
+  "@posAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "posOpenCart": "Открыть",
+  "posSearchResults": "Результаты: «{q}»",
+  "@posSearchResults": {
+    "placeholders": {
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "posResetFilters": "Сбросить фильтры",
+  "posKeyView": "вид",
+  "posCollapseCategories": "Свернуть категории",
+  "posExpandCategories": "Развернуть категории",
+  "posScrollBack": "Предыдущие категории",
+  "posScrollForward": "Следующие категории",
+  "posColSku": "Артикул",
+  "posColName": "Наименование",
+  "posColStock": "Наличие",
+  "posColPrice": "Цена",
+  "posKeyViewHelp": "Товары: сетка или таблица",
   "prodRoundNearest": "До ближайшего",
   "prodRoundUp": "Вверх",
   "prodRoundDown": "Вниз",

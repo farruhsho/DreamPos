@@ -167,6 +167,15 @@ class CartState {
   bool get isEmpty => lines.isEmpty;
   bool get isNotEmpty => lines.isNotEmpty;
   int get grossTotal => lines.fold(0, (s, l) => s + l.gross);
+
+  /// Quantity of [productId] in the receipt (all its lines); 0 when absent.
+  double qtyOf(String productId) {
+    var q = 0.0;
+    for (final l in lines) {
+      if (l.productId == productId) q += l.qty;
+    }
+    return q;
+  }
   bool get hasOrderDiscount => orderDiscountPercent > 0 || orderDiscountAmount > 0;
   bool get hasManualDiscounts => hasOrderDiscount || lines.any((l) => l.hasManualDiscount);
 

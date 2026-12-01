@@ -6254,6 +6254,138 @@ class AppLocalizationsUz extends AppLocalizations {
   String get posHintMethod => 'toʻlov usuli';
 
   @override
+  String get posCatalog => 'Katalog';
+
+  @override
+  String get posAllProducts => 'Barcha tovarlar';
+
+  @override
+  String get posAllCategories => 'Barcha kategoriyalar';
+
+  @override
+  String get posInStockOnly => 'Mavjud';
+
+  @override
+  String posFoundCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Topildi: $count ta tovar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String posShownOf(String shown, String total) {
+    return '$total tadan $shown tasi koʻrsatildi';
+  }
+
+  @override
+  String get posViewGrid => 'Kartalar';
+
+  @override
+  String get posViewList => 'Roʻyxat';
+
+  @override
+  String get posViewTable => 'Jadval';
+
+  @override
+  String get posSortTooltip => 'Saralash';
+
+  @override
+  String get posSortNameAsc => 'Nomi boʻyicha A–Z';
+
+  @override
+  String get posSortNameDesc => 'Nomi boʻyicha Z–A';
+
+  @override
+  String get posSortPriceAsc => 'Avval arzonlari';
+
+  @override
+  String get posSortPriceDesc => 'Avval qimmatlari';
+
+  @override
+  String get posAdd => 'Qoʻshish';
+
+  @override
+  String get posWeigh => 'Tortish';
+
+  @override
+  String posInCartMore(String qty) {
+    return 'Chekda · $qty — yana +1';
+  }
+
+  @override
+  String posInCartWeigh(String qty) {
+    return 'Chekda · $qty — yana';
+  }
+
+  @override
+  String posMoreShort(String qty) {
+    return 'Yana · $qty';
+  }
+
+  @override
+  String get posOutShort => 'Yoʻq';
+
+  @override
+  String posSku(String sku) {
+    return 'Art. $sku';
+  }
+
+  @override
+  String get posSkuMissing => 'Artikul koʻrsatilmagan';
+
+  @override
+  String get posNoPhoto => 'Rasm yoʻq';
+
+  @override
+  String posAdded(String name) {
+    return 'Qoʻshildi: $name';
+  }
+
+  @override
+  String get posOpenCart => 'Ochish';
+
+  @override
+  String posSearchResults(String q) {
+    return 'Natijalar: «$q»';
+  }
+
+  @override
+  String get posResetFilters => 'Filtrlarni tozalash';
+
+  @override
+  String get posKeyView => 'koʻrinish';
+
+  @override
+  String get posCollapseCategories => 'Kategoriyalarni yigʻish';
+
+  @override
+  String get posExpandCategories => 'Kategoriyalarni yoyish';
+
+  @override
+  String get posScrollBack => 'Oldingi kategoriyalar';
+
+  @override
+  String get posScrollForward => 'Keyingi kategoriyalar';
+
+  @override
+  String get posColSku => 'Artikul';
+
+  @override
+  String get posColName => 'Nomi';
+
+  @override
+  String get posColStock => 'Qoldiq';
+
+  @override
+  String get posColPrice => 'Narx';
+
+  @override
+  String get posKeyViewHelp => 'Tovarlar: kartalar yoki jadval';
+
+  @override
   String get prodRoundNearest => 'Eng yaqiniga';
 
   @override

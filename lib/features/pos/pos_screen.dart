@@ -5,7 +5,7 @@
 // The scanner field keeps focus on desktop: scanners type digits + Enter.
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' hide Category;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,6 +22,9 @@ import '../../modules/m08_pos/application/parked_carts.dart';
 import 'pos_actions.dart';
 import 'pos_providers.dart';
 import 'widgets/cart_panel.dart';
+import 'widgets/category_nav.dart';
+import 'widgets/picker_toolbar.dart';
+import 'widgets/pos_dialogs.dart' show askQty;
 import 'widgets/pos_ui.dart';
 import 'widgets/product_area.dart';
 
@@ -46,8 +49,16 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   String _query = '';
   String? _categoryId;
   String? _scanError;
+
+  /// The scan queue is running (Enter / scanner).
   bool _busy = false;
   final _scanQueue = <String>[];
+
+  /// «В наличии» quick filter of the picker.
+  bool _inStock = false;
+
+  /// Products whose add from the picker is running (one at a time each).
+  final _adding = <String>{};
 
   static bool get _isDesktop => switch (defaultTargetPlatform) {
     TargetPlatform.windows || TargetPlatform.linux || TargetPlatform.macOS => true,
@@ -169,8 +180,48 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     }
   }
 
-  Future<void> _onTapProduct(Product p) async {
-    await _actions(context).addProduct(p);
+  /// A tap on a picker item adds it; [askQuantity] (right click, long press)
+  /// asks the quantity first. A short «Добавлено» toast confirms it (scans
+  /// do not show one); on a phone it opens the receipt.
+  Future<void> _onTapProduct(Product p, {bool askQuantity = false}) async {
+    if (_adding.contains(p.id)) return;
+    setState(() => _adding.add(p.id));
+    try {
+      double? qty;
+      if (askQuantity) {
+        qty = await askQty(context, title: p.name, unit: p.unit);
+        if (qty == null || !mounted) {
+          _refocus();
+          return;
+        }
+      }
+      final ok = await _actions(context).addProduct(p, qty: qty);
+      if (ok && mounted) {
+        final phone = MediaQuery.sizeOf(context).width < _kSideCartMinWidth;
+        ddShowToast(
+          context,
+          message: context.l10n.posAdded(p.name),
+          tone: DdTone.success,
+          duration: const Duration(milliseconds: 1800),
+          position: DdToastPosition.topCenter,
+          actionLabel: phone ? context.l10n.posOpenCart : null,
+          onAction: phone ? _openCartPage : null,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _adding.remove(p.id));
+    }
+  }
+
+  void _onCategory(String? id) {
+    setState(() => _categoryId = id);
+    _refocus();
+  }
+
+  /// Ctrl+T: grid ↔ table (a table too narrow for its columns shows as the list).
+  void _toggleView() {
+    final n = ref.read(posPickerViewProvider.notifier);
+    n.set(ref.read(posPickerViewProvider) == PosPickerView.table ? PosPickerView.grid : PosPickerView.table);
   }
 
   // ------------------------------------------------------------ keyboard
@@ -222,6 +273,10 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       }
       if (k == LogicalKeyboardKey.escape && searchFocused && !searchEmpty) {
         _clearSearch();
+        return KeyEventResult.handled;
+      }
+      if (k == LogicalKeyboardKey.keyT && hw.isControlPressed && !_editingOtherText()) {
+        _toggleView();
         return KeyEventResult.handled;
       }
     }
@@ -283,13 +338,26 @@ class _PosScreenState extends ConsumerState<PosScreen> {
               error: _scanError,
               busy: _busy,
             ),
-            filter: (query: _query, categoryId: _categoryId),
-            onCategory: (id) {
-              setState(() => _categoryId = id);
+            filter: posFilter(
+              query: _query,
+              categoryId: _categoryId,
+              inStock: _inStock,
+              sort: ref.watch(posPickerSortProvider),
+            ),
+            onCategory: _onCategory,
+            onInStock: (v) => setState(() => _inStock = v),
+            onResetFilters: () {
+              setState(() {
+                _categoryId = null;
+                _inStock = false;
+              });
               _refocus();
             },
             onTapProduct: _onTapProduct,
+            onQtyProduct: (p) => _onTapProduct(p, askQuantity: true),
             onClearSearch: _clearSearch,
+            refocus: _refocus,
+            adding: Set.unmodifiable(_adding),
             showHints: wide && _isDesktop,
           );
           final dc = context.dd.colors;
@@ -338,79 +406,162 @@ class _PosScreenState extends ConsumerState<PosScreen> {
 
 // ------------------------------------------------------------------ parts
 
-/// Catalog column (`sh-catalog`): tools (search, category rail), the tile
-/// grid and, on desktop, the key hints strip (`sh-hints`).
-class _ProductArea extends StatelessWidget {
+/// Catalog column (`sh-catalog`) after the OptomStroy picker: the scanner
+/// field (fixed), then — in one scroll view — the title, the subcategory
+/// ribbon (or the chip strips of narrow windows), the pinned toolbar and the
+/// products; on wide windows the category column on the left; on desktop
+/// the key hints strip (`sh-hints`).
+class _ProductArea extends ConsumerWidget {
   const _ProductArea({
     required this.search,
     required this.filter,
     required this.onCategory,
+    required this.onInStock,
+    required this.onResetFilters,
     required this.onTapProduct,
+    required this.onQtyProduct,
     required this.onClearSearch,
+    required this.refocus,
+    required this.adding,
     required this.showHints,
   });
 
   final Widget search;
   final ProductFilter filter;
   final ValueChanged<String?> onCategory;
+  final ValueChanged<bool> onInStock;
+  final VoidCallback onResetFilters;
   final ValueChanged<Product> onTapProduct;
+  final ValueChanged<Product> onQtyProduct;
   final VoidCallback onClearSearch;
+  final VoidCallback refocus;
+  final Set<String> adding;
   final bool showHints;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final dd = context.dd;
-    final compact = context.isCompact;
     final l = context.l10n;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: EdgeInsets.fromLTRB(
-            DdSpace.s16,
-            compact ? DdSpace.s12 : DdSpace.s16,
-            DdSpace.s16,
-            compact ? DdSpace.s4 : DdSpace.s8,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              search,
-              SizedBox(height: compact ? DdSpace.s8 : DdSpace.s12),
-              CategoryChips(selected: filter.categoryId, onSelected: onCategory),
-            ],
-          ),
-        ),
-        Expanded(
-          child: ProductGrid(filter: filter, onTap: onTapProduct, onClearSearch: onClearSearch),
-        ),
-        if (showHints)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s8),
-            decoration: BoxDecoration(
-              color: dd.colors.surface2,
-              border: Border(top: BorderSide(color: dd.colors.borderDefault)),
-            ),
-            child: Wrap(
-              spacing: DdSpace.s20,
-              runSpacing: DdSpace.s6,
-              children: [
-                PosKeyHint(keys: const ['F2'], label: l.posHintSearch),
-                PosKeyHint(keys: const ['F4'], label: l.posHintCustomer),
-                PosKeyHint(keys: const ['F8'], label: l.posHintPark),
-                PosKeyHint(keys: const ['F9'], label: l.posHintParked),
-                PosKeyHint(keys: const ['F12', 'Ctrl+Enter'], label: l.posHintPay),
-                PosKeyHint(keys: const ['Del'], label: l.posHintDelete),
-                PosKeyHint(keys: const ['+', '−'], label: l.posHintQty),
-                PosKeyHint(keys: const ['↑↓'], label: l.posHintSelect),
-                PosKeyHint(keys: const ['Esc'], label: l.posHintClear),
-                PosKeyHint(keys: [l.posHintMultiplyKey], label: l.posHintMultiply),
-                PosKeyHint(keys: const ['Ctrl+K'], label: l.posHintMenu),
-              ],
+    return LayoutBuilder(builder: (context, box) {
+      final layout = PickerLayout.of(box.maxWidth, box.maxHeight);
+      final column = layout.mode == PickerMode.column;
+      final tree = ref.watch(posCategoryTreeProvider).value;
+      final root = posSelectedRoot(tree, filter.categoryId);
+      final rootCat = root == null || root == kFavorites ? null : tree?.byId[root];
+      final children = rootCat == null ? const <Category>[] : tree!.childrenOf(rootCat.id);
+      const pad = EdgeInsets.symmetric(horizontal: DdSpace.s16);
+      final toolbar = SliverPersistentHeader(
+        pinned: true,
+        delegate: PickerToolbarDelegate(
+          child: Padding(
+            padding: pad,
+            child: PickerToolbar(
+              filter: filter,
+              inStock: filter.inStock,
+              onInStock: onInStock,
+              onCategory: onCategory,
+              refocus: refocus,
+              showTitle: layout.short || !column,
+              forceList: layout.forceList,
+              quickFavorites: column,
             ),
           ),
-      ],
-    );
+        ),
+      );
+      final headers = <Widget>[
+        if (column) ...[
+          if (!layout.short)
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s4, DdSpace.s16, DdSpace.s8),
+              sliver: SliverToBoxAdapter(child: PickerHeader(filter: filter)),
+            ),
+          if (rootCat != null && children.isNotEmpty)
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s4, DdSpace.s16, DdSpace.s8),
+              sliver: SliverToBoxAdapter(
+                child: PosSubcategoryRibbon(
+                  key: ValueKey('pos-ribbon-${rootCat.id}'),
+                  root: rootCat,
+                  children: children,
+                  selected: filter.categoryId,
+                  onSelected: onCategory,
+                  compact: layout.short,
+                ),
+              ),
+            ),
+        ] else ...[
+          SliverPadding(
+            padding: pad,
+            sliver: SliverToBoxAdapter(child: CategoryChips(selected: filter.categoryId, onSelected: onCategory)),
+          ),
+          SliverPadding(
+            padding: pad,
+            sliver: SliverToBoxAdapter(child: SubcategoryChips(selected: filter.categoryId, onSelected: onCategory)),
+          ),
+          const SliverToBoxAdapter(child: SizedBox(height: DdSpace.s4)),
+        ],
+        toolbar,
+      ];
+      final grid = ProductGrid(
+        filter: filter,
+        onTap: onTapProduct,
+        onQty: onQtyProduct,
+        onClearSearch: onClearSearch,
+        onResetFilters: onResetFilters,
+        headerSlivers: headers,
+        layout: layout,
+        areaWidth: box.maxWidth,
+        adding: adding,
+      );
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              DdSpace.s16,
+              layout.phone ? DdSpace.s12 : DdSpace.s16,
+              DdSpace.s16,
+              DdSpace.s8,
+            ),
+            child: search,
+          ),
+          Expanded(
+            child: column
+                ? Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    PosCategoryColumn(selected: filter.categoryId, onSelected: onCategory, refocus: refocus),
+                    Expanded(child: grid),
+                  ])
+                : grid,
+          ),
+          if (showHints)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s8),
+              decoration: BoxDecoration(
+                color: dd.colors.surface2,
+                border: Border(top: BorderSide(color: dd.colors.borderDefault)),
+              ),
+              child: Wrap(
+                spacing: DdSpace.s20,
+                runSpacing: DdSpace.s6,
+                children: [
+                  PosKeyHint(keys: const ['F2'], label: l.posHintSearch),
+                  PosKeyHint(keys: const ['F4'], label: l.posHintCustomer),
+                  PosKeyHint(keys: const ['F8'], label: l.posHintPark),
+                  PosKeyHint(keys: const ['F9'], label: l.posHintParked),
+                  PosKeyHint(keys: const ['F12', 'Ctrl+Enter'], label: l.posHintPay),
+                  PosKeyHint(keys: const ['Del'], label: l.posHintDelete),
+                  PosKeyHint(keys: const ['+', '−'], label: l.posHintQty),
+                  PosKeyHint(keys: const ['↑↓'], label: l.posHintSelect),
+                  PosKeyHint(keys: const ['Esc'], label: l.posHintClear),
+                  PosKeyHint(keys: [l.posHintMultiplyKey], label: l.posHintMultiply),
+                  PosKeyHint(keys: const ['Ctrl+T'], label: l.posKeyView),
+                  PosKeyHint(keys: const ['Ctrl+K'], label: l.posHintMenu),
+                ],
+              ),
+            ),
+        ],
+      );
+    });
   }
 }
 
