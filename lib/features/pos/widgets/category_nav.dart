@@ -381,14 +381,14 @@ class _PosSubcategoryRibbonState extends State<PosSubcategoryRibbon> {
             start: 0,
             top: 0,
             bottom: 0,
-            child: Center(child: _Arrow(icon: DdIcons.chevronLeft, onTap: () => _page(-1))),
+            child: Center(child: _Arrow(icon: DdIcons.chevronLeft, tooltip: context.l10n.posScrollBack, onTap: () => _page(-1))),
           ),
         if (_canForward)
           PositionedDirectional(
             end: 0,
             top: 0,
             bottom: 0,
-            child: Center(child: _Arrow(icon: DdIcons.chevronRight, onTap: () => _page(1))),
+            child: Center(child: _Arrow(icon: DdIcons.chevronRight, tooltip: context.l10n.posScrollForward, onTap: () => _page(1))),
           ),
       ]),
     );
@@ -396,8 +396,9 @@ class _PosSubcategoryRibbonState extends State<PosSubcategoryRibbon> {
 }
 
 class _Arrow extends StatelessWidget {
-  const _Arrow({required this.icon, required this.onTap});
+  const _Arrow({required this.icon, required this.tooltip, required this.onTap});
   final DdIconData icon;
+  final String tooltip;
   final VoidCallback onTap;
 
   @override
@@ -405,7 +406,7 @@ class _Arrow extends StatelessWidget {
     final c = context.dd.colors;
     return DecoratedBox(
       decoration: BoxDecoration(shape: BoxShape.circle, color: c.surface, boxShadow: context.dd.shadows.md),
-      child: PosIconButton(icon: icon, tooltip: '', onPressed: onTap, size: DdSizesTokens.avatarLg, round: true, outline: true),
+      child: PosIconButton(icon: icon, tooltip: tooltip, onPressed: onTap, size: DdSizesTokens.avatarLg, round: true, outline: true),
     );
   }
 }

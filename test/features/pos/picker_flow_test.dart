@@ -182,6 +182,59 @@ void main() {
     await app.close();
   });
 
+  testWidgets('a table too narrow for its columns shows the list, and comes back', (tester) async {
+    SharedPreferences.setMockInitialValues({'pos.picker.view': 'table'});
+    final f = (await tester.runAsync(() async {
+      final f = await Fixture.create();
+      await f.product('Хлеб');
+      await f.product('Молоко');
+      return f;
+    }))!;
+    // phone: the saved table is shown as the list (no overflow), the table
+    // segment is disabled, the choice is kept
+    final app = await PickerApp.pump(tester, f, size: const Size(390, 844));
+    expect(find.byType(PickerTable), findsNothing);
+    expect(find.byType(ProductListRow), findsNWidgets(2));
+    await tester.tap(find.byKey(const Key('pos-view-table')), warnIfMissed: false);
+    await settlePicker(tester, 3);
+    expect(find.byType(PickerTable), findsNothing);
+    expect(app.container.read(posPickerViewProvider), PosPickerView.table);
+    // a wide window shows the table again
+    await app.resize(const Size(1400, 900));
+    expect(find.byType(PickerTable), findsOneWidget);
+    expect(find.byType(ProductTableRow), findsNWidgets(2));
+    await app.close();
+  });
+
+  testWidgets('card anatomy: SKU placeholder, unit on every price, plain name sort, labelled arrows', (tester) async {
+    late Category r;
+    final f = (await tester.runAsync(() async {
+      final f = await Fixture.create();
+      final fav = await f.product('Яблоко', price: 1000);
+      await (f.db.update(f.db.products)..where((p) => p.id.equals(fav.id)))
+          .write(const ProductsCompanion(isFavorite: Value(true)));
+      await f.product('Арбуз', price: 2000);
+      r = await addCategory(f.db, 'Сантехника');
+      for (var i = 0; i < 14; i++) {
+        await addCategory(f.db, 'Подкатегория $i', parentId: r.id, sort: i);
+      }
+      return f;
+    }))!;
+    final app = await PickerApp.pump(tester, f, desktop: true);
+    expect(find.text('Артикул не указан'), findsNWidgets(2));
+    expect(find.textContaining('/ шт'), findsNWidgets(2));
+    // «По названию А–Я» is alphabetical: a favourite is not put first
+    final tiles = find.byType(ProductTile);
+    final first = tester.widget<ProductTile>(tiles.first).product.name;
+    expect(first, 'Арбуз');
+
+    // the ribbon arrows carry a label (tooltip and semantics)
+    await tester.tap(find.byKey(ValueKey('pos-cat-${r.id}')));
+    await settlePicker(tester);
+    expect(find.byTooltip('Следующие категории'), findsOneWidget);
+    await app.close();
+  });
+
   testWidgets('Ctrl+T is ignored while another text field is edited', (tester) async {
     final f = (await tester.runAsync(() async {
       final f = await Fixture.create();

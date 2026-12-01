@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/design/design.dart';
 import '../../../l10n/l10n.dart';
 import '../pos_providers.dart';
+import 'product_table.dart';
 
 /// How the product area is laid out (from its width A and height H).
 enum PickerMode {
@@ -206,11 +207,16 @@ class PickerToggleChip extends StatelessWidget {
 
 /// Grid / list / table switch (icons; labels when [labels]).
 class PickerViewToggle extends ConsumerWidget {
-  const PickerViewToggle({super.key, this.labels = false, this.forceList = false, this.onChanged});
+  const PickerViewToggle(
+      {super.key, this.labels = false, this.forceList = false, this.tableFits = true, this.onChanged});
   final bool labels;
 
   /// Very narrow phone: only the list (the switch is disabled).
   final bool forceList;
+
+  /// The table's columns fit ([kPickerTableMinWidth]); otherwise its segment
+  /// is disabled and a chosen table shows as the list.
+  final bool tableFits;
   final VoidCallback? onChanged;
 
   @override
@@ -218,7 +224,8 @@ class PickerViewToggle extends ConsumerWidget {
     final dd = context.dd;
     final c = dd.colors;
     final l = context.l10n;
-    final view = forceList ? PosPickerView.list : ref.watch(posPickerViewProvider);
+    final chosen = ref.watch(posPickerViewProvider);
+    final view = forceList || (!tableFits && chosen == PosPickerView.table) ? PosPickerView.list : chosen;
     final items = [
       (PosPickerView.grid, DdIcons.grid, l.posViewGrid, 'pos-view-grid'),
       (PosPickerView.list, DdIcons.list, l.posViewList, 'pos-view-list'),
@@ -242,23 +249,27 @@ class PickerViewToggle extends ConsumerWidget {
                 key: Key(key),
                 canRequestFocus: false,
                 borderRadius: DdRadius.borderSm,
-                onTap: forceList
+                onTap: forceList || (v == PosPickerView.table && !tableFits)
                     ? null
                     : () {
                         ref.read(posPickerViewProvider.notifier).set(v);
                         onChanged?.call();
                       },
-                child: SizedBox(
-                  height: DdSizesTokens.controlMd,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      DdIcon(icon, size: DdSizesTokens.iconSm, color: v == view ? c.primaryText : c.textSecondary),
-                      if (labels) ...[
-                        const SizedBox(width: DdSpace.s6),
-                        Text(label, style: dd.type.label.copyWith(color: v == view ? c.primaryText : c.textSecondary)),
-                      ],
-                    ]),
+                child: Opacity(
+                  // the table segment where its columns do not fit
+                  opacity: !forceList && v == PosPickerView.table && !tableFits ? 0.4 : 1,
+                  child: SizedBox(
+                    height: DdSizesTokens.controlMd,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        DdIcon(icon, size: DdSizesTokens.iconSm, color: v == view ? c.primaryText : c.textSecondary),
+                        if (labels) ...[
+                          const SizedBox(width: DdSpace.s6),
+                          Text(label, style: dd.type.label.copyWith(color: v == view ? c.primaryText : c.textSecondary)),
+                        ],
+                      ]),
+                    ),
                   ),
                 ),
               ),
@@ -361,6 +372,11 @@ class PickerToolbar extends ConsumerWidget {
       final roomy = box.maxWidth >= 560 * s;
       // the title (short windows, narrow modes) with the count under it
       final stacked = showTitle && !wide;
+      // the current sort order stays readable from 720 px (1366x768 till);
+      // the view switch keeps its labels where the title leaves room
+      final sortLabels = box.maxWidth >= 720 * s;
+      final viewLabels = showTitle ? box.maxWidth >= 1200 * s : wide;
+      final tableFits = box.maxWidth >= kPickerTableMinWidth;
       return Container(
         color: c.canvas,
         height: height,
@@ -369,7 +385,8 @@ class PickerToolbar extends ConsumerWidget {
             Expanded(
               flex: 3,
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                PickerHeader(filter: filter, small: true, stacked: true),
+                // heading2 where the 56 px row holds it, one size down at large text
+                PickerHeader(filter: filter, small: true, stacked: s > 1.15),
                 PickerFoundCount(filter: filter, small: true),
               ]),
             )
@@ -401,10 +418,10 @@ class PickerToolbar extends ConsumerWidget {
           if (!stacked) Expanded(flex: 2, child: PickerFoundCount(filter: filter)) else const SizedBox(width: 0),
           if (!stacked) const SizedBox(width: DdSpace.s8),
           if (!forceList) ...[
-            PickerViewToggle(labels: wide && !showTitle, onChanged: refocus),
+            PickerViewToggle(labels: viewLabels, tableFits: tableFits, onChanged: refocus),
             const SizedBox(width: DdSpace.s8),
           ],
-          PickerSortButton(labels: wide && !showTitle, onClosed: refocus),
+          PickerSortButton(labels: sortLabels, onClosed: refocus),
         ]),
       );
     });

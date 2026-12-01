@@ -5109,6 +5109,7 @@
       }
     }
   },
+  "posSkuMissing": "Артикул не указан",
   "posNoPhoto": "Нет фото",
   "posAdded": "Добавлено: {name}",
   "@posAdded": {
@@ -5131,6 +5132,8 @@
   "posKeyView": "вид",
   "posCollapseCategories": "Свернуть категории",
   "posExpandCategories": "Развернуть категории",
+  "posScrollBack": "Предыдущие категории",
+  "posScrollForward": "Следующие категории",
   "posColSku": "Артикул",
   "posColName": "Наименование",
   "posColStock": "Наличие",

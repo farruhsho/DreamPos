@@ -6288,6 +6288,9 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String get posSkuMissing => 'Artikul koʻrsatilmagan';
+
+  @override
   String get posNoPhoto => 'Rasm yoʻq';
 
   @override
@@ -6314,6 +6317,12 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get posExpandCategories => 'Kategoriyalarni yoyish';
+
+  @override
+  String get posScrollBack => 'Oldingi kategoriyalar';
+
+  @override
+  String get posScrollForward => 'Keyingi kategoriyalar';
 
   @override
   String get posColSku => 'Artikul';

@@ -16,6 +16,12 @@ const double _colStock = 150;
 const double _colPrice = 150;
 const double _colButton = 132;
 
+/// Narrowest table box: the fixed columns, their four gaps, the row padding
+/// and 120 px for the name. Below it the picker shows the list instead (the
+/// chosen view is kept and comes back on a wider window).
+const double kPickerTableMinWidth =
+    _colSku + _colStock + _colPrice + _colButton + 4 * DdSpace.s12 + 2 * DdSpace.s16 + 120;
+
 /// The table as slivers: the pinned header and the rows built by
 /// [rowBuilder] (each a [ProductTableRow]); [findIndex] keeps rows by key.
 class PickerTable extends StatelessWidget {

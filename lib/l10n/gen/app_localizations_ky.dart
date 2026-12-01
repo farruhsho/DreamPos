@@ -6279,6 +6279,9 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
+  String get posSkuMissing => 'Артикул көрсөтүлгөн эмес';
+
+  @override
   String get posNoPhoto => 'Сүрөт жок';
 
   @override
@@ -6305,6 +6308,12 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get posExpandCategories => 'Категорияларды жайып көрсөтүү';
+
+  @override
+  String get posScrollBack => 'Мурунку категориялар';
+
+  @override
+  String get posScrollForward => 'Кийинки категориялар';
 
   @override
   String get posColSku => 'Артикул';

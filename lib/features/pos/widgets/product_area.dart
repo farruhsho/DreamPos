@@ -230,8 +230,12 @@ class _ProductGridState extends ConsumerState<ProductGrid> {
     return LayoutBuilder(builder: (context, box) {
       final layout = widget.layout ?? PickerLayout.of(box.maxWidth, box.maxHeight);
       final phone = layout.phone;
-      final view = layout.forceList ? PosPickerView.list : ref.watch(posPickerViewProvider);
       final inner = box.maxWidth - 2 * DdSpace.s16;
+      final chosen = ref.watch(posPickerViewProvider);
+      // the table needs its fixed columns: a narrow grid shows the list
+      final view = layout.forceList || (chosen == PosPickerView.table && inner < kPickerTableMinWidth)
+          ? PosPickerView.list
+          : chosen;
       final slivers = <Widget>[...widget.headerSlivers];
 
       if (products.hasError && shown == null) {

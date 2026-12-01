@@ -6281,6 +6281,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get posSkuMissing => 'SKU not set';
+
+  @override
   String get posNoPhoto => 'No photo';
 
   @override
@@ -6307,6 +6310,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get posExpandCategories => 'Expand categories';
+
+  @override
+  String get posScrollBack => 'Previous categories';
+
+  @override
+  String get posScrollForward => 'Next categories';
 
   @override
   String get posColSku => 'SKU';

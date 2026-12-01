@@ -218,7 +218,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     _refocus();
   }
 
-  /// Ctrl+T: grid ↔ table.
+  /// Ctrl+T: grid ↔ table (a table too narrow for its columns shows as the list).
   void _toggleView() {
     final n = ref.read(posPickerViewProvider.notifier);
     n.set(ref.read(posPickerViewProvider) == PosPickerView.table ? PosPickerView.grid : PosPickerView.table);

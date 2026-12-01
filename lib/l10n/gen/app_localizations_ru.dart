@@ -6290,6 +6290,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get posSkuMissing => 'Артикул не указан';
+
+  @override
   String get posNoPhoto => 'Нет фото';
 
   @override
@@ -6316,6 +6319,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get posExpandCategories => 'Развернуть категории';
+
+  @override
+  String get posScrollBack => 'Предыдущие категории';
+
+  @override
+  String get posScrollForward => 'Следующие категории';
 
   @override
   String get posColSku => 'Артикул';

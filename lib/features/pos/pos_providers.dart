@@ -186,7 +186,7 @@ final posProductsProvider = StreamProvider.autoDispose.family<List<Product>, Pro
   final sel = db.select(db.products)..where((p) => _productWhere(p, f, cats));
   sel
     ..orderBy(switch (f.sort) {
-      PosSort.nameAsc => [(p) => OrderingTerm.desc(p.isFavorite), (p) => OrderingTerm.asc(p.name)],
+      PosSort.nameAsc => [(p) => OrderingTerm.asc(p.name)],
       PosSort.nameDesc => [(p) => OrderingTerm.desc(p.name)],
       PosSort.priceAsc => [(p) => OrderingTerm.asc(p.price), (p) => OrderingTerm.asc(p.name)],
       PosSort.priceDesc => [(p) => OrderingTerm.desc(p.price), (p) => OrderingTerm.asc(p.name)],

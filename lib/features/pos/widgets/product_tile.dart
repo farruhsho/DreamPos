@@ -65,9 +65,10 @@ PickerButtonState pickerButtonState(
   return PickerButtonState.add;
 }
 
-/// Price with the unit («12 000 сум / кг»; nothing for pieces).
+/// Price with the unit, for every unit as in OptomStroy («12 000 сум / кг»,
+/// «42 000 сум / шт»).
 String posPriceLabel(Product p, AppLocalizations l) =>
-    Money.format(p.price) + (p.unit == 'pcs' ? '' : ' / ${Qty.unitLabel(p.unit, l)}');
+    p.unit.isEmpty ? Money.format(p.price) : '${Money.format(p.price)} / ${Qty.unitLabel(p.unit, l)}';
 
 // Card anatomy (heights at text scale 1): border 1+1, padding 10 / 12,
 // photo, 10, name 2 lines, 4, SKU, 8, stock line, 6, price, button 40.
@@ -179,8 +180,10 @@ class _ProductTileState extends ConsumerState<ProductTile> {
             ),
           ),
           const SizedBox(height: _gapSku),
+          // Never blank (OptomStroy «Артикул не указан»): the line keeps the
+          // cards of a grid aligned without an empty band under the name.
           Text(
-            sku == null || sku.isEmpty ? '' : l.posSku(sku),
+            sku == null || sku.trim().isEmpty ? l.posSkuMissing : l.posSku(sku),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: dd.type.caption.copyWith(color: c.textTertiary),
@@ -275,7 +278,7 @@ class StockLine extends StatelessWidget {
   }
 }
 
-/// «12 000 сум / кг»: the price strong in the primary text colour, the unit
+/// «12 000 сум / кг», «42 000 сум / шт»: the price strong in the primary text colour, the unit
 /// smaller; shrinks to fit instead of wrapping.
 class _PriceLine extends StatelessWidget {
   const _PriceLine({required this.product, this.style});
@@ -294,7 +297,7 @@ class _PriceLine extends StatelessWidget {
       child: Text.rich(
         TextSpan(children: [
           TextSpan(text: Money.format(p.price), style: (style ?? dd.type.posPrice).copyWith(color: c.primaryText)),
-          if (p.unit != 'pcs')
+          if (p.unit.isNotEmpty)
             TextSpan(
                 text: ' / ${Qty.unitLabel(p.unit, l)}', style: dd.type.bodySm.copyWith(color: c.textTertiary)),
         ]),

@@ -10523,6 +10523,12 @@ abstract class AppLocalizations {
   /// **'Арт. {sku}'**
   String posSku(String sku);
 
+  /// No description provided for @posSkuMissing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Артикул не указан'**
+  String get posSkuMissing;
+
   /// No description provided for @posNoPhoto.
   ///
   /// In ru, this message translates to:
@@ -10570,6 +10576,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Развернуть категории'**
   String get posExpandCategories;
+
+  /// No description provided for @posScrollBack.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предыдущие категории'**
+  String get posScrollBack;
+
+  /// No description provided for @posScrollForward.
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующие категории'**
+  String get posScrollForward;
 
   /// No description provided for @posColSku.
   ///
