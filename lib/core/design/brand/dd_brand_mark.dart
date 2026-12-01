@@ -1,6 +1,6 @@
 // DreamPOS brand mark (logo variant C «Штрих-D», docs/brand/README.md).
 // Painted from the same geometry as docs/brand/icon.svg (256 grid) and
-// docs/brand/icon_16.svg (16 grid, used below 24 logical px); stroke and D
+// docs/brand/icon_16.svg (16 grid, used up to 24 device px, as in the ICO); stroke and D
 // edges are snapped to device pixels so the small mark stays crisp. The
 // brand colours are fixed: the mark looks the same in light and dark themes.
 import 'package:flutter/widgets.dart';
@@ -74,16 +74,17 @@ class DdBrandMarkPainter extends CustomPainter {
 
   final double devicePixelRatio;
 
-  /// Below this side (logical px) the 16 px art is used.
-  static const double smallBelow = 24;
+  /// Up to this side in device px (logical side x DPR) the 16 px art is
+  /// used, the same rule as the 16/20/24 frames of app_icon.ico.
+  static const double smallUpTo = 24;
 
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.shortestSide;
     if (s <= 0) return;
-    final art = s < smallBelow ? _art16 : _art256;
-    final k = s / art.grid;
     final dpr = devicePixelRatio > 0 ? devicePixelRatio : 1.0;
+    final art = s * dpr <= smallUpTo + 0.01 ? _art16 : _art256;
+    final k = s / art.grid;
     double snap(double v) => (v * k * dpr).roundToDouble() / dpr;
 
     canvas.drawRRect(

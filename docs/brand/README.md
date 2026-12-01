@@ -27,8 +27,8 @@ x 72 w 28, x 112 w 22, x 146 w 18 (white), x 176 w 20 (lilac), all y 56 h 144.
   (`installer/dreampos.iss` `SetupIconFile`, `UninstallDisplayIcon`).
 - `web/favicon.png`, `web/icons/*` (test web build).
 - In the app: `DdBrandMark` (`lib/core/design/brand/dd_brand_mark.dart`),
-  painted from the same numbers (16 grid below 24 logical px, edges snapped
-  to device pixels): back-office sidebar and rail, PIN login bar, onboarding
+  painted from the same numbers (16 grid up to 24 device px, like the ICO
+  16/20/24 frames; edges snapped to device pixels): back-office sidebar and rail, PIN login bar, onboarding
   wizard, Settings → About.
 
 ## Regenerating
@@ -36,7 +36,9 @@ x 72 w 28, x 112 w 22, x 146 w 18 (white), x 176 w 20 (lilac), all y 56 h 144.
     python -I tool/gen_brand.py
     python -I tool/gen_brand.py --hosting <dir>   # favicon.ico/.svg, apple-touch-icon, icon-512, outlined lockups
 
-The script draws from the geometry above with Pillow (no browser needed).
+The script draws from the geometry above with Pillow (no browser needed);
+`--hosting` also needs fontTools (`pip install fonttools`) to outline the
+Onest wordmark in the lockups.
 If the art changes, change it in all three places: the SVGs here,
 `tool/gen_brand.py` and `dd_brand_mark.dart`. Microsoft Edge renders an SVG
 headless for a visual check:

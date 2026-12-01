@@ -21,7 +21,8 @@ docs/brand/icon_16.svg, and as lib/core/design/brand/dd_brand_mark.dart):
 
 Rasterising is done here with Pillow (16x supersampling, box downsample);
 the bar edges are snapped to whole pixels at the small sizes so the strokes
-stay crisp. No browser is needed. To eyeball the SVG sources against the
+stay crisp. Needs Pillow; --hosting also needs fontTools (pip install
+fonttools) for the outlined lockups. No browser is needed. To eyeball the SVG sources against the
 PNGs, Microsoft Edge renders them headless:
 
     msedge --headless=new --disable-gpu --hide-scrollbars

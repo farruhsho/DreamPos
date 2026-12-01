@@ -1,15 +1,18 @@
-// DdBrandMark: paints the tile and the strokes, picks the 16 px art below
-// 24 px, and hides from semantics unless labelled.
+// DdBrandMark: paints the tile and the strokes, picks the 16 px art up to
+// 24 device px (like the ICO 16/20/24 frames), and hides from semantics unless labelled.
 import 'dart:ui' as ui;
 
 import 'package:dreampos/core/design/brand/dd_brand_mark.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Future<List<int>> _pixels(double side) async {
+/// The mark at [side] logical px, rasterised at [dpr] (image side x dpr).
+Future<List<int>> _pixels(double side, {double dpr = 1}) async {
   final recorder = ui.PictureRecorder();
-  const DdBrandMarkPainter().paint(Canvas(recorder), Size.square(side));
-  final image = await recorder.endRecording().toImage(side.toInt(), side.toInt());
+  final canvas = Canvas(recorder)..scale(dpr);
+  DdBrandMarkPainter(devicePixelRatio: dpr).paint(canvas, Size.square(side));
+  final px = (side * dpr).toInt();
+  final image = await recorder.endRecording().toImage(px, px);
   final data = await image.toByteData();
   return data!.buffer.asUint8List();
 }
@@ -29,6 +32,24 @@ void main() {
     expect(_argb(px, 16, 8, 8), DdBrandMark.stroke.toARGB32());
     expect(_argb(px, 16, 11, 8), DdBrandMark.accent.toARGB32());
     expect(_argb(px, 16, 14, 8), DdBrandMark.tile.toARGB32());
+  });
+
+  test('24 px at dpr 1 uses the 16 px art (three strokes, as in the ICO)', () async {
+    final px = await _pixels(24);
+    // 16 art x1.5: white 5..8 and 11..13, gap at 14, lilac 15..19. The 256
+    // art would put its third (white) stroke at 14.
+    expect(_argb(px, 24, 6, 12), DdBrandMark.stroke.toARGB32());
+    expect(_argb(px, 24, 12, 12), DdBrandMark.stroke.toARGB32());
+    expect(_argb(px, 24, 14, 12), DdBrandMark.tile.toARGB32());
+    expect(_argb(px, 24, 17, 12), DdBrandMark.accent.toARGB32());
+  });
+
+  test('16 logical px at dpr 2 (32 device px) uses the 256 art', () async {
+    final px = await _pixels(16, dpr: 2);
+    // 256 art at 32 px: third white stroke at 18..20; the 16 art has a gap
+    // there (white 14..17, lilac from 20).
+    expect(_argb(px, 32, 19, 16), DdBrandMark.stroke.toARGB32());
+    expect(_argb(px, 32, 23, 16), DdBrandMark.accent.toARGB32());
   });
 
   test('256 px: four strokes inside the D', () async {

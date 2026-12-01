@@ -1,5 +1,5 @@
-// Golden of DdBrandMark (docs/brand/README.md): the 16 px art below 24 px,
-// the 256 art above, light/dark x desktop.
+// Golden of DdBrandMark (docs/brand/README.md): the 16 px art up to 24
+// device px (golden dpr 1), the 256 art above, light/dark x desktop.
 //   flutter test --tags golden [--update-goldens] test/design/golden
 @Tags(['golden'])
 library;
@@ -22,9 +22,9 @@ class DdBrandMarkSheet extends StatelessWidget {
           DdSheetRow(label: '16 art', children: [
             DdBrandMark(size: 16),
             DdBrandMark(size: 20),
+            DdBrandMark(size: 24),
           ]),
           DdSheetRow(label: '256 art', children: [
-            DdBrandMark(size: 24),
             DdBrandMark(size: 32),
             DdBrandMark(size: 40),
             DdBrandMark(size: 56),
