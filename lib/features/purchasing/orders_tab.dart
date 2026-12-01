@@ -76,7 +76,10 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
   Future<void> _create(bool wide) async {
     final id = await showPoEditor(context);
     if (id == null || !mounted) return;
-    wide ? setState(() => _selected = id) : pushOrderPage(context, id);
+    // After «Сохранить» / «Отправить поставщику» the cashier is back on the
+    // list (owner report 2026-12-01): a narrow window no longer opens the
+    // order page on top; the new order is selected for the wide layout.
+    setState(() => _selected = id);
   }
 
   @override
