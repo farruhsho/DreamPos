@@ -14459,4 +14459,15 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get webExportInfo =>
       'CSV formatidagi fayllar (ajratgich «;», UTF-8 kodlash) brauzerning «Yuklanmalar» papkasiga yuklab olinadi va Excel hamda Google Jadvallarda ochiladi. Mijozlar faylida telefonlar va qarzlar bor — uni begonalarga yubormang.';
+
+  @override
+  String get webDemoStep2 => 'DreamPOS ochiq boʻlgan barcha varaqlarni yoping.';
+
+  @override
+  String get webDemoStep3 =>
+      'Brauzerda ushbu sayt maʼlumotlarini oʻchiring: manzil chap tomonidagi belgi → “Sayt sozlamalari” (iPhoneʼda: Sozlamalar → Safari → Qoʻshimcha → Sayt maʼlumotlari) → maʼlumotlarni oʻchirish.';
+
+  @override
+  String get webDemoStep4 =>
+      'DreamPOS sahifasini qayta oching — boshlangʻich sozlash ustasi ochiladi. “Demo maʼlumotlar bilan toʻldirish” belgisini qoʻymang.';
 }

@@ -115,7 +115,10 @@ class _DataSectionState extends ConsumerState<DataSection> {
                   const SizedBox(height: DdSpace.s16),
                   InfoBanner(tone: DdTone.warning, lucide: DdIcons.alertTriangle, text: l.settingsDemoWarning),
                   const SizedBox(height: DdSpace.s16),
-                  SettingsSteps([l.settingsDemoStep1, l.settingsDemoStep2, l.settingsDemoStep3, l.settingsDemoStep4]),
+                  // Web: no program to close and no file; the browser's site data is the database.
+                  SettingsSteps(kIsWeb
+                      ? [l.settingsDemoStep1, l.webDemoStep2, l.webDemoStep3, l.webDemoStep4]
+                      : [l.settingsDemoStep1, l.settingsDemoStep2, l.settingsDemoStep3, l.settingsDemoStep4]),
                   if (dbPath != null && !kIsWeb) ...[
                     const SizedBox(height: DdSpace.s16),
                     SettingsCodeBox(l.settingsDbFile(dbPath)),

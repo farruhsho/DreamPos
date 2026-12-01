@@ -24226,6 +24226,24 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Файлы в формате CSV (разделитель «;», кодировка UTF-8) скачиваются в папку «Загрузки» браузера и открываются в Excel и Google Таблицах. Файл клиентов содержит телефоны и долги — не пересылайте его посторонним.'**
   String get webExportInfo;
+
+  /// No description provided for @webDemoStep2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закройте все вкладки с DreamPOS.'**
+  String get webDemoStep2;
+
+  /// No description provided for @webDemoStep3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалите данные этого сайта в браузере: значок слева от адреса → «Настройки сайтов» (на iPhone: Настройки → Safari → Дополнения → Данные сайтов) → удалить данные.'**
+  String get webDemoStep3;
+
+  /// No description provided for @webDemoStep4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Откройте страницу DreamPOS снова — откроется мастер первоначальной настройки. Не отмечайте «Демо-данные».'**
+  String get webDemoStep4;
 }
 
 class _AppLocalizationsDelegate

@@ -573,10 +573,10 @@ Future<void> _openPalette(
       ),
     if (session.can(Perm.editProducts) && may(AppRoutes.catalogProducts))
       command('new-product', DdIcons.packagePlus, l.prodNewProduct, ShellCommand.newProduct, AppRoutes.catalogProducts,
-          hotkey: 'Ctrl N'),
+          hotkey: kIsWeb ? 'Alt N' : 'Ctrl N'),
     if (session.can(Perm.editCustomers) && may(AppRoutes.customers))
       command('new-customer', DdIcons.userPlus, l.custNew, ShellCommand.newCustomer, AppRoutes.customers,
-          hotkey: 'Ctrl N'),
+          hotkey: kIsWeb ? 'Alt N' : 'Ctrl N'),
     if (session.can(Perm.managePromotions) && may(AppRoutes.promotions))
       command('new-promotion', DdIcons.megaphone, l.mktNewPromo, ShellCommand.newPromotion, AppRoutes.promotions),
     PaletteEntry(

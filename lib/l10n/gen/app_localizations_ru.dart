@@ -14427,4 +14427,15 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get webExportInfo =>
       'Файлы в формате CSV (разделитель «;», кодировка UTF-8) скачиваются в папку «Загрузки» браузера и открываются в Excel и Google Таблицах. Файл клиентов содержит телефоны и долги — не пересылайте его посторонним.';
+
+  @override
+  String get webDemoStep2 => 'Закройте все вкладки с DreamPOS.';
+
+  @override
+  String get webDemoStep3 =>
+      'Удалите данные этого сайта в браузере: значок слева от адреса → «Настройки сайтов» (на iPhone: Настройки → Safari → Дополнения → Данные сайтов) → удалить данные.';
+
+  @override
+  String get webDemoStep4 =>
+      'Откройте страницу DreamPOS снова — откроется мастер первоначальной настройки. Не отмечайте «Демо-данные».';
 }

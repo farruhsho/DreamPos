@@ -153,7 +153,9 @@ class _SessionScopeState extends ConsumerState<SessionScope> {
             top: false,
             child: DdBanner(
               key: const ValueKey('web-new-version'),
-              strip: true,
+              // The one-line strip cuts the version off on a phone: the
+              // block variant wraps there.
+              strip: MediaQuery.sizeOf(context).width >= 600,
               message: l.webNewVersion(v),
               actions: [DdBannerAction(label: l.webReload, onPressed: WebRuntime.reload)],
               onDismiss: () => setState(() => _newVersion = null),

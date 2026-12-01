@@ -4011,5 +4011,8 @@
   "webCustNewTooltip": "New customer (Alt+N)",
   "webStartFailedTitle": "DreamPOS did not start",
   "webStartFailedMessage": "The database could not be opened in this browser. Reload the page. If that does not help, check that the browser is not in private mode and that the site may store data.",
-  "webExportInfo": "CSV files (separator “;”, UTF-8) are downloaded to the browser's Downloads folder and open in Excel and Google Sheets. The customers file contains phone numbers and debts — do not share it."
+  "webExportInfo": "CSV files (separator “;”, UTF-8) are downloaded to the browser's Downloads folder and open in Excel and Google Sheets. The customers file contains phone numbers and debts — do not share it.",
+  "webDemoStep2": "Close every DreamPOS tab.",
+  "webDemoStep3": "Delete this site’s data in the browser: the icon left of the address → “Site settings” (on iPhone: Settings → Safari → Advanced → Website Data) → delete data.",
+  "webDemoStep4": "Open the DreamPOS page again: the setup wizard opens. Do not tick “Fill with demo data”."
 }

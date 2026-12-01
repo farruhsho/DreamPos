@@ -191,8 +191,9 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       if (canEdit && !compact) ...[
         const SizedBox(width: DdSpace.s8),
         Tooltip(
-          message: 'Ctrl+N',
-          child: PBtn(icon: DdIcons.plus, label: l.prodNewProduct, hotkey: 'Ctrl N', onPressed: _create),
+          // Browsers keep Ctrl+N (new window): Alt+N in the web build.
+          message: kIsWeb ? 'Alt+N' : 'Ctrl+N',
+          child: PBtn(icon: DdIcons.plus, label: l.prodNewProduct, hotkey: kIsWeb ? 'Alt N' : 'Ctrl N', onPressed: _create),
         ),
       ],
     ];

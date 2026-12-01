@@ -14417,4 +14417,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get webExportInfo =>
       'CSV files (separator “;”, UTF-8) are downloaded to the browser\'s Downloads folder and open in Excel and Google Sheets. The customers file contains phone numbers and debts — do not share it.';
+
+  @override
+  String get webDemoStep2 => 'Close every DreamPOS tab.';
+
+  @override
+  String get webDemoStep3 =>
+      'Delete this site’s data in the browser: the icon left of the address → “Site settings” (on iPhone: Settings → Safari → Advanced → Website Data) → delete data.';
+
+  @override
+  String get webDemoStep4 =>
+      'Open the DreamPOS page again: the setup wizard opens. Do not tick “Fill with demo data”.';
 }

@@ -88,6 +88,7 @@ Future<PreparedPhoto> preparePhoto(
   }
   final format = sniffImageFormat(bytes);
   if (format == null) throw const ProductPhotoException('not a jpg, png or webp image');
+  if (kIsWeb) return _preparePhotoWeb(bytes, format, maxSide: maxSide, keepBytes: keepBytes);
   ui.ImmutableBuffer? buffer;
   ui.ImageDescriptor? descriptor;
   ui.Codec? codec;
@@ -126,6 +127,109 @@ Future<PreparedPhoto> preparePhoto(
     descriptor?.dispose();
     buffer?.dispose();
   }
+}
+
+void _checkPixelLimits(int w, int h) {
+  if (w <= 0 || h <= 0) throw const ProductPhotoException('empty image');
+  if (math.max(w, h) > ProductPhotoStore.maxDecodeSide || w * h > ProductPhotoStore.maxPixels) {
+    throw ProductPhotoException('image too large: ${w}x$h', tooLarge: true);
+  }
+}
+
+/// [preparePhoto] in the browser: `ui.ImageDescriptor` is not implemented on
+/// web, so the size limits are checked on the file header
+/// ([imageHeaderSize]) before decoding, the browser decodes the whole image
+/// (EXIF orientation applied), and a large one is scaled on a canvas.
+Future<PreparedPhoto> _preparePhotoWeb(Uint8List bytes, String format,
+    {required int maxSide, required int keepBytes}) async {
+  final header = imageHeaderSize(bytes, format);
+  if (header != null) _checkPixelLimits(header.$1, header.$2);
+  ui.Codec? codec;
+  ui.Image? image;
+  ui.Image? scaled;
+  try {
+    codec = await ui.instantiateImageCodec(bytes);
+    image = (await codec.getNextFrame()).image;
+    final w = image.width;
+    final h = image.height;
+    _checkPixelLimits(w, h);
+    final long = math.max(w, h);
+    if (long <= maxSide && bytes.length <= keepBytes) return PreparedPhoto(bytes, format, w, h);
+    final scale = math.min(1.0, maxSide / long);
+    final tw = math.max(1, (w * scale).round());
+    final th = math.max(1, (h * scale).round());
+    final recorder = ui.PictureRecorder();
+    ui.Canvas(recorder).drawImageRect(
+      image,
+      ui.Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
+      ui.Rect.fromLTWH(0, 0, tw.toDouble(), th.toDouble()),
+      ui.Paint()..filterQuality = ui.FilterQuality.high,
+    );
+    final picture = recorder.endRecording();
+    try {
+      scaled = await picture.toImage(tw, th);
+    } finally {
+      picture.dispose();
+    }
+    final data = await scaled.toByteData(format: ui.ImageByteFormat.png);
+    if (data == null) throw const ProductPhotoException('could not encode');
+    return PreparedPhoto(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes), 'png', tw, th);
+  } on ProductPhotoException {
+    rethrow;
+  } catch (e) {
+    throw ProductPhotoException('could not decode: $e');
+  } finally {
+    scaled?.dispose();
+    image?.dispose();
+    codec?.dispose();
+  }
+}
+
+/// Width and height stored in the header of a jpg, png or webp file
+/// ([format] from [sniffImageFormat]), without decoding it; null when the
+/// header cannot be read. For a jpg this is the stored size, before any EXIF
+/// rotation (same pixel count, so it serves the size limits).
+(int, int)? imageHeaderSize(Uint8List b, String format) {
+  int be16(int i) => (b[i] << 8) | b[i + 1];
+  int le16(int i) => b[i] | (b[i + 1] << 8);
+  int le24(int i) => b[i] | (b[i + 1] << 8) | (b[i + 2] << 16);
+  switch (format) {
+    case 'png':
+      if (b.length < 24) return null;
+      return ((be16(16) << 16) | be16(18), (be16(20) << 16) | be16(22));
+    case 'webp':
+      if (b.length < 30) return null;
+      final chunk = String.fromCharCodes(b.sublist(12, 16));
+      if (chunk == 'VP8 ') return (le16(26) & 0x3FFF, le16(28) & 0x3FFF);
+      if (chunk == 'VP8L') {
+        final bits = b[21] | (b[22] << 8) | (b[23] << 16) | (b[24] << 24);
+        return ((bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1);
+      }
+      if (chunk == 'VP8X') return (le24(24) + 1, le24(27) + 1);
+      return null;
+    case 'jpg':
+      var i = 2;
+      while (i + 9 < b.length) {
+        if (b[i] != 0xFF) return null;
+        final m = b[i + 1];
+        if (m == 0xFF) {
+          i++; // fill byte
+          continue;
+        }
+        if (m == 0x01 || (m >= 0xD0 && m <= 0xD8)) {
+          i += 2; // markers without a length
+          continue;
+        }
+        // SOF0..SOF15 except DHT (C4), JPG (C8) and DAC (CC)
+        if (m >= 0xC0 && m <= 0xCF && m != 0xC4 && m != 0xC8 && m != 0xCC) {
+          return (be16(i + 7), be16(i + 5));
+        }
+        if (m == 0xDA || m == 0xD9) return null; // scan data before any frame header
+        i += 2 + be16(i + 2);
+      }
+      return null;
+  }
+  return null;
 }
 
 /// Moves [tmp] over [target], replacing it. Injected in tests to simulate a
