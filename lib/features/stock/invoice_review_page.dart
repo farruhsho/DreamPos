@@ -628,10 +628,17 @@ class _ReviewLineTileState extends State<_ReviewLineTile> {
           const SizedBox(height: DdSpace.s8),
           Padding(
             padding: const EdgeInsetsDirectional.only(end: DdSpace.s8),
-            child: Row(
+            // Phone widths: quantity narrower than the money fields and no
+            // currency suffix on the cost (the line sum shows it), so a
+            // 7-digit cost is not clipped.
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final narrow = box.maxWidth < 480;
+                return Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
+                  flex: 2,
                   child: DdTextField(
                     key: ValueKey('rev-qty-${widget.index}'),
                     label: l.invQtyShort,
@@ -654,13 +661,14 @@ class _ReviewLineTileState extends State<_ReviewLineTile> {
                 if (widget.canCost) ...[
                   const SizedBox(width: DdSpace.s8),
                   Expanded(
+                    flex: 3,
                     child: DdTextField(
                       key: ValueKey('rev-cost-${widget.index}'),
                       label: l.invPurchasePrice,
                       controller: _cost,
                       numeric: true,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      suffixText: Money.currency.symbol,
+                      suffixText: narrow ? null : Money.currency.symbol,
                       validator: (v) {
                         final m = Money.parse(v ?? '');
                         if (m == null) return l.commonInvalidAmount;
@@ -678,6 +686,7 @@ class _ReviewLineTileState extends State<_ReviewLineTile> {
                 if (widget.canPrices) ...[
                   const SizedBox(width: DdSpace.s8),
                   Expanded(
+                    flex: 3,
                     child: DdTextField(
                       key: ValueKey('rev-price-${widget.index}'),
                       label: l.invNewPrice,
@@ -697,6 +706,8 @@ class _ReviewLineTileState extends State<_ReviewLineTile> {
                   ),
                 ],
               ],
+                );
+              },
             ),
           ),
           if (widget.canCost)
