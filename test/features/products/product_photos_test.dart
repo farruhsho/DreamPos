@@ -385,16 +385,14 @@ void main() {
         await _settleReal(tester);
       }
 
-      Future<void> save() async {
+      // waits for the save to land (a fixed number of real-time rounds was
+      // too short when the full suite loads the machine)
+      Future<void> save(bool Function() done) async {
         await tester.tap(find.text('Сохранить'));
-        final before = container.read(productPhotosProvider).revision;
-        // the save does real IO: wait for the index to change (bounded), a
-        // loaded machine may need more than one settle
-        for (var i = 0; i < 10; i++) {
-          await _settleReal(tester, 30);
-          if (container.read(productPhotosProvider).revision != before) break;
+        await _settleReal(tester, 60);
+        for (var i = 0; i < 300 && !done(); i++) {
+          await _settleReal(tester, 1);
         }
-        await _settleReal(tester, 10);
       }
 
       File photo() => File(p.join(dir.path, '$id.png'));
@@ -409,7 +407,7 @@ void main() {
       await _settleReal(tester);
       expect(find.text('Заменить'), findsOneWidget);
       expect(photo().existsSync(), isFalse, reason: 'stored only on save');
-      await save();
+      await save(() => container.read(productPhotosProvider).imageOf(id) != null);
       expect(photo().existsSync(), isTrue);
       expect(pngSize(photo().readAsBytesSync()), (400, 400));
       final rev1 = container.read(productPhotosProvider).imageOf(id)!.revision;
@@ -428,7 +426,7 @@ void main() {
       picks.add(PickedPhoto('second.png', second));
       await tester.tap(find.byKey(const Key('product-photo-pick')));
       await _settleReal(tester);
-      await save();
+      await save(() => (container.read(productPhotosProvider).imageOf(id)?.revision ?? rev1) > rev1);
       expect(photo().readAsBytesSync(), second);
       expect(container.read(productPhotosProvider).imageOf(id)!.revision, greaterThan(rev1));
 
@@ -437,7 +435,7 @@ void main() {
       await tester.tap(find.byKey(const Key('product-photo-remove')));
       await _settleReal(tester);
       expect(find.text('Добавить фото'), findsOneWidget);
-      await save();
+      await save(() => container.read(productPhotosProvider).imageOf(id) == null);
       expect(photo().existsSync(), isFalse);
       expect(container.read(productPhotosProvider).imageOf(id), isNull);
       await tester.pumpWidget(const SizedBox());
