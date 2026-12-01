@@ -38,7 +38,7 @@ class AboutSection extends ConsumerWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SettingsIcon(DdIcons.store, tone: DdTone.primary, size: DdSizesTokens.avatarMd),
+              const DdBrandMark(key: ValueKey('about-brand-mark'), size: DdSizesTokens.avatarXl),
               const SizedBox(width: DdSpace.s20),
               Expanded(
                 child: Column(

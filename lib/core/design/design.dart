@@ -23,6 +23,8 @@ export 'format/dd_mask.dart';
 export 'icons/dd_icon.dart';
 export 'icons/dd_icons.g.dart';
 
+export 'brand/dd_brand_mark.dart';
+
 export 'components/dd_badge.dart';
 export 'components/dd_banner.dart';
 export 'components/dd_button.dart';

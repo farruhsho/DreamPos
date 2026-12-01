@@ -66,13 +66,15 @@ class _Sidebar extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // dd-sidebar__brand: wordmark, no logo tile.
+            // dd-sidebar__brand: the product mark and the wordmark.
             Container(
               constraints: const BoxConstraints(minHeight: DdSizesTokens.rowHeader),
               padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8),
               margin: const EdgeInsets.only(bottom: DdSpace.s8),
               child: Row(
                 children: [
+                  const DdBrandMark(key: ValueKey('sidebar-brand-mark'), size: DdSizesTokens.avatarMd),
+                  const SizedBox(width: DdSpace.s12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -418,6 +420,8 @@ class _Rail extends StatelessWidget {
         right: false,
         child: Column(
           children: [
+            const DdBrandMark(key: ValueKey('rail-brand-mark'), size: DdSizesTokens.avatarMd, semanticLabel: 'DreamPOS'),
+            const SizedBox(height: DdSpace.s12),
             Builder(
               builder: (context) => _ShellIconButton(
                 icon: DdIcons.panelLeftOpen,
