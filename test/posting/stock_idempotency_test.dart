@@ -115,6 +115,28 @@ void main() {
       expect(again, id);
     });
 
+    // Property seed 1909038643 (Э0 verification): the «cash needs an open
+    // shift» check ran before the repeat probe, so a repeat after the shift
+    // was closed (the screens then pass no shift) was refused.
+    test('a cash payment repeated after its shift was closed returns the payment', () async {
+      final svc = SupplierLedgerService(db);
+      final id = await svc.pay(
+          supplierId: supB, amount: 5000, method: 'cash', shiftId: shiftOpen, userId: ownerId, ctx: _ctx(ownerId));
+      late String again;
+      await expectNoChange(() async =>
+          again = await svc.pay(supplierId: supB, amount: 5000, method: 'cash', userId: ownerId, ctx: _ctx(ownerId)));
+      expect(again, id);
+      // A first cash payment without a shift is still refused and writes nothing.
+      await expectRefusedNoChange(
+          () => svc.pay(
+              supplierId: supB,
+              amount: 1000,
+              method: 'cash',
+              userId: ownerId,
+              ctx: _ctx(ownerId, '00000000-0000-4000-8000-0000000c1002')),
+          code: LegacyErrorCodes.shift);
+    });
+
     test('the id of another payment (amount or author) is already_posted', () async {
       final svc = SupplierLedgerService(db);
       await svc.pay(supplierId: supB, amount: 5000, method: 'card', userId: ownerId, ctx: _ctx(ownerId));

@@ -26,6 +26,10 @@ const regressionSeeds = <({int seed, int steps, String note})>[
   // A forced (zero-amount) supplier payment with no supplier: a noop is not
   // a success.
   (seed: 1901056291, steps: 30, note: 'noop of a forced command'),
+  // Э0 verification (2000 scenarios): a cash supplier payment repeated
+  // after the shift was closed was refused by the «open shift» check that
+  // ran before the repeat probe.
+  (seed: 1909038643, steps: 30, note: 'repeat of a cash supplier payment after a shift close'),
 ];
 
 void main() {

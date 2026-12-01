@@ -118,9 +118,9 @@ class SupplierLedgerService {
   }) async {
     if (amount <= 0) throw BusinessException(L.current.errPaymentMustBePositive);
     if (!supplierPaymentMethods.contains(method)) throw BusinessException(L.current.errUnknownPaymentMethod);
-    if (method == 'cash' && shiftId == null) {
-      throw BusinessException(L.current.errOpenShiftForCashPayout, code: LegacyErrorCodes.shift);
-    }
+    // «Cash needs an open shift» is checked by the poster after its
+    // «already posted?» probe: a repeat of a posted payment returns it even
+    // when the shift has been closed since (CANON §22 #3, I-3).
     return PostingEngine(db).post(
         const SupplierPaymentPoster(),
         SupplierPaymentCommand(

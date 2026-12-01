@@ -66,13 +66,20 @@ final class SupplierPaymentPoster extends DocumentPoster<SupplierPaymentCommand,
   }
 
   /// `purchasing.payment`, and for cash `cash.in_out` (UR §3.26: cash
-  /// leaves the drawer) — both first in the transaction, as before.
+  /// leaves the drawer) — both first in the transaction, as before. A cash
+  /// payment without an open shift is refused first, as before, but only
+  /// after [findExisting]: a repeat of a posted payment is not refused once
+  /// its shift is closed (CANON §22 #3, I-3).
   @override
-  Future<GuardRequirement> requirement(SupplierPaymentCommand cmd, PostingRun run) async =>
-      GuardRequirement(docType: DocTypes.supplierPayments, docId: cmd.supplierId, permissions: [
-        PermissionNeed(PermKeys.purchasingPayment, values: {'max_amount': cmd.amount}),
-        if (cmd.method == 'cash') PermissionNeed(PermKeys.cashInOut, values: {'max_payout': cmd.amount}),
-      ]);
+  Future<GuardRequirement> requirement(SupplierPaymentCommand cmd, PostingRun run) async {
+    if (cmd.method == 'cash' && cmd.shiftId == null) {
+      throw BusinessException(L.current.errOpenShiftForCashPayout, code: LegacyErrorCodes.shift);
+    }
+    return GuardRequirement(docType: DocTypes.supplierPayments, docId: cmd.supplierId, permissions: [
+      PermissionNeed(PermKeys.purchasingPayment, values: {'max_amount': cmd.amount}),
+      if (cmd.method == 'cash') PermissionNeed(PermKeys.cashInOut, values: {'max_payout': cmd.amount}),
+    ]);
+  }
 
   @override
   Future<SupplierPaymentState> load(SupplierPaymentCommand cmd, PostingRun run) async {

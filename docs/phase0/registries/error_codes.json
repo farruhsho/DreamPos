@@ -843,7 +843,7 @@
  "legacy": [
   {"code": "throttle", "key": "too_many_attempts", "sites": ["lib/modules/m03_access/domain/auth_service.dart"], "note": "PIN throttling; ERR-M03-029. Emitted string kept in E4 (tests assert it), OQ-R6"},
   {"code": "barcode", "key": "barcode_taken", "sites": ["lib/modules/m04_catalog/data/products_repo.dart"], "note": "barcode used by another product; ERR-M05-002. Kept in E4, OQ-R6"},
-  {"code": "shift", "key": "shift_required", "sites": ["lib/modules/m07_purchasing/domain/supplier_service.dart"], "note": "cash payment to a supplier needs an open shift (ERR-M07-042). BL uses the synonym `shift` for shift_register (ERR-M14-101), so this alias is per site, never global. Kept in E4, OQ-R6"}
+  {"code": "shift", "key": "shift_required", "sites": ["lib/modules/m07_purchasing/domain/supplier_posters.dart"], "note": "cash payment to a supplier needs an open shift (ERR-M07-042). BL uses the synonym `shift` for shift_register (ERR-M14-101), so this alias is per site, never global. Kept in E4, OQ-R6; checked in SupplierPaymentPoster.requirement after the repeat probe since E0"}
  ],
  "synonym_emitters": [
   {"code": "perm", "key": "no_permission", "sites": ["lib/modules/m04_catalog/data/products_repo.dart"], "note": "v7 emits the BL synonym `perm` (price edit without the right); kept in E4, OQ-R6"}
