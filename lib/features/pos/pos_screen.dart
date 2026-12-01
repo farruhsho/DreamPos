@@ -528,7 +528,7 @@ class _ProductArea extends ConsumerWidget {
           Expanded(
             child: column
                 ? Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    PosCategoryColumn(selected: filter.categoryId, onSelected: onCategory),
+                    PosCategoryColumn(selected: filter.categoryId, onSelected: onCategory, refocus: refocus),
                     Expanded(child: grid),
                   ])
                 : grid,

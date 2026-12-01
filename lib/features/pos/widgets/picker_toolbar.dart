@@ -27,7 +27,8 @@ enum PickerMode {
 class PickerLayout {
   const PickerLayout({required this.mode, required this.gap, required this.short, required this.forceList});
 
-  /// Layout of a product area [width] x [height].
+  /// Layout of a product area [width] x [height] (its whole height: scanner
+  /// field, picker and key hints).
   factory PickerLayout.of(double width, double height) {
     final mode = width >= 760
         ? PickerMode.column
@@ -37,10 +38,14 @@ class PickerLayout {
     return PickerLayout(
       mode: mode,
       gap: mode == PickerMode.column ? _gapWide : _gapNarrow,
-      short: height < 700 && mode != PickerMode.phone,
+      short: height < shortHeight && mode != PickerMode.phone,
       forceList: width < 360,
     );
   }
+
+  /// Below this product area height the window is short (1366x768 and
+  /// 1280x800 with the shift banner: about 620 px left for the picker).
+  static const double shortHeight = 760;
 
   static const double _gapWide = 14;
   static const double _gapNarrow = DdSpace.s12;
@@ -51,7 +56,7 @@ class PickerLayout {
   final PickerMode mode;
   final double gap;
 
-  /// Short window (H < 700): the title moves into the toolbar row and the
+  /// Short window ([shortHeight]): the title moves into the toolbar row and the
   /// ribbon uses its compact cards.
   final bool short;
 
@@ -350,8 +355,10 @@ class PickerToolbar extends ConsumerWidget {
     final l = context.l10n;
     final hasFav = ref.watch(posHasFavoritesProvider).value ?? false;
     return LayoutBuilder(builder: (context, box) {
-      final wide = box.maxWidth >= 720;
-      final roomy = box.maxWidth >= 520;
+      // label levels by the width the labels need at this text scale
+      final s = MediaQuery.textScalerOf(context).scale(13) / 13;
+      final wide = box.maxWidth >= 960 * s;
+      final roomy = box.maxWidth >= 560 * s;
       // the title (short windows, narrow modes) with the count under it
       final stacked = showTitle && !wide;
       return Container(

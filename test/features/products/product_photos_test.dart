@@ -196,8 +196,9 @@ void main() {
       addTearDown(db.close);
       final owner = await AuthService(db).createUser(name: 'Owner', role: Role.owner, pin: '2580');
       final repo = ProductsRepo(db);
-      final withId = await repo.saveProduct(ProductDraft(name: 'С фото', price: 1000), userId: owner.id);
-      final withoutId = await repo.saveProduct(ProductDraft(name: 'Без фото', price: 2000), userId: owner.id);
+      // in stock: an item that checkout would refuse is not tappable
+      final withId = await repo.saveProduct(ProductDraft(name: 'С фото', price: 1000, initialStock: 5), userId: owner.id);
+      final withoutId = await repo.saveProduct(ProductDraft(name: 'Без фото', price: 2000, initialStock: 5), userId: owner.id);
       final products = await db.select(db.products).get();
       final withPhoto = products.firstWhere((x) => x.id == withId);
       final withoutPhoto = products.firstWhere((x) => x.id == withoutId);

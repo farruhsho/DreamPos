@@ -171,9 +171,12 @@ String? posSelectedRoot(PosCategoryTree? tree, String? selected) {
 /// Category column of wide windows (OptomStroy sidebar): «Каталог», the
 /// tiles, and a collapse button at its foot (the 72 rail).
 class PosCategoryColumn extends ConsumerWidget {
-  const PosCategoryColumn({super.key, required this.selected, required this.onSelected});
+  const PosCategoryColumn({super.key, required this.selected, required this.onSelected, this.refocus});
   final String? selected;
   final ValueChanged<String?> onSelected;
+
+  /// Gives the scanner field its focus back (after the rail toggle).
+  final VoidCallback? refocus;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -226,8 +229,10 @@ class PosCategoryColumn extends ConsumerWidget {
             icon: rail ? DdIcons.panelLeftOpen : DdIcons.panelLeftClose,
             tooltip: rail ? l.posExpandCategories : l.posCollapseCategories,
             size: DdSizesTokens.controlLg,
-            onPressed: () =>
-                ref.read(posPickerRailProvider.notifier).set(rail ? PosRail.expanded : PosRail.collapsed),
+            onPressed: () {
+              ref.read(posPickerRailProvider.notifier).set(rail ? PosRail.expanded : PosRail.collapsed);
+              refocus?.call();
+            },
           ),
         ),
       ]),
