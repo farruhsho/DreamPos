@@ -8,7 +8,7 @@ import 'package:dreampos/core/money.dart';
 import 'package:dreampos/core/permissions.dart';
 import 'package:dreampos/domain/errors.dart';
 import 'package:dreampos/modules/m02_onboarding/data/demo_seed.dart';
-import 'package:dreampos/modules/m02_onboarding/data/store_setup.dart';
+import 'package:dreampos/modules/m02_onboarding/application/store_setup.dart';
 import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
 import 'package:dreampos/modules/m03_access/domain/pin.dart';
 import 'package:flutter_test/flutter_test.dart';

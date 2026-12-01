@@ -2,7 +2,6 @@ import 'package:drift/drift.dart';
 
 import '../../../core/permissions.dart';
 import '../../m03_access/domain/auth_service.dart';
-import '../../m03_access/domain/pin.dart';
 import '../../../core/money.dart';
 import '../../../core/db/database.dart';
 
@@ -24,11 +23,9 @@ class DemoSeeder {
   int _m(num major) => (major * (_currency ?? Money.currency).factor).round();
 
   /// The first of [staffPins] that no active employee uses.
-  Future<String> _freePin() async {
-    final users =
-        await (db.select(db.users)..where((u) => u.deletedAt.isNull() & u.isActive.equals(true))).get();
+  Future<String> _freePin(AuthService auth) async {
     for (final pin in staffPins) {
-      if (!users.any((u) => PinHasher.verify(pin, u.pinSalt, u.pinHash))) return pin;
+      if (!await auth.isPinInUse(pin)) return pin;
     }
     throw StateError('no free demo PIN');
   }
@@ -143,9 +140,9 @@ class DemoSeeder {
 
       final auth = AuthService(db);
       await auth.createUser(
-          name: 'Кассир Нигора', role: Role.cashier, pin: await _freePin(), maxDiscountPercent: 5);
+          name: 'Кассир Нигора', role: Role.cashier, pin: await _freePin(auth), maxDiscountPercent: 5);
       await auth.createUser(
-          name: 'Менеджер Тимур', role: Role.manager, pin: await _freePin(), maxDiscountPercent: 20);
+          name: 'Менеджер Тимур', role: Role.manager, pin: await _freePin(auth), maxDiscountPercent: 20);
       await db.setSetting('loyalty_enabled', '1');
     });
 }
