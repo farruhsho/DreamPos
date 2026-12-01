@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../modules/m02_onboarding/data/demo_seed.dart';
+import '../../modules/m02_onboarding/data/store_setup.dart';
 import '../../core/money.dart';
-import '../../core/permissions.dart';
 import '../../core/providers.dart';
 import '../../modules/m01_tenancy/domain/settings_logic.dart' show newStoreSettings;
 import '../../modules/m03_access/domain/pin.dart';
@@ -12,7 +11,6 @@ import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import '../settings/sync_widgets.dart' show syncConnectedProvider, syncHasBusinessDataProvider;
 import 'setup_join.dart';
-import '../../modules/m03_access/application/providers.dart';
 import '../../modules/m22_data/application/providers.dart';
 
 /// First-run wizard: store → currency → owner account → finish.
@@ -41,6 +39,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   bool _joining = false;
 
   Future<void> _finish() async {
+    // a second Enter / click while the store is being created
+    if (_busy) return;
     setState(() => _busy = true);
     final db = ref.read(databaseProvider);
     try {
@@ -50,9 +50,6 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         ref.invalidate(syncConnectedProvider);
         return;
       }
-      final user = await ref
-          .read(authServiceProvider)
-          .createUser(name: _owner.text.trim(), role: Role.owner, pin: _pin.text);
       final s = <String, String>{
         'store_name': _store.text.trim(),
         'store_address': _address.text.trim(),
@@ -75,12 +72,11 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         // A new store signs in through employee tiles (UR §7.1 ПР-U07).
         ...newStoreSettings,
       };
-      for (final e in s.entries) {
-        await db.setSetting(e.key, e.value);
-      }
+      // one transaction: a failure (a taken PIN, a full disk) leaves nothing
+      // behind, so the next try does not add a second owner or catalog
+      final user = await createLocalStore(db,
+          ownerName: _owner.text, pin: _pin.text, settings: s, currency: _currency, demo: _demo);
       Money.currency = _currency;
-      if (_demo) await DemoSeeder(db).seed(ownerId: user.id);
-      await db.setSetting('setup_done', '1');
       ref.read(sessionProvider.notifier).login(user);
       ref.invalidate(setupDoneProvider);
     } catch (e) {
@@ -91,6 +87,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   }
 
   void _next() {
+    if (_busy) return;
     if (_step == 0 && !_storeKey.currentState!.validate()) return;
     if (_step == 2) {
       if (!_ownerKey.currentState!.validate()) return;
