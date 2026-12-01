@@ -24,6 +24,7 @@ import '../features/pos/widgets/pos_ui.dart' show PosIconButton, posIsDesktop;
 import '../features/staff/time_tab.dart' show ClockButton;
 import '../l10n/l10n.dart';
 import '../l10n/status_labels.dart' show syncStateLabel;
+import 'app_status_banner.dart';
 import 'background_jobs.dart';
 import 'command_palette.dart';
 import 'commands.dart';
@@ -187,6 +188,8 @@ class AppShell extends ConsumerWidget {
     final body = Column(
       children: [
         bar,
+        // SYS‑32 «Требуется обновление» / bridge 1.9 «Магазин переведён».
+        const AppStatusBanner(),
         Expanded(child: content),
       ],
     );

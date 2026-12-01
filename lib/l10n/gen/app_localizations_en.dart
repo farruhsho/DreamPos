@@ -859,6 +859,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appExitAnyway => 'Exit';
 
   @override
+  String get appNewerDbTitle => 'The database was created by a newer DreamPOS';
+
+  @override
+  String appNewerDbMessage(String file, String version, String schema) {
+    return 'This computer\'s data file was written by a newer DreamPOS (schema v$file); the installed version is $version (schema v$schema). To keep the data safe this version does not open it and changes nothing in it. Install the newer DreamPOS.';
+  }
+
+  @override
+  String appNewerDbCode(String file, String schema) {
+    return 'File schema v$file · supported v$schema';
+  }
+
+  @override
+  String get appNewerDbExit => 'Exit';
+
+  @override
+  String appUpdateRequiredMessage(String min, String current) {
+    return 'Update required: version $min is needed, this computer has $current. Sales and documents are kept on the device.';
+  }
+
+  @override
   String get domCustomerDiscount => 'Customer discount';
 
   @override
@@ -10777,6 +10798,145 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLoginLockSteps => '5 → 15 → 60 min';
 
   @override
+  String settingsVersionBuild(String version, String build) {
+    return 'Version $version · build $build';
+  }
+
+  @override
+  String get settingsDataVersion => 'Data version';
+
+  @override
+  String settingsDataVersionValue(String schema, String proto) {
+    return 'schema v$schema · sync protocol $proto';
+  }
+
+  @override
+  String get settingsUpdates => 'Updates';
+
+  @override
+  String get settingsUpdateCheckTitle => 'Update check';
+
+  @override
+  String get settingsUpdateCheck => 'Check for updates';
+
+  @override
+  String get settingsUpdateNoChannel => 'This build has no update channel';
+
+  @override
+  String get settingsUpdateNotChecked => 'Not checked yet';
+
+  @override
+  String get settingsUpdateChecking => 'Checking…';
+
+  @override
+  String settingsUpdateLatest(String time) {
+    return 'You have the latest version · checked $time';
+  }
+
+  @override
+  String settingsUpdateLastCheck(String time) {
+    return 'Checked $time';
+  }
+
+  @override
+  String get settingsUpdateErrNetwork =>
+      'No connection to the update server. Try later.';
+
+  @override
+  String get settingsUpdateErrServer =>
+      'The update server returned an error. Try later.';
+
+  @override
+  String get settingsUpdateErrManifest =>
+      'The update server sent an invalid version list';
+
+  @override
+  String get settingsUpdateErrChecksum =>
+      'The downloaded file is damaged (checksum mismatch) and was deleted. Download it again.';
+
+  @override
+  String get settingsUpdateErrIo => 'Could not save the update file to disk';
+
+  @override
+  String settingsUpdateAvailable(String version, String build) {
+    return 'Version $version is available (build $build)';
+  }
+
+  @override
+  String get settingsUpdateBeforeNote =>
+      'Sync all registers before updating. A backup is made before the install.';
+
+  @override
+  String settingsUpdateDownloading(String percent) {
+    return 'Downloading… $percent %';
+  }
+
+  @override
+  String get settingsUpdateVerified =>
+      'The update is downloaded and its SHA-256 checksum matches';
+
+  @override
+  String settingsUpdatePrepared(String backup, String path) {
+    return 'Backup created: $backup. Close DreamPOS and run the installer: $path';
+  }
+
+  @override
+  String get settingsUpdateCopyPath => 'Copy path';
+
+  @override
+  String get settingsUpdateDownload => 'Download';
+
+  @override
+  String get settingsUpdateInstall => 'Install';
+
+  @override
+  String get settingsUpdateBlockedTitle => 'Install the update now?';
+
+  @override
+  String get settingsUpdateBlockedShift =>
+      'A shift is open on this register — better update after closing it.';
+
+  @override
+  String get settingsUpdateBlockedOutbox =>
+      'Not all changes of this register are in the cloud yet.';
+
+  @override
+  String get settingsUpdateInstallAnyway => 'Install anyway';
+
+  @override
+  String get settingsCrashLog => 'Crash log';
+
+  @override
+  String get settingsCrashLogHint =>
+      'Program errors are recorded on this computer. Save the log and send it to support.';
+
+  @override
+  String get settingsCrashLogOff => 'The crash log is off';
+
+  @override
+  String settingsCrashLogCount(String n) {
+    return 'Entries in the last 7 days: $n';
+  }
+
+  @override
+  String get settingsCrashLogPrivacy =>
+      'No passwords, phones, e-mails or card numbers';
+
+  @override
+  String get settingsCrashLogSave => 'Save log';
+
+  @override
+  String get settingsCrashLogClear => 'Clear';
+
+  @override
+  String get settingsCrashLogClearTitle => 'Clear the crash log?';
+
+  @override
+  String settingsCrashLogSaved(String n) {
+    return 'Log saved: $n entries';
+  }
+
+  @override
   String get shiftClosingTitle => 'Close shift';
 
   @override
@@ -12866,6 +13026,30 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get syncErrProfileBlocked =>
       'The account is blocked. Unblock it under “Users” first.';
+
+  @override
+  String get syncEndpointFromBuild => 'Set in this DreamPOS build';
+
+  @override
+  String get syncErrMigrated =>
+      'The store was moved to the new version — update DreamPOS';
+
+  @override
+  String get syncConflictKindClockSkew => 'Register clock';
+
+  @override
+  String syncConflictClockSkewBody(
+    String minutes,
+    String server,
+    String local,
+  ) {
+    return 'The register clock differs from the server by $minutes min (server: $server, register: $local). Check the computer\'s date, time and time zone.';
+  }
+
+  @override
+  String syncClockSkew(String minutes) {
+    return 'The register clock differs from the server by $minutes min. Check the computer\'s date, time and time zone.';
+  }
 
   @override
   String get warrantyTitle => 'Warranty';

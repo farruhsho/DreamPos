@@ -77,5 +77,10 @@
   "appPendingCart": "The current receipt has items",
   "appPendingKept": "Parked receipts are kept and will be on the till after sign-in.",
   "appLockAnyway": "Lock",
-  "appExitAnyway": "Exit"
+  "appExitAnyway": "Exit",
+  "appNewerDbTitle": "The database was created by a newer DreamPOS",
+  "appNewerDbMessage": "This computer's data file was written by a newer DreamPOS (schema v{file}); the installed version is {version} (schema v{schema}). To keep the data safe this version does not open it and changes nothing in it. Install the newer DreamPOS.",
+  "appNewerDbCode": "File schema v{file} · supported v{schema}",
+  "appNewerDbExit": "Exit",
+  "appUpdateRequiredMessage": "Update required: version {min} is needed, this computer has {current}. Sales and documents are kept on the device."
 }

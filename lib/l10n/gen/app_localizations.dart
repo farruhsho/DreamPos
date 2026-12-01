@@ -1566,6 +1566,36 @@ abstract class AppLocalizations {
   /// **'Выйти'**
   String get appExitAnyway;
 
+  /// No description provided for @appNewerDbTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'База создана более новой версией DreamPOS'**
+  String get appNewerDbTitle;
+
+  /// No description provided for @appNewerDbMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл данных этого компьютера записан новой версией DreamPOS (схема v{file}), а установлена версия {version} (схема v{schema}). Чтобы не повредить данные, эта версия его не открывает и ничего в нём не меняет. Установите новую версию DreamPOS.'**
+  String appNewerDbMessage(String file, String version, String schema);
+
+  /// No description provided for @appNewerDbCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Схема файла v{file} · поддерживается v{schema}'**
+  String appNewerDbCode(String file, String schema);
+
+  /// No description provided for @appNewerDbExit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выход'**
+  String get appNewerDbExit;
+
+  /// No description provided for @appUpdateRequiredMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Требуется обновление: нужна версия {min}, на этом компьютере {current}. Продажи и документы сохраняются на устройстве.'**
+  String appUpdateRequiredMessage(String min, String current);
+
   /// No description provided for @domCustomerDiscount.
   ///
   /// In ru, this message translates to:
@@ -17996,6 +18026,228 @@ abstract class AppLocalizations {
   /// **'5 → 15 → 60 мин'**
   String get settingsLoginLockSteps;
 
+  /// No description provided for @settingsVersionBuild.
+  ///
+  /// In ru, this message translates to:
+  /// **'Версия {version} · сборка {build}'**
+  String settingsVersionBuild(String version, String build);
+
+  /// No description provided for @settingsDataVersion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Версия данных'**
+  String get settingsDataVersion;
+
+  /// No description provided for @settingsDataVersionValue.
+  ///
+  /// In ru, this message translates to:
+  /// **'схема v{schema} · протокол синхронизации {proto}'**
+  String settingsDataVersionValue(String schema, String proto);
+
+  /// No description provided for @settingsUpdates.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновления'**
+  String get settingsUpdates;
+
+  /// No description provided for @settingsUpdateCheckTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверка обновлений'**
+  String get settingsUpdateCheckTitle;
+
+  /// No description provided for @settingsUpdateCheck.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить обновления'**
+  String get settingsUpdateCheck;
+
+  /// No description provided for @settingsUpdateNoChannel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Канал обновлений не задан в этой сборке'**
+  String get settingsUpdateNoChannel;
+
+  /// No description provided for @settingsUpdateNotChecked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ещё не проверялось'**
+  String get settingsUpdateNotChecked;
+
+  /// No description provided for @settingsUpdateChecking.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверяем…'**
+  String get settingsUpdateChecking;
+
+  /// No description provided for @settingsUpdateLatest.
+  ///
+  /// In ru, this message translates to:
+  /// **'Установлена последняя версия · проверено {time}'**
+  String settingsUpdateLatest(String time);
+
+  /// No description provided for @settingsUpdateLastCheck.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверено {time}'**
+  String settingsUpdateLastCheck(String time);
+
+  /// No description provided for @settingsUpdateErrNetwork.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет связи с сервером обновлений. Попробуйте позже.'**
+  String get settingsUpdateErrNetwork;
+
+  /// No description provided for @settingsUpdateErrServer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер обновлений ответил ошибкой. Попробуйте позже.'**
+  String get settingsUpdateErrServer;
+
+  /// No description provided for @settingsUpdateErrManifest.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер обновлений прислал неверный список версий'**
+  String get settingsUpdateErrManifest;
+
+  /// No description provided for @settingsUpdateErrChecksum.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загруженный файл повреждён (контрольная сумма не совпала) и удалён. Скачайте ещё раз.'**
+  String get settingsUpdateErrChecksum;
+
+  /// No description provided for @settingsUpdateErrIo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось сохранить файл обновления на диск'**
+  String get settingsUpdateErrIo;
+
+  /// No description provided for @settingsUpdateAvailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доступна версия {version} (сборка {build})'**
+  String settingsUpdateAvailable(String version, String build);
+
+  /// No description provided for @settingsUpdateBeforeNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перед обновлением синхронизируйте все кассы. Перед установкой создадим резервную копию.'**
+  String get settingsUpdateBeforeNote;
+
+  /// No description provided for @settingsUpdateDownloading.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузка… {percent} %'**
+  String settingsUpdateDownloading(String percent);
+
+  /// No description provided for @settingsUpdateVerified.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновление загружено, контрольная сумма SHA-256 совпала'**
+  String get settingsUpdateVerified;
+
+  /// No description provided for @settingsUpdatePrepared.
+  ///
+  /// In ru, this message translates to:
+  /// **'Резервная копия создана: {backup}. Закройте DreamPOS и запустите установщик: {path}'**
+  String settingsUpdatePrepared(String backup, String path);
+
+  /// No description provided for @settingsUpdateCopyPath.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скопировать путь'**
+  String get settingsUpdateCopyPath;
+
+  /// No description provided for @settingsUpdateDownload.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачать'**
+  String get settingsUpdateDownload;
+
+  /// No description provided for @settingsUpdateInstall.
+  ///
+  /// In ru, this message translates to:
+  /// **'Установить'**
+  String get settingsUpdateInstall;
+
+  /// No description provided for @settingsUpdateBlockedTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Установить обновление сейчас?'**
+  String get settingsUpdateBlockedTitle;
+
+  /// No description provided for @settingsUpdateBlockedShift.
+  ///
+  /// In ru, this message translates to:
+  /// **'На этой кассе открыта смена — лучше обновиться после закрытия смены.'**
+  String get settingsUpdateBlockedShift;
+
+  /// No description provided for @settingsUpdateBlockedOutbox.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не все изменения этой кассы отправлены в облако.'**
+  String get settingsUpdateBlockedOutbox;
+
+  /// No description provided for @settingsUpdateInstallAnyway.
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё равно установить'**
+  String get settingsUpdateInstallAnyway;
+
+  /// No description provided for @settingsCrashLog.
+  ///
+  /// In ru, this message translates to:
+  /// **'Журнал сбоев'**
+  String get settingsCrashLog;
+
+  /// No description provided for @settingsCrashLogHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибки программы записываются на этом компьютере. Сохраните журнал и отправьте поддержке.'**
+  String get settingsCrashLogHint;
+
+  /// No description provided for @settingsCrashLogOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Журнал сбоев не ведётся'**
+  String get settingsCrashLogOff;
+
+  /// No description provided for @settingsCrashLogCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Записей за 7 дней: {n}'**
+  String settingsCrashLogCount(String n);
+
+  /// No description provided for @settingsCrashLogPrivacy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без паролей, телефонов, e-mail и номеров карт'**
+  String get settingsCrashLogPrivacy;
+
+  /// No description provided for @settingsCrashLogSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить журнал'**
+  String get settingsCrashLogSave;
+
+  /// No description provided for @settingsCrashLogClear.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очистить'**
+  String get settingsCrashLogClear;
+
+  /// No description provided for @settingsCrashLogClearTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очистить журнал сбоев?'**
+  String get settingsCrashLogClearTitle;
+
+  /// No description provided for @settingsCrashLogSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Журнал сохранён: записей {n}'**
+  String settingsCrashLogSaved(String n);
+
   /// No description provided for @shiftClosingTitle.
   ///
   /// In ru, this message translates to:
@@ -21676,6 +21928,36 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Аккаунт заблокирован. Сначала разблокируйте его в разделе «Пользователи».'**
   String get syncErrProfileBlocked;
+
+  /// No description provided for @syncEndpointFromBuild.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задан в этой сборке DreamPOS'**
+  String get syncEndpointFromBuild;
+
+  /// No description provided for @syncErrMigrated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазин переведён на новую версию — обновите DreamPOS'**
+  String get syncErrMigrated;
+
+  /// No description provided for @syncConflictKindClockSkew.
+  ///
+  /// In ru, this message translates to:
+  /// **'Часы кассы'**
+  String get syncConflictKindClockSkew;
+
+  /// No description provided for @syncConflictClockSkewBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Часы кассы расходятся с сервером на {minutes} мин (сервер: {server}, касса: {local}). Проверьте дату, время и часовой пояс компьютера.'**
+  String syncConflictClockSkewBody(String minutes, String server, String local);
+
+  /// No description provided for @syncClockSkew.
+  ///
+  /// In ru, this message translates to:
+  /// **'Часы кассы расходятся с сервером на {minutes} мин. Проверьте дату, время и часовой пояс компьютера.'**
+  String syncClockSkew(String minutes);
 
   /// No description provided for @warrantyTitle.
   ///

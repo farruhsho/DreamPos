@@ -173,5 +173,10 @@
   "syncErrPlatformAdminProtected": "Platforma administratorini bloklab boʻlmaydi.",
   "syncErrProfileUnverified": "Bu akkaunt emailini tasdiqlamagan. Akkaunt egasi “DreamPOS platformasi”ga kirib, oʻziga tasdiqlash xatini yuborsin va undagi havolani ochsin.",
   "syncErrProfileAmbiguous": "Bu email bir nechta bulut akkauntida yozilgan, birini tanlab boʻlmaydi. Kerakli akkaunt egasi DreamPOS’ga qayta kirsin (maʼlumotlar yangilanadi), soʻng qayta urinib koʻring.",
-  "syncErrProfileBlocked": "Akkaunt bloklangan. Avval uni “Foydalanuvchilar” boʻlimida blokdan chiqaring."
+  "syncErrProfileBlocked": "Akkaunt bloklangan. Avval uni “Foydalanuvchilar” boʻlimida blokdan chiqaring.",
+  "syncEndpointFromBuild": "Ushbu DreamPOS yigʻmasida berilgan",
+  "syncErrMigrated": "Doʻkon yangi versiyaga oʻtkazildi — DreamPOSni yangilang",
+  "syncConflictKindClockSkew": "Kassa soati",
+  "syncConflictClockSkewBody": "Kassa soati server bilan {minutes} daqiqaga farq qiladi (server: {server}, kassa: {local}). Kompyuter sanasi, vaqti va vaqt mintaqasini tekshiring.",
+  "syncClockSkew": "Kassa soati server bilan {minutes} daqiqaga farq qiladi. Kompyuter sanasi, vaqti va vaqt mintaqasini tekshiring."
 }

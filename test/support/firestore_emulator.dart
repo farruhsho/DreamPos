@@ -132,11 +132,23 @@ class FirestoreEmulator {
   /// Called at the start of every commit (simulate a concurrent writer).
   Future<void> Function()? beforeCommit;
 
+  /// When set, every answer carries an HTTP `Date` header of the server
+  /// clock = now + this offset (clock-skew telemetry, CANON §22.12).
+  Duration? serverClockOffset;
+
   late final MockClient client = MockClient((r) async {
     requests.add(r);
     if (delay != null) await Future<void>.delayed(delay!);
-    return handle(r);
+    final res = await handle(r);
+    final offset = serverClockOffset;
+    if (offset == null) return res;
+    return http.Response.bytes(res.bodyBytes, res.statusCode,
+        headers: {...res.headers, 'date': HttpDate.format(DateTime.now().toUtc().add(offset))}, request: res.request);
   });
+
+  /// What the v8 migration tooling writes when the store is moved (bridge
+  /// 1.9 item 2); the rules mirror does not change for it.
+  void markMigrated(String storeId, {String to = 'org-v8'}) => patch('stores/$storeId', {'migratedTo': to});
 
   /// Adds an account (as if made in the Firebase console, its e-mail
   /// [verified] by default); returns its uid. Accounts made by `signUp` are

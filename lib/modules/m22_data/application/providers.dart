@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/platform/secret_store.dart';
 import '../../../core/providers.dart';
 import '../data/firebase_transport.dart';
 import '../data/sync_service.dart';
@@ -22,12 +23,18 @@ final syncTransportFactoryProvider =
 /// Periodic/debounced sync. Off inside `flutter test` unless overridden.
 final syncSchedulerEnabledProvider = Provider<bool>((ref) => !runningInFlutterTest);
 
+/// Storage protection of the cloud refresh token (ПР‑124): DPAPI on
+/// Windows, plain elsewhere and inside `flutter test`.
+final secretStoreProvider =
+    Provider<SecretStore>((ref) => runningInFlutterTest ? const PlainSecretStore() : SecretStore.platform());
+
 /// The sync engine (one per database). Not configured = does nothing.
 final syncServiceProvider = Provider<SyncService>((ref) {
   final s = SyncService(
     ref.watch(databaseProvider),
     transportFactory: ref.watch(syncTransportFactoryProvider),
     schedulerEnabled: ref.watch(syncSchedulerEnabledProvider),
+    secrets: ref.watch(secretStoreProvider),
   );
   ref.onDispose(s.dispose);
   return s;

@@ -47,3 +47,8 @@ graphify-out/
 
 # Golden test failure images (flutter test writes them on a mismatch)
 test/design/golden/failures/
+
+# Build environments (SA ПР‑133): real project ids / keys stay out of the
+# repository (OQ-E0-08); only the example is committed.
+/config/env.*.json
+!/config/env.example.json

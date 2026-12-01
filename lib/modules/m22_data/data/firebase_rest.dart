@@ -20,6 +20,7 @@
 // a token, the password, the API key or a response body.
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show HttpDate;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show protected;
@@ -50,7 +51,7 @@ class FsFailure implements Exception {
 /// Signed-in Firebase REST client: auth (sign-in, sign-up, refresh), the
 /// Firestore call with 401 refresh, error mapping, Value coding, write
 /// builders and read-write transactions.
-class FirebaseRestClient {
+class FirebaseRestClient implements ClockSkewSource {
   /// [client], [timeout], [clock] and [retryDelay] are for tests; the app
   /// uses the defaults.
   FirebaseRestClient(
@@ -89,6 +90,12 @@ class FirebaseRestClient {
 
   SyncSession? _session;
   Future<SyncSession>? _refreshing;
+  ClockSkew? _clockSkew;
+
+  /// Server clock − register clock, from the `Date` header of the latest
+  /// Google answer (CANON §22.12 telemetry; 1 s resolution).
+  @override
+  ClockSkew? get clockSkew => _clockSkew;
   DateTime? _expiresAt;
   bool _emailVerified = false;
 
@@ -154,7 +161,9 @@ class FirebaseRestClient {
       } else {
         f = _client.post(url, headers: {'Content-Type': 'application/json', ...h}, body: jsonEncode(body ?? const {}));
       }
-      return await f.timeout(timeout);
+      final r = await f.timeout(timeout);
+      _noteServerDate(r.headers['date']);
+      return r;
     } on TimeoutException {
       throw SyncException(SyncErrorKind.network, detail: 'timeout');
     } on SyncException {
@@ -163,6 +172,17 @@ class FirebaseRestClient {
       // ClientException, SocketException, HandshakeException, …: no connection.
       throw SyncException(SyncErrorKind.network, detail: e.runtimeType.toString());
     }
+  }
+
+  /// Records the skew from an HTTP `Date` header (RFC 1123); a missing or
+  /// malformed header changes nothing.
+  void _noteServerDate(String? date) {
+    if (date == null || date.isEmpty) return;
+    try {
+      final server = HttpDate.parse(date);
+      final local = clock();
+      _clockSkew = ClockSkew(server.difference(local), server: server.toUtc(), local: local.toUtc());
+    } catch (_) {}
   }
 
   static Object? _json(http.Response r) {

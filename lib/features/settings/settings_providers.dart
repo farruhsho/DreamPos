@@ -1,12 +1,14 @@
 import 'dart:io';
 
 import 'package:drift/drift.dart';
+import 'package:file_selector/file_selector.dart' show getSaveLocation;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/db/database.dart';
 import '../../core/db/db_location.dart';
+import '../../core/diagnostics/crash_log.dart';
 import '../../core/providers.dart';
 import '../../modules/m22_data/application/backup_service.dart';
 import '../../modules/m01_tenancy/domain/settings_logic.dart';
@@ -104,3 +106,16 @@ final diagnosticsProvider = FutureProvider.autoDispose<Diagnostics>((ref) async 
 
 /// Install date (created on first open of the settings).
 final installedAtProvider = FutureProvider<DateTime>((ref) => ensureInstalledAt(ref.watch(databaseProvider)));
+
+/// Crash log entries of the last 7 days (ПР‑127, «О программе»).
+final crashLogCountProvider = FutureProvider.autoDispose<int?>((ref) async {
+  final log = ref.watch(crashLogProvider);
+  if (log == null) return null;
+  return log.countSince(DateTime.now().subtract(const Duration(days: 7)));
+});
+
+/// «Сохранить журнал»: asks where to save (file_selector); null = cancelled.
+/// Overridden in tests.
+final crashLogSavePathProvider = Provider<Future<String?> Function(String suggestedName)>(
+  (ref) => (name) async => (await getSaveLocation(suggestedName: name))?.path,
+);

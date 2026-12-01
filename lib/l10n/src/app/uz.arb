@@ -77,5 +77,10 @@
   "appPendingCart": "Joriy chekda mahsulotlar bor",
   "appPendingKept": "Kechiktirilgan cheklar saqlanadi va kirgandan keyin kassada boʻladi.",
   "appLockAnyway": "Bloklash",
-  "appExitAnyway": "Chiqish"
+  "appExitAnyway": "Chiqish",
+  "appNewerDbTitle": "Baza DreamPOSning yangiroq versiyasida yaratilgan",
+  "appNewerDbMessage": "Ushbu kompyuterning maʼlumotlar fayli DreamPOSning yangi versiyasida yozilgan (sxema v{file}), oʻrnatilgan versiya esa {version} (sxema v{schema}). Maʼlumotlar buzilmasligi uchun bu versiya uni ochmaydi va hech narsani oʻzgartirmaydi. DreamPOSning yangi versiyasini oʻrnating.",
+  "appNewerDbCode": "Fayl sxemasi v{file} · qoʻllab-quvvatlanadi v{schema}",
+  "appNewerDbExit": "Chiqish",
+  "appUpdateRequiredMessage": "Yangilash kerak: {min} versiyasi kerak, bu kompyuterda {current}. Sotuvlar va hujjatlar qurilmada saqlanadi."
 }

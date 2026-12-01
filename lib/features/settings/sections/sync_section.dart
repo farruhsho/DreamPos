@@ -238,6 +238,17 @@ class _StatusCard extends StatelessWidget {
                     : '${err.messageIn(l)}\n${l.syncNextRetry(formatTime(s.nextRetryAt!))}',
               ),
             ),
+          // CANON §22.12: the register clock differs from the server's.
+          if (s.configured && s.clockSkewed)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(DdSpace.s20, 0, DdSpace.s20, DdSpace.s16),
+              child: InfoBanner(
+                key: const ValueKey('sync-clock-skew'),
+                lucide: DdIcons.clock,
+                tone: DdTone.warning,
+                text: l.syncClockSkew(clockSkewMinutes(s.clockSkew!)),
+              ),
+            ),
           // Card foot: actions aligned to the end.
           DecoratedBox(
             decoration: BoxDecoration(

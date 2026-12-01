@@ -478,6 +478,44 @@
   "appPendingKept": "Отложенные чеки сохранятся и будут на кассе после входа.",
   "appLockAnyway": "Заблокировать",
   "appExitAnyway": "Выйти",
+  "appNewerDbTitle": "База создана более новой версией DreamPOS",
+  "appNewerDbMessage": "Файл данных этого компьютера записан новой версией DreamPOS (схема v{file}), а установлена версия {version} (схема v{schema}). Чтобы не повредить данные, эта версия его не открывает и ничего в нём не меняет. Установите новую версию DreamPOS.",
+  "@appNewerDbMessage": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      },
+      "schema": {
+        "type": "String"
+      }
+    }
+  },
+  "appNewerDbCode": "Схема файла v{file} · поддерживается v{schema}",
+  "@appNewerDbCode": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "schema": {
+        "type": "String"
+      }
+    }
+  },
+  "appNewerDbExit": "Выход",
+  "appUpdateRequiredMessage": "Требуется обновление: нужна версия {min}, на этом компьютере {current}. Продажи и документы сохраняются на устройстве.",
+  "@appUpdateRequiredMessage": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
   "domCustomerDiscount": "Скидка клиента",
   "errPinInUse": "Этот PIN уже используется другим сотрудником",
   "errTooManyAttempts": "Слишком много неверных попыток. Подождите {minutes} минут",
@@ -8710,6 +8748,118 @@
   "settingsLoginLockTitle": "После 5 неверных PIN",
   "settingsLoginLockHint": "Пауза растёт: 5, затем 15, затем 60 минут. На третий раз управляющий получит уведомление",
   "settingsLoginLockSteps": "5 → 15 → 60 мин",
+  "settingsVersionBuild": "Версия {version} · сборка {build}",
+  "@settingsVersionBuild": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDataVersion": "Версия данных",
+  "settingsDataVersionValue": "схема v{schema} · протокол синхронизации {proto}",
+  "@settingsDataVersionValue": {
+    "placeholders": {
+      "schema": {
+        "type": "String"
+      },
+      "proto": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsUpdates": "Обновления",
+  "settingsUpdateCheckTitle": "Проверка обновлений",
+  "settingsUpdateCheck": "Проверить обновления",
+  "settingsUpdateNoChannel": "Канал обновлений не задан в этой сборке",
+  "settingsUpdateNotChecked": "Ещё не проверялось",
+  "settingsUpdateChecking": "Проверяем…",
+  "settingsUpdateLatest": "Установлена последняя версия · проверено {time}",
+  "@settingsUpdateLatest": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsUpdateLastCheck": "Проверено {time}",
+  "@settingsUpdateLastCheck": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsUpdateErrNetwork": "Нет связи с сервером обновлений. Попробуйте позже.",
+  "settingsUpdateErrServer": "Сервер обновлений ответил ошибкой. Попробуйте позже.",
+  "settingsUpdateErrManifest": "Сервер обновлений прислал неверный список версий",
+  "settingsUpdateErrChecksum": "Загруженный файл повреждён (контрольная сумма не совпала) и удалён. Скачайте ещё раз.",
+  "settingsUpdateErrIo": "Не удалось сохранить файл обновления на диск",
+  "settingsUpdateAvailable": "Доступна версия {version} (сборка {build})",
+  "@settingsUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsUpdateBeforeNote": "Перед обновлением синхронизируйте все кассы. Перед установкой создадим резервную копию.",
+  "settingsUpdateDownloading": "Загрузка… {percent} %",
+  "@settingsUpdateDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsUpdateVerified": "Обновление загружено, контрольная сумма SHA-256 совпала",
+  "settingsUpdatePrepared": "Резервная копия создана: {backup}. Закройте DreamPOS и запустите установщик: {path}",
+  "@settingsUpdatePrepared": {
+    "placeholders": {
+      "backup": {
+        "type": "String"
+      },
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsUpdateCopyPath": "Скопировать путь",
+  "settingsUpdateDownload": "Скачать",
+  "settingsUpdateInstall": "Установить",
+  "settingsUpdateBlockedTitle": "Установить обновление сейчас?",
+  "settingsUpdateBlockedShift": "На этой кассе открыта смена — лучше обновиться после закрытия смены.",
+  "settingsUpdateBlockedOutbox": "Не все изменения этой кассы отправлены в облако.",
+  "settingsUpdateInstallAnyway": "Всё равно установить",
+  "settingsCrashLog": "Журнал сбоев",
+  "settingsCrashLogHint": "Ошибки программы записываются на этом компьютере. Сохраните журнал и отправьте поддержке.",
+  "settingsCrashLogOff": "Журнал сбоев не ведётся",
+  "settingsCrashLogCount": "Записей за 7 дней: {n}",
+  "@settingsCrashLogCount": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCrashLogPrivacy": "Без паролей, телефонов, e-mail и номеров карт",
+  "settingsCrashLogSave": "Сохранить журнал",
+  "settingsCrashLogClear": "Очистить",
+  "settingsCrashLogClearTitle": "Очистить журнал сбоев?",
+  "settingsCrashLogSaved": "Журнал сохранён: записей {n}",
+  "@settingsCrashLogSaved": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "shiftClosingTitle": "Закрытие смены",
   "shiftClosed": "Смена закрыта",
   "shiftCloseConfirmTitle": "Закрыть смену?",
@@ -10037,6 +10187,31 @@
   "syncErrProfileUnverified": "Этот аккаунт не подтвердил свой email. Пусть владелец аккаунта войдёт в «Платформа DreamPOS», отправит себе письмо для подтверждения и откроет ссылку из него.",
   "syncErrProfileAmbiguous": "Этот email записан у нескольких облачных аккаунтов, выбрать один нельзя. Пусть владелец нужного аккаунта ещё раз войдёт в DreamPOS (данные обновятся), затем повторите.",
   "syncErrProfileBlocked": "Аккаунт заблокирован. Сначала разблокируйте его в разделе «Пользователи».",
+  "syncEndpointFromBuild": "Задан в этой сборке DreamPOS",
+  "syncErrMigrated": "Магазин переведён на новую версию — обновите DreamPOS",
+  "syncConflictKindClockSkew": "Часы кассы",
+  "syncConflictClockSkewBody": "Часы кассы расходятся с сервером на {minutes} мин (сервер: {server}, касса: {local}). Проверьте дату, время и часовой пояс компьютера.",
+  "@syncConflictClockSkewBody": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      },
+      "server": {
+        "type": "String"
+      },
+      "local": {
+        "type": "String"
+      }
+    }
+  },
+  "syncClockSkew": "Часы кассы расходятся с сервером на {minutes} мин. Проверьте дату, время и часовой пояс компьютера.",
+  "@syncClockSkew": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
   "warrantyTitle": "Гарантия",
   "warrantySubtitle": "Гарантийные и сервисные заявки",
   "warrantyStatusReceived": "Принят",

@@ -20,6 +20,12 @@
 // store creation is refused, the transport reads the account's profile and
 // the store (both stay readable) and reports [SyncErrorKind.blocked]
 // (detail `account` / `store`) instead of «not a member».
+//
+// Bridge 1.9 item 2: a store moved to the new DreamPOS carries
+// `stores/{id}.migratedTo` (written by the v8 migration tooling, the rules
+// do not change for it). Push reads the store document anyway and refuses
+// with [SyncErrorKind.migrated]; a refused call checks it like a block; an
+// empty pull checks it at most once per [migratedCheckInterval].
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -73,6 +79,16 @@ class FirebaseTransport extends FirebaseRestClient implements SyncTransport {
           {List<String> timeFields = const []}) =>
       FirebaseRestClient.patchWrite(name, fields, timeFields: timeFields);
 
+  /// The store document says the store was moved to the new DreamPOS.
+  static bool isMigrated(Map<String, Object?>? storeFields) {
+    final to = storeFields?['migratedTo'];
+    return to != null && !(to is String && to.trim().isEmpty);
+  }
+
+  /// How often an empty pull re-reads the store document for `migratedTo`.
+  static const migratedCheckInterval = Duration(hours: 1);
+  DateTime? _migratedCheckedAt;
+
   static StoreInfo _storeInfo(String id, Object? doc) {
     final f = _fields(doc);
     final env = f['environment'];
@@ -98,6 +114,7 @@ class FirebaseTransport extends FirebaseRestClient implements SyncTransport {
       if (profile?['blocked'] == true) return SyncException(SyncErrorKind.blocked, detail: 'account');
       if (storeId != null) {
         final store = await getFields('stores/$storeId');
+        if (isMigrated(store)) return SyncException(SyncErrorKind.migrated);
         if (store?['blocked'] == true) return SyncException(SyncErrorKind.blocked, detail: 'store');
       }
     } catch (_) {}
@@ -311,6 +328,7 @@ class FirebaseTransport extends FirebaseRestClient implements SyncTransport {
       final docs = await batchGet([storeDoc, deviceDoc, for (final c in part) changeDoc(c)], tx);
       final store = docs[storeDoc];
       if (store == null) throw SyncException(SyncErrorKind.storeNotFound);
+      if (isMigrated(_fields(store))) throw SyncException(SyncErrorKind.migrated);
       if (docs[deviceDoc] == null) throw SyncException(SyncErrorKind.server, detail: 'device_not_registered');
       final next = _fields(store)['nextSeq'];
       if (next is! int || next < 0) throw const FormatException('nextSeq');
@@ -400,6 +418,20 @@ class FirebaseTransport extends FirebaseRestClient implements SyncTransport {
         }
         for (var k = 1; k < out.length; k++) {
           if (out[k].seq! <= out[k - 1].seq!) throw const FormatException('order');
+        }
+        if (out.isEmpty) {
+          // Caught up: a frozen, moved store has no new changes, so this is
+          // where an idle register learns about the move.
+          final now = clock();
+          final last = _migratedCheckedAt;
+          if (last == null || now.difference(last).abs() >= migratedCheckInterval) {
+            _migratedCheckedAt = now;
+            Map<String, Object?>? store;
+            try {
+              store = await getFields('stores/$storeId');
+            } catch (_) {}
+            if (isMigrated(store)) throw SyncException(SyncErrorKind.migrated);
+          }
         }
         return PullResult(out);
       });

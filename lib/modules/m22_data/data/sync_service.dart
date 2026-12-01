@@ -48,6 +48,7 @@ import 'package:uuid/uuid.dart';
 import '../../../l10n/l10n.dart';
 import '../../../core/db/database.dart';
 import '../../../core/db/aggregates.dart';
+import '../../../core/platform/secret_store.dart';
 import 'conflict_text.dart';
 import '../../../core/db/sync_tables.dart';
 import 'transport.dart';
@@ -100,6 +101,11 @@ abstract final class SyncKeys {
   /// still owed. Written in the same transaction as that change, so a failed
   /// registration is retried on the next sync, before anything is pushed.
   static const reidentifyPending = 'reidentify_pending';
+
+  /// Server clock − register clock in ms, and when it was measured (epoch
+  /// ms): CANON §22.12 telemetry from the HTTP `Date` header.
+  static const clockSkewMs = 'clock_skew_ms';
+  static const clockSkewAt = 'clock_skew_at';
 
   /// JSON list of the ids of the active users this database had when it
   /// joined a store (not a reconnect). They are deactivated once the store's
@@ -233,6 +239,7 @@ class SyncStatus {
     this.email,
     this.signedIn = false,
     this.nextRetryAt,
+    this.clockSkew,
   });
 
   final SyncPhase phase;
@@ -254,6 +261,15 @@ class SyncStatus {
 
   /// When the scheduler retries after an error (backoff), if any.
   final DateTime? nextRetryAt;
+
+  /// Last measured server − register clock difference (null: unknown).
+  final Duration? clockSkew;
+
+  /// The register clock is off by more than [SyncService.clockSkewLimit].
+  bool get clockSkewed => clockSkew != null && clockSkew!.abs() > SyncService.clockSkewLimit;
+
+  /// The store was moved to the new DreamPOS (bridge 1.9): update the app.
+  bool get migrated => lastError?.kind == SyncErrorKind.migrated;
 
   /// Connected to a store (sync runs).
   bool get configured => phase != SyncPhase.off;
@@ -286,6 +302,7 @@ class SyncStatus {
         email: email ?? this.email,
         signedIn: signedIn ?? this.signedIn,
         nextRetryAt: clearRetry ? null : (nextRetryAt ?? this.nextRetryAt),
+        clockSkew: clockSkew,
       );
 
   @override
@@ -431,7 +448,11 @@ class SyncService {
     this.pushBatchSize = 200,
     this.pullBatchSize = 500,
     this.deviceName = 'DreamPOS',
-  }) : _factory = transportFactory;
+    SecretStore secrets = const PlainSecretStore(),
+    DateTime Function()? clock,
+  })  : _factory = transportFactory,
+        _secrets = secrets,
+        _clock = clock ?? DateTime.now;
 
   final AppDatabase db;
   final SyncTransportFactory? _factory;
@@ -444,6 +465,13 @@ class SyncService {
 
   /// Name sent with `register_device`.
   final String deviceName;
+
+  /// Protects the stored refresh token (ПР‑124: DPAPI on Windows in the
+  /// app, see `syncServiceProvider`; plain in tests).
+  final SecretStore _secrets;
+
+  /// Local clock (clock-skew telemetry; tests inject it).
+  final DateTime Function() _clock;
 
   SyncTransport? _transport;
   final _statusCtl = StreamController<SyncStatus>.broadcast();
@@ -540,6 +568,10 @@ class SyncService {
       email: st[SyncKeys.email],
       signedIn: st[SyncKeys.refreshToken] != null,
       nextRetryAt: _nextAttemptAt,
+      clockSkew: switch (int.tryParse(st[SyncKeys.clockSkewMs] ?? '')) {
+        final int ms => Duration(milliseconds: ms),
+        null => null,
+      },
     );
     _emit(s);
     return s;
@@ -602,7 +634,7 @@ class SyncService {
     final t = _transport ??= await _makeTransport();
     if (t == null) throw SyncException(SyncErrorKind.notConfigured);
     if (t.session == null) {
-      final token = await _get(SyncKeys.refreshToken);
+      final token = await _refreshToken();
       if (token == null) throw SyncException(SyncErrorKind.notSignedIn);
       try {
         await t.restoreSession(token);
@@ -619,7 +651,34 @@ class SyncService {
   Future<void> _persistSession() async {
     final s = _transport?.session;
     if (s == null) return;
-    if (await _get(SyncKeys.refreshToken) != s.refreshToken) await _set(SyncKeys.refreshToken, s.refreshToken);
+    if (await _refreshToken() != s.refreshToken) await _setRefreshToken(s.refreshToken);
+  }
+
+  /// The stored refresh token (ПР‑124). A value this machine cannot
+  /// unprotect (a database copied from another PC or Windows user, a
+  /// damaged value) is deleted: the register is signed out of the cloud. A
+  /// plain value written by an older version is re-written protected.
+  Future<String?> _refreshToken() async {
+    final raw = await _get(SyncKeys.refreshToken);
+    if (raw == null) return null;
+    final plain = _secrets.unprotect(raw);
+    if (plain == null) {
+      await _del(SyncKeys.refreshToken);
+      return null;
+    }
+    if (_secrets.protects && !SecretStore.isProtected(raw)) await _setRefreshToken(plain);
+    return plain;
+  }
+
+  /// Stores [token] protected; plain when the OS refuses (as before ПР‑124).
+  Future<void> _setRefreshToken(String token) async {
+    String value;
+    try {
+      value = _secrets.protect(token);
+    } catch (_) {
+      value = token;
+    }
+    await _set(SyncKeys.refreshToken, value);
   }
 
   Future<T> _exclusive<T>(Future<T> Function() body) async {
@@ -695,7 +754,7 @@ class SyncService {
           await _set(SyncKeys.projectId, endpoint.projectId);
           await _set(SyncKeys.apiKey, endpoint.apiKey);
           await _set(SyncKeys.email, session.email);
-          await _set(SyncKeys.refreshToken, session.refreshToken);
+          await _setRefreshToken(session.refreshToken);
         });
         await refreshStatus();
         return session;
@@ -993,6 +1052,7 @@ class SyncService {
       await _reidentifyIfPending(t, storeId, report);
       report.pushed = await _push(t, storeId, await deviceId());
       await _persistSession();
+      await _noteClockSkew();
       await cleanupOutbox();
       await _set(SyncKeys.lastSyncAt, '${DateTime.now().millisecondsSinceEpoch}');
       await _del(SyncKeys.lastError);
@@ -1009,7 +1069,11 @@ class SyncService {
       _syncing = false;
       final ex = e is SyncException ? e : SyncException(SyncErrorKind.protocol, detail: e.runtimeType.toString(), cause: e);
       _failures++;
-      _nextAttemptAt = DateTime.now().add(schedule.backoff(_failures));
+      // A moved store (bridge 1.9) is not retried automatically.
+      _nextAttemptAt = ex.kind == SyncErrorKind.migrated ? null : DateTime.now().add(schedule.backoff(_failures));
+      try {
+        await _noteClockSkew();
+      } catch (_) {}
       try {
         await _set(SyncKeys.lastError, ex.stored);
         await refreshStatus();
@@ -2126,6 +2190,44 @@ class SyncService {
         ));
   }
 
+  // ------------------------------------------------------------ clock skew
+
+  /// Above this server − register clock difference a `clock_skew` conflict
+  /// is recorded (CANON §22.12) and the sync settings show a warning.
+  static const clockSkewLimit = Duration(minutes: 2);
+
+  /// Stores the skew measured by the transport ([ClockSkewSource]) in
+  /// `sync_state`; above [clockSkewLimit] writes one `clock_skew` conflict
+  /// (and its notification) per local day.
+  Future<void> _noteClockSkew() async {
+    final t = _transport;
+    if (t is! ClockSkewSource) return;
+    final k = (t as ClockSkewSource).clockSkew;
+    if (k == null) return;
+    await _set(SyncKeys.clockSkewMs, '${k.skew.inMilliseconds}');
+    await _set(SyncKeys.clockSkewAt, '${k.local.millisecondsSinceEpoch}');
+    if (k.skew.abs() <= clockSkewLimit) return;
+    final d = _clock();
+    final day = '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+    final id = 'clock_skew:$day';
+    final seen = await (db.select(db.syncConflicts)
+          ..where((c) => c.kind.equals(ConflictKinds.clockSkew) & c.entityId.equals(id))
+          ..limit(1))
+        .getSingleOrNull();
+    if (seen != null) return;
+    await _record(_Conflict(
+      ConflictKinds.clockSkew,
+      'sync_state',
+      id,
+      SyncConflictPayload.clockSkew(
+        skewMs: k.skew.inMilliseconds,
+        serverAt: k.server.millisecondsSinceEpoch,
+        localAt: k.local.millisecondsSinceEpoch,
+      ),
+    ));
+    db.notifyUpdates({const TableUpdate('sync_conflicts'), const TableUpdate('notifications')});
+  }
+
   // ------------------------------------------------------------ scheduler
 
   void _startScheduler() {
@@ -2154,6 +2256,9 @@ class SyncService {
 
   Future<void> _tick({bool onlyIfPending = false}) async {
     if (_disposed || !_foreground || _running != null || _lock != null) return;
+    // Bridge 1.9: the store moved to the new DreamPOS; only «Синхронизировать
+    // сейчас» tries again (after the update the error is gone).
+    if (_status.migrated) return;
     final next = _nextAttemptAt;
     if (next != null && DateTime.now().isBefore(next)) return;
     try {

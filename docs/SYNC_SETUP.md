@@ -121,6 +121,20 @@ Credentials** → ключ → **API restrictions**: оставьте *Identity 
 > (*Service accounts*, JSON-файлы с закрытым ключом). Они дают полный доступ ко всем данным
 > в обход правил. Касса работает только с ID проекта и Web API key.
 
+### Сборка со встроенным проектом (ПР‑133)
+
+Сборку можно собрать сразу с ID проекта и Web API key — тогда кассир их не вводит: в окне
+входа эти поля заполнены и закрыты для правки, нужны только e-mail и пароль.
+
+1. Скопируйте `config/env.example.json` в `config/env.prod.json` (или `env.test.json`) и
+   впишите свои значения. Файлы `config/env.*.json`, кроме примера, в репозиторий не попадают.
+2. Соберите: `flutter build windows --release --dart-define-from-file=config/env.prod.json`.
+
+Ключи файла: `DREAMPOS_ENV` (`dev` | `test` | `prod`), `DREAMPOS_FB_PROJECT_ID`,
+`DREAMPOS_FB_API_KEY`, `DREAMPOS_UPDATE_URL` (адрес `appcast.json` для «Проверить
+обновления»), `DREAMPOS_UPDATE_CHANNEL` (`stable` по умолчанию). Сборка без файла работает
+как раньше: ID проекта и ключ вводятся вручную.
+
 ## 6. Подключите первую кассу (создание магазина в облаке)
 
 Первая касса — та, на которой уже есть ваши данные (товары, клиенты, продажи).

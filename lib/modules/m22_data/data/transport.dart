@@ -278,6 +278,11 @@ enum SyncErrorKind {
   /// Platform console: the account is blocked; unblock it before appointing
   /// (or reactivating) it as a super admin.
   profileBlocked,
+
+  /// Bridge 1.9 item 2: the store was moved to the new DreamPOS
+  /// (`stores/{id}.migratedTo` is set). This version can no longer sync
+  /// with it; automatic retries stop until DreamPOS is updated.
+  migrated,
 }
 
 /// Sync failure with a localized message (resolved on access, so it follows
@@ -329,6 +334,7 @@ class SyncException implements Exception {
       SyncErrorKind.profileUnverified => l.syncErrProfileUnverified,
       SyncErrorKind.profileAmbiguous => l.syncErrProfileAmbiguous,
       SyncErrorKind.profileBlocked => l.syncErrProfileBlocked,
+      SyncErrorKind.migrated => l.syncErrMigrated,
     };
     final d = detail;
     return d == null || d.isEmpty || !_showDetail ? base : '$base ($d)';
@@ -415,6 +421,23 @@ abstract class SyncTransport {
 
   /// `pull_changes(store_id, since, max)`: ordered by seq.
   Future<PullResult> pull({required String storeId, required int since, int max = 500});
+}
+
+/// Difference between the server clock and this register's clock (CANON
+/// §22.12: a register with a wrong clock wins version races; Э0 telemetry).
+class ClockSkew {
+  const ClockSkew(this.skew, {required this.server, required this.local});
+
+  /// server − local (positive: the register is behind).
+  final Duration skew;
+  final DateTime server;
+  final DateTime local;
+}
+
+/// A transport that can tell the server's clock (Firebase: the HTTP `Date`
+/// header of every answer).
+abstract interface class ClockSkewSource {
+  ClockSkew? get clockSkew;
 }
 
 /// Creates the transport for an endpoint. The Firebase implementation is

@@ -850,6 +850,28 @@ class AppLocalizationsKy extends AppLocalizations {
   String get appExitAnyway => 'Чыгуу';
 
   @override
+  String get appNewerDbTitle =>
+      'База DreamPOSтун жаңыраак версиясында түзүлгөн';
+
+  @override
+  String appNewerDbMessage(String file, String version, String schema) {
+    return 'Бул компьютердин маалымат файлы DreamPOSтун жаңы версиясында жазылган (схема v$file), ал эми орнотулган версия $version (схема v$schema). Маалыматтар бузулбашы үчүн бул версия аны ачпайт жана эч нерсе өзгөртпөйт. DreamPOSтун жаңы версиясын орнотуңуз.';
+  }
+
+  @override
+  String appNewerDbCode(String file, String schema) {
+    return 'Файлдын схемасы v$file · колдоого алынат v$schema';
+  }
+
+  @override
+  String get appNewerDbExit => 'Чыгуу';
+
+  @override
+  String appUpdateRequiredMessage(String min, String current) {
+    return 'Жаңыртуу керек: $min версиясы керек, бул компьютерде $current. Сатуулар жана документтер түзмөктө сакталат.';
+  }
+
+  @override
   String get domCustomerDiscount => 'Кардардын арзандатуусу';
 
   @override
@@ -10789,6 +10811,147 @@ class AppLocalizationsKy extends AppLocalizations {
   String get settingsLoginLockSteps => '5 → 15 → 60 мүн';
 
   @override
+  String settingsVersionBuild(String version, String build) {
+    return 'Версия $version · жыйнак $build';
+  }
+
+  @override
+  String get settingsDataVersion => 'Маалымат версиясы';
+
+  @override
+  String settingsDataVersionValue(String schema, String proto) {
+    return 'схема v$schema · синхрондоо протоколу $proto';
+  }
+
+  @override
+  String get settingsUpdates => 'Жаңыртуулар';
+
+  @override
+  String get settingsUpdateCheckTitle => 'Жаңыртууларды текшерүү';
+
+  @override
+  String get settingsUpdateCheck => 'Жаңыртууларды текшерүү';
+
+  @override
+  String get settingsUpdateNoChannel =>
+      'Бул жыйнакта жаңыртуу каналы берилген эмес';
+
+  @override
+  String get settingsUpdateNotChecked => 'Али текшерилген жок';
+
+  @override
+  String get settingsUpdateChecking => 'Текшерилүүдө…';
+
+  @override
+  String settingsUpdateLatest(String time) {
+    return 'Акыркы версия орнотулган · текшерилди $time';
+  }
+
+  @override
+  String settingsUpdateLastCheck(String time) {
+    return 'Текшерилди $time';
+  }
+
+  @override
+  String get settingsUpdateErrNetwork =>
+      'Жаңыртуу сервери менен байланыш жок. Кийинчерээк аракет кылыңыз.';
+
+  @override
+  String get settingsUpdateErrServer =>
+      'Жаңыртуу сервери ката менен жооп берди. Кийинчерээк аракет кылыңыз.';
+
+  @override
+  String get settingsUpdateErrManifest =>
+      'Жаңыртуу сервери туура эмес версиялар тизмесин жөнөттү';
+
+  @override
+  String get settingsUpdateErrChecksum =>
+      'Жүктөлгөн файл бузулган (текшерүү суммасы дал келген жок) жана өчүрүлдү. Кайра жүктөңүз.';
+
+  @override
+  String get settingsUpdateErrIo =>
+      'Жаңыртуу файлын дискке сактоо мүмкүн болгон жок';
+
+  @override
+  String settingsUpdateAvailable(String version, String build) {
+    return '$version версиясы жеткиликтүү (жыйнак $build)';
+  }
+
+  @override
+  String get settingsUpdateBeforeNote =>
+      'Жаңыртуудан мурун бардык кассаларды синхрондоштуруңуз. Орнотуудан мурун камдык көчүрмө түзөбүз.';
+
+  @override
+  String settingsUpdateDownloading(String percent) {
+    return 'Жүктөлүүдө… $percent %';
+  }
+
+  @override
+  String get settingsUpdateVerified =>
+      'Жаңыртуу жүктөлдү, SHA-256 текшерүү суммасы дал келди';
+
+  @override
+  String settingsUpdatePrepared(String backup, String path) {
+    return 'Камдык көчүрмө түзүлдү: $backup. DreamPOSту жаап, орноткучту иштетиңиз: $path';
+  }
+
+  @override
+  String get settingsUpdateCopyPath => 'Жолду көчүрүү';
+
+  @override
+  String get settingsUpdateDownload => 'Жүктөп алуу';
+
+  @override
+  String get settingsUpdateInstall => 'Орнотуу';
+
+  @override
+  String get settingsUpdateBlockedTitle => 'Жаңыртууну азыр орнотосузбу?';
+
+  @override
+  String get settingsUpdateBlockedShift =>
+      'Бул кассада смена ачык — сменаны жапкандан кийин жаңыртуу жакшы.';
+
+  @override
+  String get settingsUpdateBlockedOutbox =>
+      'Бул кассанын бардык өзгөрүүлөрү булутка жөнөтүлгөн эмес.';
+
+  @override
+  String get settingsUpdateInstallAnyway => 'Баары бир орнотуу';
+
+  @override
+  String get settingsCrashLog => 'Каталар журналы';
+
+  @override
+  String get settingsCrashLogHint =>
+      'Программанын каталары ушул компьютерде жазылат. Журналды сактап, колдоо кызматына жөнөтүңүз.';
+
+  @override
+  String get settingsCrashLogOff => 'Каталар журналы жүргүзүлбөйт';
+
+  @override
+  String settingsCrashLogCount(String n) {
+    return '7 күндөгү жазуулар: $n';
+  }
+
+  @override
+  String get settingsCrashLogPrivacy =>
+      'Сырсөздөрсүз, телефондорсуз, e-mail жана карта номерлерисиз';
+
+  @override
+  String get settingsCrashLogSave => 'Журналды сактоо';
+
+  @override
+  String get settingsCrashLogClear => 'Тазалоо';
+
+  @override
+  String get settingsCrashLogClearTitle => 'Каталар журналын тазалайсызбы?';
+
+  @override
+  String settingsCrashLogSaved(String n) {
+    return 'Журнал сакталды: $n жазуу';
+  }
+
+  @override
   String get shiftClosingTitle => 'Сменаны жабуу';
 
   @override
@@ -12880,6 +13043,30 @@ class AppLocalizationsKy extends AppLocalizations {
   @override
   String get syncErrProfileBlocked =>
       'Аккаунт бөгөттөлгөн. Адегенде аны «Колдонуучулар» бөлүмүндө бөгөттөн чыгарыңыз.';
+
+  @override
+  String get syncEndpointFromBuild => 'Бул DreamPOS жыйнагында берилген';
+
+  @override
+  String get syncErrMigrated =>
+      'Дүкөн жаңы версияга которулду — DreamPOSту жаңыртыңыз';
+
+  @override
+  String get syncConflictKindClockSkew => 'Кассанын сааты';
+
+  @override
+  String syncConflictClockSkewBody(
+    String minutes,
+    String server,
+    String local,
+  ) {
+    return 'Кассанын сааты сервер менен $minutes мүнөткө айырмаланат (сервер: $server, касса: $local). Компьютердин датасын, убактысын жана убакыт алкагын текшериңиз.';
+  }
+
+  @override
+  String syncClockSkew(String minutes) {
+    return 'Кассанын сааты сервер менен $minutes мүнөткө айырмаланат. Компьютердин датасын, убактысын жана убакыт алкагын текшериңиз.';
+  }
 
   @override
   String get warrantyTitle => 'Кепилдик';

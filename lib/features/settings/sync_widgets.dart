@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
+import '../../core/env/app_env.dart';
 import '../../core/providers.dart';
 import '../../modules/m22_data/data/firebase_transport.dart';
 import '../../modules/m22_data/data/sync_service.dart';
@@ -132,7 +133,12 @@ const syncMinPasswordLength = 8;
 /// form also offers «Создать аккаунт владельца»: the same project fields,
 /// e-mail, a new password (at least [syncMinPasswordLength] characters) and
 /// its repetition.
-class SyncSignInForm extends StatefulWidget {
+///
+/// A build that carries the sync endpoint (SA ПР‑133, [AppEnv.hasSyncEndpoint])
+/// fills the project id and the key from the build and locks them: the user
+/// types only the e-mail and the password. A connected database whose stored
+/// endpoint is locked ([lockEndpoint]) keeps its own endpoint.
+class SyncSignInForm extends ConsumerStatefulWidget {
   const SyncSignInForm({
     super.key,
     required this.onSignIn,
@@ -178,13 +184,23 @@ class SyncSignInForm extends StatefulWidget {
   final ValueChanged<bool>? onRegisterChanged;
 
   @override
-  State<SyncSignInForm> createState() => _SyncSignInFormState();
+  ConsumerState<SyncSignInForm> createState() => _SyncSignInFormState();
 }
 
-class _SyncSignInFormState extends State<SyncSignInForm> {
+class _SyncSignInFormState extends ConsumerState<SyncSignInForm> {
   final _form = GlobalKey<FormState>();
-  late final _project = TextEditingController(text: widget.prefill?.projectId ?? '');
-  late final _key = TextEditingController(text: widget.prefill?.apiKey ?? '');
+  late final AppEnv _env = ref.read(appEnvProvider);
+
+  /// The endpoint comes from the build (ПР‑133), not from the user.
+  late final bool _fromBuild =
+      _env.hasSyncEndpoint && !(widget.lockEndpoint && (widget.prefill?.projectId?.isNotEmpty ?? false));
+
+  /// Project id and key cannot be edited.
+  bool get _locked => widget.lockEndpoint || _fromBuild;
+
+  late final _project =
+      TextEditingController(text: _fromBuild ? _env.firebaseProjectId.trim() : widget.prefill?.projectId ?? '');
+  late final _key = TextEditingController(text: _fromBuild ? _env.firebaseApiKey.trim() : widget.prefill?.apiKey ?? '');
   late final _email = TextEditingController(text: widget.prefill?.email ?? '');
   final _password = TextEditingController();
   final _repeat = TextEditingController();
@@ -213,7 +229,7 @@ class _SyncSignInFormState extends State<SyncSignInForm> {
   }
 
   String _firstEmptyField() {
-    if (!widget.lockEndpoint) {
+    if (!_locked) {
       if (_project.text.trim().isEmpty) return 'project';
       if (_key.text.trim().isEmpty) return 'key';
     }
@@ -325,7 +341,7 @@ class _SyncSignInFormState extends State<SyncSignInForm> {
             DdTextField(
               fieldKey: const ValueKey('sync-project-id'),
               controller: _project,
-              enabled: !_busy && !widget.lockEndpoint,
+              enabled: !_busy && !_locked,
               autofocus: _autofocus == 'project',
               autovalidateMode: live,
               textInputAction: TextInputAction.next,
@@ -334,7 +350,7 @@ class _SyncSignInFormState extends State<SyncSignInForm> {
               maxLines: 1,
               label: l.syncProjectId,
               hint: l.syncProjectIdHint,
-              helper: l.syncProjectIdHelp,
+              helper: _fromBuild ? l.syncEndpointFromBuild : l.syncProjectIdHelp,
               helperMaxLines: 3,
               errorMaxLines: 3,
               mono: true,
@@ -344,7 +360,7 @@ class _SyncSignInFormState extends State<SyncSignInForm> {
             DdTextField(
               fieldKey: const ValueKey('sync-api-key'),
               controller: _key,
-              enabled: !_busy && !widget.lockEndpoint,
+              enabled: !_busy && !_locked,
               autofocus: _autofocus == 'key',
               autovalidateMode: live,
               textInputAction: TextInputAction.next,
@@ -352,7 +368,7 @@ class _SyncSignInFormState extends State<SyncSignInForm> {
               enableSuggestions: false,
               maxLines: 1,
               label: l.syncApiKey,
-              helper: l.syncApiKeyHelp,
+              helper: _fromBuild ? l.syncEndpointFromBuild : l.syncApiKeyHelp,
               helperMaxLines: 3,
               errorMaxLines: 3,
               mono: true,

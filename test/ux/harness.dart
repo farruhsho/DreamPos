@@ -38,6 +38,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -105,9 +106,13 @@ class UxHarness {
 
   /// [locale] defaults to [screenshotsLocale] (env SCREENSHOTS_LOCALE, else ru).
   /// [seed] adds test data before the app is built (rows written while the
-  /// app's streams are up can wait on them).
+  /// app's streams are up can wait on them). [overrides] are added to the
+  /// container (fake updater, crash log…).
   static Future<UxHarness> start(WidgetTester tester,
-      {String size = 'desktop', String? locale, Future<void> Function(AppDatabase db)? seed}) async {
+      {String size = 'desktop',
+      String? locale,
+      Future<void> Function(AppDatabase db)? seed,
+      List<Override> overrides = const []}) async {
     await tester.runAsync(loadUxFonts);
     await tester.runAsync(loadDdFonts); // Dream UI families (Onest/IBMPlexMono)
     final lang = L.normalize(locale ?? screenshotsLocale);
@@ -132,6 +137,7 @@ class UxHarness {
       productPhotoDirProvider.overrideWithValue(() async => photos),
       // parked receipts stay in memory (never the test runner's app folder)
       parkedCartsFileProvider.overrideWithValue(() async => null),
+      ...overrides,
     ]);
     final dir = Directory(Platform.environment['SCREENSHOTS_DIR'] ?? 'build/screens')
       ..createSync(recursive: true);

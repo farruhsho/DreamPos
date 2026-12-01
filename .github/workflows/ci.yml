@@ -1,5 +1,12 @@
-# DreamPOS CI: static checks + tests on Linux, Dream UI pixel goldens on Windows
-# (goldens are generated on Windows, see dart_test.yaml).
+# DreamPOS CI (SA ПР‑129): static checks + tests on Linux (architecture tests
+# are part of the suite), Dream UI pixel goldens on Windows (goldens are
+# generated on Windows, see dart_test.yaml) and a Windows release build.
+# Required checks for main: checks, golden, build-windows.
+#
+# TODO(РВ‑03): Firestore rules in the emulator (firebase-tools + Java) need a
+# test project and the owner's consent to download those tools.
+# TODO(РВ‑10): installer (Inno Setup) and Authenticode signing need the
+# owner's consent and a certificate.
 name: CI
 
 on:
@@ -52,6 +59,10 @@ jobs:
       - name: Registry constants are up to date
         run: dart run tool/gen_registries.dart --check
 
+      # pubspec.yaml version -> lib/core/app_version.g.dart (SA ПР‑131)
+      - name: Version is up to date
+        run: dart run tool/gen_version.dart --check
+
       - name: ARB fragments are valid
         run: dart run tool/l10n_merge.dart --check
 
@@ -99,3 +110,32 @@ jobs:
           path: test/**/failures/
           if-no-files-found: ignore
           retention-days: 14
+
+  build-windows:
+    name: build-windows
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: pub get
+        run: flutter pub get
+
+      # No --dart-define-from-file: CI has no real project ids (OQ-E0-08);
+      # such a build asks for the sync project like before (ПР‑133).
+      - name: Build Windows release
+        run: flutter build windows --release
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: dreampos-windows-${{ github.sha }}
+          path: build/windows/x64/runner/Release
+          if-no-files-found: error
+          retention-days: 7

@@ -874,6 +874,27 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appExitAnyway => 'Выйти';
 
   @override
+  String get appNewerDbTitle => 'База создана более новой версией DreamPOS';
+
+  @override
+  String appNewerDbMessage(String file, String version, String schema) {
+    return 'Файл данных этого компьютера записан новой версией DreamPOS (схема v$file), а установлена версия $version (схема v$schema). Чтобы не повредить данные, эта версия его не открывает и ничего в нём не меняет. Установите новую версию DreamPOS.';
+  }
+
+  @override
+  String appNewerDbCode(String file, String schema) {
+    return 'Схема файла v$file · поддерживается v$schema';
+  }
+
+  @override
+  String get appNewerDbExit => 'Выход';
+
+  @override
+  String appUpdateRequiredMessage(String min, String current) {
+    return 'Требуется обновление: нужна версия $min, на этом компьютере $current. Продажи и документы сохраняются на устройстве.';
+  }
+
+  @override
   String get domCustomerDiscount => 'Скидка клиента';
 
   @override
@@ -10790,6 +10811,147 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsLoginLockSteps => '5 → 15 → 60 мин';
 
   @override
+  String settingsVersionBuild(String version, String build) {
+    return 'Версия $version · сборка $build';
+  }
+
+  @override
+  String get settingsDataVersion => 'Версия данных';
+
+  @override
+  String settingsDataVersionValue(String schema, String proto) {
+    return 'схема v$schema · протокол синхронизации $proto';
+  }
+
+  @override
+  String get settingsUpdates => 'Обновления';
+
+  @override
+  String get settingsUpdateCheckTitle => 'Проверка обновлений';
+
+  @override
+  String get settingsUpdateCheck => 'Проверить обновления';
+
+  @override
+  String get settingsUpdateNoChannel =>
+      'Канал обновлений не задан в этой сборке';
+
+  @override
+  String get settingsUpdateNotChecked => 'Ещё не проверялось';
+
+  @override
+  String get settingsUpdateChecking => 'Проверяем…';
+
+  @override
+  String settingsUpdateLatest(String time) {
+    return 'Установлена последняя версия · проверено $time';
+  }
+
+  @override
+  String settingsUpdateLastCheck(String time) {
+    return 'Проверено $time';
+  }
+
+  @override
+  String get settingsUpdateErrNetwork =>
+      'Нет связи с сервером обновлений. Попробуйте позже.';
+
+  @override
+  String get settingsUpdateErrServer =>
+      'Сервер обновлений ответил ошибкой. Попробуйте позже.';
+
+  @override
+  String get settingsUpdateErrManifest =>
+      'Сервер обновлений прислал неверный список версий';
+
+  @override
+  String get settingsUpdateErrChecksum =>
+      'Загруженный файл повреждён (контрольная сумма не совпала) и удалён. Скачайте ещё раз.';
+
+  @override
+  String get settingsUpdateErrIo =>
+      'Не удалось сохранить файл обновления на диск';
+
+  @override
+  String settingsUpdateAvailable(String version, String build) {
+    return 'Доступна версия $version (сборка $build)';
+  }
+
+  @override
+  String get settingsUpdateBeforeNote =>
+      'Перед обновлением синхронизируйте все кассы. Перед установкой создадим резервную копию.';
+
+  @override
+  String settingsUpdateDownloading(String percent) {
+    return 'Загрузка… $percent %';
+  }
+
+  @override
+  String get settingsUpdateVerified =>
+      'Обновление загружено, контрольная сумма SHA-256 совпала';
+
+  @override
+  String settingsUpdatePrepared(String backup, String path) {
+    return 'Резервная копия создана: $backup. Закройте DreamPOS и запустите установщик: $path';
+  }
+
+  @override
+  String get settingsUpdateCopyPath => 'Скопировать путь';
+
+  @override
+  String get settingsUpdateDownload => 'Скачать';
+
+  @override
+  String get settingsUpdateInstall => 'Установить';
+
+  @override
+  String get settingsUpdateBlockedTitle => 'Установить обновление сейчас?';
+
+  @override
+  String get settingsUpdateBlockedShift =>
+      'На этой кассе открыта смена — лучше обновиться после закрытия смены.';
+
+  @override
+  String get settingsUpdateBlockedOutbox =>
+      'Не все изменения этой кассы отправлены в облако.';
+
+  @override
+  String get settingsUpdateInstallAnyway => 'Всё равно установить';
+
+  @override
+  String get settingsCrashLog => 'Журнал сбоев';
+
+  @override
+  String get settingsCrashLogHint =>
+      'Ошибки программы записываются на этом компьютере. Сохраните журнал и отправьте поддержке.';
+
+  @override
+  String get settingsCrashLogOff => 'Журнал сбоев не ведётся';
+
+  @override
+  String settingsCrashLogCount(String n) {
+    return 'Записей за 7 дней: $n';
+  }
+
+  @override
+  String get settingsCrashLogPrivacy =>
+      'Без паролей, телефонов, e-mail и номеров карт';
+
+  @override
+  String get settingsCrashLogSave => 'Сохранить журнал';
+
+  @override
+  String get settingsCrashLogClear => 'Очистить';
+
+  @override
+  String get settingsCrashLogClearTitle => 'Очистить журнал сбоев?';
+
+  @override
+  String settingsCrashLogSaved(String n) {
+    return 'Журнал сохранён: записей $n';
+  }
+
+  @override
   String get shiftClosingTitle => 'Закрытие смены';
 
   @override
@@ -12876,6 +13038,30 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get syncErrProfileBlocked =>
       'Аккаунт заблокирован. Сначала разблокируйте его в разделе «Пользователи».';
+
+  @override
+  String get syncEndpointFromBuild => 'Задан в этой сборке DreamPOS';
+
+  @override
+  String get syncErrMigrated =>
+      'Магазин переведён на новую версию — обновите DreamPOS';
+
+  @override
+  String get syncConflictKindClockSkew => 'Часы кассы';
+
+  @override
+  String syncConflictClockSkewBody(
+    String minutes,
+    String server,
+    String local,
+  ) {
+    return 'Часы кассы расходятся с сервером на $minutes мин (сервер: $server, касса: $local). Проверьте дату, время и часовой пояс компьютера.';
+  }
+
+  @override
+  String syncClockSkew(String minutes) {
+    return 'Часы кассы расходятся с сервером на $minutes мин. Проверьте дату, время и часовой пояс компьютера.';
+  }
 
   @override
   String get warrantyTitle => 'Гарантия';

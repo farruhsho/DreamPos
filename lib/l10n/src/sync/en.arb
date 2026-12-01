@@ -173,5 +173,10 @@
   "syncErrPlatformAdminProtected": "A platform administrator cannot be blocked.",
   "syncErrProfileUnverified": "This account has not verified its email. Ask its owner to sign in to “DreamPOS platform”, send themselves the verification letter and open the link in it.",
   "syncErrProfileAmbiguous": "Several cloud accounts carry this email, so none can be picked. Ask the owner of the right account to sign in to DreamPOS again (this updates the record), then retry.",
-  "syncErrProfileBlocked": "The account is blocked. Unblock it under “Users” first."
+  "syncErrProfileBlocked": "The account is blocked. Unblock it under “Users” first.",
+  "syncEndpointFromBuild": "Set in this DreamPOS build",
+  "syncErrMigrated": "The store was moved to the new version — update DreamPOS",
+  "syncConflictKindClockSkew": "Register clock",
+  "syncConflictClockSkewBody": "The register clock differs from the server by {minutes} min (server: {server}, register: {local}). Check the computer's date, time and time zone.",
+  "syncClockSkew": "The register clock differs from the server by {minutes} min. Check the computer's date, time and time zone."
 }

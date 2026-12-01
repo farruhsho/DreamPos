@@ -77,5 +77,10 @@
   "appPendingCart": "В текущем чеке есть товары",
   "appPendingKept": "Отложенные чеки сохранятся и будут на кассе после входа.",
   "appLockAnyway": "Заблокировать",
-  "appExitAnyway": "Выйти"
+  "appExitAnyway": "Выйти",
+  "appNewerDbTitle": "База создана более новой версией DreamPOS",
+  "appNewerDbMessage": "Файл данных этого компьютера записан новой версией DreamPOS (схема v{file}), а установлена версия {version} (схема v{schema}). Чтобы не повредить данные, эта версия его не открывает и ничего в нём не меняет. Установите новую версию DreamPOS.",
+  "appNewerDbCode": "Схема файла v{file} · поддерживается v{schema}",
+  "appNewerDbExit": "Выход",
+  "appUpdateRequiredMessage": "Требуется обновление: нужна версия {min}, на этом компьютере {current}. Продажи и документы сохраняются на устройстве."
 }

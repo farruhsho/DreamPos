@@ -13,6 +13,7 @@ import 'dart:convert';
 import '../../../l10n/l10n.dart';
 import '../../../core/db/database.dart';
 import '../../../core/doc_number.dart';
+import '../../../core/format.dart' show formatDateTime;
 import '../../../core/money.dart';
 import 'sync_service.dart' show SyncConflictKind;
 import '../../../core/registries/conflict_kinds.g.dart';
@@ -90,6 +91,11 @@ class SyncConflictPayload {
   factory SyncConflictPayload.joinUsers({required List<String> names}) =>
       SyncConflictPayload(SyncConflictKind.joinUsers, {'names': names});
 
+  /// The register clock differs from the server's by [skewMs] (server −
+  /// register; epoch ms of both clocks at the measurement).
+  factory SyncConflictPayload.clockSkew({required int skewMs, required int serverAt, required int localAt}) =>
+      SyncConflictPayload(ConflictKinds.clockSkew, {'skewMs': skewMs, 'serverAt': serverAt, 'localAt': localAt});
+
   // --------------------------------------------------------------- codec
 
   /// The value stored in `sync_conflicts.details`.
@@ -113,6 +119,12 @@ class SyncConflictPayload {
   }
 }
 
+/// Whole minutes of a clock difference, at least 1 (for «на N мин»).
+String clockSkewMinutes(Duration skew) {
+  final m = (skew.inSeconds.abs() / 60).round();
+  return '${m < 1 ? 1 : m}';
+}
+
 /// Renders conflicts in a given language.
 abstract final class ConflictText {
   /// Short name of a conflict kind (list title).
@@ -132,6 +144,7 @@ abstract final class ConflictText {
         SyncConflictKind.joinUsers => l.syncConflictKindJoinUsers,
         SyncConflictKind.rejected => l.syncConflictKindRejected,
         ConflictKinds.normalize => l.syncConflictKindNormalize,
+        ConflictKinds.clockSkew => l.syncConflictKindClockSkew,
         _ => l.syncConflictKindOther,
       };
 
@@ -215,6 +228,11 @@ abstract final class ConflictText {
       SyncConflictKind.joinUsers =>
         l.syncConflictJoinUsersBody([for (final n in a['names']! as List) '$n'].join(', ')),
       SyncConflictKind.rejected => l.syncConflictRejectedBody(_s(a['entity']), _s(a['id'])),
+      ConflictKinds.clockSkew => l.syncConflictClockSkewBody(
+          clockSkewMinutes(Duration(milliseconds: _int(a['skewMs']))),
+          formatDateTime(DateTime.fromMillisecondsSinceEpoch(_int(a['serverAt']))),
+          formatDateTime(DateTime.fromMillisecondsSinceEpoch(_int(a['localAt']))),
+        ),
       _ => null,
     };
   }

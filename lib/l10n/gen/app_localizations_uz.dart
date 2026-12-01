@@ -851,6 +851,28 @@ class AppLocalizationsUz extends AppLocalizations {
   String get appExitAnyway => 'Chiqish';
 
   @override
+  String get appNewerDbTitle =>
+      'Baza DreamPOSning yangiroq versiyasida yaratilgan';
+
+  @override
+  String appNewerDbMessage(String file, String version, String schema) {
+    return 'Ushbu kompyuterning maʼlumotlar fayli DreamPOSning yangi versiyasida yozilgan (sxema v$file), oʻrnatilgan versiya esa $version (sxema v$schema). Maʼlumotlar buzilmasligi uchun bu versiya uni ochmaydi va hech narsani oʻzgartirmaydi. DreamPOSning yangi versiyasini oʻrnating.';
+  }
+
+  @override
+  String appNewerDbCode(String file, String schema) {
+    return 'Fayl sxemasi v$file · qoʻllab-quvvatlanadi v$schema';
+  }
+
+  @override
+  String get appNewerDbExit => 'Chiqish';
+
+  @override
+  String appUpdateRequiredMessage(String min, String current) {
+    return 'Yangilash kerak: $min versiyasi kerak, bu kompyuterda $current. Sotuvlar va hujjatlar qurilmada saqlanadi.';
+  }
+
+  @override
   String get domCustomerDiscount => 'Mijoz chegirmasi';
 
   @override
@@ -10808,6 +10830,148 @@ class AppLocalizationsUz extends AppLocalizations {
   String get settingsLoginLockSteps => '5 → 15 → 60 daq';
 
   @override
+  String settingsVersionBuild(String version, String build) {
+    return 'Versiya $version · yigʻma $build';
+  }
+
+  @override
+  String get settingsDataVersion => 'Maʼlumotlar versiyasi';
+
+  @override
+  String settingsDataVersionValue(String schema, String proto) {
+    return 'sxema v$schema · sinxronlash protokoli $proto';
+  }
+
+  @override
+  String get settingsUpdates => 'Yangilanishlar';
+
+  @override
+  String get settingsUpdateCheckTitle => 'Yangilanishlarni tekshirish';
+
+  @override
+  String get settingsUpdateCheck => 'Yangilanishlarni tekshirish';
+
+  @override
+  String get settingsUpdateNoChannel =>
+      'Ushbu yigʻmada yangilanish kanali berilmagan';
+
+  @override
+  String get settingsUpdateNotChecked => 'Hali tekshirilmagan';
+
+  @override
+  String get settingsUpdateChecking => 'Tekshirilmoqda…';
+
+  @override
+  String settingsUpdateLatest(String time) {
+    return 'Oxirgi versiya oʻrnatilgan · tekshirildi $time';
+  }
+
+  @override
+  String settingsUpdateLastCheck(String time) {
+    return 'Tekshirildi $time';
+  }
+
+  @override
+  String get settingsUpdateErrNetwork =>
+      'Yangilanish serveri bilan aloqa yoʻq. Keyinroq urinib koʻring.';
+
+  @override
+  String get settingsUpdateErrServer =>
+      'Yangilanish serveri xato bilan javob berdi. Keyinroq urinib koʻring.';
+
+  @override
+  String get settingsUpdateErrManifest =>
+      'Yangilanish serveri notoʻgʻri versiyalar roʻyxatini yubordi';
+
+  @override
+  String get settingsUpdateErrChecksum =>
+      'Yuklangan fayl buzilgan (nazorat summasi mos kelmadi) va oʻchirildi. Qayta yuklab oling.';
+
+  @override
+  String get settingsUpdateErrIo =>
+      'Yangilanish faylini diskka saqlab boʻlmadi';
+
+  @override
+  String settingsUpdateAvailable(String version, String build) {
+    return '$version versiyasi mavjud (yigʻma $build)';
+  }
+
+  @override
+  String get settingsUpdateBeforeNote =>
+      'Yangilashdan oldin barcha kassalarni sinxronlang. Oʻrnatishdan oldin zaxira nusxa yaratamiz.';
+
+  @override
+  String settingsUpdateDownloading(String percent) {
+    return 'Yuklanmoqda… $percent %';
+  }
+
+  @override
+  String get settingsUpdateVerified =>
+      'Yangilanish yuklandi, SHA-256 nazorat summasi mos keldi';
+
+  @override
+  String settingsUpdatePrepared(String backup, String path) {
+    return 'Zaxira nusxa yaratildi: $backup. DreamPOSni yoping va oʻrnatuvchini ishga tushiring: $path';
+  }
+
+  @override
+  String get settingsUpdateCopyPath => 'Yoʻlni nusxalash';
+
+  @override
+  String get settingsUpdateDownload => 'Yuklab olish';
+
+  @override
+  String get settingsUpdateInstall => 'Oʻrnatish';
+
+  @override
+  String get settingsUpdateBlockedTitle => 'Yangilanishni hozir oʻrnatasizmi?';
+
+  @override
+  String get settingsUpdateBlockedShift =>
+      'Bu kassada smena ochiq — smena yopilgandan keyin yangilash maʼqul.';
+
+  @override
+  String get settingsUpdateBlockedOutbox =>
+      'Bu kassaning barcha oʻzgarishlari bulutga yuborilmagan.';
+
+  @override
+  String get settingsUpdateInstallAnyway => 'Baribir oʻrnatish';
+
+  @override
+  String get settingsCrashLog => 'Nosozliklar jurnali';
+
+  @override
+  String get settingsCrashLogHint =>
+      'Dastur xatolari shu kompyuterda yoziladi. Jurnalni saqlang va qoʻllab-quvvatlash xizmatiga yuboring.';
+
+  @override
+  String get settingsCrashLogOff => 'Nosozliklar jurnali yuritilmaydi';
+
+  @override
+  String settingsCrashLogCount(String n) {
+    return '7 kundagi yozuvlar: $n';
+  }
+
+  @override
+  String get settingsCrashLogPrivacy =>
+      'Parollar, telefonlar, e-mail va karta raqamlarisiz';
+
+  @override
+  String get settingsCrashLogSave => 'Jurnalni saqlash';
+
+  @override
+  String get settingsCrashLogClear => 'Tozalash';
+
+  @override
+  String get settingsCrashLogClearTitle =>
+      'Nosozliklar jurnalini tozalaysizmi?';
+
+  @override
+  String settingsCrashLogSaved(String n) {
+    return 'Jurnal saqlandi: $n ta yozuv';
+  }
+
+  @override
   String get shiftClosingTitle => 'Smenani yopish';
 
   @override
@@ -12902,6 +13066,30 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get syncErrProfileBlocked =>
       'Akkaunt bloklangan. Avval uni “Foydalanuvchilar” boʻlimida blokdan chiqaring.';
+
+  @override
+  String get syncEndpointFromBuild => 'Ushbu DreamPOS yigʻmasida berilgan';
+
+  @override
+  String get syncErrMigrated =>
+      'Doʻkon yangi versiyaga oʻtkazildi — DreamPOSni yangilang';
+
+  @override
+  String get syncConflictKindClockSkew => 'Kassa soati';
+
+  @override
+  String syncConflictClockSkewBody(
+    String minutes,
+    String server,
+    String local,
+  ) {
+    return 'Kassa soati server bilan $minutes daqiqaga farq qiladi (server: $server, kassa: $local). Kompyuter sanasi, vaqti va vaqt mintaqasini tekshiring.';
+  }
+
+  @override
+  String syncClockSkew(String minutes) {
+    return 'Kassa soati server bilan $minutes daqiqaga farq qiladi. Kompyuter sanasi, vaqti va vaqt mintaqasini tekshiring.';
+  }
 
   @override
   String get warrantyTitle => 'Kafolat';

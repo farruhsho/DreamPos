@@ -3,14 +3,16 @@
 // Everything here is UI-free so it can be unit-tested with an in-memory DB.
 import 'package:drift/drift.dart';
 
+import '../../../core/app_version.g.dart';
 import '../../../core/db/database.dart';
 import '../../../core/money.dart';
 import '../../../core/format.dart' show formatDateTime;
 import '../../../l10n/l10n.dart';
 import '../../../core/registries/audit_codes.g.dart';
 
-/// Application version shown in «О программе» (keep in sync with pubspec).
-const appVersion = '1.0.0';
+/// Application version shown in «О программе»: generated from pubspec.yaml
+/// (SA ПР‑131, tool/gen_version.dart).
+const appVersion = kAppVersion;
 
 /// Length of the trial period in days (placeholder licensing).
 const trialPeriodDays = 30;
@@ -509,7 +511,7 @@ String diagnosticsText({
   final l = L.current;
   final demo = settings[SettingKeys.demoMode] == '1' ? l.settingsYesLower : l.settingsNoLower;
   final b = StringBuffer()
-    ..writeln('DreamPOS $appVersion')
+    ..writeln('DreamPOS $appVersion ($kAppBuild) · schema v$kSchemaVersion · sync $kSyncProto')
     ..writeln(l.settingsDiagPlatform(platform))
     ..writeln(l.settingsDiagStore(settings[SettingKeys.storeName] ?? '—'))
     ..writeln(l.settingsCurrencyValue(settings[SettingKeys.currencyCode] ?? 'UZS'))

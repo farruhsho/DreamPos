@@ -18,6 +18,34 @@ const databaseFileName = DbLocation.fileName;
 /// database is opened (`DbLocation.applyPendingRestore`).
 const pendingRestoreSuffix = '.restore';
 
+/// Reasons of the automatic backups (SA ПР‑134).
+abstract final class AutoBackupReasons {
+  static const update = 'update';
+  static const migration = 'migration';
+}
+
+String _two(int v) => v.toString().padLeft(2, '0');
+
+/// `auto-before-<reason>-<version>-<YYYYMMDD-HHMMSS>.sqlite`.
+String autoBackupFileName(String reason, String version, DateTime t) {
+  assert(RegExp(r'^[a-z]+$').hasMatch(reason));
+  final v = version.replaceAll(RegExp(r'[^0-9A-Za-z.+-]'), '_');
+  return 'auto-before-$reason-$v-${t.year}${_two(t.month)}${_two(t.day)}-${_two(t.hour)}${_two(t.minute)}${_two(t.second)}.sqlite';
+}
+
+final _autoRe = RegExp(r'^auto-before-([a-z]+)-.+-(\d{8}-\d{6})(?:-(\d+))?\.sqlite$');
+
+/// Reason of an automatic backup file name; null for other files.
+String? autoBackupReasonOf(String name) => _autoRe.firstMatch(name)?.group(1);
+
+/// Chronological sort key of an automatic backup file name (time stamp,
+/// then the `-N` suffix of a second backup in the same second).
+String _autoSortKey(String name) {
+  final m = _autoRe.firstMatch(name);
+  if (m == null) return '';
+  return '${m.group(2)}-${(m.group(3) ?? '1').padLeft(4, '0')}';
+}
+
 class BackupInfo {
   BackupInfo(this.file, this.size, this.modified);
   final File file;
@@ -131,18 +159,105 @@ class BackupService {
     while (await File(p.join(dir.path, name)).exists()) {
       name = backupFileName(t).replaceFirst('.sqlite', '-${n++}.sqlite');
     }
-    final path = p.join(dir.path, name);
+    // The photo folder is written even when empty: it marks a backup that
+    // knows about photos, so restoring it also restores "no photos". Photos
+    // and parked receipts are best effort (see [_snapshot]).
+    final info = await _snapshot(p.join(dir.path, name), t);
+    await db.setSetting(SettingKeys.lastBackupAt, t.toUtc().toIso8601String());
+    await db.audit(AuditCodes.backupCreate, userId: userId, entity: 'backup', details: name);
+    return info;
+  }
+
+  /// Automatic backup before an update or a schema migration (SA ПР‑134):
+  /// `auto-before-<reason>-<version>-<YYYYMMDD-HHMMSS>.sqlite`, made like
+  /// [create] (secrets scrubbed, photos and parked receipts copied). These
+  /// files are kept apart from the ordinary backups: only the newest
+  /// [autoBackupKeep] of each [reason] are kept, older ones of that reason
+  /// are deleted (ordinary backups are never deleted automatically).
+  Future<BackupInfo> createBefore({
+    required String reason,
+    required String version,
+    DateTime? now,
+    String? userId,
+  }) async {
+    final t = now ?? DateTime.now();
+    final dir = await backupsDir();
+    var name = autoBackupFileName(reason, version, t);
+    var n = 2;
+    while (await File(p.join(dir.path, name)).exists()) {
+      name = autoBackupFileName(reason, version, t).replaceFirst('.sqlite', '-${n++}.sqlite');
+    }
+    final info = await _snapshot(p.join(dir.path, name), t);
+    await db.audit(AuditCodes.backupAuto, userId: userId, entity: 'backup', details: name);
+    await pruneAutoBackups(dir, reason);
+    return info;
+  }
+
+  /// Newest automatic backups kept per reason.
+  static const autoBackupKeep = 3;
+
+  /// Deletes the automatic backups of [reason] in [dir] except the newest
+  /// [keep] (with their photo folder and parked receipts). Best effort.
+  static Future<void> pruneAutoBackups(Directory dir, String reason, {int keep = autoBackupKeep}) async {
+    final mine = <File>[];
+    await for (final e in dir.list()) {
+      if (e is File && autoBackupReasonOf(p.basename(e.path)) == reason) mine.add(e);
+    }
+    // newest first, by the time stamp in the name (not by the version)
+    mine.sort((a, b) => _autoSortKey(p.basename(b.path)).compareTo(_autoSortKey(p.basename(a.path))));
+    for (final f in mine.skip(keep)) {
+      final stem = p.basenameWithoutExtension(f.path);
+      await _deleteQuietly(f);
+      await _deleteQuietly(Directory(p.join(dir.path, '$stem.photos')));
+      await _deleteQuietly(File(p.join(dir.path, '$stem.parked.json')));
+    }
+  }
+
+  /// Copy of the database FILE at [dbFile] taken before drift opens it for a
+  /// schema upgrade (ПР‑134, `lib/app/bootstrap.dart`). The copy is a
+  /// consistent `VACUUM INTO` of a read-only connection (committed WAL pages
+  /// included), so the live file is never written; it falls back to copying
+  /// the file and its `-wal` when that fails. Secrets stay in this copy: it
+  /// never leaves the machine and is the only way back after a failed
+  /// migration. Returns null when [dbFile] does not exist.
+  static Future<File?> snapshotFileBeforeMigration({
+    required File dbFile,
+    required Directory backupsDir,
+    required String version,
+    required File Function(String source, String target) vacuumInto,
+    DateTime? now,
+  }) async {
+    if (!await dbFile.exists()) return null;
+    await backupsDir.create(recursive: true);
+    final t = now ?? DateTime.now();
+    var name = autoBackupFileName(AutoBackupReasons.migration, version, t);
+    var n = 2;
+    while (await File(p.join(backupsDir.path, name)).exists()) {
+      name = autoBackupFileName(AutoBackupReasons.migration, version, t).replaceFirst('.sqlite', '-${n++}.sqlite');
+    }
+    final target = p.join(backupsDir.path, name);
+    File out;
+    try {
+      out = vacuumInto(dbFile.path, target);
+    } catch (err) {
+      debugPrint('Backup before migration: VACUUM INTO failed, copying the file: $err');
+      await _deleteQuietly(File(target));
+      out = await dbFile.copy(target);
+      final wal = File('${dbFile.path}-wal');
+      if (await wal.exists()) await wal.copy('$target-wal');
+    }
+    await pruneAutoBackups(backupsDir, AutoBackupReasons.migration);
+    return out;
+  }
+
+  /// `VACUUM INTO` + secret scrub + photos + parked receipts (see [create]).
+  Future<BackupInfo> _snapshot(String path, DateTime t) async {
     await db.customStatement('VACUUM INTO ?', [path]);
     final f = File(path);
     if (!await f.exists() || await f.length() == 0) {
       throw Exception(L.current.settingsErrBackupFailed);
     }
     await _scrubSecrets(path);
-    // the photo folder is written even when empty: it marks a backup that
-    // knows about photos, so restoring it also restores "no photos". Photos
-    // are best effort: a photo problem never fails the DB backup. If the
-    // folder itself cannot be written, the backup has no folder and restores
-    // like an old backup (DB only, current photos kept).
     final photoCopy = backupPhotosDir(BackupInfo(f, 0, t));
     try {
       await _copyFlat(await photosDir(), photoCopy, bestEffort: true);
@@ -150,9 +265,6 @@ class BackupService {
       debugPrint('Backup: photos not copied: $err');
       await _deleteQuietly(photoCopy);
     }
-    // Parked receipts, best effort as the photos: no live file means no
-    // parked receipts, written as an empty list so the restore gives back
-    // exactly that.
     final parkedCopy = backupParkedFile(BackupInfo(f, 0, t));
     try {
       final live = await parkedFile();
@@ -165,8 +277,6 @@ class BackupService {
       debugPrint('Backup: parked receipts not copied: $err');
       await _deleteQuietly(parkedCopy);
     }
-    await db.setSetting(SettingKeys.lastBackupAt, t.toUtc().toIso8601String());
-    await db.audit(AuditCodes.backupCreate, userId: userId, entity: 'backup', details: name);
     final st = await f.stat();
     return BackupInfo(f, st.size, st.modified);
   }
