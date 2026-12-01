@@ -287,6 +287,7 @@ void main() {
         SyncConflictPayload.overReturn(number: 12, code: 'B', refunded: 2500000, total: 2000000),
       ]) {
         await db.into(db.syncConflicts).insert(SyncConflictsCompanion.insert(
+              id: newId(),
               kind: payload.message,
               entity: const Value('products'),
               entityId: Value(p.id),

@@ -259,7 +259,7 @@ String header(String source, String doc) {
 
 // ---------------------------------------------------------------- audit codes
 
-final _auditRe = RegExp(r'^[a-z_]+(\.[a-z_]+)+$');
+final _auditRe = RegExp(r'^[a-z_]+(\.[a-z_0-9]+)+$');
 const _levels = {'info', 'warning', 'critical'};
 const _statuses = {'exists', 'partial', 'new'};
 
@@ -352,6 +352,14 @@ String _conflictKinds(Map<String, dynamic> j) {
   final values = [for (final k in kinds) str(k, 'kind', 'conflict_kinds.kinds')];
   unique(values, 'conflict_kinds.kinds');
   matchAll(values, _snake, 'conflict_kinds.kinds');
+  const keyRules = {'row', 'const', 'const:verify', 'device_day', 'period', 'check_device'};
+  for (final k in kinds) {
+    final rule = k['key'];
+    if (rule is! String || !keyRules.contains(rule)) {
+      throw FormatException('conflict kind ${k['kind']}: key must be one of $keyRules');
+    }
+    if (k['key_doc'] is! String) throw FormatException('conflict kind ${k['kind']}: key_doc (DB §5.10.7 «{key}») is missing');
+  }
   final former = objects(j['former_names'], 'conflict_kinds.former_names');
   for (final f in former) {
     if (values.contains(f['kind'])) throw FormatException('former conflict kind ${f['kind']} is a current kind');
@@ -372,6 +380,17 @@ String _conflictKinds(Map<String, dynamic> j) {
         for (final k in kinds)
           if (k['status'] != 'new') k['kind'] as String
       ])};');
+  b.writeln();
+  b.writeln('  /// The `{key}` rule of each kind (DB §5.10.7 column {key}, SA PR-110):');
+  b.writeln('  /// `row` — the id of a row (the trigger document, the losing row …);');
+  b.writeln('  /// `const` — the kind itself; `const:<c>` — the constant after the colon;');
+  b.writeln('  /// `device_day` — `device_id:yyyymmdd`; `period` — the period;');
+  b.writeln('  /// `check_device` — `<check>:device_id`.');
+  b.writeln('  static const Map<String, String> keyRules = {');
+  for (final k in kinds) {
+    b.writeln('    ${q(k['kind'] as String)}: ${q(k['key'] as String)},');
+  }
+  b.writeln('  };');
   b.writeln();
   b.writeln('  /// Former names (DB §5.10.7, column 1) and the kind that replaced them.');
   b.writeln('  static const List<({String former, String use})> formerNames = [');

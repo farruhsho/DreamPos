@@ -19,8 +19,13 @@ import 'dart:convert';
 
 import 'package:uuid/uuid.dart';
 
+import '../../../app_version.g.dart';
+import '../../../ids/conflict_id.dart';
+
 import '../../../registries/conflict_kinds.g.dart';
 import '../../../registries/error_codes.g.dart';
+import '../../audit_chain.dart' show auditLocalDevice;
+import '../../conflict_writer.dart';
 import '../../sync_tables.dart';
 import '../../tables/common.dart' show sqlNowMs;
 import '../legacy_v7/legacy_sql.dart';
@@ -33,6 +38,7 @@ import 'inputs.dart';
 import 'level.dart';
 import 'm3_access.dart';
 import 'report.dart';
+import 's18_audit.dart';
 import 'seed_names.dart';
 
 /// State of one run, handed to every step.
@@ -56,21 +62,64 @@ final class V8Run {
   /// The level this run writes (the test hook `untilLevel` or this build's).
   int get level => inputs.untilLevel ?? kV8MigrationLevel;
 
-  /// Writes a `migration_v8` conflict once (idempotent over level re-runs).
-  /// Until E5 G2b rebuilds `sync_conflicts` (SA ПР-110 ids) the row has the
-  /// v7 shape.
-  Future<void> conflict(String entity, String entityId, Map<String, Object?> details) async {
+  /// M3 moved the users of v7 in this run (`migration.roles_report`, M12).
+  bool usersMigrated = false;
+
+  /// Conflicts recorded before step 18 rebuilt `sync_conflicts` (written by
+  /// [flushConflicts] in the v8 shape, Р-38).
+  final List<({String kind, String entity, String? entityId, String details, String key})> _pending = [];
+  bool? _conflictsV8;
+
+  Future<bool> _v8Conflicts() async =>
+      _conflictsV8 ??= (await legacyColumnNames(db, 'sync_conflicts')).contains('status');
+
+  /// `device_id` of the rows this device writes (`sync_state.device_id` or
+  /// `local`; DB §8.3 step 18).
+  String get deviceId => ctx.deviceId ?? auditLocalDevice;
+
+  /// Writes a `migration_v8` conflict once (idempotent over level re-runs);
+  /// its `{key}` is `<check>:<device>` (SA ПР-110, Р-38).
+  Future<void> conflict(String entity, String entityId, Map<String, Object?> details) =>
+      conflictOf(ConflictKinds.migrationV8, entity, entityId, details,
+          key: migrationConflictKey(ConflictKinds.migrationV8, entityId, details, deviceId));
+
+  /// Writes a conflict of [kind] once, with the SA ПР-110 id of [key]. Before
+  /// step 18 the row waits for the v8 shape of `sync_conflicts`; a run that
+  /// stops below level 3 (test hook `untilLevel`) writes the v7 shape.
+  Future<void> conflictOf(String kind, String entity, String? entityId, Map<String, Object?> details,
+      {required String key}) async {
     final json = _json(details);
-    await db.exec(
-        'INSERT INTO sync_conflicts (kind, entity, entity_id, details, at) SELECT ?, ?, ?, ?, ? '
-        'WHERE NOT EXISTS (SELECT 1 FROM sync_conflicts WHERE kind = ? AND entity IS ? AND entity_id IS ? AND details IS ?)',
-        [ConflictKinds.migrationV8, entity, entityId, json, ctx.nowS, ConflictKinds.migrationV8, entity, entityId, json]);
-    report.conflicts.add(ReportItem(ConflictKinds.migrationV8, {'entity': entity, 'entity_id': entityId}));
+    if (await _v8Conflicts()) {
+      await writeConflict(db,
+          kind: kind, entity: entity, entityId: entityId, key: key, details: json, atSeconds: ctx.nowS,
+          deviceId: deviceId);
+    } else if (level >= 3) {
+      _pending.add((kind: kind, entity: entity, entityId: entityId, details: json, key: key));
+    } else {
+      await db.exec(
+          'INSERT INTO sync_conflicts (kind, entity, entity_id, details, at) SELECT ?, ?, ?, ?, ? '
+          'WHERE NOT EXISTS (SELECT 1 FROM sync_conflicts WHERE kind = ? AND entity IS ? AND entity_id IS ? '
+          'AND details IS ?)',
+          [kind, entity, entityId, json, ctx.nowS, kind, entity, entityId, json]);
+    }
+    report.conflicts.add(ReportItem(kind, {'entity': entity, 'entity_id': entityId}));
+  }
+
+  /// Writes the conflicts recorded before the rebuild of `sync_conflicts`.
+  Future<void> flushConflicts() async {
+    _conflictsV8 = null;
+    if (!await _v8Conflicts()) return;
+    for (final p in _pending) {
+      await writeConflict(db,
+          kind: p.kind, entity: p.entity, entityId: p.entityId, key: p.key, details: p.details,
+          atSeconds: ctx.nowS, deviceId: deviceId);
+    }
+    _pending.clear();
   }
 }
 
 /// Migration level of each E5 group's steps and checks (level.dart).
-const v8GroupLevels = {'G1b': 1, 'G2a': 2};
+const v8GroupLevels = {'G1b': 1, 'G2a': 2, 'G2b': 3};
 
 /// One step of the migration.
 final class V8Step {
@@ -94,6 +143,9 @@ const v8Steps = <V8Step>[
   V8Step('M1', 'G1b', _m1),
   V8Step('M2', 'G1b', _m2),
   V8Step('M3', 'G2a', m3Access),
+  // step 18 stands after steps 1-17 of E5_SCHEMA_FREEZE §4 (the groups G3-G8
+  // insert theirs before it)
+  V8Step('step18', 'G2b', step18AuditConflicts),
   V8Step('M8', 'G1b', _m8),
   V8Step('M9', 'G1b', _m9),
   V8Step('M10', 'G1b', _m10),
@@ -206,6 +258,8 @@ const v8Snapshots = <M0Snapshot>[
   }, "SELECT entity, entity_id, MAX(CASE WHEN op = 'upsert' THEN at END) AS upsert_at "
       'FROM sync_outbox WHERE synced_at IS NULL GROUP BY entity, entity_id'),
   m3UsersSnapshot,
+  s18AuditSnapshot,
+  s18ConflictsSnapshot,
 ];
 
 /// Temporary indexes on v7 columns for the heavy steps (dropped in M12).
@@ -380,15 +434,9 @@ Future<void> _m2(V8Run run) async {
         'AND device_code <> ? ORDER BY device_code',
         [c.thisRegister, code]);
     if (others.isNotEmpty) {
-      await db.exec(
-          'INSERT INTO sync_conflicts (kind, entity, entity_id, details, at) SELECT ?, ?, ?, ?, ? WHERE NOT EXISTS '
-          '(SELECT 1 FROM sync_conflicts WHERE kind = ? AND entity_id = ?)',
-          [
-            ConflictKinds.deviceRegisterShared, 'registers', c.thisRegister, //
-            '{"device_codes":[${others.map((r) => '"${r['d']}"').join(',')}]}', c.nowS,
-            ConflictKinds.deviceRegisterShared, c.thisRegister,
-          ]);
-      run.report.conflicts.add(ReportItem(ConflictKinds.deviceRegisterShared, {'register_id': c.thisRegister}));
+      await run.conflictOf(ConflictKinds.deviceRegisterShared, 'registers', c.thisRegister,
+          {'device_codes': [for (final r in others) '${r['d']}']},
+          key: conflictKey(ConflictKinds.deviceRegisterShared, row: c.thisRegister));
     }
   }
 
@@ -449,11 +497,9 @@ Future<void> _m8(V8Run run) async {
       await db.exec('DROP INDEX IF EXISTS ix_${t}_code_number');
       await db.exec("CREATE UNIQUE INDEX IF NOT EXISTS ux_${t}_number ON $t(ifnull(device_code, ''), number)");
     } else {
-      await db.exec(
-          'INSERT INTO sync_conflicts (kind, entity, entity_id, details, at) SELECT ?, ?, NULL, ?, ? '
-          'WHERE NOT EXISTS (SELECT 1 FROM sync_conflicts WHERE kind = ? AND entity = ?)',
-          [ConflictKinds.uniqueNumber, t, _json({'device_code': dup.first['c'], 'number': dup.first['n']}),
-            run.ctx.nowS, ConflictKinds.uniqueNumber, t]);
+      final code = '${dup.first['c']}', number = '${dup.first['n']}';
+      await run.conflictOf(ConflictKinds.uniqueNumber, t, null, {'device_code': code, 'number': dup.first['n']},
+          key: conflictKey(ConflictKinds.uniqueNumber, row: '$code:$number'));
     }
   }
 }
@@ -467,8 +513,20 @@ Future<void> installV8SyncTriggers(LegacySql db) async {
     for (final t in syncedTables)
       if (statColumns.containsKey(t)) t: [...await legacyColumnNames(db, t)],
   };
-  for (final sql in syncTriggerStatements(columns)) {
+  // `audit_log` / `sync_conflicts` are synced in their v8 shape only (a run
+  // that stops below level 3 keeps the v7 shapes, E5 G2b)
+  final auditV8 = (await legacyColumnNames(db, 'audit_log')).contains('chain_seq');
+  final skip = {
+    if (!auditV8) 'audit_log',
+    if (!(await legacyColumnNames(db, 'sync_conflicts')).contains('status')) 'sync_conflicts',
+  };
+  for (final sql in syncTriggerStatements(columns, skip: skip)) {
     await db.exec(sql);
+  }
+  if (auditV8) {
+    for (final sql in auditImmutabilityStatements()) {
+      await db.exec(sql);
+    }
   }
 }
 
@@ -567,6 +625,9 @@ Future<void> _m12(V8Run run) async {
   for (final (name, _, _) in v8TempIndexes) {
     await db.exec('DROP INDEX IF EXISTS $name');
   }
+  // the audit rows of this run (Р-32), still under `applying`: what the
+  // outbox gets is M11's decision (they go up with the full upload of E6)
+  if (run.level >= 3) await m12AuditRows(run, appVersion: run.inputs.appVersion ?? kAppVersion);
   await db.exec('UPDATE sync_flags SET applying = 0 WHERE id = 1');
   if (c.connected) {
     await db.exec('INSERT OR REPLACE INTO sync_state (key, value) VALUES (?, ?)',

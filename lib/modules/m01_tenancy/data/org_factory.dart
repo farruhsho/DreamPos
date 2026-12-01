@@ -17,6 +17,7 @@ import '../../../core/db/migration/legacy_v7/legacy_sql.dart';
 import '../../../core/db/migration/v8/access_seed.dart';
 import '../../../core/db/migration/v8/context.dart'
     show countryTimezones, currencyCountries;
+import '../../../core/db/migration/v8/s18_audit.dart' show seedSubscription;
 import '../../../core/db/migration/v8/seed_names.dart';
 import '../../../core/ids/effect_key.dart';
 
@@ -86,6 +87,11 @@ final class OrgFactory {
       // a file of level 1 (G1b) has its organization but no roles yet
       final roles = await sql.select('SELECT 1 FROM roles LIMIT 1');
       if (roles.isEmpty) await _seedRoles(existing.orgId, at);
+      // ... and a file of level 2 (G2a) no subscription rows (E5 G2b)
+      final license = await sql.select('SELECT 1 FROM license_cache LIMIT 1');
+      if (license.isEmpty) {
+        await seedSubscription(sql, org: existing.orgId, nowS: at ?? DateTime.now().millisecondsSinceEpoch ~/ 1000);
+      }
       return existing;
     }
     Future<String?> setting(String key) async {
@@ -195,6 +201,9 @@ final class OrgFactory {
       [org, ts],
     );
     await _seedRoles(org, ts);
+    // the local license «without end» and the usage of the plan limits
+    // (Р-6, OQ-E5-04/05; the same rows as migration step 18)
+    await seedSubscription(sql, org: org, nowS: ts);
     return OrgDefaults(orgId: org, branchId: branch, warehouseId: wh);
   }
 

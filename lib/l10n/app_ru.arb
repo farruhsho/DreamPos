@@ -10253,6 +10253,8 @@
   "syncEndpointFromBuild": "Задан в этой сборке DreamPOS",
   "syncErrMigrated": "Магазин переведён на новую версию — обновите DreamPOS",
   "syncConflictKindClockSkew": "Часы кассы",
+  "syncConflictKindAuditTamper": "Журнал действий изменён",
+  "syncConflictAuditTamperBody": "Строка журнала действий пришла с другим содержимым или была удалена на другом устройстве. Изменение не применено.",
   "syncConflictClockSkewBody": "Часы кассы расходятся с сервером на {minutes} мин (сервер: {server}, касса: {local}). Проверьте дату, время и часовой пояс компьютера.",
   "@syncConflictClockSkewBody": {
     "placeholders": {

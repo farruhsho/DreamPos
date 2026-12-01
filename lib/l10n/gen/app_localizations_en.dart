@@ -13123,6 +13123,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncConflictKindClockSkew => 'Register clock';
 
   @override
+  String get syncConflictKindAuditTamper => 'Audit journal changed';
+
+  @override
+  String get syncConflictAuditTamperBody =>
+      'A row of the audit journal came with different content or was deleted on another device. The change was not applied.';
+
+  @override
   String syncConflictClockSkewBody(
     String minutes,
     String server,

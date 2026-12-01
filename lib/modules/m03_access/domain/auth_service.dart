@@ -170,8 +170,11 @@ class AuthService {
     }
     // global throttle: count recent failures in audit
     await db.audit(AuditCodes.authFail);
+    // this device's failures only: the journal is synced since v8 (E5 G2b)
+    final device = await db.auditDeviceId();
     final recent = await (db.select(db.auditLog)
           ..where((a) => a.action.equals(AuditCodes.authFail) &
+              a.deviceId.equals(device) &
               a.at.isBiggerThanValue(now.subtract(const Duration(minutes: lockMinutes)))))
         .get();
     if (recent.length >= maxAttempts * 2) {
@@ -200,8 +203,10 @@ class AuthService {
   Future<User> verifyApprover(String pin) async {
     final now = DateTime.now();
     final since = now.subtract(const Duration(minutes: lockMinutes));
+    final device = await db.auditDeviceId();
     final fails = await (db.select(db.auditLog)
-          ..where((a) => a.action.equals(AuditCodes.authApproveFail) & a.at.isBiggerThanValue(since)))
+          ..where((a) => a.action.equals(AuditCodes.authApproveFail) & a.deviceId.equals(device) &
+              a.at.isBiggerThanValue(since)))
         .get();
     if (fails.length >= maxAttempts) {
       throw BusinessException(L.current.errTooManyAttempts('$lockMinutes'),
@@ -361,8 +366,11 @@ class AuthService {
 
   Future<bool> isThrottled() async {
     final now = DateTime.now();
+    // this device's failures only: the journal is synced since v8 (E5 G2b)
+    final device = await db.auditDeviceId();
     final recent = await (db.select(db.auditLog)
           ..where((a) => a.action.equals(AuditCodes.authFail) &
+              a.deviceId.equals(device) &
               a.at.isBiggerThanValue(now.subtract(const Duration(minutes: lockMinutes)))))
         .get();
     return recent.length >= maxAttempts * 2;

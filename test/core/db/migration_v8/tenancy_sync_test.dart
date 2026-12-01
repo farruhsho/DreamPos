@@ -38,7 +38,21 @@ const _ns = EffectKeyFormat.namespace;
 /// The synced rows of a closed file (synced tables + settings).
 Map<String, List<String>> _synced(File f) {
   final all = rawDump(f);
-  return {for (final t in [...syncedTables, settingsTable]) t: all[t] ?? const []};
+  final out = {for (final t in [...syncedTables, settingsTable]) t: all[t] ?? const <String>[]};
+  // E5 G2b: the audit journal and the conflicts are rows of the device that
+  // wrote them (its id is in their id, chain and hash); compared without the
+  // device: the v7 history (same order, actions, users, text) and the
+  // conflicts (kind, entity, details, status). The migration's own audit
+  // rows (UUID v7, real time, Р-32) are left out.
+  List<String> without(String t, Set<String> cols, bool Function(Map<String, Object?>) keep) => [
+        for (final r in out[t]!)
+          if (keep(jsonDecode(r) as Map<String, Object?>))
+            jsonEncode({...(jsonDecode(r) as Map<String, Object?>)}..removeWhere((k, _) => cols.contains(k))),
+      ]..sort();
+  out['audit_log'] = without('audit_log', {'id', 'device_id', 'device_code', 'prev_hash', 'hash'},
+      (r) => r['legacy_seq'] != null);
+  out['sync_conflicts'] = without('sync_conflicts', {'id', 'detected_by_device'}, (_) => true);
+  return out;
 }
 
 void main() {

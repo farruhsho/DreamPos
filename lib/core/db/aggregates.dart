@@ -42,7 +42,9 @@
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
+import 'conflict_writer.dart';
 import 'database.dart';
+import '../ids/conflict_id.dart';
 import '../money.dart';
 import '../registries/conflict_kinds.g.dart';
 import 'migration/legacy_v7/legacy_normalize.dart' show legacySyncOpeningNote;
@@ -269,21 +271,24 @@ abstract final class SyncAggregates {
                 ));
           default:
             final details = '${m.column}: cached=${m.cached}; derived=${m.derived}';
-            final dup = await (db.select(db.syncConflicts)
-                  ..where((c) =>
-                      c.kind.equals(ConflictKinds.normalize) &
-                      c.entity.equals(m.table) &
-                      c.entityId.equals(m.id) &
-                      c.details.equals(details)))
-                .get();
-            if (dup.isEmpty) {
-              await db.into(db.syncConflicts).insert(SyncConflictsCompanion.insert(
-                    kind: ConflictKinds.normalize,
-                    entity: Value(m.table),
-                    entityId: Value(m.id),
-                    details: Value(details),
-                  ));
-            }
+            // once per finding, as v7 (a row of v7 keeps its legacy id);
+            // new rows: the id of the kind, row and key (SA ПР-110)
+            final dup = await db.customSelect(
+                'SELECT 1 FROM sync_conflicts WHERE kind = ? AND entity IS ? AND entity_id IS ? AND details IS ? LIMIT 1',
+                variables: [
+                  Variable.withString(ConflictKinds.normalize),
+                  Variable.withString(m.table),
+                  Variable.withString(m.id),
+                  Variable.withString(details),
+                ]).get();
+            if (dup.isNotEmpty) continue;
+            await writeConflict(DriftLegacySql(db),
+                kind: ConflictKinds.normalize,
+                entity: m.table,
+                entityId: m.id,
+                key: conflictKey(ConflictKinds.normalize),
+                details: details,
+                atSeconds: now.millisecondsSinceEpoch ~/ 1000);
         }
       }
       await _openingReceipts(db, legacyReceived, now);

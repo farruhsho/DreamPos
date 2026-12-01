@@ -112,6 +112,8 @@ void _build(Database db,
   const codes = ['A', 'B', 'C'];
   final numbers = List.filled(registers, 0);
   var shiftNo = 0;
+  final insAudit = db.prepare(
+      'INSERT INTO audit_log (at, user_id, action, entity, entity_id, details) VALUES (?, ?, ?, ?, ?, ?)');
   for (var d = 0; d < days; d++) {
     final day = t0 + d * 86400 + 9 * 3600;
     for (var r = 0; r < registers; r++) {
@@ -137,9 +139,18 @@ void _build(Database db,
       }
       insShift.execute(
           [shift, day, day, ++shiftNo, codes[r % 3], regs[r], owner, owner, day, day + 36000, cash, cash]);
+      // the journal of the day (E5 G2b, step 18): sign-ins, voids, edits
+      for (var k = 0; k < 20; k++) {
+        insAudit.execute([day + k * 1500, owner, const ['auth.login', 'sale.void', 'product.update', 'shift.open'][k % 4],
+          'x', 'e$k', 'd']);
+      }
     }
   }
-  for (final s in [insM, insShift, insSale, insItem, insPay]) {
+  for (var k = 0; k < 50; k++) {
+    db.execute("INSERT INTO sync_conflicts (at, kind, entity, entity_id, details, resolved) "
+        "VALUES (?, 'negative_stock', 'products', ?, '{}', ?)", [t0 + k, products[k % skus], k % 2]);
+  }
+  for (final s in [insM, insShift, insSale, insItem, insPay, insAudit]) {
     s.dispose();
   }
   db.execute('UPDATE products SET stock_qty = (SELECT ROUND(TOTAL(qty), 3) FROM stock_movements m '

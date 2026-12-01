@@ -13163,6 +13163,13 @@ class AppLocalizationsUz extends AppLocalizations {
   String get syncConflictKindClockSkew => 'Kassa soati';
 
   @override
+  String get syncConflictKindAuditTamper => 'Amallar jurnali o‘zgartirilgan';
+
+  @override
+  String get syncConflictAuditTamperBody =>
+      'Amallar jurnalining qatori boshqa qurilmada boshqa mazmun bilan kelgan yoki o‘chirilgan. O‘zgartirish qo‘llanilmadi.';
+
+  @override
   String syncConflictClockSkewBody(
     String minutes,
     String server,

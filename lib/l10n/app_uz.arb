@@ -3654,6 +3654,8 @@
   "syncEndpointFromBuild": "Ushbu DreamPOS yigʻmasida berilgan",
   "syncErrMigrated": "Doʻkon yangi versiyaga oʻtkazildi — DreamPOSni yangilang",
   "syncConflictKindClockSkew": "Kassa soati",
+  "syncConflictKindAuditTamper": "Amallar jurnali o‘zgartirilgan",
+  "syncConflictAuditTamperBody": "Amallar jurnalining qatori boshqa qurilmada boshqa mazmun bilan kelgan yoki o‘chirilgan. O‘zgartirish qo‘llanilmadi.",
   "syncConflictClockSkewBody": "Kassa soati server bilan {minutes} daqiqaga farq qiladi (server: {server}, kassa: {local}). Kompyuter sanasi, vaqti va vaqt mintaqasini tekshiring.",
   "syncClockSkew": "Kassa soati server bilan {minutes} daqiqaga farq qiladi. Kompyuter sanasi, vaqti va vaqt mintaqasini tekshiring.",
   "syncErrCloudV8Unavailable": "Bulutning yangi versiyasiga o‘tish — keyingi yangilanishda",

@@ -48,6 +48,9 @@ import 'package:uuid/uuid.dart';
 import '../../../l10n/l10n.dart';
 import '../../../core/db/database.dart';
 import '../../../core/db/aggregates.dart';
+import '../../../core/db/audit_chain.dart' show verifyAuditChains;
+import '../../../core/db/conflict_writer.dart';
+import '../../../core/ids/conflict_id.dart';
 import '../../../core/platform/secret_store.dart';
 import 'conflict_text.dart';
 import '../../../core/db/sync_tables.dart';
@@ -373,10 +376,15 @@ bool get runningInFlutterTest {
 }
 
 class _Conflict {
-  _Conflict(this.kind, this.entity, this.entityId, this.payload);
+  _Conflict(this.kind, this.entity, this.entityId, this.payload, {this.key});
   final String kind;
   final String entity;
   final String entityId;
+
+  /// `{key}` of the conflict id (SA ПР-110, registry rule of [kind]); null:
+  /// looked up by [SyncService._keyOf] (the trigger document, the losing row,
+  /// the kind).
+  final String? key;
 
   /// Stored language-neutral; rendered by [ConflictText] on display.
   final SyncConflictPayload payload;
@@ -999,8 +1007,11 @@ class SyncService {
   Future<void> enqueueEverything() => db.transaction(() async {
         await db.customStatement('DELETE FROM sync_outbox WHERE synced_at IS NULL');
         for (final t in syncedTables) {
+          // the v7 audit history stays on this device (Р-15, OQ-E5-06)
+          final where = syncUploadWhere[t];
           await db.customStatement('INSERT INTO sync_outbox (entity, entity_id, op, at) '
-              "SELECT '$t', id, 'upsert', $sqlNowMs FROM $t ORDER BY created_at, rowid");
+              "SELECT '$t', id, 'upsert', $sqlNowMs FROM $t ${where == null ? '' : 'WHERE $where '}"
+              'ORDER BY created_at, rowid');
         }
         final keys = await db.customSelect('SELECT key FROM settings ORDER BY key').get();
         for (final r in keys) {
@@ -1608,6 +1619,7 @@ class SyncService {
       conflicts.addAll(await _negativeConflicts(changed));
       conflicts.addAll(await _returnConflicts(touched));
       conflicts.addAll(await _voidRedeemConflicts(touched));
+      conflicts.addAll(await _auditChainConflicts(touched));
       for (final k in conflicts) {
         await _record(k);
       }
@@ -1657,6 +1669,23 @@ class SyncService {
           "INSERT INTO sync_outbox (entity, entity_id, op, at) VALUES ('purchase_order_items', ?, 'upsert', $sqlNowMs)",
           [c.entityId]);
       return _Outcome.skipped;
+    }
+    if (firstWriteWinsTables.contains(c.entity)) {
+      // First write wins for good (DB §1.9 п. 5, SEC-7): a delete, or a copy
+      // with other content, of a row this file has is never applied.
+      final have = (await db
+              .customSelect('SELECT * FROM ${c.entity} WHERE id = ?', variables: [Variable.withString(c.entityId)])
+              .getSingleOrNull())
+          ?.data;
+      if (c.op == SyncOp.delete || have != null) {
+        if (c.op == SyncOp.delete || !_sameRow(have!, c.payload ?? const {})) {
+          conflicts.add(_Conflict(ConflictKinds.auditTamper, c.entity, c.entityId,
+              SyncConflictPayload.auditTamper(id: c.entityId, fault: c.op == SyncOp.delete ? 'delete' : 'edit',
+                  device: c.deviceId),
+              key: c.entityId));
+        }
+        return _Outcome.skipped;
+      }
     }
     if (isSettings || c.op == SyncOp.delete) {
       if (await _localWins(c, _Part.user)) return _Outcome.skipped;
@@ -1862,6 +1891,7 @@ class SyncService {
     final shift = await db.customSelect('SELECT number, device_code FROM shifts WHERE id = ?',
         variables: [Variable.withString(lostShiftId)]).getSingleOrNull();
     return _Conflict(
+        key: lostShiftId,
         SyncConflictKind.doubleVoid,
         'gift_card_sales',
         saleId,
@@ -2212,16 +2242,40 @@ class SyncService {
   /// `system`; its text is fixed in the UI language of the moment, like every
   /// notification). An unresolved conflict of the same kind for the same row
   /// is not repeated.
+  ///
+  /// v8 (E5 G2b, SA ПР-110): the row has the deterministic id of its kind,
+  /// entity and `{key}` (two registers that find one conflict write one
+  /// row) and is synced: written while the triggers are suppressed (a page
+  /// being applied) it is put in the outbox here.
+  ///
+  /// The row may already be here, pulled from the register that found the
+  /// conflict first: this register still notifies once (as in v7, every
+  /// register that finds a conflict tells its user).
   Future<void> _record(_Conflict k) async {
     final dup = await (db.select(db.syncConflicts)
-          ..where((c) => c.kind.equals(k.kind) & c.entityId.equals(k.entityId) & c.resolved.equals(false))
+          ..where((c) =>
+              c.kind.equals(k.kind) & c.entityId.equals(k.entityId) & c.status.isIn(ConflictStatus.active))
           ..limit(1))
         .getSingleOrNull();
-    if (dup != null) return;
     final details = k.payload.encode();
-    await db.into(db.syncConflicts).insert(SyncConflictsCompanion.insert(
-        kind: k.kind, entity: Value(k.entity), entityId: Value(k.entityId), details: Value(details)));
+    String? written;
+    if (dup == null) {
+      written = await writeConflict(DriftLegacySql(db),
+          kind: k.kind,
+          entity: k.entity,
+          entityId: k.entityId,
+          key: k.key ?? await _keyOf(k),
+          details: details,
+          atSeconds: _clock().millisecondsSinceEpoch ~/ 1000,
+          enqueue: true);
+      if (written == null) return; // the same conflict, already closed
+    }
     final l = L.current;
+    final title = ConflictText.titleOf(l, k.kind, dup?.details ?? details);
+    final noted = await db.customSelect(
+        "SELECT 1 FROM notifications WHERE ref_type = 'sync_conflict' AND ref_id = ? AND title = ? LIMIT 1",
+        variables: [Variable.withString(k.entityId), Variable.withString(title)]).get();
+    if (noted.isNotEmpty) return;
     await db.into(db.notifications).insert(NotificationsCompanion.insert(
           id: newId(),
           kind: 'system',
@@ -2230,6 +2284,92 @@ class SyncService {
           refType: const Value('sync_conflict'),
           refId: Value(k.entityId),
         ));
+  }
+
+  /// The `{key}` of a conflict found by the engine (registry rule, SA
+  /// ПР-110): the kind for `const` kinds; for `row` kinds the document that
+  /// caused it — the movement / bonus entry where the balance went below zero
+  /// for the last time, the latest redemption of the gift card, the latest
+  /// return of the sale — and otherwise the row itself (the losing row of a
+  /// unique value). Deterministic over the same data on every register.
+  Future<String> _keyOf(_Conflict k) async {
+    final rule = ConflictKinds.keyRules[k.kind];
+    if (rule != 'row') return conflictKey(k.kind);
+    Future<String?> runStart(String sql) async {
+      // the first row of the trailing run below zero of the running sum
+      double sum = 0;
+      String? start;
+      for (final r in await db.customSelect(sql, variables: [Variable.withString(k.entityId)]).get()) {
+        final before = sum;
+        sum += (r.data['v'] as num?)?.toDouble() ?? 0;
+        if (sum < 0 && before >= 0) start = '${r.data['id']}';
+        if (sum >= 0) start = null;
+      }
+      return start;
+    }
+
+    Future<String?> one(String sql) async {
+      final r = await db.customSelect(sql, variables: [Variable.withString(k.entityId)]).get();
+      return r.isEmpty ? null : '${r.first.data.values.first}';
+    }
+
+    final trigger = switch (k.kind) {
+      ConflictKinds.negativeStock => await runStart('SELECT id, qty AS v FROM stock_movements '
+          'WHERE product_id = ? AND deleted_at IS NULL ORDER BY created_at, id'),
+      ConflictKinds.negativeBonus => await runStart('SELECT id, amount AS v FROM customer_ledger WHERE customer_id = ? '
+          "AND kind IN ('bonus_earn', 'bonus_spend', 'bonus_adjust') AND deleted_at IS NULL ORDER BY created_at, id"),
+      ConflictKinds.negativeGiftBalance || ConflictKinds.voidRedeem => await one(
+          'SELECT p.id FROM sale_payments p JOIN gift_cards g ON g.id = ? '
+          "WHERE p.method = 'gift_card' AND (p.gift_card_id = g.id OR (p.gift_card_id IS NULL AND p.reference = g.code)) "
+          'AND p.deleted_at IS NULL ORDER BY p.created_at DESC, p.id DESC LIMIT 1'),
+      ConflictKinds.voidReturn || ConflictKinds.overReturn => await one(
+          'SELECT id FROM returns WHERE sale_id = ? AND deleted_at IS NULL ORDER BY created_at DESC, id DESC LIMIT 1'),
+      _ => null,
+    };
+    return conflictKey(k.kind, row: trigger ?? k.entityId);
+  }
+
+  /// Hash chains of the devices whose audit rows this page brought (DB
+  /// §5.10.1: the owner's device checks the chains after applying pages):
+  /// a gap, a broken link or a wrong hash -> `audit_tamper`. The first link
+  /// this file holds of a chain is its start (the v7 history of a device is
+  /// never uploaded).
+  Future<List<_Conflict>> _auditChainConflicts(Map<String, Set<String>> touched) async {
+    final ids = touched['audit_log'];
+    if (ids == null || ids.isEmpty) return const [];
+    final devices = <String>{};
+    final list = ids.toList();
+    for (var i = 0; i < list.length; i += 500) {
+      final part = list.sublist(i, math.min(i + 500, list.length));
+      for (final r in await db.customSelect(
+          'SELECT DISTINCT device_id FROM audit_log WHERE id IN (${List.filled(part.length, '?').join(', ')})',
+          variables: [for (final id in part) Variable.withString(id)]).get()) {
+        devices.add(r.read<String>('device_id'));
+      }
+    }
+    return [
+      for (final f in await verifyAuditChains(DriftLegacySql(db), anchored: true, devices: devices))
+        _Conflict(ConflictKinds.auditTamper, 'audit_log', f.rowId,
+            SyncConflictPayload.auditTamper(id: f.rowId, fault: f.fault.name, device: f.deviceId),
+            key: f.rowId),
+    ];
+  }
+
+  /// Same stored content (first-write-wins tables): every column of the
+  /// incoming payload equals the local value (numbers compared by value).
+  static bool _sameRow(Map<String, Object?> local, Map<String, Object?> payload) {
+    for (final e in payload.entries) {
+      if (e.key == syncPartsKey || !local.containsKey(e.key)) continue;
+      final a = local[e.key], b = e.value;
+      if (a is num && b is num) {
+        if (a.toDouble() != b.toDouble()) return false;
+      } else if (a is bool || b is bool) {
+        if ((a == true || a == 1) != (b == true || b == 1)) return false;
+      } else if ('${a ?? ''}' != '${b ?? ''}' || (a == null) != (b == null)) {
+        return false;
+      }
+    }
+    return true;
   }
 
   // ------------------------------------------------------------ clock skew
@@ -2261,6 +2401,7 @@ class SyncService {
       ConflictKinds.clockSkew,
       'sync_state',
       id,
+      key: conflictKey(ConflictKinds.clockSkew, deviceId: await db.auditDeviceId(), day: d),
       SyncConflictPayload.clockSkew(
         skewMs: k.skew.inMilliseconds,
         serverAt: k.server.millisecondsSinceEpoch,

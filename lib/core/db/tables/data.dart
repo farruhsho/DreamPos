@@ -3,18 +3,59 @@
 // Part of the drift schema (lib/core/db/tables.dart exports every section).
 import 'package:drift/drift.dart';
 
+import 'access.dart' show Users;
 import 'common.dart';
 
-/// Immutable audit trail of sensitive actions.
+/// Journal of sensitive actions (DB §5.10.1; E5 G2b, SA ПР-126): append-only
+/// and synced since v8 («first write wins», `firstWriteWinsTables`); BEFORE
+/// UPDATE / DELETE triggers abort every change except the purge of an
+/// unsubscribed partition under `sync_flags.purging_partition`. Every row is a
+/// link of the hash chain of its (`device_id`, partition) — partition =
+/// `branch_id` or `org` (§1.11): `chain_seq`, `prev_hash`, `hash` =
+/// SHA-256(prev_hash ‖ canonical JSON of the row), lib/core/db/audit_chain.dart.
+/// Rows of v7 keep their `seq` in `legacy_seq` (id
+/// `UUIDv5('audit_legacy:{device_id}:{seq}')`) and are never uploaded (Р-15).
 @DataClassName('AuditEntry')
-class AuditLog extends Table {
-  IntColumn get seq => integer().autoIncrement()();
+class AuditLog extends Table with SyncColumns {
+  /// Unix seconds UTC.
   DateTimeColumn get at => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get branchId => text().nullable()();
+  TextColumn get registerId => text().nullable()();
+  TextColumn get deviceId => text()();
+  TextColumn get deviceCode => text().nullable()();
+  TextColumn get sessionId => text().nullable()();
+  TextColumn get appVersion => text()();
   TextColumn get userId => text().nullable()();
+
+  /// user | system | device | platform_staff | integration | cloud
+  TextColumn get actorType => text().withDefault(const Constant('user'))();
+  TextColumn get onBehalfOf => text().nullable().references(Users, #id)();
+  TextColumn get supportSessionId => text().nullable()();
+  TextColumn get approvedBy => text().nullable()();
+  TextColumn get approvalRequestId => text().nullable()();
+
+  /// Audit code (docs/phase0/registries/audit_codes.json; the 1.x codes kept).
   TextColumn get action => text()();
+
+  /// info | warning | critical
+  TextColumn get severity => text().withDefault(const Constant('info'))();
   TextColumn get entity => text().nullable()();
   TextColumn get entityId => text().nullable()();
+  TextColumn get docNumber => text().nullable()();
+  TextColumn get reason => text().nullable()();
+  IntColumn get amountBase => integer().nullable()();
+
+  /// Free text as in v7.
   TextColumn get details => text().nullable()();
+
+  /// Language-neutral `{"a": {…}, "m": action}`.
+  TextColumn get dataJson => text().nullable()();
+
+  /// `seq` of a v7 row (null for rows written by v8).
+  IntColumn get legacySeq => integer().nullable()();
+  IntColumn get chainSeq => integer()();
+  TextColumn get prevHash => text().nullable()();
+  TextColumn get hash => text()();
 }
 
 /// Sync outbox (D-025). Written only by the SQLite triggers created from
@@ -43,6 +84,11 @@ class SyncOutbox extends Table {
 class SyncFlags extends Table {
   IntColumn get id => integer().withDefault(const Constant(1))();
   IntColumn get applying => integer().withDefault(const Constant(0))();
+
+  /// The partition (`org`, `branch_<id>`) this device is purging after its
+  /// subscription ended: only then may `audit_log` rows of it be deleted
+  /// (DB §5.10.3, UR ПР-U09; E5 G2b).
+  TextColumn get purgingPartition => text().nullable()();
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -69,19 +115,30 @@ class SyncRowVersions extends Table {
   Set<Column<Object>> get primaryKey => {entity, entityId};
 }
 
-/// Local log of sync conflicts / normalisation findings shown on the sync
-/// screen. kind: unique_barcode | unique_card | unique_gift_code |
-/// negative_stock | negative_gift_balance | negative_bonus | normalize …
-/// Local-only.
+/// Sync conflicts (DB §5.10.7, SA ПР-110; E5 G2b): synced rows of the
+/// partition of their entity with the deterministic id
+/// `UUIDv5('conflict:{kind}:{entity}:{entity_id}:{key}')` ({key} by the kind
+/// registry, docs/phase0/registries/conflict_kinds.json), so two registers
+/// that find one conflict write one row. Rows of v7 got
+/// `UUIDv5('conflict_legacy:{device_id}:{id}')`. `details` is the
+/// language-neutral payload rendered by `ConflictText`.
 @DataClassName('SyncConflict')
-class SyncConflicts extends Table {
-  IntColumn get id => integer().autoIncrement()();
+class SyncConflicts extends Table with SyncColumns {
   DateTimeColumn get at => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get detectedByDevice => text().nullable()();
   TextColumn get kind => text()();
   TextColumn get entity => text().nullable()();
   TextColumn get entityId => text().nullable()();
   TextColumn get details => text().nullable()();
-  BoolColumn get resolved => boolean().withDefault(const Constant(false))();
+
+  /// open | acknowledged | resolved | dismissed
+  TextColumn get status => text().withDefault(const Constant('open'))();
+  TextColumn get acknowledgedBy => text().nullable()();
+  DateTimeColumn get acknowledgedAt => dateTime().nullable()();
+  TextColumn get resolvedBy => text().nullable()();
+  DateTimeColumn get resolvedAt => dateTime().nullable()();
+  TextColumn get resolutionDocType => text().nullable()();
+  TextColumn get resolutionDocId => text().nullable()();
 }
 
 /// Monotonic document counters (receipt numbers etc.).

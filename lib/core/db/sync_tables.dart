@@ -14,7 +14,10 @@ import 'tables/common.dart' show sqlNowMs;
 /// v8 (DB §4.7 п. 1, E5 G1b): the tenancy tables come right after `users`
 /// (`organizations.primary_owner_user_id` and `devices.bound_by` point at
 /// users); the access tables after `devices` (E5 G2a; `work_sessions` points
-/// at registers since v8).
+/// at registers since v8). E5 G2b: the holds and module switches of the
+/// subscription after `branch_settings` (DB §5.11.4, partition `org`); the
+/// audit journal and the conflicts last (DB §5.12 п. 1: they point at rows of
+/// every other table).
 const syncedTables = <String>[
   'users',
   'organizations',
@@ -35,6 +38,8 @@ const syncedTables = <String>[
   'access_requests',
   'work_sessions',
   'branch_settings',
+  'entitlement_holds',
+  'org_features',
   'categories',
   'products',
   'stock_movements',
@@ -61,6 +66,8 @@ const syncedTables = <String>[
   'inventory_counts',
   'inventory_count_items',
   'warranty_claims',
+  'audit_log',
+  'sync_conflicts',
 ];
 
 /// The key/value settings table of the organization: synced too (entity
@@ -70,7 +77,9 @@ const syncedTables = <String>[
 const settingsTable = 'settings';
 
 /// Tables that never leave the device (no triggers). `notifications` are
-/// generated per device; `audit_log` sync is a known limitation of this stage.
+/// generated per device; the license cache, usage and platform config are
+/// the device's own view of the subscription (DB §5.11.1-§5.11.3). Since v8
+/// `audit_log` and `sync_conflicts` are synced (E5 G2b, SA ПР-110, ПР-126).
 const localOnlyTables = <String>[
   'device_settings',
   'import_jobs',
@@ -80,11 +89,26 @@ const localOnlyTables = <String>[
   'sync_flags',
   'sync_state',
   'sync_row_versions',
-  'sync_conflicts',
   'counters',
   'notifications',
-  'audit_log',
+  'license_cache',
+  'usage_counters',
+  'remote_config_cache',
 ];
+
+/// Journals where the first insert wins for good (DB §1.9 п. 5, §5.12 п. 2,
+/// SEC-7): an existing row is never updated or deleted by sync; a different
+/// later copy of the same id, or a delete, is not applied and gives the
+/// conflict `audit_tamper`.
+const firstWriteWinsTables = <String>{'audit_log'};
+
+/// Extra condition of the AFTER INSERT trigger of a synced table: the v7
+/// history of `audit_log` (`legacy_seq`) never enters the outbox (Р-15,
+/// OQ-E5-06; uploaded after the PII redaction in E6 by an owner decision).
+const syncInsertWhen = <String, String>{'audit_log': 'NEW.legacy_seq IS NULL'};
+
+/// Rows of a table that a full upload (`enqueueEverything`) leaves out.
+const syncUploadWhere = <String, String>{'audit_log': 'legacy_seq IS NULL'};
 
 /// Rows that are written once and never edited (ledgers, movements, document
 /// lines, payments). They never conflict: the first insert wins and a later
@@ -108,6 +132,7 @@ const appendOnlyTables = <String>{
 /// `SyncAggregates.recompute` derives them from the ledgers/documents
 /// (`lib/core/sync/aggregates.dart`).
 const cachedColumns = <String, Set<String>>{
+  'org_features': {'entitled'},
   'products': {'stock_qty'},
   'customers': {'debt_balance', 'bonus_balance'},
   'suppliers': {'balance'},
@@ -137,6 +162,7 @@ const statColumns = <String, Set<String>>{
     'failed_attempts', 'locked_until', 'lock_level', 'approve_failed_attempts', 'approve_locked_until', //
   },
   'staff_pin_credentials': {'failed_attempts', 'locked_until', 'lock_level'},
+  'org_features': {'entitled'},
   'products': {'stock_qty', 'cost_price'},
   'customers': {'debt_balance', 'bonus_balance', 'total_spent', 'visits', 'last_visit_at'},
   'suppliers': {'balance'},
@@ -231,6 +257,8 @@ List<String> syncTriggerNames() => [
           'del',
         ])
           'trg_sync_${t}_$op',
+      // the append-only guard of the journal (E5 G2b)
+      ...auditImmutabilityTriggerNames,
     ];
 
 /// `OLD.c IS NOT NEW.c` over the user (non-stat) columns of [table]: true
@@ -270,7 +298,10 @@ String _statChanged(String table) {
 /// user/stat split of the [statColumns] tables): an UPDATE that changes a
 /// user column writes op `upsert`; one that changes a stat column, or nothing
 /// but `updated_at`, writes op `stat` (both when both changed).
-List<String> syncTriggerStatements(Map<String, List<String>> columns) {
+///
+/// [skip]: synced tables still in their v7 shape (a migration run that stops
+/// below the level of their rebuild) get no triggers.
+List<String> syncTriggerStatements(Map<String, List<String>> columns, {Set<String> skip = const {}}) {
   final out = <String>[];
   void add(String table, String op, String event, String idExpr, String outOp, [String? extraWhen]) {
     final name = 'trg_sync_${table}_$op';
@@ -283,7 +314,8 @@ List<String> syncTriggerStatements(Map<String, List<String>> columns) {
   }
 
   for (final t in syncedTables) {
-    add(t, 'ins', 'INSERT', 'NEW.id', 'upsert');
+    if (skip.contains(t)) continue;
+    add(t, 'ins', 'INSERT', 'NEW.id', 'upsert', syncInsertWhen[t]);
     if (statColumns.containsKey(t)) {
       final cols = columns[t];
       if (cols == null || cols.isEmpty) throw ArgumentError('columns of $t are required');
@@ -300,3 +332,23 @@ List<String> syncTriggerStatements(Map<String, List<String>> columns) {
   add(settingsTable, 'del', 'DELETE', 'OLD.key', 'delete');
   return out;
 }
+
+/// Partition of an `audit_log` row in SQL (DB §1.11): `branch_<id>` or `org`.
+String auditPartitionSql(String row) =>
+    "CASE WHEN $row.branch_id IS NULL THEN 'org' ELSE 'branch_' || $row.branch_id END";
+
+/// Names of the append-only guard triggers of `audit_log`.
+const auditImmutabilityTriggerNames = ['trg_audit_log_no_update', 'trg_audit_log_no_delete'];
+
+/// The append-only guard of `audit_log` (DB §5.10.1, SEC-7; E5 G2b, step M9):
+/// no UPDATE ever; a DELETE only of a row of the partition this device is
+/// purging (`sync_flags.purging_partition`, UR ПР-U09). Idempotent.
+List<String> auditImmutabilityStatements() => [
+      'DROP TRIGGER IF EXISTS trg_audit_log_no_update',
+      'CREATE TRIGGER trg_audit_log_no_update BEFORE UPDATE ON audit_log '
+          "BEGIN SELECT RAISE(ABORT, 'audit_log is append-only'); END",
+      'DROP TRIGGER IF EXISTS trg_audit_log_no_delete',
+      'CREATE TRIGGER trg_audit_log_no_delete BEFORE DELETE ON audit_log '
+          'WHEN (SELECT purging_partition FROM sync_flags WHERE id = 1) IS NOT ${auditPartitionSql('OLD')} '
+          "BEGIN SELECT RAISE(ABORT, 'audit_log is append-only'); END",
+    ];

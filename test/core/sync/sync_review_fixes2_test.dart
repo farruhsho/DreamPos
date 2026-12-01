@@ -200,7 +200,10 @@ void main() {
       final rb2 = await b.syncNow();
       expect(rb.reidentified || rb2.reidentified, isFalse, reason: 'the original register keeps its identity');
       expect(await b.db.deviceCode(), 'B');
-      expect(await conflicts(b, SyncConflictKind.identity), isEmpty);
+      // E5 G2b: conflicts are synced (SA ПР-110), so b may hold the copy's
+      // identity conflict; none of its own
+      final own = await b.db.auditDeviceId();
+      expect([for (final c in await conflicts(b, SyncConflictKind.identity)) if (c.detectedByDevice == own) c], isEmpty);
       expect(rc.reidentified, isTrue);
       expect(await b2.db.deviceCode(), isNot('B'));
       await syncAll([a, b, b2]);

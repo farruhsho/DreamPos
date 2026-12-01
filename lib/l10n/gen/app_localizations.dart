@@ -22079,6 +22079,18 @@ abstract class AppLocalizations {
   /// **'Часы кассы'**
   String get syncConflictKindClockSkew;
 
+  /// No description provided for @syncConflictKindAuditTamper.
+  ///
+  /// In ru, this message translates to:
+  /// **'Журнал действий изменён'**
+  String get syncConflictKindAuditTamper;
+
+  /// No description provided for @syncConflictAuditTamperBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Строка журнала действий пришла с другим содержимым или была удалена на другом устройстве. Изменение не применено.'**
+  String get syncConflictAuditTamperBody;
+
   /// No description provided for @syncConflictClockSkewBody.
   ///
   /// In ru, this message translates to:

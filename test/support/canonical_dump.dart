@@ -13,7 +13,9 @@
 //  * UUIDs inside strings (audit details, notes) are relabeled.
 //  * Timestamps compare by nullness only, unless listed in
 //    [exactTimestamps] as `table.column`.
-//  * audit_log is an ordered list (seq order; seq and at dropped);
+//  * audit_log is an ordered list (insertion order; since v8, E5 G2b, the
+//    clock and the hash chain columns are dropped: they depend on UUID v7
+//    ids and time);
 //    sync_outbox a multiset of (entity, entity id label, op) — every write
 //    of a synced table is a row there, so extra/missing writes show up.
 //  * Doubles print with 6 decimals.
@@ -26,14 +28,14 @@ final _uuidRe = RegExp(r'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F
 /// Columns dropped from every dump: autoincrement sequence numbers, the
 /// clocks of the sync bookkeeping and the outbox send state.
 const _dropColumns = {
-  'audit_log': {'seq', 'at'},
+  'audit_log': {'at', 'chain_seq', 'prev_hash', 'hash'},
   'sync_outbox': {'seq', 'at', 'synced_at'},
   'sync_conflicts': {'id', 'at'},
   'sync_row_versions': {'version'},
 };
 
 /// Tables compared as an ordered list.
-const _orderedTables = {'audit_log': 'seq', 'sync_conflicts': 'id'};
+const _orderedTables = {'audit_log': 'rowid', 'sync_conflicts': 'rowid'};
 
 /// Natural keys of tables without a text `id`.
 const _naturalKeys = {

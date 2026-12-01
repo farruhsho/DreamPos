@@ -86,7 +86,7 @@ final auditProvider = StreamProvider.autoDispose.family<List<AuditEntry>, AuditF
   if (f.userId != null) q.where((a) => a.userId.equals(f.userId!));
   if (f.group != null) q.where((a) => a.action.like('${f.group}%'));
   q
-    ..orderBy([(a) => OrderingTerm.desc(a.seq)])
+    ..orderBy([(a) => OrderingTerm.desc(a.at), (a) => OrderingTerm.desc(a.chainSeq)])
     ..limit(auditLimit);
   return q.watch();
 });

@@ -141,6 +141,9 @@ void main() {
         expect(u.lastLoginAt, isNotNull, reason: '${d.name}: the login itself is kept');
         await expectLater(AuthService(d.db).loginWithPin('4826'), throwsA(isA<BusinessException>()), reason: d.name);
       }
+      // the refused logins wrote `auth.fail` rows: the journal is synced
+      // since v8 (E5 G2b), so they travel before the comparison
+      await syncAll([a, b]);
       await expectConverged([a, b]);
     });
 

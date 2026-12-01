@@ -16,11 +16,13 @@ import 'dart:convert';
 import '../../../access/role_model.dart';
 import '../../../roles.dart';
 import '../../../registries/permission_catalog.g.dart';
+import '../../audit_chain.dart' show auditLocalDevice;
 import '../../sync_tables.dart';
 import '../legacy_v7/legacy_sql.dart';
 import '../legacy_v7/legacy_verify.dart';
 import 'context.dart';
 import 'dangling.dart';
+import 's18_audit.dart';
 
 enum CheckClass { fatal, classified }
 
@@ -69,8 +71,16 @@ const v8Checks = <MigrationCheck>[
   MigrationCheck('I-M11', CheckClass.fatal, _iM11),
   MigrationCheck('I-M12', CheckClass.fatal, _iM12),
   MigrationCheck('I-M13', CheckClass.fatal, _iM13),
+  MigrationCheck('I-S18', CheckClass.fatal, _iS18, minLevel: 3),
   MigrationCheck('V-v7', CheckClass.classified, verifyFindings),
 ];
+
+/// Step 18 (E5 G2b): the v7 journal and conflicts are all there, in order,
+/// with their state; every audit hash chain verifies (SA ПР-126).
+Future<List<CheckFinding>> _iS18(CheckScope s) async => [
+      for (final (entity, id, data) in await step18Findings(s.db, s.ctx.deviceId ?? auditLocalDevice))
+        CheckFinding('I-S18', entity, id, data),
+    ];
 
 Future<int> _count(LegacySql db, String sql, [List<Object?> args = const []]) async =>
     ((await db.select(sql, args)).first.values.first as num?)?.toInt() ?? 0;

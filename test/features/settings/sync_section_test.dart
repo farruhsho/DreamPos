@@ -344,12 +344,14 @@ void main() {
     // Conflicts from sync_conflicts, newest first; mark as reviewed.
     await drive(tester, () async {
       await f.db.into(f.db.syncConflicts).insert(SyncConflictsCompanion.insert(
+              id: newId(),
             kind: SyncConflictKind.negativeStock,
             entity: const Value('products'),
             entityId: Value(productId),
             details: const Value('Остаток товара «Чай зелёный» стал отрицательным (-2) после продаж на разных кассах.'),
           ));
       await f.db.into(f.db.syncConflicts).insert(SyncConflictsCompanion.insert(
+              id: newId(),
             kind: SyncConflictKind.uniqueBarcode,
             details: const Value('Штрихкод 4600000000001 был назначен двум товарам.'),
           ));
@@ -376,11 +378,13 @@ void main() {
       final (f, c) = await pumpSection(tester, locale: Locale(lc), prepare: (f) async {
         // Recorded while the UI was Russian.
         await f.db.into(f.db.syncConflicts).insert(SyncConflictsCompanion.insert(
+              id: newId(),
               kind: SyncConflictKind.negativeStock,
               entity: const Value('products'),
               details: Value(payload),
             ));
         await f.db.into(f.db.syncConflicts).insert(SyncConflictsCompanion.insert(
+              id: newId(),
               kind: SyncConflictKind.uniqueBarcode,
               details: const Value(legacy),
             ));

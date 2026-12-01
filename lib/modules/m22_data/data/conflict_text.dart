@@ -96,6 +96,12 @@ class SyncConflictPayload {
   factory SyncConflictPayload.clockSkew({required int skewMs, required int serverAt, required int localAt}) =>
       SyncConflictPayload(ConflictKinds.clockSkew, {'skewMs': skewMs, 'serverAt': serverAt, 'localAt': localAt});
 
+  /// An `audit_log` row [id] came again with other content, or deleted, or
+  /// its hash chain does not verify ([fault]: `edit`, `delete`, `gap`,
+  /// `broken`, `tampered`; DB §5.10.1, SEC-7).
+  factory SyncConflictPayload.auditTamper({required String id, required String fault, String? device}) =>
+      SyncConflictPayload(ConflictKinds.auditTamper, {'id': id, 'fault': fault, 'device': device});
+
   // --------------------------------------------------------------- codec
 
   /// The value stored in `sync_conflicts.details`.
@@ -145,6 +151,7 @@ abstract final class ConflictText {
         SyncConflictKind.rejected => l.syncConflictKindRejected,
         ConflictKinds.normalize => l.syncConflictKindNormalize,
         ConflictKinds.clockSkew => l.syncConflictKindClockSkew,
+        ConflictKinds.auditTamper => l.syncConflictKindAuditTamper,
         _ => l.syncConflictKindOther,
       };
 
@@ -228,6 +235,7 @@ abstract final class ConflictText {
       SyncConflictKind.joinUsers =>
         l.syncConflictJoinUsersBody([for (final n in a['names']! as List) '$n'].join(', ')),
       SyncConflictKind.rejected => l.syncConflictRejectedBody(_s(a['entity']), _s(a['id'])),
+      ConflictKinds.auditTamper => l.syncConflictAuditTamperBody,
       ConflictKinds.clockSkew => l.syncConflictClockSkewBody(
           clockSkewMinutes(Duration(milliseconds: _int(a['skewMs']))),
           formatDateTime(DateTime.fromMillisecondsSinceEpoch(_int(a['serverAt']))),

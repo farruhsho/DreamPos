@@ -13139,6 +13139,13 @@ class AppLocalizationsKy extends AppLocalizations {
   String get syncConflictKindClockSkew => 'Кассанын сааты';
 
   @override
+  String get syncConflictKindAuditTamper => 'Аракеттер журналы өзгөртүлгөн';
+
+  @override
+  String get syncConflictAuditTamperBody =>
+      'Аракеттер журналынын сабы башка түзмөктө башка мазмун менен келди же өчүрүлдү. Өзгөртүү колдонулган жок.';
+
+  @override
   String syncConflictClockSkewBody(
     String minutes,
     String server,

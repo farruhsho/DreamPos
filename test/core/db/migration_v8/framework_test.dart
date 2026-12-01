@@ -25,8 +25,9 @@ import 'fixture_loader.dart';
 import 'harness.dart';
 import 'v7_truth.dart';
 
-/// The steps of this level (E5_SCHEMA_FREEZE §4; M3 since level 2, G2a).
-const _steps = ['M0', 'P6', 'M1', 'M2', 'M3', 'M8', 'M9', 'M10', 'M11', 'M12'];
+/// The steps of this level (E5_SCHEMA_FREEZE §4; M3 since level 2, G2a;
+/// step 18 since level 3, G2b).
+const _steps = ['M0', 'P6', 'M1', 'M2', 'M3', 'step18', 'M8', 'M9', 'M10', 'M11', 'M12'];
 
 /// DP_MIGRATION_FULL=1: the whole failAt x fixture matrix.
 final _full = Platform.environment['DP_MIGRATION_FULL'] == '1';
@@ -147,6 +148,12 @@ void main() {
         expect(again!.fromLevel, 0);
         final twice = rawDump(f, skip: {'import_jobs'});
         twice['sync_state'] = once['sync_state']!; // only the level was reset and set again
+        // E5 G2b (Р-32): the re-run writes its own `data.migration_v8` audit
+        // row (UUID v7, real time); the journal before it is unchanged
+        final added = [for (final r in twice['audit_log']!) if (!once['audit_log']!.contains(r)) jsonDecode(r) as Map];
+        expect([for (final r in added) r['action']], ['data.migration_v8']);
+        expect(once['audit_log']!.every(twice['audit_log']!.contains), isTrue);
+        twice['audit_log'] = once['audit_log']!;
         expect(jsonEncode(twice), jsonEncode(once));
       });
     }

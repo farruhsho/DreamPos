@@ -13,7 +13,14 @@ import '../../support/fake_sync_server.dart';
 import 'sync_harness.dart';
 
 SyncConflict _row(String kind, String? details) =>
-    SyncConflict(id: 1, kind: kind, details: details, at: DateTime(2026, 1, 1), resolved: false);
+    SyncConflict(
+        id: 'c1',
+        createdAt: DateTime(2026, 1, 1),
+        updatedAt: DateTime(2026, 1, 1),
+        kind: kind,
+        details: details,
+        at: DateTime(2026, 1, 1),
+        status: 'open');
 
 /// One payload of every kind the engine writes.
 final _all = <SyncConflictPayload>[

@@ -103,7 +103,10 @@ Future<Map<String, Object?>> factProjection(AppDatabase db) async {
       // v7 kept the device-local keys in `settings` (device_settings since
       // E5 G1b; `org_id` is new) ...
       'settings' => ((await q('SELECT COUNT(*) AS n FROM settings')).single['n']! as int) +
-          ((await q("SELECT COUNT(*) AS n FROM device_settings WHERE key <> 'org_id'")).single['n']! as int),
+          // (org_id: G1b; own_device_id: the installation id of the first
+          // audit row, E5 G2b — neither exists in v7)
+          ((await q("SELECT COUNT(*) AS n FROM device_settings WHERE key NOT IN ('org_id', 'own_device_id')"))
+              .single['n']! as int),
       // ... and had no migration keys in sync_state
       'sync_state' => (await q("SELECT COUNT(*) AS n FROM sync_state WHERE key NOT IN ('schema_v8_level', 'v8_epoch')"))
           .single['n'],
@@ -147,13 +150,17 @@ Future<Map<String, Object?>> factProjection(AppDatabase db) async {
       out['doc.${e.key}.${r['c']}#${r['number']}'] = {for (final c in e.value) c: num6(r[c])};
     }
   }
-  out['audit'] = [for (final r in await q('SELECT action FROM audit_log ORDER BY seq')) r['action']];
+  out['audit'] = [for (final r in await q('SELECT action FROM audit_log ORDER BY rowid')) r['action']];
   for (final r in await q('SELECT entity, op, COUNT(*) AS n FROM sync_outbox GROUP BY entity, op')) {
     // the v7 entities (E5 G2a: a user also queues its role, PIN and limit
     // rows, and the first owner fills `organizations.primary_owner_user_id`;
     // the goldens record v7 facts, the access rows are checked by
     // test/core/db/migration_v8/access_test.dart)
     if (!legacyV7Tables.containsKey(r['entity'])) continue;
+    // E5 G2b: the journal and the conflicts are synced since v8; v7 kept
+    // them local. The journal is the `audit` fact above; its outbox rows
+    // follow it one to one (test/core/db/migration_v8/audit_conflicts_test).
+    if (r['entity'] == 'audit_log' || r['entity'] == 'sync_conflicts') continue;
     out['outbox.${r['entity']}.${r['op']}'] = r['n'];
   }
   for (final r in await q('SELECT name, value FROM counters')) {

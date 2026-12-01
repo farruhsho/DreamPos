@@ -2626,6 +2626,7 @@ match /orgs/{org}/members/{uid} {
 | `payroll.post` / `payroll.reverse` / `payroll.pay` | ведомость | critical | номер, итог (без разбивки в деталях) | [НОВОЕ] |
 | `employee.advance` / `employee.debt_assign` | аванс / недостача на сотрудника | warning | сумма | [НОВОЕ] |
 | `migration.roles_report` / `migration.role_unknown` | миграция v8 | warning | счётчики, исходная строка | [НОВОЕ] |
+| `data.migration_v8` | отчёт миграции v7 → v8 (DATABASE_SCHEMA §8.6; пишется шагом M12, E5_SCHEMA_FREEZE Р‑32) | warning | итоги отчёта: числа и коды, без ПДн | [НОВОЕ] |
 
 **Согласования (M03)**
 

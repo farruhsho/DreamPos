@@ -9,6 +9,8 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:dreampos/core/db/aggregates.dart';
+import 'package:dreampos/core/db/conflict_writer.dart';
+import 'package:dreampos/core/ids/conflict_id.dart';
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/db/migration/legacy_v7/legacy_normalize.dart';
 import 'package:dreampos/core/db/migration/legacy_v7/legacy_verify.dart';
@@ -108,11 +110,33 @@ void main() {
 
 /// The frozen normalisation on a migrated file: it reads the device code
 /// where v7 kept it (`settings`), so the key is put there for the run and
-/// removed afterwards (triggers silenced: no outbox rows).
+/// removed afterwards (triggers silenced: no outbox rows). Since v8 (E5 G2b)
+/// `sync_conflicts` has TEXT ids: the frozen code writes its v7-shaped rows
+/// into a TEMP table of that name (it shadows the main one), seeded with the
+/// stored findings; its new rows are then stored as v8 rows by the same
+/// writer as SyncAggregates.normalize.
 Future<List<LegacyMismatch>> _frozenNormalize(AppDatabase db) => db.transaction(() async {
       await db.withSyncSuppressed(() => db.customStatement(
           "INSERT OR REPLACE INTO settings (key, value) SELECT key, value FROM device_settings WHERE key = 'device_code'"));
+      await db.customStatement('CREATE TEMP TABLE sync_conflicts (id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, '
+          'at INTEGER NOT NULL DEFAULT 0, kind TEXT NOT NULL, entity TEXT NULL, entity_id TEXT NULL, details TEXT NULL, '
+          'resolved INTEGER NOT NULL DEFAULT 0)');
+      await db.customStatement('INSERT INTO temp.sync_conflicts (kind, entity, entity_id, details) '
+          'SELECT kind, entity, entity_id, details FROM main.sync_conflicts ORDER BY rowid');
+      final seeded = (await db.customSelect('SELECT MAX(id) AS m FROM temp.sync_conflicts').getSingle()).data['m'] as int?;
       final out = await legacyNormalize(DriftLegacySql(db));
+      final added = await db.customSelect('SELECT * FROM temp.sync_conflicts WHERE id > ? ORDER BY id',
+          variables: [Variable.withInt(seeded ?? 0)]).get();
+      await db.customStatement('DROP TABLE temp.sync_conflicts');
+      for (final r in added) {
+        await writeConflict(DriftLegacySql(db),
+            kind: r.read<String>('kind'),
+            entity: r.readNullable<String>('entity'),
+            entityId: r.readNullable<String>('entity_id'),
+            key: conflictKey(r.read<String>('kind')),
+            details: r.readNullable<String>('details'),
+            atSeconds: DateTime.now().millisecondsSinceEpoch ~/ 1000);
+      }
       await db.withSyncSuppressed(() => db.customStatement("DELETE FROM settings WHERE key = 'device_code'"));
       return out;
     });

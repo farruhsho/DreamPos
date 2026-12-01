@@ -37880,18 +37880,49 @@ class $AuditLogTable extends AuditLog
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $AuditLogTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _seqMeta = const VerificationMeta('seq');
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
-  late final GeneratedColumn<int> seq = GeneratedColumn<int>(
-    'seq',
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
     aliasedName,
     false,
-    hasAutoIncrement: true,
-    type: DriftSqlType.int,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _atMeta = const VerificationMeta('at');
   @override
@@ -37903,6 +37934,72 @@ class $AuditLogTable extends AuditLog
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _branchIdMeta = const VerificationMeta(
+    'branchId',
+  );
+  @override
+  late final GeneratedColumn<String> branchId = GeneratedColumn<String>(
+    'branch_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _registerIdMeta = const VerificationMeta(
+    'registerId',
+  );
+  @override
+  late final GeneratedColumn<String> registerId = GeneratedColumn<String>(
+    'register_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deviceCodeMeta = const VerificationMeta(
+    'deviceCode',
+  );
+  @override
+  late final GeneratedColumn<String> deviceCode = GeneratedColumn<String>(
+    'device_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
+  @override
+  late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
+    'session_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _appVersionMeta = const VerificationMeta(
+    'appVersion',
+  );
+  @override
+  late final GeneratedColumn<String> appVersion = GeneratedColumn<String>(
+    'app_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
   @override
   late final GeneratedColumn<String> userId = GeneratedColumn<String>(
@@ -37912,6 +38009,66 @@ class $AuditLogTable extends AuditLog
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _actorTypeMeta = const VerificationMeta(
+    'actorType',
+  );
+  @override
+  late final GeneratedColumn<String> actorType = GeneratedColumn<String>(
+    'actor_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('user'),
+  );
+  static const VerificationMeta _onBehalfOfMeta = const VerificationMeta(
+    'onBehalfOf',
+  );
+  @override
+  late final GeneratedColumn<String> onBehalfOf = GeneratedColumn<String>(
+    'on_behalf_of',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _supportSessionIdMeta = const VerificationMeta(
+    'supportSessionId',
+  );
+  @override
+  late final GeneratedColumn<String> supportSessionId = GeneratedColumn<String>(
+    'support_session_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _approvedByMeta = const VerificationMeta(
+    'approvedBy',
+  );
+  @override
+  late final GeneratedColumn<String> approvedBy = GeneratedColumn<String>(
+    'approved_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _approvalRequestIdMeta = const VerificationMeta(
+    'approvalRequestId',
+  );
+  @override
+  late final GeneratedColumn<String> approvalRequestId =
+      GeneratedColumn<String>(
+        'approval_request_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _actionMeta = const VerificationMeta('action');
   @override
   late final GeneratedColumn<String> action = GeneratedColumn<String>(
@@ -37920,6 +38077,18 @@ class $AuditLogTable extends AuditLog
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _severityMeta = const VerificationMeta(
+    'severity',
+  );
+  @override
+  late final GeneratedColumn<String> severity = GeneratedColumn<String>(
+    'severity',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('info'),
   );
   static const VerificationMeta _entityMeta = const VerificationMeta('entity');
   @override
@@ -37941,6 +38110,37 @@ class $AuditLogTable extends AuditLog
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _docNumberMeta = const VerificationMeta(
+    'docNumber',
+  );
+  @override
+  late final GeneratedColumn<String> docNumber = GeneratedColumn<String>(
+    'doc_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reasonMeta = const VerificationMeta('reason');
+  @override
+  late final GeneratedColumn<String> reason = GeneratedColumn<String>(
+    'reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _amountBaseMeta = const VerificationMeta(
+    'amountBase',
+  );
+  @override
+  late final GeneratedColumn<int> amountBase = GeneratedColumn<int>(
+    'amount_base',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _detailsMeta = const VerificationMeta(
     'details',
   );
@@ -37952,15 +38152,91 @@ class $AuditLogTable extends AuditLog
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _dataJsonMeta = const VerificationMeta(
+    'dataJson',
+  );
+  @override
+  late final GeneratedColumn<String> dataJson = GeneratedColumn<String>(
+    'data_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _legacySeqMeta = const VerificationMeta(
+    'legacySeq',
+  );
+  @override
+  late final GeneratedColumn<int> legacySeq = GeneratedColumn<int>(
+    'legacy_seq',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _chainSeqMeta = const VerificationMeta(
+    'chainSeq',
+  );
+  @override
+  late final GeneratedColumn<int> chainSeq = GeneratedColumn<int>(
+    'chain_seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _prevHashMeta = const VerificationMeta(
+    'prevHash',
+  );
+  @override
+  late final GeneratedColumn<String> prevHash = GeneratedColumn<String>(
+    'prev_hash',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _hashMeta = const VerificationMeta('hash');
+  @override
+  late final GeneratedColumn<String> hash = GeneratedColumn<String>(
+    'hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   @override
   List<GeneratedColumn> get $columns => [
-    seq,
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
     at,
+    branchId,
+    registerId,
+    deviceId,
+    deviceCode,
+    sessionId,
+    appVersion,
     userId,
+    actorType,
+    onBehalfOf,
+    supportSessionId,
+    approvedBy,
+    approvalRequestId,
     action,
+    severity,
     entity,
     entityId,
+    docNumber,
+    reason,
+    amountBase,
     details,
+    dataJson,
+    legacySeq,
+    chainSeq,
+    prevHash,
+    hash,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -37974,19 +38250,115 @@ class $AuditLogTable extends AuditLog
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
-    if (data.containsKey('seq')) {
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
       context.handle(
-        _seqMeta,
-        seq.isAcceptableOrUnknown(data['seq']!, _seqMeta),
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
       );
     }
     if (data.containsKey('at')) {
       context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
     }
+    if (data.containsKey('branch_id')) {
+      context.handle(
+        _branchIdMeta,
+        branchId.isAcceptableOrUnknown(data['branch_id']!, _branchIdMeta),
+      );
+    }
+    if (data.containsKey('register_id')) {
+      context.handle(
+        _registerIdMeta,
+        registerId.isAcceptableOrUnknown(data['register_id']!, _registerIdMeta),
+      );
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deviceIdMeta);
+    }
+    if (data.containsKey('device_code')) {
+      context.handle(
+        _deviceCodeMeta,
+        deviceCode.isAcceptableOrUnknown(data['device_code']!, _deviceCodeMeta),
+      );
+    }
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    }
+    if (data.containsKey('app_version')) {
+      context.handle(
+        _appVersionMeta,
+        appVersion.isAcceptableOrUnknown(data['app_version']!, _appVersionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_appVersionMeta);
+    }
     if (data.containsKey('user_id')) {
       context.handle(
         _userIdMeta,
         userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('actor_type')) {
+      context.handle(
+        _actorTypeMeta,
+        actorType.isAcceptableOrUnknown(data['actor_type']!, _actorTypeMeta),
+      );
+    }
+    if (data.containsKey('on_behalf_of')) {
+      context.handle(
+        _onBehalfOfMeta,
+        onBehalfOf.isAcceptableOrUnknown(
+          data['on_behalf_of']!,
+          _onBehalfOfMeta,
+        ),
+      );
+    }
+    if (data.containsKey('support_session_id')) {
+      context.handle(
+        _supportSessionIdMeta,
+        supportSessionId.isAcceptableOrUnknown(
+          data['support_session_id']!,
+          _supportSessionIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('approved_by')) {
+      context.handle(
+        _approvedByMeta,
+        approvedBy.isAcceptableOrUnknown(data['approved_by']!, _approvedByMeta),
+      );
+    }
+    if (data.containsKey('approval_request_id')) {
+      context.handle(
+        _approvalRequestIdMeta,
+        approvalRequestId.isAcceptableOrUnknown(
+          data['approval_request_id']!,
+          _approvalRequestIdMeta,
+        ),
       );
     }
     if (data.containsKey('action')) {
@@ -37996,6 +38368,12 @@ class $AuditLogTable extends AuditLog
       );
     } else if (isInserting) {
       context.missing(_actionMeta);
+    }
+    if (data.containsKey('severity')) {
+      context.handle(
+        _severityMeta,
+        severity.isAcceptableOrUnknown(data['severity']!, _severityMeta),
+      );
     }
     if (data.containsKey('entity')) {
       context.handle(
@@ -38009,36 +38387,148 @@ class $AuditLogTable extends AuditLog
         entityId.isAcceptableOrUnknown(data['entity_id']!, _entityIdMeta),
       );
     }
+    if (data.containsKey('doc_number')) {
+      context.handle(
+        _docNumberMeta,
+        docNumber.isAcceptableOrUnknown(data['doc_number']!, _docNumberMeta),
+      );
+    }
+    if (data.containsKey('reason')) {
+      context.handle(
+        _reasonMeta,
+        reason.isAcceptableOrUnknown(data['reason']!, _reasonMeta),
+      );
+    }
+    if (data.containsKey('amount_base')) {
+      context.handle(
+        _amountBaseMeta,
+        amountBase.isAcceptableOrUnknown(data['amount_base']!, _amountBaseMeta),
+      );
+    }
     if (data.containsKey('details')) {
       context.handle(
         _detailsMeta,
         details.isAcceptableOrUnknown(data['details']!, _detailsMeta),
       );
     }
+    if (data.containsKey('data_json')) {
+      context.handle(
+        _dataJsonMeta,
+        dataJson.isAcceptableOrUnknown(data['data_json']!, _dataJsonMeta),
+      );
+    }
+    if (data.containsKey('legacy_seq')) {
+      context.handle(
+        _legacySeqMeta,
+        legacySeq.isAcceptableOrUnknown(data['legacy_seq']!, _legacySeqMeta),
+      );
+    }
+    if (data.containsKey('chain_seq')) {
+      context.handle(
+        _chainSeqMeta,
+        chainSeq.isAcceptableOrUnknown(data['chain_seq']!, _chainSeqMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_chainSeqMeta);
+    }
+    if (data.containsKey('prev_hash')) {
+      context.handle(
+        _prevHashMeta,
+        prevHash.isAcceptableOrUnknown(data['prev_hash']!, _prevHashMeta),
+      );
+    }
+    if (data.containsKey('hash')) {
+      context.handle(
+        _hashMeta,
+        hash.isAcceptableOrUnknown(data['hash']!, _hashMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_hashMeta);
+    }
     return context;
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {seq};
+  Set<GeneratedColumn> get $primaryKey => {id};
   @override
   AuditEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return AuditEntry(
-      seq: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}seq'],
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
       )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
       at: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}at'],
+      )!,
+      branchId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}branch_id'],
+      ),
+      registerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}register_id'],
+      ),
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+      deviceCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_code'],
+      ),
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_id'],
+      ),
+      appVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}app_version'],
       )!,
       userId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}user_id'],
       ),
+      actorType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}actor_type'],
+      )!,
+      onBehalfOf: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}on_behalf_of'],
+      ),
+      supportSessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}support_session_id'],
+      ),
+      approvedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}approved_by'],
+      ),
+      approvalRequestId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}approval_request_id'],
+      ),
       action: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}action'],
+      )!,
+      severity: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}severity'],
       )!,
       entity: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -38048,10 +38538,42 @@ class $AuditLogTable extends AuditLog
         DriftSqlType.string,
         data['${effectivePrefix}entity_id'],
       ),
+      docNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}doc_number'],
+      ),
+      reason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reason'],
+      ),
+      amountBase: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_base'],
+      ),
       details: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}details'],
       ),
+      dataJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}data_json'],
+      ),
+      legacySeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}legacy_seq'],
+      ),
+      chainSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}chain_seq'],
+      )!,
+      prevHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}prev_hash'],
+      ),
+      hash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hash'],
+      )!,
     );
   }
 
@@ -38062,60 +38584,226 @@ class $AuditLogTable extends AuditLog
 }
 
 class AuditEntry extends DataClass implements Insertable<AuditEntry> {
-  final int seq;
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+
+  /// Unix seconds UTC.
   final DateTime at;
+  final String? branchId;
+  final String? registerId;
+  final String deviceId;
+  final String? deviceCode;
+  final String? sessionId;
+  final String appVersion;
   final String? userId;
+
+  /// user | system | device | platform_staff | integration | cloud
+  final String actorType;
+  final String? onBehalfOf;
+  final String? supportSessionId;
+  final String? approvedBy;
+  final String? approvalRequestId;
+
+  /// Audit code (docs/phase0/registries/audit_codes.json; the 1.x codes kept).
   final String action;
+
+  /// info | warning | critical
+  final String severity;
   final String? entity;
   final String? entityId;
+  final String? docNumber;
+  final String? reason;
+  final int? amountBase;
+
+  /// Free text as in v7.
   final String? details;
+
+  /// Language-neutral `{"a": {…}, "m": action}`.
+  final String? dataJson;
+
+  /// `seq` of a v7 row (null for rows written by v8).
+  final int? legacySeq;
+  final int chainSeq;
+  final String? prevHash;
+  final String hash;
   const AuditEntry({
-    required this.seq,
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
     required this.at,
+    this.branchId,
+    this.registerId,
+    required this.deviceId,
+    this.deviceCode,
+    this.sessionId,
+    required this.appVersion,
     this.userId,
+    required this.actorType,
+    this.onBehalfOf,
+    this.supportSessionId,
+    this.approvedBy,
+    this.approvalRequestId,
     required this.action,
+    required this.severity,
     this.entity,
     this.entityId,
+    this.docNumber,
+    this.reason,
+    this.amountBase,
     this.details,
+    this.dataJson,
+    this.legacySeq,
+    required this.chainSeq,
+    this.prevHash,
+    required this.hash,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    map['seq'] = Variable<int>(seq);
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
     map['at'] = Variable<DateTime>(at);
+    if (!nullToAbsent || branchId != null) {
+      map['branch_id'] = Variable<String>(branchId);
+    }
+    if (!nullToAbsent || registerId != null) {
+      map['register_id'] = Variable<String>(registerId);
+    }
+    map['device_id'] = Variable<String>(deviceId);
+    if (!nullToAbsent || deviceCode != null) {
+      map['device_code'] = Variable<String>(deviceCode);
+    }
+    if (!nullToAbsent || sessionId != null) {
+      map['session_id'] = Variable<String>(sessionId);
+    }
+    map['app_version'] = Variable<String>(appVersion);
     if (!nullToAbsent || userId != null) {
       map['user_id'] = Variable<String>(userId);
     }
+    map['actor_type'] = Variable<String>(actorType);
+    if (!nullToAbsent || onBehalfOf != null) {
+      map['on_behalf_of'] = Variable<String>(onBehalfOf);
+    }
+    if (!nullToAbsent || supportSessionId != null) {
+      map['support_session_id'] = Variable<String>(supportSessionId);
+    }
+    if (!nullToAbsent || approvedBy != null) {
+      map['approved_by'] = Variable<String>(approvedBy);
+    }
+    if (!nullToAbsent || approvalRequestId != null) {
+      map['approval_request_id'] = Variable<String>(approvalRequestId);
+    }
     map['action'] = Variable<String>(action);
+    map['severity'] = Variable<String>(severity);
     if (!nullToAbsent || entity != null) {
       map['entity'] = Variable<String>(entity);
     }
     if (!nullToAbsent || entityId != null) {
       map['entity_id'] = Variable<String>(entityId);
     }
+    if (!nullToAbsent || docNumber != null) {
+      map['doc_number'] = Variable<String>(docNumber);
+    }
+    if (!nullToAbsent || reason != null) {
+      map['reason'] = Variable<String>(reason);
+    }
+    if (!nullToAbsent || amountBase != null) {
+      map['amount_base'] = Variable<int>(amountBase);
+    }
     if (!nullToAbsent || details != null) {
       map['details'] = Variable<String>(details);
     }
+    if (!nullToAbsent || dataJson != null) {
+      map['data_json'] = Variable<String>(dataJson);
+    }
+    if (!nullToAbsent || legacySeq != null) {
+      map['legacy_seq'] = Variable<int>(legacySeq);
+    }
+    map['chain_seq'] = Variable<int>(chainSeq);
+    if (!nullToAbsent || prevHash != null) {
+      map['prev_hash'] = Variable<String>(prevHash);
+    }
+    map['hash'] = Variable<String>(hash);
     return map;
   }
 
   AuditLogCompanion toCompanion(bool nullToAbsent) {
     return AuditLogCompanion(
-      seq: Value(seq),
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
       at: Value(at),
+      branchId: branchId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(branchId),
+      registerId: registerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(registerId),
+      deviceId: Value(deviceId),
+      deviceCode: deviceCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceCode),
+      sessionId: sessionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sessionId),
+      appVersion: Value(appVersion),
       userId: userId == null && nullToAbsent
           ? const Value.absent()
           : Value(userId),
+      actorType: Value(actorType),
+      onBehalfOf: onBehalfOf == null && nullToAbsent
+          ? const Value.absent()
+          : Value(onBehalfOf),
+      supportSessionId: supportSessionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(supportSessionId),
+      approvedBy: approvedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(approvedBy),
+      approvalRequestId: approvalRequestId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(approvalRequestId),
       action: Value(action),
+      severity: Value(severity),
       entity: entity == null && nullToAbsent
           ? const Value.absent()
           : Value(entity),
       entityId: entityId == null && nullToAbsent
           ? const Value.absent()
           : Value(entityId),
+      docNumber: docNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(docNumber),
+      reason: reason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reason),
+      amountBase: amountBase == null && nullToAbsent
+          ? const Value.absent()
+          : Value(amountBase),
       details: details == null && nullToAbsent
           ? const Value.absent()
           : Value(details),
+      dataJson: dataJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dataJson),
+      legacySeq: legacySeq == null && nullToAbsent
+          ? const Value.absent()
+          : Value(legacySeq),
+      chainSeq: Value(chainSeq),
+      prevHash: prevHash == null && nullToAbsent
+          ? const Value.absent()
+          : Value(prevHash),
+      hash: Value(hash),
     );
   }
 
@@ -38125,168 +38813,599 @@ class AuditEntry extends DataClass implements Insertable<AuditEntry> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return AuditEntry(
-      seq: serializer.fromJson<int>(json['seq']),
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
       at: serializer.fromJson<DateTime>(json['at']),
+      branchId: serializer.fromJson<String?>(json['branchId']),
+      registerId: serializer.fromJson<String?>(json['registerId']),
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+      deviceCode: serializer.fromJson<String?>(json['deviceCode']),
+      sessionId: serializer.fromJson<String?>(json['sessionId']),
+      appVersion: serializer.fromJson<String>(json['appVersion']),
       userId: serializer.fromJson<String?>(json['userId']),
+      actorType: serializer.fromJson<String>(json['actorType']),
+      onBehalfOf: serializer.fromJson<String?>(json['onBehalfOf']),
+      supportSessionId: serializer.fromJson<String?>(json['supportSessionId']),
+      approvedBy: serializer.fromJson<String?>(json['approvedBy']),
+      approvalRequestId: serializer.fromJson<String?>(
+        json['approvalRequestId'],
+      ),
       action: serializer.fromJson<String>(json['action']),
+      severity: serializer.fromJson<String>(json['severity']),
       entity: serializer.fromJson<String?>(json['entity']),
       entityId: serializer.fromJson<String?>(json['entityId']),
+      docNumber: serializer.fromJson<String?>(json['docNumber']),
+      reason: serializer.fromJson<String?>(json['reason']),
+      amountBase: serializer.fromJson<int?>(json['amountBase']),
       details: serializer.fromJson<String?>(json['details']),
+      dataJson: serializer.fromJson<String?>(json['dataJson']),
+      legacySeq: serializer.fromJson<int?>(json['legacySeq']),
+      chainSeq: serializer.fromJson<int>(json['chainSeq']),
+      prevHash: serializer.fromJson<String?>(json['prevHash']),
+      hash: serializer.fromJson<String>(json['hash']),
     );
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'seq': serializer.toJson<int>(seq),
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
       'at': serializer.toJson<DateTime>(at),
+      'branchId': serializer.toJson<String?>(branchId),
+      'registerId': serializer.toJson<String?>(registerId),
+      'deviceId': serializer.toJson<String>(deviceId),
+      'deviceCode': serializer.toJson<String?>(deviceCode),
+      'sessionId': serializer.toJson<String?>(sessionId),
+      'appVersion': serializer.toJson<String>(appVersion),
       'userId': serializer.toJson<String?>(userId),
+      'actorType': serializer.toJson<String>(actorType),
+      'onBehalfOf': serializer.toJson<String?>(onBehalfOf),
+      'supportSessionId': serializer.toJson<String?>(supportSessionId),
+      'approvedBy': serializer.toJson<String?>(approvedBy),
+      'approvalRequestId': serializer.toJson<String?>(approvalRequestId),
       'action': serializer.toJson<String>(action),
+      'severity': serializer.toJson<String>(severity),
       'entity': serializer.toJson<String?>(entity),
       'entityId': serializer.toJson<String?>(entityId),
+      'docNumber': serializer.toJson<String?>(docNumber),
+      'reason': serializer.toJson<String?>(reason),
+      'amountBase': serializer.toJson<int?>(amountBase),
       'details': serializer.toJson<String?>(details),
+      'dataJson': serializer.toJson<String?>(dataJson),
+      'legacySeq': serializer.toJson<int?>(legacySeq),
+      'chainSeq': serializer.toJson<int>(chainSeq),
+      'prevHash': serializer.toJson<String?>(prevHash),
+      'hash': serializer.toJson<String>(hash),
     };
   }
 
   AuditEntry copyWith({
-    int? seq,
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
     DateTime? at,
+    Value<String?> branchId = const Value.absent(),
+    Value<String?> registerId = const Value.absent(),
+    String? deviceId,
+    Value<String?> deviceCode = const Value.absent(),
+    Value<String?> sessionId = const Value.absent(),
+    String? appVersion,
     Value<String?> userId = const Value.absent(),
+    String? actorType,
+    Value<String?> onBehalfOf = const Value.absent(),
+    Value<String?> supportSessionId = const Value.absent(),
+    Value<String?> approvedBy = const Value.absent(),
+    Value<String?> approvalRequestId = const Value.absent(),
     String? action,
+    String? severity,
     Value<String?> entity = const Value.absent(),
     Value<String?> entityId = const Value.absent(),
+    Value<String?> docNumber = const Value.absent(),
+    Value<String?> reason = const Value.absent(),
+    Value<int?> amountBase = const Value.absent(),
     Value<String?> details = const Value.absent(),
+    Value<String?> dataJson = const Value.absent(),
+    Value<int?> legacySeq = const Value.absent(),
+    int? chainSeq,
+    Value<String?> prevHash = const Value.absent(),
+    String? hash,
   }) => AuditEntry(
-    seq: seq ?? this.seq,
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
     at: at ?? this.at,
+    branchId: branchId.present ? branchId.value : this.branchId,
+    registerId: registerId.present ? registerId.value : this.registerId,
+    deviceId: deviceId ?? this.deviceId,
+    deviceCode: deviceCode.present ? deviceCode.value : this.deviceCode,
+    sessionId: sessionId.present ? sessionId.value : this.sessionId,
+    appVersion: appVersion ?? this.appVersion,
     userId: userId.present ? userId.value : this.userId,
+    actorType: actorType ?? this.actorType,
+    onBehalfOf: onBehalfOf.present ? onBehalfOf.value : this.onBehalfOf,
+    supportSessionId: supportSessionId.present
+        ? supportSessionId.value
+        : this.supportSessionId,
+    approvedBy: approvedBy.present ? approvedBy.value : this.approvedBy,
+    approvalRequestId: approvalRequestId.present
+        ? approvalRequestId.value
+        : this.approvalRequestId,
     action: action ?? this.action,
+    severity: severity ?? this.severity,
     entity: entity.present ? entity.value : this.entity,
     entityId: entityId.present ? entityId.value : this.entityId,
+    docNumber: docNumber.present ? docNumber.value : this.docNumber,
+    reason: reason.present ? reason.value : this.reason,
+    amountBase: amountBase.present ? amountBase.value : this.amountBase,
     details: details.present ? details.value : this.details,
+    dataJson: dataJson.present ? dataJson.value : this.dataJson,
+    legacySeq: legacySeq.present ? legacySeq.value : this.legacySeq,
+    chainSeq: chainSeq ?? this.chainSeq,
+    prevHash: prevHash.present ? prevHash.value : this.prevHash,
+    hash: hash ?? this.hash,
   );
   AuditEntry copyWithCompanion(AuditLogCompanion data) {
     return AuditEntry(
-      seq: data.seq.present ? data.seq.value : this.seq,
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       at: data.at.present ? data.at.value : this.at,
+      branchId: data.branchId.present ? data.branchId.value : this.branchId,
+      registerId: data.registerId.present
+          ? data.registerId.value
+          : this.registerId,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      deviceCode: data.deviceCode.present
+          ? data.deviceCode.value
+          : this.deviceCode,
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      appVersion: data.appVersion.present
+          ? data.appVersion.value
+          : this.appVersion,
       userId: data.userId.present ? data.userId.value : this.userId,
+      actorType: data.actorType.present ? data.actorType.value : this.actorType,
+      onBehalfOf: data.onBehalfOf.present
+          ? data.onBehalfOf.value
+          : this.onBehalfOf,
+      supportSessionId: data.supportSessionId.present
+          ? data.supportSessionId.value
+          : this.supportSessionId,
+      approvedBy: data.approvedBy.present
+          ? data.approvedBy.value
+          : this.approvedBy,
+      approvalRequestId: data.approvalRequestId.present
+          ? data.approvalRequestId.value
+          : this.approvalRequestId,
       action: data.action.present ? data.action.value : this.action,
+      severity: data.severity.present ? data.severity.value : this.severity,
       entity: data.entity.present ? data.entity.value : this.entity,
       entityId: data.entityId.present ? data.entityId.value : this.entityId,
+      docNumber: data.docNumber.present ? data.docNumber.value : this.docNumber,
+      reason: data.reason.present ? data.reason.value : this.reason,
+      amountBase: data.amountBase.present
+          ? data.amountBase.value
+          : this.amountBase,
       details: data.details.present ? data.details.value : this.details,
+      dataJson: data.dataJson.present ? data.dataJson.value : this.dataJson,
+      legacySeq: data.legacySeq.present ? data.legacySeq.value : this.legacySeq,
+      chainSeq: data.chainSeq.present ? data.chainSeq.value : this.chainSeq,
+      prevHash: data.prevHash.present ? data.prevHash.value : this.prevHash,
+      hash: data.hash.present ? data.hash.value : this.hash,
     );
   }
 
   @override
   String toString() {
     return (StringBuffer('AuditEntry(')
-          ..write('seq: $seq, ')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('at: $at, ')
+          ..write('branchId: $branchId, ')
+          ..write('registerId: $registerId, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('deviceCode: $deviceCode, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('appVersion: $appVersion, ')
           ..write('userId: $userId, ')
+          ..write('actorType: $actorType, ')
+          ..write('onBehalfOf: $onBehalfOf, ')
+          ..write('supportSessionId: $supportSessionId, ')
+          ..write('approvedBy: $approvedBy, ')
+          ..write('approvalRequestId: $approvalRequestId, ')
           ..write('action: $action, ')
+          ..write('severity: $severity, ')
           ..write('entity: $entity, ')
           ..write('entityId: $entityId, ')
-          ..write('details: $details')
+          ..write('docNumber: $docNumber, ')
+          ..write('reason: $reason, ')
+          ..write('amountBase: $amountBase, ')
+          ..write('details: $details, ')
+          ..write('dataJson: $dataJson, ')
+          ..write('legacySeq: $legacySeq, ')
+          ..write('chainSeq: $chainSeq, ')
+          ..write('prevHash: $prevHash, ')
+          ..write('hash: $hash')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(seq, at, userId, action, entity, entityId, details);
+  int get hashCode => Object.hashAll([
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    at,
+    branchId,
+    registerId,
+    deviceId,
+    deviceCode,
+    sessionId,
+    appVersion,
+    userId,
+    actorType,
+    onBehalfOf,
+    supportSessionId,
+    approvedBy,
+    approvalRequestId,
+    action,
+    severity,
+    entity,
+    entityId,
+    docNumber,
+    reason,
+    amountBase,
+    details,
+    dataJson,
+    legacySeq,
+    chainSeq,
+    prevHash,
+    hash,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is AuditEntry &&
-          other.seq == this.seq &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
           other.at == this.at &&
+          other.branchId == this.branchId &&
+          other.registerId == this.registerId &&
+          other.deviceId == this.deviceId &&
+          other.deviceCode == this.deviceCode &&
+          other.sessionId == this.sessionId &&
+          other.appVersion == this.appVersion &&
           other.userId == this.userId &&
+          other.actorType == this.actorType &&
+          other.onBehalfOf == this.onBehalfOf &&
+          other.supportSessionId == this.supportSessionId &&
+          other.approvedBy == this.approvedBy &&
+          other.approvalRequestId == this.approvalRequestId &&
           other.action == this.action &&
+          other.severity == this.severity &&
           other.entity == this.entity &&
           other.entityId == this.entityId &&
-          other.details == this.details);
+          other.docNumber == this.docNumber &&
+          other.reason == this.reason &&
+          other.amountBase == this.amountBase &&
+          other.details == this.details &&
+          other.dataJson == this.dataJson &&
+          other.legacySeq == this.legacySeq &&
+          other.chainSeq == this.chainSeq &&
+          other.prevHash == this.prevHash &&
+          other.hash == this.hash);
 }
 
 class AuditLogCompanion extends UpdateCompanion<AuditEntry> {
-  final Value<int> seq;
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
   final Value<DateTime> at;
+  final Value<String?> branchId;
+  final Value<String?> registerId;
+  final Value<String> deviceId;
+  final Value<String?> deviceCode;
+  final Value<String?> sessionId;
+  final Value<String> appVersion;
   final Value<String?> userId;
+  final Value<String> actorType;
+  final Value<String?> onBehalfOf;
+  final Value<String?> supportSessionId;
+  final Value<String?> approvedBy;
+  final Value<String?> approvalRequestId;
   final Value<String> action;
+  final Value<String> severity;
   final Value<String?> entity;
   final Value<String?> entityId;
+  final Value<String?> docNumber;
+  final Value<String?> reason;
+  final Value<int?> amountBase;
   final Value<String?> details;
+  final Value<String?> dataJson;
+  final Value<int?> legacySeq;
+  final Value<int> chainSeq;
+  final Value<String?> prevHash;
+  final Value<String> hash;
+  final Value<int> rowid;
   const AuditLogCompanion({
-    this.seq = const Value.absent(),
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     this.at = const Value.absent(),
+    this.branchId = const Value.absent(),
+    this.registerId = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.deviceCode = const Value.absent(),
+    this.sessionId = const Value.absent(),
+    this.appVersion = const Value.absent(),
     this.userId = const Value.absent(),
+    this.actorType = const Value.absent(),
+    this.onBehalfOf = const Value.absent(),
+    this.supportSessionId = const Value.absent(),
+    this.approvedBy = const Value.absent(),
+    this.approvalRequestId = const Value.absent(),
     this.action = const Value.absent(),
+    this.severity = const Value.absent(),
     this.entity = const Value.absent(),
     this.entityId = const Value.absent(),
+    this.docNumber = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.amountBase = const Value.absent(),
     this.details = const Value.absent(),
+    this.dataJson = const Value.absent(),
+    this.legacySeq = const Value.absent(),
+    this.chainSeq = const Value.absent(),
+    this.prevHash = const Value.absent(),
+    this.hash = const Value.absent(),
+    this.rowid = const Value.absent(),
   });
   AuditLogCompanion.insert({
-    this.seq = const Value.absent(),
+    required String id,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     this.at = const Value.absent(),
+    this.branchId = const Value.absent(),
+    this.registerId = const Value.absent(),
+    required String deviceId,
+    this.deviceCode = const Value.absent(),
+    this.sessionId = const Value.absent(),
+    required String appVersion,
     this.userId = const Value.absent(),
+    this.actorType = const Value.absent(),
+    this.onBehalfOf = const Value.absent(),
+    this.supportSessionId = const Value.absent(),
+    this.approvedBy = const Value.absent(),
+    this.approvalRequestId = const Value.absent(),
     required String action,
+    this.severity = const Value.absent(),
     this.entity = const Value.absent(),
     this.entityId = const Value.absent(),
+    this.docNumber = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.amountBase = const Value.absent(),
     this.details = const Value.absent(),
-  }) : action = Value(action);
+    this.dataJson = const Value.absent(),
+    this.legacySeq = const Value.absent(),
+    required int chainSeq,
+    this.prevHash = const Value.absent(),
+    required String hash,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       deviceId = Value(deviceId),
+       appVersion = Value(appVersion),
+       action = Value(action),
+       chainSeq = Value(chainSeq),
+       hash = Value(hash);
   static Insertable<AuditEntry> custom({
-    Expression<int>? seq,
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
     Expression<DateTime>? at,
+    Expression<String>? branchId,
+    Expression<String>? registerId,
+    Expression<String>? deviceId,
+    Expression<String>? deviceCode,
+    Expression<String>? sessionId,
+    Expression<String>? appVersion,
     Expression<String>? userId,
+    Expression<String>? actorType,
+    Expression<String>? onBehalfOf,
+    Expression<String>? supportSessionId,
+    Expression<String>? approvedBy,
+    Expression<String>? approvalRequestId,
     Expression<String>? action,
+    Expression<String>? severity,
     Expression<String>? entity,
     Expression<String>? entityId,
+    Expression<String>? docNumber,
+    Expression<String>? reason,
+    Expression<int>? amountBase,
     Expression<String>? details,
+    Expression<String>? dataJson,
+    Expression<int>? legacySeq,
+    Expression<int>? chainSeq,
+    Expression<String>? prevHash,
+    Expression<String>? hash,
+    Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
-      if (seq != null) 'seq': seq,
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
       if (at != null) 'at': at,
+      if (branchId != null) 'branch_id': branchId,
+      if (registerId != null) 'register_id': registerId,
+      if (deviceId != null) 'device_id': deviceId,
+      if (deviceCode != null) 'device_code': deviceCode,
+      if (sessionId != null) 'session_id': sessionId,
+      if (appVersion != null) 'app_version': appVersion,
       if (userId != null) 'user_id': userId,
+      if (actorType != null) 'actor_type': actorType,
+      if (onBehalfOf != null) 'on_behalf_of': onBehalfOf,
+      if (supportSessionId != null) 'support_session_id': supportSessionId,
+      if (approvedBy != null) 'approved_by': approvedBy,
+      if (approvalRequestId != null) 'approval_request_id': approvalRequestId,
       if (action != null) 'action': action,
+      if (severity != null) 'severity': severity,
       if (entity != null) 'entity': entity,
       if (entityId != null) 'entity_id': entityId,
+      if (docNumber != null) 'doc_number': docNumber,
+      if (reason != null) 'reason': reason,
+      if (amountBase != null) 'amount_base': amountBase,
       if (details != null) 'details': details,
+      if (dataJson != null) 'data_json': dataJson,
+      if (legacySeq != null) 'legacy_seq': legacySeq,
+      if (chainSeq != null) 'chain_seq': chainSeq,
+      if (prevHash != null) 'prev_hash': prevHash,
+      if (hash != null) 'hash': hash,
+      if (rowid != null) 'rowid': rowid,
     });
   }
 
   AuditLogCompanion copyWith({
-    Value<int>? seq,
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
     Value<DateTime>? at,
+    Value<String?>? branchId,
+    Value<String?>? registerId,
+    Value<String>? deviceId,
+    Value<String?>? deviceCode,
+    Value<String?>? sessionId,
+    Value<String>? appVersion,
     Value<String?>? userId,
+    Value<String>? actorType,
+    Value<String?>? onBehalfOf,
+    Value<String?>? supportSessionId,
+    Value<String?>? approvedBy,
+    Value<String?>? approvalRequestId,
     Value<String>? action,
+    Value<String>? severity,
     Value<String?>? entity,
     Value<String?>? entityId,
+    Value<String?>? docNumber,
+    Value<String?>? reason,
+    Value<int?>? amountBase,
     Value<String?>? details,
+    Value<String?>? dataJson,
+    Value<int?>? legacySeq,
+    Value<int>? chainSeq,
+    Value<String?>? prevHash,
+    Value<String>? hash,
+    Value<int>? rowid,
   }) {
     return AuditLogCompanion(
-      seq: seq ?? this.seq,
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
       at: at ?? this.at,
+      branchId: branchId ?? this.branchId,
+      registerId: registerId ?? this.registerId,
+      deviceId: deviceId ?? this.deviceId,
+      deviceCode: deviceCode ?? this.deviceCode,
+      sessionId: sessionId ?? this.sessionId,
+      appVersion: appVersion ?? this.appVersion,
       userId: userId ?? this.userId,
+      actorType: actorType ?? this.actorType,
+      onBehalfOf: onBehalfOf ?? this.onBehalfOf,
+      supportSessionId: supportSessionId ?? this.supportSessionId,
+      approvedBy: approvedBy ?? this.approvedBy,
+      approvalRequestId: approvalRequestId ?? this.approvalRequestId,
       action: action ?? this.action,
+      severity: severity ?? this.severity,
       entity: entity ?? this.entity,
       entityId: entityId ?? this.entityId,
+      docNumber: docNumber ?? this.docNumber,
+      reason: reason ?? this.reason,
+      amountBase: amountBase ?? this.amountBase,
       details: details ?? this.details,
+      dataJson: dataJson ?? this.dataJson,
+      legacySeq: legacySeq ?? this.legacySeq,
+      chainSeq: chainSeq ?? this.chainSeq,
+      prevHash: prevHash ?? this.prevHash,
+      hash: hash ?? this.hash,
+      rowid: rowid ?? this.rowid,
     );
   }
 
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    if (seq.present) {
-      map['seq'] = Variable<int>(seq.value);
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
     }
     if (at.present) {
       map['at'] = Variable<DateTime>(at.value);
     }
+    if (branchId.present) {
+      map['branch_id'] = Variable<String>(branchId.value);
+    }
+    if (registerId.present) {
+      map['register_id'] = Variable<String>(registerId.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (deviceCode.present) {
+      map['device_code'] = Variable<String>(deviceCode.value);
+    }
+    if (sessionId.present) {
+      map['session_id'] = Variable<String>(sessionId.value);
+    }
+    if (appVersion.present) {
+      map['app_version'] = Variable<String>(appVersion.value);
+    }
     if (userId.present) {
       map['user_id'] = Variable<String>(userId.value);
     }
+    if (actorType.present) {
+      map['actor_type'] = Variable<String>(actorType.value);
+    }
+    if (onBehalfOf.present) {
+      map['on_behalf_of'] = Variable<String>(onBehalfOf.value);
+    }
+    if (supportSessionId.present) {
+      map['support_session_id'] = Variable<String>(supportSessionId.value);
+    }
+    if (approvedBy.present) {
+      map['approved_by'] = Variable<String>(approvedBy.value);
+    }
+    if (approvalRequestId.present) {
+      map['approval_request_id'] = Variable<String>(approvalRequestId.value);
+    }
     if (action.present) {
       map['action'] = Variable<String>(action.value);
+    }
+    if (severity.present) {
+      map['severity'] = Variable<String>(severity.value);
     }
     if (entity.present) {
       map['entity'] = Variable<String>(entity.value);
@@ -38294,8 +39413,35 @@ class AuditLogCompanion extends UpdateCompanion<AuditEntry> {
     if (entityId.present) {
       map['entity_id'] = Variable<String>(entityId.value);
     }
+    if (docNumber.present) {
+      map['doc_number'] = Variable<String>(docNumber.value);
+    }
+    if (reason.present) {
+      map['reason'] = Variable<String>(reason.value);
+    }
+    if (amountBase.present) {
+      map['amount_base'] = Variable<int>(amountBase.value);
+    }
     if (details.present) {
       map['details'] = Variable<String>(details.value);
+    }
+    if (dataJson.present) {
+      map['data_json'] = Variable<String>(dataJson.value);
+    }
+    if (legacySeq.present) {
+      map['legacy_seq'] = Variable<int>(legacySeq.value);
+    }
+    if (chainSeq.present) {
+      map['chain_seq'] = Variable<int>(chainSeq.value);
+    }
+    if (prevHash.present) {
+      map['prev_hash'] = Variable<String>(prevHash.value);
+    }
+    if (hash.present) {
+      map['hash'] = Variable<String>(hash.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
     }
     return map;
   }
@@ -38303,13 +39449,37 @@ class AuditLogCompanion extends UpdateCompanion<AuditEntry> {
   @override
   String toString() {
     return (StringBuffer('AuditLogCompanion(')
-          ..write('seq: $seq, ')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('at: $at, ')
+          ..write('branchId: $branchId, ')
+          ..write('registerId: $registerId, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('deviceCode: $deviceCode, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('appVersion: $appVersion, ')
           ..write('userId: $userId, ')
+          ..write('actorType: $actorType, ')
+          ..write('onBehalfOf: $onBehalfOf, ')
+          ..write('supportSessionId: $supportSessionId, ')
+          ..write('approvedBy: $approvedBy, ')
+          ..write('approvalRequestId: $approvalRequestId, ')
           ..write('action: $action, ')
+          ..write('severity: $severity, ')
           ..write('entity: $entity, ')
           ..write('entityId: $entityId, ')
-          ..write('details: $details')
+          ..write('docNumber: $docNumber, ')
+          ..write('reason: $reason, ')
+          ..write('amountBase: $amountBase, ')
+          ..write('details: $details, ')
+          ..write('dataJson: $dataJson, ')
+          ..write('legacySeq: $legacySeq, ')
+          ..write('chainSeq: $chainSeq, ')
+          ..write('prevHash: $prevHash, ')
+          ..write('hash: $hash, ')
+          ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
@@ -38939,8 +40109,19 @@ class $SyncFlagsTable extends SyncFlags
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _purgingPartitionMeta = const VerificationMeta(
+    'purgingPartition',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, applying];
+  late final GeneratedColumn<String> purgingPartition = GeneratedColumn<String>(
+    'purging_partition',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, applying, purgingPartition];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -38962,6 +40143,15 @@ class $SyncFlagsTable extends SyncFlags
         applying.isAcceptableOrUnknown(data['applying']!, _applyingMeta),
       );
     }
+    if (data.containsKey('purging_partition')) {
+      context.handle(
+        _purgingPartitionMeta,
+        purgingPartition.isAcceptableOrUnknown(
+          data['purging_partition']!,
+          _purgingPartitionMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -38979,6 +40169,10 @@ class $SyncFlagsTable extends SyncFlags
         DriftSqlType.int,
         data['${effectivePrefix}applying'],
       )!,
+      purgingPartition: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}purging_partition'],
+      ),
     );
   }
 
@@ -38991,17 +40185,35 @@ class $SyncFlagsTable extends SyncFlags
 class SyncFlag extends DataClass implements Insertable<SyncFlag> {
   final int id;
   final int applying;
-  const SyncFlag({required this.id, required this.applying});
+
+  /// The partition (`org`, `branch_<id>`) this device is purging after its
+  /// subscription ended: only then may `audit_log` rows of it be deleted
+  /// (DB §5.10.3, UR ПР-U09; E5 G2b).
+  final String? purgingPartition;
+  const SyncFlag({
+    required this.id,
+    required this.applying,
+    this.purgingPartition,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['applying'] = Variable<int>(applying);
+    if (!nullToAbsent || purgingPartition != null) {
+      map['purging_partition'] = Variable<String>(purgingPartition);
+    }
     return map;
   }
 
   SyncFlagsCompanion toCompanion(bool nullToAbsent) {
-    return SyncFlagsCompanion(id: Value(id), applying: Value(applying));
+    return SyncFlagsCompanion(
+      id: Value(id),
+      applying: Value(applying),
+      purgingPartition: purgingPartition == null && nullToAbsent
+          ? const Value.absent()
+          : Value(purgingPartition),
+    );
   }
 
   factory SyncFlag.fromJson(
@@ -39012,6 +40224,7 @@ class SyncFlag extends DataClass implements Insertable<SyncFlag> {
     return SyncFlag(
       id: serializer.fromJson<int>(json['id']),
       applying: serializer.fromJson<int>(json['applying']),
+      purgingPartition: serializer.fromJson<String?>(json['purgingPartition']),
     );
   }
   @override
@@ -39020,15 +40233,28 @@ class SyncFlag extends DataClass implements Insertable<SyncFlag> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'applying': serializer.toJson<int>(applying),
+      'purgingPartition': serializer.toJson<String?>(purgingPartition),
     };
   }
 
-  SyncFlag copyWith({int? id, int? applying}) =>
-      SyncFlag(id: id ?? this.id, applying: applying ?? this.applying);
+  SyncFlag copyWith({
+    int? id,
+    int? applying,
+    Value<String?> purgingPartition = const Value.absent(),
+  }) => SyncFlag(
+    id: id ?? this.id,
+    applying: applying ?? this.applying,
+    purgingPartition: purgingPartition.present
+        ? purgingPartition.value
+        : this.purgingPartition,
+  );
   SyncFlag copyWithCompanion(SyncFlagsCompanion data) {
     return SyncFlag(
       id: data.id.present ? data.id.value : this.id,
       applying: data.applying.present ? data.applying.value : this.applying,
+      purgingPartition: data.purgingPartition.present
+          ? data.purgingPartition.value
+          : this.purgingPartition,
     );
   }
 
@@ -39036,46 +40262,58 @@ class SyncFlag extends DataClass implements Insertable<SyncFlag> {
   String toString() {
     return (StringBuffer('SyncFlag(')
           ..write('id: $id, ')
-          ..write('applying: $applying')
+          ..write('applying: $applying, ')
+          ..write('purgingPartition: $purgingPartition')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, applying);
+  int get hashCode => Object.hash(id, applying, purgingPartition);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is SyncFlag &&
           other.id == this.id &&
-          other.applying == this.applying);
+          other.applying == this.applying &&
+          other.purgingPartition == this.purgingPartition);
 }
 
 class SyncFlagsCompanion extends UpdateCompanion<SyncFlag> {
   final Value<int> id;
   final Value<int> applying;
+  final Value<String?> purgingPartition;
   const SyncFlagsCompanion({
     this.id = const Value.absent(),
     this.applying = const Value.absent(),
+    this.purgingPartition = const Value.absent(),
   });
   SyncFlagsCompanion.insert({
     this.id = const Value.absent(),
     this.applying = const Value.absent(),
+    this.purgingPartition = const Value.absent(),
   });
   static Insertable<SyncFlag> custom({
     Expression<int>? id,
     Expression<int>? applying,
+    Expression<String>? purgingPartition,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (applying != null) 'applying': applying,
+      if (purgingPartition != null) 'purging_partition': purgingPartition,
     });
   }
 
-  SyncFlagsCompanion copyWith({Value<int>? id, Value<int>? applying}) {
+  SyncFlagsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? applying,
+    Value<String?>? purgingPartition,
+  }) {
     return SyncFlagsCompanion(
       id: id ?? this.id,
       applying: applying ?? this.applying,
+      purgingPartition: purgingPartition ?? this.purgingPartition,
     );
   }
 
@@ -39088,6 +40326,9 @@ class SyncFlagsCompanion extends UpdateCompanion<SyncFlag> {
     if (applying.present) {
       map['applying'] = Variable<int>(applying.value);
     }
+    if (purgingPartition.present) {
+      map['purging_partition'] = Variable<String>(purgingPartition.value);
+    }
     return map;
   }
 
@@ -39095,7 +40336,8 @@ class SyncFlagsCompanion extends UpdateCompanion<SyncFlag> {
   String toString() {
     return (StringBuffer('SyncFlagsCompanion(')
           ..write('id: $id, ')
-          ..write('applying: $applying')
+          ..write('applying: $applying, ')
+          ..write('purgingPartition: $purgingPartition')
           ..write(')'))
         .toString();
   }
@@ -39630,16 +40872,47 @@ class $SyncConflictsTable extends SyncConflicts
   $SyncConflictsTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
-  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
     'id',
     aliasedName,
     false,
-    hasAutoIncrement: true,
-    type: DriftSqlType.int,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _atMeta = const VerificationMeta('at');
   @override
@@ -39650,6 +40923,17 @@ class $SyncConflictsTable extends SyncConflicts
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _detectedByDeviceMeta = const VerificationMeta(
+    'detectedByDevice',
+  );
+  @override
+  late final GeneratedColumn<String> detectedByDevice = GeneratedColumn<String>(
+    'detected_by_device',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _kindMeta = const VerificationMeta('kind');
   @override
@@ -39691,30 +40975,103 @@ class $SyncConflictsTable extends SyncConflicts
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _resolvedMeta = const VerificationMeta(
-    'resolved',
-  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
   @override
-  late final GeneratedColumn<bool> resolved = GeneratedColumn<bool>(
-    'resolved',
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
     aliasedName,
     false,
-    type: DriftSqlType.bool,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("resolved" IN (0, 1))',
-    ),
-    defaultValue: const Constant(false),
+    defaultValue: const Constant('open'),
+  );
+  static const VerificationMeta _acknowledgedByMeta = const VerificationMeta(
+    'acknowledgedBy',
+  );
+  @override
+  late final GeneratedColumn<String> acknowledgedBy = GeneratedColumn<String>(
+    'acknowledged_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _acknowledgedAtMeta = const VerificationMeta(
+    'acknowledgedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> acknowledgedAt =
+      GeneratedColumn<DateTime>(
+        'acknowledged_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _resolvedByMeta = const VerificationMeta(
+    'resolvedBy',
+  );
+  @override
+  late final GeneratedColumn<String> resolvedBy = GeneratedColumn<String>(
+    'resolved_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _resolvedAtMeta = const VerificationMeta(
+    'resolvedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> resolvedAt = GeneratedColumn<DateTime>(
+    'resolved_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _resolutionDocTypeMeta = const VerificationMeta(
+    'resolutionDocType',
+  );
+  @override
+  late final GeneratedColumn<String> resolutionDocType =
+      GeneratedColumn<String>(
+        'resolution_doc_type',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _resolutionDocIdMeta = const VerificationMeta(
+    'resolutionDocId',
+  );
+  @override
+  late final GeneratedColumn<String> resolutionDocId = GeneratedColumn<String>(
+    'resolution_doc_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
   );
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    createdAt,
+    updatedAt,
+    deletedAt,
     at,
+    detectedByDevice,
     kind,
     entity,
     entityId,
     details,
-    resolved,
+    status,
+    acknowledgedBy,
+    acknowledgedAt,
+    resolvedBy,
+    resolvedAt,
+    resolutionDocType,
+    resolutionDocId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -39730,9 +41087,38 @@ class $SyncConflictsTable extends SyncConflicts
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
     }
     if (data.containsKey('at')) {
       context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    }
+    if (data.containsKey('detected_by_device')) {
+      context.handle(
+        _detectedByDeviceMeta,
+        detectedByDevice.isAcceptableOrUnknown(
+          data['detected_by_device']!,
+          _detectedByDeviceMeta,
+        ),
+      );
     }
     if (data.containsKey('kind')) {
       context.handle(
@@ -39760,10 +41146,58 @@ class $SyncConflictsTable extends SyncConflicts
         details.isAcceptableOrUnknown(data['details']!, _detailsMeta),
       );
     }
-    if (data.containsKey('resolved')) {
+    if (data.containsKey('status')) {
       context.handle(
-        _resolvedMeta,
-        resolved.isAcceptableOrUnknown(data['resolved']!, _resolvedMeta),
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('acknowledged_by')) {
+      context.handle(
+        _acknowledgedByMeta,
+        acknowledgedBy.isAcceptableOrUnknown(
+          data['acknowledged_by']!,
+          _acknowledgedByMeta,
+        ),
+      );
+    }
+    if (data.containsKey('acknowledged_at')) {
+      context.handle(
+        _acknowledgedAtMeta,
+        acknowledgedAt.isAcceptableOrUnknown(
+          data['acknowledged_at']!,
+          _acknowledgedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('resolved_by')) {
+      context.handle(
+        _resolvedByMeta,
+        resolvedBy.isAcceptableOrUnknown(data['resolved_by']!, _resolvedByMeta),
+      );
+    }
+    if (data.containsKey('resolved_at')) {
+      context.handle(
+        _resolvedAtMeta,
+        resolvedAt.isAcceptableOrUnknown(data['resolved_at']!, _resolvedAtMeta),
+      );
+    }
+    if (data.containsKey('resolution_doc_type')) {
+      context.handle(
+        _resolutionDocTypeMeta,
+        resolutionDocType.isAcceptableOrUnknown(
+          data['resolution_doc_type']!,
+          _resolutionDocTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('resolution_doc_id')) {
+      context.handle(
+        _resolutionDocIdMeta,
+        resolutionDocId.isAcceptableOrUnknown(
+          data['resolution_doc_id']!,
+          _resolutionDocIdMeta,
+        ),
       );
     }
     return context;
@@ -39776,13 +41210,29 @@ class $SyncConflictsTable extends SyncConflicts
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return SyncConflict(
       id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
+        DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
       at: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}at'],
       )!,
+      detectedByDevice: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}detected_by_device'],
+      ),
       kind: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}kind'],
@@ -39799,10 +41249,34 @@ class $SyncConflictsTable extends SyncConflicts
         DriftSqlType.string,
         data['${effectivePrefix}details'],
       ),
-      resolved: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}resolved'],
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
       )!,
+      acknowledgedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}acknowledged_by'],
+      ),
+      acknowledgedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}acknowledged_at'],
+      ),
+      resolvedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}resolved_by'],
+      ),
+      resolvedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}resolved_at'],
+      ),
+      resolutionDocType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}resolution_doc_type'],
+      ),
+      resolutionDocId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}resolution_doc_id'],
+      ),
     );
   }
 
@@ -39813,27 +41287,57 @@ class $SyncConflictsTable extends SyncConflicts
 }
 
 class SyncConflict extends DataClass implements Insertable<SyncConflict> {
-  final int id;
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
   final DateTime at;
+  final String? detectedByDevice;
   final String kind;
   final String? entity;
   final String? entityId;
   final String? details;
-  final bool resolved;
+
+  /// open | acknowledged | resolved | dismissed
+  final String status;
+  final String? acknowledgedBy;
+  final DateTime? acknowledgedAt;
+  final String? resolvedBy;
+  final DateTime? resolvedAt;
+  final String? resolutionDocType;
+  final String? resolutionDocId;
   const SyncConflict({
     required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
     required this.at,
+    this.detectedByDevice,
     required this.kind,
     this.entity,
     this.entityId,
     this.details,
-    required this.resolved,
+    required this.status,
+    this.acknowledgedBy,
+    this.acknowledgedAt,
+    this.resolvedBy,
+    this.resolvedAt,
+    this.resolutionDocType,
+    this.resolutionDocId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    map['id'] = Variable<int>(id);
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
     map['at'] = Variable<DateTime>(at);
+    if (!nullToAbsent || detectedByDevice != null) {
+      map['detected_by_device'] = Variable<String>(detectedByDevice);
+    }
     map['kind'] = Variable<String>(kind);
     if (!nullToAbsent || entity != null) {
       map['entity'] = Variable<String>(entity);
@@ -39844,14 +41348,40 @@ class SyncConflict extends DataClass implements Insertable<SyncConflict> {
     if (!nullToAbsent || details != null) {
       map['details'] = Variable<String>(details);
     }
-    map['resolved'] = Variable<bool>(resolved);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || acknowledgedBy != null) {
+      map['acknowledged_by'] = Variable<String>(acknowledgedBy);
+    }
+    if (!nullToAbsent || acknowledgedAt != null) {
+      map['acknowledged_at'] = Variable<DateTime>(acknowledgedAt);
+    }
+    if (!nullToAbsent || resolvedBy != null) {
+      map['resolved_by'] = Variable<String>(resolvedBy);
+    }
+    if (!nullToAbsent || resolvedAt != null) {
+      map['resolved_at'] = Variable<DateTime>(resolvedAt);
+    }
+    if (!nullToAbsent || resolutionDocType != null) {
+      map['resolution_doc_type'] = Variable<String>(resolutionDocType);
+    }
+    if (!nullToAbsent || resolutionDocId != null) {
+      map['resolution_doc_id'] = Variable<String>(resolutionDocId);
+    }
     return map;
   }
 
   SyncConflictsCompanion toCompanion(bool nullToAbsent) {
     return SyncConflictsCompanion(
       id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
       at: Value(at),
+      detectedByDevice: detectedByDevice == null && nullToAbsent
+          ? const Value.absent()
+          : Value(detectedByDevice),
       kind: Value(kind),
       entity: entity == null && nullToAbsent
           ? const Value.absent()
@@ -39862,7 +41392,25 @@ class SyncConflict extends DataClass implements Insertable<SyncConflict> {
       details: details == null && nullToAbsent
           ? const Value.absent()
           : Value(details),
-      resolved: Value(resolved),
+      status: Value(status),
+      acknowledgedBy: acknowledgedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(acknowledgedBy),
+      acknowledgedAt: acknowledgedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(acknowledgedAt),
+      resolvedBy: resolvedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(resolvedBy),
+      resolvedAt: resolvedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(resolvedAt),
+      resolutionDocType: resolutionDocType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(resolutionDocType),
+      resolutionDocId: resolutionDocId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(resolutionDocId),
     );
   }
 
@@ -39872,55 +41420,131 @@ class SyncConflict extends DataClass implements Insertable<SyncConflict> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return SyncConflict(
-      id: serializer.fromJson<int>(json['id']),
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
       at: serializer.fromJson<DateTime>(json['at']),
+      detectedByDevice: serializer.fromJson<String?>(json['detectedByDevice']),
       kind: serializer.fromJson<String>(json['kind']),
       entity: serializer.fromJson<String?>(json['entity']),
       entityId: serializer.fromJson<String?>(json['entityId']),
       details: serializer.fromJson<String?>(json['details']),
-      resolved: serializer.fromJson<bool>(json['resolved']),
+      status: serializer.fromJson<String>(json['status']),
+      acknowledgedBy: serializer.fromJson<String?>(json['acknowledgedBy']),
+      acknowledgedAt: serializer.fromJson<DateTime?>(json['acknowledgedAt']),
+      resolvedBy: serializer.fromJson<String?>(json['resolvedBy']),
+      resolvedAt: serializer.fromJson<DateTime?>(json['resolvedAt']),
+      resolutionDocType: serializer.fromJson<String?>(
+        json['resolutionDocType'],
+      ),
+      resolutionDocId: serializer.fromJson<String?>(json['resolutionDocId']),
     );
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
       'at': serializer.toJson<DateTime>(at),
+      'detectedByDevice': serializer.toJson<String?>(detectedByDevice),
       'kind': serializer.toJson<String>(kind),
       'entity': serializer.toJson<String?>(entity),
       'entityId': serializer.toJson<String?>(entityId),
       'details': serializer.toJson<String?>(details),
-      'resolved': serializer.toJson<bool>(resolved),
+      'status': serializer.toJson<String>(status),
+      'acknowledgedBy': serializer.toJson<String?>(acknowledgedBy),
+      'acknowledgedAt': serializer.toJson<DateTime?>(acknowledgedAt),
+      'resolvedBy': serializer.toJson<String?>(resolvedBy),
+      'resolvedAt': serializer.toJson<DateTime?>(resolvedAt),
+      'resolutionDocType': serializer.toJson<String?>(resolutionDocType),
+      'resolutionDocId': serializer.toJson<String?>(resolutionDocId),
     };
   }
 
   SyncConflict copyWith({
-    int? id,
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
     DateTime? at,
+    Value<String?> detectedByDevice = const Value.absent(),
     String? kind,
     Value<String?> entity = const Value.absent(),
     Value<String?> entityId = const Value.absent(),
     Value<String?> details = const Value.absent(),
-    bool? resolved,
+    String? status,
+    Value<String?> acknowledgedBy = const Value.absent(),
+    Value<DateTime?> acknowledgedAt = const Value.absent(),
+    Value<String?> resolvedBy = const Value.absent(),
+    Value<DateTime?> resolvedAt = const Value.absent(),
+    Value<String?> resolutionDocType = const Value.absent(),
+    Value<String?> resolutionDocId = const Value.absent(),
   }) => SyncConflict(
     id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
     at: at ?? this.at,
+    detectedByDevice: detectedByDevice.present
+        ? detectedByDevice.value
+        : this.detectedByDevice,
     kind: kind ?? this.kind,
     entity: entity.present ? entity.value : this.entity,
     entityId: entityId.present ? entityId.value : this.entityId,
     details: details.present ? details.value : this.details,
-    resolved: resolved ?? this.resolved,
+    status: status ?? this.status,
+    acknowledgedBy: acknowledgedBy.present
+        ? acknowledgedBy.value
+        : this.acknowledgedBy,
+    acknowledgedAt: acknowledgedAt.present
+        ? acknowledgedAt.value
+        : this.acknowledgedAt,
+    resolvedBy: resolvedBy.present ? resolvedBy.value : this.resolvedBy,
+    resolvedAt: resolvedAt.present ? resolvedAt.value : this.resolvedAt,
+    resolutionDocType: resolutionDocType.present
+        ? resolutionDocType.value
+        : this.resolutionDocType,
+    resolutionDocId: resolutionDocId.present
+        ? resolutionDocId.value
+        : this.resolutionDocId,
   );
   SyncConflict copyWithCompanion(SyncConflictsCompanion data) {
     return SyncConflict(
       id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       at: data.at.present ? data.at.value : this.at,
+      detectedByDevice: data.detectedByDevice.present
+          ? data.detectedByDevice.value
+          : this.detectedByDevice,
       kind: data.kind.present ? data.kind.value : this.kind,
       entity: data.entity.present ? data.entity.value : this.entity,
       entityId: data.entityId.present ? data.entityId.value : this.entityId,
       details: data.details.present ? data.details.value : this.details,
-      resolved: data.resolved.present ? data.resolved.value : this.resolved,
+      status: data.status.present ? data.status.value : this.status,
+      acknowledgedBy: data.acknowledgedBy.present
+          ? data.acknowledgedBy.value
+          : this.acknowledgedBy,
+      acknowledgedAt: data.acknowledgedAt.present
+          ? data.acknowledgedAt.value
+          : this.acknowledgedAt,
+      resolvedBy: data.resolvedBy.present
+          ? data.resolvedBy.value
+          : this.resolvedBy,
+      resolvedAt: data.resolvedAt.present
+          ? data.resolvedAt.value
+          : this.resolvedAt,
+      resolutionDocType: data.resolutionDocType.present
+          ? data.resolutionDocType.value
+          : this.resolutionDocType,
+      resolutionDocId: data.resolutionDocId.present
+          ? data.resolutionDocId.value
+          : this.resolutionDocId,
     );
   }
 
@@ -39928,95 +41552,210 @@ class SyncConflict extends DataClass implements Insertable<SyncConflict> {
   String toString() {
     return (StringBuffer('SyncConflict(')
           ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('at: $at, ')
+          ..write('detectedByDevice: $detectedByDevice, ')
           ..write('kind: $kind, ')
           ..write('entity: $entity, ')
           ..write('entityId: $entityId, ')
           ..write('details: $details, ')
-          ..write('resolved: $resolved')
+          ..write('status: $status, ')
+          ..write('acknowledgedBy: $acknowledgedBy, ')
+          ..write('acknowledgedAt: $acknowledgedAt, ')
+          ..write('resolvedBy: $resolvedBy, ')
+          ..write('resolvedAt: $resolvedAt, ')
+          ..write('resolutionDocType: $resolutionDocType, ')
+          ..write('resolutionDocId: $resolutionDocId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, at, kind, entity, entityId, details, resolved);
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    at,
+    detectedByDevice,
+    kind,
+    entity,
+    entityId,
+    details,
+    status,
+    acknowledgedBy,
+    acknowledgedAt,
+    resolvedBy,
+    resolvedAt,
+    resolutionDocType,
+    resolutionDocId,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is SyncConflict &&
           other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
           other.at == this.at &&
+          other.detectedByDevice == this.detectedByDevice &&
           other.kind == this.kind &&
           other.entity == this.entity &&
           other.entityId == this.entityId &&
           other.details == this.details &&
-          other.resolved == this.resolved);
+          other.status == this.status &&
+          other.acknowledgedBy == this.acknowledgedBy &&
+          other.acknowledgedAt == this.acknowledgedAt &&
+          other.resolvedBy == this.resolvedBy &&
+          other.resolvedAt == this.resolvedAt &&
+          other.resolutionDocType == this.resolutionDocType &&
+          other.resolutionDocId == this.resolutionDocId);
 }
 
 class SyncConflictsCompanion extends UpdateCompanion<SyncConflict> {
-  final Value<int> id;
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
   final Value<DateTime> at;
+  final Value<String?> detectedByDevice;
   final Value<String> kind;
   final Value<String?> entity;
   final Value<String?> entityId;
   final Value<String?> details;
-  final Value<bool> resolved;
+  final Value<String> status;
+  final Value<String?> acknowledgedBy;
+  final Value<DateTime?> acknowledgedAt;
+  final Value<String?> resolvedBy;
+  final Value<DateTime?> resolvedAt;
+  final Value<String?> resolutionDocType;
+  final Value<String?> resolutionDocId;
+  final Value<int> rowid;
   const SyncConflictsCompanion({
     this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     this.at = const Value.absent(),
+    this.detectedByDevice = const Value.absent(),
     this.kind = const Value.absent(),
     this.entity = const Value.absent(),
     this.entityId = const Value.absent(),
     this.details = const Value.absent(),
-    this.resolved = const Value.absent(),
+    this.status = const Value.absent(),
+    this.acknowledgedBy = const Value.absent(),
+    this.acknowledgedAt = const Value.absent(),
+    this.resolvedBy = const Value.absent(),
+    this.resolvedAt = const Value.absent(),
+    this.resolutionDocType = const Value.absent(),
+    this.resolutionDocId = const Value.absent(),
+    this.rowid = const Value.absent(),
   });
   SyncConflictsCompanion.insert({
-    this.id = const Value.absent(),
+    required String id,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     this.at = const Value.absent(),
+    this.detectedByDevice = const Value.absent(),
     required String kind,
     this.entity = const Value.absent(),
     this.entityId = const Value.absent(),
     this.details = const Value.absent(),
-    this.resolved = const Value.absent(),
-  }) : kind = Value(kind);
+    this.status = const Value.absent(),
+    this.acknowledgedBy = const Value.absent(),
+    this.acknowledgedAt = const Value.absent(),
+    this.resolvedBy = const Value.absent(),
+    this.resolvedAt = const Value.absent(),
+    this.resolutionDocType = const Value.absent(),
+    this.resolutionDocId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       kind = Value(kind);
   static Insertable<SyncConflict> custom({
-    Expression<int>? id,
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
     Expression<DateTime>? at,
+    Expression<String>? detectedByDevice,
     Expression<String>? kind,
     Expression<String>? entity,
     Expression<String>? entityId,
     Expression<String>? details,
-    Expression<bool>? resolved,
+    Expression<String>? status,
+    Expression<String>? acknowledgedBy,
+    Expression<DateTime>? acknowledgedAt,
+    Expression<String>? resolvedBy,
+    Expression<DateTime>? resolvedAt,
+    Expression<String>? resolutionDocType,
+    Expression<String>? resolutionDocId,
+    Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
       if (at != null) 'at': at,
+      if (detectedByDevice != null) 'detected_by_device': detectedByDevice,
       if (kind != null) 'kind': kind,
       if (entity != null) 'entity': entity,
       if (entityId != null) 'entity_id': entityId,
       if (details != null) 'details': details,
-      if (resolved != null) 'resolved': resolved,
+      if (status != null) 'status': status,
+      if (acknowledgedBy != null) 'acknowledged_by': acknowledgedBy,
+      if (acknowledgedAt != null) 'acknowledged_at': acknowledgedAt,
+      if (resolvedBy != null) 'resolved_by': resolvedBy,
+      if (resolvedAt != null) 'resolved_at': resolvedAt,
+      if (resolutionDocType != null) 'resolution_doc_type': resolutionDocType,
+      if (resolutionDocId != null) 'resolution_doc_id': resolutionDocId,
+      if (rowid != null) 'rowid': rowid,
     });
   }
 
   SyncConflictsCompanion copyWith({
-    Value<int>? id,
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
     Value<DateTime>? at,
+    Value<String?>? detectedByDevice,
     Value<String>? kind,
     Value<String?>? entity,
     Value<String?>? entityId,
     Value<String?>? details,
-    Value<bool>? resolved,
+    Value<String>? status,
+    Value<String?>? acknowledgedBy,
+    Value<DateTime?>? acknowledgedAt,
+    Value<String?>? resolvedBy,
+    Value<DateTime?>? resolvedAt,
+    Value<String?>? resolutionDocType,
+    Value<String?>? resolutionDocId,
+    Value<int>? rowid,
   }) {
     return SyncConflictsCompanion(
       id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
       at: at ?? this.at,
+      detectedByDevice: detectedByDevice ?? this.detectedByDevice,
       kind: kind ?? this.kind,
       entity: entity ?? this.entity,
       entityId: entityId ?? this.entityId,
       details: details ?? this.details,
-      resolved: resolved ?? this.resolved,
+      status: status ?? this.status,
+      acknowledgedBy: acknowledgedBy ?? this.acknowledgedBy,
+      acknowledgedAt: acknowledgedAt ?? this.acknowledgedAt,
+      resolvedBy: resolvedBy ?? this.resolvedBy,
+      resolvedAt: resolvedAt ?? this.resolvedAt,
+      resolutionDocType: resolutionDocType ?? this.resolutionDocType,
+      resolutionDocId: resolutionDocId ?? this.resolutionDocId,
+      rowid: rowid ?? this.rowid,
     );
   }
 
@@ -40024,10 +41763,22 @@ class SyncConflictsCompanion extends UpdateCompanion<SyncConflict> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     if (id.present) {
-      map['id'] = Variable<int>(id.value);
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
     }
     if (at.present) {
       map['at'] = Variable<DateTime>(at.value);
+    }
+    if (detectedByDevice.present) {
+      map['detected_by_device'] = Variable<String>(detectedByDevice.value);
     }
     if (kind.present) {
       map['kind'] = Variable<String>(kind.value);
@@ -40041,8 +41792,29 @@ class SyncConflictsCompanion extends UpdateCompanion<SyncConflict> {
     if (details.present) {
       map['details'] = Variable<String>(details.value);
     }
-    if (resolved.present) {
-      map['resolved'] = Variable<bool>(resolved.value);
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (acknowledgedBy.present) {
+      map['acknowledged_by'] = Variable<String>(acknowledgedBy.value);
+    }
+    if (acknowledgedAt.present) {
+      map['acknowledged_at'] = Variable<DateTime>(acknowledgedAt.value);
+    }
+    if (resolvedBy.present) {
+      map['resolved_by'] = Variable<String>(resolvedBy.value);
+    }
+    if (resolvedAt.present) {
+      map['resolved_at'] = Variable<DateTime>(resolvedAt.value);
+    }
+    if (resolutionDocType.present) {
+      map['resolution_doc_type'] = Variable<String>(resolutionDocType.value);
+    }
+    if (resolutionDocId.present) {
+      map['resolution_doc_id'] = Variable<String>(resolutionDocId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
     }
     return map;
   }
@@ -40051,12 +41823,23 @@ class SyncConflictsCompanion extends UpdateCompanion<SyncConflict> {
   String toString() {
     return (StringBuffer('SyncConflictsCompanion(')
           ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('at: $at, ')
+          ..write('detectedByDevice: $detectedByDevice, ')
           ..write('kind: $kind, ')
           ..write('entity: $entity, ')
           ..write('entityId: $entityId, ')
           ..write('details: $details, ')
-          ..write('resolved: $resolved')
+          ..write('status: $status, ')
+          ..write('acknowledgedBy: $acknowledgedBy, ')
+          ..write('acknowledgedAt: $acknowledgedAt, ')
+          ..write('resolvedBy: $resolvedBy, ')
+          ..write('resolvedAt: $resolvedAt, ')
+          ..write('resolutionDocType: $resolutionDocType, ')
+          ..write('resolutionDocId: $resolutionDocId, ')
+          ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
@@ -42008,6 +43791,3980 @@ class V8LegacyRowsCompanion extends UpdateCompanion<V8LegacyRow> {
   }
 }
 
+class $LicenseCacheTable extends LicenseCache
+    with TableInfo<$LicenseCacheTable, LicenseCacheEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LicenseCacheTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('current'),
+  );
+  static const VerificationMeta _orgIdMeta = const VerificationMeta('orgId');
+  @override
+  late final GeneratedColumn<String> orgId = GeneratedColumn<String>(
+    'org_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tokenMeta = const VerificationMeta('token');
+  @override
+  late final GeneratedColumn<String> token = GeneratedColumn<String>(
+    'token',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _kidMeta = const VerificationMeta('kid');
+  @override
+  late final GeneratedColumn<String> kid = GeneratedColumn<String>(
+    'kid',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _signatureValidMeta = const VerificationMeta(
+    'signatureValid',
+  );
+  @override
+  late final GeneratedColumn<bool> signatureValid = GeneratedColumn<bool>(
+    'signature_valid',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("signature_valid" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _claimsJsonMeta = const VerificationMeta(
+    'claimsJson',
+  );
+  @override
+  late final GeneratedColumn<String> claimsJson = GeneratedColumn<String>(
+    'claims_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _planCodeMeta = const VerificationMeta(
+    'planCode',
+  );
+  @override
+  late final GeneratedColumn<String> planCode = GeneratedColumn<String>(
+    'plan_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _planVersionMeta = const VerificationMeta(
+    'planVersion',
+  );
+  @override
+  late final GeneratedColumn<int> planVersion = GeneratedColumn<int>(
+    'plan_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _featuresJsonMeta = const VerificationMeta(
+    'featuresJson',
+  );
+  @override
+  late final GeneratedColumn<String> featuresJson = GeneratedColumn<String>(
+    'features_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _limitsJsonMeta = const VerificationMeta(
+    'limitsJson',
+  );
+  @override
+  late final GeneratedColumn<String> limitsJson = GeneratedColumn<String>(
+    'limits_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _issuedAtMeta = const VerificationMeta(
+    'issuedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> issuedAt = GeneratedColumn<DateTime>(
+    'issued_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _validUntilMeta = const VerificationMeta(
+    'validUntil',
+  );
+  @override
+  late final GeneratedColumn<DateTime> validUntil = GeneratedColumn<DateTime>(
+    'valid_until',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _graceUntilMeta = const VerificationMeta(
+    'graceUntil',
+  );
+  @override
+  late final GeneratedColumn<DateTime> graceUntil = GeneratedColumn<DateTime>(
+    'grace_until',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fetchedAtMeta = const VerificationMeta(
+    'fetchedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> fetchedAt = GeneratedColumn<DateTime>(
+    'fetched_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverTimeHighWaterMeta =
+      const VerificationMeta('serverTimeHighWater');
+  @override
+  late final GeneratedColumn<DateTime> serverTimeHighWater =
+      GeneratedColumn<DateTime>(
+        'server_time_high_water',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _revMeta = const VerificationMeta('rev');
+  @override
+  late final GeneratedColumn<int> rev = GeneratedColumn<int>(
+    'rev',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _maxRevSeenMeta = const VerificationMeta(
+    'maxRevSeen',
+  );
+  @override
+  late final GeneratedColumn<int> maxRevSeen = GeneratedColumn<int>(
+    'max_rev_seen',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _statusSinceMeta = const VerificationMeta(
+    'statusSince',
+  );
+  @override
+  late final GeneratedColumn<DateTime> statusSince = GeneratedColumn<DateTime>(
+    'status_since',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusUntilMeta = const VerificationMeta(
+    'statusUntil',
+  );
+  @override
+  late final GeneratedColumn<DateTime> statusUntil = GeneratedColumn<DateTime>(
+    'status_until',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _paidUntilMeta = const VerificationMeta(
+    'paidUntil',
+  );
+  @override
+  late final GeneratedColumn<DateTime> paidUntil = GeneratedColumn<DateTime>(
+    'paid_until',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pastDueSinceMeta = const VerificationMeta(
+    'pastDueSince',
+  );
+  @override
+  late final GeneratedColumn<DateTime> pastDueSince = GeneratedColumn<DateTime>(
+    'past_due_since',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _archiveAfterMeta = const VerificationMeta(
+    'archiveAfter',
+  );
+  @override
+  late final GeneratedColumn<DateTime> archiveAfter = GeneratedColumn<DateTime>(
+    'archive_after',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _graceExtensionUntilMeta =
+      const VerificationMeta('graceExtensionUntil');
+  @override
+  late final GeneratedColumn<DateTime> graceExtensionUntil =
+      GeneratedColumn<DateTime>(
+        'grace_extension_until',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _dunningPausedUntilMeta =
+      const VerificationMeta('dunningPausedUntil');
+  @override
+  late final GeneratedColumn<DateTime> dunningPausedUntil =
+      GeneratedColumn<DateTime>(
+        'dunning_paused_until',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _cancelAtPeriodEndMeta = const VerificationMeta(
+    'cancelAtPeriodEnd',
+  );
+  @override
+  late final GeneratedColumn<bool> cancelAtPeriodEnd = GeneratedColumn<bool>(
+    'cancel_at_period_end',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("cancel_at_period_end" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _chainJsonMeta = const VerificationMeta(
+    'chainJson',
+  );
+  @override
+  late final GeneratedColumn<String> chainJson = GeneratedColumn<String>(
+    'chain_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pendingChangeJsonMeta = const VerificationMeta(
+    'pendingChangeJson',
+  );
+  @override
+  late final GeneratedColumn<String> pendingChangeJson =
+      GeneratedColumn<String>(
+        'pending_change_json',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _holdsGraceUntilMeta = const VerificationMeta(
+    'holdsGraceUntil',
+  );
+  @override
+  late final GeneratedColumn<DateTime> holdsGraceUntil =
+      GeneratedColumn<DateTime>(
+        'holds_grace_until',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _noticePauseUntilMeta = const VerificationMeta(
+    'noticePauseUntil',
+  );
+  @override
+  late final GeneratedColumn<DateTime> noticePauseUntil =
+      GeneratedColumn<DateTime>(
+        'notice_pause_until',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _lastOnlineAtMeta = const VerificationMeta(
+    'lastOnlineAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastOnlineAt = GeneratedColumn<DateTime>(
+    'last_online_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _offlineBusinessDaysMeta =
+      const VerificationMeta('offlineBusinessDays');
+  @override
+  late final GeneratedColumn<int> offlineBusinessDays = GeneratedColumn<int>(
+    'offline_business_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _rollbackUptimeMsMeta = const VerificationMeta(
+    'rollbackUptimeMs',
+  );
+  @override
+  late final GeneratedColumn<int> rollbackUptimeMs = GeneratedColumn<int>(
+    'rollback_uptime_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    key,
+    orgId,
+    source,
+    token,
+    kid,
+    signatureValid,
+    claimsJson,
+    status,
+    planCode,
+    planVersion,
+    featuresJson,
+    limitsJson,
+    issuedAt,
+    validUntil,
+    graceUntil,
+    fetchedAt,
+    serverTimeHighWater,
+    rev,
+    maxRevSeen,
+    statusSince,
+    statusUntil,
+    paidUntil,
+    pastDueSince,
+    archiveAfter,
+    graceExtensionUntil,
+    dunningPausedUntil,
+    cancelAtPeriodEnd,
+    chainJson,
+    pendingChangeJson,
+    holdsGraceUntil,
+    noticePauseUntil,
+    lastOnlineAt,
+    offlineBusinessDays,
+    rollbackUptimeMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'license_cache';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LicenseCacheEntry> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    }
+    if (data.containsKey('org_id')) {
+      context.handle(
+        _orgIdMeta,
+        orgId.isAcceptableOrUnknown(data['org_id']!, _orgIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_orgIdMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('token')) {
+      context.handle(
+        _tokenMeta,
+        token.isAcceptableOrUnknown(data['token']!, _tokenMeta),
+      );
+    }
+    if (data.containsKey('kid')) {
+      context.handle(
+        _kidMeta,
+        kid.isAcceptableOrUnknown(data['kid']!, _kidMeta),
+      );
+    }
+    if (data.containsKey('signature_valid')) {
+      context.handle(
+        _signatureValidMeta,
+        signatureValid.isAcceptableOrUnknown(
+          data['signature_valid']!,
+          _signatureValidMeta,
+        ),
+      );
+    }
+    if (data.containsKey('claims_json')) {
+      context.handle(
+        _claimsJsonMeta,
+        claimsJson.isAcceptableOrUnknown(data['claims_json']!, _claimsJsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_claimsJsonMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('plan_code')) {
+      context.handle(
+        _planCodeMeta,
+        planCode.isAcceptableOrUnknown(data['plan_code']!, _planCodeMeta),
+      );
+    }
+    if (data.containsKey('plan_version')) {
+      context.handle(
+        _planVersionMeta,
+        planVersion.isAcceptableOrUnknown(
+          data['plan_version']!,
+          _planVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('features_json')) {
+      context.handle(
+        _featuresJsonMeta,
+        featuresJson.isAcceptableOrUnknown(
+          data['features_json']!,
+          _featuresJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_featuresJsonMeta);
+    }
+    if (data.containsKey('limits_json')) {
+      context.handle(
+        _limitsJsonMeta,
+        limitsJson.isAcceptableOrUnknown(data['limits_json']!, _limitsJsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_limitsJsonMeta);
+    }
+    if (data.containsKey('issued_at')) {
+      context.handle(
+        _issuedAtMeta,
+        issuedAt.isAcceptableOrUnknown(data['issued_at']!, _issuedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_issuedAtMeta);
+    }
+    if (data.containsKey('valid_until')) {
+      context.handle(
+        _validUntilMeta,
+        validUntil.isAcceptableOrUnknown(data['valid_until']!, _validUntilMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_validUntilMeta);
+    }
+    if (data.containsKey('grace_until')) {
+      context.handle(
+        _graceUntilMeta,
+        graceUntil.isAcceptableOrUnknown(data['grace_until']!, _graceUntilMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_graceUntilMeta);
+    }
+    if (data.containsKey('fetched_at')) {
+      context.handle(
+        _fetchedAtMeta,
+        fetchedAt.isAcceptableOrUnknown(data['fetched_at']!, _fetchedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fetchedAtMeta);
+    }
+    if (data.containsKey('server_time_high_water')) {
+      context.handle(
+        _serverTimeHighWaterMeta,
+        serverTimeHighWater.isAcceptableOrUnknown(
+          data['server_time_high_water']!,
+          _serverTimeHighWaterMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_serverTimeHighWaterMeta);
+    }
+    if (data.containsKey('rev')) {
+      context.handle(
+        _revMeta,
+        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
+      );
+    }
+    if (data.containsKey('max_rev_seen')) {
+      context.handle(
+        _maxRevSeenMeta,
+        maxRevSeen.isAcceptableOrUnknown(
+          data['max_rev_seen']!,
+          _maxRevSeenMeta,
+        ),
+      );
+    }
+    if (data.containsKey('status_since')) {
+      context.handle(
+        _statusSinceMeta,
+        statusSince.isAcceptableOrUnknown(
+          data['status_since']!,
+          _statusSinceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('status_until')) {
+      context.handle(
+        _statusUntilMeta,
+        statusUntil.isAcceptableOrUnknown(
+          data['status_until']!,
+          _statusUntilMeta,
+        ),
+      );
+    }
+    if (data.containsKey('paid_until')) {
+      context.handle(
+        _paidUntilMeta,
+        paidUntil.isAcceptableOrUnknown(data['paid_until']!, _paidUntilMeta),
+      );
+    }
+    if (data.containsKey('past_due_since')) {
+      context.handle(
+        _pastDueSinceMeta,
+        pastDueSince.isAcceptableOrUnknown(
+          data['past_due_since']!,
+          _pastDueSinceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('archive_after')) {
+      context.handle(
+        _archiveAfterMeta,
+        archiveAfter.isAcceptableOrUnknown(
+          data['archive_after']!,
+          _archiveAfterMeta,
+        ),
+      );
+    }
+    if (data.containsKey('grace_extension_until')) {
+      context.handle(
+        _graceExtensionUntilMeta,
+        graceExtensionUntil.isAcceptableOrUnknown(
+          data['grace_extension_until']!,
+          _graceExtensionUntilMeta,
+        ),
+      );
+    }
+    if (data.containsKey('dunning_paused_until')) {
+      context.handle(
+        _dunningPausedUntilMeta,
+        dunningPausedUntil.isAcceptableOrUnknown(
+          data['dunning_paused_until']!,
+          _dunningPausedUntilMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cancel_at_period_end')) {
+      context.handle(
+        _cancelAtPeriodEndMeta,
+        cancelAtPeriodEnd.isAcceptableOrUnknown(
+          data['cancel_at_period_end']!,
+          _cancelAtPeriodEndMeta,
+        ),
+      );
+    }
+    if (data.containsKey('chain_json')) {
+      context.handle(
+        _chainJsonMeta,
+        chainJson.isAcceptableOrUnknown(data['chain_json']!, _chainJsonMeta),
+      );
+    }
+    if (data.containsKey('pending_change_json')) {
+      context.handle(
+        _pendingChangeJsonMeta,
+        pendingChangeJson.isAcceptableOrUnknown(
+          data['pending_change_json']!,
+          _pendingChangeJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('holds_grace_until')) {
+      context.handle(
+        _holdsGraceUntilMeta,
+        holdsGraceUntil.isAcceptableOrUnknown(
+          data['holds_grace_until']!,
+          _holdsGraceUntilMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notice_pause_until')) {
+      context.handle(
+        _noticePauseUntilMeta,
+        noticePauseUntil.isAcceptableOrUnknown(
+          data['notice_pause_until']!,
+          _noticePauseUntilMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_online_at')) {
+      context.handle(
+        _lastOnlineAtMeta,
+        lastOnlineAt.isAcceptableOrUnknown(
+          data['last_online_at']!,
+          _lastOnlineAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('offline_business_days')) {
+      context.handle(
+        _offlineBusinessDaysMeta,
+        offlineBusinessDays.isAcceptableOrUnknown(
+          data['offline_business_days']!,
+          _offlineBusinessDaysMeta,
+        ),
+      );
+    }
+    if (data.containsKey('rollback_uptime_ms')) {
+      context.handle(
+        _rollbackUptimeMsMeta,
+        rollbackUptimeMs.isAcceptableOrUnknown(
+          data['rollback_uptime_ms']!,
+          _rollbackUptimeMsMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {key};
+  @override
+  LicenseCacheEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LicenseCacheEntry(
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      orgId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}org_id'],
+      )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      token: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}token'],
+      ),
+      kid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kid'],
+      ),
+      signatureValid: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}signature_valid'],
+      )!,
+      claimsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}claims_json'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      planCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}plan_code'],
+      ),
+      planVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}plan_version'],
+      ),
+      featuresJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}features_json'],
+      )!,
+      limitsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}limits_json'],
+      )!,
+      issuedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}issued_at'],
+      )!,
+      validUntil: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}valid_until'],
+      )!,
+      graceUntil: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}grace_until'],
+      )!,
+      fetchedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}fetched_at'],
+      )!,
+      serverTimeHighWater: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}server_time_high_water'],
+      )!,
+      rev: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rev'],
+      )!,
+      maxRevSeen: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}max_rev_seen'],
+      )!,
+      statusSince: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}status_since'],
+      ),
+      statusUntil: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}status_until'],
+      ),
+      paidUntil: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}paid_until'],
+      ),
+      pastDueSince: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}past_due_since'],
+      ),
+      archiveAfter: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}archive_after'],
+      ),
+      graceExtensionUntil: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}grace_extension_until'],
+      ),
+      dunningPausedUntil: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}dunning_paused_until'],
+      ),
+      cancelAtPeriodEnd: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}cancel_at_period_end'],
+      )!,
+      chainJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}chain_json'],
+      ),
+      pendingChangeJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pending_change_json'],
+      ),
+      holdsGraceUntil: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}holds_grace_until'],
+      ),
+      noticePauseUntil: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}notice_pause_until'],
+      ),
+      lastOnlineAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_online_at'],
+      ),
+      offlineBusinessDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}offline_business_days'],
+      )!,
+      rollbackUptimeMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rollback_uptime_ms'],
+      ),
+    );
+  }
+
+  @override
+  $LicenseCacheTable createAlias(String alias) {
+    return $LicenseCacheTable(attachedDatabase, alias);
+  }
+}
+
+class LicenseCacheEntry extends DataClass
+    implements Insertable<LicenseCacheEntry> {
+  final String key;
+  final String orgId;
+
+  /// signed_token | unsigned_doc | local_trial
+  final String source;
+  final String? token;
+  final String? kid;
+  final bool signatureValid;
+  final String claimsJson;
+
+  /// trialing | active | past_due | restricted | suspended | cancelled | archived
+  final String status;
+  final String? planCode;
+  final int? planVersion;
+  final String featuresJson;
+  final String limitsJson;
+  final DateTime issuedAt;
+  final DateTime validUntil;
+  final DateTime graceUntil;
+  final DateTime fetchedAt;
+  final DateTime serverTimeHighWater;
+  final int rev;
+  final int maxRevSeen;
+  final DateTime? statusSince;
+  final DateTime? statusUntil;
+  final DateTime? paidUntil;
+  final DateTime? pastDueSince;
+  final DateTime? archiveAfter;
+  final DateTime? graceExtensionUntil;
+  final DateTime? dunningPausedUntil;
+  final bool cancelAtPeriodEnd;
+  final String? chainJson;
+  final String? pendingChangeJson;
+  final DateTime? holdsGraceUntil;
+  final DateTime? noticePauseUntil;
+  final DateTime? lastOnlineAt;
+  final int offlineBusinessDays;
+  final int? rollbackUptimeMs;
+  const LicenseCacheEntry({
+    required this.key,
+    required this.orgId,
+    required this.source,
+    this.token,
+    this.kid,
+    required this.signatureValid,
+    required this.claimsJson,
+    required this.status,
+    this.planCode,
+    this.planVersion,
+    required this.featuresJson,
+    required this.limitsJson,
+    required this.issuedAt,
+    required this.validUntil,
+    required this.graceUntil,
+    required this.fetchedAt,
+    required this.serverTimeHighWater,
+    required this.rev,
+    required this.maxRevSeen,
+    this.statusSince,
+    this.statusUntil,
+    this.paidUntil,
+    this.pastDueSince,
+    this.archiveAfter,
+    this.graceExtensionUntil,
+    this.dunningPausedUntil,
+    required this.cancelAtPeriodEnd,
+    this.chainJson,
+    this.pendingChangeJson,
+    this.holdsGraceUntil,
+    this.noticePauseUntil,
+    this.lastOnlineAt,
+    required this.offlineBusinessDays,
+    this.rollbackUptimeMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    map['org_id'] = Variable<String>(orgId);
+    map['source'] = Variable<String>(source);
+    if (!nullToAbsent || token != null) {
+      map['token'] = Variable<String>(token);
+    }
+    if (!nullToAbsent || kid != null) {
+      map['kid'] = Variable<String>(kid);
+    }
+    map['signature_valid'] = Variable<bool>(signatureValid);
+    map['claims_json'] = Variable<String>(claimsJson);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || planCode != null) {
+      map['plan_code'] = Variable<String>(planCode);
+    }
+    if (!nullToAbsent || planVersion != null) {
+      map['plan_version'] = Variable<int>(planVersion);
+    }
+    map['features_json'] = Variable<String>(featuresJson);
+    map['limits_json'] = Variable<String>(limitsJson);
+    map['issued_at'] = Variable<DateTime>(issuedAt);
+    map['valid_until'] = Variable<DateTime>(validUntil);
+    map['grace_until'] = Variable<DateTime>(graceUntil);
+    map['fetched_at'] = Variable<DateTime>(fetchedAt);
+    map['server_time_high_water'] = Variable<DateTime>(serverTimeHighWater);
+    map['rev'] = Variable<int>(rev);
+    map['max_rev_seen'] = Variable<int>(maxRevSeen);
+    if (!nullToAbsent || statusSince != null) {
+      map['status_since'] = Variable<DateTime>(statusSince);
+    }
+    if (!nullToAbsent || statusUntil != null) {
+      map['status_until'] = Variable<DateTime>(statusUntil);
+    }
+    if (!nullToAbsent || paidUntil != null) {
+      map['paid_until'] = Variable<DateTime>(paidUntil);
+    }
+    if (!nullToAbsent || pastDueSince != null) {
+      map['past_due_since'] = Variable<DateTime>(pastDueSince);
+    }
+    if (!nullToAbsent || archiveAfter != null) {
+      map['archive_after'] = Variable<DateTime>(archiveAfter);
+    }
+    if (!nullToAbsent || graceExtensionUntil != null) {
+      map['grace_extension_until'] = Variable<DateTime>(graceExtensionUntil);
+    }
+    if (!nullToAbsent || dunningPausedUntil != null) {
+      map['dunning_paused_until'] = Variable<DateTime>(dunningPausedUntil);
+    }
+    map['cancel_at_period_end'] = Variable<bool>(cancelAtPeriodEnd);
+    if (!nullToAbsent || chainJson != null) {
+      map['chain_json'] = Variable<String>(chainJson);
+    }
+    if (!nullToAbsent || pendingChangeJson != null) {
+      map['pending_change_json'] = Variable<String>(pendingChangeJson);
+    }
+    if (!nullToAbsent || holdsGraceUntil != null) {
+      map['holds_grace_until'] = Variable<DateTime>(holdsGraceUntil);
+    }
+    if (!nullToAbsent || noticePauseUntil != null) {
+      map['notice_pause_until'] = Variable<DateTime>(noticePauseUntil);
+    }
+    if (!nullToAbsent || lastOnlineAt != null) {
+      map['last_online_at'] = Variable<DateTime>(lastOnlineAt);
+    }
+    map['offline_business_days'] = Variable<int>(offlineBusinessDays);
+    if (!nullToAbsent || rollbackUptimeMs != null) {
+      map['rollback_uptime_ms'] = Variable<int>(rollbackUptimeMs);
+    }
+    return map;
+  }
+
+  LicenseCacheCompanion toCompanion(bool nullToAbsent) {
+    return LicenseCacheCompanion(
+      key: Value(key),
+      orgId: Value(orgId),
+      source: Value(source),
+      token: token == null && nullToAbsent
+          ? const Value.absent()
+          : Value(token),
+      kid: kid == null && nullToAbsent ? const Value.absent() : Value(kid),
+      signatureValid: Value(signatureValid),
+      claimsJson: Value(claimsJson),
+      status: Value(status),
+      planCode: planCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(planCode),
+      planVersion: planVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(planVersion),
+      featuresJson: Value(featuresJson),
+      limitsJson: Value(limitsJson),
+      issuedAt: Value(issuedAt),
+      validUntil: Value(validUntil),
+      graceUntil: Value(graceUntil),
+      fetchedAt: Value(fetchedAt),
+      serverTimeHighWater: Value(serverTimeHighWater),
+      rev: Value(rev),
+      maxRevSeen: Value(maxRevSeen),
+      statusSince: statusSince == null && nullToAbsent
+          ? const Value.absent()
+          : Value(statusSince),
+      statusUntil: statusUntil == null && nullToAbsent
+          ? const Value.absent()
+          : Value(statusUntil),
+      paidUntil: paidUntil == null && nullToAbsent
+          ? const Value.absent()
+          : Value(paidUntil),
+      pastDueSince: pastDueSince == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pastDueSince),
+      archiveAfter: archiveAfter == null && nullToAbsent
+          ? const Value.absent()
+          : Value(archiveAfter),
+      graceExtensionUntil: graceExtensionUntil == null && nullToAbsent
+          ? const Value.absent()
+          : Value(graceExtensionUntil),
+      dunningPausedUntil: dunningPausedUntil == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dunningPausedUntil),
+      cancelAtPeriodEnd: Value(cancelAtPeriodEnd),
+      chainJson: chainJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(chainJson),
+      pendingChangeJson: pendingChangeJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pendingChangeJson),
+      holdsGraceUntil: holdsGraceUntil == null && nullToAbsent
+          ? const Value.absent()
+          : Value(holdsGraceUntil),
+      noticePauseUntil: noticePauseUntil == null && nullToAbsent
+          ? const Value.absent()
+          : Value(noticePauseUntil),
+      lastOnlineAt: lastOnlineAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastOnlineAt),
+      offlineBusinessDays: Value(offlineBusinessDays),
+      rollbackUptimeMs: rollbackUptimeMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rollbackUptimeMs),
+    );
+  }
+
+  factory LicenseCacheEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LicenseCacheEntry(
+      key: serializer.fromJson<String>(json['key']),
+      orgId: serializer.fromJson<String>(json['orgId']),
+      source: serializer.fromJson<String>(json['source']),
+      token: serializer.fromJson<String?>(json['token']),
+      kid: serializer.fromJson<String?>(json['kid']),
+      signatureValid: serializer.fromJson<bool>(json['signatureValid']),
+      claimsJson: serializer.fromJson<String>(json['claimsJson']),
+      status: serializer.fromJson<String>(json['status']),
+      planCode: serializer.fromJson<String?>(json['planCode']),
+      planVersion: serializer.fromJson<int?>(json['planVersion']),
+      featuresJson: serializer.fromJson<String>(json['featuresJson']),
+      limitsJson: serializer.fromJson<String>(json['limitsJson']),
+      issuedAt: serializer.fromJson<DateTime>(json['issuedAt']),
+      validUntil: serializer.fromJson<DateTime>(json['validUntil']),
+      graceUntil: serializer.fromJson<DateTime>(json['graceUntil']),
+      fetchedAt: serializer.fromJson<DateTime>(json['fetchedAt']),
+      serverTimeHighWater: serializer.fromJson<DateTime>(
+        json['serverTimeHighWater'],
+      ),
+      rev: serializer.fromJson<int>(json['rev']),
+      maxRevSeen: serializer.fromJson<int>(json['maxRevSeen']),
+      statusSince: serializer.fromJson<DateTime?>(json['statusSince']),
+      statusUntil: serializer.fromJson<DateTime?>(json['statusUntil']),
+      paidUntil: serializer.fromJson<DateTime?>(json['paidUntil']),
+      pastDueSince: serializer.fromJson<DateTime?>(json['pastDueSince']),
+      archiveAfter: serializer.fromJson<DateTime?>(json['archiveAfter']),
+      graceExtensionUntil: serializer.fromJson<DateTime?>(
+        json['graceExtensionUntil'],
+      ),
+      dunningPausedUntil: serializer.fromJson<DateTime?>(
+        json['dunningPausedUntil'],
+      ),
+      cancelAtPeriodEnd: serializer.fromJson<bool>(json['cancelAtPeriodEnd']),
+      chainJson: serializer.fromJson<String?>(json['chainJson']),
+      pendingChangeJson: serializer.fromJson<String?>(
+        json['pendingChangeJson'],
+      ),
+      holdsGraceUntil: serializer.fromJson<DateTime?>(json['holdsGraceUntil']),
+      noticePauseUntil: serializer.fromJson<DateTime?>(
+        json['noticePauseUntil'],
+      ),
+      lastOnlineAt: serializer.fromJson<DateTime?>(json['lastOnlineAt']),
+      offlineBusinessDays: serializer.fromJson<int>(
+        json['offlineBusinessDays'],
+      ),
+      rollbackUptimeMs: serializer.fromJson<int?>(json['rollbackUptimeMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'orgId': serializer.toJson<String>(orgId),
+      'source': serializer.toJson<String>(source),
+      'token': serializer.toJson<String?>(token),
+      'kid': serializer.toJson<String?>(kid),
+      'signatureValid': serializer.toJson<bool>(signatureValid),
+      'claimsJson': serializer.toJson<String>(claimsJson),
+      'status': serializer.toJson<String>(status),
+      'planCode': serializer.toJson<String?>(planCode),
+      'planVersion': serializer.toJson<int?>(planVersion),
+      'featuresJson': serializer.toJson<String>(featuresJson),
+      'limitsJson': serializer.toJson<String>(limitsJson),
+      'issuedAt': serializer.toJson<DateTime>(issuedAt),
+      'validUntil': serializer.toJson<DateTime>(validUntil),
+      'graceUntil': serializer.toJson<DateTime>(graceUntil),
+      'fetchedAt': serializer.toJson<DateTime>(fetchedAt),
+      'serverTimeHighWater': serializer.toJson<DateTime>(serverTimeHighWater),
+      'rev': serializer.toJson<int>(rev),
+      'maxRevSeen': serializer.toJson<int>(maxRevSeen),
+      'statusSince': serializer.toJson<DateTime?>(statusSince),
+      'statusUntil': serializer.toJson<DateTime?>(statusUntil),
+      'paidUntil': serializer.toJson<DateTime?>(paidUntil),
+      'pastDueSince': serializer.toJson<DateTime?>(pastDueSince),
+      'archiveAfter': serializer.toJson<DateTime?>(archiveAfter),
+      'graceExtensionUntil': serializer.toJson<DateTime?>(graceExtensionUntil),
+      'dunningPausedUntil': serializer.toJson<DateTime?>(dunningPausedUntil),
+      'cancelAtPeriodEnd': serializer.toJson<bool>(cancelAtPeriodEnd),
+      'chainJson': serializer.toJson<String?>(chainJson),
+      'pendingChangeJson': serializer.toJson<String?>(pendingChangeJson),
+      'holdsGraceUntil': serializer.toJson<DateTime?>(holdsGraceUntil),
+      'noticePauseUntil': serializer.toJson<DateTime?>(noticePauseUntil),
+      'lastOnlineAt': serializer.toJson<DateTime?>(lastOnlineAt),
+      'offlineBusinessDays': serializer.toJson<int>(offlineBusinessDays),
+      'rollbackUptimeMs': serializer.toJson<int?>(rollbackUptimeMs),
+    };
+  }
+
+  LicenseCacheEntry copyWith({
+    String? key,
+    String? orgId,
+    String? source,
+    Value<String?> token = const Value.absent(),
+    Value<String?> kid = const Value.absent(),
+    bool? signatureValid,
+    String? claimsJson,
+    String? status,
+    Value<String?> planCode = const Value.absent(),
+    Value<int?> planVersion = const Value.absent(),
+    String? featuresJson,
+    String? limitsJson,
+    DateTime? issuedAt,
+    DateTime? validUntil,
+    DateTime? graceUntil,
+    DateTime? fetchedAt,
+    DateTime? serverTimeHighWater,
+    int? rev,
+    int? maxRevSeen,
+    Value<DateTime?> statusSince = const Value.absent(),
+    Value<DateTime?> statusUntil = const Value.absent(),
+    Value<DateTime?> paidUntil = const Value.absent(),
+    Value<DateTime?> pastDueSince = const Value.absent(),
+    Value<DateTime?> archiveAfter = const Value.absent(),
+    Value<DateTime?> graceExtensionUntil = const Value.absent(),
+    Value<DateTime?> dunningPausedUntil = const Value.absent(),
+    bool? cancelAtPeriodEnd,
+    Value<String?> chainJson = const Value.absent(),
+    Value<String?> pendingChangeJson = const Value.absent(),
+    Value<DateTime?> holdsGraceUntil = const Value.absent(),
+    Value<DateTime?> noticePauseUntil = const Value.absent(),
+    Value<DateTime?> lastOnlineAt = const Value.absent(),
+    int? offlineBusinessDays,
+    Value<int?> rollbackUptimeMs = const Value.absent(),
+  }) => LicenseCacheEntry(
+    key: key ?? this.key,
+    orgId: orgId ?? this.orgId,
+    source: source ?? this.source,
+    token: token.present ? token.value : this.token,
+    kid: kid.present ? kid.value : this.kid,
+    signatureValid: signatureValid ?? this.signatureValid,
+    claimsJson: claimsJson ?? this.claimsJson,
+    status: status ?? this.status,
+    planCode: planCode.present ? planCode.value : this.planCode,
+    planVersion: planVersion.present ? planVersion.value : this.planVersion,
+    featuresJson: featuresJson ?? this.featuresJson,
+    limitsJson: limitsJson ?? this.limitsJson,
+    issuedAt: issuedAt ?? this.issuedAt,
+    validUntil: validUntil ?? this.validUntil,
+    graceUntil: graceUntil ?? this.graceUntil,
+    fetchedAt: fetchedAt ?? this.fetchedAt,
+    serverTimeHighWater: serverTimeHighWater ?? this.serverTimeHighWater,
+    rev: rev ?? this.rev,
+    maxRevSeen: maxRevSeen ?? this.maxRevSeen,
+    statusSince: statusSince.present ? statusSince.value : this.statusSince,
+    statusUntil: statusUntil.present ? statusUntil.value : this.statusUntil,
+    paidUntil: paidUntil.present ? paidUntil.value : this.paidUntil,
+    pastDueSince: pastDueSince.present ? pastDueSince.value : this.pastDueSince,
+    archiveAfter: archiveAfter.present ? archiveAfter.value : this.archiveAfter,
+    graceExtensionUntil: graceExtensionUntil.present
+        ? graceExtensionUntil.value
+        : this.graceExtensionUntil,
+    dunningPausedUntil: dunningPausedUntil.present
+        ? dunningPausedUntil.value
+        : this.dunningPausedUntil,
+    cancelAtPeriodEnd: cancelAtPeriodEnd ?? this.cancelAtPeriodEnd,
+    chainJson: chainJson.present ? chainJson.value : this.chainJson,
+    pendingChangeJson: pendingChangeJson.present
+        ? pendingChangeJson.value
+        : this.pendingChangeJson,
+    holdsGraceUntil: holdsGraceUntil.present
+        ? holdsGraceUntil.value
+        : this.holdsGraceUntil,
+    noticePauseUntil: noticePauseUntil.present
+        ? noticePauseUntil.value
+        : this.noticePauseUntil,
+    lastOnlineAt: lastOnlineAt.present ? lastOnlineAt.value : this.lastOnlineAt,
+    offlineBusinessDays: offlineBusinessDays ?? this.offlineBusinessDays,
+    rollbackUptimeMs: rollbackUptimeMs.present
+        ? rollbackUptimeMs.value
+        : this.rollbackUptimeMs,
+  );
+  LicenseCacheEntry copyWithCompanion(LicenseCacheCompanion data) {
+    return LicenseCacheEntry(
+      key: data.key.present ? data.key.value : this.key,
+      orgId: data.orgId.present ? data.orgId.value : this.orgId,
+      source: data.source.present ? data.source.value : this.source,
+      token: data.token.present ? data.token.value : this.token,
+      kid: data.kid.present ? data.kid.value : this.kid,
+      signatureValid: data.signatureValid.present
+          ? data.signatureValid.value
+          : this.signatureValid,
+      claimsJson: data.claimsJson.present
+          ? data.claimsJson.value
+          : this.claimsJson,
+      status: data.status.present ? data.status.value : this.status,
+      planCode: data.planCode.present ? data.planCode.value : this.planCode,
+      planVersion: data.planVersion.present
+          ? data.planVersion.value
+          : this.planVersion,
+      featuresJson: data.featuresJson.present
+          ? data.featuresJson.value
+          : this.featuresJson,
+      limitsJson: data.limitsJson.present
+          ? data.limitsJson.value
+          : this.limitsJson,
+      issuedAt: data.issuedAt.present ? data.issuedAt.value : this.issuedAt,
+      validUntil: data.validUntil.present
+          ? data.validUntil.value
+          : this.validUntil,
+      graceUntil: data.graceUntil.present
+          ? data.graceUntil.value
+          : this.graceUntil,
+      fetchedAt: data.fetchedAt.present ? data.fetchedAt.value : this.fetchedAt,
+      serverTimeHighWater: data.serverTimeHighWater.present
+          ? data.serverTimeHighWater.value
+          : this.serverTimeHighWater,
+      rev: data.rev.present ? data.rev.value : this.rev,
+      maxRevSeen: data.maxRevSeen.present
+          ? data.maxRevSeen.value
+          : this.maxRevSeen,
+      statusSince: data.statusSince.present
+          ? data.statusSince.value
+          : this.statusSince,
+      statusUntil: data.statusUntil.present
+          ? data.statusUntil.value
+          : this.statusUntil,
+      paidUntil: data.paidUntil.present ? data.paidUntil.value : this.paidUntil,
+      pastDueSince: data.pastDueSince.present
+          ? data.pastDueSince.value
+          : this.pastDueSince,
+      archiveAfter: data.archiveAfter.present
+          ? data.archiveAfter.value
+          : this.archiveAfter,
+      graceExtensionUntil: data.graceExtensionUntil.present
+          ? data.graceExtensionUntil.value
+          : this.graceExtensionUntil,
+      dunningPausedUntil: data.dunningPausedUntil.present
+          ? data.dunningPausedUntil.value
+          : this.dunningPausedUntil,
+      cancelAtPeriodEnd: data.cancelAtPeriodEnd.present
+          ? data.cancelAtPeriodEnd.value
+          : this.cancelAtPeriodEnd,
+      chainJson: data.chainJson.present ? data.chainJson.value : this.chainJson,
+      pendingChangeJson: data.pendingChangeJson.present
+          ? data.pendingChangeJson.value
+          : this.pendingChangeJson,
+      holdsGraceUntil: data.holdsGraceUntil.present
+          ? data.holdsGraceUntil.value
+          : this.holdsGraceUntil,
+      noticePauseUntil: data.noticePauseUntil.present
+          ? data.noticePauseUntil.value
+          : this.noticePauseUntil,
+      lastOnlineAt: data.lastOnlineAt.present
+          ? data.lastOnlineAt.value
+          : this.lastOnlineAt,
+      offlineBusinessDays: data.offlineBusinessDays.present
+          ? data.offlineBusinessDays.value
+          : this.offlineBusinessDays,
+      rollbackUptimeMs: data.rollbackUptimeMs.present
+          ? data.rollbackUptimeMs.value
+          : this.rollbackUptimeMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LicenseCacheEntry(')
+          ..write('key: $key, ')
+          ..write('orgId: $orgId, ')
+          ..write('source: $source, ')
+          ..write('token: $token, ')
+          ..write('kid: $kid, ')
+          ..write('signatureValid: $signatureValid, ')
+          ..write('claimsJson: $claimsJson, ')
+          ..write('status: $status, ')
+          ..write('planCode: $planCode, ')
+          ..write('planVersion: $planVersion, ')
+          ..write('featuresJson: $featuresJson, ')
+          ..write('limitsJson: $limitsJson, ')
+          ..write('issuedAt: $issuedAt, ')
+          ..write('validUntil: $validUntil, ')
+          ..write('graceUntil: $graceUntil, ')
+          ..write('fetchedAt: $fetchedAt, ')
+          ..write('serverTimeHighWater: $serverTimeHighWater, ')
+          ..write('rev: $rev, ')
+          ..write('maxRevSeen: $maxRevSeen, ')
+          ..write('statusSince: $statusSince, ')
+          ..write('statusUntil: $statusUntil, ')
+          ..write('paidUntil: $paidUntil, ')
+          ..write('pastDueSince: $pastDueSince, ')
+          ..write('archiveAfter: $archiveAfter, ')
+          ..write('graceExtensionUntil: $graceExtensionUntil, ')
+          ..write('dunningPausedUntil: $dunningPausedUntil, ')
+          ..write('cancelAtPeriodEnd: $cancelAtPeriodEnd, ')
+          ..write('chainJson: $chainJson, ')
+          ..write('pendingChangeJson: $pendingChangeJson, ')
+          ..write('holdsGraceUntil: $holdsGraceUntil, ')
+          ..write('noticePauseUntil: $noticePauseUntil, ')
+          ..write('lastOnlineAt: $lastOnlineAt, ')
+          ..write('offlineBusinessDays: $offlineBusinessDays, ')
+          ..write('rollbackUptimeMs: $rollbackUptimeMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    key,
+    orgId,
+    source,
+    token,
+    kid,
+    signatureValid,
+    claimsJson,
+    status,
+    planCode,
+    planVersion,
+    featuresJson,
+    limitsJson,
+    issuedAt,
+    validUntil,
+    graceUntil,
+    fetchedAt,
+    serverTimeHighWater,
+    rev,
+    maxRevSeen,
+    statusSince,
+    statusUntil,
+    paidUntil,
+    pastDueSince,
+    archiveAfter,
+    graceExtensionUntil,
+    dunningPausedUntil,
+    cancelAtPeriodEnd,
+    chainJson,
+    pendingChangeJson,
+    holdsGraceUntil,
+    noticePauseUntil,
+    lastOnlineAt,
+    offlineBusinessDays,
+    rollbackUptimeMs,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LicenseCacheEntry &&
+          other.key == this.key &&
+          other.orgId == this.orgId &&
+          other.source == this.source &&
+          other.token == this.token &&
+          other.kid == this.kid &&
+          other.signatureValid == this.signatureValid &&
+          other.claimsJson == this.claimsJson &&
+          other.status == this.status &&
+          other.planCode == this.planCode &&
+          other.planVersion == this.planVersion &&
+          other.featuresJson == this.featuresJson &&
+          other.limitsJson == this.limitsJson &&
+          other.issuedAt == this.issuedAt &&
+          other.validUntil == this.validUntil &&
+          other.graceUntil == this.graceUntil &&
+          other.fetchedAt == this.fetchedAt &&
+          other.serverTimeHighWater == this.serverTimeHighWater &&
+          other.rev == this.rev &&
+          other.maxRevSeen == this.maxRevSeen &&
+          other.statusSince == this.statusSince &&
+          other.statusUntil == this.statusUntil &&
+          other.paidUntil == this.paidUntil &&
+          other.pastDueSince == this.pastDueSince &&
+          other.archiveAfter == this.archiveAfter &&
+          other.graceExtensionUntil == this.graceExtensionUntil &&
+          other.dunningPausedUntil == this.dunningPausedUntil &&
+          other.cancelAtPeriodEnd == this.cancelAtPeriodEnd &&
+          other.chainJson == this.chainJson &&
+          other.pendingChangeJson == this.pendingChangeJson &&
+          other.holdsGraceUntil == this.holdsGraceUntil &&
+          other.noticePauseUntil == this.noticePauseUntil &&
+          other.lastOnlineAt == this.lastOnlineAt &&
+          other.offlineBusinessDays == this.offlineBusinessDays &&
+          other.rollbackUptimeMs == this.rollbackUptimeMs);
+}
+
+class LicenseCacheCompanion extends UpdateCompanion<LicenseCacheEntry> {
+  final Value<String> key;
+  final Value<String> orgId;
+  final Value<String> source;
+  final Value<String?> token;
+  final Value<String?> kid;
+  final Value<bool> signatureValid;
+  final Value<String> claimsJson;
+  final Value<String> status;
+  final Value<String?> planCode;
+  final Value<int?> planVersion;
+  final Value<String> featuresJson;
+  final Value<String> limitsJson;
+  final Value<DateTime> issuedAt;
+  final Value<DateTime> validUntil;
+  final Value<DateTime> graceUntil;
+  final Value<DateTime> fetchedAt;
+  final Value<DateTime> serverTimeHighWater;
+  final Value<int> rev;
+  final Value<int> maxRevSeen;
+  final Value<DateTime?> statusSince;
+  final Value<DateTime?> statusUntil;
+  final Value<DateTime?> paidUntil;
+  final Value<DateTime?> pastDueSince;
+  final Value<DateTime?> archiveAfter;
+  final Value<DateTime?> graceExtensionUntil;
+  final Value<DateTime?> dunningPausedUntil;
+  final Value<bool> cancelAtPeriodEnd;
+  final Value<String?> chainJson;
+  final Value<String?> pendingChangeJson;
+  final Value<DateTime?> holdsGraceUntil;
+  final Value<DateTime?> noticePauseUntil;
+  final Value<DateTime?> lastOnlineAt;
+  final Value<int> offlineBusinessDays;
+  final Value<int?> rollbackUptimeMs;
+  final Value<int> rowid;
+  const LicenseCacheCompanion({
+    this.key = const Value.absent(),
+    this.orgId = const Value.absent(),
+    this.source = const Value.absent(),
+    this.token = const Value.absent(),
+    this.kid = const Value.absent(),
+    this.signatureValid = const Value.absent(),
+    this.claimsJson = const Value.absent(),
+    this.status = const Value.absent(),
+    this.planCode = const Value.absent(),
+    this.planVersion = const Value.absent(),
+    this.featuresJson = const Value.absent(),
+    this.limitsJson = const Value.absent(),
+    this.issuedAt = const Value.absent(),
+    this.validUntil = const Value.absent(),
+    this.graceUntil = const Value.absent(),
+    this.fetchedAt = const Value.absent(),
+    this.serverTimeHighWater = const Value.absent(),
+    this.rev = const Value.absent(),
+    this.maxRevSeen = const Value.absent(),
+    this.statusSince = const Value.absent(),
+    this.statusUntil = const Value.absent(),
+    this.paidUntil = const Value.absent(),
+    this.pastDueSince = const Value.absent(),
+    this.archiveAfter = const Value.absent(),
+    this.graceExtensionUntil = const Value.absent(),
+    this.dunningPausedUntil = const Value.absent(),
+    this.cancelAtPeriodEnd = const Value.absent(),
+    this.chainJson = const Value.absent(),
+    this.pendingChangeJson = const Value.absent(),
+    this.holdsGraceUntil = const Value.absent(),
+    this.noticePauseUntil = const Value.absent(),
+    this.lastOnlineAt = const Value.absent(),
+    this.offlineBusinessDays = const Value.absent(),
+    this.rollbackUptimeMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LicenseCacheCompanion.insert({
+    this.key = const Value.absent(),
+    required String orgId,
+    required String source,
+    this.token = const Value.absent(),
+    this.kid = const Value.absent(),
+    this.signatureValid = const Value.absent(),
+    required String claimsJson,
+    required String status,
+    this.planCode = const Value.absent(),
+    this.planVersion = const Value.absent(),
+    required String featuresJson,
+    required String limitsJson,
+    required DateTime issuedAt,
+    required DateTime validUntil,
+    required DateTime graceUntil,
+    required DateTime fetchedAt,
+    required DateTime serverTimeHighWater,
+    this.rev = const Value.absent(),
+    this.maxRevSeen = const Value.absent(),
+    this.statusSince = const Value.absent(),
+    this.statusUntil = const Value.absent(),
+    this.paidUntil = const Value.absent(),
+    this.pastDueSince = const Value.absent(),
+    this.archiveAfter = const Value.absent(),
+    this.graceExtensionUntil = const Value.absent(),
+    this.dunningPausedUntil = const Value.absent(),
+    this.cancelAtPeriodEnd = const Value.absent(),
+    this.chainJson = const Value.absent(),
+    this.pendingChangeJson = const Value.absent(),
+    this.holdsGraceUntil = const Value.absent(),
+    this.noticePauseUntil = const Value.absent(),
+    this.lastOnlineAt = const Value.absent(),
+    this.offlineBusinessDays = const Value.absent(),
+    this.rollbackUptimeMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : orgId = Value(orgId),
+       source = Value(source),
+       claimsJson = Value(claimsJson),
+       status = Value(status),
+       featuresJson = Value(featuresJson),
+       limitsJson = Value(limitsJson),
+       issuedAt = Value(issuedAt),
+       validUntil = Value(validUntil),
+       graceUntil = Value(graceUntil),
+       fetchedAt = Value(fetchedAt),
+       serverTimeHighWater = Value(serverTimeHighWater);
+  static Insertable<LicenseCacheEntry> custom({
+    Expression<String>? key,
+    Expression<String>? orgId,
+    Expression<String>? source,
+    Expression<String>? token,
+    Expression<String>? kid,
+    Expression<bool>? signatureValid,
+    Expression<String>? claimsJson,
+    Expression<String>? status,
+    Expression<String>? planCode,
+    Expression<int>? planVersion,
+    Expression<String>? featuresJson,
+    Expression<String>? limitsJson,
+    Expression<DateTime>? issuedAt,
+    Expression<DateTime>? validUntil,
+    Expression<DateTime>? graceUntil,
+    Expression<DateTime>? fetchedAt,
+    Expression<DateTime>? serverTimeHighWater,
+    Expression<int>? rev,
+    Expression<int>? maxRevSeen,
+    Expression<DateTime>? statusSince,
+    Expression<DateTime>? statusUntil,
+    Expression<DateTime>? paidUntil,
+    Expression<DateTime>? pastDueSince,
+    Expression<DateTime>? archiveAfter,
+    Expression<DateTime>? graceExtensionUntil,
+    Expression<DateTime>? dunningPausedUntil,
+    Expression<bool>? cancelAtPeriodEnd,
+    Expression<String>? chainJson,
+    Expression<String>? pendingChangeJson,
+    Expression<DateTime>? holdsGraceUntil,
+    Expression<DateTime>? noticePauseUntil,
+    Expression<DateTime>? lastOnlineAt,
+    Expression<int>? offlineBusinessDays,
+    Expression<int>? rollbackUptimeMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (orgId != null) 'org_id': orgId,
+      if (source != null) 'source': source,
+      if (token != null) 'token': token,
+      if (kid != null) 'kid': kid,
+      if (signatureValid != null) 'signature_valid': signatureValid,
+      if (claimsJson != null) 'claims_json': claimsJson,
+      if (status != null) 'status': status,
+      if (planCode != null) 'plan_code': planCode,
+      if (planVersion != null) 'plan_version': planVersion,
+      if (featuresJson != null) 'features_json': featuresJson,
+      if (limitsJson != null) 'limits_json': limitsJson,
+      if (issuedAt != null) 'issued_at': issuedAt,
+      if (validUntil != null) 'valid_until': validUntil,
+      if (graceUntil != null) 'grace_until': graceUntil,
+      if (fetchedAt != null) 'fetched_at': fetchedAt,
+      if (serverTimeHighWater != null)
+        'server_time_high_water': serverTimeHighWater,
+      if (rev != null) 'rev': rev,
+      if (maxRevSeen != null) 'max_rev_seen': maxRevSeen,
+      if (statusSince != null) 'status_since': statusSince,
+      if (statusUntil != null) 'status_until': statusUntil,
+      if (paidUntil != null) 'paid_until': paidUntil,
+      if (pastDueSince != null) 'past_due_since': pastDueSince,
+      if (archiveAfter != null) 'archive_after': archiveAfter,
+      if (graceExtensionUntil != null)
+        'grace_extension_until': graceExtensionUntil,
+      if (dunningPausedUntil != null)
+        'dunning_paused_until': dunningPausedUntil,
+      if (cancelAtPeriodEnd != null) 'cancel_at_period_end': cancelAtPeriodEnd,
+      if (chainJson != null) 'chain_json': chainJson,
+      if (pendingChangeJson != null) 'pending_change_json': pendingChangeJson,
+      if (holdsGraceUntil != null) 'holds_grace_until': holdsGraceUntil,
+      if (noticePauseUntil != null) 'notice_pause_until': noticePauseUntil,
+      if (lastOnlineAt != null) 'last_online_at': lastOnlineAt,
+      if (offlineBusinessDays != null)
+        'offline_business_days': offlineBusinessDays,
+      if (rollbackUptimeMs != null) 'rollback_uptime_ms': rollbackUptimeMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LicenseCacheCompanion copyWith({
+    Value<String>? key,
+    Value<String>? orgId,
+    Value<String>? source,
+    Value<String?>? token,
+    Value<String?>? kid,
+    Value<bool>? signatureValid,
+    Value<String>? claimsJson,
+    Value<String>? status,
+    Value<String?>? planCode,
+    Value<int?>? planVersion,
+    Value<String>? featuresJson,
+    Value<String>? limitsJson,
+    Value<DateTime>? issuedAt,
+    Value<DateTime>? validUntil,
+    Value<DateTime>? graceUntil,
+    Value<DateTime>? fetchedAt,
+    Value<DateTime>? serverTimeHighWater,
+    Value<int>? rev,
+    Value<int>? maxRevSeen,
+    Value<DateTime?>? statusSince,
+    Value<DateTime?>? statusUntil,
+    Value<DateTime?>? paidUntil,
+    Value<DateTime?>? pastDueSince,
+    Value<DateTime?>? archiveAfter,
+    Value<DateTime?>? graceExtensionUntil,
+    Value<DateTime?>? dunningPausedUntil,
+    Value<bool>? cancelAtPeriodEnd,
+    Value<String?>? chainJson,
+    Value<String?>? pendingChangeJson,
+    Value<DateTime?>? holdsGraceUntil,
+    Value<DateTime?>? noticePauseUntil,
+    Value<DateTime?>? lastOnlineAt,
+    Value<int>? offlineBusinessDays,
+    Value<int?>? rollbackUptimeMs,
+    Value<int>? rowid,
+  }) {
+    return LicenseCacheCompanion(
+      key: key ?? this.key,
+      orgId: orgId ?? this.orgId,
+      source: source ?? this.source,
+      token: token ?? this.token,
+      kid: kid ?? this.kid,
+      signatureValid: signatureValid ?? this.signatureValid,
+      claimsJson: claimsJson ?? this.claimsJson,
+      status: status ?? this.status,
+      planCode: planCode ?? this.planCode,
+      planVersion: planVersion ?? this.planVersion,
+      featuresJson: featuresJson ?? this.featuresJson,
+      limitsJson: limitsJson ?? this.limitsJson,
+      issuedAt: issuedAt ?? this.issuedAt,
+      validUntil: validUntil ?? this.validUntil,
+      graceUntil: graceUntil ?? this.graceUntil,
+      fetchedAt: fetchedAt ?? this.fetchedAt,
+      serverTimeHighWater: serverTimeHighWater ?? this.serverTimeHighWater,
+      rev: rev ?? this.rev,
+      maxRevSeen: maxRevSeen ?? this.maxRevSeen,
+      statusSince: statusSince ?? this.statusSince,
+      statusUntil: statusUntil ?? this.statusUntil,
+      paidUntil: paidUntil ?? this.paidUntil,
+      pastDueSince: pastDueSince ?? this.pastDueSince,
+      archiveAfter: archiveAfter ?? this.archiveAfter,
+      graceExtensionUntil: graceExtensionUntil ?? this.graceExtensionUntil,
+      dunningPausedUntil: dunningPausedUntil ?? this.dunningPausedUntil,
+      cancelAtPeriodEnd: cancelAtPeriodEnd ?? this.cancelAtPeriodEnd,
+      chainJson: chainJson ?? this.chainJson,
+      pendingChangeJson: pendingChangeJson ?? this.pendingChangeJson,
+      holdsGraceUntil: holdsGraceUntil ?? this.holdsGraceUntil,
+      noticePauseUntil: noticePauseUntil ?? this.noticePauseUntil,
+      lastOnlineAt: lastOnlineAt ?? this.lastOnlineAt,
+      offlineBusinessDays: offlineBusinessDays ?? this.offlineBusinessDays,
+      rollbackUptimeMs: rollbackUptimeMs ?? this.rollbackUptimeMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (orgId.present) {
+      map['org_id'] = Variable<String>(orgId.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (token.present) {
+      map['token'] = Variable<String>(token.value);
+    }
+    if (kid.present) {
+      map['kid'] = Variable<String>(kid.value);
+    }
+    if (signatureValid.present) {
+      map['signature_valid'] = Variable<bool>(signatureValid.value);
+    }
+    if (claimsJson.present) {
+      map['claims_json'] = Variable<String>(claimsJson.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (planCode.present) {
+      map['plan_code'] = Variable<String>(planCode.value);
+    }
+    if (planVersion.present) {
+      map['plan_version'] = Variable<int>(planVersion.value);
+    }
+    if (featuresJson.present) {
+      map['features_json'] = Variable<String>(featuresJson.value);
+    }
+    if (limitsJson.present) {
+      map['limits_json'] = Variable<String>(limitsJson.value);
+    }
+    if (issuedAt.present) {
+      map['issued_at'] = Variable<DateTime>(issuedAt.value);
+    }
+    if (validUntil.present) {
+      map['valid_until'] = Variable<DateTime>(validUntil.value);
+    }
+    if (graceUntil.present) {
+      map['grace_until'] = Variable<DateTime>(graceUntil.value);
+    }
+    if (fetchedAt.present) {
+      map['fetched_at'] = Variable<DateTime>(fetchedAt.value);
+    }
+    if (serverTimeHighWater.present) {
+      map['server_time_high_water'] = Variable<DateTime>(
+        serverTimeHighWater.value,
+      );
+    }
+    if (rev.present) {
+      map['rev'] = Variable<int>(rev.value);
+    }
+    if (maxRevSeen.present) {
+      map['max_rev_seen'] = Variable<int>(maxRevSeen.value);
+    }
+    if (statusSince.present) {
+      map['status_since'] = Variable<DateTime>(statusSince.value);
+    }
+    if (statusUntil.present) {
+      map['status_until'] = Variable<DateTime>(statusUntil.value);
+    }
+    if (paidUntil.present) {
+      map['paid_until'] = Variable<DateTime>(paidUntil.value);
+    }
+    if (pastDueSince.present) {
+      map['past_due_since'] = Variable<DateTime>(pastDueSince.value);
+    }
+    if (archiveAfter.present) {
+      map['archive_after'] = Variable<DateTime>(archiveAfter.value);
+    }
+    if (graceExtensionUntil.present) {
+      map['grace_extension_until'] = Variable<DateTime>(
+        graceExtensionUntil.value,
+      );
+    }
+    if (dunningPausedUntil.present) {
+      map['dunning_paused_until'] = Variable<DateTime>(
+        dunningPausedUntil.value,
+      );
+    }
+    if (cancelAtPeriodEnd.present) {
+      map['cancel_at_period_end'] = Variable<bool>(cancelAtPeriodEnd.value);
+    }
+    if (chainJson.present) {
+      map['chain_json'] = Variable<String>(chainJson.value);
+    }
+    if (pendingChangeJson.present) {
+      map['pending_change_json'] = Variable<String>(pendingChangeJson.value);
+    }
+    if (holdsGraceUntil.present) {
+      map['holds_grace_until'] = Variable<DateTime>(holdsGraceUntil.value);
+    }
+    if (noticePauseUntil.present) {
+      map['notice_pause_until'] = Variable<DateTime>(noticePauseUntil.value);
+    }
+    if (lastOnlineAt.present) {
+      map['last_online_at'] = Variable<DateTime>(lastOnlineAt.value);
+    }
+    if (offlineBusinessDays.present) {
+      map['offline_business_days'] = Variable<int>(offlineBusinessDays.value);
+    }
+    if (rollbackUptimeMs.present) {
+      map['rollback_uptime_ms'] = Variable<int>(rollbackUptimeMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LicenseCacheCompanion(')
+          ..write('key: $key, ')
+          ..write('orgId: $orgId, ')
+          ..write('source: $source, ')
+          ..write('token: $token, ')
+          ..write('kid: $kid, ')
+          ..write('signatureValid: $signatureValid, ')
+          ..write('claimsJson: $claimsJson, ')
+          ..write('status: $status, ')
+          ..write('planCode: $planCode, ')
+          ..write('planVersion: $planVersion, ')
+          ..write('featuresJson: $featuresJson, ')
+          ..write('limitsJson: $limitsJson, ')
+          ..write('issuedAt: $issuedAt, ')
+          ..write('validUntil: $validUntil, ')
+          ..write('graceUntil: $graceUntil, ')
+          ..write('fetchedAt: $fetchedAt, ')
+          ..write('serverTimeHighWater: $serverTimeHighWater, ')
+          ..write('rev: $rev, ')
+          ..write('maxRevSeen: $maxRevSeen, ')
+          ..write('statusSince: $statusSince, ')
+          ..write('statusUntil: $statusUntil, ')
+          ..write('paidUntil: $paidUntil, ')
+          ..write('pastDueSince: $pastDueSince, ')
+          ..write('archiveAfter: $archiveAfter, ')
+          ..write('graceExtensionUntil: $graceExtensionUntil, ')
+          ..write('dunningPausedUntil: $dunningPausedUntil, ')
+          ..write('cancelAtPeriodEnd: $cancelAtPeriodEnd, ')
+          ..write('chainJson: $chainJson, ')
+          ..write('pendingChangeJson: $pendingChangeJson, ')
+          ..write('holdsGraceUntil: $holdsGraceUntil, ')
+          ..write('noticePauseUntil: $noticePauseUntil, ')
+          ..write('lastOnlineAt: $lastOnlineAt, ')
+          ..write('offlineBusinessDays: $offlineBusinessDays, ')
+          ..write('rollbackUptimeMs: $rollbackUptimeMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $UsageCountersTable extends UsageCounters
+    with TableInfo<$UsageCountersTable, UsageCounter> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UsageCountersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _metricMeta = const VerificationMeta('metric');
+  @override
+  late final GeneratedColumn<String> metric = GeneratedColumn<String>(
+    'metric',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  @override
+  late final GeneratedColumn<int> value = GeneratedColumn<int>(
+    'value',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _limitValueMeta = const VerificationMeta(
+    'limitValue',
+  );
+  @override
+  late final GeneratedColumn<int> limitValue = GeneratedColumn<int>(
+    'limit_value',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _overLimitMeta = const VerificationMeta(
+    'overLimit',
+  );
+  @override
+  late final GeneratedColumn<bool> overLimit = GeneratedColumn<bool>(
+    'over_limit',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("over_limit" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _measuredAtMeta = const VerificationMeta(
+    'measuredAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> measuredAt = GeneratedColumn<DateTime>(
+    'measured_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    metric,
+    value,
+    limitValue,
+    overLimit,
+    measuredAt,
+    source,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'usage_counters';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<UsageCounter> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('metric')) {
+      context.handle(
+        _metricMeta,
+        metric.isAcceptableOrUnknown(data['metric']!, _metricMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_metricMeta);
+    }
+    if (data.containsKey('value')) {
+      context.handle(
+        _valueMeta,
+        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_valueMeta);
+    }
+    if (data.containsKey('limit_value')) {
+      context.handle(
+        _limitValueMeta,
+        limitValue.isAcceptableOrUnknown(data['limit_value']!, _limitValueMeta),
+      );
+    }
+    if (data.containsKey('over_limit')) {
+      context.handle(
+        _overLimitMeta,
+        overLimit.isAcceptableOrUnknown(data['over_limit']!, _overLimitMeta),
+      );
+    }
+    if (data.containsKey('measured_at')) {
+      context.handle(
+        _measuredAtMeta,
+        measuredAt.isAcceptableOrUnknown(data['measured_at']!, _measuredAtMeta),
+      );
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {metric};
+  @override
+  UsageCounter map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UsageCounter(
+      metric: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}metric'],
+      )!,
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}value'],
+      )!,
+      limitValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}limit_value'],
+      ),
+      overLimit: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}over_limit'],
+      )!,
+      measuredAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}measured_at'],
+      ),
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      ),
+    );
+  }
+
+  @override
+  $UsageCountersTable createAlias(String alias) {
+    return $UsageCountersTable(attachedDatabase, alias);
+  }
+}
+
+class UsageCounter extends DataClass implements Insertable<UsageCounter> {
+  final String metric;
+  final int value;
+  final int? limitValue;
+  final bool overLimit;
+  final DateTime? measuredAt;
+
+  /// local | cloud
+  final String? source;
+  const UsageCounter({
+    required this.metric,
+    required this.value,
+    this.limitValue,
+    required this.overLimit,
+    this.measuredAt,
+    this.source,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['metric'] = Variable<String>(metric);
+    map['value'] = Variable<int>(value);
+    if (!nullToAbsent || limitValue != null) {
+      map['limit_value'] = Variable<int>(limitValue);
+    }
+    map['over_limit'] = Variable<bool>(overLimit);
+    if (!nullToAbsent || measuredAt != null) {
+      map['measured_at'] = Variable<DateTime>(measuredAt);
+    }
+    if (!nullToAbsent || source != null) {
+      map['source'] = Variable<String>(source);
+    }
+    return map;
+  }
+
+  UsageCountersCompanion toCompanion(bool nullToAbsent) {
+    return UsageCountersCompanion(
+      metric: Value(metric),
+      value: Value(value),
+      limitValue: limitValue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(limitValue),
+      overLimit: Value(overLimit),
+      measuredAt: measuredAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(measuredAt),
+      source: source == null && nullToAbsent
+          ? const Value.absent()
+          : Value(source),
+    );
+  }
+
+  factory UsageCounter.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UsageCounter(
+      metric: serializer.fromJson<String>(json['metric']),
+      value: serializer.fromJson<int>(json['value']),
+      limitValue: serializer.fromJson<int?>(json['limitValue']),
+      overLimit: serializer.fromJson<bool>(json['overLimit']),
+      measuredAt: serializer.fromJson<DateTime?>(json['measuredAt']),
+      source: serializer.fromJson<String?>(json['source']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'metric': serializer.toJson<String>(metric),
+      'value': serializer.toJson<int>(value),
+      'limitValue': serializer.toJson<int?>(limitValue),
+      'overLimit': serializer.toJson<bool>(overLimit),
+      'measuredAt': serializer.toJson<DateTime?>(measuredAt),
+      'source': serializer.toJson<String?>(source),
+    };
+  }
+
+  UsageCounter copyWith({
+    String? metric,
+    int? value,
+    Value<int?> limitValue = const Value.absent(),
+    bool? overLimit,
+    Value<DateTime?> measuredAt = const Value.absent(),
+    Value<String?> source = const Value.absent(),
+  }) => UsageCounter(
+    metric: metric ?? this.metric,
+    value: value ?? this.value,
+    limitValue: limitValue.present ? limitValue.value : this.limitValue,
+    overLimit: overLimit ?? this.overLimit,
+    measuredAt: measuredAt.present ? measuredAt.value : this.measuredAt,
+    source: source.present ? source.value : this.source,
+  );
+  UsageCounter copyWithCompanion(UsageCountersCompanion data) {
+    return UsageCounter(
+      metric: data.metric.present ? data.metric.value : this.metric,
+      value: data.value.present ? data.value.value : this.value,
+      limitValue: data.limitValue.present
+          ? data.limitValue.value
+          : this.limitValue,
+      overLimit: data.overLimit.present ? data.overLimit.value : this.overLimit,
+      measuredAt: data.measuredAt.present
+          ? data.measuredAt.value
+          : this.measuredAt,
+      source: data.source.present ? data.source.value : this.source,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UsageCounter(')
+          ..write('metric: $metric, ')
+          ..write('value: $value, ')
+          ..write('limitValue: $limitValue, ')
+          ..write('overLimit: $overLimit, ')
+          ..write('measuredAt: $measuredAt, ')
+          ..write('source: $source')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(metric, value, limitValue, overLimit, measuredAt, source);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UsageCounter &&
+          other.metric == this.metric &&
+          other.value == this.value &&
+          other.limitValue == this.limitValue &&
+          other.overLimit == this.overLimit &&
+          other.measuredAt == this.measuredAt &&
+          other.source == this.source);
+}
+
+class UsageCountersCompanion extends UpdateCompanion<UsageCounter> {
+  final Value<String> metric;
+  final Value<int> value;
+  final Value<int?> limitValue;
+  final Value<bool> overLimit;
+  final Value<DateTime?> measuredAt;
+  final Value<String?> source;
+  final Value<int> rowid;
+  const UsageCountersCompanion({
+    this.metric = const Value.absent(),
+    this.value = const Value.absent(),
+    this.limitValue = const Value.absent(),
+    this.overLimit = const Value.absent(),
+    this.measuredAt = const Value.absent(),
+    this.source = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  UsageCountersCompanion.insert({
+    required String metric,
+    required int value,
+    this.limitValue = const Value.absent(),
+    this.overLimit = const Value.absent(),
+    this.measuredAt = const Value.absent(),
+    this.source = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : metric = Value(metric),
+       value = Value(value);
+  static Insertable<UsageCounter> custom({
+    Expression<String>? metric,
+    Expression<int>? value,
+    Expression<int>? limitValue,
+    Expression<bool>? overLimit,
+    Expression<DateTime>? measuredAt,
+    Expression<String>? source,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (metric != null) 'metric': metric,
+      if (value != null) 'value': value,
+      if (limitValue != null) 'limit_value': limitValue,
+      if (overLimit != null) 'over_limit': overLimit,
+      if (measuredAt != null) 'measured_at': measuredAt,
+      if (source != null) 'source': source,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  UsageCountersCompanion copyWith({
+    Value<String>? metric,
+    Value<int>? value,
+    Value<int?>? limitValue,
+    Value<bool>? overLimit,
+    Value<DateTime?>? measuredAt,
+    Value<String?>? source,
+    Value<int>? rowid,
+  }) {
+    return UsageCountersCompanion(
+      metric: metric ?? this.metric,
+      value: value ?? this.value,
+      limitValue: limitValue ?? this.limitValue,
+      overLimit: overLimit ?? this.overLimit,
+      measuredAt: measuredAt ?? this.measuredAt,
+      source: source ?? this.source,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (metric.present) {
+      map['metric'] = Variable<String>(metric.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<int>(value.value);
+    }
+    if (limitValue.present) {
+      map['limit_value'] = Variable<int>(limitValue.value);
+    }
+    if (overLimit.present) {
+      map['over_limit'] = Variable<bool>(overLimit.value);
+    }
+    if (measuredAt.present) {
+      map['measured_at'] = Variable<DateTime>(measuredAt.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UsageCountersCompanion(')
+          ..write('metric: $metric, ')
+          ..write('value: $value, ')
+          ..write('limitValue: $limitValue, ')
+          ..write('overLimit: $overLimit, ')
+          ..write('measuredAt: $measuredAt, ')
+          ..write('source: $source, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RemoteConfigCacheTable extends RemoteConfigCache
+    with TableInfo<$RemoteConfigCacheTable, RemoteConfigEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RemoteConfigCacheTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueJsonMeta = const VerificationMeta(
+    'valueJson',
+  );
+  @override
+  late final GeneratedColumn<String> valueJson = GeneratedColumn<String>(
+    'value_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fetchedAtMeta = const VerificationMeta(
+    'fetchedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> fetchedAt = GeneratedColumn<DateTime>(
+    'fetched_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ttlSecondsMeta = const VerificationMeta(
+    'ttlSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> ttlSeconds = GeneratedColumn<int>(
+    'ttl_seconds',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(3600),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    key,
+    valueJson,
+    updatedAt,
+    fetchedAt,
+    ttlSeconds,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'remote_config_cache';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RemoteConfigEntry> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('value_json')) {
+      context.handle(
+        _valueJsonMeta,
+        valueJson.isAcceptableOrUnknown(data['value_json']!, _valueJsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_valueJsonMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('fetched_at')) {
+      context.handle(
+        _fetchedAtMeta,
+        fetchedAt.isAcceptableOrUnknown(data['fetched_at']!, _fetchedAtMeta),
+      );
+    }
+    if (data.containsKey('ttl_seconds')) {
+      context.handle(
+        _ttlSecondsMeta,
+        ttlSeconds.isAcceptableOrUnknown(data['ttl_seconds']!, _ttlSecondsMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {key};
+  @override
+  RemoteConfigEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RemoteConfigEntry(
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      valueJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}value_json'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+      fetchedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}fetched_at'],
+      ),
+      ttlSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ttl_seconds'],
+      )!,
+    );
+  }
+
+  @override
+  $RemoteConfigCacheTable createAlias(String alias) {
+    return $RemoteConfigCacheTable(attachedDatabase, alias);
+  }
+}
+
+class RemoteConfigEntry extends DataClass
+    implements Insertable<RemoteConfigEntry> {
+  final String key;
+  final String valueJson;
+  final DateTime? updatedAt;
+  final DateTime? fetchedAt;
+  final int ttlSeconds;
+  const RemoteConfigEntry({
+    required this.key,
+    required this.valueJson,
+    this.updatedAt,
+    this.fetchedAt,
+    required this.ttlSeconds,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    map['value_json'] = Variable<String>(valueJson);
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    if (!nullToAbsent || fetchedAt != null) {
+      map['fetched_at'] = Variable<DateTime>(fetchedAt);
+    }
+    map['ttl_seconds'] = Variable<int>(ttlSeconds);
+    return map;
+  }
+
+  RemoteConfigCacheCompanion toCompanion(bool nullToAbsent) {
+    return RemoteConfigCacheCompanion(
+      key: Value(key),
+      valueJson: Value(valueJson),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+      fetchedAt: fetchedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fetchedAt),
+      ttlSeconds: Value(ttlSeconds),
+    );
+  }
+
+  factory RemoteConfigEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RemoteConfigEntry(
+      key: serializer.fromJson<String>(json['key']),
+      valueJson: serializer.fromJson<String>(json['valueJson']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      fetchedAt: serializer.fromJson<DateTime?>(json['fetchedAt']),
+      ttlSeconds: serializer.fromJson<int>(json['ttlSeconds']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'valueJson': serializer.toJson<String>(valueJson),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'fetchedAt': serializer.toJson<DateTime?>(fetchedAt),
+      'ttlSeconds': serializer.toJson<int>(ttlSeconds),
+    };
+  }
+
+  RemoteConfigEntry copyWith({
+    String? key,
+    String? valueJson,
+    Value<DateTime?> updatedAt = const Value.absent(),
+    Value<DateTime?> fetchedAt = const Value.absent(),
+    int? ttlSeconds,
+  }) => RemoteConfigEntry(
+    key: key ?? this.key,
+    valueJson: valueJson ?? this.valueJson,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    fetchedAt: fetchedAt.present ? fetchedAt.value : this.fetchedAt,
+    ttlSeconds: ttlSeconds ?? this.ttlSeconds,
+  );
+  RemoteConfigEntry copyWithCompanion(RemoteConfigCacheCompanion data) {
+    return RemoteConfigEntry(
+      key: data.key.present ? data.key.value : this.key,
+      valueJson: data.valueJson.present ? data.valueJson.value : this.valueJson,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      fetchedAt: data.fetchedAt.present ? data.fetchedAt.value : this.fetchedAt,
+      ttlSeconds: data.ttlSeconds.present
+          ? data.ttlSeconds.value
+          : this.ttlSeconds,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RemoteConfigEntry(')
+          ..write('key: $key, ')
+          ..write('valueJson: $valueJson, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('fetchedAt: $fetchedAt, ')
+          ..write('ttlSeconds: $ttlSeconds')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(key, valueJson, updatedAt, fetchedAt, ttlSeconds);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RemoteConfigEntry &&
+          other.key == this.key &&
+          other.valueJson == this.valueJson &&
+          other.updatedAt == this.updatedAt &&
+          other.fetchedAt == this.fetchedAt &&
+          other.ttlSeconds == this.ttlSeconds);
+}
+
+class RemoteConfigCacheCompanion extends UpdateCompanion<RemoteConfigEntry> {
+  final Value<String> key;
+  final Value<String> valueJson;
+  final Value<DateTime?> updatedAt;
+  final Value<DateTime?> fetchedAt;
+  final Value<int> ttlSeconds;
+  final Value<int> rowid;
+  const RemoteConfigCacheCompanion({
+    this.key = const Value.absent(),
+    this.valueJson = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.fetchedAt = const Value.absent(),
+    this.ttlSeconds = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RemoteConfigCacheCompanion.insert({
+    required String key,
+    required String valueJson,
+    this.updatedAt = const Value.absent(),
+    this.fetchedAt = const Value.absent(),
+    this.ttlSeconds = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : key = Value(key),
+       valueJson = Value(valueJson);
+  static Insertable<RemoteConfigEntry> custom({
+    Expression<String>? key,
+    Expression<String>? valueJson,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? fetchedAt,
+    Expression<int>? ttlSeconds,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (valueJson != null) 'value_json': valueJson,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (fetchedAt != null) 'fetched_at': fetchedAt,
+      if (ttlSeconds != null) 'ttl_seconds': ttlSeconds,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RemoteConfigCacheCompanion copyWith({
+    Value<String>? key,
+    Value<String>? valueJson,
+    Value<DateTime?>? updatedAt,
+    Value<DateTime?>? fetchedAt,
+    Value<int>? ttlSeconds,
+    Value<int>? rowid,
+  }) {
+    return RemoteConfigCacheCompanion(
+      key: key ?? this.key,
+      valueJson: valueJson ?? this.valueJson,
+      updatedAt: updatedAt ?? this.updatedAt,
+      fetchedAt: fetchedAt ?? this.fetchedAt,
+      ttlSeconds: ttlSeconds ?? this.ttlSeconds,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (valueJson.present) {
+      map['value_json'] = Variable<String>(valueJson.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (fetchedAt.present) {
+      map['fetched_at'] = Variable<DateTime>(fetchedAt.value);
+    }
+    if (ttlSeconds.present) {
+      map['ttl_seconds'] = Variable<int>(ttlSeconds.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RemoteConfigCacheCompanion(')
+          ..write('key: $key, ')
+          ..write('valueJson: $valueJson, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('fetchedAt: $fetchedAt, ')
+          ..write('ttlSeconds: $ttlSeconds, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $EntitlementHoldsTable extends EntitlementHolds
+    with TableInfo<$EntitlementHoldsTable, EntitlementHold> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $EntitlementHoldsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _entityTypeMeta = const VerificationMeta(
+    'entityType',
+  );
+  @override
+  late final GeneratedColumn<String> entityType = GeneratedColumn<String>(
+    'entity_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _entityIdMeta = const VerificationMeta(
+    'entityId',
+  );
+  @override
+  late final GeneratedColumn<String> entityId = GeneratedColumn<String>(
+    'entity_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _changeIdMeta = const VerificationMeta(
+    'changeId',
+  );
+  @override
+  late final GeneratedColumn<String> changeId = GeneratedColumn<String>(
+    'change_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _reasonMeta = const VerificationMeta('reason');
+  @override
+  late final GeneratedColumn<String> reason = GeneratedColumn<String>(
+    'reason',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _selectedByMeta = const VerificationMeta(
+    'selectedBy',
+  );
+  @override
+  late final GeneratedColumn<String> selectedBy = GeneratedColumn<String>(
+    'selected_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _heldFromMeta = const VerificationMeta(
+    'heldFrom',
+  );
+  @override
+  late final GeneratedColumn<DateTime> heldFrom = GeneratedColumn<DateTime>(
+    'held_from',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _releasedAtMeta = const VerificationMeta(
+    'releasedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> releasedAt = GeneratedColumn<DateTime>(
+    'released_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _releasedReasonMeta = const VerificationMeta(
+    'releasedReason',
+  );
+  @override
+  late final GeneratedColumn<String> releasedReason = GeneratedColumn<String>(
+    'released_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    entityType,
+    entityId,
+    changeId,
+    reason,
+    selectedBy,
+    heldFrom,
+    releasedAt,
+    releasedReason,
+    userId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'entitlement_holds';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<EntitlementHold> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('entity_type')) {
+      context.handle(
+        _entityTypeMeta,
+        entityType.isAcceptableOrUnknown(data['entity_type']!, _entityTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entityTypeMeta);
+    }
+    if (data.containsKey('entity_id')) {
+      context.handle(
+        _entityIdMeta,
+        entityId.isAcceptableOrUnknown(data['entity_id']!, _entityIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entityIdMeta);
+    }
+    if (data.containsKey('change_id')) {
+      context.handle(
+        _changeIdMeta,
+        changeId.isAcceptableOrUnknown(data['change_id']!, _changeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_changeIdMeta);
+    }
+    if (data.containsKey('reason')) {
+      context.handle(
+        _reasonMeta,
+        reason.isAcceptableOrUnknown(data['reason']!, _reasonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_reasonMeta);
+    }
+    if (data.containsKey('selected_by')) {
+      context.handle(
+        _selectedByMeta,
+        selectedBy.isAcceptableOrUnknown(data['selected_by']!, _selectedByMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_selectedByMeta);
+    }
+    if (data.containsKey('held_from')) {
+      context.handle(
+        _heldFromMeta,
+        heldFrom.isAcceptableOrUnknown(data['held_from']!, _heldFromMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_heldFromMeta);
+    }
+    if (data.containsKey('released_at')) {
+      context.handle(
+        _releasedAtMeta,
+        releasedAt.isAcceptableOrUnknown(data['released_at']!, _releasedAtMeta),
+      );
+    }
+    if (data.containsKey('released_reason')) {
+      context.handle(
+        _releasedReasonMeta,
+        releasedReason.isAcceptableOrUnknown(
+          data['released_reason']!,
+          _releasedReasonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  EntitlementHold map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return EntitlementHold(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      entityType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entity_type'],
+      )!,
+      entityId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entity_id'],
+      )!,
+      changeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}change_id'],
+      )!,
+      reason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reason'],
+      )!,
+      selectedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}selected_by'],
+      )!,
+      heldFrom: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}held_from'],
+      )!,
+      releasedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}released_at'],
+      ),
+      releasedReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}released_reason'],
+      ),
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      ),
+    );
+  }
+
+  @override
+  $EntitlementHoldsTable createAlias(String alias) {
+    return $EntitlementHoldsTable(attachedDatabase, alias);
+  }
+}
+
+class EntitlementHold extends DataClass implements Insertable<EntitlementHold> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+
+  /// branch | register | warehouse | user | legal_entity
+  final String entityType;
+  final String entityId;
+  final String changeId;
+
+  /// plan_limit | offline_race
+  final String reason;
+
+  /// owner | auto
+  final String selectedBy;
+  final DateTime heldFrom;
+  final DateTime? releasedAt;
+
+  /// upgrade | owner_swap | limit_override
+  final String? releasedReason;
+  final String? userId;
+  const EntitlementHold({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.entityType,
+    required this.entityId,
+    required this.changeId,
+    required this.reason,
+    required this.selectedBy,
+    required this.heldFrom,
+    this.releasedAt,
+    this.releasedReason,
+    this.userId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['entity_type'] = Variable<String>(entityType);
+    map['entity_id'] = Variable<String>(entityId);
+    map['change_id'] = Variable<String>(changeId);
+    map['reason'] = Variable<String>(reason);
+    map['selected_by'] = Variable<String>(selectedBy);
+    map['held_from'] = Variable<DateTime>(heldFrom);
+    if (!nullToAbsent || releasedAt != null) {
+      map['released_at'] = Variable<DateTime>(releasedAt);
+    }
+    if (!nullToAbsent || releasedReason != null) {
+      map['released_reason'] = Variable<String>(releasedReason);
+    }
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
+    return map;
+  }
+
+  EntitlementHoldsCompanion toCompanion(bool nullToAbsent) {
+    return EntitlementHoldsCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      entityType: Value(entityType),
+      entityId: Value(entityId),
+      changeId: Value(changeId),
+      reason: Value(reason),
+      selectedBy: Value(selectedBy),
+      heldFrom: Value(heldFrom),
+      releasedAt: releasedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(releasedAt),
+      releasedReason: releasedReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(releasedReason),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
+    );
+  }
+
+  factory EntitlementHold.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return EntitlementHold(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      entityType: serializer.fromJson<String>(json['entityType']),
+      entityId: serializer.fromJson<String>(json['entityId']),
+      changeId: serializer.fromJson<String>(json['changeId']),
+      reason: serializer.fromJson<String>(json['reason']),
+      selectedBy: serializer.fromJson<String>(json['selectedBy']),
+      heldFrom: serializer.fromJson<DateTime>(json['heldFrom']),
+      releasedAt: serializer.fromJson<DateTime?>(json['releasedAt']),
+      releasedReason: serializer.fromJson<String?>(json['releasedReason']),
+      userId: serializer.fromJson<String?>(json['userId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'entityType': serializer.toJson<String>(entityType),
+      'entityId': serializer.toJson<String>(entityId),
+      'changeId': serializer.toJson<String>(changeId),
+      'reason': serializer.toJson<String>(reason),
+      'selectedBy': serializer.toJson<String>(selectedBy),
+      'heldFrom': serializer.toJson<DateTime>(heldFrom),
+      'releasedAt': serializer.toJson<DateTime?>(releasedAt),
+      'releasedReason': serializer.toJson<String?>(releasedReason),
+      'userId': serializer.toJson<String?>(userId),
+    };
+  }
+
+  EntitlementHold copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? entityType,
+    String? entityId,
+    String? changeId,
+    String? reason,
+    String? selectedBy,
+    DateTime? heldFrom,
+    Value<DateTime?> releasedAt = const Value.absent(),
+    Value<String?> releasedReason = const Value.absent(),
+    Value<String?> userId = const Value.absent(),
+  }) => EntitlementHold(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    entityType: entityType ?? this.entityType,
+    entityId: entityId ?? this.entityId,
+    changeId: changeId ?? this.changeId,
+    reason: reason ?? this.reason,
+    selectedBy: selectedBy ?? this.selectedBy,
+    heldFrom: heldFrom ?? this.heldFrom,
+    releasedAt: releasedAt.present ? releasedAt.value : this.releasedAt,
+    releasedReason: releasedReason.present
+        ? releasedReason.value
+        : this.releasedReason,
+    userId: userId.present ? userId.value : this.userId,
+  );
+  EntitlementHold copyWithCompanion(EntitlementHoldsCompanion data) {
+    return EntitlementHold(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      entityType: data.entityType.present
+          ? data.entityType.value
+          : this.entityType,
+      entityId: data.entityId.present ? data.entityId.value : this.entityId,
+      changeId: data.changeId.present ? data.changeId.value : this.changeId,
+      reason: data.reason.present ? data.reason.value : this.reason,
+      selectedBy: data.selectedBy.present
+          ? data.selectedBy.value
+          : this.selectedBy,
+      heldFrom: data.heldFrom.present ? data.heldFrom.value : this.heldFrom,
+      releasedAt: data.releasedAt.present
+          ? data.releasedAt.value
+          : this.releasedAt,
+      releasedReason: data.releasedReason.present
+          ? data.releasedReason.value
+          : this.releasedReason,
+      userId: data.userId.present ? data.userId.value : this.userId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EntitlementHold(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('changeId: $changeId, ')
+          ..write('reason: $reason, ')
+          ..write('selectedBy: $selectedBy, ')
+          ..write('heldFrom: $heldFrom, ')
+          ..write('releasedAt: $releasedAt, ')
+          ..write('releasedReason: $releasedReason, ')
+          ..write('userId: $userId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    entityType,
+    entityId,
+    changeId,
+    reason,
+    selectedBy,
+    heldFrom,
+    releasedAt,
+    releasedReason,
+    userId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is EntitlementHold &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.entityType == this.entityType &&
+          other.entityId == this.entityId &&
+          other.changeId == this.changeId &&
+          other.reason == this.reason &&
+          other.selectedBy == this.selectedBy &&
+          other.heldFrom == this.heldFrom &&
+          other.releasedAt == this.releasedAt &&
+          other.releasedReason == this.releasedReason &&
+          other.userId == this.userId);
+}
+
+class EntitlementHoldsCompanion extends UpdateCompanion<EntitlementHold> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> entityType;
+  final Value<String> entityId;
+  final Value<String> changeId;
+  final Value<String> reason;
+  final Value<String> selectedBy;
+  final Value<DateTime> heldFrom;
+  final Value<DateTime?> releasedAt;
+  final Value<String?> releasedReason;
+  final Value<String?> userId;
+  final Value<int> rowid;
+  const EntitlementHoldsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.entityType = const Value.absent(),
+    this.entityId = const Value.absent(),
+    this.changeId = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.selectedBy = const Value.absent(),
+    this.heldFrom = const Value.absent(),
+    this.releasedAt = const Value.absent(),
+    this.releasedReason = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  EntitlementHoldsCompanion.insert({
+    required String id,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String entityType,
+    required String entityId,
+    required String changeId,
+    required String reason,
+    required String selectedBy,
+    required DateTime heldFrom,
+    this.releasedAt = const Value.absent(),
+    this.releasedReason = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       entityType = Value(entityType),
+       entityId = Value(entityId),
+       changeId = Value(changeId),
+       reason = Value(reason),
+       selectedBy = Value(selectedBy),
+       heldFrom = Value(heldFrom);
+  static Insertable<EntitlementHold> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? entityType,
+    Expression<String>? entityId,
+    Expression<String>? changeId,
+    Expression<String>? reason,
+    Expression<String>? selectedBy,
+    Expression<DateTime>? heldFrom,
+    Expression<DateTime>? releasedAt,
+    Expression<String>? releasedReason,
+    Expression<String>? userId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (entityType != null) 'entity_type': entityType,
+      if (entityId != null) 'entity_id': entityId,
+      if (changeId != null) 'change_id': changeId,
+      if (reason != null) 'reason': reason,
+      if (selectedBy != null) 'selected_by': selectedBy,
+      if (heldFrom != null) 'held_from': heldFrom,
+      if (releasedAt != null) 'released_at': releasedAt,
+      if (releasedReason != null) 'released_reason': releasedReason,
+      if (userId != null) 'user_id': userId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  EntitlementHoldsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? entityType,
+    Value<String>? entityId,
+    Value<String>? changeId,
+    Value<String>? reason,
+    Value<String>? selectedBy,
+    Value<DateTime>? heldFrom,
+    Value<DateTime?>? releasedAt,
+    Value<String?>? releasedReason,
+    Value<String?>? userId,
+    Value<int>? rowid,
+  }) {
+    return EntitlementHoldsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      entityType: entityType ?? this.entityType,
+      entityId: entityId ?? this.entityId,
+      changeId: changeId ?? this.changeId,
+      reason: reason ?? this.reason,
+      selectedBy: selectedBy ?? this.selectedBy,
+      heldFrom: heldFrom ?? this.heldFrom,
+      releasedAt: releasedAt ?? this.releasedAt,
+      releasedReason: releasedReason ?? this.releasedReason,
+      userId: userId ?? this.userId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (entityType.present) {
+      map['entity_type'] = Variable<String>(entityType.value);
+    }
+    if (entityId.present) {
+      map['entity_id'] = Variable<String>(entityId.value);
+    }
+    if (changeId.present) {
+      map['change_id'] = Variable<String>(changeId.value);
+    }
+    if (reason.present) {
+      map['reason'] = Variable<String>(reason.value);
+    }
+    if (selectedBy.present) {
+      map['selected_by'] = Variable<String>(selectedBy.value);
+    }
+    if (heldFrom.present) {
+      map['held_from'] = Variable<DateTime>(heldFrom.value);
+    }
+    if (releasedAt.present) {
+      map['released_at'] = Variable<DateTime>(releasedAt.value);
+    }
+    if (releasedReason.present) {
+      map['released_reason'] = Variable<String>(releasedReason.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EntitlementHoldsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('changeId: $changeId, ')
+          ..write('reason: $reason, ')
+          ..write('selectedBy: $selectedBy, ')
+          ..write('heldFrom: $heldFrom, ')
+          ..write('releasedAt: $releasedAt, ')
+          ..write('releasedReason: $releasedReason, ')
+          ..write('userId: $userId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $OrgFeaturesTable extends OrgFeatures
+    with TableInfo<$OrgFeaturesTable, OrgFeature> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $OrgFeaturesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _featureKeyMeta = const VerificationMeta(
+    'featureKey',
+  );
+  @override
+  late final GeneratedColumn<String> featureKey = GeneratedColumn<String>(
+    'feature_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _enabledMeta = const VerificationMeta(
+    'enabled',
+  );
+  @override
+  late final GeneratedColumn<bool> enabled = GeneratedColumn<bool>(
+    'enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _setByMeta = const VerificationMeta('setBy');
+  @override
+  late final GeneratedColumn<String> setBy = GeneratedColumn<String>(
+    'set_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _entitledMeta = const VerificationMeta(
+    'entitled',
+  );
+  @override
+  late final GeneratedColumn<bool> entitled = GeneratedColumn<bool>(
+    'entitled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("entitled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    featureKey,
+    enabled,
+    setBy,
+    entitled,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'org_features';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<OrgFeature> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('feature_key')) {
+      context.handle(
+        _featureKeyMeta,
+        featureKey.isAcceptableOrUnknown(data['feature_key']!, _featureKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_featureKeyMeta);
+    }
+    if (data.containsKey('enabled')) {
+      context.handle(
+        _enabledMeta,
+        enabled.isAcceptableOrUnknown(data['enabled']!, _enabledMeta),
+      );
+    }
+    if (data.containsKey('set_by')) {
+      context.handle(
+        _setByMeta,
+        setBy.isAcceptableOrUnknown(data['set_by']!, _setByMeta),
+      );
+    }
+    if (data.containsKey('entitled')) {
+      context.handle(
+        _entitledMeta,
+        entitled.isAcceptableOrUnknown(data['entitled']!, _entitledMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  OrgFeature map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return OrgFeature(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      featureKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}feature_key'],
+      )!,
+      enabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}enabled'],
+      )!,
+      setBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}set_by'],
+      ),
+      entitled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}entitled'],
+      )!,
+    );
+  }
+
+  @override
+  $OrgFeaturesTable createAlias(String alias) {
+    return $OrgFeaturesTable(attachedDatabase, alias);
+  }
+}
+
+class OrgFeature extends DataClass implements Insertable<OrgFeature> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String featureKey;
+  final bool enabled;
+  final String? setBy;
+  final bool entitled;
+  const OrgFeature({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.featureKey,
+    required this.enabled,
+    this.setBy,
+    required this.entitled,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['feature_key'] = Variable<String>(featureKey);
+    map['enabled'] = Variable<bool>(enabled);
+    if (!nullToAbsent || setBy != null) {
+      map['set_by'] = Variable<String>(setBy);
+    }
+    map['entitled'] = Variable<bool>(entitled);
+    return map;
+  }
+
+  OrgFeaturesCompanion toCompanion(bool nullToAbsent) {
+    return OrgFeaturesCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      featureKey: Value(featureKey),
+      enabled: Value(enabled),
+      setBy: setBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(setBy),
+      entitled: Value(entitled),
+    );
+  }
+
+  factory OrgFeature.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return OrgFeature(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      featureKey: serializer.fromJson<String>(json['featureKey']),
+      enabled: serializer.fromJson<bool>(json['enabled']),
+      setBy: serializer.fromJson<String?>(json['setBy']),
+      entitled: serializer.fromJson<bool>(json['entitled']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'featureKey': serializer.toJson<String>(featureKey),
+      'enabled': serializer.toJson<bool>(enabled),
+      'setBy': serializer.toJson<String?>(setBy),
+      'entitled': serializer.toJson<bool>(entitled),
+    };
+  }
+
+  OrgFeature copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? featureKey,
+    bool? enabled,
+    Value<String?> setBy = const Value.absent(),
+    bool? entitled,
+  }) => OrgFeature(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    featureKey: featureKey ?? this.featureKey,
+    enabled: enabled ?? this.enabled,
+    setBy: setBy.present ? setBy.value : this.setBy,
+    entitled: entitled ?? this.entitled,
+  );
+  OrgFeature copyWithCompanion(OrgFeaturesCompanion data) {
+    return OrgFeature(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      featureKey: data.featureKey.present
+          ? data.featureKey.value
+          : this.featureKey,
+      enabled: data.enabled.present ? data.enabled.value : this.enabled,
+      setBy: data.setBy.present ? data.setBy.value : this.setBy,
+      entitled: data.entitled.present ? data.entitled.value : this.entitled,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OrgFeature(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('featureKey: $featureKey, ')
+          ..write('enabled: $enabled, ')
+          ..write('setBy: $setBy, ')
+          ..write('entitled: $entitled')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    featureKey,
+    enabled,
+    setBy,
+    entitled,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is OrgFeature &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.featureKey == this.featureKey &&
+          other.enabled == this.enabled &&
+          other.setBy == this.setBy &&
+          other.entitled == this.entitled);
+}
+
+class OrgFeaturesCompanion extends UpdateCompanion<OrgFeature> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> featureKey;
+  final Value<bool> enabled;
+  final Value<String?> setBy;
+  final Value<bool> entitled;
+  final Value<int> rowid;
+  const OrgFeaturesCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.featureKey = const Value.absent(),
+    this.enabled = const Value.absent(),
+    this.setBy = const Value.absent(),
+    this.entitled = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  OrgFeaturesCompanion.insert({
+    required String id,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String featureKey,
+    this.enabled = const Value.absent(),
+    this.setBy = const Value.absent(),
+    this.entitled = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       featureKey = Value(featureKey);
+  static Insertable<OrgFeature> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? featureKey,
+    Expression<bool>? enabled,
+    Expression<String>? setBy,
+    Expression<bool>? entitled,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (featureKey != null) 'feature_key': featureKey,
+      if (enabled != null) 'enabled': enabled,
+      if (setBy != null) 'set_by': setBy,
+      if (entitled != null) 'entitled': entitled,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  OrgFeaturesCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? featureKey,
+    Value<bool>? enabled,
+    Value<String?>? setBy,
+    Value<bool>? entitled,
+    Value<int>? rowid,
+  }) {
+    return OrgFeaturesCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      featureKey: featureKey ?? this.featureKey,
+      enabled: enabled ?? this.enabled,
+      setBy: setBy ?? this.setBy,
+      entitled: entitled ?? this.entitled,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (featureKey.present) {
+      map['feature_key'] = Variable<String>(featureKey.value);
+    }
+    if (enabled.present) {
+      map['enabled'] = Variable<bool>(enabled.value);
+    }
+    if (setBy.present) {
+      map['set_by'] = Variable<String>(setBy.value);
+    }
+    if (entitled.present) {
+      map['entitled'] = Variable<bool>(entitled.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OrgFeaturesCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('featureKey: $featureKey, ')
+          ..write('enabled: $enabled, ')
+          ..write('setBy: $setBy, ')
+          ..write('entitled: $entitled, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -42088,6 +47845,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ImportJobsTable importJobs = $ImportJobsTable(this);
   late final $BackupsTable backups = $BackupsTable(this);
   late final $V8LegacyRowsTable v8LegacyRows = $V8LegacyRowsTable(this);
+  late final $LicenseCacheTable licenseCache = $LicenseCacheTable(this);
+  late final $UsageCountersTable usageCounters = $UsageCountersTable(this);
+  late final $RemoteConfigCacheTable remoteConfigCache =
+      $RemoteConfigCacheTable(this);
+  late final $EntitlementHoldsTable entitlementHolds = $EntitlementHoldsTable(
+    this,
+  );
+  late final $OrgFeaturesTable orgFeatures = $OrgFeaturesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -42151,6 +47916,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     importJobs,
     backups,
     v8LegacyRows,
+    licenseCache,
+    usageCounters,
+    remoteConfigCache,
+    entitlementHolds,
+    orgFeatures,
   ];
 }
 
@@ -44954,6 +50724,62 @@ final class $$UsersTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$AuditLogTable, List<AuditEntry>>
+  _auditLogRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.auditLog,
+    aliasName: $_aliasNameGenerator(db.users.id, db.auditLog.onBehalfOf),
+  );
+
+  $$AuditLogTableProcessedTableManager get auditLogRefs {
+    final manager = $$AuditLogTableTableManager(
+      $_db,
+      $_db.auditLog,
+    ).filter((f) => f.onBehalfOf.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_auditLogRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$EntitlementHoldsTable, List<EntitlementHold>>
+  _entitlementHoldsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.entitlementHolds,
+    aliasName: $_aliasNameGenerator(db.users.id, db.entitlementHolds.userId),
+  );
+
+  $$EntitlementHoldsTableProcessedTableManager get entitlementHoldsRefs {
+    final manager = $$EntitlementHoldsTableTableManager(
+      $_db,
+      $_db.entitlementHolds,
+    ).filter((f) => f.userId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _entitlementHoldsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$OrgFeaturesTable, List<OrgFeature>>
+  _orgFeaturesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.orgFeatures,
+    aliasName: $_aliasNameGenerator(db.users.id, db.orgFeatures.setBy),
+  );
+
+  $$OrgFeaturesTableProcessedTableManager get orgFeaturesRefs {
+    final manager = $$OrgFeaturesTableTableManager(
+      $_db,
+      $_db.orgFeatures,
+    ).filter((f) => f.setBy.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_orgFeaturesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$UsersTableFilterComposer extends Composer<_$AppDatabase, $UsersTable> {
@@ -45208,6 +51034,81 @@ class $$UsersTableFilterComposer extends Composer<_$AppDatabase, $UsersTable> {
           }) => $$ShiftsTableFilterComposer(
             $db: $db,
             $table: $db.shifts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> auditLogRefs(
+    Expression<bool> Function($$AuditLogTableFilterComposer f) f,
+  ) {
+    final $$AuditLogTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.auditLog,
+      getReferencedColumn: (t) => t.onBehalfOf,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AuditLogTableFilterComposer(
+            $db: $db,
+            $table: $db.auditLog,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> entitlementHoldsRefs(
+    Expression<bool> Function($$EntitlementHoldsTableFilterComposer f) f,
+  ) {
+    final $$EntitlementHoldsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.entitlementHolds,
+      getReferencedColumn: (t) => t.userId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EntitlementHoldsTableFilterComposer(
+            $db: $db,
+            $table: $db.entitlementHolds,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> orgFeaturesRefs(
+    Expression<bool> Function($$OrgFeaturesTableFilterComposer f) f,
+  ) {
+    final $$OrgFeaturesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.orgFeatures,
+      getReferencedColumn: (t) => t.setBy,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$OrgFeaturesTableFilterComposer(
+            $db: $db,
+            $table: $db.orgFeatures,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -45575,6 +51476,81 @@ class $$UsersTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> auditLogRefs<T extends Object>(
+    Expression<T> Function($$AuditLogTableAnnotationComposer a) f,
+  ) {
+    final $$AuditLogTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.auditLog,
+      getReferencedColumn: (t) => t.onBehalfOf,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AuditLogTableAnnotationComposer(
+            $db: $db,
+            $table: $db.auditLog,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> entitlementHoldsRefs<T extends Object>(
+    Expression<T> Function($$EntitlementHoldsTableAnnotationComposer a) f,
+  ) {
+    final $$EntitlementHoldsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.entitlementHolds,
+      getReferencedColumn: (t) => t.userId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EntitlementHoldsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.entitlementHolds,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> orgFeaturesRefs<T extends Object>(
+    Expression<T> Function($$OrgFeaturesTableAnnotationComposer a) f,
+  ) {
+    final $$OrgFeaturesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.orgFeatures,
+      getReferencedColumn: (t) => t.setBy,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$OrgFeaturesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.orgFeatures,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$UsersTableTableManager
@@ -45598,6 +51574,9 @@ class $$UsersTableTableManager
             bool staffPinCredentialsRefs,
             bool approvalDecisionsRefs,
             bool shiftsRefs,
+            bool auditLogRefs,
+            bool entitlementHoldsRefs,
+            bool orgFeaturesRefs,
           })
         > {
   $$UsersTableTableManager(_$AppDatabase db, $UsersTable table)
@@ -45706,6 +51685,9 @@ class $$UsersTableTableManager
                 staffPinCredentialsRefs = false,
                 approvalDecisionsRefs = false,
                 shiftsRefs = false,
+                auditLogRefs = false,
+                entitlementHoldsRefs = false,
+                orgFeaturesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -45716,6 +51698,9 @@ class $$UsersTableTableManager
                     if (staffPinCredentialsRefs) db.staffPinCredentials,
                     if (approvalDecisionsRefs) db.approvalDecisions,
                     if (shiftsRefs) db.shifts,
+                    if (auditLogRefs) db.auditLog,
+                    if (entitlementHoldsRefs) db.entitlementHolds,
+                    if (orgFeaturesRefs) db.orgFeatures,
                   ],
                   addJoins:
                       <
@@ -45861,6 +51846,69 @@ class $$UsersTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (auditLogRefs)
+                        await $_getPrefetchedData<
+                          User,
+                          $UsersTable,
+                          AuditEntry
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UsersTableReferences
+                              ._auditLogRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).auditLogRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.onBehalfOf == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (entitlementHoldsRefs)
+                        await $_getPrefetchedData<
+                          User,
+                          $UsersTable,
+                          EntitlementHold
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UsersTableReferences
+                              ._entitlementHoldsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).entitlementHoldsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.userId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (orgFeaturesRefs)
+                        await $_getPrefetchedData<
+                          User,
+                          $UsersTable,
+                          OrgFeature
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UsersTableReferences
+                              ._orgFeaturesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).orgFeaturesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.setBy == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -45889,6 +51937,9 @@ typedef $$UsersTableProcessedTableManager =
         bool staffPinCredentialsRefs,
         bool approvalDecisionsRefs,
         bool shiftsRefs,
+        bool auditLogRefs,
+        bool entitlementHoldsRefs,
+        bool orgFeaturesRefs,
       })
     >;
 typedef $$OrganizationsTableCreateCompanionBuilder =
@@ -71688,24 +77739,95 @@ typedef $$NotificationsTableProcessedTableManager =
     >;
 typedef $$AuditLogTableCreateCompanionBuilder =
     AuditLogCompanion Function({
-      Value<int> seq,
+      required String id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
       Value<DateTime> at,
+      Value<String?> branchId,
+      Value<String?> registerId,
+      required String deviceId,
+      Value<String?> deviceCode,
+      Value<String?> sessionId,
+      required String appVersion,
       Value<String?> userId,
+      Value<String> actorType,
+      Value<String?> onBehalfOf,
+      Value<String?> supportSessionId,
+      Value<String?> approvedBy,
+      Value<String?> approvalRequestId,
       required String action,
+      Value<String> severity,
       Value<String?> entity,
       Value<String?> entityId,
+      Value<String?> docNumber,
+      Value<String?> reason,
+      Value<int?> amountBase,
       Value<String?> details,
+      Value<String?> dataJson,
+      Value<int?> legacySeq,
+      required int chainSeq,
+      Value<String?> prevHash,
+      required String hash,
+      Value<int> rowid,
     });
 typedef $$AuditLogTableUpdateCompanionBuilder =
     AuditLogCompanion Function({
-      Value<int> seq,
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
       Value<DateTime> at,
+      Value<String?> branchId,
+      Value<String?> registerId,
+      Value<String> deviceId,
+      Value<String?> deviceCode,
+      Value<String?> sessionId,
+      Value<String> appVersion,
       Value<String?> userId,
+      Value<String> actorType,
+      Value<String?> onBehalfOf,
+      Value<String?> supportSessionId,
+      Value<String?> approvedBy,
+      Value<String?> approvalRequestId,
       Value<String> action,
+      Value<String> severity,
       Value<String?> entity,
       Value<String?> entityId,
+      Value<String?> docNumber,
+      Value<String?> reason,
+      Value<int?> amountBase,
       Value<String?> details,
+      Value<String?> dataJson,
+      Value<int?> legacySeq,
+      Value<int> chainSeq,
+      Value<String?> prevHash,
+      Value<String> hash,
+      Value<int> rowid,
     });
+
+final class $$AuditLogTableReferences
+    extends BaseReferences<_$AppDatabase, $AuditLogTable, AuditEntry> {
+  $$AuditLogTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $UsersTable _onBehalfOfTable(_$AppDatabase db) => db.users.createAlias(
+    $_aliasNameGenerator(db.auditLog.onBehalfOf, db.users.id),
+  );
+
+  $$UsersTableProcessedTableManager? get onBehalfOf {
+    final $_column = $_itemColumn<String>('on_behalf_of');
+    if ($_column == null) return null;
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_onBehalfOfTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
 
 class $$AuditLogTableFilterComposer
     extends Composer<_$AppDatabase, $AuditLogTable> {
@@ -71716,8 +77838,23 @@ class $$AuditLogTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get seq => $composableBuilder(
-    column: $table.seq,
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -71726,13 +77863,68 @@ class $$AuditLogTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get branchId => $composableBuilder(
+    column: $table.branchId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get registerId => $composableBuilder(
+    column: $table.registerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceCode => $composableBuilder(
+    column: $table.deviceCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get appVersion => $composableBuilder(
+    column: $table.appVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get userId => $composableBuilder(
     column: $table.userId,
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get actorType => $composableBuilder(
+    column: $table.actorType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get supportSessionId => $composableBuilder(
+    column: $table.supportSessionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get approvedBy => $composableBuilder(
+    column: $table.approvedBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get approvalRequestId => $composableBuilder(
+    column: $table.approvalRequestId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get action => $composableBuilder(
     column: $table.action,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get severity => $composableBuilder(
+    column: $table.severity,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -71746,10 +77938,73 @@ class $$AuditLogTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get docNumber => $composableBuilder(
+    column: $table.docNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountBase => $composableBuilder(
+    column: $table.amountBase,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get details => $composableBuilder(
     column: $table.details,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<String> get dataJson => $composableBuilder(
+    column: $table.dataJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get legacySeq => $composableBuilder(
+    column: $table.legacySeq,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get chainSeq => $composableBuilder(
+    column: $table.chainSeq,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get prevHash => $composableBuilder(
+    column: $table.prevHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hash => $composableBuilder(
+    column: $table.hash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$UsersTableFilterComposer get onBehalfOf {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.onBehalfOf,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$AuditLogTableOrderingComposer
@@ -71761,8 +78016,23 @@ class $$AuditLogTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get seq => $composableBuilder(
-    column: $table.seq,
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -71771,13 +78041,68 @@ class $$AuditLogTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get branchId => $composableBuilder(
+    column: $table.branchId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get registerId => $composableBuilder(
+    column: $table.registerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceCode => $composableBuilder(
+    column: $table.deviceCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get appVersion => $composableBuilder(
+    column: $table.appVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get userId => $composableBuilder(
     column: $table.userId,
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get actorType => $composableBuilder(
+    column: $table.actorType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get supportSessionId => $composableBuilder(
+    column: $table.supportSessionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get approvedBy => $composableBuilder(
+    column: $table.approvedBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get approvalRequestId => $composableBuilder(
+    column: $table.approvalRequestId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get action => $composableBuilder(
     column: $table.action,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get severity => $composableBuilder(
+    column: $table.severity,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -71791,10 +78116,73 @@ class $$AuditLogTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get docNumber => $composableBuilder(
+    column: $table.docNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountBase => $composableBuilder(
+    column: $table.amountBase,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get details => $composableBuilder(
     column: $table.details,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get dataJson => $composableBuilder(
+    column: $table.dataJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get legacySeq => $composableBuilder(
+    column: $table.legacySeq,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get chainSeq => $composableBuilder(
+    column: $table.chainSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get prevHash => $composableBuilder(
+    column: $table.prevHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hash => $composableBuilder(
+    column: $table.hash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$UsersTableOrderingComposer get onBehalfOf {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.onBehalfOf,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$AuditLogTableAnnotationComposer
@@ -71806,17 +78194,71 @@ class $$AuditLogTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get seq =>
-      $composableBuilder(column: $table.seq, builder: (column) => column);
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
   GeneratedColumn<DateTime> get at =>
       $composableBuilder(column: $table.at, builder: (column) => column);
 
+  GeneratedColumn<String> get branchId =>
+      $composableBuilder(column: $table.branchId, builder: (column) => column);
+
+  GeneratedColumn<String> get registerId => $composableBuilder(
+    column: $table.registerId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceCode => $composableBuilder(
+    column: $table.deviceCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sessionId =>
+      $composableBuilder(column: $table.sessionId, builder: (column) => column);
+
+  GeneratedColumn<String> get appVersion => $composableBuilder(
+    column: $table.appVersion,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get userId =>
       $composableBuilder(column: $table.userId, builder: (column) => column);
 
+  GeneratedColumn<String> get actorType =>
+      $composableBuilder(column: $table.actorType, builder: (column) => column);
+
+  GeneratedColumn<String> get supportSessionId => $composableBuilder(
+    column: $table.supportSessionId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get approvedBy => $composableBuilder(
+    column: $table.approvedBy,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get approvalRequestId => $composableBuilder(
+    column: $table.approvalRequestId,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get action =>
       $composableBuilder(column: $table.action, builder: (column) => column);
+
+  GeneratedColumn<String> get severity =>
+      $composableBuilder(column: $table.severity, builder: (column) => column);
 
   GeneratedColumn<String> get entity =>
       $composableBuilder(column: $table.entity, builder: (column) => column);
@@ -71824,8 +78266,57 @@ class $$AuditLogTableAnnotationComposer
   GeneratedColumn<String> get entityId =>
       $composableBuilder(column: $table.entityId, builder: (column) => column);
 
+  GeneratedColumn<String> get docNumber =>
+      $composableBuilder(column: $table.docNumber, builder: (column) => column);
+
+  GeneratedColumn<String> get reason =>
+      $composableBuilder(column: $table.reason, builder: (column) => column);
+
+  GeneratedColumn<int> get amountBase => $composableBuilder(
+    column: $table.amountBase,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get details =>
       $composableBuilder(column: $table.details, builder: (column) => column);
+
+  GeneratedColumn<String> get dataJson =>
+      $composableBuilder(column: $table.dataJson, builder: (column) => column);
+
+  GeneratedColumn<int> get legacySeq =>
+      $composableBuilder(column: $table.legacySeq, builder: (column) => column);
+
+  GeneratedColumn<int> get chainSeq =>
+      $composableBuilder(column: $table.chainSeq, builder: (column) => column);
+
+  GeneratedColumn<String> get prevHash =>
+      $composableBuilder(column: $table.prevHash, builder: (column) => column);
+
+  GeneratedColumn<String> get hash =>
+      $composableBuilder(column: $table.hash, builder: (column) => column);
+
+  $$UsersTableAnnotationComposer get onBehalfOf {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.onBehalfOf,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$AuditLogTableTableManager
@@ -71839,12 +78330,9 @@ class $$AuditLogTableTableManager
           $$AuditLogTableAnnotationComposer,
           $$AuditLogTableCreateCompanionBuilder,
           $$AuditLogTableUpdateCompanionBuilder,
-          (
-            AuditEntry,
-            BaseReferences<_$AppDatabase, $AuditLogTable, AuditEntry>,
-          ),
+          (AuditEntry, $$AuditLogTableReferences),
           AuditEntry,
-          PrefetchHooks Function()
+          PrefetchHooks Function({bool onBehalfOf})
         > {
   $$AuditLogTableTableManager(_$AppDatabase db, $AuditLogTable table)
     : super(
@@ -71859,44 +78347,185 @@ class $$AuditLogTableTableManager
               $$AuditLogTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
-                Value<int> seq = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
                 Value<DateTime> at = const Value.absent(),
+                Value<String?> branchId = const Value.absent(),
+                Value<String?> registerId = const Value.absent(),
+                Value<String> deviceId = const Value.absent(),
+                Value<String?> deviceCode = const Value.absent(),
+                Value<String?> sessionId = const Value.absent(),
+                Value<String> appVersion = const Value.absent(),
                 Value<String?> userId = const Value.absent(),
+                Value<String> actorType = const Value.absent(),
+                Value<String?> onBehalfOf = const Value.absent(),
+                Value<String?> supportSessionId = const Value.absent(),
+                Value<String?> approvedBy = const Value.absent(),
+                Value<String?> approvalRequestId = const Value.absent(),
                 Value<String> action = const Value.absent(),
+                Value<String> severity = const Value.absent(),
                 Value<String?> entity = const Value.absent(),
                 Value<String?> entityId = const Value.absent(),
+                Value<String?> docNumber = const Value.absent(),
+                Value<String?> reason = const Value.absent(),
+                Value<int?> amountBase = const Value.absent(),
                 Value<String?> details = const Value.absent(),
+                Value<String?> dataJson = const Value.absent(),
+                Value<int?> legacySeq = const Value.absent(),
+                Value<int> chainSeq = const Value.absent(),
+                Value<String?> prevHash = const Value.absent(),
+                Value<String> hash = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
               }) => AuditLogCompanion(
-                seq: seq,
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
                 at: at,
+                branchId: branchId,
+                registerId: registerId,
+                deviceId: deviceId,
+                deviceCode: deviceCode,
+                sessionId: sessionId,
+                appVersion: appVersion,
                 userId: userId,
+                actorType: actorType,
+                onBehalfOf: onBehalfOf,
+                supportSessionId: supportSessionId,
+                approvedBy: approvedBy,
+                approvalRequestId: approvalRequestId,
                 action: action,
+                severity: severity,
                 entity: entity,
                 entityId: entityId,
+                docNumber: docNumber,
+                reason: reason,
+                amountBase: amountBase,
                 details: details,
+                dataJson: dataJson,
+                legacySeq: legacySeq,
+                chainSeq: chainSeq,
+                prevHash: prevHash,
+                hash: hash,
+                rowid: rowid,
               ),
           createCompanionCallback:
               ({
-                Value<int> seq = const Value.absent(),
+                required String id,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
                 Value<DateTime> at = const Value.absent(),
+                Value<String?> branchId = const Value.absent(),
+                Value<String?> registerId = const Value.absent(),
+                required String deviceId,
+                Value<String?> deviceCode = const Value.absent(),
+                Value<String?> sessionId = const Value.absent(),
+                required String appVersion,
                 Value<String?> userId = const Value.absent(),
+                Value<String> actorType = const Value.absent(),
+                Value<String?> onBehalfOf = const Value.absent(),
+                Value<String?> supportSessionId = const Value.absent(),
+                Value<String?> approvedBy = const Value.absent(),
+                Value<String?> approvalRequestId = const Value.absent(),
                 required String action,
+                Value<String> severity = const Value.absent(),
                 Value<String?> entity = const Value.absent(),
                 Value<String?> entityId = const Value.absent(),
+                Value<String?> docNumber = const Value.absent(),
+                Value<String?> reason = const Value.absent(),
+                Value<int?> amountBase = const Value.absent(),
                 Value<String?> details = const Value.absent(),
+                Value<String?> dataJson = const Value.absent(),
+                Value<int?> legacySeq = const Value.absent(),
+                required int chainSeq,
+                Value<String?> prevHash = const Value.absent(),
+                required String hash,
+                Value<int> rowid = const Value.absent(),
               }) => AuditLogCompanion.insert(
-                seq: seq,
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
                 at: at,
+                branchId: branchId,
+                registerId: registerId,
+                deviceId: deviceId,
+                deviceCode: deviceCode,
+                sessionId: sessionId,
+                appVersion: appVersion,
                 userId: userId,
+                actorType: actorType,
+                onBehalfOf: onBehalfOf,
+                supportSessionId: supportSessionId,
+                approvedBy: approvedBy,
+                approvalRequestId: approvalRequestId,
                 action: action,
+                severity: severity,
                 entity: entity,
                 entityId: entityId,
+                docNumber: docNumber,
+                reason: reason,
+                amountBase: amountBase,
                 details: details,
+                dataJson: dataJson,
+                legacySeq: legacySeq,
+                chainSeq: chainSeq,
+                prevHash: prevHash,
+                hash: hash,
+                rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$AuditLogTableReferences(db, table, e),
+                ),
+              )
               .toList(),
-          prefetchHooksCallback: null,
+          prefetchHooksCallback: ({onBehalfOf = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (onBehalfOf) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.onBehalfOf,
+                                referencedTable: $$AuditLogTableReferences
+                                    ._onBehalfOfTable(db),
+                                referencedColumn: $$AuditLogTableReferences
+                                    ._onBehalfOfTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
         ),
       );
 }
@@ -71911,9 +78540,9 @@ typedef $$AuditLogTableProcessedTableManager =
       $$AuditLogTableAnnotationComposer,
       $$AuditLogTableCreateCompanionBuilder,
       $$AuditLogTableUpdateCompanionBuilder,
-      (AuditEntry, BaseReferences<_$AppDatabase, $AuditLogTable, AuditEntry>),
+      (AuditEntry, $$AuditLogTableReferences),
       AuditEntry,
-      PrefetchHooks Function()
+      PrefetchHooks Function({bool onBehalfOf})
     >;
 typedef $$SyncOutboxTableCreateCompanionBuilder =
     SyncOutboxCompanion Function({
@@ -72262,9 +78891,17 @@ typedef $$CountersTableProcessedTableManager =
       PrefetchHooks Function()
     >;
 typedef $$SyncFlagsTableCreateCompanionBuilder =
-    SyncFlagsCompanion Function({Value<int> id, Value<int> applying});
+    SyncFlagsCompanion Function({
+      Value<int> id,
+      Value<int> applying,
+      Value<String?> purgingPartition,
+    });
 typedef $$SyncFlagsTableUpdateCompanionBuilder =
-    SyncFlagsCompanion Function({Value<int> id, Value<int> applying});
+    SyncFlagsCompanion Function({
+      Value<int> id,
+      Value<int> applying,
+      Value<String?> purgingPartition,
+    });
 
 class $$SyncFlagsTableFilterComposer
     extends Composer<_$AppDatabase, $SyncFlagsTable> {
@@ -72282,6 +78919,11 @@ class $$SyncFlagsTableFilterComposer
 
   ColumnFilters<int> get applying => $composableBuilder(
     column: $table.applying,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get purgingPartition => $composableBuilder(
+    column: $table.purgingPartition,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -72304,6 +78946,11 @@ class $$SyncFlagsTableOrderingComposer
     column: $table.applying,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get purgingPartition => $composableBuilder(
+    column: $table.purgingPartition,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SyncFlagsTableAnnotationComposer
@@ -72320,6 +78967,11 @@ class $$SyncFlagsTableAnnotationComposer
 
   GeneratedColumn<int> get applying =>
       $composableBuilder(column: $table.applying, builder: (column) => column);
+
+  GeneratedColumn<String> get purgingPartition => $composableBuilder(
+    column: $table.purgingPartition,
+    builder: (column) => column,
+  );
 }
 
 class $$SyncFlagsTableTableManager
@@ -72352,12 +79004,22 @@ class $$SyncFlagsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<int> applying = const Value.absent(),
-              }) => SyncFlagsCompanion(id: id, applying: applying),
+                Value<String?> purgingPartition = const Value.absent(),
+              }) => SyncFlagsCompanion(
+                id: id,
+                applying: applying,
+                purgingPartition: purgingPartition,
+              ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 Value<int> applying = const Value.absent(),
-              }) => SyncFlagsCompanion.insert(id: id, applying: applying),
+                Value<String?> purgingPartition = const Value.absent(),
+              }) => SyncFlagsCompanion.insert(
+                id: id,
+                applying: applying,
+                purgingPartition: purgingPartition,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
@@ -72708,23 +79370,45 @@ typedef $$SyncRowVersionsTableProcessedTableManager =
     >;
 typedef $$SyncConflictsTableCreateCompanionBuilder =
     SyncConflictsCompanion Function({
-      Value<int> id,
+      required String id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
       Value<DateTime> at,
+      Value<String?> detectedByDevice,
       required String kind,
       Value<String?> entity,
       Value<String?> entityId,
       Value<String?> details,
-      Value<bool> resolved,
+      Value<String> status,
+      Value<String?> acknowledgedBy,
+      Value<DateTime?> acknowledgedAt,
+      Value<String?> resolvedBy,
+      Value<DateTime?> resolvedAt,
+      Value<String?> resolutionDocType,
+      Value<String?> resolutionDocId,
+      Value<int> rowid,
     });
 typedef $$SyncConflictsTableUpdateCompanionBuilder =
     SyncConflictsCompanion Function({
-      Value<int> id,
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
       Value<DateTime> at,
+      Value<String?> detectedByDevice,
       Value<String> kind,
       Value<String?> entity,
       Value<String?> entityId,
       Value<String?> details,
-      Value<bool> resolved,
+      Value<String> status,
+      Value<String?> acknowledgedBy,
+      Value<DateTime?> acknowledgedAt,
+      Value<String?> resolvedBy,
+      Value<DateTime?> resolvedAt,
+      Value<String?> resolutionDocType,
+      Value<String?> resolutionDocId,
+      Value<int> rowid,
     });
 
 class $$SyncConflictsTableFilterComposer
@@ -72736,13 +79420,33 @@ class $$SyncConflictsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
+  ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
     builder: (column) => ColumnFilters(column),
   );
 
   ColumnFilters<DateTime> get at => $composableBuilder(
     column: $table.at,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get detectedByDevice => $composableBuilder(
+    column: $table.detectedByDevice,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -72766,8 +79470,38 @@ class $$SyncConflictsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<bool> get resolved => $composableBuilder(
-    column: $table.resolved,
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get acknowledgedBy => $composableBuilder(
+    column: $table.acknowledgedBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get acknowledgedAt => $composableBuilder(
+    column: $table.acknowledgedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get resolvedBy => $composableBuilder(
+    column: $table.resolvedBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get resolvedAt => $composableBuilder(
+    column: $table.resolvedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get resolutionDocType => $composableBuilder(
+    column: $table.resolutionDocType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get resolutionDocId => $composableBuilder(
+    column: $table.resolutionDocId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -72781,13 +79515,33 @@ class $$SyncConflictsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
+  ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
     builder: (column) => ColumnOrderings(column),
   );
 
   ColumnOrderings<DateTime> get at => $composableBuilder(
     column: $table.at,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get detectedByDevice => $composableBuilder(
+    column: $table.detectedByDevice,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -72811,8 +79565,38 @@ class $$SyncConflictsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<bool> get resolved => $composableBuilder(
-    column: $table.resolved,
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get acknowledgedBy => $composableBuilder(
+    column: $table.acknowledgedBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get acknowledgedAt => $composableBuilder(
+    column: $table.acknowledgedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get resolvedBy => $composableBuilder(
+    column: $table.resolvedBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get resolvedAt => $composableBuilder(
+    column: $table.resolvedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get resolutionDocType => $composableBuilder(
+    column: $table.resolutionDocType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get resolutionDocId => $composableBuilder(
+    column: $table.resolutionDocId,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -72826,11 +79610,25 @@ class $$SyncConflictsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
+  GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
   GeneratedColumn<DateTime> get at =>
       $composableBuilder(column: $table.at, builder: (column) => column);
+
+  GeneratedColumn<String> get detectedByDevice => $composableBuilder(
+    column: $table.detectedByDevice,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get kind =>
       $composableBuilder(column: $table.kind, builder: (column) => column);
@@ -72844,8 +79642,38 @@ class $$SyncConflictsTableAnnotationComposer
   GeneratedColumn<String> get details =>
       $composableBuilder(column: $table.details, builder: (column) => column);
 
-  GeneratedColumn<bool> get resolved =>
-      $composableBuilder(column: $table.resolved, builder: (column) => column);
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get acknowledgedBy => $composableBuilder(
+    column: $table.acknowledgedBy,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get acknowledgedAt => $composableBuilder(
+    column: $table.acknowledgedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get resolvedBy => $composableBuilder(
+    column: $table.resolvedBy,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get resolvedAt => $composableBuilder(
+    column: $table.resolvedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get resolutionDocType => $composableBuilder(
+    column: $table.resolutionDocType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get resolutionDocId => $composableBuilder(
+    column: $table.resolutionDocId,
+    builder: (column) => column,
+  );
 }
 
 class $$SyncConflictsTableTableManager
@@ -72879,39 +79707,83 @@ class $$SyncConflictsTableTableManager
               $$SyncConflictsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
-                Value<int> id = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
                 Value<DateTime> at = const Value.absent(),
+                Value<String?> detectedByDevice = const Value.absent(),
                 Value<String> kind = const Value.absent(),
                 Value<String?> entity = const Value.absent(),
                 Value<String?> entityId = const Value.absent(),
                 Value<String?> details = const Value.absent(),
-                Value<bool> resolved = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> acknowledgedBy = const Value.absent(),
+                Value<DateTime?> acknowledgedAt = const Value.absent(),
+                Value<String?> resolvedBy = const Value.absent(),
+                Value<DateTime?> resolvedAt = const Value.absent(),
+                Value<String?> resolutionDocType = const Value.absent(),
+                Value<String?> resolutionDocId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
               }) => SyncConflictsCompanion(
                 id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
                 at: at,
+                detectedByDevice: detectedByDevice,
                 kind: kind,
                 entity: entity,
                 entityId: entityId,
                 details: details,
-                resolved: resolved,
+                status: status,
+                acknowledgedBy: acknowledgedBy,
+                acknowledgedAt: acknowledgedAt,
+                resolvedBy: resolvedBy,
+                resolvedAt: resolvedAt,
+                resolutionDocType: resolutionDocType,
+                resolutionDocId: resolutionDocId,
+                rowid: rowid,
               ),
           createCompanionCallback:
               ({
-                Value<int> id = const Value.absent(),
+                required String id,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
                 Value<DateTime> at = const Value.absent(),
+                Value<String?> detectedByDevice = const Value.absent(),
                 required String kind,
                 Value<String?> entity = const Value.absent(),
                 Value<String?> entityId = const Value.absent(),
                 Value<String?> details = const Value.absent(),
-                Value<bool> resolved = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> acknowledgedBy = const Value.absent(),
+                Value<DateTime?> acknowledgedAt = const Value.absent(),
+                Value<String?> resolvedBy = const Value.absent(),
+                Value<DateTime?> resolvedAt = const Value.absent(),
+                Value<String?> resolutionDocType = const Value.absent(),
+                Value<String?> resolutionDocId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
               }) => SyncConflictsCompanion.insert(
                 id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
                 at: at,
+                detectedByDevice: detectedByDevice,
                 kind: kind,
                 entity: entity,
                 entityId: entityId,
                 details: details,
-                resolved: resolved,
+                status: status,
+                acknowledgedBy: acknowledgedBy,
+                acknowledgedAt: acknowledgedAt,
+                resolvedBy: resolvedBy,
+                resolvedAt: resolvedAt,
+                resolutionDocType: resolutionDocType,
+                resolutionDocId: resolutionDocId,
+                rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
@@ -73872,6 +80744,2107 @@ typedef $$V8LegacyRowsTableProcessedTableManager =
       V8LegacyRow,
       PrefetchHooks Function()
     >;
+typedef $$LicenseCacheTableCreateCompanionBuilder =
+    LicenseCacheCompanion Function({
+      Value<String> key,
+      required String orgId,
+      required String source,
+      Value<String?> token,
+      Value<String?> kid,
+      Value<bool> signatureValid,
+      required String claimsJson,
+      required String status,
+      Value<String?> planCode,
+      Value<int?> planVersion,
+      required String featuresJson,
+      required String limitsJson,
+      required DateTime issuedAt,
+      required DateTime validUntil,
+      required DateTime graceUntil,
+      required DateTime fetchedAt,
+      required DateTime serverTimeHighWater,
+      Value<int> rev,
+      Value<int> maxRevSeen,
+      Value<DateTime?> statusSince,
+      Value<DateTime?> statusUntil,
+      Value<DateTime?> paidUntil,
+      Value<DateTime?> pastDueSince,
+      Value<DateTime?> archiveAfter,
+      Value<DateTime?> graceExtensionUntil,
+      Value<DateTime?> dunningPausedUntil,
+      Value<bool> cancelAtPeriodEnd,
+      Value<String?> chainJson,
+      Value<String?> pendingChangeJson,
+      Value<DateTime?> holdsGraceUntil,
+      Value<DateTime?> noticePauseUntil,
+      Value<DateTime?> lastOnlineAt,
+      Value<int> offlineBusinessDays,
+      Value<int?> rollbackUptimeMs,
+      Value<int> rowid,
+    });
+typedef $$LicenseCacheTableUpdateCompanionBuilder =
+    LicenseCacheCompanion Function({
+      Value<String> key,
+      Value<String> orgId,
+      Value<String> source,
+      Value<String?> token,
+      Value<String?> kid,
+      Value<bool> signatureValid,
+      Value<String> claimsJson,
+      Value<String> status,
+      Value<String?> planCode,
+      Value<int?> planVersion,
+      Value<String> featuresJson,
+      Value<String> limitsJson,
+      Value<DateTime> issuedAt,
+      Value<DateTime> validUntil,
+      Value<DateTime> graceUntil,
+      Value<DateTime> fetchedAt,
+      Value<DateTime> serverTimeHighWater,
+      Value<int> rev,
+      Value<int> maxRevSeen,
+      Value<DateTime?> statusSince,
+      Value<DateTime?> statusUntil,
+      Value<DateTime?> paidUntil,
+      Value<DateTime?> pastDueSince,
+      Value<DateTime?> archiveAfter,
+      Value<DateTime?> graceExtensionUntil,
+      Value<DateTime?> dunningPausedUntil,
+      Value<bool> cancelAtPeriodEnd,
+      Value<String?> chainJson,
+      Value<String?> pendingChangeJson,
+      Value<DateTime?> holdsGraceUntil,
+      Value<DateTime?> noticePauseUntil,
+      Value<DateTime?> lastOnlineAt,
+      Value<int> offlineBusinessDays,
+      Value<int?> rollbackUptimeMs,
+      Value<int> rowid,
+    });
+
+class $$LicenseCacheTableFilterComposer
+    extends Composer<_$AppDatabase, $LicenseCacheTable> {
+  $$LicenseCacheTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get orgId => $composableBuilder(
+    column: $table.orgId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get token => $composableBuilder(
+    column: $table.token,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kid => $composableBuilder(
+    column: $table.kid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get signatureValid => $composableBuilder(
+    column: $table.signatureValid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get claimsJson => $composableBuilder(
+    column: $table.claimsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get planCode => $composableBuilder(
+    column: $table.planCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get planVersion => $composableBuilder(
+    column: $table.planVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get featuresJson => $composableBuilder(
+    column: $table.featuresJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get limitsJson => $composableBuilder(
+    column: $table.limitsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get issuedAt => $composableBuilder(
+    column: $table.issuedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get validUntil => $composableBuilder(
+    column: $table.validUntil,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get graceUntil => $composableBuilder(
+    column: $table.graceUntil,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get fetchedAt => $composableBuilder(
+    column: $table.fetchedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get serverTimeHighWater => $composableBuilder(
+    column: $table.serverTimeHighWater,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rev => $composableBuilder(
+    column: $table.rev,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get maxRevSeen => $composableBuilder(
+    column: $table.maxRevSeen,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get statusSince => $composableBuilder(
+    column: $table.statusSince,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get statusUntil => $composableBuilder(
+    column: $table.statusUntil,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get paidUntil => $composableBuilder(
+    column: $table.paidUntil,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get pastDueSince => $composableBuilder(
+    column: $table.pastDueSince,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get archiveAfter => $composableBuilder(
+    column: $table.archiveAfter,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get graceExtensionUntil => $composableBuilder(
+    column: $table.graceExtensionUntil,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get dunningPausedUntil => $composableBuilder(
+    column: $table.dunningPausedUntil,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get cancelAtPeriodEnd => $composableBuilder(
+    column: $table.cancelAtPeriodEnd,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get chainJson => $composableBuilder(
+    column: $table.chainJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pendingChangeJson => $composableBuilder(
+    column: $table.pendingChangeJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get holdsGraceUntil => $composableBuilder(
+    column: $table.holdsGraceUntil,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get noticePauseUntil => $composableBuilder(
+    column: $table.noticePauseUntil,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastOnlineAt => $composableBuilder(
+    column: $table.lastOnlineAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get offlineBusinessDays => $composableBuilder(
+    column: $table.offlineBusinessDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rollbackUptimeMs => $composableBuilder(
+    column: $table.rollbackUptimeMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LicenseCacheTableOrderingComposer
+    extends Composer<_$AppDatabase, $LicenseCacheTable> {
+  $$LicenseCacheTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get orgId => $composableBuilder(
+    column: $table.orgId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get token => $composableBuilder(
+    column: $table.token,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kid => $composableBuilder(
+    column: $table.kid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get signatureValid => $composableBuilder(
+    column: $table.signatureValid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get claimsJson => $composableBuilder(
+    column: $table.claimsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get planCode => $composableBuilder(
+    column: $table.planCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get planVersion => $composableBuilder(
+    column: $table.planVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get featuresJson => $composableBuilder(
+    column: $table.featuresJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get limitsJson => $composableBuilder(
+    column: $table.limitsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get issuedAt => $composableBuilder(
+    column: $table.issuedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get validUntil => $composableBuilder(
+    column: $table.validUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get graceUntil => $composableBuilder(
+    column: $table.graceUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get fetchedAt => $composableBuilder(
+    column: $table.fetchedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get serverTimeHighWater => $composableBuilder(
+    column: $table.serverTimeHighWater,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rev => $composableBuilder(
+    column: $table.rev,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get maxRevSeen => $composableBuilder(
+    column: $table.maxRevSeen,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get statusSince => $composableBuilder(
+    column: $table.statusSince,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get statusUntil => $composableBuilder(
+    column: $table.statusUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get paidUntil => $composableBuilder(
+    column: $table.paidUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get pastDueSince => $composableBuilder(
+    column: $table.pastDueSince,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get archiveAfter => $composableBuilder(
+    column: $table.archiveAfter,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get graceExtensionUntil => $composableBuilder(
+    column: $table.graceExtensionUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get dunningPausedUntil => $composableBuilder(
+    column: $table.dunningPausedUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get cancelAtPeriodEnd => $composableBuilder(
+    column: $table.cancelAtPeriodEnd,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get chainJson => $composableBuilder(
+    column: $table.chainJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pendingChangeJson => $composableBuilder(
+    column: $table.pendingChangeJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get holdsGraceUntil => $composableBuilder(
+    column: $table.holdsGraceUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get noticePauseUntil => $composableBuilder(
+    column: $table.noticePauseUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastOnlineAt => $composableBuilder(
+    column: $table.lastOnlineAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get offlineBusinessDays => $composableBuilder(
+    column: $table.offlineBusinessDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rollbackUptimeMs => $composableBuilder(
+    column: $table.rollbackUptimeMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LicenseCacheTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LicenseCacheTable> {
+  $$LicenseCacheTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get orgId =>
+      $composableBuilder(column: $table.orgId, builder: (column) => column);
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get token =>
+      $composableBuilder(column: $table.token, builder: (column) => column);
+
+  GeneratedColumn<String> get kid =>
+      $composableBuilder(column: $table.kid, builder: (column) => column);
+
+  GeneratedColumn<bool> get signatureValid => $composableBuilder(
+    column: $table.signatureValid,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get claimsJson => $composableBuilder(
+    column: $table.claimsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get planCode =>
+      $composableBuilder(column: $table.planCode, builder: (column) => column);
+
+  GeneratedColumn<int> get planVersion => $composableBuilder(
+    column: $table.planVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get featuresJson => $composableBuilder(
+    column: $table.featuresJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get limitsJson => $composableBuilder(
+    column: $table.limitsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get issuedAt =>
+      $composableBuilder(column: $table.issuedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get validUntil => $composableBuilder(
+    column: $table.validUntil,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get graceUntil => $composableBuilder(
+    column: $table.graceUntil,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get fetchedAt =>
+      $composableBuilder(column: $table.fetchedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get serverTimeHighWater => $composableBuilder(
+    column: $table.serverTimeHighWater,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get rev =>
+      $composableBuilder(column: $table.rev, builder: (column) => column);
+
+  GeneratedColumn<int> get maxRevSeen => $composableBuilder(
+    column: $table.maxRevSeen,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get statusSince => $composableBuilder(
+    column: $table.statusSince,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get statusUntil => $composableBuilder(
+    column: $table.statusUntil,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get paidUntil =>
+      $composableBuilder(column: $table.paidUntil, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get pastDueSince => $composableBuilder(
+    column: $table.pastDueSince,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get archiveAfter => $composableBuilder(
+    column: $table.archiveAfter,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get graceExtensionUntil => $composableBuilder(
+    column: $table.graceExtensionUntil,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get dunningPausedUntil => $composableBuilder(
+    column: $table.dunningPausedUntil,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get cancelAtPeriodEnd => $composableBuilder(
+    column: $table.cancelAtPeriodEnd,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get chainJson =>
+      $composableBuilder(column: $table.chainJson, builder: (column) => column);
+
+  GeneratedColumn<String> get pendingChangeJson => $composableBuilder(
+    column: $table.pendingChangeJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get holdsGraceUntil => $composableBuilder(
+    column: $table.holdsGraceUntil,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get noticePauseUntil => $composableBuilder(
+    column: $table.noticePauseUntil,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastOnlineAt => $composableBuilder(
+    column: $table.lastOnlineAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get offlineBusinessDays => $composableBuilder(
+    column: $table.offlineBusinessDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get rollbackUptimeMs => $composableBuilder(
+    column: $table.rollbackUptimeMs,
+    builder: (column) => column,
+  );
+}
+
+class $$LicenseCacheTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LicenseCacheTable,
+          LicenseCacheEntry,
+          $$LicenseCacheTableFilterComposer,
+          $$LicenseCacheTableOrderingComposer,
+          $$LicenseCacheTableAnnotationComposer,
+          $$LicenseCacheTableCreateCompanionBuilder,
+          $$LicenseCacheTableUpdateCompanionBuilder,
+          (
+            LicenseCacheEntry,
+            BaseReferences<
+              _$AppDatabase,
+              $LicenseCacheTable,
+              LicenseCacheEntry
+            >,
+          ),
+          LicenseCacheEntry,
+          PrefetchHooks Function()
+        > {
+  $$LicenseCacheTableTableManager(_$AppDatabase db, $LicenseCacheTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LicenseCacheTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LicenseCacheTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LicenseCacheTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> key = const Value.absent(),
+                Value<String> orgId = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String?> token = const Value.absent(),
+                Value<String?> kid = const Value.absent(),
+                Value<bool> signatureValid = const Value.absent(),
+                Value<String> claimsJson = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> planCode = const Value.absent(),
+                Value<int?> planVersion = const Value.absent(),
+                Value<String> featuresJson = const Value.absent(),
+                Value<String> limitsJson = const Value.absent(),
+                Value<DateTime> issuedAt = const Value.absent(),
+                Value<DateTime> validUntil = const Value.absent(),
+                Value<DateTime> graceUntil = const Value.absent(),
+                Value<DateTime> fetchedAt = const Value.absent(),
+                Value<DateTime> serverTimeHighWater = const Value.absent(),
+                Value<int> rev = const Value.absent(),
+                Value<int> maxRevSeen = const Value.absent(),
+                Value<DateTime?> statusSince = const Value.absent(),
+                Value<DateTime?> statusUntil = const Value.absent(),
+                Value<DateTime?> paidUntil = const Value.absent(),
+                Value<DateTime?> pastDueSince = const Value.absent(),
+                Value<DateTime?> archiveAfter = const Value.absent(),
+                Value<DateTime?> graceExtensionUntil = const Value.absent(),
+                Value<DateTime?> dunningPausedUntil = const Value.absent(),
+                Value<bool> cancelAtPeriodEnd = const Value.absent(),
+                Value<String?> chainJson = const Value.absent(),
+                Value<String?> pendingChangeJson = const Value.absent(),
+                Value<DateTime?> holdsGraceUntil = const Value.absent(),
+                Value<DateTime?> noticePauseUntil = const Value.absent(),
+                Value<DateTime?> lastOnlineAt = const Value.absent(),
+                Value<int> offlineBusinessDays = const Value.absent(),
+                Value<int?> rollbackUptimeMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LicenseCacheCompanion(
+                key: key,
+                orgId: orgId,
+                source: source,
+                token: token,
+                kid: kid,
+                signatureValid: signatureValid,
+                claimsJson: claimsJson,
+                status: status,
+                planCode: planCode,
+                planVersion: planVersion,
+                featuresJson: featuresJson,
+                limitsJson: limitsJson,
+                issuedAt: issuedAt,
+                validUntil: validUntil,
+                graceUntil: graceUntil,
+                fetchedAt: fetchedAt,
+                serverTimeHighWater: serverTimeHighWater,
+                rev: rev,
+                maxRevSeen: maxRevSeen,
+                statusSince: statusSince,
+                statusUntil: statusUntil,
+                paidUntil: paidUntil,
+                pastDueSince: pastDueSince,
+                archiveAfter: archiveAfter,
+                graceExtensionUntil: graceExtensionUntil,
+                dunningPausedUntil: dunningPausedUntil,
+                cancelAtPeriodEnd: cancelAtPeriodEnd,
+                chainJson: chainJson,
+                pendingChangeJson: pendingChangeJson,
+                holdsGraceUntil: holdsGraceUntil,
+                noticePauseUntil: noticePauseUntil,
+                lastOnlineAt: lastOnlineAt,
+                offlineBusinessDays: offlineBusinessDays,
+                rollbackUptimeMs: rollbackUptimeMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> key = const Value.absent(),
+                required String orgId,
+                required String source,
+                Value<String?> token = const Value.absent(),
+                Value<String?> kid = const Value.absent(),
+                Value<bool> signatureValid = const Value.absent(),
+                required String claimsJson,
+                required String status,
+                Value<String?> planCode = const Value.absent(),
+                Value<int?> planVersion = const Value.absent(),
+                required String featuresJson,
+                required String limitsJson,
+                required DateTime issuedAt,
+                required DateTime validUntil,
+                required DateTime graceUntil,
+                required DateTime fetchedAt,
+                required DateTime serverTimeHighWater,
+                Value<int> rev = const Value.absent(),
+                Value<int> maxRevSeen = const Value.absent(),
+                Value<DateTime?> statusSince = const Value.absent(),
+                Value<DateTime?> statusUntil = const Value.absent(),
+                Value<DateTime?> paidUntil = const Value.absent(),
+                Value<DateTime?> pastDueSince = const Value.absent(),
+                Value<DateTime?> archiveAfter = const Value.absent(),
+                Value<DateTime?> graceExtensionUntil = const Value.absent(),
+                Value<DateTime?> dunningPausedUntil = const Value.absent(),
+                Value<bool> cancelAtPeriodEnd = const Value.absent(),
+                Value<String?> chainJson = const Value.absent(),
+                Value<String?> pendingChangeJson = const Value.absent(),
+                Value<DateTime?> holdsGraceUntil = const Value.absent(),
+                Value<DateTime?> noticePauseUntil = const Value.absent(),
+                Value<DateTime?> lastOnlineAt = const Value.absent(),
+                Value<int> offlineBusinessDays = const Value.absent(),
+                Value<int?> rollbackUptimeMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LicenseCacheCompanion.insert(
+                key: key,
+                orgId: orgId,
+                source: source,
+                token: token,
+                kid: kid,
+                signatureValid: signatureValid,
+                claimsJson: claimsJson,
+                status: status,
+                planCode: planCode,
+                planVersion: planVersion,
+                featuresJson: featuresJson,
+                limitsJson: limitsJson,
+                issuedAt: issuedAt,
+                validUntil: validUntil,
+                graceUntil: graceUntil,
+                fetchedAt: fetchedAt,
+                serverTimeHighWater: serverTimeHighWater,
+                rev: rev,
+                maxRevSeen: maxRevSeen,
+                statusSince: statusSince,
+                statusUntil: statusUntil,
+                paidUntil: paidUntil,
+                pastDueSince: pastDueSince,
+                archiveAfter: archiveAfter,
+                graceExtensionUntil: graceExtensionUntil,
+                dunningPausedUntil: dunningPausedUntil,
+                cancelAtPeriodEnd: cancelAtPeriodEnd,
+                chainJson: chainJson,
+                pendingChangeJson: pendingChangeJson,
+                holdsGraceUntil: holdsGraceUntil,
+                noticePauseUntil: noticePauseUntil,
+                lastOnlineAt: lastOnlineAt,
+                offlineBusinessDays: offlineBusinessDays,
+                rollbackUptimeMs: rollbackUptimeMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LicenseCacheTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LicenseCacheTable,
+      LicenseCacheEntry,
+      $$LicenseCacheTableFilterComposer,
+      $$LicenseCacheTableOrderingComposer,
+      $$LicenseCacheTableAnnotationComposer,
+      $$LicenseCacheTableCreateCompanionBuilder,
+      $$LicenseCacheTableUpdateCompanionBuilder,
+      (
+        LicenseCacheEntry,
+        BaseReferences<_$AppDatabase, $LicenseCacheTable, LicenseCacheEntry>,
+      ),
+      LicenseCacheEntry,
+      PrefetchHooks Function()
+    >;
+typedef $$UsageCountersTableCreateCompanionBuilder =
+    UsageCountersCompanion Function({
+      required String metric,
+      required int value,
+      Value<int?> limitValue,
+      Value<bool> overLimit,
+      Value<DateTime?> measuredAt,
+      Value<String?> source,
+      Value<int> rowid,
+    });
+typedef $$UsageCountersTableUpdateCompanionBuilder =
+    UsageCountersCompanion Function({
+      Value<String> metric,
+      Value<int> value,
+      Value<int?> limitValue,
+      Value<bool> overLimit,
+      Value<DateTime?> measuredAt,
+      Value<String?> source,
+      Value<int> rowid,
+    });
+
+class $$UsageCountersTableFilterComposer
+    extends Composer<_$AppDatabase, $UsageCountersTable> {
+  $$UsageCountersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get metric => $composableBuilder(
+    column: $table.metric,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get limitValue => $composableBuilder(
+    column: $table.limitValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get overLimit => $composableBuilder(
+    column: $table.overLimit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get measuredAt => $composableBuilder(
+    column: $table.measuredAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$UsageCountersTableOrderingComposer
+    extends Composer<_$AppDatabase, $UsageCountersTable> {
+  $$UsageCountersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get metric => $composableBuilder(
+    column: $table.metric,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get limitValue => $composableBuilder(
+    column: $table.limitValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get overLimit => $composableBuilder(
+    column: $table.overLimit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get measuredAt => $composableBuilder(
+    column: $table.measuredAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$UsageCountersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $UsageCountersTable> {
+  $$UsageCountersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get metric =>
+      $composableBuilder(column: $table.metric, builder: (column) => column);
+
+  GeneratedColumn<int> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+
+  GeneratedColumn<int> get limitValue => $composableBuilder(
+    column: $table.limitValue,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get overLimit =>
+      $composableBuilder(column: $table.overLimit, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get measuredAt => $composableBuilder(
+    column: $table.measuredAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+}
+
+class $$UsageCountersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $UsageCountersTable,
+          UsageCounter,
+          $$UsageCountersTableFilterComposer,
+          $$UsageCountersTableOrderingComposer,
+          $$UsageCountersTableAnnotationComposer,
+          $$UsageCountersTableCreateCompanionBuilder,
+          $$UsageCountersTableUpdateCompanionBuilder,
+          (
+            UsageCounter,
+            BaseReferences<_$AppDatabase, $UsageCountersTable, UsageCounter>,
+          ),
+          UsageCounter,
+          PrefetchHooks Function()
+        > {
+  $$UsageCountersTableTableManager(_$AppDatabase db, $UsageCountersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UsageCountersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UsageCountersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UsageCountersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> metric = const Value.absent(),
+                Value<int> value = const Value.absent(),
+                Value<int?> limitValue = const Value.absent(),
+                Value<bool> overLimit = const Value.absent(),
+                Value<DateTime?> measuredAt = const Value.absent(),
+                Value<String?> source = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UsageCountersCompanion(
+                metric: metric,
+                value: value,
+                limitValue: limitValue,
+                overLimit: overLimit,
+                measuredAt: measuredAt,
+                source: source,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String metric,
+                required int value,
+                Value<int?> limitValue = const Value.absent(),
+                Value<bool> overLimit = const Value.absent(),
+                Value<DateTime?> measuredAt = const Value.absent(),
+                Value<String?> source = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UsageCountersCompanion.insert(
+                metric: metric,
+                value: value,
+                limitValue: limitValue,
+                overLimit: overLimit,
+                measuredAt: measuredAt,
+                source: source,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$UsageCountersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $UsageCountersTable,
+      UsageCounter,
+      $$UsageCountersTableFilterComposer,
+      $$UsageCountersTableOrderingComposer,
+      $$UsageCountersTableAnnotationComposer,
+      $$UsageCountersTableCreateCompanionBuilder,
+      $$UsageCountersTableUpdateCompanionBuilder,
+      (
+        UsageCounter,
+        BaseReferences<_$AppDatabase, $UsageCountersTable, UsageCounter>,
+      ),
+      UsageCounter,
+      PrefetchHooks Function()
+    >;
+typedef $$RemoteConfigCacheTableCreateCompanionBuilder =
+    RemoteConfigCacheCompanion Function({
+      required String key,
+      required String valueJson,
+      Value<DateTime?> updatedAt,
+      Value<DateTime?> fetchedAt,
+      Value<int> ttlSeconds,
+      Value<int> rowid,
+    });
+typedef $$RemoteConfigCacheTableUpdateCompanionBuilder =
+    RemoteConfigCacheCompanion Function({
+      Value<String> key,
+      Value<String> valueJson,
+      Value<DateTime?> updatedAt,
+      Value<DateTime?> fetchedAt,
+      Value<int> ttlSeconds,
+      Value<int> rowid,
+    });
+
+class $$RemoteConfigCacheTableFilterComposer
+    extends Composer<_$AppDatabase, $RemoteConfigCacheTable> {
+  $$RemoteConfigCacheTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get valueJson => $composableBuilder(
+    column: $table.valueJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get fetchedAt => $composableBuilder(
+    column: $table.fetchedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get ttlSeconds => $composableBuilder(
+    column: $table.ttlSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$RemoteConfigCacheTableOrderingComposer
+    extends Composer<_$AppDatabase, $RemoteConfigCacheTable> {
+  $$RemoteConfigCacheTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get valueJson => $composableBuilder(
+    column: $table.valueJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get fetchedAt => $composableBuilder(
+    column: $table.fetchedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get ttlSeconds => $composableBuilder(
+    column: $table.ttlSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RemoteConfigCacheTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RemoteConfigCacheTable> {
+  $$RemoteConfigCacheTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get valueJson =>
+      $composableBuilder(column: $table.valueJson, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get fetchedAt =>
+      $composableBuilder(column: $table.fetchedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get ttlSeconds => $composableBuilder(
+    column: $table.ttlSeconds,
+    builder: (column) => column,
+  );
+}
+
+class $$RemoteConfigCacheTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RemoteConfigCacheTable,
+          RemoteConfigEntry,
+          $$RemoteConfigCacheTableFilterComposer,
+          $$RemoteConfigCacheTableOrderingComposer,
+          $$RemoteConfigCacheTableAnnotationComposer,
+          $$RemoteConfigCacheTableCreateCompanionBuilder,
+          $$RemoteConfigCacheTableUpdateCompanionBuilder,
+          (
+            RemoteConfigEntry,
+            BaseReferences<
+              _$AppDatabase,
+              $RemoteConfigCacheTable,
+              RemoteConfigEntry
+            >,
+          ),
+          RemoteConfigEntry,
+          PrefetchHooks Function()
+        > {
+  $$RemoteConfigCacheTableTableManager(
+    _$AppDatabase db,
+    $RemoteConfigCacheTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RemoteConfigCacheTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RemoteConfigCacheTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RemoteConfigCacheTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> key = const Value.absent(),
+                Value<String> valueJson = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<DateTime?> fetchedAt = const Value.absent(),
+                Value<int> ttlSeconds = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RemoteConfigCacheCompanion(
+                key: key,
+                valueJson: valueJson,
+                updatedAt: updatedAt,
+                fetchedAt: fetchedAt,
+                ttlSeconds: ttlSeconds,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String key,
+                required String valueJson,
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<DateTime?> fetchedAt = const Value.absent(),
+                Value<int> ttlSeconds = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RemoteConfigCacheCompanion.insert(
+                key: key,
+                valueJson: valueJson,
+                updatedAt: updatedAt,
+                fetchedAt: fetchedAt,
+                ttlSeconds: ttlSeconds,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RemoteConfigCacheTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RemoteConfigCacheTable,
+      RemoteConfigEntry,
+      $$RemoteConfigCacheTableFilterComposer,
+      $$RemoteConfigCacheTableOrderingComposer,
+      $$RemoteConfigCacheTableAnnotationComposer,
+      $$RemoteConfigCacheTableCreateCompanionBuilder,
+      $$RemoteConfigCacheTableUpdateCompanionBuilder,
+      (
+        RemoteConfigEntry,
+        BaseReferences<
+          _$AppDatabase,
+          $RemoteConfigCacheTable,
+          RemoteConfigEntry
+        >,
+      ),
+      RemoteConfigEntry,
+      PrefetchHooks Function()
+    >;
+typedef $$EntitlementHoldsTableCreateCompanionBuilder =
+    EntitlementHoldsCompanion Function({
+      required String id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      required String entityType,
+      required String entityId,
+      required String changeId,
+      required String reason,
+      required String selectedBy,
+      required DateTime heldFrom,
+      Value<DateTime?> releasedAt,
+      Value<String?> releasedReason,
+      Value<String?> userId,
+      Value<int> rowid,
+    });
+typedef $$EntitlementHoldsTableUpdateCompanionBuilder =
+    EntitlementHoldsCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String> entityType,
+      Value<String> entityId,
+      Value<String> changeId,
+      Value<String> reason,
+      Value<String> selectedBy,
+      Value<DateTime> heldFrom,
+      Value<DateTime?> releasedAt,
+      Value<String?> releasedReason,
+      Value<String?> userId,
+      Value<int> rowid,
+    });
+
+final class $$EntitlementHoldsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $EntitlementHoldsTable, EntitlementHold> {
+  $$EntitlementHoldsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $UsersTable _userIdTable(_$AppDatabase db) => db.users.createAlias(
+    $_aliasNameGenerator(db.entitlementHolds.userId, db.users.id),
+  );
+
+  $$UsersTableProcessedTableManager? get userId {
+    final $_column = $_itemColumn<String>('user_id');
+    if ($_column == null) return null;
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_userIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$EntitlementHoldsTableFilterComposer
+    extends Composer<_$AppDatabase, $EntitlementHoldsTable> {
+  $$EntitlementHoldsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get entityId => $composableBuilder(
+    column: $table.entityId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get changeId => $composableBuilder(
+    column: $table.changeId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get selectedBy => $composableBuilder(
+    column: $table.selectedBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get heldFrom => $composableBuilder(
+    column: $table.heldFrom,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get releasedAt => $composableBuilder(
+    column: $table.releasedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get releasedReason => $composableBuilder(
+    column: $table.releasedReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$UsersTableFilterComposer get userId {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$EntitlementHoldsTableOrderingComposer
+    extends Composer<_$AppDatabase, $EntitlementHoldsTable> {
+  $$EntitlementHoldsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get entityId => $composableBuilder(
+    column: $table.entityId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get changeId => $composableBuilder(
+    column: $table.changeId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get selectedBy => $composableBuilder(
+    column: $table.selectedBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get heldFrom => $composableBuilder(
+    column: $table.heldFrom,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get releasedAt => $composableBuilder(
+    column: $table.releasedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get releasedReason => $composableBuilder(
+    column: $table.releasedReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$UsersTableOrderingComposer get userId {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$EntitlementHoldsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $EntitlementHoldsTable> {
+  $$EntitlementHoldsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get entityId =>
+      $composableBuilder(column: $table.entityId, builder: (column) => column);
+
+  GeneratedColumn<String> get changeId =>
+      $composableBuilder(column: $table.changeId, builder: (column) => column);
+
+  GeneratedColumn<String> get reason =>
+      $composableBuilder(column: $table.reason, builder: (column) => column);
+
+  GeneratedColumn<String> get selectedBy => $composableBuilder(
+    column: $table.selectedBy,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get heldFrom =>
+      $composableBuilder(column: $table.heldFrom, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get releasedAt => $composableBuilder(
+    column: $table.releasedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get releasedReason => $composableBuilder(
+    column: $table.releasedReason,
+    builder: (column) => column,
+  );
+
+  $$UsersTableAnnotationComposer get userId {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$EntitlementHoldsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $EntitlementHoldsTable,
+          EntitlementHold,
+          $$EntitlementHoldsTableFilterComposer,
+          $$EntitlementHoldsTableOrderingComposer,
+          $$EntitlementHoldsTableAnnotationComposer,
+          $$EntitlementHoldsTableCreateCompanionBuilder,
+          $$EntitlementHoldsTableUpdateCompanionBuilder,
+          (EntitlementHold, $$EntitlementHoldsTableReferences),
+          EntitlementHold,
+          PrefetchHooks Function({bool userId})
+        > {
+  $$EntitlementHoldsTableTableManager(
+    _$AppDatabase db,
+    $EntitlementHoldsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$EntitlementHoldsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$EntitlementHoldsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$EntitlementHoldsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> entityType = const Value.absent(),
+                Value<String> entityId = const Value.absent(),
+                Value<String> changeId = const Value.absent(),
+                Value<String> reason = const Value.absent(),
+                Value<String> selectedBy = const Value.absent(),
+                Value<DateTime> heldFrom = const Value.absent(),
+                Value<DateTime?> releasedAt = const Value.absent(),
+                Value<String?> releasedReason = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EntitlementHoldsCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                entityType: entityType,
+                entityId: entityId,
+                changeId: changeId,
+                reason: reason,
+                selectedBy: selectedBy,
+                heldFrom: heldFrom,
+                releasedAt: releasedAt,
+                releasedReason: releasedReason,
+                userId: userId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                required String entityType,
+                required String entityId,
+                required String changeId,
+                required String reason,
+                required String selectedBy,
+                required DateTime heldFrom,
+                Value<DateTime?> releasedAt = const Value.absent(),
+                Value<String?> releasedReason = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EntitlementHoldsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                entityType: entityType,
+                entityId: entityId,
+                changeId: changeId,
+                reason: reason,
+                selectedBy: selectedBy,
+                heldFrom: heldFrom,
+                releasedAt: releasedAt,
+                releasedReason: releasedReason,
+                userId: userId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$EntitlementHoldsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({userId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (userId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.userId,
+                                referencedTable:
+                                    $$EntitlementHoldsTableReferences
+                                        ._userIdTable(db),
+                                referencedColumn:
+                                    $$EntitlementHoldsTableReferences
+                                        ._userIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$EntitlementHoldsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $EntitlementHoldsTable,
+      EntitlementHold,
+      $$EntitlementHoldsTableFilterComposer,
+      $$EntitlementHoldsTableOrderingComposer,
+      $$EntitlementHoldsTableAnnotationComposer,
+      $$EntitlementHoldsTableCreateCompanionBuilder,
+      $$EntitlementHoldsTableUpdateCompanionBuilder,
+      (EntitlementHold, $$EntitlementHoldsTableReferences),
+      EntitlementHold,
+      PrefetchHooks Function({bool userId})
+    >;
+typedef $$OrgFeaturesTableCreateCompanionBuilder =
+    OrgFeaturesCompanion Function({
+      required String id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      required String featureKey,
+      Value<bool> enabled,
+      Value<String?> setBy,
+      Value<bool> entitled,
+      Value<int> rowid,
+    });
+typedef $$OrgFeaturesTableUpdateCompanionBuilder =
+    OrgFeaturesCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String> featureKey,
+      Value<bool> enabled,
+      Value<String?> setBy,
+      Value<bool> entitled,
+      Value<int> rowid,
+    });
+
+final class $$OrgFeaturesTableReferences
+    extends BaseReferences<_$AppDatabase, $OrgFeaturesTable, OrgFeature> {
+  $$OrgFeaturesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $UsersTable _setByTable(_$AppDatabase db) => db.users.createAlias(
+    $_aliasNameGenerator(db.orgFeatures.setBy, db.users.id),
+  );
+
+  $$UsersTableProcessedTableManager? get setBy {
+    final $_column = $_itemColumn<String>('set_by');
+    if ($_column == null) return null;
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_setByTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$OrgFeaturesTableFilterComposer
+    extends Composer<_$AppDatabase, $OrgFeaturesTable> {
+  $$OrgFeaturesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get featureKey => $composableBuilder(
+    column: $table.featureKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get entitled => $composableBuilder(
+    column: $table.entitled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$UsersTableFilterComposer get setBy {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.setBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$OrgFeaturesTableOrderingComposer
+    extends Composer<_$AppDatabase, $OrgFeaturesTable> {
+  $$OrgFeaturesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get featureKey => $composableBuilder(
+    column: $table.featureKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get entitled => $composableBuilder(
+    column: $table.entitled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$UsersTableOrderingComposer get setBy {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.setBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$OrgFeaturesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $OrgFeaturesTable> {
+  $$OrgFeaturesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get featureKey => $composableBuilder(
+    column: $table.featureKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get enabled =>
+      $composableBuilder(column: $table.enabled, builder: (column) => column);
+
+  GeneratedColumn<bool> get entitled =>
+      $composableBuilder(column: $table.entitled, builder: (column) => column);
+
+  $$UsersTableAnnotationComposer get setBy {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.setBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$OrgFeaturesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $OrgFeaturesTable,
+          OrgFeature,
+          $$OrgFeaturesTableFilterComposer,
+          $$OrgFeaturesTableOrderingComposer,
+          $$OrgFeaturesTableAnnotationComposer,
+          $$OrgFeaturesTableCreateCompanionBuilder,
+          $$OrgFeaturesTableUpdateCompanionBuilder,
+          (OrgFeature, $$OrgFeaturesTableReferences),
+          OrgFeature,
+          PrefetchHooks Function({bool setBy})
+        > {
+  $$OrgFeaturesTableTableManager(_$AppDatabase db, $OrgFeaturesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$OrgFeaturesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$OrgFeaturesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$OrgFeaturesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> featureKey = const Value.absent(),
+                Value<bool> enabled = const Value.absent(),
+                Value<String?> setBy = const Value.absent(),
+                Value<bool> entitled = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => OrgFeaturesCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                featureKey: featureKey,
+                enabled: enabled,
+                setBy: setBy,
+                entitled: entitled,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                required String featureKey,
+                Value<bool> enabled = const Value.absent(),
+                Value<String?> setBy = const Value.absent(),
+                Value<bool> entitled = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => OrgFeaturesCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                featureKey: featureKey,
+                enabled: enabled,
+                setBy: setBy,
+                entitled: entitled,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$OrgFeaturesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({setBy = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (setBy) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.setBy,
+                                referencedTable: $$OrgFeaturesTableReferences
+                                    ._setByTable(db),
+                                referencedColumn: $$OrgFeaturesTableReferences
+                                    ._setByTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$OrgFeaturesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $OrgFeaturesTable,
+      OrgFeature,
+      $$OrgFeaturesTableFilterComposer,
+      $$OrgFeaturesTableOrderingComposer,
+      $$OrgFeaturesTableAnnotationComposer,
+      $$OrgFeaturesTableCreateCompanionBuilder,
+      $$OrgFeaturesTableUpdateCompanionBuilder,
+      (OrgFeature, $$OrgFeaturesTableReferences),
+      OrgFeature,
+      PrefetchHooks Function({bool setBy})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -73995,4 +82968,14 @@ class $AppDatabaseManager {
       $$BackupsTableTableManager(_db, _db.backups);
   $$V8LegacyRowsTableTableManager get v8LegacyRows =>
       $$V8LegacyRowsTableTableManager(_db, _db.v8LegacyRows);
+  $$LicenseCacheTableTableManager get licenseCache =>
+      $$LicenseCacheTableTableManager(_db, _db.licenseCache);
+  $$UsageCountersTableTableManager get usageCounters =>
+      $$UsageCountersTableTableManager(_db, _db.usageCounters);
+  $$RemoteConfigCacheTableTableManager get remoteConfigCache =>
+      $$RemoteConfigCacheTableTableManager(_db, _db.remoteConfigCache);
+  $$EntitlementHoldsTableTableManager get entitlementHolds =>
+      $$EntitlementHoldsTableTableManager(_db, _db.entitlementHolds);
+  $$OrgFeaturesTableTableManager get orgFeatures =>
+      $$OrgFeaturesTableTableManager(_db, _db.orgFeatures);
 }

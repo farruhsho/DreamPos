@@ -81,6 +81,20 @@ void main() {
     for (final t in syncedTables) {
       final start = (await outbox()).length;
       final id = await insertRow(t);
+      if (firstWriteWinsTables.contains(t)) {
+        // E5 G2b: the journal is append-only (no UPDATE ever; a DELETE only
+        // under the purge flag of the row's partition)
+        await expectLater(db.customStatement('UPDATE $t SET updated_at = updated_at + 1 WHERE id = ?', [id]),
+            throwsA(anything));
+        await expectLater(db.customStatement('DELETE FROM $t WHERE id = ?', [id]), throwsA(anything));
+        await db.customStatement("UPDATE sync_flags SET purging_partition = 'org'");
+        await db.customStatement('DELETE FROM $t WHERE id = ?', [id]);
+        await db.customStatement('UPDATE sync_flags SET purging_partition = NULL');
+        expect([for (final r in (await outbox()).skip(start)) (r.entity, r.entityId, r.op)],
+            [(t, id, 'upsert'), (t, id, 'delete')],
+            reason: t);
+        continue;
+      }
       await db.customStatement('UPDATE $t SET updated_at = updated_at + 1 WHERE id = ?', [id]);
       await db.customStatement('DELETE FROM $t WHERE id = ?', [id]);
       final rows = (await outbox()).skip(start).toList();
@@ -100,6 +114,7 @@ void main() {
     await db.withSyncSuppressed(() async {
       for (final t in syncedTables) {
         final id = await insertRow(t);
+        if (firstWriteWinsTables.contains(t)) continue; // append-only (above)
         await db.customStatement('UPDATE $t SET updated_at = updated_at + 1 WHERE id = ?', [id]);
         await db.customStatement('DELETE FROM $t WHERE id = ?', [id]);
       }

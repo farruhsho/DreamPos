@@ -2,7 +2,9 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:uuid/uuid.dart';
 
+import '../app_version.g.dart';
 import '../registries/effect_kinds.g.dart';
+import 'audit_chain.dart';
 import 'migration/legacy_v7/legacy_sql.dart';
 import 'migration/legacy_v7/legacy_steps.dart';
 import 'migration/v8/ddl.dart';
@@ -123,6 +125,11 @@ final class DriftLegacySql implements LegacySql {
   ImportJobs,
   Backups,
   V8LegacyRows,
+  LicenseCache,
+  UsageCounters,
+  RemoteConfigCache,
+  EntitlementHolds,
+  OrgFeatures,
 ])
 class AppDatabase extends _$AppDatabase {
   /// [v8]: what the v7 -> v8 migration needs from outside the file (the
@@ -154,7 +161,7 @@ class AppDatabase extends _$AppDatabase {
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
           await m.createAll();
-          for (final sql in [..._indexes, ..._syncIndexes, ...v8Indexes, ...v8UsersIndexes]) {
+          for (final sql in [..._indexes, ..._syncIndexes, ...v8Indexes, ...v8UsersIndexes, ...v8AuditLogIndexes, ...v8SyncConflictsIndexes]) {
             await customStatement(sql);
           }
           await _installSync();
@@ -387,16 +394,56 @@ class AppDatabase extends _$AppDatabase {
           r.read<String>('key'): r.read<String>('value'),
       };
 
+  /// Writes one row of the audit journal (DB §5.10.1; SA ПР-126; E5 G2b):
+  /// a v8 row (UUID v7, seconds, this device and its register / branch,
+  /// actor type, the 1.x action code, `data_json`, app version) linked into
+  /// the hash chain of (device, partition) in one transaction with the
+  /// caller's change. The signature of v7 is kept; the named extras fill the
+  /// v8 columns.
   Future<void> audit(String action,
-      {String? userId, String? entity, String? entityId, String? details}) {
-    return into(auditLog).insert(AuditLogCompanion.insert(
-      action: action,
-      userId: Value(userId),
-      entity: Value(entity),
-      entityId: Value(entityId),
-      details: Value(details),
-    ));
+      {String? userId,
+      String? entity,
+      String? entityId,
+      String? details,
+      Map<String, Object?>? data,
+      String? reason,
+      String? approvedBy,
+      int? amountBase,
+      String? docNumber}) {
+    final sql = DriftLegacySql(this);
+    return transaction(() async {
+      final device = await AuditDevice.of(sql);
+      final row = await appendAuditRow(
+          sql,
+          newAuditRow(
+            action: action,
+            device: device,
+            appVersion: kAppVersion,
+            at: DateTime.now(),
+            userId: userId,
+            entity: entity,
+            entityId: entityId,
+            details: details,
+            data: data,
+            reason: reason,
+            approvedBy: approvedBy,
+            amountBase: amountBase,
+            docNumber: docNumber,
+          ));
+      // an action taken while the sync engine applies a page (a user
+      // deactivated on joining a store …) is still this device's row
+      final f = await customSelect('SELECT applying FROM sync_flags WHERE id = 1').getSingleOrNull();
+      if (f?.read<int>('applying') == 1) {
+        await customStatement(
+            "INSERT INTO sync_outbox (entity, entity_id, op, at) VALUES ('audit_log', ?, 'upsert', $sqlNowMs)",
+            [row['id']]);
+      }
+      notifyUpdates({TableUpdate.onTable(auditLog, kind: UpdateKind.insert)});
+    });
   }
+
+  /// `device_id` this database writes its audit rows and conflicts with.
+  Future<String> auditDeviceId() async => (await AuditDevice.of(DriftLegacySql(this))).deviceId;
 
   /// No-op since schema v5 (D-025): SQLite triggers on every synced table
   /// write `sync_outbox` themselves, including rows that callers never marked
@@ -452,7 +499,9 @@ class AppDatabase extends _$AppDatabase {
                 .getSingleOrNull()
                 .then((r) => r?.read<int>('applying')) ??
             0;
-        await customStatement('INSERT OR REPLACE INTO sync_flags (id, applying) VALUES (1, 1)');
+        // an upsert: a REPLACE would also clear `purging_partition`
+        await customStatement(
+            'INSERT INTO sync_flags (id, applying) VALUES (1, 1) ON CONFLICT (id) DO UPDATE SET applying = 1');
         try {
           return await body();
         } finally {

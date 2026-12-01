@@ -5,7 +5,7 @@
 // Behind Perm.manageSettings (the settings screen checks it).
 import 'dart:async';
 
-import 'package:drift/drift.dart' show Value, Variable;
+import 'package:drift/drift.dart' show Variable;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -23,7 +23,10 @@ import '../../../l10n/l10n.dart';
 import '../../platform/platform_screen.dart' show openPlatform;
 import '../settings_widgets.dart';
 import '../sync_widgets.dart';
+import '../../../modules/m22_data/application/conflict_service.dart';
 import '../../../modules/m22_data/application/providers.dart';
+import '../../../domain/posting/command_context.dart';
+import '../../../modules/m03_access/domain/permission_guard.dart';
 import '../../../core/registries/conflict_kinds.g.dart';
 
 /// «Синхронизация».
@@ -671,14 +674,12 @@ class _ConflictsCard extends ConsumerStatefulWidget {
 class _ConflictsCardState extends ConsumerState<_ConflictsCard> {
   bool _showResolved = false;
 
-  Future<void> _mark(Iterable<int> ids) async {
+  Future<void> _mark(Iterable<String> ids) async {
     final list = ids.toList();
     if (list.isEmpty) return;
     final db = ref.read(databaseProvider);
     await runGuarded(context, () async {
-      await (db.update(
-        db.syncConflicts,
-      )..where((c) => c.id.isIn(list))).write(const SyncConflictsCompanion(resolved: Value(true)));
+      await ConflictService(db, PermissionGuard.forDb(db)).resolve(CommandContext.of(currentUserId(ref)), list);
     });
   }
 
@@ -688,7 +689,7 @@ class _ConflictsCardState extends ConsumerState<_ConflictsCard> {
     final dd = context.dd;
     final cs = dd.colors;
     final all = ref.watch(syncConflictsProvider);
-    final open = all.value?.where((c) => !c.resolved).toList() ?? const <SyncConflict>[];
+    final open = all.value?.where((c) => c.isActive).toList() ?? const <SyncConflict>[];
     return SettingsGroup(
       key: const ValueKey('sync-conflicts'),
       title: l.syncConflictsTitle,
@@ -719,13 +720,13 @@ class _ConflictsCardState extends ConsumerState<_ConflictsCard> {
                   key: ValueKey('sync-conflict-${c.id}'),
                   contentPadding: const EdgeInsets.fromLTRB(DdSpace.s20, DdSpace.s8, DdSpace.s8, DdSpace.s8),
                   leading: SettingsIcon(
-                    c.resolved ? DdIcons.checkCircle : _conflictIcon(c.kind),
-                    tone: c.resolved ? DdTone.neutral : _conflictTone(c.kind),
+                    !c.isActive ? DdIcons.checkCircle : _conflictIcon(c.kind),
+                    tone: !c.isActive ? DdTone.neutral : _conflictTone(c.kind),
                     size: DdSizesTokens.avatarMd,
                   ),
                   title: Text(
                     syncConflictKindLabel(c.kind, l),
-                    style: dd.type.heading3.copyWith(color: c.resolved ? cs.textSecondary : cs.textPrimary),
+                    style: dd.type.heading3.copyWith(color: !c.isActive ? cs.textSecondary : cs.textPrimary),
                   ),
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -742,7 +743,7 @@ class _ConflictsCardState extends ConsumerState<_ConflictsCard> {
                     ],
                   ),
                   isThreeLine: body != null && body.isNotEmpty,
-                  trailing: c.resolved
+                  trailing: !c.isActive
                       ? null
                       : IconButton(
                           tooltip: l.syncConflictMarkRead,

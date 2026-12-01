@@ -76,7 +76,7 @@ String statusOf(String text) {
   return switch (m?[1]) { 'ЕСТЬ' => 'exists', 'ЧАСТИЧНО' => 'partial', _ => 'new' };
 }
 
-final _auditRe = RegExp(r'^[a-z_]+(\.[a-z_]+)+$');
+final _auditRe = RegExp(r'^[a-z_]+(\.[a-z_0-9]+)+$');
 final _hy = RegExp('[-‐‑‒–]');
 
 /// Compares two lists element by element and reports the first differences.
@@ -247,9 +247,29 @@ void main() {
       final out = [
         for (final (_, l) in rows)
           if (l.startsWith('| `') && cells(l)[1] != 'Смысл')
-            for (final k in bt(cells(l)[0])) {'kind': k, 'status': statusOf(cells(l).last)},
+            for (final k in bt(cells(l)[0])) {'kind': k, 'status': statusOf(cells(l).last), 'key_doc': cells(l)[4]},
       ];
-      same(c['kinds'] as List, out, 'conflict_kinds.json kinds');
+      same([
+        for (final k in c['kinds'] as List) {'kind': (k as Map)['kind'], 'status': k['status'], 'key_doc': k['key_doc']},
+      ], out, 'conflict_kinds.json kinds');
+    });
+
+    test('the {key} rule of each kind follows its «{key}» column (SA ПР-110, E5 G2b)', () {
+      String rule(String doc) => doc.contains('константа `verify`')
+          ? 'const:verify'
+          : doc.contains('константа')
+              ? 'const'
+              : doc.contains('device_id:yyyymmdd')
+                  ? 'device_day'
+                  : doc == '`period`'
+                      ? 'period'
+                      : doc.contains('V<n>')
+                          ? 'check_device'
+                          : 'row';
+      for (final k in c['kinds'] as List) {
+        final m = k as Map;
+        expect(m['key'], rule(m['key_doc'] as String), reason: '${m['kind']}');
+      }
     });
 
     test('former names', () {

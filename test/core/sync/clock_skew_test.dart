@@ -74,7 +74,7 @@ void main() {
       expect(clockSkewMinutes(status.clockSkew!), '5');
 
       // the same day: no second row, also after the first one was resolved
-      await db.customStatement('UPDATE sync_conflicts SET resolved = 1');
+      await db.customStatement("UPDATE sync_conflicts SET status = 'resolved'");
       await sync.syncNow();
       expect(await skewRows(), hasLength(1));
     });

@@ -154,7 +154,7 @@ Stream<ClaimRow?> watchClaim(AppDatabase db, String id) => db
 Stream<List<(AuditEntry, String?)>> watchClaimHistory(AppDatabase db, String id) => db
     .customSelect(
       '''SELECT a.*, u.name AS x_user FROM audit_log a LEFT JOIN users u ON u.id = a.user_id
-         WHERE a.entity = 'warranty_claim' AND a.entity_id = ? ORDER BY a.seq''',
+         WHERE a.entity = 'warranty_claim' AND a.entity_id = ? ORDER BY a.at, a.chain_seq''',
       variables: [Variable.withString(id)],
       readsFrom: {db.auditLog, db.users},
     )

@@ -12,6 +12,7 @@
 //  * The drift classes describe the final v8 shape of each table only; the
 //    v7 shapes live as frozen SQL in lib/core/db/migration/legacy_v7/.
 export 'tables/access.dart';
+export 'tables/billing.dart';
 export 'tables/catalog.dart';
 export 'tables/common.dart';
 export 'tables/crm.dart';

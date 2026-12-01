@@ -13135,6 +13135,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get syncConflictKindClockSkew => 'Часы кассы';
 
   @override
+  String get syncConflictKindAuditTamper => 'Журнал действий изменён';
+
+  @override
+  String get syncConflictAuditTamperBody =>
+      'Строка журнала действий пришла с другим содержимым или была удалена на другом устройстве. Изменение не применено.';
+
+  @override
   String syncConflictClockSkewBody(
     String minutes,
     String server,

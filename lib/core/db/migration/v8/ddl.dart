@@ -54,6 +54,17 @@ const v8NewTables = <String, String>{
       r'''CREATE TABLE IF NOT EXISTS "approval_decisions" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "approval_request_id" TEXT NOT NULL REFERENCES approval_requests (id), "decision" TEXT NOT NULL, "decided_by" TEXT NOT NULL REFERENCES users (id), "decided_at" INTEGER NOT NULL, "note" TEXT NULL, "grant_expires_at" INTEGER NULL, PRIMARY KEY ("id"))''',
   'access_requests':
       r'''CREATE TABLE IF NOT EXISTS "access_requests" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "requested_by" TEXT NOT NULL REFERENCES users (id), "kind" TEXT NOT NULL, "permission_key" TEXT NULL, "branch_id" TEXT NULL REFERENCES branches (id), "device_id" TEXT NULL REFERENCES devices (id), "comment" TEXT NULL, "route" TEXT NULL, "status" TEXT NOT NULL DEFAULT 'open', "resolved_by" TEXT NULL REFERENCES users (id), "resolved_at" INTEGER NULL, "decline_reason" TEXT NULL, "expires_at" INTEGER NULL, PRIMARY KEY ("id"))''',
+  // §5.11 (E5 G2b)
+  'license_cache':
+      r'''CREATE TABLE IF NOT EXISTS "license_cache" ("key" TEXT NOT NULL DEFAULT 'current', "org_id" TEXT NOT NULL, "source" TEXT NOT NULL, "token" TEXT NULL, "kid" TEXT NULL, "signature_valid" INTEGER NOT NULL DEFAULT 0 CHECK ("signature_valid" IN (0, 1)), "claims_json" TEXT NOT NULL, "status" TEXT NOT NULL, "plan_code" TEXT NULL, "plan_version" INTEGER NULL, "features_json" TEXT NOT NULL, "limits_json" TEXT NOT NULL, "issued_at" INTEGER NOT NULL, "valid_until" INTEGER NOT NULL, "grace_until" INTEGER NOT NULL, "fetched_at" INTEGER NOT NULL, "server_time_high_water" INTEGER NOT NULL, "rev" INTEGER NOT NULL DEFAULT 0, "max_rev_seen" INTEGER NOT NULL DEFAULT 0, "status_since" INTEGER NULL, "status_until" INTEGER NULL, "paid_until" INTEGER NULL, "past_due_since" INTEGER NULL, "archive_after" INTEGER NULL, "grace_extension_until" INTEGER NULL, "dunning_paused_until" INTEGER NULL, "cancel_at_period_end" INTEGER NOT NULL DEFAULT 0 CHECK ("cancel_at_period_end" IN (0, 1)), "chain_json" TEXT NULL, "pending_change_json" TEXT NULL, "holds_grace_until" INTEGER NULL, "notice_pause_until" INTEGER NULL, "last_online_at" INTEGER NULL, "offline_business_days" INTEGER NOT NULL DEFAULT 0, "rollback_uptime_ms" INTEGER NULL, PRIMARY KEY ("key"))''',
+  'usage_counters':
+      r'''CREATE TABLE IF NOT EXISTS "usage_counters" ("metric" TEXT NOT NULL, "value" INTEGER NOT NULL, "limit_value" INTEGER NULL, "over_limit" INTEGER NOT NULL DEFAULT 0 CHECK ("over_limit" IN (0, 1)), "measured_at" INTEGER NULL, "source" TEXT NULL, PRIMARY KEY ("metric"))''',
+  'remote_config_cache':
+      r'''CREATE TABLE IF NOT EXISTS "remote_config_cache" ("key" TEXT NOT NULL, "value_json" TEXT NOT NULL, "updated_at" INTEGER NULL, "fetched_at" INTEGER NULL, "ttl_seconds" INTEGER NOT NULL DEFAULT 3600, PRIMARY KEY ("key"))''',
+  'entitlement_holds':
+      r'''CREATE TABLE IF NOT EXISTS "entitlement_holds" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "entity_type" TEXT NOT NULL, "entity_id" TEXT NOT NULL, "change_id" TEXT NOT NULL, "reason" TEXT NOT NULL, "selected_by" TEXT NOT NULL, "held_from" INTEGER NOT NULL, "released_at" INTEGER NULL, "released_reason" TEXT NULL, "user_id" TEXT NULL REFERENCES users (id), PRIMARY KEY ("id"))''',
+  'org_features':
+      r'''CREATE TABLE IF NOT EXISTS "org_features" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "feature_key" TEXT NOT NULL, "enabled" INTEGER NOT NULL DEFAULT 1 CHECK ("enabled" IN (0, 1)), "set_by" TEXT NULL REFERENCES users (id), "entitled" INTEGER NOT NULL DEFAULT 0 CHECK ("entitled" IN (0, 1)), PRIMARY KEY ("id"))''',
 };
 
 /// `users` in its final v8 shape (DB §3.2.1), created as `users_v8` by the
@@ -73,6 +84,38 @@ const v8UsersIndexes = <String>[
       'WHERE email IS NOT NULL AND deleted_at IS NULL',
 ];
 
+/// `audit_log` in its final v8 shape (DB §5.10.1), created as `audit_log_v8`
+/// by the one rebuild of step 18 (E5 G2b).
+const v8AuditLogDdl =
+    r'''CREATE TABLE "audit_log_v8" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "branch_id" TEXT NULL, "register_id" TEXT NULL, "device_id" TEXT NOT NULL, "device_code" TEXT NULL, "session_id" TEXT NULL, "app_version" TEXT NOT NULL, "user_id" TEXT NULL, "actor_type" TEXT NOT NULL DEFAULT 'user', "on_behalf_of" TEXT NULL REFERENCES users (id), "support_session_id" TEXT NULL, "approved_by" TEXT NULL, "approval_request_id" TEXT NULL, "action" TEXT NOT NULL, "severity" TEXT NOT NULL DEFAULT 'info', "entity" TEXT NULL, "entity_id" TEXT NULL, "doc_number" TEXT NULL, "reason" TEXT NULL, "amount_base" INTEGER NULL, "details" TEXT NULL, "data_json" TEXT NULL, "legacy_seq" INTEGER NULL, "chain_seq" INTEGER NOT NULL, "prev_hash" TEXT NULL, "hash" TEXT NOT NULL, PRIMARY KEY ("id"))''';
+
+/// Indexes of the rebuilt `audit_log` (DB §5.10.1; step 18 and onCreate).
+/// `ix_audit_at` keeps the v7 text (v2).
+const v8AuditLogIndexes = <String>[
+  'CREATE INDEX IF NOT EXISTS ix_audit_at ON audit_log(at)',
+  'CREATE INDEX IF NOT EXISTS ix_audit_entity ON audit_log(entity, entity_id)',
+  'CREATE INDEX IF NOT EXISTS ix_audit_user_at ON audit_log(user_id, at)',
+  'CREATE INDEX IF NOT EXISTS ix_audit_on_behalf_at ON audit_log(on_behalf_of, at) WHERE on_behalf_of IS NOT NULL',
+  'CREATE INDEX IF NOT EXISTS ix_audit_action_at ON audit_log(action, at)',
+  // DB writes UNIQUE: a restored copy of a file (and every standalone
+  // installation before it has an id) forks a device chain, and a unique
+  // index would refuse the fork's rows on every other register; the chain
+  // verifier reports the fork as `audit_tamper` instead (OQ-E5-60)
+  "CREATE INDEX IF NOT EXISTS ix_audit_chain ON audit_log(device_id, ifnull(branch_id, ''), chain_seq)",
+];
+
+/// `sync_conflicts` in its final v8 shape (DB §5.10.7), created as
+/// `sync_conflicts_v8` by the one rebuild of step 18 (E5 G2b).
+const v8SyncConflictsDdl =
+    r'''CREATE TABLE "sync_conflicts_v8" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "detected_by_device" TEXT NULL, "kind" TEXT NOT NULL, "entity" TEXT NULL, "entity_id" TEXT NULL, "details" TEXT NULL, "status" TEXT NOT NULL DEFAULT 'open', "acknowledged_by" TEXT NULL, "acknowledged_at" INTEGER NULL, "resolved_by" TEXT NULL, "resolved_at" INTEGER NULL, "resolution_doc_type" TEXT NULL, "resolution_doc_id" TEXT NULL, PRIMARY KEY ("id"))''';
+
+/// Indexes of the rebuilt `sync_conflicts`: the list of the sync screen and
+/// the «not repeated while open» lookup of the sync engine.
+const v8SyncConflictsIndexes = <String>[
+  'CREATE INDEX IF NOT EXISTS ix_sync_conflicts_kind ON sync_conflicts(kind, entity_id, status)',
+  'CREATE INDEX IF NOT EXISTS ix_sync_conflicts_at ON sync_conflicts(at)',
+];
+
 /// Columns v8 adds to existing tables (ADD COLUMN when missing; DB §1.12
 /// п. 2b: a column with REFERENCES gets the default NULL).
 const v8AddedColumns = <String, Map<String, String>>{
@@ -84,6 +127,8 @@ const v8AddedColumns = <String, Map<String, String>>{
     'fiscal_mode': "TEXT NOT NULL DEFAULT 'none'",
     'inactive_reason': 'TEXT NULL',
   },
+  // §5.10.3 (E5 G2b)
+  'sync_flags': {'purging_partition': 'TEXT NULL'},
   // §3.2.8 (E5 G2a)
   'work_sessions': {
     'branch_id': 'TEXT NULL REFERENCES branches (id)',
@@ -160,4 +205,7 @@ const v8Indexes = <String>[
   // §3.2.8
   'CREATE INDEX IF NOT EXISTS ix_work_sessions_user ON work_sessions(user_id, started_at)',
   'CREATE INDEX IF NOT EXISTS ix_work_sessions_branch ON work_sessions(branch_id, started_at)',
+  // §5.11.4 (E5 G2b)
+  'CREATE INDEX IF NOT EXISTS ix_entitlement_holds_entity ON entitlement_holds(entity_type, entity_id) '
+      'WHERE released_at IS NULL AND deleted_at IS NULL',
 ];

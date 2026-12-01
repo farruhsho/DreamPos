@@ -52,6 +52,7 @@ Future<void> m3Access(V8Run run) async {
   await seedOrgRoles(db, org: c.org, ts: c.seedTs);
 
   if (await hasTempTable(db, '_v7_users')) {
+    run.usersMigrated = true;
     await db.exec('DROP TABLE IF EXISTS temp._v8_role_map');
     await db.exec('CREATE TEMP TABLE _v8_role_map (v7_role TEXT PRIMARY KEY, role_id TEXT NOT NULL, '
         'all_branches INTEGER NOT NULL, privileged INTEGER NOT NULL)');
