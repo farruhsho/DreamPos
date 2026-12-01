@@ -60,7 +60,8 @@ TypeMatcher<SyncException> _kind(SyncErrorKind k) => isA<SyncException>().having
 
 FirebaseTransport _transport(http.Client client,
         {SyncEndpoint endpoint = _endpoint, Duration timeout = const Duration(seconds: 20)}) =>
-    FirebaseTransport(endpoint, client: client, timeout: timeout, retryDelay: (_) => const Duration(milliseconds: 1));
+    FirebaseTransport(endpoint,
+        client: client, timeout: timeout, retryDelay: (_) => const Duration(milliseconds: 1), storeSetupAllowed: true);
 
 /// Every value in every table of [db] as one string (to look for secrets).
 Future<String> _everything(AppDatabase db) async {

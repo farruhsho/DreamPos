@@ -12,4 +12,4 @@ const int kAppBuild = 1;
 const int kSyncProto = 1;
 
 /// Database schema version (`AppDatabase.schemaVersion`).
-const int kSchemaVersion = 7;
+const int kSchemaVersion = 8;

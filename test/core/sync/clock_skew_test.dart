@@ -28,7 +28,8 @@ void main() {
 
   SyncService service({DateTime Function()? clock}) => SyncService(db,
       transportFactory: (e) =>
-          FirebaseTransport(e, client: emu.client, retryDelay: (_) => const Duration(milliseconds: 1)),
+          FirebaseTransport(e,
+              client: emu.client, retryDelay: (_) => const Duration(milliseconds: 1), storeSetupAllowed: true),
       clock: clock);
 
   setUp(() async {

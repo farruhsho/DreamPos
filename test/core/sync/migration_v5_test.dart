@@ -61,11 +61,12 @@ void main() {
     // every recorded fact of the v7 drift-class upgrade (the normalisation
     // rows with their notes, caches unchanged, triggers, indexes, the
     // never-connected outbox pruned, no conflicts)
-    expect(canonicalJson(await v4UpgradeFacts(db)), canonicalJson(readTruthFile('basic', dir: v4FixtureDir)));
-    expect(await _version(db), 7);
+    expect(canonicalJson(await v4UpgradeFacts(db)), canonicalJson(v4RecordedFacts('basic')));
+    expect(await _version(db), 8); // E5 G1b: the chain goes on to v8
     // new local tables
     expect((await db.select(db.syncFlags).getSingle()).applying, 0);
-    expect(await db.select(db.syncState).get(), isEmpty);
+    // E5 G1b: only the migration level of the v8 step
+    expect((await db.select(db.syncState).get()).map((s) => s.key), [V8StateKeys.level]);
     expect(await db.select(db.syncRowVersions).get(), isEmpty);
     // device_code everywhere, null on old rows; numbers unchanged
     for (final t in _numbered) {
@@ -118,8 +119,8 @@ void main() {
       () async {
     final db = openFixture(loadV4Fixture('gift'));
     addTearDown(db.close);
-    expect(canonicalJson(await v4UpgradeFacts(db)), canonicalJson(readTruthFile('gift', dir: v4FixtureDir)));
-    expect(await _version(db), 7);
+    expect(canonicalJson(await v4UpgradeFacts(db)), canonicalJson(v4RecordedFacts('gift')));
+    expect(await _version(db), 8); // E5 G1b: the chain goes on to v8
     // the pre-v6 redemption still counts by code
     expect(await SyncAggregates.verifyAll(db), isEmpty);
     final idx = await db.customSelect("SELECT name FROM sqlite_master WHERE type = 'index'").get();
@@ -148,7 +149,7 @@ void main() {
     ]);
     final db = openFixture(file);
     addTearDown(db.close);
-    expect(await _version(db), 7);
+    expect(await _version(db), 8); // E5 G1b: the chain goes on to v8
     final trg = await db.customSelect("SELECT name FROM sqlite_master WHERE type = 'trigger'").get();
     expect(trg.map((r) => r.read<String>('name')).toSet(), syncTriggerNames().toSet());
     expect(syncTriggerNames(), contains('trg_sync_users_upds'));
@@ -176,13 +177,15 @@ void main() {
     ]);
     final db = openFixture(file);
     addTearDown(db.close);
-    expect(await _version(db), 7);
+    expect(await _version(db), 8); // E5 G1b: the chain goes on to v8
     final cols = await db.customSelect('PRAGMA table_info(sale_payments)').get();
     expect(cols.map((r) => r.read<String>('name')), contains('gift_card_id'));
     final trg = await db.customSelect("SELECT name FROM sqlite_master WHERE type = 'trigger'").get();
     expect(trg.map((r) => r.read<String>('name')).toSet(), syncTriggerNames().toSet());
-    expect((await db.select(db.syncOutbox).get()).map((o) => o.entityId), ['p1'],
+    // E5 G1b: the v8 step adds this device's own rows (M11) after the kept ones
+    expect((await db.select(db.syncOutbox).get()).map((o) => o.entityId).first, 'p1',
         reason: 'a database that was connected keeps its unsynced outbox');
+    expect((await db.select(db.syncOutbox).get()).skip(1).map((o) => o.entity).toSet(), {'devices'});
   });
 
   test('the outbox of a never-connected database is pruned on open', () async {
@@ -209,7 +212,7 @@ void main() {
     ]);
     final db = openFixture(file);
     addTearDown(db.close);
-    expect(await _version(db), 7);
+    expect(await _version(db), 8); // E5 G1b: the chain goes on to v8
     expect(await SyncAggregates.verifyAll(db), isEmpty);
     expect(await db.select(db.supplierLedger).get(), hasLength(1));
     final trg = await db.customSelect("SELECT COUNT(*) AS n FROM sqlite_master WHERE type = 'trigger'").getSingle();

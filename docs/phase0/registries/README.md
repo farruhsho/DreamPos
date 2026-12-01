@@ -13,6 +13,7 @@
 | `error_codes.json` | ключи ошибок, номера `ERR‑Mxx‑nnn`, синонимы, legacy‑коды v7 | DB §1.17; BL §0.7.4 и таблицы модулей | `error_codes.g.dart`, фасад `lib/core/errors/codes.dart` |
 | `audit_codes.json` | коды аудита, уровни, устаревшие синонимы, legacy‑коды v7 | UR §12.2–§12.3 | `audit_codes.g.dart` |
 | `permissions.json` | каталог прав арендатора (192) + `self.*`, атрибуты, зависимости, только‑владелец, `Perm` v7 → ключи | UR §3, §3.25–§3.27, §10.2 | `permission_catalog.g.dart` |
+| `settings_keys.json` | ключи настроек: область (`org` / `branch` / `device`), значение по умолчанию, источник; префиксы локальных ключей устройства | DB §3.1.7, §5.0.10; E5_SCHEMA_FREEZE Р‑33 | `settings_keys.g.dart`, `isLocalSettingKey` (`lib/core/db/sync_tables.dart`) |
 | `conflict_kinds.json` | виды `sync_conflicts.kind` и прежние имена | DB §5.10.7 | `conflict_kinds.g.dart` |
 | `doc_statuses.json` | жизненный цикл документа, статусы v7 и v8 по таблицам, липкие/начальные/учётные | DB §1.8 и перечисления таблиц | `doc_statuses.g.dart` (`DdStatus` остаётся ручным, тест держит коды равными) |
 | `gl_accounts.json` | засеваемый план счетов v1 | DB §5.6.1 (= FIN §3.1) | `gl_accounts.g.dart` (только за `build.posting_ek`) |

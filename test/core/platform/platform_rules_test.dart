@@ -45,7 +45,8 @@ PlatformApi _api(FirestoreEmulator emu) =>
     PlatformApi(_endpoint, client: emu.client, retryDelay: (_) => const Duration(milliseconds: 1));
 
 FirebaseTransport _transport(FirestoreEmulator emu) =>
-    FirebaseTransport(_endpoint, client: emu.client, retryDelay: (_) => const Duration(milliseconds: 1));
+    FirebaseTransport(_endpoint,
+        client: emu.client, retryDelay: (_) => const Duration(milliseconds: 1), storeSetupAllowed: true);
 
 Future<PlatformApi> _signedIn(FirestoreEmulator emu, String email) async {
   final a = _api(emu);

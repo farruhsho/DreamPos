@@ -178,5 +178,7 @@
   "syncErrMigrated": "Doʻkon yangi versiyaga oʻtkazildi — DreamPOSni yangilang",
   "syncConflictKindClockSkew": "Kassa soati",
   "syncConflictClockSkewBody": "Kassa soati server bilan {minutes} daqiqaga farq qiladi (server: {server}, kassa: {local}). Kompyuter sanasi, vaqti va vaqt mintaqasini tekshiring.",
-  "syncClockSkew": "Kassa soati server bilan {minutes} daqiqaga farq qiladi. Kompyuter sanasi, vaqti va vaqt mintaqasini tekshiring."
+  "syncClockSkew": "Kassa soati server bilan {minutes} daqiqaga farq qiladi. Kompyuter sanasi, vaqti va vaqt mintaqasini tekshiring.",
+  "syncErrCloudV8Unavailable": "Bulutning yangi versiyasiga o‘tish — keyingi yangilanishda",
+  "syncV8Pending": "Do‘kon bulutning yangi versiyasiga ko‘chirilguncha sinxronlash to‘xtatildi. Kassa ishlaydi, o‘zgarishlar shu kompyuterda saqlanadi va ko‘chirilgandan keyin yuboriladi."
 }

@@ -4,6 +4,7 @@ import '../../../core/permissions.dart';
 import '../../m03_access/domain/auth_service.dart';
 import '../../../core/money.dart';
 import '../../../core/db/database.dart';
+import '../../m01_tenancy/data/org_factory.dart';
 
 /// Demo data, only on explicit opt-in during setup (setting demo_mode=1).
 /// Prices are given in major units and converted with the selected currency.
@@ -14,6 +15,9 @@ class DemoSeeder {
   int _m(num major) => (major * Money.currency.factor).round();
 
   Future<void> seed({required String ownerId}) async {
+    // The demo register belongs to the main branch and sells from its sales
+    // floor (DB §3.1.5); the organization exists after the setup wizard.
+    final org = await OrgFactory(db).ensure(ownerUserId: ownerId);
     await db.transaction(() async {
       final cats = <String, String>{};
       final catDefs = {
@@ -120,7 +124,8 @@ class DemoSeeder {
           id: newId(), name: 'Промокод WELCOME −5%', type: 'promo_code', value: 5,
           code: const Value('WELCOME')));
 
-      await db.into(db.registers).insert(RegistersCompanion.insert(id: newId(), name: 'Касса 1'));
+      await db.into(db.registers).insert(RegistersCompanion.insert(
+          id: newId(), name: 'Касса 1', branchId: Value(org.branchId), warehouseId: Value(org.warehouseId)));
     });
     final auth = AuthService(db);
     await auth.createUser(name: 'Кассир Нигора', role: Role.cashier, pin: '1357', maxDiscountPercent: 5);

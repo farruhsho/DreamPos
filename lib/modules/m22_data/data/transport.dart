@@ -283,6 +283,10 @@ enum SyncErrorKind {
   /// (`stores/{id}.migratedTo` is set). This version can no longer sync
   /// with it; automatic retries stop until DreamPOS is updated.
   migrated,
+
+  /// Creating or joining a cloud store from a schema v8 file before the v8
+  /// cloud exists (E6; E5_SCHEMA_FREEZE Р-20, error `cloud_v8_unavailable`).
+  cloudV8Unavailable,
 }
 
 /// Sync failure with a localized message (resolved on access, so it follows
@@ -335,6 +339,7 @@ class SyncException implements Exception {
       SyncErrorKind.profileAmbiguous => l.syncErrProfileAmbiguous,
       SyncErrorKind.profileBlocked => l.syncErrProfileBlocked,
       SyncErrorKind.migrated => l.syncErrMigrated,
+      SyncErrorKind.cloudV8Unavailable => l.syncErrCloudV8Unavailable,
     };
     final d = detail;
     return d == null || d.isEmpty || !_showDetail ? base : '$base ($d)';

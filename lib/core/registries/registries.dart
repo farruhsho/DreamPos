@@ -10,3 +10,4 @@ export 'error_codes.g.dart';
 export 'gl_accounts.g.dart';
 export 'gl_rules.g.dart';
 export 'permission_catalog.g.dart';
+export 'settings_keys.g.dart';

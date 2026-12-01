@@ -36,6 +36,7 @@
   {"kind": "doc_id_collision", "status": "new"},
   {"kind": "work_session_overlap", "status": "new"},
   {"kind": "device_register_taken", "status": "new"},
+  {"kind": "device_register_shared", "status": "new"},
   {"kind": "approval_double_use", "status": "new"},
   {"kind": "approval_double_decision", "status": "new"},
   {"kind": "unauthorized_approval", "status": "new"},

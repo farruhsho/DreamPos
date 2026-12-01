@@ -28,6 +28,7 @@ const registryFiles = [
   'gl_accounts.json',
   'gl_rules.json',
   'permissions.json',
+  'settings_keys.json',
 ];
 
 void main(List<String> args) {
@@ -116,6 +117,7 @@ Map<String, String> generateRegistries(Map<String, String> jsonTexts) {
   final glAccounts = load('gl_accounts');
   final glRules = load('gl_rules');
   final perms = load('permissions');
+  final settingKeys = load('settings_keys');
   final out = {
     '$outputDir/audit_codes.g.dart': _auditCodes(audit),
     '$outputDir/conflict_kinds.g.dart': _conflictKinds(conflicts),
@@ -125,6 +127,7 @@ Map<String, String> generateRegistries(Map<String, String> jsonTexts) {
     '$outputDir/gl_accounts.g.dart': _glAccounts(glAccounts),
     '$outputDir/gl_rules.g.dart': _glRules(glRules),
     '$outputDir/permission_catalog.g.dart': _permissions(perms, audit),
+    '$outputDir/settings_keys.g.dart': _settingsKeys(settingKeys),
   };
   for (final e in out.entries) {
     final i = e.value.indexOf(RegExp('[Ѐ-ӿ]'));
@@ -966,6 +969,61 @@ String _permissions(Map<String, dynamic> j, Map<String, dynamic> audit) {
     b.writeln('    (allOf: ${listOf(strings(m['all_of'], ''))}, keys: ${listOf(strings(m['keys'], ''))}),');
   }
   b.writeln('  ];');
+  b.writeln('}');
+  return b.toString();
+}
+
+// ---------------------------------------------------------------- settings keys
+
+const _settingScopes = {'org', 'branch', 'device'};
+
+String _settingsKeys(Map<String, dynamic> j) {
+  final keys = objects(j['keys'], 'settings_keys.keys');
+  final values = [for (final k in keys) str(k, 'key', 'settings_keys.keys')];
+  unique(values, 'settings_keys.keys');
+  matchAll(values, RegExp(r'^[a-z][a-z0-9]*(_[a-z0-9]+)*$'), 'settings_keys.keys');
+  final prefixes = strings(j['device_prefixes'], 'settings_keys.device_prefixes');
+  for (final k in keys) {
+    if (!_settingScopes.contains(k['scope'])) throw FormatException('setting ${k['key']}: bad scope ${k['scope']}');
+    final d = k['default'];
+    if (d != null && d is! String) throw FormatException('setting ${k['key']}: default must be a string or null');
+    str(k, 'source', 'settings_keys.${k['key']}');
+    for (final p in prefixes) {
+      if ((k['key'] as String).startsWith(p) && k['scope'] != 'device') {
+        throw FormatException('setting ${k['key']}: the prefix $p is device-local');
+      }
+    }
+  }
+  final b = StringBuffer(header('settings_keys.json',
+      'Setting keys, scopes and defaults (DATABASE_SCHEMA §3.1.7, §5.0.10; E5_SCHEMA_FREEZE R-33).'));
+  b.writeln('/// Where a setting is stored (DB §3.1.7): `settings` (organization, synced),');
+  b.writeln('/// `settings` + `branch_settings` override, or `device_settings` (local).');
+  b.writeln('enum SettingScope { org, branch, device }');
+  b.writeln();
+  b.writeln('/// The setting key registry. A key that is not listed is an organization');
+  b.writeln('/// key unless it starts with one of [devicePrefixes].');
+  b.writeln('abstract final class SettingKeyRegistry {');
+  constants(b, values, docs: {for (final k in keys) k['key'] as String: '${k['scope']}; ${k['source']}'});
+  b.writeln();
+  b.writeln('  /// Every registry key.');
+  b.writeln('  static const Set<String> all = ${setOf(values)};');
+  b.writeln();
+  b.writeln('  /// Prefixes of device-local keys (sync bookkeeping, UI, printer, hardware, backups).');
+  b.writeln('  static const List<String> devicePrefixes = ${listOf(prefixes)};');
+  b.writeln();
+  b.writeln('  /// Scope of each registry key.');
+  b.writeln('  static const Map<String, SettingScope> scopes = {');
+  for (final k in keys) {
+    b.writeln('    ${q(k['key'] as String)}: SettingScope.${k['scope']},');
+  }
+  b.writeln('  };');
+  b.writeln();
+  b.writeln('  /// Value of an absent key (keys without a registry default are absent here).');
+  b.writeln('  static const Map<String, String> defaults = {');
+  for (final k in keys) {
+    if (k['default'] != null) b.writeln('    ${q(k['key'] as String)}: ${q(k['default'] as String)},');
+  }
+  b.writeln('  };');
   b.writeln('}');
   return b.toString();
 }

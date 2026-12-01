@@ -5,17 +5,30 @@ import 'package:uuid/uuid.dart';
 import '../registries/effect_kinds.g.dart';
 import 'migration/legacy_v7/legacy_sql.dart';
 import 'migration/legacy_v7/legacy_steps.dart';
+import 'migration/v8/ddl.dart';
+import 'migration/v8/failure.dart';
+import 'migration/v8/inputs.dart';
+import 'migration/v8/level.dart';
+import 'migration/v8/migration_v8.dart';
+import 'migration/v8/report.dart';
 import 'sync_tables.dart';
 import 'db_location.dart';
 import 'sql_functions.dart';
 import 'tables.dart';
 
+export 'migration/v8/failure.dart' show MigrationFailure, NewerSchemaException;
+export 'migration/v8/inputs.dart';
+export 'migration/v8/level.dart' show kV8MigrationLevel, kV8SeedTs, V8StateKeys;
+export 'migration/v8/report.dart' show MigrationReport, ReportItem, StepTiming;
 export 'tables.dart';
 
 part 'database.g.dart';
 
 const _uuid = Uuid();
-String newId() => _uuid.v4();
+
+/// Id of a new row created by a person or a service: UUID v7 (DB §1.1,
+/// ПР-БД1-01; rows of v1-v7 keep their v4 ids).
+String newId() => _uuid.v7();
 
 /// Namespace of [effectId] (a fixed random UUID; the effect key registry,
 /// lib/core/registries/effect_kinds.g.dart, holds the same value).
@@ -53,6 +66,13 @@ final class DriftLegacySql implements LegacySql {
 
 @DriftDatabase(tables: [
   Settings,
+  Organizations,
+  LegalEntities,
+  Branches,
+  Warehouses,
+  Devices,
+  BranchSettings,
+  DeviceSettings,
   Users,
   WorkSessions,
   Registers,
@@ -90,9 +110,24 @@ final class DriftLegacySql implements LegacySql {
   SyncState,
   SyncRowVersions,
   SyncConflicts,
+  ImportJobs,
+  Backups,
+  V8LegacyRows,
 ])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
+  /// [v8]: what the v7 -> v8 migration needs from outside the file (the
+  /// register binding, the org registry entry, the pre-v8 backup, the ONB-10
+  /// decisions; lib/app/bootstrap.dart). Tests pass the inputs directly.
+  /// Positional: Dart allows no optional positional and named parameters
+  /// together, and `AppDatabase()` / `AppDatabase(executor)` stay valid.
+  AppDatabase([QueryExecutor? executor, this.v8 = const V8MigrationInputs()])
+      : super(executor ?? _openConnection());
+
+  final V8MigrationInputs v8;
+
+  /// Report of the v7 -> v8 migration run while this database opened (null
+  /// when it opened without one).
+  MigrationReport? lastMigrationReport;
 
   static QueryExecutor _openConnection() => driftDatabase(
         name: 'dreampos',
@@ -100,27 +135,61 @@ class AppDatabase extends _$AppDatabase {
             databasePath: DbLocation.dbPath, shareAcrossIsolates: true, setup: registerSqlFunctions),
       );
 
+  /// v8 (E5): tenancy and the migration framework from G1b on; the level of
+  /// the migration is [kV8MigrationLevel] (lib/core/db/migration/v8/level.dart).
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
           await m.createAll();
-          for (final sql in _indexes) {
+          for (final sql in [..._indexes, ..._syncIndexes, ...v8Indexes]) {
             await customStatement(sql);
           }
           await _installSync();
+          await writeV8Level(DriftLegacySql(this));
+          await v8.onCreate?.call(DriftLegacySql(this));
         },
         onUpgrade: (m, from, to) async {
-          // v3–v7 (v2 report indexes, receipts and supplier ledger, gift card
-          // sales, multi-register sync, sync review fixes, login
-          // bookkeeping): the frozen SQL steps of v7 (E5 G1a,
-          // E5_SCHEMA_FREEZE Р-9), one transaction per step as before; each
-          // step is idempotent, so a half-migrated file still upgrades.
-          await runLegacyV7Steps(DriftLegacySql(this), from, inTransaction: (body) => transaction(body));
+          // drift calls onUpgrade on a downgrade too and writes the version
+          // only after beforeOpen: a newer file is refused before any write
+          // (E5_SCHEMA_FREEZE Р-10).
+          if (from > to) throw NewerSchemaException(from);
+          if (from < kSchemaV8) {
+            // ONE transaction (DB §4.1 п. 1, Р-9): the frozen v3-v7 chain of
+            // a v2-v6 file, then the v8 step, whose M12 writes the level and
+            // `PRAGMA user_version = 8` inside the same transaction (atomic
+            // version, Р-10). Any failure rolls everything back: the file
+            // stays a valid v7 (or older) file.
+            final sql = DriftLegacySql(this);
+            await transaction(() async {
+              await runLegacyV7Steps(sql, from, inTransaction: (body) => body());
+              lastMigrationReport = await runV8Migration(sql, v8, fromVersion: from);
+            });
+            await v8.afterCommit?.call();
+          }
         },
         beforeOpen: (details) async {
+          final sql = DriftLegacySql(this);
+          // A file of a newer schema or migration level is never written
+          // (Р-10, Р-25).
+          final uv = (await customSelect('PRAGMA user_version').getSingle()).data.values.first as int;
+          if (uv > schemaVersion) throw NewerSchemaException(uv);
+          if (!details.wasCreated) {
+            final level = await readV8Level(sql);
+            if (level != null && level > kV8MigrationLevel) throw NewerSchemaException(uv, level: level);
+            if (level == null || level < kV8MigrationLevel) {
+              // A v8 file migrated by an earlier build of E5: a copy (reason
+              // `migration`; the pre-v8 copy is never touched), then the same
+              // idempotent v8 step (E5_SCHEMA_FREEZE §4 «Повторный запуск
+              // уровня»). Foreign keys are still off here.
+              await v8.backupBeforeLevelRerun?.call('migration');
+              await transaction(() async {
+                lastMigrationReport = await runV8Migration(sql, v8, fromVersion: kSchemaV8);
+              });
+            }
+          }
           await customStatement('PRAGMA foreign_keys = ON');
           // Files created as v6 before these indexes existed get them here
           // (IF NOT EXISTS: a no-op afterwards).
@@ -136,13 +205,9 @@ class AppDatabase extends _$AppDatabase {
         },
       );
 
-  /// sync_flags row + change-capture triggers (idempotent).
-  Future<void> _installSync() async {
-    await customStatement('INSERT OR IGNORE INTO sync_flags (id, applying) VALUES (1, 0)');
-    for (final sql in syncTriggerStatements(syncTableColumns)) {
-      await customStatement(sql);
-    }
-  }
+  /// sync_flags row + change-capture triggers (idempotent; the same
+  /// statements as migration step M9).
+  Future<void> _installSync() => installV8SyncTriggers(DriftLegacySql(this));
 
   /// SQL columns of every synced table (for the change-capture triggers).
   Map<String, List<String>> get syncTableColumns => {
@@ -274,18 +339,43 @@ class AppDatabase extends _$AppDatabase {
     return next;
   }
 
+  /// A setting. Device-local keys (scope `device` of
+  /// docs/phase0/registries/settings_keys.json, [isLocalSettingKey]) live in
+  /// `device_settings`, the others in the synced `settings` (DB §3.1.7).
   Future<String?> getSetting(String key) async {
+    if (isLocalSettingKey(key)) {
+      return (await (select(deviceSettings)..where((s) => s.key.equals(key))).getSingleOrNull())?.value;
+    }
     final row = await (select(settings)..where((s) => s.key.equals(key)))
         .getSingleOrNull();
     return row?.value;
   }
 
-  Future<void> setSetting(String key, String value) => into(settings)
-      .insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: value));
+  Future<void> setSetting(String key, String value) => isLocalSettingKey(key)
+      ? into(deviceSettings).insertOnConflictUpdate(
+          DeviceSettingsCompanion.insert(key: key, value: value, updatedAt: Value(DateTime.now())))
+      : into(settings).insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: value));
 
-  Stream<Map<String, String>> watchSettings() => select(settings)
-      .watch()
-      .map((rows) => {for (final r in rows) r.key: r.value});
+  /// Removes a setting from the table of its scope.
+  Future<void> deleteSetting(String key) => isLocalSettingKey(key)
+      ? (delete(deviceSettings)..where((s) => s.key.equals(key))).go()
+      : (delete(settings)..where((s) => s.key.equals(key))).go();
+
+  /// The organization settings and this device's settings as one map
+  /// (device-local keys never collide with organization keys).
+  Stream<Map<String, String>> watchSettings() => customSelect(
+        'SELECT key, value FROM settings UNION ALL SELECT key, value FROM device_settings',
+        readsFrom: {settings, deviceSettings},
+      ).watch().map((rows) => {for (final r in rows) r.read<String>('key'): r.read<String>('value')});
+
+  /// Every setting (organization + device) as one map.
+  Future<Map<String, String>> allSettings() async => {
+        for (final r in await customSelect(
+          'SELECT key, value FROM settings UNION ALL SELECT key, value FROM device_settings',
+          readsFrom: {settings, deviceSettings},
+        ).get())
+          r.read<String>('key'): r.read<String>('value'),
+      };
 
   Future<void> audit(String action,
       {String? userId, String? entity, String? entityId, String? details}) {

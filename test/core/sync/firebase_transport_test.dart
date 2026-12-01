@@ -51,7 +51,11 @@ FirebaseTransport _transport(http.Client client,
         Duration timeout = const Duration(seconds: 20),
         DateTime Function()? clock}) =>
     FirebaseTransport(endpoint,
-        client: client, timeout: timeout, clock: clock, retryDelay: (_) => const Duration(milliseconds: 1));
+        client: client,
+        timeout: timeout,
+        clock: clock,
+        retryDelay: (_) => const Duration(milliseconds: 1),
+        storeSetupAllowed: true); // the emulator; the app refuses until E6 (Р-20)
 
 void main() {
   group('endpoint validation', () {

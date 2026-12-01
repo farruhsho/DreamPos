@@ -56,7 +56,7 @@
  "tables": {
   "doc": "MM §3.1 'Проверка полноты' — owners of the 38 v7 tables. accessor = drift getter on AppDatabase.",
   "owners": {
-   "settings": ["M01", "settings"], "counters": ["M01", "counters"], "registers": ["M01", "registers"],
+   "settings": ["M01", "settings"], "counters": ["M01", "counters"], "registers": ["M01", "registers"], "organizations": ["M01", "organizations"], "legal_entities": ["M01", "legalEntities"], "branches": ["M01", "branches"], "warehouses": ["M01", "warehouses"], "devices": ["M01", "devices"], "branch_settings": ["M01", "branchSettings"], "device_settings": ["M01", "deviceSettings"], "import_jobs": ["M22", "importJobs"], "backups": ["M22", "backups"], "v8_legacy_rows": ["M22", "v8LegacyRows"],
    "users": ["M03", "users"],
    "categories": ["M04", "categories"], "products": ["M04", "products"],
    "stock_movements": ["M06", "stockMovements"], "inventory_counts": ["M06", "inventoryCounts"], "inventory_count_items": ["M06", "inventoryCountItems"],

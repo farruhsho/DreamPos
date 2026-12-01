@@ -873,6 +873,63 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String get appMigrationDisabledTitle =>
+      'Bu yig‘ma ma’lumotlar bazasini hali yangilay olmaydi';
+
+  @override
+  String appMigrationDisabledMessage(String file) {
+    return 'Bu kompyuterdagi ma’lumotlar fayli DreamPOS’ning oldingi versiyasida yaratilgan (sxema v$file). Bu yig‘ma ma’lumotlar bazasini hali yangilay olmaydi va faylda hech narsani o‘zgartirmaydi. DreamPOS’ning chiqarilgan versiyasini o‘rnating.';
+  }
+
+  @override
+  String get appMigrationFailedTitle =>
+      'Ma’lumotlar bazasini yangilab bo‘lmadi. Ma’lumotlar o‘zgarmadi';
+
+  @override
+  String get appMigrationFailedMessage =>
+      'Ma’lumotlar fayli oldingi versiyada qoldi, uni DreamPOS’ning oldingi versiyasi ochadi. Diagnostikani nusxalab, qo‘llab-quvvatlash xizmatiga yuboring.';
+
+  @override
+  String get appMigrationDiskTitle =>
+      'Ma’lumotlar bazasini yangilash uchun diskda joy yetarli emas';
+
+  @override
+  String appMigrationDiskMessage(String size) {
+    return 'Yangilash uchun kamida $size bo‘sh joy kerak. Diskda joy bo‘shating va DreamPOS’ni qayta ishga tushiring. Ma’lumotlar o‘zgarmadi.';
+  }
+
+  @override
+  String get appMigrationBackupTitle =>
+      'Yangilashdan oldin zaxira nusxa yaratib bo‘lmadi';
+
+  @override
+  String get appMigrationBackupMessage =>
+      'Ma’lumotlar bazasini yangilash boshlanmadi, ma’lumotlar o‘zgarmadi. Bo‘sh joyni va «Hujjatlar» papkasiga kirishni tekshiring, so‘ng DreamPOS’ni qayta ishga tushiring.';
+
+  @override
+  String get appMigrationDanglingTitle =>
+      'Yangilash bajarilmadi: ma’lumotlarda majburiy bog‘lanishsiz yozuvlar bor';
+
+  @override
+  String appMigrationDanglingMessage(String count) {
+    return 'Topilgan yozuvlar: $count. Ma’lumotlar o‘zgarmadi. Diagnostikani nusxalab, qo‘llab-quvvatlash xizmatiga murojaat qiling.';
+  }
+
+  @override
+  String get appOrgMismatchTitle =>
+      'Ma’lumotlar fayli boshqa tashkilotga tegishli';
+
+  @override
+  String get appOrgMismatchMessage =>
+      'Bu kompyuterdagi ma’lumotlar fayli qurilma reyestridagi tashkilotga mos kelmaydi. Ma’lumotlar aralashmasligi uchun DreamPOS uni ochmaydi. Qo‘llab-quvvatlash xizmatiga murojaat qiling.';
+
+  @override
+  String get appCopyDiagnostics => 'Diagnostikani nusxalash';
+
+  @override
+  String get appDiagnosticsCopied => 'Diagnostika nusxalandi';
+
+  @override
   String get domCustomerDiscount => 'Mijoz chegirmasi';
 
   @override
@@ -13106,6 +13163,14 @@ class AppLocalizationsUz extends AppLocalizations {
   String syncClockSkew(String minutes) {
     return 'Kassa soati server bilan $minutes daqiqaga farq qiladi. Kompyuter sanasi, vaqti va vaqt mintaqasini tekshiring.';
   }
+
+  @override
+  String get syncErrCloudV8Unavailable =>
+      'Bulutning yangi versiyasiga o‘tish — keyingi yangilanishda';
+
+  @override
+  String get syncV8Pending =>
+      'Do‘kon bulutning yangi versiyasiga ko‘chirilguncha sinxronlash to‘xtatildi. Kassa ishlaydi, o‘zgarishlar shu kompyuterda saqlanadi va ko‘chirilgandan keyin yuboriladi.';
 
   @override
   String get warrantyTitle => 'Kafolat';

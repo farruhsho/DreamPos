@@ -1,13 +1,17 @@
-// The frozen v7 fixtures load, and their «v7 truth» recomputed by the current
-// v7 code equals the recorded one (E5 G1a; guards the generator,
-// test/fixtures/v7/GENERATOR.dart.txt). Later E5 groups compute the same
-// truth with the v8 code after the migration; the recorded values never change.
+// The frozen v7 fixtures load as v7 files (E5 G1a; guards the generator,
+// test/fixtures/v7/GENERATOR.dart.txt). Since E5 G1b the v7 code is gone:
+// the «v7 truth» is computed by the code of this build AFTER the migration
+// (framework_test.dart, every migrating fixture) and must equal the recorded
+// one; the recorded values never change. Here the files are checked raw
+// (sqlite3, no migration): v7 version, exactly the v7 schema, integrity, the
+// dangling references of the rich family and orphan_notnull.
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:dreampos/core/db/migration/legacy_v7/legacy_schema.dart';
 import 'package:dreampos/modules/m08_pos/application/parked_carts.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart' as sql;
 
 import 'fixture_loader.dart';
 import 'v7_truth.dart';
@@ -21,26 +25,20 @@ void main() {
   });
 
   for (final name in v7Fixtures) {
-    test('v7 fixture «$name»: loads as a v7 file and its truth is the v7 code\'s', () async {
+    test('v7 fixture «$name»: loads as a v7 file with exactly the v7 schema', () {
       final file = loadV7Fixture(name);
-      final db = openFixture(file);
-      addTearDown(db.close);
-      expect((await db.customSelect('PRAGMA user_version').getSingle()).data.values.first, 7);
-      // the schema is exactly the frozen v7 one
-      final master = await db
-          .customSelect("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' "
-              "ORDER BY CASE type WHEN 'table' THEN 0 WHEN 'index' THEN 1 ELSE 2 END, rowid")
-          .get();
-      expect([for (final r in master) r.read<String>('sql')], schemaV7Statements());
-      expect((await db.customSelect('PRAGMA integrity_check').getSingle()).data.values.first, 'ok');
-      final fk = await db.customSelect('PRAGMA foreign_key_check').get();
-      expect(fk.isNotEmpty, fixturesWithDanglingRefs.contains(name),
-          reason: fk.map((r) => r.data).join('\n'));
-
+      final db = sql.sqlite3.open(file.path, mode: sql.OpenMode.readOnly);
+      addTearDown(db.dispose);
+      expect(db.userVersion, 7);
+      final master = db.select("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' "
+          "ORDER BY CASE type WHEN 'table' THEN 0 WHEN 'index' THEN 1 ELSE 2 END, rowid");
+      expect([for (final r in master) r['sql'] as String], schemaV7Statements());
+      expect(db.select('PRAGMA integrity_check').single.values.single, 'ok');
+      final fk = db.select('PRAGMA foreign_key_check');
+      expect(fk.isNotEmpty, fixturesWithDanglingRefs.contains(name), reason: fk.join('; '));
       final recorded = readTruthFile(name);
-      final ctx = TruthContext.fromJson((recorded['context']! as Map).cast());
-      final truth = await computeV7Truth(db, ctx);
-      expect(canonicalJson(truth), canonicalJson(recorded['truth']));
+      expect(recorded['truth'], isA<Map>());
+      expect(TruthContext.fromJson((recorded['context']! as Map).cast()), isNotNull);
     });
   }
 

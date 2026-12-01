@@ -1596,6 +1596,90 @@ abstract class AppLocalizations {
   /// **'Требуется обновление: нужна версия {min}, на этом компьютере {current}. Продажи и документы сохраняются на устройстве.'**
   String appUpdateRequiredMessage(String min, String current);
 
+  /// No description provided for @appMigrationDisabledTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Эта сборка ещё не умеет обновлять базу данных'**
+  String get appMigrationDisabledTitle;
+
+  /// No description provided for @appMigrationDisabledMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл данных этого компьютера создан предыдущей версией DreamPOS (схема v{file}). Эта сборка ещё не умеет обновлять базу данных и ничего в файле не меняет. Установите выпущенную версию DreamPOS.'**
+  String appMigrationDisabledMessage(String file);
+
+  /// No description provided for @appMigrationFailedTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось обновить базу данных. Данные не изменены'**
+  String get appMigrationFailedTitle;
+
+  /// No description provided for @appMigrationFailedMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл данных остался в прежней версии, его по‑прежнему открывает предыдущая версия DreamPOS. Скопируйте диагностику и отправьте её в поддержку.'**
+  String get appMigrationFailedMessage;
+
+  /// No description provided for @appMigrationDiskTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недостаточно места на диске для обновления базы данных'**
+  String get appMigrationDiskTitle;
+
+  /// No description provided for @appMigrationDiskMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для обновления нужно не меньше {size} свободного места. Освободите место на диске и запустите DreamPOS снова. Данные не изменены.'**
+  String appMigrationDiskMessage(String size);
+
+  /// No description provided for @appMigrationBackupTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось создать резервную копию перед обновлением'**
+  String get appMigrationBackupTitle;
+
+  /// No description provided for @appMigrationBackupMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновление базы данных не начиналось, данные не изменены. Проверьте свободное место и доступ к папке «Документы» и запустите DreamPOS снова.'**
+  String get appMigrationBackupMessage;
+
+  /// No description provided for @appMigrationDanglingTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновление не выполнено: в данных есть записи без обязательной связи'**
+  String get appMigrationDanglingTitle;
+
+  /// No description provided for @appMigrationDanglingMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найдено записей: {count}. Данные не изменены. Скопируйте диагностику и обратитесь в поддержку.'**
+  String appMigrationDanglingMessage(String count);
+
+  /// No description provided for @appOrgMismatchTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл данных принадлежит другой организации'**
+  String get appOrgMismatchTitle;
+
+  /// No description provided for @appOrgMismatchMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл данных на этом компьютере не совпадает с организацией, записанной в реестре устройства. Чтобы не смешать данные, DreamPOS его не открывает. Обратитесь в поддержку.'**
+  String get appOrgMismatchMessage;
+
+  /// No description provided for @appCopyDiagnostics.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скопировать диагностику'**
+  String get appCopyDiagnostics;
+
+  /// No description provided for @appDiagnosticsCopied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Диагностика скопирована'**
+  String get appDiagnosticsCopied;
+
   /// No description provided for @domCustomerDiscount.
   ///
   /// In ru, this message translates to:
@@ -21982,6 +22066,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Часы кассы расходятся с сервером на {minutes} мин. Проверьте дату, время и часовой пояс компьютера.'**
   String syncClockSkew(String minutes);
+
+  /// No description provided for @syncErrCloudV8Unavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перенос в новую версию облака — в следующем обновлении'**
+  String get syncErrCloudV8Unavailable;
+
+  /// No description provided for @syncV8Pending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Синхронизация приостановлена до переноса магазина в новую версию облака. Касса работает, изменения сохраняются на этом компьютере и будут отправлены после переноса.'**
+  String get syncV8Pending;
 
   /// No description provided for @warrantyTitle.
   ///

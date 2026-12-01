@@ -872,6 +872,62 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
+  String get appMigrationDisabledTitle =>
+      'Бул жыйнак маалымат базасын азырынча жаңырта албайт';
+
+  @override
+  String appMigrationDisabledMessage(String file) {
+    return 'Бул компьютердеги маалымат файлы DreamPOSтун мурунку версиясында түзүлгөн (схема v$file). Бул жыйнак маалымат базасын азырынча жаңырта албайт жана файлда эч нерсени өзгөртпөйт. DreamPOSтун чыгарылган версиясын орнотуңуз.';
+  }
+
+  @override
+  String get appMigrationFailedTitle =>
+      'Маалымат базасын жаңыртуу мүмкүн болбоду. Маалыматтар өзгөргөн жок';
+
+  @override
+  String get appMigrationFailedMessage =>
+      'Маалымат файлы мурунку версияда калды, аны DreamPOSтун мурунку версиясы ачат. Диагностиканы көчүрүп, колдоо кызматына жөнөтүңүз.';
+
+  @override
+  String get appMigrationDiskTitle =>
+      'Маалымат базасын жаңыртууга дискте орун жетишсиз';
+
+  @override
+  String appMigrationDiskMessage(String size) {
+    return 'Жаңыртуу үчүн кеминде $size бош орун керек. Дисктен орун бошотуп, DreamPOSту кайра иштетиңиз. Маалыматтар өзгөргөн жок.';
+  }
+
+  @override
+  String get appMigrationBackupTitle =>
+      'Жаңыртуудан мурун резервдик көчүрмө түзүлгөн жок';
+
+  @override
+  String get appMigrationBackupMessage =>
+      'Маалымат базасын жаңыртуу башталган жок, маалыматтар өзгөргөн жок. Бош орунду жана «Документтер» папкасына жеткиликтүүлүктү текшерип, DreamPOSту кайра иштетиңиз.';
+
+  @override
+  String get appMigrationDanglingTitle =>
+      'Жаңыртуу аткарылган жок: маалыматтарда милдеттүү байланышы жок жазуулар бар';
+
+  @override
+  String appMigrationDanglingMessage(String count) {
+    return 'Табылган жазуулар: $count. Маалыматтар өзгөргөн жок. Диагностиканы көчүрүп, колдоо кызматына кайрылыңыз.';
+  }
+
+  @override
+  String get appOrgMismatchTitle => 'Маалымат файлы башка уюмга таандык';
+
+  @override
+  String get appOrgMismatchMessage =>
+      'Бул компьютердеги маалымат файлы түзмөктүн реестриндеги уюмга дал келбейт. Маалыматтар аралашпашы үчүн DreamPOS аны ачпайт. Колдоо кызматына кайрылыңыз.';
+
+  @override
+  String get appCopyDiagnostics => 'Диагностиканы көчүрүү';
+
+  @override
+  String get appDiagnosticsCopied => 'Диагностика көчүрүлдү';
+
+  @override
   String get domCustomerDiscount => 'Кардардын арзандатуусу';
 
   @override
@@ -13083,6 +13139,14 @@ class AppLocalizationsKy extends AppLocalizations {
   String syncClockSkew(String minutes) {
     return 'Кассанын сааты сервер менен $minutes мүнөткө айырмаланат. Компьютердин датасын, убактысын жана убакыт алкагын текшериңиз.';
   }
+
+  @override
+  String get syncErrCloudV8Unavailable =>
+      'Булуттун жаңы версиясына көчүү — кийинки жаңыртууда';
+
+  @override
+  String get syncV8Pending =>
+      'Дүкөн булуттун жаңы версиясына көчүрүлгөнгө чейин синхрондоштуруу токтотулду. Касса иштейт, өзгөртүүлөр ушул компьютерде сакталат жана көчүрүлгөндөн кийин жөнөтүлөт.';
 
   @override
   String get warrantyTitle => 'Кепилдик';

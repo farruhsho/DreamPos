@@ -880,6 +880,63 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get appMigrationDisabledTitle =>
+      'This build cannot update the database yet';
+
+  @override
+  String appMigrationDisabledMessage(String file) {
+    return 'This computer\'s data file was created by an earlier DreamPOS (schema v$file). This build cannot update the database yet and changes nothing in the file. Install the released DreamPOS.';
+  }
+
+  @override
+  String get appMigrationFailedTitle =>
+      'The database could not be updated. Data was not changed';
+
+  @override
+  String get appMigrationFailedMessage =>
+      'The data file stayed at its previous version; the previous DreamPOS still opens it. Copy the diagnostics and send them to support.';
+
+  @override
+  String get appMigrationDiskTitle =>
+      'Not enough disk space to update the database';
+
+  @override
+  String appMigrationDiskMessage(String size) {
+    return 'The update needs at least $size of free space. Free some disk space and start DreamPOS again. Data was not changed.';
+  }
+
+  @override
+  String get appMigrationBackupTitle =>
+      'The backup before the update could not be made';
+
+  @override
+  String get appMigrationBackupMessage =>
+      'The database update did not start; data was not changed. Check the free space and access to the Documents folder, then start DreamPOS again.';
+
+  @override
+  String get appMigrationDanglingTitle =>
+      'Update not done: some records lack a required link';
+
+  @override
+  String appMigrationDanglingMessage(String count) {
+    return 'Records found: $count. Data was not changed. Copy the diagnostics and contact support.';
+  }
+
+  @override
+  String get appOrgMismatchTitle =>
+      'The data file belongs to another organization';
+
+  @override
+  String get appOrgMismatchMessage =>
+      'The data file on this computer does not match the organization in the device registry. DreamPOS does not open it so the data is not mixed up. Contact support.';
+
+  @override
+  String get appCopyDiagnostics => 'Copy diagnostics';
+
+  @override
+  String get appDiagnosticsCopied => 'Diagnostics copied';
+
+  @override
   String get domCustomerDiscount => 'Customer discount';
 
   @override
@@ -13066,6 +13123,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String syncClockSkew(String minutes) {
     return 'The register clock differs from the server by $minutes min. Check the computer\'s date, time and time zone.';
   }
+
+  @override
+  String get syncErrCloudV8Unavailable =>
+      'Moving to the new cloud version comes in the next update';
+
+  @override
+  String get syncV8Pending =>
+      'Sync is paused until the store is moved to the new cloud version. The register works; changes are kept on this computer and will be sent after the move.';
 
   @override
   String get warrantyTitle => 'Warranty';

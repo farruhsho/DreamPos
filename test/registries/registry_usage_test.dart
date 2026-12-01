@@ -116,7 +116,12 @@ Set<String> tableComment(String tables, String className, String column) {
 void main() {
   final root = Directory.current.path;
   final files = libSources(root);
-  final tables = File('$root/lib/core/db/tables.dart').readAsStringSync();
+  // the drift schema, one file per DB section since E5 G1b
+  final tables = [
+    for (final f in (Directory('$root/lib/core/db/tables').listSync().whereType<File>().toList()
+      ..sort((a, b) => a.path.compareTo(b.path))))
+      f.readAsStringSync(),
+  ].join('\n');
 
   group('audit codes', () {
     test('db.audit(...) and AuditRecord(...) take catalog constants; every cash kind has its code', () {

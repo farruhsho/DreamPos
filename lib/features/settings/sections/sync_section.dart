@@ -222,6 +222,18 @@ class _StatusCard extends StatelessWidget {
             ),
           ),
           if (facts.isNotEmpty) _FactsStrip(facts),
+          // E5 (DB §4.7 п. 5, Р-4): the file was migrated to v8 while
+          // connected; the exchange waits for the move to the new cloud.
+          if (s.configured && s.v8Pending)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(DdSpace.s20, 0, DdSpace.s20, DdSpace.s16),
+              child: InfoBanner(
+                key: const ValueKey('sync-v8-pending'),
+                lucide: DdIcons.cloudOff,
+                tone: DdTone.warning,
+                text: l.syncV8Pending,
+              ),
+            ),
           if (s.configured && err != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(DdSpace.s20, 0, DdSpace.s20, DdSpace.s16),
@@ -897,8 +909,13 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
     }
   }
 
+  /// Creating / joining a cloud store is off until the v8 cloud (E6, Р-20).
+  bool get _setupEnabled => ref.read(syncStoreSetupEnabledProvider);
+
   bool get _canSubmit =>
-      !_busy && (_mode == _Mode.create || (_joinBlock == null && _storeId != null && _stores.hasValue));
+      _setupEnabled &&
+      !_busy &&
+      (_mode == _Mode.create || (_joinBlock == null && _storeId != null && _stores.hasValue));
 
   Future<void> _submit() async {
     if (!_canSubmit) return;
@@ -1152,6 +1169,10 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
           ),
         ],
         if (_busy) SyncProgress(_mode == _Mode.create ? l.syncUploading : l.syncDownloading),
+        if (!_setupEnabled) ...[
+          const SizedBox(height: DdSpace.s12),
+          InfoBanner(key: const ValueKey('sync-cloud-v8'), tone: DdTone.info, text: l.syncErrCloudV8Unavailable),
+        ],
         if (_error != null) ...[const SizedBox(height: DdSpace.s12), SyncErrorBox(_error!)],
         const SizedBox(height: DdSpace.s24),
         Wrap(

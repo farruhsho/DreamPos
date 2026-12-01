@@ -57,7 +57,10 @@ void main() {
   tearDownAll(deleteFixtureTempDirs);
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
-  for (final fixture in v7Fixtures) {
+  // Since E5 G1b the files are opened by the v8 build (migrated first); the
+  // v7 Dart aggregates still run on them (their tables keep the v7 shape at
+  // level 1). orphan_notnull is refused by P6 (Р-29) and cannot be opened.
+  for (final fixture in v7Fixtures.where((f) => f != 'orphan_notnull')) {
     for (final perturbed in [false, true]) {
       final label = '«$fixture»${perturbed ? ' with every cache perturbed' : ''}';
 
@@ -85,16 +88,14 @@ void main() {
         expect(await _ids(dbB), keep);
 
         final v7 = [for (final m in await SyncAggregates.normalize(dbA)) '$m'];
-        final frozen = [
-          for (final m in await dbB.transaction(() => legacyNormalize(DriftLegacySql(dbB)))) '$m',
-        ];
+        final frozen = [for (final m in await _frozenNormalize(dbB)) '$m'];
         expect(frozen, v7);
         final diff = dumpDiff(await canonicalDump(dbA, keepIds: keep), await canonicalDump(dbB, keepIds: keep),
             left: 'SyncAggregates.normalize', right: 'legacyNormalize');
         expect(diff.isEmpty, isTrue, reason: '$diff');
 
         // idempotent like v7: a second run adds nothing on either side
-        final again = [for (final m in await dbB.transaction(() => legacyNormalize(DriftLegacySql(dbB)))) '$m'];
+        final again = [for (final m in await _frozenNormalize(dbB)) '$m'];
         expect(again, [for (final m in await SyncAggregates.normalize(dbA)) '$m']);
         final diff2 = dumpDiff(await canonicalDump(dbA, keepIds: keep), await canonicalDump(dbB, keepIds: keep),
             left: 'SyncAggregates.normalize', right: 'legacyNormalize');
@@ -104,6 +105,17 @@ void main() {
     }
   }
 }
+
+/// The frozen normalisation on a migrated file: it reads the device code
+/// where v7 kept it (`settings`), so the key is put there for the run and
+/// removed afterwards (triggers silenced: no outbox rows).
+Future<List<LegacyMismatch>> _frozenNormalize(AppDatabase db) => db.transaction(() async {
+      await db.withSyncSuppressed(() => db.customStatement(
+          "INSERT OR REPLACE INTO settings (key, value) SELECT key, value FROM device_settings WHERE key = 'device_code'"));
+      final out = await legacyNormalize(DriftLegacySql(db));
+      await db.withSyncSuppressed(() => db.customStatement("DELETE FROM settings WHERE key = 'device_code'"));
+      return out;
+    });
 
 /// [LegacyMismatch.ledgerBacked] of a mismatch text (`table.column[id]: …`).
 abstract final class LegacyMismatchText {

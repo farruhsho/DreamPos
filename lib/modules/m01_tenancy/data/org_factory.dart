@@ -1,0 +1,191 @@
+// The rows of a NEW organization (DB §3.1, §4.2; E5 G1b): the same formulas
+// as migration step M2 (lib/core/db/migration/v8/migration_v8.dart) with a
+// new organization id — organization, main legal entity, main branch, its
+// sales floor, the transit warehouse and `device_settings.org_id`. Used by
+// the setup wizard (lib/features/onboarding/setup_screen.dart), the demo
+// seeder and the in-memory databases of the tests. Later E5 groups extend it
+// with their seed rows (roles, price lists, currencies, accounts …).
+//
+// Raw SQL over [LegacySql], so it also runs inside `onCreate` (test
+// databases). Idempotent: a file that has an organization keeps it.
+import 'package:uuid/uuid.dart';
+
+import '../../../core/db/database.dart';
+import '../../../core/db/migration/legacy_v7/legacy_sql.dart';
+import '../../../core/db/migration/v8/context.dart'
+    show countryTimezones, currencyCountries;
+import '../../../core/db/migration/v8/seed_names.dart';
+import '../../../core/ids/effect_key.dart';
+
+/// Ids of the organization of a file and its main rows.
+final class OrgDefaults {
+  const OrgDefaults({
+    required this.orgId,
+    required this.branchId,
+    required this.warehouseId,
+  });
+
+  final String orgId;
+  final String branchId;
+
+  /// The sales floor of the main branch (registers sell from it).
+  final String warehouseId;
+}
+
+final class OrgFactory {
+  OrgFactory(AppDatabase db) : sql = DriftLegacySql(db);
+
+  OrgFactory.raw(this.sql);
+
+  final LegacySql sql;
+
+  /// The organization of this file and its main branch / sales floor; null
+  /// when the file has none yet (before the setup wizard).
+  Future<OrgDefaults?> current() async {
+    final org = await sql.select(
+      'SELECT id FROM organizations WHERE deleted_at IS NULL ORDER BY created_at, id LIMIT 1',
+    );
+    if (org.isEmpty) return null;
+    final orgId = org.first['id']! as String;
+    final branch = await sql.select(
+      "SELECT id FROM branches WHERE deleted_at IS NULL ORDER BY code <> 'MAIN', sort_order, created_at, id LIMIT 1",
+    );
+    if (branch.isEmpty) return null;
+    final branchId = branch.first['id']! as String;
+    final wh = await sql.select(
+      "SELECT id FROM warehouses WHERE branch_id = ? AND type = 'sales_floor' AND deleted_at IS NULL "
+      'ORDER BY sort_order, created_at, id LIMIT 1',
+      [branchId],
+    );
+    if (wh.isEmpty) return null;
+    return OrgDefaults(
+      orgId: orgId,
+      branchId: branchId,
+      warehouseId: wh.first['id']! as String,
+    );
+  }
+
+  /// Creates the organization rows unless the file has an organization;
+  /// returns the ids either way. Values not given come from the settings the
+  /// wizard wrote (`store_name`, `currency_code`, `receipt_locale`,
+  /// `demo_mode`, `store_tax_id`, `default_vat_percent`, `store_phone`,
+  /// `store_address`). [at] (Unix seconds) stamps the rows (tests use a fixed
+  /// value; the app the current time). The outbox rows the triggers write
+  /// belong to a file that is not connected (pruned on the next open;
+  /// creating a store uploads every row anyway, enqueueEverything).
+  Future<OrgDefaults> ensure({
+    String? orgId,
+    String? ownerUserId,
+    int? at,
+  }) async {
+    final existing = await current();
+    if (existing != null) return existing;
+    Future<String?> setting(String key) async {
+      final r = await sql.select('SELECT value FROM settings WHERE key = ?', [
+        key,
+      ]);
+      final v = r.isEmpty ? null : '${r.first['value']}'.trim();
+      return v == null || v.isEmpty ? null : v;
+    }
+
+    final org = orgId ?? const Uuid().v7();
+    final ts = at ?? DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    final name = await setting('store_name') ?? seedOrgName;
+    final currency = (await setting('currency_code'))?.toUpperCase() ?? 'UZS';
+    final country = currencyCountries[currency] ?? 'UZ';
+    final tz = countryTimezones[country]!;
+    final rawLocale = await setting('receipt_locale');
+    final locale = seedLocales.contains(rawLocale) ? rawLocale! : 'ru';
+    final demo = await setting('demo_mode') == '1';
+    final phone = await setting('store_phone');
+    final address = await setting('store_address');
+    final rawTin = (await setting(
+      'store_tax_id',
+    ))?.replaceAll(RegExp(r'\s'), '');
+    final tin = rawTin != null && RegExp(r'^\d{9,14}$').hasMatch(rawTin)
+        ? rawTin
+        : null;
+    final vat =
+        double.tryParse(
+          (await setting('default_vat_percent') ?? '').replaceAll(',', '.'),
+        ) ??
+        0;
+    final regime = vat > 0 ? TaxRegimes.vatGeneral : TaxRegimes.turnoverTax;
+    final names = seedNamesFor(locale);
+    final le = v8MigrationId('legal_entity:main:$org');
+    final branch = v8MigrationId('branch:main:$org');
+    final wh = v8MigrationId('warehouse:main:$org');
+    final transit = v8MigrationId('warehouse:transit:$org');
+
+    await sql.exec(
+      'INSERT OR IGNORE INTO organizations (id, created_at, updated_at, name, country_code, base_currency_code, '
+      'business_profile, default_locale, timezone, environment, is_demo, phone, primary_owner_user_id, pin_key_epoch) '
+      "VALUES (?, ?, ?, ?, ?, ?, 'general', ?, ?, ?, ?, ?, ?, 1)",
+      [
+        org,
+        ts,
+        ts,
+        name,
+        country,
+        currency,
+        locale,
+        tz,
+        demo ? 'test' : 'production',
+        demo ? 1 : 0,
+        phone,
+        ownerUserId,
+      ],
+    );
+    await sql.exec(
+      'INSERT OR IGNORE INTO legal_entities (id, created_at, updated_at, name, kind, tin, tax_regime, '
+      'turnover_tax_percent, turnover_tax_base, tax_period, vat_payer, is_default, is_active) '
+      "VALUES (?, ?, ?, ?, 'llc', ?, ?, ?, 'net_revenue', 'month', ?, 1, 1)",
+      [
+        le,
+        ts,
+        ts,
+        name,
+        tin,
+        regime,
+        regime == TaxRegimes.turnoverTax ? 4.0 : null,
+        vat > 0 ? 1 : 0,
+      ],
+    );
+    await sql.exec(
+      'INSERT OR IGNORE INTO branches (id, created_at, updated_at, legal_entity_id, name, code, kind, receipt_name, '
+      "address, phone, timezone, default_warehouse_id, sort_order, is_active) VALUES (?, ?, ?, ?, ?, 'MAIN', 'store', "
+      '?, ?, ?, ?, ?, 0, 1)',
+      [
+        branch,
+        ts,
+        ts,
+        le,
+        names.branch,
+        name == seedOrgName ? null : name,
+        address,
+        phone,
+        tz,
+        wh,
+      ],
+    );
+    await sql.exec(
+      'INSERT OR IGNORE INTO warehouses (id, created_at, updated_at, branch_id, code, name, type, is_sellable, '
+      "sort_order, is_active) VALUES (?, ?, ?, ?, 'MAIN', ?, 'sales_floor', 1, 0, 1)",
+      [wh, ts, ts, branch, names.salesFloor],
+    );
+    await sql.exec(
+      'INSERT OR IGNORE INTO warehouses (id, created_at, updated_at, branch_id, code, name, type, is_sellable, '
+      "sort_order, is_active) VALUES (?, ?, ?, NULL, 'TRANSIT', ?, 'transit', 0, 1, 1)",
+      [transit, ts, ts, names.transit],
+    );
+    await sql.exec(
+      'UPDATE registers SET branch_id = ?, warehouse_id = ? WHERE branch_id IS NULL',
+      [branch, wh],
+    );
+    await sql.exec(
+      "INSERT OR REPLACE INTO device_settings (key, value, updated_at) VALUES ('org_id', ?, ?)",
+      [org, ts],
+    );
+    return OrgDefaults(orgId: org, branchId: branch, warehouseId: wh);
+  }
+}

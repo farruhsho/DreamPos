@@ -3,16 +3,27 @@
 //
 // Pure constants + SQL generators: no database import, so `database.dart` can
 // use it from `onCreate` / the v5 upgrade.
-import 'tables.dart' show sqlNowMs;
+import '../registries/settings_keys.g.dart';
+import 'tables/common.dart' show sqlNowMs;
 
 /// Every `SyncColumns` table whose rows are synchronised, parents before
 /// children (FK-safe order for a first upload). Each gets AFTER INSERT /
 /// UPDATE / DELETE triggers writing to `sync_outbox` (entity = table name,
 /// entity_id = `id`).
+///
+/// v8 (DB §4.7 п. 1, E5 G1b): the tenancy tables come right after `users`
+/// (`organizations.primary_owner_user_id` and `devices.bound_by` point at
+/// users).
 const syncedTables = <String>[
   'users',
+  'organizations',
+  'legal_entities',
+  'branches',
+  'warehouses',
   'work_sessions',
   'registers',
+  'devices',
+  'branch_settings',
   'categories',
   'products',
   'stock_movements',
@@ -41,13 +52,19 @@ const syncedTables = <String>[
   'warranty_claims',
 ];
 
-/// The key/value settings table: synced too (entity `settings`, entity_id =
-/// `key`), except [localSettingKeys] / [localSettingPrefixes].
+/// The key/value settings table of the organization: synced too (entity
+/// `settings`, entity_id = `key`). Since v8 it holds no device-local keys
+/// (they live in `device_settings`, see [isLocalSettingKey]), so its triggers
+/// have no key filter (DB §3.1.7, §4.7 п. 3).
 const settingsTable = 'settings';
 
 /// Tables that never leave the device (no triggers). `notifications` are
 /// generated per device; `audit_log` sync is a known limitation of this stage.
 const localOnlyTables = <String>[
+  'device_settings',
+  'import_jobs',
+  'backups',
+  'v8_legacy_rows',
   'sync_outbox',
   'sync_flags',
   'sync_state',
@@ -149,16 +166,29 @@ const initialStatus = <String, String>{'purchase_orders': 'draft', 'inventory_co
 /// server at join). Null/absent when sync is off.
 const deviceCodeSettingKey = 'device_code';
 
-/// Device-local settings (never synced). Real keys used in `lib/`:
-/// * `register_id` — register bound to this device (today in
-///   shared_preferences; reserved here so it never syncs if moved to the DB);
-/// * `device_code` — this register's document code;
-/// * `setup_done`, `installed_at` — per-install bootstrap/trial date;
-/// * `theme_mode` — UI preference of this device (`ui_locale` lives in
-///   shared_preferences; all `ui_*` keys are local by prefix);
-/// * `receipt_width_mm`, `auto_print_receipt` — the printer attached here;
-/// * `auto_backup_daily`, `last_backup_at` — backups of this device's file.
-const localSettingKeys = <String>[
+/// Device-local settings (never synced; table `device_settings` since v8):
+/// the keys of scope `device` in docs/phase0/registries/settings_keys.json
+/// (`register_id`, `device_code`, `setup_done`, `installed_at`,
+/// `theme_mode`, `receipt_width_mm`, `auto_print_receipt`,
+/// `auto_backup_daily`, `last_backup_at`, `org_id` …) and every key with a
+/// [localSettingPrefixes] prefix.
+final localSettingKeys = <String>[
+  for (final e in SettingKeyRegistry.scopes.entries)
+    if (e.value == SettingScope.device) e.key,
+];
+
+/// Prefixes of device-local setting keys: sync bookkeeping, UI, printer /
+/// hardware and backup paths.
+const localSettingPrefixes = SettingKeyRegistry.devicePrefixes;
+
+/// True when the setting [key] stays on this device (`device_settings`).
+bool isLocalSettingKey(String key) =>
+    SettingKeyRegistry.scopes[key] == SettingScope.device || localSettingPrefixes.any(key.startsWith);
+
+/// The v7 list of device-local keys (frozen: the v7 -> v8 migration moves
+/// exactly these, and every [localSettingPrefixes] key, out of `settings`;
+/// DB §4.4 M2).
+const v7LocalSettingKeys = <String>[
   'register_id',
   deviceCodeSettingKey,
   'setup_done',
@@ -170,25 +200,7 @@ const localSettingKeys = <String>[
   'last_backup_at',
 ];
 
-/// Prefixes of device-local setting keys: sync bookkeeping, UI, printer /
-/// hardware and backup paths.
-const localSettingPrefixes = <String>['sync_', 'ui_', 'printer_', 'hw_', 'backup_'];
-
-/// True when the setting [key] stays on this device.
-bool isLocalSettingKey(String key) =>
-    localSettingKeys.contains(key) || localSettingPrefixes.any(key.startsWith);
-
 String _q(String s) => "'${s.replaceAll("'", "''")}'";
-
-/// SQL condition over `<row>.key` that is true for synced (non-local) keys.
-/// Prefixes are compared with `substr`, not LIKE: LIKE is replaced by an
-/// application function (D-017) that SQLite refuses inside triggers.
-String _syncedKeyCondition(String row) {
-  final keys = localSettingKeys.map(_q).join(', ');
-  final prefixes =
-      localSettingPrefixes.map((p) => ' AND substr($row.key, 1, ${p.length}) <> ${_q(p)}').join();
-  return '$row.key NOT IN ($keys)$prefixes';
-}
 
 /// Trigger guard: outbox writes are suppressed while `sync_flags.applying = 1`.
 const _notApplying = 'COALESCE((SELECT applying FROM sync_flags WHERE id = 1), 0) = 0';
@@ -211,7 +223,10 @@ String _userChanged(String table, List<String> columns) {
   final stat = statColumns[table] ?? const <String>{};
   final status = statStatuses[table];
   final parts = <String>[
-    for (final c in columns)
+    // sorted: the trigger text must not depend on the physical column order
+    // (a column added by ALTER TABLE goes last, drift declares it in place;
+    // E5_SCHEMA_FREEZE §6.2)
+    for (final c in [...columns]..sort())
       if (c != 'updated_at' && !stat.contains(c) && !(status != null && c == 'status')) 'OLD."$c" IS NOT NEW."$c"',
     if (status != null)
       '(OLD.status IS NOT NEW.status AND NOT (OLD.status IN (${status.map(_q).join(', ')}) '
@@ -225,7 +240,7 @@ String _statChanged(String table) {
   final stat = statColumns[table] ?? const <String>{};
   final status = statStatuses[table];
   final parts = <String>[
-    for (final c in stat) 'OLD."$c" IS NOT NEW."$c"',
+    for (final c in [...stat]..sort()) 'OLD."$c" IS NOT NEW."$c"',
     if (status != null) 'OLD.status IS NOT NEW.status',
   ];
   return parts.isEmpty ? '0' : '(${parts.join(' OR ')})';
@@ -264,8 +279,8 @@ List<String> syncTriggerStatements(Map<String, List<String>> columns) {
     }
     add(t, 'del', 'DELETE', 'OLD.id', 'delete');
   }
-  add(settingsTable, 'ins', 'INSERT', 'NEW.key', 'upsert', _syncedKeyCondition('NEW'));
-  add(settingsTable, 'upd', 'UPDATE', 'NEW.key', 'upsert', _syncedKeyCondition('NEW'));
-  add(settingsTable, 'del', 'DELETE', 'OLD.key', 'delete', _syncedKeyCondition('OLD'));
+  add(settingsTable, 'ins', 'INSERT', 'NEW.key', 'upsert');
+  add(settingsTable, 'upd', 'UPDATE', 'NEW.key', 'upsert');
+  add(settingsTable, 'del', 'DELETE', 'OLD.key', 'delete');
   return out;
 }

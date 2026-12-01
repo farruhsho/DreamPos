@@ -19,6 +19,7 @@
 import 'dart:convert';
 
 import 'package:dreampos/core/db/database.dart';
+import 'package:dreampos/core/db/migration/legacy_v7/legacy_schema.dart' show legacyV7Tables;
 
 /// Discriminator columns: `rows.<table>.<column>=<value>` counts.
 const _kinds = <String, String>{
@@ -95,7 +96,19 @@ Future<Map<String, Object?>> factProjection(AppDatabase db) async {
   ];
   for (final t in tables) {
     if (t == 'sync_outbox' || t == 'audit_log') continue;
-    out['rows.$t'] = (await q('SELECT COUNT(*) AS n FROM "$t"')).single['n'];
+    // the goldens record the v7 tables (E5 G1a); the tables E5 adds are
+    // projected by the group that writes them
+    if (!legacyV7Tables.containsKey(t)) continue;
+    out['rows.$t'] = switch (t) {
+      // v7 kept the device-local keys in `settings` (device_settings since
+      // E5 G1b; `org_id` is new) ...
+      'settings' => ((await q('SELECT COUNT(*) AS n FROM settings')).single['n']! as int) +
+          ((await q("SELECT COUNT(*) AS n FROM device_settings WHERE key <> 'org_id'")).single['n']! as int),
+      // ... and had no migration keys in sync_state
+      'sync_state' => (await q("SELECT COUNT(*) AS n FROM sync_state WHERE key NOT IN ('schema_v8_level', 'v8_epoch')"))
+          .single['n'],
+      _ => (await q('SELECT COUNT(*) AS n FROM "$t"')).single['n'],
+    };
   }
   for (final e in _kinds.entries) {
     for (final r in await q('SELECT ${e.value} AS k, COUNT(*) AS n FROM ${e.key} GROUP BY 1')) {

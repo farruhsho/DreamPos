@@ -1,12 +1,16 @@
 // The frozen SQL upgrade chain v3–v7 (lib/core/db/migration/legacy_v7/
-// legacy_steps.dart, E5 G1a, E5_SCHEMA_FREEZE Р-9) gives exactly what the v7
-// drift-class chain gave (old_v7_chain.dart, main @ 5a58850):
-//  * a v2/v3/v4/v5/v6 file reaches the onCreate v7 schema (PRAGMA comparison
-//    without column order, E5_SCHEMA_FREEZE §6.2: ADD COLUMN appends);
-//  * the same data as the old chain (canonical dump: the same rows, the
-//    normalisation rows compared by content);
+// legacy_steps.dart, E5 G1a, E5_SCHEMA_FREEZE Р-9):
+//  * a v2/v3/v4/v5/v6 file reaches exactly the v7 schema through the frozen
+//    chain alone (PRAGMA comparison without column order, E5_SCHEMA_FREEZE
+//    §6.2: ADD COLUMN appends) — compared with a file of schema_v7.sql;
+//  * opened by this build, the same file goes through the chain and the v8
+//    step in one transaction and reaches the onCreate v8 schema;
 //  * the old files are made from the frozen fixtures (schema_v7.sql + data),
 //    stripped the way test/core/sync/migration_v5_test.dart stripped them.
+// E5 G1a also proved the chain gives the same DATA as the v7 drift-class
+// chain (old_v7_chain.dart, a verbatim copy of main @ 5a58850); that copy
+// could only run while the drift classes had the v7 shapes and was removed
+// in E5 G1b, as planned.
 import 'dart:io';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
@@ -16,9 +20,11 @@ import 'package:dreampos/core/db/sql_functions.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart' as sql;
 
-import '../../../support/canonical_dump.dart';
+import 'package:dreampos/core/db/migration/v8/sqlite3_sql.dart';
+import 'package:dreampos/core/db/migration/legacy_v7/legacy_steps.dart';
+
 import 'fixture_loader.dart';
-import 'old_v7_chain.dart';
+import 'harness.dart' show onCreateSignature, schemaSignature, signatureDiff;
 
 const _numbered = [
   'sales',
@@ -100,7 +106,8 @@ List<String> _toV2(List<String> triggers) => [
       'PRAGMA user_version = 2',
     ];
 
-/// Loads the v7 [fixture] and strips it with [strip]; two copies (one per chain).
+/// Loads the v7 [fixture] and strips it with [strip]; two copies (the raw
+/// chain, the app).
 (File, File) _oldFile(String fixture, List<String> Function(List<String> triggers) strip) {
   final dir = fixtureTempDir();
   final a = loadV7Fixture(fixture, dir);
@@ -113,106 +120,102 @@ List<String> _toV2(List<String> triggers) => [
   } finally {
     raw.dispose();
   }
-  final b = File('${dir.path}${Platform.pathSeparator}${fixture}_old_chain.sqlite');
+  final b = File('${dir.path}${Platform.pathSeparator}${fixture}_app.sqlite');
   a.copySync(b.path);
   return (a, b);
 }
 
-/// Ids of every row of a raw file (the kept ids of the canonical dumps).
-Set<String> _rawIds(File f) {
+/// Runs only the frozen v3–v7 chain on the closed file [f] (one transaction
+/// per step, as v7) and returns the schema signature of the result.
+Future<Map<String, Object?>> _rawChain(File f) async {
   final raw = sql.sqlite3.open(f.path);
   try {
-    final ids = <String>{};
-    for (final t in raw.select("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")) {
-      final cols = raw.select('PRAGMA table_info("${t['name']}")').map((r) => r['name']);
-      if (!cols.contains('id')) continue;
-      for (final r in raw.select('SELECT id FROM "${t['name']}"')) {
-        if (r['id'] is String) ids.add(r['id'] as String);
+    final db = Sqlite3LegacySql.withFunctions(raw);
+    final from = raw.userVersion;
+    await runLegacyV7Steps(db, from, inTransaction: (body) async {
+      raw.execute('BEGIN');
+      try {
+        await body();
+        raw.execute('COMMIT');
+      } catch (_) {
+        raw.execute('ROLLBACK');
+        rethrow;
       }
-    }
-    return ids;
+    });
+    raw.userVersion = 7;
   } finally {
     raw.dispose();
   }
+  final db = AppDatabaseView.raw(f);
+  try {
+    return await schemaSignature(db);
+  } finally {
+    await db.close();
+  }
 }
 
-/// Tables (columns as a set: name, type, NOT NULL, default, PK; foreign
-/// keys), indexes and triggers by their SQL.
-Future<Map<String, Object?>> schemaSignature(GeneratedDatabase db) async {
-  Future<List<Map<String, Object?>>> q(String s) async => [for (final r in await db.customSelect(s).get()) r.data];
-  final out = <String, Object?>{};
-  for (final t in await q("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")) {
-    final n = t['name']! as String;
-    out['table $n'] = {
-      'columns': ([
-        for (final c in await q('PRAGMA table_info("$n")'))
-          '${c['name']} ${c['type']} notnull=${c['notnull']} default=${c['dflt_value']} pk=${c['pk']}',
-      ]..sort()),
-      'fks': ([
-        for (final f in await q('PRAGMA foreign_key_list("$n")')) '${f['from']} -> ${f['table']}.${f['to']}',
-      ]..sort()),
-    };
-  }
-  for (final i in await q("SELECT type, name, sql FROM sqlite_master WHERE type IN ('index', 'trigger') "
-      'AND sql IS NOT NULL ORDER BY type, name')) {
-    out['${i['type']} ${i['name']}'] = i['sql'];
-  }
-  return out;
-}
+/// A read-only drift view of a closed file (no migration): only for PRAGMA
+/// signatures.
+final class AppDatabaseView extends GeneratedDatabase {
+  AppDatabaseView.raw(File f) : super(NativeDatabase(f, setup: registerSqlFunctions));
 
-AppDatabase _open(File f) => AppDatabase(NativeDatabase(f, setup: registerSqlFunctions));
+  @override
+  int get schemaVersion => 7; // the files it views are v7: no upgrade runs
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(onCreate: (_) async {});
+
+  @override
+  Iterable<TableInfo<Table, Object?>> get allTables => const [];
+}
 
 void main() {
   tearDownAll(deleteFixtureTempDirs);
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   late Map<String, Object?> v7Schema;
+  late Map<String, Object?> v8Schema;
   setUpAll(() async {
-    final fresh = AppDatabase(NativeDatabase.memory(setup: registerSqlFunctions));
-    await fresh.customSelect('SELECT 1').get();
-    v7Schema = await schemaSignature(fresh);
-    await fresh.close();
+    final dir = fixtureTempDir();
+    final v7 = loadV7Fixture('empty', dir);
+    final view = AppDatabaseView.raw(v7);
+    v7Schema = await schemaSignature(view);
+    await view.close();
+    v8Schema = await onCreateSignature();
   });
 
-  Future<void> expectSameAsOldChain(File a, File b, int from) async {
-    final keep = _rawIds(a);
-    final newChain = _open(a);
-    final oldChain = OldChainDatabase(NativeDatabase(b, setup: registerSqlFunctions));
-    addTearDown(newChain.close);
-    addTearDown(oldChain.close);
-    for (final db in [newChain, oldChain]) {
-      expect((await db.customSelect('PRAGMA user_version').getSingle()).data.values.first, 7);
-    }
-    expect(await schemaSignature(newChain), v7Schema, reason: 'v$from → v7 by the frozen SQL chain = onCreate v7');
-    expect(await schemaSignature(oldChain), v7Schema, reason: 'v$from → v7 by the drift-class chain = onCreate v7');
-    final diff = dumpDiff(await canonicalDump(oldChain, keepIds: keep), await canonicalDump(newChain, keepIds: keep),
-        left: 'drift-class chain', right: 'frozen SQL chain');
-    expect(diff.isEmpty, isTrue, reason: '$diff');
+  Future<void> expectChain(File a, File b, int from) async {
+    expect(signatureDiff(await _rawChain(a), v7Schema), isEmpty, reason: 'v$from -> v7 by the frozen SQL chain = schema_v7.sql');
+    final app = AppDatabase(NativeDatabase(b, setup: registerSqlFunctions),
+        const V8MigrationInputs(orgId: '018f0000-0000-7000-8000-0000000000bb'));
+    addTearDown(app.close);
+    expect((await app.customSelect('PRAGMA user_version').getSingle()).data.values.first, 8);
+    expect(signatureDiff(await schemaSignature(app), v8Schema), isEmpty, reason: 'v$from -> v8 = onCreate v8');
   }
 
   for (final (from, strip) in [(2, _toV2), (3, _toV3), (4, _toV4), (5, _toV5), (6, _toV6)]) {
     // Before v5 a file had no device codes, so «connected» (numbers per
     // register code) only makes a v5/v6 file.
     for (final fixture in [...const ['rich', 'demo', 'empty'], if (from >= 5) 'connected']) {
-      test('a v$from file made from «$fixture»: the frozen SQL chain = the drift-class chain = onCreate v7', () async {
+      test('a v$from file made from «$fixture»: the frozen chain reaches v7, the app reaches v8', () async {
         final (a, b) = _oldFile(fixture, strip);
-        await expectSameAsOldChain(a, b, from);
+        await expectChain(a, b, from);
       });
     }
   }
 
   for (final name in v4Fixtures) {
-    test('v4 fixture «$name»: the frozen SQL chain = the drift-class chain = onCreate v7', () async {
+    test('v4 fixture «$name»: the frozen chain reaches v7, the app reaches v8', () async {
       final dir = fixtureTempDir();
       final a = loadV4Fixture(name, dir);
-      final b = File('${dir.path}${Platform.pathSeparator}v4_${name}_old.sqlite');
+      final b = File('${dir.path}${Platform.pathSeparator}v4_${name}_app.sqlite');
       a.copySync(b.path);
-      await expectSameAsOldChain(a, b, 4);
+      await expectChain(a, b, 4);
     });
   }
 
-  test('a half-migrated v4 file (v5 parts present) upgrades the same on both chains', () async {
+  test('a half-migrated v4 file (v5 parts present) upgrades the same way', () async {
     final (a, b) = _oldFile('rich', (_) => ['PRAGMA user_version = 4']);
-    await expectSameAsOldChain(a, b, 4);
+    await expectChain(a, b, 4);
   });
 }

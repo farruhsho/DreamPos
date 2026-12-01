@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/platform/secret_store.dart';
+import '../../../domain/posting/flags.dart';
 import '../../../core/providers.dart';
 import '../data/firebase_transport.dart';
 import '../data/sync_service.dart';
@@ -17,8 +18,14 @@ import '../data/transport.dart';
 /// server unless it overrides this provider (tests pass a fake server:
 /// `(endpoint) => server.client()`, or a MockClient-backed
 /// `FirebaseTransport`).
-final syncTransportFactoryProvider =
-    Provider<SyncTransportFactory?>((ref) => runningInFlutterTest ? null : FirebaseTransport.new);
+final syncTransportFactoryProvider = Provider<SyncTransportFactory?>(
+    (ref) => runningInFlutterTest ? null : (e) => FirebaseTransport(e, storeSetupAllowed: kCloudV8Ready));
+
+/// Creating / joining a cloud store is possible (`build.cloud_v8`, E6). The
+/// Firebase transport refuses both in E5; inside `flutter test` the fake
+/// servers keep allowing them (tests override this provider to see the
+/// disabled state).
+final syncStoreSetupEnabledProvider = Provider<bool>((ref) => kCloudV8Ready || runningInFlutterTest);
 
 /// Periodic/debounced sync. Off inside `flutter test` unless overridden.
 final syncSchedulerEnabledProvider = Provider<bool>((ref) => !runningInFlutterTest);

@@ -39,14 +39,24 @@ const _uuid = Uuid();
 
 class FirebaseTransport extends FirebaseRestClient implements SyncTransport {
   /// [client], [timeout], [clock] and [retryDelay] are for tests; the app
-  /// uses the defaults.
+  /// uses the defaults. [storeSetupAllowed]: creating a store and
+  /// registering a device (create / join) are refused unless set — the v8
+  /// cloud model is E6 (E5_SCHEMA_FREEZE Р-20, `build.cloud_v8`); tests
+  /// against the emulator set it.
   FirebaseTransport(
     super.endpoint, {
     super.client,
     super.timeout,
     super.clock,
     super.retryDelay,
+    this.storeSetupAllowed = false,
   });
+
+  final bool storeSetupAllowed;
+
+  void _requireStoreSetup() {
+    if (!storeSetupAllowed) throw SyncException(SyncErrorKind.cloudV8Unavailable);
+  }
 
   /// Writes per Firestore commit (the hard limit is 500): a push chunk is
   /// this many change documents minus the store and device updates.
@@ -164,6 +174,7 @@ class FirebaseTransport extends FirebaseRestClient implements SyncTransport {
   @override
   Future<StoreInfo> createStore({required String name, required StoreEnvironment environment, String? storeId}) =>
       _guard('create_store', () async {
+        _requireStoreSetup();
         final uid = requireSession();
         final id = storeId == null ? _uuid.v4() : _checkId(storeId);
         final trimmed = name.trim();
@@ -240,6 +251,7 @@ class FirebaseTransport extends FirebaseRestClient implements SyncTransport {
   Future<DeviceRegistration> registerDevice(
           {required String storeId, required String deviceId, required String name}) =>
       _guard('register_device', () async {
+        _requireStoreSetup();
         requireSession();
         if (!_docId.hasMatch(storeId)) throw SyncException(SyncErrorKind.storeNotFound);
         _checkId(deviceId);

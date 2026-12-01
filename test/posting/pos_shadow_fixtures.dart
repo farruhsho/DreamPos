@@ -247,7 +247,9 @@ Future<String> rawDump(AppDatabase db) async {
   final out = StringBuffer();
   for (final t in db.allTables) {
     final name = t.actualTableName;
-    final rows = await db.customSelect('SELECT * FROM "$name" ORDER BY rowid').get();
+    // a WITHOUT ROWID table (v8_legacy_rows) is ordered by its key
+    final order = t.withoutRowId ? '1, 2' : 'rowid';
+    final rows = await db.customSelect('SELECT * FROM "$name" ORDER BY $order').get();
     out.writeln('## $name ${rows.length}');
     for (final r in rows) {
       out.writeln(r.data.toString());

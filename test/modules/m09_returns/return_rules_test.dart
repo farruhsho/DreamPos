@@ -42,12 +42,14 @@ var _codes = 0;
 /// Every row of every table: a refused command leaves it unchanged.
 Future<String> _dbHash(AppDatabase db) async {
   final b = StringBuffer();
-  final tables = await db.customSelect("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").get();
+  final tables = await db.customSelect("SELECT name, sql FROM sqlite_master WHERE type = 'table' ORDER BY name").get();
   for (final t in tables) {
     final name = t.read<String>('name');
     if (name.startsWith('sqlite_')) continue;
     b.writeln('## $name');
-    for (final r in await db.customSelect('SELECT * FROM "$name" ORDER BY rowid').get()) {
+    // a WITHOUT ROWID table (v8_legacy_rows) is ordered by its key
+    final order = (t.read<String?>('sql') ?? '').contains('WITHOUT ROWID') ? '1, 2' : 'rowid';
+    for (final r in await db.customSelect('SELECT * FROM "$name" ORDER BY $order').get()) {
       b.writeln(r.data.toString());
     }
   }

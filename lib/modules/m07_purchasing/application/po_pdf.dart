@@ -147,7 +147,7 @@ Future<Uint8List> _load(AppDatabase db, String orderId) async {
   final s = await (db.select(db.suppliers)..where((t) => t.id.equals(o.supplierId))).getSingle();
   final items = await (db.select(db.purchaseOrderItems)..where((i) => i.orderId.equals(orderId) & i.deletedAt.isNull())).get();
   final ps = await (db.select(db.products)..where((p) => p.id.isIn(items.map((i) => i.productId)))).get();
-  final settings = {for (final r in await db.select(db.settings).get()) r.key: r.value};
+  final settings = await db.allSettings();
   return buildPoPdf(order: o, supplier: s, items: items, products: {for (final p in ps) p.id: p}, settings: settings);
 }
 

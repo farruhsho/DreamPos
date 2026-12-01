@@ -304,13 +304,22 @@ class _SetupJoinPanelState extends ConsumerState<SetupJoinPanel> {
               const SizedBox(height: DdSpace.s12),
               DdBanner(variant: DdBannerVariant.warning, message: l.setupJoinPartial),
             ],
+            if (!ref.read(syncStoreSetupEnabledProvider)) ...[
+              const SizedBox(height: DdSpace.s12),
+              DdBanner(
+                  key: const ValueKey('setup-join-cloud-v8'),
+                  variant: DdBannerVariant.info,
+                  message: l.syncErrCloudV8Unavailable),
+            ],
             if (_error != null) ...[
               const SizedBox(height: DdSpace.s12),
               _errorBanner(_error!),
             ],
             const SizedBox(height: DdSpace.s24),
             _submit(
-              onPressed: _busy || _storeId == null || !_stores.hasValue ? null : _join,
+              onPressed: _busy || _storeId == null || !_stores.hasValue || !ref.read(syncStoreSetupEnabledProvider)
+                  ? null
+                  : _join,
               label: _partial ? l.setupJoinRetry : l.syncConnect,
             ),
           ],

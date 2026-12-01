@@ -73,6 +73,8 @@ abstract final class ConflictKinds {
   /// new
   static const String deviceRegisterTaken = 'device_register_taken';
   /// new
+  static const String deviceRegisterShared = 'device_register_shared';
+  /// new
   static const String approvalDoubleUse = 'approval_double_use';
   /// new
   static const String approvalDoubleDecision = 'approval_double_decision';
@@ -170,17 +172,17 @@ abstract final class ConflictKinds {
     'serial_double_sale', 'serial_double_receipt', 'serial_state', 'marking_double_sale',
     'marking_double_receipt', 'reservation_conflict', 'reservation_over', 'count_late_movement',
     'count_late_entry', 'serial_dup_number', 'doc_id_collision', 'work_session_overlap',
-    'device_register_taken', 'approval_double_use', 'approval_double_decision', 'unauthorized_approval',
-    'unauthorized_change', 'partition_denied', 'clock_skew', 'double_replace', 'cache_drift', 'gl_mismatch',
-    'audit_tamper', 'period_locked_late_doc', 'promo_overuse', 'credit_limit_offline', 'debt_overpaid',
-    'negative_account', 'negative_advance', 'double_open_shift', 'parked_double_take', 'unique_promo_code',
-    'unique_payment_method_code', 'unique_gl_code', 'unique_branch_code', 'unique_warehouse_code',
-    'unique_brand', 'unique_role_name', 'unique_sku', 'unique_plu', 'unique_default_variant',
-    'unique_variant_combo', 'category_cycle', 'unique_fiscal_registration', 'limit_exceeded_offline',
-    'sale_after_shift_close', 'shortage_assignment_conflict', 'payroll_duplicate_period',
-    'qr_paid_after_cancel', 'merge_late_installment', 'double_merge', 'pii_after_anonymize',
-    'use_after_delete', 'payment_on_closed_plan', 'installment_overalloc', 'purged_range_late_row',
-    'migration_v8',
+    'device_register_taken', 'device_register_shared', 'approval_double_use', 'approval_double_decision',
+    'unauthorized_approval', 'unauthorized_change', 'partition_denied', 'clock_skew', 'double_replace',
+    'cache_drift', 'gl_mismatch', 'audit_tamper', 'period_locked_late_doc', 'promo_overuse',
+    'credit_limit_offline', 'debt_overpaid', 'negative_account', 'negative_advance', 'double_open_shift',
+    'parked_double_take', 'unique_promo_code', 'unique_payment_method_code', 'unique_gl_code',
+    'unique_branch_code', 'unique_warehouse_code', 'unique_brand', 'unique_role_name', 'unique_sku',
+    'unique_plu', 'unique_default_variant', 'unique_variant_combo', 'category_cycle',
+    'unique_fiscal_registration', 'limit_exceeded_offline', 'sale_after_shift_close',
+    'shortage_assignment_conflict', 'payroll_duplicate_period', 'qr_paid_after_cancel',
+    'merge_late_installment', 'double_merge', 'pii_after_anonymize', 'use_after_delete',
+    'payment_on_closed_plan', 'installment_overalloc', 'purged_range_late_row', 'migration_v8',
   };
 
   /// Kinds written by v7 code today (status exists or partial).

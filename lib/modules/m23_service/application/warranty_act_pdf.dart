@@ -112,7 +112,7 @@ Future<Uint8List> buildClaimActPdf(ClaimRow row, Map<String, String> settings) a
 }
 
 Future<void> printClaimAct(AppDatabase db, ClaimRow row) async {
-  final settings = {for (final s in await db.select(db.settings).get()) s.key: s.value};
+  final settings = await db.allSettings();
   await Printing.layoutPdf(
     name: L.forReceipt(settings).warrantyActJobName(docNo(row.claim.number, row.claim.deviceCode)),
     format: PdfPageFormat.a4,

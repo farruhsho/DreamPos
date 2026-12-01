@@ -15,12 +15,15 @@ import '../l10n/l10n.dart';
 
 /// The whole app when the database is newer than this build.
 class NewerDatabaseApp extends StatelessWidget {
-  const NewerDatabaseApp({super.key, required this.uiLocale, required this.fileSchema, this.onExit});
+  const NewerDatabaseApp({super.key, required this.uiLocale, required this.fileSchema, this.fileLabel, this.onExit});
 
   final String uiLocale;
 
   /// `user_version` of the file.
   final int fileSchema;
+
+  /// Schema label with the migration level of a v8 file (`8.3`, E5 Р-25).
+  final String? fileLabel;
 
   /// Replaces closing the process (tests).
   final VoidCallback? onExit;
@@ -39,14 +42,15 @@ class NewerDatabaseApp extends StatelessWidget {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        home: NewerDatabaseScreen(fileSchema: fileSchema, onExit: onExit),
+        home: NewerDatabaseScreen(fileSchema: fileSchema, fileLabel: fileLabel, onExit: onExit),
       );
 }
 
 class NewerDatabaseScreen extends StatelessWidget {
-  const NewerDatabaseScreen({super.key, required this.fileSchema, this.onExit});
+  const NewerDatabaseScreen({super.key, required this.fileSchema, this.fileLabel, this.onExit});
 
   final int fileSchema;
+  final String? fileLabel;
   final VoidCallback? onExit;
 
   static Future<void> _exit() async {
@@ -67,8 +71,8 @@ class NewerDatabaseScreen extends StatelessWidget {
             child: DdEmptyState(
               kind: DdEmptyKind.error,
               title: l.appNewerDbTitle,
-              message: l.appNewerDbMessage('$fileSchema', kAppVersion, '$kSchemaVersion'),
-              code: l.appNewerDbCode('$fileSchema', '$kSchemaVersion'),
+              message: l.appNewerDbMessage(fileLabel ?? '$fileSchema', kAppVersion, '$kSchemaVersion'),
+              code: l.appNewerDbCode(fileLabel ?? '$fileSchema', '$kSchemaVersion'),
               actionLabel: l.appNewerDbExit,
               onAction: onExit ?? _exit,
             ),

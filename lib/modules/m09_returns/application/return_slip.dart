@@ -40,7 +40,7 @@ class ReturnSlipData {
     final units = {
       for (final p in await (db.select(db.products)..where((p) => p.id.isIn(productIds))).get()) p.id: p.unit,
     };
-    final settings = {for (final s in await db.select(db.settings).get()) s.key: s.value};
+    final settings = await db.allSettings();
     final user = ret.userId == null
         ? null
         : await (db.select(db.users)..where((u) => u.id.equals(ret.userId!))).getSingleOrNull();

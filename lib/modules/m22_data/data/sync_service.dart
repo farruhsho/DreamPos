@@ -240,9 +240,16 @@ class SyncStatus {
     this.signedIn = false,
     this.nextRetryAt,
     this.clockSkew,
+    this.v8Pending = false,
   });
 
   final SyncPhase phase;
+
+  /// This file was migrated to schema v8 while connected
+  /// (`sync_state.v8_epoch = pending`, DB §4.7 п. 5, E5_SCHEMA_FREEZE Р-4):
+  /// the exchange with the cloud waits for the move of the store to the new
+  /// cloud (E6); the outbox is kept and the register works offline.
+  final bool v8Pending;
 
   /// Entities waiting to be pushed (distinct rows in the unsynced outbox).
   final int pending;
@@ -303,6 +310,7 @@ class SyncStatus {
         signedIn: signedIn ?? this.signedIn,
         nextRetryAt: clearRetry ? null : (nextRetryAt ?? this.nextRetryAt),
         clockSkew: clockSkew,
+        v8Pending: v8Pending,
       );
 
   @override
@@ -326,6 +334,10 @@ class SyncReport {
   /// This database was found to be a copy of a working register and got a
   /// new device id/code during this sync.
   bool reidentified = false;
+
+  /// Nothing was pushed or pulled: the file waits for the move to the v8
+  /// cloud ([SyncStatus.v8Pending]).
+  bool paused = false;
 
   @override
   String toString() => 'SyncReport(pushed=$pushed, pulled=$pulled, applied=$applied, skipped=$skipped, '
@@ -572,6 +584,7 @@ class SyncService {
         final int ms => Duration(milliseconds: ms),
         null => null,
       },
+      v8Pending: st[V8StateKeys.epoch] == V8StateKeys.epochPending,
     );
     _emit(s);
     return s;
@@ -607,6 +620,9 @@ class SyncService {
   Future<int> pullCursor() async => int.tryParse(await _get(SyncKeys.pullCursor) ?? '') ?? 0;
 
   Future<bool> isConnected() async => await _get(SyncKeys.connected) == '1';
+
+  /// `sync_state.v8_epoch = pending` ([SyncStatus.v8Pending]).
+  Future<bool> v8Pending() async => await _get(V8StateKeys.epoch) == V8StateKeys.epochPending;
 
   /// Distinct entities waiting in the outbox.
   Future<int> pendingCount() async {
@@ -810,6 +826,7 @@ class SyncService {
   Future<StoreInfo> createStoreAndUpload({required String name, required StoreEnvironment environment}) =>
       _exclusive(() async {
         if (await isConnected()) throw SyncException(SyncErrorKind.alreadyConnected);
+        if (await v8Pending()) throw SyncException(SyncErrorKind.cloudV8Unavailable);
         if (environment == StoreEnvironment.production) {
           if (await _isDemo()) throw SyncException(SyncErrorKind.environmentMismatch);
           if (await wasOnTestStore()) throw SyncException(SyncErrorKind.testData);
@@ -860,7 +877,7 @@ class SyncService {
         "UPDATE shifts SET device_code = ? WHERE status = 'open' "
         'AND (device_code IS NULL OR device_code = ? OR id IN $ownIn)',
         [newCode, oldCode ?? newCode, ...own]);
-    await db.customStatement('DELETE FROM settings WHERE key = ?', [AppDatabase.ownShiftsSettingKey]);
+    await db.deleteSetting(AppDatabase.ownShiftsSettingKey);
   }
 
   /// Creates the store under [id], which is saved BEFORE the request: when
@@ -917,6 +934,7 @@ class SyncService {
   /// database stays connected and a later [syncNow] finishes the join).
   Future<StoreInfo> joinStore(String storeId) => _exclusive(() async {
         if (await isConnected()) throw SyncException(SyncErrorKind.alreadyConnected);
+        if (await v8Pending()) throw SyncException(SyncErrorKind.cloudV8Unavailable);
         final t = await _ready();
         final info = await t.storeInfo(storeId);
         if (info.environment == StoreEnvironment.production && await _isDemo()) {
@@ -933,8 +951,11 @@ class SyncService {
             // (AppDatabase.pruneUnconnectedOutbox): upload its users,
             // registers and work sessions from the rows themselves.
             await enqueueEverything();
-            // Fresh install: the store's settings win over local defaults.
-            await db.customStatement("DELETE FROM sync_outbox WHERE entity = 'settings' AND synced_at IS NULL");
+            // Fresh install: the store's settings win over local defaults,
+            // and its organization rows over the ones the new file seeded
+            // (E5 G1b, OrgFactory).
+            await db.customStatement("DELETE FROM sync_outbox WHERE entity IN ('settings', 'organizations', "
+                "'legal_entities', 'branches', 'warehouses', 'branch_settings') AND synced_at IS NULL");
             await _set(SyncKeys.joinPending, '1');
             // Users made here before joining (the local setup wizard's
             // owner…) can share a PIN with a store user: salted hashes
@@ -1037,6 +1058,13 @@ class SyncService {
 
   Future<SyncReport> _doSync() async {
     if (!await isConnected()) throw SyncException(SyncErrorKind.notConfigured);
+    // A file migrated to v8 while connected does not exchange with the v7
+    // cloud journal (DB §4.7 п. 5, Р-4): push and pull are no-ops, the
+    // outbox stays as it is until the store moves to the v8 cloud (E6).
+    if (await v8Pending()) {
+      await refreshStatus();
+      return SyncReport()..paused = true;
+    }
     _syncing = true;
     _emit(_status.copyWith(phase: SyncPhase.syncing));
     final report = SyncReport();

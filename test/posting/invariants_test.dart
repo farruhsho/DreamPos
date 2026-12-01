@@ -67,9 +67,10 @@ void main() {
     final r = await Invariants.verifyAll(db);
     expect(r.findings, isEmpty, reason: '$r');
     expect(r.ran, containsAll(['AGG', 'I-1', 'I-1c', 'I-4', 'I-6', 'I-8a', 'I-9', 'I-11', 'I-2b']));
-    // v8 checks never run on v7.
-    expect(r.ran, isNot(anyElement(isIn(['I-2', 'I-5', 'I-7', 'I-12']))));
-    expect(db.schemaVersion, 7);
+    // E5 G1b: the database is v8, so the v8 checks run too (their bodies come
+    // with the v8 journals, G6/G9c; was: never run on v7).
+    expect(r.ran, containsAll(['I-2', 'I-5', 'I-7', 'I-12']));
+    expect(db.schemaVersion, 8);
   });
 
   test('the demo data reports nothing', () async {

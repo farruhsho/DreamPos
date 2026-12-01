@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../modules/m02_onboarding/data/demo_seed.dart';
+import '../../modules/m01_tenancy/application/org_setup.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
@@ -79,6 +80,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         await db.setSetting(e.key, e.value);
       }
       Money.currency = _currency;
+      // The organization rows of the new store (DB §3.1, E5 G1b).
+      await ensureOrganization(db, ownerUserId: user.id);
       if (_demo) await DemoSeeder(db).seed(ownerId: user.id);
       await db.setSetting('setup_done', '1');
       ref.read(sessionProvider.notifier).login(user);

@@ -1,12 +1,25 @@
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:dreampos/core/db/database.dart';
+import 'package:dreampos/core/db/migration/legacy_v7/legacy_sql.dart';
 import 'package:dreampos/core/db/sql_functions.dart';
+import 'package:dreampos/modules/m01_tenancy/data/org_factory.dart';
 import 'package:dreampos/core/permissions.dart';
 import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
 import 'package:dreampos/modules/m14_shifts/domain/shift_service.dart';
 
-AppDatabase memoryDb() => AppDatabase(NativeDatabase.memory(setup: registerSqlFunctions));
+/// Organization of the test databases: a fixed id and time stamp, so every
+/// [memoryDb] (registers A and B of the sync tests) holds identical rows.
+const testOrgId = '018f0000-0000-7000-8000-000000000001';
+
+/// Seeds the default organization of a test database (OrgFactory, E5 G1b).
+Future<void> seedTestOrganization(LegacySql db) async {
+  await OrgFactory.raw(db).ensure(orgId: testOrgId, at: kV8SeedTs);
+}
+
+/// An in-memory v8 database with the default organization.
+AppDatabase memoryDb() => AppDatabase(
+    NativeDatabase.memory(setup: registerSqlFunctions), const V8MigrationInputs(onCreate: seedTestOrganization));
 
 class Fixture {
   Fixture(this.db);

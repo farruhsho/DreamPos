@@ -54,7 +54,7 @@ class ZReportData {
 
   static Future<ZReportData> load(AppDatabase db, String shiftId, {bool showProfit = false}) async {
     final f = await ShiftFigures.load(db, shiftId);
-    final settings = {for (final s in await db.select(db.settings).get()) s.key: s.value};
+    final settings = await db.allSettings();
     Future<String> name(String? id) async {
       if (id == null) return '—';
       final u = await (db.select(db.users)..where((t) => t.id.equals(id))).getSingleOrNull();

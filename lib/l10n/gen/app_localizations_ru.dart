@@ -895,6 +895,63 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get appMigrationDisabledTitle =>
+      'Эта сборка ещё не умеет обновлять базу данных';
+
+  @override
+  String appMigrationDisabledMessage(String file) {
+    return 'Файл данных этого компьютера создан предыдущей версией DreamPOS (схема v$file). Эта сборка ещё не умеет обновлять базу данных и ничего в файле не меняет. Установите выпущенную версию DreamPOS.';
+  }
+
+  @override
+  String get appMigrationFailedTitle =>
+      'Не удалось обновить базу данных. Данные не изменены';
+
+  @override
+  String get appMigrationFailedMessage =>
+      'Файл данных остался в прежней версии, его по‑прежнему открывает предыдущая версия DreamPOS. Скопируйте диагностику и отправьте её в поддержку.';
+
+  @override
+  String get appMigrationDiskTitle =>
+      'Недостаточно места на диске для обновления базы данных';
+
+  @override
+  String appMigrationDiskMessage(String size) {
+    return 'Для обновления нужно не меньше $size свободного места. Освободите место на диске и запустите DreamPOS снова. Данные не изменены.';
+  }
+
+  @override
+  String get appMigrationBackupTitle =>
+      'Не удалось создать резервную копию перед обновлением';
+
+  @override
+  String get appMigrationBackupMessage =>
+      'Обновление базы данных не начиналось, данные не изменены. Проверьте свободное место и доступ к папке «Документы» и запустите DreamPOS снова.';
+
+  @override
+  String get appMigrationDanglingTitle =>
+      'Обновление не выполнено: в данных есть записи без обязательной связи';
+
+  @override
+  String appMigrationDanglingMessage(String count) {
+    return 'Найдено записей: $count. Данные не изменены. Скопируйте диагностику и обратитесь в поддержку.';
+  }
+
+  @override
+  String get appOrgMismatchTitle =>
+      'Файл данных принадлежит другой организации';
+
+  @override
+  String get appOrgMismatchMessage =>
+      'Файл данных на этом компьютере не совпадает с организацией, записанной в реестре устройства. Чтобы не смешать данные, DreamPOS его не открывает. Обратитесь в поддержку.';
+
+  @override
+  String get appCopyDiagnostics => 'Скопировать диагностику';
+
+  @override
+  String get appDiagnosticsCopied => 'Диагностика скопирована';
+
+  @override
   String get domCustomerDiscount => 'Скидка клиента';
 
   @override
@@ -13078,6 +13135,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String syncClockSkew(String minutes) {
     return 'Часы кассы расходятся с сервером на $minutes мин. Проверьте дату, время и часовой пояс компьютера.';
   }
+
+  @override
+  String get syncErrCloudV8Unavailable =>
+      'Перенос в новую версию облака — в следующем обновлении';
+
+  @override
+  String get syncV8Pending =>
+      'Синхронизация приостановлена до переноса магазина в новую версию облака. Касса работает, изменения сохраняются на этом компьютере и будут отправлены после переноса.';
 
   @override
   String get warrantyTitle => 'Гарантия';
