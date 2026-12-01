@@ -36,12 +36,15 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final db = memoryDb();
+    // 8 s of real time: long enough that a loaded machine still shows the
+    // lock after the dialog settles (2 s was flaky under load)
+    final lockUntil = DateTime.now().add(const Duration(seconds: 8));
     final (cashier, manager) = (await tester.runAsync(() async {
       final auth = AuthService(db);
       final c = await auth.createUser(name: 'Кассир', role: Role.cashier, pin: '1357');
       final m = await auth.createUser(name: 'Менеджер', role: Role.manager, pin: '2468');
       await (db.update(db.users)..where((u) => u.id.equals(m.id)))
-          .write(UsersCompanion(lockedUntil: Value(DateTime.now().add(const Duration(seconds: 6)))));
+          .write(UsersCompanion(lockedUntil: Value(lockUntil)));
       await db.setSetting(SettingKeys.loginPinOnly, '0');
       return (c, m);
     }))!;
@@ -62,8 +65,9 @@ void main() {
     expect(find.text('PIN — Менеджер'), findsNothing);
 
     // the lock runs out (real time), then only the dialog's own timer fires
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 6200)));
-    await tester.pump(const Duration(seconds: 7));
+    final left = lockUntil.difference(DateTime.now()) + const Duration(milliseconds: 200);
+    if (!left.isNegative) await tester.runAsync(() => Future<void>.delayed(left));
+    await tester.pump(const Duration(seconds: 9)); // the dialog timer: lock length + slack
     expect(find.descendant(of: tile, matching: find.textContaining('Заблокирован до')), findsNothing);
     await tester.tap(tile);
     await tester.pump();

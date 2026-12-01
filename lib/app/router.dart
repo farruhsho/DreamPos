@@ -36,7 +36,11 @@ import 'shell.dart';
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ref.watch(routerRefreshProvider);
 
-  Page<void> page(Widget child) => NoTransitionPage(child: child);
+  // Each route gets its own page key (go_router `pageKey`). Without it every
+  // back-office screen is the "same" keyless page to the shell navigator: it
+  // is updated in place on a menu change, so a page pushed on top of a
+  // screen (an order, a receipt, a product card) stayed over the next screen.
+  Page<void> page(GoRouterState state, Widget child) => NoTransitionPage(key: state.pageKey, child: child);
 
   final screens = <String, Widget>{
     AppRoutes.dashboard: const DashboardScreen(),
@@ -84,7 +88,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                   path: AppRoutes.pos,
                   pageBuilder: (_, state) =>
-                      page(PosScreen(openParked: state.uri.queryParameters['parked'] == '1'))),
+                      page(state, PosScreen(openParked: state.uri.queryParameters['parked'] == '1'))),
             ],
           ),
           ShellRoute(
@@ -92,7 +96,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               child: AppShell.backOffice(location: state.uri.path, child: child),
             ),
             routes: [
-              for (final e in screens.entries) GoRoute(path: e.key, pageBuilder: (_, _) => page(e.value)),
+              for (final e in screens.entries) GoRoute(path: e.key, pageBuilder: (_, state) => page(state, e.value)),
             ],
           ),
         ],
