@@ -18,6 +18,15 @@ import '../../m01_tenancy/data/org_factory.dart';
 /// catalog part is a savepoint of it). The demo cashier and manager get the
 /// first PINs of [staffPins] that no active employee uses: the owner may have
 /// picked 1357 or 2468 in the wizard.
+///
+/// TODO(E5 G10): release/1.0 bc33cf9 also lets the seeder finish a store that
+/// the 1.0 build half-seeded before the atomic setup. That build committed the
+/// demo catalog, failed on the demo staff and left `setup_done` unset. The
+/// fix skips existing barcodes and cards instead of inserting them again.
+/// That code works on the v7 tables. In v8 such a file reaches the seeder
+/// only after the v7 -> v8 migration is switched on (G10, ONB-10), so the
+/// check belongs there, written against the v8 `barcodes` and `customers`
+/// rows.
 class DemoSeeder {
   DemoSeeder(this.db, {CurrencyConfig? currency}) : _currency = currency;
   final AppDatabase db;

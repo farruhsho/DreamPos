@@ -7392,8 +7392,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String prodPhotoErrTooLarge(String name, String mb, String mp) {
-    return 'The photo “$name” is too large: choose a file up to $mb MB and at most $mp MP';
+  String prodPhotoErrTooLarge(String name, String mb, String mp, String px) {
+    return 'The photo “$name” is too large: choose a file up to $mb MB, at most $mp MP and at most $px pixels on the long side';
   }
 
   @override

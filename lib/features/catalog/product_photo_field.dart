@@ -217,8 +217,10 @@ class _ProductPhotoFieldState extends ConsumerState<ProductPhotoField> {
   /// The message for a failure at [step]; never the exception text.
   static String _message(AppLocalizations l, Object e, String step, String? name) {
     final file = name ?? '';
-    String tooLarge() => l.prodPhotoErrTooLarge(
-        file, '${ProductPhotoStore.maxFileBytes ~/ (1024 * 1024)}', '${ProductPhotoStore.maxPixels ~/ 1000000}');
+    // All three limits: a wide panorama under 30 MB and 50 MP is refused
+    // for its long side alone.
+    String tooLarge() => l.prodPhotoErrTooLarge(file, '${ProductPhotoStore.maxFileBytes ~/ (1024 * 1024)}',
+        '${ProductPhotoStore.maxPixels ~/ 1000000}', '${ProductPhotoStore.maxDecodeSide}');
     return switch (e) {
       PhotoPickException(failure: PhotoPickFailure.dialog) => l.prodPhotoErrPick,
       PhotoPickException(failure: PhotoPickFailure.tooLarge) => tooLarge(),

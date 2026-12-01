@@ -7411,8 +7411,8 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
-  String prodPhotoErrTooLarge(String name, String mb, String mp) {
-    return '«$name» rasmi juda katta: $mb MB gacha va $mp MP dan oshmaydigan fayl tanlang';
+  String prodPhotoErrTooLarge(String name, String mb, String mp, String px) {
+    return '«$name» rasmi juda katta: $mb MB gacha, $mp MP dan va uzun tomoni $px pikseldan oshmaydigan fayl tanlang';
   }
 
   @override

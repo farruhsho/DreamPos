@@ -14,7 +14,8 @@
 // first click after the dialog closed (wxWidgets #25446, Blender T75962).
 //
 // The filter remembers which buttons went down in the view: a button-up of
-// any other button is dropped, and its flag is cleared from WM_MOUSEMOVE, so
+// any other button is dropped (unless the view holds the mouse capture: the
+// engine then has a press in progress and must see its end), and its flag is cleared from WM_MOUSEMOVE, so
 // the engine sees a plain hover. Touch and pen input (promoted mouse
 // messages) is passed through unchanged. A drag that starts outside the
 // window and enters it with the button held is a hover, as in native Win32.

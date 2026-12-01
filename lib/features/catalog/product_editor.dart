@@ -220,8 +220,12 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
       return;
     }
     final fieldContext = first.context;
-    Scrollable.ensureVisible(fieldContext,
-        alignment: 0.2, duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
+    // Jump first, then focus. An animated scroll followed by the focus was
+    // overridden by the text field's own caret reveal (a minimal scroll):
+    // the field stopped at the bottom edge, under the toast, with its error
+    // line cut off. With the field already near the top the caret is in
+    // view and that reveal does not move anything.
+    Scrollable.ensureVisible(fieldContext, alignment: 0.2);
     _focusNodeIn(fieldContext)?.requestFocus();
     final label = fieldContext.findAncestorWidgetOfExactType<DdTextField>()?.label?.replaceAll('*', '').trim();
     showError(_toastContext, label == null || label.isEmpty ? l.prodCheckFields : l.prodCheckFieldNamed(label));

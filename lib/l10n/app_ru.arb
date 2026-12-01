@@ -5952,7 +5952,7 @@
       }
     }
   },
-  "prodPhotoErrTooLarge": "Фото «{name}» слишком большое: нужен файл до {mb} МБ и не больше {mp} Мп",
+  "prodPhotoErrTooLarge": "Фото «{name}» слишком большое: нужен файл до {mb} МБ, не больше {mp} Мп и не больше {px} пикселей по длинной стороне",
   "@prodPhotoErrTooLarge": {
     "placeholders": {
       "name": {
@@ -5962,6 +5962,9 @@
         "type": "String"
       },
       "mp": {
+        "type": "String"
+      },
+      "px": {
         "type": "String"
       }
     }

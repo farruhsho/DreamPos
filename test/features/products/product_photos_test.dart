@@ -511,7 +511,8 @@ void main() {
     });
 
     testWidgets('too large: a file over the limit and a bomb PNG get the "too large" message', (tester) async {
-      const message = 'Фото «big.png» слишком большое: нужен файл до 30 МБ и не больше 50 Мп';
+      const message =
+          'Фото «big.png» слишком большое: нужен файл до 30 МБ, не больше 50 Мп и не больше 12000 пикселей по длинной стороне';
       await pumpField(
           tester,
           (_) async => PickedPhoto.lazy('big.png',
@@ -527,6 +528,15 @@ void main() {
       expect(find.text(message), findsOneWidget);
       expect(edits, isEmpty);
       expect(logLines().last['message'], contains('product photo: decode'));
+      await tester.pumpWidget(const SizedBox());
+
+      // a wide panorama: 26 MP and a few bytes, refused for its long side
+      // only; the message names that limit too
+      await pumpField(tester, (_) async => PickedPhoto('big.png', makePngHeaderOnly(13000, 2000)));
+      await tester.tap(pickButton());
+      await _settleReal(tester);
+      expect(find.text(message), findsOneWidget);
+      expect(find.textContaining('12000'), findsOneWidget);
     });
 
     testWidgets('a read that never ends frees the button after the timeout', (tester) async {
