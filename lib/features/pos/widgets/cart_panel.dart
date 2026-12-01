@@ -648,13 +648,12 @@ class CartLineTile extends ConsumerWidget {
           decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: c.borderSubtle)),
           ),
-          // photo of the product on the left (OptomStroy cart line)
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            // a phone row needs the width for the stepper when selected
-            if (!(selected && context.isCompact)) ...[
-              _LineThumb(productId: l.productId),
-              const SizedBox(width: DdSpace.s12),
-            ],
+          // photo of the product on the left (OptomStroy cart line); the
+          // stepper row of a selected line takes the full width below
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            _LineThumb(productId: l.productId),
+            const SizedBox(width: DdSpace.s12),
             Expanded(child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -710,12 +709,21 @@ class CartLineTile extends ConsumerWidget {
                   n.$1,
                   style: metaStyle.copyWith(color: n.$2, fontWeight: n.$3 ? FontWeight.w600 : null),
                 ),
+            ],
+          )),
+          ]),
               if (selected) ...[
                 const SizedBox(height: DdSpace.s8),
                 Row(
                   children: [
-                    _QtyStepper(line: l, actions: actions, qtyText: qtyText),
-                    const Spacer(),
+                    // the stepper gives way (long weights) instead of overflowing
+                    Expanded(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: _QtyStepper(line: l, actions: actions, qtyText: qtyText),
+                      ),
+                    ),
+                    const SizedBox(width: DdSpace.s8),
                     PosIconButton(
                       icon: DdIcons.percent,
                       tooltip: tr.posLineDiscount,
@@ -734,8 +742,6 @@ class CartLineTile extends ConsumerWidget {
                   ],
                 ),
               ],
-            ],
-          )),
           ]),
         ),
       ),
@@ -785,7 +791,8 @@ class _QtyStepper extends ConsumerWidget {
             tooltip: tr.posLess,
             onPressed: l.qty > 1 ? () => ctl.changeQty(l.key, -1) : null,
           ),
-          InkWell(
+          Flexible(
+            child: InkWell(
             canRequestFocus: false,
             onTap: () => actions.editQty(l),
             child: Container(
@@ -799,16 +806,20 @@ class _QtyStepper extends ConsumerWidget {
                   right: BorderSide(color: c.borderSubtle),
                 ),
               ),
-              child: Text(
-                qtyText,
-                key: Key('qty-${l.productId}'),
-                style: dd.type.posHeading.copyWith(
-                  color: c.textPrimary,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  qtyText,
+                  key: Key('qty-${l.productId}'),
+                  maxLines: 1,
+                  style: dd.type.posHeading.copyWith(
+                    color: c.textPrimary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ),
             ),
-          ),
+          )),
           _StepButton(icon: DdIcons.plus, tooltip: tr.posMore, onPressed: () => ctl.changeQty(l.key, 1)),
         ],
       ),
