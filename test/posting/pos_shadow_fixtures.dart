@@ -9,6 +9,7 @@ import 'package:dreampos/core/permissions.dart';
 import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
 import 'package:dreampos/modules/m11_marketing/domain/gift_card_service.dart';
 import '../support/builders.dart';
+import '../support/catalog_builders.dart';
 
 const ownerId = '00000000-0000-4000-8000-00000000a001';
 const cashierId = '00000000-0000-4000-8000-00000000a002';
@@ -72,20 +73,7 @@ Future<void> seedPos(AppDatabase db, {String? deviceCode}) async {
           double vat = 0,
           String? category,
           DateTime? deletedAt}) =>
-      db.into(db.products).insert(ProductsCompanion.insert(
-            id: id,
-            name: name,
-            price: price,
-            costPrice: Value(cost),
-            stockQty: Value(stock),
-            unit: Value(unit),
-            trackStock: Value(track),
-            allowNegativeStock: Value(minus),
-            warrantyMonths: Value(warranty),
-            vatPercent: Value(vat),
-            categoryId: Value(category),
-            deletedAt: Value(deletedAt),
-          ));
+      insertProduct(db, id: id, name: name, price: price, cost: cost, stock: stock, unit: unit, trackStock: track, allowNegativeStock: minus, warrantyMonths: warranty, vat: vat, categoryId: category, deletedAt: deletedAt);
   await product(milk, 'Milk', 1000, 600, stock: 10, vat: 12);
   await product(bread, 'Bread', 400, 250, stock: 5, category: breadCategory);
   await product(phone, 'Phone', 50000, 30000, stock: 2, warranty: 12);

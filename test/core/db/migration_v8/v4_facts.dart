@@ -7,16 +7,25 @@
 // of the v7 part — the triggers and indexes that v7 has (the v8 step adds its
 // own and re-creates the triggers), the conflicts other than `migration_v8`;
 // `user_version` (8) is checked by the tests themselves, not compared with
-// the recorded 7.
+// the recorded 7. The v7 indexes the v8 step drops (M8, E5 G3) are left out.
 import 'package:dreampos/core/db/aggregates.dart';
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/db/migration/legacy_v7/legacy_schema.dart';
+import 'package:dreampos/core/db/migration/v8/migration_v8.dart' show v8DroppedIndexes;
 
 import 'fixture_loader.dart';
 
-/// The recorded facts without `user_version` (see the header).
-Map<String, Object?> v4RecordedFacts(String name) =>
-    {...readTruthFile(name, dir: v4FixtureDir)}..remove('user_version');
+/// The v7 indexes the v8 step replaces (M8: `ux_products_barcode`,
+/// `ix_products_sku` since E5 G3): left out of the comparison.
+final _dropped = {for (final (name, _) in v8DroppedIndexes) name};
+
+/// The recorded facts without `user_version` (see the header) and without
+/// the v7 indexes the v8 step drops.
+Map<String, Object?> v4RecordedFacts(String name) {
+  final f = {...readTruthFile(name, dir: v4FixtureDir)}..remove('user_version');
+  f['indexes'] = [for (final i in f['indexes']! as List) if (!_dropped.contains('$i'.split(':').first)) i];
+  return f;
+}
 
 /// Facts of an upgraded v4 file (also computed by migration_v5_test.dart).
 Future<Map<String, Object?>> v4UpgradeFacts(AppDatabase db) async {

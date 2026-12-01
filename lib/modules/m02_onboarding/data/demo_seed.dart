@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../../../core/permissions.dart';
 import '../../m03_access/domain/auth_service.dart';
 import '../../../core/money.dart';
+import '../../../core/db/catalog_store.dart';
 import '../../../core/db/database.dart';
 import '../../m01_tenancy/data/org_factory.dart';
 
@@ -18,6 +19,9 @@ class DemoSeeder {
     // The demo register belongs to the main branch and sells from its sales
     // floor (DB §3.1.5); the organization exists after the setup wizard.
     final org = await OrgFactory(db).ensure(ownerUserId: ownerId);
+    final sql = DriftLegacySql(db);
+    final retail = await defaultPriceListId(sql);
+    final at = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     await db.transaction(() async {
       final cats = <String, String>{};
       final catDefs = {
@@ -82,7 +86,22 @@ class DemoSeeder {
               warrantyMonths: Value(p[7] as int),
               supplierId: Value(supplierId),
               isFavorite: Value(ids.length <= 6),
+              isWeighted: Value(p[4] == 'kg'),
             ));
+        // the v8 rows of the product (DB §3.3; E5 G3): variant, barcode,
+        // retail price, supplier (the columns above are mirrors)
+        await ensureDefaultVariant(sql, id, minStock: 5, lastCost: _m(p[3] as int), atS: at);
+        await setPrimaryBarcode(sql, id, _ean13(p[6] as String), atS: at);
+        await addPrice(sql,
+            listId: retail!,
+            variantId: id,
+            productId: id,
+            price: _m(p[2] as int),
+            docType: PriceDocTypes.products,
+            docId: id,
+            userId: ownerId,
+            atS: at);
+        await setDefaultSupplier(sql, id, supplierId, atS: at);
         await db.into(db.stockMovements).insert(StockMovementsCompanion.insert(
               id: newId(),
               productId: id,
@@ -125,7 +144,12 @@ class DemoSeeder {
           code: const Value('WELCOME')));
 
       await db.into(db.registers).insert(RegistersCompanion.insert(
-          id: newId(), name: 'Касса 1', branchId: Value(org.branchId), warehouseId: Value(org.warehouseId)));
+          id: newId(),
+          name: 'Касса 1',
+          branchId: Value(org.branchId),
+          warehouseId: Value(org.warehouseId),
+          priceListId: Value(retail)));
+      await refreshCatalogFts(sql);
     });
     final auth = AuthService(db);
     await auth.createUser(name: 'Кассир Нигора', role: Role.cashier, pin: '1357', maxDiscountPercent: 5);

@@ -17,11 +17,14 @@ import 'tables/common.dart' show sqlNowMs;
 /// at registers since v8). E5 G2b: the holds and module switches of the
 /// subscription after `branch_settings` (DB §5.11.4, partition `org`); the
 /// audit journal and the conflicts last (DB §5.12 п. 1: they point at rows of
-/// every other table).
+/// every other table). E5 G3: the price lists before `branches` (their
+/// `price_list_id`), the catalog in DB §4.7 п. 1 order after `categories`,
+/// `product_suppliers` after `suppliers`.
 const syncedTables = <String>[
   'users',
   'organizations',
   'legal_entities',
+  'price_lists',
   'branches',
   'warehouses',
   'registers',
@@ -41,11 +44,28 @@ const syncedTables = <String>[
   'entitlement_holds',
   'org_features',
   'categories',
+  'brands',
+  'units',
   'products',
+  'product_variants',
+  'attributes',
+  'attribute_values',
+  'attribute_value_sets',
+  'product_axes',
+  'variant_attribute_values',
+  'product_attribute_values',
+  'unit_conversions',
+  'barcodes',
+  'price_list_items',
+  'price_revaluations',
+  'price_revaluation_items',
+  'kit_components',
+  'label_templates',
   'stock_movements',
   'customers',
   'customer_ledger',
   'suppliers',
+  'product_suppliers',
   'purchase_orders',
   'purchase_order_items',
   'supplier_payments',
@@ -94,7 +114,13 @@ const localOnlyTables = <String>[
   'license_cache',
   'usage_counters',
   'remote_config_cache',
+  // the cache of the current prices (DB §3.3.12, E5 G3)
+  'price_list_current',
 ];
+
+/// Local virtual tables (not drift classes): the FTS5 search index of the
+/// catalog, created only when the build has FTS5 (DB §3.3.16, Р-12).
+const localVirtualTables = <String>['catalog_fts'];
 
 /// Journals where the first insert wins for good (DB §1.9 п. 5, §5.12 п. 2,
 /// SEC-7): an existing row is never updated or deleted by sync; a different
@@ -125,6 +151,8 @@ const appendOnlyTables = <String>{
   'cash_movements',
   'goods_receipt_items',
   'approval_consumptions',
+  // the price register (DB §3.3.11, §4.7 п. 2; E5 G3)
+  'price_list_items',
 };
 
 /// Cached (derived) columns per table, SQL names. A remote upsert of an
@@ -164,6 +192,9 @@ const statColumns = <String, Set<String>>{
   'staff_pin_credentials': {'failed_attempts', 'locked_until', 'lock_level'},
   'org_features': {'entitled'},
   'products': {'stock_qty', 'cost_price'},
+  // DB §4.7 п. 2 (E5 G3): the receipt statistics of a variant / supplier link
+  'product_variants': {'last_cost', 'last_receipt_at'},
+  'product_suppliers': {'last_price', 'last_price_at'},
   'customers': {'debt_balance', 'bonus_balance', 'total_spent', 'visits', 'last_visit_at'},
   'suppliers': {'balance'},
   'gift_cards': {'balance'},

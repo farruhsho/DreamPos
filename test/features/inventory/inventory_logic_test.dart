@@ -7,6 +7,7 @@ import 'package:dreampos/modules/m06_stock/application/inventory_logic.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
+import '../../support/catalog_builders.dart';
 
 void main() {
   late Fixture f;
@@ -31,7 +32,7 @@ void main() {
       final a = await f.product('A', price: 1000, cost: 600, stock: 10);
       final b = await f.product('B', price: 500, cost: 300, stock: -2);
       final c = await f.product('C', stock: 0);
-      await (f.db.update(f.db.products)..where((p) => p.id.equals(a.id))).write(const ProductsCompanion(minStock: Value(10)));
+      await updateProduct(f.db, a.id, const ProductsCompanion(minStock: Value(10)));
       final all = await f.db.select(f.db.products).get();
       final v = StockValuation.of(all);
       expect(v.positions, 3);
@@ -94,7 +95,7 @@ void main() {
       await expectLater(
           repo.postReceipt(lines: [ReceiptLine(product: a, qty: 1.5, unitCost: 10)]), throwsA(isA<BusinessException>()));
       await expectLater(repo.postReceipt(lines: []), throwsA(isA<BusinessException>()));
-      expect((await f.reload(a)).stockQty, 1);
+      expect((await stockOf(f.db, a.id)), 1);
     });
 
     test('failure inside the transaction rolls back stock and supplier debt', () async {
@@ -109,7 +110,7 @@ void main() {
             ReceiptLine(product: ghost, qty: 1, unitCost: 100),
           ]),
           throwsA(anything));
-      expect((await f.reload(a)).stockQty, 1);
+      expect((await stockOf(f.db, a.id)), 1);
       final sup = await (f.db.select(f.db.suppliers)..where((t) => t.id.equals(s.id))).getSingle();
       expect(sup.balance, 1000);
       expect(await f.db.select(f.db.stockMovements).get(), isEmpty);
@@ -119,8 +120,8 @@ void main() {
       final s = await supplier();
       final a = await f.product('A', cost: 100, stock: 0);
       await repo.postReceipt(lines: [ReceiptLine(product: a, qty: 2, unitCost: 150)]);
-      expect((await f.reload(a)).stockQty, 2);
-      expect((await f.reload(a)).costPrice, 150);
+      expect((await stockOf(f.db, a.id)), 2);
+      expect((await costOf(f.db, a.id)), 150);
       expect((await (f.db.select(f.db.suppliers)..where((t) => t.id.equals(s.id))).getSingle()).balance, 1000);
 
       await (f.db.update(f.db.suppliers)..where((t) => t.id.equals(s.id)))
@@ -128,7 +129,7 @@ void main() {
       await expectLater(
           repo.postReceipt(supplierId: s.id, lines: [ReceiptLine(product: a, qty: 1, unitCost: 150)]),
           throwsA(isA<BusinessException>()));
-      expect((await f.reload(a)).stockQty, 2);
+      expect((await stockOf(f.db, a.id)), 2);
     });
   });
 
@@ -136,14 +137,14 @@ void main() {
     test('goes through StockService: movement, audit, cannot exceed stock', () async {
       final a = await f.product('A', cost: 250, stock: 3);
       await stock.writeOff(productId: a.id, qty: 2, reason: 'Брак', userId: f.owner.id);
-      expect((await f.reload(a)).stockQty, 1);
+      expect((await stockOf(f.db, a.id)), 1);
       final m = (await f.db.select(f.db.stockMovements).get()).single;
       expect(m.type, 'writeoff');
       expect(m.qty, -2);
       expect(lineValue(-m.qty, m.unitCost), 500);
       expect(movementLabel(m.type), 'Списание');
       await expectLater(stock.writeOff(productId: a.id, qty: 5, reason: 'Порча'), throwsA(isA<BusinessException>()));
-      expect((await f.reload(a)).stockQty, 1);
+      expect((await stockOf(f.db, a.id)), 1);
     });
   });
 
@@ -194,9 +195,9 @@ void main() {
       expect(s.changedSinceStart, 1);
 
       await repo.completeCount(id, userId: f.owner.id, pending: {item(c): 6, item(b): 7});
-      expect((await f.reload(a)).stockQty, 6); // the sale after counting is kept
-      expect((await f.reload(b)).stockQty, 7);
-      expect((await f.reload(c)).stockQty, 6);
+      expect((await stockOf(f.db, a.id)), 6); // the sale after counting is kept
+      expect((await stockOf(f.db, b.id)), 7);
+      expect((await stockOf(f.db, c.id)), 6);
       final moves = await (f.db.select(f.db.stockMovements)..where((m) => m.refId.equals(id))).get();
       expect({for (final m in moves) m.productId: m.qty}, {a.id: -2, b.id: 2, c.id: -1});
       expect(moves.every((m) => m.type == 'inventory'), isTrue);
@@ -224,7 +225,7 @@ void main() {
 
       await repo.cancelCount(sel, userId: f.owner.id);
       await expectLater(repo.completeCount(sel), throwsA(isA<BusinessException>()));
-      expect((await f.reload(b)).stockQty, 10);
+      expect((await stockOf(f.db, b.id)), 10);
     });
 
     test('complete with nothing counted is refused', () async {

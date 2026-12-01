@@ -1,6 +1,7 @@
 // Sync conflict text (D-025 spec §6, §11): `sync_conflicts.details` holds a
 // language-neutral payload; ConflictText renders it in the CURRENT language.
 // Legacy rows (finished text) are shown as they are.
+import 'package:drift/drift.dart' show Variable;
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/doc_number.dart';
 import 'package:dreampos/core/money.dart';
@@ -123,8 +124,12 @@ void main() {
       await a.syncNow();
       await b.syncNow();
       await a.syncNow();
+      // v8 (E5 G3): the losing row is A's `barcodes` row
+      final lost = (await a.db.customSelect('SELECT id FROM barcodes WHERE variant_id = ?',
+              variables: [Variable.withString(pa.id)]).getSingle())
+          .read<String>('id');
       final row = (await a.db.select(a.db.syncConflicts).get())
-          .singleWhere((c) => c.kind == SyncConflictKind.uniqueBarcode && c.entityId == pa.id);
+          .singleWhere((c) => c.kind == SyncConflictKind.uniqueBarcode && c.entityId == lost);
       expect(row.details, isNot(contains('Штрихкод')), reason: 'stored language-neutral: ${row.details}');
       final p = SyncConflictPayload.decode(row.details)!;
       expect(p.args, {'code': '4600000000017', 'winner': 'Товар B', 'loser': 'Товар A'});

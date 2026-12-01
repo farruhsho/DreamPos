@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
 import '../../support/dd_finders.dart';
+import '../../support/catalog_builders.dart';
 
 class _LoggedIn extends SessionNotifier {
   _LoggedIn(this.u);
@@ -40,8 +41,7 @@ Future<Fixture> _seed() async {
   final sid = await repo.saveSupplier(const SupplierInput(name: 'Молочный завод', phone: '+998901234567'));
   await (f.db.update(f.db.suppliers)..where((s) => s.id.equals(sid))).write(const SuppliersCompanion(balance: Value(50000)));
   final milk = await f.product('Молоко 1л', price: 12000, cost: 9000, stock: 1);
-  await (f.db.update(f.db.products)..where((p) => p.id.equals(milk.id)))
-      .write(ProductsCompanion(minStock: const Value(10), supplierId: Value(sid)));
+  await updateProduct(f.db, milk.id, ProductsCompanion(minStock: const Value(10), supplierId: Value(sid)));
   await repo.saveDraftOrder(supplierId: sid, lines: [PoLineInput(productId: milk.id, qty: 20, unitCost: 9000)]);
   return f;
 }
@@ -133,8 +133,7 @@ void main() {
       final f = await _seed();
       // A low-stock product without a supplier -> «Без поставщика» group.
       final salt = await f.product('Соль поваренная йодированная мелкого помола 1 кг', cost: 300, stock: 0);
-      await (f.db.update(f.db.products)..where((p) => p.id.equals(salt.id)))
-          .write(const ProductsCompanion(minStock: Value(12)));
+      await updateProduct(f.db, salt.id, const ProductsCompanion(minStock: Value(12)));
       final o = await f.db.select(f.db.purchaseOrders).getSingle();
       await PurchasingRepo(f.db, StockService(f.db)).markOrdered(o.id);
       return f;

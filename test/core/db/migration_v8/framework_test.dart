@@ -27,7 +27,8 @@ import 'v7_truth.dart';
 
 /// The steps of this level (E5_SCHEMA_FREEZE §4; M3 since level 2, G2a;
 /// step 18 since level 3, G2b).
-const _steps = ['M0', 'P6', 'M1', 'M2', 'M3', 'step18', 'M8', 'M9', 'M10', 'M11', 'M12'];
+// E5 G3: + M4 (catalog) and step 23 (catalog_fts)
+const _steps = ['M0', 'P6', 'M1', 'M2', 'M3', 'M4', 'step18', 'M8', 'M9', 'step23', 'M10', 'M11', 'M12'];
 
 /// DP_MIGRATION_FULL=1: the whole failAt x fixture matrix.
 final _full = Platform.environment['DP_MIGRATION_FULL'] == '1';

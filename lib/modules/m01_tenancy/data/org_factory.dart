@@ -6,12 +6,19 @@
 // seeder and the in-memory databases of the tests. Later E5 groups extend it
 // with their seed rows (price lists, currencies, accounts …). G2a: the role
 // templates and the 1.x roles (lib/core/db/migration/v8/access_seed.dart, the
-// rows of migration step M3).
+// rows of migration step M3). G3: the system units, the retail / wholesale
+// price lists and the label templates (lib/core/db/catalog_store.dart, the
+// rows of migration step M4); new registers sell from the retail list.
+//
+// Every seed row of a new organization is identical on the registers of that
+// organization (deterministic ids, the same time stamp): they are written
+// with the change capture silenced and never queued.
 //
 // Raw SQL over [LegacySql], so it also runs inside `onCreate` (test
 // databases). Idempotent: a file that has an organization keeps it.
 import 'package:uuid/uuid.dart';
 
+import '../../../core/db/catalog_store.dart';
 import '../../../core/db/database.dart';
 import '../../../core/db/migration/legacy_v7/legacy_sql.dart';
 import '../../../core/db/migration/v8/access_seed.dart';
@@ -91,6 +98,14 @@ final class OrgFactory {
       final license = await sql.select('SELECT 1 FROM license_cache LIMIT 1');
       if (license.isEmpty) {
         await seedSubscription(sql, org: existing.orgId, nowS: at ?? DateTime.now().millisecondsSinceEpoch ~/ 1000);
+      }
+      // ... and a file of level 3 (G2b) no catalog rows (E5 G3)
+      final lists = await sql.select('SELECT 1 FROM price_lists LIMIT 1');
+      if (lists.isEmpty) {
+        final o = await sql.select('SELECT default_locale, base_currency_code, created_at FROM organizations WHERE id = ?',
+            [existing.orgId]);
+        await _seedCatalog(existing.orgId, at ?? (o.first['created_at']! as num).toInt(),
+            '${o.first['default_locale']}', '${o.first['base_currency_code']}');
       }
       return existing;
     }
@@ -192,10 +207,12 @@ final class OrgFactory {
       "sort_order, is_active) VALUES (?, ?, ?, NULL, 'TRANSIT', ?, 'transit', 0, 1, 1)",
       [transit, ts, ts, names.transit],
     );
+    await _seedCatalog(org, ts, locale, currency);
     await sql.exec(
       'UPDATE registers SET branch_id = ?, warehouse_id = ? WHERE branch_id IS NULL',
       [branch, wh],
     );
+    await sql.exec('UPDATE registers SET price_list_id = ? WHERE price_list_id IS NULL', [CatalogIds.retailList(org)]);
     await sql.exec(
       "INSERT OR REPLACE INTO device_settings (key, value, updated_at) VALUES ('org_id', ?, ?)",
       [org, ts],
@@ -206,6 +223,16 @@ final class OrgFactory {
     await seedSubscription(sql, org: org, nowS: ts);
     return OrgDefaults(orgId: org, branchId: branch, warehouseId: wh);
   }
+
+  /// Units, price lists and label templates of the organization (DB §3.3.3,
+  /// §3.3.10, §3.3.15; the rows of migration step M4), change capture
+  /// silenced like the role rows.
+  Future<void> _seedCatalog(String org, int ts, String locale, String currency) =>
+      seedOrgCatalog(sql, org: org, ts: ts, locale: locale, currency: currency, quiet: true);
+
+  /// The retail price list of the organization (new registers sell from it,
+  /// DB §3.1.5, Р-39); null before the setup wizard.
+  Future<String?> retailPriceListId() => defaultPriceListId(sql);
 
   /// The role rows of the organization (templates + 1.x roles, DB §4.2).
   /// Identical on every register (deterministic ids): not queued for sync.

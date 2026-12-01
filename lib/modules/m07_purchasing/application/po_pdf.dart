@@ -7,6 +7,7 @@ import 'package:printing/printing.dart';
 
 import 'package:drift/drift.dart' show BooleanExpressionOperators;
 
+import '../../../core/db/catalog_reads.dart';
 import '../../../core/db/database.dart';
 import '../../../core/money.dart';
 import '../../../core/hardware/pdf_fonts.dart';
@@ -146,7 +147,7 @@ Future<Uint8List> _load(AppDatabase db, String orderId) async {
   final o = await (db.select(db.purchaseOrders)..where((t) => t.id.equals(orderId))).getSingle();
   final s = await (db.select(db.suppliers)..where((t) => t.id.equals(o.supplierId))).getSingle();
   final items = await (db.select(db.purchaseOrderItems)..where((i) => i.orderId.equals(orderId) & i.deletedAt.isNull())).get();
-  final ps = await (db.select(db.products)..where((p) => p.id.isIn(items.map((i) => i.productId)))).get();
+  final ps = await CatalogReads(db).byIds(items.map((i) => i.productId));
   final settings = await db.allSettings();
   return buildPoPdf(order: o, supplier: s, items: items, products: {for (final p in ps) p.id: p}, settings: settings);
 }

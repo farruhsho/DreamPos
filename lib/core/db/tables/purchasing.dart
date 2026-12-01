@@ -17,6 +17,27 @@ class Suppliers extends Table with SyncColumns {
   IntColumn get balance => integer().withDefault(const Constant(0))();
 }
 
+/// The supplier's assortment (DB §3.5.2; M07): replaces the single
+/// `products.supplier_id` of v7 (the default row, `is_default = 1`).
+class ProductSuppliers extends Table with SyncColumns {
+  TextColumn get productId => text().references(Products, #id)();
+  TextColumn get variantId => text().nullable().references(ProductVariants, #id)();
+  TextColumn get supplierId => text().references(Suppliers, #id)();
+  TextColumn get supplierSku => text().nullable()();
+  TextColumn get supplierItemName => text().nullable()();
+  TextColumn get purchaseUnitId => text().nullable().references(Units, #id)();
+  RealColumn get packFactor => real().withDefault(const Constant(1))();
+  RealColumn get minOrderQty => real().nullable()();
+  IntColumn get leadTimeDays => integer().nullable()();
+
+  /// stat: price of the last receipt in [currencyCode].
+  IntColumn get lastPrice => integer().nullable()();
+  TextColumn get currencyCode => text().nullable()();
+  DateTimeColumn get lastPriceAt => dateTime().nullable()();
+  BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+}
+
 /// status: draft | ordered | received | cancelled
 class PurchaseOrders extends Table with SyncColumns {
   IntColumn get number => integer()();

@@ -116,6 +116,17 @@ const v8SyncConflictsIndexes = <String>[
   'CREATE INDEX IF NOT EXISTS ix_sync_conflicts_at ON sync_conflicts(at)',
 ];
 
+/// `categories` in its final v8 shape (DB §3.3.1), created as
+/// `categories_v8` by the one rebuild of M4 (E5 G3): FK `parent_id`,
+/// `is_active`, `non_returnable`, `ikpu_code_default`.
+const v8CategoriesDdl =
+    r'''CREATE TABLE "categories_v8" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "name" TEXT NOT NULL, "parent_id" TEXT NULL REFERENCES categories (id), "color" INTEGER NOT NULL DEFAULT 4283385573, "sort_order" INTEGER NOT NULL DEFAULT 0, "is_active" INTEGER NOT NULL DEFAULT 1 CHECK ("is_active" IN (0, 1)), "non_returnable" INTEGER NOT NULL DEFAULT 0 CHECK ("non_returnable" IN (0, 1)), "ikpu_code_default" TEXT NULL, PRIMARY KEY ("id"))''';
+
+/// Indexes of the rebuilt `categories` (M4 after the rebuild; onCreate).
+const v8CategoriesIndexes = <String>[
+  'CREATE INDEX IF NOT EXISTS ix_categories_parent ON categories(parent_id)',
+];
+
 /// Columns v8 adds to existing tables (ADD COLUMN when missing; DB §1.12
 /// п. 2b: a column with REFERENCES gets the default NULL).
 const v8AddedColumns = <String, Map<String, String>>{
@@ -209,3 +220,152 @@ const v8Indexes = <String>[
   'CREATE INDEX IF NOT EXISTS ix_entitlement_holds_entity ON entitlement_holds(entity_type, entity_id) '
       'WHERE released_at IS NULL AND deleted_at IS NULL',
 ];
+
+// ------------------------------------------------------------ E5 G3 (level 4)
+
+/// Catalog tables of DB §3.3 and `product_suppliers` (§3.5.2), parents first
+/// (E5 G3, migration level 4: M1 creates them on a run of level ≥ 4).
+const v8CatalogTables = <String, String>{
+  'brands':
+      r'''CREATE TABLE IF NOT EXISTS "brands" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "name" TEXT NOT NULL, "name_key" TEXT NOT NULL, "is_active" INTEGER NOT NULL DEFAULT 1 CHECK ("is_active" IN (0, 1)), "note" TEXT NULL, PRIMARY KEY ("id"))''',
+  'units':
+      r'''CREATE TABLE IF NOT EXISTS "units" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "name" TEXT NOT NULL, "kind" TEXT NOT NULL DEFAULT 'count', "is_fractional" INTEGER NOT NULL DEFAULT 0 CHECK ("is_fractional" IN (0, 1)), "decimals" INTEGER NOT NULL DEFAULT 0, "base_unit_id" TEXT NULL REFERENCES units (id), "factor_to_base" REAL NULL, "fiscal_unit_code" TEXT NULL, "is_system" INTEGER NOT NULL DEFAULT 0 CHECK ("is_system" IN (0, 1)), "is_active" INTEGER NOT NULL DEFAULT 1 CHECK ("is_active" IN (0, 1)), PRIMARY KEY ("id"))''',
+  'product_variants':
+      r'''CREATE TABLE IF NOT EXISTS "product_variants" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "product_id" TEXT NOT NULL REFERENCES products (id), "sku" TEXT NULL, "name_suffix" TEXT NULL, "combo_key" TEXT NOT NULL DEFAULT '', "is_default" INTEGER NOT NULL DEFAULT 0 CHECK ("is_default" IN (0, 1)), "is_active" INTEGER NOT NULL DEFAULT 1 CHECK ("is_active" IN (0, 1)), "sort_order" INTEGER NOT NULL DEFAULT 0, "ikpu_code" TEXT NULL, "package_code" TEXT NULL, "plu_code" INTEGER NULL, "min_stock" REAL NOT NULL DEFAULT 0.0, "last_cost" INTEGER NOT NULL DEFAULT 0, "last_receipt_at" INTEGER NULL, "image_path" TEXT NULL, PRIMARY KEY ("id"))''',
+  'attributes':
+      r'''CREATE TABLE IF NOT EXISTS "attributes" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "code" TEXT NOT NULL, "name" TEXT NOT NULL, "kind" TEXT NOT NULL DEFAULT 'select', "unit_label" TEXT NULL, "is_variant_axis" INTEGER NOT NULL DEFAULT 1 CHECK ("is_variant_axis" IN (0, 1)), "sort_order" INTEGER NOT NULL DEFAULT 0, "is_active" INTEGER NOT NULL DEFAULT 1 CHECK ("is_active" IN (0, 1)), PRIMARY KEY ("id"))''',
+  'attribute_values':
+      r'''CREATE TABLE IF NOT EXISTS "attribute_values" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "attribute_id" TEXT NOT NULL REFERENCES attributes (id), "value" TEXT NOT NULL, "value_key" TEXT NOT NULL, "color_hex" TEXT NULL, "sort_order" INTEGER NOT NULL DEFAULT 0, "is_active" INTEGER NOT NULL DEFAULT 1 CHECK ("is_active" IN (0, 1)), PRIMARY KEY ("id"))''',
+  'attribute_value_sets':
+      r'''CREATE TABLE IF NOT EXISTS "attribute_value_sets" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "attribute_id" TEXT NOT NULL REFERENCES attributes (id), "name" TEXT NOT NULL, "value_ids_json" TEXT NOT NULL, "business_profile" TEXT NULL, "is_system" INTEGER NOT NULL DEFAULT 0 CHECK ("is_system" IN (0, 1)), PRIMARY KEY ("id"))''',
+  'product_axes':
+      r'''CREATE TABLE IF NOT EXISTS "product_axes" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "product_id" TEXT NOT NULL REFERENCES products (id), "attribute_id" TEXT NOT NULL REFERENCES attributes (id), "sort_order" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY ("id"))''',
+  'variant_attribute_values':
+      r'''CREATE TABLE IF NOT EXISTS "variant_attribute_values" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "variant_id" TEXT NOT NULL REFERENCES product_variants (id), "attribute_id" TEXT NOT NULL REFERENCES attributes (id), "attribute_value_id" TEXT NOT NULL REFERENCES attribute_values (id), PRIMARY KEY ("id"))''',
+  'product_attribute_values':
+      r'''CREATE TABLE IF NOT EXISTS "product_attribute_values" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "product_id" TEXT NOT NULL REFERENCES products (id), "attribute_id" TEXT NOT NULL REFERENCES attributes (id), "attribute_value_id" TEXT NULL REFERENCES attribute_values (id), "value_text" TEXT NULL, "value_number" REAL NULL, PRIMARY KEY ("id"))''',
+  'unit_conversions':
+      r'''CREATE TABLE IF NOT EXISTS "unit_conversions" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "product_id" TEXT NOT NULL REFERENCES products (id), "variant_id" TEXT NULL REFERENCES product_variants (id), "unit_id" TEXT NOT NULL REFERENCES units (id), "factor" REAL NOT NULL, "is_purchase_default" INTEGER NOT NULL DEFAULT 0 CHECK ("is_purchase_default" IN (0, 1)), "is_sale_default" INTEGER NOT NULL DEFAULT 0 CHECK ("is_sale_default" IN (0, 1)), "sale_allowed" INTEGER NOT NULL DEFAULT 1 CHECK ("sale_allowed" IN (0, 1)), "purchase_allowed" INTEGER NOT NULL DEFAULT 1 CHECK ("purchase_allowed" IN (0, 1)), "package_code" TEXT NULL, PRIMARY KEY ("id"))''',
+  'barcodes':
+      r'''CREATE TABLE IF NOT EXISTS "barcodes" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "variant_id" TEXT NOT NULL REFERENCES product_variants (id), "code" TEXT NOT NULL, "symbology" TEXT NOT NULL DEFAULT 'ean13', "kind" TEXT NOT NULL DEFAULT 'manufacturer', "unit_conversion_id" TEXT NULL REFERENCES unit_conversions (id), "qty_factor" REAL NOT NULL DEFAULT 1.0, "is_primary" INTEGER NOT NULL DEFAULT 0 CHECK ("is_primary" IN (0, 1)), "source" TEXT NOT NULL DEFAULT 'manual', PRIMARY KEY ("id"))''',
+  'price_lists':
+      r'''CREATE TABLE IF NOT EXISTS "price_lists" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "code" TEXT NOT NULL, "name" TEXT NOT NULL, "kind" TEXT NOT NULL DEFAULT 'retail', "currency_code" TEXT NOT NULL, "includes_vat" INTEGER NOT NULL DEFAULT 1 CHECK ("includes_vat" IN (0, 1)), "base_price_list_id" TEXT NULL REFERENCES price_lists (id), "base_markup_percent" REAL NULL, "rounding_step" INTEGER NOT NULL DEFAULT 0, "rounding_mode" TEXT NOT NULL DEFAULT 'none', "is_default" INTEGER NOT NULL DEFAULT 0 CHECK ("is_default" IN (0, 1)), "is_active" INTEGER NOT NULL DEFAULT 1 CHECK ("is_active" IN (0, 1)), "sort_order" INTEGER NOT NULL DEFAULT 0, "note" TEXT NULL, PRIMARY KEY ("id"))''',
+  'price_list_items':
+      r'''CREATE TABLE IF NOT EXISTS "price_list_items" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "price_list_id" TEXT NOT NULL REFERENCES price_lists (id), "variant_id" TEXT NOT NULL REFERENCES product_variants (id), "product_id" TEXT NOT NULL REFERENCES products (id), "unit_id" TEXT NULL REFERENCES units (id), "min_qty" REAL NOT NULL DEFAULT 0.0, "price" INTEGER NULL, "currency_code" TEXT NOT NULL, "valid_from" INTEGER NOT NULL, "doc_type" TEXT NULL, "doc_id" TEXT NULL, "doc_line_id" TEXT NULL, "line_no" INTEGER NULL, "effect_date" INTEGER NOT NULL, "business_date" TEXT NOT NULL, "user_id" TEXT NULL, PRIMARY KEY ("id"))''',
+  'price_list_current':
+      r'''CREATE TABLE IF NOT EXISTS "price_list_current" ("price_list_id" TEXT NOT NULL, "variant_id" TEXT NOT NULL, "unit_key" TEXT NOT NULL DEFAULT '', "min_qty" REAL NOT NULL, "price" INTEGER NULL, "currency_code" TEXT NOT NULL, "valid_from" INTEGER NOT NULL, "price_list_item_id" TEXT NOT NULL, "next_valid_from" INTEGER NULL, "recomputed_at" INTEGER NOT NULL, PRIMARY KEY ("price_list_id", "variant_id", "unit_key", "min_qty"))''',
+  'price_revaluations':
+      r'''CREATE TABLE IF NOT EXISTS "price_revaluations" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "number" INTEGER NOT NULL, "device_code" TEXT NULL, "register_id" TEXT NULL REFERENCES registers (id), "branch_id" TEXT NULL REFERENCES branches (id), "doc_date" INTEGER NOT NULL, "business_date" TEXT NOT NULL, "status" TEXT NOT NULL DEFAULT 'draft', "posted_at" INTEGER NULL, "posted_by" TEXT NULL REFERENCES users (id), "created_by" TEXT NULL REFERENCES users (id), "reversal_of" TEXT NULL, "replaces_doc_id" TEXT NULL, "source_doc_type" TEXT NULL, "source_doc_id" TEXT NULL, "approval_request_id" TEXT NULL REFERENCES approval_requests (id), "currency_code" TEXT NOT NULL, "rate_e9" INTEGER NOT NULL DEFAULT 1000000000, "lines_rev" TEXT NULL, "note" TEXT NULL, "price_list_id" TEXT NULL REFERENCES price_lists (id), "effective_at" INTEGER NOT NULL, "reason_code" TEXT NOT NULL DEFAULT 'market', "labels_status" TEXT NOT NULL DEFAULT 'pending', PRIMARY KEY ("id"))''',
+  'price_revaluation_items':
+      r'''CREATE TABLE IF NOT EXISTS "price_revaluation_items" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "revaluation_id" TEXT NOT NULL REFERENCES price_revaluations (id), "line_no" INTEGER NOT NULL, "lines_rev" TEXT NULL, "price_list_id" TEXT NOT NULL REFERENCES price_lists (id), "variant_id" TEXT NOT NULL REFERENCES product_variants (id), "product_id" TEXT NOT NULL REFERENCES products (id), "unit_id" TEXT NULL REFERENCES units (id), "min_qty" REAL NOT NULL DEFAULT 0.0, "old_price" INTEGER NULL, "new_price" INTEGER NULL, "remove" INTEGER NOT NULL DEFAULT 0 CHECK ("remove" IN (0, 1)), "currency_code" TEXT NOT NULL, "change_percent" REAL NULL, "labels_qty" INTEGER NOT NULL DEFAULT 0, "note" TEXT NULL, PRIMARY KEY ("id"))''',
+  'kit_components':
+      r'''CREATE TABLE IF NOT EXISTS "kit_components" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "kit_variant_id" TEXT NOT NULL REFERENCES product_variants (id), "component_variant_id" TEXT NOT NULL REFERENCES product_variants (id), "qty" REAL NOT NULL, "price_share_percent" REAL NULL, "sort_order" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY ("id"))''',
+  'label_templates':
+      r'''CREATE TABLE IF NOT EXISTS "label_templates" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "name" TEXT NOT NULL, "kind" TEXT NOT NULL DEFAULT 'price_tag', "output" TEXT NOT NULL DEFAULT 'pdf_a4', "width_mm" REAL NOT NULL, "height_mm" REAL NOT NULL, "grid_cols" INTEGER NULL, "grid_rows" INTEGER NULL, "gap_mm" REAL NULL, "dpi" INTEGER NULL, "layout_json" TEXT NOT NULL, "barcode_symbology" TEXT NULL, "is_system" INTEGER NOT NULL DEFAULT 0 CHECK ("is_system" IN (0, 1)), "is_default" INTEGER NOT NULL DEFAULT 0 CHECK ("is_default" IN (0, 1)), "is_active" INTEGER NOT NULL DEFAULT 1 CHECK ("is_active" IN (0, 1)), PRIMARY KEY ("id"))''',
+  'product_suppliers':
+      r'''CREATE TABLE IF NOT EXISTS "product_suppliers" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "product_id" TEXT NOT NULL REFERENCES products (id), "variant_id" TEXT NULL REFERENCES product_variants (id), "supplier_id" TEXT NOT NULL REFERENCES suppliers (id), "supplier_sku" TEXT NULL, "supplier_item_name" TEXT NULL, "purchase_unit_id" TEXT NULL REFERENCES units (id), "pack_factor" REAL NOT NULL DEFAULT 1.0, "min_order_qty" REAL NULL, "lead_time_days" INTEGER NULL, "last_price" INTEGER NULL, "currency_code" TEXT NULL, "last_price_at" INTEGER NULL, "is_default" INTEGER NOT NULL DEFAULT 0 CHECK ("is_default" IN (0, 1)), "is_active" INTEGER NOT NULL DEFAULT 1 CHECK ("is_active" IN (0, 1)), PRIMARY KEY ("id"))''',
+};
+
+/// Columns E5 G3 adds to existing tables (ADD COLUMN when missing).
+const v8CatalogAddedColumns = <String, Map<String, String>>{
+  // §3.3.4: ADD COLUMN only, the one rebuild of products is G4's
+  'products': {
+    'brand_id': 'TEXT NULL REFERENCES brands (id)',
+    'type': "TEXT NOT NULL DEFAULT 'goods'",
+    'vat_mode': "TEXT NOT NULL DEFAULT 'standard'",
+    'tracking': "TEXT NOT NULL DEFAULT 'none'",
+    'marking': "TEXT NOT NULL DEFAULT 'none'",
+    'marking_group': 'TEXT NULL',
+    'ikpu_code': 'TEXT NULL',
+    'is_weighted': 'INTEGER NOT NULL DEFAULT 0 CHECK ("is_weighted" IN (0, 1))',
+    'age_restricted': 'INTEGER NOT NULL DEFAULT 0 CHECK ("age_restricted" IN (0, 1))',
+    'non_returnable': 'INTEGER NULL CHECK ("non_returnable" IN (0, 1))',
+    'image_path': 'TEXT NULL',
+  },
+  // §3.1.3, §3.1.5 (Р-39)
+  'branches': {'price_list_id': 'TEXT NULL REFERENCES price_lists (id)'},
+  'registers': {'price_list_id': 'TEXT NULL REFERENCES price_lists (id)'},
+};
+
+/// Indexes of the catalog tables and columns (DB §3.3, §3.5.2, §1.12 п. 3).
+const v8CatalogIndexes = <String>[
+  'CREATE INDEX IF NOT EXISTS ix_branches_price_list ON branches(price_list_id)',
+  'CREATE INDEX IF NOT EXISTS ix_registers_price_list ON registers(price_list_id)',
+  'CREATE INDEX IF NOT EXISTS ix_products_brand ON products(brand_id)',
+  'CREATE UNIQUE INDEX IF NOT EXISTS ux_brands_name_key ON brands(name_key) WHERE deleted_at IS NULL',
+  'CREATE INDEX IF NOT EXISTS ix_units_base ON units(base_unit_id)',
+  'CREATE UNIQUE INDEX IF NOT EXISTS ux_product_variants_default ON product_variants(product_id) '
+      'WHERE is_default = 1 AND deleted_at IS NULL',
+  'CREATE UNIQUE INDEX IF NOT EXISTS ux_product_variants_combo ON product_variants(product_id, combo_key) '
+      'WHERE deleted_at IS NULL',
+  'CREATE UNIQUE INDEX IF NOT EXISTS ux_product_variants_sku ON product_variants(sku) '
+      'WHERE sku IS NOT NULL AND deleted_at IS NULL',
+  'CREATE UNIQUE INDEX IF NOT EXISTS ux_product_variants_plu ON product_variants(plu_code) '
+      'WHERE plu_code IS NOT NULL AND deleted_at IS NULL',
+  'CREATE INDEX IF NOT EXISTS ix_product_variants_product ON product_variants(product_id)',
+  'CREATE UNIQUE INDEX IF NOT EXISTS ux_attributes_code ON attributes(code) WHERE deleted_at IS NULL',
+  'CREATE UNIQUE INDEX IF NOT EXISTS ux_attribute_values_key ON attribute_values(attribute_id, value_key) '
+      'WHERE deleted_at IS NULL',
+  'CREATE INDEX IF NOT EXISTS ix_attribute_values_attribute ON attribute_values(attribute_id)',
+  'CREATE INDEX IF NOT EXISTS ix_attribute_value_sets_attribute ON attribute_value_sets(attribute_id)',
+  'CREATE UNIQUE INDEX IF NOT EXISTS ux_product_axes ON product_axes(product_id, attribute_id) WHERE deleted_at IS NULL',
+  'CREATE INDEX IF NOT EXISTS ix_product_axes_attribute ON product_axes(attribute_id)',
+  'CREATE UNIQUE INDEX IF NOT EXISTS ux_vav ON variant_attribute_values(variant_id, attribute_id) '
+      'WHERE deleted_at IS NULL',
+  'CREATE INDEX IF NOT EXISTS ix_vav_attribute ON variant_attribute_values(attribute_id)',
+  'CREATE INDEX IF NOT EXISTS ix_vav_value ON variant_attribute_values(attribute_value_id)',
+  'CREATE UNIQUE INDEX IF NOT EXISTS ux_pav ON product_attribute_values(product_id, attribute_id) '
+      'WHERE deleted_at IS NULL',
+  'CREATE INDEX IF NOT EXISTS ix_pav_attribute ON product_attribute_values(attribute_id)',
+  'CREATE INDEX IF NOT EXISTS ix_pav_value ON product_attribute_values(attribute_value_id)',
+  "CREATE UNIQUE INDEX IF NOT EXISTS ux_unit_conversions ON unit_conversions(product_id, ifnull(variant_id, ''), "
+      'unit_id) WHERE deleted_at IS NULL',
+  'CREATE INDEX IF NOT EXISTS ix_unit_conversions_product ON unit_conversions(product_id)',
+  'CREATE INDEX IF NOT EXISTS ix_unit_conversions_variant ON unit_conversions(variant_id)',
+  'CREATE INDEX IF NOT EXISTS ix_unit_conversions_unit ON unit_conversions(unit_id)',
+  'CREATE UNIQUE INDEX IF NOT EXISTS ux_barcodes_code ON barcodes(code) WHERE deleted_at IS NULL',
+  'CREATE INDEX IF NOT EXISTS ix_barcodes_variant ON barcodes(variant_id)',
+  'CREATE INDEX IF NOT EXISTS ix_barcodes_unit_conversion ON barcodes(unit_conversion_id)',
+  'CREATE UNIQUE INDEX IF NOT EXISTS ux_price_lists_code ON price_lists(code) WHERE deleted_at IS NULL',
+  'CREATE INDEX IF NOT EXISTS ix_price_lists_base ON price_lists(base_price_list_id)',
+  'CREATE INDEX IF NOT EXISTS ix_price_list_items_lookup ON price_list_items(price_list_id, variant_id, unit_id, '
+      'min_qty, valid_from)',
+  'CREATE INDEX IF NOT EXISTS ix_price_list_items_doc ON price_list_items(doc_type, doc_id)',
+  'CREATE INDEX IF NOT EXISTS ix_price_list_items_variant ON price_list_items(variant_id)',
+  'CREATE INDEX IF NOT EXISTS ix_price_list_items_product ON price_list_items(product_id)',
+  'CREATE INDEX IF NOT EXISTS ix_price_list_items_unit ON price_list_items(unit_id)',
+  'CREATE INDEX IF NOT EXISTS ix_price_list_current_variant ON price_list_current(variant_id)',
+  "CREATE UNIQUE INDEX IF NOT EXISTS ux_price_revaluations_number ON price_revaluations(ifnull(device_code, ''), "
+      'number)',
+  'CREATE INDEX IF NOT EXISTS ix_price_revaluations_branch ON price_revaluations(branch_id, business_date)',
+  'CREATE INDEX IF NOT EXISTS ix_price_revaluations_status ON price_revaluations(status)',
+  'CREATE INDEX IF NOT EXISTS ix_price_revaluations_register ON price_revaluations(register_id)',
+  'CREATE INDEX IF NOT EXISTS ix_price_revaluations_price_list ON price_revaluations(price_list_id)',
+  'CREATE INDEX IF NOT EXISTS ix_price_revaluations_posted_by ON price_revaluations(posted_by)',
+  'CREATE INDEX IF NOT EXISTS ix_price_revaluations_created_by ON price_revaluations(created_by)',
+  'CREATE INDEX IF NOT EXISTS ix_price_revaluations_approval ON price_revaluations(approval_request_id)',
+  'CREATE INDEX IF NOT EXISTS ix_price_revaluation_items_doc ON price_revaluation_items(revaluation_id)',
+  "CREATE UNIQUE INDEX IF NOT EXISTS ux_price_revaluation_items_line ON price_revaluation_items(revaluation_id, "
+      "ifnull(lines_rev, ''), line_no) WHERE deleted_at IS NULL",
+  "CREATE UNIQUE INDEX IF NOT EXISTS ux_price_revaluation_items_key ON price_revaluation_items(revaluation_id, "
+      "ifnull(lines_rev, ''), price_list_id, variant_id, ifnull(unit_id, ''), min_qty) WHERE deleted_at IS NULL",
+  'CREATE INDEX IF NOT EXISTS ix_price_revaluation_items_variant ON price_revaluation_items(variant_id)',
+  'CREATE INDEX IF NOT EXISTS ix_price_revaluation_items_product ON price_revaluation_items(product_id)',
+  'CREATE INDEX IF NOT EXISTS ix_price_revaluation_items_list ON price_revaluation_items(price_list_id)',
+  'CREATE INDEX IF NOT EXISTS ix_price_revaluation_items_unit ON price_revaluation_items(unit_id)',
+  'CREATE UNIQUE INDEX IF NOT EXISTS ux_kit_components ON kit_components(kit_variant_id, component_variant_id) '
+      'WHERE deleted_at IS NULL',
+  'CREATE INDEX IF NOT EXISTS ix_kit_components_component ON kit_components(component_variant_id)',
+  "CREATE UNIQUE INDEX IF NOT EXISTS ux_product_suppliers ON product_suppliers(product_id, ifnull(variant_id, ''), "
+      'supplier_id) WHERE deleted_at IS NULL',
+  'CREATE INDEX IF NOT EXISTS ix_product_suppliers_supplier ON product_suppliers(supplier_id)',
+  'CREATE INDEX IF NOT EXISTS ix_product_suppliers_variant ON product_suppliers(variant_id)',
+  'CREATE INDEX IF NOT EXISTS ix_product_suppliers_unit ON product_suppliers(purchase_unit_id)',
+];
+
+/// `catalog_fts` (DB §3.3.16, §7.2; Р-12): the FTS5 index of the catalog by
+/// variant, created only when the SQLite build has FTS5 (else the search
+/// stays the LIKE of D-017). Local and derived: rebuilt from the catalog.
+const v8CatalogFtsDdl = 'CREATE VIRTUAL TABLE IF NOT EXISTS catalog_fts USING fts5(variant_id UNINDEXED, '
+    "product_id UNINDEXED, name, sku, codes, brand, category, translit, tokenize = \"unicode61 remove_diacritics 2 "
+    "tokenchars '-_.'\")";

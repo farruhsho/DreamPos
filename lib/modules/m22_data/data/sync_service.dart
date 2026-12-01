@@ -51,6 +51,7 @@ import '../../../core/db/aggregates.dart';
 import '../../../core/db/audit_chain.dart' show verifyAuditChains;
 import '../../../core/db/conflict_writer.dart';
 import '../../../core/ids/conflict_id.dart';
+import '../../../core/ids/effect_key.dart' show normKey;
 import '../../../core/platform/secret_store.dart';
 import 'conflict_text.dart';
 import '../../../core/db/sync_tables.dart';
@@ -127,6 +128,8 @@ const syncPartsKey = '@parts';
 const businessDataTables = <String>[
   'categories',
   'products',
+  // DB §4.7 п. 2 (E5 G3)
+  'product_variants',
   'stock_movements',
   'customers',
   'customer_ledger',
@@ -158,18 +161,40 @@ final _numberedUnique = AppDatabase.numberedDocumentTables.values.toSet();
 /// hybrid clock (`hlc + 1`), so it is rejected like any malformed change.
 const maxSyncVersion = 7258118400000;
 
-/// Unique columns that can collide between offline registers (spec §5).
-/// `partial`: the index only covers non-deleted rows.
+/// Unique keys that can collide between offline registers (spec §5; DB §4.7
+/// п. 2). `partial`: the index only covers non-deleted rows; `scope`: the
+/// key is unique per value of that column (`is_default` per product).
+/// E5 G3: `products.barcode` moved to `barcodes.code` (the loser is
+/// soft-deleted), the variant SKU / PLU (-> NULL), one default variant per
+/// product (-> 0), the brand name key (renamed «… (2)»).
+const _uniqueColumns = <String, List<({String column, bool partial, String? scope})>>{
+  'customers': [(column: 'card_number', partial: true, scope: null)],
+  'gift_cards': [(column: 'code', partial: false, scope: null)],
+  'barcodes': [(column: 'code', partial: true, scope: null)],
+  'product_variants': [
+    (column: 'sku', partial: true, scope: null),
+    (column: 'plu_code', partial: true, scope: null),
+    (column: 'is_default', partial: true, scope: 'product_id'),
+  ],
+  'brands': [(column: 'name_key', partial: true, scope: null)],
+};
 
-const _uniqueColumns = <String, ({String column, bool partial})>{
-  'products': (column: 'barcode', partial: true),
-  'customers': (column: 'card_number', partial: true),
-  'gift_cards': (column: 'code', partial: false),
+/// SQL of the name shown in a uniqueness conflict, per table (`t` = the row).
+const _uniqueNameSql = <String, String>{
+  'customers': 't.name',
+  'gift_cards': 't.code',
+  'barcodes': '(SELECT p.name FROM product_variants v JOIN products p ON p.id = v.product_id WHERE v.id = t.variant_id)',
+  'product_variants': '(SELECT p.name FROM products p WHERE p.id = t.product_id)',
+  'brands': 't.name',
 };
 
 /// Kinds written to `sync_conflicts` by the engine.
 abstract final class SyncConflictKind {
   static const uniqueBarcode = ConflictKinds.uniqueBarcode;
+  static const uniqueSku = ConflictKinds.uniqueSku;
+  static const uniquePlu = ConflictKinds.uniquePlu;
+  static const uniqueDefaultVariant = ConflictKinds.uniqueDefaultVariant;
+  static const uniqueBrand = ConflictKinds.uniqueBrand;
   static const uniqueCard = ConflictKinds.uniqueCard;
   static const uniqueGiftCode = ConflictKinds.uniqueGiftCode;
   static const negativeStock = ConflictKinds.negativeStock;
@@ -961,10 +986,11 @@ class SyncService {
             await enqueueEverything();
             // Fresh install: the store's settings win over local defaults,
             // and its organization rows over the ones the new file seeded
-            // (E5 G1b, OrgFactory; the role rows since G2a).
+            // (E5 G1b, OrgFactory; the role rows since G2a; the units, price
+            // lists and label templates since G3).
             await db.customStatement("DELETE FROM sync_outbox WHERE entity IN ('settings', 'organizations', "
-                "'legal_entities', 'branches', 'warehouses', 'branch_settings', 'roles', 'role_permissions') "
-                'AND synced_at IS NULL');
+                "'legal_entities', 'branches', 'warehouses', 'branch_settings', 'roles', 'role_permissions', "
+                "'units', 'price_lists', 'label_templates') AND synced_at IS NULL");
             await _set(SyncKeys.joinPending, '1');
             // Users made here before joining (the local setup wizard's
             // owner…) can share a PIN with a store user: salted hashes
@@ -1724,8 +1750,9 @@ class SyncService {
       // New here (or deleted here later: then the delete's version wins).
       if (await _localWins(c, _Part.user)) return _Outcome.skipped;
       if (!await _parentsPresent(table, data, data.keys)) return _Outcome.deferred;
-      final changedLocal = await _resolveUnique(c, data, conflicts, owed);
-      if (changedLocal != null) touched.putIfAbsent(table, () => {}).add(changedLocal);
+      for (final id in await _resolveUnique(c, data, conflicts, owed)) {
+        touched.putIfAbsent(table, () => {}).add(id);
+      }
       final keys = data.keys.toList();
       await db.customStatement(
           'INSERT INTO $table (${keys.map((k) => '"$k"').join(', ')}) VALUES (${List.filled(keys.length, '?').join(', ')})',
@@ -1755,7 +1782,7 @@ class SyncService {
     final statusSet = statStatuses[table];
     final bothInSet = statusSet != null && statusSet.contains(row['status']) && statusSet.contains(data['status']);
     final set = <String, Object?>{};
-    String? changedLocal;
+    var changedLocal = const <String>[];
     if (userWin) {
       final keys = [
         for (final k in data.keys)
@@ -1813,7 +1840,9 @@ class SyncService {
       await db.customStatement('UPDATE $table SET ${assignments.join(', ')} WHERE id = ?',
           [...set.values, ?upd, c.entityId]);
     }
-    if (changedLocal != null) touched.putIfAbsent(table, () => {}).add(changedLocal);
+    for (final id in changedLocal) {
+      touched.putIfAbsent(table, () => {}).add(id);
+    }
     if (set.isNotEmpty) touched.putIfAbsent(table, () => {}).add(c.entityId);
     if (!userWin && !statWin) return _Outcome.skipped;
     final hadPending = (userWin && await _pendingAt(table, c.entityId, _Part.user) != null) ||
@@ -2055,48 +2084,56 @@ class SyncService {
   /// changed loser is pushed like an edit ([_Owed]): every register ends
   /// with the values of the last resolution, never a local-only clearing.
   ///
-  /// Returns the id of the local row that lost (and was changed), if any.
-  Future<String?> _resolveUnique(
+  /// Returns the ids of the local rows that lost (and were changed).
+  Future<List<String>> _resolveUnique(
       SyncChange c, Map<String, Object?> data, List<_Conflict> conflicts, List<_Owed> owed) async {
     final table = c.entity;
-    if (_numberedUnique.contains(table)) return _resolveNumber(c, data, conflicts, owed);
-    final u = _uniqueColumns[table];
-    if (u == null) return null;
+    if (_numberedUnique.contains(table)) {
+      final id = await _resolveNumber(c, data, conflicts, owed);
+      return [?id];
+    }
+    final changed = <String>[];
+    for (final u in _uniqueColumns[table] ?? const <({String column, bool partial, String? scope})>[]) {
+      final id = await _resolveUniqueKey(c, data, conflicts, owed, u);
+      if (id != null) changed.add(id);
+    }
+    return changed;
+  }
+
+  Future<String?> _resolveUniqueKey(SyncChange c, Map<String, Object?> data, List<_Conflict> conflicts,
+      List<_Owed> owed, ({String column, bool partial, String? scope}) u) async {
+    final table = c.entity;
     final value = data[u.column];
     if (value == null) return null;
     if (u.partial && data['deleted_at'] != null) return null;
-    final nameCol = table == 'gift_cards' ? 'code' : 'name';
+    // one default variant per product: only a default collides
+    if (u.scope != null && value != 1 && value != true) return null;
+    final scopeValue = u.scope == null ? null : data[u.scope];
+    if (u.scope != null && scopeValue == null) return null;
     final other = await db.customSelect(
-        'SELECT id, $nameCol AS name FROM $table WHERE "${u.column}" = ? AND id <> ?'
-        '${u.partial ? ' AND deleted_at IS NULL' : ''} LIMIT 1',
-        variables: [Variable(value), Variable.withString(c.entityId)]).getSingleOrNull();
+        'SELECT t.id AS id, ${_uniqueNameSql[table]} AS name FROM $table t WHERE t."${u.column}" = ? AND t.id <> ?'
+        '${u.scope == null ? '' : ' AND t."${u.scope}" = ?'}${u.partial ? ' AND t.deleted_at IS NULL' : ''} LIMIT 1',
+        variables: [Variable(value), Variable.withString(c.entityId), if (u.scope != null) Variable(scopeValue)]).getSingleOrNull();
     if (other == null) return null;
     final otherId = other.read<String>('id');
     final otherName = other.readNullable<String>('name') ?? '';
     final incomingLoses = !await _incomingNewer(c, table, otherId);
     final loserId = incomingLoses ? c.entityId : otherId;
-    final incomingName = '${data[nameCol] ?? ''}';
+    final incomingName = await _incomingUniqueName(table, data);
     final winnerName = incomingLoses ? otherName : incomingName;
     final loserName = incomingLoses ? incomingName : otherName;
     final code = '$value';
-    switch (table) {
-      case 'products':
-        if (incomingLoses) {
-          data['barcode'] = null;
-        } else {
-          await db.customStatement('UPDATE products SET barcode = NULL WHERE id = ?', [otherId]);
-        }
-        conflicts.add(_Conflict(SyncConflictKind.uniqueBarcode, table, loserId,
-            SyncConflictPayload.uniqueBarcode(code: code, winner: winnerName, loser: loserName)));
-      case 'customers':
+    Future<void> setLocal(String sql, List<Object?> args) => db.customStatement(sql, [...args, otherId]);
+    switch ((table, u.column)) {
+      case ('customers', _):
         if (incomingLoses) {
           data['card_number'] = null;
         } else {
-          await db.customStatement('UPDATE customers SET card_number = NULL WHERE id = ?', [otherId]);
+          await setLocal('UPDATE customers SET card_number = NULL WHERE id = ?', const []);
         }
         conflicts.add(_Conflict(SyncConflictKind.uniqueCard, table, loserId,
             SyncConflictPayload.uniqueCard(code: code, winner: winnerName, loser: loserName)));
-      case 'gift_cards':
+      case ('gift_cards', _):
         // Redemptions point at the card id (sale_payments.gift_card_id),
         // so renaming the loser does not move its money to the winner.
         final newCode = '$code~${loserId.substring(0, math.min(8, loserId.length))}';
@@ -2104,13 +2141,89 @@ class SyncService {
           data['code'] = newCode;
           data['status'] = 'blocked';
         } else {
-          await db.customStatement("UPDATE gift_cards SET code = ?, status = 'blocked' WHERE id = ?", [newCode, otherId]);
+          await setLocal("UPDATE gift_cards SET code = ?, status = 'blocked' WHERE id = ?", [newCode]);
         }
         conflicts.add(_Conflict(SyncConflictKind.uniqueGiftCode, table, loserId,
             SyncConflictPayload.uniqueGiftCode(code: code, newCode: newCode)));
+      case ('barcodes', _):
+        // `code` is NOT NULL: the losing barcode row is soft-deleted (DB
+        // §3.3.9); its product keeps its other codes.
+        final at = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+        if (incomingLoses) {
+          data['deleted_at'] = at;
+        } else {
+          await setLocal('UPDATE barcodes SET deleted_at = ? WHERE id = ?', [at]);
+        }
+        conflicts.add(_Conflict(SyncConflictKind.uniqueBarcode, table, loserId,
+            SyncConflictPayload.uniqueBarcode(code: code, winner: winnerName, loser: loserName)));
+      case ('product_variants', 'is_default'):
+        if (incomingLoses) {
+          data['is_default'] = 0;
+        } else {
+          await setLocal('UPDATE product_variants SET is_default = 0 WHERE id = ?', const []);
+        }
+        conflicts.add(_Conflict(SyncConflictKind.uniqueDefaultVariant, table, loserId,
+            SyncConflictPayload.uniqueDefaultVariant(name: loserName)));
+      case ('product_variants', final column):
+        if (incomingLoses) {
+          data[column] = null;
+        } else {
+          await setLocal('UPDATE product_variants SET "$column" = NULL WHERE id = ?', const []);
+        }
+        conflicts.add(column == 'sku'
+            ? _Conflict(SyncConflictKind.uniqueSku, table, loserId,
+                SyncConflictPayload.uniqueSku(code: code, winner: winnerName, loser: loserName))
+            : _Conflict(SyncConflictKind.uniquePlu, table, loserId,
+                SyncConflictPayload.uniquePlu(code: code, winner: winnerName, loser: loserName)));
+      case ('brands', _):
+        // the loser is renamed «name (2)» (« (3)» … when taken) and its key
+        // recomputed (DB §3.3.2)
+        final base = loserName;
+        var n = 2;
+        String newName;
+        while (true) {
+          newName = '$base ($n)';
+          final taken = await db.customSelect(
+              'SELECT 1 FROM brands WHERE name_key = ? AND deleted_at IS NULL AND id <> ? LIMIT 1',
+              variables: [Variable.withString(normKey(newName)), Variable.withString(loserId)]).get();
+          if (taken.isEmpty) break;
+          n++;
+        }
+        if (incomingLoses) {
+          data['name'] = newName;
+          data['name_key'] = normKey(newName);
+        } else {
+          await setLocal('UPDATE brands SET name = ?, name_key = ? WHERE id = ?', [newName, normKey(newName)]);
+        }
+        conflicts.add(_Conflict(SyncConflictKind.uniqueBrand, table, loserId,
+            SyncConflictPayload.uniqueBrand(name: base, newName: newName)));
+      default:
+        return null;
     }
     owed.add(_Owed(table, loserId, c.version + 1));
     return incomingLoses ? null : otherId;
+  }
+
+  /// The name of the incoming row in a uniqueness conflict.
+  Future<String> _incomingUniqueName(String table, Map<String, Object?> data) async {
+    switch (table) {
+      case 'gift_cards':
+        return '${data['code'] ?? ''}';
+      case 'barcodes':
+      case 'product_variants':
+        final pid = table == 'barcodes'
+            ? (await db.customSelect('SELECT product_id FROM product_variants WHERE id = ?',
+                    variables: [Variable(data['variant_id'])]).getSingleOrNull())
+                ?.readNullable<String>('product_id')
+            : data['product_id'] as String?;
+        if (pid == null) return '';
+        final r = await db
+            .customSelect('SELECT name FROM products WHERE id = ?', variables: [Variable.withString(pid)])
+            .getSingleOrNull();
+        return r?.readNullable<String>('name') ?? '';
+      default:
+        return '${data['name'] ?? ''}';
+    }
   }
 
   /// Whether [c] counts as newer than the local row [otherId] (see

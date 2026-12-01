@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:drift/drift.dart';
 
+import '../../../core/db/catalog_reads.dart';
 import '../../../core/db/database.dart';
 import '../../../core/doc_number.dart';
 import '../../../core/events/event_names.dart';
@@ -266,8 +267,7 @@ class SaleService {
   }
 
   Future<Map<String, Product>> _loadProducts(Iterable<String> ids) async {
-    final list = await (db.select(db.products)..where((p) => p.id.isIn(ids.toSet())))
-        .get();
+    final list = await CatalogReads(db).byIds(ids);
     return {for (final p in list) p.id: p};
   }
 

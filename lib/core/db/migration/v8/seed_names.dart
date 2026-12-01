@@ -63,3 +63,51 @@ const legacyRoleSeedNames = <String, String>{
   'cashier': 'Кассир (как в DreamPOS 1.x)', // l10n-ignore: stored seed name
   'storekeeper': 'Кладовщик (как в DreamPOS 1.x)', // l10n-ignore: stored seed name
 };
+
+/// Stored names of the system units (DB §3.3.3; E5 G3) by document language:
+/// the labels of `Qty.unitLabel` for the six 1.x codes, frozen here (the UI
+/// keeps showing the ARB label of the code).
+const unitSeedNames = <String, Map<String, String>>{
+  'ru': {
+    'pcs': 'шт', 'kg': 'кг', 'g': 'г', 'l': 'л', 'm': 'м', 'pack': 'уп', // l10n-ignore: stored seed name
+    'box': 'кор', 'pair': 'пара', 'set': 'компл', 'ml': 'мл', 'm2': 'м²', // l10n-ignore: stored seed name
+  },
+  'uz': {
+    'pcs': 'dona', 'kg': 'kg', 'g': 'g', 'l': 'l', 'm': 'm', 'pack': 'qadoq', //
+    'box': 'quti', 'pair': 'juft', 'set': "to'plam", 'ml': 'ml', 'm2': 'm²',
+  },
+  'ky': {
+    'pcs': 'даана', 'kg': 'кг', 'g': 'г', 'l': 'л', 'm': 'м', 'pack': 'таңгак', // l10n-ignore: stored seed name
+    'box': 'куту', 'pair': 'жуп', 'set': 'топтом', 'ml': 'мл', 'm2': 'м²', // l10n-ignore: stored seed name
+  },
+  'en': {
+    'pcs': 'pcs', 'kg': 'kg', 'g': 'g', 'l': 'l', 'm': 'm', 'pack': 'pack', //
+    'box': 'box', 'pair': 'pair', 'set': 'set', 'ml': 'ml', 'm2': 'm²',
+  },
+};
+
+/// Stored names of the seeded price lists (DB §3.3.10, §4.2) by document
+/// language: retail (default) and wholesale.
+const priceListSeedNames = <String, ({String retail, String wholesale})>{
+  'ru': (retail: 'Розница', wholesale: 'Опт'), // l10n-ignore: stored seed name
+  'uz': (retail: 'Chakana', wholesale: 'Ulgurji'),
+  'ky': (retail: 'Чекене', wholesale: 'Дүң'), // l10n-ignore: stored seed name
+  'en': (retail: 'Retail', wholesale: 'Wholesale'),
+};
+
+/// Stored names of the label templates `small`, `medium`, `large` (DB §3.3.15,
+/// §4.2; the A4 presets of 1.x, `price_labels.dart`) by document language.
+const labelTemplateSeedNames = <String, Map<String, String>>{
+  'ru': {
+    'small': 'Маленькие 4×10 (52×29 мм)', // l10n-ignore: stored seed name
+    'medium': 'Средние 3×8 (70×37 мм)', // l10n-ignore: stored seed name
+    'large': 'Крупные 2×5 (105×59 мм)', // l10n-ignore: stored seed name
+  },
+  'uz': {'small': 'Kichik 4×10 (52×29 mm)', 'medium': 'Oʻrta 3×8 (70×37 mm)', 'large': 'Katta 2×5 (105×59 mm)'},
+  'ky': {
+    'small': 'Кичине 4×10 (52×29 мм)', // l10n-ignore: stored seed name
+    'medium': 'Орточо 3×8 (70×37 мм)', // l10n-ignore: stored seed name
+    'large': 'Чоң 2×5 (105×59 мм)', // l10n-ignore: stored seed name
+  },
+  'en': {'small': 'Small 4×10 (52×29 mm)', 'medium': 'Medium 3×8 (70×37 mm)', 'large': 'Large 2×5 (105×59 mm)'},
+};

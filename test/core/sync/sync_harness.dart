@@ -17,6 +17,7 @@ import 'package:dreampos/modules/m07_purchasing/domain/supplier_service.dart';
 
 import '../../helpers.dart';
 import '../../support/fake_sync_server.dart';
+import '../../support/catalog_builders.dart';
 
 const testEmail = 'owner@example.test';
 const testPassword = 'test-password';
@@ -74,18 +75,13 @@ class SyncDevice {
 
   Future<Product> product(String name, {int price = 1000, double qty = 20, String? barcode}) async {
     final id = newId();
-    await db.into(db.products).insert(ProductsCompanion.insert(
-          id: id,
-          name: name,
-          price: price,
-          costPrice: const Value(600),
-          barcode: Value(barcode),
-        ));
+    await insertProduct(db, id: id, name: name, price: price, cost: 600, barcode: barcode);
     if (qty > 0) await stock.receive(productId: id, qty: qty, unitCost: 600, userId: userId);
     return productById(id);
   }
 
-  Future<Product> productById(String id) => (db.select(db.products)..where((p) => p.id.equals(id))).getSingle();
+  /// The product as the app reads it (v8 catalog values, E5 G3).
+  Future<Product> productById(String id) => reloadProduct(db, id);
   Future<Customer> customerById(String id) => (db.select(db.customers)..where((p) => p.id.equals(id))).getSingle();
   Future<GiftCard> giftById(String id) => (db.select(db.giftCards)..where((p) => p.id.equals(id))).getSingle();
   Future<Supplier> supplierById(String id) => (db.select(db.suppliers)..where((p) => p.id.equals(id))).getSingle();

@@ -18,6 +18,7 @@
 // that the projection of the same business facts stays the same.
 import 'dart:convert';
 
+import 'package:dreampos/core/db/catalog_reads.dart';
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/db/migration/legacy_v7/legacy_schema.dart' show legacyV7Tables;
 
@@ -123,7 +124,17 @@ Future<Map<String, Object?>> factProjection(AppDatabase db) async {
       out['sum.$t.${r['k']}'] = num6(r['s']);
     }
   }
-  for (final r in await q('SELECT id, stock_qty, cost_price, price FROM products')) {
+  // E5 G3: the price from the price register as the POS reads it (a deleted
+  // product: its last price row); stock and cost still from `products`
+  const list = '(SELECT id FROM price_lists WHERE is_default = 1 AND deleted_at IS NULL ORDER BY created_at, id LIMIT 1)';
+  final v8 = (await q("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'price_list_current'")).isNotEmpty;
+  final price = v8
+      ? 'CASE WHEN p.deleted_at IS NULL THEN COALESCE(${CatalogSql.priceIn(list)}, 0) ELSE (SELECT i.price FROM '
+          'price_list_items i WHERE i.price_list_id = $list AND i.variant_id = p.id ORDER BY i.valid_from DESC, '
+          'i.created_at DESC, i.id DESC LIMIT 1) END'
+      : 'p.price';
+  for (final r in await q('SELECT p.id AS id, p.stock_qty AS stock_qty, p.cost_price AS cost_price, $price AS price '
+      'FROM products p')) {
     out['product.${r['id']}'] = {'stock_qty': num6(r['stock_qty']), 'cost_price': r['cost_price'], 'price': r['price']};
   }
   for (final r in await q('SELECT id, debt_balance, bonus_balance, total_spent, visits FROM customers')) {

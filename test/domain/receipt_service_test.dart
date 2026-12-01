@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers.dart';
+import '../support/catalog_builders.dart';
 
 void main() {
   late Fixture f;
@@ -137,7 +138,7 @@ void main() {
       final s = await supplier();
       final a = await f.product('A', stock: 1);
       final kg = await f.product('Сахар', stock: 0);
-      await (f.db.update(f.db.products)..where((p) => p.id.equals(kg.id))).write(const ProductsCompanion(unit: Value('kg')));
+      await updateProduct(f.db, kg.id, const ProductsCompanion(unit: Value('kg')));
       Future<void> bad(List<ReceiptLineInput> lines, {String? supplierId, String? orderId}) => expectLater(
           receipts.post(lines: lines, supplierId: supplierId, orderId: orderId), throwsA(isA<BusinessException>()));
 
@@ -158,18 +159,17 @@ void main() {
         ReceiptLineInput(productId: kg.id, qty: 1.25, unitCost: 100),
         ReceiptLineInput(productId: 'missing', qty: 1, unitCost: 1),
       ], supplierId: s.id);
-      await (f.db.update(f.db.products)..where((p) => p.id.equals(a.id)))
-          .write(ProductsCompanion(deletedAt: Value(DateTime.now())));
+      await updateProduct(f.db, a.id, ProductsCompanion(deletedAt: Value(DateTime.now())));
       await bad([ReceiptLineInput(productId: a.id, qty: 1, unitCost: 1)]);
 
-      expect((await f.reload(a)).stockQty, 1);
-      expect((await f.reload(kg)).stockQty, 0);
+      expect((await stockOf(f.db, a.id)), 1);
+      expect((await stockOf(f.db, kg.id)), 0);
       expect(await f.db.select(f.db.goodsReceipts).get(), isEmpty);
       expect(await f.db.select(f.db.stockMovements).get(), isEmpty);
       expect(await f.db.select(f.db.supplierLedger).get(), isEmpty);
       // Fractional qty is fine for weighted goods.
       await receipts.post(lines: [ReceiptLineInput(productId: kg.id, qty: 1.25, unitCost: 100)]);
-      expect((await f.reload(kg)).stockQty, 1.25);
+      expect((await stockOf(f.db, kg.id)), 1.25);
     });
 
     test('order must belong to the supplier and be open', () async {
@@ -198,7 +198,7 @@ void main() {
         userId: f.owner.id,
         lines: [ReceiptLineInput(productId: a.id, qty: 10, unitCost: 800, newPrice: 1200)],
       );
-      expect((await f.reload(a)).costPrice, 700);
+      expect((await costOf(f.db, a.id)), 700);
       expect((await f.reload(a)).price, 1200);
       expect((await reloadSupplier(f, s.id)).balance, 8000);
 
@@ -235,7 +235,7 @@ void main() {
     test('keeps a retail price changed after the receipt; cost kept when stock would be empty', () async {
       final a = await f.product('A', price: 1000, cost: 600, stock: 0);
       final r = await receipts.post(lines: [ReceiptLineInput(productId: a.id, qty: 5, unitCost: 800, newPrice: 1500)]);
-      await (f.db.update(f.db.products)..where((p) => p.id.equals(a.id))).write(const ProductsCompanion(price: Value(1700)));
+      await updateProduct(f.db, a.id, const ProductsCompanion(price: Value(1700)));
       await receipts.reverse(r.id, reason: 'Возврат поставщику');
       final p = await f.reload(a);
       expect(p.price, 1700);
@@ -255,15 +255,15 @@ void main() {
       ));
       await expectLater(receipts.reverse(r.id, reason: 'брак'),
           throwsA(isA<BusinessException>().having((e) => e.message, 'message', startsWith('Недостаточно товара'))));
-      expect((await f.reload(a)).stockQty, 2);
+      expect((await stockOf(f.db, a.id)), 2);
       expect((await doc(r.id)).status, 'posted');
       expect((await reloadSupplier(f, s.id)).balance, 2500);
       expect(await (f.db.select(f.db.stockMovements)..where((m) => m.type.equals('receipt_reversal'))).get(), isEmpty);
 
       await f.db.setSetting('allow_negative_stock', '1');
       await receipts.reverse(r.id, reason: 'брак');
-      expect((await f.reload(a)).stockQty, -3);
-      expect((await f.reload(a)).costPrice, 500);
+      expect((await stockOf(f.db, a.id)), -3);
+      expect((await costOf(f.db, a.id)), 500);
       expect((await reloadSupplier(f, s.id)).balance, 0);
     });
 
@@ -283,7 +283,7 @@ void main() {
       expect((await reloadSupplier(f, s.id)).balance, 0);
       expect((await ledgerOf(s.id)).map((e) => e.kind), ['receipt', 'payment']);
       expect((await doc(r.id)).status, 'posted');
-      expect((await f.reload(a)).stockQty, 10);
+      expect((await stockOf(f.db, a.id)), 10);
     });
 
     test('second reversal is refused', () async {
@@ -292,7 +292,7 @@ void main() {
       await receipts.reverse(r.id, reason: 'x');
       await expectLater(receipts.reverse(r.id, reason: 'x'),
           throwsA(isA<BusinessException>().having((e) => e.message, 'message', 'Приход №1 уже сторнирован')));
-      expect((await f.reload(a)).stockQty, 0);
+      expect((await stockOf(f.db, a.id)), 0);
       await expectLater(receipts.reverse('missing', reason: 'x'), throwsA(isA<BusinessException>()));
     });
 
@@ -333,7 +333,7 @@ void main() {
       expect(again[b.id], 5);
       expect(await repo.receivedValue(oid), 1000);
       expect((await reloadSupplier(f, s.id)).balance, 1000);
-      expect((await f.reload(a)).stockQty, 0);
+      expect((await stockOf(f.db, a.id)), 0);
 
       // The order can be received again after the reversal.
       await repo.receiveOrder(oid, [ReceiveLineInput(itemId: ia.id, qty: 10, unitCost: 450)]);

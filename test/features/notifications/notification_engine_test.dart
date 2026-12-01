@@ -8,6 +8,7 @@ import 'package:dreampos/modules/m17_analytics/data/insights.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
+import '../../support/catalog_builders.dart';
 
 void main() {
   late Fixture f;
@@ -25,8 +26,7 @@ void main() {
     ok = await f.product('Сахар', stock: 100);
     neverStocked = await f.product('Новинка', stock: 0);
     for (final p in [low, out, ok]) {
-      await (f.db.update(f.db.products)..where((t) => t.id.equals(p.id)))
-          .write(ProductsCompanion(minStock: Value(p.id == ok.id ? 2 : 5)));
+      await updateProduct(f.db, p.id, ProductsCompanion(minStock: Value(p.id == ok.id ? 2 : 5)));
     }
 
     debtor = await f.customer('Должник', debtLimit: 1000000);

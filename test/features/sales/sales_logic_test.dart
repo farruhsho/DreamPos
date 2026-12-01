@@ -8,6 +8,7 @@ import 'package:dreampos/modules/m08_pos/data/sales_queries.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
+import '../../support/catalog_builders.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -74,9 +75,7 @@ void main() {
 
     test('multi-line return and fractional (kg) quantities', () async {
       final kg = await f.product('Сыр', price: 85000, stock: 5);
-      await (f.db.update(
-        f.db.products,
-      )..where((p) => p.id.equals(kg.id))).write(const ProductsCompanion(unit: Value('kg')));
+      await updateProduct(f.db, kg.id, const ProductsCompanion(unit: Value('kg')));
       final pcs = await f.product('Хлеб', price: 4500, stock: 10);
       final sale = await sell(
         [
@@ -133,7 +132,7 @@ void main() {
       final after = await (f.db.select(f.db.sales)..where((s) => s.id.equals(sale.id))).getSingle();
       expect(after.status, 'voided');
       expect(voidBlockReason(after, f.shift), isNotNull);
-      expect((await f.reload(a)).stockQty, 10);
+      expect((await stockOf(f.db, a.id)), 10);
     });
 
     test('sale with returns cannot be voided', () async {

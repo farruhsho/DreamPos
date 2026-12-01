@@ -23,6 +23,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_sync_server.dart';
 import 'sync_harness.dart';
+import '../../support/catalog_builders.dart';
 
 /// Delegates to [inner]; `registerDevice` fails [failRegisterTimes] times.
 class _FlakyRegister implements SyncTransport {
@@ -372,7 +373,7 @@ void main() {
             ..where((i) => i.orderId.equals(oid) & i.deletedAt.isNull()))
           .get();
       expect(items.map((i) => (i.productId, i.receivedQty)), [(p1.id, 5.0)], reason: d.name);
-      expect((await d.productById(p1.id)).stockQty, 5, reason: d.name);
+      expect((await stockOf(d.db, p1.id)), 5, reason: d.name);
       expect((await d.supplierById(s.id)).balance, 500, reason: d.name);
     }
     await expectConverged(ds);
@@ -419,11 +420,9 @@ void main() {
     final a = ds[0], b = ds[1];
     final p = await a.product('X', qty: 0);
     await syncAll(ds);
-    await (b.db.update(b.db.products)..where((t) => t.id.equals(p.id)))
-        .write(ProductsCompanion(price: const Value(1500), updatedAt: Value(DateTime.now())));
+    await updateProduct(b.db, p.id, ProductsCompanion(price: const Value(1500), updatedAt: Value(DateTime.now())));
     await Future<void>.delayed(const Duration(milliseconds: 1100));
-    await (a.db.update(a.db.products)..where((t) => t.id.equals(p.id)))
-        .write(ProductsCompanion(name: const Value('X2'), updatedAt: Value(DateTime.now())));
+    await updateProduct(a.db, p.id, ProductsCompanion(name: const Value('X2'), updatedAt: Value(DateTime.now())));
     // B's clock-ordered version is ahead (it pulled a later change): its
     // older edit wins over A's pending one.
     await setHlc(b.db, DateTime.now().millisecondsSinceEpoch + 60000);

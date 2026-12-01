@@ -4,6 +4,7 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/db/catalog_reads.dart';
 import '../../../core/db/database.dart';
 import '../../../core/providers.dart';
 import '../../../domain/errors.dart';
@@ -295,7 +296,7 @@ class WarrantyRepository {
       final alreadyWrittenOff = replace &&
           await (db.select(db.stockMovements)..where((m) => m.id.equals(writeOffId))).getSingleOrNull() != null;
       if (replace && !alreadyWrittenOff) {
-        final p = await (db.select(db.products)..where((t) => t.id.equals(c.productId!))).getSingleOrNull();
+        final p = await CatalogReads(db).byId(c.productId!);
         if (p == null) throw BusinessException(l.warrantyNoProductInClaim);
         if (!p.trackStock) {
           throw BusinessException(l.warrantyReplaceUntracked, code: ErrorCodes.replacementStock);
@@ -341,7 +342,7 @@ class WarrantyRepository {
 /// The product a replacement issues, live (its stock for SRV-04).
 final replacementProductProvider = StreamProvider.autoDispose.family<Product?, String>((ref, productId) {
   final db = ref.watch(databaseProvider);
-  return (db.select(db.products)..where((t) => t.id.equals(productId))).watchSingleOrNull();
+  return CatalogReads(db).watchById(productId);
 });
 
 final warrantyRepositoryProvider = Provider((ref) => WarrantyRepository(ref.watch(databaseProvider)));

@@ -34,6 +34,23 @@ class SyncConflictPayload {
   factory SyncConflictPayload.uniqueBarcode({required String code, required String winner, required String loser}) =>
       SyncConflictPayload(SyncConflictKind.uniqueBarcode, {'code': code, 'winner': winner, 'loser': loser});
 
+  /// SKU [code] of two products (E5 G3, DB §3.3.5); cleared at [loser].
+  factory SyncConflictPayload.uniqueSku({required String code, required String winner, required String loser}) =>
+      SyncConflictPayload(SyncConflictKind.uniqueSku, {'code': code, 'winner': winner, 'loser': loser});
+
+  /// PLU [code] of two products (E5 G3, DB §3.3.5); cleared at [loser].
+  factory SyncConflictPayload.uniquePlu({required String code, required String winner, required String loser}) =>
+      SyncConflictPayload(SyncConflictKind.uniquePlu, {'code': code, 'winner': winner, 'loser': loser});
+
+  /// Two default variants of the product [name] (E5 G3, DB §3.3.5).
+  factory SyncConflictPayload.uniqueDefaultVariant({required String name}) =>
+      SyncConflictPayload(SyncConflictKind.uniqueDefaultVariant, {'name': name});
+
+  /// Brand [name] created on two registers; the loser became [newName]
+  /// (E5 G3, DB §3.3.2).
+  factory SyncConflictPayload.uniqueBrand({required String name, required String newName}) =>
+      SyncConflictPayload(SyncConflictKind.uniqueBrand, {'name': name, 'newName': newName});
+
   factory SyncConflictPayload.uniqueCard({required String code, required String winner, required String loser}) =>
       SyncConflictPayload(SyncConflictKind.uniqueCard, {'code': code, 'winner': winner, 'loser': loser});
 
@@ -137,6 +154,10 @@ abstract final class ConflictText {
   static String kindLabel(AppLocalizations l, String kind) => switch (kind) {
         SyncConflictKind.uniqueBarcode => l.syncConflictKindBarcode,
         SyncConflictKind.uniqueCard => l.syncConflictKindCard,
+        SyncConflictKind.uniqueSku => l.syncConflictKindSku,
+        SyncConflictKind.uniquePlu => l.syncConflictKindPlu,
+        SyncConflictKind.uniqueDefaultVariant => l.syncConflictKindDefaultVariant,
+        SyncConflictKind.uniqueBrand => l.syncConflictKindBrand,
         SyncConflictKind.uniqueGiftCode => l.syncConflictKindGiftCode,
         SyncConflictKind.negativeStock => l.syncConflictKindStock,
         SyncConflictKind.negativeGiftBalance => l.syncConflictKindGiftBalance,
@@ -194,6 +215,9 @@ abstract final class ConflictText {
       SyncConflictKind.identity => l.syncConflictSubjectDevice,
       SyncConflictKind.uniqueBarcode => l.syncConflictSubjectBarcode(_s(a['code'])),
       SyncConflictKind.uniqueCard => l.syncConflictSubjectCard(_s(a['code'])),
+      SyncConflictKind.uniqueSku => l.syncConflictSubjectSku(_s(a['code'])),
+      SyncConflictKind.uniquePlu => l.syncConflictSubjectPlu(_s(a['code'])),
+      SyncConflictKind.uniqueBrand => l.syncConflictSubjectBrand(_s(a['name'])),
       SyncConflictKind.uniqueGiftCode ||
       SyncConflictKind.negativeGiftBalance ||
       SyncConflictKind.voidRedeem =>
@@ -215,6 +239,10 @@ abstract final class ConflictText {
       SyncConflictKind.uniqueBarcode =>
         l.syncConflictBarcodeBody(_s(a['code']), _s(a['winner']), _s(a['loser'])),
       SyncConflictKind.uniqueCard => l.syncConflictCardBody(_s(a['code']), _s(a['winner']), _s(a['loser'])),
+      SyncConflictKind.uniqueSku => l.syncConflictSkuBody(_s(a['code']), _s(a['winner']), _s(a['loser'])),
+      SyncConflictKind.uniquePlu => l.syncConflictPluBody(_s(a['code']), _s(a['winner']), _s(a['loser'])),
+      SyncConflictKind.uniqueDefaultVariant => l.syncConflictDefaultVariantBody(_s(a['name'])),
+      SyncConflictKind.uniqueBrand => l.syncConflictBrandBody(_s(a['name']), _s(a['newName'])),
       SyncConflictKind.uniqueGiftCode => l.syncConflictGiftCodeBody(_s(a['code']), _s(a['newCode'])),
       SyncConflictKind.uniqueNumber =>
         l.syncConflictNumberBody(_no(a), docNo(_int(a['number']), a['newCode'] as String?)),

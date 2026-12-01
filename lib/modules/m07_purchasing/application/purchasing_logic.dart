@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/db/catalog_reads.dart';
 import '../../../core/db/database.dart';
 import '../../../core/money.dart';
 import '../../../core/reorder.dart';
@@ -84,7 +85,7 @@ final purSupplierNamesProvider = StreamProvider<Map<String, String>>((ref) {
 
 final purProductMapProvider = StreamProvider<Map<String, Product>>((ref) {
   final db = ref.watch(databaseProvider);
-  return db.select(db.products).watch().map((l) => {for (final p in l) p.id: p});
+  return CatalogReads(db).watch().map((l) => {for (final p in l) p.id: p});
 });
 
 final purOrdersProvider = StreamProvider<List<PurchaseOrder>>((ref) {
@@ -850,7 +851,7 @@ class PurchasingRepo {
         final it = items[l.itemId];
         if (it == null) throw BusinessException(L.current.purErrLineNotFound);
         if (!seen.add(it.id)) throw BusinessException(L.current.purErrLineTwice);
-        final p = await (db.select(db.products)..where((t) => t.id.equals(it.productId))).getSingle();
+        final p = (await CatalogReads(db).byId(it.productId))!;
         final rest = remainingQty(it);
         if (Qty.round(l.qty) > rest + 1e-9) {
           throw BusinessException(L.current.purErrReceiveAtMost(p.name, Qty.format(rest, p.unit)));
@@ -967,10 +968,8 @@ class PurchasingRepo {
     final sold = await soldQtySince(n.subtract(const Duration(days: reorderLookbackDays)), until: n);
     final onOrder = await onOrderQty();
     final products =
-        await (db.select(db.products)
-              ..where((p) => p.deletedAt.isNull() & p.isActive.equals(true) & p.trackStock.equals(true))
-              ..orderBy([(p) => OrderingTerm.asc(p.name)]))
-            .get();
+        await CatalogReads(db)
+            .list(where: 'p.deleted_at IS NULL AND p.is_active = 1 AND p.track_stock = 1', orderBy: 'p.name');
     return [
       for (final p in products)
         ?computeReorder(

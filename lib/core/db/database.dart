@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../app_version.g.dart';
 import '../registries/effect_kinds.g.dart';
 import 'audit_chain.dart';
+import 'catalog_store.dart' show fts5Available;
 import 'migration/legacy_v7/legacy_sql.dart';
 import 'migration/legacy_v7/legacy_steps.dart';
 import 'migration/v8/ddl.dart';
@@ -89,11 +90,30 @@ final class DriftLegacySql implements LegacySql {
   WorkSessions,
   Registers,
   Categories,
+  Brands,
+  Units,
   Products,
+  ProductVariants,
+  Attributes,
+  AttributeValues,
+  AttributeValueSets,
+  ProductAxes,
+  VariantAttributeValues,
+  ProductAttributeValues,
+  UnitConversions,
+  Barcodes,
+  PriceLists,
+  PriceListItems,
+  PriceListCurrent,
+  PriceRevaluations,
+  PriceRevaluationItems,
+  KitComponents,
+  LabelTemplates,
   StockMovements,
   Customers,
   CustomerLedger,
   Suppliers,
+  ProductSuppliers,
   PurchaseOrders,
   PurchaseOrderItems,
   SupplierPayments,
@@ -161,9 +181,15 @@ class AppDatabase extends _$AppDatabase {
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
           await m.createAll();
-          for (final sql in [..._indexes, ..._syncIndexes, ...v8Indexes, ...v8UsersIndexes, ...v8AuditLogIndexes, ...v8SyncConflictsIndexes]) {
+          for (final sql in [
+            ..._indexes, ..._syncIndexes, ...v8Indexes, ...v8UsersIndexes, ...v8AuditLogIndexes, //
+            ...v8SyncConflictsIndexes, ...v8CategoriesIndexes, ...v8CatalogIndexes,
+          ]) {
             await customStatement(sql);
           }
+          // the local search index of the catalog when the build has FTS5
+          // (DB §3.3.16, Р-12; migration step 23)
+          if (await fts5Available(DriftLegacySql(this))) await customStatement(v8CatalogFtsDdl);
           await _installSync();
           await writeV8Level(DriftLegacySql(this));
           await v8.onCreate?.call(DriftLegacySql(this));
@@ -273,9 +299,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   static const _indexes = [
-    'CREATE UNIQUE INDEX IF NOT EXISTS ux_products_barcode ON products(barcode) WHERE barcode IS NOT NULL AND deleted_at IS NULL',
     'CREATE INDEX IF NOT EXISTS ix_products_name ON products(name)',
-    'CREATE INDEX IF NOT EXISTS ix_products_sku ON products(sku)',
     'CREATE INDEX IF NOT EXISTS ix_products_category ON products(category_id)',
     'CREATE INDEX IF NOT EXISTS ix_stock_mov_product ON stock_movements(product_id, created_at)',
     'CREATE INDEX IF NOT EXISTS ix_sales_created ON sales(created_at)',

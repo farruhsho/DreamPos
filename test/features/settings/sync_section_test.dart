@@ -232,14 +232,16 @@ void main() {
       await c.read(syncServiceProvider).refreshStatus();
     });
     await settle(tester);
+    // a product is 3 rows since v8 (E5 G3): the product, its default variant
+    // and its retail price row
     expect(
-      find.descendant(of: find.byKey(const ValueKey('sync-pending')), matching: find.text('1')),
+      find.descendant(of: find.byKey(const ValueKey('sync-pending')), matching: find.text('3')),
       findsOneWidget,
     );
 
     await tester.tap(find.byKey(const ValueKey('sync-now')));
     await settle(tester);
-    expect(find.textContaining('Синхронизация завершена: отправлено 1'), findsOneWidget);
+    expect(find.textContaining('Синхронизация завершена: отправлено 3'), findsOneWidget);
     expect(
       find.descendant(of: find.byKey(const ValueKey('sync-pending')), matching: find.text('0')),
       findsOneWidget,

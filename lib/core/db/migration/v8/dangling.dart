@@ -35,8 +35,11 @@ final class ForeignKeyRef {
 
 /// FKs that v8 rebuilds / ADD COLUMN steps give to columns that already hold
 /// v7 data. The group that adds the FK registers it here; none at level 1
-/// (the tenancy columns of `registers` are new and filled by M2).
-const v8AddedForeignKeys = <ForeignKeyRef>[];
+/// (the tenancy columns of `registers` are new and filled by M2). E5 G3: the
+/// category tree (`categories.parent_id`, rebuilt in M4; v7 had no FK).
+const v8AddedForeignKeys = <ForeignKeyRef>[
+  ForeignKeyRef('categories', 'parent_id', 'categories', notNull: false),
+];
 
 /// Required references kept dangling on purpose: the step named in the value
 /// carries the row over without its parent (Р-29: a cash operation of a

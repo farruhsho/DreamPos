@@ -36,6 +36,7 @@ import 'package:dreampos/modules/m14_shifts/domain/shift_service.dart';
 import '../../helpers.dart' show memoryDb;
 import '../pos_shadow_fixtures.dart' show rawDump;
 import '../../support/builders.dart';
+import '../../support/catalog_builders.dart';
 
 /// Seed of scenario [index] of a run with [base] (each scenario reproduces
 /// alone from its own seed).
@@ -199,17 +200,7 @@ Future<World> buildWorld(int seed, Setup s, {AppDatabase? db}) async {
   for (final (i, p) in s.products.indexed) {
     final id = w.newSetupId();
     w.products.add(id);
-    await d.into(d.products).insert(ProductsCompanion.insert(
-          id: id,
-          name: 'P$i',
-          price: p.price,
-          costPrice: Value(p.cost),
-          unit: Value(p.kg ? 'kg' : 'pcs'),
-          trackStock: Value(p.track),
-          allowNegativeStock: Value(p.minus),
-          vatPercent: Value(p.vat),
-          warrantyMonths: Value(p.warranty),
-        ));
+    await insertProduct(d, id: id, name: 'P$i', price: p.price, cost: p.cost, unit: p.kg ? 'kg' : 'pcs', trackStock: p.track, allowNegativeStock: p.minus, vat: p.vat, warrantyMonths: p.warranty);
     if (p.track && p.stock > 0) {
       await w.stock.setStock(productId: id, newQty: p.kg ? p.stock / 2 : p.stock, reason: 'setup', userId: owner);
     }

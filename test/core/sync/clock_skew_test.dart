@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
 import '../../support/firestore_emulator.dart';
+import '../../support/catalog_builders.dart';
 
 const _endpoint = SyncEndpoint(projectId: emuProject, apiKey: emuApiKey);
 const _email = 'owner@example.test';
@@ -114,7 +115,7 @@ void main() {
     test('push refuses with «migrated»; no automatic retry is scheduled', () async {
       await sync.syncNow(); // the empty pull checked the store a moment ago
       emu.markMigrated(storeId);
-      await db.into(db.products).insert(ProductsCompanion.insert(id: newId(), name: 'Чай', price: 1000));
+      await insertProduct(db, id: newId(), name: 'Чай', price: 1000);
       final before = emu.changeSeqs(storeId).length;
       await expectLater(sync.syncNow(), migrated());
       expect(emu.changeSeqs(storeId), hasLength(before), reason: 'nothing pushed into a moved store');

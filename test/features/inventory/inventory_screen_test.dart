@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
+import '../../support/catalog_builders.dart';
 
 class _LoggedIn extends SessionNotifier {
   _LoggedIn(this.u);
@@ -36,8 +37,7 @@ Future<void> _settle(WidgetTester tester) async {
 Future<Fixture> _seed() async {
   final f = await Fixture.create();
   final p = await f.product('Молоко 1л', price: 12000, cost: 9000, stock: 2);
-  await (f.db.update(f.db.products)..where((t) => t.id.equals(p.id)))
-      .write(const ProductsCompanion(minStock: Value(5), barcode: Value('4780001')));
+  await updateProduct(f.db, p.id, const ProductsCompanion(minStock: Value(5), barcode: Value('4780001')));
   await f.product('Хлеб', price: 4000, cost: 2500, stock: 30);
   await f.db.into(f.db.suppliers).insert(SuppliersCompanion.insert(id: newId(), name: 'Молочный завод'));
   return f;

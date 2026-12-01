@@ -243,7 +243,9 @@ void main() {
       expect(added..sort(), ['branches', 'devices', 'legal_entities', 'organizations']);
       // ... and (E5 G2a) the unsent v7 user edit: its role (+ 21 tombstones of
       // the other role candidates), PIN verifier and 2 limits (access_test.dart)
-      expect(after.length - before.length, 4 + 1 + 21 + 1 + 2);
+      // ... and (E5 G3) the 2 unsent v7 product edits: 2 default variants,
+      // 1 barcode, 2 retail price rows (catalog_test.dart)
+      expect(after.length - before.length, 4 + 1 + 21 + 1 + 2 + 5);
       var transports = 0;
       final sync = SyncService(db, transportFactory: (_) {
         transports++;

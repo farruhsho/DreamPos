@@ -49,12 +49,15 @@ void main() {
     int v7(String q) => raw.select(q).single.values.first! as int;
     final unknownRoles = v7("SELECT COUNT(*) FROM users WHERE role = 'supervisor'");
     final locked = v7('SELECT COUNT(*) FROM users WHERE locked_until IS NOT NULL');
+    // the dangling category parent is set to NULL by the migration (P6, E5
+    // G3): read raw
+    final danglingParent = v7("SELECT COUNT(*) FROM categories c WHERE c.parent_id IS NOT NULL AND NOT EXISTS "
+        '(SELECT 1 FROM categories p WHERE p.id = c.parent_id)');
     raw.dispose();
     final db = openFixture(file);
     addTearDown(db.close);
     Future<int> n(String sql) async => (await db.customSelect(sql).getSingle()).data.values.first! as int;
-    expect(await n("SELECT COUNT(*) FROM categories c WHERE c.parent_id IS NOT NULL AND NOT EXISTS "
-        '(SELECT 1 FROM categories p WHERE p.id = c.parent_id)'), 1, reason: 'dangling category parent');
+    expect(danglingParent, 1, reason: 'dangling category parent');
     expect(await n('SELECT COUNT(*) FROM (SELECT sku FROM products WHERE sku IS NOT NULL GROUP BY sku HAVING COUNT(*) > 1)'), 1);
     expect(await n("SELECT COUNT(*) FROM products WHERE unit = 'box'"), 1);
     expect(await n('SELECT COUNT(*) FROM products WHERE stock_qty < 0'), 1);

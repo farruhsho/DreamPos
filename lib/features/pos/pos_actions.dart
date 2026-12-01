@@ -3,7 +3,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/db/catalog_reads.dart';
 import '../../core/db/database.dart';
+import '../../modules/m08_pos/application/scan_lookup.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
@@ -113,10 +115,16 @@ class PosActions {
       _err(_l.posBadMultiplier);
       return ScanOutcome.failed;
     }
-    final byCode = await findByCode(_db, input.code);
+    // v8 (E5 G3): a live barcode (with its package factor), a scale label,
+    // then the SKU (DB §3.3.9)
+    final match = await lookupScan(_db, input.code);
     if (!context.mounted) return ScanOutcome.cancelled;
-    if (byCode != null) {
-      return _add(byCode, qty: input.hasMultiplier ? input.qty : null);
+    if (match != null) {
+      final w = match.weightQty;
+      if (w != null) return _add(match.product, qty: input.hasMultiplier ? input.qty * w : w);
+      final f = match.qtyFactor;
+      final qty = input.hasMultiplier ? input.qty * f : (f == 1 ? null : f);
+      return _add(match.product, qty: qty);
     }
     if (!looksLikeBarcode(input.code)) {
       final found = await searchProducts(_db, input.code, limit: 2);
@@ -413,7 +421,7 @@ class PosActions {
     try {
       // catalogue prices may have changed while the receipt was parked
       final ids = cart.lines.map((l) => l.productId).toSet();
-      final rows = await (_db.select(_db.products)..where((t) => t.id.isIn(ids))).get();
+      final rows = await CatalogReads(_db).byIds(ids);
       (cart, repriced) = cart.withCatalogPrices({for (final r in rows) r.id: r});
     } catch (_) {
       // never lose the basket because of a lookup problem: restore as parked

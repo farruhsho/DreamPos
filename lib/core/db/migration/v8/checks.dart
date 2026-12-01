@@ -17,11 +17,14 @@ import '../../../access/role_model.dart';
 import '../../../roles.dart';
 import '../../../registries/permission_catalog.g.dart';
 import '../../audit_chain.dart' show auditLocalDevice;
+import '../../catalog_store.dart';
 import '../../sync_tables.dart';
 import '../legacy_v7/legacy_sql.dart';
 import '../legacy_v7/legacy_verify.dart';
 import 'context.dart';
 import 'dangling.dart';
+import 'm3_access.dart' show hasTempTable;
+import 'm4_catalog.dart' show m4ProductsTable;
 import 's18_audit.dart';
 
 enum CheckClass { fatal, classified }
@@ -67,6 +70,9 @@ final class MigrationCheck {
 /// The checks of this build, in order.
 const v8Checks = <MigrationCheck>[
   MigrationCheck('I-M1', CheckClass.fatal, _iM1),
+  MigrationCheck('I-M2', CheckClass.fatal, _iM2, minLevel: 4),
+  MigrationCheck('I-M6', CheckClass.fatal, _iM6, minLevel: 4),
+  MigrationCheck('I-M7', CheckClass.fatal, _iM7, minLevel: 4),
   MigrationCheck('I-M10', CheckClass.fatal, _iM10, minLevel: 2),
   MigrationCheck('I-M11', CheckClass.fatal, _iM11),
   MigrationCheck('I-M12', CheckClass.fatal, _iM12),
@@ -253,4 +259,82 @@ double? _pct(Object? json) {
   final m = jsonDecode('$json');
   final v = m is Map ? m['max_pct'] : null;
   return v is num ? v.toDouble() : null;
+}
+
+// ------------------------------------------------------------ catalog (E5 G3)
+
+/// I-M2 (DB §4.6): every product (deleted ones too) has its default variant
+/// with the same id; one default variant per product.
+Future<List<CheckFinding>> _iM2(CheckScope s) async => [
+      for (final r in await s.db.select('SELECT p.id AS id, v.id AS v, v.is_default AS d, '
+          '(SELECT COUNT(*) FROM product_variants o WHERE o.product_id = p.id AND o.is_default = 1) AS n '
+          'FROM products p LEFT JOIN product_variants v ON v.id = p.id '
+          'WHERE v.id IS NULL OR v.is_default <> 1 OR v.product_id <> p.id '
+          'OR (SELECT COUNT(*) FROM product_variants o WHERE o.product_id = p.id AND o.is_default = 1) <> 1 '
+          'ORDER BY p.id'))
+        CheckFinding('I-M2', 'products', '${r['id']}', {'variant': r['v'], 'is_default': r['d'], 'defaults': r['n']}),
+    ];
+
+/// I-M6 (DB §4.6): every product of this run with a price has exactly one
+/// migration row of the retail list with that price at `_v8_price_from`
+/// (the wholesale list likewise); the current retail / wholesale price of a
+/// live product = its v7 price; `price_list_current` = the rule of §3.3.11.
+Future<List<CheckFinding>> _iM6(CheckScope s) async {
+  final db = s.db;
+  final out = <CheckFinding>[];
+  if (await hasTempTable(db, '_v7_products') && await hasTempTable(db, '_v8_price_from')) {
+    for (final (code, column, listId) in [
+      (PriceListCodes.retail, 'price', CatalogIds.retailList(s.ctx.org)),
+      (PriceListCodes.wholesale, 'wholesale_price', CatalogIds.wholesaleList(s.ctx.org)),
+    ]) {
+      for (final r in await db.select(
+          'SELECT p.id AS id, p.$column AS price, f.valid_from AS vf, p.deleted_at AS del, '
+          "(SELECT COUNT(*) FROM price_list_items i WHERE i.price_list_id = ? AND i.variant_id = p.id "
+          "AND i.doc_type = 'migration') AS n, "
+          "(SELECT COUNT(*) FROM price_list_items i WHERE i.price_list_id = ? AND i.variant_id = p.id "
+          "AND i.doc_type = 'migration' AND i.price = p.$column AND i.valid_from = f.valid_from) AS ok, "
+          "(SELECT c.price FROM price_list_current c WHERE c.price_list_id = ? AND c.variant_id = p.id "
+          "AND c.unit_key = '' AND c.min_qty = 0) AS cur "
+          'FROM _v7_products p JOIN $m4ProductsTable d ON d.id = p.id JOIN _v8_price_from f ON f.product_id = p.id '
+          'ORDER BY p.id',
+          [listId, listId, listId])) {
+        final has = r['price'] != null;
+        final n = (r['n']! as num).toInt(), ok = (r['ok']! as num).toInt();
+        if (has ? (n != 1 || ok != 1) : n != 0) {
+          out.add(CheckFinding('I-M6', 'products', '${r['id']}', {'list': code, 'rows': n, 'matching': ok}));
+        }
+        if (r['del'] == null && r['cur'] != r['price']) {
+          out.add(CheckFinding('I-M6', 'products', '${r['id']}', {'list': code, 'current': r['cur'], 'v7': r['price']}));
+        }
+      }
+    }
+  }
+  for (final m in await priceCurrentMismatches(db, nowS: s.ctx.nowS)) {
+    out.add(CheckFinding('I-M6', 'price_list_current', m.key, {'cached': m.cached, 'derived': m.derived}));
+  }
+  return out;
+}
+
+/// I-M7 (DB §4.6): one barcode per non-empty v7 barcode of the products of
+/// this run, with the same code; live codes are unique.
+Future<List<CheckFinding>> _iM7(CheckScope s) async {
+  final db = s.db;
+  final out = <CheckFinding>[];
+  if (await hasTempTable(db, '_v7_products')) {
+    for (final r in await db.select(
+        "SELECT p.id AS id, p.barcode AS code, (SELECT COUNT(*) FROM barcodes b WHERE b.variant_id = p.id "
+        "AND b.source = 'migration') AS n, (SELECT COUNT(*) FROM barcodes b WHERE b.variant_id = p.id "
+        "AND b.source = 'migration' AND b.code = p.barcode) AS ok FROM _v7_products p "
+        'JOIN $m4ProductsTable d ON d.id = p.id ORDER BY p.id')) {
+      final want = r['code'] != null && '${r['code']}'.trim().isNotEmpty ? 1 : 0;
+      if ((r['n']! as num).toInt() != want || (r['ok']! as num).toInt() != want) {
+        out.add(CheckFinding('I-M7', 'products', '${r['id']}', {'barcodes': r['n'], 'expected': want}));
+      }
+    }
+  }
+  for (final r in await db.select('SELECT code, COUNT(*) AS n FROM barcodes WHERE deleted_at IS NULL '
+      'GROUP BY code HAVING COUNT(*) > 1 ORDER BY code')) {
+    out.add(CheckFinding('I-M7', 'barcodes', '${r['code']}', {'live': r['n']}));
+  }
+  return out;
 }

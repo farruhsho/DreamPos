@@ -29,6 +29,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_sync_server.dart';
 import 'sync_harness.dart';
+import '../../support/catalog_builders.dart';
 
 /// Delegates to [inner]; the [failAt]-th push call (1-based) fails with a
 /// network error before the server stores anything.
@@ -270,7 +271,7 @@ void main() {
       for (final d in ds) {
         final c = await (d.db.select(d.db.inventoryCounts)..where((t) => t.id.equals(cid))).getSingle();
         expect(c.status, 'completed', reason: d.name);
-        expect((await d.productById(p.id)).stockQty, 7, reason: d.name);
+        expect((await stockOf(d.db, p.id)), 7, reason: d.name);
         await expectLater(d.stock.completeCount(cid, userId: d.userId), throwsA(_err(L.current.errCountClosed)),
             reason: d.name);
       }
@@ -293,7 +294,7 @@ void main() {
       for (final d in ds) {
         final c = await (d.db.select(d.db.inventoryCounts)..where((t) => t.id.equals(cid))).getSingle();
         expect((c.status, c.completedAt != null), ('completed', true), reason: d.name);
-        expect((await d.productById(p.id)).stockQty, 4, reason: d.name);
+        expect((await stockOf(d.db, p.id)), 4, reason: d.name);
       }
       await expectConverged(ds);
     });
@@ -316,7 +317,7 @@ void main() {
     for (final d in ds) {
       final c = await (d.db.select(d.db.inventoryCounts)..where((t) => t.id.equals(cid))).getSingle();
       expect(c.status, 'completed', reason: d.name);
-      expect((await d.productById(p.id)).stockQty, 6, reason: d.name);
+      expect((await stockOf(d.db, p.id)), 6, reason: d.name);
     }
     await expectConverged(ds);
   });
@@ -330,7 +331,7 @@ void main() {
       final r = await a.receipts.post(
           lines: [ReceiptLineInput(productId: p.id, qty: 3, unitCost: 500)], supplierId: sup.id, userId: a.userId);
       await syncAll(ds);
-      expect((await b.productById(p.id)).stockQty, 13);
+      expect((await stockOf(b.db, p.id)), 13);
       await a.receipts.reverse(r.id, reason: 'ошибка', userId: a.userId);
       // A pushes one entity per call; the network drops on the 3rd call.
       final flaky = _FailNthPush(server.client(), failAt: 3);
@@ -347,7 +348,7 @@ void main() {
       await small.syncNow();
       await syncAll(ds);
       for (final d in ds) {
-        expect((await d.productById(p.id)).stockQty, 10, reason: d.name);
+        expect((await stockOf(d.db, p.id)), 10, reason: d.name);
       }
       await expectConverged(ds);
     });
@@ -401,13 +402,11 @@ void main() {
       await a.syncNow();
       // 3. B edits Y (newer than X): X loses on B; B's push is lost
       await Future<void>.delayed(const Duration(milliseconds: 5));
-      await (b.db.update(b.db.products)..where((t) => t.id.equals(y.id)))
-          .write(ProductsCompanion(name: const Value('Y2'), updatedAt: Value(DateTime.now())));
+      await updateProduct(b.db, y.id, ProductsCompanion(name: const Value('Y2'), updatedAt: Value(DateTime.now())));
       server.failNextPush = FakeFailure.beforeAccept;
       await expectLater(b.syncNow(), throwsA(isA<SyncException>()));
       // 4. the owner fixes the reported conflict on B
-      await (b.db.update(b.db.products)..where((t) => t.id.equals(y.id)))
-          .write(ProductsCompanion(barcode: const Value('888'), updatedAt: Value(DateTime.now())));
+      await updateProduct(b.db, y.id, ProductsCompanion(barcode: const Value('888'), updatedAt: Value(DateTime.now())));
       await syncAll(ds);
       await syncAll(ds);
       final values = {for (final d in ds) d.name: ((await d.productById(x.id)).barcode, (await d.productById(y.id)).barcode)};
@@ -446,14 +445,14 @@ void main() {
     final item = await (a.db.select(a.db.saleItems)..where((i) => i.saleId.equals(sale.id))).getSingle();
     final claim = await WarrantyRepository(a.db).createClaim(saleItemId: item.id, problem: 'не включается', userId: a.userId);
     await syncAll(ds);
-    expect((await b.productById(p.id)).stockQty, 9);
+    expect((await stockOf(b.db, p.id)), 9);
     for (final d in ds) {
       await WarrantyRepository(d.db)
           .changeStatus(claimId: claim.id, to: WStatus.replaced, note: 'замена', userId: d.userId, stock: d.stock);
     }
     await syncAll(ds);
     for (final d in ds) {
-      expect((await d.productById(p.id)).stockQty, 8, reason: d.name);
+      expect((await stockOf(d.db, p.id)), 8, reason: d.name);
       expect(await (d.db.select(d.db.stockMovements)..where((m) => m.type.equals('writeoff'))).get(), hasLength(1),
           reason: d.name);
     }
@@ -600,7 +599,9 @@ void main() {
       final id = newId();
       server.injectRaw(await storeIdOf(a), raw('products', {'id': id, 'name': 'Ok', 'price': 1500.0, 'is_active': true}, id: id));
       expect((await b.syncNow()).rejected, 0);
-      final p = await b.productById(id);
+      // the stored column (E5 G3: a bare products change carries no price
+      // register row, so the column itself is read, not the POS price)
+      final p = await (b.db.select(b.db.products)..where((t) => t.id.equals(id))).getSingle();
       expect((p.price, p.isActive), (1500, true));
     });
 
@@ -612,8 +613,7 @@ void main() {
       server.injectRaw(
           await storeIdOf(a), raw('products', {'id': z.id, 'name': 'Z', 'price': 200}, id: z.id, version: 0x7fffffffffffffff));
       await syncAll(ds);
-      await (b.db.update(b.db.products)..where((t) => t.id.equals(z.id)))
-          .write(ProductsCompanion(price: const Value(300), updatedAt: Value(DateTime.now())));
+      await updateProduct(b.db, z.id, ProductsCompanion(price: const Value(300), updatedAt: Value(DateTime.now())));
       await syncAll(ds);
       for (final d in ds) {
         expect((await d.productById(z.id)).price, 300, reason: d.name);

@@ -17,6 +17,8 @@
 // | sale_items.returned_qty            | sale voided → qty; else Qty.round(Σ return_items.qty of the item)    | SaleService.returnItems/voidSale |
 // | sales.refunded_total               | sale voided → total; else Σ returns.total of the sale               | SaleService.returnItems/voidSale |
 // | sales.status                       | voided/held kept; no returned qty → completed; every item fully returned → returned; else partially_returned | SaleService.returnItems/voidSale |
+// | price_list_current (local, v8)     | per (list, variant, unit, min_qty) the live price_list_items row in force with the greatest (valid_from, created_at, id) (DB §3.3.11-§3.3.12, catalog_store.dart) | catalog_store.addPrice (ProductsRepo, ReceiptService), migration M10 |
+// | catalog_fts (local, v8, FTS5 only) | the live variants with names, SKU, barcodes, brand, category (DB §3.3.16) | refreshCatalogFts after catalog writes |
 //
 // Not exactly derivable — kept last-writer-wins from the row (known
 // limitations, documented in the spec):
@@ -42,6 +44,7 @@
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
+import 'catalog_store.dart';
 import 'conflict_writer.dart';
 import 'database.dart';
 import '../ids/conflict_id.dart';
@@ -101,6 +104,12 @@ class AggregateTargets {
   final purchaseOrderItems = <String>{};
   final sales = <String>{};
 
+  /// Variants whose `price_list_current` rows are rebuilt (E5 G3).
+  final priceVariants = <String>{};
+
+  /// Products whose `catalog_fts` rows are rewritten (E5 G3).
+  final ftsProducts = <String>{};
+
   bool get isEmpty =>
       products.isEmpty &&
       customers.isEmpty &&
@@ -108,7 +117,9 @@ class AggregateTargets {
       giftCards.isEmpty &&
       purchaseOrders.isEmpty &&
       purchaseOrderItems.isEmpty &&
-      sales.isEmpty;
+      sales.isEmpty &&
+      priceVariants.isEmpty &&
+      ftsProducts.isEmpty;
 }
 
 /// A redemption belongs to a card by id (v6); rows from before v6 have no
@@ -142,9 +153,16 @@ abstract final class SyncAggregates {
       if (t.isEmpty) return const <AggregateMismatch>[];
       final changed = await _checkAll(db, t);
       for (final m in changed) {
+        if (m.table == 'price_list_current') continue; // rebuilt per variant below
         await db.customStatement(
             'UPDATE ${m.table} SET ${m.column} = ? WHERE id = ?', [m.derived, m.id]);
       }
+      // the local catalog caches of the touched variants / products (E5 G3)
+      final sql = DriftLegacySql(db);
+      if (t.priceVariants.isNotEmpty) {
+        await recomputePriceCurrent(sql, variantIds: t.priceVariants, nowS: _nowS());
+      }
+      if (t.ftsProducts.isNotEmpty) await refreshCatalogFts(sql, productIds: t.ftsProducts);
       return changed;
     });
   }
@@ -197,6 +215,20 @@ abstract final class SyncAggregates {
         'SELECT order_item_id FROM goods_receipt_items WHERE order_item_id IS NOT NULL AND id IN');
     await lookup(t.purchaseOrderItems, 'goods_receipts',
         'SELECT order_item_id FROM goods_receipt_items WHERE order_item_id IS NOT NULL AND receipt_id IN');
+
+    // catalog caches (E5 G3): the variants of touched products / variants /
+    // price rows; the products of touched variants / barcodes
+    if (await _hasTable(db, 'product_variants')) {
+      await lookup(t.priceVariants, 'price_list_items', 'SELECT variant_id FROM price_list_items WHERE id IN');
+      await lookup(t.priceVariants, 'product_variants', 'SELECT id FROM product_variants WHERE id IN');
+      await lookup(t.priceVariants, 'products', 'SELECT id FROM product_variants WHERE product_id IN');
+      t.ftsProducts.addAll(ids('products'));
+      await lookup(t.ftsProducts, 'product_variants', 'SELECT product_id FROM product_variants WHERE id IN');
+      await lookup(t.ftsProducts, 'barcodes',
+          'SELECT v.product_id FROM barcodes b JOIN product_variants v ON v.id = b.variant_id WHERE b.id IN');
+      await lookup(t.ftsProducts, 'categories', 'SELECT id FROM products WHERE category_id IN');
+      await lookup(t.ftsProducts, 'brands', 'SELECT id FROM products WHERE brand_id IN');
+    }
 
     t.sales.addAll(ids('sales'));
     await lookup(t.sales, 'returns', 'SELECT sale_id FROM returns WHERE id IN');
@@ -353,7 +385,33 @@ abstract final class SyncAggregates {
         ...await _orderItemsReceived(db, t?.purchaseOrderItems),
         ...await _saleItemsReturned(db, t?.sales),
         ...await _sales(db, t?.sales),
+        ...await _prices(db, t?.priceVariants),
       ];
+
+  static int _nowS() => DateTime.now().millisecondsSinceEpoch ~/ 1000;
+
+  static Future<bool> _hasTable(AppDatabase db, String name) async => (await db
+          .customSelect("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+              variables: [Variable.withString(name)])
+          .get())
+      .isNotEmpty;
+
+  /// `price_list_current` against the rule of DB §3.3.11 (key -> item id and
+  /// price); none on a file without the catalog tables.
+  static Future<List<AggregateMismatch>> _prices(AppDatabase db, Set<String>? variantIds) async {
+    if (variantIds != null && variantIds.isEmpty) return const [];
+    if (!await _hasTable(db, 'price_list_current')) return const [];
+    final sql = DriftLegacySql(db);
+    final out = <AggregateMismatch>[];
+    final ids = variantIds?.toList();
+    for (var i = 0; i < (ids?.length ?? 1); i += _chunk) {
+      final part = ids?.sublist(i, i + _chunk > ids.length ? ids.length : i + _chunk);
+      for (final m in await priceCurrentMismatches(sql, variantIds: part, nowS: _nowS())) {
+        out.add(AggregateMismatch('price_list_current', m.key, 'price_list_item_id', m.cached, m.derived));
+      }
+    }
+    return out;
+  }
 
   /// Runs `[select] FROM <table> t [WHERE t.<idCol> IN (…)]`, chunked; when
   /// [ids] is null, over the whole table.

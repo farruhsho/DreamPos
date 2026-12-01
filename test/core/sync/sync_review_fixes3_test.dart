@@ -22,6 +22,7 @@ import '../../helpers.dart';
 import '../../support/fake_sync_server.dart';
 import 'sync_harness.dart';
 import '../../support/builders.dart';
+import '../../support/catalog_builders.dart';
 
 TypeMatcher<BusinessException> _err(String message) =>
     isA<BusinessException>().having((e) => e.message, 'message', message);
@@ -98,7 +99,7 @@ void main() {
       final doc = await (a.db.select(a.db.goodsReceipts)..where((r) => r.orderId.equals(oid))).getSingle();
       expect((doc.status, doc.total, doc.note), ('posted', 0, syncOpeningNote));
       // no stock or supplier effect, and it cannot be reversed
-      expect((await a.productById(p.id)).stockQty, 0);
+      expect((await stockOf(a.db, p.id)), 0);
       expect((await a.supplierById(sup.id)).balance, 0);
       await expectLater(a.receipts.reverse(doc.id, reason: 'x', userId: a.userId),
           throwsA(_err(L.current.errReceiptOpeningNoReversal('${doc.number}'))));
@@ -238,12 +239,12 @@ void main() {
       final r = await a.receipts.post(
           lines: [ReceiptLineInput(productId: p.id, qty: 10, unitCost: 500)], supplierId: sup.id, userId: a.userId);
       await syncAll(ds);
-      expect((await b.productById(p.id)).stockQty, 10);
+      expect((await stockOf(b.db, p.id)), 10);
       await a.receipts.reverse(r.id, reason: 'ошибка', userId: a.userId);
       await b.receipts.reverse(r.id, reason: 'ошибка', userId: b.userId);
       await syncAll(ds);
       for (final d in ds) {
-        expect((await d.productById(p.id)).stockQty, 0, reason: d.name);
+        expect((await stockOf(d.db, p.id)), 0, reason: d.name);
         expect((await d.supplierById(sup.id)).balance, 0, reason: d.name);
         final mv = await (d.db.select(d.db.stockMovements)..where((m) => m.type.equals('receipt_reversal'))).get();
         expect(mv, hasLength(1), reason: d.name);
@@ -266,7 +267,7 @@ void main() {
       await b.stock.completeCount(cid, userId: b.userId);
       await syncAll(ds);
       for (final d in ds) {
-        expect((await d.productById(p.id)).stockQty, 7, reason: d.name);
+        expect((await stockOf(d.db, p.id)), 7, reason: d.name);
       }
       await expectConverged(ds);
     });

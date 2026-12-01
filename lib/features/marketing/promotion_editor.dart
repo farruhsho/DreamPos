@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/db/catalog_reads.dart';
 import '../../core/db/database.dart';
 import '../../core/money.dart';
 import '../../core/providers.dart';
@@ -70,7 +71,7 @@ class _PromotionEditorState extends ConsumerState<PromotionEditor> {
 
   Future<void> _loadProductName(String id) async {
     final db = ref.read(databaseProvider);
-    final p = await (db.select(db.products)..where((t) => t.id.equals(id))).getSingleOrNull();
+    final p = await CatalogReads(db).byId(id);
     if (mounted) setState(() => _productName = p?.name ?? context.l10n.mktProductDeleted);
   }
 

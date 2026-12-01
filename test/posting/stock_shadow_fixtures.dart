@@ -12,6 +12,7 @@ import 'package:dreampos/modules/m07_purchasing/application/purchasing_logic.dar
 import 'package:dreampos/modules/m07_purchasing/domain/receipt_service.dart';
 
 import 'pos_shadow_fixtures.dart';
+import '../support/catalog_builders.dart';
 
 export 'pos_shadow_fixtures.dart';
 
@@ -62,8 +63,7 @@ final countedAt = DateTime(2026, 1, 1, 10);
 /// Seeds the pos catalog plus the purchasing, count and warranty rows.
 Future<void> seedStock(AppDatabase db, {String? deviceCode}) async {
   await seedPos(db, deviceCode: deviceCode);
-  await db.into(db.products).insert(ProductsCompanion.insert(
-      id: zeroStock, name: 'Empty', price: 500, costPrice: const Value(300), stockQty: const Value(0)));
+  await insertProduct(db, id: zeroStock, name: 'Empty', price: 500, cost: 300, stock: 0);
 
   Future<void> supplier(String id, String name, {int balance = 0, DateTime? deletedAt}) =>
       db.into(db.suppliers).insert(

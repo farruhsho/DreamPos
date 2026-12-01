@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:drift/drift.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../../core/db/catalog_reads.dart';
+import '../../../core/db/catalog_store.dart';
 import '../../../core/db/database.dart';
 import '../../../core/doc_number.dart';
 import '../../../core/money.dart';
@@ -130,6 +132,22 @@ class ReceiptService {
   }
 }
 
+/// The `products` write of a receipt line or its reversal: the average cost
+/// and the mirror of the retail price, plus the retail price itself as a row
+/// of the price register (DB §3.3.11: `doc_type = goods_receipts`; E5 G3)
+/// when [retailPrice] is set.
+final class ReceiptProductWrite {
+  const ReceiptProductWrite(this.values,
+      {required this.receiptId, this.lineId, this.lineNo, this.retailPrice, this.userId});
+
+  final ProductsCompanion values;
+  final String receiptId;
+  final String? lineId;
+  final int? lineNo;
+  final int? retailPrice;
+  final String? userId;
+}
+
 /// Writes one row of a receipt document: its header and lines, the retail
 /// price / average cost a receipt or its reversal sets on a product (the
 /// single `products` write of M07) and the received quantities and status
@@ -144,7 +162,24 @@ Future<void> _writeReceiptRow(AppDatabase db, RowWrite row) async {
     case ('goods_receipt_items', RowOp.insert):
       await db.into(db.goodsReceiptItems).insert(v! as GoodsReceiptItemsCompanion);
     case ('products', RowOp.update):
-      await (db.update(db.products)..where((t) => t.id.equals(row.id))).write(v! as ProductsCompanion);
+      final w = v! as ReceiptProductWrite;
+      await (db.update(db.products)..where((t) => t.id.equals(row.id))).write(w.values);
+      if (w.retailPrice != null) {
+        final sql = DriftLegacySql(db);
+        final listId = await defaultPriceListId(sql);
+        if (listId == null) throw StateError('the retail price list is missing');
+        await addPrice(sql,
+            listId: listId,
+            variantId: row.id,
+            productId: row.id,
+            price: w.retailPrice,
+            docType: PriceDocTypes.goodsReceipts,
+            docId: w.receiptId,
+            docLineId: w.lineId,
+            lineNo: w.lineNo,
+            userId: w.userId,
+            atS: w.values.updatedAt.value.millisecondsSinceEpoch ~/ 1000);
+      }
     case ('purchase_order_items', RowOp.update):
       await (db.update(db.purchaseOrderItems)..where((t) => t.id.equals(row.id)))
           .write(v! as PurchaseOrderItemsCompanion);

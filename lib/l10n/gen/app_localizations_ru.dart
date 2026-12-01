@@ -13164,6 +13164,53 @@ class AppLocalizationsRu extends AppLocalizations {
       'Синхронизация приостановлена до переноса магазина в новую версию облака. Касса работает, изменения сохраняются на этом компьютере и будут отправлены после переноса.';
 
   @override
+  String get syncConflictKindSku => 'Совпадение артикула';
+
+  @override
+  String get syncConflictKindPlu => 'Совпадение кода PLU';
+
+  @override
+  String get syncConflictKindDefaultVariant => 'Два основных варианта';
+
+  @override
+  String get syncConflictKindBrand => 'Совпадение бренда';
+
+  @override
+  String syncConflictSubjectSku(String code) {
+    return 'артикул $code';
+  }
+
+  @override
+  String syncConflictSubjectPlu(String code) {
+    return 'PLU $code';
+  }
+
+  @override
+  String syncConflictSubjectBrand(String name) {
+    return 'бренд «$name»';
+  }
+
+  @override
+  String syncConflictSkuBody(String code, String winner, String loser) {
+    return 'Артикул $code был назначен двум товарам на разных кассах. Он оставлен у товара «$winner», у товара «$loser» артикул очищен.';
+  }
+
+  @override
+  String syncConflictPluBody(String code, String winner, String loser) {
+    return 'Код PLU $code был назначен двум товарам на разных кассах. Он оставлен у товара «$winner», у товара «$loser» код очищен.';
+  }
+
+  @override
+  String syncConflictDefaultVariantBody(String name) {
+    return 'У товара «$name» на разных кассах появилось два основных варианта. Один из них больше не основной.';
+  }
+
+  @override
+  String syncConflictBrandBody(String name, String newName) {
+    return 'Бренд «$name» был создан на двух кассах. Второй переименован в «$newName».';
+  }
+
+  @override
   String get warrantyTitle => 'Гарантия';
 
   @override

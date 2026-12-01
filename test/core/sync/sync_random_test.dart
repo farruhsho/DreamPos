@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_sync_server.dart';
 import 'sync_harness.dart';
+import '../../support/catalog_builders.dart';
 
 void main() {
   for (final seed in [20261125, 7]) {
@@ -165,12 +166,11 @@ void main() {
                 await d.stock.setStock(productId: p.id, newQty: rnd.nextInt(30).toDouble(), reason: 'пересчёт', userId: d.userId);
               case 2:
                 name = 'editPrice';
-                await (db.update(db.products)..where((t) => t.id.equals(p.id))).write(ProductsCompanion(
+                await updateProduct(db, p.id, ProductsCompanion(
                     price: Value(500 + rnd.nextInt(30) * 100), name: Value('${p.name}*'), updatedAt: Value(DateTime.now())));
               default:
                 name = 'deleteProduct';
-                await (db.update(db.products)..where((t) => t.id.equals(p.id)))
-                    .write(ProductsCompanion(deletedAt: Value(DateTime.now()), updatedAt: Value(DateTime.now())));
+                await updateProduct(db, p.id, ProductsCompanion(deletedAt: Value(DateTime.now()), updatedAt: Value(DateTime.now())));
             }
           default:
             name = 'setting';

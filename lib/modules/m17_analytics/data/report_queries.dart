@@ -14,6 +14,7 @@
 //    given back when the goods were restocked (a non-restocked return is a loss).
 import 'package:drift/drift.dart';
 
+import '../../../core/db/catalog_reads.dart';
 import '../../../core/db/database.dart';
 import '../../../l10n/l10n.dart';
 import 'period.dart';
@@ -441,9 +442,11 @@ class StockValueRow {
   int get potentialProfit => retailValue - costValue;
 }
 
-const _stockValueSql = '''
+/// v8 (E5 G3): the retail value at the current retail price of the price
+/// list (`price_list_current`), the cost and quantity still from `products`.
+final _stockValueSql = '''
 SELECT c.name AS cname, COUNT(*) AS n, SUM(p.stock_qty) AS qty,
-       SUM(p.stock_qty * p.cost_price) AS cost_value, SUM(p.stock_qty * p.price) AS retail_value
+       SUM(p.stock_qty * p.cost_price) AS cost_value, SUM(p.stock_qty * ${CatalogSql.price('p')}) AS retail_value
   FROM products p LEFT JOIN categories c ON c.id = p.category_id
  WHERE p.deleted_at IS NULL AND p.track_stock = 1 AND p.stock_qty > 0
  GROUP BY p.category_id
@@ -451,7 +454,7 @@ SELECT c.name AS cname, COUNT(*) AS n, SUM(p.stock_qty) AS qty,
 ''';
 
 Stream<List<StockValueRow>> watchStockValue(AppDatabase db) => db
-    .customSelect(_stockValueSql, readsFrom: {db.products, db.categories})
+    .customSelect(_stockValueSql, readsFrom: {db.products, db.categories, db.priceListCurrent, db.priceLists})
     .watch()
     .map((rows) => [
           for (final r in rows)

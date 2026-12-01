@@ -27,6 +27,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
 import '../../support/builders.dart';
+import '../../support/catalog_builders.dart';
 
 const ownerPin = '2580', cashierPin = '4826', managerPin = '7391', storePin = '5937', adminPin = '6284';
 
@@ -239,7 +240,7 @@ void main() {
       await svc.writeOff(productId: p.id, qty: 1, reason: 'бой', userId: storekeeper.id);
       await svc.completeCount(countId, userId: storekeeper.id);
       // book 10 at the count, counted 7 → −3, applied after the write-off: 9 − 3
-      expect((await f.reload(p)).stockQty, 6);
+      expect((await stockOf(f.db, p.id)), 6);
     });
 
     test('GiftCardService.sell / voidSale: gift_cards.sell / gift_cards.void_sale', () async {

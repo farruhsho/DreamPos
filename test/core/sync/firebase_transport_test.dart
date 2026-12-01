@@ -28,6 +28,7 @@ import 'package:http/testing.dart';
 
 import '../../helpers.dart';
 import '../../support/firestore_emulator.dart';
+import '../../support/catalog_builders.dart';
 import 'sync_harness.dart' show dump, dumpDiff;
 
 const _project = emuProject;
@@ -845,7 +846,7 @@ void main() {
 
       final owner = await AuthService(dbA).createUser(name: 'Владелец', role: Role.owner, pin: '2580');
       final pid = newId();
-      await dbA.into(dbA.products).insert(ProductsCompanion.insert(id: pid, name: 'Чай', price: 1000));
+      await insertProduct(dbA, id: pid, name: 'Чай', price: 1000);
       await StockService(dbA).receive(productId: pid, qty: 20, unitCost: 600, userId: owner.id);
 
       await a.signIn(endpoint: _endpoint, email: _email, password: 'secret-pw');
@@ -873,7 +874,7 @@ void main() {
       emu.expireAccessTokens();
       await sell(dbA, 2);
       await sell(dbB, 3);
-      await (dbA.update(dbA.products)..where((p) => p.id.equals(pid))).write(const ProductsCompanion(price: Value(1500)));
+      await updateProduct(dbA, pid, const ProductsCompanion(price: Value(1500)));
       for (var round = 0; round < 2; round++) {
         await a.syncNow();
         await b.syncNow();
@@ -930,13 +931,15 @@ void main() {
       final info = await a.createStoreAndUpload(name: 'Магазин', environment: StoreEnvironment.test);
       final n = emu.changeSeqs(info.id).length;
 
-      await db.into(db.products).insert(ProductsCompanion.insert(id: newId(), name: 'Чай', price: 1000));
+      // one product = 3 rows since v8 (E5 G3): the product, its default
+      // variant and its retail price row
+      await insertProduct(db, id: newId(), name: 'Чай', price: 1000);
       emu.loseNextCommitAnswer = true;
       await expectLater(a.syncNow(), throwsA(_kind(SyncErrorKind.network)));
-      expect(emu.changeSeqs(info.id), hasLength(n + 1), reason: 'stored although the answer was lost');
-      expect(await a.pendingCount(), 1);
+      expect(emu.changeSeqs(info.id), hasLength(n + 3), reason: 'stored although the answer was lost');
+      expect(await a.pendingCount(), 3);
       await a.syncNow();
-      expect(emu.changeSeqs(info.id), hasLength(n + 1), reason: 'the retry is idempotent');
+      expect(emu.changeSeqs(info.id), hasLength(n + 3), reason: 'the retry is idempotent');
       expect(await a.pendingCount(), 0);
     });
 
@@ -956,7 +959,7 @@ void main() {
 
       emu.expireAccessTokens();
       emu.failOps.add('commit');
-      await db.into(db.products).insert(ProductsCompanion.insert(id: newId(), name: 'Чай', price: 1000));
+      await insertProduct(db, id: newId(), name: 'Чай', price: 1000);
       await expectLater(a.syncNow(), throwsA(_kind(SyncErrorKind.server)));
       expect(emu.refreshes, 1);
       expect(await stored(), allOf(isNotNull, isNot(before)), reason: 'the rotated token is kept after the failure');

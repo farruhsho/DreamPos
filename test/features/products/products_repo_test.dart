@@ -9,6 +9,7 @@ import 'package:dreampos/modules/m04_catalog/data/products_repo.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
+import '../../support/catalog_builders.dart';
 
 void main() {
   late Fixture f;
@@ -224,11 +225,9 @@ void main() {
 
     test('stock / active filters and margin sort', () async {
       final ok = await f.product('OK', stock: 10, price: 1000, cost: 900);
-      await (f.db.update(f.db.products)..where((t) => t.id.equals(ok.id)))
-          .write(const ProductsCompanion(minStock: Value(2)));
+      await updateProduct(f.db, ok.id, const ProductsCompanion(minStock: Value(2)));
       final low = await f.product('Low', stock: 1, price: 1000, cost: 100);
-      await (f.db.update(f.db.products)..where((t) => t.id.equals(low.id)))
-          .write(const ProductsCompanion(minStock: Value(2)));
+      await updateProduct(f.db, low.id, const ProductsCompanion(minStock: Value(2)));
       await f.product('Out', stock: 0, price: 1000, cost: 500);
       await f.product('Neg', stock: -2, price: 1000, cost: 1200);
       final arch = await f.product('Arch', stock: 5);
@@ -259,8 +258,7 @@ void main() {
 
     test('"in stock" includes untracked goods; "negative" only tracked', () async {
       final svc = await f.product('Пакет', stock: -1);
-      await (f.db.update(f.db.products)..where((t) => t.id.equals(svc.id)))
-          .write(const ProductsCompanion(trackStock: Value(false)));
+      await updateProduct(f.db, svc.id, const ProductsCompanion(trackStock: Value(false)));
       await f.product('Есть', stock: 3);
       Future<List<String>> names(ProductQuery q) async =>
           (await repo.listProducts(q)).map((p) => p.name).toList();

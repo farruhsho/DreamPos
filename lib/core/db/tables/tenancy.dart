@@ -3,13 +3,14 @@
 // Part of the drift schema (lib/core/db/tables.dart exports every section).
 // New in v8 (E5 G1b): organizations, legal_entities, branches, warehouses,
 // devices, branch_settings, device_settings; registers + tenancy columns.
-// The columns that point at tables of later E5 groups (`price_list_id` of
-// branches and registers -> price_lists, G3) are added by those groups with
-// their FK: SQLite refuses a row whose FK names a table that does not exist
-// yet, even with a NULL value.
+// The columns that point at tables of later E5 groups are added by those
+// groups with their FK (SQLite refuses a row whose FK names a table that does
+// not exist yet, even with a NULL value): `price_list_id` of branches and
+// registers -> price_lists in E5 G3.
 import 'package:drift/drift.dart';
 
 import 'access.dart';
+import 'catalog.dart';
 import 'common.dart';
 
 /// Key/value settings of the organization (store name, currency, receipt
@@ -142,6 +143,9 @@ class Branches extends Table with SyncColumns {
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
   TextColumn get inactiveReason => text().nullable()();
+
+  /// Price list of the branch (DB §3.1.3; E5 G3); NULL: the default list.
+  TextColumn get priceListId => text().nullable().references(PriceLists, #id)();
 }
 
 /// Warehouses (DB §3.1.4). `branch_id` is NULL only for the transit warehouse.
@@ -182,6 +186,10 @@ class Registers extends Table with SyncColumns {
   /// none | provider
   TextColumn get fiscalMode => text().withDefault(const Constant('none'))();
   TextColumn get inactiveReason => text().nullable()();
+
+  /// Price list of the register (DB §3.1.5, Р-39; E5 G3): the default retail
+  /// list after the migration and for new registers.
+  TextColumn get priceListId => text().nullable().references(PriceLists, #id)();
 }
 
 /// Installations of the app in the organization (DB §3.1.6).

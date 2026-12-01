@@ -74,6 +74,12 @@ final class MigrationReport {
   /// users sharing one PIN verifier (`pin_duplicate`).
   final List<ReportItem> roles = [];
 
+  /// Catalog (M4, E5 G3): duplicate SKUs set to NULL (`sku_duplicate`),
+  /// unknown unit codes (`unit_unknown`), supplier links to a missing
+  /// supplier (`supplier_missing`), goods made services by the ONB-10
+  /// decision (`made_service`).
+  final List<ReportItem> catalog = [];
+
   /// Conflicts the migration wrote (kind, entity, id).
   final List<ReportItem> conflicts = [];
 
@@ -105,6 +111,7 @@ final class MigrationReport {
         'dangling_nullified': [for (final w in danglingNullified) w.toJson()],
         'dangling_required': [for (final w in danglingRequired) w.toJson()],
         'roles': [for (final w in roles) w.toJson()],
+        'catalog': [for (final w in catalog) w.toJson()],
         'conflicts': [for (final w in conflicts) w.toJson()],
         'exempt_checks': exemptChecks,
         'steps': [for (final s in steps) s.toJson()],

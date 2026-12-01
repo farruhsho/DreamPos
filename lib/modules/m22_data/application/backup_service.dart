@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart' as sql;
 
+import '../../../core/db/catalog_reads.dart';
 import '../../../core/db/database.dart';
 import '../../../core/db/db_location.dart';
 import '../../../core/money.dart';
@@ -478,7 +479,7 @@ class BackupService {
     final c = Money.currency;
     final l = L.current;
     final cats = {for (final x in await db.select(db.categories).get()) x.id: x.name};
-    final rows = await (db.select(db.products)..where((t) => t.deletedAt.isNull())).get();
+    final rows = await CatalogReads(db).list(where: 'p.deleted_at IS NULL');
     rows.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     final lines = [
       csvRow([

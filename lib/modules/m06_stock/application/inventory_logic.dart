@@ -5,6 +5,7 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/db/catalog_reads.dart';
 import '../../../core/db/database.dart';
 import '../../../core/db/doc_number_sql.dart';
 import '../../../core/money.dart';
@@ -73,16 +74,13 @@ Map<String, String> get countStatusLabels => countStatusLabelsOf(L.current);
 /// All tracked, non-deleted products (live).
 final invProductsProvider = StreamProvider<List<Product>>((ref) {
   final db = ref.watch(databaseProvider);
-  return (db.select(db.products)
-        ..where((p) => p.deletedAt.isNull())
-        ..orderBy([(p) => OrderingTerm.asc(p.name)]))
-      .watch();
+  return CatalogReads(db).watch(where: 'p.deleted_at IS NULL', orderBy: 'p.name');
 });
 
 /// Every product including deleted ones, by id (journals reference old rows).
 final invProductMapProvider = StreamProvider<Map<String, Product>>((ref) {
   final db = ref.watch(databaseProvider);
-  return db.select(db.products).watch().map((l) => {for (final p in l) p.id: p});
+  return CatalogReads(db).watch().map((l) => {for (final p in l) p.id: p});
 });
 
 final invCategoriesProvider = StreamProvider<List<Category>>((ref) {
@@ -571,20 +569,21 @@ class InventoryRepo {
     String? userId,
     String? note,
   }) async {
-    final sel = db.select(db.products)
-      ..where((p) => p.deletedAt.isNull() & p.trackStock.equals(true))
-      ..orderBy([(p) => OrderingTerm.asc(p.name)]);
+    final where = ['p.deleted_at IS NULL AND p.track_stock = 1'];
+    final args = <Object?>[];
     switch (scope) {
       case CountScope.all:
-        sel.where((p) => p.isActive.equals(true));
+        where.add('p.is_active = 1');
       case CountScope.category:
         if (categoryId == null) throw BusinessException(L.current.invSelectCategory);
-        sel.where((p) => p.categoryId.equals(categoryId) & p.isActive.equals(true));
+        where.add('p.category_id = ? AND p.is_active = 1');
+        args.add(categoryId);
       case CountScope.selected:
         if (productIds.isEmpty) throw BusinessException(L.current.invSelectProducts);
-        sel.where((p) => p.id.isIn(productIds));
+        where.add('p.id IN (${List.filled(productIds.toSet().length, '?').join(', ')})');
+        args.addAll(productIds.toSet());
     }
-    final products = await sel.get();
+    final products = await CatalogReads(db).list(where: where.join(' AND '), args: args, orderBy: 'p.name');
     if (products.isEmpty) throw BusinessException(L.current.invNoProductsToCount);
     final id = newId();
     await db.transaction(() async {
@@ -685,7 +684,7 @@ class InventoryRepo {
       )..where((i) => i.countId.equals(countId) & i.productId.equals(p.id))).getSingleOrNull();
       if (existing != null) return existing.id;
       final id = newId();
-      final fresh = await (db.select(db.products)..where((t) => t.id.equals(p.id))).getSingle();
+      final fresh = (await CatalogReads(db).byId(p.id))!;
       await db
           .into(db.inventoryCountItems)
           .insert(
@@ -738,7 +737,7 @@ class InventoryRepo {
   Future<List<CountLine>> loadLines(String countId) async {
     final items = await (db.select(db.inventoryCountItems)..where((i) => i.countId.equals(countId))).get();
     final ids = items.map((i) => i.productId).toSet().toList();
-    final products = await (db.select(db.products)..where((p) => p.id.isIn(ids))).get();
+    final products = await CatalogReads(db).byIds(ids);
     final map = {for (final p in products) p.id: p};
     final moved = {for (final r in await countMovedSince(db, countId).get()) r.id: r.moved};
     return [for (final i in items) CountLine(i, map[i.productId], movedSinceCount: moved[i.id] ?? 0)]

@@ -5,7 +5,10 @@
 // test/fixtures/v7/<fixture>.truth.json; fixtures_test.dart recomputes them on
 // the loaded fixture (guards the generator); after the v7 → v8 migration the
 // same totals computed by the v8 code must be equal (later E5 groups switch the
-// readers of this file to v8, the expected values never change).
+// readers of this file to v8, the expected values never change). E5 G3: the
+// retail / wholesale prices are read from the price register
+// (`price_list_current` as the POS reads them, CatalogReads; a deleted
+// product: its last price row) and the reference carts take the POS price.
 //
 // Business dates use the fixture's fixed country offset (`tz_offset_s` of the
 // context), never the machine time zone; «now» is the fixture's `as_of`.
@@ -13,6 +16,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:dreampos/core/db/aggregates.dart';
+import 'package:dreampos/core/db/catalog_reads.dart';
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/money.dart';
 import 'package:dreampos/domain/errors.dart';
@@ -123,6 +127,21 @@ final class RefCart {
       };
 }
 
+Future<bool> _hasTable(AppDatabase db, String name) async => (await db
+        .customSelect("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", variables: [Variable(name)])
+        .get())
+    .isNotEmpty;
+
+/// The price of product `p` in the list matching [listWhere]: the current
+/// price (`price_list_current`) of a live product, the last price row of a
+/// deleted one (its rows were deleted with it).
+String _priceSql(String listWhere) {
+  final list = '(SELECT id FROM price_lists WHERE $listWhere AND deleted_at IS NULL ORDER BY created_at, id LIMIT 1)';
+  return 'CASE WHEN p.deleted_at IS NULL THEN ${CatalogSql.priceIn(list)} ELSE (SELECT i.price FROM price_list_items i '
+      "WHERE i.price_list_id = $list AND i.variant_id = p.id AND i.unit_id IS NULL AND i.min_qty = 0 "
+      'ORDER BY i.valid_from DESC, i.created_at DESC, i.id DESC LIMIT 1) END';
+}
+
 /// JSON with sorted keys (stable files, exact comparison).
 String canonicalJson(Object? v) => const JsonEncoder.withIndent(' ').convert(_sorted(v));
 
@@ -218,8 +237,13 @@ Future<Map<String, Object?>> computeV7Truth(AppDatabase db, TruthContext ctx) as
 
   // ---- stock and prices per product, «Стоимость запаса»
   final products = <String, Object?>{};
-  for (final p in await q('SELECT id, name, unit, track_stock, stock_qty, cost_price, price, wholesale_price, '
-      'deleted_at FROM products ORDER BY id')) {
+  // v8 (E5 G3): the prices of the price register as the POS reads them
+  final v8 = await _hasTable(db, 'price_list_current');
+  final retailSql = v8 ? _priceSql("is_default = 1") : 'p.price';
+  final wholesaleSql = v8 ? _priceSql("code = 'wholesale'") : 'p.wholesale_price';
+  for (final p in await q('SELECT p.id AS id, p.name AS name, p.unit AS unit, p.track_stock AS track_stock, '
+      'p.stock_qty AS stock_qty, p.cost_price AS cost_price, $retailSql AS price, $wholesaleSql AS wholesale_price, '
+      'p.deleted_at AS deleted_at FROM products p ORDER BY p.id')) {
     final qty = (p['stock_qty']! as num).toDouble();
     final cost = (p['cost_price']! as num).toInt();
     products[p['id']! as String] = {
@@ -252,7 +276,9 @@ Future<Map<String, Object?>> computeV7Truth(AppDatabase db, TruthContext ctx) as
   for (final c in ctx.carts) {
     final lines = <CheckoutLine>[];
     for (final l in c.lines) {
-      final p = await (db.select(db.products)..where((t) => t.id.equals(l.product))).getSingle();
+      final p = v8
+          ? (await CatalogReads(db).byId(l.product))!
+          : await (db.select(db.products)..where((t) => t.id.equals(l.product))).getSingle();
       lines.add(CheckoutLine(productId: l.product, qty: l.qty, unitPrice: l.price ?? p.price, manualDiscount: l.manual));
     }
     final req = CheckoutRequest(

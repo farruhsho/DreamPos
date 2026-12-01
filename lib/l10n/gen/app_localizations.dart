@@ -22115,6 +22115,72 @@ abstract class AppLocalizations {
   /// **'Синхронизация приостановлена до переноса магазина в новую версию облака. Касса работает, изменения сохраняются на этом компьютере и будут отправлены после переноса.'**
   String get syncV8Pending;
 
+  /// No description provided for @syncConflictKindSku.
+  ///
+  /// In ru, this message translates to:
+  /// **'Совпадение артикула'**
+  String get syncConflictKindSku;
+
+  /// No description provided for @syncConflictKindPlu.
+  ///
+  /// In ru, this message translates to:
+  /// **'Совпадение кода PLU'**
+  String get syncConflictKindPlu;
+
+  /// No description provided for @syncConflictKindDefaultVariant.
+  ///
+  /// In ru, this message translates to:
+  /// **'Два основных варианта'**
+  String get syncConflictKindDefaultVariant;
+
+  /// No description provided for @syncConflictKindBrand.
+  ///
+  /// In ru, this message translates to:
+  /// **'Совпадение бренда'**
+  String get syncConflictKindBrand;
+
+  /// No description provided for @syncConflictSubjectSku.
+  ///
+  /// In ru, this message translates to:
+  /// **'артикул {code}'**
+  String syncConflictSubjectSku(String code);
+
+  /// No description provided for @syncConflictSubjectPlu.
+  ///
+  /// In ru, this message translates to:
+  /// **'PLU {code}'**
+  String syncConflictSubjectPlu(String code);
+
+  /// No description provided for @syncConflictSubjectBrand.
+  ///
+  /// In ru, this message translates to:
+  /// **'бренд «{name}»'**
+  String syncConflictSubjectBrand(String name);
+
+  /// No description provided for @syncConflictSkuBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Артикул {code} был назначен двум товарам на разных кассах. Он оставлен у товара «{winner}», у товара «{loser}» артикул очищен.'**
+  String syncConflictSkuBody(String code, String winner, String loser);
+
+  /// No description provided for @syncConflictPluBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код PLU {code} был назначен двум товарам на разных кассах. Он оставлен у товара «{winner}», у товара «{loser}» код очищен.'**
+  String syncConflictPluBody(String code, String winner, String loser);
+
+  /// No description provided for @syncConflictDefaultVariantBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'У товара «{name}» на разных кассах появилось два основных варианта. Один из них больше не основной.'**
+  String syncConflictDefaultVariantBody(String name);
+
+  /// No description provided for @syncConflictBrandBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бренд «{name}» был создан на двух кассах. Второй переименован в «{newName}».'**
+  String syncConflictBrandBody(String name, String newName);
+
   /// No description provided for @warrantyTitle.
   ///
   /// In ru, this message translates to:

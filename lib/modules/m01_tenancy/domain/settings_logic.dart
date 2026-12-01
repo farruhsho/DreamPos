@@ -567,6 +567,7 @@ Future<String> upsertRegister(
   // A new register belongs to the main branch and sells from its sales floor
   // (DB §3.1.5; no organization yet: filled when the organization is created).
   final org = id == null ? await OrgFactory(db).current() : null;
+  final priceList = org == null ? null : await OrgFactory(db).retailPriceListId();
   await db.transaction(() async {
     if (id == null) {
       await db.into(db.registers).insert(RegistersCompanion.insert(
@@ -574,7 +575,8 @@ Future<String> upsertRegister(
           name: name.trim(),
           isActive: Value(isActive),
           branchId: Value(org?.branchId),
-          warehouseId: Value(org?.warehouseId)));
+          warehouseId: Value(org?.warehouseId),
+          priceListId: Value(priceList)));
     } else {
       if (!isActive && await registerHasOpenShift(db, rid)) throw Exception(registerBusyMessage);
       await (db.update(db.registers)..where((r) => r.id.equals(rid))).write(

@@ -13152,6 +13152,53 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sync is paused until the store is moved to the new cloud version. The register works; changes are kept on this computer and will be sent after the move.';
 
   @override
+  String get syncConflictKindSku => 'Duplicate SKU';
+
+  @override
+  String get syncConflictKindPlu => 'Duplicate PLU code';
+
+  @override
+  String get syncConflictKindDefaultVariant => 'Two default variants';
+
+  @override
+  String get syncConflictKindBrand => 'Duplicate brand';
+
+  @override
+  String syncConflictSubjectSku(String code) {
+    return 'SKU $code';
+  }
+
+  @override
+  String syncConflictSubjectPlu(String code) {
+    return 'PLU $code';
+  }
+
+  @override
+  String syncConflictSubjectBrand(String name) {
+    return 'brand “$name”';
+  }
+
+  @override
+  String syncConflictSkuBody(String code, String winner, String loser) {
+    return 'SKU $code was given to two products on different registers. It stays with “$winner”; the SKU of “$loser” was cleared.';
+  }
+
+  @override
+  String syncConflictPluBody(String code, String winner, String loser) {
+    return 'PLU code $code was given to two products on different registers. It stays with “$winner”; the code of “$loser” was cleared.';
+  }
+
+  @override
+  String syncConflictDefaultVariantBody(String name) {
+    return 'Product “$name” got two default variants on different registers. One of them is no longer the default.';
+  }
+
+  @override
+  String syncConflictBrandBody(String name, String newName) {
+    return 'Brand “$name” was created on two registers. The second one was renamed “$newName”.';
+  }
+
+  @override
   String get warrantyTitle => 'Warranty';
 
   @override

@@ -10279,6 +10279,81 @@
   },
   "syncErrCloudV8Unavailable": "Перенос в новую версию облака — в следующем обновлении",
   "syncV8Pending": "Синхронизация приостановлена до переноса магазина в новую версию облака. Касса работает, изменения сохраняются на этом компьютере и будут отправлены после переноса.",
+  "syncConflictKindSku": "Совпадение артикула",
+  "syncConflictKindPlu": "Совпадение кода PLU",
+  "syncConflictKindDefaultVariant": "Два основных варианта",
+  "syncConflictKindBrand": "Совпадение бренда",
+  "syncConflictSubjectSku": "артикул {code}",
+  "@syncConflictSubjectSku": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "syncConflictSubjectPlu": "PLU {code}",
+  "@syncConflictSubjectPlu": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "syncConflictSubjectBrand": "бренд «{name}»",
+  "@syncConflictSubjectBrand": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncConflictSkuBody": "Артикул {code} был назначен двум товарам на разных кассах. Он оставлен у товара «{winner}», у товара «{loser}» артикул очищен.",
+  "@syncConflictSkuBody": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "winner": {
+        "type": "String"
+      },
+      "loser": {
+        "type": "String"
+      }
+    }
+  },
+  "syncConflictPluBody": "Код PLU {code} был назначен двум товарам на разных кассах. Он оставлен у товара «{winner}», у товара «{loser}» код очищен.",
+  "@syncConflictPluBody": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "winner": {
+        "type": "String"
+      },
+      "loser": {
+        "type": "String"
+      }
+    }
+  },
+  "syncConflictDefaultVariantBody": "У товара «{name}» на разных кассах появилось два основных варианта. Один из них больше не основной.",
+  "@syncConflictDefaultVariantBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncConflictBrandBody": "Бренд «{name}» был создан на двух кассах. Второй переименован в «{newName}».",
+  "@syncConflictBrandBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "newName": {
+        "type": "String"
+      }
+    }
+  },
   "warrantyTitle": "Гарантия",
   "warrantySubtitle": "Гарантийные и сервисные заявки",
   "warrantyStatusReceived": "Принят",

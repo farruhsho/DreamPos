@@ -15,6 +15,7 @@ import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
+import '../../support/catalog_builders.dart';
 
 void main() {
   late Fixture f;
@@ -58,7 +59,7 @@ void main() {
     final (countId, _) = await countedAt(p, 8, t1);
     await sell(p, 1);
     await movedAt(p, t2);
-    expect((await f.reload(p)).stockQty, 9);
+    expect((await stockOf(f.db, p.id)), 9);
 
     final line = (await repo.loadLines(countId)).single;
     expect(line.movedSinceCount, -1);
@@ -66,7 +67,7 @@ void main() {
     expect(line.diff, -2);
 
     await repo.completeCount(countId, userId: f.owner.id);
-    expect((await f.reload(p)).stockQty, 7);
+    expect((await stockOf(f.db, p.id)), 7);
     final moves = await countMoves(countId);
     expect(moves.single.qty, -2);
     expect(moves.single.qtyAfter, 7);
@@ -96,7 +97,7 @@ void main() {
     expect(line.bookQty, 10);
     expect(line.diff, 0);
     await repo.completeCount(id, userId: f.owner.id);
-    expect((await f.reload(p)).stockQty, 9, reason: 'the shelf holds 9: the sold unit is not restored');
+    expect((await stockOf(f.db, p.id)), 9, reason: 'the shelf holds 9: the sold unit is not restored');
     expect(await countMoves(id), isEmpty);
   });
 
@@ -117,7 +118,7 @@ void main() {
     await StockService(f.db).receive(productId: p.id, qty: 5, unitCost: 600, userId: f.owner.id);
     await movedAt(p, t2);
     await repo.completeCount(countId, userId: f.owner.id);
-    expect((await f.reload(p)).stockQty, 13);
+    expect((await stockOf(f.db, p.id)), 13);
     expect((await countMoves(countId)).single.qty, -2);
   });
 
@@ -145,7 +146,7 @@ void main() {
     await movedAt(p, t1);
     final (countId, _) = await countedAt(p, 8, t2);
     await repo.completeCount(countId, userId: f.owner.id);
-    expect((await f.reload(p)).stockQty, 8);
+    expect((await stockOf(f.db, p.id)), 8);
     expect((await countMoves(countId)).single.qty, -1);
   });
 
@@ -155,7 +156,7 @@ void main() {
     await sell(p, 3);
     await movedAt(p, t2);
     await repo.completeCount(countId, userId: f.owner.id);
-    expect((await f.reload(p)).stockQty, 7);
+    expect((await stockOf(f.db, p.id)), 7);
     expect(await countMoves(countId), isEmpty);
   });
 
@@ -184,6 +185,6 @@ void main() {
               'owner': {'stock.count.post.max_shortage_value': 250},
             })));
     await InventoryRepo(f.db, StockService(f.db)).completeCount(countId, userId: f.owner.id);
-    expect((await f.reload(p)).stockQty, 13);
+    expect((await stockOf(f.db, p.id)), 13);
   });
 }

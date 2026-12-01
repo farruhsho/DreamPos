@@ -13168,6 +13168,53 @@ class AppLocalizationsKy extends AppLocalizations {
       'Дүкөн булуттун жаңы версиясына көчүрүлгөнгө чейин синхрондоштуруу токтотулду. Касса иштейт, өзгөртүүлөр ушул компьютерде сакталат жана көчүрүлгөндөн кийин жөнөтүлөт.';
 
   @override
+  String get syncConflictKindSku => 'Артикул дал келди';
+
+  @override
+  String get syncConflictKindPlu => 'PLU коду дал келди';
+
+  @override
+  String get syncConflictKindDefaultVariant => 'Эки негизги вариант';
+
+  @override
+  String get syncConflictKindBrand => 'Бренд дал келди';
+
+  @override
+  String syncConflictSubjectSku(String code) {
+    return 'артикул $code';
+  }
+
+  @override
+  String syncConflictSubjectPlu(String code) {
+    return 'PLU $code';
+  }
+
+  @override
+  String syncConflictSubjectBrand(String name) {
+    return '«$name» бренди';
+  }
+
+  @override
+  String syncConflictSkuBody(String code, String winner, String loser) {
+    return '$code артикулу ар башка кассаларда эки товарга берилген. Ал «$winner» товарында калтырылды, «$loser» товарынын артикулу тазаланды.';
+  }
+
+  @override
+  String syncConflictPluBody(String code, String winner, String loser) {
+    return '$code PLU коду ар башка кассаларда эки товарга берилген. Ал «$winner» товарында калтырылды, «$loser» товарынын коду тазаланды.';
+  }
+
+  @override
+  String syncConflictDefaultVariantBody(String name) {
+    return '«$name» товарында ар башка кассаларда эки негизги вариант пайда болду. Алардын бири мындан ары негизги эмес.';
+  }
+
+  @override
+  String syncConflictBrandBody(String name, String newName) {
+    return '«$name» бренди эки кассада түзүлгөн. Экинчиси «$newName» деп кайра аталды.';
+  }
+
+  @override
   String get warrantyTitle => 'Кепилдик';
 
   @override

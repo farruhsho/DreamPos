@@ -25,6 +25,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_sync_server.dart';
 import 'sync_harness.dart';
+import '../../support/catalog_builders.dart';
 
 /// Delegates to [inner]; runs [beforeFirstPull] once, right before the first
 /// pull (a cashier editing between push and pull).
@@ -122,13 +123,13 @@ void main() {
       final ds = await devices(2);
       final a = ds[0], b = ds[1];
       final pid = newId();
-      await a.db.into(a.db.products).insert(ProductsCompanion.insert(id: pid, name: 'P', price: 100));
+      await insertProduct(a.db, id: pid, name: 'P', price: 100);
       for (var i = 0; i < 600; i++) {
         await a.db.into(a.db.customers).insert(CustomersCompanion.insert(id: newId(), name: 'c$i'));
       }
       final cid = newId();
       await a.db.into(a.db.categories).insert(CategoriesCompanion.insert(id: cid, name: 'Cat'));
-      await (a.db.update(a.db.products)..where((p) => p.id.equals(pid))).write(ProductsCompanion(categoryId: Value(cid)));
+      await updateProduct(a.db, pid, ProductsCompanion(categoryId: Value(cid)));
       await a.syncNow();
       // the parent goes to the server before the child
       final order = [for (final c in server.changesOf((await a.sync.refreshStatus()).storeId!)) c.entityId];
@@ -234,7 +235,7 @@ void main() {
         final nos = [for (final s in await d.db.select(d.db.sales).get()) docNo(s.number, s.deviceCode)];
         expect(nos.toSet(), hasLength(nos.length), reason: d.name);
         expect(nos, contains('B-1'));
-        expect((await d.productById(p.id)).stockQty, 98, reason: d.name);
+        expect((await stockOf(d.db, p.id)), 98, reason: d.name);
       }
       expect(await conflicts(b2, SyncConflictKind.identity), hasLength(1));
       // new documents use the new code and never clash
@@ -325,13 +326,11 @@ void main() {
     await setHlc(w.db, now + 20 * 60000);
     await w.syncNow();
     await setHlc(y.db, now + 10 * 60000);
-    await (y.db.update(y.db.products)..where((t) => t.id.equals(p.id)))
-        .write(ProductsCompanion(price: const Value(2000), updatedAt: Value(DateTime.now())));
+    await updateProduct(y.db, p.id, ProductsCompanion(price: const Value(2000), updatedAt: Value(DateTime.now())));
     await y.syncNow();
     final xs = SyncService(x.db,
         transportFactory: (_) => HookTransport(server.client(), beforeFirstPull: () async {
-              await (x.db.update(x.db.products)..where((t) => t.id.equals(p.id)))
-                  .write(ProductsCompanion(name: const Value('P edited'), updatedAt: Value(DateTime.now())));
+              await updateProduct(x.db, p.id, ProductsCompanion(name: const Value('P edited'), updatedAt: Value(DateTime.now())));
             }));
     await xs.signIn(endpoint: testEndpoint, email: testEmail, password: testPassword);
     await xs.syncNow();
@@ -353,8 +352,7 @@ void main() {
       final a = ds[0], b = ds[1];
       final p = await a.product('X', qty: 10);
       await syncAll(ds);
-      await (a.db.update(a.db.products)..where((t) => t.id.equals(p.id)))
-          .write(ProductsCompanion(price: const Value(2000), updatedAt: Value(DateTime.now())));
+      await updateProduct(a.db, p.id, ProductsCompanion(price: const Value(2000), updatedAt: Value(DateTime.now())));
       await a.syncNow();
       await Future<void>.delayed(const Duration(milliseconds: 5));
       await b.sell(p.id, 1); // B has not pulled the new price

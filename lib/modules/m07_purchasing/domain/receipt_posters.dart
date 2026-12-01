@@ -91,7 +91,7 @@ final class ReceiptPoster extends DocumentPoster<ReceiptCommand, ReceiptState, P
     final seen = <String>{};
     for (final l in lines) {
       final p = products[l.productId] ??=
-          (await (db.select(db.products)..where((t) => t.id.equals(l.productId))).getSingleOrNull())
+          (await CatalogReads(db).byId(l.productId))
               ?? (throw BusinessException(L.current.errProductNotFound));
       if (p.deletedAt != null) throw BusinessException(L.current.errProductDeleted(p.name));
       final err = _qtyError(l.qty, p.unit);
@@ -207,7 +207,8 @@ final class ReceiptPoster extends DocumentPoster<ReceiptCommand, ReceiptState, P
               RowWrite('products', l.productId,
                   op: RowOp.update,
                   phase: PlanPhase.lines,
-                  values: ProductsCompanion(price: Value(l.newPrice!), updatedAt: Value(s.at))),
+                  values: ReceiptProductWrite(ProductsCompanion(price: Value(l.newPrice!), updatedAt: Value(s.at)),
+                      receiptId: id, lineId: s.itemIds[i], lineNo: i + 1, retailPrice: l.newPrice, userId: cmd.userId)),
               AuditRecord(AuditCodes.productPrice,
                   userId: cmd.userId,
                   entity: 'product',
@@ -333,7 +334,7 @@ final class ReceiptReversePoster extends DocumentPoster<ReceiptReverseCommand, R
     final lines = <ReverseLine>[];
     for (final it in items) {
       final p = now[it.productId] ??=
-          await (db.select(db.products)..where((t) => t.id.equals(it.productId))).getSingle();
+          (await CatalogReads(db).byId(it.productId))!;
       final s = p.stockQty;
       final c = p.costPrice;
       final rest = Qty.round(s - it.qty);
@@ -416,7 +417,13 @@ final class ReceiptReversePoster extends DocumentPoster<ReceiptReverseCommand, R
             RowWrite('products', before.id,
                 op: RowOp.update,
                 phase: PlanPhase.lines,
-                values: ProductsCompanion(costPrice: Value(newCost), price: Value(price), updatedAt: Value(s.at))),
+                values: ReceiptProductWrite(
+                    ProductsCompanion(costPrice: Value(newCost), price: Value(price), updatedAt: Value(s.at)),
+                    receiptId: r.id,
+                    lineId: item.id,
+                    lineNo: i + 1,
+                    retailPrice: price != before.price ? price : null,
+                    userId: cmd.userId)),
         ];
       }(),
       if (order != null) ...[

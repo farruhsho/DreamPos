@@ -2,6 +2,7 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/db/catalog_reads.dart';
 import '../../../core/db/database.dart';
 import '../../../core/providers.dart';
 import '../../../core/db/doc_number_sql.dart';
@@ -222,7 +223,7 @@ Future<SaleDetail?> loadSaleDetail(AppDatabase db, String saleId) async {
     );
   }
   final productIds = items.map((i) => i.productId).toSet();
-  final products = await (db.select(db.products)..where((p) => p.id.isIn(productIds))).get();
+  final products = await CatalogReads(db).byIds(productIds);
   final customer = sale.customerId == null
       ? null
       : await (db.select(db.customers)..where((c) => c.id.equals(sale.customerId!))).getSingleOrNull();

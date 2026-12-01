@@ -639,7 +639,7 @@ class _IntegrityCardState extends ConsumerState<_IntegrityCard> {
 String syncConflictKindLabel(String kind, AppLocalizations l) => ConflictText.kindLabel(l, kind);
 
 DdIconData _conflictIcon(String kind) => switch (kind) {
-  SyncConflictKind.uniqueBarcode => DdIcons.barcode,
+  SyncConflictKind.uniqueBarcode || SyncConflictKind.uniqueSku || SyncConflictKind.uniquePlu => DdIcons.barcode,
   SyncConflictKind.uniqueCard => DdIcons.idCard,
   SyncConflictKind.uniqueGiftCode => DdIcons.gift,
   SyncConflictKind.negativeStock => DdIcons.package,
@@ -657,6 +657,8 @@ DdIconData _conflictIcon(String kind) => switch (kind) {
 /// Duplicates are the serious kind (danger); the rest are warnings.
 DdTone _conflictTone(String kind) => switch (kind) {
   SyncConflictKind.uniqueBarcode ||
+  SyncConflictKind.uniqueSku ||
+  SyncConflictKind.uniquePlu ||
   SyncConflictKind.uniqueCard ||
   SyncConflictKind.uniqueGiftCode ||
   SyncConflictKind.uniqueNumber ||

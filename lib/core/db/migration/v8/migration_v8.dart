@@ -37,6 +37,7 @@ import 'failure.dart';
 import 'inputs.dart';
 import 'level.dart';
 import 'm3_access.dart';
+import 'm4_catalog.dart';
 import 'report.dart';
 import 's18_audit.dart';
 import 'seed_names.dart';
@@ -119,7 +120,7 @@ final class V8Run {
 }
 
 /// Migration level of each E5 group's steps and checks (level.dart).
-const v8GroupLevels = {'G1b': 1, 'G2a': 2, 'G2b': 3};
+const v8GroupLevels = {'G1b': 1, 'G2a': 2, 'G2b': 3, 'G3': 4};
 
 /// One step of the migration.
 final class V8Step {
@@ -143,11 +144,13 @@ const v8Steps = <V8Step>[
   V8Step('M1', 'G1b', _m1),
   V8Step('M2', 'G1b', _m2),
   V8Step('M3', 'G2a', m3Access),
+  V8Step('M4', 'G3', m4Catalog),
   // step 18 stands after steps 1-17 of E5_SCHEMA_FREEZE §4 (the groups G3-G8
   // insert theirs before it)
   V8Step('step18', 'G2b', step18AuditConflicts),
   V8Step('M8', 'G1b', _m8),
   V8Step('M9', 'G1b', _m9),
+  V8Step('step23', 'G3', step23CatalogFts),
   V8Step('M10', 'G1b', _m10),
   V8Step('M11', 'G1b', _m11),
   V8Step('M12', 'G1b', _m12),
@@ -258,9 +261,13 @@ const v8Snapshots = <M0Snapshot>[
   }, "SELECT entity, entity_id, MAX(CASE WHEN op = 'upsert' THEN at END) AS upsert_at "
       'FROM sync_outbox WHERE synced_at IS NULL GROUP BY entity, entity_id'),
   m3UsersSnapshot,
+  m4ProductsSnapshot,
   s18AuditSnapshot,
   s18ConflictsSnapshot,
 ];
+
+/// Temporary tables the steps create besides the snapshots (dropped in M12).
+const v8TempTables = <String>['_v8_price_from', m4ProductsTable];
 
 /// Temporary indexes on v7 columns for the heavy steps (dropped in M12).
 const v8TempIndexes = <(String name, String table, String sql)>[];
@@ -324,16 +331,19 @@ Future<void> _p6(V8Run run) async {
 
 Future<void> _m1(V8Run run) async {
   final db = run.db;
-  for (final sql in v8NewTables.values) {
+  // the DDL of each level (a run of a lower level, test hook `untilLevel`,
+  // leaves the file as the build of that level did)
+  final catalog = run.level >= 4;
+  for (final sql in [...v8NewTables.values, if (catalog) ...v8CatalogTables.values]) {
     await db.exec(sql);
   }
-  for (final e in v8AddedColumns.entries) {
+  for (final e in [...v8AddedColumns.entries, if (catalog) ...v8CatalogAddedColumns.entries]) {
     final have = await legacyColumnNames(db, e.key);
     for (final c in e.value.entries) {
       if (!have.contains(c.key)) await db.exec('ALTER TABLE "${e.key}" ADD COLUMN "${c.key}" ${c.value}');
     }
   }
-  for (final sql in v8Indexes) {
+  for (final sql in [...v8Indexes, if (catalog) ...v8CatalogIndexes]) {
     await db.exec(sql);
   }
 }
@@ -475,9 +485,11 @@ String uuid5ForPath(String path) => const Uuid().v5(Namespace.url.value, 'dreamp
 
 // ------------------------------------------------------------------ M8
 
-/// v7 indexes v8 replaces (DB §4.4 M8); the groups that change the tables add
-/// them (`ux_products_barcode`, `ix_products_sku`, `ix_stock_mov_type` …).
-const v8DroppedIndexes = <String>[];
+/// v7 indexes v8 replaces (DB §4.4 M8) with the migration level that drops
+/// them; the groups that change the tables add them (`ix_stock_mov_type` …).
+/// E5 G3: the barcode and SKU live in `barcodes` / `product_variants`
+/// (their indexes come with the tables in M1).
+const v8DroppedIndexes = <(String name, int level)>[('ux_products_barcode', 4), ('ix_products_sku', 4)];
 
 /// Numbered tables whose `ix_<t>_code_number` becomes the unique
 /// `ux_<t>_number` when the file has no duplicate numbers (DB §4.4 M8); the
@@ -486,8 +498,8 @@ const v8UniqueNumberTables = <String>[];
 
 Future<void> _m8(V8Run run) async {
   final db = run.db;
-  for (final name in v8DroppedIndexes) {
-    await db.exec('DROP INDEX IF EXISTS $name');
+  for (final (name, level) in v8DroppedIndexes) {
+    if (run.level >= level) await db.exec('DROP INDEX IF EXISTS $name');
   }
   for (final t in v8UniqueNumberTables) {
     final dup = await db.select(
@@ -509,14 +521,21 @@ Future<void> _m8(V8Run run) async {
 /// The change-capture triggers of the v8 lists (DB §4.4 M9, §4.7 п. 3).
 Future<void> installV8SyncTriggers(LegacySql db) async {
   await db.exec('INSERT OR IGNORE INTO sync_flags (id, applying) VALUES (1, 0)');
+  // tables of a later level do not exist in a run of a lower level (test
+  // hook `untilLevel`): no triggers for them
+  final existing = {
+    for (final r in await db.select("SELECT name FROM sqlite_master WHERE type = 'table'")) r['name']! as String,
+  };
   final columns = <String, List<String>>{
     for (final t in syncedTables)
-      if (statColumns.containsKey(t)) t: [...await legacyColumnNames(db, t)],
+      if (statColumns.containsKey(t) && existing.contains(t)) t: [...await legacyColumnNames(db, t)],
   };
   // `audit_log` / `sync_conflicts` are synced in their v8 shape only (a run
   // that stops below level 3 keeps the v7 shapes, E5 G2b)
   final auditV8 = (await legacyColumnNames(db, 'audit_log')).contains('chain_seq');
   final skip = {
+    for (final t in syncedTables)
+      if (!existing.contains(t)) t,
     if (!auditV8) 'audit_log',
     if (!(await legacyColumnNames(db, 'sync_conflicts')).contains('status')) 'sync_conflicts',
   };
@@ -537,11 +556,11 @@ Future<void> _m9(V8Run run) => installV8SyncTriggers(run.db);
 /// Cache recomputations of the migration (DB §4.4 M10); the groups register
 /// theirs (stock balances, supplier balances …). None at level 1: the v7
 /// caches are kept as they are (a v7 discrepancy is reported, not fixed).
-const v8Recompute = <Future<void> Function(V8Run run)>[];
+const v8Recompute = <(int level, Future<void> Function(V8Run run))>[(4, m4RecomputePrices)];
 
 Future<void> _m10(V8Run run) async {
-  for (final r in v8Recompute) {
-    await r(run);
+  for (final (level, r) in v8Recompute) {
+    if (run.level >= level) await r(run);
   }
   final scope = CheckScope(run.db, run.ctx, run.dangling);
   for (final check in v8Checks) {
@@ -604,6 +623,8 @@ Future<void> _m11(V8Run run) async {
   }
   // users with unsent edits: role, PIN and limit rows + tombstones (G2a).
   if (run.level >= 2) out.addAll(await m11AccessRows(run));
+  // products with unsent edits: variant, barcode, prices, supplier (G3)
+  if (run.level >= 4) out.addAll(await m11CatalogRows(run));
   for (final (entity, id) in out) {
     // once: a re-run of the level finds the row still unsent
     await db.exec(
@@ -621,6 +642,9 @@ Future<void> _m12(V8Run run) async {
   final c = run.ctx;
   for (final s in v8Snapshots) {
     await db.exec('DROP TABLE IF EXISTS temp.${s.name}');
+  }
+  for (final t in v8TempTables) {
+    await db.exec('DROP TABLE IF EXISTS temp.$t');
   }
   for (final (name, _, _) in v8TempIndexes) {
     await db.exec('DROP INDEX IF EXISTS $name');

@@ -33,6 +33,12 @@ Product _p(String id, {int price = 1000, String unit = 'pcs', String? cat}) => P
       warrantyMonths: 0,
       isActive: true,
       isFavorite: false,
+      type: 'goods',
+      vatMode: 'standard',
+      tracking: 'none',
+      marking: 'none',
+      isWeighted: false,
+      ageRestricted: false,
       categoryId: cat,
     );
 

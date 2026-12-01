@@ -18,6 +18,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers.dart';
 import 'package:dreampos/modules/m08_pos/application/providers.dart';
+import '../../support/catalog_builders.dart';
 
 void main() {
   late Fixture f;
@@ -48,7 +49,7 @@ void main() {
         ));
     expect(res.changeDue, 8000);
     expect(res.sale.total, 12000);
-    expect((await f.reload(p)).stockQty, 7);
+    expect((await stockOf(f.db, p.id)), 7);
   });
 
   test('live quote reflects manual and customer discounts', () async {
@@ -101,7 +102,7 @@ void main() {
           )),
       throwsA(isA<BusinessException>()),
     );
-    expect((await f.reload(p)).stockQty, 1);
+    expect((await stockOf(f.db, p.id)), 1);
   });
 
   test('cumulative manual discount: measured like checkout; approver is sent', () async {
@@ -143,7 +144,7 @@ void main() {
     final res = await c.read(saleServiceProvider).checkout(req(),
         ctx: CommandContext(Actor.user(cashier.id), approvalIds: c.read(cartProvider).grantIds));
     expect(res.sale.total, 10000 - 400 - 384);
-    expect((await f.reload(p)).stockQty, 4);
+    expect((await stockOf(f.db, p.id)), 4);
     final audit = await (f.db.select(f.db.auditLog)
           ..where((a) => a.action.equals('discount.override')))
         .get();
