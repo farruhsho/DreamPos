@@ -7401,6 +7401,21 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String prodCheckFieldNamed(String field) {
+    return '«$field» maydonini tekshiring';
+  }
+
+  @override
+  String prodPhotoErrUnreadable(String name) {
+    return '«$name» faylini oʻqib boʻlmadi. Uni kompyuterdagi oddiy papkaga nusxalab, qayta tanlang';
+  }
+
+  @override
+  String prodPhotoErrTooLarge(String name, String mb, String mp) {
+    return '«$name» rasmi juda katta: $mb MB gacha va $mp MP dan oshmaydigan fayl tanlang';
+  }
+
+  @override
   String get purActCopied =>
       'Solishtirma dalolatnoma nusxalandi — Excelga joylang';
 

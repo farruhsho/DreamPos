@@ -12401,6 +12401,24 @@ abstract class AppLocalizations {
   /// **'Товар «{name}» сохранён, но фото не сохранено. Откройте товар и добавьте фото ещё раз'**
   String prodPhotoErrSave(String name);
 
+  /// No description provided for @prodCheckFieldNamed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте поле «{field}»'**
+  String prodCheckFieldNamed(String field);
+
+  /// No description provided for @prodPhotoErrUnreadable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось прочитать файл «{name}». Скопируйте его в обычную папку на компьютере и выберите ещё раз'**
+  String prodPhotoErrUnreadable(String name);
+
+  /// No description provided for @prodPhotoErrTooLarge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото «{name}» слишком большое: нужен файл до {mb} МБ и не больше {mp} Мп'**
+  String prodPhotoErrTooLarge(String name, String mb, String mp);
+
   /// No description provided for @purActCopied.
   ///
   /// In ru, this message translates to:
