@@ -142,6 +142,13 @@ class AuthService {
     ];
   }
 
+  /// The active employees of the main branch who sign in with [pin]
+  /// (salted verifiers: the candidate is hashed with each salt).
+  Future<List<User>> usersWithPin(String pin) async => [for (final m in await _matches(pin)) m.$1];
+
+  /// Whether an active employee of the main branch signs in with [pin].
+  Future<bool> isPinInUse(String pin) async => (await _matches(pin)).isNotEmpty;
+
   /// PIN-only login (fast cashier switching). PINs are unique per active
   /// user, so the PIN identifies the user. With several registers (D-025)
   /// two users can end up with one PIN (created / changed on two registers

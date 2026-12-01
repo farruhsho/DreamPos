@@ -11,14 +11,32 @@ import '../../../core/registries/effect_kinds.g.dart' show DocTypes;
 import '../../m01_tenancy/data/org_factory.dart';
 
 /// Demo data, only on explicit opt-in during setup (setting demo_mode=1).
-/// Prices are given in major units and converted with the selected currency.
+/// Prices are given in major units and converted with [currency] (the
+/// store's currency, [Money.currency] when not given).
+///
+/// Everything, the demo staff included, is written in one transaction (the
+/// catalog part is a savepoint of it). The demo cashier and manager get the
+/// first PINs of [staffPins] that no active employee uses: the owner may have
+/// picked 1357 or 2468 in the wizard.
 class DemoSeeder {
-  DemoSeeder(this.db);
+  DemoSeeder(this.db, {CurrencyConfig? currency}) : _currency = currency;
   final AppDatabase db;
+  final CurrencyConfig? _currency;
 
-  int _m(num major) => (major * Money.currency.factor).round();
+  /// PINs offered to the demo staff, in order.
+  static const staffPins = ['1357', '2468', '1470', '3691', '8520', '9630', '1593', '7539', '6284', '5173'];
 
-  Future<void> seed({required String ownerId}) async {
+  int _m(num major) => (major * (_currency ?? Money.currency).factor).round();
+
+  /// The first of [staffPins] that no active employee uses.
+  Future<String> _freePin(AuthService auth) async {
+    for (final pin in staffPins) {
+      if (!await auth.isPinInUse(pin)) return pin;
+    }
+    throw StateError('no free demo PIN');
+  }
+
+  Future<void> seed({required String ownerId}) => db.transaction(() async {
     // The demo register belongs to the main branch and sells from its sales
     // floor (DB §3.1.5); the organization exists after the setup wizard.
     final org = await OrgFactory(db).ensure(ownerUserId: ownerId);
@@ -161,10 +179,12 @@ class DemoSeeder {
       await refreshCatalogFts(sql);
     });
     final auth = AuthService(db);
-    await auth.createUser(name: 'Кассир Нигора', role: Role.cashier, pin: '1357', maxDiscountPercent: 5);
-    await auth.createUser(name: 'Менеджер Тимур', role: Role.manager, pin: '2468', maxDiscountPercent: 20);
+    await auth.createUser(
+        name: 'Кассир Нигора', role: Role.cashier, pin: await _freePin(auth), maxDiscountPercent: 5);
+    await auth.createUser(
+        name: 'Менеджер Тимур', role: Role.manager, pin: await _freePin(auth), maxDiscountPercent: 20);
     await db.setSetting('loyalty_enabled', '1');
-  }
+  });
 }
 
 /// Replaces the 13th digit with the correct EAN-13 check digit.
