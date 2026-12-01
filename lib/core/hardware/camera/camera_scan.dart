@@ -143,6 +143,25 @@ class _CameraScanPageState extends State<CameraScanPage> {
   final _history = <ScanFeedback>[];
   ScanFeedback? _last;
   bool _busy = false;
+
+  /// Completes when the running scan / action ends ([_busy] goes false), so
+  /// a button action waits for it instead of being dropped.
+  Completer<void>? _idle;
+
+  /// A dialog or editor is open above the camera: detections are ignored
+  /// (the controller is stopped too, but a capture may already be queued).
+  bool _paused = false;
+
+  void _setBusy(bool v) {
+    _busy = v;
+    if (v) {
+      _idle ??= Completer<void>();
+    } else {
+      final c = _idle;
+      _idle = null;
+      if (c != null && !c.isCompleted) c.complete();
+    }
+  }
   bool _several = false;
   int _accepted = 0;
 
@@ -155,7 +174,7 @@ class _CameraScanPageState extends State<CameraScanPage> {
   }
 
   Future<void> _onDetect(BarcodeCapture capture) async {
-    if (_busy || !mounted) return;
+    if (_busy || _paused || !mounted) return;
     final codes = <String>{
       for (final b in capture.barcodes)
         if ((b.rawValue ?? b.displayValue ?? '').trim().isNotEmpty) (b.rawValue ?? b.displayValue)!,
@@ -166,12 +185,12 @@ class _CameraScanPageState extends State<CameraScanPage> {
     final code = codes.single;
     if (!_debouncer.accept(code)) return;
     if (!_continuous) {
-      _busy = true;
+      _setBusy(true);
       await _signal(ScanFeedbackKind.ok);
       if (mounted) Navigator.of(context).pop(code);
       return;
     }
-    _busy = true;
+    _setBusy(true);
     ScanFeedback fb;
     try {
       fb = await widget.onCode!(code);
@@ -181,7 +200,7 @@ class _CameraScanPageState extends State<CameraScanPage> {
     _accepted++;
     await _signal(fb.kind);
     _show(fb);
-    _busy = false;
+    _setBusy(false);
   }
 
   Future<void> _signal(ScanFeedbackKind kind) async {
@@ -203,8 +222,13 @@ class _CameraScanPageState extends State<CameraScanPage> {
   }
 
   Future<void> _run(Future<ScanFeedback?> Function() action) async {
-    if (_busy) return;
-    _busy = true;
+    // A scan being handled finishes first; the action then runs (never
+    // silently dropped).
+    while (_busy) {
+      await _idle?.future;
+      if (!mounted) return;
+    }
+    _setBusy(true);
     try {
       final fb = await action();
       if (fb != null) await _signal(fb.kind);
@@ -212,26 +236,41 @@ class _CameraScanPageState extends State<CameraScanPage> {
     } catch (e) {
       _show(ScanFeedback.error('$e'));
     } finally {
-      _busy = false;
+      _setBusy(false);
     }
   }
 
   /// «Создать товар»: the editor opens above the camera, which is stopped
   /// meanwhile (no scans behind the editor, less battery).
   Future<void> _create(ScanFeedback fb) async {
+    await _pause();
+    await _run(() => fb.onCreate!(context));
+    await _resume();
+  }
+
+  Future<void> _pause() async {
+    _paused = true;
     try {
       await _controller.stop();
     } catch (_) {}
-    await _run(() => fb.onCreate!(context));
+  }
+
+  Future<void> _resume() async {
     if (!mounted) return;
     try {
       await _controller.start();
     } catch (_) {}
+    // Whatever was in view while paused must not count as a new scan.
+    _debouncer.holdAll();
+    _paused = false;
   }
 
   Future<void> _askQty(ScanFeedback fb) async {
     final l = context.l10n;
     final ctl = TextEditingController(text: fb.qty == null ? '' : Qty.format(fb.qty!));
+    // No scans behind the keypad (they would add lines unseen).
+    await _pause();
+    if (!mounted) return;
     final q = await showDialog<double>(
       context: context,
       barrierColor: context.dd.colors.scrim,
@@ -261,8 +300,8 @@ class _CameraScanPageState extends State<CameraScanPage> {
       },
     );
     ctl.dispose();
-    if (q == null || fb.onSetQty == null) return;
-    await _run(() => fb.onSetQty!(q));
+    if (q != null && fb.onSetQty != null) await _run(() => fb.onSetQty!(q));
+    await _resume();
   }
 
   @override
@@ -277,6 +316,9 @@ class _CameraScanPageState extends State<CameraScanPage> {
     final top = size.height * 0.36 - winH / 2;
     final window = Rect.fromLTWH((size.width - winW) / 2, top, winW, winH);
     return Scaffold(
+      // The keyboard must not shrink the preview under a scan window
+      // computed from the full screen.
+      resizeToAvoidBottomInset: false,
       backgroundColor: c.surfaceInverse,
       body: Stack(
         fit: StackFit.expand,

@@ -27,4 +27,13 @@ class ScanDebouncer {
 
   /// Forgets every code (e.g. after the camera was paused).
   void reset() => _lastSeen.clear();
+
+  /// Treats every known code as seen just now: after a pause (a dialog
+  /// above the camera) the code still in view is not counted again.
+  void holdAll() {
+    final now = _clock();
+    for (final k in _lastSeen.keys.toList()) {
+      _lastSeen[k] = now;
+    }
+  }
 }

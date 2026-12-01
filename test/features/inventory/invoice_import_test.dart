@@ -32,6 +32,13 @@ class _LoggedIn extends SessionNotifier {
   Session? build() => Session(u);
 }
 
+/// A dd.MM.yyyy date ten days before now.
+String _recentDate() {
+  final d = DateTime.now().subtract(const Duration(days: 10));
+  String two(int v) => v.toString().padLeft(2, '0');
+  return '${two(d.day)}.${two(d.month)}.${d.year}';
+}
+
 class _FakeSource extends InvoiceImageSource {
   _FakeSource(this.hash);
   final String hash;
@@ -146,7 +153,9 @@ void main() {
           supplierInvoice: '451',
           userId: d.f.owner.id,
         ));
-    final ocr = _FakeOcr(ruTorg12);
+    // The receipt above is stamped with the real clock; the invoice date
+    // follows it so the duplicate stays «posted» (≤ 180 days) on any day.
+    final ocr = _FakeOcr(ruTorg12.replaceFirst('14.11.2026', _recentDate()));
     final source = _FakeSource('hash-1');
     await _pump(tester, d, overrides: [
       invoiceOcrSupportProvider.overrideWithValue(true),
@@ -261,6 +270,43 @@ void main() {
     expect(draft.status, DraftStatus.posted);
     expect(draft.postedReceiptId, r.id);
     expect(find.byKey(const ValueKey('receipt-draft-banner')), findsNothing);
+    await _dispose(tester, d);
+  });
+
+  testWidgets('draft with one product at two prices opens as one line at the weighted cost, with a notice', (tester) async {
+    final d = (await tester.runAsync(_seed))!;
+    await tester.runAsync(() => ReceiptDraftService(d.db).save(
+          ReceiptDraft(
+            id: 'draft-2',
+            supplierId: d.supplierId,
+            invoiceNo: 'НК-10',
+            source: DraftSource.invoicePhoto,
+            lines: [
+              DraftLine(productId: d.cola.id, rawName: 'Кола 1.5л', qty: 10, unitCost: 12000),
+              DraftLine(productId: d.cola.id, rawName: 'Кола 1.5л (акция)', qty: 5, unitCost: 10000),
+            ],
+          ),
+          userId: d.f.owner.id,
+        ));
+    await _pump(tester, d, size: const Size(1440, 900));
+    await tester.tap(find.text('Приход').first);
+    await _settle(tester);
+    await tester.tap(find.byKey(const ValueKey('receipt-drafts-segment')));
+    await _settle(tester);
+    await tester.tap(find.byKey(const ValueKey('draft-draft-2')));
+    await _settle(tester, 20);
+    expect(find.textContaining('цена — средняя: Coca-Cola 1.5 L'), findsOneWidget);
+
+    await tester.tap(find.text('Провести приход'));
+    await _settle(tester, 20);
+    await tester.tap(find.text('Провести'));
+    await _settle(tester, 30);
+    final r = (await tester.runAsync(() => d.db.select(d.db.goodsReceipts).getSingle()))!;
+    final items = (await tester.runAsync(() => d.db.select(d.db.goodsReceiptItems).get()))!;
+    expect(items.single.qty, 15);
+    expect(items.single.unitCost, 11333);
+    // 10 × 12 000 + 5 × 10 000 = 170 000 (not 15 × 12 000 = 180 000).
+    expect((r.total - 170000).abs() <= 15, isTrue, reason: 'total ${r.total}');
     await _dispose(tester, d);
   });
 

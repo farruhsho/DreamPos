@@ -3813,6 +3813,11 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String invDraftLinesAveraged(String names) {
+    return 'Bir tovarning turli narxdagi qatorlari birlashtirildi, narx — oʻrtacha: $names. Xarid narxini tekshiring.';
+  }
+
+  @override
   String invDraftLoaded(String author, String date) {
     return 'Qoralama: $author, $date';
   }
@@ -4054,7 +4059,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String invReviewFlagUnit(String unit) {
-    return 'Yuk xatida boshqa birlik: $unit';
+    return 'Yuk xatida boshqa birlik: $unit. Qadoqda bir nechta dona boʻlsa — miqdor va bir dona narxini qayta hisoblang';
   }
 
   @override

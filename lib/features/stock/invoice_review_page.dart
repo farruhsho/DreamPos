@@ -147,7 +147,9 @@ class _InvoiceReviewPageState extends ConsumerState<InvoiceReviewPage> {
                 line!.qty += 1;
               } else {
                 line = ReviewLine(rawName: p.name, barcode: code, qty: 1, unitCost: p.costPrice)
-                  ..choose(p.id, p.name, p.unit);
+                  ..choose(p.id, p.name, p.unit)
+                  // A camera hit, not a name to learn as an alias.
+                  ..kind = MatchKind.code;
                 _r.lines = [..._r.lines, line!];
               }
             });

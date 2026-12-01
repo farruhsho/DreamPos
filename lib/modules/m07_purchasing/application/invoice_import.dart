@@ -103,8 +103,13 @@ class ReviewLine {
   final Set<LineFlag> flags;
   final double ocrConf;
 
-  /// The user picked or confirmed the product.
+  /// The product is trusted (picked by the user, or confirmed on an
+  /// earlier save of the draft).
   bool confirmed;
+
+  /// The user picked or confirmed the product in this review (not just a
+  /// reopened draft): only such names are learned as supplier aliases.
+  bool byUser = false;
 
   /// Lines merged into this one (D3), for «Отменить объединение».
   List<ReviewLine> mergedFrom = const [];
@@ -126,13 +131,19 @@ class ReviewLine {
     productName = name;
     productUnit = unit;
     confirmed = true;
+    byUser = true;
+    // A hand pick is not a barcode hit any more, whatever matched before.
+    if (kind == MatchKind.code) kind = null;
     score = 1;
     _unitFlag();
   }
 
   void _unitFlag() {
     final u = unit, pu = productUnit;
-    if (u != null && pu != null && u != pu && !(u == 'pack' && pu == 'pcs')) {
+    // Pack (уп, блок, коробка, quti) against a piece product is flagged
+    // too: a block of 10 received as 1 piece would under-count the stock
+    // and inflate the cost 10×; the reviewer converts qty and price by hand.
+    if (u != null && pu != null && u != pu) {
       flags.add(LineFlag.unitMismatch);
     } else {
       flags.remove(LineFlag.unitMismatch);
@@ -159,7 +170,7 @@ class ReviewLine {
         flags: {...flags},
         ocrConf: ocrConf,
         confirmed: confirmed,
-      );
+      )..byUser = byUser;
 
   DraftLine toDraftLine() => DraftLine(
         productId: productId,
@@ -317,7 +328,8 @@ class InvoiceImportService {
       combine: (a, b) {
         final m = a.copy()
           ..qty = a.qty + b.qty
-          ..confirmed = a.confirmed || b.confirmed;
+          ..confirmed = a.confirmed || b.confirmed
+          ..byUser = a.byUser || b.byUser;
         m.flags
           ..addAll(b.flags)
           ..add(LineFlag.merged);
@@ -379,10 +391,12 @@ class InvoiceImportService {
   }
 
   /// Aliases to learn from a reviewed invoice: names the user matched by
-  /// hand or confirmed (not barcode hits).
+  /// hand or confirmed in this review (not barcode hits, not unconfirmed
+  /// amber guesses, not lines of a reopened draft left as they were) —
+  /// a learned alias comes back as a 0.99 (green) match next time.
   Map<String, String> aliasesToLearn(InvoiceReview r) => {
         for (final l in r.lines)
-          if (l.productId != null && l.kind != MatchKind.code && (l.confirmed || l.band != MatchBand.auto))
+          if (l.productId != null && l.byUser && l.confirmed && l.kind != MatchKind.code)
             normalizeName(l.rawName): l.productId!,
       };
 

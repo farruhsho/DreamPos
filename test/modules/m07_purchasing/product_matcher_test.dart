@@ -54,11 +54,17 @@ void main() {
   });
 
   test('a product of this supplier is preferred', () {
-    final without = ProductMatcher(catalog).match('Чай зелёный 100 г');
-    final withSup = ProductMatcher(catalog, supplierId: 's1').match('Чай зелёный 100 г');
-    expect(without.first.entry.id, 'choy');
-    expect(withSup.first.entry.id, 'choy');
-    expect(withSup.first.score, greaterThanOrEqualTo(without.first.score));
+    // Without the supplier the other tea is closer; the supplier's own
+    // product wins only through the supplier bonus.
+    const mint = CatalogEntry(id: 'mint', name: 'Чай зелёный 100г мята');
+    const jasmine = CatalogEntry(id: 'jasmine', name: 'Чай зелёный 100г жасминовый', supplierIds: {'s1'});
+    final without = ProductMatcher([mint, jasmine]).match('Чай зелёный 100 г');
+    final withSup = ProductMatcher([mint, jasmine], supplierId: 's1').match('Чай зелёный 100 г');
+    expect(without.first.entry.id, 'mint');
+    expect(withSup.first.entry.id, 'jasmine');
+    double scoreOf(List<ProductMatch> r, String id) => r.firstWhere((m) => m.entry.id == id).score;
+    expect(scoreOf(withSup, 'jasmine'), greaterThan(scoreOf(without, 'jasmine')));
+    expect(scoreOf(withSup, 'mint'), scoreOf(without, 'mint'), reason: 'another supplier: no bonus');
   });
 
   test('bands', () {

@@ -3816,6 +3816,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String invDraftLinesAveraged(String names) {
+    return 'Строки одного товара с разной ценой объединены, цена — средняя: $names. Проверьте закупочную цену.';
+  }
+
+  @override
   String invDraftLoaded(String author, String date) {
     return 'Черновик: $author, $date';
   }
@@ -4058,7 +4063,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String invReviewFlagUnit(String unit) {
-    return 'В накладной другая единица: $unit';
+    return 'В накладной другая единица: $unit. Если в упаковке несколько штук — пересчитайте количество и цену за единицу товара';
   }
 
   @override

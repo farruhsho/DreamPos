@@ -3807,6 +3807,11 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
+  String invDraftLinesAveraged(String names) {
+    return 'Бир товардын ар башка баадагы саптары бириктирилди, баасы — орточо: $names. Сатып алуу баасын текшериңиз.';
+  }
+
+  @override
   String invDraftLoaded(String author, String date) {
     return 'Долбоор: $author, $date';
   }
@@ -4049,7 +4054,7 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String invReviewFlagUnit(String unit) {
-    return 'Накладнойдо башка бирдик: $unit';
+    return 'Накладнойдо башка бирдик: $unit. Таңгакта бир нече даана болсо — санын жана бир бирдиктин баасын кайра эсептеңиз';
   }
 
   @override

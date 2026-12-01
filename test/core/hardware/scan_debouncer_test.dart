@@ -12,6 +12,16 @@ void main() {
     });
     void wait(int ms) => now = now.add(Duration(milliseconds: ms));
 
+    test('after a pause (qty dialog) the code still in view is not counted again', () {
+      expect(d.accept('A'), isTrue);
+      wait(10000); // camera stopped behind the «Кол-во…» dialog
+      d.holdAll();
+      wait(200);
+      expect(d.accept('A'), isFalse);
+      wait(1500);
+      expect(d.accept('A'), isTrue, reason: 'out of view for the gap after the pause: a new scan');
+    });
+
     test('a code held in view counts once', () {
       expect(d.accept('A'), isTrue);
       for (var i = 0; i < 40; i++) {

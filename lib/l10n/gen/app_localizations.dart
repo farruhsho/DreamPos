@@ -6406,6 +6406,12 @@ abstract class AppLocalizations {
   /// **'Строк без товара пропущено: {n}'**
   String invDraftMissingProducts(String n);
 
+  /// No description provided for @invDraftLinesAveraged.
+  ///
+  /// In ru, this message translates to:
+  /// **'Строки одного товара с разной ценой объединены, цена — средняя: {names}. Проверьте закупочную цену.'**
+  String invDraftLinesAveraged(String names);
+
   /// No description provided for @invDraftLoaded.
   ///
   /// In ru, this message translates to:
@@ -6811,7 +6817,7 @@ abstract class AppLocalizations {
   /// No description provided for @invReviewFlagUnit.
   ///
   /// In ru, this message translates to:
-  /// **'В накладной другая единица: {unit}'**
+  /// **'В накладной другая единица: {unit}. Если в упаковке несколько штук — пересчитайте количество и цену за единицу товара'**
   String invReviewFlagUnit(String unit);
 
   /// No description provided for @invReviewFlagLowConf.

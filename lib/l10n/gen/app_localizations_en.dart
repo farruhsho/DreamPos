@@ -3811,6 +3811,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String invDraftLinesAveraged(String names) {
+    return 'Lines of one product with different prices were joined at the average cost: $names. Check the purchase price.';
+  }
+
+  @override
   String invDraftLoaded(String author, String date) {
     return 'Draft: $author, $date';
   }
@@ -4052,7 +4057,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String invReviewFlagUnit(String unit) {
-    return 'The invoice has another unit: $unit';
+    return 'The invoice has another unit: $unit. If a pack holds several pieces, recalculate the quantity and the price per unit';
   }
 
   @override

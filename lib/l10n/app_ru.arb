@@ -3029,6 +3029,14 @@
       }
     }
   },
+  "invDraftLinesAveraged": "Строки одного товара с разной ценой объединены, цена — средняя: {names}. Проверьте закупочную цену.",
+  "@invDraftLinesAveraged": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "invDraftLoaded": "Черновик: {author}, {date}",
   "@invDraftLoaded": {
     "placeholders": {
@@ -3231,7 +3239,7 @@
       }
     }
   },
-  "invReviewFlagUnit": "В накладной другая единица: {unit}",
+  "invReviewFlagUnit": "В накладной другая единица: {unit}. Если в упаковке несколько штук — пересчитайте количество и цену за единицу товара",
   "@invReviewFlagUnit": {
     "placeholders": {
       "unit": {

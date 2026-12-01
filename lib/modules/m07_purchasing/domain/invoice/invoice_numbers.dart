@@ -234,7 +234,9 @@ const Map<String, String> _lookalikes = {
 String? normalizeInvoiceNo(String? raw) {
   if (raw == null) return null;
   var t = raw.trim().toUpperCase();
-  t = t.replaceFirst(RegExp(r'^(?:№|NO\.?|N°|N\.?|#)\s*'), '');
+  // «N», «No» are a prefix only before a dot, °, a space or a digit: the
+  // N of «NK-112» or the NO of «NOV-15» is part of the number.
+  t = t.replaceFirst(RegExp(r'^(?:№|#|(?:NO|N)(?:\.|°|\s+|(?=\d)))\s*'), '');
   t = t.split('').map((c) => _lookalikes[c] ?? c).join();
   t = t.replaceAll(RegExp(r'[^\p{L}\p{N}]', unicode: true), '');
   if (RegExp(r'^\d+$').hasMatch(t)) t = t.replaceFirst(RegExp('^0+(?=.)'), '');

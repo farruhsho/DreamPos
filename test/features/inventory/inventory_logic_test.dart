@@ -233,4 +233,13 @@ void main() {
       await expectLater(repo.completeCount(id), throwsA(isA<BusinessException>()));
     });
   });
+
+  test('averageUnitCost: joined draft lines keep the invoice sum', () {
+    // 10 x 12 000 + 5 x 10 000 = 170 000 -> 15 x 11 333 = 169 995 (rounding only)
+    final total = lineValue(10, 1200000) + lineValue(5, 1000000);
+    final avg = averageUnitCost(total, 15);
+    expect(avg, 1133333);
+    expect((lineValue(15, avg) - total).abs() <= 15, isTrue);
+    expect(averageUnitCost(100, 0), 0);
+  });
 }

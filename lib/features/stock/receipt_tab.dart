@@ -164,17 +164,35 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
     final lines = <_Line>[];
     final proposed = <String, int>{};
     var missing = 0;
+    // A receipt holds one line per product (the poster rejects repeats), so
+    // draft lines of one product are joined here. Their costs may differ
+    // (D3 keeps such invoice lines apart): the joined line then takes the
+    // quantity-weighted average cost, so the receipt sum stays the invoice
+    // sum, and the user is told which products were joined.
+    final sums = <String, ({double qty, int value})>{};
+    final averaged = <String>[];
     for (final dl in d.lines) {
       final p = dl.productId == null ? null : await productById(db, dl.productId!);
       if (p == null || p.deletedAt != null) {
         missing++;
         continue;
       }
+      final value = dl.qty <= 0 ? 0 : lineValue(dl.qty, dl.unitCost);
       final existing = lines.where((x) => x.product.id == p.id).firstOrNull;
       if (existing != null) {
-        existing.qty.text = Qty.format((existing.q ?? 0) + dl.qty);
+        final prev = sums[p.id]!;
+        final qty = prev.qty + dl.qty;
+        final total = prev.value + value;
+        sums[p.id] = (qty: qty, value: total);
+        existing.qty.text = Qty.format(qty);
+        if (dl.unitCost != existing.c) {
+          existing.cost.text = Money.toInput(averageUnitCost(total, qty));
+          if (!averaged.contains(p.name)) averaged.add(p.name);
+        }
+        if (dl.newPrice != null && d.pricesBy != null) proposed.putIfAbsent(p.id, () => dl.newPrice!);
         continue;
       }
+      sums[p.id] = (qty: dl.qty, value: value);
       final line = _Line(p);
       line.qty.text = Qty.format(dl.qty);
       line.cost.text = Money.toInput(dl.unitCost);
@@ -206,6 +224,7 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
       _commandId = derivedReceiptId(d.id, code);
     });
     if (missing > 0) showError(context, l.invDraftMissingProducts('$missing'));
+    if (averaged.isNotEmpty && mounted) showError(context, l.invDraftLinesAveraged(averaged.join(', ')));
   }
 
   void _setApplyProposed(bool v) => setState(() {

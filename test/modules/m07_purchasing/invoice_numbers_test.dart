@@ -66,6 +66,13 @@ void main() {
     expect(normalizeInvoiceNo('АВ-15'), normalizeInvoiceNo('AB15'), reason: 'Cyrillic look-alikes');
     expect(normalizeInvoiceNo('  '), isNull);
     expect(normalizeInvoiceNo('No. 77'), '77');
+    expect(normalizeInvoiceNo('N 77'), '77');
+    expect(normalizeInvoiceNo('N77'), '77');
+    expect(normalizeInvoiceNo('N° 77'), '77');
+    // A leading N / NO that is part of the number stays.
+    expect(normalizeInvoiceNo('NK-112'), isNot(normalizeInvoiceNo('K-112')));
+    expect(normalizeInvoiceNo('NK-112'), 'NK112');
+    expect(normalizeInvoiceNo('NOV-15'), 'NOV15');
   });
 
   test('GTIN check digit', () {

@@ -174,7 +174,10 @@ void main() {
     test('D1: a posted receipt with the same supplier + № blocks', () async {
       final s = await supplier();
       final r = await post(s, '№ 0451');
-      final hits = await dups.check(supplierId: s, invoiceNo: '451', invoiceDate: DateTime(2026, 11, 18));
+      // The receipt is stamped with the real clock: the invoice date is
+      // relative to it so the test does not expire (> 180 days → postedLongAgo).
+      final hits = await dups.check(
+          supplierId: s, invoiceNo: '451', invoiceDate: DateTime.now().subtract(const Duration(days: 13)));
       expect(hits.single.kind, DuplicateKind.posted);
       expect(hits.single.blocking, isTrue);
       expect(hits.single.receiptId, r.id);

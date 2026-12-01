@@ -385,6 +385,10 @@ class StockValuation {
 
 int lineValue(double qty, int unitCost) => (qty * unitCost).round();
 
+/// The unit cost of [qty] worth [total] (quantity-weighted average of
+/// joined lines), rounded; 0 for a non-positive quantity.
+int averageUnitCost(int total, double qty) => qty <= 0 ? 0 : (total / qty).round();
+
 /// Validates a quantity for the product's unit. Returns an error or null.
 String? validateQty(double? q, String unit, {bool allowZero = false}) {
   final l = L.current;
