@@ -51,10 +51,14 @@ sealed class PhotoEdit {
   const PhotoEdit();
 }
 
-/// A new photo (already downscaled).
+/// A new photo, already checked and downscaled by [preparePhoto]; stored
+/// as is on save (no second decode).
 class PhotoSet extends PhotoEdit {
-  const PhotoSet(this.bytes);
-  final Uint8List bytes;
+  const PhotoSet(this.photo);
+  final PreparedPhoto photo;
+
+  /// The bytes that will be stored (preview).
+  Uint8List get bytes => photo.bytes;
 }
 
 /// The current photo is removed.
@@ -66,8 +70,8 @@ class PhotoRemoved extends PhotoEdit {
 Future<void> applyPhotoEdit(WidgetRef ref, String productId, PhotoEdit? edit) async {
   final n = ref.read(productPhotosProvider.notifier);
   switch (edit) {
-    case PhotoSet(:final bytes):
-      await n.setPhoto(productId, bytes);
+    case PhotoSet(:final photo):
+      await n.setPrepared(productId, photo);
     case PhotoRemoved():
       await n.removePhoto(productId);
     case null:
@@ -105,7 +109,7 @@ class _ProductPhotoFieldState extends ConsumerState<ProductPhotoField> {
       if (picked == null) return;
       try {
         final prepared = await preparePhoto(picked.bytes);
-        widget.onChanged(PhotoSet(prepared.bytes));
+        widget.onChanged(PhotoSet(prepared));
       } catch (e) {
         debugPrint('Product photo not read: $e');
         if (mounted) setState(() => _error = l.prodPhotoErrRead(picked.name));
@@ -127,7 +131,7 @@ class _ProductPhotoFieldState extends ConsumerState<ProductPhotoField> {
     final stored = id == null ? null : ref.watch(productPhotosProvider.select((s) => s.imageOf(id)));
     final edit = widget.edit;
     final ImageProvider? image = switch (edit) {
-      PhotoSet(:final bytes) => MemoryImage(bytes),
+      PhotoSet(:final photo) => MemoryImage(photo.bytes),
       PhotoRemoved() => null,
       null => stored,
     };
