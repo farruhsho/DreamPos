@@ -10919,7 +10919,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String settingsUpdatePrepared(String backup, String path) {
-    return 'Zaxira nusxa yaratildi: $backup. DreamPOSni yoping va oʻrnatuvchini ishga tushiring: $path';
+    return 'Zaxira nusxa yaratildi: $backup. Oʻrnatuvchi tekshirildi va tayyor: $path';
   }
 
   @override
@@ -10930,6 +10930,14 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get settingsUpdateInstall => 'Oʻrnatish';
+
+  @override
+  String get settingsUpdateLaunch => 'Oʻrnatishni boshlash';
+
+  @override
+  String settingsUpdateLaunchConfirm(String version) {
+    return 'DreamPOS yopiladi, $version versiyasini oʻrnatadi va qayta ochiladi. Windows oʻrnatishga ruxsat soʻraydi.';
+  }
 
   @override
   String get settingsUpdateBlockedTitle => 'Yangilanishni hozir oʻrnatasizmi?';

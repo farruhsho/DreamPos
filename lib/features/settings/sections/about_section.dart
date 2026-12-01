@@ -204,6 +204,22 @@ class _UpdateGroup extends ConsumerWidget {
     }
   }
 
+  Future<void> _launch(BuildContext context, WidgetRef ref, String version) async {
+    final l = context.l10n;
+    final ok = await confirm(
+      context,
+      title: l.settingsUpdateLaunch,
+      message: l.settingsUpdateLaunchConfirm(version),
+      ok: l.settingsUpdateLaunch,
+    );
+    if (!ok || !context.mounted) return;
+    try {
+      await ref.read(updateControllerProvider.notifier).launchInstaller();
+    } catch (e) {
+      if (context.mounted) showError(context, e);
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
@@ -329,6 +345,13 @@ class _UpdateGroup extends ConsumerWidget {
                       onPressed: ctl.download,
                       icon: const DdIcon(DdIcons.download, size: iconSm),
                       label: Text(l.settingsUpdateDownload),
+                    ),
+                  if (s.phase == UpdatePhase.prepared && s.file != null && r != null)
+                    FilledButton.icon(
+                      key: const ValueKey('about-update-launch'),
+                      onPressed: () => _launch(context, ref, '${r.version}'),
+                      icon: const DdIcon(DdIcons.download, size: iconSm),
+                      label: Text(l.settingsUpdateLaunch),
                     ),
                   if (s.phase == UpdatePhase.verified)
                     FilledButton.icon(

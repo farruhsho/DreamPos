@@ -8834,7 +8834,7 @@
     }
   },
   "settingsUpdateVerified": "Обновление загружено, контрольная сумма SHA-256 совпала",
-  "settingsUpdatePrepared": "Резервная копия создана: {backup}. Закройте DreamPOS и запустите установщик: {path}",
+  "settingsUpdatePrepared": "Резервная копия создана: {backup}. Установщик проверен и готов: {path}",
   "@settingsUpdatePrepared": {
     "placeholders": {
       "backup": {
@@ -8848,6 +8848,15 @@
   "settingsUpdateCopyPath": "Скопировать путь",
   "settingsUpdateDownload": "Скачать",
   "settingsUpdateInstall": "Установить",
+  "settingsUpdateLaunch": "Запустить установку",
+  "settingsUpdateLaunchConfirm": "DreamPOS закроется, установит версию {version} и откроется снова. Windows попросит разрешение на установку.",
+  "@settingsUpdateLaunchConfirm": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "settingsUpdateBlockedTitle": "Установить обновление сейчас?",
   "settingsUpdateBlockedShift": "На этой кассе открыта смена — лучше обновиться после закрытия смены.",
   "settingsUpdateBlockedOutbox": "Не все изменения этой кассы отправлены в облако.",

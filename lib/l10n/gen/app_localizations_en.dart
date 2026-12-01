@@ -10885,7 +10885,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settingsUpdatePrepared(String backup, String path) {
-    return 'Backup created: $backup. Close DreamPOS and run the installer: $path';
+    return 'Backup created: $backup. The installer is verified and ready: $path';
   }
 
   @override
@@ -10896,6 +10896,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsUpdateInstall => 'Install';
+
+  @override
+  String get settingsUpdateLaunch => 'Run the installer';
+
+  @override
+  String settingsUpdateLaunchConfirm(String version) {
+    return 'DreamPOS will close, install version $version and open again. Windows will ask for permission to install.';
+  }
 
   @override
   String get settingsUpdateBlockedTitle => 'Install the update now?';

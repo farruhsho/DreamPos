@@ -18161,7 +18161,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsUpdatePrepared.
   ///
   /// In ru, this message translates to:
-  /// **'Резервная копия создана: {backup}. Закройте DreamPOS и запустите установщик: {path}'**
+  /// **'Резервная копия создана: {backup}. Установщик проверен и готов: {path}'**
   String settingsUpdatePrepared(String backup, String path);
 
   /// No description provided for @settingsUpdateCopyPath.
@@ -18181,6 +18181,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Установить'**
   String get settingsUpdateInstall;
+
+  /// No description provided for @settingsUpdateLaunch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Запустить установку'**
+  String get settingsUpdateLaunch;
+
+  /// No description provided for @settingsUpdateLaunchConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'DreamPOS закроется, установит версию {version} и откроется снова. Windows попросит разрешение на установку.'**
+  String settingsUpdateLaunchConfirm(String version);
 
   /// No description provided for @settingsUpdateBlockedTitle.
   ///

@@ -10900,7 +10900,7 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String settingsUpdatePrepared(String backup, String path) {
-    return 'Камдык көчүрмө түзүлдү: $backup. DreamPOSту жаап, орноткучту иштетиңиз: $path';
+    return 'Камдык көчүрмө түзүлдү: $backup. Орноткуч текшерилди жана даяр: $path';
   }
 
   @override
@@ -10911,6 +10911,14 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get settingsUpdateInstall => 'Орнотуу';
+
+  @override
+  String get settingsUpdateLaunch => 'Орнотууну баштоо';
+
+  @override
+  String settingsUpdateLaunchConfirm(String version) {
+    return 'DreamPOS жабылып, $version версиясын орнотот жана кайра ачылат. Windows орнотууга уруксат сурайт.';
+  }
 
   @override
   String get settingsUpdateBlockedTitle => 'Жаңыртууну азыр орнотосузбу?';

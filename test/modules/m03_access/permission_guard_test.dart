@@ -225,11 +225,19 @@ void main() {
       final countId = newId();
       await f.db.into(f.db.inventoryCounts).insert(InventoryCountsCompanion.insert(id: countId, number: 1));
       await f.db.into(f.db.inventoryCountItems).insert(InventoryCountItemsCompanion.insert(
-          id: newId(), countId: countId, productId: p.id, expectedQty: 10, countedQty: const Value(7)));
+          id: newId(),
+          countId: countId,
+          productId: p.id,
+          expectedQty: 10,
+          countedQty: const Value(7),
+          // Counted an hour ago: the write-off below is after the counting moment
+          // (CANON §22 #7, whole-second precision), not racing it under load.
+          updatedAt: Value(DateTime.now().subtract(const Duration(hours: 1)))));
       await expectDenied(() => svc.completeCount(countId, userId: cashier.id), PermKeys.stockCountPost);
       await svc.writeOff(productId: p.id, qty: 1, reason: 'бой', userId: storekeeper.id);
       await svc.completeCount(countId, userId: storekeeper.id);
-      expect((await f.reload(p)).stockQty, 7);
+      // book 10 at the count, counted 7 → −3, applied after the write-off: 9 − 3
+      expect((await f.reload(p)).stockQty, 6);
     });
 
     test('GiftCardService.sell / voidSale: gift_cards.sell / gift_cards.void_sale', () async {

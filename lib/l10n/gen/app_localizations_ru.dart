@@ -10900,7 +10900,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String settingsUpdatePrepared(String backup, String path) {
-    return 'Резервная копия создана: $backup. Закройте DreamPOS и запустите установщик: $path';
+    return 'Резервная копия создана: $backup. Установщик проверен и готов: $path';
   }
 
   @override
@@ -10911,6 +10911,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsUpdateInstall => 'Установить';
+
+  @override
+  String get settingsUpdateLaunch => 'Запустить установку';
+
+  @override
+  String settingsUpdateLaunchConfirm(String version) {
+    return 'DreamPOS закроется, установит версию $version и откроется снова. Windows попросит разрешение на установку.';
+  }
 
   @override
   String get settingsUpdateBlockedTitle => 'Установить обновление сейчас?';

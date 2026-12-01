@@ -202,6 +202,39 @@ void main() {
     });
   });
 
+  group('launchInstaller (ПР-130)', () {
+    test('verified file starts silently; a changed file is deleted and never started', () async {
+      final started = <(String, List<String>)>[];
+      final u = Updater(
+          client: server(payload),
+          tempDir: () async => tmp,
+          windows: true,
+          startInstaller: (exe, args) async => started.add((exe, args)));
+      final f = await u.download(release());
+      await u.launchInstaller(release(), f);
+      expect(started.single.$1, f.path);
+      expect(started.single.$2, containsAll(['/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART']));
+
+      started.clear();
+      f.writeAsStringSync('tampered', mode: FileMode.append);
+      await expectLater(u.launchInstaller(release(), f),
+          throwsA(isA<UpdateException>().having((e) => e.kind, 'kind', UpdateErrorKind.checksum)));
+      expect(started, isEmpty);
+      expect(f.existsSync(), isFalse);
+    });
+
+    test('not Windows: refused; start failure is an io error', () async {
+      final f = File(p.join(tmp.path, 'x.exe'))..writeAsBytesSync(payload);
+      final other = Updater(client: server(payload), windows: false, startInstaller: (e, a) async => fail('started'));
+      await expectLater(other.launchInstaller(release(), f),
+          throwsA(isA<UpdateException>().having((e) => e.kind, 'kind', UpdateErrorKind.io)));
+      final broken = Updater(
+          client: server(payload), windows: true, startInstaller: (e, a) async => throw const ProcessException('x', [], 'denied'));
+      await expectLater(broken.launchInstaller(release(), f),
+          throwsA(isA<UpdateException>().having((e) => e.kind, 'kind', UpdateErrorKind.io)));
+    });
+  });
+
   group('backup before update / migration (ПР-134)', () {
     late Fixture f;
     late BackupService svc;

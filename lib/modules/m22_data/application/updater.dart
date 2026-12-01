@@ -3,11 +3,14 @@
 // verify its SHA‑256 (streamed, package:crypto), the install policy U‑1 and
 // the backup before the install (ПР‑134).
 //
-// Launching the installer is NOT here yet: the Inno Setup installer and the
-// Authenticode signature (РВ‑10) need the owner's consent to download and
-// buy tools. [Updater.prepareInstall] stops after the backup.
-// TODO(РВ‑10): run the verified Inno Setup installer `/VERYSILENT` after the
-// Authenticode check, then exit; needs owner consent for the download.
+// [Updater.launchInstaller] starts the Inno Setup installer
+// (installer/dreampos.iss) silently after a second SHA‑256 check, through a
+// non-elevated helper ([Updater.relaunchScript]) that asks Windows for the
+// elevation, waits and starts the till again as the same user (also when the
+// elevation was declined); the caller closes the database and exits. The data folder is never touched by the installer.
+// TODO(РВ‑10): also check the Authenticode signature once the code-signing
+// certificate is bought (owner decision); until then the SHA‑256 from the
+// https appcast is the only check.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -49,6 +52,9 @@ class UpdateException implements Exception {
   @override
   String toString() => 'UpdateException(${kind.name}${detail == null ? '' : ', $detail'})';
 }
+
+/// Starts the installer [exe] with [args] (detached; tests inject a fake).
+typedef InstallerStarter = Future<void> Function(String exe, List<String> args);
 
 /// What stops an install right now (SA U‑1).
 enum InstallBlocker {
@@ -122,12 +128,20 @@ class Updater {
     Future<Directory> Function()? tempDir,
     SemVer? current,
     int? build,
-  })  : _client = client ?? http.Client(),
+    InstallerStarter? startInstaller,
+    bool? windows,
+  })  : _windows = windows ?? Platform.isWindows,
+        _client = client ?? http.Client(),
         _tempDir = tempDir ?? _defaultTemp,
+        _startInstaller = startInstaller ?? _defaultStart,
         current = current ?? SemVer.parse(kAppVersion),
         build = build ?? kAppBuild;
 
   final http.Client _client;
+  final InstallerStarter _startInstaller;
+
+  /// The installer exists only for Windows.
+  final bool _windows;
   final Duration timeout;
   final Future<Directory> Function() _tempDir;
 
@@ -252,11 +266,79 @@ class Updater {
     return false;
   }
 
+  /// Arguments of a silent Inno Setup install: no wizard, no message boxes,
+  /// no reboot; running copies are closed by the installer (CloseApplications).
+  static const silentArgs = ['/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-'];
+
+  /// AppId of installer/dreampos.iss (its uninstall key tells where the new
+  /// version was installed).
+  static const installerAppId = '{66845015-4AF7-4D30-B560-B28EFD72CBF7}';
+
+  /// Helper run by [_defaultStart] as the current (not elevated) user: asks
+  /// Windows to elevate the installer, waits for it, then starts the till
+  /// again as this same user, from the installed folder when the install
+  /// succeeded, from [App] when the elevation was declined (the till must
+  /// not stay closed). The installer itself never restarts the till: an
+  /// elevated restart would run as the administrator who approved the
+  /// prompt (another %APPDATA%, the DPAPI token unreadable).
+  static const relaunchScript = r'''
+param([string]$Setup, [string]$SetupArgs, [string]$App, [string]$AppId)
+$ok = $false
+try {
+  $p = Start-Process -FilePath $Setup -ArgumentList $SetupArgs -Verb RunAs -PassThru -ErrorAction Stop
+  $null = $p.Handle  # keeps ExitCode readable after the exit
+  $p.WaitForExit()
+  $ok = ($p.ExitCode -eq 0)
+} catch { }
+$target = $App
+if ($ok) {
+  foreach ($root in @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall')) {
+    $k = Join-Path $root ($AppId + '_is1')
+    $loc = (Get-ItemProperty -Path $k -ErrorAction SilentlyContinue).InstallLocation
+    if ($loc -and (Test-Path (Join-Path $loc 'dreampos.exe'))) { $target = Join-Path $loc 'dreampos.exe'; break }
+  }
+}
+Start-Process -FilePath $target
+''';
+
+  static Future<void> _defaultStart(String exe, List<String> args) async {
+    final script = File(p.join(p.dirname(exe), 'dreampos-update.ps1'));
+    await script.writeAsString(relaunchScript, flush: true);
+    await Process.start(
+      'powershell.exe',
+      [
+        '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden',
+        '-File', script.path,
+        '-Setup', exe,
+        '-SetupArgs', args.join(' '),
+        '-App', Platform.resolvedExecutable,
+        '-AppId', installerAppId,
+      ],
+      mode: ProcessStartMode.detached,
+    );
+  }
+
+  /// Starts the verified installer [file] of [r] silently (after
+  /// [prepareInstall] made the backup). The checksum is checked again right
+  /// before the start, so a file changed on disk after the download is never
+  /// run: it is deleted and [UpdateErrorKind.checksum] is thrown. Windows only
+  /// ([UpdateErrorKind.io] elsewhere).
+  Future<void> launchInstaller(UpdateRelease r, File file) async {
+    if (!_windows) throw UpdateException(UpdateErrorKind.io, 'platform');
+    if (!await file.exists() || !await verifySha256(file, r.sha256)) {
+      throw UpdateException(UpdateErrorKind.checksum, 'sha256');
+    }
+    try {
+      await _startInstaller(file.path, silentArgs);
+    } on ProcessException catch (e) {
+      throw UpdateException(UpdateErrorKind.io, e.message);
+    }
+  }
+
   /// Everything before the installer may run: the U‑1 policy and the
   /// automatic backup (ПР‑134, `auto-before-update-<version>-<ts>`). Returns
   /// the blockers when the policy refuses (no backup is made then).
-  ///
-  /// The installer itself is not launched yet (see the file header).
+  /// The installer is started by [launchInstaller].
   Future<({Set<InstallBlocker> blockers, BackupInfo? backup})> prepareInstall(
     UpdateRelease r, {
     required InstallPolicy policy,

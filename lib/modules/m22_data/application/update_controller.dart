@@ -28,9 +28,12 @@ enum UpdatePhase {
   /// Downloaded, size and SHA‑256 match.
   verified,
 
-  /// The backup before the install was made (ПР‑134); the installer is
-  /// started by the user (launching it needs the signed installer, РВ‑10).
+  /// The backup before the install was made (ПР‑134); the user starts the
+  /// installer with «Запустить установку».
   prepared,
+
+  /// The installer was started; the app is closing.
+  launching,
   error,
 }
 
@@ -102,6 +105,15 @@ final updaterProvider = Provider<Updater>((ref) => Updater());
 final updateBackupServiceProvider =
     Provider<BackupService>((ref) => BackupService(ref.watch(databaseProvider), getApplicationDocumentsDirectory));
 
+/// Closes the app after the installer was started (tests override it).
+final appExitProvider = Provider<Future<void> Function()>((ref) => () async {
+      final db = ref.read(databaseProvider);
+      try {
+        await db.close();
+      } catch (_) {}
+      exit(0);
+    });
+
 class UpdateController extends Notifier<UpdateState> {
   @override
   UpdateState build() => const UpdateState();
@@ -114,7 +126,14 @@ class UpdateController extends Notifier<UpdateState> {
   /// Checks the appcast; [silent] keeps an earlier result on failure (the
   /// background check).
   Future<void> check({bool silent = false}) async {
-    if (!enabled || state.phase == UpdatePhase.checking || state.phase == UpdatePhase.downloading) return;
+    // A prepared (backed-up) or launching update is never replaced by a check.
+    if (!enabled ||
+        state.phase == UpdatePhase.checking ||
+        state.phase == UpdatePhase.downloading ||
+        state.phase == UpdatePhase.prepared ||
+        state.phase == UpdatePhase.launching) {
+      return;
+    }
     final before = state;
     if (!silent) state = state.copyWith(phase: UpdatePhase.checking);
     try {
@@ -170,6 +189,23 @@ class UpdateController extends Notifier<UpdateState> {
       if (ref.mounted) state = state.copyWith(phase: UpdatePhase.error, error: e);
       rethrow;
     }
+  }
+
+  /// Starts the prepared installer silently (SHA‑256 checked again) and
+  /// closes the app; the installer replaces the program and starts it again.
+  /// A failure leaves the app running in [UpdatePhase.error].
+  Future<void> launchInstaller() async {
+    final r = state.release;
+    final f = state.file;
+    if (r == null || f == null || state.phase != UpdatePhase.prepared) return;
+    state = state.copyWith(phase: UpdatePhase.launching);
+    try {
+      await ref.read(updaterProvider).launchInstaller(r, f);
+    } catch (e) {
+      if (ref.mounted) state = state.copyWith(phase: UpdatePhase.error, error: e);
+      rethrow;
+    }
+    await ref.read(appExitProvider)();
   }
 }
 

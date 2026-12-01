@@ -87,6 +87,8 @@ void main() {
     CrashLog? crashLog,
     bool openShift = true,
     Future<String?> Function(String name)? savePath,
+    InstallerStarter? startInstaller,
+    Future<void> Function()? onExit,
   }) async {
     tester.view.physicalSize = const Size(1400, 1600);
     tester.view.devicePixelRatio = 1;
@@ -115,7 +117,10 @@ void main() {
           tempDir: () async => Directory(p.join(tmp.path, 'updates'))..createSync(recursive: true),
           current: SemVer.parse('1.0.0'),
           build: 1,
+          windows: true,
+          startInstaller: startInstaller ?? (exe, args) async => fail('installer started'),
         )),
+        appExitProvider.overrideWithValue(onExit ?? () async => fail('app exit')),
         updateBackupServiceProvider.overrideWith((ref) => BackupService(f.db, () async => tmp,
             dbPath: () async => p.join(tmp.path, 'app', 'dreampos.sqlite'))),
         crashLogProvider.overrideWithValue(crashLog),
@@ -155,8 +160,11 @@ void main() {
     await dispose(tester, f, c);
   });
 
-  testWidgets('check → available → download → verified → backup before install (U-1 asks first)', (tester) async {
-    final (f, c, tmp) = await pumpAbout(tester);
+  testWidgets('check → available → download → verified → backup before install (U-1 asks first) → launch', (tester) async {
+    final started = <(String, List<String>)>[];
+    var exits = 0;
+    final (f, c, tmp) = await pumpAbout(tester,
+        startInstaller: (exe, args) async => started.add((exe, args)), onExit: () async => exits++);
     expect(status(tester), 'Ещё не проверялось');
     await tester.tap(find.byKey(const ValueKey('about-update-check')));
     await settle(tester);
@@ -191,6 +199,27 @@ void main() {
     expect(find.byKey(const ValueKey('about-update-prepared')), findsOneWidget);
     final backups = Directory(p.join(tmp.path, 'DreamPOS', 'backups')).listSync().map((e) => p.basename(e.path));
     expect(backups, contains(s.backupName));
+    expect(started, isEmpty, reason: 'the installer starts only on «Запустить установку»');
+    // A background check never replaces the prepared (backed-up) update.
+    await c.read(updateControllerProvider.notifier).check(silent: true);
+    expect(c.read(updateControllerProvider).phase, UpdatePhase.prepared);
+
+    // «Запустить установку» asks first; Cancel starts nothing.
+    await tester.tap(find.byKey(const ValueKey('about-update-launch')));
+    await settle(tester);
+    expect(find.textContaining('DreamPOS закроется, установит версию 1.5.0'), findsOneWidget);
+    await tester.tap(find.text('Отмена'));
+    await settle(tester);
+    expect(started, isEmpty);
+
+    await tester.tap(find.byKey(const ValueKey('about-update-launch')));
+    await settle(tester);
+    await tester.tap(find.widgetWithText(FilledButton, 'Запустить установку').last);
+    await ioUntil(tester, () => exits > 0);
+    expect(started.single.$1, s.file!.path);
+    expect(started.single.$2, Updater.silentArgs);
+    expect(exits, 1);
+    expect(c.read(updateControllerProvider).phase, UpdatePhase.launching);
     await dispose(tester, f, c);
   });
 
