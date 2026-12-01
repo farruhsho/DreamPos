@@ -1,32 +1,28 @@
 import 'dart:async';
-import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
 import 'app/app_hooks.dart';
 import 'app/bootstrap.dart';
 import 'app/newer_db_screen.dart';
-import 'core/db/db_location.dart';
+import 'app/web_tab_screen.dart';
 import 'core/diagnostics/crash_log.dart';
+import 'core/diagnostics/crash_log_platform.dart';
+import 'core/platform/web_runtime.dart';
+import 'core/providers.dart' show UiLocaleNotifier;
 
 Future<void> main() async {
   // ПР‑127 stage 1: uncaught errors of every zone go to the local crash log.
   CrashLog? log;
   await runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
-    Directory? logs;
-    try {
-      logs = Directory('${(await DbLocation.dataDir()).path}${Platform.pathSeparator}logs');
-    } catch (_) {}
-    log = CrashLog(logs)..install();
-    final boot = await bootstrap();
-    if (boot.blocked) {
-      runApp(NewerDatabaseApp(uiLocale: boot.uiLocale, fileSchema: boot.newerSchema!));
-      return;
-    }
-    runApp(ProviderScope(overrides: [...boot.overrides, ...appHookOverrides], child: const DreamPosApp()));
+    log = (await createCrashLog())..install();
+    if (kIsWeb && !await _holdWebTab()) return;
+    await _start();
   }, (error, stack) {
     final l = log;
     if (l != null) {
@@ -35,4 +31,52 @@ Future<void> main() async {
       debugPrint('Uncaught before the crash log: $error\n$stack');
     }
   });
+}
+
+Bootstrap? _boot;
+
+Future<void> _start() async {
+  final boot = _boot = await bootstrap();
+  if (boot.blocked) {
+    runApp(NewerDatabaseApp(uiLocale: boot.uiLocale, fileSchema: boot.newerSchema!));
+    return;
+  }
+  runApp(ProviderScope(overrides: [...boot.overrides, ...appHookOverrides], child: const DreamPosApp()));
+}
+
+Future<String> _uiLocale() async {
+  try {
+    return (await SharedPreferences.getInstance()).getString(UiLocaleNotifier.prefsKey) ?? 'ru';
+  } catch (_) {
+    return 'ru';
+  }
+}
+
+/// Web build: storage that is not evicted, and one active tab per browser
+/// (docs/WEB.md). False when another tab has DreamPOS open: this tab shows
+/// «Открыть здесь» and starts only when the user takes over.
+Future<bool> _holdWebTab() async {
+  unawaited(WebRuntime.persistStorage());
+  if (await WebRuntime.holdSingleTab(onLost: _webTabLost)) return true;
+  runApp(WebTabBlockedApp(
+    uiLocale: await _uiLocale(),
+    taken: false,
+    onOpenHere: () async {
+      await WebRuntime.holdSingleTab(steal: true, onLost: _webTabLost);
+      await _start();
+    },
+  ));
+  return false;
+}
+
+/// Another tab took DreamPOS over: this one stops (the app tree and its
+/// sync loop are disposed, the database is closed).
+Future<void> _webTabLost() async {
+  final locale = await _uiLocale();
+  runApp(WebTabBlockedApp(uiLocale: locale, taken: true, onOpenHere: WebRuntime.reload));
+  final db = _boot?.db;
+  _boot = null;
+  try {
+    await db?.close();
+  } catch (_) {}
 }

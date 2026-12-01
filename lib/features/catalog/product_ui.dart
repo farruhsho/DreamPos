@@ -316,7 +316,7 @@ class ProdThumb extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final id = productId;
-    final image = id == null ? null : ref.watch(productPhotosProvider.select((s) => s.imageOf(id)));
+    final image = id == null ? null : ref.watch(productPhotosProvider.select((s) => s.photoOf(id)));
     return DdProductThumb(image: image, size: size, dimmed: dimmed);
   }
 }

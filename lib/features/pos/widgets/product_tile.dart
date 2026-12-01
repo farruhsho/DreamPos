@@ -137,7 +137,7 @@ class _ProductTileState extends ConsumerState<ProductTile> {
     final c = dd.colors;
     final l = context.l10n;
     final p = widget.product;
-    final photo = ref.watch(productPhotosProvider.select((s) => s.imageOf(p.id)));
+    final photo = ref.watch(productPhotosProvider.select((s) => s.photoOf(p.id)));
     final state = pickerButtonState(p, widget.inCartQty,
         negativeAllowedGlobally: ref.watch(posNegativeStockAllowedProvider), busy: widget.busy);
     final enabled = state != PickerButtonState.unavailable;
@@ -422,7 +422,7 @@ class _ProductListRowState extends ConsumerState<ProductListRow> {
     final c = dd.colors;
     final l = context.l10n;
     final p = widget.product;
-    final photo = ref.watch(productPhotosProvider.select((s) => s.imageOf(p.id)));
+    final photo = ref.watch(productPhotosProvider.select((s) => s.photoOf(p.id)));
     final state = pickerButtonState(p, widget.inCartQty,
         negativeAllowedGlobally: ref.watch(posNegativeStockAllowedProvider), busy: widget.busy);
     final enabled = state != PickerButtonState.unavailable;

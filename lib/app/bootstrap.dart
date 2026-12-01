@@ -1,20 +1,21 @@
-import 'dart:io';
+import 'dart:io' show File;
 
-import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/misc.dart' show Override;
-import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sqlite3/sqlite3.dart' as sql;
 
-import '../core/app_version.g.dart';
 import '../core/db/database.dart';
 import '../core/db/db_location.dart';
+import '../core/db/web_db_ops.dart' show webRestoreDone;
 import '../core/money.dart';
 import '../core/providers.dart';
 import '../core/registries/audit_codes.g.dart';
 import '../domain/posting/flags.dart';
-import '../modules/m22_data/application/backup_service.dart';
+import 'bootstrap_db_io.dart' if (dart.library.js_interop) 'bootstrap_db_web.dart';
 import 'posting_setup.dart';
+
+export 'bootstrap_db_io.dart' if (dart.library.js_interop) 'bootstrap_db_web.dart'
+    show checkDatabaseFile, vacuumIntoReadOnly;
 
 /// What [bootstrap] prepared before the first frame: the open database and
 /// the UI language, handed to the root `ProviderScope` as [overrides].
@@ -76,69 +77,6 @@ enum DbFileState {
 /// Result of [checkDatabaseFile].
 typedef DbFileCheck = ({DbFileState state, int? userVersion, File? backup});
 
-/// Reads `PRAGMA user_version` of the database at [dbPath] through a
-/// READ-ONLY connection (package:sqlite3, before drift), so a newer file is
-/// never written. An older file is copied first (ПР‑134,
-/// `auto-before-migration-<version>-<ts>.sqlite` in [backupsDir]); a failed
-/// copy is logged and the start continues (the migration steps are
-/// transactional).
-Future<DbFileCheck> checkDatabaseFile({
-  required String dbPath,
-  required Future<Directory> Function() backupsDir,
-  int schemaVersion = kSchemaVersion,
-  String version = kAppVersion,
-  DateTime? now,
-}) async {
-  final f = File(dbPath);
-  if (!await f.exists()) return (state: DbFileState.missing, userVersion: null, backup: null);
-  final int uv;
-  try {
-    final c = sql.sqlite3.open(dbPath, mode: sql.OpenMode.readOnly);
-    try {
-      uv = c.userVersion;
-    } finally {
-      c.dispose();
-    }
-  } catch (e) {
-    debugPrint('Bootstrap: user_version not readable: $e');
-    return (state: DbFileState.unreadable, userVersion: null, backup: null);
-  }
-  if (uv == 0) return (state: DbFileState.missing, userVersion: 0, backup: null);
-  if (uv > schemaVersion) return (state: DbFileState.newer, userVersion: uv, backup: null);
-  if (uv == schemaVersion) return (state: DbFileState.current, userVersion: uv, backup: null);
-  File? backup;
-  try {
-    backup = await BackupService.snapshotFileBeforeMigration(
-      dbFile: f,
-      backupsDir: await backupsDir(),
-      version: 'v$uv-to-$version',
-      vacuumInto: vacuumIntoReadOnly,
-      now: now,
-    );
-  } catch (e) {
-    debugPrint('Bootstrap: backup before migration failed: $e');
-  }
-  return (state: DbFileState.older, userVersion: uv, backup: backup);
-}
-
-/// `VACUUM INTO` [target] from a read-only connection to [source].
-@visibleForTesting
-File vacuumIntoReadOnly(String source, String target) {
-  final c = sql.sqlite3.open(source, mode: sql.OpenMode.readOnly);
-  try {
-    c.execute('VACUUM INTO ?', [target]);
-  } finally {
-    c.dispose();
-  }
-  return File(target);
-}
-
-Future<Directory> _defaultBackupsDir() async =>
-    Directory('${(await getApplicationDocumentsDirectory()).path}${Platform.pathSeparator}DreamPOS${Platform.pathSeparator}backups');
-
-Future<DbFileCheck> _defaultCheck() async =>
-    checkDatabaseFile(dbPath: await DbLocation.dbPath(), backupsDir: _defaultBackupsDir);
-
 /// Composition root (SA §2.4 RP‑4, §2.6): everything that must happen before
 /// the first frame, in this order:
 /// 1. apply a pending backup restore (before the database is opened);
@@ -164,7 +102,7 @@ Future<Bootstrap> bootstrap({
   final restored = await (applyRestore ?? DbLocation.applyPendingRestore)();
   DbFileCheck? check;
   try {
-    check = await (checkDb ?? _defaultCheck)();
+    check = await (checkDb ?? defaultCheckDatabase)();
   } catch (e) {
     debugPrint('Bootstrap: database file not checked: $e');
   }
@@ -178,7 +116,23 @@ Future<Bootstrap> bootstrap({
   installPosting();
   final db = (openDb ?? AppDatabase.new)();
   assertPostingEkSupported(db.schemaVersion);
-  if (restored) await db.audit(AuditCodes.backupRestoreApplied);
+  try {
+    // Opens the database (and runs the migration) here, so a database of a
+    // newer build is refused before anything else touches it: the web
+    // build cannot check the version before opening (bootstrap_db_web.dart).
+    await db.customSelect('SELECT 1').get();
+  } catch (e) {
+    final newer = NewerDatabaseException.find(e);
+    if (newer == null) rethrow;
+    try {
+      await db.close();
+    } catch (_) {}
+    return Bootstrap(db: null, uiLocale: uiLocale ?? 'ru', restored: restored, newerSchema: newer.fileSchema);
+  }
+  if (restored) {
+    await db.audit(AuditCodes.backupRestoreApplied);
+    await webRestoreDone();
+  }
   final backup = check?.backup;
   if (backup != null) {
     await db.audit(AuditCodes.backupAuto, entity: 'backup', details: backup.uri.pathSegments.last);

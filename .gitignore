@@ -52,3 +52,8 @@ test/design/golden/failures/
 # repository (OQ-E0-08); only the example is committed.
 /config/env.*.json
 !/config/env.example.json
+
+# Browser build (docs/WEB.md): compiled by tool/build_web.dart from
+# tool/web/drift_worker.dart.
+/web/drift_worker.js
+/web/drift_worker.js.*

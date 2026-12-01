@@ -4,12 +4,14 @@
 // install the newer version.
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../core/app_version.g.dart';
 import '../core/design/design.dart';
+import '../core/platform/web_runtime.dart';
 import '../core/theme.dart';
 import '../l10n/l10n.dart';
 
@@ -67,10 +69,14 @@ class NewerDatabaseScreen extends StatelessWidget {
             child: DdEmptyState(
               kind: DdEmptyKind.error,
               title: l.appNewerDbTitle,
-              message: l.appNewerDbMessage('$fileSchema', kAppVersion, '$kSchemaVersion'),
+              // Web build: this page is an old copy from the browser cache;
+              // reloading loads the newer DreamPOS that wrote the data.
+              message: kIsWeb
+                  ? l.appNewerDbWebMessage('$fileSchema', kAppVersion, '$kSchemaVersion')
+                  : l.appNewerDbMessage('$fileSchema', kAppVersion, '$kSchemaVersion'),
               code: l.appNewerDbCode('$fileSchema', '$kSchemaVersion'),
-              actionLabel: l.appNewerDbExit,
-              onAction: onExit ?? _exit,
+              actionLabel: kIsWeb ? l.appNewerDbReload : l.appNewerDbExit,
+              onAction: onExit ?? (kIsWeb ? WebRuntime.reload : _exit),
             ),
           ),
         ),

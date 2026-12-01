@@ -20,12 +20,12 @@
 // a token, the password, the API key or a response body.
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io' show HttpDate;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show protected;
 import 'package:http/http.dart' as http;
 
+import 'http_date.dart';
 import 'transport.dart';
 
 /// Error of a Firestore REST call (`{error: {code, status, details}}`).
@@ -179,7 +179,7 @@ class FirebaseRestClient implements ClockSkewSource {
   void _noteServerDate(String? date) {
     if (date == null || date.isEmpty) return;
     try {
-      final server = HttpDate.parse(date);
+      final server = parseHttpDate(date);
       final local = clock();
       _clockSkew = ClockSkew(server.difference(local), server: server.toUtc(), local: local.toUtc());
     } catch (_) {}

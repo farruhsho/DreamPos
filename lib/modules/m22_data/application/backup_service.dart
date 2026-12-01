@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:path/path.dart' as p;
-import 'package:sqlite3/sqlite3.dart' as sql;
 
 import '../../../core/db/database.dart';
 import '../../../core/db/db_location.dart';
@@ -10,6 +9,7 @@ import '../../../core/money.dart';
 import '../../../l10n/l10n.dart';
 import '../../m01_tenancy/domain/settings_logic.dart';
 import '../../../core/registries/audit_codes.g.dart';
+import 'secret_scrub_file.dart';
 
 /// File name of the live database (see core `DbLocation`).
 const databaseFileName = DbLocation.fileName;
@@ -264,19 +264,7 @@ class BackupService {
   /// [backupExcludedSyncKeys] removed from the database FILE at [path]
   /// through a connection of its own (secure delete; a copied `-wal` is
   /// checkpointed into the file and removed when the connection closes).
-  static void scrubSecretsInFile(String path) {
-    final c = sql.sqlite3.open(path);
-    try {
-      final has = c.select("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'sync_state'");
-      if (has.isEmpty) return;
-      c.execute('PRAGMA secure_delete = ON');
-      c.execute(
-          'DELETE FROM sync_state WHERE key IN (${List.filled(backupExcludedSyncKeys.length, '?').join(', ')})',
-          backupExcludedSyncKeys);
-    } finally {
-      c.dispose();
-    }
-  }
+  static void scrubSecretsInFile(String path) => scrubSyncKeysInFile(path, backupExcludedSyncKeys);
 
   /// `VACUUM INTO` + secret scrub + photos + parked receipts (see [create]).
   Future<BackupInfo> _snapshot(String path, DateTime t) async {

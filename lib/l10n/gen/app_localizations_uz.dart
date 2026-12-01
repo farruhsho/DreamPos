@@ -931,6 +931,31 @@ class AppLocalizationsUz extends AppLocalizations {
   String get appScanProduct => 'Tovarni skanerlash';
 
   @override
+  String appNewerDbWebMessage(String file, String version, String schema) {
+    return 'Ushbu brauzerdagi maʼlumotlar DreamPOSning yangiroq versiyasida yozilgan (sxema v$file), brauzer keshidan esa $version versiyasi (sxema v$schema) yuklangan. Maʼlumotlar buzilmasligi uchun bu versiya ularni ochmaydi. Sahifani yangilang — yangi versiya yuklanadi.';
+  }
+
+  @override
+  String get appNewerDbReload => 'Sahifani yangilash';
+
+  @override
+  String get appWebTabBusyTitle => 'DreamPOS boshqa varaqda allaqachon ochiq';
+
+  @override
+  String get appWebTabBusyMessage =>
+      'Brauzerda DreamPOS faqat bitta varaqda ishlaydi: ikki varaq maʼlumotlarni bitta kassa raqami bilan bulutga yuborgan boʻlardi. Ochiq varaqqa oʻting yoki DreamPOSni shu yerda oching — u varaq toʻxtaydi.';
+
+  @override
+  String get appWebTabTakenTitle => 'DreamPOS boshqa varaqda ochildi';
+
+  @override
+  String get appWebTabTakenMessage =>
+      'Ish boshqa varaqda davom etmoqda, bu varaq toʻxtatildi. Maʼlumotlar yoʻqolmadi.';
+
+  @override
+  String get appWebTabOpenHere => 'Shu yerda ochish';
+
+  @override
   String get domCustomerDiscount => 'Mijoz chegirmasi';
 
   @override

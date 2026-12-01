@@ -53,6 +53,8 @@ dependencies:
   sqlite3_flutter_libs: ^0.5.42
   sqlite3: 2.9.4
   file_selector: ^1.1.0
+  # Browser build (docs/WEB.md): dart:js_interop bindings, already locked.
+  web: ^1.1.1
   # Mobile stock (Android only, docs/MOBILE.md): exact pins on purpose, the
   # OCR adapter calls the plugin's undocumented `extractHocr` channel method.
   mobile_scanner: 7.5.0

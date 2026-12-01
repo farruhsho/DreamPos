@@ -3,10 +3,14 @@
 // the till never loses a customer's basket and a backup carries them (CANON
 // §22 #11, DbLocation). Older versions kept them in shared_preferences; the
 // first load moves them to the file.
+//
+// Web build (docs/WEB.md): no file; the list stays in shared_preferences
+// (localStorage of the site) under [ParkedCartsController.prefsKey], so a
+// reload keeps it.
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -76,6 +80,9 @@ List<ParkedCart> decodeParked(String? raw) {
 final parkedCartsFileProvider = Provider<Future<String?> Function()>(
     (ref) => () async => DbLocation.parkedFileFor(await DbLocation.dbPath()).path);
 
+/// The web build keeps the list in shared_preferences (overridden in tests).
+final parkedCartsInPrefsProvider = Provider<bool>((ref) => kIsWeb);
+
 class ParkedCartsController extends AsyncNotifier<List<ParkedCart>> {
   /// The shared_preferences key of versions before the file (migrated once).
   static const prefsKey = 'pos.parked_carts.v1';
@@ -86,8 +93,21 @@ class ParkedCartsController extends AsyncNotifier<List<ParkedCart>> {
   /// the older list win).
   Future<void> _writing = Future.value();
 
+  /// The list lives in shared_preferences (web build).
+  bool _inPrefs = false;
+
   @override
   Future<List<ParkedCart>> build() async {
+    _inPrefs = ref.watch(parkedCartsInPrefsProvider);
+    if (_inPrefs) {
+      try {
+        final old = (await SharedPreferences.getInstance()).getString(prefsKey);
+        return old == null ? [] : decodeParked(old);
+      } catch (e) {
+        debugPrint('Parked receipts: browser storage not readable ($e)');
+        return [];
+      }
+    }
     String? path;
     try {
       path = await ref.watch(parkedCartsFileProvider)();
@@ -124,6 +144,16 @@ class ParkedCartsController extends AsyncNotifier<List<ParkedCart>> {
 
   Future<void> _save(List<ParkedCart> list) async {
     state = AsyncData(list);
+    if (_inPrefs) {
+      final data = encodeParked(list);
+      final Future<void> done = _writing.then((_) async {
+        final prefs = await SharedPreferences.getInstance();
+        list.isEmpty ? await prefs.remove(prefsKey) : await prefs.setString(prefsKey, data);
+      });
+      _writing = done.catchError((Object e) => debugPrint('Parked receipts: not saved ($e)'));
+      await done;
+      return;
+    }
     final file = _file;
     if (file == null) return;
     final data = encodeParked(list);

@@ -15,6 +15,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app_version.g.dart';
+import '../platform/platform_info.dart';
 
 /// Where an error was caught.
 abstract final class CrashKinds {
@@ -57,13 +58,7 @@ class CrashLog {
   /// The log of this process (set by [install]).
   static CrashLog? instance;
 
-  static String _os() {
-    try {
-      return '${Platform.operatingSystem} ${Platform.operatingSystemVersion}';
-    } catch (_) {
-      return 'unknown';
-    }
-  }
+  static String _os() => PlatformInfo.osLabel();
 
   File? get file => dir == null ? null : File('${dir!.path}${Platform.pathSeparator}$fileName');
 
@@ -105,8 +100,7 @@ class CrashLog {
   /// Appends one JSON line; never throws. Returns whether it was written.
   bool record(Object error, StackTrace? stack, {String kind = CrashKinds.zone, String? context}) {
     try {
-      final f = file;
-      if (f == null) return false;
+      if (!canWrite) return false;
       var message = scrub('${error.runtimeType}: $error');
       if (context != null && context.isNotEmpty) message = '$message (${scrub(context)})';
       if (message.length > maxMessage) message = message.substring(0, maxMessage);
@@ -120,13 +114,36 @@ class CrashLog {
         'message': message,
         'stack': stackFrames(stack),
       });
-      dir!.createSync(recursive: true);
-      _rotateIfNeeded(f, line.length + 1);
-      f.writeAsStringSync('$line\n', mode: FileMode.append, flush: true);
-      return true;
+      return appendLine(line);
     } catch (_) {
       return false;
     }
+  }
+
+  /// Whether [record] has somewhere to write ([dir] set; the web log
+  /// always).
+  @protected
+  bool get canWrite => file != null;
+
+  /// Stores one JSON line (crash.log with rotation; the web build keeps a
+  /// ring in localStorage, crash_log_web.dart). May throw.
+  @protected
+  bool appendLine(String line) {
+    final f = file!;
+    dir!.createSync(recursive: true);
+    _rotateIfNeeded(f, line.length + 1);
+    f.writeAsStringSync('$line\n', mode: FileMode.append, flush: true);
+    return true;
+  }
+
+  /// Every stored line, oldest first.
+  @protected
+  Future<List<String>> readLines() async {
+    final lines = <String>[];
+    for (final f in files().reversed) {
+      lines.addAll((await f.readAsLines()).where((l) => l.trim().isNotEmpty));
+    }
+    return lines;
   }
 
   void _rotateIfNeeded(File f, int incoming) {
@@ -170,15 +187,13 @@ class CrashLog {
   Future<int> countSince(DateTime since) async {
     var n = 0;
     try {
-      for (final f in files()) {
-        for (final l in await f.readAsLines()) {
-          try {
-            final j = jsonDecode(l);
-            final at = j is Map && j['at'] is String ? DateTime.tryParse(j['at'] as String) : null;
-            if (at != null && !at.isBefore(since.toUtc())) n++;
-          } on FormatException {
-            // a torn line (power loss mid-write): skipped
-          }
+      for (final l in await readLines()) {
+        try {
+          final j = jsonDecode(l);
+          final at = j is Map && j['at'] is String ? DateTime.tryParse(j['at'] as String) : null;
+          if (at != null && !at.isBefore(since.toUtc())) n++;
+        } on FormatException {
+          // a torn line (power loss mid-write): skipped
         }
       }
     } catch (_) {}
@@ -188,12 +203,16 @@ class CrashLog {
   /// Writes all entries, oldest first, to [path]; returns the number of
   /// lines written.
   Future<int> exportTo(String path) async {
-    final lines = <String>[];
-    for (final f in files().reversed) {
-      lines.addAll((await f.readAsLines()).where((l) => l.trim().isNotEmpty));
-    }
-    await File(path).writeAsString(lines.isEmpty ? '' : '${lines.join('\n')}\n', flush: true);
-    return lines.length;
+    final out = await exportText();
+    await File(path).writeAsString(out.text, flush: true);
+    return out.lines;
+  }
+
+  /// All entries, oldest first, as the text of a log file (the web build
+  /// downloads it).
+  Future<({String text, int lines})> exportText() async {
+    final lines = await readLines();
+    return (text: lines.isEmpty ? '' : '${lines.join('\n')}\n', lines: lines.length);
   }
 
   /// Deletes every log file.

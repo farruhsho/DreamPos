@@ -1,12 +1,10 @@
 import 'package:drift/drift.dart';
-import 'package:drift_flutter/drift_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 import '../registries/effect_kinds.g.dart';
 import 'aggregates.dart';
+import 'connection.dart';
 import 'sync_tables.dart';
-import 'db_location.dart';
-import 'sql_functions.dart';
 import 'tables.dart';
 
 export 'tables.dart';
@@ -14,6 +12,27 @@ export 'tables.dart';
 part 'database.g.dart';
 
 const _uuid = Uuid();
+
+/// The database was written by a newer DreamPOS (schema [fileSchema]); it
+/// was not changed. Thrown by the migration; bootstrap shows the blocking
+/// screen.
+class NewerDatabaseException implements Exception {
+  const NewerDatabaseException(this.fileSchema);
+  final int fileSchema;
+
+  static final _marker = RegExp(r'newer-database-schema:(\d+)');
+
+  /// The exception in [error], also when it reached us as text through
+  /// drift's worker protocol (DriftRemoteException); null otherwise.
+  static NewerDatabaseException? find(Object error) {
+    if (error is NewerDatabaseException) return error;
+    final m = _marker.firstMatch(error.toString());
+    return m == null ? null : NewerDatabaseException(int.parse(m[1]!));
+  }
+
+  @override
+  String toString() => 'NewerDatabaseException(newer-database-schema:$fileSchema)';
+}
 String newId() => _uuid.v4();
 
 /// Namespace of [effectId] (a fixed random UUID; the effect key registry,
@@ -98,11 +117,9 @@ Future<int> insertOpeningSupplierEntries(AppDatabase db) async {
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
-  static QueryExecutor _openConnection() => driftDatabase(
-        name: 'dreampos',
-        native: const DriftNativeOptions(
-            databasePath: DbLocation.dbPath, shareAcrossIsolates: true, setup: registerSqlFunctions),
-      );
+  /// The app's database: the file next to the app data on Windows /
+  /// Android, the browser storage in the web build (connection.dart).
+  static QueryExecutor _openConnection() => openAppConnection();
 
   @override
   int get schemaVersion => 7;
@@ -117,6 +134,12 @@ class AppDatabase extends _$AppDatabase {
           await _installSync();
         },
         onUpgrade: (m, from, to) async {
+          // A database written by a NEWER build (bridge 1.9 item 1) is never
+          // "upgraded" down: drift would set user_version to this build's
+          // schema afterwards. Native builds already refuse such a file
+          // before opening it (bootstrap); the web build cannot read the
+          // version first and stops here (bootstrap shows the same screen).
+          if (from > to) throw NewerDatabaseException(from);
           // v3: goods receipt documents + supplier ledger (D-021, D-022).
           // drift does not wrap onUpgrade in a transaction and sets
           // user_version only afterwards, so the step is both atomic (SQLite

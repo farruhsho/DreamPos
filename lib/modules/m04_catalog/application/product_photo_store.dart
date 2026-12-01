@@ -6,6 +6,10 @@
 // Backups copy the folder next to the backup file and restore it (M22
 // BackupService / `DbLocation.applyPendingRestore`).
 // TODO(E6): photos are not synced between registers until the cloud stage.
+//
+// Web build (docs/WEB.md): no folder; the photos are bytes in the browser's
+// IndexedDB ([PhotoBlobStore], key = product id) and are shown through
+// [ProductPhotoBytesImage]. Web backups do not carry them.
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
@@ -17,6 +21,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
 import '../../../core/db/db_location.dart';
+import '../../../core/platform/browser_storage.dart';
 
 /// The chosen file is not an image this app can read (wrong format or
 /// corrupt), or is [tooLarge] to decode safely. The UI shows its own
@@ -283,12 +288,40 @@ class ProductPhotoImage extends FileImage {
   int get hashCode => Object.hash(file.path, scale, revision);
 }
 
-/// Known photos: product id -> file, with a revision per photo and a
-/// [revision] counter that grows on every change.
+/// A photo kept as bytes (web build), equal for the same product and
+/// revision so a replaced photo is not served from the image cache.
+@immutable
+class ProductPhotoBytesImage extends MemoryImage {
+  const ProductPhotoBytesImage(this.productId, super.bytes, {required this.revision});
+  final String productId;
+  final int revision;
+
+  @override
+  Future<ProductPhotoBytesImage> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture<ProductPhotoBytesImage>(this);
+
+  @override
+  bool operator ==(Object other) =>
+      other is ProductPhotoBytesImage &&
+      other.productId == productId &&
+      other.scale == scale &&
+      other.revision == revision;
+
+  @override
+  int get hashCode => Object.hash(productId, scale, revision);
+}
+
+/// Known photos: product id -> file (or bytes in the web build, [blobs]),
+/// with a revision per photo and a [revision] counter that grows on every
+/// change.
 @immutable
 class ProductPhotos {
-  const ProductPhotos({this.files = const {}, this.revisions = const {}, this.revision = 0, this.loaded = false});
+  const ProductPhotos(
+      {this.files = const {}, this.blobs = const {}, this.revisions = const {}, this.revision = 0, this.loaded = false});
   final Map<String, File> files;
+
+  /// Photos of the web build (no files).
+  final Map<String, Uint8List> blobs;
   final Map<String, int> revisions;
   final int revision;
 
@@ -297,13 +330,60 @@ class ProductPhotos {
 
   File? fileOf(String productId) => files[productId];
 
-  /// Image of [productId] for `Image`/`DdProductPhoto`, or null when the
-  /// product has no photo. Equal for the same file and revision.
+  /// Image of the photo FILE of [productId], or null when the product has
+  /// no photo file. Equal for the same file and revision.
   ProductPhotoImage? imageOf(String productId) {
     final f = files[productId];
     return f == null ? null : ProductPhotoImage(f, revision: revisions[productId] ?? 0);
   }
+
+  /// Image of [productId] for `Image`/`DdProductPhoto` (the file natively,
+  /// the bytes in the web build), or null when the product has no photo.
+  ImageProvider? photoOf(String productId) {
+    final f = imageOf(productId);
+    if (f != null) return f;
+    final b = blobs[productId];
+    return b == null ? null : ProductPhotoBytesImage(productId, b, revision: revisions[productId] ?? 0);
+  }
+
+  /// Product ids that have a photo.
+  Iterable<String> get ids => {...files.keys, ...blobs.keys};
 }
+
+/// Photos as bytes by product id (web build: IndexedDB).
+abstract class PhotoBlobStore {
+  Future<Map<String, Uint8List>> scan();
+  Future<void> put(String productId, Uint8List bytes);
+  Future<bool> delete(String productId);
+}
+
+/// [PhotoBlobStore] in the browser's IndexedDB ([BlobStore.photos]).
+class BrowserPhotoBlobStore implements PhotoBlobStore {
+  final _store = BlobStore(BlobStore.photos);
+
+  @override
+  Future<Map<String, Uint8List>> scan() async {
+    final out = <String, Uint8List>{};
+    for (final id in await _store.keys()) {
+      final b = await _store.get(id);
+      if (b != null) out[id] = b;
+    }
+    return out;
+  }
+
+  @override
+  Future<void> put(String productId, Uint8List bytes) => _store.put(productId, bytes);
+
+  @override
+  Future<bool> delete(String productId) async {
+    final had = await _store.get(productId) != null;
+    await _store.delete(productId);
+    return had;
+  }
+}
+
+/// The photo store of the web build; null natively (files in a folder).
+final productPhotoBlobStoreProvider = Provider<PhotoBlobStore?>((ref) => kIsWeb ? BrowserPhotoBlobStore() : null);
 
 /// Photo folder (overridden in tests with a temp dir).
 final productPhotoDirProvider = Provider<Future<Directory> Function()>((ref) => DbLocation.photosDir);
@@ -312,7 +392,7 @@ final productPhotoStoreProvider =
     Provider<ProductPhotoStore>((ref) => ProductPhotoStore(ref.watch(productPhotoDirProvider)));
 
 /// Index of the product photos; widgets watch
-/// `productPhotosProvider.select((s) => s.imageOf(id))`.
+/// `productPhotosProvider.select((s) => s.photoOf(id))`.
 final productPhotosProvider = NotifierProvider<ProductPhotosNotifier, ProductPhotos>(ProductPhotosNotifier.new);
 
 class ProductPhotosNotifier extends Notifier<ProductPhotos> {
@@ -325,13 +405,52 @@ class ProductPhotosNotifier extends Notifier<ProductPhotos> {
 
   @override
   ProductPhotos build() {
-    final store = ref.watch(productPhotoStoreProvider);
-    unawaited(_load(store));
+    final blobs = ref.watch(productPhotoBlobStoreProvider);
+    if (blobs != null) {
+      unawaited(_loadBlobs(blobs));
+    } else {
+      final store = ref.watch(productPhotoStoreProvider);
+      unawaited(_load(store));
+    }
     // a rebuild (new store) keeps showing the known photos while the folder
     // is read again, instead of blanking every tile
     final prev = stateOrNull;
     return prev == null ? const ProductPhotos() : ProductPhotos(
-        files: prev.files, revisions: prev.revisions, revision: prev.revision, loaded: prev.loaded);
+        files: prev.files, blobs: prev.blobs, revisions: prev.revisions, revision: prev.revision, loaded: prev.loaded);
+  }
+
+  /// Web build: reads the browser photo store (same merge rules as [_load]).
+  Future<void> _loadBlobs(PhotoBlobStore store) async {
+    final startedAt = _changeSeq;
+    Map<String, Uint8List> blobs;
+    try {
+      blobs = await store.scan();
+    } catch (e) {
+      debugPrint('Product photos: browser storage not readable ($e)');
+      blobs = const {};
+    }
+    if (!ref.mounted) return;
+    final cur = state;
+    final rev = cur.revision + 1;
+    final merged = <String, Uint8List>{...blobs};
+    final revisions = <String, int>{for (final id in blobs.keys) id: rev};
+    for (final e in _changedAt.entries) {
+      if (e.value <= startedAt) continue;
+      final b = cur.blobs[e.key];
+      if (b == null) {
+        merged.remove(e.key);
+        revisions.remove(e.key);
+      } else {
+        merged[e.key] = b;
+        revisions[e.key] = cur.revisions[e.key] ?? rev;
+      }
+    }
+    state = ProductPhotos(
+      blobs: Map.unmodifiable(merged),
+      revisions: Map.unmodifiable(revisions),
+      revision: rev,
+      loaded: true,
+    );
   }
 
   Future<void> _load(ProductPhotoStore store) async {
@@ -371,18 +490,48 @@ class ProductPhotosNotifier extends Notifier<ProductPhotos> {
   /// Reads the folder again (after a restore, in tests).
   Future<void> reload() async {
     _evictAll();
-    await _load(ref.read(productPhotoStoreProvider));
+    final blobs = ref.read(productPhotoBlobStoreProvider);
+    if (blobs != null) {
+      await _loadBlobs(blobs);
+    } else {
+      await _load(ref.read(productPhotoStoreProvider));
+    }
   }
 
   /// Stores [bytes] as the photo of [productId]. Throws
   /// [ProductPhotoException] when the bytes are not a readable image.
-  Future<void> setPhoto(String productId, Uint8List bytes) async =>
-      _stored(productId, await ref.read(productPhotoStoreProvider).save(productId, bytes));
+  Future<void> setPhoto(String productId, Uint8List bytes) async {
+    if (ref.read(productPhotoBlobStoreProvider) != null) {
+      ProductPhotoStore._checkId(productId);
+      return setPrepared(productId, await preparePhoto(bytes));
+    }
+    _stored(productId, await ref.read(productPhotoStoreProvider).save(productId, bytes));
+  }
 
   /// Stores a photo already prepared by [preparePhoto] (the editor did it
   /// when the file was picked): no second decode.
-  Future<void> setPrepared(String productId, PreparedPhoto prepared) async =>
-      _stored(productId, await ref.read(productPhotoStoreProvider).savePrepared(productId, prepared));
+  Future<void> setPrepared(String productId, PreparedPhoto prepared) async {
+    final blobs = ref.read(productPhotoBlobStoreProvider);
+    if (blobs != null) {
+      await blobs.put(ProductPhotoStore._checkId(productId), prepared.bytes);
+      _storedBytes(productId, prepared.bytes);
+      return;
+    }
+    _stored(productId, await ref.read(productPhotoStoreProvider).savePrepared(productId, prepared));
+  }
+
+  void _storedBytes(String productId, Uint8List bytes) {
+    if (!ref.mounted) return;
+    _changedAt[productId] = ++_changeSeq;
+    _evict(productId);
+    final rev = state.revision + 1;
+    state = ProductPhotos(
+      blobs: Map.unmodifiable({...state.blobs, productId: bytes}),
+      revisions: Map.unmodifiable({...state.revisions, productId: rev}),
+      revision: rev,
+      loaded: state.loaded,
+    );
+  }
 
   void _stored(String productId, File file) {
     if (!ref.mounted) return;
@@ -399,13 +548,19 @@ class ProductPhotosNotifier extends Notifier<ProductPhotos> {
 
   /// Removes the photo of [productId] (file and index).
   Future<void> removePhoto(String productId) async {
-    await ref.read(productPhotoStoreProvider).delete(productId);
+    final blobs = ref.read(productPhotoBlobStoreProvider);
+    if (blobs != null) {
+      await blobs.delete(ProductPhotoStore._checkId(productId));
+    } else {
+      await ref.read(productPhotoStoreProvider).delete(productId);
+    }
     if (!ref.mounted) return;
     _changedAt[productId] = ++_changeSeq;
     _evict(productId);
     final rev = state.revision + 1;
     state = ProductPhotos(
       files: Map.unmodifiable({...state.files}..remove(productId)),
+      blobs: Map.unmodifiable({...state.blobs}..remove(productId)),
       revisions: Map.unmodifiable({...state.revisions}..remove(productId)),
       revision: rev,
       loaded: state.loaded,
@@ -413,7 +568,7 @@ class ProductPhotosNotifier extends Notifier<ProductPhotos> {
   }
 
   void _evict(String productId) {
-    final old = state.imageOf(productId);
+    final old = state.photoOf(productId);
     if (old == null) return;
     try {
       PaintingBinding.instance.imageCache.evict(old);
@@ -421,7 +576,7 @@ class ProductPhotosNotifier extends Notifier<ProductPhotos> {
   }
 
   void _evictAll() {
-    for (final id in state.files.keys) {
+    for (final id in state.ids) {
       _evict(id);
     }
   }

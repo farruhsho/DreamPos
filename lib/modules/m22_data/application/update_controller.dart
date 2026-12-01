@@ -3,6 +3,7 @@
 // from the build (ПР‑133, `AppEnv`); a build without a URL never checks.
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -121,7 +122,9 @@ class UpdateController extends Notifier<UpdateState> {
   AppEnv get _env => ref.read(appEnvProvider);
 
   /// The build has an appcast.
-  bool get enabled => _env.hasUpdateUrl;
+  /// The web build never installs anything: a reload loads the deployed
+  /// version (docs/WEB.md).
+  bool get enabled => !kIsWeb && _env.hasUpdateUrl;
 
   /// Checks the appcast; [silent] keeps an earlier result on failure (the
   /// background check).

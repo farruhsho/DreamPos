@@ -1704,6 +1704,48 @@ abstract class AppLocalizations {
   /// **'Сканировать товар'**
   String get appScanProduct;
 
+  /// No description provided for @appNewerDbWebMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные в этом браузере записаны более новой версией DreamPOS (схема v{file}), а загружена версия {version} (схема v{schema}) из кэша браузера. Чтобы не повредить данные, эта версия их не открывает. Обновите страницу — загрузится новая версия.'**
+  String appNewerDbWebMessage(String file, String version, String schema);
+
+  /// No description provided for @appNewerDbReload.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновить страницу'**
+  String get appNewerDbReload;
+
+  /// No description provided for @appWebTabBusyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'DreamPOS уже открыт в другой вкладке'**
+  String get appWebTabBusyTitle;
+
+  /// No description provided for @appWebTabBusyMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'В браузере DreamPOS работает только в одной вкладке: две вкладки отправляли бы данные в облако под одним номером кассы. Перейдите в открытую вкладку или откройте DreamPOS здесь — та вкладка остановится.'**
+  String get appWebTabBusyMessage;
+
+  /// No description provided for @appWebTabTakenTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'DreamPOS открыт в другой вкладке'**
+  String get appWebTabTakenTitle;
+
+  /// No description provided for @appWebTabTakenMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Работа продолжается в другой вкладке, эта вкладка остановлена. Данные не потеряны.'**
+  String get appWebTabTakenMessage;
+
+  /// No description provided for @appWebTabOpenHere.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть здесь'**
+  String get appWebTabOpenHere;
+
   /// No description provided for @domCustomerDiscount.
   ///
   /// In ru, this message translates to:

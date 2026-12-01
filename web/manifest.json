@@ -1,12 +1,12 @@
 {
     "name": "DreamPOS",
     "short_name": "DreamPOS",
-    "start_url": ".",
+    "start_url": "./",
     "display": "standalone",
-    "background_color": "#4F46E5",
+    "background_color": "#F7F7F8",
     "theme_color": "#4F46E5",
-    "description": "DreamPOS",
-    "orientation": "portrait-primary",
+    "description": "DreamPOS — касса, склад и управление магазином",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {
@@ -31,5 +31,7 @@
             "type": "image/png",
             "purpose": "maskable"
         }
-    ]
+    ],
+    "scope": "./",
+    "lang": "ru"
 }

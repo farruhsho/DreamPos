@@ -953,6 +953,31 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appScanProduct => 'Сканировать товар';
 
   @override
+  String appNewerDbWebMessage(String file, String version, String schema) {
+    return 'Данные в этом браузере записаны более новой версией DreamPOS (схема v$file), а загружена версия $version (схема v$schema) из кэша браузера. Чтобы не повредить данные, эта версия их не открывает. Обновите страницу — загрузится новая версия.';
+  }
+
+  @override
+  String get appNewerDbReload => 'Обновить страницу';
+
+  @override
+  String get appWebTabBusyTitle => 'DreamPOS уже открыт в другой вкладке';
+
+  @override
+  String get appWebTabBusyMessage =>
+      'В браузере DreamPOS работает только в одной вкладке: две вкладки отправляли бы данные в облако под одним номером кассы. Перейдите в открытую вкладку или откройте DreamPOS здесь — та вкладка остановится.';
+
+  @override
+  String get appWebTabTakenTitle => 'DreamPOS открыт в другой вкладке';
+
+  @override
+  String get appWebTabTakenMessage =>
+      'Работа продолжается в другой вкладке, эта вкладка остановлена. Данные не потеряны.';
+
+  @override
+  String get appWebTabOpenHere => 'Открыть здесь';
+
+  @override
   String get domCustomerDiscount => 'Скидка клиента';
 
   @override

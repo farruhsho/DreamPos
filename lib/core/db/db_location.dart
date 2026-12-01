@@ -1,7 +1,11 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+
+import 'web_db.dart';
+import 'web_db_ops.dart';
 
 /// Where the database lives and how backups are restored.
 ///
@@ -30,6 +34,11 @@ import 'package:path_provider/path_provider.dart';
 ///      `parked_carts.json.before-restore-<ts>` (never deleted) and the staged
 ///      one takes its place. Without a staged file (old backups) the current
 ///      list is kept; a staged file without `<db>.restore` is a leftover.
+///
+/// Web build (docs/WEB.md): there are no files. [dbPath] is the label
+/// [WebDb.pathLabel] and [applyPendingRestore] applies a restore staged in
+/// the browser storage (web_db_ops_web.dart); photos and parked receipts
+/// live in IndexedDB / localStorage.
 class DbLocation {
   DbLocation._();
 
@@ -41,7 +50,7 @@ class DbLocation {
     return d;
   }
 
-  static Future<String> dbPath() async => p.join((await dataDir()).path, fileName);
+  static Future<String> dbPath() async => kIsWeb ? WebDb.pathLabel : p.join((await dataDir()).path, fileName);
 
   /// Folder of the product photos, next to the DB (M04 ProductPhotoStore).
   static const photosDirName = 'product_photos';
@@ -90,6 +99,7 @@ class DbLocation {
   /// Returns true if a restore was applied.
   /// [databasePath] is for tests (default [dbPath]).
   static Future<bool> applyPendingRestore({DateTime? now, String? databasePath}) async {
+    if (kIsWeb && databasePath == null) return applyPendingWebRestore();
     final db = databasePath ?? await dbPath();
     final restore = File('$db.restore');
     final photos = photosDirFor(db);

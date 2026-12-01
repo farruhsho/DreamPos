@@ -28,6 +28,9 @@ Future<bool> runAutoBackupIfDue(AppDatabase db, {DateTime? now, BackupService? s
 }
 
 final backgroundJobsProvider = Provider<void>((ref) {
+  // Web build (docs/WEB.md): no backup folder and no installer; the cloud
+  // sync protects the data and a reload loads the new version.
+  if (kIsWeb) return;
   final db = ref.watch(databaseProvider);
   var busy = false;
   Future<void> tick() async {

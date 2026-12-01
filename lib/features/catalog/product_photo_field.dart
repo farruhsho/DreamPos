@@ -240,7 +240,7 @@ class _ProductPhotoFieldState extends ConsumerState<ProductPhotoField> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final id = widget.productId;
-    final stored = id == null ? null : ref.watch(productPhotosProvider.select((s) => s.imageOf(id)));
+    final stored = id == null ? null : ref.watch(productPhotosProvider.select((s) => s.photoOf(id)));
     final edit = widget.edit;
     final ImageProvider? image = switch (edit) {
       PhotoSet(:final photo) => MemoryImage(photo.bytes),

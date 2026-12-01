@@ -930,6 +930,31 @@ class AppLocalizationsKy extends AppLocalizations {
   String get appScanProduct => 'Товарды сканерлөө';
 
   @override
+  String appNewerDbWebMessage(String file, String version, String schema) {
+    return 'Бул браузердеги маалыматтар DreamPOSтун жаңыраак версиясында жазылган (схема v$file), ал эми браузердин кэшинен $version версиясы (схема v$schema) жүктөлгөн. Маалыматтар бузулбашы үчүн бул версия аларды ачпайт. Баракты жаңылаңыз — жаңы версия жүктөлөт.';
+  }
+
+  @override
+  String get appNewerDbReload => 'Баракты жаңылоо';
+
+  @override
+  String get appWebTabBusyTitle => 'DreamPOS башка өтмөктө ачык';
+
+  @override
+  String get appWebTabBusyMessage =>
+      'Браузерде DreamPOS бир гана өтмөктө иштейт: эки өтмөк маалыматтарды бир касса номери менен булутка жөнөтмөк. Ачык өтмөккө өтүңүз же DreamPOSту ушул жерде ачыңыз — ал өтмөк токтойт.';
+
+  @override
+  String get appWebTabTakenTitle => 'DreamPOS башка өтмөктө ачылды';
+
+  @override
+  String get appWebTabTakenMessage =>
+      'Иш башка өтмөктө уланууда, бул өтмөк токтотулду. Маалыматтар жоголгон жок.';
+
+  @override
+  String get appWebTabOpenHere => 'Ушул жерде ачуу';
+
+  @override
   String get domCustomerDiscount => 'Кардардын арзандатуусу';
 
   @override

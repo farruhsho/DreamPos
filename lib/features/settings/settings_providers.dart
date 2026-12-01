@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:file_selector/file_selector.dart' show getSaveLocation;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/db/database.dart';
 import '../../core/db/db_location.dart';
 import '../../core/diagnostics/crash_log.dart';
+import '../../core/platform/platform_info.dart';
 import '../../core/providers.dart';
 import '../../modules/m22_data/application/backup_service.dart';
 import '../../modules/m01_tenancy/domain/settings_logic.dart';
@@ -88,6 +90,7 @@ class Diagnostics {
 }
 
 String platformLabel() {
+  if (kIsWeb) return PlatformInfo.osLabel();
   try {
     // Windows reports `"Майкрософт Windows 11 Pro" 10.0 (Build 26200)`:
     // drop the quotes and don't repeat the OS name when it is already there.

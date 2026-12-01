@@ -938,6 +938,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appScanProduct => 'Scan a product';
 
   @override
+  String appNewerDbWebMessage(String file, String version, String schema) {
+    return 'The data in this browser was written by a newer DreamPOS (schema v$file); the browser cache loaded version $version (schema v$schema). To keep the data safe this version does not open it. Reload the page to load the newer version.';
+  }
+
+  @override
+  String get appNewerDbReload => 'Reload the page';
+
+  @override
+  String get appWebTabBusyTitle => 'DreamPOS is already open in another tab';
+
+  @override
+  String get appWebTabBusyMessage =>
+      'In a browser DreamPOS runs in one tab only: two tabs would send data to the cloud under the same register number. Switch to the open tab or open DreamPOS here — that tab will stop.';
+
+  @override
+  String get appWebTabTakenTitle => 'DreamPOS was opened in another tab';
+
+  @override
+  String get appWebTabTakenMessage =>
+      'Work continues in the other tab; this tab has stopped. No data was lost.';
+
+  @override
+  String get appWebTabOpenHere => 'Open here';
+
+  @override
   String get domCustomerDiscount => 'Customer discount';
 
   @override

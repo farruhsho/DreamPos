@@ -757,7 +757,7 @@ class _LineThumb extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final image = ref.watch(productPhotosProvider.select((s) => s.imageOf(productId)));
+    final image = ref.watch(productPhotosProvider.select((s) => s.photoOf(productId)));
     return DdProductThumb(key: Key('cart-thumb-$productId'), image: image, size: 48);
   }
 }

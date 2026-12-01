@@ -541,6 +541,26 @@
     }
   },
   "appScanProduct": "Сканировать товар",
+  "appNewerDbWebMessage": "Данные в этом браузере записаны более новой версией DreamPOS (схема v{file}), а загружена версия {version} (схема v{schema}) из кэша браузера. Чтобы не повредить данные, эта версия их не открывает. Обновите страницу — загрузится новая версия.",
+  "@appNewerDbWebMessage": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      },
+      "schema": {
+        "type": "String"
+      }
+    }
+  },
+  "appNewerDbReload": "Обновить страницу",
+  "appWebTabBusyTitle": "DreamPOS уже открыт в другой вкладке",
+  "appWebTabBusyMessage": "В браузере DreamPOS работает только в одной вкладке: две вкладки отправляли бы данные в облако под одним номером кассы. Перейдите в открытую вкладку или откройте DreamPOS здесь — та вкладка остановится.",
+  "appWebTabTakenTitle": "DreamPOS открыт в другой вкладке",
+  "appWebTabTakenMessage": "Работа продолжается в другой вкладке, эта вкладка остановлена. Данные не потеряны.",
+  "appWebTabOpenHere": "Открыть здесь",
   "domCustomerDiscount": "Скидка клиента",
   "errPinInUse": "Этот PIN уже используется другим сотрудником",
   "errTooManyAttempts": "Слишком много неверных попыток. Подождите {minutes} минут",
