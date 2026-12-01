@@ -314,5 +314,8 @@
   "prodPhotoErrRead": "«{name}» rasmini ochib boʻlmadi",
   "prodPhotoFileTypes": "Rasmlar",
   "prodPhotoErrPick": "Fayl tanlash oynasini ochib boʻlmadi",
-  "prodPhotoErrSave": "«{name}» mahsuloti saqlandi, lekin rasm saqlanmadi. Mahsulotni ochib, rasmni qayta qoʻshing"
+  "prodPhotoErrSave": "«{name}» mahsuloti saqlandi, lekin rasm saqlanmadi. Mahsulotni ochib, rasmni qayta qoʻshing",
+  "prodCheckFieldNamed": "«{field}» maydonini tekshiring",
+  "prodPhotoErrUnreadable": "«{name}» faylini oʻqib boʻlmadi. Uni kompyuterdagi oddiy papkaga nusxalab, qayta tanlang",
+  "prodPhotoErrTooLarge": "«{name}» rasmi juda katta: {mb} MB gacha va {mp} MP dan oshmaydigan fayl tanlang"
 }

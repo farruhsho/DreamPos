@@ -7318,6 +7318,21 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
+  String prodCheckFieldNamed(String field) {
+    return '«$field» талаасын текшериңиз';
+  }
+
+  @override
+  String prodPhotoErrUnreadable(String name) {
+    return '«$name» файлын окуу мүмкүн болгон жок. Аны компьютердеги кадимки папкага көчүрүп, кайра тандаңыз';
+  }
+
+  @override
+  String prodPhotoErrTooLarge(String name, String mb, String mp) {
+    return '«$name» сүрөтү өтө чоң: $mb МБ чейинки жана $mp Мп ашпаган файл тандаңыз';
+  }
+
+  @override
   String get purActCopied => 'Салыштыруу актысы көчүрүлдү — Excelге коюңуз';
 
   @override
