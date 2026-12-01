@@ -43,7 +43,11 @@ WPARAM ButtonOf(UINT message, WPARAM wparam) {
   }
 }
 
-// Whether the logical |button| (MK_*) is physically held right now.
+// Whether the logical |button| (MK_*) is down as of the input this thread
+// has already taken from its queue. GetKeyState, not GetAsyncKeyState: a
+// sent WM_KILLFOCUS / WM_CAPTURECHANGED can arrive while the matching
+// WM_*BUTTONUP is still queued; the physical state would already say "up"
+// and that real up would then be dropped as foreign.
 bool IsHeld(WPARAM button) {
   const bool swapped = GetSystemMetrics(SM_SWAPBUTTON) != 0;
   int vk = 0;
@@ -66,7 +70,7 @@ bool IsHeld(WPARAM button) {
     default:
       return false;
   }
-  return (GetAsyncKeyState(vk) & 0x8000) != 0;
+  return (GetKeyState(vk) & 0x8000) != 0;
 }
 
 // Forgets the presses whose button is no longer held (the up went to
@@ -135,7 +139,9 @@ LRESULT CALLBACK MouseButtonFilter::WndProc(HWND hwnd, UINT message,
         break;
       }
       const WPARAM button = ButtonOf(message, wparam);
-      if ((g_pressed & button) == 0) {
+      // While the view holds the capture the engine has a press in
+      // progress (it captures on its down): always let that up through.
+      if ((g_pressed & button) == 0 && GetCapture() != hwnd) {
         // The press began outside the view: the engine never saw it go down.
         return message == WM_XBUTTONUP ? TRUE : 0;
       }

@@ -4,6 +4,7 @@
 // create an owner, fail on the demo cashier, and add another owner on every
 // retry.
 import 'package:dreampos/core/db/database.dart';
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:dreampos/core/money.dart';
 import 'package:dreampos/core/permissions.dart';
 import 'package:dreampos/domain/errors.dart';
@@ -106,6 +107,49 @@ void main() {
     expect(owner.id, old.id);
     expect(await users(), hasLength(1));
     expect(await setting('setup_done'), '1');
+  });
+
+  // The old build committed the demo catalog, then failed on the demo staff
+  // (owner PIN 1357 / 2468): owner + catalog (+ maybe the cashier), no
+  // setup_done. Retrying with demo data must finish it, not hit the unique
+  // barcode / card indexes.
+  for (final leftCashier in [false, true]) {
+    test('retry over a half-seeded store of an older version${leftCashier ? ' (cashier left too)' : ''}: '
+        'no duplicate catalog, staff completed, setup done', () async {
+      final old = await AuthService(db).createUser(name: 'Эстер', role: Role.owner, pin: '1357');
+      await DemoSeeder(db, currency: _uzs).seed(ownerId: old.id);
+      // back to the old partial state: the old build had no demo staff yet
+      await (db.delete(db.users)
+            ..where((u) => u.role.equals(Role.manager.name) | (leftCashier ? const Constant(false) : u.role.equals(Role.cashier.name))))
+          .go();
+      final products = await db.select(db.products).get();
+      final customers = await db.select(db.customers).get();
+      expect(products, hasLength(DemoSeeder.barcodes.length));
+      expect(await setting('setup_done'), isNull);
+
+      final owner = await setup(pin: '1357');
+      expect(owner.id, old.id);
+      expect((await db.select(db.products).get()).map((p) => p.id).toSet(), products.map((p) => p.id).toSet());
+      expect(await db.select(db.customers).get(), hasLength(customers.length));
+      expect(await db.select(db.categories).get(), hasLength(6));
+      expect(await db.select(db.registers).get(), hasLength(1));
+      final all = await users();
+      expect(all.where((u) => u.role == Role.owner.name), hasLength(1));
+      expect(all.where((u) => u.role == Role.cashier.name), hasLength(1));
+      expect(all.where((u) => u.role == Role.manager.name), hasLength(1));
+      for (final u in all.where((u) => u.role != Role.owner.name)) {
+        expect(PinHasher.verify('1357', u.pinSalt, u.pinHash), isFalse);
+      }
+      expect(await setting('setup_done'), '1');
+    });
+  }
+
+  test('a demo customer card already taken is skipped, the rest is seeded', () async {
+    await db.into(db.customers).insert(CustomersCompanion.insert(id: newId(), name: 'Свой', cardNumber: const Value('DP1001')));
+    await setup(pin: '2580');
+    final cards = (await db.select(db.customers).get()).map((c) => c.cardNumber).toList();
+    expect(cards.where((c) => c == 'DP1001'), hasLength(1));
+    expect(cards, containsAll(['DP1000', 'DP1002', 'DP1003']));
   });
 
   test('demo prices use the currency chosen in the wizard, not the global one', () async {

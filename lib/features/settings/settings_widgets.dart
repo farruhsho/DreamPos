@@ -474,6 +474,12 @@ mixin SettingsFormMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   bool _loading = false;
   ValueNotifier<bool>? _dirtyScope;
 
+  // The form's own focus scope (see buildForm). Tab past its last or first
+  // field goes on to the parent scope (the section list, the shell) instead
+  // of wrapping around inside the form.
+  final _formScope = FocusScopeNode(
+      debugLabel: 'settings form', traversalEdgeBehavior: TraversalEdgeBehavior.parentScope);
+
   List<String> get formKeys;
 
   /// Display value when the key is missing in the DB.
@@ -528,6 +534,7 @@ mixin SettingsFormMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     for (final c in _ctls.values) {
       c.dispose();
     }
+    _formScope.dispose();
     super.dispose();
   }
 
@@ -587,6 +594,7 @@ mixin SettingsFormMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       // A focus scope, not a plain Focus: a click outside a text field moves
       // the focus to this scope (under the shortcuts), so Ctrl+S still saves.
       child: FocusScope(
+        node: _formScope,
         child: Form(
           key: formKey,
           autovalidateMode: AutovalidateMode.onUserInteraction,

@@ -7328,8 +7328,8 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
-  String prodPhotoErrTooLarge(String name, String mb, String mp) {
-    return '«$name» сүрөтү өтө чоң: $mb МБ чейинки жана $mp Мп ашпаган файл тандаңыз';
+  String prodPhotoErrTooLarge(String name, String mb, String mp, String px) {
+    return '«$name» сүрөтү өтө чоң: $mb МБ чейинки, $mp Мп жана узун жагы $px пикселден ашпаган файл тандаңыз';
   }
 
   @override

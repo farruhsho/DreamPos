@@ -12308,8 +12308,8 @@ abstract class AppLocalizations {
   /// No description provided for @prodPhotoErrTooLarge.
   ///
   /// In ru, this message translates to:
-  /// **'Фото «{name}» слишком большое: нужен файл до {mb} МБ и не больше {mp} Мп'**
-  String prodPhotoErrTooLarge(String name, String mb, String mp);
+  /// **'Фото «{name}» слишком большое: нужен файл до {mb} МБ, не больше {mp} Мп и не больше {px} пикселей по длинной стороне'**
+  String prodPhotoErrTooLarge(String name, String mb, String mp, String px);
 
   /// No description provided for @purActCopied.
   ///

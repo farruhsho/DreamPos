@@ -3,7 +3,8 @@
 // transaction. Before, every step committed on its own: when the demo staff
 // failed (the owner had picked a demo PIN) the owner and the demo catalog
 // stayed, `setup_done` was never set, and every retry added another owner
-// and another catalog.
+// and another catalog. A catalog such a run left behind is completed by the
+// seeder, not inserted again (see DemoSeeder).
 import 'package:drift/drift.dart';
 
 import '../../../core/db/database.dart';
