@@ -315,6 +315,12 @@ class FirestoreEmulator {
       final body = jsonDecode(r.body) as Map;
       if (rest == ':beginTransaction') {
         if (failOps.contains('beginTransaction')) return googleErr(503, 'UNAVAILABLE');
+        // Like the real service (live test 2026-12-01): a Firebase Auth end
+        // user may not open a read-write transaction over REST.
+        final options = body['options'];
+        if (!(options is Map && options.containsKey('readOnly'))) {
+          return googleErr(403, 'PERMISSION_DENIED', message: 'Missing or insufficient permissions.');
+        }
         final id = base64.encode(utf8.encode('tx-${++_n}'));
         _tx[id] = _Tx();
         return fsJson({'transaction': id});
@@ -504,6 +510,14 @@ class FirestoreEmulator {
       final pre = w['currentDocument'] as Map?;
       if (pre?['exists'] == false && after.containsKey(rel)) return googleErr(409, 'ALREADY_EXISTS');
       if (pre?['exists'] == true && !after.containsKey(rel)) return googleErr(404, 'NOT_FOUND');
+      final pinned = pre?['updateTime'];
+      if (pinned != null) {
+        final cur = after[rel];
+        if (cur == null) return googleErr(404, 'NOT_FOUND');
+        if ('t${cur.version}' != pinned) {
+          return googleErr(400, 'FAILED_PRECONDITION', message: 'the stored version does not match the required base version');
+        }
+      }
       final f = Map<String, Object?>.from(u['fields'] as Map? ?? const {});
       for (final v in f.values) {
         _checkEncoding(v);
