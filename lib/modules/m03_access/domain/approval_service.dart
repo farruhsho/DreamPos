@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 
 import '../../../core/db/database.dart';
+import '../../../core/registries/audit_codes.g.dart';
 import '../../../core/registries/error_codes.g.dart';
 import '../../../core/registries/permission_catalog.g.dart';
 import '../../../domain/posting/command_context.dart';
@@ -14,6 +15,10 @@ import 'auth_service.dart';
 import 'permission_resolver.dart';
 
 export 'access_rules.dart' show ApprovalBasis, ApprovalRequiredException;
+
+/// The ` approved_by=<id>` suffix of a document's audit details for the
+/// approvers whose grants it consumed (§22 #14, OQ-E0-05); empty when none.
+String approvedByDetails(List<String> approvers) => approvers.isEmpty ? '' : ' approved_by=${approvers.join(',')}';
 
 /// An in-memory grant (one basis), UR §6.2.
 final class ApprovalGrant {
@@ -40,6 +45,11 @@ final class ApprovalGrant {
   final DateTime issuedAt;
   final DateTime expiresAt;
   bool consumed = false;
+
+  /// Withdrawn before use: the cart was cleared, or the cashier signed out
+  /// or was switched (§22 #1, OQ-E4-44/45). A revoked grant is never
+  /// consumed.
+  bool revoked = false;
 }
 
 /// Grants of one database, kept in this process (OQ-P4: v7 has no table, so
@@ -112,6 +122,32 @@ final class ApprovalService {
     return out;
   }
 
+  /// Withdraws the grants [ids] that are not consumed yet (the cart they
+  /// were issued for was cleared or parked).
+  void revoke(Iterable<String> ids) {
+    for (final id in ids) {
+      final g = _grants[id];
+      if (g != null && !g.consumed) g.revoked = true;
+    }
+  }
+
+  /// Withdraws every unused grant issued to [actorId] (the session user
+  /// changed: lock, sign-out, another cashier). §22 #1, OQ-E4-44/45 on v7.
+  void revokeFor(String actorId) {
+    for (final g in _grants.values) {
+      if (g.actorId == actorId && !g.consumed) g.revoked = true;
+    }
+  }
+
+  /// Whether the grant [id] can still be consumed by [actorId] at [at]
+  /// (exists, not consumed, not revoked, not expired, issued to that actor).
+  /// The value, document and approver checks are left to [consume].
+  bool isLive(String id, {required String? actorId, DateTime? at}) {
+    final g = _grants[id];
+    if (g == null || g.consumed || g.revoked || g.actorId != actorId) return false;
+    return !(at ?? _clock()).isAfter(g.expiresAt);
+  }
+
   /// UR §6.2 p.1–4 for one basis: not the actor, active, not locked, holds
   /// `approvals.approve` and [key], [values] within the approver's limits.
   void checkApprover(EffectivePermissions approver,
@@ -162,7 +198,7 @@ final class ApprovalService {
   }) async {
     final g = _grants[id];
     final actorId = ctx.actor.userId;
-    if (g == null || g.key != key || g.consumed || g.actorId != actorId) {
+    if (g == null || g.key != key || g.consumed || g.revoked || g.actorId != actorId) {
       throw AccessDeniedException(L.current.errApprovalInvalid, code: ErrorCodes.approvalInvalid, key: key);
     }
     final now = ctx.now ?? _clock();
@@ -184,6 +220,38 @@ final class ApprovalService {
     g.consumed = true;
     final pending = Zone.current[consumedInZone];
     if (pending is List<ApprovalGrant>) pending.add(g);
+    // OQ-E0-05 (§22 #14): who approved what, in the command's transaction
+    // (rolled back with it). `auth.denied` stays off (OQ-P7).
+    await db.audit(AuditCodes.approvalConsumed,
+        userId: actorId,
+        entity: docType,
+        entityId: docId ?? ctx.commandId,
+        details: approvalConsumedDetails(g, approverName: approver.name, values: values));
+  }
+
+  /// Details of the `approval.consumed` audit row (stored DB text, not
+  /// translated): key, approver, the approved and the used values.
+  static String approvalConsumedDetails(ApprovalGrant g,
+          {required String approverName, required Map<String, Object> values}) =>
+      [
+        g.key,
+        'approved_by=${g.approverId}',
+        approverName,
+        for (final e in values.entries) '${e.key}=${e.value}',
+      ].join(' ');
+
+  /// Approvers of the grants of [ctx] consumed so far in the enclosing
+  /// `PermissionGuard.transaction` (the posting of this command), in order,
+  /// without repeats; empty when none. For the `approved_by=` part of the
+  /// document's audit row (§22 #14, OQ-E0-05).
+  static List<String> approversConsumedBy(CommandContext ctx) {
+    final pending = Zone.current[consumedInZone];
+    if (pending is! List<ApprovalGrant>) return const [];
+    final out = <String>[];
+    for (final g in pending) {
+      if (ctx.approvalIds.contains(g.id) && !out.contains(g.approverId)) out.add(g.approverId);
+    }
+    return out;
   }
 
   /// Zone key of the grants consumed inside a `PermissionGuard.transaction`.

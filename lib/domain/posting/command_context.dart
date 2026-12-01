@@ -131,6 +131,11 @@ final class CommandContext {
   CommandContext withActor(Actor a) => CommandContext(a,
       branchId: branchId, registerId: registerId, now: now, approvalIds: approvalIds, commandId: commandId);
 
+  /// The same context with other approval grants (e.g. without the stale
+  /// ones of a restored cart, or with those a retry got from POS-13).
+  CommandContext withApprovalIds(List<String> ids) => CommandContext(actor,
+      branchId: branchId, registerId: registerId, now: now, approvalIds: ids, commandId: commandId);
+
   /// The same context with [id] as the command id.
   CommandContext withCommandId(String id) => CommandContext(actor,
       branchId: branchId, registerId: registerId, now: now, approvalIds: approvalIds, commandId: id);

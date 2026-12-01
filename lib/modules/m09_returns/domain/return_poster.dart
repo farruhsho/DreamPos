@@ -37,6 +37,7 @@ import '../../../domain/posting/posting_guard.dart';
 import '../../../domain/posting/posting_plan.dart';
 import '../../../domain/posting/reversal.dart';
 import '../../../l10n/l10n.dart';
+import '../../m03_access/domain/approval_service.dart' show ApprovalService, approvedByDetails;
 import '../../m03_access/domain/permission_guard.dart';
 import '../../m06_stock/domain/stock_ledger_writer.dart';
 import '../../m08_pos/domain/sale_caches.dart';
@@ -66,6 +67,7 @@ final class ReturnState {
     required this.deviceCode,
     this.giftCard,
     this.methodOverride,
+    this.approvedBy = const [],
   });
   final String returnId;
   final Sale sale;
@@ -81,6 +83,10 @@ final class ReturnState {
   /// Set when the refund method needed `pos.return.method_override` (§22
   /// #2(a)): the audit details `method, paid, refunded, total`.
   final String? methodOverride;
+
+  /// Approvers whose grants this return consumed (POS-13; audit
+  /// `approved_by=`, §22 #14).
+  final List<String> approvedBy;
 }
 
 final class ReturnPoster extends DocumentPoster<ReturnCommand, ReturnState, Return> {
@@ -204,6 +210,7 @@ final class ReturnPoster extends DocumentPoster<ReturnCommand, ReturnState, Retu
       deviceCode: await db.deviceCode(),
       giftCard: giftCard,
       methodOverride: override ? 'method=$method paid=$paid refunded=${paid - refundable} total=$total' : null,
+      approvedBy: ApprovalService.approversConsumedBy(run.ctx),
     );
   }
 
@@ -359,7 +366,8 @@ final class ReturnPoster extends DocumentPoster<ReturnCommand, ReturnState, Retu
           userId: cmd.userId,
           entity: 'sale',
           entityId: sale.id,
-          details: 'return #$number total=${s.total} method=${cmd.refundMethod}; ${cmd.reason}'),
+          details: 'return #$number total=${s.total} method=${cmd.refundMethod}; ${cmd.reason}'
+              '${approvedByDetails(s.approvedBy)}'),
       if (s.methodOverride case final details?)
         AuditRecord(AuditCodes.saleReturnMethodOverride,
             userId: cmd.userId, entity: 'sale', entityId: sale.id, details: 'return #$number $details'),

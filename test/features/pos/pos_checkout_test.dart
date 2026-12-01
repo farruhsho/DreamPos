@@ -1,6 +1,11 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/permissions.dart';
+import 'package:dreampos/core/registries/effect_kinds.g.dart' show DocTypes;
+import 'package:dreampos/core/registries/permission_catalog.g.dart';
+import 'package:dreampos/domain/posting/command_context.dart';
+import 'package:dreampos/modules/m03_access/application/providers.dart';
+import 'package:dreampos/modules/m03_access/domain/approval_service.dart';
 import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
 import 'package:dreampos/core/providers.dart';
 import 'package:dreampos/domain/errors.dart';
@@ -120,12 +125,23 @@ void main() {
           shiftId: f.shift.id,
           payments: [PaymentInput('cash', 10000)],
         );
-    // the service refuses without approval ...
+    // the service refuses without approval (since Э0 the code names the
+    // approval: `approval_required` with the basis, §22 #1) ...
     await expectLater(c.read(saleServiceProvider).checkout(req()),
-        throwsA(isA<BusinessException>().having((e) => e.code, 'code', 'discount_limit')));
-    // ... and accepts once the manager approval is attached to the cart
+        throwsA(isA<ApprovalRequiredException>()
+            .having((e) => e.code, 'code', 'approval_required')
+            .having((e) => e.bases.single.key, 'basis', PermKeys.posDiscountManual)));
+    // ... the manager's id on the cart alone does not approve ...
     ctl.setApprover(manager.id);
-    final res = await c.read(saleServiceProvider).checkout(req());
+    await expectLater(c.read(saleServiceProvider).checkout(req()), throwsA(isA<ApprovalRequiredException>()));
+    // ... the manager's PIN for this cart does (the grant kept in the cart)
+    final (gPct, gAmount) = await cartManualDiscount(c.read(saleServiceProvider), c.read(cartProvider));
+    final grants = await c.read(approvalServiceProvider).verifyOnSite(pin: '2468', actorId: cashier.id, bases: [
+      ApprovalBasis(PermKeys.posDiscountManual, docType: DocTypes.sales, values: {'max_pct': gPct, 'manual_amount': gAmount}),
+    ]);
+    ctl.addGrants([for (final g in grants) g.id]);
+    final res = await c.read(saleServiceProvider).checkout(req(),
+        ctx: CommandContext(Actor.user(cashier.id), approvalIds: c.read(cartProvider).grantIds));
     expect(res.sale.total, 10000 - 400 - 384);
     expect((await f.reload(p)).stockQty, 4);
     final audit = await (f.db.select(f.db.auditLog)

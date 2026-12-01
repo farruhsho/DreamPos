@@ -17,7 +17,6 @@ import '../../../modules/m08_pos/application/cart_controller.dart';
 import '../../../modules/m08_pos/application/parked_carts.dart';
 import '../pos_providers.dart';
 import 'pos_ui.dart';
-import '../../../modules/m03_access/application/providers.dart';
 import '../../../modules/m14_shifts/application/providers.dart';
 
 /// Footer buttons of the small till dialogs (`DdButtonSize.pos`).
@@ -466,8 +465,10 @@ class _DiscountDialogState extends State<_DiscountDialog> {
 
 // ------------------------------------------------------------------ approval
 
-/// Pure approval rule (unit-tested): may [approver] authorise a manual
-/// discount of [percent] requested by [cashier]? Returns an error or null.
+/// Pure approval rule of the pre-Э0 discount dialog (unit-tested; kept as a
+/// quick display check): may [approver] authorise a manual discount of
+/// [percent] requested by [cashier]? Returns an error or null. The binding
+/// check is `ApprovalService.checkApprover` at PIN entry and in the command.
 String? approvalError(User approver, User cashier, double percent, [AppLocalizations? l]) {
   final t = l ?? L.current;
   final role = Role.parse(approver.role);
@@ -484,93 +485,8 @@ String? approvalError(User approver, User cashier, double percent, [AppLocalizat
   return null;
 }
 
-/// Asks a manager/owner PIN to approve a discount over the cashier's limit.
-/// Does NOT change the current session. Returns the approver or null.
-Future<User?> askManagerApproval(
-  BuildContext context, {
-  required User cashier,
-  required double percent,
-  required String what,
-}) {
-  return showDialog<User>(
-    context: context,
-    builder: (_) => _ApprovalDialog(cashier: cashier, percent: percent, what: what),
-  );
-}
-
-class _ApprovalDialog extends ConsumerStatefulWidget {
-  const _ApprovalDialog({required this.cashier, required this.percent, required this.what});
-  final User cashier;
-  final double percent;
-  final String what;
-
-  @override
-  ConsumerState<_ApprovalDialog> createState() => _ApprovalDialogState();
-}
-
-class _ApprovalDialogState extends ConsumerState<_ApprovalDialog> {
-  String? _error;
-  bool _busy = false;
-
-  Future<void> _verify(String pin) async {
-    if (_busy) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    String? err;
-    final l = context.l10n;
-    try {
-      final u = await ref.read(authServiceProvider).verifyApprover(pin);
-      err = u.id == widget.cashier.id
-          ? l.posOtherPinNeeded
-          : approvalError(u, widget.cashier, widget.percent, l);
-      if (err == null) {
-        if (mounted) Navigator.pop(context, u);
-        return;
-      }
-    } catch (e) {
-      err = errorText(e);
-    }
-    if (!mounted) return;
-    setState(() {
-      _error = err;
-      _busy = false;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final dd = context.dd;
-    return PosAlertDialog(
-      header: PosDialogHeader(
-        icon: DdIcons.shieldCheck,
-        tone: DdTone.warning,
-        title: l.posManagerApproval,
-      ),
-      body: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l.posApprovalMessage(widget.what, widget.percent.toStringAsFixed(1),
-                widget.cashier.maxDiscountPercent.toStringAsFixed(0)),
-            style: dd.type.body.copyWith(color: dd.colors.textSecondary),
-          ),
-          const SizedBox(height: DdSpace.s20),
-          Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 360),
-              child: PinPad(onCompleted: _verify, error: _error, busy: _busy),
-            ),
-          ),
-        ],
-      ),
-      footer: PosDialogFooter(actions: [_cancelButton(context, () => Navigator.pop(context))]),
-    );
-  }
-}
+// The manager PIN dialog (POS-13) is `approval_dialog.dart`: one dialog for
+// discounts, returns, voids and the other approvals (§22 #1, #14).
 
 // ------------------------------------------------------------------ shift
 

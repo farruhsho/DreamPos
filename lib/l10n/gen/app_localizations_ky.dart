@@ -6051,6 +6051,81 @@ class AppLocalizationsKy extends AppLocalizations {
   String get posHintMenu => 'меню';
 
   @override
+  String posApprovalLead(String name) {
+    return '$name: бул аракетти менеджер же ээси өз PIN-коду менен ырастайт';
+  }
+
+  @override
+  String get posApprovalWhat => 'Эмнени ырастоо';
+
+  @override
+  String get posApprovalWho => 'Ким ырастайт';
+
+  @override
+  String get posApprovalNoApprovers =>
+      'Бул кассада ырастай ала турган кызматкер жок';
+
+  @override
+  String posApprovalPinOf(String name) {
+    return 'PIN — $name';
+  }
+
+  @override
+  String get posApprovalPinAny => 'Менеджердин же ээсинин PIN-коду';
+
+  @override
+  String get posApprovalPickApprover => 'Ким ырастай турганын тандаңыз';
+
+  @override
+  String get posApprovalNote =>
+      'Кассирдин сеансы өзгөрбөйт. Ырастоо ушул операция үчүн гана жарактуу.';
+
+  @override
+  String get posApproverSelf => 'Ырастоочу бул чектин кассири боло албайт';
+
+  @override
+  String posApprovalUpToPct(String value) {
+    return '$value % чейин';
+  }
+
+  @override
+  String posApprovalDecreasePct(String value) {
+    return 'бааны $value % чейин түшүрүү';
+  }
+
+  @override
+  String get posApprovalIncrease => 'бааны көтөрүү';
+
+  @override
+  String get posApprovalHintPick => 'тандоо';
+
+  @override
+  String get posApprovalKeyDiscount => 'Кол менен арзандатуу';
+
+  @override
+  String get posApprovalKeyReturn => 'Чек боюнча кайтаруу';
+
+  @override
+  String get posApprovalKeyMethod => 'Башка ыкма менен кайтаруу';
+
+  @override
+  String get posApprovalKeyVoid => 'Чекти жокко чыгаруу';
+
+  @override
+  String get posApprovalKeyDebt => 'Карызга сатуу';
+
+  @override
+  String get posApprovalKeyPrice => 'Бааны өзгөртүү';
+
+  @override
+  String posApprovalDiscountReason(String what, String percent, String limit) {
+    return '$what: $percent % — кассирдин лимитинен көп ($limit %)';
+  }
+
+  @override
+  String get posApprovalHintConfirm => 'ырастоо';
+
+  @override
   String get prodRoundNearest => 'Жакынкыга';
 
   @override
@@ -9571,6 +9646,91 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get salesRefundHintGiftCard => 'Чек төлөнгөн сертификатка кайтаруу';
+
+  @override
+  String get salesNeedManagerPin => 'Менеджердин PIN-коду керек';
+
+  @override
+  String salesRefundableAmount(String amount) {
+    return '$amount кайтарса болот';
+  }
+
+  @override
+  String get salesRefundWithPin => 'менеджердин PIN-коду менен';
+
+  @override
+  String salesRefundDebtOver(String debt) {
+    return 'Кардардын карызы $debt кайтаруу суммасынан аз — башка ыкманы тандаңыз';
+  }
+
+  @override
+  String get salesRefundCashShort => 'Кассада накталай акча жетишсиз';
+
+  @override
+  String salesRefundCashShortAmount(String cash) {
+    return 'Кассада накталай акча жетишсиз: кассада $cash';
+  }
+
+  @override
+  String get salesReturnPinNext =>
+      'Кассирдин кайтаруусу менеджердин PIN-коду менен. Ырастоо терезеси кайтаруу таризделгенден кийин ачылат.';
+
+  @override
+  String get salesVoidWhatHappens => 'Эмне болот';
+
+  @override
+  String get salesVoidSum => 'Чектин суммасы';
+
+  @override
+  String salesVoidGiveCash(String amount) {
+    return 'Сатып алуучуга $amount накталай бериңиз';
+  }
+
+  @override
+  String salesVoidRefundBy(String method, String amount) {
+    return '$method: $amount кайтаруу';
+  }
+
+  @override
+  String salesVoidBonusBack(String amount) {
+    return '$amount бонус кардардын эсебине кайтат';
+  }
+
+  @override
+  String salesVoidBonusEarnedBack(String amount) {
+    return 'Чек үчүн берилген бонустар ($amount) эсептен чыгарылат';
+  }
+
+  @override
+  String salesVoidDebtBack(String amount) {
+    return 'Кардардын карызы $amount азаят';
+  }
+
+  @override
+  String salesVoidGiftBack(String amount, String code) {
+    return '$amount $code сертификатына кайтат';
+  }
+
+  @override
+  String salesVoidStockBack(String count) {
+    return 'Товарлар кампага кайтат: $count позиция';
+  }
+
+  @override
+  String get salesVoidReasonRefused => 'Сатып алуучу баш тартты';
+
+  @override
+  String get salesVoidComment => 'Комментарий';
+
+  @override
+  String get salesVoidCommentRequired => '«Башка» үчүн комментарий милдеттүү';
+
+  @override
+  String get salesVoidPinNext =>
+      'Кассир жокко чыгарганда менеджердин PIN-коду керек — ал кийинки кадамда ачылат';
+
+  @override
+  String get salesVoidKeep => 'Жокко чыгарбоо';
 
   @override
   String get settingsTitle => 'Жөндөөлөр';

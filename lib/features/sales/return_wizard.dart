@@ -15,6 +15,9 @@ import '../../modules/m08_pos/domain/sale_service.dart';
 import '../../l10n/l10n.dart';
 import '../../modules/m09_returns/domain/sales_logic.dart';
 import '../../modules/m08_pos/data/sales_queries.dart';
+import '../../core/permissions.dart';
+import '../../modules/m14_shifts/application/providers.dart';
+import '../../app/approval_dialog.dart';
 import 'sales_ui.dart';
 import '../../modules/m08_pos/application/providers.dart';
 
@@ -62,7 +65,45 @@ class _ReturnWizardState extends ConsumerState<ReturnWizard> {
     for (final i in _items)
       i.id: TextEditingController(text: _items.length == 1 ? Qty.format(availableToReturn(i)) : '0'),
   };
-  late String _method = defaultRefundMethod(widget.detail.payments, hasCustomer: widget.detail.customer != null);
+  late final List<Return> _earlier = [for (final r in widget.detail.returns) r.ret];
+  late String _method = defaultRefundMethod(widget.detail.payments,
+      hasCustomer: widget.detail.customer != null, returns: _earlier, total: previewRefund(_items, _selection));
+
+  /// Grants POS-13 issued while this wizard is open (kept for a retry).
+  final _grants = <String>[];
+
+  /// Cash expected in the drawer of the current shift (D-010), loaded once
+  /// per shift; null until known.
+  int? _drawerCash;
+  String? _drawerShiftId;
+
+  Future<void> _loadDrawer(String shiftId) async {
+    _drawerShiftId = shiftId;
+    try {
+      final r = await ref.read(shiftServiceProvider).report(shiftId);
+      if (mounted && _drawerShiftId == shiftId) setState(() => _drawerCash = r.expectedCash);
+    } catch (_) {
+      // unknown: the return itself checks the drawer (§22 #2(d))
+    }
+  }
+
+  /// Why [method] cannot refund [total] now (POS-45), or null.
+  String? _blocked(String method, int total, Shift? shift, AppLocalizations l) {
+    final d = widget.detail;
+    switch (method) {
+      case 'cash':
+        if (shift == null) return l.salesNoShiftNoCash;
+        final cash = _drawerCash;
+        if (cash != null && total > cash) {
+          final show = ref.read(sessionProvider)?.can(Perm.openCloseShift) ?? false;
+          return show ? l.salesRefundCashShortAmount(Money.format(cash < 0 ? 0 : cash)) : l.salesRefundCashShort;
+        }
+      case 'debt':
+        final debt = d.customer?.debtBalance ?? 0;
+        if (total > (debt < 0 ? 0 : debt)) return l.salesRefundDebtOver(Money.format(debt < 0 ? 0 : debt));
+    }
+    return null;
+  }
   bool _restock = true;
   final _reason = TextEditingController();
   bool _busy = false;
@@ -130,6 +171,8 @@ class _ReturnWizardState extends ConsumerState<ReturnWizard> {
       return showError(context, l.salesOpenShiftForCash);
     }
     final total = previewRefund(_items, sel);
+    final blocked = _blocked(_method, total, shift, l);
+    if (blocked != null) return showError(context, blocked);
     setState(() => _busy = true);
     final ok = await confirm(
       context,
@@ -149,19 +192,33 @@ class _ReturnWizardState extends ConsumerState<ReturnWizard> {
     }
     try {
       final session = ref.read(sessionProvider)!;
-      final ret = await ref
-          .read(saleServiceProvider)
-          .returnItems(
-            saleId: d.sale.id,
-            lines: [for (final e in sel.entries) ReturnLineInput(e.key, e.value)],
-            refundMethod: _method,
-            userId: session.user.id,
-            shiftId: shift?.id,
-            reason: _reason.text.trim(),
-            restock: _restock,
-            ctx: CommandContext.of(session.user.id, commandId: _commandId),
-          );
-      if (mounted) Navigator.of(context).pop(ret);
+      // The same command id across attempts; a cashier without the key (or
+      // over the limit, or another method) gets POS-13: one manager PIN for
+      // every basis, then the return is posted with the grants (§22 #14).
+      final ret = await runWithApproval<Return>(
+        context,
+        ref,
+        approvalIds: [..._grants],
+        onGranted: _grants.addAll,
+        run: (ids) => ref
+            .read(saleServiceProvider)
+            .returnItems(
+              saleId: d.sale.id,
+              lines: [for (final e in sel.entries) ReturnLineInput(e.key, e.value)],
+              refundMethod: _method,
+              userId: session.user.id,
+              shiftId: shift?.id,
+              reason: _reason.text.trim(),
+              restock: _restock,
+              ctx: CommandContext(Actor.user(session.user.id), commandId: _commandId, approvalIds: ids),
+            ),
+      );
+      if (!mounted) return;
+      if (ret == null) {
+        setState(() => _busy = false);
+        return;
+      }
+      Navigator.of(context).pop(ret);
     } catch (e) {
       if (mounted) {
         setState(() => _busy = false);
@@ -183,8 +240,21 @@ class _ReturnWizardState extends ConsumerState<ReturnWizard> {
     final total = previewRefund(_items, sel);
     final fully = d.items.every((i) => (availableToReturn(i) - (sel[i.id] ?? 0)).abs() < 1e-9);
     final claw = d.customer == null ? 0 : previewBonusClawback(d.sale, total, fully: fully);
-    final options = refundMethodOptions(hasCustomer: d.customer != null);
-    final cashBlocked = _method == 'cash' && shift == null;
+    // POS-45: the methods in a stable order, with what each may refund
+    // without an approval (§22 #2(a)); gift card only when one card paid.
+    final byMethod = {
+      for (final o in refundOptions(d.payments, _earlier, hasCustomer: d.customer != null, total: total)) o.method: o,
+    };
+    final options = [
+      for (final m in refundMethodOptions(hasCustomer: d.customer != null, payments: d.payments))
+        if (byMethod.containsKey(m)) byMethod[m]!,
+    ];
+    final canRefund = ref.watch(sessionProvider)?.can(Perm.refund) ?? false;
+    if (shift != null && shift.id != _drawerShiftId) _loadDrawer(shift.id);
+    // the gift card drops out when the amount grows over what it paid
+    if (!byMethod.containsKey(_method) && options.isNotEmpty) _method = options.first.method;
+    final methodBlock = _blocked(_method, total, shift, l);
+    final cashBlocked = methodBlock != null;
 
     if (_items.isEmpty) {
       return DdEmptyState(title: l.salesAllReturned);
@@ -256,25 +326,29 @@ class _ReturnWizardState extends ConsumerState<ReturnWizard> {
     final settings = <Widget>[
       Text(l.salesHowToRefund, style: t.bodyStrong.copyWith(color: c.textPrimary)),
       const SizedBox(height: DdSpace.s8),
-      for (final m in options) ...[
+      for (final o in options) ...[
         _MethodOption(
-          label: paymentMethodLabel(m, l),
-          selected: _method == m,
-          onTap: () => setState(() => _method = m),
+          key: Key('refund-${o.method}'),
+          label: paymentMethodLabel(o.method, l),
+          detail: [
+            if (o.refundable > 0) l.salesRefundableAmount(Money.format(o.refundable)),
+            if (o.needsApproval && !canRefund) l.salesRefundWithPin,
+          ].join(' · '),
+          blocked: _blocked(o.method, total, shift, l) != null,
+          selected: _method == o.method,
+          onTap: () => setState(() => _method = o.method),
         ),
         const SizedBox(height: DdSpace.s6),
       ],
       Text(
-        cashBlocked
-            ? l.salesNoShiftNoCash
-            : _method == 'debt' && d.customer != null && total > d.customer!.debtBalance
-            ? l.salesDebtExcess(
-                Money.format(d.customer!.debtBalance),
-                Money.format(total - d.customer!.debtBalance),
-              )
-            : refundMethodHint(_method, l),
+        methodBlock ?? refundMethodHint(_method, l),
+        key: const Key('refund-hint'),
         style: t.bodySm.copyWith(color: cashBlocked ? c.dangerText : c.textTertiary),
       ),
+      if (!canRefund) ...[
+        const SizedBox(height: DdSpace.s8),
+        DdBanner(variant: DdBannerVariant.info, message: l.salesReturnPinNext),
+      ],
       const SizedBox(height: DdSpace.s12),
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
@@ -578,10 +652,25 @@ class _ReturnWizardState extends ConsumerState<ReturnWizard> {
 
 /// Refund method as a radio card (`dd-list-item` + `dd-radio`).
 class _MethodOption extends StatelessWidget {
-  const _MethodOption({required this.label, required this.selected, required this.onTap});
+  const _MethodOption({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.detail = '',
+    this.blocked = false,
+  });
   final String label;
   final bool selected;
   final VoidCallback onTap;
+
+  /// What the method may refund, and whether it needs a manager PIN.
+  final String detail;
+
+  /// The method cannot refund this amount now (no cash, debt too small):
+  /// still selectable, the reason shows under the list and the submit stays
+  /// off.
+  final bool blocked;
 
   @override
   Widget build(BuildContext context) {
@@ -615,9 +704,17 @@ class _MethodOption extends StatelessWidget {
                 ),
                 const SizedBox(width: DdSpace.s12),
                 Expanded(
-                  child: Text(
-                    label,
-                    style: t.bodyStrong.copyWith(color: selected ? c.primaryText : c.textPrimary),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        label,
+                        style: t.bodyStrong.copyWith(
+                            color: blocked ? c.textTertiary : (selected ? c.primaryText : c.textPrimary)),
+                      ),
+                      if (detail.isNotEmpty) Text(detail, style: t.caption.copyWith(color: c.textTertiary)),
+                    ],
                   ),
                 ),
               ],

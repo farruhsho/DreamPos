@@ -10157,6 +10157,132 @@ abstract class AppLocalizations {
   /// **'меню'**
   String get posHintMenu;
 
+  /// No description provided for @posApprovalLead.
+  ///
+  /// In ru, this message translates to:
+  /// **'{name}: это действие подтверждает менеджер или владелец своим PIN-кодом'**
+  String posApprovalLead(String name);
+
+  /// No description provided for @posApprovalWhat.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что подтвердить'**
+  String get posApprovalWhat;
+
+  /// No description provided for @posApprovalWho.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кто подтверждает'**
+  String get posApprovalWho;
+
+  /// No description provided for @posApprovalNoApprovers.
+  ///
+  /// In ru, this message translates to:
+  /// **'На этой кассе нет сотрудника, который может подтвердить'**
+  String get posApprovalNoApprovers;
+
+  /// No description provided for @posApprovalPinOf.
+  ///
+  /// In ru, this message translates to:
+  /// **'PIN — {name}'**
+  String posApprovalPinOf(String name);
+
+  /// No description provided for @posApprovalPinAny.
+  ///
+  /// In ru, this message translates to:
+  /// **'PIN менеджера или владельца'**
+  String get posApprovalPinAny;
+
+  /// No description provided for @posApprovalPickApprover.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите, кто подтверждает'**
+  String get posApprovalPickApprover;
+
+  /// No description provided for @posApprovalNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сеанс кассира не меняется. Подтверждение действует только на эту операцию.'**
+  String get posApprovalNote;
+
+  /// No description provided for @posApproverSelf.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтверждающий не может быть кассиром этого чека'**
+  String get posApproverSelf;
+
+  /// No description provided for @posApprovalUpToPct.
+  ///
+  /// In ru, this message translates to:
+  /// **'до {value} %'**
+  String posApprovalUpToPct(String value);
+
+  /// No description provided for @posApprovalDecreasePct.
+  ///
+  /// In ru, this message translates to:
+  /// **'снижение цены до {value} %'**
+  String posApprovalDecreasePct(String value);
+
+  /// No description provided for @posApprovalIncrease.
+  ///
+  /// In ru, this message translates to:
+  /// **'повышение цены'**
+  String get posApprovalIncrease;
+
+  /// No description provided for @posApprovalHintPick.
+  ///
+  /// In ru, this message translates to:
+  /// **'выбор'**
+  String get posApprovalHintPick;
+
+  /// No description provided for @posApprovalKeyDiscount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ручная скидка'**
+  String get posApprovalKeyDiscount;
+
+  /// No description provided for @posApprovalKeyReturn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Возврат по чеку'**
+  String get posApprovalKeyReturn;
+
+  /// No description provided for @posApprovalKeyMethod.
+  ///
+  /// In ru, this message translates to:
+  /// **'Возврат иным способом'**
+  String get posApprovalKeyMethod;
+
+  /// No description provided for @posApprovalKeyVoid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аннулирование чека'**
+  String get posApprovalKeyVoid;
+
+  /// No description provided for @posApprovalKeyDebt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продажа в долг'**
+  String get posApprovalKeyDebt;
+
+  /// No description provided for @posApprovalKeyPrice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменение цены'**
+  String get posApprovalKeyPrice;
+
+  /// No description provided for @posApprovalDiscountReason.
+  ///
+  /// In ru, this message translates to:
+  /// **'{what}: {percent} % — больше лимита кассира ({limit} %)'**
+  String posApprovalDiscountReason(String what, String percent, String limit);
+
+  /// No description provided for @posApprovalHintConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'подтвердить'**
+  String get posApprovalHintConfirm;
+
   /// No description provided for @prodRoundNearest.
   ///
   /// In ru, this message translates to:
@@ -16021,6 +16147,132 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Вернуть на сертификат, которым оплачен чек'**
   String get salesRefundHintGiftCard;
+
+  /// No description provided for @salesNeedManagerPin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужен PIN менеджера'**
+  String get salesNeedManagerPin;
+
+  /// No description provided for @salesRefundableAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'можно вернуть {amount}'**
+  String salesRefundableAmount(String amount);
+
+  /// No description provided for @salesRefundWithPin.
+  ///
+  /// In ru, this message translates to:
+  /// **'с PIN менеджера'**
+  String get salesRefundWithPin;
+
+  /// No description provided for @salesRefundDebtOver.
+  ///
+  /// In ru, this message translates to:
+  /// **'Долг клиента {debt} меньше суммы возврата — выберите другой способ'**
+  String salesRefundDebtOver(String debt);
+
+  /// No description provided for @salesRefundCashShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'В кассе недостаточно наличных'**
+  String get salesRefundCashShort;
+
+  /// No description provided for @salesRefundCashShortAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'В кассе недостаточно наличных: в кассе {cash}'**
+  String salesRefundCashShortAmount(String cash);
+
+  /// No description provided for @salesReturnPinNext.
+  ///
+  /// In ru, this message translates to:
+  /// **'Возврат у кассира — с PIN менеджера. Окно подтверждения откроется после оформления возврата.'**
+  String get salesReturnPinNext;
+
+  /// No description provided for @salesVoidWhatHappens.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что произойдёт'**
+  String get salesVoidWhatHappens;
+
+  /// No description provided for @salesVoidSum.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма чека'**
+  String get salesVoidSum;
+
+  /// No description provided for @salesVoidGiveCash.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выдайте покупателю {amount} наличными'**
+  String salesVoidGiveCash(String amount);
+
+  /// No description provided for @salesVoidRefundBy.
+  ///
+  /// In ru, this message translates to:
+  /// **'{method}: вернуть {amount}'**
+  String salesVoidRefundBy(String method, String amount);
+
+  /// No description provided for @salesVoidBonusBack.
+  ///
+  /// In ru, this message translates to:
+  /// **'{amount} бонусов вернутся на счёт клиента'**
+  String salesVoidBonusBack(String amount);
+
+  /// No description provided for @salesVoidBonusEarnedBack.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начисленные за чек бонусы ({amount}) спишутся'**
+  String salesVoidBonusEarnedBack(String amount);
+
+  /// No description provided for @salesVoidDebtBack.
+  ///
+  /// In ru, this message translates to:
+  /// **'Долг клиента уменьшится на {amount}'**
+  String salesVoidDebtBack(String amount);
+
+  /// No description provided for @salesVoidGiftBack.
+  ///
+  /// In ru, this message translates to:
+  /// **'{amount} вернутся на сертификат {code}'**
+  String salesVoidGiftBack(String amount, String code);
+
+  /// No description provided for @salesVoidStockBack.
+  ///
+  /// In ru, this message translates to:
+  /// **'Товары вернутся на склад: позиций {count}'**
+  String salesVoidStockBack(String count);
+
+  /// No description provided for @salesVoidReasonRefused.
+  ///
+  /// In ru, this message translates to:
+  /// **'Покупатель отказался'**
+  String get salesVoidReasonRefused;
+
+  /// No description provided for @salesVoidComment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Комментарий'**
+  String get salesVoidComment;
+
+  /// No description provided for @salesVoidCommentRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для «Другое» комментарий обязателен'**
+  String get salesVoidCommentRequired;
+
+  /// No description provided for @salesVoidPinNext.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аннулирование у кассира — с PIN менеджера, он откроется следующим шагом'**
+  String get salesVoidPinNext;
+
+  /// No description provided for @salesVoidKeep.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не аннулировать'**
+  String get salesVoidKeep;
 
   /// No description provided for @settingsTitle.
   ///

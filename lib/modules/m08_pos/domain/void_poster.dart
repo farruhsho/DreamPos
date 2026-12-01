@@ -49,7 +49,7 @@ final class VoidCommand {
 
 /// What [VoidPoster.load] read and checked.
 final class VoidState {
-  const VoidState(this.sale, this.items, this.payments, this.customer, this.at);
+  const VoidState(this.sale, this.items, this.payments, this.customer, this.at, {this.approvedBy = const []});
   final Sale sale;
   final List<SaleItem> items;
   final List<SalePayment> payments;
@@ -57,6 +57,10 @@ final class VoidState {
 
   /// Clock of the status write (`sales.updated_at`).
   final DateTime at;
+
+  /// Approvers whose grants this void consumed (POS-13; audit
+  /// `approved_by=`, §22 #14).
+  final List<String> approvedBy;
 }
 
 final class VoidPoster extends DocumentPoster<VoidCommand, VoidState, void> {
@@ -103,7 +107,8 @@ final class VoidPoster extends DocumentPoster<VoidCommand, VoidState, void> {
     final customer = sale.customerId == null
         ? null
         : await (db.select(db.customers)..where((t) => t.id.equals(sale.customerId!))).getSingle();
-    return VoidState(sale, items, payments, customer, DateTime.now());
+    return VoidState(sale, items, payments, customer, DateTime.now(),
+        approvedBy: ApprovalService.approversConsumedBy(run.ctx));
   }
 
   @override
@@ -147,7 +152,8 @@ final class VoidPoster extends DocumentPoster<VoidCommand, VoidState, void> {
               voidReason: Value(cmd.reason),
               refundedTotal: Value(sale.total),
               updatedAt: Value(s.at))),
-      AuditRecord(AuditCodes.saleVoid, userId: cmd.userId, entity: 'sale', entityId: saleId, details: cmd.reason),
+      AuditRecord(AuditCodes.saleVoid,
+          userId: cmd.userId, entity: 'sale', entityId: saleId, details: '${cmd.reason}${approvedByDetails(s.approvedBy)}'),
     ];
     return PostingPlan(order: PlanOrder.asWritten, steps: steps.map(planStep).toList(), events: [
       // The void step of the sale: its events carry the reversal step, so

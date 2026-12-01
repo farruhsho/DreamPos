@@ -436,7 +436,7 @@ void main() {
     });
   });
 
-  group('manual discount approver (canon §22 #1, OQ-P4)', () {
+  group('manual discount approver (canon §22 #1, OQ-P4; PIN in the command since Э0)', () {
     late Product p;
     setUp(() async => p = await f.product('Лампа', price: 10000, stock: 10));
 
@@ -454,32 +454,95 @@ void main() {
       expect(await _counts(), before);
     }
 
+    // Since Э0 (§22 #1, ROADMAP §7.1 row 1, OQ-E0-01) the approver's id on
+    // the cart (`discountApprovedBy`) is display data: these cases asserted
+    // the pre-Э0 re-check of that id (user_inactive, approver_no_perm,
+    // approver_limit, discount_limit). They now go through the grant (the
+    // approver's PIN in the same command) and the bare id is `approval_required`.
+    Future<List<ApprovalGrant>> discountGrant(String pin, String actorId, {double pct = 8, int amount = 800}) =>
+        PermissionGuard.forDb(f.db).approvals.verifyOnSite(pin: pin, actorId: actorId, bases: [
+          ApprovalBasis(PermKeys.posDiscountManual,
+              docType: DocTypes.sales, values: {'max_pct': pct, 'manual_amount': amount}),
+        ]);
+    CommandContext withGrants(String actorId, List<ApprovalGrant> gs) =>
+        CommandContext(Actor.user(actorId), approvalIds: [for (final g in gs) g.id]);
+
+    test('the approver id alone is not an approval: approval_required with the basis', () async {
+      final before = await _counts();
+      await expectLater(
+          SaleService(f.db).checkout(req(cashier.id, discount: 800, approver: manager.id)),
+          throwsA(isA<ApprovalRequiredException>()
+              .having((e) => e.code, 'code', ErrorCodes.approvalRequired)
+              .having((e) => e.bases.single.key, 'key', PermKeys.posDiscountManual)
+              .having((e) => e.bases.single.values['manual_amount'], 'amount', 800)
+              .having((e) => (e.bases.single.values['max_pct'] as num).toDouble(), 'pct', closeTo(8, 0.001))));
+      expect(await _counts(), before);
+    });
+
     test('approver deactivated after approving: refused', () async {
+      final gs = await discountGrant(managerPin, cashier.id);
       await (f.db.update(f.db.users)..where((u) => u.id.equals(manager.id)))
           .write(const UsersCompanion(isActive: Value(false)));
-      await refused(() => SaleService(f.db).checkout(req(cashier.id, discount: 800, approver: manager.id)),
+      await refused(
+          () => SaleService(f.db)
+              .checkout(req(cashier.id, discount: 800, approver: manager.id), ctx: withGrants(cashier.id, gs)),
           ErrorCodes.userInactive);
     });
 
     test('approver without applyDiscount (a cashier with a high limit): refused', () async {
       final c2 = await AuthService(f.db)
           .createUser(name: 'Кассир 2', role: Role.cashier, pin: '3159', maxDiscountPercent: 50);
-      await refused(() => SaleService(f.db).checkout(req(cashier.id, approver: c2.id)), ErrorCodes.approverNoPerm);
+      await refused(() => discountGrant('3159', cashier.id), ErrorCodes.approverNoPerm);
+      await refused(() => SaleService(f.db).checkout(req(cashier.id, approver: c2.id)), ErrorCodes.approvalRequired);
     });
 
     test('approver limit too low: refused with the approver message', () async {
-      await refused(() => SaleService(f.db).checkout(req(cashier.id, discount: 1500, approver: manager.id)),
-          ErrorCodes.approverLimit);
+      await refused(() => discountGrant(managerPin, cashier.id, pct: 15, amount: 1500), ErrorCodes.approverLimit);
       // within the approver's limit: allowed, audited as before
-      final res = await SaleService(f.db).checkout(req(cashier.id, discount: 800, approver: manager.id));
+      final gs = await discountGrant(managerPin, cashier.id);
+      final res = await SaleService(f.db)
+          .checkout(req(cashier.id, discount: 800, approver: manager.id), ctx: withGrants(cashier.id, gs));
       expect(res.sale.total, 9200);
+      final audit = await (f.db.select(f.db.auditLog)..where((a) => a.action.equals('discount.override'))).get();
+      expect(audit.single.userId, manager.id);
     });
 
-    test('approver == actor: no approver_self, his own limit decides (as before E4)', () async {
+    test('approver == actor: his own limit decides (over it: approval_required since Э0)', () async {
       await refused(() => SaleService(f.db).checkout(req(manager.id, discount: 1500, approver: manager.id)),
-          ErrorCodes.discountLimit);
+          ErrorCodes.approvalRequired);
       final res = await SaleService(f.db).checkout(req(manager.id, discount: 1000, approver: manager.id));
       expect(res.sale.total, 9000);
+    });
+
+    test('stale grants of a cart (expired, revoked, other cashier, consumed) count as none', () async {
+      final guard = PermissionGuard.install(f.db, PermissionGuard(f.db, clock: () => DateTime(2026, 12, 1, 10)));
+      Future<List<ApprovalGrant>> grant(String actorId) => guard.approvals.verifyOnSite(
+          pin: managerPin,
+          actorId: actorId,
+          bases: const [
+            ApprovalBasis(PermKeys.posDiscountManual, docType: DocTypes.sales, values: {'max_pct': 8, 'manual_amount': 800}),
+          ]);
+      Future<void> required(List<ApprovalGrant> gs, {DateTime? now}) => refused(
+          () => SaleService(f.db).checkout(req(cashier.id, discount: 800),
+              ctx: CommandContext(Actor.user(cashier.id), approvalIds: [for (final g in gs) g.id], now: now)),
+          ErrorCodes.approvalRequired);
+      // expired (30 min, approval_discount_grant_ttl_sec)
+      await required(await grant(cashier.id), now: DateTime(2026, 12, 1, 10, 31));
+      // revoked: the cart was cleared / the cashier signed out
+      final revoked = await grant(cashier.id);
+      guard.approvals.revoke([revoked.single.id]);
+      await required(revoked);
+      final signedOut = await grant(cashier.id);
+      guard.approvals.revokeFor(cashier.id);
+      await required(signedOut);
+      // issued to another cashier (the cart was taken over)
+      final c2 = await AuthService(f.db).createUser(name: 'Кассир 2', role: Role.cashier, pin: '3159', maxDiscountPercent: 5);
+      await required(await grant(c2.id));
+      // consumed by an earlier sale
+      final once = await grant(cashier.id);
+      await SaleService(f.db).checkout(req(cashier.id, discount: 800),
+          ctx: CommandContext(Actor.user(cashier.id), approvalIds: [once.single.id]));
+      await required(once);
     });
 
     test('grant path: PIN in this command; a raised discount needs a new approval', () async {

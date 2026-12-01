@@ -6053,6 +6053,81 @@ class AppLocalizationsEn extends AppLocalizations {
   String get posHintMenu => 'menu';
 
   @override
+  String posApprovalLead(String name) {
+    return '$name: a manager or the owner confirms this action with their PIN';
+  }
+
+  @override
+  String get posApprovalWhat => 'What to approve';
+
+  @override
+  String get posApprovalWho => 'Who approves';
+
+  @override
+  String get posApprovalNoApprovers => 'No employee on this till can approve';
+
+  @override
+  String posApprovalPinOf(String name) {
+    return 'PIN of $name';
+  }
+
+  @override
+  String get posApprovalPinAny => 'Manager or owner PIN';
+
+  @override
+  String get posApprovalPickApprover => 'Choose who approves';
+
+  @override
+  String get posApprovalNote =>
+      'The cashier stays signed in. The approval covers this operation only.';
+
+  @override
+  String get posApproverSelf =>
+      'The approver cannot be the cashier of this receipt';
+
+  @override
+  String posApprovalUpToPct(String value) {
+    return 'up to $value%';
+  }
+
+  @override
+  String posApprovalDecreasePct(String value) {
+    return 'price cut up to $value%';
+  }
+
+  @override
+  String get posApprovalIncrease => 'price increase';
+
+  @override
+  String get posApprovalHintPick => 'choose';
+
+  @override
+  String get posApprovalKeyDiscount => 'Manual discount';
+
+  @override
+  String get posApprovalKeyReturn => 'Return by receipt';
+
+  @override
+  String get posApprovalKeyMethod => 'Refund by another method';
+
+  @override
+  String get posApprovalKeyVoid => 'Receipt void';
+
+  @override
+  String get posApprovalKeyDebt => 'Sale on credit';
+
+  @override
+  String get posApprovalKeyPrice => 'Price change';
+
+  @override
+  String posApprovalDiscountReason(String what, String percent, String limit) {
+    return '$what: $percent% is above the cashier’s limit ($limit%)';
+  }
+
+  @override
+  String get posApprovalHintConfirm => 'approve';
+
+  @override
   String get prodRoundNearest => 'To nearest';
 
   @override
@@ -9568,6 +9643,91 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get salesRefundHintGiftCard =>
       'Back to the gift card that paid the receipt';
+
+  @override
+  String get salesNeedManagerPin => 'Manager PIN needed';
+
+  @override
+  String salesRefundableAmount(String amount) {
+    return 'up to $amount';
+  }
+
+  @override
+  String get salesRefundWithPin => 'with a manager PIN';
+
+  @override
+  String salesRefundDebtOver(String debt) {
+    return 'The customer’s debt $debt is less than the refund — choose another method';
+  }
+
+  @override
+  String get salesRefundCashShort => 'Not enough cash in the drawer';
+
+  @override
+  String salesRefundCashShortAmount(String cash) {
+    return 'Not enough cash in the drawer: $cash in the drawer';
+  }
+
+  @override
+  String get salesReturnPinNext =>
+      'A cashier’s return needs a manager PIN; the approval opens after you submit the return.';
+
+  @override
+  String get salesVoidWhatHappens => 'What will happen';
+
+  @override
+  String get salesVoidSum => 'Receipt total';
+
+  @override
+  String salesVoidGiveCash(String amount) {
+    return 'Give the customer $amount in cash';
+  }
+
+  @override
+  String salesVoidRefundBy(String method, String amount) {
+    return '$method: refund $amount';
+  }
+
+  @override
+  String salesVoidBonusBack(String amount) {
+    return '$amount bonus points go back to the customer';
+  }
+
+  @override
+  String salesVoidBonusEarnedBack(String amount) {
+    return 'The bonus earned on the receipt ($amount) is taken back';
+  }
+
+  @override
+  String salesVoidDebtBack(String amount) {
+    return 'The customer’s debt goes down by $amount';
+  }
+
+  @override
+  String salesVoidGiftBack(String amount, String code) {
+    return '$amount goes back to gift card $code';
+  }
+
+  @override
+  String salesVoidStockBack(String count) {
+    return 'Items go back to stock: $count lines';
+  }
+
+  @override
+  String get salesVoidReasonRefused => 'Customer changed their mind';
+
+  @override
+  String get salesVoidComment => 'Comment';
+
+  @override
+  String get salesVoidCommentRequired => 'A comment is required for “Other”';
+
+  @override
+  String get salesVoidPinNext =>
+      'A cashier voids with a manager PIN — it opens next';
+
+  @override
+  String get salesVoidKeep => 'Keep the receipt';
 
   @override
   String get settingsTitle => 'Settings';

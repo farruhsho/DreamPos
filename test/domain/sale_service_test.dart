@@ -2,7 +2,13 @@ import 'package:drift/drift.dart' show Value;
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/permissions.dart';
 import 'package:dreampos/domain/errors.dart';
+import 'package:dreampos/core/registries/effect_kinds.g.dart' show DocTypes;
+import 'package:dreampos/core/registries/error_codes.g.dart';
+import 'package:dreampos/core/registries/permission_catalog.g.dart';
+import 'package:dreampos/domain/posting/command_context.dart';
+import 'package:dreampos/modules/m03_access/domain/approval_service.dart';
 import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
+import 'package:dreampos/modules/m03_access/domain/permission_guard.dart';
 import 'package:dreampos/modules/m12_credit/domain/customer_service.dart';
 import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
 import 'package:dreampos/modules/m14_shifts/domain/shift_service.dart';
@@ -216,6 +222,8 @@ void main() {
   });
 
   test('manual discount above cashier limit needs approver', () async {
+    // Since Э0 (§22 #1, OQ-E0-01) the approver id alone is display data: the
+    // approval is the approver's PIN in the same command (a grant).
     final cashier = await AuthService(f.db)
         .createUser(name: 'C', role: Role.cashier, pin: '4826', maxDiscountPercent: 5);
     final p = await f.product('Lamp', price: 10000, stock: 5);
@@ -227,10 +235,20 @@ void main() {
           discountApprovedBy: approver,
         );
     expect(() => sales.checkout(r()), throwsA(isA<BusinessException>()));
-    final res = await sales.checkout(r(approver: f.owner.id));
+    expect(() => sales.checkout(r(approver: f.owner.id)),
+        throwsA(isA<BusinessException>().having((e) => e.code, 'code', ErrorCodes.approvalRequired)));
+    final grants = await PermissionGuard.forDb(f.db).approvals.verifyOnSite(
+        pin: '2580',
+        actorId: cashier.id,
+        bases: const [
+          ApprovalBasis(PermKeys.posDiscountManual, docType: DocTypes.sales, values: {'max_pct': 10, 'manual_amount': 1000}),
+        ]);
+    final res = await sales.checkout(r(approver: f.owner.id),
+        ctx: CommandContext(Actor.user(cashier.id), approvalIds: [for (final g in grants) g.id]));
     expect(res.sale.total, 9000);
     final audit = await (f.db.select(f.db.auditLog)..where((a) => a.action.equals('discount.override'))).get();
     expect(audit, hasLength(1));
+    expect(audit.single.userId, f.owner.id);
   });
 
   test('automatic promotions do not count against manual limit', () async {

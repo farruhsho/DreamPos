@@ -103,7 +103,10 @@ class UxHarness {
   String sizeName = 'desktop';
 
   /// [locale] defaults to [screenshotsLocale] (env SCREENSHOTS_LOCALE, else ru).
-  static Future<UxHarness> start(WidgetTester tester, {String size = 'desktop', String? locale}) async {
+  /// [seed] adds test data before the app is built (rows written while the
+  /// app's streams are up can wait on them).
+  static Future<UxHarness> start(WidgetTester tester,
+      {String size = 'desktop', String? locale, Future<void> Function(AppDatabase db)? seed}) async {
     await tester.runAsync(loadUxFonts);
     await tester.runAsync(loadDdFonts); // Dream UI families (Onest/IBMPlexMono)
     final lang = L.normalize(locale ?? screenshotsLocale);
@@ -111,6 +114,7 @@ class UxHarness {
     SharedPreferences.setMockInitialValues({'ui_locale': lang});
     final db = memoryDb();
     final owner = (await tester.runAsync(() => seedDemoStore(db)))!;
+    if (seed != null) await tester.runAsync(() => seed(db));
     if (screenshotsDark) {
       await tester.runAsync(() => db.setSetting('theme_mode', 'dark'));
       tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
@@ -316,3 +320,16 @@ Future<void> _seedSales(AppDatabase db, String userId, String shiftId) async {
       shiftId: shiftId,
       reason: 'Брак');
 }
+
+
+/// The cashier and the manager of the approval screenshots (POS-13/45/48),
+/// added by [UxHarness.start]'s `seed`.
+Future<void> seedApprovalStaff(AppDatabase db) async {
+  final auth = AuthService(db);
+  await auth.createUser(name: 'Шахзод Алимов', role: Role.manager, pin: '7391', maxDiscountPercent: 30);
+  await auth.createUser(name: 'Дилноза Юсупова', role: Role.cashier, pin: '4826', maxDiscountPercent: 5);
+}
+
+/// The cashier added by [seedApprovalStaff].
+Future<User> approvalCashier(AppDatabase db) =>
+    (db.select(db.users)..where((u) => u.name.equals('Дилноза Юсупова'))).getSingle();

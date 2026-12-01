@@ -29,6 +29,7 @@ import '../../../domain/posting/posting_plan.dart';
 import '../../../domain/posting/posting_registry.dart';
 import '../../../domain/posting/reversal.dart';
 import '../../../domain/posting/session_snapshots.dart';
+import '../../m03_access/domain/approval_service.dart' show ApprovalService, approvedByDetails;
 import '../../m03_access/domain/permission_guard.dart';
 
 part 'sale_poster.dart';
@@ -122,8 +123,10 @@ class CheckoutRequest {
   final String? note;
   final DateTime? debtDueDate;
   final DateTime? now;
-  /// User id of a manager who approved manual discounts above the cashier's
-  /// limit (verified by PIN in the UI). The service re-checks the limit.
+  /// User id of the manager who approved manual discounts above the cashier's
+  /// limit: display and audit data only since stage Э0 (§22 #1, OQ-E0-01).
+  /// The approval itself is a `pos.discount.manual` grant in the command's
+  /// context (PIN verified for this command).
   final String? discountApprovedBy;
   /// Round the total down by setting `cash_rounding` (step in minor units).
   /// Honoured only when every payment is cash (D-015).
@@ -273,7 +276,8 @@ class SaleService {
   /// Permissions (E4): `pos.sell`; a debt payment `pos.sell.debt`; an edited
   /// line price `pos.price.override` of its editor; a manual discount over
   /// the cashier's `pos.discount.manual.max_pct` needs an approval grant in
-  /// [ctx] or the legacy [CheckoutRequest.discountApprovedBy], re-checked here.
+  /// [ctx] (PIN in the same command, §22 #1; `discountApprovedBy` is shown,
+  /// not trusted).
   Future<CheckoutResult> checkout(CheckoutRequest r, {CommandContext? ctx}) async {
     if (r.lines.isEmpty) throw BusinessException(L.current.errCartEmpty);
     for (final l in r.lines) {
@@ -295,36 +299,33 @@ class SaleService {
   }
 
   /// Manual discount of [pct] % ([amount] minor units) by the actor of [c]
-  /// (UR §6.2, canon §22 #1). Within the actor's own `max_pct` it passes;
-  /// above it needs (a) an approval grant in [c] (PIN verified for this
-  /// command, ApprovalService.verifyOnSite) or (b) the legacy
-  /// `discountApprovedBy` id of the cart (OQ-P4: parked carts keep it across
-  /// restarts), re-checked now: the approver exists, is active, holds
-  /// `approvals.approve` and `pos.discount.manual`, covers [pct] and is not
-  /// the actor. An approver who is the actor himself (a manager approved, then
-  /// checked the cart out) is ignored and his own limit decides, as before E4.
-  Future<void> _requireManualDiscount(CommandContext c, CheckoutRequest r, double pct, int amount) async {
+  /// (UR §6.2, CANON §22 #1, ROADMAP §7.1 row 1). Within the actor's own
+  /// `max_pct` it passes; above it needs a `pos.discount.manual` grant in
+  /// [c]: the approver's PIN verified for this command
+  /// (`ApprovalService.verifyOnSite`, POS-13). The cart's
+  /// `discountApprovedBy` is display data only since stage Э0 (OQ-E0-01): a
+  /// parked or restored cart, a restart or another cashier has no live grant,
+  /// so the command refuses with `approval_required` (with the basis) and the
+  /// UI asks the PIN again. A stale discount grant of the cart (expired,
+  /// consumed, revoked on a cart clear or a sign-out, issued to another
+  /// cashier) counts as none. Returns the approver of the grant this command
+  /// consumed, null when none was needed.
+  Future<String?> _requireManualDiscount(CommandContext c, double pct, int amount) async {
     const key = PermKeys.posDiscountManual;
     final d = await guard.decide(c, key, values: {'max_pct': pct});
-    if (d is Allowed) return;
-    if (d is Denied || c.approvalIds.isNotEmpty) {
-      await guard.require(c, key, values: {'max_pct': pct, 'manual_amount': amount}, docType: DocTypes.sales);
-      return;
+    if (d is Allowed) return null;
+    final approvals = guard.approvals;
+    final live = [
+      for (final id in c.approvalIds)
+        if (approvals.grant(id)?.key != key || approvals.isLive(id, actorId: c.actor.userId, at: c.now)) id,
+    ];
+    await guard.require(c.withApprovalIds(live), key,
+        values: {'max_pct': pct, 'manual_amount': amount}, docType: DocTypes.sales);
+    for (final id in live) {
+      final g = approvals.grant(id);
+      if (g != null && g.key == key && g.consumed) return g.approverId;
     }
-    final approver = r.discountApprovedBy;
-    if (approver != null && approver != r.cashierId) {
-      await guard.requireApprover(c,
-          approverId: approver,
-          key: key,
-          values: {'max_pct': pct},
-          limitMessage: (a, v) => L.current
-              .posApproverLimit(a.name, (v.limit as num).toStringAsFixed(0), pct.toStringAsFixed(1)));
-      return;
-    }
-    final limit = d is NeedsApproval ? d.violation?.limit : null;
-    throw BusinessException(
-        L.current.errManualDiscountLimit(pct.toStringAsFixed(1), ((limit as num?) ?? 0).toStringAsFixed(0)),
-        code: ErrorCodes.discountLimit);
+    return null;
   }
 
   /// Partial or full return. Refund amount per line is proportional to the

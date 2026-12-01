@@ -6059,6 +6059,82 @@ class AppLocalizationsUz extends AppLocalizations {
   String get posHintMenu => 'menyu';
 
   @override
+  String posApprovalLead(String name) {
+    return '$name: bu amalni menejer yoki egasi oʻz PIN-kodi bilan tasdiqlaydi';
+  }
+
+  @override
+  String get posApprovalWhat => 'Nimani tasdiqlash';
+
+  @override
+  String get posApprovalWho => 'Kim tasdiqlaydi';
+
+  @override
+  String get posApprovalNoApprovers =>
+      'Bu kassada tasdiqlay oladigan xodim yoʻq';
+
+  @override
+  String posApprovalPinOf(String name) {
+    return 'PIN — $name';
+  }
+
+  @override
+  String get posApprovalPinAny => 'Menejer yoki egasining PIN-kodi';
+
+  @override
+  String get posApprovalPickApprover => 'Kim tasdiqlashini tanlang';
+
+  @override
+  String get posApprovalNote =>
+      'Kassir seansi oʻzgarmaydi. Tasdiq faqat shu amal uchun amal qiladi.';
+
+  @override
+  String get posApproverSelf =>
+      'Tasdiqlovchi bu chekning kassiri boʻla olmaydi';
+
+  @override
+  String posApprovalUpToPct(String value) {
+    return '$value % gacha';
+  }
+
+  @override
+  String posApprovalDecreasePct(String value) {
+    return 'narxni $value % gacha tushirish';
+  }
+
+  @override
+  String get posApprovalIncrease => 'narxni oshirish';
+
+  @override
+  String get posApprovalHintPick => 'tanlash';
+
+  @override
+  String get posApprovalKeyDiscount => 'Qoʻlda chegirma';
+
+  @override
+  String get posApprovalKeyReturn => 'Chek boʻyicha qaytarish';
+
+  @override
+  String get posApprovalKeyMethod => 'Boshqa usulda qaytarish';
+
+  @override
+  String get posApprovalKeyVoid => 'Chekni bekor qilish';
+
+  @override
+  String get posApprovalKeyDebt => 'Qarzga sotish';
+
+  @override
+  String get posApprovalKeyPrice => 'Narxni oʻzgartirish';
+
+  @override
+  String posApprovalDiscountReason(String what, String percent, String limit) {
+    return '$what: $percent % — kassir limitidan koʻp ($limit %)';
+  }
+
+  @override
+  String get posApprovalHintConfirm => 'tasdiqlash';
+
+  @override
   String get prodRoundNearest => 'Eng yaqiniga';
 
   @override
@@ -9591,6 +9667,91 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get salesRefundHintGiftCard => 'Chek toʻlangan sertifikatga qaytarish';
+
+  @override
+  String get salesNeedManagerPin => 'Menejer PIN-kodi kerak';
+
+  @override
+  String salesRefundableAmount(String amount) {
+    return '$amount qaytarish mumkin';
+  }
+
+  @override
+  String get salesRefundWithPin => 'menejer PIN-kodi bilan';
+
+  @override
+  String salesRefundDebtOver(String debt) {
+    return 'Mijoz qarzi $debt qaytarish summasidan kam — boshqa usulni tanlang';
+  }
+
+  @override
+  String get salesRefundCashShort => 'Kassada naqd pul yetarli emas';
+
+  @override
+  String salesRefundCashShortAmount(String cash) {
+    return 'Kassada naqd pul yetarli emas: kassada $cash';
+  }
+
+  @override
+  String get salesReturnPinNext =>
+      'Kassir qaytarishi menejer PIN-kodi bilan. Tasdiqlash oynasi qaytarish rasmiylashtirilgandan keyin ochiladi.';
+
+  @override
+  String get salesVoidWhatHappens => 'Nima boʻladi';
+
+  @override
+  String get salesVoidSum => 'Chek summasi';
+
+  @override
+  String salesVoidGiveCash(String amount) {
+    return 'Xaridorga $amount naqd pul bering';
+  }
+
+  @override
+  String salesVoidRefundBy(String method, String amount) {
+    return '$method: $amount qaytarish';
+  }
+
+  @override
+  String salesVoidBonusBack(String amount) {
+    return '$amount bonus mijoz hisobiga qaytadi';
+  }
+
+  @override
+  String salesVoidBonusEarnedBack(String amount) {
+    return 'Chek uchun berilgan bonuslar ($amount) hisobdan chiqariladi';
+  }
+
+  @override
+  String salesVoidDebtBack(String amount) {
+    return 'Mijoz qarzi $amount ga kamayadi';
+  }
+
+  @override
+  String salesVoidGiftBack(String amount, String code) {
+    return '$amount $code sertifikatiga qaytadi';
+  }
+
+  @override
+  String salesVoidStockBack(String count) {
+    return 'Tovarlar omborga qaytadi: $count ta pozitsiya';
+  }
+
+  @override
+  String get salesVoidReasonRefused => 'Xaridor voz kechdi';
+
+  @override
+  String get salesVoidComment => 'Izoh';
+
+  @override
+  String get salesVoidCommentRequired => '«Boshqa» uchun izoh majburiy';
+
+  @override
+  String get salesVoidPinNext =>
+      'Kassir bekor qilganda menejer PIN-kodi kerak — u keyingi qadamda ochiladi';
+
+  @override
+  String get salesVoidKeep => 'Bekor qilmaslik';
 
   @override
   String get settingsTitle => 'Sozlamalar';

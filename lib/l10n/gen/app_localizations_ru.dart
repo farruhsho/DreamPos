@@ -6059,6 +6059,82 @@ class AppLocalizationsRu extends AppLocalizations {
   String get posHintMenu => 'меню';
 
   @override
+  String posApprovalLead(String name) {
+    return '$name: это действие подтверждает менеджер или владелец своим PIN-кодом';
+  }
+
+  @override
+  String get posApprovalWhat => 'Что подтвердить';
+
+  @override
+  String get posApprovalWho => 'Кто подтверждает';
+
+  @override
+  String get posApprovalNoApprovers =>
+      'На этой кассе нет сотрудника, который может подтвердить';
+
+  @override
+  String posApprovalPinOf(String name) {
+    return 'PIN — $name';
+  }
+
+  @override
+  String get posApprovalPinAny => 'PIN менеджера или владельца';
+
+  @override
+  String get posApprovalPickApprover => 'Выберите, кто подтверждает';
+
+  @override
+  String get posApprovalNote =>
+      'Сеанс кассира не меняется. Подтверждение действует только на эту операцию.';
+
+  @override
+  String get posApproverSelf =>
+      'Подтверждающий не может быть кассиром этого чека';
+
+  @override
+  String posApprovalUpToPct(String value) {
+    return 'до $value %';
+  }
+
+  @override
+  String posApprovalDecreasePct(String value) {
+    return 'снижение цены до $value %';
+  }
+
+  @override
+  String get posApprovalIncrease => 'повышение цены';
+
+  @override
+  String get posApprovalHintPick => 'выбор';
+
+  @override
+  String get posApprovalKeyDiscount => 'Ручная скидка';
+
+  @override
+  String get posApprovalKeyReturn => 'Возврат по чеку';
+
+  @override
+  String get posApprovalKeyMethod => 'Возврат иным способом';
+
+  @override
+  String get posApprovalKeyVoid => 'Аннулирование чека';
+
+  @override
+  String get posApprovalKeyDebt => 'Продажа в долг';
+
+  @override
+  String get posApprovalKeyPrice => 'Изменение цены';
+
+  @override
+  String posApprovalDiscountReason(String what, String percent, String limit) {
+    return '$what: $percent % — больше лимита кассира ($limit %)';
+  }
+
+  @override
+  String get posApprovalHintConfirm => 'подтвердить';
+
+  @override
   String get prodRoundNearest => 'До ближайшего';
 
   @override
@@ -9577,6 +9653,91 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get salesRefundHintGiftCard =>
       'Вернуть на сертификат, которым оплачен чек';
+
+  @override
+  String get salesNeedManagerPin => 'Нужен PIN менеджера';
+
+  @override
+  String salesRefundableAmount(String amount) {
+    return 'можно вернуть $amount';
+  }
+
+  @override
+  String get salesRefundWithPin => 'с PIN менеджера';
+
+  @override
+  String salesRefundDebtOver(String debt) {
+    return 'Долг клиента $debt меньше суммы возврата — выберите другой способ';
+  }
+
+  @override
+  String get salesRefundCashShort => 'В кассе недостаточно наличных';
+
+  @override
+  String salesRefundCashShortAmount(String cash) {
+    return 'В кассе недостаточно наличных: в кассе $cash';
+  }
+
+  @override
+  String get salesReturnPinNext =>
+      'Возврат у кассира — с PIN менеджера. Окно подтверждения откроется после оформления возврата.';
+
+  @override
+  String get salesVoidWhatHappens => 'Что произойдёт';
+
+  @override
+  String get salesVoidSum => 'Сумма чека';
+
+  @override
+  String salesVoidGiveCash(String amount) {
+    return 'Выдайте покупателю $amount наличными';
+  }
+
+  @override
+  String salesVoidRefundBy(String method, String amount) {
+    return '$method: вернуть $amount';
+  }
+
+  @override
+  String salesVoidBonusBack(String amount) {
+    return '$amount бонусов вернутся на счёт клиента';
+  }
+
+  @override
+  String salesVoidBonusEarnedBack(String amount) {
+    return 'Начисленные за чек бонусы ($amount) спишутся';
+  }
+
+  @override
+  String salesVoidDebtBack(String amount) {
+    return 'Долг клиента уменьшится на $amount';
+  }
+
+  @override
+  String salesVoidGiftBack(String amount, String code) {
+    return '$amount вернутся на сертификат $code';
+  }
+
+  @override
+  String salesVoidStockBack(String count) {
+    return 'Товары вернутся на склад: позиций $count';
+  }
+
+  @override
+  String get salesVoidReasonRefused => 'Покупатель отказался';
+
+  @override
+  String get salesVoidComment => 'Комментарий';
+
+  @override
+  String get salesVoidCommentRequired => 'Для «Другое» комментарий обязателен';
+
+  @override
+  String get salesVoidPinNext =>
+      'Аннулирование у кассира — с PIN менеджера, он откроется следующим шагом';
+
+  @override
+  String get salesVoidKeep => 'Не аннулировать';
 
   @override
   String get settingsTitle => 'Настройки';

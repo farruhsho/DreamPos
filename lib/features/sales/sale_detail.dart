@@ -20,8 +20,12 @@ import 'return_wizard.dart';
 import '../../modules/m09_returns/domain/sales_logic.dart';
 import '../../modules/m08_pos/data/sales_queries.dart';
 import 'sales_ui.dart';
-import '../../app/routes.dart' show AppRoutes;
 import '../../modules/m08_pos/application/providers.dart';
+import '../../app/approval_dialog.dart';
+import '../../domain/posting/command_context.dart';
+import '../../app/routes.dart' show AppRoutes;
+
+part 'void_dialog.dart';
 
 /// Full-page detail for narrow screens.
 class SaleDetailPage extends StatelessWidget {
@@ -70,6 +74,10 @@ class _DetailBody extends ConsumerWidget {
     final l = context.l10n;
     final session = ref.watch(sessionProvider);
     final shift = ref.watch(currentShiftProvider).value;
+    // §22 #14 (ROADMAP §7.1 row 14): every seller sees «Возврат» and
+    // «Аннулировать»; without the key the command ends in POS-13 (a
+    // manager's PIN in the same command).
+    final canSell = session?.can(Perm.sell) ?? false;
     final canRefund = session?.can(Perm.refund) ?? false;
     final canVoid = session?.can(Perm.voidSale) ?? false;
     final voidBlock = voidBlockReason(s, shift);
@@ -80,7 +88,7 @@ class _DetailBody extends ConsumerWidget {
         : null;
 
     Widget gated(Widget b, String? reason) => reason == null ? b : Tooltip(message: reason, child: b);
-    final returnBtn = canRefund
+    final returnBtn = canRefund || canSell
         ? gated(
             SalesButton(
               variant: SalesButtonVariant.primary,
@@ -88,7 +96,7 @@ class _DetailBody extends ConsumerWidget {
               label: l.commonReturn,
               onPressed: returnBlock == null ? () => _startReturn(context, ref) : null,
             ),
-            returnBlock,
+            returnBlock ?? (canRefund ? null : l.salesNeedManagerPin),
           )
         : null;
     final copyBtn = SalesButton(
@@ -101,7 +109,7 @@ class _DetailBody extends ConsumerWidget {
       label: l.salesReceiptText,
       onPressed: () => _preview(context, ref),
     );
-    final voidBtn = canVoid
+    final voidBtn = canVoid || canSell
         ? gated(
             SalesButton(
               variant: SalesButtonVariant.dangerSecondary,
@@ -109,7 +117,7 @@ class _DetailBody extends ConsumerWidget {
               label: l.salesVoid,
               onPressed: voidBlock == null ? () => _void(context, ref) : null,
             ),
-            voidBlock,
+            voidBlock ?? (canVoid ? null : l.salesNeedManagerPin),
           )
         : null;
 
@@ -312,30 +320,12 @@ class _DetailBody extends ConsumerWidget {
     }
   }
 
+  /// POS-48: what the void gives back, a reason, then the void (through
+  /// POS-13 when the user lacks `pos.void`).
   Future<void> _void(BuildContext context, WidgetRef ref) async {
     final l = context.l10n;
-    final reason = await promptText(
-      context,
-      title: l.salesVoidPromptTitle(docNo(d.sale.number, d.sale.deviceCode)),
-      label: l.salesReasonRequiredLabel,
-    );
-    if (reason == null || reason.trim().isEmpty || !context.mounted) return;
-    final ok = await confirm(
-      context,
-      title: l.salesVoidConfirmTitle,
-      message: l.salesVoidConfirmMessage(docNo(d.sale.number, d.sale.deviceCode), Money.format(d.sale.total)),
-      ok: l.salesVoid,
-      destructive: true,
-    );
-    if (!ok || !context.mounted) return;
-    final shift = ref.read(currentShiftProvider).value;
-    await runGuarded(
-      context,
-      () => ref
-          .read(saleServiceProvider)
-          .voidSale(d.sale.id, userId: ref.read(sessionProvider)!.user.id, reason: reason.trim(), shiftId: shift?.id),
-      success: l.salesVoidDone(docNo(d.sale.number, d.sale.deviceCode)),
-    );
+    final done = await showVoidDialog(context, d);
+    if (done && context.mounted) showSuccess(context, l.salesVoidDone(docNo(d.sale.number, d.sale.deviceCode)));
   }
 }
 

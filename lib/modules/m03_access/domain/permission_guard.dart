@@ -242,8 +242,10 @@ final class PermissionGuard implements PostingGuard {
       code: ErrorCodes.approvalRequired,
       key: key);
 
-  /// Re-check of an approver identified only by id (the v7 manual-discount
-  /// path, `discountApprovedBy`, UR §6.2 last paragraph / OQ-P4): the
+  /// Re-check of an approver identified only by id (the pre-Э0 manual-
+  /// discount path, `discountApprovedBy`, UR §6.2 last paragraph / OQ-P4;
+  /// since Э0 the checkout asks for a grant instead, §22 #1, and only the
+  /// frozen legacy service of the shadow tests calls this): the
   /// approver must exist, be active, hold `approvals.approve` and [key], and
   /// cover [values]; it must not be the actor. The PIN was verified by the UI
   /// when the approval was given (v7 has no grant row to carry it).

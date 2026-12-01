@@ -45,6 +45,7 @@ final class CheckoutState {
     required this.costTotal,
     required this.deviceCode,
     required this.discountOverridePct,
+    this.discountOverrideBy,
   });
   final String saleId;
   final List<String> itemIds;
@@ -59,9 +60,14 @@ final class CheckoutState {
   final int costTotal;
   final String? deviceCode;
 
-  /// The manual discount % approved by `discountApprovedBy` (audit row
+  /// The manual discount % approved for this sale (audit row
   /// `discount.override`), null when none.
   final double? discountOverridePct;
+
+  /// Who approved it: the approver of the `pos.discount.manual` grant this
+  /// command consumed (PIN in the same command, §22 #1), else the cart's
+  /// display-only `discountApprovedBy`.
+  final String? discountOverrideBy;
 }
 
 final class SalePoster extends DocumentPoster<CheckoutCommand, CheckoutState, CheckoutResult> {
@@ -142,13 +148,15 @@ final class SalePoster extends DocumentPoster<CheckoutCommand, CheckoutState, Ch
     // Manual part = total discount with manual inputs − without them.
     // (both sides without cash rounding, which is not a manual discount)
     double? overridePct;
+    String? overrideBy;
     final withManual = roundingStep > 0 ? svc._price(r, products, promos, customerPct) : priced;
     final automatic = svc._price(r, products, promos, customerPct, includeManual: false);
     final manualTotal = withManual.discountTotal - automatic.discountTotal;
     if (manualTotal > 0 && priced.subtotal > 0) {
       final pct = manualTotal * 100 / priced.subtotal;
-      await svc._requireManualDiscount(c, r, pct, manualTotal);
-      if (r.discountApprovedBy != null) overridePct = pct;
+      final approvedBy = await svc._requireManualDiscount(c, pct, manualTotal);
+      overrideBy = approvedBy ?? r.discountApprovedBy;
+      if (overrideBy != null) overridePct = pct;
     }
 
     // --- customer
@@ -243,6 +251,7 @@ final class SalePoster extends DocumentPoster<CheckoutCommand, CheckoutState, Ch
       costTotal: r.lines.fold<int>(0, (s, l) => s + (products[l.productId]!.costPrice * l.qty).round()),
       deviceCode: await db.deviceCode(),
       discountOverridePct: overridePct,
+      discountOverrideBy: overrideBy,
     );
   }
 
@@ -260,7 +269,7 @@ final class SalePoster extends DocumentPoster<CheckoutCommand, CheckoutState, Ch
     final steps = <Object>[
       if (s.discountOverridePct != null)
         AuditStep(AuditRecord(LegacyAuditCodes.discountOverride,
-            userId: r.discountApprovedBy,
+            userId: s.discountOverrideBy,
             entity: 'cashier',
             entityId: r.cashierId,
             details: 'manual=${s.discountOverridePct!.toStringAsFixed(1)}%')),

@@ -115,7 +115,11 @@ void main() {
     await cleanup(tester);
   });
 
-  testWidgets('cashier: only the current shift, no return / void actions', (tester) async {
+  // Since Э0 (§22 #14, ROADMAP §7.1 row 14) a cashier sees «Возврат» and
+  // «Аннулировать» too (this test asserted they were hidden): without the key
+  // they carry the hint «Нужен PIN менеджера» and end in POS-13
+  // (test/features/sales/cashier_return_pin_test.dart, cashier_void_pin_test.dart).
+  testWidgets('cashier: only the current shift; return / void with a manager PIN hint', (tester) async {
     final cashier = await tester.runAsync(
       () => AuthService(f.db).createUser(name: 'Кассир', role: Role.cashier, pin: '4826'),
     );
@@ -137,8 +141,9 @@ void main() {
     await settle(tester);
     expect(find.text('Чек №${sale.number}'), findsOneWidget);
     expect(find.text('Копия чека'), findsOneWidget);
-    expect(find.text('Возврат'), findsNothing);
-    expect(find.text('Аннулировать'), findsNothing);
+    expect(find.text('Возврат'), findsOneWidget);
+    expect(find.text('Аннулировать'), findsOneWidget);
+    expect(find.byTooltip('Нужен PIN менеджера'), findsNWidgets(2));
 
     await tester.tap(find.text('Возвраты').first);
     await settle(tester);

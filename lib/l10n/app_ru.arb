@@ -4895,6 +4895,68 @@
   "posMenuShift": "Смена",
   "posMenuOther": "Прочее",
   "posHintMenu": "меню",
+  "posApprovalLead": "{name}: это действие подтверждает менеджер или владелец своим PIN-кодом",
+  "@posApprovalLead": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "posApprovalWhat": "Что подтвердить",
+  "posApprovalWho": "Кто подтверждает",
+  "posApprovalNoApprovers": "На этой кассе нет сотрудника, который может подтвердить",
+  "posApprovalPinOf": "PIN — {name}",
+  "@posApprovalPinOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "posApprovalPinAny": "PIN менеджера или владельца",
+  "posApprovalPickApprover": "Выберите, кто подтверждает",
+  "posApprovalNote": "Сеанс кассира не меняется. Подтверждение действует только на эту операцию.",
+  "posApproverSelf": "Подтверждающий не может быть кассиром этого чека",
+  "posApprovalUpToPct": "до {value} %",
+  "@posApprovalUpToPct": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "posApprovalDecreasePct": "снижение цены до {value} %",
+  "@posApprovalDecreasePct": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "posApprovalIncrease": "повышение цены",
+  "posApprovalHintPick": "выбор",
+  "posApprovalKeyDiscount": "Ручная скидка",
+  "posApprovalKeyReturn": "Возврат по чеку",
+  "posApprovalKeyMethod": "Возврат иным способом",
+  "posApprovalKeyVoid": "Аннулирование чека",
+  "posApprovalKeyDebt": "Продажа в долг",
+  "posApprovalKeyPrice": "Изменение цены",
+  "posApprovalDiscountReason": "{what}: {percent} % — больше лимита кассира ({limit} %)",
+  "@posApprovalDiscountReason": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "posApprovalHintConfirm": "подтвердить",
   "prodRoundNearest": "До ближайшего",
   "prodRoundUp": "Вверх",
   "prodRoundDown": "Вниз",
@@ -7818,6 +7880,103 @@
     }
   },
   "salesRefundHintGiftCard": "Вернуть на сертификат, которым оплачен чек",
+  "salesNeedManagerPin": "Нужен PIN менеджера",
+  "salesRefundableAmount": "можно вернуть {amount}",
+  "@salesRefundableAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salesRefundWithPin": "с PIN менеджера",
+  "salesRefundDebtOver": "Долг клиента {debt} меньше суммы возврата — выберите другой способ",
+  "@salesRefundDebtOver": {
+    "placeholders": {
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
+  "salesRefundCashShort": "В кассе недостаточно наличных",
+  "salesRefundCashShortAmount": "В кассе недостаточно наличных: в кассе {cash}",
+  "@salesRefundCashShortAmount": {
+    "placeholders": {
+      "cash": {
+        "type": "String"
+      }
+    }
+  },
+  "salesReturnPinNext": "Возврат у кассира — с PIN менеджера. Окно подтверждения откроется после оформления возврата.",
+  "salesVoidWhatHappens": "Что произойдёт",
+  "salesVoidSum": "Сумма чека",
+  "salesVoidGiveCash": "Выдайте покупателю {amount} наличными",
+  "@salesVoidGiveCash": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salesVoidRefundBy": "{method}: вернуть {amount}",
+  "@salesVoidRefundBy": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salesVoidBonusBack": "{amount} бонусов вернутся на счёт клиента",
+  "@salesVoidBonusBack": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salesVoidBonusEarnedBack": "Начисленные за чек бонусы ({amount}) спишутся",
+  "@salesVoidBonusEarnedBack": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salesVoidDebtBack": "Долг клиента уменьшится на {amount}",
+  "@salesVoidDebtBack": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salesVoidGiftBack": "{amount} вернутся на сертификат {code}",
+  "@salesVoidGiftBack": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "salesVoidStockBack": "Товары вернутся на склад: позиций {count}",
+  "@salesVoidStockBack": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "salesVoidReasonRefused": "Покупатель отказался",
+  "salesVoidComment": "Комментарий",
+  "salesVoidCommentRequired": "Для «Другое» комментарий обязателен",
+  "salesVoidPinNext": "Аннулирование у кассира — с PIN менеджера, он откроется следующим шагом",
+  "salesVoidKeep": "Не аннулировать",
   "settingsTitle": "Настройки",
   "settingsNoAccess": "Нет доступа",
   "settingsNoAccessMessage": "Настройки может менять только владелец или администратор.",

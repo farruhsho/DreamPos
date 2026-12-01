@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/db/database.dart';
 import '../../../core/money.dart';
+import '../../../core/providers.dart';
+import '../../m03_access/application/providers.dart';
 import '../domain/sale_service.dart';
 import '../../../l10n/l10n.dart';
 
@@ -136,6 +138,7 @@ class CartState {
     this.sellerId,
     this.note,
     this.approverId,
+    this.grantIds = const [],
   });
 
   final List<CartLine> lines;
@@ -153,6 +156,13 @@ class CartState {
   /// cashier's limit (verified by PIN). Sent to checkout as
   /// `discountApprovedBy`; the service re-checks the cumulative limit.
   final String? approverId;
+
+  /// `pos.discount.manual` grants issued for this cart by POS-13 (the
+  /// approver's PIN, §22 #1). Kept in memory only: never in the parked JSON
+  /// ([toJson]) nor in a parked cart, so a restored cart, a restart or
+  /// another cashier asks the PIN again (OQ-E0-01). The checkout passes
+  /// them as `CommandContext.approvalIds`.
+  final List<String> grantIds;
 
   bool get isEmpty => lines.isEmpty;
   bool get isNotEmpty => lines.isNotEmpty;
@@ -264,6 +274,7 @@ class CartState {
     Object? sellerId = _keep,
     Object? note = _keep,
     Object? approverId = _keep,
+    List<String>? grantIds,
   }) =>
       CartState(
         lines: lines ?? this.lines,
@@ -280,6 +291,7 @@ class CartState {
         sellerId: identical(sellerId, _keep) ? this.sellerId : sellerId as String?,
         note: identical(note, _keep) ? this.note : note as String?,
         approverId: identical(approverId, _keep) ? this.approverId : approverId as String?,
+        grantIds: grantIds ?? this.grantIds,
       );
 
   /// Builds the service request (lines in cart order — quote keys are '$i').
@@ -370,13 +382,19 @@ double discountPercentOf(int discount, int base) =>
 /// Share (in % of the cart subtotal) of all MANUAL discounts in [cart],
 /// measured exactly like `SaleService.checkout` does (priced with and
 /// without manual inputs). Used to decide whether a manager must approve.
-Future<double> cartManualDiscountPercent(SaleService svc, CartState cart) async {
-  if (cart.isEmpty || !cart.hasManualDiscounts) return 0;
+Future<double> cartManualDiscountPercent(SaleService svc, CartState cart) async =>
+    (await cartManualDiscount(svc, cart)).$1;
+
+/// [cartManualDiscountPercent] and the manual discount amount (minor units)
+/// of [cart], the values a `pos.discount.manual` grant must cover
+/// (`max_pct`, `manual_amount`), measured like `SaleService.checkout`.
+Future<(double, int)> cartManualDiscount(SaleService svc, CartState cart) async {
+  if (cart.isEmpty || !cart.hasManualDiscounts) return (0.0, 0);
   final withManual = await svc.quote(cart.toRequest(cashierId: ''));
   final without = await svc.quote(cart.withoutManualDiscounts().toRequest(cashierId: ''));
   final manual = withManual.discountTotal - without.discountTotal;
-  if (manual <= 0 || withManual.subtotal <= 0) return 0;
-  return manual * 100 / withManual.subtotal;
+  if (manual <= 0 || withManual.subtotal <= 0) return (0.0, 0);
+  return (manual * 100 / withManual.subtotal, manual);
 }
 
 /// Whether a manual discount of [percent] fits into a user's limit.
@@ -420,7 +438,30 @@ class CartController extends Notifier<CartState> {
   var _seq = 0;
 
   @override
-  CartState build() => const CartState();
+  CartState build() {
+    // The session user changed (lock, sign-out, another cashier): the
+    // grants issued to the previous one are withdrawn and the cart forgets
+    // them, so the next checkout asks the PIN again (§22 #1, OQ-E4-44/45).
+    ref.listen(sessionProvider, (prev, next) {
+      final before = prev?.user.id;
+      if (before == null || before == next?.user.id) return;
+      ref.read(approvalServiceProvider).revokeFor(before);
+      if (state.grantIds.isNotEmpty) state = state.copyWith(grantIds: const []);
+    });
+    return const CartState();
+  }
+
+  /// Keeps the grants POS-13 issued for this cart's discounts.
+  void addGrants(List<String> ids) {
+    if (ids.isEmpty) return;
+    state = state.copyWith(grantIds: [...state.grantIds, ...ids]);
+  }
+
+  /// Withdraws this cart's unused grants (the cart is cleared or parked).
+  void _revokeGrants() {
+    if (state.grantIds.isEmpty) return;
+    ref.read(approvalServiceProvider).revoke(state.grantIds);
+  }
 
   String _newKey() => '${DateTime.now().microsecondsSinceEpoch}-${_seq++}';
 
@@ -552,10 +593,18 @@ class CartController extends Notifier<CartState> {
   void setSeller(String? userId) => state = state.copyWith(sellerId: userId);
   void setNote(String? note) => state = state.copyWith(note: note);
 
-  void clear() => state = const CartState();
+  /// Empties the cart; its unused approval grants are withdrawn.
+  void clear() {
+    _revokeGrants();
+    state = const CartState();
+  }
 
-  void restore(CartState s) =>
-      state = s.copyWith(selectedKey: s.lines.isEmpty ? null : s.lines.last.key);
+  /// Puts a parked cart back. Its approvals are not restored: a discount
+  /// over the cashier's limit is confirmed again at checkout (§22 #1).
+  void restore(CartState s) {
+    _revokeGrants();
+    state = s.copyWith(selectedKey: s.lines.isEmpty ? null : s.lines.last.key, grantIds: const []);
+  }
 }
 
 final cartProvider = NotifierProvider<CartController, CartState>(CartController.new);

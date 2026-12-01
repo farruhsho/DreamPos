@@ -84,7 +84,9 @@ class ParkedCartsController extends AsyncNotifier<List<ParkedCart>> {
     final p = ParkedCart(
       id: DateTime.now().microsecondsSinceEpoch.toString(),
       createdAt: DateTime.now(),
-      cart: cart.copyWith(selectedKey: null),
+      // approval grants stay with the till's memory, never with a parked
+      // cart (§22 #1): its discount is confirmed again at checkout
+      cart: cart.copyWith(selectedKey: null, grantIds: const []),
       note: (note ?? '').trim().isEmpty ? null : note!.trim(),
       cashierName: cashierName,
     );

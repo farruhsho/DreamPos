@@ -15,11 +15,16 @@ import '../marketing/gift_sale_dialog.dart' as gift;
 import '../../modules/m08_pos/application/cart_controller.dart';
 import '../../modules/m08_pos/application/parked_carts.dart';
 import 'pos_providers.dart';
+import '../../app/approval_dialog.dart';
 import 'widgets/payment_dialog.dart';
 import 'widgets/pos_dialogs.dart';
 import 'widgets/sale_success_dialog.dart';
 import '../../modules/m08_pos/application/providers.dart';
 import '../../core/registries/audit_codes.g.dart';
+import '../../core/registries/effect_kinds.g.dart' show DocTypes;
+import '../../core/registries/permission_catalog.g.dart';
+import '../../modules/m03_access/application/providers.dart';
+import '../../modules/m03_access/domain/access_rules.dart';
 
 /// Whether selling is currently possible (open shift or shift not required).
 bool posCanSell(WidgetRef ref) => ref.read(posCanSellProvider);
@@ -163,45 +168,63 @@ class PosActions {
   /// be after the change) are allowed for the session user. Both the single
   /// discount ([requestPercent] of its own base) and the cumulative manual
   /// share of the whole cart (as `SaleService.checkout` measures it) must fit
-  /// the user's limit; otherwise a manager/owner PIN is asked.
-  /// Returns (ok, approverId) — approverId is null when no approval needed.
-  /// [what] names the change in a given language: the UI language in the
-  /// PIN dialog, Russian in the audit log (stored DB text is not translated).
-  Future<(bool, String?)> _authorize(
+  /// the user's limit; otherwise a live `pos.discount.manual` grant of the
+  /// cart must cover them, or POS-13 asks a manager's PIN for a new one
+  /// (§22 #1: the grant is consumed by the checkout command itself).
+  /// Returns (ok, approverId, new grant ids) — approverId is null when no
+  /// approval is needed. [what] names the change in a given language: the
+  /// UI language in the PIN dialog, Russian in the audit log (stored DB
+  /// text is not translated).
+  Future<(bool, String?, List<String>)> _authorize(
       CartState next, double requestPercent, String Function(AppLocalizations l) what) async {
+    const none = <String>[];
     final s = _session;
-    if (s == null) return (false, null);
+    if (s == null) return (false, null, none);
     double cumulative;
+    int amount;
     try {
-      cumulative = await cartManualDiscountPercent(ref.read(saleServiceProvider), next);
+      (cumulative, amount) = await cartManualDiscount(ref.read(saleServiceProvider), next);
     } catch (e) {
       _err(e);
-      return (false, null);
+      return (false, null, none);
     }
     final need = requestPercent > cumulative ? requestPercent : cumulative;
-    if (need <= 0 || withinDiscountLimit(need, s.user.maxDiscountPercent)) return (true, null);
+    if (need <= 0 || withinDiscountLimit(need, s.user.maxDiscountPercent)) return (true, null, none);
+    final values = <String, Object>{'max_pct': need, 'manual_amount': amount};
 
-    // an approval already given for this cart may still cover it
-    final existing = next.approverId;
-    if (existing != null) {
-      final u = await (_db.select(_db.users)..where((t) => t.id.equals(existing)))
-          .getSingleOrNull();
-      if (u != null && u.isActive && u.deletedAt == null && approvalError(u, s.user, need) == null) {
-        return (true, u.id);
-      }
+    // a grant already given for this cart may still cover it
+    final approvals = ref.read(approvalServiceProvider);
+    for (final id in next.grantIds) {
+      final g = approvals.grant(id);
+      if (g == null || g.key != PermKeys.posDiscountManual || !approvals.isLive(id, actorId: s.user.id)) continue;
+      final covered = values.entries.every((e) {
+        final approved = g.values[e.key];
+        return approved != null && !exceeds(e.key, approved, e.value);
+      });
+      if (covered) return (true, g.approverId, none);
     }
-    if (!context.mounted) return (false, null);
-    final approver =
-        await askManagerApproval(context, cashier: s.user, percent: need, what: what(_l));
-    if (approver == null) return (false, null);
+    if (!context.mounted) return (false, null, none);
+    final registerId = await resolveDeviceRegisterId(_db);
+    if (!context.mounted) return (false, null, none);
+    final ids = await showApprovalDialog(
+      context,
+      bases: [ApprovalBasis(PermKeys.posDiscountManual, docType: DocTypes.sales, values: values)],
+      reasons: [
+        _l.posApprovalDiscountReason(what(_l), need.toStringAsFixed(1), s.user.maxDiscountPercent.toStringAsFixed(0)),
+      ],
+      registerId: registerId,
+    );
+    if (ids == null || ids.isEmpty) return (false, null, none);
+    final approverId = approvals.grant(ids.first)!.approverId;
+    final approver = await (_db.select(_db.users)..where((t) => t.id.equals(approverId))).getSingleOrNull();
     // Audit details are stored DB text: kept in Russian (spec «Not translated»).
     await _db.audit(LegacyAuditCodes.discountApprove,
-        userId: approver.id,
+        userId: approverId,
         entity: 'user',
         entityId: s.user.id,
         details: '${what(L.of('ru'))}; ${need.toStringAsFixed(2)}%; кассир ${s.user.name}; ' // l10n-ignore
-            'подтвердил ${approver.name}'); // l10n-ignore
-    return (true, approver.id);
+            'подтвердил ${approver?.name ?? approverId}'); // l10n-ignore
+    return (true, approverId, ids);
   }
 
   Future<void> lineDiscount(CartLine line) async {
@@ -218,7 +241,7 @@ class PosActions {
     if (res == null || !context.mounted) return _done();
     final pct = res.percent > 0 ? res.percent : discountPercentOf(res.amount, line.gross);
     final next = _state.withLineDiscount(line.key, amount: res.amount, percent: res.percent);
-    final (ok, approver) = await _authorize(next, pct, (l) => l.posLineDiscountFor(line.name));
+    final (ok, approver, grants) = await _authorize(next, pct, (l) => l.posLineDiscountFor(line.name));
     if (!ok) return _done();
     final err = _cart.setLineDiscount(line.key,
         amount: res.amount, percent: res.percent, approvedBy: approver);
@@ -226,6 +249,7 @@ class PosActions {
       _err(err);
     } else if (approver != null) {
       _cart.setApprover(approver);
+      _cart.addGrants(grants);
     }
     _done();
   }
@@ -252,7 +276,7 @@ class PosActions {
     if (res == null || !context.mounted) return _done();
     final pct = res.percent > 0 ? res.percent : discountPercentOf(res.amount, base);
     final next = _state.withOrderDiscount(amount: res.amount, percent: res.percent);
-    final (ok, approver) = await _authorize(next, pct, (l) => l.posOrderDiscount);
+    final (ok, approver, grants) = await _authorize(next, pct, (l) => l.posOrderDiscount);
     if (!ok) return _done();
     final err =
         _cart.setOrderDiscount(amount: res.amount, percent: res.percent, approvedBy: approver);
@@ -260,6 +284,7 @@ class PosActions {
       _err(err);
     } else if (approver != null) {
       _cart.setApprover(approver);
+      _cart.addGrants(grants);
     }
     _done();
   }
@@ -444,13 +469,14 @@ class PosActions {
       // removed lines: re-check the cumulative limit now (manager PIN if
       // needed) instead of failing inside the payment dialog.
       if (st.hasManualDiscounts) {
-        final (ok, approver) = await _authorize(st, 0, (l) => l.posManualDiscounts);
+        final (ok, approver, grants) = await _authorize(st, 0, (l) => l.posManualDiscounts);
         if (!ok) {
           _err(_l.posManualOverLimit);
           return;
         }
-        if (approver != null && approver != st.approverId) {
+        if (approver != null && (approver != st.approverId || grants.isNotEmpty)) {
           _cart.setApprover(approver);
+          _cart.addGrants(grants);
           st = _state;
         }
       }

@@ -19,6 +19,7 @@ import '../../../modules/m08_pos/domain/sale_service.dart';
 import '../../../modules/m08_pos/application/cart_controller.dart';
 import '../pos_providers.dart';
 import '../../../modules/m08_pos/domain/tender.dart';
+import '../../../app/approval_dialog.dart';
 import 'pos_ui.dart';
 import '../../../modules/m08_pos/application/providers.dart';
 
@@ -96,6 +97,9 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
   /// Command id of this dialog (plan_engine §7): kept across retries, so a
   /// repeated press finds the document the first one posted.
   final _commandId = newId();
+
+  /// Grants POS-13 issued while this dialog was open (kept for a retry).
+  final _grants = <String>[];
   late final _cash = TextEditingController(text: Money.toInput(widget.cashTotal ?? widget.total));
   final _card = TextEditingController();
   final _transfer = TextEditingController();
@@ -398,15 +402,33 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
       if (s.gift > 0) PaymentInput('gift_card', s.gift, reference: _giftCard?.code),
     ];
     try {
-      final res = await ref.read(saleServiceProvider).checkout(widget.cart.toRequest(
-            cashierId: widget.cashierId,
-            shiftId: widget.shiftId,
-            registerId: widget.registerId,
-            payments: payments,
-            applyCashRounding: s.nonCash == 0,
-            debtDueDate: s.debt > 0 ? _debtDue : null,
-          ), ctx: CommandContext.of(widget.cashierId, registerId: widget.registerId, commandId: _commandId));
-      if (mounted) Navigator.pop(context, res);
+      // The cart's discount grants, plus any a manager confirms now (POS-13:
+      // a discount of a restored cart, a debt or price over the limit), in
+      // the same command (§22 #1).
+      final res = await runWithApproval<CheckoutResult>(
+        context,
+        ref,
+        approvalIds: [...widget.cart.grantIds, ..._grants],
+        registerId: widget.registerId,
+        onGranted: _grants.addAll,
+        run: (ids) => ref.read(saleServiceProvider).checkout(
+            widget.cart.toRequest(
+              cashierId: widget.cashierId,
+              shiftId: widget.shiftId,
+              registerId: widget.registerId,
+              payments: payments,
+              applyCashRounding: s.nonCash == 0,
+              debtDueDate: s.debt > 0 ? _debtDue : null,
+            ),
+            ctx: CommandContext(Actor.user(widget.cashierId),
+                registerId: widget.registerId, commandId: _commandId, approvalIds: ids)),
+      );
+      if (!mounted) return;
+      if (res == null) {
+        setState(() => _busy = false);
+        return;
+      }
+      Navigator.pop(context, res);
     } catch (e) {
       if (mounted) {
         setState(() {

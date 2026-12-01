@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers.dart';
 import '../domain/auth_service.dart';
+import '../domain/permission_guard.dart';
 import '../../../core/db/database.dart';
 import 'package:drift/drift.dart';
 
@@ -17,3 +18,7 @@ final loginUsersProvider = StreamProvider<List<User>>((ref) {
         ..orderBy([(u) => OrderingTerm.asc(u.name)]))
       .watch();
 });
+
+/// Approval grants of this database (UR §6.2, POS-13): the instance the
+/// services' PermissionGuard consumes from.
+final approvalServiceProvider = Provider((ref) => PermissionGuard.forDb(ref.watch(databaseProvider)).approvals);

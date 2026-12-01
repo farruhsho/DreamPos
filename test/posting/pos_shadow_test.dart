@@ -165,14 +165,10 @@ List<_Case> _scenario() => [
           sale([line(service, 2, 2000)], [PaymentInput('gift_card', 4000, reference: 'GIFT0001')]),
           ok: false),
       _checkout('S12 manual discount within the cashier limit', sale([line(milk, 1, 1000)], [_cash(1000)], orderPct: 3)), // #7
-      _checkout('S13 manual discount approved by a manager',
-          sale([line(milk, 1, 1000)], [_cash(1000)], orderPct: 20, approvedBy: managerId)), // #8
-      _checkout('S14 manual discount over the limit, no approver (refused)',
-          sale([line(milk, 1, 1000)], [_cash(1000)], orderPct: 20),
-          ok: false),
-      _checkout('S15 discount over the approver limit (refused)',
-          sale([line(milk, 1, 1000)], [_cash(1000)], orderPct: 40, approvedBy: managerId),
-          ok: false),
+      // S13 (approved by a manager's id), S14, S15 moved to [_changedSinceE0]
+      // (§22 #1: the approver's PIN in the same command); this sale keeps #8.
+      _checkout('S13a manual discount within the manager limit, approver = actor',
+          sale([line(milk, 1, 1000)], [_cash(1000)], orderPct: 20, approvedBy: managerId, cashier: managerId)), // #8
       _checkout('S16 cash rounding', sale([line(sugar, 0.33, 800)], [_cash(300)], rounding: true)), // #9
       _checkout('S17 promo code', sale([line(bread, 2, 400)], [_cash(800)], promoCode: 'SALE5', note: 'promo')), // #10
       _checkout('S18 unknown promo code (refused)', sale([line(bread, 1, 400)], [_cash(400)], promoCode: 'NOPE'),
@@ -274,6 +270,21 @@ List<_Case> _scenario() => [
 /// are untouched by it), with the outcome Э0 prescribes — a refusal [code],
 /// or success with the audit row [audit].
 final _changedSinceE0 = <(_Case, {String? code, String? audit})>[
+  // §22 #1 (ROADMAP §7.1 row 1, OQ-E0-01): the cart's approver id is display
+  // data; over the cashier's limit the command needs a `pos.discount.manual`
+  // grant (PIN in this command), else `approval_required` with the basis.
+  (_checkout('S13 manual discount with an approver id only (refused)',
+          sale([line(milk, 1, 1000)], [_cash(1000)], orderPct: 20, approvedBy: managerId),
+          ok: false),
+      code: ErrorCodes.approvalRequired, audit: null),
+  (_checkout('S14 manual discount over the limit, no approver (refused)',
+          sale([line(milk, 1, 1000)], [_cash(1000)], orderPct: 20),
+          ok: false),
+      code: ErrorCodes.approvalRequired, audit: null),
+  (_checkout('S15 discount over the approver limit (refused)',
+          sale([line(milk, 1, 1000)], [_cash(1000)], orderPct: 40, approvedBy: managerId),
+          ok: false),
+      code: ErrorCodes.approvalRequired, audit: null),
   // §22 #2(a): the card paid 40 000 of 50 000 → the owner passes the
   // override by key, and it is audited.
   (_return('R5 refund to card over its part (override, audited)', 2, [(phone, 0, 1)], 'card'),
@@ -338,7 +349,7 @@ void main() {
 
   test('pos documents with sync numbering (device code) as well', () => _expectClean(_scenario(), deviceCode: 'A'));
 
-  test('changed since Э0 (§22 #2, POS-48): engine-only steps with the prescribed outcome', _expectChangedSinceE0);
+  test('changed since Э0 (§22 #1, #2, POS-48): engine-only steps with the prescribed outcome', _expectChangedSinceE0);
 
   test('a manager with an approval grant context and a cashier context post the same', () async {
     // The context path (ctx with the user actor) and the legacy id path.
