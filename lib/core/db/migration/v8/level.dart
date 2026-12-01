@@ -10,7 +10,7 @@
 import '../legacy_v7/legacy_sql.dart';
 
 /// Migration level of this build (G1b = 1 … G10 = 14, plan Э5 §2 п. 6).
-const kV8MigrationLevel = 4;
+const kV8MigrationLevel = 5;
 
 /// The schema version of the v8 files.
 const kSchemaV8 = 8;

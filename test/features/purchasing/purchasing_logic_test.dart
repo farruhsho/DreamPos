@@ -178,9 +178,9 @@ void main() {
       final docs = await (f.db.select(f.db.goodsReceipts)..where((r) => r.orderId.equals(oid))).get();
       expect(docs.map((d) => d.number).toList()..sort(), [1, 2], reason: 'one receipt document per receiving');
       expect(docs.every((d) => d.supplierId == s.id && d.status == 'posted'), isTrue);
-      final moves = await (f.db.select(f.db.stockMovements)..where((m) => m.refId.isIn(docs.map((d) => d.id)))).get();
+      final moves = await (f.db.select(f.db.stockMovements)..where((m) => m.docId.isIn(docs.map((d) => d.id)))).get();
       expect(moves.length, 3);
-      expect(moves.every((m) => m.refType == 'receipt' && m.type == 'receipt'), isTrue);
+      expect(moves.every((m) => m.docType == 'goods_receipts' && m.type == 'receipt'), isTrue);
       final docItems = await f.db.select(f.db.goodsReceiptItems).get();
       expect(docItems.length, 3);
       expect(docItems.every((i) => i.orderItemId != null), isTrue);
@@ -303,7 +303,7 @@ void main() {
     test('reorder suggestions from real sales, grouped orders created', () async {
       final s = await supplier();
       final milk = await f.product('Молоко', price: 1000, cost: 600, stock: 40);
-      await updateProduct(f.db, milk.id, ProductsCompanion(supplierId: Value(s.id)));
+      await updateProduct(f.db, milk.id, supplierId: Value(s.id));
       final slow = await f.product('Соль', stock: 100);
       final sales = SaleService(f.db);
       await sales.checkout(CheckoutRequest(
@@ -390,11 +390,18 @@ void main() {
             id: '$pid$day',
             createdAt: DateTime(2026, 1, day),
             updatedAt: DateTime(2026, 1, day),
+            docType: 'goods_receipts',
+            effectDate: DateTime(2026, 1, day),
+            businessDate: '2026-01-0$day',
+            warehouseId: 'wh',
+            variantId: pid,
             productId: pid,
             type: 'receipt',
             qty: 1,
             qtyAfter: 1,
             unitCost: cost,
+            costAmount: cost,
+            costEstimated: false,
           );
       final h = buildPriceHistory([m('a', 1100, 3), m('a', 1000, 1), m('a', 1120, 2), m('b', 500, 1)]);
       final a = h['a']!;

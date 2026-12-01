@@ -60,7 +60,7 @@ void main() {
 
   test('a product without stock tracking is refused', () async {
     final p = await f.product('Услуга', stock: 5);
-    await updateProduct(f.db, p.id, const ProductsCompanion(trackStock: Value(false)));
+    await updateProduct(f.db, p.id, values: ProductsCompanion(trackStock: Value(false)));
     final c = await claimOf(p);
     await expectRefused(() => replace(c), code: ErrorCodes.replacementStock);
     expect((await reloadClaim(c)).status, WStatus.received);
@@ -98,13 +98,15 @@ void main() {
     // here (pulled), the claim header not yet — and the stock is now 0.
     final p = await f.product('Планшет', stock: 0);
     final c = await claimOf(p);
-    await f.db.into(f.db.stockMovements).insert(StockMovementsCompanion.insert(
+    await insertRawMovement(f.db,
         id: effectId(LegacyEffectKinds.warrantyReplacement, c.id),
         productId: p.id,
         type: 'writeoff',
         qty: -1,
         qtyAfter: 0,
-        refType: const Value('manual')));
+        docType: 'warranty_claims',
+        docId: c.id,
+        reasonCode: 'warranty_replacement');
     await replace(c);
     expect((await reloadClaim(c)).status, WStatus.replaced);
     expect(await moves(p), hasLength(1));

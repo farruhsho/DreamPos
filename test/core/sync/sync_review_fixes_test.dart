@@ -129,7 +129,7 @@ void main() {
       }
       final cid = newId();
       await a.db.into(a.db.categories).insert(CategoriesCompanion.insert(id: cid, name: 'Cat'));
-      await updateProduct(a.db, pid, ProductsCompanion(categoryId: Value(cid)));
+      await updateProduct(a.db, pid, values: ProductsCompanion(categoryId: Value(cid)));
       await a.syncNow();
       // the parent goes to the server before the child
       final order = [for (final c in server.changesOf((await a.sync.refreshStatus()).storeId!)) c.entityId];
@@ -326,11 +326,11 @@ void main() {
     await setHlc(w.db, now + 20 * 60000);
     await w.syncNow();
     await setHlc(y.db, now + 10 * 60000);
-    await updateProduct(y.db, p.id, ProductsCompanion(price: const Value(2000), updatedAt: Value(DateTime.now())));
+    await updateProduct(y.db, p.id, values: ProductsCompanion(updatedAt: Value(DateTime.now())), price: Value(2000));
     await y.syncNow();
     final xs = SyncService(x.db,
         transportFactory: (_) => HookTransport(server.client(), beforeFirstPull: () async {
-              await updateProduct(x.db, p.id, ProductsCompanion(name: const Value('P edited'), updatedAt: Value(DateTime.now())));
+              await updateProduct(x.db, p.id, values: ProductsCompanion(name: const Value('P edited'), updatedAt: Value(DateTime.now())));
             }));
     await xs.signIn(endpoint: testEndpoint, email: testEmail, password: testPassword);
     await xs.syncNow();
@@ -352,7 +352,7 @@ void main() {
       final a = ds[0], b = ds[1];
       final p = await a.product('X', qty: 10);
       await syncAll(ds);
-      await updateProduct(a.db, p.id, ProductsCompanion(price: const Value(2000), updatedAt: Value(DateTime.now())));
+      await updateProduct(a.db, p.id, values: ProductsCompanion(updatedAt: Value(DateTime.now())), price: Value(2000));
       await a.syncNow();
       await Future<void>.delayed(const Duration(milliseconds: 5));
       await b.sell(p.id, 1); // B has not pulled the new price

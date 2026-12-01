@@ -442,19 +442,27 @@ class StockValueRow {
   int get potentialProfit => retailValue - costValue;
 }
 
-/// v8 (E5 G3): the retail value at the current retail price of the price
-/// list (`price_list_current`), the cost and quantity still from `products`.
+/// v8 (E5 G3, G4): the retail value at the current retail price of the
+/// price list (`price_list_current`); the quantity and the cost value from
+/// `stock_balances` (Σ `cost_amount` of the journal). As in v7 the report
+/// covers the goods in stock (qty > 0); a negative stock and its negative
+/// value stay out of it (INV §13.1, OQ-E5-33).
 final _stockValueSql = '''
-SELECT c.name AS cname, COUNT(*) AS n, SUM(p.stock_qty) AS qty,
-       SUM(p.stock_qty * p.cost_price) AS cost_value, SUM(p.stock_qty * ${CatalogSql.price('p')}) AS retail_value
-  FROM products p LEFT JOIN categories c ON c.id = p.category_id
- WHERE p.deleted_at IS NULL AND p.track_stock = 1 AND p.stock_qty > 0
+SELECT c.name AS cname, COUNT(*) AS n, SUM(p.qty) AS qty,
+       SUM(p.value) AS cost_value, SUM(p.qty * ${CatalogSql.price('p')}) AS retail_value
+  FROM (SELECT p.*, ${CatalogSql.stockQty('p')} AS qty, $_productValueSql AS value FROM products p) p
+  LEFT JOIN categories c ON c.id = p.category_id
+ WHERE p.deleted_at IS NULL AND p.track_stock = 1 AND p.qty > 0
  GROUP BY p.category_id
  ORDER BY cost_value DESC
 ''';
 
+/// The cost value of the stock of product `p` (Σ of its balances).
+const _productValueSql = '(SELECT TOTAL(sb.value) FROM stock_balances sb WHERE sb.product_id = p.id)';
+
 Stream<List<StockValueRow>> watchStockValue(AppDatabase db) => db
-    .customSelect(_stockValueSql, readsFrom: {db.products, db.categories, db.priceListCurrent, db.priceLists})
+    .customSelect(_stockValueSql,
+        readsFrom: {db.products, db.categories, db.priceListCurrent, db.priceLists, db.stockBalances})
     .watch()
     .map((rows) => [
           for (final r in rows)
@@ -474,13 +482,13 @@ class DeadStockRow {
 
 const deadStockDays = 60;
 
-const _deadStockSql = '''
-SELECT p.id AS id, p.name AS name, p.unit AS unit, p.stock_qty AS qty,
-       p.stock_qty * p.cost_price AS value,
+final _deadStockSql = '''
+SELECT p.id AS id, p.name AS name, p.unit AS unit, p.qty AS qty,
+       p.value AS value,
        (SELECT MAX(s.created_at) FROM sale_items si JOIN sales s ON s.id = si.sale_id
          WHERE si.product_id = p.id AND $validSale) AS last_sale
-  FROM products p
- WHERE p.deleted_at IS NULL AND p.track_stock = 1 AND p.stock_qty > 0 AND p.created_at < ?1
+  FROM (SELECT p.*, ${CatalogSql.stockQty('p')} AS qty, $_productValueSql AS value FROM products p) p
+ WHERE p.deleted_at IS NULL AND p.track_stock = 1 AND p.qty > 0 AND p.created_at < ?1
    AND NOT EXISTS (SELECT 1 FROM sale_items si JOIN sales s ON s.id = si.sale_id
                     WHERE si.product_id = p.id AND s.created_at >= ?1 AND $validSale)
  ORDER BY value DESC
@@ -492,7 +500,7 @@ Selectable<DeadStockRow> deadStockQuery(AppDatabase db, {DateTime? now, int days
   return db
       .customSelect(_deadStockSql,
           variables: [Variable.withDateTime(n.subtract(Duration(days: days)))],
-          readsFrom: {db.products, db.sales, db.saleItems})
+          readsFrom: {db.products, db.sales, db.saleItems, db.stockBalances})
       .map((r) => DeadStockRow(qs(r, 'id') ?? '', qs(r, 'name') ?? '', qs(r, 'unit') ?? 'pcs',
           qd(r, 'qty'), qi(r, 'value'), r.readNullable<DateTime>('last_sale')));
 }
@@ -507,7 +515,7 @@ class WriteOffRow {
 
 const _writeOffSql = '''
 SELECT NULLIF(TRIM(reason), '') AS reason, COUNT(*) AS n,
-       SUM(-qty) AS qty, SUM(-qty * unit_cost) AS cost
+       SUM(-qty) AS qty, SUM(-cost_amount) AS cost
   FROM stock_movements
  WHERE type = 'writeoff' AND created_at >= ?1 AND created_at < ?2 AND deleted_at IS NULL
  GROUP BY 1
@@ -563,8 +571,9 @@ COALESCE((SELECT SUM(si.qty) FROM sale_items si JOIN sales s ON s.id = si.sale_i
            WHERE ri.product_id = p.id AND r.created_at >= $from AND r.created_at <= ?3 AND r.deleted_at IS NULL), 0)''';
 
 final _demandSql = '''
-SELECT p.id AS id, p.name AS name, p.unit AS unit, p.stock_qty AS stock, p.min_stock AS min_stock,
-       p.cost_price AS cost, p.created_at AS created_at,
+SELECT p.id AS id, p.name AS name, p.unit AS unit, COALESCE(${CatalogSql.stockQty('p')}, 0) AS stock,
+       COALESCE(${CatalogSql.minStock('p')}, 0) AS min_stock, COALESCE(${CatalogSql.costPrice('p')}, 0) AS cost,
+       p.created_at AS created_at,
        ${_netQtySql('?1')} AS sold28,
        ${_netQtySql('?2')} AS sold7,
        MAX(0, COALESCE((SELECT SUM(i.qty - i.received_qty) FROM purchase_order_items i
@@ -590,6 +599,8 @@ Selectable<DemandRow> demandQuery(AppDatabase db, {DateTime? now}) {
         db.returnItems,
         db.purchaseOrders,
         db.purchaseOrderItems,
+        db.stockBalances,
+        db.productVariants,
       })
       .map((r) => DemandRow(
             id: qs(r, 'id') ?? '',

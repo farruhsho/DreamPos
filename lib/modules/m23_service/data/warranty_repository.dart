@@ -314,6 +314,10 @@ class WarrantyRepository {
           qty: 1,
           reason: 'Гарантийная замена', // l10n-ignore: stored movement reason
           userId: userId,
+          // the claim is the document of the movement (DB §3.4.1)
+          sourceDocType: DocTypes.warrantyClaims,
+          sourceDocId: claimId,
+          reasonCode: 'warranty_replacement',
         );
       }
       await (db.update(db.warrantyClaims)..where((w) => w.id.equals(claimId))).write(

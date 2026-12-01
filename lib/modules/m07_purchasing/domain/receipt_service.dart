@@ -132,15 +132,14 @@ class ReceiptService {
   }
 }
 
-/// The `products` write of a receipt line or its reversal: the average cost
-/// and the mirror of the retail price, plus the retail price itself as a row
-/// of the price register (DB §3.3.11: `doc_type = goods_receipts`; E5 G3)
-/// when [retailPrice] is set.
+/// The product write of a receipt line or its reversal: the retail price as
+/// a row of the price register (DB §3.3.11: `doc_type = goods_receipts`;
+/// E5 G3). The average cost is the journal's (stock_balances, E5 G4).
 final class ReceiptProductWrite {
-  const ReceiptProductWrite(this.values,
-      {required this.receiptId, this.lineId, this.lineNo, this.retailPrice, this.userId});
+  const ReceiptProductWrite(
+      {required this.at, required this.receiptId, this.lineId, this.lineNo, this.retailPrice, this.userId});
 
-  final ProductsCompanion values;
+  final DateTime at;
   final String receiptId;
   final String? lineId;
   final int? lineNo;
@@ -149,8 +148,8 @@ final class ReceiptProductWrite {
 }
 
 /// Writes one row of a receipt document: its header and lines, the retail
-/// price / average cost a receipt or its reversal sets on a product (the
-/// single `products` write of M07) and the received quantities and status
+/// price a receipt or its reversal sets on a product (a price register row)
+/// and the received quantities and status
 /// of its purchase order.
 Future<void> _writeReceiptRow(AppDatabase db, RowWrite row) async {
   final v = row.values;
@@ -163,7 +162,6 @@ Future<void> _writeReceiptRow(AppDatabase db, RowWrite row) async {
       await db.into(db.goodsReceiptItems).insert(v! as GoodsReceiptItemsCompanion);
     case ('products', RowOp.update):
       final w = v! as ReceiptProductWrite;
-      await (db.update(db.products)..where((t) => t.id.equals(row.id))).write(w.values);
       if (w.retailPrice != null) {
         final sql = DriftLegacySql(db);
         final listId = await defaultPriceListId(sql);
@@ -178,7 +176,7 @@ Future<void> _writeReceiptRow(AppDatabase db, RowWrite row) async {
             docLineId: w.lineId,
             lineNo: w.lineNo,
             userId: w.userId,
-            atS: w.values.updatedAt.value.millisecondsSinceEpoch ~/ 1000);
+            atS: w.at.millisecondsSinceEpoch ~/ 1000);
       }
     case ('purchase_order_items', RowOp.update):
       await (db.update(db.purchaseOrderItems)..where((t) => t.id.equals(row.id)))

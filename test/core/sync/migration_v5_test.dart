@@ -17,6 +17,7 @@ import 'package:sqlite3/sqlite3.dart' as sql;
 import '../db/migration_v8/fixture_loader.dart';
 import '../db/migration_v8/v4_facts.dart';
 import '../db/migration_v8/v7_truth.dart' show canonicalJson;
+import '../../support/catalog_builders.dart';
 
 const _numbered = [
   'sales',
@@ -104,7 +105,7 @@ void main() {
     final sl = await db.select(db.supplierLedger).getSingle();
     expect((sl.kind, sl.amount, sl.balanceAfter), ('opening', 900, 900));
     // caches themselves are unchanged
-    expect((await db.select(db.products).getSingle()).stockQty, 8);
+    expect(await stockOf(db, (await db.select(db.products).getSingle()).id), 8);
     expect((await db.select(db.suppliers).getSingle()).balance, 900);
     // never connected: the outbox is not kept (a store upload enqueues
     // every row, the normalisation rows included)

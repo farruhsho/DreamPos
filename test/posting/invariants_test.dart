@@ -18,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers.dart';
 import 'property/scenario.dart';
+import '../support/catalog_builders.dart';
 
 void main() {
   late AppDatabase db;
@@ -85,8 +86,9 @@ void main() {
   });
 
   test('AGG is SyncAggregates.verifyAll; I-1 and I-1c see a broken stock', () async {
-    final p = await one('SELECT product_id FROM stock_movements WHERE ref_type = \'sale\' LIMIT 1');
-    await db.customStatement('UPDATE products SET stock_qty = stock_qty + 1 WHERE id = ?', [p]);
+    // E5 G4: the v8 journal and its `stock_balances` cache
+    final p = await one("SELECT product_id FROM stock_movements WHERE doc_type = 'sales' AND type = 'sale' LIMIT 1");
+    await db.customStatement('UPDATE stock_balances SET qty_on_hand = qty_on_hand + 1 WHERE variant_id = ?', [p]);
     final agg = await SyncAggregates.verifyAll(db);
     expect(await idsOf('AGG'), [for (final m in agg) '${m.table}:${m.column}: cached=${m.cached} derived=${m.derived}']);
     expect(await idsOf('I-1'), hasLength(1));
@@ -98,9 +100,7 @@ void main() {
   test('I-4: a void, a reversal, a cancel and a gift card void must sum to zero', () async {
     final voided = await one("SELECT id FROM sales WHERE status = 'voided'");
     final p = await one('SELECT product_id FROM sale_items WHERE sale_id = \'$voided\'');
-    await db.customStatement(
-        "INSERT INTO stock_movements (id, product_id, type, qty, qty_after, ref_type, ref_id) VALUES ('x1', ?, 'return', 1, 0, 'void', ?)",
-        [p, voided]);
+    await insertRawMovement(db, id: 'x1', productId: p, type: 'sale_void', qty: 1, qtyAfter: 0, docType: 'sales', docId: voided);
     final receipt = await one("SELECT id FROM goods_receipts WHERE status = 'reversed'");
     await db.customStatement("DELETE FROM supplier_ledger WHERE ref_id = ? AND kind = 'receipt_reversal'", [receipt]);
     final pay = await one('SELECT id FROM supplier_payments WHERE cancelled_at IS NOT NULL');
@@ -120,9 +120,8 @@ void main() {
     await db.customStatement(
         "INSERT INTO inventory_counts (id, number, status) VALUES (?, 99, 'draft')", [count]);
     final p = await one('SELECT id FROM products LIMIT 1');
-    await db.customStatement(
-        "INSERT INTO stock_movements (id, product_id, type, qty, qty_after, ref_type, ref_id) VALUES ('x2', ?, 'inventory', 0, 0, 'count', ?)",
-        [p, count]);
+    await insertRawMovement(db,
+        id: 'x2', productId: p, type: 'inventory', qty: 0, qtyAfter: 0, docType: 'inventory_counts', docId: count);
     expect(await idsOf('I-6'), isNot(contains(startsWith('sale_payments'))));
     await db.customStatement("UPDATE sales SET status = 'held' WHERE id = ?", [sale]);
     final found = await idsOf('I-6');

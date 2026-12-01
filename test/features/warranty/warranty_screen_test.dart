@@ -80,7 +80,7 @@ void main() {
     late Sale sale;
     await tester.runAsync(() async {
       final p = await f.product('Смартфон', price: 300000, stock: 2);
-      await updateProduct(f.db, p.id, const ProductsCompanion(warrantyMonths: Value(12)));
+      await updateProduct(f.db, p.id, values: ProductsCompanion(warrantyMonths: Value(12)));
       sale = (await SaleService(f.db).checkout(
         CheckoutRequest(
           lines: [CheckoutLine(productId: p.id, qty: 1, unitPrice: 300000)],

@@ -300,6 +300,11 @@ Future<void> ensureDefaultVariant(LegacySql db, String productId,
 Future<void> setVariantSku(LegacySql db, String productId, String? sku, {required int atS}) => db.exec(
     'UPDATE product_variants SET sku = ?, updated_at = ? WHERE id = ? AND sku IS NOT ?', [sku, atS, productId, sku]);
 
+/// The minimum stock of a variant (DB §3.3.5; v7 `products.min_stock`).
+Future<void> setVariantMinStock(LegacySql db, String productId, double minStock, {required int atS}) => db.exec(
+    'UPDATE product_variants SET min_stock = ?, updated_at = ? WHERE id = ? AND min_stock IS NOT ?',
+    [minStock, atS, productId, minStock]);
+
 /// The live primary barcode of a variant (null: none).
 Future<String?> primaryBarcodeOf(LegacySql db, String variantId) => _one(
     db,

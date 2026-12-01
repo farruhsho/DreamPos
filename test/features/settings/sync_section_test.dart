@@ -334,11 +334,13 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('sync-integrity-run')));
     await settle(tester);
     // The fixture inserts stock directly (no movement), so the cache differs.
-    expect(find.text('Найдено расхождений: 1'), findsOneWidget);
-    expect(find.text('Остаток товара: Чай зелёный'), findsOneWidget);
+    // E5 G4: the cache is `stock_balances` — its quantity and its value
+    expect(find.text('Найдено расхождений: 2'), findsOneWidget);
+    expect(find.text('Остаток товара: Чай зелёный'), findsNWidgets(2));
     expect(find.text('сохранено 5 · по журналу 0'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^сохранено 3\s?000\s?сум · по журналу 0\s?сум$')), findsOneWidget);
 
-    await drive(tester, () => f.db.customStatement('UPDATE products SET stock_qty = 0 WHERE id = ?', [productId]));
+    await drive(tester, () => f.db.customStatement('DELETE FROM stock_balances WHERE product_id = ?', [productId]));
     await tester.tap(find.byKey(const ValueKey('sync-integrity-run')));
     await settle(tester);
     expect(find.textContaining('Расхождений нет'), findsOneWidget);

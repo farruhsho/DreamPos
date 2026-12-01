@@ -17,9 +17,10 @@ const legacySyncOpeningNote = 'Начальный остаток (синхрон
 /// posted opening receipt per order for lines received before v3, a
 /// `sync_conflicts` row (kind `normalize`, deduplicated) for every other
 /// mismatch. Idempotent. The caller runs it in a transaction. Returns the
-/// mismatches found.
-Future<List<LegacyMismatch>> legacyNormalize(LegacySql db, {DateTime? now}) async {
-  final found = await legacyVerifyAll(db);
+/// mismatches found. [stock]: see [legacyVerifyAll] (false on a file whose
+/// `products` lost its v7 cache, E5 G4; the queries are unchanged).
+Future<List<LegacyMismatch>> legacyNormalize(LegacySql db, {DateTime? now, bool stock = true}) async {
+  final found = await legacyVerifyAll(db, stock: stock);
   final at = legacySeconds(now ?? DateTime.now());
   final legacyReceived = <LegacyMismatch>[];
   for (final m in found) {

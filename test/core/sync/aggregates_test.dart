@@ -12,6 +12,7 @@ import 'package:dreampos/modules/m07_purchasing/application/purchasing_logic.dar
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
+import '../../support/catalog_builders.dart';
 
 void main() {
   late Fixture f;
@@ -170,11 +171,18 @@ void main() {
   test('recompute restores corrupted caches from touched children, without outbox echo', () async {
     final ids = await realisticFlow();
     final a = ids['a'] as String, c = ids['c'] as String, sup = ids['sup'] as String;
-    final expected = {
-      for (final t in ['products', 'customers', 'suppliers', 'gift_cards', 'purchase_orders'])
-        t: await db.customSelect('SELECT * FROM $t ORDER BY id').get().then((r) => [for (final x in r) x.data]),
+    // E5 G4: the stock cache is `stock_balances` (keyed rows, the time of
+    // the recomputation left out)
+    final sqlOf = {
+      for (final t in ['customers', 'suppliers', 'gift_cards', 'purchase_orders']) t: 'SELECT * FROM $t ORDER BY id',
+      'stock_balances': 'SELECT warehouse_id, variant_id, batch_key, product_id, qty_on_hand, qty_reserved, value, '
+          'avg_cost, last_receipt_cost, last_movement_at FROM stock_balances ORDER BY variant_id',
     };
-    await db.customStatement('UPDATE products SET stock_qty = 999');
+    final expected = {
+      for (final e in sqlOf.entries)
+        e.key: await db.customSelect(e.value).get().then((r) => [for (final x in r) x.data]),
+    };
+    await db.customStatement('UPDATE stock_balances SET qty_on_hand = 999, value = 1');
     await db.customStatement('UPDATE customers SET debt_balance = 1, bonus_balance = 2');
     await db.customStatement('UPDATE suppliers SET balance = 3');
     await db.customStatement('UPDATE gift_cards SET balance = 4');
@@ -204,7 +212,7 @@ void main() {
     expect(changed.toSet(), mismatches.toSet());
     expect(await SyncAggregates.verifyAll(db), isEmpty);
     for (final e in expected.entries) {
-      final now = await db.customSelect('SELECT * FROM ${e.key} ORDER BY id').get();
+      final now = await db.customSelect(sqlOf[e.key]!).get();
       expect([for (final x in now) x.data], e.value, reason: e.key);
     }
     expect((await db.select(db.syncOutbox).get()).length, outboxBefore, reason: 'caches are not pushed');
@@ -224,15 +232,16 @@ void main() {
         id: newId(), code: 'LEGACY000001', initialAmount: 1000, balance: 600));
 
     final found = await SyncAggregates.normalize(db);
-    expect(found.where((m) => m.ledgerBacked), hasLength(4));
+    expect(found.where((m) => m.ledgerBacked), hasLength(3));
     expect(await SyncAggregates.verifyAll(db), [
       isA<AggregateMismatch>().having((m) => m.table, 'table', 'gift_cards'),
     ]);
-    final mv = await (db.select(db.stockMovements)..where((m) => m.productId.equals(p.id))).getSingle();
-    expect(mv.qty, 12.5);
-    expect(mv.qtyAfter, 12.5);
-    expect(mv.type, 'adjustment');
-    expect(mv.reason, syncOpeningNote);
+    // E5 G4 (was: a v5 difference movement of 12.5): the stock cache is the
+    // local `stock_balances`, recomputed from the journal — the journal is the
+    // truth, nothing is appended (the v7 difference rows are M5's stock_fix)
+    expect(found.where((m) => m.table == 'stock_balances'), hasLength(2));
+    expect(await db.select(db.stockMovements).get(), isEmpty);
+    expect(await stockOf(db, p.id), 0);
     final cl = await (db.select(db.customerLedger)..where((l) => l.customerId.equals(c.id))).get();
     expect({for (final l in cl) l.kind: l.amount}, {'debt_adjust': 400, 'bonus_adjust': 70});
     final sl = await (db.select(db.supplierLedger)
@@ -250,6 +259,6 @@ void main() {
     // idempotent
     expect((await SyncAggregates.normalize(db)).single.table, 'gift_cards');
     expect(await db.select(db.syncConflicts).get(), hasLength(1));
-    expect(await db.select(db.stockMovements).get(), hasLength(1));
+    expect(await db.select(db.stockMovements).get(), isEmpty);
   });
 }

@@ -1,6 +1,7 @@
 import 'package:sqlite3/common.dart';
 
 import '../ids/effect_key.dart';
+import 'migration/v8/writeoff_reasons.g.dart';
 
 /// Unicode-aware replacements for SQLite's ASCII-only `like`, `lower`,
 /// `upper`. Registered on every connection (app and tests), so every LIKE in
@@ -68,6 +69,13 @@ void registerMigrationFunctions(CommonDatabase db) {
       final line = args[3];
       return effectKey('${args[0]}', '${args[1]}', '${args[2]}', line is int ? line : '$line');
     },
+  );
+  // the frozen table of every write-off reason text of v7 (E5 G4; E5_SCHEMA_FREEZE §5)
+  db.createFunction(
+    functionName: 'dp_writeoff_reason',
+    argumentCount: const AllowedArgumentCount(1),
+    deterministic: true,
+    function: (args) => writeoffReasonCode(args[0] as String?),
   );
 }
 

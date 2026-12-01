@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
 import '../../support/dd_finders.dart';
+import 'package:dreampos/core/db/catalog_reads.dart';
 
 class _TestSession extends SessionNotifier {
   _TestSession(this.user);
@@ -141,7 +142,7 @@ void main() {
     await db.setSetting('default_vat_percent', '7,5');
     final repo = ProductsRepo(db);
     await repo.saveProduct(ProductDraft(name: 'Хлеб', price: 3000), userId: owner.id);
-    final bread = await db.select(db.products).getSingle();
+    final bread = (await CatalogReads(db).list()).single;
     expect(bread.vatPercent, 0);
 
     Widget host(Widget editor) => ProviderScope(

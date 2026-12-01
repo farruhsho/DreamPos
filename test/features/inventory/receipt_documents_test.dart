@@ -56,7 +56,7 @@ class _Data {
 Future<_Data> _seed() async {
   final f = await Fixture.create();
   final milk = await f.product('Молоко 1л', price: 12000, cost: 9000, stock: 2);
-  await updateProduct(f.db, milk.id, const ProductsCompanion(barcode: Value('4780001')));
+  await updateProduct(f.db, milk.id, barcode: Value('4780001'));
   final bread = await f.product('Хлеб', price: 4000, cost: 2500, stock: 30);
   final sid = newId();
   await f.db.into(f.db.suppliers).insert(SuppliersCompanion.insert(id: sid, name: 'Молочный завод'));

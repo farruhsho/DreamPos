@@ -95,7 +95,7 @@ void main() {
 
       final moves = await f.db.select(f.db.stockMovements).get();
       expect(moves.length, 2);
-      expect(moves.every((m) => m.type == 'receipt' && m.refType == 'receipt' && m.refId == r.id), isTrue);
+      expect(moves.every((m) => m.type == 'receipt' && m.docType == 'goods_receipts' && m.docId == r.id), isTrue);
       expect(moves.first.reason, startsWith('Приход №1'));
 
       final audit = (await f.db.select(f.db.auditLog).get()).map((e) => e.action);
@@ -138,7 +138,7 @@ void main() {
       final s = await supplier();
       final a = await f.product('A', stock: 1);
       final kg = await f.product('Сахар', stock: 0);
-      await updateProduct(f.db, kg.id, const ProductsCompanion(unit: Value('kg')));
+      await updateProduct(f.db, kg.id, values: ProductsCompanion(unit: Value('kg')));
       Future<void> bad(List<ReceiptLineInput> lines, {String? supplierId, String? orderId}) => expectLater(
           receipts.post(lines: lines, supplierId: supplierId, orderId: orderId), throwsA(isA<BusinessException>()));
 
@@ -159,7 +159,7 @@ void main() {
         ReceiptLineInput(productId: kg.id, qty: 1.25, unitCost: 100),
         ReceiptLineInput(productId: 'missing', qty: 1, unitCost: 1),
       ], supplierId: s.id);
-      await updateProduct(f.db, a.id, ProductsCompanion(deletedAt: Value(DateTime.now())));
+      await updateProduct(f.db, a.id, values: ProductsCompanion(deletedAt: Value(DateTime.now())));
       await bad([ReceiptLineInput(productId: a.id, qty: 1, unitCost: 1)]);
 
       expect((await stockOf(f.db, a.id)), 1);
@@ -219,8 +219,8 @@ void main() {
 
       final rev = (await (f.db.select(f.db.stockMovements)..where((m) => m.type.equals('receipt_reversal'))).get()).single;
       expect(rev.qty, -10);
-      expect(rev.refType, 'receipt');
-      expect(rev.refId, r.id);
+      expect(rev.docType, 'goods_receipts');
+      expect(rev.docId, r.id);
       expect(rev.unitCost, 800);
 
       final rows = await ledgerOf(s.id);
@@ -235,7 +235,7 @@ void main() {
     test('keeps a retail price changed after the receipt; cost kept when stock would be empty', () async {
       final a = await f.product('A', price: 1000, cost: 600, stock: 0);
       final r = await receipts.post(lines: [ReceiptLineInput(productId: a.id, qty: 5, unitCost: 800, newPrice: 1500)]);
-      await updateProduct(f.db, a.id, const ProductsCompanion(price: Value(1700)));
+      await updateProduct(f.db, a.id, price: Value(1700));
       await receipts.reverse(r.id, reason: 'Возврат поставщику');
       final p = await f.reload(a);
       expect(p.price, 1700);
@@ -373,7 +373,7 @@ void main() {
       final sub = c.listen(purReceiptMovementsProvider(30), (_, _) {});
       addTearDown(sub.close);
       final moves = await c.read(purReceiptMovementsProvider(30).future);
-      expect(moves.map((m) => m.refId), [r1.id]);
+      expect(moves.map((m) => m.docId), [r1.id]);
       expect(buildPriceHistory(moves)[a.id]!.single.unitCost, 100);
     });
   });

@@ -53,17 +53,23 @@ void main() {
     // G3): read raw
     final danglingParent = v7("SELECT COUNT(*) FROM categories c WHERE c.parent_id IS NOT NULL AND NOT EXISTS "
         '(SELECT 1 FROM categories p WHERE p.id = c.parent_id)');
+    // the product columns of v7 leave `products` in v8 (E5 G4): read raw
+    final dupSku = v7('SELECT COUNT(*) FROM (SELECT sku FROM products WHERE sku IS NOT NULL GROUP BY sku HAVING COUNT(*) > 1)');
+    final negative = v7('SELECT COUNT(*) FROM products WHERE stock_qty < 0');
+    final internalCode = v7("SELECT COUNT(*) FROM products WHERE barcode LIKE '200%'");
+    final wholesale = v7('SELECT COUNT(*) FROM products WHERE wholesale_price IS NOT NULL');
+    final syncMov = v7("SELECT COUNT(*) FROM stock_movements WHERE ref_type = 'sync'");
     raw.dispose();
     final db = openFixture(file);
     addTearDown(db.close);
     Future<int> n(String sql) async => (await db.customSelect(sql).getSingle()).data.values.first! as int;
     expect(danglingParent, 1, reason: 'dangling category parent');
-    expect(await n('SELECT COUNT(*) FROM (SELECT sku FROM products WHERE sku IS NOT NULL GROUP BY sku HAVING COUNT(*) > 1)'), 1);
+    expect(dupSku, 1);
     expect(await n("SELECT COUNT(*) FROM products WHERE unit = 'box'"), 1);
-    expect(await n('SELECT COUNT(*) FROM products WHERE stock_qty < 0'), 1);
+    expect(negative, 1);
     expect(await n('SELECT COUNT(*) FROM products WHERE track_stock = 0'), 2);
-    expect(await n("SELECT COUNT(*) FROM products WHERE barcode LIKE '200%'"), 1);
-    expect(await n('SELECT COUNT(*) FROM products WHERE wholesale_price IS NOT NULL'), 2);
+    expect(internalCode, 1);
+    expect(wholesale, 2);
     expect(await n("SELECT COUNT(*) FROM goods_receipts WHERE status = 'reversed'"), 1);
     expect(await n("SELECT COUNT(*) FROM inventory_counts WHERE status = 'draft'"), 1);
     expect(await n("SELECT COUNT(*) FROM inventory_counts WHERE status = 'completed'"), 1);
@@ -84,7 +90,7 @@ void main() {
     expect(await n("SELECT COUNT(DISTINCT refund_method) FROM returns"), 6);
     expect(await n('SELECT COUNT(*) FROM gift_cards WHERE sold_sale_id IS NULL'), 2);
     expect(await n("SELECT COUNT(*) FROM gift_card_sales WHERE status = 'voided'"), 1);
-    expect(await n("SELECT COUNT(*) FROM stock_movements WHERE ref_type = 'sync'"), 1);
+    expect(syncMov, 1);
     expect(await n("SELECT COUNT(*) FROM customer_ledger WHERE ref_type = 'sync'"), 3);
     expect(await n('SELECT COUNT(*) FROM customers WHERE debt_balance < 0'), 1);
     expect(await n("SELECT COUNT(*) FROM settings WHERE key LIKE 'loyalty_%'"), 3);

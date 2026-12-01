@@ -107,9 +107,9 @@ void main() {
     final p = await a.product('Сахар');
     await syncAll(ds);
 
-    await updateProduct(a.db, p.id, ProductsCompanion(name: const Value('Сахар A'), price: const Value(1100), updatedAt: Value(DateTime.now())));
+    await updateProduct(a.db, p.id, values: ProductsCompanion(name: const Value('Сахар A'), updatedAt: Value(DateTime.now())), price: Value(1100));
     await Future<void>.delayed(const Duration(milliseconds: 5));
-    await updateProduct(b.db, p.id, ProductsCompanion(name: const Value('Сахар B'), updatedAt: Value(DateTime.now())));
+    await updateProduct(b.db, p.id, values: ProductsCompanion(name: const Value('Сахар B'), updatedAt: Value(DateTime.now())));
     // A pushes first, B second: B's version is higher (HLC after pulling A).
     await a.syncNow();
     await b.syncNow();
@@ -253,7 +253,7 @@ void main() {
     await syncAll(ds);
     expect(await b.db.select(b.db.promotions).get(), hasLength(1));
 
-    await updateProduct(a.db, p.id, ProductsCompanion(deletedAt: Value(DateTime.now()), updatedAt: Value(DateTime.now())));
+    await updateProduct(a.db, p.id, values: ProductsCompanion(deletedAt: Value(DateTime.now()), updatedAt: Value(DateTime.now())));
     await (b.db.delete(b.db.promotions)..where((t) => t.id.equals(promoId))).go();
     await syncAll(ds);
     for (final d in ds) {

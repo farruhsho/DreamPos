@@ -191,8 +191,6 @@ final class ReceiptPoster extends DocumentPoster<ReceiptCommand, ReceiptState, P
             productId: l.productId,
             qty: qty,
             unitCost: l.unitCost,
-            refType: 'receipt',
-            refId: id,
             userId: cmd.userId,
             reason: reason,
           ),
@@ -207,8 +205,8 @@ final class ReceiptPoster extends DocumentPoster<ReceiptCommand, ReceiptState, P
               RowWrite('products', l.productId,
                   op: RowOp.update,
                   phase: PlanPhase.lines,
-                  values: ReceiptProductWrite(ProductsCompanion(price: Value(l.newPrice!), updatedAt: Value(s.at)),
-                      receiptId: id, lineId: s.itemIds[i], lineNo: i + 1, retailPrice: l.newPrice, userId: cmd.userId)),
+                  values: ReceiptProductWrite(
+                      at: s.at, receiptId: id, lineId: s.itemIds[i], lineNo: i + 1, retailPrice: l.newPrice, userId: cmd.userId)),
               AuditRecord(AuditCodes.productPrice,
                   userId: cmd.userId,
                   entity: 'product',
@@ -280,7 +278,7 @@ final class ReceiptReverseCommand {
 
 /// One line of a reversal: the product as the line finds it and what the
 /// reversal writes back to it.
-typedef ReverseLine = ({GoodsReceiptItem item, Product before, int newCost, int price});
+typedef ReverseLine = ({GoodsReceiptItem item, Product before, int price});
 
 /// What [ReceiptReversePoster.load] read and checked.
 final class ReceiptReverseState {
@@ -329,22 +327,18 @@ final class ReceiptReversePoster extends DocumentPoster<ReceiptReverseCommand, R
           ..orderBy([(i) => OrderingTerm.asc(i.createdAt)]))
         .get();
     // Each line sees the product as the previous lines left it: the
-    // movement (stock of a tracked product), then cost and price.
+    // movement (stock of a tracked product), then the price. The value of
+    // the stock follows the exact sums of the journal (E5 G4).
     final now = <String, Product>{};
     final lines = <ReverseLine>[];
     for (final it in items) {
       final p = now[it.productId] ??=
           (await CatalogReads(db).byId(it.productId))!;
       final s = p.stockQty;
-      final c = p.costPrice;
-      final rest = Qty.round(s - it.qty);
-      final value = c * s - it.unitCost * it.qty;
-      final newCost = rest > 0 && value > 0 ? (value / rest).round() : c;
       var price = p.price;
       if (it.newPrice != null && it.oldPrice != null && p.price == it.newPrice) price = it.oldPrice!;
-      lines.add((item: it, before: p, newCost: newCost, price: price));
-      now[p.id] = p.copyWith(
-          stockQty: p.trackStock ? Qty.round(s + -it.qty) : s, costPrice: newCost, price: price);
+      lines.add((item: it, before: p, price: price));
+      now[p.id] = p.copyWith(stockQty: p.trackStock ? Qty.round(s + -it.qty) : s, price: price);
     }
     PurchaseOrder? order;
     final orderItems = <String, PurchaseOrderItem>{};
@@ -387,7 +381,7 @@ final class ReceiptReversePoster extends DocumentPoster<ReceiptReverseCommand, R
     final order = s.order;
     final steps = <Object>[
       for (var i = 0; i < s.lines.length; i++) ...() {
-        final (:item, :before, :newCost, :price) = s.lines[i];
+        final (:item, :before, :price) = s.lines[i];
         return <Object>[
           StockEffects.move(
             docType: DocTypes.goodsReceipts,
@@ -397,8 +391,6 @@ final class ReceiptReversePoster extends DocumentPoster<ReceiptReverseCommand, R
             productId: item.productId,
             delta: -item.qty,
             type: 'receipt_reversal',
-            refType: 'receipt',
-            refId: r.id,
             userId: cmd.userId,
             reason: reasonText,
             unitCost: item.unitCost,
@@ -413,17 +405,12 @@ final class ReceiptReversePoster extends DocumentPoster<ReceiptReverseCommand, R
                 entity: 'product',
                 entityId: before.id,
                 details: '${before.price} → $price; сторно прихода №${r.number}'),
-          if (newCost != before.costPrice || price != before.price)
+          if (price != before.price)
             RowWrite('products', before.id,
                 op: RowOp.update,
                 phase: PlanPhase.lines,
                 values: ReceiptProductWrite(
-                    ProductsCompanion(costPrice: Value(newCost), price: Value(price), updatedAt: Value(s.at)),
-                    receiptId: r.id,
-                    lineId: item.id,
-                    lineNo: i + 1,
-                    retailPrice: price != before.price ? price : null,
-                    userId: cmd.userId)),
+                    at: s.at, receiptId: r.id, lineId: item.id, lineNo: i + 1, retailPrice: price, userId: cmd.userId)),
         ];
       }(),
       if (order != null) ...[

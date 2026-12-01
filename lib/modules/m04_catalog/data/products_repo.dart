@@ -12,6 +12,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/db/catalog_reads.dart';
+import '../../../core/db/stock_store.dart' show valueOnlyMovementTypes;
 import '../../../core/db/catalog_store.dart';
 import '../../../core/db/database.dart';
 import '../../../core/money.dart';
@@ -155,18 +156,20 @@ class ProductsRepo {
       args.add(q.categoryId);
     }
     if (q.favoritesOnly) w.add('p.is_favorite = 1');
+    // the stock and minimum of the v8 tables (E5 G4)
+    final qty = CatalogSql.stockQty(), min = CatalogSql.minStock();
     switch (q.stock) {
       case StockFilter.all:
         break;
       case StockFilter.inStock:
         // Untracked goods (services, bags…) are always available.
-        w.add('(p.track_stock = 0 OR p.stock_qty > 0)');
+        w.add('(p.track_stock = 0 OR $qty > 0)');
       case StockFilter.low:
-        w.add('p.track_stock = 1 AND p.min_stock > 0 AND p.stock_qty > 0 AND p.stock_qty <= p.min_stock');
+        w.add('p.track_stock = 1 AND $min > 0 AND $qty > 0 AND $qty <= $min');
       case StockFilter.out:
-        w.add('p.track_stock = 1 AND p.stock_qty <= 0');
+        w.add('p.track_stock = 1 AND $qty <= 0');
       case StockFilter.negative:
-        w.add('p.track_stock = 1 AND p.stock_qty < 0');
+        w.add('p.track_stock = 1 AND $qty < 0');
     }
     final s = likeSafe(q.search.trim());
     if (s.isNotEmpty) {
@@ -193,9 +196,9 @@ class ProductsRepo {
     final first = switch (q.sort) {
       ProductSort.name => 'p.name $dir',
       ProductSort.price => '${CatalogSql.price()} $dir',
-      ProductSort.stock => 'p.stock_qty $dir',
+      ProductSort.stock => '${CatalogSql.stockQty()} $dir',
       ProductSort.margin =>
-        'CASE WHEN ${CatalogSql.price()} > 0 THEN (${CatalogSql.price()} - p.cost_price) * 1.0 / ${CatalogSql.price()} '
+        'CASE WHEN ${CatalogSql.price()} > 0 THEN (${CatalogSql.price()} - ${CatalogSql.costPrice()}) * 1.0 / ${CatalogSql.price()} '
             'ELSE -1 END $dir',
       ProductSort.updated => 'p.updated_at $dir',
     };
@@ -252,7 +255,8 @@ class ProductsRepo {
 
   Stream<List<StockMovement>> watchMovements(String productId, {int limit = 50}) =>
       (db.select(db.stockMovements)
-            ..where((m) => m.productId.equals(productId) & m.deletedAt.isNull())
+            ..where((m) =>
+                m.productId.equals(productId) & m.deletedAt.isNull() & m.type.isNotIn(valueOnlyMovementTypes))
             ..orderBy([(m) => OrderingTerm.desc(m.createdAt)])
             ..limit(limit))
           .watch();
@@ -285,7 +289,7 @@ class ProductsRepo {
           .customSelect(
             'SELECT MAX(m.created_at) AS mx FROM stock_movements m '
             "WHERE m.product_id = ? AND m.type = 'receipt' AND m.deleted_at IS NULL "
-            "AND NOT (m.ref_type = 'receipt' AND m.ref_id IN "
+            "AND NOT (m.doc_type = 'goods_receipts' AND m.doc_id IN "
             "(SELECT id FROM goods_receipts WHERE status = 'reversed'))",
             variables: [Variable.withString(productId)],
             readsFrom: {db.stockMovements, db.goodsReceipts},
@@ -414,22 +418,15 @@ class ProductsRepo {
         await db.into(db.products).insert(ProductsCompanion.insert(
               id: id,
               name: name,
-              price: d.price,
-              costPrice: Value(d.costPrice),
-              sku: Value(_blankToNull(d.sku)),
-              barcode: Value(barcode),
               categoryId: Value(d.categoryId),
               unit: Value(d.unit),
-              wholesalePrice: Value(d.wholesalePrice),
               vatPercent: Value(d.vatPercent),
               trackStock: Value(d.trackStock),
               allowNegativeStock: Value(d.allowNegativeStock),
-              minStock: Value(Qty.round(d.minStock)),
               warrantyMonths: Value(d.warrantyMonths),
               isActive: Value(d.isActive),
               isFavorite: Value(d.isFavorite),
               description: Value(_blankToNull(d.description)),
-              supplierId: Value(d.supplierId),
               createdAt: Value(now),
               updatedAt: Value(now),
               isWeighted: Value(d.unit == 'kg'),
@@ -454,7 +451,6 @@ class ProductsRepo {
             productId: id,
             qty: Qty.round(d.initialStock),
             unitCost: d.costPrice,
-            refType: 'manual',
             userId: userId,
             reason: 'Начальный остаток', // l10n-ignore
           );
@@ -494,27 +490,34 @@ class ProductsRepo {
       diff('активность', e.isActive, cur.isActive, d.isActive, (c) => c.copyWith(isActive: Value(d.isActive))); // l10n-ignore
       diff('избранное', e.isFavorite, cur.isFavorite, d.isFavorite, // l10n-ignore
           (c) => c.copyWith(isFavorite: Value(d.isFavorite)));
+      // the values of the v8 rows (variant, barcode, prices, supplier, stock
+      // cost): flags instead of product columns (E5 G4)
+      final v8 = <String>{};
+      void diffV8<T>(String key, String label, T base, T current, T newV) {
+        if (base != newV && current != newV) {
+          v8.add(key);
+          changes.add(label);
+        }
+      }
+
       final priceChanged = e.price != d.price && cur.price != d.price;
-      diff('цена', e.price, cur.price, d.price, (c) => c.copyWith(price: Value(d.price))); // l10n-ignore
+      diffV8('price', 'цена', e.price, cur.price, d.price); // l10n-ignore
       final costChanged = e.costPrice != d.costPrice && cur.costPrice != d.costPrice;
-      diff('себестоимость', e.costPrice, cur.costPrice, d.costPrice, // l10n-ignore
-          (c) => c.copyWith(costPrice: Value(d.costPrice)));
-      diff('опт', e.wholesalePrice, cur.wholesalePrice, d.wholesalePrice, // l10n-ignore
-          (c) => c.copyWith(wholesalePrice: Value(d.wholesalePrice)));
+      diffV8('cost', 'себестоимость', e.costPrice, cur.costPrice, d.costPrice); // l10n-ignore
+      diffV8('wholesale', 'опт', e.wholesalePrice, cur.wholesalePrice, d.wholesalePrice); // l10n-ignore
       diff('НДС', e.vatPercent, cur.vatPercent, d.vatPercent, (c) => c.copyWith(vatPercent: Value(d.vatPercent))); // l10n-ignore
-      diff('штрихкод', e.barcode, cur.barcode, barcode, (c) => c.copyWith(barcode: Value(barcode))); // l10n-ignore
+      diffV8('barcode', 'штрихкод', e.barcode, cur.barcode, barcode); // l10n-ignore
       final sku = _blankToNull(d.sku);
-      diff('артикул', e.sku, cur.sku, sku, (c) => c.copyWith(sku: Value(sku))); // l10n-ignore
+      diffV8('sku', 'артикул', e.sku, cur.sku, sku); // l10n-ignore
       diff('учёт остатка', e.trackStock, cur.trackStock, d.trackStock, // l10n-ignore
           (c) => c.copyWith(trackStock: Value(d.trackStock)));
       diff('минус', e.allowNegativeStock, cur.allowNegativeStock, d.allowNegativeStock, // l10n-ignore
           (c) => c.copyWith(allowNegativeStock: Value(d.allowNegativeStock)));
       final minStock = Qty.round(d.minStock);
-      diff('мин. остаток', e.minStock, cur.minStock, minStock, (c) => c.copyWith(minStock: Value(minStock))); // l10n-ignore
+      diffV8('min', 'мин. остаток', e.minStock, cur.minStock, minStock); // l10n-ignore
       diff('гарантия', e.warrantyMonths, cur.warrantyMonths, d.warrantyMonths, // l10n-ignore
           (c) => c.copyWith(warrantyMonths: Value(d.warrantyMonths)));
-      diff('поставщик', e.supplierId, cur.supplierId, d.supplierId, // l10n-ignore
-          (c) => c.copyWith(supplierId: Value(d.supplierId)));
+      diffV8('supplier', 'поставщик', e.supplierId, cur.supplierId, d.supplierId); // l10n-ignore
       if (changes.isEmpty) return cur.id;
 
       if (c.unit.present) c = c.copyWith(isWeighted: Value(d.unit == 'kg'));
@@ -524,13 +527,16 @@ class ProductsRepo {
       // the v8 rows of the changed fields (the columns above are mirrors)
       final at = _s(now);
       await ensureDefaultVariant(_sql, cur.id, atS: at);
-      if (c.price.present) await _setPrice(PriceListCodes.retail, cur.id, d.price, userId, at);
-      if (c.wholesalePrice.present) {
+      if (v8.contains('price')) await _setPrice(PriceListCodes.retail, cur.id, d.price, userId, at);
+      if (v8.contains('wholesale')) {
         await _setPrice(PriceListCodes.wholesale, cur.id, d.wholesalePrice, userId, at);
       }
-      if (c.barcode.present) await setPrimaryBarcode(_sql, cur.id, barcode, atS: at);
-      if (c.sku.present) await setVariantSku(_sql, cur.id, sku, atS: at);
-      if (c.supplierId.present) await setDefaultSupplier(_sql, cur.id, d.supplierId, atS: at);
+      if (v8.contains('barcode')) await setPrimaryBarcode(_sql, cur.id, barcode, atS: at);
+      if (v8.contains('sku')) await setVariantSku(_sql, cur.id, sku, atS: at);
+      if (v8.contains('min')) await setVariantMinStock(_sql, cur.id, minStock, atS: at);
+      if (v8.contains('supplier')) await setDefaultSupplier(_sql, cur.id, d.supplierId, atS: at);
+      // a new cost: the stock is revalued by a cost adjustment (DB §3.4.13)
+      if (v8.contains('cost')) await stock.adjustUnitCost(productId: cur.id, unitCost: d.costPrice, userId: userId);
       await refreshCatalogFts(_sql, productIds: [cur.id]);
       if (priceChanged) {
         await db.audit(AuditCodes.productPrice,
@@ -633,7 +639,7 @@ class ProductsRepo {
         if (np < 0) throw BusinessException(L.current.prodErrPriceNegativeFor(p.name));
         if (np == p.price) continue;
         await (db.update(db.products)..where((t) => t.id.equals(p.id)))
-            .write(ProductsCompanion(price: Value(np), updatedAt: Value(now)));
+            .write(ProductsCompanion(updatedAt: Value(now)));
         await db.markDirty('products', p.id);
         await _setPrice(PriceListCodes.retail, p.id, np, userId, _s(now));
         await db.audit(AuditCodes.productPrice,

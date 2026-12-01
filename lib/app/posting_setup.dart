@@ -29,7 +29,7 @@ PostingRegistry registerPosting(AppDatabase db) {
     guards: GuardChain(permission: permission),
     transaction: permission.transaction,
     writers: const [
-      StockLedgerWriter(), // M06: stock_movements + products.stock_qty/cost_price
+      StockLedgerWriter(), // M06: stock_movements + stock_balances (E5 G4)
       GiftCardWriter(), // M11: gift_cards (v7: no gift_card_ledger)
       CustomerLedgerWriter(), // M12: customer_ledger + M10 customers caches
       SupplierLedgerWriter(), // M07: supplier_ledger + suppliers.balance

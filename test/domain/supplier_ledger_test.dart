@@ -13,6 +13,7 @@ import 'package:dreampos/modules/m07_purchasing/application/purchasing_logic.dar
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers.dart';
+import '../support/v7_files.dart';
 
 void main() {
   late Fixture f;
@@ -225,20 +226,17 @@ void main() {
           dir.deleteSync(recursive: true);
         } catch (_) {}
       });
-      final file = File('${dir.path}${Platform.pathSeparator}v2.sqlite');
       final owes = newId();
-      final v2 = AppDatabase(NativeDatabase(file, setup: registerSqlFunctions));
-      await v2.into(v2.suppliers).insert(SuppliersCompanion.insert(id: owes, name: 'Должны', balance: const Value(900)));
-      // An interrupted earlier upgrade: tables created, cancelled_at added,
-      // cancel_reason not yet, no opening rows, user_version still 2.
-      for (final sql in [
+      // The frozen v7 schema stripped down (E5 G4): an interrupted earlier
+      // upgrade: tables created, cancelled_at added, cancel_reason not yet,
+      // no opening rows, user_version still 2.
+      final file = v7SchemaFile(dir, 'v2.sqlite');
+      rawExec(file, [
+        "INSERT INTO suppliers (id, name, balance) VALUES ('$owes', 'Должны', 900)",
         'DROP TABLE supplier_ledger',
         'ALTER TABLE supplier_payments DROP COLUMN cancel_reason',
         'PRAGMA user_version = 2',
-      ]) {
-        await v2.customStatement(sql);
-      }
-      await v2.close();
+      ]);
 
       final db = AppDatabase(NativeDatabase(file, setup: registerSqlFunctions));
       addTearDown(db.close);
@@ -259,25 +257,21 @@ void main() {
           dir.deleteSync(recursive: true);
         } catch (_) {}
       });
-      final file = File('${dir.path}${Platform.pathSeparator}v2.sqlite');
       final owes = newId(), zero = newId(), credit = newId();
 
-      // Build the v3 schema, then strip it down to v2.
-      final v2 = AppDatabase(NativeDatabase(file, setup: registerSqlFunctions));
-      await v2.into(v2.suppliers).insert(SuppliersCompanion.insert(id: owes, name: 'Должны', balance: const Value(12500)));
-      await v2.into(v2.suppliers).insert(SuppliersCompanion.insert(id: zero, name: 'Ноль'));
-      await v2.into(v2.suppliers).insert(SuppliersCompanion.insert(id: credit, name: 'Аванс', balance: const Value(-300)));
-      for (final sql in [
+      // The frozen v7 schema stripped down to v2 (E5 G4).
+      final file = v7SchemaFile(dir, 'v2.sqlite');
+      rawExec(file, [
+        "INSERT INTO suppliers (id, name, balance) VALUES ('$owes', 'Должны', 12500)",
+        "INSERT INTO suppliers (id, name) VALUES ('$zero', 'Ноль')",
+        "INSERT INTO suppliers (id, name, balance) VALUES ('$credit', 'Аванс', -300)",
         'DROP TABLE supplier_ledger',
         'DROP TABLE goods_receipt_items',
         'DROP TABLE goods_receipts',
         'ALTER TABLE supplier_payments DROP COLUMN cancel_reason',
         'ALTER TABLE supplier_payments DROP COLUMN cancelled_at',
         'PRAGMA user_version = 2',
-      ]) {
-        await v2.customStatement(sql);
-      }
-      await v2.close();
+      ]);
 
       final db = AppDatabase(NativeDatabase(file, setup: registerSqlFunctions));
       addTearDown(db.close);

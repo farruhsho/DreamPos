@@ -13,13 +13,28 @@ part of 'stock_service.dart';
 /// A write-off command (`qty` > 0 checked by [StockService.writeOff]).
 final class WriteOffCommand {
   const WriteOffCommand(
-      {required this.productId, required this.qty, required this.reason, this.userId, this.refType, this.refId, this.id});
+      {required this.productId,
+      required this.qty,
+      required this.reason,
+      this.userId,
+      this.sourceDocType,
+      this.sourceDocId,
+      this.reasonCode,
+      this.id});
   final String productId;
   final double qty;
   final String reason;
   final String? userId;
-  final String? refType;
-  final String? refId;
+
+  /// The document the write-off belongs to (a warranty replacement:
+  /// `warranty_claims` + the claim id, DB §3.4.1); null: a write-off of its
+  /// own (`write_offs`; the document rows come with E5 G5).
+  final String? sourceDocType;
+  final String? sourceDocId;
+
+  /// Reason code (DB §3.4.12); null: from the reason text
+  /// ([writeoffReasonCode], the texts of all four languages).
+  final String? reasonCode;
 
   /// Movement id given by the caller (a legacy `effectId`, D-025).
   final String? id;
@@ -57,7 +72,7 @@ final class WriteOffPoster extends DocumentPoster<WriteOffCommand, bool, bool> {
   @override
   Future<GuardRequirement> requirement(WriteOffCommand cmd, PostingRun run) async {
     final db = run.db;
-    final p = await (db.select(db.products)..where((t) => t.id.equals(cmd.productId))).getSingleOrNull();
+    final p = await CatalogReads(db).byId(cmd.productId);
     return GuardRequirement(docType: DocTypes.writeOffs, docId: cmd.id, permissions: [
       PermissionNeed(PermKeys.stockWriteoff, values: {'max_value': ((p?.costPrice ?? 0) * cmd.qty).round()}),
     ]);
@@ -71,15 +86,14 @@ final class WriteOffPoster extends DocumentPoster<WriteOffCommand, bool, bool> {
     final docId = cmd.id ?? run.ctx.commandId ?? cmd.productId;
     return PostingPlan(order: PlanOrder.asWritten, steps: [
       StockEffects.move(
-        docType: DocTypes.writeOffs,
-        docId: docId,
-        kind: StockEffectKinds.stock,
+        docType: cmd.sourceDocType ?? DocTypes.writeOffs,
+        docId: cmd.sourceDocId ?? docId,
+        kind: cmd.sourceDocType == DocTypes.warrantyClaims ? StockEffectKinds.replacement : StockEffectKinds.stock,
         lineRef: 1,
         productId: cmd.productId,
         delta: -cmd.qty,
         type: 'writeoff',
-        refType: cmd.refType ?? 'manual',
-        refId: cmd.refId,
+        reasonCode: cmd.reasonCode ?? writeoffReasonCode(cmd.reason),
         userId: cmd.userId,
         reason: cmd.reason,
         enforce: true,
@@ -105,21 +119,12 @@ final class WriteOffPoster extends DocumentPoster<WriteOffCommand, bool, bool> {
 /// A manual stock correction to an absolute quantity.
 final class SetStockCommand {
   const SetStockCommand(
-      {required this.productId,
-      required this.newQty,
-      required this.reason,
-      this.userId,
-      this.type = 'adjustment',
-      this.refType,
-      this.refId,
-      this.id});
+      {required this.productId, required this.newQty, required this.reason, this.userId, this.type = 'adjustment', this.id});
   final String productId;
   final double newQty;
   final String reason;
   final String? userId;
   final String type;
-  final String? refType;
-  final String? refId;
   final String? id;
 }
 
@@ -162,8 +167,6 @@ final class SetStockPoster extends DocumentPoster<SetStockCommand, Product, bool
         productId: p.id,
         delta: delta,
         type: cmd.type,
-        refType: cmd.refType ?? 'manual',
-        refId: cmd.refId,
         userId: cmd.userId,
         reason: cmd.reason,
         id: cmd.id,
@@ -187,8 +190,8 @@ final class SetStockPoster extends DocumentPoster<SetStockCommand, Product, bool
   Future<bool> result(SetStockCommand cmd, Product state, PostingPlan plan, PostingRun run) async => true;
 }
 
-Future<Product> _product(PostingRun run, String id) =>
-    (run.db.select(run.db.products)..where((t) => t.id.equals(id))).getSingle();
+Future<Product> _product(PostingRun run, String id) async =>
+    await CatalogReads(run.db).byId(id) ?? (throw StateError('No element'));
 
 /// Completion of an inventory count.
 final class CountCommand {
@@ -272,8 +275,6 @@ final class CountPoster extends DocumentPoster<CountCommand, CountState, bool> {
           productId: before.id,
           delta: delta,
           type: 'inventory',
-          refType: 'count',
-          refId: countId,
           userId: cmd.userId,
           reason: reason,
           // Same id on every register (D-025): one count completed on two
@@ -327,8 +328,7 @@ Future<List<CountLineState>> _countLines(PostingRun run, List<InventoryCountItem
   final now = <String, Product>{};
   final lines = <CountLineState>[];
   for (final it in items) {
-    final p = now[it.productId] ??=
-        await (db.select(db.products)..where((t) => t.id.equals(it.productId))).getSingle();
+    final p = now[it.productId] ??= await _product(run, it.productId);
     final moved = await stockMovedSince(db, it.productId, it.updatedAt);
     final book = Qty.round(p.stockQty - moved);
     final delta = Qty.round(it.countedQty! - book);

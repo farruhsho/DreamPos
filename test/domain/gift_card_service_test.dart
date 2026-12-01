@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../helpers.dart';
 import '../support/builders.dart';
 import 'package:dreampos/core/permissions.dart';
+import '../support/v7_files.dart';
 
 void main() {
   late Fixture f;
@@ -373,20 +374,16 @@ void main() {
         dir.deleteSync(recursive: true);
       } catch (_) {}
     });
-    final file = File('${dir.path}${Platform.pathSeparator}v3.sqlite');
     final cardId = newId();
-    // Build the v4 schema, then strip it down to v3.
-    final v3 = AppDatabase(NativeDatabase(file, setup: registerSqlFunctions));
-    await v3.into(v3.giftCards).insert(
-        GiftCardsCompanion.insert(id: cardId, code: 'OLDCARD123', initialAmount: 5000, balance: 5000));
-    for (final sql in [
+    // The frozen v7 schema stripped down to v3 (E5 G4: a file of this build
+    // has the v8 shapes the frozen chain does not read).
+    final file = v7SchemaFile(dir, 'v3.sqlite');
+    rawExec(file, [
+      "INSERT INTO gift_cards (id, code, initial_amount, balance) VALUES ('$cardId', 'OLDCARD123', 5000, 5000)",
       'DROP TABLE gift_card_sale_payments',
       'DROP TABLE gift_card_sales',
       'PRAGMA user_version = 3',
-    ]) {
-      await v3.customStatement(sql);
-    }
-    await v3.close();
+    ]);
 
     final db = AppDatabase(NativeDatabase(file, setup: registerSqlFunctions));
     addTearDown(db.close);
@@ -435,11 +432,8 @@ void main() {
         dir.deleteSync(recursive: true);
       } catch (_) {}
     });
-    final file = File('${dir.path}${Platform.pathSeparator}v3.sqlite');
-    final v3 = AppDatabase(NativeDatabase(file, setup: registerSqlFunctions));
-    await v3.customStatement('DROP TABLE gift_card_sale_payments');
-    await v3.customStatement('PRAGMA user_version = 3');
-    await v3.close();
+    final file = v7SchemaFile(dir, 'v3.sqlite');
+    rawExec(file, ['DROP TABLE gift_card_sale_payments', 'PRAGMA user_version = 3']);
     final db = AppDatabase(NativeDatabase(file, setup: registerSqlFunctions));
     addTearDown(db.close);
     expect(await db.select(db.giftCardSalePayments).get(), isEmpty);

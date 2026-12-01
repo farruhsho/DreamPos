@@ -48,7 +48,7 @@ void main() {
 
     Future<(Sale, SaleItem, Product, Customer)> sold({int warrantyMonths = 12}) async {
       final p = await f.product('Смартфон', price: 300000, stock: 3);
-      await updateProduct(f.db, p.id, ProductsCompanion(warrantyMonths: Value(warrantyMonths)));
+      await updateProduct(f.db, p.id, values: ProductsCompanion(warrantyMonths: Value(warrantyMonths)));
       final c = await f.customer('Алишер');
       final r = await SaleService(f.db).checkout(
         CheckoutRequest(

@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
 import '../../support/catalog_builders.dart';
+import 'package:dreampos/core/db/catalog_reads.dart';
 
 void main() {
   late Fixture f;
@@ -32,8 +33,8 @@ void main() {
       final a = await f.product('A', price: 1000, cost: 600, stock: 10);
       final b = await f.product('B', price: 500, cost: 300, stock: -2);
       final c = await f.product('C', stock: 0);
-      await updateProduct(f.db, a.id, const ProductsCompanion(minStock: Value(10)));
-      final all = await f.db.select(f.db.products).get();
+      await updateProduct(f.db, a.id, minStock: Value(10));
+      final all = await CatalogReads(f.db).list();
       final v = StockValuation.of(all);
       expect(v.positions, 3);
       expect(v.costValue, 6000);
@@ -76,9 +77,9 @@ void main() {
       expect(rb.price, 450);
       final rs = await (f.db.select(f.db.suppliers)..where((t) => t.id.equals(s.id))).getSingle();
       expect(rs.balance, 1000 + 8000 + 750);
-      final moves = await (f.db.select(f.db.stockMovements)..where((m) => m.refId.equals(doc))).get();
+      final moves = await (f.db.select(f.db.stockMovements)..where((m) => m.docId.equals(doc))).get();
       expect(moves.length, 2);
-      expect(moves.every((m) => m.type == 'receipt' && m.refType == 'receipt'), isTrue);
+      expect(moves.every((m) => m.type == 'receipt' && m.docType == 'goods_receipts'), isTrue);
       expect(moves.first.reason, contains('Поставщик'));
       expect(moves.first.reason, contains('Приход №1'));
       final doc1 = (await f.db.select(f.db.goodsReceipts).get()).single;
@@ -198,7 +199,7 @@ void main() {
       expect((await stockOf(f.db, a.id)), 6); // the sale after counting is kept
       expect((await stockOf(f.db, b.id)), 7);
       expect((await stockOf(f.db, c.id)), 6);
-      final moves = await (f.db.select(f.db.stockMovements)..where((m) => m.refId.equals(id))).get();
+      final moves = await (f.db.select(f.db.stockMovements)..where((m) => m.docId.equals(id))).get();
       expect({for (final m in moves) m.productId: m.qty}, {a.id: -2, b.id: 2, c.id: -1});
       expect(moves.every((m) => m.type == 'inventory'), isTrue);
       final done = await (f.db.select(f.db.inventoryCounts)..where((t) => t.id.equals(id))).getSingle();

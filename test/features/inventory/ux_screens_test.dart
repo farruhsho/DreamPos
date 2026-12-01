@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dreampos/core/design/design.dart';
 import '../../ux/harness.dart';
+import 'package:dreampos/core/db/catalog_reads.dart';
 
 Finder _tab(String label) => find.descendant(of: find.byType(TabBar).first, matching: find.text(label));
 
@@ -95,12 +96,12 @@ Future<T> _drive<T>(UxHarness h, Future<T> Function() fn) async {
 Future<void> _run(WidgetTester tester, String size) async {
   final h = await UxHarness.start(tester, size: size);
   await _drive(h, () async {
-    final p = await (h.db.select(h.db.products)..limit(2)).get();
+    final p = await CatalogReads(h.db).list(orderBy: 'p.rowid', limit: 2);
     final svc = StockService(h.db);
     await svc.writeOff(productId: p[0].id, qty: 2, reason: 'Брак', userId: h.owner.id);
     await svc.writeOff(productId: p[1].id, qty: 1, reason: 'Истёк срок годности', userId: h.owner.id);
     // Receipt documents: one from a supplier with an invoice, one reversed.
-    final more = await (h.db.select(h.db.products)..limit(6)).get();
+    final more = await CatalogReads(h.db).list(orderBy: 'p.rowid', limit: 6);
     final sup = await (h.db.select(h.db.suppliers)..limit(1)).getSingleOrNull();
     final repo = InventoryRepo(h.db, svc);
     await repo.postReceipt(

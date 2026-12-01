@@ -30,6 +30,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/fake_sync_server.dart';
 import 'sync_harness.dart';
 import '../../support/catalog_builders.dart';
+import 'package:dreampos/core/db/catalog_reads.dart';
 
 const _ops = 500;
 const _faultRate = 0.2;
@@ -76,7 +77,7 @@ Future<void> _run(int seed) async {
     final db = d.db;
     final inv = InventoryRepo(db, d.stock, d.receipts);
     final pur = PurchasingRepo(db, d.stock, d.receipts, d.ledger);
-    final products = await (db.select(db.products)..where((p) => p.deletedAt.isNull())).get();
+    final products = await CatalogReads(db).list(where: 'p.deleted_at IS NULL', orderBy: 'p.rowid');
     final suppliers = await (db.select(db.suppliers)..where((s) => s.deletedAt.isNull())).get();
     switch (rnd.nextInt(21)) {
       case 0:
@@ -85,10 +86,7 @@ Future<void> _run(int seed) async {
       case 1:
         if (products.isEmpty) return 'noop';
         final p = pick(products);
-        await updateProduct(db, p.id, ProductsCompanion(
-            name: Value('${p.name}*'),
-            barcode: Value(await freeCode(d, 'products', 'barcode', '46')),
-            updatedAt: Value(DateTime.now())));
+        await updateProduct(db, p.id, values: ProductsCompanion(name: Value('${p.name}*'), updatedAt: Value(DateTime.now())), barcode: Value(await freeCode(d, 'products', 'barcode', '46')));
         return 'editProduct';
       case 2 || 3:
         if (products.isEmpty) return 'noop';

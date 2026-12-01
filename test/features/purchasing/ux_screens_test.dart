@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../ux/harness.dart';
+import 'package:dreampos/core/db/catalog_reads.dart';
 
 /// Strings of the screenshot language (SCREENSHOTS_LOCALE), ru by default.
 final AppLocalizations _l = L.of(screenshotsLocale);
@@ -75,7 +76,7 @@ Future<void> _run(WidgetTester tester, String size) async {
     final db = h.db;
     final repo = PurchasingRepo(db, StockService(db));
     final sup = await (db.select(db.suppliers)..limit(1)).getSingle();
-    final products = await (db.select(db.products)..limit(6)).get();
+    final products = await CatalogReads(db).list(orderBy: 'p.rowid', limit: 6);
     final p2 = await repo.saveSupplier(
       const SupplierInput(
         name: 'ИП Каримов — бытовая химия и хозтовары',

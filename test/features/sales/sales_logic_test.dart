@@ -75,7 +75,7 @@ void main() {
 
     test('multi-line return and fractional (kg) quantities', () async {
       final kg = await f.product('Сыр', price: 85000, stock: 5);
-      await updateProduct(f.db, kg.id, const ProductsCompanion(unit: Value('kg')));
+      await updateProduct(f.db, kg.id, values: ProductsCompanion(unit: Value('kg')));
       final pcs = await f.product('Хлеб', price: 4500, stock: 10);
       final sale = await sell(
         [

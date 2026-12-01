@@ -41,7 +41,7 @@ void main() {
 
   /// Moves every movement of [p] written now to [at] (v7 created_at).
   Future<void> movedAt(Product p, DateTime at) => (f.db.update(f.db.stockMovements)
-        ..where((m) => m.productId.equals(p.id) & m.refType.isNotValue('count')))
+        ..where((m) => m.productId.equals(p.id) & m.docType.isNotValue('inventory_counts')))
       .write(StockMovementsCompanion(createdAt: Value(at)));
 
   Future<void> sell(Product p, double qty) => SaleService(f.db).checkout(CheckoutRequest(
@@ -52,7 +52,7 @@ void main() {
       ));
 
   Future<List<StockMovement>> countMoves(String countId) =>
-      (f.db.select(f.db.stockMovements)..where((m) => m.refId.equals(countId) & m.refType.equals('count'))).get();
+      (f.db.select(f.db.stockMovements)..where((m) => m.docId.equals(countId) & m.docType.equals('inventory_counts'))).get();
 
   test('J06: counted 8 of 10, a sale of 1 after counting, then post → stock 7, movement −2', () async {
     final p = await f.product('Молоко', stock: 10, cost: 500);

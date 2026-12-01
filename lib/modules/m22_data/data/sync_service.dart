@@ -1297,8 +1297,12 @@ class SyncService {
               // The document an effect row belongs to (no FK) goes first
               // too: another register never holds a reversal / count
               // correction while the document still says «posted» / «draft».
-              final soft = _docOfEffect[(g.entity, payload['ref_type'])];
-              final ref = payload['ref_id'];
+              // (v8 stock journal: `doc_type` / `doc_id`, E5 G4)
+              final stock = g.entity == 'stock_movements';
+              final soft = stock
+                  ? _stockDocsFirst.contains(payload['doc_type']) ? payload['doc_type'] as String : null
+                  : _docOfEffect[(g.entity, payload['ref_type'])];
+              final ref = stock ? payload['doc_id'] : payload['ref_id'];
               if (soft != null && ref is String) await add(soft, ref);
             }
             groups.add(g);
@@ -1978,11 +1982,12 @@ class SyncService {
   /// (effect table, `ref_type`) → document table of `ref_id`: pushed before
   /// the effect rows ([_preparePush]).
   static const _docOfEffect = <(String, Object?), String>{
-    ('stock_movements', 'receipt'): 'goods_receipts',
-    ('stock_movements', 'count'): 'inventory_counts',
     ('supplier_ledger', 'goods_receipt'): 'goods_receipts',
     ('supplier_ledger', 'supplier_payment'): 'supplier_payments',
   };
+
+  /// Documents of stock movements (`doc_type`) pushed before the movement.
+  static const _stockDocsFirst = {'goods_receipts', 'inventory_counts'};
 
   /// Rows that point at a row without a foreign key (soft references): a
   /// remote delete keeps such a row, soft-deleted, like for a real FK.
@@ -2329,11 +2334,13 @@ class SyncService {
       final d = m.derived;
       if (d is! num || d >= 0) continue;
       switch ((m.table, m.column)) {
-        case ('products', 'stock_qty'):
+        case ('stock_balances', 'qty_on_hand'):
           if (globalAllow) continue;
-          final p = await (db.select(db.products)..where((t) => t.id.equals(m.id))).getSingleOrNull();
+          // key <warehouse>|<variant>|<batch>; the variant is the product (E5)
+          final id = m.id.split('|')[1];
+          final p = await (db.select(db.products)..where((t) => t.id.equals(id))).getSingleOrNull();
           if (p == null || !p.trackStock || p.allowNegativeStock) continue;
-          out.add(_Conflict(SyncConflictKind.negativeStock, 'products', m.id,
+          out.add(_Conflict(SyncConflictKind.negativeStock, 'products', id,
               SyncConflictPayload.negativeStock(name: p.name, qty: d.toDouble(), unit: p.unit)));
         case ('gift_cards', 'balance'):
           final g = await (db.select(db.giftCards)..where((t) => t.id.equals(m.id))).getSingleOrNull();
@@ -2428,7 +2435,7 @@ class SyncService {
 
     final trigger = switch (k.kind) {
       ConflictKinds.negativeStock => await runStart('SELECT id, qty AS v FROM stock_movements '
-          'WHERE product_id = ? AND deleted_at IS NULL ORDER BY created_at, id'),
+          'WHERE product_id = ? AND deleted_at IS NULL AND qty <> 0 ORDER BY created_at, id'),
       ConflictKinds.negativeBonus => await runStart('SELECT id, amount AS v FROM customer_ledger WHERE customer_id = ? '
           "AND kind IN ('bonus_earn', 'bonus_spend', 'bonus_adjust') AND deleted_at IS NULL ORDER BY created_at, id"),
       ConflictKinds.negativeGiftBalance || ConflictKinds.voidRedeem => await one(

@@ -119,14 +119,14 @@ Future<void> seedStock(AppDatabase db, {String? deviceCode}) async {
   await count(count4, 4, 'draft', [(count4Milk, milk, 10, null)]);
   await count(count5, 5, 'draft', [(count5Milk, milk, 10, 8)]);
   // The count5 correction was already pulled from another register.
-  await db.into(db.stockMovements).insert(StockMovementsCompanion.insert(
+  await insertRawMovement(db,
       id: effectId(LegacyEffectKinds.inventoryCount, count5Milk),
       productId: milk,
       type: 'inventory',
       qty: -2,
       qtyAfter: 8,
-      refType: const Value('count'),
-      refId: const Value(count5)));
+      docType: 'inventory_counts',
+      docId: count5);
 
   Future<void> claim(String id, int number, String? productId, String status) => db.into(db.warrantyClaims).insert(
       WarrantyClaimsCompanion.insert(
@@ -139,13 +139,15 @@ Future<void> seedStock(AppDatabase db, {String? deviceCode}) async {
   await claim(claim6, 6, sugar, 'received');
   await claim(claim7, 7, service, 'received');
   // The claim5 replacement unit was already written off on another register.
-  await db.into(db.stockMovements).insert(StockMovementsCompanion.insert(
+  await insertRawMovement(db,
       id: effectId(LegacyEffectKinds.warrantyReplacement, claim5),
       productId: bread,
       type: 'writeoff',
       qty: -1,
       qtyAfter: 5,
-      refType: const Value('manual')));
+      docType: 'warranty_claims',
+      docId: claim5,
+      reasonCode: 'warranty_replacement');
 }
 
 /// The receipt with document [number].

@@ -1,15 +1,15 @@
-// Reads of the catalog in its v8 shape (DATABASE_SCHEMA §3.3, §3.5.2; E5 G3).
+// Reads of the catalog in its v8 shape (DATABASE_SCHEMA §3.3, §3.4, §3.5.2;
+// E5 G3, G4).
 //
 // A product is read with the values of its default variant (`id =
 // products.id`): SKU from `product_variants`, the primary live barcode from
 // `barcodes`, the retail and wholesale prices from `price_list_current` of
 // the default retail list and of the wholesale list, the supplier from the
-// default `product_suppliers` row. The result is the drift [Product] the
-// screens already use, so every screen and text stays as in 1.x while the
-// v7 columns `sku`, `barcode`, `price`, `wholesale_price`, `supplier_id` are
-// only mirror-written (E5_SCHEMA_FREEZE «Правило пересборки»; G4 rebuilds
-// `products` without them). The stock columns are still read from
-// `products` (G4 moves them).
+// default `product_suppliers` row, the stock and the average cost from
+// `stock_balances` (the variant's `last_cost` without a balance row), the
+// minimum from `product_variants`. The result is the view model [Product]
+// (product_model.dart) the screens use, so every screen and text stays as in
+// 1.x after the rebuild of `products` without its eight v7 columns (G4).
 import 'package:drift/drift.dart';
 
 import 'catalog_store.dart';
@@ -35,6 +35,19 @@ abstract final class CatalogSql {
       '(SELECT s.supplier_id FROM product_suppliers s WHERE s.product_id = $p.id AND s.variant_id IS NULL '
       'AND s.is_default = 1 AND s.deleted_at IS NULL ORDER BY s.created_at, s.id LIMIT 1)';
 
+  /// Stock on hand of the product (Σ of its balances; one warehouse per
+  /// shop in E5, DEVELOPMENT_ROADMAP §4.1).
+  static String stockQty([String p = 'p']) =>
+      '(SELECT ROUND(TOTAL(sb.qty_on_hand), 3) FROM stock_balances sb WHERE sb.product_id = $p.id)';
+
+  /// Average cost: the balance of the product's default variant (the sales
+  /// floor first), else the variant's last cost (DB §3.4.2).
+  static String costPrice([String p = 'p']) =>
+      '(SELECT COALESCE((SELECT sb.avg_cost FROM stock_balances sb WHERE sb.variant_id = $p.id '
+      "ORDER BY sb.batch_key, sb.warehouse_id LIMIT 1), v.last_cost, 0) FROM product_variants v WHERE v.id = $p.id)";
+  static String minStock([String p = 'p']) =>
+      '(SELECT v.min_stock FROM product_variants v WHERE v.id = $p.id)';
+
   /// `p` has a live barcode [code] (`?` argument).
   static String hasBarcode([String p = 'p']) =>
       'EXISTS (SELECT 1 FROM barcodes b WHERE b.variant_id = $p.id AND b.code = ? AND b.deleted_at IS NULL)';
@@ -48,19 +61,59 @@ abstract final class CatalogSql {
       '$p.id IN (SELECT product_id FROM catalog_fts WHERE catalog_fts MATCH ?)';
 }
 
-/// The product columns of [db] with the v8 expressions in place of the
-/// mirrored v7 columns.
+/// The columns of a [Product] read of `products p`: the table's columns and
+/// the v8 values of the default variant.
 String productColumnsSql(AppDatabase db, [String p = 'p']) => [
-      for (final c in db.products.$columns)
-        switch (c.name) {
-          'price' => '${CatalogSql.price(p)} AS price',
-          'wholesale_price' => '${CatalogSql.wholesalePrice(p)} AS wholesale_price',
-          'sku' => '${CatalogSql.sku(p)} AS sku',
-          'barcode' => '${CatalogSql.barcode(p)} AS barcode',
-          'supplier_id' => '${CatalogSql.supplierId(p)} AS supplier_id',
-          final n => '$p."$n" AS "$n"',
-        },
+      for (final c in db.products.$columns) '$p."${c.name}" AS "${c.name}"',
+      '${CatalogSql.price(p)} AS price',
+      '${CatalogSql.wholesalePrice(p)} AS wholesale_price',
+      '${CatalogSql.sku(p)} AS sku',
+      '${CatalogSql.barcode(p)} AS barcode',
+      '${CatalogSql.supplierId(p)} AS supplier_id',
+      'COALESCE(${CatalogSql.stockQty(p)}, 0) AS stock_qty',
+      'COALESCE(${CatalogSql.costPrice(p)}, 0) AS cost_price',
+      'COALESCE(${CatalogSql.minStock(p)}, 0) AS min_stock',
     ].join(', ');
+
+/// The [Product] of a row read with [productColumnsSql].
+Product productFromRow(AppDatabase db, Map<String, Object?> data) {
+  final r = db.products.map(data);
+  return Product(
+    id: r.id,
+    createdAt: r.createdAt,
+    updatedAt: r.updatedAt,
+    deletedAt: r.deletedAt,
+    name: r.name,
+    sku: data['sku'] as String?,
+    barcode: data['barcode'] as String?,
+    categoryId: r.categoryId,
+    unit: r.unit,
+    price: (data['price'] as num?)?.toInt() ?? 0,
+    costPrice: (data['cost_price'] as num?)?.toInt() ?? 0,
+    wholesalePrice: (data['wholesale_price'] as num?)?.toInt(),
+    vatPercent: r.vatPercent,
+    trackStock: r.trackStock,
+    allowNegativeStock: r.allowNegativeStock,
+    stockQty: (data['stock_qty'] as num?)?.toDouble() ?? 0,
+    minStock: (data['min_stock'] as num?)?.toDouble() ?? 0,
+    warrantyMonths: r.warrantyMonths,
+    isActive: r.isActive,
+    isFavorite: r.isFavorite,
+    description: r.description,
+    supplierId: data['supplier_id'] as String?,
+    brandId: r.brandId,
+    type: r.type,
+    vatMode: r.vatMode,
+    tracking: r.tracking,
+    marking: r.marking,
+    markingGroup: r.markingGroup,
+    ikpuCode: r.ikpuCode,
+    isWeighted: r.isWeighted,
+    ageRestricted: r.ageRestricted,
+    nonReturnable: r.nonReturnable,
+    imagePath: r.imagePath,
+  );
+}
 
 /// Reads [Product]s with their v8 catalog values.
 final class CatalogReads {
@@ -76,6 +129,7 @@ final class CatalogReads {
         db.priceListCurrent,
         db.priceLists,
         db.productSuppliers,
+        db.stockBalances,
       };
 
   /// `SELECT <product> FROM products p WHERE [where] ORDER BY [orderBy]`.
@@ -88,7 +142,7 @@ final class CatalogReads {
       db
           .customSelect(selectSql(where: where, orderBy: orderBy, limit: limit, offset: offset),
               variables: [for (final a in args) Variable(a)], readsFrom: readsFrom)
-          .map((r) => db.products.map(r.data));
+          .map((r) => productFromRow(db, r.data));
 
   Future<List<Product>> list({String where = '1', List<Object?> args = const [], String? orderBy, int? limit}) =>
       query(where: where, args: args, orderBy: orderBy, limit: limit).get();

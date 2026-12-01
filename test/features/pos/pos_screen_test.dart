@@ -66,7 +66,7 @@ void main() {
     final f = (await tester.runAsync(Fixture.create))!;
     final p = (await tester.runAsync(() async {
       final p = await f.product('Хлеб белый', price: 4000, stock: 10);
-      await updateProduct(f.db, p.id, const ProductsCompanion(barcode: Value('4780000000011')));
+      await updateProduct(f.db, p.id, barcode: Value('4780000000011'));
       return p;
     }))!;
     final (container, _) = await pumpPos(tester, f);
@@ -222,7 +222,7 @@ void main() {
     final f = (await tester.runAsync(Fixture.create))!;
     final p = (await tester.runAsync(() async {
       final p = await f.product('Хлеб белый', price: 4000, stock: 10);
-      await updateProduct(f.db, p.id, const ProductsCompanion(barcode: Value('4780000000011')));
+      await updateProduct(f.db, p.id, barcode: Value('4780000000011'));
       return p;
     }))!;
     final (container, _) = await pumpPos(tester, f);

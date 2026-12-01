@@ -21,6 +21,7 @@ import '../../m07_purchasing/application/providers.dart';
 import '../../../core/registries/audit_codes.g.dart';
 
 export '../../m07_purchasing/domain/receipt_service.dart' show PostedReceipt, ReceiptLineInput, ReceiptStatus;
+export '../../../core/db/stock_store.dart' show valueOnlyMovementTypes;
 
 // ------------------------------------------------------------------ labels
 
@@ -38,7 +39,12 @@ Map<String, String> movementTypeLabelsOf(AppLocalizations l) => {
 /// Movement type labels in the UI language.
 Map<String, String> get movementTypeLabels => movementTypeLabelsOf(L.current);
 
-String movementLabel(String type, [AppLocalizations? l]) => movementTypeLabelsOf(l ?? L.current)[type] ?? type;
+String movementLabel(String type, [AppLocalizations? l]) =>
+    movementTypeLabelsOf(l ?? L.current)[type == 'sale_void' ? 'return' : type] ?? type;
+
+/// The journal types a type filter of the 1.x journal covers: «Возврат»
+/// shows the voids of sales too, as 1.x did (v8 type `sale_void`).
+List<String> movementTypesOf(String type) => type == 'return' ? const ['return', 'sale_void'] : [type];
 
 /// Write-off reason chips; the last one is «Другое» (comment required).
 /// The chosen label is written to the movement reason as typed text.
@@ -125,7 +131,7 @@ Selectable<({String id, double moved})> countMovedSince(AppDatabase db, String c
     .customSelect(
       'SELECT i.id AS id, COALESCE((SELECT SUM(m.qty) FROM stock_movements m '
       'WHERE m.product_id = i.product_id AND m.deleted_at IS NULL '
-      "AND (m.created_at > i.updated_at OR (m.ref_type = 'count' AND m.ref_id = i.count_id))), 0) AS moved "
+      "AND (m.created_at > i.updated_at OR (m.doc_type = 'inventory_counts' AND m.doc_id = i.count_id))), 0) AS moved "
       'FROM inventory_count_items i WHERE i.count_id = ?1 AND i.counted_qty IS NOT NULL',
       variables: [Variable.withString(countId)],
       readsFrom: {db.stockMovements, db.inventoryCountItems},
@@ -296,8 +302,8 @@ List<ReceiptDocLine> receiptDocLines(List<GoodsReceiptItem> items, Map<String, P
 /// «Приход №N» reference text for a stock movement, or null.
 /// [receiptNumbers]: receipt id → display number (or a bare int).
 String? movementReference(StockMovement m, Map<String, Object> receiptNumbers) {
-  if (m.refType != 'receipt' || m.refId == null) return null;
-  final n = receiptNumbers[m.refId];
+  if (m.docType != 'goods_receipts' || m.docId == null) return null;
+  final n = receiptNumbers[m.docId];
   return n == null ? null : L.current.invReceiptRef('$n');
 }
 

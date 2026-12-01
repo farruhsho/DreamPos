@@ -23,6 +23,7 @@ export 'migration/v8/failure.dart' show MigrationFailure, NewerSchemaException;
 export 'migration/v8/inputs.dart';
 export 'migration/v8/level.dart' show kV8MigrationLevel, kV8SeedTs, V8StateKeys;
 export 'migration/v8/report.dart' show MigrationReport, ReportItem, StepTiming;
+export 'product_model.dart';
 export 'tables.dart';
 
 part 'database.g.dart';
@@ -109,7 +110,19 @@ final class DriftLegacySql implements LegacySql {
   PriceRevaluationItems,
   KitComponents,
   LabelTemplates,
+  Batches,
+  SerialUnits,
   StockMovements,
+  StockBalances,
+  StockBalanceSnapshots,
+  StockNorms,
+  MarkingCodes,
+  MarkingCodeEvents,
+  DocumentLineUnits,
+  StockReservations,
+  StockTransfers,
+  StockTransferItems,
+  DocumentSteps,
   Customers,
   CustomerLedger,
   Suppliers,
@@ -133,6 +146,8 @@ final class DriftLegacySql implements LegacySql {
   Promotions,
   InventoryCounts,
   InventoryCountItems,
+  CostAdjustments,
+  CostAdjustmentItems,
   WarrantyClaims,
   Notifications,
   AuditLog,
@@ -183,7 +198,8 @@ class AppDatabase extends _$AppDatabase {
           await m.createAll();
           for (final sql in [
             ..._indexes, ..._syncIndexes, ...v8Indexes, ...v8UsersIndexes, ...v8AuditLogIndexes, //
-            ...v8SyncConflictsIndexes, ...v8CategoriesIndexes, ...v8CatalogIndexes,
+            ...v8SyncConflictsIndexes, ...v8CategoriesIndexes, ...v8CatalogIndexes, ...v8StockIndexes, //
+            ...v8StockMovementsIndexes, ...v8ProductsIndexes,
           ]) {
             await customStatement(sql);
           }
@@ -299,9 +315,6 @@ class AppDatabase extends _$AppDatabase {
   }
 
   static const _indexes = [
-    'CREATE INDEX IF NOT EXISTS ix_products_name ON products(name)',
-    'CREATE INDEX IF NOT EXISTS ix_products_category ON products(category_id)',
-    'CREATE INDEX IF NOT EXISTS ix_stock_mov_product ON stock_movements(product_id, created_at)',
     'CREATE INDEX IF NOT EXISTS ix_sales_created ON sales(created_at)',
     'CREATE INDEX IF NOT EXISTS ix_sales_shift ON sales(shift_id)',
     'CREATE INDEX IF NOT EXISTS ix_sales_customer ON sales(customer_id)',
@@ -316,7 +329,6 @@ class AppDatabase extends _$AppDatabase {
     'CREATE INDEX IF NOT EXISTS ix_cash_mov_shift ON cash_movements(shift_id)',
     'CREATE INDEX IF NOT EXISTS ix_returns_sale ON returns(sale_id)',
     // v2
-    'CREATE INDEX IF NOT EXISTS ix_stock_mov_type ON stock_movements(type, created_at)',
     'CREATE INDEX IF NOT EXISTS ix_ledger_kind ON customer_ledger(kind, customer_id, created_at)',
     'CREATE INDEX IF NOT EXISTS ix_returns_shift ON returns(shift_id)',
     'CREATE INDEX IF NOT EXISTS ix_return_items_return ON return_items(return_id)',
@@ -349,6 +361,8 @@ class AppDatabase extends _$AppDatabase {
     'po': 'purchase_orders',
     'inventory': 'inventory_counts',
     'warranty': 'warranty_claims',
+    // E5 G4: cost adjustments (number 0 = the migration's opening document)
+    'cost_adj': 'cost_adjustments',
   };
 
   /// Atomically increments and returns the next number for [name]

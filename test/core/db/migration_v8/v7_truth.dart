@@ -153,6 +153,9 @@ Object? _sorted(Object? v) => switch (v) {
 
 final class _Rollback implements Exception {}
 
+/// Counter series added by v8 (DB §5.0.3; not in the v7 truth).
+const _v8Series = {'cost_adj'};
+
 /// Runs [body] and rolls its writes back (`nextNumber`, PIN login).
 Future<Object?> _dryRun(AppDatabase db, Future<Object?> Function() body) async {
   Object? out;
@@ -241,8 +244,16 @@ Future<Map<String, Object?>> computeV7Truth(AppDatabase db, TruthContext ctx) as
   final v8 = await _hasTable(db, 'price_list_current');
   final retailSql = v8 ? _priceSql("is_default = 1") : 'p.price';
   final wholesaleSql = v8 ? _priceSql("code = 'wholesale'") : 'p.wholesale_price';
+  // v8 (E5 G4): the stock and its value of `stock_balances`, the cost price
+  // of the product card (`product_variants.last_cost`)
+  final v8Stock = await _hasTable(db, 'stock_balances');
+  final stockSql = v8Stock
+      ? '(SELECT ROUND(TOTAL(b.qty_on_hand), 3) FROM stock_balances b WHERE b.product_id = p.id) AS stock_qty, '
+          '(SELECT v.last_cost FROM product_variants v WHERE v.id = p.id) AS cost_price, '
+          '(SELECT CAST(TOTAL(b.value) AS INTEGER) FROM stock_balances b WHERE b.product_id = p.id) AS value'
+      : 'p.stock_qty AS stock_qty, p.cost_price AS cost_price, NULL AS value';
   for (final p in await q('SELECT p.id AS id, p.name AS name, p.unit AS unit, p.track_stock AS track_stock, '
-      'p.stock_qty AS stock_qty, p.cost_price AS cost_price, $retailSql AS price, $wholesaleSql AS wholesale_price, '
+      '$stockSql, $retailSql AS price, $wholesaleSql AS wholesale_price, '
       'p.deleted_at AS deleted_at FROM products p ORDER BY p.id')) {
     final qty = (p['stock_qty']! as num).toDouble();
     final cost = (p['cost_price']! as num).toInt();
@@ -253,7 +264,7 @@ Future<Map<String, Object?>> computeV7Truth(AppDatabase db, TruthContext ctx) as
       'deleted': p['deleted_at'] != null,
       'qty': qty,
       'cost_price': cost,
-      'value': (qty * cost).round(),
+      'value': (p['value'] as num?)?.toInt() ?? (qty * cost).round(),
       'price': p['price'],
       'wholesale_price': p['wholesale_price'],
     };
@@ -276,9 +287,7 @@ Future<Map<String, Object?>> computeV7Truth(AppDatabase db, TruthContext ctx) as
   for (final c in ctx.carts) {
     final lines = <CheckoutLine>[];
     for (final l in c.lines) {
-      final p = v8
-          ? (await CatalogReads(db).byId(l.product))!
-          : await (db.select(db.products)..where((t) => t.id.equals(l.product))).getSingle();
+      final p = (await CatalogReads(db).byId(l.product))!;
       lines.add(CheckoutLine(productId: l.product, qty: l.qty, unitPrice: l.price ?? p.price, manualDiscount: l.manual));
     }
     final req = CheckoutRequest(
@@ -497,9 +506,11 @@ Future<Map<String, Object?>> computeV7Truth(AppDatabase db, TruthContext ctx) as
     };
   }
 
-  // ---- next number of every counter series (rolled back)
+  // ---- next number of every counter series of v7 (rolled back; the series
+  // v8 adds — `cost_adj`, E5 G4 — are not part of the v7 truth)
   final series = {
-    ...AppDatabase.numberedDocumentTables.keys,
+    for (final s in AppDatabase.numberedDocumentTables.keys)
+      if (!_v8Series.contains(s)) s,
     for (final r in await q('SELECT name FROM counters')) r['name']! as String,
   }.toList()
     ..sort();

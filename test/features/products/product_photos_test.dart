@@ -22,6 +22,7 @@ import 'package:path/path.dart' as p;
 
 import '../../helpers.dart';
 import '../../support/png_fixture.dart';
+import 'package:dreampos/core/db/catalog_reads.dart';
 
 class _TestSession extends SessionNotifier {
   _TestSession(this.user);
@@ -198,7 +199,7 @@ void main() {
       final repo = ProductsRepo(db);
       final withId = await repo.saveProduct(ProductDraft(name: 'С фото', price: 1000), userId: owner.id);
       final withoutId = await repo.saveProduct(ProductDraft(name: 'Без фото', price: 2000), userId: owner.id);
-      final products = await db.select(db.products).get();
+      final products = await CatalogReads(db).list(orderBy: 'p.rowid');
       final withPhoto = products.firstWhere((x) => x.id == withId);
       final withoutPhoto = products.firstWhere((x) => x.id == withoutId);
       await tester.runAsync(() async => File(p.join(dir.path, '$withId.png')).writeAsBytes(makeTestPng(80, 60)));
@@ -276,7 +277,7 @@ void main() {
       addTearDown(db.close);
       final owner = await AuthService(db).createUser(name: 'Owner', role: Role.owner, pin: '2580');
       await ProductsRepo(db).saveProduct(ProductDraft(name: 'Хлеб', price: 3000), userId: owner.id);
-      final product = (await db.select(db.products).get()).single;
+      final product = (await CatalogReads(db).list()).single;
       final container = ProviderContainer(overrides: [
         databaseProvider.overrideWithValue(db),
         sessionProvider.overrideWith(() => _TestSession(owner)),
@@ -308,7 +309,7 @@ void main() {
       addTearDown(db.close);
       final owner = await AuthService(db).createUser(name: 'Owner', role: Role.owner, pin: '2580');
       await ProductsRepo(db).saveProduct(ProductDraft(name: 'Хлеб', price: 3000), userId: owner.id);
-      final product = (await db.select(db.products).get()).single;
+      final product = (await CatalogReads(db).list()).single;
       final picks = <PickedPhoto?>[PickedPhoto('a.png', makeTestPng(40, 30))];
       final container = ProviderContainer(overrides: [
         databaseProvider.overrideWithValue(db),
@@ -357,7 +358,7 @@ void main() {
       addTearDown(db.close);
       final owner = await AuthService(db).createUser(name: 'Owner', role: Role.owner, pin: '2580');
       final id = await ProductsRepo(db).saveProduct(ProductDraft(name: 'Хлеб', price: 3000), userId: owner.id);
-      final product = (await db.select(db.products).get()).single;
+      final product = (await CatalogReads(db).list()).single;
       expect(product.id, id);
 
       final picks = <PickedPhoto?>[];

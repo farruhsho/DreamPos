@@ -176,7 +176,7 @@ final class World {
   }
 
   Future<Product> product(int i) =>
-      (db.select(db.products)..where((p) => p.id.equals(at(products, i)))).getSingle();
+      reloadProduct(db, at(products, i));
 }
 
 Future<World> buildWorld(int seed, Setup s, {AppDatabase? db}) async {

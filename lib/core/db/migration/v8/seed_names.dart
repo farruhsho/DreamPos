@@ -111,3 +111,12 @@ const labelTemplateSeedNames = <String, Map<String, String>>{
   },
   'en': {'small': 'Small 4×10 (52×29 mm)', 'medium': 'Medium 3×8 (70×37 mm)', 'large': 'Large 2×5 (105×59 mm)'},
 };
+
+/// Stored note of the migration's opening value document (DB §4.4 M5 п. 4;
+/// E5 G4) by document language: data, not UI text (D-024).
+const openingValueNotes = <String, String>{
+  'ru': 'Начальная стоимость запасов (миграция v8)', // l10n-ignore: stored document note
+  'uz': "Zaxiralarning boshlang'ich qiymati (v8 migratsiyasi)",
+  'ky': 'Запастардын баштапкы наркы (v8 миграциясы)', // l10n-ignore: stored document note
+  'en': 'Opening inventory value (v8 migration)',
+};

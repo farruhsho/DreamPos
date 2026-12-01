@@ -25,6 +25,7 @@ import 'context.dart';
 import 'dangling.dart';
 import 'm3_access.dart' show hasTempTable;
 import 'm4_catalog.dart' show m4ProductsTable;
+import 'm5_stock.dart';
 import 's18_audit.dart';
 
 enum CheckClass { fatal, classified }
@@ -73,6 +74,12 @@ const v8Checks = <MigrationCheck>[
   MigrationCheck('I-M2', CheckClass.fatal, _iM2, minLevel: 4),
   MigrationCheck('I-M6', CheckClass.fatal, _iM6, minLevel: 4),
   MigrationCheck('I-M7', CheckClass.fatal, _iM7, minLevel: 4),
+  MigrationCheck('I-M3', CheckClass.fatal, _iM3, minLevel: 5),
+  MigrationCheck('I-M3a', CheckClass.fatal, _iM3a, minLevel: 5),
+  MigrationCheck('I-M4', CheckClass.fatal, _iM4, minLevel: 5),
+  MigrationCheck('I-M5', CheckClass.fatal, _iM5, minLevel: 5),
+  MigrationCheck('V18', CheckClass.fatal, _v18, minLevel: 5),
+  MigrationCheck('V20', CheckClass.fatal, _v20, minLevel: 5),
   MigrationCheck('I-M10', CheckClass.fatal, _iM10, minLevel: 2),
   MigrationCheck('I-M11', CheckClass.fatal, _iM11),
   MigrationCheck('I-M12', CheckClass.fatal, _iM12),
@@ -80,6 +87,15 @@ const v8Checks = <MigrationCheck>[
   MigrationCheck('I-S18', CheckClass.fatal, _iS18, minLevel: 3),
   MigrationCheck('V-v7', CheckClass.classified, verifyFindings),
 ];
+
+// ------------------------------------------------------------ stock (E5 G4)
+
+Future<List<CheckFinding>> _iM3(CheckScope s) => iM3(s.db);
+Future<List<CheckFinding>> _iM3a(CheckScope s) => iM3a(s.db);
+Future<List<CheckFinding>> _iM4(CheckScope s) => iM4(s.db);
+Future<List<CheckFinding>> _iM5(CheckScope s) => iM5(s.db);
+Future<List<CheckFinding>> _v18(CheckScope s) => v18(s.db);
+Future<List<CheckFinding>> _v20(CheckScope s) => v20(s.db);
 
 /// Step 18 (E5 G2b): the v7 journal and conflicts are all there, in order,
 /// with their state; every audit hash chain verifies (SA ПР-126).
@@ -174,8 +190,11 @@ Future<List<CheckFinding>> _iM13(CheckScope s) async {
 
 /// The caches of the file against their ledgers: `verifyAll` of v7 while the
 /// tables keep their v7 shape (E5 G9a replaces it with `verifyAll` v8).
+/// E5 G4: the stock part only while `products` has its v7 cache (after the
+/// rebuild of M5 the stock cache is `stock_balances`, checked by V18).
 Future<List<CheckFinding>> verifyFindings(CheckScope s) async => [
-      for (final m in await legacyVerifyAll(s.db))
+      for (final m in await legacyVerifyAll(s.db,
+          stock: (await legacyColumnNames(s.db, 'products')).contains('stock_qty')))
         CheckFinding('V-v7', m.table, m.id, {'column': m.column, 'cached': m.cached, 'derived': m.derived}),
     ];
 

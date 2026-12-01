@@ -10,7 +10,9 @@
 // | id    | v7 part checked here                                              | not on v7 (TODO(E5))          |
 // |-------|-------------------------------------------------------------------|-------------------------------|
 // | AGG   | every derived cache = its ledger / documents (aggregates.dart)    |                               |
-// | I-1   | products.stock_qty = Σ stock_movements.qty (per product)          | cost/value half, per batch    |
+// | I-1   | v8 (E5 G4): stock_balances (qty_on_hand, value) = Σ stock_movements |                             |
+// |       | (qty, cost_amount) per (warehouse, variant, batch); the sign of     |                               |
+// |       | cost_amount follows qty (cost_adjustment rows: qty = 0)             |                               |
 // | I-1c  | the running qty_after chain of each product (single register)   |                               |
 // | I-4   | document + its reversal sum to zero in stock, customer and        | money / GL half               |
 // |       | supplier ledgers; a voided gift card sale leaves balance 0, blocked |                             |
@@ -34,6 +36,7 @@ import 'package:drift/drift.dart';
 
 import 'database.dart';
 import 'aggregates.dart';
+import 'stock_store.dart';
 
 /// One broken invariant on one row / document.
 final class InvariantViolation {
@@ -155,7 +158,7 @@ const moneyColumns = {
 
 final List<Invariant> _builtIn = [
   FnInvariant('AGG', 'D-025, aggregates.dart', _aggregates),
-  FnInvariant('I-1', 'SA §11.2 I-1 (qty half; value: TODO(E5))', _stockQty),
+  FnInvariant('I-1', 'SA §11.2 I-1 (v8: qty and value per key)', _stockQty),
   FnInvariant('I-1c', 'SA §11.2 I-1 (running qty_after chain)', _stockChain),
   FnInvariant('I-4', 'SA §11.2 I-4 (journals of v7; money/GL: TODO(E5))', _reversalsSumToZero),
   FnInvariant('I-6', 'SA §11.2 I-6', _noOrphanEffects),
@@ -184,18 +187,20 @@ Future<List<InvariantViolation>> _aggregates(AppDatabase db) async => [
         InvariantViolation('AGG', m.table, m.id, '${m.column}: cached=${m.cached} derived=${m.derived}'),
     ];
 
-Future<List<InvariantViolation>> _stockQty(AppDatabase db) async {
-  final rows = await _rows(
-      db,
-      'SELECT p.id, p.stock_qty AS cached, '
-      '(SELECT COALESCE(SUM(m.qty), 0) FROM stock_movements m WHERE m.product_id = p.id AND m.deleted_at IS NULL) AS sum '
-      'FROM products p');
-  return [
-    for (final r in rows)
-      if ((_d(r['cached']) - _round3(_d(r['sum']))).abs() > _eps)
-        InvariantViolation('I-1', 'products', r['id']! as String, 'stock_qty=${r['cached']} Σ movements=${r['sum']}'),
-  ];
-}
+/// I-1 v8 (E5 G4): every `stock_balances` key = Σ of its journal (qty and
+/// value); a movement's value has the sign of its quantity, only a cost
+/// adjustment moves value without quantity (DB §3.4.1 invariant 3).
+Future<List<InvariantViolation>> _stockQty(AppDatabase db) async => [
+      for (final m in await stockBalanceMismatches(DriftLegacySql(db)))
+        InvariantViolation('I-1', 'stock_balances', m.key, '${m.column}=${m.cached} Σ movements=${m.derived}'),
+      for (final r in await _rows(
+          db,
+          'SELECT id, type, qty, cost_amount FROM stock_movements WHERE deleted_at IS NULL AND ('
+          "(qty = 0 AND type NOT IN ('cost_adjustment', 'cost_adjustment_reversal') AND cost_amount <> 0) OR "
+          '(qty > 0 AND cost_amount < 0) OR (qty < 0 AND cost_amount > 0))'))
+        InvariantViolation('I-1', 'stock_movements', r['id']! as String,
+            'type=${r['type']} qty=${r['qty']} cost_amount=${r['cost_amount']} (sign)'),
+    ];
 
 double _round3(double q) => (q * 1000).roundToDouble() / 1000;
 
@@ -224,7 +229,7 @@ Future<List<InvariantViolation>> _reversalsSumToZero(AppDatabase db) async {
   for (final r in await _rows(
       db,
       'SELECT s.id, '
-      "(SELECT COALESCE(SUM(m.qty), 0) FROM stock_movements m WHERE m.ref_id = s.id AND m.ref_type IN ('sale', 'void') AND m.deleted_at IS NULL) AS q, "
+      "(SELECT COALESCE(SUM(m.qty), 0) FROM stock_movements m WHERE m.doc_type = 'sales' AND m.doc_id = s.id AND m.type IN ('sale', 'sale_void') AND m.deleted_at IS NULL) AS q, "
       "(SELECT COALESCE(SUM(l.amount), 0) FROM customer_ledger l WHERE l.ref_id = s.id AND l.ref_type IN ('sale', 'void') AND l.kind IN $_debtKinds AND l.deleted_at IS NULL) AS d, "
       "(SELECT COALESCE(SUM(l.amount), 0) FROM customer_ledger l WHERE l.ref_id = s.id AND l.ref_type IN ('sale', 'void') AND l.kind IN $_bonusKinds AND l.deleted_at IS NULL) AS b "
       "FROM sales s WHERE s.status = 'voided' AND s.deleted_at IS NULL")) {
@@ -243,7 +248,7 @@ Future<List<InvariantViolation>> _reversalsSumToZero(AppDatabase db) async {
   for (final r in await _rows(
       db,
       'SELECT g.id, '
-      "(SELECT COALESCE(SUM(m.qty), 0) FROM stock_movements m WHERE m.ref_id = g.id AND m.ref_type = 'receipt' AND m.deleted_at IS NULL) AS q, "
+      "(SELECT COALESCE(SUM(m.qty), 0) FROM stock_movements m WHERE m.doc_type = 'goods_receipts' AND m.doc_id = g.id AND m.deleted_at IS NULL) AS q, "
       "(SELECT COALESCE(SUM(l.amount), 0) FROM supplier_ledger l WHERE l.ref_id = g.id AND l.ref_type = 'goods_receipt' AND l.deleted_at IS NULL) AS s "
       "FROM goods_receipts g WHERE g.status = 'reversed' AND g.deleted_at IS NULL")) {
     final id = r['id']! as String;
@@ -276,22 +281,22 @@ Future<List<InvariantViolation>> _reversalsSumToZero(AppDatabase db) async {
 /// `(table, label, SQL returning ids of offending rows)`.
 const _orphanQueries = [
   ('stock_movements', 'sale/void movement without a posted sale',
-      "SELECT m.id FROM stock_movements m WHERE m.ref_type IN ('sale', 'void') AND NOT EXISTS "
-          "(SELECT 1 FROM sales s WHERE s.id = m.ref_id AND s.status <> 'held')"),
+      "SELECT m.id FROM stock_movements m WHERE m.doc_type = 'sales' AND NOT EXISTS "
+          "(SELECT 1 FROM sales s WHERE s.id = m.doc_id AND s.status <> 'held')"),
   ('stock_movements', 'void movement of a sale that is not voided',
-      "SELECT m.id FROM stock_movements m WHERE m.ref_type = 'void' AND NOT EXISTS "
-          "(SELECT 1 FROM sales s WHERE s.id = m.ref_id AND s.status = 'voided')"),
+      "SELECT m.id FROM stock_movements m WHERE m.type = 'sale_void' AND NOT EXISTS "
+          "(SELECT 1 FROM sales s WHERE s.id = m.doc_id AND s.status = 'voided')"),
   ('stock_movements', 'return movement without its return',
-      "SELECT m.id FROM stock_movements m WHERE m.ref_type = 'return' AND NOT EXISTS (SELECT 1 FROM returns r WHERE r.id = m.ref_id)"),
+      "SELECT m.id FROM stock_movements m WHERE m.doc_type = 'returns' AND NOT EXISTS (SELECT 1 FROM returns r WHERE r.id = m.doc_id)"),
   ('stock_movements', 'receipt movement without a posted/reversed receipt',
-      "SELECT m.id FROM stock_movements m WHERE m.ref_type = 'receipt' AND NOT EXISTS "
-          "(SELECT 1 FROM goods_receipts g WHERE g.id = m.ref_id AND g.status IN ('posted', 'reversed'))"),
+      "SELECT m.id FROM stock_movements m WHERE m.doc_type = 'goods_receipts' AND NOT EXISTS "
+          "(SELECT 1 FROM goods_receipts g WHERE g.id = m.doc_id AND g.status IN ('posted', 'reversed'))"),
   ('stock_movements', 'reversal movement of a receipt that is not reversed',
-      "SELECT m.id FROM stock_movements m WHERE m.ref_type = 'receipt' AND m.type = 'receipt_reversal' AND NOT EXISTS "
-          "(SELECT 1 FROM goods_receipts g WHERE g.id = m.ref_id AND g.status = 'reversed')"),
+      "SELECT m.id FROM stock_movements m WHERE m.doc_type = 'goods_receipts' AND m.type = 'receipt_reversal' AND NOT EXISTS "
+          "(SELECT 1 FROM goods_receipts g WHERE g.id = m.doc_id AND g.status = 'reversed')"),
   ('stock_movements', 'count movement without a completed count',
-      "SELECT m.id FROM stock_movements m WHERE m.ref_type = 'count' AND NOT EXISTS "
-          "(SELECT 1 FROM inventory_counts c WHERE c.id = m.ref_id AND c.status = 'completed')"),
+      "SELECT m.id FROM stock_movements m WHERE m.doc_type = 'inventory_counts' AND NOT EXISTS "
+          "(SELECT 1 FROM inventory_counts c WHERE c.id = m.doc_id AND c.status = 'completed')"),
   ('customer_ledger', 'sale/void entry without a posted sale',
       "SELECT l.id FROM customer_ledger l WHERE l.ref_type IN ('sale', 'void') AND NOT EXISTS "
           "(SELECT 1 FROM sales s WHERE s.id = l.ref_id AND s.status <> 'held')"),

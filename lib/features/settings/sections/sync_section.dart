@@ -419,11 +419,11 @@ class SyncMismatchView {
   final String derived;
 }
 
-const _moneyColumns = {'debt_balance', 'bonus_balance', 'balance', 'paid', 'refunded_total'};
-const _qtyColumns = {'stock_qty', 'received_qty', 'returned_qty'};
+const _moneyColumns = {'debt_balance', 'bonus_balance', 'balance', 'paid', 'refunded_total', 'value'};
+const _qtyColumns = {'qty_on_hand', 'received_qty', 'returned_qty'};
 
 String _cacheLabel(AggregateMismatch m, AppLocalizations l) => switch ((m.table, m.column)) {
-  ('products', 'stock_qty') => l.syncCacheStock,
+  ('stock_balances', 'qty_on_hand' || 'value') => l.syncCacheStock,
   ('customers', 'debt_balance') => l.syncCacheDebt,
   ('customers', 'bonus_balance') => l.syncCacheBonus,
   ('suppliers', 'balance') => l.syncCacheSupplierBalance,
@@ -464,6 +464,9 @@ Future<List<SyncMismatchView>> describeMismatches(
         'customers' ||
         'suppliers' => await one('SELECT name FROM ${m.table} WHERE id = ?', m.id, (r) => r.str('name')),
         'gift_cards' => await one('SELECT code FROM gift_cards WHERE id = ?', m.id, (r) => r.str('code')),
+        // key <warehouse>|<variant>|<batch> (E5 G4)
+        'stock_balances' => await one(
+            'SELECT name FROM products WHERE id = ?', m.id.split('|').elementAtOrNull(1) ?? m.id, (r) => r.str('name')),
         'sales' => await one(
           'SELECT number, device_code FROM sales WHERE id = ?',
           m.id,

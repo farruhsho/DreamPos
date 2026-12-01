@@ -420,9 +420,9 @@ void main() {
     final a = ds[0], b = ds[1];
     final p = await a.product('X', qty: 0);
     await syncAll(ds);
-    await updateProduct(b.db, p.id, ProductsCompanion(price: const Value(1500), updatedAt: Value(DateTime.now())));
+    await updateProduct(b.db, p.id, values: ProductsCompanion(updatedAt: Value(DateTime.now())), price: Value(1500));
     await Future<void>.delayed(const Duration(milliseconds: 1100));
-    await updateProduct(a.db, p.id, ProductsCompanion(name: const Value('X2'), updatedAt: Value(DateTime.now())));
+    await updateProduct(a.db, p.id, values: ProductsCompanion(name: const Value('X2'), updatedAt: Value(DateTime.now())));
     // B's clock-ordered version is ahead (it pulled a later change): its
     // older edit wins over A's pending one.
     await setHlc(b.db, DateTime.now().millisecondsSinceEpoch + 60000);

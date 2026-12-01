@@ -874,7 +874,7 @@ void main() {
       emu.expireAccessTokens();
       await sell(dbA, 2);
       await sell(dbB, 3);
-      await updateProduct(dbA, pid, const ProductsCompanion(price: Value(1500)));
+      await updateProduct(dbA, pid, price: Value(1500));
       for (var round = 0; round < 2; round++) {
         await a.syncNow();
         await b.syncNow();
@@ -882,7 +882,7 @@ void main() {
       expect(emu.refreshes, greaterThanOrEqualTo(2));
 
       for (final db in [dbA, dbB]) {
-        final p = await (db.select(db.products)..where((p) => p.id.equals(pid))).getSingle();
+        final p = await reloadProduct(db, pid);
         expect(p.stockQty, 15, reason: 'stock after 2 + 3 sold on two registers');
         expect(p.price, 1500);
         final nos = [for (final s in await db.select(db.sales).get()) docNo(s.number, s.deviceCode)]..sort();

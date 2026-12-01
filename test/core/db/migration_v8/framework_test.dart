@@ -28,7 +28,8 @@ import 'v7_truth.dart';
 /// The steps of this level (E5_SCHEMA_FREEZE §4; M3 since level 2, G2a;
 /// step 18 since level 3, G2b).
 // E5 G3: + M4 (catalog) and step 23 (catalog_fts)
-const _steps = ['M0', 'P6', 'M1', 'M2', 'M3', 'M4', 'step18', 'M8', 'M9', 'step23', 'M10', 'M11', 'M12'];
+// E5 G4: + M5 (stock)
+const _steps = ['M0', 'P6', 'M1', 'M2', 'M3', 'M4', 'M5', 'step18', 'M8', 'M9', 'step23', 'M10', 'M11', 'M12'];
 
 /// DP_MIGRATION_FULL=1: the whole failAt x fixture matrix.
 final _full = Platform.environment['DP_MIGRATION_FULL'] == '1';
@@ -355,8 +356,10 @@ void main() {
       final f = loadV7Fixture('rich');
       final pristine = rawDump(f);
       final db = openWith(f, fixtureInputs(afterStep: {
-        'M2': (s) => s.exec('UPDATE products SET stock_qty = stock_qty + 5 '
-            'WHERE id = (SELECT id FROM products WHERE track_stock = 1 ORDER BY id LIMIT 1)'),
+        // E5 G4: a supplier balance (the stock cache of v7 is aligned and
+        // dropped by M5; its checks are I-M3 … I-M5, stock_test.dart)
+        'M2': (s) => s.exec('UPDATE suppliers SET balance = balance + 5 '
+            'WHERE id = (SELECT id FROM suppliers ORDER BY id LIMIT 1)'),
       }));
       final err = await openError(db);
       await db.close();

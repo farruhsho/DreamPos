@@ -38,7 +38,7 @@ void main() {
   });
   tearDown(() => f.db.close());
 
-  test('a new product: default variant, barcode, retail and wholesale price, supplier; mirrors written', () async {
+  test('a new product: default variant, barcode, retail and wholesale price, supplier; no v7 columns', () async {
     await f.db.into(f.db.suppliers).insert(SuppliersCompanion.insert(id: 'sup-1', name: 'Оптовик'));
     final id = await repo.saveProduct(
         ProductDraft(
@@ -58,14 +58,13 @@ void main() {
     expect((await _rows(f.db, "SELECT is_active FROM price_lists WHERE code = 'wholesale'")).single['is_active'], 1);
     final link = (await _rows(f.db, 'SELECT * FROM product_suppliers WHERE product_id = ?', [id])).single;
     expect([link['supplier_id'], link['is_default'], link['id']], ['sup-1', 1, CatalogIds.productSupplier(id, 'sup-1')]);
-    // the mirrors (read by nothing; dropped by E5 G4)
-    final m = (await _rows(f.db, 'SELECT price, wholesale_price, sku, barcode, supplier_id, is_weighted FROM products '
-            'WHERE id = ?', [id]))
-        .single;
-    expect(m, {
-      'price': 9500, 'wholesale_price': 8000, 'sku': 'S-1', 'barcode': '4006381333931', 'supplier_id': 'sup-1', //
-      'is_weighted': 1,
-    });
+    // E5 G4 (was: «the mirrors are written»): `products` has no v7 columns
+    // any more, the values live only in the v8 rows above
+    final m = (await _rows(f.db, 'SELECT is_weighted FROM products WHERE id = ?', [id])).single;
+    expect(m, {'is_weighted': 1});
+    final cols = {for (final r in await _rows(f.db, "SELECT name FROM pragma_table_info('products')", [])) r['name']};
+    expect(cols.intersection({'price', 'wholesale_price', 'sku', 'barcode', 'supplier_id', 'stock_qty', 'cost_price', 'min_stock'}),
+        isEmpty);
     final p = (await repo.reads.byId(id))!;
     expect([p.price, p.wholesalePrice, p.sku, p.barcode, p.supplierId], [9500, 8000, 'S-1', '4006381333931', 'sup-1']);
   });
@@ -156,10 +155,10 @@ void main() {
       final ds = await cluster(2);
       final a = ds[0], b = ds[1];
       final pa = await a.product('Товар A', barcode: '4600000000017');
-      await updateProduct(a.db, pa.id, const ProductsCompanion(sku: Value('SKU-1')));
+      await updateProduct(a.db, pa.id, sku: Value('SKU-1'));
       await Future<void>.delayed(const Duration(milliseconds: 5));
       final pb = await b.product('Товар B', barcode: '4600000000017');
-      await updateProduct(b.db, pb.id, const ProductsCompanion(sku: Value('SKU-1')));
+      await updateProduct(b.db, pb.id, sku: Value('SKU-1'));
       await a.syncNow();
       await b.syncNow();
       await a.syncNow();
@@ -205,7 +204,7 @@ void main() {
       final p = await a.product('Сахар', price: 1000);
       await syncAll(ds);
       expect((await b.productById(p.id)).price, 1000);
-      await updateProduct(a.db, p.id, const ProductsCompanion(price: Value(1100)));
+      await updateProduct(a.db, p.id, price: Value(1100));
       await syncAll(ds);
       expect((await b.productById(p.id)).price, 1100);
       expect(await priceCurrentMismatches(DriftLegacySql(b.db), nowS: DateTime.now().millisecondsSinceEpoch ~/ 1000),

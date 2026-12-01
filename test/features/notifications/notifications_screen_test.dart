@@ -24,7 +24,7 @@ void main() {
       final f = (await tester.runAsync(() async {
         final f = await Fixture.create();
         final p = await f.product('Молоко', stock: 1);
-        await updateProduct(f.db, p.id, const ProductsCompanion(minStock: Value(5)));
+        await updateProduct(f.db, p.id, minStock: Value(5));
         final c = await f.customer('Анна');
         final today = DateTime.now();
         await (f.db.update(f.db.customers)..where((t) => t.id.equals(c.id)))
@@ -68,7 +68,7 @@ void main() {
     final f = (await tester.runAsync(() async {
       final f = await Fixture.create();
       final p = await f.product('Кефир', stock: 1);
-      await updateProduct(f.db, p.id, const ProductsCompanion(minStock: Value(5)));
+      await updateProduct(f.db, p.id, minStock: Value(5));
       await runNotificationChecks(f.db);
       return f;
     }))!;

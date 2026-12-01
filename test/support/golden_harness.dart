@@ -8,6 +8,21 @@
 // today's services only; after every step the outcome and the change of the
 // facts must equal the golden step. The report lists every difference of every
 // step, not only the first.
+//
+// E5 G4: both sides are compared through [v8LayoutFacts] — the facts of the
+// v7 table layout that v8 does not have by design are left out of both:
+//  * `outbox.products.stat` / `outbox.products.upsert`: v7 kept the stock,
+//    the cost and the prices in `products` columns (stat columns, DB §4.7
+//    п. 2); in v8 the stock is the local `stock_balances` cache and the prices
+//    are price register rows, so a sale or a receipt does not touch the
+//    product row (stock and price themselves are compared in `product.<id>`);
+//  * `product.<id>.cost_price`: v7 kept a moving average rounded at every
+//    receipt; v8 values the stock by exact sums (ПР-ИЛ-01/02, DB §3.4.1) and
+//    shows round(value / qty) or, without stock, the last receipt cost
+//    (OQ-E5-75) — the value semantics are checked by the stock tests
+//    (test/modules/m06_stock/stock_v8_test.dart, the property tests' I-1).
+// Golden and engine deltas are recomputed from the normalised states, so a
+// step whose only v7 change was such a fact shows no change on either side.
 import 'dart:convert';
 import 'dart:io';
 
@@ -90,6 +105,25 @@ List<String> _diff(Map<String, Object?> expected, Map<String, Object?> actual) =
               '${factsJson(actual.containsKey(k) ? actual[k] : '(unchanged)')}',
     ];
 
+/// [facts] without the v7 layout facts v8 does not have (see the header).
+Map<String, Object?> v8LayoutFacts(Map<String, Object?> facts) => {
+      for (final e in facts.entries)
+        if (e.key != 'outbox.products.stat' && e.key != 'outbox.products.upsert') e.key: _v8Value(e.key, e.value),
+    };
+
+Object? _v8Value(String key, Object? value) {
+  if (!key.startsWith('product.') || value is! Map) return value;
+  return {...value.cast<String, Object?>()}..remove('cost_price');
+}
+
+/// [state] with a recorded [delta] applied ([removedFact] removes the key).
+Map<String, Object?> applyFactDelta(Map<String, Object?> state, Map<String, Object?> delta) => {
+      for (final e in state.entries)
+        if (!delta.containsKey(e.key)) e.key: e.value,
+      for (final e in delta.entries)
+        if (e.value != removedFact) e.key: e.value,
+    };
+
 /// Runs [steps] on a database seeded by [seed] and compares every step with
 /// the golden [golden]: the step names, the outcomes and the fact changes.
 Future<GoldenReport> runGolden({
@@ -107,8 +141,9 @@ Future<GoldenReport> runGolden({
   try {
     await seed(db);
     var facts = await factProjection(db);
-    final seedDiffs = _diff(jsonDecode(factsJson((g['seed']! as Map).cast<String, Object?>())) as Map<String, Object?>,
-        jsonDecode(factsJson(facts)) as Map<String, Object?>);
+    var goldenState = jsonDecode(factsJson((g['seed']! as Map).cast<String, Object?>())) as Map<String, Object?>;
+    final seedDiffs = _diff(jsonDecode(factsJson(v8LayoutFacts(goldenState))) as Map<String, Object?>,
+        jsonDecode(factsJson(v8LayoutFacts(facts))) as Map<String, Object?>);
     final reports = <GoldenStepReport>[];
     for (var i = 0; i < steps.length; i++) {
       final s = steps[i];
@@ -123,10 +158,13 @@ Future<GoldenReport> runGolden({
         o = Outcome.failed(e);
       }
       final next = await factProjection(db);
-      final delta = jsonDecode(factsJson(factDelta(facts, next))) as Map<String, Object?>;
+      final delta = jsonDecode(factsJson(factDelta(v8LayoutFacts(facts), v8LayoutFacts(next)))) as Map<String, Object?>;
       facts = next;
-      reports.add(GoldenStepReport(i, s.name, o, recorded[i]['outcome']! as String,
-          _diff((recorded[i]['facts']! as Map).cast<String, Object?>(), delta)));
+      final goldenNext = applyFactDelta(goldenState, (recorded[i]['facts']! as Map).cast<String, Object?>());
+      final goldenDelta =
+          jsonDecode(factsJson(factDelta(v8LayoutFacts(goldenState), v8LayoutFacts(goldenNext)))) as Map<String, Object?>;
+      goldenState = goldenNext;
+      reports.add(GoldenStepReport(i, s.name, o, recorded[i]['outcome']! as String, _diff(goldenDelta, delta)));
     }
     return GoldenReport(seedDiffs, reports);
   } finally {

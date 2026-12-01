@@ -72,7 +72,7 @@ void main() {
       final id = await repo.saveProduct(
           ProductDraft(name: 'Сахар', price: 15000, costPrice: 11000, unit: 'kg', initialStock: 12.5),
           userId: f.owner.id);
-      final p = await (f.db.select(f.db.products)..where((t) => t.id.equals(id))).getSingle();
+      final p = await reloadProduct(f.db, id);
       expect(p.stockQty, 12.5);
       expect(p.costPrice, 11000);
       final mv = await f.db.select(f.db.stockMovements).getSingle();
@@ -127,7 +127,7 @@ void main() {
 
     test('unit cannot become whole while stock is fractional; fractional initial stock for pcs rejected', () async {
       final id = await repo.saveProduct(ProductDraft(name: 'Рис', price: 1, unit: 'kg', initialStock: 2.5));
-      final p0 = await (f.db.select(f.db.products)..where((t) => t.id.equals(id))).getSingle();
+      final p0 = await reloadProduct(f.db, id);
       expect(() => repo.saveProduct(ProductDraft.fromProduct(p0)..unit = 'pcs', existing: p0),
           throwsA(isA<BusinessException>()));
       expect(() => repo.saveProduct(ProductDraft(name: 'Хлеб', price: 1, initialStock: 1.5)),
@@ -225,9 +225,9 @@ void main() {
 
     test('stock / active filters and margin sort', () async {
       final ok = await f.product('OK', stock: 10, price: 1000, cost: 900);
-      await updateProduct(f.db, ok.id, const ProductsCompanion(minStock: Value(2)));
+      await updateProduct(f.db, ok.id, minStock: Value(2));
       final low = await f.product('Low', stock: 1, price: 1000, cost: 100);
-      await updateProduct(f.db, low.id, const ProductsCompanion(minStock: Value(2)));
+      await updateProduct(f.db, low.id, minStock: Value(2));
       await f.product('Out', stock: 0, price: 1000, cost: 500);
       await f.product('Neg', stock: -2, price: 1000, cost: 1200);
       final arch = await f.product('Arch', stock: 5);
@@ -258,7 +258,7 @@ void main() {
 
     test('"in stock" includes untracked goods; "negative" only tracked', () async {
       final svc = await f.product('Пакет', stock: -1);
-      await updateProduct(f.db, svc.id, const ProductsCompanion(trackStock: Value(false)));
+      await updateProduct(f.db, svc.id, values: ProductsCompanion(trackStock: Value(false)));
       await f.product('Есть', stock: 3);
       Future<List<String>> names(ProductQuery q) async =>
           (await repo.listProducts(q)).map((p) => p.name).toList();

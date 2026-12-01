@@ -167,7 +167,7 @@ void main() {
 
   test('stock valuation, dead stock and write-offs', () async {
     final c = await f.product('Старый товар', price: 2000, cost: 1000, stock: 4);
-    await updateProduct(f.db, c.id, ProductsCompanion(createdAt: Value(DateTime(2025, 1, 1))));
+    await updateProduct(f.db, c.id, values: ProductsCompanion(createdAt: Value(DateTime(2025, 1, 1))));
     await StockService(f.db).writeOff(productId: a.id, qty: 2, reason: 'Брак', userId: f.owner.id);
 
     final value = await watchStockValue(f.db).first;

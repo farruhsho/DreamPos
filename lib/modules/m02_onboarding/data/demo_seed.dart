@@ -5,6 +5,8 @@ import '../../m03_access/domain/auth_service.dart';
 import '../../../core/money.dart';
 import '../../../core/db/catalog_store.dart';
 import '../../../core/db/database.dart';
+import '../../../core/db/stock_store.dart';
+import '../../../core/registries/effect_kinds.g.dart' show DocTypes;
 import '../../m01_tenancy/data/org_factory.dart';
 
 /// Demo data, only on explicit opt-in during setup (setting demo_mode=1).
@@ -77,19 +79,13 @@ class DemoSeeder {
               id: id,
               name: p[0] as String,
               categoryId: Value(cats[p[1]]),
-              price: _m(p[2] as int),
-              costPrice: Value(_m(p[3] as int)),
               unit: Value(p[4] as String),
-              stockQty: Value((p[5] as num).toDouble()),
-              minStock: const Value(5),
-              barcode: Value(_ean13(p[6] as String)),
               warrantyMonths: Value(p[7] as int),
-              supplierId: Value(supplierId),
               isFavorite: Value(ids.length <= 6),
               isWeighted: Value(p[4] == 'kg'),
             ));
-        // the v8 rows of the product (DB §3.3; E5 G3): variant, barcode,
-        // retail price, supplier (the columns above are mirrors)
+        // the v8 rows of the product (DB §3.3, §3.4; E5 G3, G4): variant,
+        // barcode, retail price, supplier, opening stock at its cost
         await ensureDefaultVariant(sql, id, minStock: 5, lastCost: _m(p[3] as int), atS: at);
         await setPrimaryBarcode(sql, id, _ean13(p[6] as String), atS: at);
         await addPrice(sql,
@@ -102,14 +98,22 @@ class DemoSeeder {
             userId: ownerId,
             atS: at);
         await setDefaultSupplier(sql, id, supplierId, atS: at);
+        final qty = (p[5] as num).toDouble();
+        final atDate = DateTime.fromMillisecondsSinceEpoch(at * 1000);
         await db.into(db.stockMovements).insert(StockMovementsCompanion.insert(
               id: newId(),
+              docType: DocTypes.legacyManual,
+              effectDate: atDate,
+              businessDate: businessDateOf(at, await tzOffsetOf(sql)),
+              warehouseId: org.warehouseId,
+              branchId: Value(org.branchId),
+              variantId: id,
               productId: id,
               type: 'receipt',
-              qty: (p[5] as num).toDouble(),
-              qtyAfter: (p[5] as num).toDouble(),
+              qty: qty,
+              qtyAfter: qty,
               unitCost: Value(_m(p[3] as int)),
-              refType: const Value('manual'),
+              costAmount: Value((qty * _m(p[3] as int)).round()),
               reason: const Value('Начальные остатки (демо)'),
               userId: Value(ownerId),
             ));
@@ -149,6 +153,7 @@ class DemoSeeder {
           branchId: Value(org.branchId),
           warehouseId: Value(org.warehouseId),
           priceListId: Value(retail)));
+      await recomputeStockBalances(sql, nowS: at);
       await refreshCatalogFts(sql);
     });
     final auth = AuthService(db);

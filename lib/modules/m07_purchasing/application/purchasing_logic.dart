@@ -154,7 +154,7 @@ final purReceiptMovementsProvider = StreamProvider.family<List<StockMovement>, i
       .customSelect(
         'SELECT m.* FROM stock_movements m '
         "WHERE m.type = 'receipt' AND m.created_at >= ? AND m.deleted_at IS NULL "
-        "AND NOT (m.ref_type = 'receipt' AND m.ref_id IN "
+        "AND NOT (m.doc_type = 'goods_receipts' AND m.doc_id IN "
         "(SELECT id FROM goods_receipts WHERE status = 'reversed'))",
         variables: [Variable.withDateTime(since)],
         readsFrom: {db.stockMovements, db.goodsReceipts},

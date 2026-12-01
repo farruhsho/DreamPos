@@ -8,6 +8,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/db/catalog_reads.dart' show CatalogSql;
 import '../../../core/db/database.dart';
 import '../../../core/money.dart';
 import '../../../core/providers.dart';
@@ -74,9 +75,11 @@ Future<NotificationCheckResult> runNotificationChecksDetailed(AppDatabase db, {D
   final candidates = <_Candidate>[];
 
   // ---- stock: low (0 < stock ≤ min) and out (stock ≤ 0, ever stocked or min set)
+  // the stock and minimum of the v8 tables (E5 G4)
   final stockRows = await db.customSelect(
     'SELECT p.id AS id, p.name AS name, p.unit AS unit, p.stock_qty AS stock, p.min_stock AS min '
-    'FROM products p '
+    'FROM (SELECT p.*, COALESCE(${CatalogSql.stockQty()}, 0) AS stock_qty, COALESCE(${CatalogSql.minStock()}, 0) '
+    'AS min_stock FROM products p) p '
     'WHERE p.deleted_at IS NULL AND p.is_active = 1 AND p.track_stock = 1 '
     'AND ((p.stock_qty > 0 AND p.stock_qty <= p.min_stock) '
     '  OR (p.stock_qty <= 0 AND (p.min_stock > 0 OR EXISTS '

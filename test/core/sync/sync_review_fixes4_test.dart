@@ -30,6 +30,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/fake_sync_server.dart';
 import 'sync_harness.dart';
 import '../../support/catalog_builders.dart';
+import 'package:dreampos/core/db/stock_store.dart';
 
 /// Delegates to [inner]; the [failAt]-th push call (1-based) fails with a
 /// network error before the server stores anything.
@@ -373,8 +374,17 @@ void main() {
           (effectId('receipt_reversal', ri.id), 'receipt_reversal'),
           (effectId('inventory_count', ci.id), 'inventory'),
         ]) {
-          await b.db.into(b.db.stockMovements).insert(
-              StockMovementsCompanion.insert(id: id, productId: p.id, type: type, qty: -1, qtyAfter: 0));
+          await b.db.into(b.db.stockMovements).insert(StockMovementsCompanion.insert(
+              id: id,
+              productId: p.id,
+              variantId: p.id,
+              warehouseId: (await currentStockWarehouse(DriftLegacySql(b.db)))!.warehouseId,
+              docType: type == 'inventory' ? 'inventory_counts' : 'goods_receipts',
+              effectDate: DateTime.now(),
+              businessDate: '2026-01-01',
+              type: type,
+              qty: -1,
+              qtyAfter: 0));
         }
         await b.db.into(b.db.supplierLedger).insert(SupplierLedgerCompanion.insert(
             id: effectId('payment_cancel', pid), supplierId: sup.id, kind: 'payment_cancel', amount: 0, balanceAfter: 0));
@@ -402,11 +412,11 @@ void main() {
       await a.syncNow();
       // 3. B edits Y (newer than X): X loses on B; B's push is lost
       await Future<void>.delayed(const Duration(milliseconds: 5));
-      await updateProduct(b.db, y.id, ProductsCompanion(name: const Value('Y2'), updatedAt: Value(DateTime.now())));
+      await updateProduct(b.db, y.id, values: ProductsCompanion(name: const Value('Y2'), updatedAt: Value(DateTime.now())));
       server.failNextPush = FakeFailure.beforeAccept;
       await expectLater(b.syncNow(), throwsA(isA<SyncException>()));
       // 4. the owner fixes the reported conflict on B
-      await updateProduct(b.db, y.id, ProductsCompanion(barcode: const Value('888'), updatedAt: Value(DateTime.now())));
+      await updateProduct(b.db, y.id, values: ProductsCompanion(updatedAt: Value(DateTime.now())), barcode: Value('888'));
       await syncAll(ds);
       await syncAll(ds);
       final values = {for (final d in ds) d.name: ((await d.productById(x.id)).barcode, (await d.productById(y.id)).barcode)};
@@ -583,8 +593,10 @@ void main() {
       final a = ds[0], b = ds[1];
       final p = await a.product('Товар', price: 1000, qty: 0);
       await syncAll(ds);
-      server.injectRaw(await storeIdOf(a), raw('products', {'name': 'Evil', 'price': 'abc'}));
-      server.injectRaw(await storeIdOf(a), raw('products', {'id': p.id, 'name': 'Товар', 'price': 'abc'}, id: p.id,
+      // E5 G4: `products` has no price column (an unknown key is ignored):
+      // a wrongly typed value of a column it has
+      server.injectRaw(await storeIdOf(a), raw('products', {'name': 'Evil', 'warranty_months': 'abc'}));
+      server.injectRaw(await storeIdOf(a), raw('products', {'id': p.id, 'name': 'Товар', 'warranty_months': 'abc'}, id: p.id,
           version: DateTime.now().millisecondsSinceEpoch + 1000));
       server.injectRaw(await storeIdOf(a), raw('settings', {'key': 'store_phone', 'value': [1]}, id: 'store_phone'));
       final r = await b.syncNow();
@@ -599,10 +611,11 @@ void main() {
       final id = newId();
       server.injectRaw(await storeIdOf(a), raw('products', {'id': id, 'name': 'Ok', 'price': 1500.0, 'is_active': true}, id: id));
       expect((await b.syncNow()).rejected, 0);
-      // the stored column (E5 G3: a bare products change carries no price
-      // register row, so the column itself is read, not the POS price)
+      // E5 G4: a bare products change of a 1.x register carries no price
+      // register row, and `products` has no price column any more: the
+      // unknown `price` key is ignored, the row is applied
       final p = await (b.db.select(b.db.products)..where((t) => t.id.equals(id))).getSingle();
-      expect((p.price, p.isActive), (1500, true));
+      expect((p.name, p.isActive), ('Ok', true));
     });
 
     test('a version beyond the bound is rejected and never poisons the clock', () async {
@@ -613,7 +626,7 @@ void main() {
       server.injectRaw(
           await storeIdOf(a), raw('products', {'id': z.id, 'name': 'Z', 'price': 200}, id: z.id, version: 0x7fffffffffffffff));
       await syncAll(ds);
-      await updateProduct(b.db, z.id, ProductsCompanion(price: const Value(300), updatedAt: Value(DateTime.now())));
+      await updateProduct(b.db, z.id, values: ProductsCompanion(updatedAt: Value(DateTime.now())), price: Value(300));
       await syncAll(ds);
       for (final d in ds) {
         expect((await d.productById(z.id)).price, 300, reason: d.name);

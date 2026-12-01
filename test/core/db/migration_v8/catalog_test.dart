@@ -120,30 +120,32 @@ void main() {
         final idx = {for (final r in await rows(db, "SELECT name FROM sqlite_master WHERE type = 'index'")) r['name']};
         expect(idx.contains('ux_products_barcode') || idx.contains('ix_products_sku'), isFalse);
         expect(idx.containsAll(['ux_barcodes_code', 'ux_product_variants_sku', 'ix_categories_parent']), isTrue);
-        // the mirrors are untouched
-        for (final p in v7) {
-          final m = (await rows(db, 'SELECT price, sku, barcode, wholesale_price, supplier_id FROM products WHERE id = ?',
-                  [p['id']]))
-              .single;
-          expect(m, {
-            'price': p['price'],
-            'sku': p['sku'],
-            'barcode': p['barcode'],
-            'wholesale_price': p['wholesale_price'],
-            'supplier_id': p['supplier_id'],
-          });
-        }
+        // E5 G4 (was: «the mirrors are untouched»): the eight v7 columns left
+        // `products` in the one rebuild of M5; their values live in the v8
+        // rows checked above (stock, cost, minimum: stock_test.dart)
+        final cols = {for (final r in await rows(db, "SELECT name FROM pragma_table_info('products')")) r['name']};
+        expect(
+            cols.intersection(
+                {'sku', 'barcode', 'price', 'wholesale_price', 'supplier_id', 'stock_qty', 'cost_price', 'min_stock'}),
+            isEmpty);
       });
     }
   });
 
   test('rich: duplicate SKU, dangling parent, missing supplier, weighed goods, the search index', () async {
     MigrationReport? report;
+    // the v7 SKUs (the column leaves `products` in E5 G4): read raw
+    final v7Dup = [
+      for (final r in _raw(loadV7Fixture('rich'), "SELECT id FROM products WHERE TRIM(sku) = 'DUP-SKU' "
+          'ORDER BY created_at, id'))
+        r['id'],
+    ];
     final (_, db) = await migrated('rich', inputs: fixtureInputs(onReport: (r) => report = r));
     addTearDown(db.close);
     // the older live product keeps DUP-SKU, the other one gets NULL + report
-    final dup = await rows(db, "SELECT v.id AS id, v.sku AS sku FROM product_variants v JOIN products p ON p.id = v.id "
-        "WHERE TRIM(p.sku) = 'DUP-SKU' ORDER BY p.created_at, p.id");
+    final dup = [
+      for (final id in v7Dup) (await rows(db, 'SELECT id, sku FROM product_variants WHERE id = ?', [id])).single,
+    ];
     expect([for (final d in dup) d['sku']], ['DUP-SKU', null]);
     expect(report!.catalog.where((i) => i.code == 'sku_duplicate').single.data['product_id'], dup[1]['id']);
     // a dangling category parent: NULL + conflict (P6, Р-29)

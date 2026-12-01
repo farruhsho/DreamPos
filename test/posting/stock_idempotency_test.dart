@@ -25,6 +25,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers.dart';
 import 'stock_shadow_fixtures.dart';
+import '../support/catalog_builders.dart';
 
 const _cmd = '00000000-0000-4000-8000-0000000c1001';
 
@@ -88,7 +89,7 @@ void main() {
 
     test('through InventoryRepo (the receipt form)', () async {
       final repo = InventoryRepo(db, StockService(db));
-      final product = await (db.select(db.products)..where((p) => p.id.equals(milk))).getSingle();
+      final product = await reloadProduct(db, milk);
       final line = [ReceiptLine(product: product, qty: 2, unitCost: 600)];
       final first = await repo.postReceiptDoc(lines: line, userId: ownerId, ctx: _ctx(ownerId));
       await expectNoChange(() => repo.postReceiptDoc(lines: line, userId: ownerId, ctx: _ctx(ownerId)));

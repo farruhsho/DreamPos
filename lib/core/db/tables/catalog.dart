@@ -4,11 +4,8 @@
 // E5 G3: categories in their final v8 shape (one rebuild in M4); the new
 // catalog tables (units, brands, variants, characteristics, packages,
 // barcodes, price lists and the price register, revaluations, kits, label
-// templates); `products` gets its new v8 columns by ADD COLUMN and keeps the
-// eight v7 columns (`sku`, `barcode`, `price`, `wholesale_price`,
-// `supplier_id` written as mirrors of the v8 rows; `stock_qty`, `cost_price`,
-// `min_stock` untouched) until the one rebuild of G4 (E5_SCHEMA_FREEZE rule
-// «Правило пересборки»). `catalog_fts` is a virtual FTS5 table created by SQL
+// templates); `products` got its new v8 columns by ADD COLUMN in G3 and its
+// one rebuild in G4 (E5_SCHEMA_FREEZE rule «Правило пересборки»). `catalog_fts` is a virtual FTS5 table created by SQL
 // when the build has FTS5 (lib/core/db/catalog_store.dart; DB §3.3.16, Р-12).
 import 'package:drift/drift.dart';
 
@@ -57,31 +54,27 @@ class Units extends Table with SyncColumns {
 
 /// unit: a code of [Units] (pcs | kg | g | l | m | pack …).
 ///
-/// v8 (DB §3.3.4): the sellable unit is the variant ([ProductVariants]); the
-/// columns `sku`, `barcode`, `price`, `wholesale_price`, `supplier_id` are
-/// written as mirrors of the variant, barcode, price register and supplier
-/// rows until the rebuild of E5 G4; nothing reads them.
+/// v8 (DB §3.3.4): the model of a product; the sellable unit is the variant
+/// ([ProductVariants]). E5 G4 rebuilt the table once without the eight v7
+/// columns (`sku`, `barcode`, `price`, `wholesale_price`, `supplier_id` ->
+/// variants, barcodes, price register, product suppliers; `stock_qty`,
+/// `cost_price`, `min_stock` -> stock_balances, product_variants) and with
+/// the FK `unit -> units`. Screens read the view model [Product]
+/// (lib/core/db/product_model.dart, catalog_reads.dart).
+@DataClassName('ProductRecord')
 class Products extends Table with SyncColumns {
   TextColumn get name => text().withLength(min: 1, max: 200)();
-  TextColumn get sku => text().nullable()();
-  TextColumn get barcode => text().nullable()();
   TextColumn get categoryId => text().nullable().references(Categories, #id)();
-  TextColumn get unit => text().withDefault(const Constant('pcs'))();
-  IntColumn get price => integer()(); // mirror of the retail price list
-  IntColumn get costPrice => integer().withDefault(const Constant(0))(); // last/avg purchase cost
-  IntColumn get wholesalePrice => integer().nullable()(); // mirror of the wholesale price list
+  TextColumn get unit => text().withDefault(const Constant('pcs')).references(Units, #id)();
   RealColumn get vatPercent => real().withDefault(const Constant(0))();
   BoolColumn get trackStock => boolean().withDefault(const Constant(true))();
   BoolColumn get allowNegativeStock => boolean().withDefault(const Constant(false))();
-  RealColumn get stockQty => real().withDefault(const Constant(0))();
-  RealColumn get minStock => real().withDefault(const Constant(0))();
   IntColumn get warrantyMonths => integer().withDefault(const Constant(0))();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
   BoolColumn get isFavorite => boolean().withDefault(const Constant(false))();
   TextColumn get description => text().nullable()();
-  TextColumn get supplierId => text().nullable()(); // mirror of the default product_suppliers row
 
-  // v8 columns (ADD COLUMN in M4; DB §3.3.4, §1.12 п. 2b)
+  // v8 columns (DB §3.3.4)
   TextColumn get brandId => text().nullable().references(Brands, #id)();
 
   /// goods | service | kit

@@ -15,7 +15,12 @@
 // holds the projection of the v7 legacy services after every step of the
 // shadow scenarios; the posting engine must reproduce it (golden_harness.dart).
 // When later E5 groups change the tables, they change the queries here so
-// that the projection of the same business facts stays the same.
+// that the projection of the same business facts stays the same. E5 G4: the
+// journal is read as v7 wrote it — `sale_void` (the stock back of a voided
+// sale) counts as v7's `return`, the value-only movements of v8
+// (`cost_adjustment`: the true-up of a receipt into a negative stock, the
+// cost of the product card) are not v7 facts; stock and cost of a product
+// come from `stock_balances` / the average cost as the app reads it.
 import 'dart:convert';
 
 import 'package:dreampos/core/db/catalog_reads.dart';
@@ -46,7 +51,7 @@ const _kinds = <String, String>{
 
 /// Journal sums: `sum.<table>.<group>` of the amount column per group column.
 const _sums = <(String table, String group, String amount)>[
-  ('stock_movements', 'type', 'qty'),
+  ('stock_movements', _v7MovementType, 'qty'),
   ('customer_ledger', 'kind', 'amount'),
   ('supplier_ledger', 'kind', 'amount'),
   ('cash_movements', 'kind', 'amount'),
@@ -85,6 +90,12 @@ const _documents = <String, List<String>>{
   'warranty_claims': ['status', 'resolution'],
 };
 
+/// The v7 `type` of a v8 movement (E5 G4).
+const _v7MovementType = "CASE WHEN type = 'sale_void' THEN 'return' ELSE type END";
+
+/// The v8 movements v7 never wrote (value only, `qty = 0`).
+const _valueOnly = "type NOT IN ('cost_adjustment', 'cost_adjustment_reversal')";
+
 /// The projection of [db] (a flat, JSON-ready map; keys sorted by the caller).
 Future<Map<String, Object?>> factProjection(AppDatabase db) async {
   Future<List<Map<String, Object?>>> q(String sql) async => [for (final r in await db.customSelect(sql).get()) r.data];
@@ -111,16 +122,21 @@ Future<Map<String, Object?>> factProjection(AppDatabase db) async {
       // ... and had no migration keys in sync_state
       'sync_state' => (await q("SELECT COUNT(*) AS n FROM sync_state WHERE key NOT IN ('schema_v8_level', 'v8_epoch')"))
           .single['n'],
+      'stock_movements' => (await q('SELECT COUNT(*) AS n FROM stock_movements WHERE $_valueOnly')).single['n'],
       _ => (await q('SELECT COUNT(*) AS n FROM "$t"')).single['n'],
     };
   }
   for (final e in _kinds.entries) {
-    for (final r in await q('SELECT ${e.value} AS k, COUNT(*) AS n FROM ${e.key} GROUP BY 1')) {
+    final stock = e.key == 'stock_movements';
+    final where = stock ? ' WHERE $_valueOnly' : '';
+    for (final r in await q('SELECT ${stock ? _v7MovementType : e.value} AS k, COUNT(*) AS n FROM ${e.key}$where '
+        'GROUP BY 1')) {
       out['rows.${e.key}.${e.value}=${r['k']}'] = r['n'];
     }
   }
   for (final (t, group, amount) in _sums) {
-    for (final r in await q('SELECT $group AS k, SUM($amount) AS s FROM $t WHERE deleted_at IS NULL GROUP BY 1')) {
+    final where = t == 'stock_movements' ? ' AND $_valueOnly' : '';
+    for (final r in await q('SELECT $group AS k, SUM($amount) AS s FROM $t WHERE deleted_at IS NULL$where GROUP BY 1')) {
       out['sum.$t.${r['k']}'] = num6(r['s']);
     }
   }
@@ -133,8 +149,8 @@ Future<Map<String, Object?>> factProjection(AppDatabase db) async {
           'price_list_items i WHERE i.price_list_id = $list AND i.variant_id = p.id ORDER BY i.valid_from DESC, '
           'i.created_at DESC, i.id DESC LIMIT 1) END'
       : 'p.price';
-  for (final r in await q('SELECT p.id AS id, p.stock_qty AS stock_qty, p.cost_price AS cost_price, $price AS price '
-      'FROM products p')) {
+  for (final r in await q('SELECT p.id AS id, COALESCE(${CatalogSql.stockQty()}, 0) AS stock_qty, '
+      'COALESCE(${CatalogSql.costPrice()}, 0) AS cost_price, $price AS price FROM products p')) {
     out['product.${r['id']}'] = {'stock_qty': num6(r['stock_qty']), 'cost_price': r['cost_price'], 'price': r['price']};
   }
   for (final r in await q('SELECT id, debt_balance, bonus_balance, total_spent, visits FROM customers')) {

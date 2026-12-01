@@ -10,7 +10,7 @@ import '../../core/ids/effect_key.dart';
 /// Journals in the order the engine applies them (MM §5.1 step 4 and the
 /// sequence diagram: stock → money → loyalty/gift → debt → … → GL).
 enum EffectJournal {
-  /// M06 `stock_movements` + `products.stock_qty`/`cost_price` caches.
+  /// M06 `stock_movements` + the `stock_balances` cache (E5 G4).
   stock,
 
   /// M13 `money_movements` — v8 only (build.posting_ek).

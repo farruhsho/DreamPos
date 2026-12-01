@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/fake_sync_server.dart';
 import 'sync_harness.dart';
 import '../../support/catalog_builders.dart';
+import 'package:dreampos/core/db/catalog_reads.dart';
 
 void main() {
   for (final seed in [20261125, 7]) {
@@ -42,7 +43,7 @@ void main() {
 
       Future<void> op(SyncDevice d) async {
         final db = d.db;
-        final products = await rows(d, (db) => (db.select(db.products)..where((p) => p.deletedAt.isNull())).get());
+        final products = await rows(d, (db) => CatalogReads(db).list(where: 'p.deleted_at IS NULL', orderBy: 'p.rowid'));
         final customers = await rows(d, (db) => (db.select(db.customers)..where((c) => c.deletedAt.isNull())).get());
         final suppliers = await rows(d, (db) => db.select(db.suppliers).get());
         final kind = rnd.nextInt(16);
@@ -166,11 +167,10 @@ void main() {
                 await d.stock.setStock(productId: p.id, newQty: rnd.nextInt(30).toDouble(), reason: 'пересчёт', userId: d.userId);
               case 2:
                 name = 'editPrice';
-                await updateProduct(db, p.id, ProductsCompanion(
-                    price: Value(500 + rnd.nextInt(30) * 100), name: Value('${p.name}*'), updatedAt: Value(DateTime.now())));
+                await updateProduct(db, p.id, values: ProductsCompanion(name: Value('${p.name}*'), updatedAt: Value(DateTime.now())), price: Value(500 + rnd.nextInt(30) * 100));
               default:
                 name = 'deleteProduct';
-                await updateProduct(db, p.id, ProductsCompanion(deletedAt: Value(DateTime.now()), updatedAt: Value(DateTime.now())));
+                await updateProduct(db, p.id, values: ProductsCompanion(deletedAt: Value(DateTime.now()), updatedAt: Value(DateTime.now())));
             }
           default:
             name = 'setting';

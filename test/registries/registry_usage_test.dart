@@ -231,7 +231,11 @@ void main() {
     });
 
     test('v7 journal column values are registry values (tables.dart)', () {
-      expect(tableComment(tables, 'StockMovements', 'type'), JournalColumnKinds.stockMovementTypesV7);
+      // E5 G4: `stock_movements` has its v8 shape (DB §3.4.1 closed list;
+      // the v7 values are a subset of it)
+      expect(tableComment(tables, 'StockMovements', 'type'), JournalColumnKinds.stockMovementTypes);
+      expect(JournalColumnKinds.stockMovementTypes.containsAll(JournalColumnKinds.stockMovementTypesV7.difference({'transfer'})),
+          isTrue);
       expect(tableComment(tables, 'CustomerLedger', 'kind'), JournalColumnKinds.customerLedgerV7);
       expect(tableComment(tables, 'SupplierLedger', 'kind'), JournalColumnKinds.supplierLedgerV7);
       for (final k in tableComment(tables, 'CashMovements', 'kind')) {

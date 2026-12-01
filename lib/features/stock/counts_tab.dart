@@ -418,7 +418,7 @@ enum _LineFilter { all, uncounted, diff }
 
 final _countMovesProvider = StreamProvider.family<Map<String, double>, String>((ref, countId) {
   final db = ref.watch(databaseProvider);
-  return (db.select(db.stockMovements)..where((m) => m.refType.equals('count') & m.refId.equals(countId))).watch().map(
+  return (db.select(db.stockMovements)..where((m) => m.docType.equals('inventory_counts') & m.docId.equals(countId) & m.type.equals('inventory'))).watch().map(
     (l) => {for (final m in l) m.productId: m.qty},
   );
 });

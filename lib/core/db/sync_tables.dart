@@ -19,7 +19,11 @@ import 'tables/common.dart' show sqlNowMs;
 /// audit journal and the conflicts last (DB §5.12 п. 1: they point at rows of
 /// every other table). E5 G3: the price lists before `branches` (their
 /// `price_list_id`), the catalog in DB §4.7 п. 1 order after `categories`,
-/// `product_suppliers` after `suppliers`.
+/// `product_suppliers` after `suppliers`. E5 G4: the stock tables in DB §4.7
+/// п. 1 order (batches, serial units, marking codes and norms after the
+/// product suppliers; transfers after the supplier ledger; cost
+/// adjustments, line units, reservations, then the journals
+/// `stock_movements` and `marking_code_events` after the documents).
 const syncedTables = <String>[
   'users',
   'organizations',
@@ -61,17 +65,23 @@ const syncedTables = <String>[
   'price_revaluation_items',
   'kit_components',
   'label_templates',
-  'stock_movements',
   'customers',
   'customer_ledger',
   'suppliers',
   'product_suppliers',
+  'batches',
+  'serial_units',
+  'marking_codes',
+  'stock_norms',
   'purchase_orders',
   'purchase_order_items',
   'supplier_payments',
   'goods_receipts',
   'goods_receipt_items',
   'supplier_ledger',
+  'stock_transfers',
+  'stock_transfer_items',
+  'document_steps',
   'shifts',
   'cash_movements',
   'sales',
@@ -85,6 +95,12 @@ const syncedTables = <String>[
   'promotions',
   'inventory_counts',
   'inventory_count_items',
+  'cost_adjustments',
+  'cost_adjustment_items',
+  'document_line_units',
+  'stock_reservations',
+  'stock_movements',
+  'marking_code_events',
   'warranty_claims',
   'audit_log',
   'sync_conflicts',
@@ -116,6 +132,9 @@ const localOnlyTables = <String>[
   'remote_config_cache',
   // the cache of the current prices (DB §3.3.12, E5 G3)
   'price_list_current',
+  // the stock cache and the snapshots of other warehouses (DB §3.4.2-§3.4.3, E5 G4)
+  'stock_balances',
+  'stock_balance_snapshots',
 ];
 
 /// Local virtual tables (not drift classes): the FTS5 search index of the
@@ -153,6 +172,9 @@ const appendOnlyTables = <String>{
   'approval_consumptions',
   // the price register (DB §3.3.11, §4.7 п. 2; E5 G3)
   'price_list_items',
+  // journals of the stock (DB §3.4.7, Б.1; E5 G4)
+  'marking_code_events',
+  'document_steps',
 };
 
 /// Cached (derived) columns per table, SQL names. A remote upsert of an
@@ -161,7 +183,10 @@ const appendOnlyTables = <String>{
 /// (`lib/core/sync/aggregates.dart`).
 const cachedColumns = <String, Set<String>>{
   'org_features': {'entitled'},
-  'products': {'stock_qty'},
+  // the status of a serial unit / marking code derived from its movements /
+  // events (DB §3.4.6-§3.4.7, §4.7 п. 2; E5 G4)
+  'serial_units': {'status', 'warehouse_id', 'last_doc_type', 'last_doc_id', 'last_moved_at'},
+  'marking_codes': {'status', 'warehouse_id', 'last_event_at'},
   'customers': {'debt_balance', 'bonus_balance'},
   'suppliers': {'balance'},
   'gift_cards': {'balance'},
@@ -191,7 +216,8 @@ const statColumns = <String, Set<String>>{
   },
   'staff_pin_credentials': {'failed_attempts', 'locked_until', 'lock_level'},
   'org_features': {'entitled'},
-  'products': {'stock_qty', 'cost_price'},
+  'serial_units': {'status', 'warehouse_id', 'last_doc_type', 'last_doc_id', 'last_moved_at'},
+  'marking_codes': {'status', 'warehouse_id', 'last_event_at', 'last_check_at', 'last_check_result', 'last_check_ref'},
   // DB §4.7 п. 2 (E5 G3): the receipt statistics of a variant / supplier link
   'product_variants': {'last_cost', 'last_receipt_at'},
   'product_suppliers': {'last_price', 'last_price_at'},

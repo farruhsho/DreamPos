@@ -6,7 +6,7 @@
 //
 // | cache                              | derived from (rows with deleted_at IS NULL)                         | maintained by |
 // |------------------------------------|---------------------------------------------------------------------|---------------|
-// | products.stock_qty                 | Qty.round(Σ stock_movements.qty of the product)                     | StockService.move (every stock change; nothing when trackStock is off, so both sides stay unchanged) |
+// | stock_balances (local, v8)         | per (warehouse, variant, batch): Qty.round(Σ stock_movements.qty), Σ cost_amount; avg_cost, last_receipt_cost (stock_store.dart) | StockService.moveRow (every stock change; nothing when trackStock is off), migration M5/M10 |
 // | customers.debt_balance             | Σ customer_ledger.amount, kind ∈ debt_sale, debt_payment, debt_adjust | SaleService.checkout/returnItems/voidSale, CustomerService.payDebt |
 // | customers.bonus_balance            | Σ customer_ledger.amount, kind ∈ bonus_earn, bonus_spend, bonus_adjust | SaleService (earn/spend, return claw-back, void), CustomerService.adjustBonus |
 // | suppliers.balance                  | Σ supplier_ledger.amount                                            | SupplierLedgerService.post (D-021) |
@@ -22,8 +22,8 @@
 //
 // Not exactly derivable — kept last-writer-wins from the row (known
 // limitations, documented in the spec):
-// * products.cost_price — moving weighted average; concurrent receipts on two
-//   registers give a slightly different average. products.price likewise.
+// * product_variants.last_cost / last_receipt_at — receipt statistics (stat
+//   columns, LWW). The value of the stock is Σ cost_amount (exact, v8).
 // * customers.total_spent / visits / last_visit_at — clamped at 0 on returns
 //   and voids (`max(0, …)`), so not a pure sum; concurrent sales to one
 //   customer on two registers can lose one increment.
@@ -51,6 +51,7 @@ import '../ids/conflict_id.dart';
 import '../money.dart';
 import '../registries/conflict_kinds.g.dart';
 import 'migration/legacy_v7/legacy_normalize.dart' show legacySyncOpeningNote;
+import 'stock_store.dart';
 
 /// Note of the v5 normalisation rows. Stored DB text stays Russian (D-024),
 /// like the v3 «Начальный остаток» opening rows (D-022).
@@ -69,8 +70,9 @@ class AggregateMismatch {
   final Object? derived;
 
   /// True for caches that have a ledger the v5 normalisation can append to.
+  /// E5 G4: `stock_balances` is a local cache of the journal (DB §3.4.2):
+  /// recomputed from it, nothing is appended.
   bool get ledgerBacked => switch ((table, column)) {
-        ('products', 'stock_qty') ||
         ('customers', 'debt_balance') ||
         ('customers', 'bonus_balance') ||
         ('suppliers', 'balance') =>
@@ -94,8 +96,9 @@ class AggregateMismatch {
   int get hashCode => Object.hash(table, id, column, cached, derived);
 }
 
-/// Ids of the cache owners to recompute.
+  /// Ids of the cache owners to recompute.
 class AggregateTargets {
+  /// Variants (= product ids in E5) whose `stock_balances` are rebuilt.
   final products = <String>{};
   final customers = <String>{};
   final suppliers = <String>{};
@@ -153,12 +156,14 @@ abstract final class SyncAggregates {
       if (t.isEmpty) return const <AggregateMismatch>[];
       final changed = await _checkAll(db, t);
       for (final m in changed) {
-        if (m.table == 'price_list_current') continue; // rebuilt per variant below
+        // rebuilt per variant below
+        if (m.table == 'price_list_current' || m.table == 'stock_balances') continue;
         await db.customStatement(
             'UPDATE ${m.table} SET ${m.column} = ? WHERE id = ?', [m.derived, m.id]);
       }
       // the local catalog caches of the touched variants / products (E5 G3)
       final sql = DriftLegacySql(db);
+      if (t.products.isNotEmpty) await recomputeStockBalances(sql, variantIds: t.products, nowS: _nowS());
       if (t.priceVariants.isNotEmpty) {
         await recomputePriceCurrent(sql, variantIds: t.priceVariants, nowS: _nowS());
       }
@@ -188,7 +193,10 @@ abstract final class SyncAggregates {
     }
 
     t.products.addAll(ids('products'));
-    await lookup(t.products, 'stock_movements', 'SELECT product_id FROM stock_movements WHERE id IN');
+    // E5 G4: a variant's last cost (stat column) is the average of a key
+    // without stock: its balances follow it (variant id = product id in E5)
+    t.products.addAll(ids('product_variants'));
+    await lookup(t.products, 'stock_movements', 'SELECT variant_id FROM stock_movements WHERE id IN');
     t.customers.addAll(ids('customers'));
     await lookup(t.customers, 'customer_ledger', 'SELECT customer_id FROM customer_ledger WHERE id IN');
     t.suppliers.addAll(ids('suppliers'));
@@ -251,27 +259,17 @@ abstract final class SyncAggregates {
       final found = await verifyAll(db);
       final now = DateTime.now();
       final legacyReceived = <AggregateMismatch>[];
+      final stockVariants = <String>{};
       for (final m in found) {
         final id = newId();
         switch ((m.table, m.column)) {
           case ('purchase_order_items', 'received_qty')
               when (m.cached as num).toDouble() > (m.derived as num).toDouble():
             legacyReceived.add(m);
-          case ('products', 'stock_qty'):
-            final cached = (m.cached as num).toDouble();
-            final p = await (db.select(db.products)..where((t) => t.id.equals(m.id))).getSingle();
-            await db.into(db.stockMovements).insert(StockMovementsCompanion.insert(
-                  id: id,
-                  productId: m.id,
-                  type: 'adjustment',
-                  qty: Qty.round(cached - (m.derived as num).toDouble()),
-                  qtyAfter: cached,
-                  unitCost: Value(p.costPrice),
-                  refType: const Value('sync'),
-                  reason: const Value(syncOpeningNote),
-                  createdAt: Value(now),
-                  updatedAt: Value(now),
-                ));
+          case ('stock_balances', _):
+            // v8: the journal is the truth, the local cache follows it
+            // (E5 G4; the v7 difference row of v5 lives in legacy_normalize)
+            stockVariants.add(m.id.split('|')[1]);
           case ('customers', 'debt_balance' || 'bonus_balance'):
             final cached = m.cached as int;
             await db.into(db.customerLedger).insert(CustomerLedgerCompanion.insert(
@@ -324,6 +322,9 @@ abstract final class SyncAggregates {
         }
       }
       await _openingReceipts(db, legacyReceived, now);
+      if (stockVariants.isNotEmpty) {
+        await recomputeStockBalances(DriftLegacySql(db), variantIds: stockVariants, nowS: _nowS());
+      }
       return found;
     });
   }
@@ -432,18 +433,13 @@ abstract final class SyncAggregates {
 
   static bool _qtyDiffers(double a, double b) => (a - b).abs() > 1e-6;
 
+  /// `stock_balances` against the journal (V18, DB §8.5): key
+  /// `<warehouse>|<variant>|<batch_key>`.
   static Future<List<AggregateMismatch>> _stock(AppDatabase db, Set<String>? ids) async {
-    final rows = await _rows(
-        db,
-        'SELECT t.id, t.stock_qty AS cached, '
-        '(SELECT COALESCE(SUM(m.qty), 0.0) FROM stock_movements m '
-        'WHERE m.product_id = t.id AND m.deleted_at IS NULL) AS derived FROM products t',
-        ids);
+    if (ids != null && ids.isEmpty) return const [];
     return [
-      for (final r in rows)
-        if (_qtyDiffers(r.read<double>('cached'), Qty.round(r.read<double>('derived'))))
-          AggregateMismatch('products', r.read<String>('id'), 'stock_qty', r.read<double>('cached'),
-              Qty.round(r.read<double>('derived'))),
+      for (final m in await stockBalanceMismatches(DriftLegacySql(db), variantIds: ids))
+        AggregateMismatch('stock_balances', m.key, m.column, m.cached, m.derived),
     ];
   }
 

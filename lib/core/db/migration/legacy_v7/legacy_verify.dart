@@ -113,8 +113,10 @@ String _s(Object? v) => v! as String;
 bool _qtyDiffers(double a, double b) => (a - b).abs() > 1e-6;
 
 /// Every cache mismatch of a v7 file (no writes); empty on a healthy file.
-Future<List<LegacyMismatch>> legacyVerifyAll(LegacySql db) async => [
-      ...await _stock(db),
+/// [stock] false leaves out the stock part (a file whose `products` lost its
+/// v7 cache in the rebuild of E5 G4; the queries are unchanged).
+Future<List<LegacyMismatch>> legacyVerifyAll(LegacySql db, {bool stock = true}) async => [
+      if (stock) ...await _stock(db),
       ...await _customers(db),
       ...await _suppliers(db),
       ...await _giftCards(db),

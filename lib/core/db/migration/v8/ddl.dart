@@ -363,6 +363,123 @@ const v8CatalogIndexes = <String>[
   'CREATE INDEX IF NOT EXISTS ix_product_suppliers_unit ON product_suppliers(purchase_unit_id)',
 ];
 
+// ------------------------------------------------------------------ E5 G4
+
+/// The stock tables of DB §3.4 (+ App. Б.1 `document_steps`), parents first
+/// (E5 G4; created in M1 with their indexes only on a level-5 run).
+const v8StockTables = <String, String>{
+  'stock_balances':
+      r'''CREATE TABLE IF NOT EXISTS "stock_balances" ("warehouse_id" TEXT NOT NULL, "variant_id" TEXT NOT NULL, "batch_key" TEXT NOT NULL DEFAULT '', "product_id" TEXT NOT NULL, "qty_on_hand" REAL NOT NULL DEFAULT 0.0, "qty_reserved" REAL NOT NULL DEFAULT 0.0, "value" INTEGER NOT NULL DEFAULT 0, "avg_cost" INTEGER NOT NULL DEFAULT 0, "last_receipt_cost" INTEGER NULL, "last_movement_at" INTEGER NULL, "recomputed_at" INTEGER NOT NULL, PRIMARY KEY ("warehouse_id", "variant_id", "batch_key"))''',
+  'stock_balance_snapshots':
+      r'''CREATE TABLE IF NOT EXISTS "stock_balance_snapshots" ("warehouse_id" TEXT NOT NULL, "variant_id" TEXT NOT NULL, "qty_on_hand" REAL NOT NULL DEFAULT 0.0, "qty_reserved" REAL NOT NULL DEFAULT 0.0, "as_of" INTEGER NOT NULL, "fetched_at" INTEGER NOT NULL, PRIMARY KEY ("warehouse_id", "variant_id"))''',
+  'batches':
+      r'''CREATE TABLE IF NOT EXISTS "batches" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "variant_id" TEXT NOT NULL REFERENCES product_variants (id), "product_id" TEXT NOT NULL REFERENCES products (id), "batch_no" TEXT NOT NULL, "expiry_date" TEXT NULL, "manufactured_date" TEXT NULL, "unit_cost" INTEGER NOT NULL DEFAULT 0, "supplier_id" TEXT NULL REFERENCES suppliers (id), "first_receipt_doc_id" TEXT NULL, "status" TEXT NOT NULL DEFAULT 'active', "note" TEXT NULL, PRIMARY KEY ("id"))''',
+  'serial_units':
+      r'''CREATE TABLE IF NOT EXISTS "serial_units" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "product_id" TEXT NOT NULL REFERENCES products (id), "variant_id" TEXT NOT NULL REFERENCES product_variants (id), "serial_no" TEXT NOT NULL, "serial_no_2" TEXT NULL, "serial_no_prev" TEXT NULL, "serial_key" TEXT NOT NULL, "serial_key_2" TEXT NULL, "serial_key_prev" TEXT NULL, "serial_kind" TEXT NOT NULL DEFAULT 'serial', "unit_cost" INTEGER NOT NULL DEFAULT 0, "first_receipt_doc_id" TEXT NULL, "is_blocked" INTEGER NOT NULL DEFAULT 0 CHECK ("is_blocked" IN (0, 1)), "note" TEXT NULL, "status" TEXT NOT NULL DEFAULT 'unknown', "warehouse_id" TEXT NULL REFERENCES warehouses (id), "last_doc_type" TEXT NULL, "last_doc_id" TEXT NULL, "last_moved_at" INTEGER NULL, PRIMARY KEY ("id"))''',
+  'stock_norms':
+      r'''CREATE TABLE IF NOT EXISTS "stock_norms" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "warehouse_id" TEXT NOT NULL REFERENCES warehouses (id), "variant_id" TEXT NOT NULL REFERENCES product_variants (id), "min_qty" REAL NOT NULL DEFAULT 0.0, "max_qty" REAL NULL, "reorder_qty" REAL NULL, "is_active" INTEGER NOT NULL DEFAULT 1 CHECK ("is_active" IN (0, 1)), PRIMARY KEY ("id"))''',
+  'marking_codes':
+      r'''CREATE TABLE IF NOT EXISTS "marking_codes" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "code_raw" TEXT NOT NULL, "gtin" TEXT NOT NULL, "serial" TEXT NOT NULL, "crypto_tail" TEXT NULL, "kind" TEXT NOT NULL DEFAULT 'unit', "parent_id" TEXT NULL REFERENCES marking_codes (id), "product_id" TEXT NULL REFERENCES products (id), "variant_id" TEXT NULL REFERENCES product_variants (id), "batch_id" TEXT NULL REFERENCES batches (id), "expiry_date" TEXT NULL, "status" TEXT NOT NULL DEFAULT 'unknown', "warehouse_id" TEXT NULL REFERENCES warehouses (id), "last_event_at" INTEGER NULL, "last_check_at" INTEGER NULL, "last_check_result" TEXT NULL, "last_check_ref" TEXT NULL, PRIMARY KEY ("id"))''',
+  'marking_code_events':
+      r'''CREATE TABLE IF NOT EXISTS "marking_code_events" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "doc_type" TEXT NOT NULL, "doc_id" TEXT NULL, "doc_line_id" TEXT NULL, "line_no" INTEGER NULL, "effect_date" INTEGER NOT NULL, "business_date" TEXT NOT NULL, "marking_code_id" TEXT NOT NULL REFERENCES marking_codes (id), "event" TEXT NOT NULL, "reversed_event_id" TEXT NULL, "warehouse_id" TEXT NOT NULL REFERENCES warehouses (id), "branch_id" TEXT NULL REFERENCES branches (id), "external_ref" TEXT NULL, PRIMARY KEY ("id"))''',
+  'document_line_units':
+      r'''CREATE TABLE IF NOT EXISTS "document_line_units" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "doc_type" TEXT NOT NULL, "doc_id" TEXT NOT NULL, "doc_line_id" TEXT NOT NULL, "serial_unit_id" TEXT NULL REFERENCES serial_units (id), "marking_code_id" TEXT NULL REFERENCES marking_codes (id), "sort_order" INTEGER NOT NULL DEFAULT 0, "recv_state" TEXT NULL, PRIMARY KEY ("id"))''',
+  'stock_reservations':
+      r'''CREATE TABLE IF NOT EXISTS "stock_reservations" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "warehouse_id" TEXT NOT NULL REFERENCES warehouses (id), "branch_id" TEXT NULL REFERENCES branches (id), "variant_id" TEXT NOT NULL REFERENCES product_variants (id), "product_id" TEXT NOT NULL REFERENCES products (id), "batch_id" TEXT NULL REFERENCES batches (id), "serial_unit_id" TEXT NULL REFERENCES serial_units (id), "qty" REAL NOT NULL, "source_doc_type" TEXT NOT NULL, "source_doc_id" TEXT NULL, "source_line_id" TEXT NULL, "status" TEXT NOT NULL DEFAULT 'active', "expires_at" INTEGER NULL, "closed_at" INTEGER NULL, "closed_doc_type" TEXT NULL, "closed_doc_id" TEXT NULL, "reason" TEXT NULL, "user_id" TEXT NULL, PRIMARY KEY ("id"))''',
+  'stock_transfers':
+      r'''CREATE TABLE IF NOT EXISTS "stock_transfers" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "number" INTEGER NOT NULL, "device_code" TEXT NULL, "register_id" TEXT NULL REFERENCES registers (id), "branch_id" TEXT NULL REFERENCES branches (id), "doc_date" INTEGER NOT NULL, "business_date" TEXT NOT NULL, "status" TEXT NOT NULL DEFAULT 'draft', "posted_at" INTEGER NULL, "posted_by" TEXT NULL REFERENCES users (id), "created_by" TEXT NULL REFERENCES users (id), "reversal_of" TEXT NULL, "replaces_doc_id" TEXT NULL, "source_doc_type" TEXT NULL, "source_doc_id" TEXT NULL, "approval_request_id" TEXT NULL REFERENCES approval_requests (id), "currency_code" TEXT NOT NULL, "rate_e9" INTEGER NOT NULL DEFAULT 1000000000, "lines_rev" TEXT NULL, "note" TEXT NULL, "from_warehouse_id" TEXT NOT NULL REFERENCES warehouses (id), "to_warehouse_id" TEXT NOT NULL REFERENCES warehouses (id), "from_branch_id" TEXT NULL REFERENCES branches (id), "to_branch_id" TEXT NULL REFERENCES branches (id), "transit_warehouse_id" TEXT NOT NULL REFERENCES warehouses (id), "reserve_on_draft" INTEGER NOT NULL DEFAULT 0 CHECK ("reserve_on_draft" IN (0, 1)), "expected_at" INTEGER NULL, "shipped_at" INTEGER NULL, "shipped_by" TEXT NULL, "received_at" INTEGER NULL, "received_by" TEXT NULL, "discrepancy_status" TEXT NOT NULL DEFAULT 'none', "resolved_at" INTEGER NULL, "resolved_by" TEXT NULL, "total_cost" INTEGER NOT NULL DEFAULT 0, "carrier" TEXT NULL, PRIMARY KEY ("id"))''',
+  'stock_transfer_items':
+      r'''CREATE TABLE IF NOT EXISTS "stock_transfer_items" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "transfer_id" TEXT NOT NULL REFERENCES stock_transfers (id), "line_no" INTEGER NOT NULL, "lines_rev" TEXT NULL, "variant_id" TEXT NOT NULL REFERENCES product_variants (id), "product_id" TEXT NOT NULL REFERENCES products (id), "batch_id" TEXT NULL REFERENCES batches (id), "unit_id" TEXT NULL REFERENCES units (id), "unit_factor" REAL NOT NULL DEFAULT 1.0, "qty_requested" REAL NOT NULL, "qty_shipped" REAL NULL, "qty_received" REAL NULL, "qty_lost" REAL NOT NULL DEFAULT 0.0, "qty_returned" REAL NOT NULL DEFAULT 0.0, "qty_late_received" REAL NOT NULL DEFAULT 0.0, "unit_cost" INTEGER NOT NULL DEFAULT 0, "cost_amount" INTEGER NOT NULL DEFAULT 0, "note" TEXT NULL, "loss_resolution" TEXT NULL, "liable_user_id" TEXT NULL REFERENCES users (id), "discrepancy_note" TEXT NULL, PRIMARY KEY ("id"))''',
+  'document_steps':
+      r'''CREATE TABLE IF NOT EXISTS "document_steps" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "doc_type" TEXT NOT NULL, "doc_id" TEXT NOT NULL, "step" TEXT NOT NULL, "step_id" TEXT NOT NULL, "step_at" INTEGER NOT NULL, "business_date" TEXT NOT NULL, "actor_id" TEXT NOT NULL REFERENCES users (id), "device_id" TEXT NOT NULL, "payload_json" TEXT NULL, PRIMARY KEY ("id"))''',
+  'cost_adjustments':
+      r'''CREATE TABLE IF NOT EXISTS "cost_adjustments" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "number" INTEGER NOT NULL, "device_code" TEXT NULL, "register_id" TEXT NULL REFERENCES registers (id), "branch_id" TEXT NULL REFERENCES branches (id), "doc_date" INTEGER NOT NULL, "business_date" TEXT NOT NULL, "status" TEXT NOT NULL DEFAULT 'draft', "posted_at" INTEGER NULL, "posted_by" TEXT NULL REFERENCES users (id), "created_by" TEXT NULL REFERENCES users (id), "reversal_of" TEXT NULL, "replaces_doc_id" TEXT NULL, "source_doc_type" TEXT NULL, "source_doc_id" TEXT NULL, "approval_request_id" TEXT NULL REFERENCES approval_requests (id), "currency_code" TEXT NOT NULL, "rate_e9" INTEGER NOT NULL DEFAULT 1000000000, "lines_rev" TEXT NULL, "note" TEXT NULL, "reason_code" TEXT NOT NULL DEFAULT 'manual', "supplier_id" TEXT NULL REFERENCES suppliers (id), "gross_amount" INTEGER NOT NULL DEFAULT 0, "vat_amount" INTEGER NOT NULL DEFAULT 0, "input_vat_mode" TEXT NOT NULL DEFAULT 'included_in_cost', "gross_base" INTEGER NOT NULL DEFAULT 0, "vat_base" INTEGER NOT NULL DEFAULT 0, "warehouse_id" TEXT NULL REFERENCES warehouses (id), "total_amount" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY ("id"))''',
+  'cost_adjustment_items':
+      r'''CREATE TABLE IF NOT EXISTS "cost_adjustment_items" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "cost_adjustment_id" TEXT NOT NULL REFERENCES cost_adjustments (id), "line_no" INTEGER NOT NULL, "lines_rev" TEXT NULL, "warehouse_id" TEXT NOT NULL REFERENCES warehouses (id), "variant_id" TEXT NOT NULL REFERENCES product_variants (id), "product_id" TEXT NOT NULL REFERENCES products (id), "batch_id" TEXT NULL REFERENCES batches (id), "serial_unit_id" TEXT NULL REFERENCES serial_units (id), "qty_basis" REAL NOT NULL, "value_before" INTEGER NOT NULL, "target_unit_cost" INTEGER NULL, "amount" INTEGER NOT NULL, "expensed_amount" INTEGER NOT NULL DEFAULT 0, "note" TEXT NULL, PRIMARY KEY ("id"))''',
+};
+
+/// Indexes of [v8StockTables] (DB §3.4.2-§3.4.13).
+const v8StockIndexes = <String>[
+  'CREATE INDEX IF NOT EXISTS ix_stock_balances_variant ON stock_balances(variant_id)',
+  'CREATE INDEX IF NOT EXISTS ix_stock_balances_product ON stock_balances(product_id)',
+  'CREATE INDEX IF NOT EXISTS ix_batches_variant_expiry ON batches(variant_id, expiry_date)',
+  'CREATE INDEX IF NOT EXISTS ix_batches_expiry ON batches(expiry_date)',
+  'CREATE INDEX IF NOT EXISTS ix_batches_product ON batches(product_id)',
+  'CREATE INDEX IF NOT EXISTS ix_batches_supplier ON batches(supplier_id)',
+  'CREATE INDEX IF NOT EXISTS ix_serial_units_serial ON serial_units(product_id, serial_key)',
+  'CREATE INDEX IF NOT EXISTS ix_serial_units_serial2 ON serial_units(product_id, serial_key_2) WHERE serial_key_2 IS NOT NULL',
+  'CREATE INDEX IF NOT EXISTS ix_serial_units_serial_prev ON serial_units(product_id, serial_key_prev) WHERE serial_key_prev IS NOT NULL',
+  'CREATE INDEX IF NOT EXISTS ix_serial_units_key ON serial_units(serial_key)',
+  'CREATE INDEX IF NOT EXISTS ix_serial_units_variant_status ON serial_units(variant_id, status)',
+  'CREATE INDEX IF NOT EXISTS ix_serial_units_warehouse ON serial_units(warehouse_id)',
+  'CREATE UNIQUE INDEX IF NOT EXISTS ux_stock_norms_key ON stock_norms(warehouse_id, variant_id) WHERE deleted_at IS NULL',
+  'CREATE INDEX IF NOT EXISTS ix_stock_norms_variant ON stock_norms(variant_id)',
+  'CREATE INDEX IF NOT EXISTS ix_marking_codes_gtin ON marking_codes(gtin, serial)',
+  'CREATE INDEX IF NOT EXISTS ix_marking_codes_parent ON marking_codes(parent_id)',
+  'CREATE INDEX IF NOT EXISTS ix_marking_codes_variant ON marking_codes(variant_id)',
+  'CREATE INDEX IF NOT EXISTS ix_marking_codes_product ON marking_codes(product_id)',
+  'CREATE INDEX IF NOT EXISTS ix_marking_codes_batch ON marking_codes(batch_id)',
+  'CREATE INDEX IF NOT EXISTS ix_marking_codes_warehouse ON marking_codes(warehouse_id)',
+  'CREATE INDEX IF NOT EXISTS ix_mce_code ON marking_code_events(marking_code_id, effect_date)',
+  'CREATE INDEX IF NOT EXISTS ix_mce_doc ON marking_code_events(doc_type, doc_id)',
+  'CREATE INDEX IF NOT EXISTS ix_mce_warehouse ON marking_code_events(warehouse_id)',
+  'CREATE INDEX IF NOT EXISTS ix_mce_branch ON marking_code_events(branch_id)',
+  'CREATE INDEX IF NOT EXISTS ix_dlu_line ON document_line_units(doc_type, doc_line_id)',
+  'CREATE INDEX IF NOT EXISTS ix_dlu_serial ON document_line_units(serial_unit_id)',
+  'CREATE INDEX IF NOT EXISTS ix_dlu_mark ON document_line_units(marking_code_id)',
+  "CREATE INDEX IF NOT EXISTS ix_reservations_active ON stock_reservations(warehouse_id, variant_id) WHERE status = 'active'",
+  'CREATE INDEX IF NOT EXISTS ix_reservations_source ON stock_reservations(source_doc_type, source_doc_id)',
+  'CREATE INDEX IF NOT EXISTS ix_reservations_variant ON stock_reservations(variant_id)',
+  'CREATE INDEX IF NOT EXISTS ix_reservations_product ON stock_reservations(product_id)',
+  "CREATE UNIQUE INDEX IF NOT EXISTS ux_stock_transfers_number ON stock_transfers(ifnull(device_code, ''), number)",
+  'CREATE INDEX IF NOT EXISTS ix_stock_transfers_status ON stock_transfers(status, doc_date)',
+  'CREATE INDEX IF NOT EXISTS ix_stock_transfers_to ON stock_transfers(to_branch_id, status)',
+  'CREATE INDEX IF NOT EXISTS ix_stock_transfers_from ON stock_transfers(from_warehouse_id)',
+  'CREATE INDEX IF NOT EXISTS ix_stock_transfers_to_warehouse ON stock_transfers(to_warehouse_id)',
+  'CREATE INDEX IF NOT EXISTS ix_stock_transfer_items_doc ON stock_transfer_items(transfer_id)',
+  "CREATE UNIQUE INDEX IF NOT EXISTS ux_stock_transfer_items_line ON stock_transfer_items(transfer_id, ifnull(lines_rev, ''), line_no) WHERE deleted_at IS NULL",
+  'CREATE INDEX IF NOT EXISTS ix_stock_transfer_items_variant ON stock_transfer_items(variant_id)',
+  'CREATE INDEX IF NOT EXISTS ix_document_steps_doc ON document_steps(doc_type, doc_id)',
+  "CREATE UNIQUE INDEX IF NOT EXISTS ux_cost_adjustments_number ON cost_adjustments(ifnull(device_code, ''), number)",
+  'CREATE INDEX IF NOT EXISTS ix_cost_adjustments_branch_day ON cost_adjustments(branch_id, business_date)',
+  'CREATE INDEX IF NOT EXISTS ix_cost_adjustments_status ON cost_adjustments(status)',
+  'CREATE INDEX IF NOT EXISTS ix_cost_adjustment_items_doc ON cost_adjustment_items(cost_adjustment_id)',
+  "CREATE UNIQUE INDEX IF NOT EXISTS ux_cost_adjustment_items_line ON cost_adjustment_items(cost_adjustment_id, ifnull(lines_rev, ''), line_no) WHERE deleted_at IS NULL",
+  'CREATE INDEX IF NOT EXISTS ix_cost_adjustment_items_variant ON cost_adjustment_items(variant_id)',
+];
+
+/// `stock_movements` in its final v8 shape (DB §3.4.1), created as
+/// `stock_movements_v8` by the one rebuild of M5 (E5 G4).
+const v8StockMovementsDdl =
+    r'''CREATE TABLE "stock_movements_v8" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "doc_type" TEXT NOT NULL, "doc_id" TEXT NULL, "doc_line_id" TEXT NULL, "line_no" INTEGER NULL, "effect_date" INTEGER NOT NULL, "business_date" TEXT NOT NULL, "type" TEXT NOT NULL, "warehouse_id" TEXT NOT NULL REFERENCES warehouses (id), "branch_id" TEXT NULL REFERENCES branches (id), "variant_id" TEXT NOT NULL REFERENCES product_variants (id), "product_id" TEXT NOT NULL REFERENCES products (id), "batch_id" TEXT NULL REFERENCES batches (id), "serial_unit_id" TEXT NULL REFERENCES serial_units (id), "qty" REAL NOT NULL, "qty_after" REAL NOT NULL, "unit_cost" INTEGER NOT NULL DEFAULT 0, "cost_amount" INTEGER NOT NULL DEFAULT 0, "cost_estimated" INTEGER NOT NULL DEFAULT 0 CHECK ("cost_estimated" IN (0, 1)), "reason_code" TEXT NULL, "reason" TEXT NULL, "user_id" TEXT NULL, PRIMARY KEY ("id"))''';
+
+/// Indexes of the rebuilt `stock_movements` (M5 after the rebuild; onCreate):
+/// `ix_stock_mov_type` now by `effect_date` (DB §4.4 M8).
+const v8StockMovementsIndexes = <String>[
+  'CREATE INDEX IF NOT EXISTS ix_stock_mov_product ON stock_movements(product_id, created_at)',
+  'CREATE INDEX IF NOT EXISTS ix_stock_mov_type ON stock_movements(type, effect_date)',
+  'CREATE INDEX IF NOT EXISTS ix_stock_mov_wh_variant ON stock_movements(warehouse_id, variant_id, effect_date)',
+  'CREATE INDEX IF NOT EXISTS ix_stock_mov_doc ON stock_movements(doc_type, doc_id)',
+  'CREATE INDEX IF NOT EXISTS ix_stock_mov_variant ON stock_movements(variant_id, effect_date)',
+  'CREATE INDEX IF NOT EXISTS ix_stock_mov_batch ON stock_movements(batch_id) WHERE batch_id IS NOT NULL',
+  'CREATE INDEX IF NOT EXISTS ix_stock_mov_serial ON stock_movements(serial_unit_id) WHERE serial_unit_id IS NOT NULL',
+  'CREATE INDEX IF NOT EXISTS ix_stock_mov_branch_day ON stock_movements(branch_id, business_date)',
+];
+
+/// `products` in its final v8 shape (DB §3.3.4: without the eight v7
+/// columns, FK `unit -> units`), created as `products_v8` by the one
+/// rebuild of M5 (E5 G4, E5_SCHEMA_FREEZE «Правило пересборки»).
+const v8ProductsDdl =
+    r'''CREATE TABLE "products_v8" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "name" TEXT NOT NULL, "category_id" TEXT NULL REFERENCES categories (id), "unit" TEXT NOT NULL DEFAULT 'pcs' REFERENCES units (id), "vat_percent" REAL NOT NULL DEFAULT 0.0, "track_stock" INTEGER NOT NULL DEFAULT 1 CHECK ("track_stock" IN (0, 1)), "allow_negative_stock" INTEGER NOT NULL DEFAULT 0 CHECK ("allow_negative_stock" IN (0, 1)), "warranty_months" INTEGER NOT NULL DEFAULT 0, "is_active" INTEGER NOT NULL DEFAULT 1 CHECK ("is_active" IN (0, 1)), "is_favorite" INTEGER NOT NULL DEFAULT 0 CHECK ("is_favorite" IN (0, 1)), "description" TEXT NULL, "brand_id" TEXT NULL REFERENCES brands (id), "type" TEXT NOT NULL DEFAULT 'goods', "vat_mode" TEXT NOT NULL DEFAULT 'standard', "tracking" TEXT NOT NULL DEFAULT 'none', "marking" TEXT NOT NULL DEFAULT 'none', "marking_group" TEXT NULL, "ikpu_code" TEXT NULL, "is_weighted" INTEGER NOT NULL DEFAULT 0 CHECK ("is_weighted" IN (0, 1)), "age_restricted" INTEGER NOT NULL DEFAULT 0 CHECK ("age_restricted" IN (0, 1)), "non_returnable" INTEGER NULL CHECK ("non_returnable" IN (0, 1)), "image_path" TEXT NULL, PRIMARY KEY ("id"))''';
+
+/// Indexes of the rebuilt `products` (M5 after the rebuild; onCreate).
+const v8ProductsIndexes = <String>[
+  'CREATE INDEX IF NOT EXISTS ix_products_name ON products(name)',
+  'CREATE INDEX IF NOT EXISTS ix_products_category ON products(category_id)',
+  'CREATE INDEX IF NOT EXISTS ix_products_brand ON products(brand_id)',
+  'CREATE INDEX IF NOT EXISTS ix_products_unit ON products(unit)',
+];
+
 /// `catalog_fts` (DB §3.3.16, §7.2; Р-12): the FTS5 index of the catalog by
 /// variant, created only when the SQLite build has FTS5 (else the search
 /// stays the LIKE of D-017). Local and derived: rebuilt from the catalog.

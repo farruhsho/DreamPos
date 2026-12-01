@@ -38,6 +38,7 @@ import 'inputs.dart';
 import 'level.dart';
 import 'm3_access.dart';
 import 'm4_catalog.dart';
+import 'm5_stock.dart';
 import 'report.dart';
 import 's18_audit.dart';
 import 'seed_names.dart';
@@ -120,7 +121,7 @@ final class V8Run {
 }
 
 /// Migration level of each E5 group's steps and checks (level.dart).
-const v8GroupLevels = {'G1b': 1, 'G2a': 2, 'G2b': 3, 'G3': 4};
+const v8GroupLevels = {'G1b': 1, 'G2a': 2, 'G2b': 3, 'G3': 4, 'G4': 5};
 
 /// One step of the migration.
 final class V8Step {
@@ -145,6 +146,7 @@ const v8Steps = <V8Step>[
   V8Step('M2', 'G1b', _m2),
   V8Step('M3', 'G2a', m3Access),
   V8Step('M4', 'G3', m4Catalog),
+  V8Step('M5', 'G4', m5Stock),
   // step 18 stands after steps 1-17 of E5_SCHEMA_FREEZE §4 (the groups G3-G8
   // insert theirs before it)
   V8Step('step18', 'G2b', step18AuditConflicts),
@@ -262,12 +264,15 @@ const v8Snapshots = <M0Snapshot>[
       'FROM sync_outbox WHERE synced_at IS NULL GROUP BY entity, entity_id'),
   m3UsersSnapshot,
   m4ProductsSnapshot,
+  m5StatsSnapshot,
+  m5MovIdsSnapshot,
+  m5WarrantySnapshot,
   s18AuditSnapshot,
   s18ConflictsSnapshot,
 ];
 
 /// Temporary tables the steps create besides the snapshots (dropped in M12).
-const v8TempTables = <String>['_v8_price_from', m4ProductsTable];
+const v8TempTables = <String>['_v8_price_from', m4ProductsTable, m5ProductsTable, m5AddedTable, '_v8_opening'];
 
 /// Temporary indexes on v7 columns for the heavy steps (dropped in M12).
 const v8TempIndexes = <(String name, String table, String sql)>[];
@@ -334,7 +339,12 @@ Future<void> _m1(V8Run run) async {
   // the DDL of each level (a run of a lower level, test hook `untilLevel`,
   // leaves the file as the build of that level did)
   final catalog = run.level >= 4;
-  for (final sql in [...v8NewTables.values, if (catalog) ...v8CatalogTables.values]) {
+  final stock = run.level >= 5;
+  for (final sql in [
+    ...v8NewTables.values,
+    if (catalog) ...v8CatalogTables.values,
+    if (stock) ...v8StockTables.values,
+  ]) {
     await db.exec(sql);
   }
   for (final e in [...v8AddedColumns.entries, if (catalog) ...v8CatalogAddedColumns.entries]) {
@@ -343,7 +353,7 @@ Future<void> _m1(V8Run run) async {
       if (!have.contains(c.key)) await db.exec('ALTER TABLE "${e.key}" ADD COLUMN "${c.key}" ${c.value}');
     }
   }
-  for (final sql in [...v8Indexes, if (catalog) ...v8CatalogIndexes]) {
+  for (final sql in [...v8Indexes, if (catalog) ...v8CatalogIndexes, if (stock) ...v8StockIndexes]) {
     await db.exec(sql);
   }
 }
@@ -488,7 +498,9 @@ String uuid5ForPath(String path) => const Uuid().v5(Namespace.url.value, 'dreamp
 /// v7 indexes v8 replaces (DB §4.4 M8) with the migration level that drops
 /// them; the groups that change the tables add them (`ix_stock_mov_type` …).
 /// E5 G3: the barcode and SKU live in `barcodes` / `product_variants`
-/// (their indexes come with the tables in M1).
+/// (their indexes come with the tables in M1). E5 G4: `ix_stock_mov_type`
+/// and `ix_stock_mov_product` go with the v7 table in the rebuild of M5,
+/// which creates the v8 indexes (`ix_stock_mov_type` by `effect_date`).
 const v8DroppedIndexes = <(String name, int level)>[('ux_products_barcode', 4), ('ix_products_sku', 4)];
 
 /// Numbered tables whose `ix_<t>_code_number` becomes the unique

@@ -80,6 +80,13 @@ final class MigrationReport {
   /// decision (`made_service`).
   final List<ReportItem> catalog = [];
 
+  /// Stock (M5, E5 G4): cache differences of v7 aligned by a `stock_fix`
+  /// movement (`stock_fix`), the opening value document (`opening_value`:
+  /// lines and Σ delta), negative stock carried at a negative value
+  /// (`negative_stock_value`), goods whose stock tracking the ONB-10
+  /// decision turned on with stock 0 (`tracked_with_zero`).
+  final List<ReportItem> stock = [];
+
   /// Conflicts the migration wrote (kind, entity, id).
   final List<ReportItem> conflicts = [];
 
@@ -112,6 +119,7 @@ final class MigrationReport {
         'dangling_required': [for (final w in danglingRequired) w.toJson()],
         'roles': [for (final w in roles) w.toJson()],
         'catalog': [for (final w in catalog) w.toJson()],
+        'stock': [for (final w in stock) w.toJson()],
         'conflicts': [for (final w in conflicts) w.toJson()],
         'exempt_checks': exemptChecks,
         'steps': [for (final s in steps) s.toJson()],

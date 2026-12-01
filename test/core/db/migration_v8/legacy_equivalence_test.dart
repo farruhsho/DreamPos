@@ -1,7 +1,10 @@
 // The frozen SQL ports of the v7 aggregates (E5 G1a; E5_SCHEMA_FREEZE §4 P2a,
 // Р-9) equal the v7 Dart code on every v7 fixture, as loaded (the rich family
 // carries intentional inconsistencies) and with every cache of the file
-// perturbed:
+// perturbed. E5 G4: the stock part is left out on both sides — after the
+// migration the stock cache is `stock_balances` (V18, stock_test.dart), the
+// frozen stock query needs `products.stock_qty`, which the rebuild of M5
+// dropped (a perturbed v7 `stock_qty` is aligned by the `stock_fix` of M5):
 //  * legacyVerifyAll == SyncAggregates.verifyAll (the same mismatch list);
 //  * legacyNormalize == SyncAggregates.normalize (the same result and the same
 //    rows: difference rows, opening receipts, `normalize` conflicts, outbox).
@@ -69,8 +72,11 @@ void main() {
       test('legacyVerifyAll == SyncAggregates.verifyAll on $label', () async {
         final db = openFixture(_load(fixture, perturbed: perturbed));
         addTearDown(db.close);
-        final v7 = [for (final m in await SyncAggregates.verifyAll(db)) '$m'];
-        final frozen = [for (final m in await legacyVerifyAll(DriftLegacySql(db))) '$m'];
+        final v7 = [
+          for (final m in await SyncAggregates.verifyAll(db))
+            if (m.table != 'stock_balances') '$m',
+        ];
+        final frozen = [for (final m in await legacyVerifyAll(DriftLegacySql(db), stock: false)) '$m'];
         expect(frozen, v7);
         if (perturbed && fixture != 'empty') expect(v7, isNotEmpty);
       });
@@ -124,7 +130,7 @@ Future<List<LegacyMismatch>> _frozenNormalize(AppDatabase db) => db.transaction(
       await db.customStatement('INSERT INTO temp.sync_conflicts (kind, entity, entity_id, details) '
           'SELECT kind, entity, entity_id, details FROM main.sync_conflicts ORDER BY rowid');
       final seeded = (await db.customSelect('SELECT MAX(id) AS m FROM temp.sync_conflicts').getSingle()).data['m'] as int?;
-      final out = await legacyNormalize(DriftLegacySql(db));
+      final out = await legacyNormalize(DriftLegacySql(db), stock: false);
       final added = await db.customSelect('SELECT * FROM temp.sync_conflicts WHERE id > ? ORDER BY id',
           variables: [Variable.withInt(seeded ?? 0)]).get();
       await db.customStatement('DROP TABLE temp.sync_conflicts');

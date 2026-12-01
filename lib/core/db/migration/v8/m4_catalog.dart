@@ -44,9 +44,11 @@ const m4ProductsTable = '_v8_m4_products';
 Future<void> m4Catalog(V8Run run) async {
   final db = run.db;
   final c = run.ctx;
-  final hasWholesale = (await db.select(
-          'SELECT 1 FROM products WHERE wholesale_price IS NOT NULL AND deleted_at IS NULL LIMIT 1'))
-      .isNotEmpty;
+  // (a re-run of the level after the rebuild of `products`, E5 G4, finds
+  // the lists already there: the flag does not matter then)
+  final hasWholesale = (await legacyColumnNames(db, 'products')).contains('wholesale_price') &&
+      (await db.select('SELECT 1 FROM products WHERE wholesale_price IS NOT NULL AND deleted_at IS NULL LIMIT 1'))
+          .isNotEmpty;
   await seedOrgCatalog(db,
       org: c.org, ts: c.seedTs, locale: c.locale, currency: c.currency, wholesaleActive: hasWholesale);
 
@@ -77,6 +79,14 @@ Future<void> m4Catalog(V8Run run) async {
   }
   final n = await db.select('SELECT COUNT(*) AS n FROM $m4ProductsTable');
   run.report.counts['products_migrated'] = (n.first['n']! as num).toInt();
+  if (!await hasTempTable(db, '_v7_products')) {
+    // a re-run of the level after the rebuild of `products` (E5 G4): no v7
+    // product columns, nothing to derive
+    run.report.counts['untracked_products'] = 0;
+    run.report.counts['products_made_service'] = 0;
+    await db.exec('UPDATE registers SET price_list_id = ? WHERE price_list_id IS NULL', [CatalogIds.retailList(c.org)]);
+    return;
+  }
 
   // Units: unit codes outside the system list (Qty.units of 1.x has six;
   // a hand-made file could hold any text) -> a unit of kind `count`.
