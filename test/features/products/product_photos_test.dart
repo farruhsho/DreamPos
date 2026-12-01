@@ -1,15 +1,19 @@
 // Product photos: M04 store (downscale, replace, delete, corrupt file), the
 // photo index provider, the photo widget, the till tile, and the editor field
 // with a fake file picker.
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dreampos/core/db/database.dart';
+import 'package:dreampos/core/diagnostics/crash_log.dart';
 import 'package:dreampos/core/permissions.dart';
 import 'package:dreampos/core/providers.dart';
 import 'package:dreampos/core/widgets/product_photo.dart';
 import 'package:dreampos/features/catalog/product_editor.dart';
 import 'package:dreampos/features/catalog/product_photo_field.dart';
+import 'package:dreampos/features/catalog/product_ui.dart' show PBtn;
 import 'package:dreampos/features/pos/widgets/product_area.dart';
 import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
 import 'package:dreampos/modules/m04_catalog/application/product_photo_store.dart';
@@ -427,6 +431,132 @@ void main() {
       expect(photo().existsSync(), isFalse);
       expect(container.read(productPhotosProvider).imageOf(id), isNull);
       await tester.pumpWidget(const SizedBox());
+    });
+  });
+
+  group('pick failures', () {
+    late CrashLog log;
+    setUp(() => log = CrashLog(Directory(p.join(tmp.path, 'logs'))));
+
+    List<Map<String, dynamic>> logLines() => log.file!.existsSync()
+        ? [for (final l in log.file!.readAsLinesSync()) jsonDecode(l) as Map<String, dynamic>]
+        : const [];
+
+    /// Two photo fields (the second one checks one dialog at a time) with
+    /// [picker]; returns the edits made.
+    Future<List<PhotoEdit?>> pumpField(WidgetTester tester, ProductPhotoPicker picker, {bool two = false}) async {
+      final edits = <PhotoEdit?>[];
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          productPhotoPickerProvider.overrideWithValue(picker),
+          crashLogProvider.overrideWithValue(log),
+        ],
+        child: MaterialApp(
+          home: Scaffold(
+            body: Column(children: [
+              for (var i = 0; i < (two ? 2 : 1); i++)
+                ProductPhotoField(key: ValueKey('f$i'), productId: null, edit: null, onChanged: edits.add),
+            ]),
+          ),
+        ),
+      ));
+      return edits;
+    }
+
+    Finder pickButton([int i = 0]) =>
+        find.descendant(of: find.byKey(ValueKey('f$i')), matching: find.byKey(const Key('product-photo-pick')));
+
+    testWidgets('dialog failure: "file dialog" message; the log has the step and no user folder', (tester) async {
+      final edits = await pumpField(
+          tester,
+          (_) async => throw PlatformException(
+              code: 'System error', message: 'Could not show dialog', details: r'C:\Users\Ivanov\Pictures'));
+      await tester.tap(pickButton());
+      await _settleReal(tester, 5);
+      expect(find.text('Не удалось открыть выбор файла'), findsOneWidget);
+      expect(edits, isEmpty);
+      final lines = logLines();
+      expect(lines, hasLength(1));
+      expect(lines.single['kind'], CrashKinds.handled);
+      expect(lines.single['message'], contains('product photo: dialog'));
+      expect(lines.single['message'], contains('Could not show dialog'));
+      expect(jsonEncode(lines), isNot(contains('Ivanov')), reason: 'the Windows user name is scrubbed');
+      expect(tester.widget<PBtn>(find.byKey(const Key('product-photo-pick'))).onPressed, isNotNull);
+    });
+
+    testWidgets('unreadable file (no path, read error): "could not read" with the file name', (tester) async {
+      for (final error in <Object>[
+        const PhotoPickException(PhotoPickFailure.unreadable, fileName: 'scan.jpg', detail: 'no file path'),
+        const FileSystemException('Cannot open file', 'scan.jpg', OSError('Access is denied', 5)),
+      ]) {
+        await pumpField(tester, (_) async => PickedPhoto.lazy('scan.jpg', () async => throw error));
+        await tester.tap(pickButton());
+        await _settleReal(tester, 5);
+        expect(
+            find.text('Не удалось прочитать файл «scan.jpg». Скопируйте его в обычную папку на компьютере и '
+                'выберите ещё раз'),
+            findsOneWidget,
+            reason: '$error');
+        expect(logLines().last['message'], contains('product photo: read'));
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('too large: a file over the limit and a bomb PNG get the "too large" message', (tester) async {
+      const message = 'Фото «big.png» слишком большое: нужен файл до 30 МБ и не больше 50 Мп';
+      await pumpField(
+          tester,
+          (_) async => PickedPhoto.lazy('big.png',
+              () async => throw const PhotoPickException(PhotoPickFailure.tooLarge, fileName: 'big.png')));
+      await tester.tap(pickButton());
+      await _settleReal(tester, 5);
+      expect(find.text(message), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+
+      final edits = await pumpField(tester, (_) async => PickedPhoto('big.png', makePngHeaderOnly(20000, 20000)));
+      await tester.tap(pickButton());
+      await _settleReal(tester);
+      expect(find.text(message), findsOneWidget);
+      expect(edits, isEmpty);
+      expect(logLines().last['message'], contains('product photo: decode'));
+    });
+
+    testWidgets('a read that never ends frees the button after the timeout', (tester) async {
+      final never = Completer<Uint8List>();
+      final edits = await pumpField(tester, (_) async => PickedPhoto.lazy('cloud.jpg', () => never.future));
+      await tester.tap(pickButton());
+      await tester.pump();
+      expect(tester.widget<PBtn>(find.byKey(const Key('product-photo-pick'))).onPressed, isNull, reason: 'busy');
+      await tester.pump(photoReadTimeout + const Duration(seconds: 1));
+      await tester.pump();
+      expect(tester.widget<PBtn>(find.byKey(const Key('product-photo-pick'))).onPressed, isNotNull);
+      expect(find.textContaining('Не удалось прочитать файл «cloud.jpg»'), findsOneWidget);
+      expect(logLines().single['message'], contains('TimeoutException'));
+      // the late bytes are ignored
+      never.complete(makeTestPng(4, 4));
+      await _settleReal(tester, 5);
+      expect(edits, isEmpty);
+    });
+
+    testWidgets('cancel: no message, nothing logged; one dialog at a time across fields', (tester) async {
+      final gate = Completer<PickedPhoto?>();
+      var calls = 0;
+      await pumpField(tester, (_) {
+        calls++;
+        return gate.future;
+      }, two: true);
+      await tester.tap(pickButton(0));
+      await tester.pump();
+      await tester.tap(pickButton(1));
+      await tester.pump();
+      expect(calls, 1, reason: 'the second field does not open a dialog inside the first one');
+      gate.complete(null);
+      await _settleReal(tester, 5);
+      expect(find.textContaining('Не удалось'), findsNothing);
+      expect(logLines(), isEmpty);
+      await tester.tap(pickButton(1));
+      await tester.pump();
+      expect(calls, 2, reason: 'free again after the dialog closed');
     });
   });
 }
