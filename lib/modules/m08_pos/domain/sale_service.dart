@@ -29,7 +29,8 @@ import '../../../domain/posting/posting_plan.dart';
 import '../../../domain/posting/posting_registry.dart';
 import '../../../domain/posting/reversal.dart';
 import '../../../domain/posting/session_snapshots.dart';
-import '../../m03_access/domain/approval_service.dart' show ApprovalService, approvedByDetails;
+import '../../m03_access/domain/access_rules.dart' show exceeds;
+import '../../m03_access/domain/approval_service.dart' show ApprovalGrant, ApprovalService, approvedByDetails;
 import '../../m03_access/domain/permission_guard.dart';
 
 part 'sale_poster.dart';
@@ -310,6 +311,38 @@ class SaleService {
   /// consumed, revoked on a cart clear or a sign-out, issued to another
   /// cashier) counts as none. Returns the approver of the grant this command
   /// consumed, null when none was needed.
+  /// The approval ids of [c] offered to the `pos.price.override` check of
+  /// one edited line with [values] (§22 #14: a cashier's price change is
+  /// approved by a manager's PIN in POS-13, one grant per edited line kept
+  /// in the cart). Grants of other keys and unknown ids pass unchanged; of
+  /// the price grants only the live ones that cover [values] are offered, so
+  /// an expired grant or the grant of another line asks POS-13 again
+  /// (`approval_required`) instead of refusing the sale. The tightest
+  /// covering grant comes first (the guard takes the first unconsumed one),
+  /// so a small change never uses up the grant a bigger one needs.
+  List<String> _priceGrantIds(CommandContext c, Map<String, Object> values) {
+    const key = PermKeys.posPriceOverride;
+    final approvals = guard.approvals;
+    final other = <String>[];
+    final covering = <ApprovalGrant>[];
+    for (final id in c.approvalIds) {
+      final g = approvals.grant(id);
+      if (g == null || g.key != key) {
+        other.add(id);
+      } else if (approvals.isLive(id, actorId: c.actor.userId, at: c.now) &&
+          values.entries.every((e) {
+            final approved = g.values[e.key];
+            return approved != null && !exceeds(e.key, approved, e.value);
+          })) {
+        covering.add(g);
+      }
+    }
+    int rank(ApprovalGrant g) => g.values['allow_increase'] == true ? 1 : 0;
+    double pct(ApprovalGrant g) => (g.values['max_decrease_pct'] as num?)?.toDouble() ?? 0;
+    covering.sort((a, b) => rank(a) != rank(b) ? rank(a) - rank(b) : pct(a).compareTo(pct(b)));
+    return [...other, for (final g in covering) g.id];
+  }
+
   Future<String?> _requireManualDiscount(CommandContext c, double pct, int amount) async {
     const key = PermKeys.posDiscountManual;
     final d = await guard.decide(c, key, values: {'max_pct': pct});

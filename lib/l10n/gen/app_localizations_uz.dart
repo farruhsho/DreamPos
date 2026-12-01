@@ -6200,6 +6200,14 @@ class AppLocalizationsUz extends AppLocalizations {
   String get posApprovalHintConfirm => 'tasdiqlash';
 
   @override
+  String get posPriceNeedsPin => 'Narxni oʻzgartirish — menejer PIN kodi kerak';
+
+  @override
+  String posApprovalPriceReason(String name, String from, String to) {
+    return '$name: narx $from → $to';
+  }
+
+  @override
   String get prodRoundNearest => 'Eng yaqiniga';
 
   @override

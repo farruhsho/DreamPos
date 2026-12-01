@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:path/path.dart' as p;
+import 'package:sqlite3/sqlite3.dart' as sql;
 
 import '../../../core/db/database.dart';
 import '../../../core/db/db_location.dart';
@@ -217,9 +218,12 @@ class BackupService {
   /// schema upgrade (ПР‑134, `lib/app/bootstrap.dart`). The copy is a
   /// consistent `VACUUM INTO` of a read-only connection (committed WAL pages
   /// included), so the live file is never written; it falls back to copying
-  /// the file and its `-wal` when that fails. Secrets stay in this copy: it
-  /// never leaves the machine and is the only way back after a failed
-  /// migration. Returns null when [dbFile] does not exist.
+  /// the file and its `-wal` when that fails. The copy sits in the backups
+  /// folder and is listed (and can be copied away) like any backup, so the
+  /// cloud secrets are scrubbed from it too ([scrubSecretsInFile], through
+  /// its own connection: the live file stays untouched); restoring it after
+  /// a failed migration asks to sign in to the cloud again, like any
+  /// restore. Returns null when [dbFile] does not exist.
   static Future<File?> snapshotFileBeforeMigration({
     required File dbFile,
     required Directory backupsDir,
@@ -246,8 +250,32 @@ class BackupService {
       final wal = File('${dbFile.path}-wal');
       if (await wal.exists()) await wal.copy('$target-wal');
     }
+    try {
+      scrubSecretsInFile(out.path);
+    } catch (err) {
+      // not a readable database (the copy fallback of a damaged file): kept
+      // as it is, it is the only way back
+      debugPrint('Backup before migration: secrets not scrubbed: $err');
+    }
     await pruneAutoBackups(backupsDir, AutoBackupReasons.migration);
     return out;
+  }
+
+  /// [backupExcludedSyncKeys] removed from the database FILE at [path]
+  /// through a connection of its own (secure delete; a copied `-wal` is
+  /// checkpointed into the file and removed when the connection closes).
+  static void scrubSecretsInFile(String path) {
+    final c = sql.sqlite3.open(path);
+    try {
+      final has = c.select("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'sync_state'");
+      if (has.isEmpty) return;
+      c.execute('PRAGMA secure_delete = ON');
+      c.execute(
+          'DELETE FROM sync_state WHERE key IN (${List.filled(backupExcludedSyncKeys.length, '?').join(', ')})',
+          backupExcludedSyncKeys);
+    } finally {
+      c.dispose();
+    }
   }
 
   /// `VACUUM INTO` + secret scrub + photos + parked receipts (see [create]).

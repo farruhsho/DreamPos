@@ -6199,6 +6199,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get posApprovalHintConfirm => 'подтвердить';
 
   @override
+  String get posPriceNeedsPin => 'Изменить цену — нужен PIN менеджера';
+
+  @override
+  String posApprovalPriceReason(String name, String from, String to) {
+    return '$name: цена $from → $to';
+  }
+
+  @override
   String get prodRoundNearest => 'До ближайшего';
 
   @override

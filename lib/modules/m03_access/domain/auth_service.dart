@@ -177,13 +177,24 @@ class AuthService {
     final users = await (db.select(db.users)
           ..where((u) => u.deletedAt.isNull() & u.isActive.equals(true)))
         .get();
-    for (final u in users) {
-      if (PinHasher.verify(pin, u.pinSalt, u.pinHash)) {
-        if (u.lockedUntil != null && u.lockedUntil!.isAfter(now)) {
-          throw BusinessException(L.current.errAccountLocked);
-        }
-        return u;
+    final matches = [
+      for (final u in users)
+        if (PinHasher.verify(pin, u.pinSalt, u.pinHash)) u,
+    ];
+    // Two users with one PIN (D-025, see [loginWithPin]): the PIN does not
+    // identify the approver, so it is refused instead of approving in the
+    // name of whichever user comes first (a cashier could otherwise approve
+    // their own operation as a manager who shares the PIN).
+    if (matches.length > 1) {
+      await db.audit(AuditCodes.authPinConflict, details: matches.map((u) => u.name).join(', '));
+      throw BusinessException(L.current.errPinAmbiguous, code: ErrorCodes.pinConflict);
+    }
+    if (matches.isNotEmpty) {
+      final u = matches.single;
+      if (u.lockedUntil != null && u.lockedUntil!.isAfter(now)) {
+        throw BusinessException(L.current.errAccountLocked);
       }
+      return u;
     }
     await db.audit(AuditCodes.authApproveFail);
     throw BusinessException(L.current.errWrongPin, code: ErrorCodes.badPin);

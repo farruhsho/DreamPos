@@ -24,7 +24,10 @@ import '../../core/registries/audit_codes.g.dart';
 import '../../core/registries/effect_kinds.g.dart' show DocTypes;
 import '../../core/registries/permission_catalog.g.dart';
 import '../../modules/m03_access/application/providers.dart';
+import '../../domain/posting/command_context.dart';
 import '../../modules/m03_access/domain/access_rules.dart';
+import '../../modules/m03_access/domain/approval_service.dart' show approvedByDetails;
+import '../../modules/m03_access/domain/permission_guard.dart';
 
 /// Whether selling is currently possible (open shift or shift not required).
 bool posCanSell(WidgetRef ref) => ref.read(posCanSellProvider);
@@ -141,25 +144,64 @@ class PosActions {
     _done();
   }
 
+  /// «× price» of a line. With `editPrices` the user sets the price (the
+  /// checkout re-checks its limits). A cashier without it may still enter a
+  /// price: POS-13 asks a manager's PIN for `pos.price.override` at once
+  /// (ROADMAP §7.1 row 14, PW ПР-POS-06, D-018) and the grant stays in the
+  /// cart for the checkout command to consume (§22 #1/#14); an expired grant
+  /// is asked again at payment.
   Future<void> editPrice(CartLine line) async {
     final s = _session;
-    if (s == null || !s.can(Perm.editPrices)) {
+    if (s == null) return;
+    final own = s.can(Perm.editPrices);
+    if (!own && !s.can(Perm.sell)) {
       _err(_l.posNoPricePerm);
       return;
     }
     final price = await askPrice(context, line);
-    if (price != null && price != line.unitPrice) {
-      final err = _cart.setPrice(line.key, price, by: s.user.id);
-      if (err != null) {
-        _err(err);
-      } else {
-        // Audit details are stored DB text: kept in Russian (spec «Not translated»).
-        await _db.audit(AuditCodes.posPriceEdit,
-            userId: s.user.id,
-            entity: 'product',
-            entityId: line.productId,
-            details: '${line.name}: ${line.unitPrice} -> $price (прайс ${line.basePrice})'); // l10n-ignore
+    if (price == null || price == line.unitPrice || !context.mounted) return _done();
+    var grants = const <String>[];
+    String? approverId;
+    final base = line.basePrice;
+    if (!own && price != base) {
+      final values = <String, Object>{
+        if (price < base && base > 0) 'max_decrease_pct': (base - price) * 100 / base,
+        'allow_increase': price > base,
+      };
+      final d = await PermissionGuard.forDb(_db)
+          .decide(CommandContext(Actor.user(s.user.id)), PermKeys.posPriceOverride, values: values);
+      if (d is Denied) {
+        _err(_l.posNoPricePerm);
+        return _done();
       }
+      if (d is NeedsApproval) {
+        final registerId = await resolveDeviceRegisterId(_db);
+        if (!context.mounted) return;
+        final ids = await showApprovalDialog(
+          context,
+          bases: [ApprovalBasis(PermKeys.posPriceOverride, docType: DocTypes.sales, values: values)],
+          reasons: [
+            _l.posApprovalPriceReason(line.name, Money.format(line.unitPrice), Money.format(price)),
+          ],
+          registerId: registerId,
+        );
+        if (ids == null || ids.isEmpty) return _done();
+        grants = ids;
+        approverId = ref.read(approvalServiceProvider).grant(ids.first)?.approverId;
+      }
+    }
+    final err = _cart.setPrice(line.key, price, by: s.user.id);
+    if (err != null) {
+      _err(err);
+    } else {
+      if (grants.isNotEmpty) _cart.addGrants(grants);
+      // Audit details are stored DB text: kept in Russian (spec «Not translated»).
+      await _db.audit(AuditCodes.posPriceEdit,
+          userId: s.user.id,
+          entity: 'product',
+          entityId: line.productId,
+          details: '${line.name}: ${line.unitPrice} -> $price (прайс ${line.basePrice})' // l10n-ignore
+              '${approvedByDetails([?approverId])}');
     }
     _done();
   }

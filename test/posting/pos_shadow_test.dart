@@ -167,8 +167,11 @@ List<_Case> _scenario() => [
       _checkout('S12 manual discount within the cashier limit', sale([line(milk, 1, 1000)], [_cash(1000)], orderPct: 3)), // #7
       // S13 (approved by a manager's id), S14, S15 moved to [_changedSinceE0]
       // (§22 #1: the approver's PIN in the same command); this sale keeps #8.
-      _checkout('S13a manual discount within the manager limit, approver = actor',
-          sale([line(milk, 1, 1000)], [_cash(1000)], orderPct: 20, approvedBy: managerId, cashier: managerId)), // #8
+      // The cart's approver id (= the actor) moved to S13b in
+      // [_auditDroppedSinceE0] (§22 #14 review fix: no `discount.override`
+      // without a consumed grant); the same sale without it keeps #8.
+      _checkout('S13a manual discount within the manager limit',
+          sale([line(milk, 1, 1000)], [_cash(1000)], orderPct: 20, cashier: managerId)), // #8
       _checkout('S16 cash rounding', sale([line(sugar, 0.33, 800)], [_cash(300)], rounding: true)), // #9
       _checkout('S17 promo code', sale([line(bread, 2, 400)], [_cash(800)], promoCode: 'SALE5', note: 'promo')), // #10
       _checkout('S18 unknown promo code (refused)', sale([line(bread, 1, 400)], [_cash(400)], promoCode: 'NOPE'),
@@ -302,6 +305,20 @@ final _changedSinceE0 = <(_Case, {String? code, String? audit})>[
       code: ErrorCodes.approvalRequired, audit: null),
 ];
 
+/// Successful steps that no longer write an audit row since the Э0 review
+/// (ROADMAP §7.1 row 14: the approver in the audit is the one who approved
+/// this document): `discount.override` only with a consumed
+/// `pos.discount.manual` grant, never from the cart's display-only
+/// `discountApprovedBy` (legacy wrote it with that id).
+final _auditDroppedSinceE0 = <(_Case, String)>[
+  (_checkout('S13b manual discount within the manager limit, approver id = actor (no override row)',
+          sale([line(milk, 1, 1000)], [_cash(1000)], orderPct: 20, approvedBy: managerId, cashier: managerId)),
+      'discount.override'),
+  (_checkout('S12b discount within the cashier limit with a manager id on the cart (no override row)',
+          sale([line(milk, 1, 1000)], [_cash(1000)], orderPct: 3, approvedBy: managerId)),
+      'discount.override'),
+];
+
 /// The compared scenario on the engine only, then [_changedSinceE0].
 Future<void> _expectChangedSinceE0() async {
   final db = memoryDb();
@@ -327,6 +344,13 @@ Future<void> _expectChangedSinceE0() async {
       expect((await (db.select(db.auditLog)).get()).length, before.length, reason: c.$1.name);
     }
   }
+  for (final (c, action) in _auditDroppedSinceE0) {
+    final before = await (db.select(db.auditLog)).get();
+    await c.$1.engine(db);
+    final added = (await (db.select(db.auditLog)).get()).skip(before.length).map((a) => a.action);
+    expect(added, isNot(contains(action)), reason: c.$1.name);
+    expect(added, contains('sale.discount'), reason: c.$1.name);
+  }
 }
 
 Future<void> _expectClean(List<_Case> cases, {String? deviceCode}) async {
@@ -349,7 +373,8 @@ void main() {
 
   test('pos documents with sync numbering (device code) as well', () => _expectClean(_scenario(), deviceCode: 'A'));
 
-  test('changed since Э0 (§22 #1, #2, POS-48): engine-only steps with the prescribed outcome', _expectChangedSinceE0);
+  test('changed since Э0 (§22 #1, #2, #14, POS-48): engine-only steps with the prescribed outcome',
+      _expectChangedSinceE0);
 
   test('a manager with an approval grant context and a cashier context post the same', () async {
     // The context path (ctx with the user actor) and the legacy id path.

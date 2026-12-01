@@ -433,6 +433,10 @@ class CountEditor extends ConsumerStatefulWidget {
 class _CountEditorState extends ConsumerState<CountEditor> {
   final _ctl = <String, TextEditingController>{};
   final _pending = <String, double?>{};
+
+  /// When each pending value was typed: the counting moment of the line
+  /// (INV §8.5), not the moment of the delayed save.
+  final _pendingAt = <String, DateTime>{};
   final _scan = TextEditingController();
   final _scanFocus = FocusNode();
   Timer? _save;
@@ -454,7 +458,7 @@ class _CountEditorState extends ConsumerState<CountEditor> {
     if (_pending.isNotEmpty) {
       // Best-effort flush when leaving the editor.
       final p = Map.of(_pending);
-      _repo.saveCounted(widget.countId, p).catchError((_) {});
+      _repo.saveCounted(widget.countId, p, countedAt: Map.of(_pendingAt)).catchError((_) {});
     }
     for (final c in _ctl.values) {
       c.dispose();
@@ -472,6 +476,7 @@ class _CountEditorState extends ConsumerState<CountEditor> {
   void _onEdit(InventoryCountItem it, String v, String unit) {
     final t = v.trim();
     final q = QtyField.parse(t);
+    _pendingAt[it.id] = DateTime.now();
     if (t.isEmpty) {
       _pending[it.id] = null;
     } else if (validateQty(q, unit, allowZero: true) == null) {
@@ -488,9 +493,11 @@ class _CountEditorState extends ConsumerState<CountEditor> {
     _save?.cancel();
     if (_pending.isEmpty) return;
     final p = Map.of(_pending);
+    final at = {for (final id in p.keys) if (_pendingAt[id] != null) id: _pendingAt[id]!};
     _pending.clear();
+    _pendingAt.clear();
     try {
-      await _repo.saveCounted(widget.countId, p);
+      await _repo.saveCounted(widget.countId, p, countedAt: at);
     } catch (e) {
       if (mounted) showError(context, e);
     }
@@ -557,6 +564,7 @@ class _CountEditorState extends ConsumerState<CountEditor> {
     final next = Qty.round((_pending.containsKey(item.id) ? _pending[item.id] : item.countedQty) ?? 0) + 1;
     _controller(item).text = _fmt(next);
     _pending[item.id] = next;
+    _pendingAt[item.id] = DateTime.now();
     await _flush();
     if (mounted) {
       ScaffoldMessenger.of(context)
@@ -621,6 +629,7 @@ class _CountEditorState extends ConsumerState<CountEditor> {
     );
     if (!ok || !mounted) return;
     _pending.clear();
+    _pendingAt.clear();
     await runGuarded(
       context,
       () => _repo.cancelCount(widget.countId, userId: ref.read(sessionProvider)?.user.id),

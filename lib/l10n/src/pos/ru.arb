@@ -233,5 +233,7 @@
   "posApprovalKeyDebt": "Продажа в долг",
   "posApprovalKeyPrice": "Изменение цены",
   "posApprovalDiscountReason": "{what}: {percent} % — больше лимита кассира ({limit} %)",
-  "posApprovalHintConfirm": "подтвердить"
+  "posApprovalHintConfirm": "подтвердить",
+  "posPriceNeedsPin": "Изменить цену — нужен PIN менеджера",
+  "posApprovalPriceReason": "{name}: цена {from} → {to}"
 }

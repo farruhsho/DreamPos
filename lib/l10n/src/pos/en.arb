@@ -233,5 +233,7 @@
   "posApprovalKeyDebt": "Sale on credit",
   "posApprovalKeyPrice": "Price change",
   "posApprovalDiscountReason": "{what}: {percent}% is above the cashier’s limit ({limit}%)",
-  "posApprovalHintConfirm": "approve"
+  "posApprovalHintConfirm": "approve",
+  "posPriceNeedsPin": "Change price — manager PIN needed",
+  "posApprovalPriceReason": "{name}: price {from} → {to}"
 }

@@ -10385,6 +10385,18 @@ abstract class AppLocalizations {
   /// **'подтвердить'**
   String get posApprovalHintConfirm;
 
+  /// No description provided for @posPriceNeedsPin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить цену — нужен PIN менеджера'**
+  String get posPriceNeedsPin;
+
+  /// No description provided for @posApprovalPriceReason.
+  ///
+  /// In ru, this message translates to:
+  /// **'{name}: цена {from} → {to}'**
+  String posApprovalPriceReason(String name, String from, String to);
+
   /// No description provided for @prodRoundNearest.
   ///
   /// In ru, this message translates to:

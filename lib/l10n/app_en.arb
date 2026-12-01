@@ -1711,6 +1711,8 @@
   "posApprovalKeyPrice": "Price change",
   "posApprovalDiscountReason": "{what}: {percent}% is above the cashier’s limit ({limit}%)",
   "posApprovalHintConfirm": "approve",
+  "posPriceNeedsPin": "Change price — manager PIN needed",
+  "posApprovalPriceReason": "{name}: price {from} → {to}",
   "prodRoundNearest": "To nearest",
   "prodRoundUp": "Up",
   "prodRoundDown": "Down",

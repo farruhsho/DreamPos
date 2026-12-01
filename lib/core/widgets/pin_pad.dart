@@ -40,6 +40,28 @@ class PinPadState extends State<PinPad> {
 
   void clear() => setState(() => _pin = '');
 
+  /// Whether the pad's own keyboard listener has the focus (then it gets
+  /// the hardware keys itself, see [handleKey]).
+  bool get hasKeyFocus => _focus.hasFocus;
+
+  /// A hardware key for this pad: a digit, Backspace or Enter. For a screen
+  /// that keeps the focus on an ancestor (AUTH-12 tile mode: the arrows pick
+  /// the employee) and forwards the keys here. Returns whether it was one.
+  bool handleKey(KeyEvent e) {
+    if (e is! KeyDownEvent) return false;
+    final ch = e.character;
+    if (ch != null && RegExp(r'^\d$').hasMatch(ch)) {
+      _press(ch);
+    } else if (e.logicalKey == LogicalKeyboardKey.backspace) {
+      _back();
+    } else if (e.logicalKey == LogicalKeyboardKey.enter || e.logicalKey == LogicalKeyboardKey.numpadEnter) {
+      _submit();
+    } else {
+      return false;
+    }
+    return true;
+  }
+
   @override
   void dispose() {
     _focus.dispose();
@@ -89,18 +111,7 @@ class PinPadState extends State<PinPad> {
     return KeyboardListener(
       focusNode: _focus,
       autofocus: true,
-      onKeyEvent: (e) {
-        if (e is! KeyDownEvent) return;
-        final ch = e.character;
-        if (ch != null && RegExp(r'^\d$').hasMatch(ch)) {
-          _press(ch);
-        } else if (e.logicalKey == LogicalKeyboardKey.backspace) {
-          _back();
-        } else if (e.logicalKey == LogicalKeyboardKey.enter ||
-            e.logicalKey == LogicalKeyboardKey.numpadEnter) {
-          _submit();
-        }
-      },
+      onKeyEvent: handleKey,
       child: SizedBox(
         width: _padWidth,
         child: Column(mainAxisSize: MainAxisSize.min, children: [

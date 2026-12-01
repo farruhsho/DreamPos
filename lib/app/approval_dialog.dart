@@ -10,6 +10,8 @@
 // and runs the SAME command again with the grant ids in its context, so the
 // PIN is checked in the command that uses it. The cashier's session never
 // changes.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -131,6 +133,35 @@ class _ApprovalDialogState extends ConsumerState<ApprovalDialog> {
   DateTime get _now => widget.now ?? DateTime.now();
   bool _locked(User u) => u.lockedUntil != null && u.lockedUntil!.isAfter(_now);
 
+  /// Rebuilds when the earliest lock of the listed approvers runs out, so
+  /// the tile turns tappable again while the dialog stays open (the users
+  /// stream does not change when a lock expires).
+  Timer? _unlock;
+  DateTime? _unlockAt;
+
+  void _watchLocks(List<User> approvers) {
+    if (widget.now != null) return; // a fixed test clock never moves
+    final now = DateTime.now();
+    DateTime? next;
+    for (final u in approvers) {
+      final t = u.lockedUntil;
+      if (t != null && t.isAfter(now) && (next == null || t.isBefore(next))) next = t;
+    }
+    if (next == _unlockAt) return;
+    _unlock?.cancel();
+    _unlockAt = next;
+    if (next == null) return;
+    _unlock = Timer(next.difference(now) + const Duration(milliseconds: 50), () {
+      if (mounted) setState(() => _unlockAt = null);
+    });
+  }
+
+  @override
+  void dispose() {
+    _unlock?.cancel();
+    super.dispose();
+  }
+
   List<User> _approvers(String actorId) => [
         for (final u in ref.watch(loginUsersProvider).value ?? const <User>[])
           if (canOfferAsApprover(u, actorId)) u,
@@ -197,6 +228,7 @@ class _ApprovalDialogState extends ConsumerState<ApprovalDialog> {
     final actorId = actor?.id ?? '';
     final pinOnly = isLoginPinOnly(ref.watch(settingProvider(SettingKeys.loginPinOnly)));
     final approvers = pinOnly ? const <User>[] : _approvers(actorId);
+    _watchLocks(approvers);
     if (!pinOnly && _approverId == null) {
       final first = approvers.where((u) => !_locked(u)).firstOrNull;
       if (first != null) _approverId = first.id;

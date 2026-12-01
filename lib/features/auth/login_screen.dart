@@ -79,7 +79,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   /// ←/→ choose the employee, Enter opens the PIN (narrow), Esc goes back
-  /// (narrow) or clears the PIN (wide). CSI line 1227.
+  /// (narrow) or clears the PIN (wide). CSI line 1227. The focus stays on
+  /// this screen's node (the pad's own autofocus loses to it), so digits,
+  /// Backspace and Enter are forwarded to the visible pad (W01: the PIN is
+  /// typed on the keyboard, as the key hints say).
   KeyEventResult _onKey(List<User> users, bool wide, KeyEvent e) {
     if (e is! KeyDownEvent) return KeyEventResult.ignored;
     final k = e.logicalKey;
@@ -97,6 +100,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _choose(open[next < 0 ? open.length - 1 : next], openPin: false);
       return KeyEventResult.handled;
     }
+    final pad = _pad.currentState;
+    if (!picking && pad != null && !pad.hasKeyFocus && pad.handleKey(e)) return KeyEventResult.handled;
     if (picking && (k == LogicalKeyboardKey.enter || k == LogicalKeyboardKey.numpadEnter)) {
       final u = users.where((u) => u.id == _userId && !_locked(u)).firstOrNull;
       if (u != null) _choose(u);

@@ -632,11 +632,22 @@ class InventoryRepo {
   }
 
   /// Persists counted quantities (itemId -> qty, null clears).
-  Future<void> saveCounted(String countId, Map<String, double?> values) async {
+  /// [countedAt] (itemId -> moment) is when the value was entered, e.g. the
+  /// keystroke before the count screen's delayed save: it becomes the line's
+  /// `updated_at`, the counting moment of INV §8.5 (§22 #7), so a sale made
+  /// while the save was pending counts as after the count. Missing or in the
+  /// future → now.
+  Future<void> saveCounted(String countId, Map<String, double?> values,
+      {Map<String, DateTime> countedAt = const {}}) async {
     if (values.isEmpty) return;
     await db.transaction(() async {
       await _draft(countId);
       final now = DateTime.now();
+      DateTime at(String itemId) {
+        final t = countedAt[itemId];
+        return t == null || t.isAfter(now) ? now : t;
+      }
+
       final current = {
         for (final i in await (db.select(db.inventoryCountItems)
               ..where((i) => i.countId.equals(countId) & i.id.isIn(values.keys)))
@@ -653,7 +664,7 @@ class InventoryRepo {
         // unchanged value keeps it.
         if (next == current[e.key]) continue;
         await (db.update(db.inventoryCountItems)..where((i) => i.id.equals(e.key) & i.countId.equals(countId))).write(
-          InventoryCountItemsCompanion(countedQty: Value(next), updatedAt: Value(now)),
+          InventoryCountItemsCompanion(countedQty: Value(next), updatedAt: Value(at(e.key))),
         );
         changed = true;
       }

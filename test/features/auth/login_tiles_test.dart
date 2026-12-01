@@ -119,4 +119,49 @@ void main() {
     expect(find.text('Кто работает за кассой?'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
+
+  // Э0 review (W01, CSI keyboard line): the key hints say «0–9 PIN», «Enter
+  // войти», «Backspace стереть»; in tile mode the focus is on the screen's
+  // node, which forwards those keys to the visible pad.
+  Future<void> typeOnKeyboard(WidgetTester tester, String keys) async {
+    for (final d in keys.split('')) {
+      await tester.sendKeyEvent(d == '<' ? LogicalKeyboardKey.backspace : LogicalKeyboardKey(0x30 + int.parse(d)));
+      await tester.pump();
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await settle(tester);
+  }
+
+  for (final (name, size) in [('desktop', Size(1440, 900)), ('phone', Size(390, 844))]) {
+    testWidgets('tile mode, $name: the PIN typed on a hardware keyboard signs in', (tester) async {
+      final (_, container, cashier) = await start(tester, pinOnly: '0', size: size);
+      await tester.tap(find.byKey(ValueKey('login-tile-${cashier.id}')));
+      await settle(tester);
+      // a wrong digit erased with Backspace, then the PIN and Enter
+      await typeOnKeyboard(tester, '9<4826');
+      expect(container.read(sessionProvider)?.user.id, cashier.id);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  testWidgets('tile mode: a wrong PIN on the keyboard is refused, the arrows still pick the employee', (tester) async {
+    final (_, container, cashier) = await start(tester, pinOnly: '0');
+    await tester.tap(find.byKey(ValueKey('login-tile-${cashier.id}')));
+    await settle(tester);
+    await typeOnKeyboard(tester, '1111');
+    expect(find.text('Неверный PIN. Осталось попыток: 4'), findsOneWidget);
+    expect(container.read(sessionProvider), isNull);
+    final before = tester.widget<Text>(find.byKey(const ValueKey('login-chosen-name'))).data;
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await settle(tester);
+    expect(tester.widget<Text>(find.byKey(const ValueKey('login-chosen-name'))).data, isNot(before));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('quick PIN mode: the hardware keyboard still signs in (one key = one digit)', (tester) async {
+    final (_, container, cashier) = await start(tester);
+    await typeOnKeyboard(tester, '4826');
+    expect(container.read(sessionProvider)?.user.id, cashier.id);
+    await tester.pumpWidget(const SizedBox());
+  });
 }

@@ -75,6 +75,42 @@ void main() {
     expect(audit.single.details, startsWith('10.0 → 8.0 (9.0 → 7.0)'));
   });
 
+  test('a sale in the same second as the delayed save of the line is after the count (keystroke time)', () async {
+    // The count screen saves 700 ms after the last keystroke; v7 stores whole
+    // seconds. Typed at S+0.5 s, a sale at S+1.1 s, the save at S+1.2 s: the
+    // counting moment is the keystroke (S), so the sale (S+1) is after it.
+    final p = await f.product('Кефир', stock: 10);
+    final id = await repo.createCount(scope: CountScope.selected, productIds: [p.id], userId: f.owner.id);
+    final item = (await repo.loadLines(id)).single.item;
+    final now = DateTime.now();
+    final s = DateTime(now.year, now.month, now.day, now.hour, now.minute, now.second)
+        .subtract(const Duration(minutes: 1));
+    final typed = s.add(const Duration(milliseconds: 500));
+    await sell(p, 1);
+    await movedAt(p, s.add(const Duration(seconds: 1)));
+    await repo.saveCounted(id, {item.id: 10}, countedAt: {item.id: typed});
+    final line = (await repo.loadLines(id)).single;
+    expect(line.item.updatedAt.isAfter(s.add(const Duration(seconds: 1))), isFalse,
+        reason: 'the counting moment is the keystroke, not the save');
+    expect(line.movedSinceCount, -1);
+    expect(line.bookQty, 10);
+    expect(line.diff, 0);
+    await repo.completeCount(id, userId: f.owner.id);
+    expect((await f.reload(p)).stockQty, 9, reason: 'the shelf holds 9: the sold unit is not restored');
+    expect(await countMoves(id), isEmpty);
+  });
+
+  test('a counting moment in the future is clamped to the save', () async {
+    final p = await f.product('Сыр', stock: 10);
+    final id = await repo.createCount(scope: CountScope.selected, productIds: [p.id], userId: f.owner.id);
+    final item = (await repo.loadLines(id)).single.item;
+    final before = DateTime.now().subtract(const Duration(seconds: 1));
+    await repo.saveCounted(id, {item.id: 9}, countedAt: {item.id: DateTime.now().add(const Duration(days: 1))});
+    final saved = (await repo.loadLines(id)).single.item.updatedAt;
+    expect(saved.isAfter(before), isTrue);
+    expect(saved.isAfter(DateTime.now().add(const Duration(seconds: 1))), isFalse);
+  });
+
   test('a receipt of +5 after counting is kept: 15 − 2 = 13', () async {
     final p = await f.product('Сахар', stock: 10);
     final (countId, _) = await countedAt(p, 8, t1);

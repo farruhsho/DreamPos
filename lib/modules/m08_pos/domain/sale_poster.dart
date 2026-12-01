@@ -65,7 +65,7 @@ final class CheckoutState {
   final double? discountOverridePct;
 
   /// Who approved it: the approver of the `pos.discount.manual` grant this
-  /// command consumed (PIN in the same command, §22 #1), else the cart's
+  /// command consumed (PIN in the same command, §22 #1); never the cart's
   /// display-only `discountApprovedBy`.
   final String? discountOverrideBy;
 }
@@ -111,12 +111,13 @@ final class SalePoster extends DocumentPoster<CheckoutCommand, CheckoutState, Ch
       // and the UI has no flow to re-approve the line, while v7 sold it at
       // the edited price. The edit itself was gated by the UI.
       if (editor != c.actor.userId && SessionSnapshots.roleOf(editor) == null) continue;
-      await guard.require(c.withActor(Actor.user(editor)), PermKeys.posPriceOverride,
-          values: {
-            if (l.unitPrice < base && base > 0) 'max_decrease_pct': (base - l.unitPrice) * 100 / base,
-            'allow_increase': l.unitPrice > base,
-          },
-          docType: DocTypes.sales);
+      final values = <String, Object>{
+        if (l.unitPrice < base && base > 0) 'max_decrease_pct': (base - l.unitPrice) * 100 / base,
+        'allow_increase': l.unitPrice > base,
+      };
+      final ec = c.withActor(Actor.user(editor));
+      await guard.require(ec.withApprovalIds(svc._priceGrantIds(ec, values)), PermKeys.posPriceOverride,
+          values: values, docType: DocTypes.sales);
     }
     // --- shift
     final requireShift = (await db.getSetting('require_shift')) != '0';
@@ -155,7 +156,10 @@ final class SalePoster extends DocumentPoster<CheckoutCommand, CheckoutState, Ch
     if (manualTotal > 0 && priced.subtotal > 0) {
       final pct = manualTotal * 100 / priced.subtotal;
       final approvedBy = await svc._requireManualDiscount(c, pct, manualTotal);
-      overrideBy = approvedBy ?? r.discountApprovedBy;
+      // Only the approver of the grant this command consumed (§22 #14): the
+      // cart's `discountApprovedBy` is display data and may be stale (the
+      // discount lowered under the cashier's own limit, a parked cart).
+      overrideBy = approvedBy;
       if (overrideBy != null) overridePct = pct;
     }
 

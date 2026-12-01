@@ -233,5 +233,7 @@
   "posApprovalKeyDebt": "Карызга сатуу",
   "posApprovalKeyPrice": "Бааны өзгөртүү",
   "posApprovalDiscountReason": "{what}: {percent} % — кассирдин лимитинен көп ({limit} %)",
-  "posApprovalHintConfirm": "ырастоо"
+  "posApprovalHintConfirm": "ырастоо",
+  "posPriceNeedsPin": "Бааны өзгөртүү — менеджердин PIN коду керек",
+  "posApprovalPriceReason": "{name}: баа {from} → {to}"
 }

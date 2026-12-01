@@ -497,6 +497,9 @@ class _LinesState extends ConsumerState<_Lines> {
     final products = ref.watch(cartProductsProvider).value ?? const <String, Product>{};
     final session = ref.watch(sessionProvider);
     final canEditPrice = session?.can(Perm.editPrices) ?? false;
+    // without the right a cashier changes a price with a manager's PIN
+    // (POS-13, ROADMAP §7.1 row 14)
+    final priceWithPin = !canEditPrice && (session?.can(Perm.sell) ?? false);
     // quote lines are keyed by index, valid only for the same line count
     final priced = quote != null && quote.lines.length == cart.lines.length ? quote : null;
     // the list also shrinks when a customer chip or a promo row appears
@@ -534,6 +537,7 @@ class _LinesState extends ConsumerState<_Lines> {
             product: products[l.productId],
             selected: selected,
             canEditPrice: canEditPrice,
+            priceWithPin: priceWithPin,
             actions: actions,
           );
           return selected ? KeyedSubtree(key: _selectedKey, child: tile) : tile;
@@ -553,6 +557,7 @@ class CartLineTile extends ConsumerWidget {
     required this.product,
     required this.selected,
     required this.canEditPrice,
+    this.priceWithPin = false,
     required this.actions,
   });
 
@@ -561,6 +566,10 @@ class CartLineTile extends ConsumerWidget {
   final Product? product;
   final bool selected;
   final bool canEditPrice;
+
+  /// No `editPrices`, but the price can be changed with a manager's PIN
+  /// (POS-13, ROADMAP §7.1 row 14).
+  final bool priceWithPin;
   final PosActions actions;
 
   @override
@@ -594,11 +603,15 @@ class CartLineTile extends ConsumerWidget {
     final qtyText = Qty.format(l.qty, l.unit, tr);
     // «× price»: tap edits the price (with the permission)
     final price = Tooltip(
-      message: canEditPrice ? tr.posEditPrice : tr.posNoPricePerm,
+      message: canEditPrice
+          ? tr.posEditPrice
+          : priceWithPin
+          ? tr.posPriceNeedsPin
+          : tr.posNoPricePerm,
       child: InkWell(
         canRequestFocus: false,
         borderRadius: DdRadius.borderXs,
-        onTap: canEditPrice ? () => actions.editPrice(l) : null,
+        onTap: canEditPrice || priceWithPin ? () => actions.editPrice(l) : null,
         child: Text.rich(
           TextSpan(
             children: [
@@ -614,7 +627,7 @@ class CartLineTile extends ConsumerWidget {
           overflow: TextOverflow.ellipsis,
           style: metaStyle.copyWith(
             color: l.priceEdited ? c.warningText : c.textTertiary,
-            decoration: canEditPrice ? TextDecoration.underline : null,
+            decoration: canEditPrice || priceWithPin ? TextDecoration.underline : null,
             decorationStyle: TextDecorationStyle.dotted,
             decorationColor: c.textTertiary,
           ),

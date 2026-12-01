@@ -6191,6 +6191,14 @@ class AppLocalizationsKy extends AppLocalizations {
   String get posApprovalHintConfirm => 'ырастоо';
 
   @override
+  String get posPriceNeedsPin => 'Бааны өзгөртүү — менеджердин PIN коду керек';
+
+  @override
+  String posApprovalPriceReason(String name, String from, String to) {
+    return '$name: баа $from → $to';
+  }
+
+  @override
   String get prodRoundNearest => 'Жакынкыга';
 
   @override

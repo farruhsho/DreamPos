@@ -9,6 +9,7 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
+import 'package:dreampos/app/bootstrap.dart' show vacuumIntoReadOnly;
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/db/db_location.dart';
 import 'package:dreampos/core/db/sync_tables.dart' show deviceCodeSettingKey;
@@ -249,6 +250,40 @@ void main() {
       final a = await svc.createBefore(reason: 'migration', version: 'x', now: DateTime(2026, 3, 1));
       final b = await svc.createBefore(reason: 'migration', version: 'x', now: DateTime(2026, 3, 1));
       expect(b.name, a.name.replaceFirst('.sqlite', '-2.sqlite'));
+    });
+
+    test('file snapshot before a migration has no cloud secrets (Э0 review: it is listed among the backups)',
+        () async {
+      // an older database on disk with the plain refresh token (before the
+      // DPAPI conversion) and an unconfirmed push
+      final src = File(p.join(tmp.path, 'v6.sqlite'));
+      final old = AppDatabase(NativeDatabase(src));
+      await old.customStatement(
+          "INSERT INTO sync_state(key, value) VALUES ('refresh_token', 'plain-secret-token'), "
+          "('push_inflight', '{}'), ('store_id', 'S1')");
+      await old.close();
+      final dir = Directory(p.join(tmp.path, 'bk2'));
+      for (final vacuum in <File Function(String, String)>[
+        vacuumIntoReadOnly,
+        (_, _) => throw StateError('no VACUUM INTO: the file copy fallback'),
+      ]) {
+        final out = (await BackupService.snapshotFileBeforeMigration(
+            dbFile: src, backupsDir: dir, version: 'v6-to-1.0.0', vacuumInto: vacuum))!;
+        final copy = AppDatabase(NativeDatabase(out));
+        final keys = (await copy.select(copy.syncState).get()).map((r) => r.key).toSet();
+        await copy.close();
+        expect(keys, isNot(contains('refresh_token')));
+        expect(keys, isNot(contains('push_inflight')));
+        expect(keys, contains('store_id'), reason: 'the rest is kept: still recognised as a copy');
+        expect(out.readAsBytesSync().length, greaterThan(0));
+        expect(String.fromCharCodes(out.readAsBytesSync()).contains('plain-secret-token'), isFalse,
+            reason: 'secure delete: not left in the free pages');
+        expect(File('${out.path}-wal').existsSync() && File('${out.path}-wal').lengthSync() > 0, isFalse);
+      }
+      // the live file is untouched
+      final live = AppDatabase(NativeDatabase(src));
+      expect((await live.select(live.syncState).get()).map((r) => r.key), contains('refresh_token'));
+      await live.close();
     });
 
     test('file snapshot before a migration (no drift connection) falls back to a copy', () async {

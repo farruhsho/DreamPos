@@ -302,6 +302,46 @@ void main() {
       }
       await expectConverged(ds);
     });
+
+    test('a redemption returned back to the card is not a void-redeem conflict; a partial return lowers the amount',
+        () async {
+      // Э0 review: refunds to the card (§22 #2(b)) count against the
+      // redemption, as in the balance derivation (SyncAggregates.giftCardsSql).
+      final ds = await devices(2);
+      final a = ds[0], b = ds[1];
+      final p = await a.product('X', price: 1000, qty: 10);
+      final full = await sellGift(a, 'GIFT9991', 3000);
+      final part = await sellGift(a, 'GIFT9992', 3000);
+      await syncAll(ds);
+      Future<void> returnToCard(CheckoutResult sale, double qty) async {
+        final item = await (b.db.select(b.db.saleItems)..where((i) => i.saleId.equals(sale.sale.id))).getSingle();
+        await b.sales.returnItems(
+            saleId: sale.sale.id,
+            lines: [ReturnLineInput(item.id, qty)],
+            refundMethod: 'gift_card',
+            userId: b.userId,
+            shiftId: b.shift!.id);
+      }
+
+      // B: 2 × 1000 from each card; the first sale is fully returned to its
+      // card, the second one by half
+      final s1 = await b.sell(p.id, 2, pays: [PaymentInput('gift_card', 2000, reference: 'GIFT9991')]);
+      final s2 = await b.sell(p.id, 2, pays: [PaymentInput('gift_card', 2000, reference: 'GIFT9992')]);
+      await returnToCard(s1, 2);
+      await returnToCard(s2, 1);
+      // A, offline: both gift card sales voided (the nominal paid back)
+      await a.gifts.voidSale(full.saleId, reason: 'ошибка', userId: a.userId, shiftId: a.shift!.id);
+      await a.gifts.voidSale(part.saleId, reason: 'ошибка', userId: a.userId, shiftId: a.shift!.id);
+      await syncAll(ds);
+      for (final d in ds) {
+        final cs = await conflicts(d, SyncConflictKind.voidRedeem);
+        expect(cs.where((c) => c.entityId == full.giftCard.id), isEmpty, reason: '${d.name}: nothing given twice');
+        final c = cs.singleWhere((c) => c.entityId == part.giftCard.id);
+        expect(c.details, contains('1000'), reason: '${d.name}: 2000 redeemed − 1000 returned');
+        expect(c.details, isNot(contains('2000')), reason: d.name);
+      }
+      await expectConverged(ds);
+    });
   });
 
   test('a draft order received on one register while edited on another stays received with its lines', () async {

@@ -233,5 +233,7 @@
   "posApprovalKeyDebt": "Qarzga sotish",
   "posApprovalKeyPrice": "Narxni oʻzgartirish",
   "posApprovalDiscountReason": "{what}: {percent} % — kassir limitidan koʻp ({limit} %)",
-  "posApprovalHintConfirm": "tasdiqlash"
+  "posApprovalHintConfirm": "tasdiqlash",
+  "posPriceNeedsPin": "Narxni oʻzgartirish — menejer PIN kodi kerak",
+  "posApprovalPriceReason": "{name}: narx {from} → {to}"
 }

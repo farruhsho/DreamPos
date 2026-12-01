@@ -1845,7 +1845,8 @@ class SyncService {
 
   /// Gift cards whose sale was voided (money refunded) while they were spent
   /// on another register: the balance is 0 by definition, so the negative
-  /// balance check never sees it (spec §6: surfaced, not prevented).
+  /// balance check never sees it (spec §6: surfaced, not prevented). The
+  /// amount is the redemption net of returns refunded to the card.
   Future<List<_Conflict>> _voidRedeemConflicts(Map<String, Set<String>> touched) async {
     final t = await SyncAggregates.resolveTargets(db, touched);
     if (t.giftCards.isEmpty) return const [];
@@ -1857,12 +1858,21 @@ class SyncService {
           'SELECT g.id, g.code, '
           '(SELECT COALESCE(SUM(p.amount), 0) FROM sale_payments p JOIN sales s ON s.id = p.sale_id '
           "WHERE p.method = 'gift_card' AND (p.gift_card_id = g.id OR (p.gift_card_id IS NULL AND p.reference = g.code)) "
-          "AND s.status <> 'voided' AND p.deleted_at IS NULL AND s.deleted_at IS NULL) AS redeemed "
+          "AND s.status <> 'voided' AND p.deleted_at IS NULL AND s.deleted_at IS NULL) AS redeemed, "
+          // Refunds back to the card (§22 #2(b)): the same subquery as the
+          // balance derivation (SyncAggregates.giftCardsSql).
+          '(SELECT COALESCE(SUM(r.total), 0) FROM returns r '
+          "WHERE r.refund_method = 'gift_card' AND r.deleted_at IS NULL AND r.sale_id IN ("
+          'SELECT p.sale_id FROM sale_payments p JOIN sales s ON s.id = p.sale_id '
+          "WHERE p.method = 'gift_card' AND (p.gift_card_id = g.id OR (p.gift_card_id IS NULL AND p.reference = g.code)) "
+          "AND s.status <> 'voided' AND p.deleted_at IS NULL AND s.deleted_at IS NULL)) AS returned "
           'FROM gift_cards g WHERE g.id IN (${List.filled(part.length, '?').join(', ')}) AND EXISTS '
           "(SELECT 1 FROM gift_card_sales v WHERE v.gift_card_id = g.id AND v.status = 'voided' AND v.deleted_at IS NULL)",
           variables: [for (final id in part) Variable.withString(id)]).get();
       for (final r in rows) {
-        final redeemed = r.read<int>('redeemed');
+        // net of the refunds back to the card: a fully returned redemption
+        // gave nothing twice
+        final redeemed = r.read<int>('redeemed') - r.read<int>('returned');
         if (redeemed <= 0) continue;
         out.add(_Conflict(SyncConflictKind.voidRedeem, 'gift_cards', r.read<String>('id'),
             SyncConflictPayload.voidRedeem(code: r.read<String>('code'), amount: redeemed)));
