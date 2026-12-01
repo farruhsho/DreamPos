@@ -1014,6 +1014,28 @@ abstract final class DdSizesTokens {
   static const double cartWidth = 420.0;
   /// `tile-min`: Minimum POS product tile width in the auto-fill grid.
   static const double tileMin = 168.0;
+  /// `pick-tile-min`: Minimum product card width in the till picker grid (OptomStroy catalog).
+  static const double pickTileMin = 176.0;
+  /// `pick-category-column`: Minimum width of the till picker category column.
+  static const double pickCategoryColumn = 132.0;
+  /// `pick-category-column-max`: Maximum width of the till picker category column (fits the longest word).
+  static const double pickCategoryColumnMax = 168.0;
+  /// `pick-category-rail`: Collapsed till picker category column (letter discs).
+  static const double pickCategoryRail = 72.0;
+  /// `pick-card-height`: Base height of a till picker product card.
+  static const double pickCardHeight = 340.0;
+  /// `pick-card-height-phone`: Base height of a till picker product card on a phone.
+  static const double pickCardHeightPhone = 310.0;
+  /// `pick-photo-height`: Photo box of a till picker product card.
+  static const double pickPhotoHeight = 150.0;
+  /// `pick-photo-height-phone`: Photo box of a till picker product card on a phone.
+  static const double pickPhotoHeightPhone = 120.0;
+  /// `pick-ribbon-card-w`: Subcategory ribbon card width in the till picker.
+  static const double pickRibbonCardW = 118.0;
+  /// `pick-ribbon-card-h`: Subcategory ribbon card height in the till picker.
+  static const double pickRibbonCardH = 148.0;
+  /// `pick-ribbon-compact-h`: Subcategory ribbon card height in the short-window till picker.
+  static const double pickRibbonCompactH = 64.0;
   /// `icon-xs`: Exception size, only next to 12px text: badge, pill, delta, chip remove, sort arrow, and the checkbox / done-step tick. Everything else uses icon-sm, icon-md or icon-lg.
   static const double iconXs = 14.0;
   /// `icon-sm`: Icons in badges, table cells, sm buttons, inline with body-sm.
