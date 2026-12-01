@@ -1092,6 +1092,108 @@ abstract class AppLocalizations {
   /// **'до {date}'**
   String coreGiftUntil(String date);
 
+  /// No description provided for @coreScanTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сканирование'**
+  String get coreScanTitle;
+
+  /// No description provided for @coreScanHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наведите камеру на штрихкод'**
+  String get coreScanHint;
+
+  /// No description provided for @coreScanOneOnly.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наведите на один штрихкод'**
+  String get coreScanOneOnly;
+
+  /// No description provided for @coreScanTorch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фонарик'**
+  String get coreScanTorch;
+
+  /// No description provided for @coreScanSwitchCamera.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сменить камеру'**
+  String get coreScanSwitchCamera;
+
+  /// No description provided for @coreScanPlusOne.
+  ///
+  /// In ru, this message translates to:
+  /// **'+1'**
+  String get coreScanPlusOne;
+
+  /// No description provided for @coreScanSetQty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кол-во…'**
+  String get coreScanSetQty;
+
+  /// No description provided for @coreScanQtyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Количество по строке'**
+  String get coreScanQtyTitle;
+
+  /// No description provided for @coreScanCreateProduct.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать товар'**
+  String get coreScanCreateProduct;
+
+  /// No description provided for @coreScanNoPermissionTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет доступа к камере'**
+  String get coreScanNoPermissionTitle;
+
+  /// No description provided for @coreScanNoPermissionMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разрешите DreamPOS пользоваться камерой, чтобы сканировать штрихкоды. Штрихкод можно и ввести вручную.'**
+  String get coreScanNoPermissionMessage;
+
+  /// No description provided for @coreScanOpenSettings.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть настройки'**
+  String get coreScanOpenSettings;
+
+  /// No description provided for @coreScanUnavailableTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Камера недоступна'**
+  String get coreScanUnavailableTitle;
+
+  /// No description provided for @coreScanUnavailableMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось запустить камеру. Штрихкод можно ввести вручную.'**
+  String get coreScanUnavailableMessage;
+
+  /// No description provided for @coreScanWaiting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отсканированные товары появятся здесь'**
+  String get coreScanWaiting;
+
+  /// No description provided for @coreScanDoneCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово · {count}'**
+  String coreScanDoneCount(String count);
+
+  /// No description provided for @coreScanWithCamera.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сканировать камерой'**
+  String get coreScanWithCamera;
+
   /// No description provided for @navDashboard.
   ///
   /// In ru, this message translates to:
@@ -1595,6 +1697,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Требуется обновление: нужна версия {min}, на этом компьютере {current}. Продажи и документы сохраняются на устройстве.'**
   String appUpdateRequiredMessage(String min, String current);
+
+  /// No description provided for @appScanProduct.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сканировать товар'**
+  String get appScanProduct;
 
   /// No description provided for @domCustomerDiscount.
   ///
@@ -6063,6 +6171,114 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Было по учёту'**
   String get invWasLabel;
+
+  /// No description provided for @invHubReceiptHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Принять товар от поставщика, сканер камерой'**
+  String get invHubReceiptHint;
+
+  /// No description provided for @invHubCountHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пересчитать товар на складе'**
+  String get invHubCountHint;
+
+  /// No description provided for @invHubLookupHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Остаток и цена по штрихкоду или названию'**
+  String get invHubLookupHint;
+
+  /// No description provided for @invHubBalances.
+  ///
+  /// In ru, this message translates to:
+  /// **'Остатки и движения'**
+  String get invHubBalances;
+
+  /// No description provided for @invHubBalancesHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Остатки, списание, журнал движений'**
+  String get invHubBalancesHint;
+
+  /// No description provided for @invHubBack.
+  ///
+  /// In ru, this message translates to:
+  /// **'К плиткам склада'**
+  String get invHubBack;
+
+  /// No description provided for @invLookupTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск товара'**
+  String get invLookupTitle;
+
+  /// No description provided for @invLookupHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название, артикул или штрихкод'**
+  String get invLookupHint;
+
+  /// No description provided for @invLookupNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Товар со штрихкодом {code} не найден'**
+  String invLookupNotFound(String code);
+
+  /// No description provided for @invLookupCreateHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Можно создать карточку товара с этим штрихкодом.'**
+  String get invLookupCreateHint;
+
+  /// No description provided for @invLookupStartHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отсканируйте штрихкод камерой или введите название.'**
+  String get invLookupStartHint;
+
+  /// No description provided for @invLookupToReceipt.
+  ///
+  /// In ru, this message translates to:
+  /// **'В приход'**
+  String get invLookupToReceipt;
+
+  /// No description provided for @invLookupAddedToReceipt.
+  ///
+  /// In ru, this message translates to:
+  /// **'«{name}» добавлен в приход'**
+  String invLookupAddedToReceipt(String name);
+
+  /// No description provided for @invLookupMinStock.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мин. остаток'**
+  String get invLookupMinStock;
+
+  /// No description provided for @invNotInSheetBatchTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не из ведомости: {count}'**
+  String invNotInSheetBatchTitle(String count);
+
+  /// No description provided for @invNotInSheetBatchMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Эти товары отсканированы камерой, но их нет в ведомости. Добавить их с отсканированным количеством?'**
+  String get invNotInSheetBatchMessage;
+
+  /// No description provided for @invNotInSheetAdded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавлено в ведомость: {count}'**
+  String invNotInSheetAdded(String count);
+
+  /// No description provided for @invNotInSheetPending.
+  ///
+  /// In ru, this message translates to:
+  /// **'{name}: {qty} — нет в ведомости, спросим при закрытии камеры'**
+  String invNotInSheetPending(String name, String qty);
 
   /// No description provided for @mktTitle.
   ///

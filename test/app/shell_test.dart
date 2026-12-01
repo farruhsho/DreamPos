@@ -1,6 +1,8 @@
 // Till menu (POS-37): the «Меню» button and Ctrl+K on /pos, Esc, the
 // permission-filtered navigation entries and the lock.
 import 'package:dreampos/app/nav.dart';
+import 'package:dreampos/app/routes.dart';
+import 'package:dreampos/core/hardware/camera/camera_scan.dart';
 import 'package:dreampos/core/permissions.dart';
 import 'package:dreampos/core/providers.dart';
 import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
@@ -97,4 +99,34 @@ void main() {
     expect(h.container.read(sessionProvider), isNull);
     await h.finish();
   });
+
+  testWidgets('phone back office: «Сканировать товар» only with a camera, opens the lookup', (tester) async {
+    final h = await UxHarness.start(tester, size: 'phone');
+    await h.go(AppRoutes.stockBalances);
+    expect(find.byKey(const ValueKey('phone-scan')), findsNothing, reason: 'no camera on this platform');
+    expect(find.byKey(const ValueKey('hub-receipt')), findsOneWidget, reason: 'phone: stock tiles');
+    await h.finish();
+
+    final h2 = await UxHarness.start(tester, size: 'phone', overrides: [
+      cameraScanSupportProvider.overrideWithValue(true),
+      cameraScannerProvider.overrideWithValue(const _NoCodeScanner()),
+    ]);
+    await h2.go(AppRoutes.stockBalances);
+    expect(find.byKey(const ValueKey('phone-scan')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byKey(const ValueKey('phone-scan')));
+    await h2.settle();
+    expect(find.text('Поиск товара'), findsWidgets);
+    expect(tester.takeException(), isNull);
+    await h2.finish();
+  });
+}
+
+/// Camera scanner that is closed without a code.
+class _NoCodeScanner extends CameraScanner {
+  const _NoCodeScanner();
+  @override
+  Future<String?> scanOne(BuildContext context, {String? title}) async => null;
+  @override
+  Future<void> scanMany(BuildContext context, {required ScanHandler onCode, String? title}) async {}
 }

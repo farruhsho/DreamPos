@@ -6,12 +6,15 @@ import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
 import '../../core/design/design.dart';
+import '../../core/hardware/camera/camera_scan.dart';
 import '../../core/widgets/pickers.dart';
+import '../../core/widgets/product_hooks.dart';
 import '../../core/widgets/widgets.dart';
 import '../../domain/posting/command_context.dart';
 import '../../modules/m06_stock/application/inventory_logic.dart';
 import 'receipt_document.dart';
 import 'receipt_documents_view.dart';
+import 'stock_phone.dart' show receiptInboxProvider;
 import 'stock_ui.dart';
 import '../../l10n/l10n.dart';
 
@@ -107,6 +110,20 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
   bool _busy = false;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _takeInbox());
+  }
+
+  /// Products sent here by «В приход» (product lookup): +1 each.
+  void _takeInbox() {
+    if (!mounted) return;
+    for (final p in ref.read(receiptInboxProvider.notifier).take()) {
+      _add(p);
+    }
+  }
+
+  @override
   void dispose() {
     for (final l in _lines) {
       l.dispose();
@@ -141,6 +158,56 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
     }
     _scan.clear();
     _scanFocus.requestFocus();
+  }
+
+  /// Camera (continuous): the same +1 as a hardware scan, with the result
+  /// on the scanner page; an unknown code offers «Создать товар» (only with
+  /// the right to edit products, [productCreatorProvider]).
+  Future<ScanFeedback> _onCameraCode(String code) async {
+    final l = context.l10n;
+    final c = code.trim();
+    final p = await findByCode(ref.read(databaseProvider), c);
+    if (!mounted) return ScanFeedback.error(l.invScanNotFound(c));
+    if (p != null) return _addFeedback(p);
+    final creator = ref.read(productCreatorProvider);
+    return ScanFeedback.unknown(
+      l.invScanNotFound(c),
+      onCreate: creator == null
+          ? null
+          : (scanner) async {
+              final id = await creator(scanner, barcode: c);
+              if (id == null || !mounted) return null;
+              final created = await productById(ref.read(databaseProvider), id);
+              if (created == null || !mounted) return null;
+              return _addFeedback(created);
+            },
+    );
+  }
+
+  /// Adds one [p] (+1 on its line) and describes the line for the scanner.
+  ScanFeedback _addFeedback(Product p) {
+    _add(p);
+    return _lineFeedback(p);
+  }
+
+  ScanFeedback _lineFeedback(Product p) {
+    final l = context.l10n;
+    final line = _lines.where((x) => x.product.id == p.id).firstOrNull;
+    if (line == null) return ScanFeedback.error(l.invScanNotFound(p.name));
+    final q = line.q ?? 0;
+    return ScanFeedback.ok(
+      '${p.name}: ${Qty.format(q, p.unit, l)}',
+      qty: q,
+      unit: p.unit,
+      onPlusOne: () async => mounted ? _addFeedback(p) : null,
+      onSetQty: (v) async {
+        if (!mounted) return null;
+        final err = validateQty(v, p.unit);
+        if (err != null) return ScanFeedback.error(err);
+        setState(() => line.qty.text = Qty.format(v));
+        return _lineFeedback(p);
+      },
+    );
   }
 
   Future<void> _pick() async {
@@ -334,6 +401,12 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
       onSubmitted: _onScan,
     );
 
+    ref.listen(receiptInboxProvider, (_, next) {
+      if (next.isNotEmpty) WidgetsBinding.instance.addPostFrameCallback((_) => _takeInbox());
+    });
+    final cameraScan = ref.watch(cameraScanSupportProvider);
+    final camera = CameraScanButton(onScan: _onCameraCode, title: l.invReceipt);
+
     // Card «Реквизиты» (STK-05): supplier, invoice №, comment.
     final requisites = DdCard(
       title: l.invDocRequisites,
@@ -434,6 +507,7 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
                         children: [
                           Expanded(child: scan),
                           const SizedBox(width: DdSpace.s8),
+                          if (cameraScan) ...[camera, const SizedBox(width: DdSpace.s8)],
                           compactPick,
                         ],
                       ),
@@ -449,6 +523,7 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
                       child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 380), child: scan),
                     ),
                     const SizedBox(width: DdSpace.s8),
+                    if (cameraScan) ...[camera, const SizedBox(width: DdSpace.s8)],
                     OutlinedButton.icon(
                       onPressed: _pick,
                       icon: const DdIcon(DdIcons.plus, size: DdSizesTokens.iconSm),

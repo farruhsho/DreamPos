@@ -600,6 +600,61 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String get coreScanTitle => 'Skanerlash';
+
+  @override
+  String get coreScanHint => 'Kamerani shtrix-kodga qarating';
+
+  @override
+  String get coreScanOneOnly => 'Faqat bitta shtrix-kodga qarating';
+
+  @override
+  String get coreScanTorch => 'Chiroq';
+
+  @override
+  String get coreScanSwitchCamera => 'Kamerani almashtirish';
+
+  @override
+  String get coreScanPlusOne => '+1';
+
+  @override
+  String get coreScanSetQty => 'Miqdor…';
+
+  @override
+  String get coreScanQtyTitle => 'Qatordagi miqdor';
+
+  @override
+  String get coreScanCreateProduct => 'Tovar yaratish';
+
+  @override
+  String get coreScanNoPermissionTitle => 'Kameraga ruxsat yoʻq';
+
+  @override
+  String get coreScanNoPermissionMessage =>
+      'Shtrix-kodlarni skanerlash uchun DreamPOS ga kameradan foydalanishga ruxsat bering. Shtrix-kodni qoʻlda ham kiritish mumkin.';
+
+  @override
+  String get coreScanOpenSettings => 'Sozlamalarni ochish';
+
+  @override
+  String get coreScanUnavailableTitle => 'Kamera mavjud emas';
+
+  @override
+  String get coreScanUnavailableMessage =>
+      'Kamerani ishga tushirib boʻlmadi. Shtrix-kodni qoʻlda kiritish mumkin.';
+
+  @override
+  String get coreScanWaiting => 'Skanerlangan tovarlar shu yerda koʻrinadi';
+
+  @override
+  String coreScanDoneCount(String count) {
+    return 'Tayyor · $count';
+  }
+
+  @override
+  String get coreScanWithCamera => 'Kamera bilan skanerlash';
+
+  @override
   String get navDashboard => 'Bosh sahifa';
 
   @override
@@ -871,6 +926,9 @@ class AppLocalizationsUz extends AppLocalizations {
   String appUpdateRequiredMessage(String min, String current) {
     return 'Yangilash kerak: $min versiyasi kerak, bu kompyuterda $current. Sotuvlar va hujjatlar qurilmada saqlanadi.';
   }
+
+  @override
+  String get appScanProduct => 'Tovarni skanerlash';
 
   @override
   String get domCustomerDiscount => 'Mijoz chegirmasi';
@@ -3605,6 +3663,75 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get invWasLabel => 'Hisob boʻyicha edi';
+
+  @override
+  String get invHubReceiptHint =>
+      'Yetkazib beruvchidan tovar qabul qilish, kamera skaneri';
+
+  @override
+  String get invHubCountHint => 'Ombordagi tovarlarni qayta sanash';
+
+  @override
+  String get invHubLookupHint => 'Shtrix-kod yoki nom boʻyicha qoldiq va narx';
+
+  @override
+  String get invHubBalances => 'Qoldiqlar va harakatlar';
+
+  @override
+  String get invHubBalancesHint =>
+      'Qoldiqlar, hisobdan chiqarish, harakatlar jurnali';
+
+  @override
+  String get invHubBack => 'Ombor boʻlimlariga';
+
+  @override
+  String get invLookupTitle => 'Tovar qidirish';
+
+  @override
+  String get invLookupHint => 'Nomi, artikul yoki shtrix-kod';
+
+  @override
+  String invLookupNotFound(String code) {
+    return '$code shtrix-kodli tovar topilmadi';
+  }
+
+  @override
+  String get invLookupCreateHint =>
+      'Ushbu shtrix-kod bilan tovar kartochkasini yaratish mumkin.';
+
+  @override
+  String get invLookupStartHint =>
+      'Shtrix-kodni kamera bilan skanerlang yoki nomini kiriting.';
+
+  @override
+  String get invLookupToReceipt => 'Kirimga';
+
+  @override
+  String invLookupAddedToReceipt(String name) {
+    return '“$name” kirimga qoʻshildi';
+  }
+
+  @override
+  String get invLookupMinStock => 'Min. qoldiq';
+
+  @override
+  String invNotInSheetBatchTitle(String count) {
+    return 'Roʻyxatda yoʻq: $count';
+  }
+
+  @override
+  String get invNotInSheetBatchMessage =>
+      'Bu tovarlar kamera bilan skanerlandi, lekin roʻyxatda yoʻq. Skanerlangan miqdor bilan qoʻshilsinmi?';
+
+  @override
+  String invNotInSheetAdded(String count) {
+    return 'Roʻyxatga qoʻshildi: $count';
+  }
+
+  @override
+  String invNotInSheetPending(String name, String qty) {
+    return '$name: $qty — roʻyxatda yoʻq, kamera yopilganda soʻraymiz';
+  }
 
   @override
   String get mktTitle => 'Marketing';

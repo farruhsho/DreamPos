@@ -163,5 +163,22 @@
   "coreGiftFaceValue": "Номинал",
   "coreGiftValidity": "Срок действия",
   "coreGiftNoExpiry": "без срока",
-  "coreGiftUntil": "до {date}"
+  "coreGiftUntil": "до {date}",
+  "coreScanTitle": "Сканирование",
+  "coreScanHint": "Наведите камеру на штрихкод",
+  "coreScanOneOnly": "Наведите на один штрихкод",
+  "coreScanTorch": "Фонарик",
+  "coreScanSwitchCamera": "Сменить камеру",
+  "coreScanPlusOne": "+1",
+  "coreScanSetQty": "Кол-во…",
+  "coreScanQtyTitle": "Количество по строке",
+  "coreScanCreateProduct": "Создать товар",
+  "coreScanNoPermissionTitle": "Нет доступа к камере",
+  "coreScanNoPermissionMessage": "Разрешите DreamPOS пользоваться камерой, чтобы сканировать штрихкоды. Штрихкод можно и ввести вручную.",
+  "coreScanOpenSettings": "Открыть настройки",
+  "coreScanUnavailableTitle": "Камера недоступна",
+  "coreScanUnavailableMessage": "Не удалось запустить камеру. Штрихкод можно ввести вручную.",
+  "coreScanWaiting": "Отсканированные товары появятся здесь",
+  "coreScanDoneCount": "Готово · {count}",
+  "coreScanWithCamera": "Сканировать камерой"
 }

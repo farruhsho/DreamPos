@@ -12,6 +12,7 @@ import '../core/design/design.dart';
 import '../core/doc_number.dart';
 import '../core/permissions.dart';
 import '../core/providers.dart';
+import '../core/registries/audit_codes.g.dart';
 import '../modules/m22_data/data/sync_service.dart';
 import '../core/widgets/widgets.dart' show confirm, formatDate, formatTime, showError;
 import '../modules/m18_notify/application/notification_access.dart';
@@ -22,10 +23,13 @@ import '../modules/m08_pos/application/parked_carts.dart' show parkedCartsProvid
 import '../features/pos/widgets/pos_menu.dart';
 import '../features/pos/widgets/pos_ui.dart' show PosIconButton, posIsDesktop;
 import '../features/staff/time_tab.dart' show ClockButton;
+import '../features/stock/stock_phone.dart' show openProductLookup;
+import '../core/hardware/camera/camera_scan.dart' show cameraScanSupportProvider;
 import '../l10n/l10n.dart';
 import '../l10n/status_labels.dart' show syncStateLabel;
 import 'app_status_banner.dart';
 import 'background_jobs.dart';
+import 'idle_lock.dart';
 import 'command_palette.dart';
 import 'commands.dart';
 import 'key_help.dart';
@@ -56,6 +60,8 @@ class SessionScope extends ConsumerStatefulWidget {
 
 class _SessionScopeState extends ConsumerState<SessionScope> {
   AppLifecycleListener? _life;
+  AppLifecycleListener? _idle;
+  IdleLockTimer? _idleTimer;
 
   static bool get _desktop => switch (defaultTargetPlatform) {
         TargetPlatform.windows || TargetPlatform.linux || TargetPlatform.macOS => true,
@@ -66,12 +72,38 @@ class _SessionScopeState extends ConsumerState<SessionScope> {
   void initState() {
     super.initState();
     if (_desktop) _life = AppLifecycleListener(onExitRequested: _onExitRequested);
+    if (ref.read(idleLockEnabledProvider)) {
+      final timer = _idleTimer = IdleLockTimer(
+        timeout: ref.read(idleLockTimeoutProvider),
+        clock: ref.read(idleLockClockProvider),
+      );
+      _idle = AppLifecycleListener(
+        onHide: timer.backgrounded,
+        onPause: timer.backgrounded,
+        onResume: _onResume,
+      );
+    }
   }
 
   @override
   void dispose() {
     _life?.dispose();
+    _idle?.dispose();
     super.dispose();
+  }
+
+  /// Phone idle lock (G8): back after the timeout in the background, the
+  /// session ends (audited) and the router shows the PIN screen. Parked
+  /// receipts stay in their file, so nothing is asked.
+  Future<void> _onResume() async {
+    if (!(_idleTimer?.resumed() ?? false) || !mounted) return;
+    final session = ref.read(sessionProvider);
+    if (session == null) return;
+    try {
+      await ref.read(databaseProvider).audit(AuditCodes.authIdleLock, userId: session.user.id);
+    } catch (_) {}
+    if (!mounted) return;
+    ref.read(sessionProvider.notifier).logout();
   }
 
   Future<AppExitResponse> _onExitRequested() async {
@@ -239,6 +271,12 @@ class _PhoneBar extends ConsumerWidget {
     final c = context.dd.colors;
     final shift = ref.watch(currentShiftProvider).value;
     final l = context.l10n;
+    // Back office on a phone with a camera: «Сканировать» opens the product
+    // lookup with the camera (stock keepers, managers, owners).
+    final session = ref.watch(sessionProvider);
+    final scan = onMenu == null &&
+        ref.watch(cameraScanSupportProvider) &&
+        (session?.can(Perm.viewProducts) ?? false);
     return _BarFrame(
       height: DdSizesTokens.topbarHeight,
       padding: const EdgeInsets.fromLTRB(DdSpace.s8, 0, DdSpace.s12, 0),
@@ -280,6 +318,14 @@ class _PhoneBar extends ConsumerWidget {
             ),
           ),
         ),
+        if (scan)
+          _ShellIconButton(
+            key: const ValueKey('phone-scan'),
+            icon: DdIcons.scan,
+            tooltip: l.appScanProduct,
+            box: DdSizesTokens.touchMin,
+            onPressed: () => openProductLookup(context, scan: true),
+          ),
         const _SyncIndicator(chip: false),
         const ClockButton(compact: true),
         const _BellButton(box: DdSizesTokens.touchMin),

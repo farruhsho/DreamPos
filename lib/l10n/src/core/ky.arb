@@ -163,5 +163,22 @@
   "coreGiftFaceValue": "Номинал",
   "coreGiftValidity": "Жарактуулук мөөнөтү",
   "coreGiftNoExpiry": "мөөнөтсүз",
-  "coreGiftUntil": "{date} чейин"
+  "coreGiftUntil": "{date} чейин",
+  "coreScanTitle": "Сканерлөө",
+  "coreScanHint": "Камераны штрихкодго багыттаңыз",
+  "coreScanOneOnly": "Бир гана штрихкодго багыттаңыз",
+  "coreScanTorch": "Фонарь",
+  "coreScanSwitchCamera": "Камераны алмаштыруу",
+  "coreScanPlusOne": "+1",
+  "coreScanSetQty": "Саны…",
+  "coreScanQtyTitle": "Саптагы саны",
+  "coreScanCreateProduct": "Товар түзүү",
+  "coreScanNoPermissionTitle": "Камерага уруксат жок",
+  "coreScanNoPermissionMessage": "Штрихкоддорду сканерлөө үчүн DreamPOS'ко камераны колдонууга уруксат бериңиз. Штрихкодду кол менен да киргизсе болот.",
+  "coreScanOpenSettings": "Жөндөөлөрдү ачуу",
+  "coreScanUnavailableTitle": "Камера жеткиликсиз",
+  "coreScanUnavailableMessage": "Камераны иштетүү мүмкүн болгон жок. Штрихкодду кол менен киргизсе болот.",
+  "coreScanWaiting": "Сканерленген товарлар ушул жерде көрүнөт",
+  "coreScanDoneCount": "Даяр · {count}",
+  "coreScanWithCamera": "Камера менен сканерлөө"
 }

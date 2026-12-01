@@ -82,5 +82,6 @@
   "appNewerDbMessage": "This computer's data file was written by a newer DreamPOS (schema v{file}); the installed version is {version} (schema v{schema}). To keep the data safe this version does not open it and changes nothing in it. Install the newer DreamPOS.",
   "appNewerDbCode": "File schema v{file} · supported v{schema}",
   "appNewerDbExit": "Exit",
-  "appUpdateRequiredMessage": "Update required: version {min} is needed, this computer has {current}. Sales and documents are kept on the device."
+  "appUpdateRequiredMessage": "Update required: version {min} is needed, this computer has {current}. Sales and documents are kept on the device.",
+  "appScanProduct": "Scan a product"
 }

@@ -623,6 +623,61 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get coreScanTitle => 'Сканирование';
+
+  @override
+  String get coreScanHint => 'Наведите камеру на штрихкод';
+
+  @override
+  String get coreScanOneOnly => 'Наведите на один штрихкод';
+
+  @override
+  String get coreScanTorch => 'Фонарик';
+
+  @override
+  String get coreScanSwitchCamera => 'Сменить камеру';
+
+  @override
+  String get coreScanPlusOne => '+1';
+
+  @override
+  String get coreScanSetQty => 'Кол-во…';
+
+  @override
+  String get coreScanQtyTitle => 'Количество по строке';
+
+  @override
+  String get coreScanCreateProduct => 'Создать товар';
+
+  @override
+  String get coreScanNoPermissionTitle => 'Нет доступа к камере';
+
+  @override
+  String get coreScanNoPermissionMessage =>
+      'Разрешите DreamPOS пользоваться камерой, чтобы сканировать штрихкоды. Штрихкод можно и ввести вручную.';
+
+  @override
+  String get coreScanOpenSettings => 'Открыть настройки';
+
+  @override
+  String get coreScanUnavailableTitle => 'Камера недоступна';
+
+  @override
+  String get coreScanUnavailableMessage =>
+      'Не удалось запустить камеру. Штрихкод можно ввести вручную.';
+
+  @override
+  String get coreScanWaiting => 'Отсканированные товары появятся здесь';
+
+  @override
+  String coreScanDoneCount(String count) {
+    return 'Готово · $count';
+  }
+
+  @override
+  String get coreScanWithCamera => 'Сканировать камерой';
+
+  @override
   String get navDashboard => 'Обзор';
 
   @override
@@ -893,6 +948,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String appUpdateRequiredMessage(String min, String current) {
     return 'Требуется обновление: нужна версия $min, на этом компьютере $current. Продажи и документы сохраняются на устройстве.';
   }
+
+  @override
+  String get appScanProduct => 'Сканировать товар';
 
   @override
   String get domCustomerDiscount => 'Скидка клиента';
@@ -3610,6 +3668,73 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get invWasLabel => 'Было по учёту';
+
+  @override
+  String get invHubReceiptHint => 'Принять товар от поставщика, сканер камерой';
+
+  @override
+  String get invHubCountHint => 'Пересчитать товар на складе';
+
+  @override
+  String get invHubLookupHint => 'Остаток и цена по штрихкоду или названию';
+
+  @override
+  String get invHubBalances => 'Остатки и движения';
+
+  @override
+  String get invHubBalancesHint => 'Остатки, списание, журнал движений';
+
+  @override
+  String get invHubBack => 'К плиткам склада';
+
+  @override
+  String get invLookupTitle => 'Поиск товара';
+
+  @override
+  String get invLookupHint => 'Название, артикул или штрихкод';
+
+  @override
+  String invLookupNotFound(String code) {
+    return 'Товар со штрихкодом $code не найден';
+  }
+
+  @override
+  String get invLookupCreateHint =>
+      'Можно создать карточку товара с этим штрихкодом.';
+
+  @override
+  String get invLookupStartHint =>
+      'Отсканируйте штрихкод камерой или введите название.';
+
+  @override
+  String get invLookupToReceipt => 'В приход';
+
+  @override
+  String invLookupAddedToReceipt(String name) {
+    return '«$name» добавлен в приход';
+  }
+
+  @override
+  String get invLookupMinStock => 'Мин. остаток';
+
+  @override
+  String invNotInSheetBatchTitle(String count) {
+    return 'Не из ведомости: $count';
+  }
+
+  @override
+  String get invNotInSheetBatchMessage =>
+      'Эти товары отсканированы камерой, но их нет в ведомости. Добавить их с отсканированным количеством?';
+
+  @override
+  String invNotInSheetAdded(String count) {
+    return 'Добавлено в ведомость: $count';
+  }
+
+  @override
+  String invNotInSheetPending(String name, String qty) {
+    return '$name: $qty — нет в ведомости, спросим при закрытии камеры';
+  }
 
   @override
   String get mktTitle => 'Маркетинг';

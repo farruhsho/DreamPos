@@ -608,6 +608,61 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get coreScanTitle => 'Scanning';
+
+  @override
+  String get coreScanHint => 'Point the camera at a barcode';
+
+  @override
+  String get coreScanOneOnly => 'Point at one barcode only';
+
+  @override
+  String get coreScanTorch => 'Torch';
+
+  @override
+  String get coreScanSwitchCamera => 'Switch camera';
+
+  @override
+  String get coreScanPlusOne => '+1';
+
+  @override
+  String get coreScanSetQty => 'Qty…';
+
+  @override
+  String get coreScanQtyTitle => 'Line quantity';
+
+  @override
+  String get coreScanCreateProduct => 'Create product';
+
+  @override
+  String get coreScanNoPermissionTitle => 'No camera access';
+
+  @override
+  String get coreScanNoPermissionMessage =>
+      'Allow DreamPOS to use the camera to scan barcodes. You can also type the barcode.';
+
+  @override
+  String get coreScanOpenSettings => 'Open settings';
+
+  @override
+  String get coreScanUnavailableTitle => 'Camera unavailable';
+
+  @override
+  String get coreScanUnavailableMessage =>
+      'Could not start the camera. You can type the barcode instead.';
+
+  @override
+  String get coreScanWaiting => 'Scanned products appear here';
+
+  @override
+  String coreScanDoneCount(String count) {
+    return 'Done · $count';
+  }
+
+  @override
+  String get coreScanWithCamera => 'Scan with camera';
+
+  @override
   String get navDashboard => 'Overview';
 
   @override
@@ -878,6 +933,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String appUpdateRequiredMessage(String min, String current) {
     return 'Update required: version $min is needed, this computer has $current. Sales and documents are kept on the device.';
   }
+
+  @override
+  String get appScanProduct => 'Scan a product';
 
   @override
   String get domCustomerDiscount => 'Customer discount';
@@ -3604,6 +3662,74 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invWasLabel => 'Book stock';
+
+  @override
+  String get invHubReceiptHint =>
+      'Receive goods from a supplier, camera scanner';
+
+  @override
+  String get invHubCountHint => 'Count the goods in stock';
+
+  @override
+  String get invHubLookupHint => 'Stock and price by barcode or name';
+
+  @override
+  String get invHubBalances => 'Stock and movements';
+
+  @override
+  String get invHubBalancesHint => 'Stock, write-offs, movement log';
+
+  @override
+  String get invHubBack => 'Back to stock tiles';
+
+  @override
+  String get invLookupTitle => 'Product lookup';
+
+  @override
+  String get invLookupHint => 'Name, SKU or barcode';
+
+  @override
+  String invLookupNotFound(String code) {
+    return 'No product with barcode $code';
+  }
+
+  @override
+  String get invLookupCreateHint =>
+      'You can create a product with this barcode.';
+
+  @override
+  String get invLookupStartHint =>
+      'Scan a barcode with the camera or type a name.';
+
+  @override
+  String get invLookupToReceipt => 'Add to receipt';
+
+  @override
+  String invLookupAddedToReceipt(String name) {
+    return '“$name” added to the receipt';
+  }
+
+  @override
+  String get invLookupMinStock => 'Min. stock';
+
+  @override
+  String invNotInSheetBatchTitle(String count) {
+    return 'Not in the sheet: $count';
+  }
+
+  @override
+  String get invNotInSheetBatchMessage =>
+      'These products were scanned with the camera but are not in the sheet. Add them with the scanned quantity?';
+
+  @override
+  String invNotInSheetAdded(String count) {
+    return 'Added to the sheet: $count';
+  }
+
+  @override
+  String invNotInSheetPending(String name, String qty) {
+    return '$name: $qty — not in the sheet, we will ask when the camera closes';
+  }
 
   @override
   String get mktTitle => 'Marketing';

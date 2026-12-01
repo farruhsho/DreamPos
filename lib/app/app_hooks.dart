@@ -1,0 +1,22 @@
+import 'package:flutter_riverpod/misc.dart' show Override;
+
+import '../core/permissions.dart';
+import '../core/providers.dart';
+import '../core/widgets/product_hooks.dart';
+import '../features/catalog/product_editor.dart' show openProductEditor;
+
+/// Composition of the cross-feature hooks (lib/core/widgets/product_hooks.dart),
+/// added to the root ProviderScope by main(). Each hook exists only while
+/// the signed-in user may edit products (G7).
+final List<Override> appHookOverrides = [
+  productCreatorProvider.overrideWith((ref) {
+    final s = ref.watch(sessionProvider);
+    if (s == null || !s.can(Perm.editProducts)) return null;
+    return (context, {barcode}) => openProductEditor(context, barcode: barcode);
+  }),
+  productEditorProvider.overrideWith((ref) {
+    final s = ref.watch(sessionProvider);
+    if (s == null || !s.can(Perm.editProducts)) return null;
+    return (context, product) => openProductEditor(context, product: product);
+  }),
+];

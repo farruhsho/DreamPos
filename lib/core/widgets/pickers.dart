@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
+import '../barcode/scan_code.dart';
 import '../db/database.dart';
 import '../money.dart';
 import '../providers.dart';
 import '../design/design.dart';
+import '../hardware/camera/camera_scan.dart';
 import 'widgets.dart';
 
 /// Search products by name / SKU / barcode (prefix + contains), active only.
@@ -25,7 +27,10 @@ Future<List<Product>> searchProducts(AppDatabase db, String query, {int limit = 
   return sel.get();
 }
 
-/// Exact barcode/SKU lookup (scanner input).
+/// Exact barcode/SKU lookup (scanner input). Only when the exact code is not
+/// found, its other spellings are tried ([scanCodeCandidates]: UPC-A <->
+/// EAN-13, the GTIN inside a GS1 DataMatrix marking code), in that order, so
+/// an exact hit never changes.
 Future<Product?> findByCode(AppDatabase db, String code) async {
   final c = code.trim();
   if (c.isEmpty) return null;
@@ -33,8 +38,22 @@ Future<Product?> findByCode(AppDatabase db, String code) async {
         ..where((p) => p.deletedAt.isNull() & (p.barcode.equals(c) | p.sku.equals(c)))
         ..limit(1))
       .get();
-  return list.isEmpty ? null : list.first;
+  if (list.isNotEmpty) return list.first;
+  final others = scanCodeCandidates(c).where((x) => x != c).toList();
+  if (others.isEmpty) return null;
+  final hits = await (db.select(db.products)
+        ..where((p) => p.deletedAt.isNull() & (p.barcode.isIn(others) | p.sku.isIn(others))))
+      .get();
+  for (final o in others) {
+    final hit = hits.where((p) => p.barcode == o || p.sku == o).firstOrNull;
+    if (hit != null) return hit;
+  }
+  return null;
 }
+
+/// Product by id (deleted ones too: a just-created product is never deleted).
+Future<Product?> productById(AppDatabase db, String id) =>
+    (db.select(db.products)..where((p) => p.id.equals(id))).getSingleOrNull();
 
 /// Modal product picker. Returns the chosen product or null.
 /// [title] defaults to «Выбор товара» in the UI language.
@@ -52,6 +71,29 @@ class _ProductPicker extends ConsumerStatefulWidget {
 class _ProductPickerState extends ConsumerState<_ProductPicker> {
   String _q = '';
   Future<List<Product>>? _f;
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  /// Camera (single): a known code picks the product, an unknown one stays
+  /// in the search field.
+  Future<void> _onCamera(String code) async {
+    final p = await findByCode(ref.read(databaseProvider), code);
+    if (!mounted) return;
+    if (p != null) {
+      Navigator.pop(context, p);
+      return;
+    }
+    setState(() {
+      _search.text = code.trim();
+      _q = code.trim();
+      _load();
+    });
+  }
 
   @override
   void initState() {
@@ -66,18 +108,24 @@ class _ProductPickerState extends ConsumerState<_ProductPicker> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s8, DdSpace.s16, DdSpace.s16),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        SearchField(
-          autofocus: true,
-          hint: context.l10n.corePickProductHint,
-          onChanged: (v) => setState(() {
-            _q = v;
-            _load();
-          }),
-          onSubmitted: (v) async {
-            final p = await findByCode(ref.read(databaseProvider), v);
-            if (p != null && context.mounted) Navigator.pop(context, p);
-          },
-        ),
+        Row(children: [
+          Expanded(
+            child: SearchField(
+              controller: _search,
+              autofocus: true,
+              hint: context.l10n.corePickProductHint,
+              onChanged: (v) => setState(() {
+                _q = v;
+                _load();
+              }),
+              onSubmitted: (v) async {
+                final p = await findByCode(ref.read(databaseProvider), v);
+                if (p != null && context.mounted) Navigator.pop(context, p);
+              },
+            ),
+          ),
+          CameraScanButton(onCode: _onCamera, outlined: false),
+        ]),
         const SizedBox(height: DdSpace.s8),
         SizedBox(
           height: 420,

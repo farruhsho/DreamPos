@@ -223,7 +223,9 @@ void main() {
       ),
     );
     await _pump(tester, d, const Size(390, 844));
-    await _openTab(tester, 'Приход');
+    // Phone: the stock tiles first (docs/MOBILE.md).
+    await tester.tap(find.byKey(const ValueKey('hub-receipt')));
+    await _settle(tester);
     expect(ddField('№ накладной'), findsOneWidget);
     await tester.tap(find.text('Документы'));
     await _settle(tester);

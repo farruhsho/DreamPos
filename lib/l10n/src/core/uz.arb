@@ -163,5 +163,22 @@
   "coreGiftFaceValue": "Nominal",
   "coreGiftValidity": "Amal qilish muddati",
   "coreGiftNoExpiry": "muddatsiz",
-  "coreGiftUntil": "{date} gacha"
+  "coreGiftUntil": "{date} gacha",
+  "coreScanTitle": "Skanerlash",
+  "coreScanHint": "Kamerani shtrix-kodga qarating",
+  "coreScanOneOnly": "Faqat bitta shtrix-kodga qarating",
+  "coreScanTorch": "Chiroq",
+  "coreScanSwitchCamera": "Kamerani almashtirish",
+  "coreScanPlusOne": "+1",
+  "coreScanSetQty": "Miqdor…",
+  "coreScanQtyTitle": "Qatordagi miqdor",
+  "coreScanCreateProduct": "Tovar yaratish",
+  "coreScanNoPermissionTitle": "Kameraga ruxsat yoʻq",
+  "coreScanNoPermissionMessage": "Shtrix-kodlarni skanerlash uchun DreamPOS ga kameradan foydalanishga ruxsat bering. Shtrix-kodni qoʻlda ham kiritish mumkin.",
+  "coreScanOpenSettings": "Sozlamalarni ochish",
+  "coreScanUnavailableTitle": "Kamera mavjud emas",
+  "coreScanUnavailableMessage": "Kamerani ishga tushirib boʻlmadi. Shtrix-kodni qoʻlda kiritish mumkin.",
+  "coreScanWaiting": "Skanerlangan tovarlar shu yerda koʻrinadi",
+  "coreScanDoneCount": "Tayyor · {count}",
+  "coreScanWithCamera": "Kamera bilan skanerlash"
 }

@@ -116,6 +116,9 @@ void main() {
   testWidgets('phone width renders without overflow', (tester) async {
     final f = (await tester.runAsync(_seed))!;
     await _pump(tester, f, const Size(380, 800));
+    // Phone: the stock tiles first (docs/MOBILE.md); «Остатки и движения» opens the tabs.
+    await tester.tap(find.byKey(const ValueKey('hub-balances')));
+    await _settle(tester);
     expect(find.text('Позиций на учёте'), findsOneWidget);
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
     await _settle(tester);
@@ -164,6 +167,9 @@ void main() {
     final f = (await tester.runAsync(_seed))!;
     await tester.runAsync(() => InventoryRepo(f.db, StockService(f.db)).createCount(scope: CountScope.all));
     await _pump(tester, f, const Size(360, 740));
+    expect(tester.takeException(), isNull, reason: 'stock tiles at 360');
+    await tester.tap(find.byKey(const ValueKey('hub-count')));
+    await _settle(tester);
     await _openTab(tester, 'Инвентаризация');
     await _settle(tester);
     await tester.tap(find.text('Инвентаризация №1'));

@@ -163,5 +163,22 @@
   "coreGiftFaceValue": "Face value",
   "coreGiftValidity": "Valid until",
   "coreGiftNoExpiry": "no expiry",
-  "coreGiftUntil": "until {date}"
+  "coreGiftUntil": "until {date}",
+  "coreScanTitle": "Scanning",
+  "coreScanHint": "Point the camera at a barcode",
+  "coreScanOneOnly": "Point at one barcode only",
+  "coreScanTorch": "Torch",
+  "coreScanSwitchCamera": "Switch camera",
+  "coreScanPlusOne": "+1",
+  "coreScanSetQty": "Qty…",
+  "coreScanQtyTitle": "Line quantity",
+  "coreScanCreateProduct": "Create product",
+  "coreScanNoPermissionTitle": "No camera access",
+  "coreScanNoPermissionMessage": "Allow DreamPOS to use the camera to scan barcodes. You can also type the barcode.",
+  "coreScanOpenSettings": "Open settings",
+  "coreScanUnavailableTitle": "Camera unavailable",
+  "coreScanUnavailableMessage": "Could not start the camera. You can type the barcode instead.",
+  "coreScanWaiting": "Scanned products appear here",
+  "coreScanDoneCount": "Done · {count}",
+  "coreScanWithCamera": "Scan with camera"
 }

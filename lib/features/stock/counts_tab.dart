@@ -10,7 +10,9 @@ import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
 import '../../core/design/design.dart';
+import '../../core/hardware/camera/camera_scan.dart';
 import '../../core/widgets/pickers.dart';
+import '../../core/widgets/product_hooks.dart';
 import '../../core/widgets/widgets.dart';
 import '../../modules/m06_stock/application/inventory_logic.dart';
 import '../../modules/m06_stock/application/inventory_pdf.dart';
@@ -519,63 +521,189 @@ class _CountEditorState extends ConsumerState<CountEditor> {
     });
   }
 
-  Future<void> _scanOne(String c) async {
-    if (!mounted) return;
-    final l = context.l10n;
+  /// Finds the sheet line of a scanned code (shared by the hardware scanner
+  /// and the camera).
+  Future<_ScanHit> _lookup(String c) async {
     final db = ref.read(databaseProvider);
     final items = await (db.select(
       db.inventoryCountItems,
     )..where((i) => i.countId.equals(widget.countId) & i.deletedAt.isNull())).get();
     final byProduct = {for (final i in items) i.productId: i};
     final products = ref.read(invProductMapProvider).value ?? const <String, Product>{};
-    InventoryCountItem? it = items
+    final it = items
         .where((i) => products[i.productId]?.barcode == c || products[i.productId]?.sku == c)
         .firstOrNull;
-    Product? p = it == null ? null : products[it.productId];
-    if (it == null) {
-      final found = await findByCode(db, c);
-      if (!mounted) return;
-      if (found == null) {
-        showError(context, l.invProductNotFound(c));
-        return;
-      }
-      p = found;
-      it = byProduct[found.id];
-      if (it == null) {
-        final add = await confirm(
-          context,
-          title: l.invNotInSheetTitle,
-          message: l.invNotInSheetMessage(found.name, Qty.unitLabel(found.unit, l)),
-          ok: l.commonAdd,
-        );
-        if (!add || !mounted) return;
-        await runGuarded(
-          context,
-          () => _repo.addCountItem(widget.countId, found, counted: 1),
-          success: l.invAddedOne(found.name),
-        );
-        if (mounted) _scanFocus.requestFocus();
-        return;
-      }
-    }
-    final item = it;
-    final unit = p?.unit ?? 'pcs';
-    // Unsaved typing wins over the stored value; otherwise use the DB value.
-    final next = Qty.round((_pending.containsKey(item.id) ? _pending[item.id] : item.countedQty) ?? 0) + 1;
+    if (it != null) return _ScanHit(product: products[it.productId], item: it);
+    final found = await findByCode(db, c);
+    if (found == null) return const _ScanHit();
+    return _ScanHit(product: found, item: byProduct[found.id]);
+  }
+
+  /// Counted quantity of [item]: unsaved typing wins over the stored value.
+  double _current(InventoryCountItem item) =>
+      Qty.round((_pending.containsKey(item.id) ? _pending[item.id] : item.countedQty) ?? 0);
+
+  /// Sets the counted quantity of [item] (saved at once).
+  Future<void> _setCounted(InventoryCountItem item, double next) async {
     _controller(item).text = _fmt(next);
     _pending[item.id] = next;
     _pendingAt[item.id] = DateTime.now();
     await _flush();
+  }
+
+  Future<void> _scanOne(String c) async {
+    if (!mounted) return;
+    final l = context.l10n;
+    final hit = await _lookup(c);
+    if (!mounted) return;
+    final found = hit.product;
+    if (found == null) {
+      showError(context, l.invProductNotFound(c));
+      return;
+    }
+    final item = hit.item;
+    if (item == null) {
+      final add = await confirm(
+        context,
+        title: l.invNotInSheetTitle,
+        message: l.invNotInSheetMessage(found.name, Qty.unitLabel(found.unit, l)),
+        ok: l.commonAdd,
+      );
+      if (!add || !mounted) return;
+      await runGuarded(
+        context,
+        () => _repo.addCountItem(widget.countId, found, counted: 1),
+        success: l.invAddedOne(found.name),
+      );
+      if (mounted) _scanFocus.requestFocus();
+      return;
+    }
+    final next = _current(item) + 1;
+    await _setCounted(item, next);
     if (mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
             duration: const Duration(milliseconds: 1200),
-            content: Text('${p?.name ?? l.commonProduct}: ${Qty.format(next, unit)}'),
+            content: Text('${found.name}: ${Qty.format(next, found.unit)}'),
           ),
         );
     }
+  }
+
+  // ---------------------------------------------------------------- camera
+
+  /// Products scanned by the camera that are not in the sheet: collected
+  /// while the camera is open and confirmed in one question when it closes
+  /// (plan_final G12), so a partial count is never widened silently.
+  final _notInSheet = <String, ({Product product, double qty})>{};
+
+  Future<void> _openCamera() async {
+    final scanner = ref.read(cameraScannerProvider);
+    await scanner.scanMany(context, onCode: _onCameraCode, title: context.l10n.invCount);
+    await _scanQueue;
+    if (!mounted || _notInSheet.isEmpty) return;
+    final l = context.l10n;
+    final list = _notInSheet.values.toList();
+    _notInSheet.clear();
+    final add = await confirm(
+      context,
+      title: l.invNotInSheetBatchTitle('${list.length}'),
+      message: [
+        for (final e in list.take(10)) '• ${e.product.name}: ${Qty.format(e.qty, e.product.unit, l)}',
+        if (list.length > 10) '…',
+        '',
+        l.invNotInSheetBatchMessage,
+      ].join('\n'),
+      ok: l.commonAdd,
+    );
+    if (!add || !mounted) return;
+    await runGuarded(context, () async {
+      for (final e in list) {
+        await _repo.addCountItem(widget.countId, e.product, counted: e.qty);
+      }
+    }, success: l.invNotInSheetAdded('${list.length}'));
+  }
+
+  /// One camera code, in the same strict order as hardware scans.
+  Future<ScanFeedback> _onCameraCode(String code) {
+    final done = Completer<ScanFeedback>();
+    _scanQueue = _scanQueue.then((_) async {
+      done.complete(await _cameraOne(code.trim()));
+    }).catchError((Object e) {
+      if (!done.isCompleted) done.complete(ScanFeedback.error(errorText(e)));
+    });
+    return done.future;
+  }
+
+  Future<ScanFeedback> _cameraOne(String c) async {
+    final l = context.l10n;
+    final hit = await _lookup(c);
+    if (!mounted) return ScanFeedback.error(l.invProductNotFound(c));
+    final p = hit.product;
+    if (p == null) {
+      final creator = ref.read(productCreatorProvider);
+      return ScanFeedback.unknown(
+        l.invProductNotFound(c),
+        onCreate: creator == null
+            ? null
+            : (scanner) async {
+                final id = await creator(scanner, barcode: c);
+                if (id == null || !mounted) return null;
+                final created = await productById(ref.read(databaseProvider), id);
+                if (created == null || !mounted) return null;
+                return _pendingFeedback(created, add: 1);
+              },
+      );
+    }
+    final item = hit.item;
+    if (item == null) return _pendingFeedback(p, add: 1);
+    await _setCounted(item, _current(item) + 1);
+    return _itemFeedback(item, p);
+  }
+
+  ScanFeedback _itemFeedback(InventoryCountItem item, Product p) {
+    final l = context.l10n;
+    final q = _current(item);
+    return ScanFeedback.ok(
+      '${p.name}: ${Qty.format(q, p.unit, l)}',
+      qty: q,
+      unit: p.unit,
+      onPlusOne: () async {
+        if (!mounted) return null;
+        await _setCounted(item, _current(item) + 1);
+        return _itemFeedback(item, p);
+      },
+      onSetQty: (v) async {
+        if (!mounted) return null;
+        final err = validateQty(v, p.unit, allowZero: true);
+        if (err != null) return ScanFeedback.error(err);
+        await _setCounted(item, Qty.round(v));
+        return _itemFeedback(item, p);
+      },
+    );
+  }
+
+  /// A product not in the sheet: counted on the pending list.
+  ScanFeedback _pendingFeedback(Product p, {double add = 0, double? set}) {
+    final l = context.l10n;
+    final prev = _notInSheet[p.id]?.qty ?? 0;
+    final q = Qty.round(set ?? prev + add);
+    _notInSheet[p.id] = (product: p, qty: q);
+    return ScanFeedback(
+      ScanFeedbackKind.info,
+      l.invNotInSheetPending(p.name, Qty.format(q, p.unit, l)),
+      qty: q,
+      unit: p.unit,
+      onPlusOne: () async => mounted ? _pendingFeedback(p, add: 1) : null,
+      onSetQty: (v) async {
+        if (!mounted) return null;
+        final err = validateQty(v, p.unit);
+        if (err != null) return ScanFeedback.error(err);
+        return _pendingFeedback(p, set: v);
+      },
+    );
   }
 
   Future<void> _complete(InventoryCount count) async {
@@ -693,6 +821,8 @@ class _CountEditorState extends ConsumerState<CountEditor> {
                   runSpacing: DdSpace.s8,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
+                    if (draft && ref.watch(cameraScanSupportProvider))
+                      CameraScanButton(onPressed: _openCamera),
                     if (draft)
                       SizedBox(
                         width: fieldW,
@@ -1055,4 +1185,12 @@ class _CountEditorState extends ConsumerState<CountEditor> {
     if (q == null) return context.l10n.invNumberQ;
     return validateQty(q, unit, allowZero: true) == null ? null : context.l10n.invInvalidShort;
   }
+}
+
+/// Sheet line of a scanned code: [product] null = unknown code, [item]
+/// null = a known product that is not in the sheet.
+class _ScanHit {
+  const _ScanHit({this.product, this.item});
+  final Product? product;
+  final InventoryCountItem? item;
 }

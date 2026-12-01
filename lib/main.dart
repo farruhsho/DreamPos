@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
+import 'app/app_hooks.dart';
 import 'app/bootstrap.dart';
 import 'app/newer_db_screen.dart';
 import 'core/db/db_location.dart';
@@ -25,7 +26,7 @@ Future<void> main() async {
       runApp(NewerDatabaseApp(uiLocale: boot.uiLocale, fileSchema: boot.newerSchema!));
       return;
     }
-    runApp(ProviderScope(overrides: boot.overrides, child: const DreamPosApp()));
+    runApp(ProviderScope(overrides: [...boot.overrides, ...appHookOverrides], child: const DreamPosApp()));
   }, (error, stack) {
     final l = log;
     if (l != null) {

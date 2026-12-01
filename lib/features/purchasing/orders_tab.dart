@@ -5,6 +5,7 @@ import 'package:drift/drift.dart' show BooleanExpressionOperators;
 
 import '../../core/db/database.dart';
 import '../../core/design/design.dart';
+import '../../core/hardware/camera/camera_scan.dart';
 import '../../core/db/doc_number_sql.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
@@ -964,6 +965,16 @@ class _PoEditorState extends ConsumerState<PoEditor> {
     _scanFocus.requestFocus();
   }
 
+  /// Camera (continuous): the same +1 as a hardware scan.
+  Future<ScanFeedback> _onCameraCode(String code) async {
+    final loc = context.l10n;
+    final p = await findByCode(ref.read(databaseProvider), code);
+    if (!mounted || p == null) return ScanFeedback.unknown(loc.purProductNotFound(code.trim()));
+    _add(p);
+    final q = _lines.where((l) => l.product.id == p.id).firstOrNull?.q ?? 1;
+    return ScanFeedback.ok('${p.name}: ${Qty.format(q, p.unit, loc)}');
+  }
+
   Future<void> _save({bool send = false}) async {
     if (_busy) return;
     final loc = context.l10n;
@@ -1151,6 +1162,10 @@ class _PoEditorState extends ConsumerState<PoEditor> {
           ),
         ),
         const SizedBox(width: DdSpace.s8),
+        if (ref.watch(cameraScanSupportProvider)) ...[
+          CameraScanButton(onScan: _onCameraCode, title: loc.commonProduct),
+          const SizedBox(width: DdSpace.s8),
+        ],
         OutlinedButton.icon(
           onPressed: () async {
             final p = await pickProduct(context, title: loc.purAddToOrder);

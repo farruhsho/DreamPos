@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/barcode/scan_code.dart';
 import '../../core/db/database.dart';
+import '../../core/hardware/camera/camera_scan.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
@@ -153,6 +155,22 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
     setState(() {
       _barcode.text = code;
       _barcodeError = null;
+      _dirty = true;
+    });
+  }
+
+  /// Camera (single): fills the barcode and checks at once that no other
+  /// product has it. A GS1 marking code (DataMatrix) is stored as its
+  /// retail GTIN, which hardware scanners also read.
+  Future<void> _onCameraBarcode(String raw) async {
+    final gtin = gs1Gtin(raw.trim());
+    final code = gtin == null ? raw.trim() : (gtin.startsWith('0') ? gtin.substring(1) : gtin);
+    final l = context.l10n;
+    final owner = await ref.read(productsRepoProvider).barcodeOwner(code, excludeId: widget.product?.id);
+    if (!mounted) return;
+    setState(() {
+      _barcode.text = code;
+      _barcodeError = owner == null ? null : l.prodBarcodeInUseBy(owner.name);
       _dirty = true;
     });
   }
@@ -691,12 +709,15 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
             padding: const EdgeInsets.all(DdSpace.s12),
             child: DdIcon(DdIcons.scan, size: DdSizesTokens.iconSm, color: c.textTertiary),
           ),
-          suffixIcon: IconButton(
-            key: const ValueKey('generate-barcode'),
-            tooltip: l.prodGenerateBarcode,
-            onPressed: _generateBarcode,
-            icon: DdIcon(DdIcons.refresh, size: DdSizesTokens.iconMd, color: c.textSecondary),
-          ),
+          suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [
+            CameraScanButton(onCode: _onCameraBarcode, outlined: false, title: l.commonBarcode),
+            IconButton(
+              key: const ValueKey('generate-barcode'),
+              tooltip: l.prodGenerateBarcode,
+              onPressed: _generateBarcode,
+              icon: DdIcon(DdIcons.refresh, size: DdSizesTokens.iconMd, color: c.textSecondary),
+            ),
+          ]),
           onChanged: (_) => setState(() => _barcodeError = null),
           validator: (v) {
             final s = (v ?? '').trim();

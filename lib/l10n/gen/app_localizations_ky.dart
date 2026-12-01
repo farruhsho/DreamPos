@@ -599,6 +599,61 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
+  String get coreScanTitle => 'Сканерлөө';
+
+  @override
+  String get coreScanHint => 'Камераны штрихкодго багыттаңыз';
+
+  @override
+  String get coreScanOneOnly => 'Бир гана штрихкодго багыттаңыз';
+
+  @override
+  String get coreScanTorch => 'Фонарь';
+
+  @override
+  String get coreScanSwitchCamera => 'Камераны алмаштыруу';
+
+  @override
+  String get coreScanPlusOne => '+1';
+
+  @override
+  String get coreScanSetQty => 'Саны…';
+
+  @override
+  String get coreScanQtyTitle => 'Саптагы саны';
+
+  @override
+  String get coreScanCreateProduct => 'Товар түзүү';
+
+  @override
+  String get coreScanNoPermissionTitle => 'Камерага уруксат жок';
+
+  @override
+  String get coreScanNoPermissionMessage =>
+      'Штрихкоддорду сканерлөө үчүн DreamPOS\'ко камераны колдонууга уруксат бериңиз. Штрихкодду кол менен да киргизсе болот.';
+
+  @override
+  String get coreScanOpenSettings => 'Жөндөөлөрдү ачуу';
+
+  @override
+  String get coreScanUnavailableTitle => 'Камера жеткиликсиз';
+
+  @override
+  String get coreScanUnavailableMessage =>
+      'Камераны иштетүү мүмкүн болгон жок. Штрихкодду кол менен киргизсе болот.';
+
+  @override
+  String get coreScanWaiting => 'Сканерленген товарлар ушул жерде көрүнөт';
+
+  @override
+  String coreScanDoneCount(String count) {
+    return 'Даяр · $count';
+  }
+
+  @override
+  String get coreScanWithCamera => 'Камера менен сканерлөө';
+
+  @override
   String get navDashboard => 'Сереп';
 
   @override
@@ -870,6 +925,9 @@ class AppLocalizationsKy extends AppLocalizations {
   String appUpdateRequiredMessage(String min, String current) {
     return 'Жаңыртуу керек: $min версиясы керек, бул компьютерде $current. Сатуулар жана документтер түзмөктө сакталат.';
   }
+
+  @override
+  String get appScanProduct => 'Товарды сканерлөө';
 
   @override
   String get domCustomerDiscount => 'Кардардын арзандатуусу';
@@ -3599,6 +3657,75 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get invWasLabel => 'Эсеп боюнча болгон';
+
+  @override
+  String get invHubReceiptHint =>
+      'Жеткирүүчүдөн товар кабыл алуу, камера сканери';
+
+  @override
+  String get invHubCountHint => 'Кампадагы товарды кайра саноо';
+
+  @override
+  String get invHubLookupHint => 'Штрихкод же аталышы боюнча калдык жана баа';
+
+  @override
+  String get invHubBalances => 'Калдыктар жана кыймылдар';
+
+  @override
+  String get invHubBalancesHint =>
+      'Калдыктар, эсептен чыгаруу, кыймылдар журналы';
+
+  @override
+  String get invHubBack => 'Кампа бөлүмдөрүнө';
+
+  @override
+  String get invLookupTitle => 'Товар издөө';
+
+  @override
+  String get invLookupHint => 'Аталышы, артикулу же штрихкоду';
+
+  @override
+  String invLookupNotFound(String code) {
+    return '$code штрихкоддуу товар табылган жок';
+  }
+
+  @override
+  String get invLookupCreateHint =>
+      'Ушул штрихкод менен товар карточкасын түзсө болот.';
+
+  @override
+  String get invLookupStartHint =>
+      'Штрихкодду камера менен сканерлеңиз же аталышын жазыңыз.';
+
+  @override
+  String get invLookupToReceipt => 'Кирешеге';
+
+  @override
+  String invLookupAddedToReceipt(String name) {
+    return '«$name» кирешеге кошулду';
+  }
+
+  @override
+  String get invLookupMinStock => 'Мин. калдык';
+
+  @override
+  String invNotInSheetBatchTitle(String count) {
+    return 'Тизмеде жок: $count';
+  }
+
+  @override
+  String get invNotInSheetBatchMessage =>
+      'Бул товарлар камера менен сканерленди, бирок тизмеде жок. Сканерленген саны менен кошулсунбу?';
+
+  @override
+  String invNotInSheetAdded(String count) {
+    return 'Тизмеге кошулду: $count';
+  }
+
+  @override
+  String invNotInSheetPending(String name, String qty) {
+    return '$name: $qty — тизмеде жок, камера жабылганда сурайбыз';
+  }
 
   @override
   String get mktTitle => 'Маркетинг';
