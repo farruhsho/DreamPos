@@ -171,5 +171,11 @@
   "platformColRegistered": "Roʻyxatdan oʻtgan",
   "platformFacts": "Maʼlumotlar",
   "platformBackToLogin": "Doʻkonga kirishga qaytish",
-  "platformBackToSetup": "Doʻkonni sozlashga qaytish"
+  "platformBackToSetup": "Doʻkonni sozlashga qaytish",
+  "platformUpdatesTitle": "Ushbu qurilma yangilanishlari",
+  "platformUpdatesHint": "Test kanali yangi versiyalarni doʻkonlardan oldin oladi — versiyani asosiy kanalga chiqarishdan oldin oʻzingiz tekshiring. Faqat ushbu qurilma oʻtkaziladi; doʻkonlar asosiy kanalda qoladi.",
+  "platformUpdatesDefault": "Doʻkonlardagidek ({channel})",
+  "platformUpdatesTest": "Test kanali",
+  "platformUpdatesSwitched": "Ushbu qurilmaning yangilanish kanali: {channel}",
+  "platformUpdatesNoUrl": "Ushbu yigʻmada yangilanish serveri koʻrsatilmagan (DREAMPOS_UPDATE_URL)."
 }

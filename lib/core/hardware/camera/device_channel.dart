@@ -79,4 +79,47 @@ class DeviceChannel {
     if (out == null) throw PlatformException(code: 'FAILED', message: 'copyTessdata');
     return out;
   }
+
+  // ---------------------------------------------------- in-app update (R2)
+
+  /// Android 8+: the user allowed DreamPOS to install apps («Install unknown
+  /// apps»). False off Android.
+  static Future<bool> canInstallPackages() async {
+    if (!isSupported) return false;
+    try {
+      return await _ch.invokeMethod<bool>('canInstallPackages') ?? false;
+    } catch (e) {
+      debugPrint('DeviceChannel.canInstallPackages: $e');
+      return false;
+    }
+  }
+
+  /// Opens the system page «Install unknown apps» of DreamPOS. False when it
+  /// could not be opened.
+  static Future<bool> openInstallPermissionSettings() async {
+    if (!isSupported) return false;
+    try {
+      return await _ch.invokeMethod<bool>('openInstallSettings') ?? false;
+    } catch (e) {
+      debugPrint('DeviceChannel.openInstallPermissionSettings: $e');
+      return false;
+    }
+  }
+
+  /// Copies the file [entry] (a bare name, found in any folder of the zip)
+  /// out of [zip] into [dest] (inside the app cache `updates/`). The path of
+  /// [dest], or null when the zip has no such file. Throws a
+  /// [PlatformException] on an unreadable zip or a refused path.
+  static Future<String?> extractZipEntry(String zip, String entry, String dest) async {
+    if (!isSupported) return null;
+    return _ch.invokeMethod<String>('extractZipEntry', {'zip': zip, 'entry': entry, 'dest': dest});
+  }
+
+  /// Opens the system package installer for the APK at [path] (inside the
+  /// app cache `updates/`, shared through the FileProvider). False when it
+  /// could not be opened.
+  static Future<bool> installApk(String path) async {
+    if (!isSupported) return false;
+    return await _ch.invokeMethod<bool>('installApk', {'path': path}) ?? false;
+  }
 }

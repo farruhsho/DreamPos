@@ -83,5 +83,18 @@
   "appNewerDbCode": "File schema v{file} · supported v{schema}",
   "appNewerDbExit": "Exit",
   "appUpdateRequiredMessage": "Update required: version {min} is needed, this computer has {current}. Sales and documents are kept on the device.",
-  "appScanProduct": "Scan a product"
+  "appScanProduct": "Scan a product",
+  "appUpdateAvailableMessage": "A new DreamPOS version is available: {version}",
+  "appUpdateWhatsNew": "What's new",
+  "appUpdateWhatsNewTitle": "What's new in {version}",
+  "appUpdateNoNotes": "No release notes were published.",
+  "appUpdateDataSafe": "An update never touches the store data: a backup is made before the install.",
+  "appUpdateOpen": "Update",
+  "appUpdateHide": "Hide",
+  "appUpdateAskAdmin": "The store owner or an administrator installs the update: Settings → About.",
+  "appUpdateBlockTitle": "Update required",
+  "appUpdateBlockMessage": "Selling on version {current} is stopped: version {min} or newer is required. All receipts and documents are kept on this device; reports and other sections stay available.",
+  "appUpdateBlockUpdate": "Update now",
+  "appUpdateBlockBackup": "Backup",
+  "appUpdateBlockLock": "Lock"
 }

@@ -119,3 +119,15 @@ final crashLogCountProvider = FutureProvider.autoDispose<int?>((ref) async {
 final crashLogSavePathProvider = Provider<Future<String?> Function(String suggestedName)>(
   (ref) => (name) async => (await getSaveLocation(suggestedName: name))?.path,
 );
+
+/// A section another screen asked Settings to open (the «Доступна новая
+/// версия» strip opens «О программе»); Settings shows it and clears it.
+class SettingsRequestedSection extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void request(String? section) => state = section;
+}
+
+final settingsRequestedSectionProvider =
+    NotifierProvider<SettingsRequestedSection, String?>(SettingsRequestedSection.new);

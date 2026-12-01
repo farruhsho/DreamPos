@@ -931,6 +931,53 @@ class AppLocalizationsUz extends AppLocalizations {
   String get appScanProduct => 'Tovarni skanerlash';
 
   @override
+  String appUpdateAvailableMessage(String version) {
+    return 'DreamPOS ning yangi versiyasi mavjud: $version';
+  }
+
+  @override
+  String get appUpdateWhatsNew => 'Nima yangi';
+
+  @override
+  String appUpdateWhatsNewTitle(String version) {
+    return '$version versiyasida nima yangi';
+  }
+
+  @override
+  String get appUpdateNoNotes => 'Oʻzgarishlar tavsifi eʼlon qilinmagan.';
+
+  @override
+  String get appUpdateDataSafe =>
+      'Yangilash doʻkon maʼlumotlariga tegmaydi: oʻrnatishdan oldin zaxira nusxa yaratiladi.';
+
+  @override
+  String get appUpdateOpen => 'Yangilash';
+
+  @override
+  String get appUpdateHide => 'Yashirish';
+
+  @override
+  String get appUpdateAskAdmin =>
+      'Yangilanishni doʻkon egasi yoki administratori oʻrnatadi: «Sozlamalar → Dastur haqida».';
+
+  @override
+  String get appUpdateBlockTitle => 'Yangilash talab qilinadi';
+
+  @override
+  String appUpdateBlockMessage(String current, String min) {
+    return '$current versiyasida savdo toʻxtatildi: $min yoki yangiroq versiya kerak. Barcha cheklar va hujjatlar ushbu qurilmada saqlangan, hisobotlar va boshqa boʻlimlar ochiq.';
+  }
+
+  @override
+  String get appUpdateBlockUpdate => 'Hozir yangilash';
+
+  @override
+  String get appUpdateBlockBackup => 'Zaxira nusxa';
+
+  @override
+  String get appUpdateBlockLock => 'Bloklash';
+
+  @override
   String get domCustomerDiscount => 'Mijoz chegirmasi';
 
   @override
@@ -5860,6 +5907,30 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get platformBackToSetup => 'Doʻkonni sozlashga qaytish';
+
+  @override
+  String get platformUpdatesTitle => 'Ushbu qurilma yangilanishlari';
+
+  @override
+  String get platformUpdatesHint =>
+      'Test kanali yangi versiyalarni doʻkonlardan oldin oladi — versiyani asosiy kanalga chiqarishdan oldin oʻzingiz tekshiring. Faqat ushbu qurilma oʻtkaziladi; doʻkonlar asosiy kanalda qoladi.';
+
+  @override
+  String platformUpdatesDefault(String channel) {
+    return 'Doʻkonlardagidek ($channel)';
+  }
+
+  @override
+  String get platformUpdatesTest => 'Test kanali';
+
+  @override
+  String platformUpdatesSwitched(String channel) {
+    return 'Ushbu qurilmaning yangilanish kanali: $channel';
+  }
+
+  @override
+  String get platformUpdatesNoUrl =>
+      'Ushbu yigʻmada yangilanish serveri koʻrsatilmagan (DREAMPOS_UPDATE_URL).';
 
   @override
   String posNotFound(String code) {
@@ -11741,6 +11812,76 @@ class AppLocalizationsUz extends AppLocalizations {
   String settingsCrashLogSaved(String n) {
     return 'Jurnal saqlandi: $n ta yozuv';
   }
+
+  @override
+  String get settingsUpdateChannel => 'Yangilanish kanali';
+
+  @override
+  String get settingsUpdateChannelStable => 'Barqaror';
+
+  @override
+  String get settingsUpdateChannelBeta => 'Beta';
+
+  @override
+  String get settingsUpdateChannelPilot => 'Asosiy (doʻkonlar)';
+
+  @override
+  String get settingsUpdateChannelTest => 'Test';
+
+  @override
+  String get settingsUpdateChannelTestHint =>
+      'Bu qurilma platforma egasi tomonidan test kanaliga oʻtkazilgan va yangi versiyalarni doʻkonlardan oldin oladi.';
+
+  @override
+  String get settingsUpdateChannelBack => 'Asosiy kanalga qaytish';
+
+  @override
+  String settingsUpdateChecksum(String sha) {
+    return 'Fayl SHA-256: $sha';
+  }
+
+  @override
+  String settingsUpdateSize(String size) {
+    return 'Hajmi: $size MB';
+  }
+
+  @override
+  String get settingsUpdateCopyLink => 'Havolani nusxalash';
+
+  @override
+  String get settingsUpdateErrUnpack =>
+      'Yangilanishni ochib boʻlmadi. Uni qayta yuklab oling yoki yuklab olish sahifasidan qoʻlda oʻrnating.';
+
+  @override
+  String get settingsUpdateErrPermission =>
+      'Android DreamPOS ga yangilanishlarni oʻrnatishga ruxsat bermadi';
+
+  @override
+  String get settingsUpdatePermissionTitle =>
+      'Yangilanishni oʻrnatishga ruxsat bering';
+
+  @override
+  String get settingsUpdatePermissionMessage =>
+      'Android ilovalarni faqat ruxsat berilgan manbalardan oʻrnatadi. Hozir sozlamalar ochiladi: DreamPOS uchun «Ushbu manbadan oʻrnatishga ruxsat berish»ni yoqing, ilovaga qayting va «Oʻrnatishni boshlash»ni yana bosing. Yangilashda ilova maʼlumotlari saqlanadi.';
+
+  @override
+  String get settingsUpdatePermissionOpen => 'Sozlamalarni ochish';
+
+  @override
+  String settingsUpdateLaunchConfirmAndroid(String version) {
+    return '$version versiyasi uchun Android oʻrnatuvchisi ochiladi. Oʻrnatishni tasdiqlang: DreamPOS yangilanadi, maʼlumotlar saqlanadi.';
+  }
+
+  @override
+  String get settingsUpdateAndroidOpened =>
+      'Android oʻrnatuvchisi ochildi — oʻrnatishni tasdiqlang';
+
+  @override
+  String get settingsUpdateWebReload => 'Sahifani yangilash';
+
+  @override
+  String get settingsUpdateWebHint =>
+      'Yangi versiya sahifa yangilangandan keyin yuklanadi. Ochiq ekranlardagi saqlanmagan oʻzgarishlar yoʻqoladi.';
 
   @override
   String get shiftClosingTitle => 'Smenani yopish';

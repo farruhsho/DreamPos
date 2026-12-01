@@ -938,6 +938,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appScanProduct => 'Scan a product';
 
   @override
+  String appUpdateAvailableMessage(String version) {
+    return 'A new DreamPOS version is available: $version';
+  }
+
+  @override
+  String get appUpdateWhatsNew => 'What\'s new';
+
+  @override
+  String appUpdateWhatsNewTitle(String version) {
+    return 'What\'s new in $version';
+  }
+
+  @override
+  String get appUpdateNoNotes => 'No release notes were published.';
+
+  @override
+  String get appUpdateDataSafe =>
+      'An update never touches the store data: a backup is made before the install.';
+
+  @override
+  String get appUpdateOpen => 'Update';
+
+  @override
+  String get appUpdateHide => 'Hide';
+
+  @override
+  String get appUpdateAskAdmin =>
+      'The store owner or an administrator installs the update: Settings → About.';
+
+  @override
+  String get appUpdateBlockTitle => 'Update required';
+
+  @override
+  String appUpdateBlockMessage(String current, String min) {
+    return 'Selling on version $current is stopped: version $min or newer is required. All receipts and documents are kept on this device; reports and other sections stay available.';
+  }
+
+  @override
+  String get appUpdateBlockUpdate => 'Update now';
+
+  @override
+  String get appUpdateBlockBackup => 'Backup';
+
+  @override
+  String get appUpdateBlockLock => 'Lock';
+
+  @override
   String get domCustomerDiscount => 'Customer discount';
 
   @override
@@ -5855,6 +5902,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get platformBackToSetup => 'Back to store setup';
+
+  @override
+  String get platformUpdatesTitle => 'Updates on this device';
+
+  @override
+  String get platformUpdatesHint =>
+      'The test channel gets new versions before the stores: check a version yourself before releasing it to the main channel. Only this device is switched; the stores stay on the main channel.';
+
+  @override
+  String platformUpdatesDefault(String channel) {
+    return 'Same as the stores ($channel)';
+  }
+
+  @override
+  String get platformUpdatesTest => 'Test channel';
+
+  @override
+  String platformUpdatesSwitched(String channel) {
+    return 'Update channel of this device: $channel';
+  }
+
+  @override
+  String get platformUpdatesNoUrl =>
+      'This build has no update server (DREAMPOS_UPDATE_URL).';
 
   @override
   String posNotFound(String code) {
@@ -11705,6 +11776,76 @@ class AppLocalizationsEn extends AppLocalizations {
   String settingsCrashLogSaved(String n) {
     return 'Log saved: $n entries';
   }
+
+  @override
+  String get settingsUpdateChannel => 'Update channel';
+
+  @override
+  String get settingsUpdateChannelStable => 'Stable';
+
+  @override
+  String get settingsUpdateChannelBeta => 'Beta';
+
+  @override
+  String get settingsUpdateChannelPilot => 'Main (stores)';
+
+  @override
+  String get settingsUpdateChannelTest => 'Test';
+
+  @override
+  String get settingsUpdateChannelTestHint =>
+      'The platform owner moved this device to the test channel: it gets new versions before the stores.';
+
+  @override
+  String get settingsUpdateChannelBack => 'Back to the main channel';
+
+  @override
+  String settingsUpdateChecksum(String sha) {
+    return 'File SHA-256: $sha';
+  }
+
+  @override
+  String settingsUpdateSize(String size) {
+    return 'Size: $size MB';
+  }
+
+  @override
+  String get settingsUpdateCopyLink => 'Copy link';
+
+  @override
+  String get settingsUpdateErrUnpack =>
+      'The update could not be unpacked. Download it again or install it by hand from the download page.';
+
+  @override
+  String get settingsUpdateErrPermission =>
+      'Android has not allowed DreamPOS to install updates';
+
+  @override
+  String get settingsUpdatePermissionTitle =>
+      'Allow the update to be installed';
+
+  @override
+  String get settingsUpdatePermissionMessage =>
+      'Android installs apps only from allowed sources. The settings will open now: turn on «Allow from this source» for DreamPOS, come back to the app and tap «Start installation» again. The app data is kept by the update.';
+
+  @override
+  String get settingsUpdatePermissionOpen => 'Open settings';
+
+  @override
+  String settingsUpdateLaunchConfirmAndroid(String version) {
+    return 'The Android installer opens for version $version. Confirm the install: DreamPOS is updated and its data is kept.';
+  }
+
+  @override
+  String get settingsUpdateAndroidOpened =>
+      'The Android installer is open: confirm the install';
+
+  @override
+  String get settingsUpdateWebReload => 'Reload page';
+
+  @override
+  String get settingsUpdateWebHint =>
+      'The new version loads after the page reloads. Unsaved changes on open screens are lost.';
 
   @override
   String get shiftClosingTitle => 'Close shift';

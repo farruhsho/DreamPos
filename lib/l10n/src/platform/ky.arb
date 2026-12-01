@@ -171,5 +171,11 @@
   "platformColRegistered": "Катталган",
   "platformFacts": "Маалымат",
   "platformBackToLogin": "Дүкөнгө кирүүгө кайтуу",
-  "platformBackToSetup": "Дүкөндү жөндөөгө кайтуу"
+  "platformBackToSetup": "Дүкөндү жөндөөгө кайтуу",
+  "platformUpdatesTitle": "Бул түзмөктүн жаңыртуулары",
+  "platformUpdatesHint": "Тесттик канал жаңы версияларды дүкөндөрдөн мурун алат — версияны негизги каналга чыгаруудан мурун өзүңүз текшериңиз. Бул түзмөк гана которулат; дүкөндөр негизги каналда калат.",
+  "platformUpdatesDefault": "Дүкөндөрдөгүдөй ({channel})",
+  "platformUpdatesTest": "Тесттик канал",
+  "platformUpdatesSwitched": "Бул түзмөктүн жаңыртуу каналы: {channel}",
+  "platformUpdatesNoUrl": "Бул жыйнакта жаңыртуу сервери көрсөтүлгөн эмес (DREAMPOS_UPDATE_URL)."
 }

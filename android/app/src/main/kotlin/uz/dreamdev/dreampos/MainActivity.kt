@@ -15,6 +15,7 @@ import android.media.AudioManager
 import android.media.ExifInterface
 import android.media.ToneGenerator
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.MediaStore
@@ -26,6 +27,7 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.io.FileOutputStream
 import java.util.concurrent.Executors
+import java.util.zip.ZipFile
 
 /**
  * DreamPOS device channel `uz.dreamdev.dreampos/device` (Dart side:
@@ -45,6 +47,13 @@ import java.util.concurrent.Executors
  * - `copyTessdata`: copies assets/tessdata/<lang>.traineddata to
  *   files/tessdata/ (size check) and returns the files dir (tesseract_ocr
  *   wants the parent of `tessdata/`).
+ * - In-app update (platform-plus R2, lib/modules/m22_data/application/updater.dart):
+ *   `canInstallPackages`, `openInstallSettings` (the system page «Install
+ *   unknown apps» of DreamPOS), `extractZipEntry` (one file out of the
+ *   downloaded zip, java.util.zip, into cache/updates/ only) and
+ *   `installApk` (the system package installer through the FileProvider;
+ *   cache/updates/ only). Android itself refuses an APK signed with another
+ *   key, so the app data is never replaced by a foreign build.
  */
 class MainActivity : FlutterActivity() {
     private var tone: ToneGenerator? = null
@@ -93,6 +102,26 @@ class MainActivity : FlutterActivity() {
                         }
                     }
                     "copyTessdata" -> background(result) { copyTessdata() }
+                    "canInstallPackages" -> result.success(canInstallPackages())
+                    "openInstallSettings" -> result.success(openInstallSettings())
+                    "extractZipEntry" -> {
+                        val zip = call.argument<String>("zip")
+                        val entry = call.argument<String>("entry")
+                        val dest = call.argument<String>("dest")
+                        if (zip == null || entry == null || dest == null) {
+                            result.error("INVALID_ARGUMENT", "zip, entry, dest", null)
+                        } else {
+                            background(result) { extractZipEntry(zip, entry, dest) }
+                        }
+                    }
+                    "installApk" -> {
+                        val path = call.argument<String>("path")
+                        if (path == null) {
+                            result.error("INVALID_ARGUMENT", "path", null)
+                        } else {
+                            result.success(installApk(path))
+                        }
+                    }
                     else -> result.notImplemented()
                 }
             }
@@ -259,6 +288,68 @@ class MainActivity : FlutterActivity() {
             } catch (e: Throwable) {
                 main.post { result.error("FAILED", e.message ?: e.javaClass.simpleName, null) }
             }
+        }
+    }
+
+    // ------------------------------------------------------------ update
+
+    private fun updatesDir(): File = File(cacheDir, "updates").also { it.mkdirs() }
+
+    /** [file] lies inside cache/updates/ (no `..`, no symlink tricks). */
+    private fun insideUpdates(file: File): Boolean {
+        val root = updatesDir().canonicalPath + File.separator
+        return file.canonicalPath.startsWith(root)
+    }
+
+    private fun canInstallPackages(): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) packageManager.canRequestPackageInstalls() else true
+
+    private fun openInstallSettings(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
+        return try {
+            startActivity(
+                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    /** Copies the file named [entry] (any folder of the zip) to [dest]; null when absent. */
+    private fun extractZipEntry(zip: String, entry: String, dest: String): String? {
+        if (entry.isEmpty() || entry.contains('/') || entry.contains('\\') || entry.contains("..")) {
+            throw IllegalArgumentException("entry")
+        }
+        val src = File(zip)
+        val out = File(dest)
+        if (!insideUpdates(src) || !insideUpdates(out)) throw IllegalArgumentException("path")
+        ZipFile(src).use { z ->
+            val e = z.entries().asSequence().firstOrNull { !it.isDirectory && it.name.substringAfterLast('/') == entry }
+                ?: return null
+            out.parentFile?.mkdirs()
+            val tmp = File(out.path + ".part")
+            z.getInputStream(e).use { input -> FileOutputStream(tmp).use { input.copyTo(it) } }
+            out.delete()
+            if (!tmp.renameTo(out)) throw IllegalStateException("rename")
+            return out.absolutePath
+        }
+    }
+
+    private fun installApk(path: String): Boolean {
+        val file = File(path)
+        if (!file.exists() || !insideUpdates(file)) return false
+        return try {
+            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+            startActivity(
+                Intent(Intent.ACTION_VIEW)
+                    .setDataAndType(uri, "application/vnd.android.package-archive")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+            true
+        } catch (e: Exception) {
+            false
         }
     }
 

@@ -83,5 +83,18 @@
   "appNewerDbCode": "Схема файла v{file} · поддерживается v{schema}",
   "appNewerDbExit": "Выход",
   "appUpdateRequiredMessage": "Требуется обновление: нужна версия {min}, на этом компьютере {current}. Продажи и документы сохраняются на устройстве.",
-  "appScanProduct": "Сканировать товар"
+  "appScanProduct": "Сканировать товар",
+  "appUpdateAvailableMessage": "Доступна новая версия DreamPOS {version}",
+  "appUpdateWhatsNew": "Что нового",
+  "appUpdateWhatsNewTitle": "Что нового в версии {version}",
+  "appUpdateNoNotes": "Описание изменений не опубликовано.",
+  "appUpdateDataSafe": "Обновление не трогает данные магазина: перед установкой создаётся резервная копия.",
+  "appUpdateOpen": "Обновить",
+  "appUpdateHide": "Скрыть",
+  "appUpdateAskAdmin": "Обновление устанавливает владелец или администратор магазина: «Настройки → О программе».",
+  "appUpdateBlockTitle": "Требуется обновление",
+  "appUpdateBlockMessage": "Продажа на версии {current} остановлена: нужна версия {min} или новее. Все чеки и документы сохранены на этом устройстве, отчёты и остальные разделы доступны.",
+  "appUpdateBlockUpdate": "Обновить сейчас",
+  "appUpdateBlockBackup": "Резервная копия",
+  "appUpdateBlockLock": "Заблокировать"
 }

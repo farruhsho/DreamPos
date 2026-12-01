@@ -83,5 +83,18 @@
   "appNewerDbCode": "Файлдын схемасы v{file} · колдоого алынат v{schema}",
   "appNewerDbExit": "Чыгуу",
   "appUpdateRequiredMessage": "Жаңыртуу керек: {min} версиясы керек, бул компьютерде {current}. Сатуулар жана документтер түзмөктө сакталат.",
-  "appScanProduct": "Товарды сканерлөө"
+  "appScanProduct": "Товарды сканерлөө",
+  "appUpdateAvailableMessage": "DreamPOS жаңы версиясы жеткиликтүү: {version}",
+  "appUpdateWhatsNew": "Эмне жаңы",
+  "appUpdateWhatsNewTitle": "{version} версиясында эмне жаңы",
+  "appUpdateNoNotes": "Өзгөрүүлөрдүн сыпаттамасы жарыяланган эмес.",
+  "appUpdateDataSafe": "Жаңыртуу дүкөндүн маалыматтарына тийбейт: орнотуудан мурун камдык көчүрмө түзүлөт.",
+  "appUpdateOpen": "Жаңыртуу",
+  "appUpdateHide": "Жашыруу",
+  "appUpdateAskAdmin": "Жаңыртууну дүкөндүн ээси же администратору орнотот: «Жөндөөлөр → Программа жөнүндө».",
+  "appUpdateBlockTitle": "Жаңыртуу талап кылынат",
+  "appUpdateBlockMessage": "{current} версиясында сатуу токтотулду: {min} же андан жаңы версия керек. Бардык чектер жана документтер ушул түзмөктө сакталган, отчёттор жана башка бөлүмдөр ачык.",
+  "appUpdateBlockUpdate": "Азыр жаңыртуу",
+  "appUpdateBlockBackup": "Камдык көчүрмө",
+  "appUpdateBlockLock": "Бөгөттөө"
 }

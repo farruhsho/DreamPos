@@ -930,6 +930,53 @@ class AppLocalizationsKy extends AppLocalizations {
   String get appScanProduct => 'Товарды сканерлөө';
 
   @override
+  String appUpdateAvailableMessage(String version) {
+    return 'DreamPOS жаңы версиясы жеткиликтүү: $version';
+  }
+
+  @override
+  String get appUpdateWhatsNew => 'Эмне жаңы';
+
+  @override
+  String appUpdateWhatsNewTitle(String version) {
+    return '$version версиясында эмне жаңы';
+  }
+
+  @override
+  String get appUpdateNoNotes => 'Өзгөрүүлөрдүн сыпаттамасы жарыяланган эмес.';
+
+  @override
+  String get appUpdateDataSafe =>
+      'Жаңыртуу дүкөндүн маалыматтарына тийбейт: орнотуудан мурун камдык көчүрмө түзүлөт.';
+
+  @override
+  String get appUpdateOpen => 'Жаңыртуу';
+
+  @override
+  String get appUpdateHide => 'Жашыруу';
+
+  @override
+  String get appUpdateAskAdmin =>
+      'Жаңыртууну дүкөндүн ээси же администратору орнотот: «Жөндөөлөр → Программа жөнүндө».';
+
+  @override
+  String get appUpdateBlockTitle => 'Жаңыртуу талап кылынат';
+
+  @override
+  String appUpdateBlockMessage(String current, String min) {
+    return '$current версиясында сатуу токтотулду: $min же андан жаңы версия керек. Бардык чектер жана документтер ушул түзмөктө сакталган, отчёттор жана башка бөлүмдөр ачык.';
+  }
+
+  @override
+  String get appUpdateBlockUpdate => 'Азыр жаңыртуу';
+
+  @override
+  String get appUpdateBlockBackup => 'Камдык көчүрмө';
+
+  @override
+  String get appUpdateBlockLock => 'Бөгөттөө';
+
+  @override
   String get domCustomerDiscount => 'Кардардын арзандатуусу';
 
   @override
@@ -5855,6 +5902,30 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get platformBackToSetup => 'Дүкөндү жөндөөгө кайтуу';
+
+  @override
+  String get platformUpdatesTitle => 'Бул түзмөктүн жаңыртуулары';
+
+  @override
+  String get platformUpdatesHint =>
+      'Тесттик канал жаңы версияларды дүкөндөрдөн мурун алат — версияны негизги каналга чыгаруудан мурун өзүңүз текшериңиз. Бул түзмөк гана которулат; дүкөндөр негизги каналда калат.';
+
+  @override
+  String platformUpdatesDefault(String channel) {
+    return 'Дүкөндөрдөгүдөй ($channel)';
+  }
+
+  @override
+  String get platformUpdatesTest => 'Тесттик канал';
+
+  @override
+  String platformUpdatesSwitched(String channel) {
+    return 'Бул түзмөктүн жаңыртуу каналы: $channel';
+  }
+
+  @override
+  String get platformUpdatesNoUrl =>
+      'Бул жыйнакта жаңыртуу сервери көрсөтүлгөн эмес (DREAMPOS_UPDATE_URL).';
 
   @override
   String posNotFound(String code) {
@@ -11720,6 +11791,76 @@ class AppLocalizationsKy extends AppLocalizations {
   String settingsCrashLogSaved(String n) {
     return 'Журнал сакталды: $n жазуу';
   }
+
+  @override
+  String get settingsUpdateChannel => 'Жаңыртуу каналы';
+
+  @override
+  String get settingsUpdateChannelStable => 'Туруктуу';
+
+  @override
+  String get settingsUpdateChannelBeta => 'Бета';
+
+  @override
+  String get settingsUpdateChannelPilot => 'Негизги (дүкөндөр)';
+
+  @override
+  String get settingsUpdateChannelTest => 'Тесттик';
+
+  @override
+  String get settingsUpdateChannelTestHint =>
+      'Бул түзмөк платформанын ээси тарабынан тесттик каналга которулган жана жаңы версияларды дүкөндөрдөн мурун алат.';
+
+  @override
+  String get settingsUpdateChannelBack => 'Негизги каналга кайтуу';
+
+  @override
+  String settingsUpdateChecksum(String sha) {
+    return 'Файлдын SHA-256: $sha';
+  }
+
+  @override
+  String settingsUpdateSize(String size) {
+    return 'Көлөмү: $size МБ';
+  }
+
+  @override
+  String get settingsUpdateCopyLink => 'Шилтемени көчүрүү';
+
+  @override
+  String get settingsUpdateErrUnpack =>
+      'Жаңыртууну ачуу мүмкүн болгон жок. Аны кайра жүктөп алыңыз же жүктөө барагынан кол менен орнотуңуз.';
+
+  @override
+  String get settingsUpdateErrPermission =>
+      'Android DreamPOS\'ко жаңыртууларды орнотууга уруксат берген жок';
+
+  @override
+  String get settingsUpdatePermissionTitle =>
+      'Жаңыртууну орнотууга уруксат бериңиз';
+
+  @override
+  String get settingsUpdatePermissionMessage =>
+      'Android тиркемелерди уруксат берилген булактардан гана орнотот. Азыр жөндөөлөр ачылат: DreamPOS үчүн «Бул булактан орнотууга уруксат берүү» которгучун күйгүзүп, тиркемеге кайтып, «Орнотууну баштоо» дегенди дагы басыңыз. Жаңыртууда тиркеменин маалыматтары сакталат.';
+
+  @override
+  String get settingsUpdatePermissionOpen => 'Жөндөөлөрдү ачуу';
+
+  @override
+  String settingsUpdateLaunchConfirmAndroid(String version) {
+    return '$version версиясы үчүн Android орнотуучусу ачылат. Орнотууну ырастаңыз: DreamPOS жаңырат, маалыматтар сакталат.';
+  }
+
+  @override
+  String get settingsUpdateAndroidOpened =>
+      'Android орнотуучусу ачылды — орнотууну ырастаңыз';
+
+  @override
+  String get settingsUpdateWebReload => 'Баракты жаңыртуу';
+
+  @override
+  String get settingsUpdateWebHint =>
+      'Жаңы версия барак жаңыргандан кийин жүктөлөт. Ачык экрандардагы сакталбаган өзгөрүүлөр жоголот.';
 
   @override
   String get shiftClosingTitle => 'Сменаны жабуу';

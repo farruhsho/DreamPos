@@ -28,6 +28,8 @@ import '../core/hardware/camera/camera_scan.dart' show cameraScanSupportProvider
 import '../l10n/l10n.dart';
 import '../l10n/status_labels.dart' show syncStateLabel;
 import 'app_status_banner.dart';
+import 'update_ui.dart' show UpdateRequiredGate;
+import '../modules/m22_data/application/update_controller.dart' show updateControllerProvider;
 import 'background_jobs.dart';
 import 'idle_lock.dart';
 import 'command_palette.dart';
@@ -208,20 +210,30 @@ class AppShell extends ConsumerWidget {
       bar = _TopBar(title: title, onLock: lock, onSearch: openPalette, touch: !desktop);
     }
 
+    // Platform-plus R2: a release with `enforce: block` stops selling on an
+    // older build, but never over an open receipt (the cart must be empty);
+    // the bar, the till menu and the back office stay reachable.
+    final updateBlocks = pos &&
+        ref.watch(updateControllerProvider.select((u) => u.blocking)) &&
+        ref.watch(cartProvider.select((c) => c.isEmpty));
+
     // ПР-UI-14: the till runs in the POS density (56 px controls), the rest of
     // the app keeps the platform density.
     final content = pos
         ? Theme(
             data: ddTheme(brightness: Theme.of(context).brightness, density: DdDensity.pos),
-            child: KeyedSubtree(key: _posContentKey, child: child),
+            child: updateBlocks
+                ? UpdateRequiredGate(onLock: lock)
+                : KeyedSubtree(key: _posContentKey, child: child),
           )
         : child;
 
     final body = Column(
       children: [
         bar,
-        // SYS‑32 «Требуется обновление» / bridge 1.9 «Магазин переведён».
-        const AppStatusBanner(),
+        // SYS‑32 «Требуется обновление» / bridge 1.9 «Магазин переведён» /
+        // R2 «Доступна новая версия» (not on the till).
+        AppStatusBanner(showUpdateInfo: !pos),
         Expanded(child: content),
       ],
     );

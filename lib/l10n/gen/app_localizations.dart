@@ -1704,6 +1704,84 @@ abstract class AppLocalizations {
   /// **'Сканировать товар'**
   String get appScanProduct;
 
+  /// No description provided for @appUpdateAvailableMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доступна новая версия DreamPOS {version}'**
+  String appUpdateAvailableMessage(String version);
+
+  /// No description provided for @appUpdateWhatsNew.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что нового'**
+  String get appUpdateWhatsNew;
+
+  /// No description provided for @appUpdateWhatsNewTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что нового в версии {version}'**
+  String appUpdateWhatsNewTitle(String version);
+
+  /// No description provided for @appUpdateNoNotes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Описание изменений не опубликовано.'**
+  String get appUpdateNoNotes;
+
+  /// No description provided for @appUpdateDataSafe.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновление не трогает данные магазина: перед установкой создаётся резервная копия.'**
+  String get appUpdateDataSafe;
+
+  /// No description provided for @appUpdateOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновить'**
+  String get appUpdateOpen;
+
+  /// No description provided for @appUpdateHide.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скрыть'**
+  String get appUpdateHide;
+
+  /// No description provided for @appUpdateAskAdmin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновление устанавливает владелец или администратор магазина: «Настройки → О программе».'**
+  String get appUpdateAskAdmin;
+
+  /// No description provided for @appUpdateBlockTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Требуется обновление'**
+  String get appUpdateBlockTitle;
+
+  /// No description provided for @appUpdateBlockMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продажа на версии {current} остановлена: нужна версия {min} или новее. Все чеки и документы сохранены на этом устройстве, отчёты и остальные разделы доступны.'**
+  String appUpdateBlockMessage(String current, String min);
+
+  /// No description provided for @appUpdateBlockUpdate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновить сейчас'**
+  String get appUpdateBlockUpdate;
+
+  /// No description provided for @appUpdateBlockBackup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Резервная копия'**
+  String get appUpdateBlockBackup;
+
+  /// No description provided for @appUpdateBlockLock.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заблокировать'**
+  String get appUpdateBlockLock;
+
   /// No description provided for @domCustomerDiscount.
   ///
   /// In ru, this message translates to:
@@ -9832,6 +9910,42 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Вернуться к настройке магазина'**
   String get platformBackToSetup;
+
+  /// No description provided for @platformUpdatesTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновления этого устройства'**
+  String get platformUpdatesTitle;
+
+  /// No description provided for @platformUpdatesHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тестовый канал получает новые версии раньше магазинов — проверьте версию сами, прежде чем выпускать её в основной канал. Переключается только это устройство; магазины остаются на основном канале.'**
+  String get platformUpdatesHint;
+
+  /// No description provided for @platformUpdatesDefault.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как у магазинов ({channel})'**
+  String platformUpdatesDefault(String channel);
+
+  /// No description provided for @platformUpdatesTest.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тестовый канал'**
+  String get platformUpdatesTest;
+
+  /// No description provided for @platformUpdatesSwitched.
+  ///
+  /// In ru, this message translates to:
+  /// **'Канал обновлений этого устройства: {channel}'**
+  String platformUpdatesSwitched(String channel);
+
+  /// No description provided for @platformUpdatesNoUrl.
+  ///
+  /// In ru, this message translates to:
+  /// **'В этой сборке не задан сервер обновлений (DREAMPOS_UPDATE_URL).'**
+  String get platformUpdatesNoUrl;
 
   /// No description provided for @posNotFound.
   ///
@@ -19519,6 +19633,120 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Журнал сохранён: записей {n}'**
   String settingsCrashLogSaved(String n);
+
+  /// No description provided for @settingsUpdateChannel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Канал обновлений'**
+  String get settingsUpdateChannel;
+
+  /// No description provided for @settingsUpdateChannelStable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Стабильный'**
+  String get settingsUpdateChannelStable;
+
+  /// No description provided for @settingsUpdateChannelBeta.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бета'**
+  String get settingsUpdateChannelBeta;
+
+  /// No description provided for @settingsUpdateChannelPilot.
+  ///
+  /// In ru, this message translates to:
+  /// **'Основной (магазины)'**
+  String get settingsUpdateChannelPilot;
+
+  /// No description provided for @settingsUpdateChannelTest.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тестовый'**
+  String get settingsUpdateChannelTest;
+
+  /// No description provided for @settingsUpdateChannelTestHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это устройство переключено владельцем платформы на тестовый канал и получает новые версии раньше магазинов.'**
+  String get settingsUpdateChannelTestHint;
+
+  /// No description provided for @settingsUpdateChannelBack.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуться на основной канал'**
+  String get settingsUpdateChannelBack;
+
+  /// No description provided for @settingsUpdateChecksum.
+  ///
+  /// In ru, this message translates to:
+  /// **'SHA-256 файла: {sha}'**
+  String settingsUpdateChecksum(String sha);
+
+  /// No description provided for @settingsUpdateSize.
+  ///
+  /// In ru, this message translates to:
+  /// **'Размер: {size} МБ'**
+  String settingsUpdateSize(String size);
+
+  /// No description provided for @settingsUpdateCopyLink.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скопировать ссылку'**
+  String get settingsUpdateCopyLink;
+
+  /// No description provided for @settingsUpdateErrUnpack.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось распаковать обновление. Скачайте его ещё раз или установите вручную со страницы загрузки.'**
+  String get settingsUpdateErrUnpack;
+
+  /// No description provided for @settingsUpdateErrPermission.
+  ///
+  /// In ru, this message translates to:
+  /// **'Android не разрешил DreamPOS устанавливать обновления'**
+  String get settingsUpdateErrPermission;
+
+  /// No description provided for @settingsUpdatePermissionTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разрешите установку обновления'**
+  String get settingsUpdatePermissionTitle;
+
+  /// No description provided for @settingsUpdatePermissionMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Android устанавливает приложения только из разрешённых источников. Сейчас откроются настройки: включите «Разрешить установку из этого источника» для DreamPOS, вернитесь в приложение и нажмите «Запустить установку» ещё раз. Данные приложения при обновлении сохраняются.'**
+  String get settingsUpdatePermissionMessage;
+
+  /// No description provided for @settingsUpdatePermissionOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть настройки'**
+  String get settingsUpdatePermissionOpen;
+
+  /// No description provided for @settingsUpdateLaunchConfirmAndroid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Откроется установщик Android для версии {version}. Подтвердите установку: DreamPOS обновится, данные сохранятся.'**
+  String settingsUpdateLaunchConfirmAndroid(String version);
+
+  /// No description provided for @settingsUpdateAndroidOpened.
+  ///
+  /// In ru, this message translates to:
+  /// **'Установщик Android открыт — подтвердите установку'**
+  String get settingsUpdateAndroidOpened;
+
+  /// No description provided for @settingsUpdateWebReload.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновить страницу'**
+  String get settingsUpdateWebReload;
+
+  /// No description provided for @settingsUpdateWebHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая версия загрузится после обновления страницы. Несохранённые изменения на открытых экранах будут потеряны.'**
+  String get settingsUpdateWebHint;
 
   /// No description provided for @shiftClosingTitle.
   ///

@@ -142,6 +142,16 @@ Credentials** → ключ → **API restrictions**: оставьте *Identity 
 обновления»), `DREAMPOS_UPDATE_CHANNEL` (`stable` по умолчанию). Сборка без файла работает
 как раньше: ID проекта и ключ вводятся вручную.
 
+Рабочая сборка магазинов (platform-plus и новее): `DREAMPOS_UPDATE_URL` =
+`https://dreampos-37b53.web.app/update/appcast.json`, `DREAMPOS_UPDATE_CHANNEL` = `pilot`
+(тестовая: `https://dreampos-test-uz26.web.app/update/appcast.json`). Каналы: `stable` ⊂ `beta`
+⊂ `pilot` ⊂ `test`; магазины на `pilot` никогда не видят `test`. Устройство владельца
+платформы переключается на `test` в консоли («Обзор» → «Обновления этого устройства»); выбор
+хранится только на этом устройстве (не в базе магазина и не в облаке), вернуться можно в
+«О программе». Формат `appcast.json` — в `lib/modules/m22_data/domain/update_manifest.dart`,
+запись релиза — `tool/make_appcast.dart`, порядок выпуска — `docs/PILOT_LAUNCH.md`, «Выпуск
+обновления».
+
 ## 6. Подключите первую кассу (создание магазина в облаке)
 
 Первая касса — та, на которой уже есть ваши данные (товары, клиенты, продажи).

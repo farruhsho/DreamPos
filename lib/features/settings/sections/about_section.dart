@@ -10,6 +10,7 @@ import '../../../l10n/l10n.dart';
 import '../../../modules/m01_tenancy/domain/settings_logic.dart';
 import '../../../modules/m22_data/application/update_controller.dart';
 import '../../../modules/m22_data/application/updater.dart';
+import '../../../modules/m22_data/domain/update_manifest.dart';
 import '../settings_providers.dart';
 import '../settings_widgets.dart';
 
@@ -172,9 +173,33 @@ String updateErrorText(AppLocalizations l, Object? e) => switch (e) {
       UpdateException(kind: UpdateErrorKind.http) => l.settingsUpdateErrServer,
       UpdateException(kind: UpdateErrorKind.manifest) => l.settingsUpdateErrManifest,
       UpdateException(kind: UpdateErrorKind.checksum) => l.settingsUpdateErrChecksum,
+      UpdateException(kind: UpdateErrorKind.io, :final detail?)
+          when detail.startsWith('extract') || detail == 'entry' =>
+        l.settingsUpdateErrUnpack,
       UpdateException(kind: UpdateErrorKind.io) => l.settingsUpdateErrIo,
+      UpdateException(kind: UpdateErrorKind.permission) => l.settingsUpdateErrPermission,
       _ => errorText(e ?? ''),
     };
+
+/// Name of an update channel (SA U‑3; `test` = platform-plus R2).
+String updateChannelLabel(AppLocalizations l, String channel) => switch (channel) {
+      UpdateChannels.beta => l.settingsUpdateChannelBeta,
+      UpdateChannels.pilot => l.settingsUpdateChannelPilot,
+      UpdateChannels.test => l.settingsUpdateChannelTest,
+      _ => l.settingsUpdateChannelStable,
+    };
+
+/// Android: explains «Install unknown apps» and opens the system setting.
+Future<void> explainInstallPermission(BuildContext context, WidgetRef ref) async {
+  final l = context.l10n;
+  final ok = await confirm(
+    context,
+    title: l.settingsUpdatePermissionTitle,
+    message: l.settingsUpdatePermissionMessage,
+    ok: l.settingsUpdatePermissionOpen,
+  );
+  if (ok) await ref.read(updateControllerProvider.notifier).openInstallPermissionSettings();
+}
 
 /// «Обновления» (SET‑45): check, download with progress, SHA‑256 verified,
 /// backup before the install.
@@ -206,18 +231,33 @@ class _UpdateGroup extends ConsumerWidget {
 
   Future<void> _launch(BuildContext context, WidgetRef ref, String version) async {
     final l = context.l10n;
+    final ctl = ref.read(updateControllerProvider.notifier);
+    final android = ctl.platform == UpdatePlatforms.android;
     final ok = await confirm(
       context,
       title: l.settingsUpdateLaunch,
-      message: l.settingsUpdateLaunchConfirm(version),
+      message: android ? l.settingsUpdateLaunchConfirmAndroid(version) : l.settingsUpdateLaunchConfirm(version),
       ok: l.settingsUpdateLaunch,
     );
     if (!ok || !context.mounted) return;
     try {
-      await ref.read(updateControllerProvider.notifier).launchInstaller();
+      await ctl.launchInstaller();
+      if (android && context.mounted) showSuccess(context, l.settingsUpdateAndroidOpened);
+    } on UpdateException catch (e) {
+      if (!context.mounted) return;
+      if (e.kind == UpdateErrorKind.permission) {
+        await explainInstallPermission(context, ref);
+      } else {
+        showError(context, updateErrorText(l, e));
+      }
     } catch (e) {
       if (context.mounted) showError(context, e);
     }
+  }
+
+  Future<void> _backToMainChannel(WidgetRef ref) async {
+    await ref.read(updatePrefsProvider.notifier).setChannelOverride(null);
+    await ref.read(updateControllerProvider.notifier).channelChanged();
   }
 
   @override
@@ -227,10 +267,14 @@ class _UpdateGroup extends ConsumerWidget {
     final c = dd.colors;
     final s = ref.watch(updateControllerProvider);
     final ctl = ref.read(updateControllerProvider.notifier);
+    final channel = ref.watch(updateChannelProvider);
+    final testChannel = ref.watch(updatePrefsProvider.select((p) => p.channelOverride != null));
     final enabled = ctl.enabled;
     final r = s.release;
     const iconSm = DdSizesTokens.iconSm;
     final checking = s.phase == UpdatePhase.checking;
+    final web = r?.package == UpdatePackage.web;
+    final webReload = web && ref.watch(webReloadProvider) != null;
 
     final status = switch (s.phase) {
       _ when !enabled => l.settingsUpdateNoChannel,
@@ -274,10 +318,33 @@ class _UpdateGroup extends ConsumerWidget {
                       Text(notes, style: dd.type.bodySm.copyWith(color: c.textSecondary)),
                     ],
                     const SizedBox(height: DdSpace.s8),
-                    // Bridge 1.9 item 4 (DB ч.1 §4.3) and ПР‑134.
-                    Text(l.settingsUpdateBeforeNote,
-                        key: const ValueKey('about-update-note'),
-                        style: dd.type.bodySm.copyWith(color: c.textTertiary)),
+                    if (web)
+                      Text(l.settingsUpdateWebHint,
+                          key: const ValueKey('about-update-web-hint'),
+                          style: dd.type.bodySm.copyWith(color: c.textTertiary))
+                    else ...[
+                      // Bridge 1.9 item 4 (DB ч.1 §4.3) and ПР‑134.
+                      Text(l.settingsUpdateBeforeNote,
+                          key: const ValueKey('about-update-note'),
+                          style: dd.type.bodySm.copyWith(color: c.textTertiary)),
+                      const SizedBox(height: DdSpace.s4),
+                      // The owner can check a package he downloaded himself.
+                      SelectableText(
+                        '${l.settingsUpdateSize((r.size / (1024 * 1024)).toStringAsFixed(1))} · '
+                        '${l.settingsUpdateChecksum(r.sha256)}',
+                        key: const ValueKey('about-update-checksum'),
+                        style: dd.type.caption.copyWith(color: c.textTertiary),
+                      ),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          key: const ValueKey('about-update-copy-link'),
+                          onPressed: () => copyToClipboard(context, '${r.url}', message: l.settingsInfoCopied),
+                          icon: const DdIcon(DdIcons.copy, size: iconSm),
+                          label: Text(l.settingsUpdateCopyLink),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -326,6 +393,48 @@ class _UpdateGroup extends ConsumerWidget {
                     ),
                   ),
                 ),
+              if (s.error case UpdateException(kind: UpdateErrorKind.permission))
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: DdSpace.s20, vertical: DdSpace.s8),
+                  child: InfoBanner(
+                    key: const ValueKey('about-update-permission'),
+                    tone: DdTone.warning,
+                    lucide: DdIcons.alertCircle,
+                    text: l.settingsUpdateErrPermission,
+                    action: TextButton(
+                      onPressed: () => explainInstallPermission(context, ref),
+                      child: Text(l.settingsUpdatePermissionOpen),
+                    ),
+                  ),
+                ),
+            ],
+            if (enabled) ...[
+              Divider(height: 1, thickness: 1, color: c.borderSubtle),
+              SettingRow(
+                key: const ValueKey('about-update-channel'),
+                title: l.settingsUpdateChannel,
+                help: testChannel ? l.settingsUpdateChannelTestHint : null,
+                control: Wrap(
+                  spacing: DdSpace.s8,
+                  runSpacing: DdSpace.s8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    DdStatusPill(
+                      key: const ValueKey('about-update-channel-pill'),
+                      label: updateChannelLabel(l, channel),
+                      tone: testChannel ? DdTone.warning : DdTone.neutral,
+                    ),
+                    if (testChannel)
+                      TextButton(
+                        key: const ValueKey('about-update-channel-back'),
+                        onPressed: s.phase == UpdatePhase.downloading || s.phase == UpdatePhase.launching
+                            ? null
+                            : () => _backToMainChannel(ref),
+                        child: Text(l.settingsUpdateChannelBack),
+                      ),
+                  ],
+                ),
+              ),
             ],
             Divider(height: 1, thickness: 1, color: c.borderSubtle),
             SettingRow(
@@ -339,7 +448,14 @@ class _UpdateGroup extends ConsumerWidget {
                 spacing: DdSpace.s8,
                 runSpacing: DdSpace.s8,
                 children: [
-                  if (r != null && (s.phase == UpdatePhase.available || s.phase == UpdatePhase.error))
+                  if (webReload && (s.phase == UpdatePhase.available || s.phase == UpdatePhase.error))
+                    FilledButton.icon(
+                      key: const ValueKey('about-update-reload'),
+                      onPressed: ctl.reloadWeb,
+                      icon: const DdIcon(DdIcons.refresh, size: iconSm),
+                      label: Text(l.settingsUpdateWebReload),
+                    ),
+                  if (r != null && !web && (s.phase == UpdatePhase.available || s.phase == UpdatePhase.error))
                     FilledButton.icon(
                       key: const ValueKey('about-update-download'),
                       onPressed: ctl.download,

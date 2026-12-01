@@ -953,6 +953,53 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appScanProduct => 'Сканировать товар';
 
   @override
+  String appUpdateAvailableMessage(String version) {
+    return 'Доступна новая версия DreamPOS $version';
+  }
+
+  @override
+  String get appUpdateWhatsNew => 'Что нового';
+
+  @override
+  String appUpdateWhatsNewTitle(String version) {
+    return 'Что нового в версии $version';
+  }
+
+  @override
+  String get appUpdateNoNotes => 'Описание изменений не опубликовано.';
+
+  @override
+  String get appUpdateDataSafe =>
+      'Обновление не трогает данные магазина: перед установкой создаётся резервная копия.';
+
+  @override
+  String get appUpdateOpen => 'Обновить';
+
+  @override
+  String get appUpdateHide => 'Скрыть';
+
+  @override
+  String get appUpdateAskAdmin =>
+      'Обновление устанавливает владелец или администратор магазина: «Настройки → О программе».';
+
+  @override
+  String get appUpdateBlockTitle => 'Требуется обновление';
+
+  @override
+  String appUpdateBlockMessage(String current, String min) {
+    return 'Продажа на версии $current остановлена: нужна версия $min или новее. Все чеки и документы сохранены на этом устройстве, отчёты и остальные разделы доступны.';
+  }
+
+  @override
+  String get appUpdateBlockUpdate => 'Обновить сейчас';
+
+  @override
+  String get appUpdateBlockBackup => 'Резервная копия';
+
+  @override
+  String get appUpdateBlockLock => 'Заблокировать';
+
+  @override
   String get domCustomerDiscount => 'Скидка клиента';
 
   @override
@@ -5862,6 +5909,30 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get platformBackToSetup => 'Вернуться к настройке магазина';
+
+  @override
+  String get platformUpdatesTitle => 'Обновления этого устройства';
+
+  @override
+  String get platformUpdatesHint =>
+      'Тестовый канал получает новые версии раньше магазинов — проверьте версию сами, прежде чем выпускать её в основной канал. Переключается только это устройство; магазины остаются на основном канале.';
+
+  @override
+  String platformUpdatesDefault(String channel) {
+    return 'Как у магазинов ($channel)';
+  }
+
+  @override
+  String get platformUpdatesTest => 'Тестовый канал';
+
+  @override
+  String platformUpdatesSwitched(String channel) {
+    return 'Канал обновлений этого устройства: $channel';
+  }
+
+  @override
+  String get platformUpdatesNoUrl =>
+      'В этой сборке не задан сервер обновлений (DREAMPOS_UPDATE_URL).';
 
   @override
   String posNotFound(String code) {
@@ -11722,6 +11793,75 @@ class AppLocalizationsRu extends AppLocalizations {
   String settingsCrashLogSaved(String n) {
     return 'Журнал сохранён: записей $n';
   }
+
+  @override
+  String get settingsUpdateChannel => 'Канал обновлений';
+
+  @override
+  String get settingsUpdateChannelStable => 'Стабильный';
+
+  @override
+  String get settingsUpdateChannelBeta => 'Бета';
+
+  @override
+  String get settingsUpdateChannelPilot => 'Основной (магазины)';
+
+  @override
+  String get settingsUpdateChannelTest => 'Тестовый';
+
+  @override
+  String get settingsUpdateChannelTestHint =>
+      'Это устройство переключено владельцем платформы на тестовый канал и получает новые версии раньше магазинов.';
+
+  @override
+  String get settingsUpdateChannelBack => 'Вернуться на основной канал';
+
+  @override
+  String settingsUpdateChecksum(String sha) {
+    return 'SHA-256 файла: $sha';
+  }
+
+  @override
+  String settingsUpdateSize(String size) {
+    return 'Размер: $size МБ';
+  }
+
+  @override
+  String get settingsUpdateCopyLink => 'Скопировать ссылку';
+
+  @override
+  String get settingsUpdateErrUnpack =>
+      'Не удалось распаковать обновление. Скачайте его ещё раз или установите вручную со страницы загрузки.';
+
+  @override
+  String get settingsUpdateErrPermission =>
+      'Android не разрешил DreamPOS устанавливать обновления';
+
+  @override
+  String get settingsUpdatePermissionTitle => 'Разрешите установку обновления';
+
+  @override
+  String get settingsUpdatePermissionMessage =>
+      'Android устанавливает приложения только из разрешённых источников. Сейчас откроются настройки: включите «Разрешить установку из этого источника» для DreamPOS, вернитесь в приложение и нажмите «Запустить установку» ещё раз. Данные приложения при обновлении сохраняются.';
+
+  @override
+  String get settingsUpdatePermissionOpen => 'Открыть настройки';
+
+  @override
+  String settingsUpdateLaunchConfirmAndroid(String version) {
+    return 'Откроется установщик Android для версии $version. Подтвердите установку: DreamPOS обновится, данные сохранятся.';
+  }
+
+  @override
+  String get settingsUpdateAndroidOpened =>
+      'Установщик Android открыт — подтвердите установку';
+
+  @override
+  String get settingsUpdateWebReload => 'Обновить страницу';
+
+  @override
+  String get settingsUpdateWebHint =>
+      'Новая версия загрузится после обновления страницы. Несохранённые изменения на открытых экранах будут потеряны.';
 
   @override
   String get shiftClosingTitle => 'Закрытие смены';

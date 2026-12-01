@@ -171,5 +171,11 @@
   "platformColRegistered": "Registered",
   "platformFacts": "Details",
   "platformBackToLogin": "Back to the store login",
-  "platformBackToSetup": "Back to store setup"
+  "platformBackToSetup": "Back to store setup",
+  "platformUpdatesTitle": "Updates on this device",
+  "platformUpdatesHint": "The test channel gets new versions before the stores: check a version yourself before releasing it to the main channel. Only this device is switched; the stores stay on the main channel.",
+  "platformUpdatesDefault": "Same as the stores ({channel})",
+  "platformUpdatesTest": "Test channel",
+  "platformUpdatesSwitched": "Update channel of this device: {channel}",
+  "platformUpdatesNoUrl": "This build has no update server (DREAMPOS_UPDATE_URL)."
 }

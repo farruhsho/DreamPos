@@ -1,6 +1,7 @@
 // Android build configuration (docs/MOBILE.md, plan_final §2): the release
 // manifest has network and camera access, the camera is optional, the
-// invoice-photo FileProvider is private and limited to cache/invoices/, and
+// FileProvider is private and limited to cache/invoices/ and cache/updates/
+// (in-app update, platform-plus R2), and
 // the launcher icon is the brand mark.
 import 'dart:io';
 
@@ -21,15 +22,20 @@ void main() {
     expect(manifest, contains('android:label="DreamPOS"'));
   });
 
-  test('FileProvider is not exported and only shares cache/invoices/', () {
+  test('FileProvider is not exported and only shares cache/invoices/ and cache/updates/', () {
     final provider = RegExp(r'<provider[\s\S]*?</provider>').firstMatch(manifest)?.group(0);
     expect(provider, isNotNull);
     expect(provider, contains('androidx.core.content.FileProvider'));
     expect(provider, contains('android:exported="false"'));
     final paths = _read('android/app/src/main/res/xml/file_paths.xml');
     final roots = RegExp(r'<(\w+-path)\s').allMatches(paths).map((m) => m.group(1)).toList();
-    expect(roots, ['cache-path']);
-    expect(paths, contains('path="invoices/"'));
+    expect(roots, ['cache-path', 'cache-path']);
+    final shared = RegExp(r'path="([^"]*)"').allMatches(paths).map((m) => m.group(1)).toList();
+    expect(shared, ['invoices/', 'updates/'], reason: 'R2: the package installer reads verified APKs only');
+  });
+
+  test('in-app update (R2): REQUEST_INSTALL_PACKAGES', () {
+    expect(manifest, contains('android:name="android.permission.REQUEST_INSTALL_PACKAGES"'));
   });
 
   test('adaptive launcher icon and release build settings', () {

@@ -83,5 +83,18 @@
   "appNewerDbCode": "Fayl sxemasi v{file} · qoʻllab-quvvatlanadi v{schema}",
   "appNewerDbExit": "Chiqish",
   "appUpdateRequiredMessage": "Yangilash kerak: {min} versiyasi kerak, bu kompyuterda {current}. Sotuvlar va hujjatlar qurilmada saqlanadi.",
-  "appScanProduct": "Tovarni skanerlash"
+  "appScanProduct": "Tovarni skanerlash",
+  "appUpdateAvailableMessage": "DreamPOS ning yangi versiyasi mavjud: {version}",
+  "appUpdateWhatsNew": "Nima yangi",
+  "appUpdateWhatsNewTitle": "{version} versiyasida nima yangi",
+  "appUpdateNoNotes": "Oʻzgarishlar tavsifi eʼlon qilinmagan.",
+  "appUpdateDataSafe": "Yangilash doʻkon maʼlumotlariga tegmaydi: oʻrnatishdan oldin zaxira nusxa yaratiladi.",
+  "appUpdateOpen": "Yangilash",
+  "appUpdateHide": "Yashirish",
+  "appUpdateAskAdmin": "Yangilanishni doʻkon egasi yoki administratori oʻrnatadi: «Sozlamalar → Dastur haqida».",
+  "appUpdateBlockTitle": "Yangilash talab qilinadi",
+  "appUpdateBlockMessage": "{current} versiyasida savdo toʻxtatildi: {min} yoki yangiroq versiya kerak. Barcha cheklar va hujjatlar ushbu qurilmada saqlangan, hisobotlar va boshqa boʻlimlar ochiq.",
+  "appUpdateBlockUpdate": "Hozir yangilash",
+  "appUpdateBlockBackup": "Zaxira nusxa",
+  "appUpdateBlockLock": "Bloklash"
 }

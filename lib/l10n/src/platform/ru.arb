@@ -177,5 +177,11 @@
   "platformColRegistered": "Регистрация",
   "platformFacts": "Сведения",
   "platformBackToLogin": "Вернуться ко входу в магазин",
-  "platformBackToSetup": "Вернуться к настройке магазина"
+  "platformBackToSetup": "Вернуться к настройке магазина",
+  "platformUpdatesTitle": "Обновления этого устройства",
+  "platformUpdatesHint": "Тестовый канал получает новые версии раньше магазинов — проверьте версию сами, прежде чем выпускать её в основной канал. Переключается только это устройство; магазины остаются на основном канале.",
+  "platformUpdatesDefault": "Как у магазинов ({channel})",
+  "platformUpdatesTest": "Тестовый канал",
+  "platformUpdatesSwitched": "Канал обновлений этого устройства: {channel}",
+  "platformUpdatesNoUrl": "В этой сборке не задан сервер обновлений (DREAMPOS_UPDATE_URL)."
 }
