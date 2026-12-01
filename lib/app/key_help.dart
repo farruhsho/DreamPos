@@ -44,6 +44,7 @@ List<KeyHelpGroup> tillKeyGroups(AppLocalizations l) => [
         KeyHelpRow([const ['Del']], l.appKeysDeleteLine),
         KeyHelpRow([const ['3', '*']], l.appKeysMultiply, suffix: l.appKeysAndScan),
         KeyHelpRow([const ['Esc']], l.appKeysClearSearch),
+        KeyHelpRow([const ['Ctrl', 'T']], l.posKeyViewHelp),
       ]),
       KeyHelpGroup(l.appKeysGroupOps, [
         KeyHelpRow([const ['F12'], const ['Ctrl', 'Enter']], l.appKeysPay),

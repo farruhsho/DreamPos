@@ -14,6 +14,7 @@ import '../../../l10n/l10n.dart';
 import '../../../modules/m11_marketing/domain/pricing.dart';
 import '../../../modules/m08_pos/application/cart_controller.dart';
 import '../../../modules/m08_pos/application/parked_carts.dart';
+import '../../../modules/m04_catalog/application/product_photo_store.dart';
 import '../pos_actions.dart';
 import '../pos_providers.dart';
 import 'pos_ui.dart';
@@ -647,7 +648,14 @@ class CartLineTile extends ConsumerWidget {
           decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: c.borderSubtle)),
           ),
-          child: Column(
+          // photo of the product on the left (OptomStroy cart line)
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            // a phone row needs the width for the stepper when selected
+            if (!(selected && context.isCompact)) ...[
+              _LineThumb(productId: l.productId),
+              const SizedBox(width: DdSpace.s12),
+            ],
+            Expanded(child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
@@ -727,10 +735,24 @@ class CartLineTile extends ConsumerWidget {
                 ),
               ],
             ],
-          ),
+          )),
+          ]),
         ),
       ),
     );
+  }
+}
+
+/// 48 px photo of a receipt line (decoded at its size); watches only this
+/// product's photo.
+class _LineThumb extends ConsumerWidget {
+  const _LineThumb({required this.productId});
+  final String productId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final image = ref.watch(productPhotosProvider.select((s) => s.imageOf(productId)));
+    return DdProductThumb(key: Key('cart-thumb-$productId'), image: image, size: 48);
   }
 }
 
