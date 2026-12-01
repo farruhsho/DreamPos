@@ -235,5 +235,19 @@
   "posApprovalDiscountReason": "{what}: {percent} % — кассирдин лимитинен көп ({limit} %)",
   "posApprovalHintConfirm": "ырастоо",
   "posPriceNeedsPin": "Бааны өзгөртүү — менеджердин PIN коду керек",
-  "posApprovalPriceReason": "{name}: баа {from} → {to}"
+  "posApprovalPriceReason": "{name}: баа {from} → {to}",
+  "posPayRemaining": "Бөлүштүрүү калды",
+  "posPayAllocated": "Бөлүштүрүлдү: {amount}",
+  "posPayRest": "Калдык",
+  "posPayRestTooltip": "Бүт калдыкты ушул ыкмага коюу",
+  "posPayPickCustomer": "Кардарды тандоо",
+  "posPayChangeCustomer": "Алмаштыруу",
+  "posPayDebtNeedsCustomer": "Карыз үчүн кардар керек",
+  "posPayDebtNow": "Азыркы карыз",
+  "posPayDebtLimit": "Лимит",
+  "posPayDebtAvailable": "Жеткиликтүү",
+  "posPayDebtNoLimitShort": "лимит коюлган эмес",
+  "posPayTotalRecalculated": "Сумма кардардын арзандатуусу менен кайра эсептелди: {from} → {to}",
+  "posPayNonCash": "Накталай эмес жана бонустар",
+  "posHintMethod": "төлөө ыкмасы"
 }

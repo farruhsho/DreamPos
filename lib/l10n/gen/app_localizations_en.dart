@@ -6200,6 +6200,52 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get posPayRemaining => 'Left to allocate';
+
+  @override
+  String posPayAllocated(String amount) {
+    return 'Allocated: $amount';
+  }
+
+  @override
+  String get posPayRest => 'Rest';
+
+  @override
+  String get posPayRestTooltip => 'Put the whole rest on this method';
+
+  @override
+  String get posPayPickCustomer => 'Choose customer';
+
+  @override
+  String get posPayChangeCustomer => 'Change';
+
+  @override
+  String get posPayDebtNeedsCustomer => 'A customer is required for debt';
+
+  @override
+  String get posPayDebtNow => 'Current debt';
+
+  @override
+  String get posPayDebtLimit => 'Limit';
+
+  @override
+  String get posPayDebtAvailable => 'Available';
+
+  @override
+  String get posPayDebtNoLimitShort => 'no limit set';
+
+  @override
+  String posPayTotalRecalculated(String from, String to) {
+    return 'Total recalculated with the customer discount: $from → $to';
+  }
+
+  @override
+  String get posPayNonCash => 'Non-cash and bonuses';
+
+  @override
+  String get posHintMethod => 'payment method';
+
+  @override
   String get prodRoundNearest => 'To nearest';
 
   @override

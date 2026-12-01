@@ -235,5 +235,19 @@
   "posApprovalDiscountReason": "{what}: {percent} % — больше лимита кассира ({limit} %)",
   "posApprovalHintConfirm": "подтвердить",
   "posPriceNeedsPin": "Изменить цену — нужен PIN менеджера",
-  "posApprovalPriceReason": "{name}: цена {from} → {to}"
+  "posApprovalPriceReason": "{name}: цена {from} → {to}",
+  "posPayRemaining": "Осталось распределить",
+  "posPayAllocated": "Распределено: {amount}",
+  "posPayRest": "Остаток",
+  "posPayRestTooltip": "Поставить весь остаток на этот способ",
+  "posPayPickCustomer": "Выбрать покупателя",
+  "posPayChangeCustomer": "Сменить",
+  "posPayDebtNeedsCustomer": "Для долга нужен клиент",
+  "posPayDebtNow": "Долг сейчас",
+  "posPayDebtLimit": "Лимит",
+  "posPayDebtAvailable": "Доступно",
+  "posPayDebtNoLimitShort": "лимит не задан",
+  "posPayTotalRecalculated": "Сумма пересчитана со скидкой клиента: {from} → {to}",
+  "posPayNonCash": "Безнал и бонусы",
+  "posHintMethod": "способ оплаты"
 }

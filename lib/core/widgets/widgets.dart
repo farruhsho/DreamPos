@@ -455,10 +455,12 @@ class MoneyField extends StatefulWidget {
     this.onSubmitted,
     this.helper,
     this.enabled = true,
+    this.focusNode,
   });
 
   final String label;
   final bool enabled;
+  final FocusNode? focusNode;
   final int? initial;
   final ValueChanged<int?>? onChanged;
   final String? Function(int?)? validator;
@@ -492,6 +494,7 @@ class _MoneyFieldState extends State<MoneyField> {
       helper: widget.helper,
       enabled: widget.enabled,
       autofocus: widget.autofocus,
+      focusNode: widget.focusNode,
       numeric: true,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       inputFormatters: [

@@ -41,7 +41,7 @@ void main() {
       final c = await auth.createUser(name: 'Кассир', role: Role.cashier, pin: '1357');
       final m = await auth.createUser(name: 'Менеджер', role: Role.manager, pin: '2468');
       await (db.update(db.users)..where((u) => u.id.equals(m.id)))
-          .write(UsersCompanion(lockedUntil: Value(DateTime.now().add(const Duration(seconds: 2)))));
+          .write(UsersCompanion(lockedUntil: Value(DateTime.now().add(const Duration(seconds: 6)))));
       await db.setSetting(SettingKeys.loginPinOnly, '0');
       return (c, m);
     }))!;
@@ -62,8 +62,8 @@ void main() {
     expect(find.text('PIN — Менеджер'), findsNothing);
 
     // the lock runs out (real time), then only the dialog's own timer fires
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 2200)));
-    await tester.pump(const Duration(seconds: 3));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 6200)));
+    await tester.pump(const Duration(seconds: 7));
     expect(find.descendant(of: tile, matching: find.textContaining('Заблокирован до')), findsNothing);
     await tester.tap(tile);
     await tester.pump();

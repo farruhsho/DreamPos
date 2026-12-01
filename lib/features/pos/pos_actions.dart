@@ -545,6 +545,9 @@ class PosActions {
           registerId: registerId,
           customer: customer,
           cashTotal: cashQuote.total,
+          // a customer picked inside the dialog (debt row, F4) joins the
+          // cart exactly as with F4 on the till; it stays after Esc
+          onCustomerChanged: (c) => _cart.setCustomer(c),
         ),
       );
       if (res == null) return _done();

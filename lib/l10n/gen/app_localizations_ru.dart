@@ -6207,6 +6207,52 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get posPayRemaining => 'Осталось распределить';
+
+  @override
+  String posPayAllocated(String amount) {
+    return 'Распределено: $amount';
+  }
+
+  @override
+  String get posPayRest => 'Остаток';
+
+  @override
+  String get posPayRestTooltip => 'Поставить весь остаток на этот способ';
+
+  @override
+  String get posPayPickCustomer => 'Выбрать покупателя';
+
+  @override
+  String get posPayChangeCustomer => 'Сменить';
+
+  @override
+  String get posPayDebtNeedsCustomer => 'Для долга нужен клиент';
+
+  @override
+  String get posPayDebtNow => 'Долг сейчас';
+
+  @override
+  String get posPayDebtLimit => 'Лимит';
+
+  @override
+  String get posPayDebtAvailable => 'Доступно';
+
+  @override
+  String get posPayDebtNoLimitShort => 'лимит не задан';
+
+  @override
+  String posPayTotalRecalculated(String from, String to) {
+    return 'Сумма пересчитана со скидкой клиента: $from → $to';
+  }
+
+  @override
+  String get posPayNonCash => 'Безнал и бонусы';
+
+  @override
+  String get posHintMethod => 'способ оплаты';
+
+  @override
   String get prodRoundNearest => 'До ближайшего';
 
   @override

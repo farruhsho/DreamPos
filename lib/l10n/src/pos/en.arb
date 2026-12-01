@@ -235,5 +235,19 @@
   "posApprovalDiscountReason": "{what}: {percent}% is above the cashier’s limit ({limit}%)",
   "posApprovalHintConfirm": "approve",
   "posPriceNeedsPin": "Change price — manager PIN needed",
-  "posApprovalPriceReason": "{name}: price {from} → {to}"
+  "posApprovalPriceReason": "{name}: price {from} → {to}",
+  "posPayRemaining": "Left to allocate",
+  "posPayAllocated": "Allocated: {amount}",
+  "posPayRest": "Rest",
+  "posPayRestTooltip": "Put the whole rest on this method",
+  "posPayPickCustomer": "Choose customer",
+  "posPayChangeCustomer": "Change",
+  "posPayDebtNeedsCustomer": "A customer is required for debt",
+  "posPayDebtNow": "Current debt",
+  "posPayDebtLimit": "Limit",
+  "posPayDebtAvailable": "Available",
+  "posPayDebtNoLimitShort": "no limit set",
+  "posPayTotalRecalculated": "Total recalculated with the customer discount: {from} → {to}",
+  "posPayNonCash": "Non-cash and bonuses",
+  "posHintMethod": "payment method"
 }

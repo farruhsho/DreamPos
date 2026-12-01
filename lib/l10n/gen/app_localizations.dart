@@ -10397,6 +10397,90 @@ abstract class AppLocalizations {
   /// **'{name}: цена {from} → {to}'**
   String posApprovalPriceReason(String name, String from, String to);
 
+  /// No description provided for @posPayRemaining.
+  ///
+  /// In ru, this message translates to:
+  /// **'Осталось распределить'**
+  String get posPayRemaining;
+
+  /// No description provided for @posPayAllocated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Распределено: {amount}'**
+  String posPayAllocated(String amount);
+
+  /// No description provided for @posPayRest.
+  ///
+  /// In ru, this message translates to:
+  /// **'Остаток'**
+  String get posPayRest;
+
+  /// No description provided for @posPayRestTooltip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поставить весь остаток на этот способ'**
+  String get posPayRestTooltip;
+
+  /// No description provided for @posPayPickCustomer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать покупателя'**
+  String get posPayPickCustomer;
+
+  /// No description provided for @posPayChangeCustomer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сменить'**
+  String get posPayChangeCustomer;
+
+  /// No description provided for @posPayDebtNeedsCustomer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для долга нужен клиент'**
+  String get posPayDebtNeedsCustomer;
+
+  /// No description provided for @posPayDebtNow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Долг сейчас'**
+  String get posPayDebtNow;
+
+  /// No description provided for @posPayDebtLimit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лимит'**
+  String get posPayDebtLimit;
+
+  /// No description provided for @posPayDebtAvailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доступно'**
+  String get posPayDebtAvailable;
+
+  /// No description provided for @posPayDebtNoLimitShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'лимит не задан'**
+  String get posPayDebtNoLimitShort;
+
+  /// No description provided for @posPayTotalRecalculated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма пересчитана со скидкой клиента: {from} → {to}'**
+  String posPayTotalRecalculated(String from, String to);
+
+  /// No description provided for @posPayNonCash.
+  ///
+  /// In ru, this message translates to:
+  /// **'Безнал и бонусы'**
+  String get posPayNonCash;
+
+  /// No description provided for @posHintMethod.
+  ///
+  /// In ru, this message translates to:
+  /// **'способ оплаты'**
+  String get posHintMethod;
+
   /// No description provided for @prodRoundNearest.
   ///
   /// In ru, this message translates to:

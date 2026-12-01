@@ -235,5 +235,19 @@
   "posApprovalDiscountReason": "{what}: {percent} % — kassir limitidan koʻp ({limit} %)",
   "posApprovalHintConfirm": "tasdiqlash",
   "posPriceNeedsPin": "Narxni oʻzgartirish — menejer PIN kodi kerak",
-  "posApprovalPriceReason": "{name}: narx {from} → {to}"
+  "posApprovalPriceReason": "{name}: narx {from} → {to}",
+  "posPayRemaining": "Taqsimlash qoldi",
+  "posPayAllocated": "Taqsimlandi: {amount}",
+  "posPayRest": "Qoldiq",
+  "posPayRestTooltip": "Butun qoldiqni shu usulga qoʻyish",
+  "posPayPickCustomer": "Mijozni tanlash",
+  "posPayChangeCustomer": "Oʻzgartirish",
+  "posPayDebtNeedsCustomer": "Qarz uchun mijoz kerak",
+  "posPayDebtNow": "Hozirgi qarz",
+  "posPayDebtLimit": "Limit",
+  "posPayDebtAvailable": "Mavjud",
+  "posPayDebtNoLimitShort": "limit belgilanmagan",
+  "posPayTotalRecalculated": "Summa mijoz chegirmasi bilan qayta hisoblandi: {from} → {to}",
+  "posPayNonCash": "Naqdsiz va bonuslar",
+  "posHintMethod": "toʻlov usuli"
 }

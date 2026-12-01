@@ -82,7 +82,7 @@ void main() {
 
       await tap(find.byKey(const Key('pos-pay')));
       await shot('pay_simple');
-      await tap(find.text(l.posMixed));
+      // the method rows are always visible: no "mixed" switch any more
       await tester.enterText(ddField(l.payCard), '50000');
       await h.settle();
       await shot('pay_split');
