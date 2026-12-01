@@ -179,7 +179,11 @@ class _PromotionEditorState extends ConsumerState<PromotionEditor> {
         const SingleActivator(LogicalKeyboardKey.enter, control: true): _save,
         const SingleActivator(LogicalKeyboardKey.keyS, control: true): _save,
       },
-      child: Form(
+      // Own focus scope under the shortcuts: a click outside a text field
+      // moves the focus to this scope, so Ctrl+S / Ctrl+Enter still reach
+      // the shortcuts above it.
+      child: FocusScope(
+        child: Form(
         key: _form,
         child: CrmDialogBody(
           footer: [
@@ -310,6 +314,7 @@ class _PromotionEditorState extends ConsumerState<PromotionEditor> {
             ),
           ],
         ),
+      ),
       ),
     );
   }
