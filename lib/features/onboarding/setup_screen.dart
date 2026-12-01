@@ -580,7 +580,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   }
 }
 
-/// «DreamPOS / by Dream Dev» wordmark.
+/// The product mark and the «DreamPOS / by Dream Dev» wordmark.
 class _Brand extends StatelessWidget {
   const _Brand({this.sub = 'by Dream Dev'});
   final String sub;
@@ -588,12 +588,25 @@ class _Brand extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dd = context.dd;
-    return Column(
+    return Row(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('DreamPOS', style: dd.type.heading3.copyWith(color: dd.colors.textPrimary, height: 1.2)),
-        Text(sub, style: dd.type.caption.copyWith(color: dd.colors.textTertiary)),
+        const DdBrandMark(key: ValueKey('setup-brand-mark'), size: DdSizesTokens.avatarMd),
+        const SizedBox(width: DdSpace.s12),
+        Flexible(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('DreamPOS',
+                  maxLines: 1, style: dd.type.heading3.copyWith(color: dd.colors.textPrimary, height: 1.2)),
+              Text(sub,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: dd.type.caption.copyWith(color: dd.colors.textTertiary)),
+            ],
+          ),
+        ),
       ],
     );
   }

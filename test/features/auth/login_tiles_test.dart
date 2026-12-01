@@ -2,6 +2,7 @@
 // with the per-employee lock when `login_pin_only` = '0'; the quick PIN
 // screen of today when the setting is absent (existing shops, UF §4 p.4).
 import 'package:dreampos/core/db/database.dart';
+import 'package:dreampos/core/design/design.dart';
 import 'package:dreampos/core/permissions.dart';
 import 'package:dreampos/core/providers.dart';
 import 'package:dreampos/features/auth/login_screen.dart';
@@ -61,6 +62,14 @@ void main() {
     expect(find.text('PIN сам определит сотрудника'), findsOneWidget);
     expect(find.text('Кто работает за кассой?'), findsNothing);
     expect(find.text('Дилноза Юсупова'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the POS bar carries the DreamPOS mark (logo C), not a cart tile', (tester) async {
+    await start(tester);
+    final mark = find.byKey(const ValueKey('login-brand-mark'));
+    expect(mark, findsOneWidget);
+    expect(tester.widget<DdBrandMark>(mark).semanticLabel, 'DreamPOS');
     await tester.pumpWidget(const SizedBox());
   });
 

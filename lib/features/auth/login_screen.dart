@@ -184,20 +184,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           color: c.borderDefault,
         );
 
-    // `sh-pos-bar`: register tile and store, then the clock and the language.
+    // `sh-pos-bar`: the product mark and the store, then the clock and the
+    // language.
     final bar = Container(
       height: phone ? DdSizesTokens.topbarHeight : DdSizesTokens.controlPosLg,
       padding: EdgeInsets.symmetric(horizontal: phone ? DdSpace.s12 : DdSpace.s16),
       decoration: BoxDecoration(color: c.surface, border: Border(bottom: BorderSide(color: c.borderDefault))),
       child: Row(children: [
         if (!phone) ...[
-          Container(
-            width: DdSizesTokens.avatarLg,
-            height: DdSizesTokens.avatarLg,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(color: c.primarySubtle, borderRadius: DdRadius.borderMd),
-            child: DdIcon(DdIcons.cart, size: DdSizesTokens.iconMd, color: c.primaryText),
-          ),
+          const DdBrandMark(key: ValueKey('login-brand-mark'), size: DdSizesTokens.avatarLg, semanticLabel: 'DreamPOS'),
           const SizedBox(width: DdSpace.s12),
         ],
         Expanded(
