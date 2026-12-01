@@ -5477,19 +5477,19 @@ class AppLocalizationsUz extends AppLocalizations {
   String get platformChangesCount => 'Jurnaldagi oʻzgarishlar';
 
   @override
-  String get platformPlan => 'Tarif';
+  String get platformPlan => 'Tarif haqida eslatma';
 
   @override
   String get platformNotes => 'Eslatmalar';
 
   @override
-  String get platformEditPlan => 'Tarifni oʻzgartirish';
+  String get platformEditPlan => 'Tarif haqida eslatma';
 
   @override
   String get platformEditNotes => 'Eslatmalarni oʻzgartirish';
 
   @override
-  String get platformPlanTitle => 'Doʻkon tarifi';
+  String get platformPlanTitle => 'Doʻkon tarifi haqida eslatma';
 
   @override
   String get platformNotesTitle => 'Doʻkon haqida eslatmalar';
@@ -5931,6 +5931,233 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get platformUpdatesNoUrl =>
       'Ushbu yigʻmada yangilanish serveri koʻrsatilmagan (DREAMPOS_UPDATE_URL).';
+
+  @override
+  String get platformColTariff => 'Obuna';
+
+  @override
+  String get platformSubTitle => 'Obuna';
+
+  @override
+  String get platformSubHint =>
+      'Doʻkon tarifi, muddatlari va funksiyalari. Har bir oʻzgarish tarixga yoziladi.';
+
+  @override
+  String get platformSubNone =>
+      'Obuna yoʻq: doʻkon «Pilot» sifatida ishlaydi — hammasi yoqilgan, muddatsiz.';
+
+  @override
+  String get platformSubTariff => 'Tarif';
+
+  @override
+  String get platformSubStatus => 'Holat';
+
+  @override
+  String get platformSubPaidUntil => 'Toʻlangan sana';
+
+  @override
+  String get platformSubTrialUntil => 'Sinov muddati';
+
+  @override
+  String get platformSubNoTerm => 'Muddatsiz';
+
+  @override
+  String get platformSubGraceDays => 'Imtiyozli muddat, kun';
+
+  @override
+  String get platformSubSelling => 'Tugagandan keyin savdo';
+
+  @override
+  String get platformSubSellingHint =>
+      'Yoqilgan: obuna tugagach kassa sotishda davom etadi, faqat bek-ofisning yangi hujjatlari mavjud boʻlmaydi.';
+
+  @override
+  String get platformSubAllowed => 'Ruxsat etilgan';
+
+  @override
+  String get platformSubForbidden => 'Taqiqlangan';
+
+  @override
+  String get platformSubContact => 'Toʻlov uchun aloqa';
+
+  @override
+  String get platformSubContactHint =>
+      'Doʻkon uni «Tarifda mavjud …» xabarida koʻradi, masalan telefon.';
+
+  @override
+  String get platformSubNote => 'Eslatma';
+
+  @override
+  String get platformSubChangeTariff => 'Tarifni oʻzgartirish';
+
+  @override
+  String get platformSubExtend => 'Uzaytirish';
+
+  @override
+  String get platformSubExtendTitle => 'Obunani uzaytirish';
+
+  @override
+  String get platformSubExtendHint =>
+      'Muddat bugundan yoki joriy tugash sanasidan (agar u keyinroq boʻlsa) hisoblanadi.';
+
+  @override
+  String get platformSubMonths => 'Oylar';
+
+  @override
+  String get platformSubTrial => 'Sinov muddati';
+
+  @override
+  String get platformSubTrialDays => 'Sinov muddati kunlari (0 — tugatish)';
+
+  @override
+  String get platformSubRecordPayment => 'Toʻlovni yozish';
+
+  @override
+  String get platformSubPaymentHint =>
+      'Toʻlov qoʻlda yoziladi — toʻlov tizimi ulanmagan.';
+
+  @override
+  String get platformSubAmount => 'Summa';
+
+  @override
+  String get platformSubPaidAt => 'Toʻlov sanasi';
+
+  @override
+  String get platformSubMethod => 'Toʻlov usuli';
+
+  @override
+  String get platformSubMethodHint => 'Masalan: naqd, kartaga oʻtkazma';
+
+  @override
+  String get platformSubComment => 'Izoh';
+
+  @override
+  String get platformSubPaymentMonths => 'Uzaytirish, oy (0 — uzaytirmaslik)';
+
+  @override
+  String get platformSubFeatures => 'Funksiyalar';
+
+  @override
+  String get platformSubFeaturesHint =>
+      'Kalit funksiyani faqat shu doʻkon uchun oʻzgartiradi. «Tarif boʻyicha» tarif qiymatini qaytaradi.';
+
+  @override
+  String get platformSubByTariff => 'Tarif boʻyicha';
+
+  @override
+  String get platformSubOverridden => 'Doʻkon uchun oʻzgartirilgan';
+
+  @override
+  String get platformSubLimits => 'Cheklovlar';
+
+  @override
+  String get platformSubUnlimited => 'Cheklovsiz';
+
+  @override
+  String get platformSubLimitHint => 'Boʻsh — tarifdagidek.';
+
+  @override
+  String get platformSubEdit => 'Oʻzgartirish';
+
+  @override
+  String get platformSubPayments => 'Toʻlovlar';
+
+  @override
+  String get platformSubPaymentsEmpty => 'Hozircha toʻlovlar yoʻq';
+
+  @override
+  String get platformSubHistory => 'Obuna tarixi';
+
+  @override
+  String get platformSubHistoryEmpty => 'Hozircha oʻzgarishlar yoʻq';
+
+  @override
+  String get platformSubSaved => 'Obuna saqlandi';
+
+  @override
+  String get platformSubPaymentSaved => 'Toʻlov yozildi';
+
+  @override
+  String platformSubPaymentLine(String date, String method) {
+    return '$date · $method';
+  }
+
+  @override
+  String platformSubPaymentExtended(String months) {
+    return '+$months oy';
+  }
+
+  @override
+  String platformSubLogTariff(String tariff) {
+    return 'Tarif: $tariff';
+  }
+
+  @override
+  String platformSubLogExtend(String months, String date) {
+    return '$months oyga uzaytirildi, $date gacha';
+  }
+
+  @override
+  String platformSubLogTrial(String date) {
+    return 'Sinov muddati $date gacha';
+  }
+
+  @override
+  String get platformSubLogTrialEnd => 'Sinov muddati tugatildi';
+
+  @override
+  String platformSubLogPayment(String amount, String method) {
+    return 'Toʻlov $amount ($method)';
+  }
+
+  @override
+  String platformSubLogFeatureOn(String feature) {
+    return 'Yoqildi: $feature';
+  }
+
+  @override
+  String platformSubLogFeatureOff(String feature) {
+    return 'Oʻchirildi: $feature';
+  }
+
+  @override
+  String platformSubLogFeatureDefault(String feature) {
+    return 'Tarif boʻyicha: $feature';
+  }
+
+  @override
+  String platformSubLogLimit(String limit, String value) {
+    return '$limit: $value';
+  }
+
+  @override
+  String platformSubLogSelling(String value) {
+    return 'Tugagandan keyin savdo: $value';
+  }
+
+  @override
+  String platformSubLogGrace(String days) {
+    return 'Imtiyozli muddat: $days kun';
+  }
+
+  @override
+  String platformSubLogContact(String value) {
+    return 'Toʻlov uchun aloqa: $value';
+  }
+
+  @override
+  String get platformSubOnlyExpiring => 'Tugayotgan / muddati oʻtgan';
+
+  @override
+  String platformSubInvalidNumber(String min, String max) {
+    return '$min dan $max gacha butun son kiriting';
+  }
+
+  @override
+  String get platformSubOn => 'Yoq.';
+
+  @override
+  String get platformSubOff => 'Oʻch.';
 
   @override
   String posNotFound(String code) {
@@ -13329,6 +13556,156 @@ class AppLocalizationsUz extends AppLocalizations {
   String get staffAuditProductBarcodeGenerate => 'Shtrix-kodlarni yaratish';
 
   @override
+  String get subscriptionTariffStart => 'Start';
+
+  @override
+  String get subscriptionTariffBusiness => 'Biznes';
+
+  @override
+  String get subscriptionTariffNetwork => 'Tarmoq';
+
+  @override
+  String get subscriptionTariffPilot => 'Pilot';
+
+  @override
+  String get subscriptionFeatureMobileStock => 'Telefonda ombor';
+
+  @override
+  String get subscriptionFeatureCrmLoyalty => 'Mijozlar, bonuslar va aksiyalar';
+
+  @override
+  String get subscriptionFeatureCredit => 'Qarzga sotish';
+
+  @override
+  String get subscriptionFeatureReportsAdvanced => 'Kengaytirilgan hisobotlar';
+
+  @override
+  String get subscriptionFeaturePurchasing => 'Yetkazib beruvchilardan xarid';
+
+  @override
+  String get subscriptionFeatureWarranty => 'Kafolat va servis';
+
+  @override
+  String get subscriptionFeatureMultiStore => 'Bir nechta doʻkon';
+
+  @override
+  String get subscriptionLimitRegisters => 'Kassalar (qurilmalar)';
+
+  @override
+  String get subscriptionLimitStaff => 'Xodimlar';
+
+  @override
+  String get subscriptionStatusPilot => 'Pilot';
+
+  @override
+  String get subscriptionStatusTrial => 'Sinov muddati';
+
+  @override
+  String get subscriptionStatusActive => 'Faol';
+
+  @override
+  String get subscriptionStatusGrace => 'Imtiyozli muddat';
+
+  @override
+  String get subscriptionStatusExpired => 'Muddati tugagan';
+
+  @override
+  String get subscriptionStatusBlocked => 'Bloklangan';
+
+  @override
+  String subscriptionDaysLeft(String days) {
+    return '$days kun qoldi';
+  }
+
+  @override
+  String get subscriptionLockedTitle => 'Tarifingizda mavjud emas';
+
+  @override
+  String subscriptionLockedMessage(
+    String feature,
+    String tariff,
+    String current,
+  ) {
+    return '«$feature» «$tariff» tarifida mavjud. Sizning tarifingiz — «$current». Avval yaratilgan maʼlumotlar saqlangan.';
+  }
+
+  @override
+  String get subscriptionContactDefault =>
+      'Ulash uchun DreamPOS platformasi administratoriga murojaat qiling.';
+
+  @override
+  String subscriptionContact(String contact) {
+    return 'Ulash uchun murojaat qiling: $contact';
+  }
+
+  @override
+  String subscriptionEndingSoon(String days) {
+    return 'Obuna $days kundan keyin tugaydi. Oldindan uzaytiring: tugagach yangi hujjatlar mavjud boʻlmaydi (maʼlumotlar saqlanadi).';
+  }
+
+  @override
+  String subscriptionTrialEnding(String days) {
+    return 'Sinov muddati $days kundan keyin tugaydi.';
+  }
+
+  @override
+  String subscriptionGrace(String days) {
+    return 'Toʻlov muddati oʻtgan: imtiyozli muddat — yana $days kun. Keyin yangi hujjatlar mavjud boʻlmaydi (maʼlumotlar saqlanadi).';
+  }
+
+  @override
+  String get subscriptionExpired =>
+      'Obuna muddati tugadi: yangi hujjatlar (qabul, inventarizatsiya, hisobdan chiqarish, narxlar) mavjud emas. Barcha maʼlumotlar saqlangan, savdo ishlaydi.';
+
+  @override
+  String get subscriptionExpiredNoSelling =>
+      'Obuna muddati tugadi: savdo va yangi hujjatlar mavjud emas. Barcha maʼlumotlar saqlangan va koʻrish mumkin.';
+
+  @override
+  String subscriptionStale(String days) {
+    return 'Obunani $days kundan beri tekshirib boʻlmayapti — internetga ulaning va sinxronlang.';
+  }
+
+  @override
+  String get subscriptionErrReadOnly =>
+      'Obuna muddati tugadi: bu turdagi yangi hujjatlar mavjud emas. Maʼlumotlar saqlangan; obunani uzaytiring.';
+
+  @override
+  String get subscriptionErrSelling =>
+      'Obuna muddati tugadi va doʻkon uchun savdo toʻxtatilgan. Obunani uzaytiring; maʼlumotlar saqlangan.';
+
+  @override
+  String subscriptionErrFeature(String feature, String tariff) {
+    return '«$feature» tarifingizga kirmaydi. «$tariff» tarifida mavjud.';
+  }
+
+  @override
+  String get subscriptionPosBlockedTitle => 'Savdo toʻxtatilgan';
+
+  @override
+  String subscriptionStaffLimit(String limit) {
+    return 'Tarif boʻyicha $limit tadan ortiq faol xodim boʻlishi mumkin emas. Ishlatilmaganlarini oʻchiring yoki tarifni oʻzgartiring.';
+  }
+
+  @override
+  String get subscriptionSettingsRow => 'Obuna';
+
+  @override
+  String subscriptionSettingsValue(String tariff, String status) {
+    return '$tariff · $status';
+  }
+
+  @override
+  String subscriptionUntil(String date) {
+    return '$date gacha';
+  }
+
+  @override
+  String subscriptionNavLocked(String label) {
+    return '$label — tarifda mavjud emas';
+  }
+
+  @override
   String get syncErrNetwork =>
       'Sinxronlash serveri bilan aloqa yoʻq. Internetni tekshiring.';
 
@@ -14005,6 +14382,10 @@ class AppLocalizationsUz extends AppLocalizations {
   String syncClockSkew(String minutes) {
     return 'Kassa soati server bilan $minutes daqiqaga farq qiladi. Kompyuter sanasi, vaqti va vaqt mintaqasini tekshiring.';
   }
+
+  @override
+  String get syncErrTariffRegisters =>
+      'Doʻkon tarifi yana bitta kassani ulashga ruxsat bermaydi. Ishlatilmagan kassani oʻchiring yoki platforma administratoriga murojaat qiling.';
 
   @override
   String get warrantyTitle => 'Kafolat';

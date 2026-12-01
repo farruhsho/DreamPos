@@ -37,7 +37,7 @@ import 'transport.dart';
 
 const _uuid = Uuid();
 
-class FirebaseTransport extends FirebaseRestClient implements SyncTransport, StoreRenamer {
+class FirebaseTransport extends FirebaseRestClient implements SyncTransport, StoreRenamer, SubscriptionReader {
   /// [client], [timeout], [clock] and [retryDelay] are for tests; the app
   /// uses the defaults.
   FirebaseTransport(
@@ -254,6 +254,35 @@ class FirebaseTransport extends FirebaseRestClient implements SyncTransport, Sto
             if (docs[index] != null) _patch(index, {'name': n}),
           ]);
         });
+      });
+
+  /// R3: `stores/{store}/subscription/current` (null: none = «Пилот»).
+  /// Rules older than R3 refuse it ([SyncErrorKind.forbidden]).
+  @override
+  Future<Map<String, Object?>?> readSubscription(String storeId) => _guard('read_subscription', () async {
+        requireSession();
+        if (!_docId.hasMatch(storeId)) throw SyncException(SyncErrorKind.storeNotFound);
+        return getFields('stores/$storeId/subscription/current');
+      });
+
+  /// R3 register limit: registers whose `lastSeenAt` (else `createdAt`) is
+  /// within [within].
+  @override
+  Future<int> activeDeviceCount(String storeId,
+          {String? exceptDeviceId, Duration within = const Duration(days: 30)}) =>
+      _guard('device_count', () async {
+        requireSession();
+        if (!_docId.hasMatch(storeId)) throw SyncException(SyncErrorKind.storeNotFound);
+        final since = clock().toUtc().subtract(within);
+        var n = 0;
+        for (final d in await listAll('stores/$storeId/devices')) {
+          final id = FirebaseRestClient.idOf(d['name'] as String);
+          if (id == exceptDeviceId) continue;
+          final f = FirebaseRestClient.fieldsOf(d);
+          final seen = DateTime.tryParse('${f['lastSeenAt'] ?? f['createdAt'] ?? ''}');
+          if (seen == null || seen.toUtc().isAfter(since)) n++;
+        }
+        return n;
       });
 
   @override

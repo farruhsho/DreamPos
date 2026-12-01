@@ -9206,7 +9206,7 @@ abstract class AppLocalizations {
   /// No description provided for @platformPlan.
   ///
   /// In ru, this message translates to:
-  /// **'Тариф'**
+  /// **'Заметка о тарифе'**
   String get platformPlan;
 
   /// No description provided for @platformNotes.
@@ -9218,7 +9218,7 @@ abstract class AppLocalizations {
   /// No description provided for @platformEditPlan.
   ///
   /// In ru, this message translates to:
-  /// **'Изменить тариф'**
+  /// **'Заметка о тарифе'**
   String get platformEditPlan;
 
   /// No description provided for @platformEditNotes.
@@ -9230,7 +9230,7 @@ abstract class AppLocalizations {
   /// No description provided for @platformPlanTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Тариф магазина'**
+  /// **'Заметка о тарифе магазина'**
   String get platformPlanTitle;
 
   /// No description provided for @platformNotesTitle.
@@ -9946,6 +9946,390 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'В этой сборке не задан сервер обновлений (DREAMPOS_UPDATE_URL).'**
   String get platformUpdatesNoUrl;
+
+  /// No description provided for @platformColTariff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подписка'**
+  String get platformColTariff;
+
+  /// No description provided for @platformSubTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подписка'**
+  String get platformSubTitle;
+
+  /// No description provided for @platformSubHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тариф, сроки и функции магазина. Каждое изменение записывается в историю.'**
+  String get platformSubHint;
+
+  /// No description provided for @platformSubNone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подписки нет: магазин работает как «Пилот» — всё включено, без срока.'**
+  String get platformSubNone;
+
+  /// No description provided for @platformSubTariff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тариф'**
+  String get platformSubTariff;
+
+  /// No description provided for @platformSubStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статус'**
+  String get platformSubStatus;
+
+  /// No description provided for @platformSubPaidUntil.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплачено до'**
+  String get platformSubPaidUntil;
+
+  /// No description provided for @platformSubTrialUntil.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пробный период до'**
+  String get platformSubTrialUntil;
+
+  /// No description provided for @platformSubNoTerm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без срока'**
+  String get platformSubNoTerm;
+
+  /// No description provided for @platformSubGraceDays.
+  ///
+  /// In ru, this message translates to:
+  /// **'Льготный период, дней'**
+  String get platformSubGraceDays;
+
+  /// No description provided for @platformSubSelling.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продажи после окончания'**
+  String get platformSubSelling;
+
+  /// No description provided for @platformSubSellingHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Включено: после окончания подписки касса продолжает продавать, недоступны только новые документы бэк-офиса.'**
+  String get platformSubSellingHint;
+
+  /// No description provided for @platformSubAllowed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разрешены'**
+  String get platformSubAllowed;
+
+  /// No description provided for @platformSubForbidden.
+  ///
+  /// In ru, this message translates to:
+  /// **'Запрещены'**
+  String get platformSubForbidden;
+
+  /// No description provided for @platformSubContact.
+  ///
+  /// In ru, this message translates to:
+  /// **'Контакт для оплаты'**
+  String get platformSubContact;
+
+  /// No description provided for @platformSubContactHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазин видит его в сообщении «Доступно в тарифе …», например телефон.'**
+  String get platformSubContactHint;
+
+  /// No description provided for @platformSubNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заметка'**
+  String get platformSubNote;
+
+  /// No description provided for @platformSubChangeTariff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сменить тариф'**
+  String get platformSubChangeTariff;
+
+  /// No description provided for @platformSubExtend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продлить'**
+  String get platformSubExtend;
+
+  /// No description provided for @platformSubExtendTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продлить подписку'**
+  String get platformSubExtendTitle;
+
+  /// No description provided for @platformSubExtendHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок считается от сегодняшнего дня или от текущей даты окончания, если она позже.'**
+  String get platformSubExtendHint;
+
+  /// No description provided for @platformSubMonths.
+  ///
+  /// In ru, this message translates to:
+  /// **'Месяцев'**
+  String get platformSubMonths;
+
+  /// No description provided for @platformSubTrial.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пробный период'**
+  String get platformSubTrial;
+
+  /// No description provided for @platformSubTrialDays.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дней пробного периода (0 — завершить)'**
+  String get platformSubTrialDays;
+
+  /// No description provided for @platformSubRecordPayment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Записать оплату'**
+  String get platformSubRecordPayment;
+
+  /// No description provided for @platformSubPaymentHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплата записывается вручную — платёжная система не подключена.'**
+  String get platformSubPaymentHint;
+
+  /// No description provided for @platformSubAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма'**
+  String get platformSubAmount;
+
+  /// No description provided for @platformSubPaidAt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата оплаты'**
+  String get platformSubPaidAt;
+
+  /// No description provided for @platformSubMethod.
+  ///
+  /// In ru, this message translates to:
+  /// **'Способ оплаты'**
+  String get platformSubMethod;
+
+  /// No description provided for @platformSubMethodHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Например: наличные, перевод на карту'**
+  String get platformSubMethodHint;
+
+  /// No description provided for @platformSubComment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Комментарий'**
+  String get platformSubComment;
+
+  /// No description provided for @platformSubPaymentMonths.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продлить на, мес. (0 — не продлевать)'**
+  String get platformSubPaymentMonths;
+
+  /// No description provided for @platformSubFeatures.
+  ///
+  /// In ru, this message translates to:
+  /// **'Функции'**
+  String get platformSubFeatures;
+
+  /// No description provided for @platformSubFeaturesHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переключатель меняет функцию только для этого магазина. «По тарифу» возвращает значение тарифа.'**
+  String get platformSubFeaturesHint;
+
+  /// No description provided for @platformSubByTariff.
+  ///
+  /// In ru, this message translates to:
+  /// **'По тарифу'**
+  String get platformSubByTariff;
+
+  /// No description provided for @platformSubOverridden.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменено для магазина'**
+  String get platformSubOverridden;
+
+  /// No description provided for @platformSubLimits.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ограничения'**
+  String get platformSubLimits;
+
+  /// No description provided for @platformSubUnlimited.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без ограничений'**
+  String get platformSubUnlimited;
+
+  /// No description provided for @platformSubLimitHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пусто — как в тарифе.'**
+  String get platformSubLimitHint;
+
+  /// No description provided for @platformSubEdit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить'**
+  String get platformSubEdit;
+
+  /// No description provided for @platformSubPayments.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплаты'**
+  String get platformSubPayments;
+
+  /// No description provided for @platformSubPaymentsEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплат пока нет'**
+  String get platformSubPaymentsEmpty;
+
+  /// No description provided for @platformSubHistory.
+  ///
+  /// In ru, this message translates to:
+  /// **'История подписки'**
+  String get platformSubHistory;
+
+  /// No description provided for @platformSubHistoryEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменений пока нет'**
+  String get platformSubHistoryEmpty;
+
+  /// No description provided for @platformSubSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подписка сохранена'**
+  String get platformSubSaved;
+
+  /// No description provided for @platformSubPaymentSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплата записана'**
+  String get platformSubPaymentSaved;
+
+  /// No description provided for @platformSubPaymentLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'{date} · {method}'**
+  String platformSubPaymentLine(String date, String method);
+
+  /// No description provided for @platformSubPaymentExtended.
+  ///
+  /// In ru, this message translates to:
+  /// **'+{months} мес.'**
+  String platformSubPaymentExtended(String months);
+
+  /// No description provided for @platformSubLogTariff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тариф: {tariff}'**
+  String platformSubLogTariff(String tariff);
+
+  /// No description provided for @platformSubLogExtend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продлено на {months} мес., до {date}'**
+  String platformSubLogExtend(String months, String date);
+
+  /// No description provided for @platformSubLogTrial.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пробный период до {date}'**
+  String platformSubLogTrial(String date);
+
+  /// No description provided for @platformSubLogTrialEnd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пробный период завершён'**
+  String get platformSubLogTrialEnd;
+
+  /// No description provided for @platformSubLogPayment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплата {amount} ({method})'**
+  String platformSubLogPayment(String amount, String method);
+
+  /// No description provided for @platformSubLogFeatureOn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Включено: {feature}'**
+  String platformSubLogFeatureOn(String feature);
+
+  /// No description provided for @platformSubLogFeatureOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выключено: {feature}'**
+  String platformSubLogFeatureOff(String feature);
+
+  /// No description provided for @platformSubLogFeatureDefault.
+  ///
+  /// In ru, this message translates to:
+  /// **'По тарифу: {feature}'**
+  String platformSubLogFeatureDefault(String feature);
+
+  /// No description provided for @platformSubLogLimit.
+  ///
+  /// In ru, this message translates to:
+  /// **'{limit}: {value}'**
+  String platformSubLogLimit(String limit, String value);
+
+  /// No description provided for @platformSubLogSelling.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продажи после окончания: {value}'**
+  String platformSubLogSelling(String value);
+
+  /// No description provided for @platformSubLogGrace.
+  ///
+  /// In ru, this message translates to:
+  /// **'Льготный период: {days} дн.'**
+  String platformSubLogGrace(String days);
+
+  /// No description provided for @platformSubLogContact.
+  ///
+  /// In ru, this message translates to:
+  /// **'Контакт для оплаты: {value}'**
+  String platformSubLogContact(String value);
+
+  /// No description provided for @platformSubOnlyExpiring.
+  ///
+  /// In ru, this message translates to:
+  /// **'Истекают / просрочены'**
+  String get platformSubOnlyExpiring;
+
+  /// No description provided for @platformSubInvalidNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите целое число от {min} до {max}'**
+  String platformSubInvalidNumber(String min, String max);
+
+  /// No description provided for @platformSubOn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вкл.'**
+  String get platformSubOn;
+
+  /// No description provided for @platformSubOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выкл.'**
+  String get platformSubOff;
 
   /// No description provided for @posNotFound.
   ///
@@ -22376,6 +22760,244 @@ abstract class AppLocalizations {
   /// **'Генерация штрихкодов'**
   String get staffAuditProductBarcodeGenerate;
 
+  /// No description provided for @subscriptionTariffStart.
+  ///
+  /// In ru, this message translates to:
+  /// **'Старт'**
+  String get subscriptionTariffStart;
+
+  /// No description provided for @subscriptionTariffBusiness.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бизнес'**
+  String get subscriptionTariffBusiness;
+
+  /// No description provided for @subscriptionTariffNetwork.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сеть'**
+  String get subscriptionTariffNetwork;
+
+  /// No description provided for @subscriptionTariffPilot.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пилот'**
+  String get subscriptionTariffPilot;
+
+  /// No description provided for @subscriptionFeatureMobileStock.
+  ///
+  /// In ru, this message translates to:
+  /// **'Склад на телефоне'**
+  String get subscriptionFeatureMobileStock;
+
+  /// No description provided for @subscriptionFeatureCrmLoyalty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Клиенты, бонусы и акции'**
+  String get subscriptionFeatureCrmLoyalty;
+
+  /// No description provided for @subscriptionFeatureCredit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продажа в долг'**
+  String get subscriptionFeatureCredit;
+
+  /// No description provided for @subscriptionFeatureReportsAdvanced.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расширенные отчёты'**
+  String get subscriptionFeatureReportsAdvanced;
+
+  /// No description provided for @subscriptionFeaturePurchasing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закупки у поставщиков'**
+  String get subscriptionFeaturePurchasing;
+
+  /// No description provided for @subscriptionFeatureWarranty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Гарантия и сервис'**
+  String get subscriptionFeatureWarranty;
+
+  /// No description provided for @subscriptionFeatureMultiStore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Несколько магазинов'**
+  String get subscriptionFeatureMultiStore;
+
+  /// No description provided for @subscriptionLimitRegisters.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кассы (устройства)'**
+  String get subscriptionLimitRegisters;
+
+  /// No description provided for @subscriptionLimitStaff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сотрудники'**
+  String get subscriptionLimitStaff;
+
+  /// No description provided for @subscriptionStatusPilot.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пилот'**
+  String get subscriptionStatusPilot;
+
+  /// No description provided for @subscriptionStatusTrial.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пробный период'**
+  String get subscriptionStatusTrial;
+
+  /// No description provided for @subscriptionStatusActive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активна'**
+  String get subscriptionStatusActive;
+
+  /// No description provided for @subscriptionStatusGrace.
+  ///
+  /// In ru, this message translates to:
+  /// **'Льготный период'**
+  String get subscriptionStatusGrace;
+
+  /// No description provided for @subscriptionStatusExpired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Истекла'**
+  String get subscriptionStatusExpired;
+
+  /// No description provided for @subscriptionStatusBlocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заблокирован'**
+  String get subscriptionStatusBlocked;
+
+  /// No description provided for @subscriptionDaysLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'Осталось {days} дн.'**
+  String subscriptionDaysLeft(String days);
+
+  /// No description provided for @subscriptionLockedTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недоступно в вашем тарифе'**
+  String get subscriptionLockedTitle;
+
+  /// No description provided for @subscriptionLockedMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'«{feature}» доступно в тарифе «{tariff}». Ваш тариф — «{current}». Данные, созданные раньше, сохранены.'**
+  String subscriptionLockedMessage(
+    String feature,
+    String tariff,
+    String current,
+  );
+
+  /// No description provided for @subscriptionContactDefault.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чтобы подключить, обратитесь к администратору платформы DreamPOS.'**
+  String get subscriptionContactDefault;
+
+  /// No description provided for @subscriptionContact.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чтобы подключить, обратитесь: {contact}'**
+  String subscriptionContact(String contact);
+
+  /// No description provided for @subscriptionEndingSoon.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подписка заканчивается через {days} дн. Продлите её заранее: после окончания новые документы станут недоступны (данные сохранятся).'**
+  String subscriptionEndingSoon(String days);
+
+  /// No description provided for @subscriptionTrialEnding.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пробный период заканчивается через {days} дн.'**
+  String subscriptionTrialEnding(String days);
+
+  /// No description provided for @subscriptionGrace.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплата просрочена: льготный период — ещё {days} дн. Затем новые документы станут недоступны (данные сохранятся).'**
+  String subscriptionGrace(String days);
+
+  /// No description provided for @subscriptionExpired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подписка истекла: новые документы (приёмка, инвентаризация, списания, цены) недоступны. Все данные сохранены, продажи работают.'**
+  String get subscriptionExpired;
+
+  /// No description provided for @subscriptionExpiredNoSelling.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подписка истекла: продажи и новые документы недоступны. Все данные сохранены и доступны для просмотра.'**
+  String get subscriptionExpiredNoSelling;
+
+  /// No description provided for @subscriptionStale.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подписку не удаётся проверить уже {days} дн. — подключитесь к интернету и синхронизируйте.'**
+  String subscriptionStale(String days);
+
+  /// No description provided for @subscriptionErrReadOnly.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подписка истекла: новые документы этого вида недоступны. Данные сохранены; продлите подписку.'**
+  String get subscriptionErrReadOnly;
+
+  /// No description provided for @subscriptionErrSelling.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подписка истекла, и продажи для магазина приостановлены. Продлите подписку; данные сохранены.'**
+  String get subscriptionErrSelling;
+
+  /// No description provided for @subscriptionErrFeature.
+  ///
+  /// In ru, this message translates to:
+  /// **'«{feature}» не входит в ваш тариф. Доступно в тарифе «{tariff}».'**
+  String subscriptionErrFeature(String feature, String tariff);
+
+  /// No description provided for @subscriptionPosBlockedTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продажи приостановлены'**
+  String get subscriptionPosBlockedTitle;
+
+  /// No description provided for @subscriptionStaffLimit.
+  ///
+  /// In ru, this message translates to:
+  /// **'По тарифу можно не больше {limit} активных сотрудников. Отключите неиспользуемых или смените тариф.'**
+  String subscriptionStaffLimit(String limit);
+
+  /// No description provided for @subscriptionSettingsRow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подписка'**
+  String get subscriptionSettingsRow;
+
+  /// No description provided for @subscriptionSettingsValue.
+  ///
+  /// In ru, this message translates to:
+  /// **'{tariff} · {status}'**
+  String subscriptionSettingsValue(String tariff, String status);
+
+  /// No description provided for @subscriptionUntil.
+  ///
+  /// In ru, this message translates to:
+  /// **'до {date}'**
+  String subscriptionUntil(String date);
+
+  /// No description provided for @subscriptionNavLocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'{label} — недоступно в тарифе'**
+  String subscriptionNavLocked(String label);
+
   /// No description provided for @syncErrNetwork.
   ///
   /// In ru, this message translates to:
@@ -23464,6 +24086,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Часы кассы расходятся с сервером на {minutes} мин. Проверьте дату, время и часовой пояс компьютера.'**
   String syncClockSkew(String minutes);
+
+  /// No description provided for @syncErrTariffRegisters.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тариф магазина не позволяет подключить ещё одну кассу. Отключите неиспользуемую кассу или обратитесь к администратору платформы.'**
+  String get syncErrTariffRegisters;
 
   /// No description provided for @warrantyTitle.
   ///

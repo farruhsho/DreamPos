@@ -49,6 +49,7 @@ import '../../../l10n/l10n.dart';
 import '../../../core/db/database.dart';
 import '../../../core/db/aggregates.dart';
 import '../../../core/platform/secret_store.dart';
+import '../../../core/platform/subscription.dart';
 import 'conflict_text.dart';
 import '../../../core/db/sync_tables.dart';
 import 'transport.dart';
@@ -106,6 +107,15 @@ abstract final class SyncKeys {
   /// overwritten by an older setting. Absent (a register connected by 1.0)
   /// = taken from the setting on the first sync, without a write.
   static const storeNameBase = 'store_name_base';
+
+  /// R3: the store's subscription as last read from the cloud
+  /// ([CachedSubscription.encode]: store id, document or none, when).
+  /// Device-local; a failed read keeps it.
+  static const subscription = 'sub_json';
+
+  /// R3: when reading the subscription last failed (epoch ms): retried
+  /// after [SyncService.subscriptionRetry].
+  static const subscriptionFailedAt = 'sub_failed_at';
 
   /// Remote changes whose parent rows have not arrived yet (JSON list of
   /// [SyncChange.toJson]); retried with every later pull page.
@@ -259,6 +269,7 @@ class SyncStatus {
     this.signedIn = false,
     this.nextRetryAt,
     this.clockSkew,
+    this.subscription,
   });
 
   final SyncPhase phase;
@@ -283,6 +294,11 @@ class SyncStatus {
 
   /// Last measured server − register clock difference (null: unknown).
   final Duration? clockSkew;
+
+  /// R3: the cached subscription (null: never read = «Пилот»). It applies
+  /// only while this database is connected to the store it belongs to
+  /// (`subscriptionProvider`).
+  final CachedSubscription? subscription;
 
   /// The register clock is off by more than [SyncService.clockSkewLimit].
   bool get clockSkewed => clockSkew != null && clockSkew!.abs() > SyncService.clockSkewLimit;
@@ -322,6 +338,7 @@ class SyncStatus {
         signedIn: signedIn ?? this.signedIn,
         nextRetryAt: clearRetry ? null : (nextRetryAt ?? this.nextRetryAt),
         clockSkew: clockSkew,
+        subscription: subscription,
       );
 
   @override
@@ -591,6 +608,7 @@ class SyncService {
         final int ms => Duration(milliseconds: ms),
         null => null,
       },
+      subscription: CachedSubscription.decode(st[SyncKeys.subscription]),
     );
     _emit(s);
     return s;
@@ -947,6 +965,7 @@ class SyncService {
         // too, which are not «business data») must not reach another one.
         if (aborted && !reconnect) throw SyncException(SyncErrorKind.notEmpty);
         if (!reconnect && await hasBusinessData()) throw SyncException(SyncErrorKind.notEmpty);
+        if (!reconnect) await _checkRegisterLimit(t, storeId);
         final reg = await t.registerDevice(storeId: storeId, deviceId: await deviceId(), name: deviceName);
         await _persistSession();
         await db.transaction(() async {
@@ -980,6 +999,69 @@ class SyncService {
         await _runSync(); // sets setup_done once everything is pulled
         return info;
       });
+
+  /// R3: how often the store's subscription is read (after a sync).
+  static const subscriptionEvery = Duration(hours: 6);
+
+  /// R3: how long a failed subscription read waits before it is tried again.
+  static const subscriptionRetry = Duration(hours: 1);
+
+  /// R3: reads the store's subscription after a successful sync, at most
+  /// every [subscriptionEvery] (or at once after [syncNow] with
+  /// `checkSubscription`), and caches it in `sync_state`. A failure is never
+  /// a sync error: the cache stays (rules older than R3 refuse the read; a
+  /// store never read counts as «Пилот»).
+  Future<void> _refreshSubscription(SyncTransport t, String storeId, {bool force = false}) async {
+    if (t is! SubscriptionReader) return;
+    final forced = force || _subscriptionForced;
+    _subscriptionForced = false;
+    final now = DateTime.now();
+    if (!forced) {
+      final cache = CachedSubscription.decode(await _get(SyncKeys.subscription));
+      if (cache != null && cache.storeId == storeId && now.difference(cache.fetchedAt.toLocal()) < subscriptionEvery) {
+        return;
+      }
+      final failed = int.tryParse(await _get(SyncKeys.subscriptionFailedAt) ?? '');
+      if (failed != null && now.difference(DateTime.fromMillisecondsSinceEpoch(failed)) < subscriptionRetry) return;
+    }
+    try {
+      final f = await (t as SubscriptionReader).readSubscription(storeId);
+      final sub = f == null ? null : StoreSubscription.fromFields(f);
+      await _set(
+          SyncKeys.subscription, CachedSubscription(storeId: storeId, subscription: sub, fetchedAt: now).encode());
+      await _del(SyncKeys.subscriptionFailedAt);
+    } catch (e) {
+      debugPrint('Subscription not read: $e');
+      await _set(SyncKeys.subscriptionFailedAt, '${now.millisecondsSinceEpoch}');
+    }
+  }
+
+  /// R3 register limit at join: when the store's subscription limits its
+  /// registers and that many other registers were active recently, joining
+  /// is refused ([SyncErrorKind.tariffLimit]). Anything unreadable lets the
+  /// join go on (the limit is not enforced by the cloud either).
+  Future<void> _checkRegisterLimit(SyncTransport t, String storeId) async {
+    if (t is! SubscriptionReader) return;
+    final r = t as SubscriptionReader;
+    StoreSubscription? sub;
+    try {
+      final f = await r.readSubscription(storeId);
+      if (f == null) return;
+      sub = StoreSubscription.fromFields(f);
+    } catch (_) {
+      return;
+    }
+    if (sub == null) return;
+    final limit = sub.limit(SubLimit.registers);
+    if (limit == null) return;
+    int active;
+    try {
+      active = await r.activeDeviceCount(storeId, exceptDeviceId: await deviceId(), within: const Duration(days: 30));
+    } catch (_) {
+      return;
+    }
+    if (active >= limit) throw SyncException(SyncErrorKind.tariffLimit, detail: 'registers');
+  }
 
   /// How long a refused cloud rename waits before it is tried again (rules
   /// older than R5a refuse it; nothing else depends on it).
@@ -1109,11 +1191,18 @@ class SyncService {
 
   /// Push, then pull (spec §9). One sync at a time: a call while another runs
   /// returns that run. Throws [SyncException]; the status shows the outcome.
-  Future<SyncReport> syncNow() {
+  ///
+  /// [checkSubscription] (the manual «Синхронизировать»): the store's
+  /// subscription is read again even when the last read is recent.
+  Future<SyncReport> syncNow({bool checkSubscription = false}) {
+    if (checkSubscription) _subscriptionForced = true;
     final r = _running;
     if (r != null) return r;
     return _exclusive(_runSync);
   }
+
+  /// The next sync reads the subscription regardless of [subscriptionEvery].
+  bool _subscriptionForced = false;
 
   Future<SyncReport> _runSync() {
     final f = _running = _doSync();
@@ -1139,6 +1228,7 @@ class SyncService {
       await _reidentifyIfPending(t, storeId, report);
       report.pushed = await _push(t, storeId, await deviceId());
       await _propagateStoreName(t, storeId);
+      await _refreshSubscription(t, storeId);
       await _persistSession();
       await _noteClockSkew();
       await cleanupOutbox();

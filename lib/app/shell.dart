@@ -29,6 +29,8 @@ import '../l10n/l10n.dart';
 import '../l10n/status_labels.dart' show syncStateLabel;
 import 'app_status_banner.dart';
 import 'update_ui.dart' show UpdateRequiredGate;
+import 'subscription_ui.dart';
+import '../modules/m22_data/application/subscription_providers.dart';
 import '../modules/m22_data/application/update_controller.dart' show updateControllerProvider;
 import 'background_jobs.dart';
 import 'idle_lock.dart';
@@ -116,6 +118,8 @@ class _SessionScopeState extends ConsumerState<SessionScope> {
 
   @override
   Widget build(BuildContext context) {
+    // R3: the permission guard of this database asks the subscription.
+    ref.watch(subscriptionGateProvider);
     if (ref.watch(sessionProvider) != null) {
       ref.watch(notificationEngineProvider);
       ref.watch(backgroundJobsProvider);
@@ -213,20 +217,31 @@ class AppShell extends ConsumerWidget {
     // Platform-plus R2: a release with `enforce: block` stops selling on an
     // older build, but never over an open receipt (the cart must be empty);
     // the bar, the till menu and the back office stay reachable.
-    final updateBlocks = pos &&
-        ref.watch(updateControllerProvider.select((u) => u.blocking)) &&
-        ref.watch(cartProvider.select((c) => c.isEmpty));
+    final emptyCart = ref.watch(cartProvider.select((c) => c.isEmpty));
+    final updateBlocks = pos && ref.watch(updateControllerProvider.select((u) => u.blocking)) && emptyCart;
+    // R3: an expired store whose selling the platform owner switched off
+    // (again never over an open receipt).
+    final sub = ref.watch(subscriptionProvider);
+    final sellingBlocked = pos && !sub.sellingAllowed && emptyCart;
+    // R3: the app on a phone needs «Склад на телефоне» in the tariff.
+    final phoneLocked = ref.watch(mobileOsProvider) && !sub.feature(SubFeature.mobileStock);
 
     // ПР-UI-14: the till runs in the POS density (56 px controls), the rest of
     // the app keeps the platform density.
     final content = pos
         ? Theme(
             data: ddTheme(brightness: Theme.of(context).brightness, density: DdDensity.pos),
-            child: updateBlocks
-                ? UpdateRequiredGate(onLock: lock)
-                : KeyedSubtree(key: _posContentKey, child: child),
+            child: phoneLocked
+                ? FeatureLockedView(feature: SubFeature.mobileStock, onLock: lock)
+                : updateBlocks
+                    ? UpdateRequiredGate(onLock: lock)
+                    : sellingBlocked
+                        ? SubscriptionSellingGate(onLock: lock)
+                        : KeyedSubtree(key: _posContentKey, child: child),
           )
-        : child;
+        : phoneLocked
+            ? FeatureLockedView(feature: SubFeature.mobileStock, onLock: lock)
+            : child;
 
     final body = Column(
       children: [
@@ -795,7 +810,7 @@ DdIconData _syncIcon(DdSyncState s) =>
 
 Future<void> _syncNow(BuildContext context, WidgetRef ref) async {
   try {
-    await ref.read(syncServiceProvider).syncNow();
+    await ref.read(syncServiceProvider).syncNow(checkSubscription: true);
   } catch (e) {
     if (context.mounted) showError(context, e);
   }

@@ -5474,19 +5474,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get platformChangesCount => 'Changes in the log';
 
   @override
-  String get platformPlan => 'Plan';
+  String get platformPlan => 'Plan note';
 
   @override
   String get platformNotes => 'Notes';
 
   @override
-  String get platformEditPlan => 'Edit plan';
+  String get platformEditPlan => 'Plan note';
 
   @override
   String get platformEditNotes => 'Edit notes';
 
   @override
-  String get platformPlanTitle => 'Store plan';
+  String get platformPlanTitle => 'Store plan note';
 
   @override
   String get platformNotesTitle => 'Notes about the store';
@@ -5926,6 +5926,233 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get platformUpdatesNoUrl =>
       'This build has no update server (DREAMPOS_UPDATE_URL).';
+
+  @override
+  String get platformColTariff => 'Subscription';
+
+  @override
+  String get platformSubTitle => 'Subscription';
+
+  @override
+  String get platformSubHint =>
+      'The store\'s plan, terms and features. Every change is recorded in the history.';
+
+  @override
+  String get platformSubNone =>
+      'No subscription: the store runs as “Pilot” — everything on, no term.';
+
+  @override
+  String get platformSubTariff => 'Plan';
+
+  @override
+  String get platformSubStatus => 'Status';
+
+  @override
+  String get platformSubPaidUntil => 'Paid until';
+
+  @override
+  String get platformSubTrialUntil => 'Trial until';
+
+  @override
+  String get platformSubNoTerm => 'No term';
+
+  @override
+  String get platformSubGraceDays => 'Grace period, days';
+
+  @override
+  String get platformSubSelling => 'Selling after expiry';
+
+  @override
+  String get platformSubSellingHint =>
+      'On: after the subscription ends the till keeps selling; only new back-office documents are unavailable.';
+
+  @override
+  String get platformSubAllowed => 'Allowed';
+
+  @override
+  String get platformSubForbidden => 'Not allowed';
+
+  @override
+  String get platformSubContact => 'Payment contact';
+
+  @override
+  String get platformSubContactHint =>
+      'The store sees it in “Available in the plan …”, e.g. a phone number.';
+
+  @override
+  String get platformSubNote => 'Note';
+
+  @override
+  String get platformSubChangeTariff => 'Change plan';
+
+  @override
+  String get platformSubExtend => 'Extend';
+
+  @override
+  String get platformSubExtendTitle => 'Extend the subscription';
+
+  @override
+  String get platformSubExtendHint =>
+      'Counted from today, or from the current end date when that is later.';
+
+  @override
+  String get platformSubMonths => 'Months';
+
+  @override
+  String get platformSubTrial => 'Trial';
+
+  @override
+  String get platformSubTrialDays => 'Trial days (0 ends it)';
+
+  @override
+  String get platformSubRecordPayment => 'Record a payment';
+
+  @override
+  String get platformSubPaymentHint =>
+      'Payments are recorded by hand — no payment system is connected.';
+
+  @override
+  String get platformSubAmount => 'Amount';
+
+  @override
+  String get platformSubPaidAt => 'Payment date';
+
+  @override
+  String get platformSubMethod => 'Method';
+
+  @override
+  String get platformSubMethodHint => 'E.g. cash, card transfer';
+
+  @override
+  String get platformSubComment => 'Comment';
+
+  @override
+  String get platformSubPaymentMonths => 'Extend by, months (0: do not extend)';
+
+  @override
+  String get platformSubFeatures => 'Features';
+
+  @override
+  String get platformSubFeaturesHint =>
+      'A switch changes the feature for this store only. “As in the plan” restores the plan\'s value.';
+
+  @override
+  String get platformSubByTariff => 'As in the plan';
+
+  @override
+  String get platformSubOverridden => 'Changed for this store';
+
+  @override
+  String get platformSubLimits => 'Limits';
+
+  @override
+  String get platformSubUnlimited => 'Unlimited';
+
+  @override
+  String get platformSubLimitHint => 'Empty: as in the plan.';
+
+  @override
+  String get platformSubEdit => 'Edit';
+
+  @override
+  String get platformSubPayments => 'Payments';
+
+  @override
+  String get platformSubPaymentsEmpty => 'No payments yet';
+
+  @override
+  String get platformSubHistory => 'Subscription history';
+
+  @override
+  String get platformSubHistoryEmpty => 'No changes yet';
+
+  @override
+  String get platformSubSaved => 'Subscription saved';
+
+  @override
+  String get platformSubPaymentSaved => 'Payment recorded';
+
+  @override
+  String platformSubPaymentLine(String date, String method) {
+    return '$date · $method';
+  }
+
+  @override
+  String platformSubPaymentExtended(String months) {
+    return '+$months mo';
+  }
+
+  @override
+  String platformSubLogTariff(String tariff) {
+    return 'Plan: $tariff';
+  }
+
+  @override
+  String platformSubLogExtend(String months, String date) {
+    return 'Extended by $months mo, until $date';
+  }
+
+  @override
+  String platformSubLogTrial(String date) {
+    return 'Trial until $date';
+  }
+
+  @override
+  String get platformSubLogTrialEnd => 'Trial ended';
+
+  @override
+  String platformSubLogPayment(String amount, String method) {
+    return 'Payment $amount ($method)';
+  }
+
+  @override
+  String platformSubLogFeatureOn(String feature) {
+    return 'On: $feature';
+  }
+
+  @override
+  String platformSubLogFeatureOff(String feature) {
+    return 'Off: $feature';
+  }
+
+  @override
+  String platformSubLogFeatureDefault(String feature) {
+    return 'As in the plan: $feature';
+  }
+
+  @override
+  String platformSubLogLimit(String limit, String value) {
+    return '$limit: $value';
+  }
+
+  @override
+  String platformSubLogSelling(String value) {
+    return 'Selling after expiry: $value';
+  }
+
+  @override
+  String platformSubLogGrace(String days) {
+    return 'Grace period: $days d';
+  }
+
+  @override
+  String platformSubLogContact(String value) {
+    return 'Payment contact: $value';
+  }
+
+  @override
+  String get platformSubOnlyExpiring => 'Ending / overdue';
+
+  @override
+  String platformSubInvalidNumber(String min, String max) {
+    return 'Enter a whole number from $min to $max';
+  }
+
+  @override
+  String get platformSubOn => 'On';
+
+  @override
+  String get platformSubOff => 'Off';
 
   @override
   String posNotFound(String code) {
@@ -13292,6 +13519,157 @@ class AppLocalizationsEn extends AppLocalizations {
   String get staffAuditProductBarcodeGenerate => 'Barcode generation';
 
   @override
+  String get subscriptionTariffStart => 'Start';
+
+  @override
+  String get subscriptionTariffBusiness => 'Business';
+
+  @override
+  String get subscriptionTariffNetwork => 'Network';
+
+  @override
+  String get subscriptionTariffPilot => 'Pilot';
+
+  @override
+  String get subscriptionFeatureMobileStock => 'Stock on the phone';
+
+  @override
+  String get subscriptionFeatureCrmLoyalty =>
+      'Customers, bonuses and promotions';
+
+  @override
+  String get subscriptionFeatureCredit => 'Sale on credit';
+
+  @override
+  String get subscriptionFeatureReportsAdvanced => 'Advanced reports';
+
+  @override
+  String get subscriptionFeaturePurchasing => 'Purchasing from suppliers';
+
+  @override
+  String get subscriptionFeatureWarranty => 'Warranty and service';
+
+  @override
+  String get subscriptionFeatureMultiStore => 'Several stores';
+
+  @override
+  String get subscriptionLimitRegisters => 'Registers (devices)';
+
+  @override
+  String get subscriptionLimitStaff => 'Staff';
+
+  @override
+  String get subscriptionStatusPilot => 'Pilot';
+
+  @override
+  String get subscriptionStatusTrial => 'Trial';
+
+  @override
+  String get subscriptionStatusActive => 'Active';
+
+  @override
+  String get subscriptionStatusGrace => 'Grace period';
+
+  @override
+  String get subscriptionStatusExpired => 'Expired';
+
+  @override
+  String get subscriptionStatusBlocked => 'Blocked';
+
+  @override
+  String subscriptionDaysLeft(String days) {
+    return '$days d left';
+  }
+
+  @override
+  String get subscriptionLockedTitle => 'Not in your plan';
+
+  @override
+  String subscriptionLockedMessage(
+    String feature,
+    String tariff,
+    String current,
+  ) {
+    return '“$feature” is available in the “$tariff” plan. Your plan is “$current”. Data created earlier is kept.';
+  }
+
+  @override
+  String get subscriptionContactDefault =>
+      'To get it, contact the DreamPOS platform administrator.';
+
+  @override
+  String subscriptionContact(String contact) {
+    return 'To get it, contact: $contact';
+  }
+
+  @override
+  String subscriptionEndingSoon(String days) {
+    return 'The subscription ends in $days d. Extend it in time: afterwards new documents are unavailable (data is kept).';
+  }
+
+  @override
+  String subscriptionTrialEnding(String days) {
+    return 'The trial ends in $days d.';
+  }
+
+  @override
+  String subscriptionGrace(String days) {
+    return 'Payment is overdue: $days d of grace left. Then new documents become unavailable (data is kept).';
+  }
+
+  @override
+  String get subscriptionExpired =>
+      'The subscription expired: new documents (receipts of goods, counts, write-offs, prices) are unavailable. All data is kept, selling works.';
+
+  @override
+  String get subscriptionExpiredNoSelling =>
+      'The subscription expired: selling and new documents are unavailable. All data is kept and can be viewed.';
+
+  @override
+  String subscriptionStale(String days) {
+    return 'The subscription could not be checked for $days d — connect to the internet and sync.';
+  }
+
+  @override
+  String get subscriptionErrReadOnly =>
+      'The subscription expired: new documents of this kind are unavailable. Data is kept; extend the subscription.';
+
+  @override
+  String get subscriptionErrSelling =>
+      'The subscription expired and selling is paused for this store. Extend the subscription; data is kept.';
+
+  @override
+  String subscriptionErrFeature(String feature, String tariff) {
+    return '“$feature” is not in your plan. Available in the “$tariff” plan.';
+  }
+
+  @override
+  String get subscriptionPosBlockedTitle => 'Selling is paused';
+
+  @override
+  String subscriptionStaffLimit(String limit) {
+    return 'The plan allows at most $limit active staff. Deactivate unused ones or change the plan.';
+  }
+
+  @override
+  String get subscriptionSettingsRow => 'Subscription';
+
+  @override
+  String subscriptionSettingsValue(String tariff, String status) {
+    return '$tariff · $status';
+  }
+
+  @override
+  String subscriptionUntil(String date) {
+    return 'until $date';
+  }
+
+  @override
+  String subscriptionNavLocked(String label) {
+    return '$label — not in the plan';
+  }
+
+  @override
   String get syncErrNetwork =>
       'No connection to the sync server. Check the internet connection.';
 
@@ -13964,6 +14342,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String syncClockSkew(String minutes) {
     return 'The register clock differs from the server by $minutes min. Check the computer\'s date, time and time zone.';
   }
+
+  @override
+  String get syncErrTariffRegisters =>
+      'The store\'s plan does not allow another register. Retire an unused register or contact the platform administrator.';
 
   @override
   String get warrantyTitle => 'Warranty';

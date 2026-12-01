@@ -272,7 +272,21 @@ void main() {
             'a': 1,
             'b': ['x', false],
           });
-      expect(() => FirebaseTransport.encodeValue(const {'a': 1}), throwsArgumentError);
+      // R3: maps (feature / limit overrides) and lists are encoded; other
+      // objects are refused.
+      expect(FirebaseTransport.encodeValue(const {'a': 1}), {
+        'mapValue': {
+          'fields': {
+            'a': {'integerValue': '1'},
+          },
+        },
+      });
+      expect(FirebaseTransport.decodeValue(FirebaseTransport.encodeValue(const {'f': true, 'l': [2]})), {
+        'f': true,
+        'l': [2],
+      });
+      expect(() => FirebaseTransport.encodeValue(Object()), throwsArgumentError);
+      expect(() => FirebaseTransport.encodeValue(const {1: 1}), throwsArgumentError);
       expect(() => FirebaseTransport.decodeValue({'geoPointValue': {}}), throwsFormatException);
     });
   });

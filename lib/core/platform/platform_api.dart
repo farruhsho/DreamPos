@@ -548,6 +548,134 @@ class PlatformApi extends FirebaseRestClient {
         ]..sort((a, b) => a.storeName.compareTo(b.storeName));
       });
 
+  // ------------------------------------------------------ subscriptions
+
+  /// Longest payment method / comment the rules accept.
+  static const maxMethodLength = 100;
+  static const maxCommentLength = 500;
+
+  /// Longest summary of a history entry.
+  static const maxSummaryLength = 500;
+
+  /// Most months one payment may extend by.
+  static const maxExtendMonths = 36;
+
+  /// The store's subscription (null: no document = «Пилот», everything on).
+  Future<StoreSubscription?> subscription(String storeId) => _op('subscription', () async {
+        requireSession();
+        final f = await getFields('stores/${_id(storeId)}/subscription/current');
+        return f == null ? null : StoreSubscription.fromFields(f);
+      });
+
+  /// Subscriptions of [storeIds] in one read (store id -> subscription, null
+  /// = none).
+  Future<Map<String, StoreSubscription?>> subscriptions(List<String> storeIds) => _op('subscriptions', () async {
+        requireSession();
+        if (storeIds.isEmpty) return const {};
+        final names = {for (final id in storeIds) id: doc('stores/${_id(id)}/subscription/current')};
+        final docs = await batchGet(names.values.toSet().toList());
+        return {
+          for (final e in names.entries)
+            e.key: docs[e.value] == null ? null : StoreSubscription.fromFields(_fields(docs[e.value])),
+        };
+      });
+
+  static String _summary(String summary) {
+    final s = summary.trim();
+    if (s.isEmpty) throw ArgumentError.value(summary, 'summary', 'empty');
+    return s.length > maxSummaryLength ? s.substring(0, maxSummaryLength) : s;
+  }
+
+  /// The full document of [s] for a write (dates null when absent: a set
+  /// replaces the whole document, so a cleared date disappears).
+  static Map<String, Object?> _subFields(StoreSubscription s,
+      {required int rev, required String logId, required String by}) {
+    final note = s.note.trim(), contact = s.contact.trim();
+    if (note.length > maxSubNoteLength) throw ArgumentError.value(s.note, 'note');
+    if (contact.length > maxSubContactLength) throw ArgumentError.value(s.contact, 'contact');
+    return {
+      'tariff': s.tariff.wire,
+      'trialUntil': s.trialUntil,
+      'paidUntil': s.paidUntil,
+      'graceDays': s.graceDays.clamp(0, maxGraceDays),
+      'sellWhenExpired': s.sellWhenExpired,
+      'features': <String, Object?>{for (final e in s.features.entries) e.key: e.value},
+      'limits': <String, Object?>{for (final e in s.limits.entries) e.key: e.value},
+      if (note.isNotEmpty) 'note': note,
+      if (contact.isNotEmpty) 'contact': contact,
+      'rev': rev,
+      'logId': logId,
+      'updatedBy': by,
+    };
+  }
+
+  /// Changes the subscription of [storeId]: [change] gets the current one
+  /// («Пилот» when the store has none) and returns the new one; it is
+  /// written together with a history entry ([action], [summary]: the
+  /// admin's words) and, with [payment], a payments journal entry, in one
+  /// commit. Retried on a concurrent change (the current document is read
+  /// again). Returns what was written.
+  Future<StoreSubscription> changeSubscription(
+    String storeId, {
+    required String action,
+    required String summary,
+    required StoreSubscription Function(StoreSubscription current) change,
+    PlatformPaymentDraft? payment,
+  }) =>
+      _op('change_subscription', () async {
+        final me = requireSession();
+        final sid = _id(storeId);
+        final text = _summary(summary);
+        final subDoc = doc('stores/$sid/subscription/current');
+        final storeDoc = doc('stores/$sid');
+        return transaction('change_subscription', (tx) async {
+          final docs = await batchGet([storeDoc, subDoc]);
+          if (docs[storeDoc] == null) throw SyncException(SyncErrorKind.storeNotFound);
+          final cur = docs[subDoc] == null ? null : StoreSubscription.fromFields(_fields(docs[subDoc]));
+          final next = change(cur ?? StoreSubscription.pilot);
+          final logId = _uuid.v4();
+          final rev = (cur?.rev ?? 0) + 1;
+          final fields = _subFields(next, rev: rev, logId: logId, by: me);
+          final writes = <Map<String, Object?>>[
+            // A set (no update mask): the whole document is replaced.
+            {
+              'update': {
+                'name': subDoc,
+                'fields': {for (final e in fields.entries) e.key: _value(e.value)},
+              },
+              'updateTransforms': [
+                {'fieldPath': 'updatedAt', 'setToServerValue': 'REQUEST_TIME'},
+              ],
+            },
+            FirebaseRestClient.createWrite(doc('stores/$sid/subscriptionLog/$logId'),
+                {'action': action, 'summary': text, 'createdBy': me},
+                timeFields: ['createdAt']),
+            if (payment != null)
+              FirebaseRestClient.createWrite(doc('stores/$sid/payments/${_uuid.v4()}'), payment.fields(me),
+                  timeFields: ['createdAt']),
+          ];
+          return (next, writes);
+        });
+      });
+
+  /// Payments of [storeId], newest first.
+  Future<List<PlatformPayment>> payments(String storeId) => _op('payments', () async {
+        requireSession();
+        final docs = await listAll('stores/${_id(storeId)}/payments');
+        DateTime key(PlatformPayment p) => p.paidAt ?? p.createdAt ?? DateTime(0);
+        return [for (final d in docs) PlatformPayment.fromFields(_idOf(d['name'] as String), _fields(d))]
+          ..sort((a, b) => key(b).compareTo(key(a)));
+      });
+
+  /// History of the subscription of [storeId], newest first.
+  Future<List<SubscriptionLogEntry>> subscriptionLog(String storeId) => _op('subscription_log', () async {
+        requireSession();
+        final docs = await listAll('stores/${_id(storeId)}/subscriptionLog');
+        DateTime key(SubscriptionLogEntry e) => e.createdAt ?? DateTime(0);
+        return [for (final d in docs) SubscriptionLogEntry.fromFields(_idOf(d['name'] as String), _fields(d))]
+          ..sort((a, b) => key(b).compareTo(key(a)));
+      });
+
   // ----------------------------------------------------------- overview
 
   /// Counts for «Обзор» (aggregation queries: about one read per 1000
@@ -603,4 +731,44 @@ class PlatformApi extends FirebaseRestClient {
     }
     throw const FormatException('count');
   }
+}
+
+/// A payment to record with [PlatformApi.changeSubscription] (R3; recorded
+/// by hand, no payment integration).
+class PlatformPaymentDraft {
+  PlatformPaymentDraft({
+    required this.amount,
+    required this.paidAt,
+    required String method,
+    String comment = '',
+    this.months = 0,
+    this.currency = 'UZS',
+  })  : method = method.trim(),
+        comment = comment.trim() {
+    if (amount < 0) throw ArgumentError.value(amount, 'amount');
+    if (this.method.isEmpty || this.method.length > PlatformApi.maxMethodLength) {
+      throw ArgumentError.value(method, 'method', '1..${PlatformApi.maxMethodLength}');
+    }
+    if (this.comment.length > PlatformApi.maxCommentLength) throw ArgumentError.value(comment, 'comment');
+    if (months < 0 || months > PlatformApi.maxExtendMonths) throw ArgumentError.value(months, 'months');
+    if (!RegExp(r'^[A-Z]{3}$').hasMatch(currency)) throw ArgumentError.value(currency, 'currency');
+  }
+
+  final int amount;
+  final DateTime paidAt;
+  final String method;
+  final String comment;
+  final int months;
+  final String currency;
+
+  /// The journal document written by [by].
+  Map<String, Object?> fields(String by) => {
+        'amount': amount,
+        'currency': currency,
+        'paidAt': paidAt,
+        'method': method,
+        if (comment.isNotEmpty) 'comment': comment,
+        'months': months,
+        'createdBy': by,
+      };
 }

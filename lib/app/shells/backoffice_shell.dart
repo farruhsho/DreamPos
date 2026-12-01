@@ -28,6 +28,7 @@ class _Sidebar extends ConsumerWidget {
     final ty = context.dd.type;
     final l = context.l10n;
     final store = ref.watch(settingProvider('store_name')) ?? 'DreamPOS';
+    final sub = ref.watch(subscriptionProvider);
 
     void open(String path) {
       if (drawer) Navigator.pop(context);
@@ -49,6 +50,11 @@ class _Sidebar extends ConsumerWidget {
           active: i == selected,
           touch: drawer,
           kbd: n.id == 'pos' ? 'F1' : null,
+          // R3: a feature outside the tariff stays findable, with a lock.
+          trailing: n.feature != null && !sub.feature(n.feature!)
+              ? DdIcon(DdIcons.lock,
+                  key: ValueKey('nav-locked-${n.id}'), size: DdSizesTokens.iconSm, color: c.textTertiary)
+              : null,
           onTap: () => open(n.path),
         ),
       );

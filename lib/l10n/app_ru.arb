@@ -4377,11 +4377,11 @@
   "platformLastActivity": "Последняя активность",
   "platformDevicesCount": "Касс зарегистрировано",
   "platformChangesCount": "Изменений в журнале",
-  "platformPlan": "Тариф",
+  "platformPlan": "Заметка о тарифе",
   "platformNotes": "Заметки",
-  "platformEditPlan": "Изменить тариф",
+  "platformEditPlan": "Заметка о тарифе",
   "platformEditNotes": "Изменить заметки",
-  "platformPlanTitle": "Тариф магазина",
+  "platformPlanTitle": "Заметка о тарифе магазина",
   "platformNotesTitle": "Заметки о магазине",
   "platformSaved": "Сохранено",
   "platformBlock": "Заблокировать",
@@ -4755,6 +4755,183 @@
     }
   },
   "platformUpdatesNoUrl": "В этой сборке не задан сервер обновлений (DREAMPOS_UPDATE_URL).",
+  "platformColTariff": "Подписка",
+  "platformSubTitle": "Подписка",
+  "platformSubHint": "Тариф, сроки и функции магазина. Каждое изменение записывается в историю.",
+  "platformSubNone": "Подписки нет: магазин работает как «Пилот» — всё включено, без срока.",
+  "platformSubTariff": "Тариф",
+  "platformSubStatus": "Статус",
+  "platformSubPaidUntil": "Оплачено до",
+  "platformSubTrialUntil": "Пробный период до",
+  "platformSubNoTerm": "Без срока",
+  "platformSubGraceDays": "Льготный период, дней",
+  "platformSubSelling": "Продажи после окончания",
+  "platformSubSellingHint": "Включено: после окончания подписки касса продолжает продавать, недоступны только новые документы бэк-офиса.",
+  "platformSubAllowed": "Разрешены",
+  "platformSubForbidden": "Запрещены",
+  "platformSubContact": "Контакт для оплаты",
+  "platformSubContactHint": "Магазин видит его в сообщении «Доступно в тарифе …», например телефон.",
+  "platformSubNote": "Заметка",
+  "platformSubChangeTariff": "Сменить тариф",
+  "platformSubExtend": "Продлить",
+  "platformSubExtendTitle": "Продлить подписку",
+  "platformSubExtendHint": "Срок считается от сегодняшнего дня или от текущей даты окончания, если она позже.",
+  "platformSubMonths": "Месяцев",
+  "platformSubTrial": "Пробный период",
+  "platformSubTrialDays": "Дней пробного периода (0 — завершить)",
+  "platformSubRecordPayment": "Записать оплату",
+  "platformSubPaymentHint": "Оплата записывается вручную — платёжная система не подключена.",
+  "platformSubAmount": "Сумма",
+  "platformSubPaidAt": "Дата оплаты",
+  "platformSubMethod": "Способ оплаты",
+  "platformSubMethodHint": "Например: наличные, перевод на карту",
+  "platformSubComment": "Комментарий",
+  "platformSubPaymentMonths": "Продлить на, мес. (0 — не продлевать)",
+  "platformSubFeatures": "Функции",
+  "platformSubFeaturesHint": "Переключатель меняет функцию только для этого магазина. «По тарифу» возвращает значение тарифа.",
+  "platformSubByTariff": "По тарифу",
+  "platformSubOverridden": "Изменено для магазина",
+  "platformSubLimits": "Ограничения",
+  "platformSubUnlimited": "Без ограничений",
+  "platformSubLimitHint": "Пусто — как в тарифе.",
+  "platformSubEdit": "Изменить",
+  "platformSubPayments": "Оплаты",
+  "platformSubPaymentsEmpty": "Оплат пока нет",
+  "platformSubHistory": "История подписки",
+  "platformSubHistoryEmpty": "Изменений пока нет",
+  "platformSubSaved": "Подписка сохранена",
+  "platformSubPaymentSaved": "Оплата записана",
+  "platformSubPaymentLine": "{date} · {method}",
+  "@platformSubPaymentLine": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubPaymentExtended": "+{months} мес.",
+  "@platformSubPaymentExtended": {
+    "placeholders": {
+      "months": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubLogTariff": "Тариф: {tariff}",
+  "@platformSubLogTariff": {
+    "placeholders": {
+      "tariff": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubLogExtend": "Продлено на {months} мес., до {date}",
+  "@platformSubLogExtend": {
+    "placeholders": {
+      "months": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubLogTrial": "Пробный период до {date}",
+  "@platformSubLogTrial": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubLogTrialEnd": "Пробный период завершён",
+  "platformSubLogPayment": "Оплата {amount} ({method})",
+  "@platformSubLogPayment": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubLogFeatureOn": "Включено: {feature}",
+  "@platformSubLogFeatureOn": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubLogFeatureOff": "Выключено: {feature}",
+  "@platformSubLogFeatureOff": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubLogFeatureDefault": "По тарифу: {feature}",
+  "@platformSubLogFeatureDefault": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubLogLimit": "{limit}: {value}",
+  "@platformSubLogLimit": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubLogSelling": "Продажи после окончания: {value}",
+  "@platformSubLogSelling": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubLogGrace": "Льготный период: {days} дн.",
+  "@platformSubLogGrace": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubLogContact": "Контакт для оплаты: {value}",
+  "@platformSubLogContact": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubOnlyExpiring": "Истекают / просрочены",
+  "platformSubInvalidNumber": "Введите целое число от {min} до {max}",
+  "@platformSubInvalidNumber": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubOn": "Вкл.",
+  "platformSubOff": "Выкл.",
   "posNotFound": "Не найдено: {code}",
   "@posNotFound": {
     "placeholders": {
@@ -10417,6 +10594,141 @@
     }
   },
   "staffAuditProductBarcodeGenerate": "Генерация штрихкодов",
+  "subscriptionTariffStart": "Старт",
+  "subscriptionTariffBusiness": "Бизнес",
+  "subscriptionTariffNetwork": "Сеть",
+  "subscriptionTariffPilot": "Пилот",
+  "subscriptionFeatureMobileStock": "Склад на телефоне",
+  "subscriptionFeatureCrmLoyalty": "Клиенты, бонусы и акции",
+  "subscriptionFeatureCredit": "Продажа в долг",
+  "subscriptionFeatureReportsAdvanced": "Расширенные отчёты",
+  "subscriptionFeaturePurchasing": "Закупки у поставщиков",
+  "subscriptionFeatureWarranty": "Гарантия и сервис",
+  "subscriptionFeatureMultiStore": "Несколько магазинов",
+  "subscriptionLimitRegisters": "Кассы (устройства)",
+  "subscriptionLimitStaff": "Сотрудники",
+  "subscriptionStatusPilot": "Пилот",
+  "subscriptionStatusTrial": "Пробный период",
+  "subscriptionStatusActive": "Активна",
+  "subscriptionStatusGrace": "Льготный период",
+  "subscriptionStatusExpired": "Истекла",
+  "subscriptionStatusBlocked": "Заблокирован",
+  "subscriptionDaysLeft": "Осталось {days} дн.",
+  "@subscriptionDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionLockedTitle": "Недоступно в вашем тарифе",
+  "subscriptionLockedMessage": "«{feature}» доступно в тарифе «{tariff}». Ваш тариф — «{current}». Данные, созданные раньше, сохранены.",
+  "@subscriptionLockedMessage": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      },
+      "tariff": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionContactDefault": "Чтобы подключить, обратитесь к администратору платформы DreamPOS.",
+  "subscriptionContact": "Чтобы подключить, обратитесь: {contact}",
+  "@subscriptionContact": {
+    "placeholders": {
+      "contact": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionEndingSoon": "Подписка заканчивается через {days} дн. Продлите её заранее: после окончания новые документы станут недоступны (данные сохранятся).",
+  "@subscriptionEndingSoon": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionTrialEnding": "Пробный период заканчивается через {days} дн.",
+  "@subscriptionTrialEnding": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionGrace": "Оплата просрочена: льготный период — ещё {days} дн. Затем новые документы станут недоступны (данные сохранятся).",
+  "@subscriptionGrace": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionExpired": "Подписка истекла: новые документы (приёмка, инвентаризация, списания, цены) недоступны. Все данные сохранены, продажи работают.",
+  "subscriptionExpiredNoSelling": "Подписка истекла: продажи и новые документы недоступны. Все данные сохранены и доступны для просмотра.",
+  "subscriptionStale": "Подписку не удаётся проверить уже {days} дн. — подключитесь к интернету и синхронизируйте.",
+  "@subscriptionStale": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionErrReadOnly": "Подписка истекла: новые документы этого вида недоступны. Данные сохранены; продлите подписку.",
+  "subscriptionErrSelling": "Подписка истекла, и продажи для магазина приостановлены. Продлите подписку; данные сохранены.",
+  "subscriptionErrFeature": "«{feature}» не входит в ваш тариф. Доступно в тарифе «{tariff}».",
+  "@subscriptionErrFeature": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      },
+      "tariff": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionPosBlockedTitle": "Продажи приостановлены",
+  "subscriptionStaffLimit": "По тарифу можно не больше {limit} активных сотрудников. Отключите неиспользуемых или смените тариф.",
+  "@subscriptionStaffLimit": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionSettingsRow": "Подписка",
+  "subscriptionSettingsValue": "{tariff} · {status}",
+  "@subscriptionSettingsValue": {
+    "placeholders": {
+      "tariff": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionUntil": "до {date}",
+  "@subscriptionUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionNavLocked": "{label} — недоступно в тарифе",
+  "@subscriptionNavLocked": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "syncErrNetwork": "Нет связи с сервером синхронизации. Проверьте интернет.",
   "syncErrAuth": "Неверный email или пароль, либо сессия истекла. Войдите снова.",
   "syncErrForbidden": "Нет доступа к этому магазину.",
@@ -10929,6 +11241,7 @@
       }
     }
   },
+  "syncErrTariffRegisters": "Тариф магазина не позволяет подключить ещё одну кассу. Отключите неиспользуемую кассу или обратитесь к администратору платформы.",
   "warrantyTitle": "Гарантия",
   "warrantySubtitle": "Гарантийные и сервисные заявки",
   "warrantyStatusReceived": "Принят",

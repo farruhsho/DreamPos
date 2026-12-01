@@ -8,6 +8,9 @@
 //    «Что нового» and «Обновить» (the update block in «О программе»; on the
 //    web a page reload). Not on the till ([showUpdateInfo] false there), so it
 //    never sits over a receipt.
+//  * Platform-plus R3 subscription: expired (everyone), grace / ending soon /
+//    not checked for 7 days (those who manage the store), see
+//    subscription_ui.dart.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -16,6 +19,7 @@ import '../core/design/design.dart';
 import '../l10n/l10n.dart';
 import '../modules/m22_data/application/providers.dart';
 import '../modules/m22_data/application/update_controller.dart';
+import 'subscription_ui.dart' show subscriptionStrip;
 import 'update_ui.dart';
 
 class AppStatusBanner extends ConsumerWidget {
@@ -47,6 +51,8 @@ class AppStatusBanner extends ConsumerWidget {
         strip: true,
       );
     }
+    final sub = subscriptionStrip(context, ref);
+    if (sub != null) return sub;
     final r = update.release;
     if (showUpdateInfo && r != null && update.phase == UpdatePhase.available && update.releaseKey != dismissed) {
       final action = updateAction(context, ref);

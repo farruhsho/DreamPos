@@ -12,6 +12,7 @@ import '../../modules/m03_access/application/providers.dart';
 import 'staff_providers.dart';
 import 'staff_widgets.dart';
 import 'user_form_dialog.dart';
+import '../../app/subscription_ui.dart' show ensureStaffLimit;
 
 /// Employees list (STF-01): one table card with the filter bar on top; a
 /// table from 840 px, list rows below.
@@ -62,7 +63,12 @@ class _UsersTabState extends ConsumerState<UsersTab> {
         final compact = c.maxWidth < 600;
         final add = FilledButton.icon(
           key: const ValueKey('add_user'),
-          onPressed: () => showUserFormDialog(context),
+          onPressed: () {
+            // R3: the tariff's limit of active staff accounts.
+            final active = (users.value ?? const <User>[]).where((u) => u.isActive).length;
+            if (!ensureStaffLimit(context, ref, active)) return;
+            showUserFormDialog(context);
+          },
           icon: const DdIcon(DdIcons.userPlus, size: DdSizesTokens.iconSm),
           label: Text(compact ? l.commonAdd : l.staffAddUser),
         );
@@ -193,6 +199,10 @@ class _UserRow extends ConsumerWidget {
         success: l.staffDeactivated(user.name),
       );
     } else {
+      // R3: turning an employee back on counts against the tariff's limit
+      // of active staff accounts, like adding one.
+      final active = (ref.read(staffUsersProvider).value ?? const <User>[]).where((u) => u.isActive).length;
+      if (!ensureStaffLimit(context, ref, active)) return;
       final pin = await showPinDialog(context, title: l.staffActivateTitle(user.name), message: l.staffActivateMessage);
       if (pin == null || !context.mounted) return;
       await runGuarded(

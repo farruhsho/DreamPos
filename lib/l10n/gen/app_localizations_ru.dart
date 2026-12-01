@@ -5481,19 +5481,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get platformChangesCount => 'Изменений в журнале';
 
   @override
-  String get platformPlan => 'Тариф';
+  String get platformPlan => 'Заметка о тарифе';
 
   @override
   String get platformNotes => 'Заметки';
 
   @override
-  String get platformEditPlan => 'Изменить тариф';
+  String get platformEditPlan => 'Заметка о тарифе';
 
   @override
   String get platformEditNotes => 'Изменить заметки';
 
   @override
-  String get platformPlanTitle => 'Тариф магазина';
+  String get platformPlanTitle => 'Заметка о тарифе магазина';
 
   @override
   String get platformNotesTitle => 'Заметки о магазине';
@@ -5933,6 +5933,234 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get platformUpdatesNoUrl =>
       'В этой сборке не задан сервер обновлений (DREAMPOS_UPDATE_URL).';
+
+  @override
+  String get platformColTariff => 'Подписка';
+
+  @override
+  String get platformSubTitle => 'Подписка';
+
+  @override
+  String get platformSubHint =>
+      'Тариф, сроки и функции магазина. Каждое изменение записывается в историю.';
+
+  @override
+  String get platformSubNone =>
+      'Подписки нет: магазин работает как «Пилот» — всё включено, без срока.';
+
+  @override
+  String get platformSubTariff => 'Тариф';
+
+  @override
+  String get platformSubStatus => 'Статус';
+
+  @override
+  String get platformSubPaidUntil => 'Оплачено до';
+
+  @override
+  String get platformSubTrialUntil => 'Пробный период до';
+
+  @override
+  String get platformSubNoTerm => 'Без срока';
+
+  @override
+  String get platformSubGraceDays => 'Льготный период, дней';
+
+  @override
+  String get platformSubSelling => 'Продажи после окончания';
+
+  @override
+  String get platformSubSellingHint =>
+      'Включено: после окончания подписки касса продолжает продавать, недоступны только новые документы бэк-офиса.';
+
+  @override
+  String get platformSubAllowed => 'Разрешены';
+
+  @override
+  String get platformSubForbidden => 'Запрещены';
+
+  @override
+  String get platformSubContact => 'Контакт для оплаты';
+
+  @override
+  String get platformSubContactHint =>
+      'Магазин видит его в сообщении «Доступно в тарифе …», например телефон.';
+
+  @override
+  String get platformSubNote => 'Заметка';
+
+  @override
+  String get platformSubChangeTariff => 'Сменить тариф';
+
+  @override
+  String get platformSubExtend => 'Продлить';
+
+  @override
+  String get platformSubExtendTitle => 'Продлить подписку';
+
+  @override
+  String get platformSubExtendHint =>
+      'Срок считается от сегодняшнего дня или от текущей даты окончания, если она позже.';
+
+  @override
+  String get platformSubMonths => 'Месяцев';
+
+  @override
+  String get platformSubTrial => 'Пробный период';
+
+  @override
+  String get platformSubTrialDays => 'Дней пробного периода (0 — завершить)';
+
+  @override
+  String get platformSubRecordPayment => 'Записать оплату';
+
+  @override
+  String get platformSubPaymentHint =>
+      'Оплата записывается вручную — платёжная система не подключена.';
+
+  @override
+  String get platformSubAmount => 'Сумма';
+
+  @override
+  String get platformSubPaidAt => 'Дата оплаты';
+
+  @override
+  String get platformSubMethod => 'Способ оплаты';
+
+  @override
+  String get platformSubMethodHint => 'Например: наличные, перевод на карту';
+
+  @override
+  String get platformSubComment => 'Комментарий';
+
+  @override
+  String get platformSubPaymentMonths =>
+      'Продлить на, мес. (0 — не продлевать)';
+
+  @override
+  String get platformSubFeatures => 'Функции';
+
+  @override
+  String get platformSubFeaturesHint =>
+      'Переключатель меняет функцию только для этого магазина. «По тарифу» возвращает значение тарифа.';
+
+  @override
+  String get platformSubByTariff => 'По тарифу';
+
+  @override
+  String get platformSubOverridden => 'Изменено для магазина';
+
+  @override
+  String get platformSubLimits => 'Ограничения';
+
+  @override
+  String get platformSubUnlimited => 'Без ограничений';
+
+  @override
+  String get platformSubLimitHint => 'Пусто — как в тарифе.';
+
+  @override
+  String get platformSubEdit => 'Изменить';
+
+  @override
+  String get platformSubPayments => 'Оплаты';
+
+  @override
+  String get platformSubPaymentsEmpty => 'Оплат пока нет';
+
+  @override
+  String get platformSubHistory => 'История подписки';
+
+  @override
+  String get platformSubHistoryEmpty => 'Изменений пока нет';
+
+  @override
+  String get platformSubSaved => 'Подписка сохранена';
+
+  @override
+  String get platformSubPaymentSaved => 'Оплата записана';
+
+  @override
+  String platformSubPaymentLine(String date, String method) {
+    return '$date · $method';
+  }
+
+  @override
+  String platformSubPaymentExtended(String months) {
+    return '+$months мес.';
+  }
+
+  @override
+  String platformSubLogTariff(String tariff) {
+    return 'Тариф: $tariff';
+  }
+
+  @override
+  String platformSubLogExtend(String months, String date) {
+    return 'Продлено на $months мес., до $date';
+  }
+
+  @override
+  String platformSubLogTrial(String date) {
+    return 'Пробный период до $date';
+  }
+
+  @override
+  String get platformSubLogTrialEnd => 'Пробный период завершён';
+
+  @override
+  String platformSubLogPayment(String amount, String method) {
+    return 'Оплата $amount ($method)';
+  }
+
+  @override
+  String platformSubLogFeatureOn(String feature) {
+    return 'Включено: $feature';
+  }
+
+  @override
+  String platformSubLogFeatureOff(String feature) {
+    return 'Выключено: $feature';
+  }
+
+  @override
+  String platformSubLogFeatureDefault(String feature) {
+    return 'По тарифу: $feature';
+  }
+
+  @override
+  String platformSubLogLimit(String limit, String value) {
+    return '$limit: $value';
+  }
+
+  @override
+  String platformSubLogSelling(String value) {
+    return 'Продажи после окончания: $value';
+  }
+
+  @override
+  String platformSubLogGrace(String days) {
+    return 'Льготный период: $days дн.';
+  }
+
+  @override
+  String platformSubLogContact(String value) {
+    return 'Контакт для оплаты: $value';
+  }
+
+  @override
+  String get platformSubOnlyExpiring => 'Истекают / просрочены';
+
+  @override
+  String platformSubInvalidNumber(String min, String max) {
+    return 'Введите целое число от $min до $max';
+  }
+
+  @override
+  String get platformSubOn => 'Вкл.';
+
+  @override
+  String get platformSubOff => 'Выкл.';
 
   @override
   String posNotFound(String code) {
@@ -13306,6 +13534,156 @@ class AppLocalizationsRu extends AppLocalizations {
   String get staffAuditProductBarcodeGenerate => 'Генерация штрихкодов';
 
   @override
+  String get subscriptionTariffStart => 'Старт';
+
+  @override
+  String get subscriptionTariffBusiness => 'Бизнес';
+
+  @override
+  String get subscriptionTariffNetwork => 'Сеть';
+
+  @override
+  String get subscriptionTariffPilot => 'Пилот';
+
+  @override
+  String get subscriptionFeatureMobileStock => 'Склад на телефоне';
+
+  @override
+  String get subscriptionFeatureCrmLoyalty => 'Клиенты, бонусы и акции';
+
+  @override
+  String get subscriptionFeatureCredit => 'Продажа в долг';
+
+  @override
+  String get subscriptionFeatureReportsAdvanced => 'Расширенные отчёты';
+
+  @override
+  String get subscriptionFeaturePurchasing => 'Закупки у поставщиков';
+
+  @override
+  String get subscriptionFeatureWarranty => 'Гарантия и сервис';
+
+  @override
+  String get subscriptionFeatureMultiStore => 'Несколько магазинов';
+
+  @override
+  String get subscriptionLimitRegisters => 'Кассы (устройства)';
+
+  @override
+  String get subscriptionLimitStaff => 'Сотрудники';
+
+  @override
+  String get subscriptionStatusPilot => 'Пилот';
+
+  @override
+  String get subscriptionStatusTrial => 'Пробный период';
+
+  @override
+  String get subscriptionStatusActive => 'Активна';
+
+  @override
+  String get subscriptionStatusGrace => 'Льготный период';
+
+  @override
+  String get subscriptionStatusExpired => 'Истекла';
+
+  @override
+  String get subscriptionStatusBlocked => 'Заблокирован';
+
+  @override
+  String subscriptionDaysLeft(String days) {
+    return 'Осталось $days дн.';
+  }
+
+  @override
+  String get subscriptionLockedTitle => 'Недоступно в вашем тарифе';
+
+  @override
+  String subscriptionLockedMessage(
+    String feature,
+    String tariff,
+    String current,
+  ) {
+    return '«$feature» доступно в тарифе «$tariff». Ваш тариф — «$current». Данные, созданные раньше, сохранены.';
+  }
+
+  @override
+  String get subscriptionContactDefault =>
+      'Чтобы подключить, обратитесь к администратору платформы DreamPOS.';
+
+  @override
+  String subscriptionContact(String contact) {
+    return 'Чтобы подключить, обратитесь: $contact';
+  }
+
+  @override
+  String subscriptionEndingSoon(String days) {
+    return 'Подписка заканчивается через $days дн. Продлите её заранее: после окончания новые документы станут недоступны (данные сохранятся).';
+  }
+
+  @override
+  String subscriptionTrialEnding(String days) {
+    return 'Пробный период заканчивается через $days дн.';
+  }
+
+  @override
+  String subscriptionGrace(String days) {
+    return 'Оплата просрочена: льготный период — ещё $days дн. Затем новые документы станут недоступны (данные сохранятся).';
+  }
+
+  @override
+  String get subscriptionExpired =>
+      'Подписка истекла: новые документы (приёмка, инвентаризация, списания, цены) недоступны. Все данные сохранены, продажи работают.';
+
+  @override
+  String get subscriptionExpiredNoSelling =>
+      'Подписка истекла: продажи и новые документы недоступны. Все данные сохранены и доступны для просмотра.';
+
+  @override
+  String subscriptionStale(String days) {
+    return 'Подписку не удаётся проверить уже $days дн. — подключитесь к интернету и синхронизируйте.';
+  }
+
+  @override
+  String get subscriptionErrReadOnly =>
+      'Подписка истекла: новые документы этого вида недоступны. Данные сохранены; продлите подписку.';
+
+  @override
+  String get subscriptionErrSelling =>
+      'Подписка истекла, и продажи для магазина приостановлены. Продлите подписку; данные сохранены.';
+
+  @override
+  String subscriptionErrFeature(String feature, String tariff) {
+    return '«$feature» не входит в ваш тариф. Доступно в тарифе «$tariff».';
+  }
+
+  @override
+  String get subscriptionPosBlockedTitle => 'Продажи приостановлены';
+
+  @override
+  String subscriptionStaffLimit(String limit) {
+    return 'По тарифу можно не больше $limit активных сотрудников. Отключите неиспользуемых или смените тариф.';
+  }
+
+  @override
+  String get subscriptionSettingsRow => 'Подписка';
+
+  @override
+  String subscriptionSettingsValue(String tariff, String status) {
+    return '$tariff · $status';
+  }
+
+  @override
+  String subscriptionUntil(String date) {
+    return 'до $date';
+  }
+
+  @override
+  String subscriptionNavLocked(String label) {
+    return '$label — недоступно в тарифе';
+  }
+
+  @override
   String get syncErrNetwork =>
       'Нет связи с сервером синхронизации. Проверьте интернет.';
 
@@ -13977,6 +14355,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String syncClockSkew(String minutes) {
     return 'Часы кассы расходятся с сервером на $minutes мин. Проверьте дату, время и часовой пояс компьютера.';
   }
+
+  @override
+  String get syncErrTariffRegisters =>
+      'Тариф магазина не позволяет подключить ещё одну кассу. Отключите неиспользуемую кассу или обратитесь к администратору платформы.';
 
   @override
   String get warrantyTitle => 'Гарантия';

@@ -5471,19 +5471,19 @@ class AppLocalizationsKy extends AppLocalizations {
   String get platformChangesCount => 'Журналдагы өзгөрүүлөр';
 
   @override
-  String get platformPlan => 'Тариф';
+  String get platformPlan => 'Тариф жөнүндө эскертме';
 
   @override
   String get platformNotes => 'Эскертмелер';
 
   @override
-  String get platformEditPlan => 'Тарифти өзгөртүү';
+  String get platformEditPlan => 'Тариф жөнүндө эскертме';
 
   @override
   String get platformEditNotes => 'Эскертмелерди өзгөртүү';
 
   @override
-  String get platformPlanTitle => 'Дүкөндүн тарифи';
+  String get platformPlanTitle => 'Дүкөндүн тарифи жөнүндө эскертме';
 
   @override
   String get platformNotesTitle => 'Дүкөн жөнүндө эскертмелер';
@@ -5926,6 +5926,233 @@ class AppLocalizationsKy extends AppLocalizations {
   @override
   String get platformUpdatesNoUrl =>
       'Бул жыйнакта жаңыртуу сервери көрсөтүлгөн эмес (DREAMPOS_UPDATE_URL).';
+
+  @override
+  String get platformColTariff => 'Жазылуу';
+
+  @override
+  String get platformSubTitle => 'Жазылуу';
+
+  @override
+  String get platformSubHint =>
+      'Дүкөндүн тарифи, мөөнөттөрү жана функциялары. Ар бир өзгөртүү тарыхка жазылат.';
+
+  @override
+  String get platformSubNone =>
+      'Жазылуу жок: дүкөн «Пилот» катары иштейт — баары күйгүзүлгөн, мөөнөтсүз.';
+
+  @override
+  String get platformSubTariff => 'Тариф';
+
+  @override
+  String get platformSubStatus => 'Абал';
+
+  @override
+  String get platformSubPaidUntil => 'Төлөнгөн мөөнөт';
+
+  @override
+  String get platformSubTrialUntil => 'Сынак мөөнөтү';
+
+  @override
+  String get platformSubNoTerm => 'Мөөнөтсүз';
+
+  @override
+  String get platformSubGraceDays => 'Жеңилдик мөөнөтү, күн';
+
+  @override
+  String get platformSubSelling => 'Бүткөндөн кийин сатуу';
+
+  @override
+  String get platformSubSellingHint =>
+      'Күйгүзүлгөн: жазылуу бүткөндөн кийин касса сатууну улантат, бэк-офистин жаңы документтери гана жеткиликсиз.';
+
+  @override
+  String get platformSubAllowed => 'Уруксат берилген';
+
+  @override
+  String get platformSubForbidden => 'Тыюу салынган';
+
+  @override
+  String get platformSubContact => 'Төлөм үчүн байланыш';
+
+  @override
+  String get platformSubContactHint =>
+      'Дүкөн аны «Тарифте бар …» билдирүүсүндө көрөт, мисалы телефон.';
+
+  @override
+  String get platformSubNote => 'Эскертме';
+
+  @override
+  String get platformSubChangeTariff => 'Тарифти алмаштыруу';
+
+  @override
+  String get platformSubExtend => 'Узартуу';
+
+  @override
+  String get platformSubExtendTitle => 'Жазылууну узартуу';
+
+  @override
+  String get platformSubExtendHint =>
+      'Мөөнөт бүгүндөн же учурдагы бүтүү күнүнөн (эгер ал кечирээк болсо) эсептелет.';
+
+  @override
+  String get platformSubMonths => 'Айлар';
+
+  @override
+  String get platformSubTrial => 'Сынак мөөнөтү';
+
+  @override
+  String get platformSubTrialDays => 'Сынак мөөнөтүнүн күндөрү (0 — бүтүрүү)';
+
+  @override
+  String get platformSubRecordPayment => 'Төлөмдү жазуу';
+
+  @override
+  String get platformSubPaymentHint =>
+      'Төлөм кол менен жазылат — төлөм системасы туташтырылган эмес.';
+
+  @override
+  String get platformSubAmount => 'Сумма';
+
+  @override
+  String get platformSubPaidAt => 'Төлөм күнү';
+
+  @override
+  String get platformSubMethod => 'Төлөм ыкмасы';
+
+  @override
+  String get platformSubMethodHint => 'Мисалы: накталай, картага которуу';
+
+  @override
+  String get platformSubComment => 'Комментарий';
+
+  @override
+  String get platformSubPaymentMonths => 'Узартуу, ай (0 — узартпоо)';
+
+  @override
+  String get platformSubFeatures => 'Функциялар';
+
+  @override
+  String get platformSubFeaturesHint =>
+      'Которгуч функцияны ушул дүкөн үчүн гана өзгөртөт. «Тариф боюнча» тарифтин маанисин кайтарат.';
+
+  @override
+  String get platformSubByTariff => 'Тариф боюнча';
+
+  @override
+  String get platformSubOverridden => 'Дүкөн үчүн өзгөртүлгөн';
+
+  @override
+  String get platformSubLimits => 'Чектөөлөр';
+
+  @override
+  String get platformSubUnlimited => 'Чектөөсүз';
+
+  @override
+  String get platformSubLimitHint => 'Бош — тарифтегидей.';
+
+  @override
+  String get platformSubEdit => 'Өзгөртүү';
+
+  @override
+  String get platformSubPayments => 'Төлөмдөр';
+
+  @override
+  String get platformSubPaymentsEmpty => 'Азырынча төлөмдөр жок';
+
+  @override
+  String get platformSubHistory => 'Жазылуу тарыхы';
+
+  @override
+  String get platformSubHistoryEmpty => 'Азырынча өзгөртүүлөр жок';
+
+  @override
+  String get platformSubSaved => 'Жазылуу сакталды';
+
+  @override
+  String get platformSubPaymentSaved => 'Төлөм жазылды';
+
+  @override
+  String platformSubPaymentLine(String date, String method) {
+    return '$date · $method';
+  }
+
+  @override
+  String platformSubPaymentExtended(String months) {
+    return '+$months ай';
+  }
+
+  @override
+  String platformSubLogTariff(String tariff) {
+    return 'Тариф: $tariff';
+  }
+
+  @override
+  String platformSubLogExtend(String months, String date) {
+    return '$months айга узартылды, $date чейин';
+  }
+
+  @override
+  String platformSubLogTrial(String date) {
+    return 'Сынак мөөнөтү $date чейин';
+  }
+
+  @override
+  String get platformSubLogTrialEnd => 'Сынак мөөнөтү бүтүрүлдү';
+
+  @override
+  String platformSubLogPayment(String amount, String method) {
+    return 'Төлөм $amount ($method)';
+  }
+
+  @override
+  String platformSubLogFeatureOn(String feature) {
+    return 'Күйгүзүлдү: $feature';
+  }
+
+  @override
+  String platformSubLogFeatureOff(String feature) {
+    return 'Өчүрүлдү: $feature';
+  }
+
+  @override
+  String platformSubLogFeatureDefault(String feature) {
+    return 'Тариф боюнча: $feature';
+  }
+
+  @override
+  String platformSubLogLimit(String limit, String value) {
+    return '$limit: $value';
+  }
+
+  @override
+  String platformSubLogSelling(String value) {
+    return 'Бүткөндөн кийин сатуу: $value';
+  }
+
+  @override
+  String platformSubLogGrace(String days) {
+    return 'Жеңилдик мөөнөтү: $days күн';
+  }
+
+  @override
+  String platformSubLogContact(String value) {
+    return 'Төлөм үчүн байланыш: $value';
+  }
+
+  @override
+  String get platformSubOnlyExpiring => 'Бүтүп жаткан / мөөнөтү өткөн';
+
+  @override
+  String platformSubInvalidNumber(String min, String max) {
+    return '$min дан $max чейин бүтүн сан киргизиңиз';
+  }
+
+  @override
+  String get platformSubOn => 'Күйг.';
+
+  @override
+  String get platformSubOff => 'Өчүр.';
 
   @override
   String posNotFound(String code) {
@@ -13305,6 +13532,157 @@ class AppLocalizationsKy extends AppLocalizations {
   String get staffAuditProductBarcodeGenerate => 'Штрих-коддорду түзүү';
 
   @override
+  String get subscriptionTariffStart => 'Старт';
+
+  @override
+  String get subscriptionTariffBusiness => 'Бизнес';
+
+  @override
+  String get subscriptionTariffNetwork => 'Тармак';
+
+  @override
+  String get subscriptionTariffPilot => 'Пилот';
+
+  @override
+  String get subscriptionFeatureMobileStock => 'Телефондо кампа';
+
+  @override
+  String get subscriptionFeatureCrmLoyalty =>
+      'Кардарлар, бонустар жана акциялар';
+
+  @override
+  String get subscriptionFeatureCredit => 'Карызга сатуу';
+
+  @override
+  String get subscriptionFeatureReportsAdvanced => 'Кеңейтилген отчеттор';
+
+  @override
+  String get subscriptionFeaturePurchasing => 'Жеткирүүчүлөрдөн сатып алуу';
+
+  @override
+  String get subscriptionFeatureWarranty => 'Кепилдик жана сервис';
+
+  @override
+  String get subscriptionFeatureMultiStore => 'Бир нече дүкөн';
+
+  @override
+  String get subscriptionLimitRegisters => 'Кассалар (түзмөктөр)';
+
+  @override
+  String get subscriptionLimitStaff => 'Кызматкерлер';
+
+  @override
+  String get subscriptionStatusPilot => 'Пилот';
+
+  @override
+  String get subscriptionStatusTrial => 'Сынак мөөнөтү';
+
+  @override
+  String get subscriptionStatusActive => 'Активдүү';
+
+  @override
+  String get subscriptionStatusGrace => 'Жеңилдик мөөнөтү';
+
+  @override
+  String get subscriptionStatusExpired => 'Мөөнөтү бүткөн';
+
+  @override
+  String get subscriptionStatusBlocked => 'Бөгөттөлгөн';
+
+  @override
+  String subscriptionDaysLeft(String days) {
+    return '$days күн калды';
+  }
+
+  @override
+  String get subscriptionLockedTitle => 'Тарифиңизде жок';
+
+  @override
+  String subscriptionLockedMessage(
+    String feature,
+    String tariff,
+    String current,
+  ) {
+    return '«$feature» «$tariff» тарифинде бар. Сиздин тариф — «$current». Мурда түзүлгөн маалыматтар сакталган.';
+  }
+
+  @override
+  String get subscriptionContactDefault =>
+      'Туташтыруу үчүн DreamPOS платформасынын администраторуна кайрылыңыз.';
+
+  @override
+  String subscriptionContact(String contact) {
+    return 'Туташтыруу үчүн кайрылыңыз: $contact';
+  }
+
+  @override
+  String subscriptionEndingSoon(String days) {
+    return 'Жазылуу $days күндөн кийин бүтөт. Алдын ала узартыңыз: бүткөндөн кийин жаңы документтер жеткиликсиз болот (маалыматтар сакталат).';
+  }
+
+  @override
+  String subscriptionTrialEnding(String days) {
+    return 'Сынак мөөнөтү $days күндөн кийин бүтөт.';
+  }
+
+  @override
+  String subscriptionGrace(String days) {
+    return 'Төлөм мөөнөтү өттү: жеңилдик мөөнөтү — дагы $days күн. Андан кийин жаңы документтер жеткиликсиз болот (маалыматтар сакталат).';
+  }
+
+  @override
+  String get subscriptionExpired =>
+      'Жазылуунун мөөнөтү бүттү: жаңы документтер (кабыл алуу, инвентаризация, эсептен чыгаруу, баалар) жеткиликсиз. Бардык маалыматтар сакталган, сатуу иштейт.';
+
+  @override
+  String get subscriptionExpiredNoSelling =>
+      'Жазылуунун мөөнөтү бүттү: сатуу жана жаңы документтер жеткиликсиз. Бардык маалыматтар сакталган жана көрүүгө болот.';
+
+  @override
+  String subscriptionStale(String days) {
+    return 'Жазылууну $days күндөн бери текшерүү мүмкүн эмес — интернетке туташып, синхрондоштуруңуз.';
+  }
+
+  @override
+  String get subscriptionErrReadOnly =>
+      'Жазылуунун мөөнөтү бүттү: бул түрдөгү жаңы документтер жеткиликсиз. Маалыматтар сакталган; жазылууну узартыңыз.';
+
+  @override
+  String get subscriptionErrSelling =>
+      'Жазылуунун мөөнөтү бүттү жана дүкөн үчүн сатуу токтотулган. Жазылууну узартыңыз; маалыматтар сакталган.';
+
+  @override
+  String subscriptionErrFeature(String feature, String tariff) {
+    return '«$feature» тарифиңизге кирбейт. «$tariff» тарифинде бар.';
+  }
+
+  @override
+  String get subscriptionPosBlockedTitle => 'Сатуу токтотулган';
+
+  @override
+  String subscriptionStaffLimit(String limit) {
+    return 'Тариф боюнча $limit активдүү кызматкерден ашык болбойт. Колдонулбагандарды өчүрүңүз же тарифти алмаштырыңыз.';
+  }
+
+  @override
+  String get subscriptionSettingsRow => 'Жазылуу';
+
+  @override
+  String subscriptionSettingsValue(String tariff, String status) {
+    return '$tariff · $status';
+  }
+
+  @override
+  String subscriptionUntil(String date) {
+    return '$date чейин';
+  }
+
+  @override
+  String subscriptionNavLocked(String label) {
+    return '$label — тарифте жок';
+  }
+
+  @override
   String get syncErrNetwork =>
       'Синхрондоо сервери менен байланыш жок. Интернетти текшериңиз.';
 
@@ -13981,6 +14359,10 @@ class AppLocalizationsKy extends AppLocalizations {
   String syncClockSkew(String minutes) {
     return 'Кассанын сааты сервер менен $minutes мүнөткө айырмаланат. Компьютердин датасын, убактысын жана убакыт алкагын текшериңиз.';
   }
+
+  @override
+  String get syncErrTariffRegisters =>
+      'Дүкөндүн тарифи дагы бир кассаны туташтырууга уруксат бербейт. Колдонулбаган кассаны өчүрүңүз же платформанын администраторуна кайрылыңыз.';
 
   @override
   String get warrantyTitle => 'Кепилдик';

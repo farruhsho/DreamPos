@@ -126,3 +126,27 @@ final platformProfilesPageProvider =
 /// Stores an account belongs to.
 final platformProfileStoresProvider = FutureProvider.autoDispose.family<List<PlatformMembership>, String>(
     (ref, uid) => _api(ref).profileStores(uid), retry: _noRetry);
+
+// R3 subscriptions (console «Подписка», lib/features/platform/platform_subscription.dart).
+
+/// Subscription of a store (null: none = «Пилот»).
+final platformSubscriptionProvider = FutureProvider.autoDispose.family<StoreSubscription?, String>(
+    (ref, storeId) => _api(ref).subscription(storeId),
+    retry: _noRetry);
+
+/// Subscriptions of the stores of one «Магазины» page (the page token).
+final platformPageSubscriptionsProvider =
+    FutureProvider.autoDispose.family<Map<String, StoreSubscription?>, String?>((ref, token) async {
+  final page = await ref.watch(platformStoresPageProvider(token).future);
+  return _api(ref).subscriptions([for (final s in page.items) s.id]);
+}, retry: _noRetry);
+
+/// Payments journal of a store.
+final platformPaymentsProvider = FutureProvider.autoDispose.family<List<PlatformPayment>, String>(
+    (ref, storeId) => _api(ref).payments(storeId),
+    retry: _noRetry);
+
+/// History of a store's subscription.
+final platformSubscriptionLogProvider = FutureProvider.autoDispose.family<List<SubscriptionLogEntry>, String>(
+    (ref, storeId) => _api(ref).subscriptionLog(storeId),
+    retry: _noRetry);

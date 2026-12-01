@@ -279,6 +279,10 @@ enum SyncErrorKind {
   /// (or reactivating) it as a super admin.
   profileBlocked,
 
+  /// R3: the store's tariff allows no more registers ([SyncException.detail]
+  /// `registers`); joining is refused.
+  tariffLimit,
+
   /// Bridge 1.9 item 2: the store was moved to the new DreamPOS
   /// (`stores/{id}.migratedTo` is set). This version can no longer sync
   /// with it; automatic retries stop until DreamPOS is updated.
@@ -335,6 +339,7 @@ class SyncException implements Exception {
       SyncErrorKind.profileAmbiguous => l.syncErrProfileAmbiguous,
       SyncErrorKind.profileBlocked => l.syncErrProfileBlocked,
       SyncErrorKind.migrated => l.syncErrMigrated,
+      SyncErrorKind.tariffLimit => l.syncErrTariffRegisters,
     };
     final d = detail;
     return d == null || d.isEmpty || !_showDetail ? base : '$base ($d)';
@@ -447,6 +452,19 @@ abstract interface class ClockSkewSource {
 /// `store_name`; the engine calls this after a sync when they differ.
 abstract interface class StoreRenamer {
   Future<void> renameStore(String storeId, String name);
+}
+
+/// A transport that reads the store's subscription (platform-plus R3):
+/// `stores/{store}/subscription/current`, readable by the store's members.
+abstract interface class SubscriptionReader {
+  /// The document's fields, or null when the store has none («Пилот»).
+  /// Throws [SyncException] (rules older than R3 refuse the read: the
+  /// engine then keeps its cache, or counts the store as «Пилот»).
+  Future<Map<String, Object?>?> readSubscription(String storeId);
+
+  /// Registers of [storeId] that were active within [within] (tariff
+  /// register limit at join), not counting [exceptDeviceId].
+  Future<int> activeDeviceCount(String storeId, {String? exceptDeviceId, Duration within});
 }
 
 /// Creates the transport for an endpoint. The Firebase implementation is

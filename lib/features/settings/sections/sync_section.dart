@@ -25,6 +25,8 @@ import '../settings_widgets.dart';
 import '../sync_widgets.dart';
 import '../../../modules/m22_data/application/providers.dart';
 import '../../../core/registries/conflict_kinds.g.dart';
+import '../../../core/platform/subscription.dart';
+import '../../../l10n/subscription_labels.dart';
 
 /// «Синхронизация».
 class SyncSection extends ConsumerStatefulWidget {
@@ -52,7 +54,8 @@ class _SyncSectionState extends ConsumerState<SyncSection> {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      final r = await _svc.syncNow();
+      // The manual sync also re-reads the store's subscription (R3).
+      final r = await _svc.syncNow(checkSubscription: true);
       if (mounted) showSuccess(context, context.l10n.syncDoneToast('${r.pushed}', '${r.pulled}'));
     } catch (e) {
       if (mounted) showError(context, e);
@@ -179,6 +182,17 @@ class _StatusCard extends StatelessWidget {
         _Fact(l.syncLastSync, s.lastSyncAt == null ? l.syncNever : formatDateTime(s.lastSyncAt!)),
       ],
       if (s.email != null && s.configured) _Fact(l.syncAccount, s.email!),
+      // R3: the store's subscription as last read from the cloud.
+      if (s.configured && s.subscription?.storeId == s.storeId)
+        () {
+          final sub = SubscriptionState.of(s.subscription,
+              storeId: s.storeId, now: DateTime.now().add(s.clockSkew ?? Duration.zero));
+          final until = sub.subscription.endsAt;
+          final value = l.subscriptionSettingsValue(tariffLabel(l, sub.tariff), subStatusLabel(l, sub.status));
+          return _Fact(l.subscriptionSettingsRow,
+              until == null || sub.status == SubStatus.pilot ? value : '$value · ${l.subscriptionUntil(formatDate(until.toLocal()))}',
+              key: const ValueKey('sync-subscription'));
+        }(),
     ];
 
     return SettingsCard(

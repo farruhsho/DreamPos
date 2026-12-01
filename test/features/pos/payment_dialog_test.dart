@@ -8,6 +8,7 @@ import 'package:dreampos/core/widgets/widgets.dart';
 import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
 import 'package:dreampos/modules/m08_pos/application/cart_controller.dart';
 import 'package:dreampos/features/pos/widgets/payment_dialog.dart';
+import 'package:dreampos/modules/m22_data/application/subscription_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
@@ -27,11 +28,14 @@ Future<void> _settle(WidgetTester tester) async {
 void main() {
   Future<(ProviderContainer, List<CheckoutResult?>)> pumpDialog(
       WidgetTester tester, Fixture f, CartState cart, int total,
-      {Customer? customer, List<Customer>? picked, Size size = const Size(1200, 900)}) async {
+      {Customer? customer, List<Customer>? picked, Size size = const Size(1200, 900), SubscriptionState? sub}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final container = ProviderContainer(overrides: [databaseProvider.overrideWithValue(f.db)]);
+    final container = ProviderContainer(overrides: [
+      databaseProvider.overrideWithValue(f.db),
+      if (sub != null) subscriptionProvider.overrideWithValue(sub),
+    ]);
     final results = <CheckoutResult?>[];
     await tester.pumpWidget(UncontrolledProviderScope(
       container: container,
@@ -413,6 +417,26 @@ void main() {
     await _settle(tester);
     expect(results.single, isNotNull);
     expect(await paymentsOf(tester, f), {'debt': 100000});
+    await finish(tester, f, c);
+  });
+
+  testWidgets('R3: sale on credit outside the tariff: no debt method, no debt row', (tester) async {
+    final f = (await tester.runAsync(Fixture.create))!;
+    final (p, cust) = (await tester.runAsync(() async =>
+        (await f.product('Стол', price: 100000, stock: 2), await f.customer('Анвар'))))!;
+    final now = DateTime.now();
+    final start = SubscriptionState.of(
+        CachedSubscription(
+            storeId: 's',
+            subscription: StoreSubscription(tariff: Tariff.start, paidUntil: now.add(const Duration(days: 30))),
+            fetchedAt: now),
+        storeId: 's',
+        now: now);
+    final (c, _) = await pumpDialog(tester, f, cartOf(p, 1, customer: cust), 100000, customer: cust, sub: start);
+    expect(find.byKey(const Key('pay-method-debt')), findsNothing);
+    expect(find.byKey(const Key('pay-row-debt')), findsNothing);
+    expect(find.byKey(const Key('pay-debt-customer')), findsNothing);
+    expect(find.byKey(const Key('pay-method-card')), findsOneWidget);
     await finish(tester, f, c);
   });
 

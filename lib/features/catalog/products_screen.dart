@@ -19,6 +19,7 @@ import '../../modules/m04_catalog/domain/product_logic.dart';
 import 'product_ui.dart';
 import 'product_widgets.dart';
 import '../../modules/m04_catalog/data/products_repo.dart';
+import '../../app/subscription_ui.dart' show ensureNewDocumentsAllowed;
 
 const _pageSize = 100;
 
@@ -77,6 +78,9 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
   }
 
   Future<void> _create({String? barcode}) async {
+    // R3: an expired subscription allows no new products (existing ones
+    // stay editable for the till's sake: barcodes, prices are guarded).
+    if (!ensureNewDocumentsAllowed(context, ref)) return;
     final cat = _q.categoryId == noCategoryId ? null : _q.categoryId;
     final id = await openProductEditor(context, categoryId: cat, barcode: barcode);
     if (id != null && mounted && context.isWide) setState(() => _openId = id);

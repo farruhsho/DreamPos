@@ -23,6 +23,7 @@ import '../features/service/warranty_screen.dart';
 import 'guards.dart';
 import 'routes.dart';
 import 'shell.dart';
+import 'subscription_ui.dart' show FeatureGate;
 
 /// Route tree (SA §2.5):
 ///
@@ -96,7 +97,12 @@ final routerProvider = Provider<GoRouter>((ref) {
               child: AppShell.backOffice(location: state.uri.path, child: child),
             ),
             routes: [
-              for (final e in screens.entries) GoRoute(path: e.key, pageBuilder: (_, state) => page(state, e.value)),
+              // R3: a screen of a feature outside the tariff explains why.
+              for (final e in screens.entries)
+                GoRoute(
+                    path: e.key,
+                    pageBuilder: (_, state) =>
+                        page(state, FeatureGate(feature: metaFor(e.key)?.feature, child: e.value))),
             ],
           ),
         ],

@@ -64,6 +64,13 @@ class _State {
   /// Rules older than R5a: [StoreRenamer.renameStore] is refused (403).
   bool refuseRename = false;
 
+  /// R3: subscription documents (store id -> fields); absent = none.
+  final subscriptions = <String, Map<String, Object?>>{};
+
+  /// Rules older than R3: [SubscriptionReader.readSubscription] is refused.
+  bool refuseSubscription = false;
+  int subscriptionReads = 0;
+
   FakeFailure? failNextPush;
   bool failNextPull = false;
   bool offline = false;
@@ -73,7 +80,7 @@ class _State {
 
 /// One client view (session) of a shared in-memory server. [client] makes
 /// another view of the same server for another device.
-class FakeSyncServer implements SyncTransport, StoreRenamer {
+class FakeSyncServer implements SyncTransport, StoreRenamer, SubscriptionReader {
   FakeSyncServer() : _s = _State();
   FakeSyncServer._(this._s);
 
@@ -124,6 +131,18 @@ class FakeSyncServer implements SyncTransport, StoreRenamer {
   String? passwordOf(String email) => _s.users[email.toLowerCase()]?.password;
 
   set refuseRename(bool v) => _s.refuseRename = v;
+
+  /// R3: sets (or with null removes) the subscription document of [storeId].
+  void setSubscription(String storeId, Map<String, Object?>? fields) {
+    if (fields == null) {
+      _s.subscriptions.remove(storeId);
+    } else {
+      _s.subscriptions[storeId] = fields;
+    }
+  }
+
+  set refuseSubscription(bool v) => _s.refuseSubscription = v;
+  int get subscriptionReads => _s.subscriptionReads;
 
   set failNextPush(FakeFailure? f) => _s.failNextPush = f;
   set failNextPull(bool v) => _s.failNextPull = v;
@@ -282,6 +301,29 @@ class FakeSyncServer implements SyncTransport, StoreRenamer {
     st.name = n;
     st.indexNames[uid] = n;
     st.renames++;
+  }
+
+  @override
+  Future<Map<String, Object?>?> readSubscription(String storeId) async {
+    _net();
+    final uid = _user();
+    final st = _s.stores[storeId];
+    if (st == null) throw SyncException(SyncErrorKind.storeNotFound);
+    if (_s.refuseSubscription || !st.members.containsKey(uid)) {
+      throw SyncException(SyncErrorKind.forbidden, detail: '403');
+    }
+    _s.subscriptionReads++;
+    final f = _s.subscriptions[storeId];
+    return f == null ? null : Map.of(f);
+  }
+
+  @override
+  Future<int> activeDeviceCount(String storeId,
+      {String? exceptDeviceId, Duration within = const Duration(days: 30)}) async {
+    _net();
+    final st = _s.stores[storeId];
+    if (st == null) throw SyncException(SyncErrorKind.storeNotFound);
+    return st.devices.keys.where((d) => d != exceptDeviceId).length;
   }
 
   @override
