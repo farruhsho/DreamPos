@@ -23,7 +23,9 @@ import 'tables/common.dart' show sqlNowMs;
 /// п. 1 order (batches, serial units, marking codes and norms after the
 /// product suppliers; transfers after the supplier ledger; cost
 /// adjustments, line units, reservations, then the journals
-/// `stock_movements` and `marking_code_events` after the documents).
+/// `stock_movements` and `marking_code_events` after the documents). E5 G5:
+/// the purchasing documents, the supplier journal, the counts (with the
+/// counting journal and zones) and the write-offs in DB §4.7 п. 1 order.
 const syncedTables = <String>[
   'users',
   'organizations',
@@ -75,12 +77,22 @@ const syncedTables = <String>[
   'stock_norms',
   'purchase_orders',
   'purchase_order_items',
-  'supplier_payments',
   'goods_receipts',
   'goods_receipt_items',
+  'goods_receipt_costs',
+  'supplier_returns',
+  'supplier_return_items',
+  'supplier_payments',
+  'supplier_adjustments',
   'supplier_ledger',
   'stock_transfers',
   'stock_transfer_items',
+  'inventory_counts',
+  'inventory_count_items',
+  'inventory_count_entries',
+  'inventory_count_zones',
+  'write_offs',
+  'write_off_items',
   'document_steps',
   'shifts',
   'cash_movements',
@@ -93,8 +105,6 @@ const syncedTables = <String>[
   'gift_card_sales',
   'gift_card_sale_payments',
   'promotions',
-  'inventory_counts',
-  'inventory_count_items',
   'cost_adjustments',
   'cost_adjustment_items',
   'document_line_units',
@@ -168,7 +178,9 @@ const appendOnlyTables = <String>{
   'return_items',
   'gift_card_sale_payments',
   'cash_movements',
-  'goods_receipt_items',
+  // E5 G5: `goods_receipt_items` left (a draft's lines are edited, `lines_rev`;
+  // DB §3.5.6); the counting journal joined (random ids, DB §3.4.11)
+  'inventory_count_entries',
   'approval_consumptions',
   // the price register (DB §3.3.11, §4.7 п. 2; E5 G3)
   'price_list_items',
@@ -188,10 +200,12 @@ const cachedColumns = <String, Set<String>>{
   'serial_units': {'status', 'warehouse_id', 'last_doc_type', 'last_doc_id', 'last_moved_at'},
   'marking_codes': {'status', 'warehouse_id', 'last_event_at'},
   'customers': {'debt_balance', 'bonus_balance'},
-  'suppliers': {'balance'},
+  'suppliers': {'balance', 'balance_base'},
   'gift_cards': {'balance'},
   'purchase_orders': {'paid'},
   'purchase_order_items': {'received_qty'},
+  // Σ of the line's counting entries (DB §3.4.11, E5 G5)
+  'inventory_count_items': {'counted_qty'},
   'sales': {'refunded_total'},
   'sale_items': {'returned_qty'},
 };
@@ -222,7 +236,7 @@ const statColumns = <String, Set<String>>{
   'product_variants': {'last_cost', 'last_receipt_at'},
   'product_suppliers': {'last_price', 'last_price_at'},
   'customers': {'debt_balance', 'bonus_balance', 'total_spent', 'visits', 'last_visit_at'},
-  'suppliers': {'balance'},
+  'suppliers': {'balance', 'balance_base'},
   'gift_cards': {'balance'},
   'purchase_orders': {'paid', 'received_at'},
   'purchase_order_items': {'received_qty'},
@@ -251,6 +265,12 @@ const stickyStatus = <String, ({String value, List<String> columns})>{
   ),
   'goods_receipts': (value: 'reversed', columns: ['status', 'reversed_at', 'reversed_by', 'reverse_reason']),
   'inventory_counts': (value: 'completed', columns: ['status', 'completed_at']),
+  // E5 G5 (DB §3.5.9, §4.7 п. 2): a cancelled payment stays cancelled; the
+  // reversed back office documents stay reversed
+  'supplier_payments': (value: 'cancelled', columns: ['status', 'cancelled_at', 'cancel_reason', 'cancelled_by']),
+  'write_offs': (value: 'reversed', columns: ['status']),
+  'supplier_returns': (value: 'reversed', columns: ['status']),
+  'supplier_adjustments': (value: 'reversed', columns: ['status']),
 };
 
 /// Status a document starts in and never returns to: table → status. A
@@ -259,7 +279,12 @@ const stickyStatus = <String, ({String value, List<String> columns})>{
 /// in it (a draft purchase order edited on one register while another sent,
 /// received or cancelled it, or an inventory count edited on one register
 /// while another completed or cancelled it: the draft edit loses, D-025).
-const initialStatus = <String, String>{'purchase_orders': 'draft', 'inventory_counts': 'draft'};
+const initialStatus = <String, String>{
+  'purchase_orders': 'draft',
+  'inventory_counts': 'draft',
+  // DB §4.7 п. 2 (E5 G5)
+  'goods_receipts': 'draft',
+};
 
 /// Setting holding this register's device code (`A`, `B`… assigned by the
 /// server at join). Null/absent when sync is off.
@@ -337,8 +362,10 @@ String _userChanged(String table, List<String> columns) {
 }
 
 /// True when a stat column (or a stat-range status) changed.
-String _statChanged(String table) {
-  final stat = statColumns[table] ?? const <String>{};
+String _statChanged(String table, List<String> columns) {
+  // the stat columns the table has (a file of a lower migration level lacks
+  // the later ones, e.g. `suppliers.balance_base` before E5 G5)
+  final stat = (statColumns[table] ?? const <String>{}).where(columns.contains).toSet();
   final status = statStatuses[table];
   final parts = <String>[
     for (final c in [...stat]..sort()) 'OLD."$c" IS NOT NEW."$c"',
@@ -378,7 +405,7 @@ List<String> syncTriggerStatements(Map<String, List<String>> columns, {Set<Strin
       if (cols == null || cols.isEmpty) throw ArgumentError('columns of $t are required');
       final user = _userChanged(t, cols);
       add(t, 'upd', 'UPDATE', 'NEW.id', 'upsert', user);
-      add(t, 'upds', 'UPDATE', 'NEW.id', 'stat', '(${_statChanged(t)} OR NOT $user)');
+      add(t, 'upds', 'UPDATE', 'NEW.id', 'stat', '(${_statChanged(t, cols)} OR NOT $user)');
     } else {
       add(t, 'upd', 'UPDATE', 'NEW.id', 'upsert');
     }

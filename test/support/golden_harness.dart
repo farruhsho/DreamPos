@@ -21,6 +21,10 @@
 //    shows round(value / qty) or, without stock, the last receipt cost
 //    (OQ-E5-75) — the value semantics are checked by the stock tests
 //    (test/modules/m06_stock/stock_v8_test.dart, the property tests' I-1).
+// E5 G5: the counters of the v8 document series (`writeoff`,
+// `inventory_spot`, `supplier_payment`) and the row count of `counters`; the
+// antipode of a reversal and the spot count of a manual correction are not
+// v7 documents (fact_projection.dart leaves them out of rows, docs, outbox).
 // Golden and engine deltas are recomputed from the normalised states, so a
 // step whose only v7 change was such a fact shows no change on either side.
 import 'dart:convert';
@@ -108,8 +112,16 @@ List<String> _diff(Map<String, Object?> expected, Map<String, Object?> actual) =
 /// [facts] without the v7 layout facts v8 does not have (see the header).
 Map<String, Object?> v8LayoutFacts(Map<String, Object?> facts) => {
       for (final e in facts.entries)
-        if (e.key != 'outbox.products.stat' && e.key != 'outbox.products.upsert') e.key: _v8Value(e.key, e.value),
+        if (e.key != 'outbox.products.stat' && e.key != 'outbox.products.upsert' && !_v8Counters.contains(e.key))
+          e.key: _v8Value(e.key, e.value),
     };
+
+/// E5 G5: the counter series of the v8 documents (a manual write-off is a
+/// `write_offs` document, a manual correction a spot count, a supplier
+/// payment is numbered) and the row count of `counters` they change.
+const _v8Counters = {
+  'rows.counters', 'counter.writeoff', 'counter.inventory_spot', 'counter.supplier_payment', //
+};
 
 Object? _v8Value(String key, Object? value) {
   if (!key.startsWith('product.') || value is! Map) return value;

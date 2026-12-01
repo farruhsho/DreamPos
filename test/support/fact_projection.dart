@@ -123,12 +123,24 @@ Future<Map<String, Object?>> factProjection(AppDatabase db) async {
       'sync_state' => (await q("SELECT COUNT(*) AS n FROM sync_state WHERE key NOT IN ('schema_v8_level', 'v8_epoch')"))
           .single['n'],
       'stock_movements' => (await q('SELECT COUNT(*) AS n FROM stock_movements WHERE $_valueOnly')).single['n'],
+      // E5 G5: the antipode of a reversal is a v8 document (v7 reversed in
+      // place); the manual corrections are spot counts (v7: a movement)
+      'goods_receipts' => (await q('SELECT COUNT(*) AS n FROM goods_receipts WHERE $_notAntipode')).single['n'],
+      'inventory_counts' => (await q("SELECT COUNT(*) AS n FROM inventory_counts WHERE $_notSpot")).single['n'],
+      'inventory_count_items' => (await q('SELECT COUNT(*) AS n FROM inventory_count_items WHERE count_id IN '
+              "(SELECT id FROM inventory_counts WHERE $_notSpot)"))
+          .single['n'],
       _ => (await q('SELECT COUNT(*) AS n FROM "$t"')).single['n'],
     };
   }
   for (final e in _kinds.entries) {
     final stock = e.key == 'stock_movements';
-    final where = stock ? ' WHERE $_valueOnly' : '';
+    final where = switch (e.key) {
+      'stock_movements' => ' WHERE $_valueOnly',
+      'goods_receipts' => ' WHERE $_notAntipode',
+      'inventory_counts' => ' WHERE $_notSpot',
+      _ => '',
+    };
     for (final r in await q('SELECT ${stock ? _v7MovementType : e.value} AS k, COUNT(*) AS n FROM ${e.key}$where '
         'GROUP BY 1')) {
       out['rows.${e.key}.${e.value}=${r['k']}'] = r['n'];
@@ -173,12 +185,21 @@ Future<Map<String, Object?>> factProjection(AppDatabase db) async {
     };
   }
   for (final e in _documents.entries) {
-    for (final r in await q("SELECT ifnull(device_code, '') AS c, number, ${e.value.join(', ')} FROM ${e.key}")) {
+    final where = switch (e.key) {
+      'goods_receipts' => ' WHERE $_notAntipode',
+      'inventory_counts' => ' WHERE $_notSpot',
+      _ => '',
+    };
+    for (final r in await q("SELECT ifnull(device_code, '') AS c, number, ${e.value.join(', ')} FROM ${e.key}$where")) {
       out['doc.${e.key}.${r['c']}#${r['number']}'] = {for (final c in e.value) c: num6(r[c])};
     }
   }
   out['audit'] = [for (final r in await q('SELECT action FROM audit_log ORDER BY rowid')) r['action']];
-  for (final r in await q('SELECT entity, op, COUNT(*) AS n FROM sync_outbox GROUP BY entity, op')) {
+  for (final r in await q('SELECT entity, op, COUNT(*) AS n FROM sync_outbox WHERE NOT ('
+      "(entity = 'goods_receipts' AND entity_id IN (SELECT id FROM goods_receipts WHERE NOT ($_notAntipode))) OR "
+      "(entity IN ('inventory_counts', 'inventory_count_items') AND entity_id IN (SELECT id FROM inventory_counts "
+      "WHERE NOT ($_notSpot) UNION SELECT i.id FROM inventory_count_items i JOIN inventory_counts c ON c.id = i.count_id "
+      "WHERE NOT ($_notSpot)))) GROUP BY entity, op")) {
     // the v7 entities (E5 G2a: a user also queues its role, PIN and limit
     // rows, and the first owner fills `organizations.primary_owner_user_id`;
     // the goldens record v7 facts, the access rows are checked by
@@ -195,6 +216,12 @@ Future<Map<String, Object?>> factProjection(AppDatabase db) async {
   }
   return out;
 }
+
+/// A goods receipt of v7's layout (not an antipode, E5 G5).
+const _notAntipode = 'reversal_of IS NULL';
+
+/// A count of v7's layout (not a spot count of a manual correction, E5 G5).
+const _notSpot = "kind <> 'spot'";
 
 /// Value of a removed key in a [factDelta].
 const removedFact = '<removed>';

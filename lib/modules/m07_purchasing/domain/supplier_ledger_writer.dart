@@ -17,7 +17,9 @@ import 'supplier_service.dart';
 /// [SupplierLedgerWriter]).
 abstract final class SupplierEffects {
   /// One `post`: [amount] signed (positive = the store owes the supplier
-  /// more), v7 `kind`/`ref_type`/`ref_id`/`note` columns as today.
+  /// more), the `kind` / `note` columns as in 1.x; the row's document is the
+  /// effect's (`doc_type`, `doc_id`, `line_no`; DB §3.5.8, E5 G5) and its id
+  /// the effect key (DB §1.9) unless [idPolicy] says otherwise.
   static Effect post({
     required String docType,
     required String docId,
@@ -25,11 +27,9 @@ abstract final class SupplierEffects {
     required String supplierId,
     required String v7Kind,
     required int amount,
-    String? refType,
-    String? refId,
     String? userId,
     String? note,
-    RowIdPolicy idPolicy = const RandomRowId(),
+    RowIdPolicy idPolicy = const EffectKeyRowId(),
     bool mirror = false,
   }) =>
       Effect(
@@ -43,8 +43,6 @@ abstract final class SupplierEffects {
           'supplierId': supplierId,
           'kind': v7Kind,
           'amount': amount,
-          'refType': refType,
-          'refId': refId,
           'userId': userId,
           'note': note,
         },
@@ -66,8 +64,10 @@ final class SupplierLedgerWriter implements EffectWriter {
       supplierId: d['supplierId']! as String,
       kind: d['kind']! as String,
       amount: d['amount']! as int,
-      refType: d['refType'] as String?,
-      refId: d['refId'] as String?,
+      docType: e.docType,
+      docId: e.docId,
+      lineNo: e.lineRef is int ? e.lineRef as int : null,
+      docLineId: e.lineRef is String ? e.lineRef as String : null,
       userId: d['userId'] as String?,
       note: d['note'] as String?,
     );

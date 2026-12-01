@@ -133,7 +133,10 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Сторнировать').last);
     await _settle(tester, 20);
 
-    final after = (await tester.runAsync(() => d.db.select(d.db.goodsReceipts).getSingle()))!;
+    // E5 G5: the reversal is an antipode document (not listed); the receipt
+    // itself shows «Сторно»
+    final after =
+        (await tester.runAsync(() => (d.db.select(d.db.goodsReceipts)..where((r) => r.reversalOf.isNull())).getSingle()))!;
     expect(after.status, ReceiptStatus.reversed);
     expect(after.reverseReason, 'Ошибка ввода');
     final milk = (await tester.runAsync(() => d.f.reload(d.milk)))!;

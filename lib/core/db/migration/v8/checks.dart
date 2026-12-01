@@ -26,6 +26,7 @@ import 'dangling.dart';
 import 'm3_access.dart' show hasTempTable;
 import 'm4_catalog.dart' show m4ProductsTable;
 import 'm5_stock.dart';
+import 'm6_purchasing.dart';
 import 's18_audit.dart';
 
 enum CheckClass { fatal, classified }
@@ -80,6 +81,10 @@ const v8Checks = <MigrationCheck>[
   MigrationCheck('I-M5', CheckClass.fatal, _iM5, minLevel: 5),
   MigrationCheck('V18', CheckClass.fatal, _v18, minLevel: 5),
   MigrationCheck('V20', CheckClass.fatal, _v20, minLevel: 5),
+  MigrationCheck('I-M8', CheckClass.fatal, _iM8, minLevel: 6),
+  MigrationCheck('I-M9', CheckClass.fatal, _iM9, minLevel: 6),
+  MigrationCheck('V19', CheckClass.classified, _v19, minLevel: 6),
+  MigrationCheck('V21', CheckClass.classified, _v21, minLevel: 6),
   MigrationCheck('I-M10', CheckClass.fatal, _iM10, minLevel: 2),
   MigrationCheck('I-M11', CheckClass.fatal, _iM11),
   MigrationCheck('I-M12', CheckClass.fatal, _iM12),
@@ -96,6 +101,13 @@ Future<List<CheckFinding>> _iM4(CheckScope s) => iM4(s.db);
 Future<List<CheckFinding>> _iM5(CheckScope s) => iM5(s.db);
 Future<List<CheckFinding>> _v18(CheckScope s) => v18(s.db);
 Future<List<CheckFinding>> _v20(CheckScope s) => v20(s.db);
+
+// ------------------------------------------------------------ purchasing (E5 G5)
+
+Future<List<CheckFinding>> _iM8(CheckScope s) => iM8(s.db);
+Future<List<CheckFinding>> _iM9(CheckScope s) => iM9(s.db);
+Future<List<CheckFinding>> _v19(CheckScope s) => v19(s.db);
+Future<List<CheckFinding>> _v21(CheckScope s) => v21Orders(s.db);
 
 /// Step 18 (E5 G2b): the v7 journal and conflicts are all there, in order,
 /// with their state; every audit hash chain verifies (SA ПР-126).

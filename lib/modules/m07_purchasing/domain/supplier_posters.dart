@@ -35,10 +35,14 @@ final class SupplierPaymentCommand {
 
 /// What [SupplierPaymentPoster.load] read and checked.
 final class SupplierPaymentState {
-  const SupplierPaymentState(this.paymentId, this.supplier, this.order, this.at);
+  const SupplierPaymentState(this.paymentId, this.supplier, this.order, this.at, this.doc, this.deviceCode);
   final String paymentId;
   final Supplier supplier;
   final PurchaseOrder? order;
+
+  /// Branch, register and currency of the document (set H, E5 G5).
+  final DocContext doc;
+  final String? deviceCode;
 
   /// Clock of the order update (`purchase_orders.updated_at`).
   final DateTime at;
@@ -106,8 +110,15 @@ final class SupplierPaymentPoster extends DocumentPoster<SupplierPaymentCommand,
       final sh = await (db.select(db.shifts)..where((t) => t.id.equals(cmd.shiftId!))).getSingleOrNull();
       if (sh == null || sh.status != 'open') throw BusinessException(L.current.errShiftClosedOpenShift);
     }
-    return SupplierPaymentState(run.ctx.commandId ?? newId(), s, order, DateTime.now());
+    return SupplierPaymentState(run.ctx.commandId ?? newId(), s, order, _wholeSeconds(DateTime.now()),
+        await docContextOf(DriftLegacySql(db), userId: cmd.userId), await db.deviceCode());
   }
+
+  /// The number of the payment (DB §3.5.9: counter `supplier_payment`, E5 G5).
+  @override
+  Future<Map<String, int>> allocateNumbers(
+          SupplierPaymentCommand cmd, SupplierPaymentState state, PostingRun run) async =>
+      {'supplier_payment': await run.db.nextNumber('supplier_payment')};
 
   /// Payment row → supplier ledger `payment` (−amount) → order `paid` →
   /// audit, as before.
@@ -128,6 +139,19 @@ final class SupplierPaymentPoster extends DocumentPoster<SupplierPaymentCommand,
             shiftId: Value(cmd.method == 'cash' ? cmd.shiftId : null),
             userId: Value(cmd.userId),
             note: Value(cleanNote),
+            number: Value(numbers['supplier_payment']),
+            deviceCode: Value(s.deviceCode),
+            registerId: Value(s.doc.registerId),
+            branchId: Value(s.doc.branchId),
+            docDate: Value(s.at),
+            businessDate: Value(s.doc.businessDate(s.at)),
+            postedBy: Value(s.doc.user),
+            status: const Value(SupplierPaymentStatus.posted),
+            currencyCode: Value(s.supplier.currencyCode ?? s.doc.currency),
+            rateE9: const Value(kBaseRateE9),
+            amountBase: Value(cmd.amount),
+            createdAt: Value(s.at),
+            updatedAt: Value(s.at),
           )),
       SupplierEffects.post(
         docType: DocTypes.supplierPayments,
@@ -135,8 +159,6 @@ final class SupplierPaymentPoster extends DocumentPoster<SupplierPaymentCommand,
         supplierId: cmd.supplierId,
         v7Kind: SupplierLedgerKind.payment,
         amount: -cmd.amount,
-        refType: 'supplier_payment',
-        refId: id,
         userId: cmd.userId,
         note: cleanNote,
       ),
@@ -250,15 +272,18 @@ final class SupplierPaymentCancelPoster
       RowWrite('supplier_payments', p.id,
           op: RowOp.update,
           phase: PlanPhase.status,
-          values: SupplierPaymentsCompanion(cancelledAt: Value(s.at), cancelReason: Value(why), updatedAt: Value(s.at))),
+          values: SupplierPaymentsCompanion(
+              cancelledAt: Value(s.at),
+              cancelReason: Value(why),
+              cancelledBy: Value(cmd.userId),
+              status: const Value(SupplierPaymentStatus.cancelled),
+              updatedAt: Value(s.at))),
       SupplierEffects.post(
         docType: DocTypes.supplierPayments,
         docId: p.id,
         supplierId: p.supplierId,
         v7Kind: SupplierLedgerKind.paymentCancel,
         amount: p.amount,
-        refType: 'supplier_payment',
-        refId: p.id,
         userId: cmd.userId,
         note: why,
         mirror: true,
@@ -346,7 +371,10 @@ final class SupplierAdjustPoster extends DocumentPoster<SupplierAdjustCommand, S
   @override
   PostingPlan plan(SupplierAdjustCommand cmd, Supplier s, Map<String, int> numbers, PostingRun run) {
     final after = s.balance + cmd.amount;
-    final docId = run.ctx.commandId ?? cmd.supplierId;
+    // v7 has no correction header (`supplier_adjustments` stays empty in
+    // E5): the ledger row is the document; its id is the command id when
+    // the caller passes one (a repeat finds it), else the key of a new one.
+    final docId = run.ctx.commandId ?? newId();
     return PostingPlan(order: PlanOrder.asWritten, steps: [
       SupplierEffects.post(
         docType: DocTypes.supplierAdjustments,
@@ -356,7 +384,7 @@ final class SupplierAdjustPoster extends DocumentPoster<SupplierAdjustCommand, S
         amount: cmd.amount,
         userId: cmd.userId,
         note: cmd.reason,
-        idPolicy: run.ctx.commandId == null ? const RandomRowId() : const CommandRowId(),
+        idPolicy: run.ctx.commandId == null ? const EffectKeyRowId() : const CommandRowId(),
       ),
       AuditRecord(
         AuditCodes.supplierAdjust,
@@ -376,6 +404,8 @@ final class SupplierAdjustPoster extends DocumentPoster<SupplierAdjustCommand, S
   Future<int> result(SupplierAdjustCommand cmd, Supplier s, PostingPlan plan, PostingRun run) async =>
       s.balance + cmd.amount;
 }
+
+DateTime _wholeSeconds(DateTime t) => DateTime.fromMillisecondsSinceEpoch(t.millisecondsSinceEpoch ~/ 1000 * 1000);
 
 /// The rows of a supplier payment document: the payment itself and the
 /// `paid` cache of its purchase order.

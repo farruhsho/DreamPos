@@ -132,6 +132,10 @@ final class DriftLegacySql implements LegacySql {
   SupplierPayments,
   GoodsReceipts,
   GoodsReceiptItems,
+  GoodsReceiptCosts,
+  SupplierReturns,
+  SupplierReturnItems,
+  SupplierAdjustments,
   SupplierLedger,
   Shifts,
   CashMovements,
@@ -146,6 +150,10 @@ final class DriftLegacySql implements LegacySql {
   Promotions,
   InventoryCounts,
   InventoryCountItems,
+  InventoryCountEntries,
+  InventoryCountZones,
+  WriteOffs,
+  WriteOffItems,
   CostAdjustments,
   CostAdjustmentItems,
   WarrantyClaims,
@@ -199,7 +207,12 @@ class AppDatabase extends _$AppDatabase {
           for (final sql in [
             ..._indexes, ..._syncIndexes, ...v8Indexes, ...v8UsersIndexes, ...v8AuditLogIndexes, //
             ...v8SyncConflictsIndexes, ...v8CategoriesIndexes, ...v8CatalogIndexes, ...v8StockIndexes, //
-            ...v8StockMovementsIndexes, ...v8ProductsIndexes,
+            ...v8StockMovementsIndexes, ...v8ProductsIndexes, ...v8PurchasingIndexes, //
+            ...v8PurchasingRebuildIndexes, ...v8PurchasingAddedIndexes,
+            // E5 G5: the receipts, orders and counts of a new file have
+            // unique numbers at once (DB §1.10; M8 for a migrated file)
+            for (final t in v8PurchasingUniqueNumberTables)
+              "CREATE UNIQUE INDEX IF NOT EXISTS ux_${t}_number ON $t(ifnull(device_code, ''), number)",
           ]) {
             await customStatement(sql);
           }
@@ -290,9 +303,6 @@ class AppDatabase extends _$AppDatabase {
     // index: the duplicate-number check of each pulled document.
     "CREATE INDEX IF NOT EXISTS ix_returns_code_number ON returns(ifnull(device_code, ''), number)",
     "CREATE INDEX IF NOT EXISTS ix_shifts_code_number ON shifts(ifnull(device_code, ''), number)",
-    "CREATE INDEX IF NOT EXISTS ix_goods_receipts_code_number ON goods_receipts(ifnull(device_code, ''), number)",
-    "CREATE INDEX IF NOT EXISTS ix_purchase_orders_code_number ON purchase_orders(ifnull(device_code, ''), number)",
-    "CREATE INDEX IF NOT EXISTS ix_inventory_counts_code_number ON inventory_counts(ifnull(device_code, ''), number)",
     "CREATE INDEX IF NOT EXISTS ix_warranty_claims_code_number ON warranty_claims(ifnull(device_code, ''), number)",
   ];
 
@@ -335,11 +345,6 @@ class AppDatabase extends _$AppDatabase {
     'CREATE INDEX IF NOT EXISTS ix_sales_status_created ON sales(status, created_at)',
     'CREATE INDEX IF NOT EXISTS ix_audit_at ON audit_log(at)',
     // v3
-    'CREATE INDEX IF NOT EXISTS ix_goods_receipts_created ON goods_receipts(created_at)',
-    'CREATE INDEX IF NOT EXISTS ix_goods_receipts_supplier ON goods_receipts(supplier_id)',
-    'CREATE INDEX IF NOT EXISTS ix_goods_receipts_order ON goods_receipts(order_id)',
-    'CREATE INDEX IF NOT EXISTS ix_goods_receipt_items_receipt ON goods_receipt_items(receipt_id)',
-    'CREATE INDEX IF NOT EXISTS ix_supplier_ledger_supplier ON supplier_ledger(supplier_id, created_at)',
     // v4
     'CREATE INDEX IF NOT EXISTS ix_gift_sales_shift ON gift_card_sales(shift_id)',
     'CREATE INDEX IF NOT EXISTS ix_gift_sales_void_shift ON gift_card_sales(void_shift_id)',
@@ -363,6 +368,11 @@ class AppDatabase extends _$AppDatabase {
     'warranty': 'warranty_claims',
     // E5 G4: cost adjustments (number 0 = the migration's opening document)
     'cost_adj': 'cost_adjustments',
+    // E5 G5 (DB §4.7 п. 2 `numberedDocumentTables`)
+    'writeoff': 'write_offs',
+    'supplier_payment': 'supplier_payments',
+    'supplier_return': 'supplier_returns',
+    'supplier_adj': 'supplier_adjustments',
   };
 
   /// Atomically increments and returns the next number for [name]

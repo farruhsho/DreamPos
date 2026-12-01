@@ -154,7 +154,7 @@ Object? _sorted(Object? v) => switch (v) {
 final class _Rollback implements Exception {}
 
 /// Counter series added by v8 (DB §5.0.3; not in the v7 truth).
-const _v8Series = {'cost_adj'};
+const _v8Series = {'cost_adj', 'writeoff', 'supplier_payment', 'supplier_return', 'supplier_adj'};
 
 /// Runs [body] and rolls its writes back (`nextNumber`, PIN login).
 Future<Object?> _dryRun(AppDatabase db, Future<Object?> Function() body) async {

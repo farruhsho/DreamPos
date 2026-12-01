@@ -12,6 +12,7 @@ import 'package:dreampos/modules/m03_access/domain/permission_resolver.dart';
 import 'package:dreampos/modules/m06_stock/application/inventory_logic.dart';
 import 'package:dreampos/modules/m06_stock/domain/stock_service.dart';
 import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
+import 'package:dreampos/core/ids/effect_key.dart' show effectKey;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
@@ -71,7 +72,10 @@ void main() {
     final moves = await countMoves(countId);
     expect(moves.single.qty, -2);
     expect(moves.single.qtyAfter, 7);
-    expect(moves.single.id, effectId('inventory_count', line.item.id), reason: 'legacy effect id unchanged');
+    // E5 G5 (v7-only assertion changed): a count posted on v8 has the v8
+    // key `inventory_counts:<count>:count:<item>` (DB §3.4.11); the legacy
+    // id stays only on the counts of v7 (checked before posting, Р-36)
+    expect(moves.single.id, effectKey('inventory_counts', countId, 'count', line.item.id));
     final audit = await (f.db.select(f.db.auditLog)..where((a) => a.action.equals(AuditCodes.stockAdjust))).get();
     expect(audit.single.details, startsWith('10.0 → 8.0 (9.0 → 7.0)'));
   });

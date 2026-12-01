@@ -445,8 +445,10 @@ String _docStatuses(Map<String, dynamic> j) {
     for (final t in tables) {
       final v = t[key];
       if (v == null) continue;
-      if (v is! String || !strings(t['v7'], '').contains(v)) {
-        throw FormatException('doc_statuses.${t['table']}.$key: "$v" is not a v7 value');
+      // since E5 G5 a sticky / initial value may be a v8 one (the tables of
+      // v8 written by v8 code: supplier_payments `cancelled`, write_offs …)
+      if (v is! String || !{...strings(t['v7'], ''), ...strings(t['v8'], '')}.contains(v)) {
+        throw FormatException('doc_statuses.${t['table']}.$key: "$v" is not a v7 or v8 value');
       }
       b.writeln('    ${q(t['table'] as String)}: ${q(v)},');
     }

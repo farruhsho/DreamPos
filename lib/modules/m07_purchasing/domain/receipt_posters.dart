@@ -14,8 +14,9 @@
 //
 // The receipt id is the command id when the caller passes one (a repeat
 // returns the posted receipt, plan_engine §7). The reversal keeps its status
-// refusal on a repeat (OQ-E4-10) and the legacy `receipt_reversal` effect
-// ids (DB §1.8 p.4: v3–v7 reversals stay in place, not antipodes).
+// refusal on a repeat (OQ-E4-10); since E5 G5 it is the receipt's antipode
+// with the effect keys of the antipode (DB §1.8 п. 3); the reversals made by
+// v3–v7 stay in place with their legacy ids (DB §1.8 п. 4).
 part of 'receipt_service.dart';
 
 /// A receipt command (validated by [ReceiptService.post]).
@@ -41,7 +42,7 @@ final class ReceiptCommand {
 /// What [ReceiptPoster.load] read and checked.
 final class ReceiptState {
   const ReceiptState(this.id, this.products, this.supplier, this.order, this.applyPrices, this.deviceCode,
-      this.itemIds, this.at);
+      this.itemIds, this.at, this.doc);
   final String id;
   final Map<String, Product> products;
   final Supplier? supplier;
@@ -50,6 +51,9 @@ final class ReceiptState {
   final String? deviceCode;
   final List<String> itemIds;
   final DateTime at;
+
+  /// Branch, warehouse, register and currency of the document (set H).
+  final DocContext doc;
 }
 
 final class ReceiptPoster extends DocumentPoster<ReceiptCommand, ReceiptState, PostedReceipt> {
@@ -136,7 +140,7 @@ final class ReceiptPoster extends DocumentPoster<ReceiptCommand, ReceiptState, P
       throw BusinessException(L.current.errOrderLineWithoutOrder);
     }
     return ReceiptState(run.ctx.commandId ?? newId(), products, sup, order, applyPrices, await db.deviceCode(),
-        [for (final _ in lines) newId()], DateTime.now());
+        [for (final _ in lines) newId()], _wholeSeconds(DateTime.now()), await docContextOf(DriftLegacySql(db), userId: cmd.userId));
   }
 
   @override
@@ -172,12 +176,27 @@ final class ReceiptPoster extends DocumentPoster<ReceiptCommand, ReceiptState, P
             id: id,
             number: number,
             deviceCode: Value(s.deviceCode),
+            registerId: Value(s.doc.registerId),
+            branchId: Value(s.doc.branchId),
+            docDate: s.at,
+            businessDate: s.doc.businessDate(s.at),
+            status: const Value(ReceiptStatus.posted),
+            postedAt: Value(s.at),
+            postedBy: Value(s.doc.user),
+            sourceDocType: Value(order == null ? null : DocTypes.purchaseOrders),
+            sourceDocId: Value(cmd.orderId),
+            currencyCode: sup?.currencyCode ?? s.doc.currency,
+            rateE9: const Value(kBaseRateE9),
             supplierId: Value(sup?.id),
             orderId: Value(cmd.orderId),
             supplierInvoice: Value(_clean(cmd.supplierInvoice)),
             total: Value(total),
+            totalBase: Value(total),
             userId: Value(cmd.userId),
             note: Value(cleanNote),
+            warehouseId: s.doc.warehouseId,
+            createdAt: Value(s.at),
+            updatedAt: Value(s.at),
           )),
       for (var i = 0; i < lines.length; i++) ...() {
         final l = lines[i];
@@ -226,6 +245,13 @@ final class ReceiptPoster extends DocumentPoster<ReceiptCommand, ReceiptState, P
               unitCost: l.unitCost,
               oldPrice: Value(oldPrice),
               newPrice: Value(newPrice),
+              lineNo: i + 1,
+              variantId: l.productId,
+              unitCostDoc: l.unitCost,
+              total: l.total,
+              totalBase: Value(l.total),
+              createdAt: Value(s.at),
+              updatedAt: Value(s.at),
             )));
         return out;
       }(),
@@ -236,8 +262,6 @@ final class ReceiptPoster extends DocumentPoster<ReceiptCommand, ReceiptState, P
           supplierId: sup.id,
           v7Kind: SupplierLedgerKind.receipt,
           amount: total,
-          refType: 'goods_receipt',
-          refId: id,
           userId: cmd.userId,
           note: 'Приход №$no',
         ),
@@ -282,7 +306,8 @@ typedef ReverseLine = ({GoodsReceiptItem item, Product before, int price});
 
 /// What [ReceiptReversePoster.load] read and checked.
 final class ReceiptReverseState {
-  const ReceiptReverseState(this.receipt, this.lines, this.order, this.orderItems, this.reopenOrder, this.at);
+  const ReceiptReverseState(this.receipt, this.lines, this.order, this.orderItems, this.reopenOrder, this.at,
+      this.antipodeId, this.doc, this.deviceCode);
   final GoodsReceipt receipt;
   final List<ReverseLine> lines;
   final PurchaseOrder? order;
@@ -294,8 +319,22 @@ final class ReceiptReverseState {
   /// A `received` order gets `ordered` back when something remains.
   final bool reopenOrder;
   final DateTime at;
+
+  /// `reversalId('goods_receipts', receipt.id)`: two registers reversing one
+  /// receipt offline write one antipode (DB §1.8 п. 3).
+  final String antipodeId;
+  final DocContext doc;
+  final String? deviceCode;
 }
 
+/// The reversal («сторно») of a receipt: its antipode (DB §1.8 п. 3,
+/// §3.5.5; E5 G5) — a posted `goods_receipts` row without lines with
+/// `reversal_of` = the receipt, its own number of the `receipt` series, and
+/// effects that mirror the receipt's: `void.stock` per line, the old retail
+/// price back when the receipt's price still holds, `void.supplier`; the
+/// receipt gets the sticky status `reversed`. The reversals made by v3–v7
+/// stay in place (DB §1.8 п. 4); a reversal is never reversed
+/// (`reverse_blocked`).
 final class ReceiptReversePoster extends DocumentPoster<ReceiptReverseCommand, ReceiptReverseState, bool> {
   const ReceiptReversePoster();
 
@@ -314,8 +353,13 @@ final class ReceiptReversePoster extends DocumentPoster<ReceiptReverseCommand, R
     final r = await _receipt(db, cmd.receiptId);
     if (r == null || r.deletedAt != null) throw BusinessException(L.current.errReceiptNotFound);
     final rNo = docNo(r.number, r.deviceCode);
+    final antipode = antipodeId(DocTypes.goodsReceipts, r.id, originalReversalOf: r.reversalOf);
     if (r.status != ReceiptStatus.posted) throw BusinessException(L.current.errReceiptAlreadyReversed(rNo));
-    if (r.note == syncOpeningNote && r.total == 0) throw BusinessException(L.current.errReceiptOpeningNoReversal(rNo));
+    if ((r.receiptKind == ReceiptKinds.opening || r.note == syncOpeningNote) && r.total == 0) {
+      throw BusinessException(L.current.errReceiptOpeningNoReversal(rNo));
+    }
+    // Reversed on another register: its antipode is here before the status.
+    if (await _receipt(db, antipode) != null) throw BusinessException(L.current.errReceiptAlreadyReversed(rNo));
     if (r.supplierId != null && r.total != 0) {
       final sup = await (db.select(db.suppliers)..where((t) => t.id.equals(r.supplierId!))).getSingleOrNull();
       if (sup != null && sup.deletedAt != null) {
@@ -324,7 +368,7 @@ final class ReceiptReversePoster extends DocumentPoster<ReceiptReverseCommand, R
     }
     final items = await (db.select(db.goodsReceiptItems)
           ..where((i) => i.receiptId.equals(cmd.receiptId) & i.deletedAt.isNull())
-          ..orderBy([(i) => OrderingTerm.asc(i.createdAt)]))
+          ..orderBy([(i) => OrderingTerm.asc(i.lineNo), (i) => OrderingTerm.asc(i.createdAt)]))
         .get();
     // Each line sees the product as the previous lines left it: the
     // movement (stock of a tracked product), then the price. The value of
@@ -332,8 +376,7 @@ final class ReceiptReversePoster extends DocumentPoster<ReceiptReverseCommand, R
     final now = <String, Product>{};
     final lines = <ReverseLine>[];
     for (final it in items) {
-      final p = now[it.productId] ??=
-          (await CatalogReads(db).byId(it.productId))!;
+      final p = now[it.productId] ??= (await CatalogReads(db).byId(it.productId))!;
       final s = p.stockQty;
       var price = p.price;
       if (it.newPrice != null && it.oldPrice != null && p.price == it.newPrice) price = it.oldPrice!;
@@ -366,12 +409,14 @@ final class ReceiptReversePoster extends DocumentPoster<ReceiptReverseCommand, R
         }
       }
     }
-    return ReceiptReverseState(r, lines, order, orderItems, reopen, DateTime.now());
+    return ReceiptReverseState(r, lines, order, orderItems, reopen, _wholeSeconds(DateTime.now()), antipode,
+        await docContextOf(DriftLegacySql(db), userId: cmd.userId), await db.deviceCode());
   }
 
-  /// Per item: stock out at the item cost (legacy id), cost and price back
-  /// (+ audit) → purchase order received quantities and status → supplier
-  /// debt back (legacy id) → header reversed → audit, as before.
+  /// Antipode header → per line: stock out at the line's cost
+  /// (`void.stock`), price back (+ audit) → purchase order received
+  /// quantities and status → supplier debt back (`void.supplier`) → receipt
+  /// reversed → audit.
   @override
   PostingPlan plan(ReceiptReverseCommand cmd, ReceiptReverseState s, Map<String, int> numbers, PostingRun run) {
     final r = s.receipt;
@@ -379,15 +424,47 @@ final class ReceiptReversePoster extends DocumentPoster<ReceiptReverseCommand, R
     final rNo = docNo(r.number, r.deviceCode);
     final reasonText = 'Сторно прихода №$rNo: $why';
     final order = s.order;
+    final a = s.antipodeId;
     final steps = <Object>[
+      RowWrite('goods_receipts', a,
+          values: GoodsReceiptsCompanion.insert(
+            id: a,
+            // the receipt's number negated in its series (OQ-E5-86): the
+            // receipt numbers of 1.x go on without a gap, and two registers
+            // reversing one receipt offline write the same antipode
+            number: -r.number,
+            deviceCode: Value(r.deviceCode),
+            registerId: Value(s.doc.registerId),
+            branchId: Value(r.branchId ?? s.doc.branchId),
+            docDate: s.at,
+            businessDate: s.doc.businessDate(s.at),
+            status: const Value(ReceiptStatus.posted),
+            postedAt: Value(s.at),
+            postedBy: Value(s.doc.user),
+            reversalOf: Value(r.id),
+            currencyCode: r.currencyCode,
+            rateE9: Value(r.rateE9),
+            supplierId: Value(r.supplierId),
+            receiptKind: Value(r.receiptKind),
+            total: Value(r.total),
+            totalBase: Value(r.totalBase),
+            vatTotal: Value(r.vatTotal),
+            inputVatMode: Value(r.inputVatMode),
+            userId: Value(cmd.userId),
+            reverseReason: Value(why),
+            warehouseId: r.warehouseId,
+            createdAt: Value(s.at),
+            updatedAt: Value(s.at),
+          )),
       for (var i = 0; i < s.lines.length; i++) ...() {
         final (:item, :before, :price) = s.lines[i];
+        final lineNo = item.lineNo > 0 ? item.lineNo : i + 1;
         return <Object>[
           StockEffects.move(
             docType: DocTypes.goodsReceipts,
-            docId: r.id,
+            docId: a,
             kind: mirrorOf(StockEffectKinds.stock),
-            lineRef: i + 1,
+            lineRef: lineNo,
             productId: item.productId,
             delta: -item.qty,
             type: 'receipt_reversal',
@@ -395,9 +472,6 @@ final class ReceiptReversePoster extends DocumentPoster<ReceiptReverseCommand, R
             reason: reasonText,
             unitCost: item.unitCost,
             enforce: true,
-            // Same id on every register (D-025): the same receipt reversed on
-            // two registers offline takes the goods off once, not twice.
-            idPolicy: LegacyRowId(LegacyEffectKinds.receiptReversal, item.id),
           ),
           if (item.newPrice != null && item.oldPrice != null && before.price == item.newPrice)
             AuditRecord(AuditCodes.productPrice,
@@ -410,7 +484,7 @@ final class ReceiptReversePoster extends DocumentPoster<ReceiptReverseCommand, R
                 op: RowOp.update,
                 phase: PlanPhase.lines,
                 values: ReceiptProductWrite(
-                    at: s.at, receiptId: r.id, lineId: item.id, lineNo: i + 1, retailPrice: price, userId: cmd.userId)),
+                    at: s.at, receiptId: a, lineId: item.id, lineNo: lineNo, retailPrice: price, userId: cmd.userId)),
         ];
       }(),
       if (order != null) ...[
@@ -435,16 +509,13 @@ final class ReceiptReversePoster extends DocumentPoster<ReceiptReverseCommand, R
       if (r.supplierId != null && r.total != 0)
         SupplierEffects.post(
           docType: DocTypes.goodsReceipts,
-          docId: r.id,
+          docId: a,
           supplierId: r.supplierId!,
           v7Kind: SupplierLedgerKind.receiptReversal,
           amount: -r.total,
-          refType: 'goods_receipt',
-          refId: r.id,
           userId: cmd.userId,
           note: reasonText,
           mirror: true,
-          idPolicy: LegacyRowId(LegacyEffectKinds.receiptReversal, r.id),
         ),
       RowWrite('goods_receipts', r.id,
           op: RowOp.update,
@@ -474,3 +545,5 @@ final class ReceiptReversePoster extends DocumentPoster<ReceiptReverseCommand, R
   Future<bool> result(ReceiptReverseCommand cmd, ReceiptReverseState state, PostingPlan plan, PostingRun run) async =>
       true;
 }
+
+DateTime _wholeSeconds(DateTime t) => DateTime.fromMillisecondsSinceEpoch(t.millisecondsSinceEpoch ~/ 1000 * 1000);

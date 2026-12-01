@@ -486,3 +486,200 @@ const v8ProductsIndexes = <String>[
 const v8CatalogFtsDdl = 'CREATE VIRTUAL TABLE IF NOT EXISTS catalog_fts USING fts5(variant_id UNINDEXED, '
     "product_id UNINDEXED, name, sku, codes, brand, category, translit, tokenize = \"unicode61 remove_diacritics 2 "
     "tokenchars '-_.'\")";
+
+// ------------------------------------------------------------------ E5 G5
+
+/// New tables of E5 G5 (DB §3.4.11, §3.4.12, §3.5.7, §3.5.10, App. Б.1), parents first.
+const v8PurchasingTables = <String, String>{
+  'goods_receipt_costs':
+      r'''CREATE TABLE IF NOT EXISTS "goods_receipt_costs" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "receipt_id" TEXT NOT NULL REFERENCES goods_receipts (id), "line_no" INTEGER NOT NULL, "lines_rev" TEXT NULL, "kind" TEXT NOT NULL, "supplier_id" TEXT NULL REFERENCES suppliers (id), "currency_code" TEXT NOT NULL, "rate_e9" INTEGER NOT NULL DEFAULT 1000000000, "amount" INTEGER NOT NULL, "vat_percent" REAL NOT NULL DEFAULT 0.0, "vat_amount" INTEGER NOT NULL DEFAULT 0, "amount_base" INTEGER NOT NULL, "vat_base" INTEGER NOT NULL DEFAULT 0, "input_vat_mode" TEXT NOT NULL DEFAULT 'included_in_cost', "alloc_base" INTEGER NOT NULL, "allocation" TEXT NOT NULL DEFAULT 'value', "settlement" TEXT NOT NULL DEFAULT 'other_supplier', "carried_from_receipt_id" TEXT NULL REFERENCES goods_receipts (id), "supplier_invoice" TEXT NULL, "note" TEXT NULL, PRIMARY KEY ("id"))''',
+  'supplier_returns':
+      r'''CREATE TABLE IF NOT EXISTS "supplier_returns" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "number" INTEGER NOT NULL, "device_code" TEXT NULL, "register_id" TEXT NULL REFERENCES registers (id), "branch_id" TEXT NULL REFERENCES branches (id), "doc_date" INTEGER NOT NULL, "business_date" TEXT NOT NULL, "status" TEXT NOT NULL DEFAULT 'draft', "posted_at" INTEGER NULL, "posted_by" TEXT NULL REFERENCES users (id), "created_by" TEXT NULL REFERENCES users (id), "reversal_of" TEXT NULL, "replaces_doc_id" TEXT NULL, "source_doc_type" TEXT NULL, "source_doc_id" TEXT NULL, "approval_request_id" TEXT NULL REFERENCES approval_requests (id), "currency_code" TEXT NOT NULL, "rate_e9" INTEGER NOT NULL DEFAULT 1000000000, "lines_rev" TEXT NULL, "note" TEXT NULL, "supplier_id" TEXT NOT NULL REFERENCES suppliers (id), "warehouse_id" TEXT NOT NULL REFERENCES warehouses (id), "goods_receipt_id" TEXT NULL, "reason_code" TEXT NOT NULL DEFAULT 'defect', "supplier_doc_no" TEXT NULL, "total" INTEGER NOT NULL DEFAULT 0, "total_base" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY ("id"))''',
+  'supplier_return_items':
+      r'''CREATE TABLE IF NOT EXISTS "supplier_return_items" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "supplier_return_id" TEXT NOT NULL REFERENCES supplier_returns (id), "line_no" INTEGER NOT NULL, "lines_rev" TEXT NULL, "variant_id" TEXT NOT NULL REFERENCES product_variants (id), "product_id" TEXT NOT NULL REFERENCES products (id), "receipt_item_id" TEXT NULL, "batch_id" TEXT NULL REFERENCES batches (id), "unit_id" TEXT NULL REFERENCES units (id), "unit_factor" REAL NOT NULL DEFAULT 1.0, "qty" REAL NOT NULL, "unit_cost" INTEGER NOT NULL DEFAULT 0, "price_doc" INTEGER NOT NULL, "vat_percent" REAL NOT NULL DEFAULT 0.0, "vat_amount" INTEGER NOT NULL DEFAULT 0, "total" INTEGER NOT NULL, "note" TEXT NULL, PRIMARY KEY ("id"))''',
+  'supplier_adjustments':
+      r'''CREATE TABLE IF NOT EXISTS "supplier_adjustments" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "number" INTEGER NOT NULL, "device_code" TEXT NULL, "register_id" TEXT NULL REFERENCES registers (id), "branch_id" TEXT NULL REFERENCES branches (id), "doc_date" INTEGER NOT NULL, "business_date" TEXT NOT NULL, "status" TEXT NOT NULL DEFAULT 'draft', "posted_at" INTEGER NULL, "posted_by" TEXT NULL REFERENCES users (id), "created_by" TEXT NULL REFERENCES users (id), "reversal_of" TEXT NULL, "replaces_doc_id" TEXT NULL, "source_doc_type" TEXT NULL, "source_doc_id" TEXT NULL, "approval_request_id" TEXT NULL REFERENCES approval_requests (id), "currency_code" TEXT NOT NULL, "rate_e9" INTEGER NOT NULL DEFAULT 1000000000, "lines_rev" TEXT NULL, "note" TEXT NULL, "supplier_id" TEXT NOT NULL REFERENCES suppliers (id), "amount" INTEGER NOT NULL, "amount_base" INTEGER NOT NULL, "reason" TEXT NOT NULL, PRIMARY KEY ("id"))''',
+  'inventory_count_entries':
+      r'''CREATE TABLE IF NOT EXISTS "inventory_count_entries" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "count_id" TEXT NOT NULL REFERENCES inventory_counts (id), "item_id" TEXT NOT NULL REFERENCES inventory_count_items (id), "qty" REAL NOT NULL, "zone" TEXT NULL, "device_code" TEXT NULL, "user_id" TEXT NULL, "book_qty_at_entry" REAL NOT NULL, PRIMARY KEY ("id"))''',
+  'inventory_count_zones':
+      r'''CREATE TABLE IF NOT EXISTS "inventory_count_zones" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "count_id" TEXT NOT NULL REFERENCES inventory_counts (id), "zone" TEXT NOT NULL, "status" TEXT NOT NULL DEFAULT 'open', "done_by" TEXT NULL, "done_at" INTEGER NULL, PRIMARY KEY ("id"))''',
+  'write_offs':
+      r'''CREATE TABLE IF NOT EXISTS "write_offs" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "number" INTEGER NOT NULL, "device_code" TEXT NULL, "register_id" TEXT NULL REFERENCES registers (id), "branch_id" TEXT NULL REFERENCES branches (id), "doc_date" INTEGER NOT NULL, "business_date" TEXT NOT NULL, "status" TEXT NOT NULL DEFAULT 'draft', "posted_at" INTEGER NULL, "posted_by" TEXT NULL REFERENCES users (id), "created_by" TEXT NULL REFERENCES users (id), "reversal_of" TEXT NULL, "replaces_doc_id" TEXT NULL, "source_doc_type" TEXT NULL, "source_doc_id" TEXT NULL, "approval_request_id" TEXT NULL REFERENCES approval_requests (id), "currency_code" TEXT NOT NULL, "rate_e9" INTEGER NOT NULL DEFAULT 1000000000, "lines_rev" TEXT NULL, "note" TEXT NULL, "warehouse_id" TEXT NOT NULL REFERENCES warehouses (id), "reason_code" TEXT NOT NULL, "liable_user_id" TEXT NULL REFERENCES users (id), "total_cost" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY ("id"))''',
+  'write_off_items':
+      r'''CREATE TABLE IF NOT EXISTS "write_off_items" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "write_off_id" TEXT NOT NULL REFERENCES write_offs (id), "line_no" INTEGER NOT NULL, "lines_rev" TEXT NULL, "variant_id" TEXT NOT NULL REFERENCES product_variants (id), "product_id" TEXT NOT NULL REFERENCES products (id), "batch_id" TEXT NULL REFERENCES batches (id), "unit_id" TEXT NULL REFERENCES units (id), "unit_factor" REAL NOT NULL DEFAULT 1.0, "qty" REAL NOT NULL, "unit_cost" INTEGER NOT NULL DEFAULT 0, "cost_amount" INTEGER NOT NULL DEFAULT 0, "reason_code" TEXT NULL, "note" TEXT NULL, PRIMARY KEY ("id"))''',
+};
+
+/// `goods_receipts` in its final v8 shape, created as `goods_receipts_v8` by the one rebuild of M6 (E5 G5).
+const v8GoodsReceiptsDdl =
+    r'''CREATE TABLE "goods_receipts_v8" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "number" INTEGER NOT NULL, "device_code" TEXT NULL, "register_id" TEXT NULL REFERENCES registers (id), "branch_id" TEXT NULL REFERENCES branches (id), "doc_date" INTEGER NOT NULL, "business_date" TEXT NOT NULL, "status" TEXT NOT NULL DEFAULT 'draft', "posted_at" INTEGER NULL, "posted_by" TEXT NULL REFERENCES users (id), "created_by" TEXT NULL REFERENCES users (id), "reversal_of" TEXT NULL, "replaces_doc_id" TEXT NULL, "source_doc_type" TEXT NULL, "source_doc_id" TEXT NULL, "approval_request_id" TEXT NULL REFERENCES approval_requests (id), "currency_code" TEXT NOT NULL, "rate_e9" INTEGER NOT NULL DEFAULT 1000000000, "lines_rev" TEXT NULL, "note" TEXT NULL, "supplier_id" TEXT NULL REFERENCES suppliers (id), "receipt_kind" TEXT NOT NULL DEFAULT 'purchase', "order_id" TEXT NULL REFERENCES purchase_orders (id), "supplier_invoice" TEXT NULL, "total" INTEGER NOT NULL DEFAULT 0, "user_id" TEXT NULL, "reversed_at" INTEGER NULL, "reversed_by" TEXT NULL, "reverse_reason" TEXT NULL, "warehouse_id" TEXT NOT NULL REFERENCES warehouses (id), "vat_total" INTEGER NOT NULL DEFAULT 0, "input_vat_mode" TEXT NOT NULL DEFAULT 'included_in_cost', "total_base" INTEGER NOT NULL DEFAULT 0, "supplier_invoice_date" TEXT NULL, "due_date" TEXT NULL, "esf_id" TEXT NULL, "esf_number" TEXT NULL, "esf_date" TEXT NULL, PRIMARY KEY ("id"))''';
+
+/// `goods_receipt_items` in its final v8 shape, created as `goods_receipt_items_v8` by the one rebuild of M6 (E5 G5).
+const v8GoodsReceiptItemsDdl =
+    r'''CREATE TABLE "goods_receipt_items_v8" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "receipt_id" TEXT NOT NULL REFERENCES goods_receipts (id), "product_id" TEXT NOT NULL REFERENCES products (id), "order_item_id" TEXT NULL, "qty" REAL NOT NULL, "unit_cost" INTEGER NOT NULL, "old_price" INTEGER NULL, "new_price" INTEGER NULL, "line_no" INTEGER NOT NULL, "lines_rev" TEXT NULL, "variant_id" TEXT NOT NULL REFERENCES product_variants (id), "unit_id" TEXT NULL REFERENCES units (id), "unit_factor" REAL NOT NULL DEFAULT 1.0, "unit_cost_doc" INTEGER NOT NULL, "vat_percent" REAL NOT NULL DEFAULT 0.0, "vat_amount" INTEGER NOT NULL DEFAULT 0, "total" INTEGER NOT NULL, "batch_no" TEXT NULL, "expiry_date" TEXT NULL, "manufactured_date" TEXT NULL, "total_base" INTEGER NOT NULL DEFAULT 0, "vat_base" INTEGER NOT NULL DEFAULT 0, "landed_cost_base" INTEGER NOT NULL DEFAULT 0, "batch_id" TEXT NULL REFERENCES batches (id), "price_list_id" TEXT NULL REFERENCES price_lists (id), PRIMARY KEY ("id"))''';
+
+/// `supplier_ledger` in its final v8 shape, created as `supplier_ledger_v8` by the one rebuild of M6 (E5 G5).
+const v8SupplierLedgerDdl =
+    r'''CREATE TABLE "supplier_ledger_v8" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "supplier_id" TEXT NOT NULL REFERENCES suppliers (id), "kind" TEXT NOT NULL, "amount" INTEGER NOT NULL, "currency_code" TEXT NOT NULL, "amount_base" INTEGER NOT NULL, "rate_e9" INTEGER NOT NULL DEFAULT 1000000000, "balance_after" INTEGER NOT NULL, "due_date" TEXT NULL, "branch_id" TEXT NULL, "doc_type" TEXT NOT NULL, "doc_id" TEXT NULL, "doc_line_id" TEXT NULL, "line_no" INTEGER NULL, "effect_date" INTEGER NOT NULL, "business_date" TEXT NOT NULL, "user_id" TEXT NULL, "note" TEXT NULL, PRIMARY KEY ("id"))''';
+
+/// Columns E5 G5 adds to existing v7 tables (ADD COLUMN in M1; DB §1.12 п. 2b).
+const v8PurchasingAddedColumns = <String, Map<String, String>>{
+  'suppliers': {
+    'name_key': "TEXT NOT NULL DEFAULT ''",
+    'legal_name': 'TEXT NULL',
+    'email': 'TEXT NULL',
+    'vat_payer': 'INTEGER NOT NULL DEFAULT 0 CHECK ("vat_payer" IN (0, 1))',
+    'bank_name': 'TEXT NULL',
+    'bank_mfo': 'TEXT NULL',
+    'bank_account': 'TEXT NULL',
+    'currency_code': 'TEXT NULL',
+    'payment_terms_days': 'INTEGER NULL',
+    'is_active': 'INTEGER NOT NULL DEFAULT 1 CHECK ("is_active" IN (0, 1))',
+    'balance_base': 'INTEGER NOT NULL DEFAULT 0',
+  },
+  'purchase_orders': {
+    'branch_id': 'TEXT NULL REFERENCES branches (id)',
+    'warehouse_id': 'TEXT NULL REFERENCES warehouses (id)',
+    'doc_date': 'INTEGER NULL',
+    'business_date': 'TEXT NULL',
+    'posted_at': 'INTEGER NULL',
+    'posted_by': 'TEXT NULL REFERENCES users (id)',
+    'approval_request_id': 'TEXT NULL REFERENCES approval_requests (id)',
+    'currency_code': 'TEXT NULL',
+    'rate_e9': 'INTEGER NOT NULL DEFAULT 1000000000',
+    'vat_total': 'INTEGER NOT NULL DEFAULT 0',
+    'total_base': 'INTEGER NOT NULL DEFAULT 0',
+    'payment_terms_days': 'INTEGER NULL',
+    'source': "TEXT NOT NULL DEFAULT 'manual'",
+    'sent_at': 'INTEGER NULL',
+    'closed_reason': 'TEXT NULL',
+  },
+  'purchase_order_items': {
+    'line_no': 'INTEGER NOT NULL DEFAULT 0',
+    'variant_id': 'TEXT NULL REFERENCES product_variants (id)',
+    'unit_id': 'TEXT NULL REFERENCES units (id)',
+    'unit_factor': 'REAL NOT NULL DEFAULT 1.0',
+    'vat_percent': 'REAL NOT NULL DEFAULT 0.0',
+    'total': 'INTEGER NOT NULL DEFAULT 0',
+    'note': 'TEXT NULL',
+  },
+  'supplier_payments': {
+    'number': 'INTEGER NULL',
+    'device_code': 'TEXT NULL',
+    'register_id': 'TEXT NULL REFERENCES registers (id)',
+    'branch_id': 'TEXT NULL REFERENCES branches (id)',
+    'doc_date': 'INTEGER NULL',
+    'business_date': 'TEXT NULL',
+    'posted_by': 'TEXT NULL REFERENCES users (id)',
+    'status': "TEXT NOT NULL DEFAULT 'posted'",
+    'cancelled_by': 'TEXT NULL',
+    'account_id': 'TEXT NULL',
+    'currency_code': 'TEXT NULL',
+    'rate_e9': 'INTEGER NOT NULL DEFAULT 1000000000',
+    'amount_base': 'INTEGER NOT NULL DEFAULT 0',
+  },
+  'inventory_counts': {
+    'branch_id': 'TEXT NULL REFERENCES branches (id)',
+    'warehouse_id': 'TEXT NULL REFERENCES warehouses (id)',
+    'doc_date': 'INTEGER NULL',
+    'business_date': 'TEXT NULL',
+    'posted_by': 'TEXT NULL REFERENCES users (id)',
+    'reversal_of': 'TEXT NULL',
+    'approval_request_id': 'TEXT NULL REFERENCES approval_requests (id)',
+    'scope': "TEXT NOT NULL DEFAULT 'full'",
+    'scope_json': 'TEXT NULL',
+    'is_blind': 'INTEGER NOT NULL DEFAULT 0 CHECK ("is_blind" IN (0, 1))',
+    'started_at': 'INTEGER NULL',
+    'liable_user_id': 'TEXT NULL REFERENCES users (id)',
+    'liable_amount': 'INTEGER NOT NULL DEFAULT 0',
+    'surplus_amount': 'INTEGER NOT NULL DEFAULT 0',
+    'shortage_amount': 'INTEGER NOT NULL DEFAULT 0',
+    'kind': "TEXT NOT NULL DEFAULT 'count'",
+    'corrects_count_id': 'TEXT NULL REFERENCES inventory_counts (id)',
+    'corrects_item_id': 'TEXT NULL',
+  },
+  'inventory_count_items': {
+    'line_no': 'INTEGER NOT NULL DEFAULT 0',
+    'variant_id': 'TEXT NULL REFERENCES product_variants (id)',
+    'batch_id': 'TEXT NULL REFERENCES batches (id)',
+    'book_qty_at_count': 'REAL NULL',
+    'counted_at': 'INTEGER NULL',
+    'diff_qty': 'REAL NULL',
+    'diff_amount': 'INTEGER NULL',
+    'recount_status': "TEXT NOT NULL DEFAULT 'none'",
+    'recount_started_at': 'INTEGER NULL',
+    'posted_counted_qty': 'REAL NULL',
+    'note': 'TEXT NULL',
+  },
+};
+
+/// Indexes of the new tables of E5 G5 (M1 with the tables; onCreate). The
+/// new numbered tables have no v7 rows: their numbers are unique at once.
+const v8PurchasingIndexes = <String>[
+  'CREATE INDEX IF NOT EXISTS ix_goods_receipt_costs_receipt ON goods_receipt_costs(receipt_id)',
+  "CREATE UNIQUE INDEX IF NOT EXISTS ux_goods_receipt_costs_line ON goods_receipt_costs(receipt_id, ifnull(lines_rev, ''), "
+      'line_no) WHERE deleted_at IS NULL',
+  'CREATE INDEX IF NOT EXISTS ix_goods_receipt_costs_supplier ON goods_receipt_costs(supplier_id)',
+  "CREATE UNIQUE INDEX IF NOT EXISTS ux_supplier_returns_number ON supplier_returns(ifnull(device_code, ''), number)",
+  'CREATE INDEX IF NOT EXISTS ix_supplier_returns_branch_day ON supplier_returns(branch_id, business_date)',
+  'CREATE INDEX IF NOT EXISTS ix_supplier_returns_supplier ON supplier_returns(supplier_id)',
+  'CREATE INDEX IF NOT EXISTS ix_supplier_return_items_doc ON supplier_return_items(supplier_return_id)',
+  "CREATE UNIQUE INDEX IF NOT EXISTS ux_supplier_return_items_line ON supplier_return_items(supplier_return_id, "
+      "ifnull(lines_rev, ''), line_no) WHERE deleted_at IS NULL",
+  'CREATE INDEX IF NOT EXISTS ix_supplier_return_items_variant ON supplier_return_items(variant_id)',
+  "CREATE UNIQUE INDEX IF NOT EXISTS ux_supplier_adjustments_number ON supplier_adjustments(ifnull(device_code, ''), number)",
+  'CREATE INDEX IF NOT EXISTS ix_supplier_adjustments_supplier ON supplier_adjustments(supplier_id)',
+  'CREATE INDEX IF NOT EXISTS ix_ice_item ON inventory_count_entries(item_id, created_at)',
+  'CREATE INDEX IF NOT EXISTS ix_ice_count ON inventory_count_entries(count_id)',
+  'CREATE UNIQUE INDEX IF NOT EXISTS ux_inventory_count_zones ON inventory_count_zones(count_id, zone)',
+  "CREATE UNIQUE INDEX IF NOT EXISTS ux_write_offs_number ON write_offs(ifnull(device_code, ''), number)",
+  'CREATE INDEX IF NOT EXISTS ix_write_offs_branch_day ON write_offs(branch_id, business_date)',
+  'CREATE INDEX IF NOT EXISTS ix_write_offs_warehouse ON write_offs(warehouse_id)',
+  'CREATE INDEX IF NOT EXISTS ix_write_off_items_doc ON write_off_items(write_off_id)',
+  "CREATE UNIQUE INDEX IF NOT EXISTS ux_write_off_items_line ON write_off_items(write_off_id, ifnull(lines_rev, ''), "
+      'line_no) WHERE deleted_at IS NULL',
+  'CREATE INDEX IF NOT EXISTS ix_write_off_items_variant ON write_off_items(variant_id)',
+];
+
+/// Indexes of the tables rebuilt by M6 (after each rebuild; onCreate). The
+/// v7 index texts stay (`ix_goods_receipts_created` …);
+/// `ix_supplier_ledger_supplier` now by `effect_date` (DB §3.5.8).
+const v8PurchasingRebuildIndexes = <String>[
+  'CREATE INDEX IF NOT EXISTS ix_goods_receipts_created ON goods_receipts(created_at)',
+  'CREATE INDEX IF NOT EXISTS ix_goods_receipts_supplier ON goods_receipts(supplier_id)',
+  'CREATE INDEX IF NOT EXISTS ix_goods_receipts_order ON goods_receipts(order_id)',
+  'CREATE INDEX IF NOT EXISTS ix_goods_receipts_branch_day ON goods_receipts(branch_id, business_date)',
+  'CREATE INDEX IF NOT EXISTS ix_goods_receipts_warehouse ON goods_receipts(warehouse_id)',
+  'CREATE INDEX IF NOT EXISTS ix_goods_receipts_reversal ON goods_receipts(reversal_of) WHERE reversal_of IS NOT NULL',
+  'CREATE INDEX IF NOT EXISTS ix_goods_receipt_items_receipt ON goods_receipt_items(receipt_id)',
+  'CREATE INDEX IF NOT EXISTS ix_gri_variant ON goods_receipt_items(variant_id)',
+  "CREATE UNIQUE INDEX IF NOT EXISTS ux_goods_receipt_items_line ON goods_receipt_items(receipt_id, ifnull(lines_rev, ''), "
+      'line_no) WHERE deleted_at IS NULL',
+  'CREATE INDEX IF NOT EXISTS ix_supplier_ledger_supplier ON supplier_ledger(supplier_id, effect_date)',
+  'CREATE INDEX IF NOT EXISTS ix_supplier_ledger_doc ON supplier_ledger(doc_type, doc_id)',
+  "CREATE INDEX IF NOT EXISTS ix_supplier_ledger_due ON supplier_ledger(supplier_id, due_date) WHERE kind = 'receipt'",
+];
+
+/// Indexes on the columns E5 G5 adds (M6 after it fills them; onCreate).
+/// `supplier_payments` numbers start with v8 (the v7 rows keep NULL): unique
+/// at once.
+const v8PurchasingAddedIndexes = <String>[
+  'CREATE INDEX IF NOT EXISTS ix_suppliers_name_key ON suppliers(name_key)',
+  'CREATE INDEX IF NOT EXISTS ix_suppliers_tax_id ON suppliers(tax_id)',
+  'CREATE INDEX IF NOT EXISTS ix_purchase_orders_branch_day ON purchase_orders(branch_id, business_date)',
+  'CREATE INDEX IF NOT EXISTS ix_purchase_orders_supplier ON purchase_orders(supplier_id)',
+  'CREATE INDEX IF NOT EXISTS ix_purchase_order_items_order ON purchase_order_items(order_id)',
+  'CREATE INDEX IF NOT EXISTS ix_purchase_order_items_variant ON purchase_order_items(variant_id)',
+  "CREATE UNIQUE INDEX IF NOT EXISTS ux_purchase_order_items_line ON purchase_order_items(order_id, "
+      "ifnull(lines_rev, ''), line_no) WHERE deleted_at IS NULL",
+  "CREATE UNIQUE INDEX IF NOT EXISTS ux_supplier_payments_number ON supplier_payments(ifnull(device_code, ''), number) "
+      'WHERE number IS NOT NULL',
+  'CREATE INDEX IF NOT EXISTS ix_supplier_payments_supplier ON supplier_payments(supplier_id)',
+  'CREATE INDEX IF NOT EXISTS ix_supplier_payments_branch_day ON supplier_payments(branch_id, business_date)',
+  'CREATE INDEX IF NOT EXISTS ix_inventory_counts_branch_day ON inventory_counts(branch_id, business_date)',
+  'CREATE INDEX IF NOT EXISTS ix_inventory_count_items_count ON inventory_count_items(count_id)',
+  'CREATE INDEX IF NOT EXISTS ix_inventory_count_items_variant ON inventory_count_items(variant_id)',
+];
+
+/// The numbered tables of v7 whose numbers become unique by M8 when the file
+/// has no duplicate (DB §1.10, §4.4 M8); onCreate creates them unique.
+const v8PurchasingUniqueNumberTables = <String>['goods_receipts', 'purchase_orders', 'inventory_counts'];

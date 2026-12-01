@@ -244,12 +244,14 @@ Future<List<InvariantViolation>> _reversalsSumToZero(AppDatabase db) async {
       out.add(InvariantViolation('I-4', 'sales', id, 'bonus sale + void = $b (claw-back clamped at 0)', reportOnly: true));
     }
   }
-  // Reversed goods receipts.
+  // Reversed goods receipts: the receipt's effects and those of its antipode
+  // (E5 G5, DB §1.8 п. 3; a v7 reversal is in place, on the receipt itself).
+  const ofReceipt = "(x.doc_id = g.id OR x.doc_id IN (SELECT a.id FROM goods_receipts a WHERE a.reversal_of = g.id))";
   for (final r in await _rows(
       db,
       'SELECT g.id, '
-      "(SELECT COALESCE(SUM(m.qty), 0) FROM stock_movements m WHERE m.doc_type = 'goods_receipts' AND m.doc_id = g.id AND m.deleted_at IS NULL) AS q, "
-      "(SELECT COALESCE(SUM(l.amount), 0) FROM supplier_ledger l WHERE l.ref_id = g.id AND l.ref_type = 'goods_receipt' AND l.deleted_at IS NULL) AS s "
+      "(SELECT COALESCE(SUM(x.qty), 0) FROM stock_movements x WHERE x.doc_type = 'goods_receipts' AND $ofReceipt AND x.deleted_at IS NULL) AS q, "
+      "(SELECT COALESCE(SUM(x.amount), 0) FROM supplier_ledger x WHERE x.doc_type = 'goods_receipts' AND $ofReceipt AND x.deleted_at IS NULL) AS s "
       "FROM goods_receipts g WHERE g.status = 'reversed' AND g.deleted_at IS NULL")) {
     final id = r['id']! as String;
     if (_d(r['q']).abs() > _eps) out.add(InvariantViolation('I-4', 'goods_receipts', id, 'stock receipt + reversal = ${r['q']}'));
@@ -259,7 +261,7 @@ Future<List<InvariantViolation>> _reversalsSumToZero(AppDatabase db) async {
   for (final r in await _rows(
       db,
       'SELECT p.id, '
-      "(SELECT COALESCE(SUM(l.amount), 0) FROM supplier_ledger l WHERE l.ref_id = p.id AND l.ref_type = 'supplier_payment' AND l.deleted_at IS NULL) AS s "
+      "(SELECT COALESCE(SUM(l.amount), 0) FROM supplier_ledger l WHERE l.doc_id = p.id AND l.doc_type = 'supplier_payments' AND l.deleted_at IS NULL) AS s "
       'FROM supplier_payments p WHERE p.cancelled_at IS NOT NULL AND p.deleted_at IS NULL')) {
     if (_i(r['s']) != 0) {
       out.add(InvariantViolation('I-4', 'supplier_payments', r['id']! as String, 'payment + cancel = ${r['s']}'));
@@ -293,7 +295,8 @@ const _orphanQueries = [
           "(SELECT 1 FROM goods_receipts g WHERE g.id = m.doc_id AND g.status IN ('posted', 'reversed'))"),
   ('stock_movements', 'reversal movement of a receipt that is not reversed',
       "SELECT m.id FROM stock_movements m WHERE m.doc_type = 'goods_receipts' AND m.type = 'receipt_reversal' AND NOT EXISTS "
-          "(SELECT 1 FROM goods_receipts g WHERE g.id = m.doc_id AND g.status = 'reversed')"),
+          "(SELECT 1 FROM goods_receipts g WHERE g.status = 'reversed' AND (g.id = m.doc_id OR g.id = "
+          '(SELECT a.reversal_of FROM goods_receipts a WHERE a.id = m.doc_id)))'),
   ('stock_movements', 'count movement without a completed count',
       "SELECT m.id FROM stock_movements m WHERE m.doc_type = 'inventory_counts' AND NOT EXISTS "
           "(SELECT 1 FROM inventory_counts c WHERE c.id = m.doc_id AND c.status = 'completed')"),
@@ -306,15 +309,16 @@ const _orphanQueries = [
   ('customer_ledger', 'return entry without its return',
       "SELECT l.id FROM customer_ledger l WHERE l.ref_type = 'return' AND NOT EXISTS (SELECT 1 FROM returns r WHERE r.id = l.ref_id)"),
   ('supplier_ledger', 'receipt entry without its receipt',
-      "SELECT l.id FROM supplier_ledger l WHERE l.ref_type = 'goods_receipt' AND NOT EXISTS (SELECT 1 FROM goods_receipts g WHERE g.id = l.ref_id)"),
+      "SELECT l.id FROM supplier_ledger l WHERE l.doc_type = 'goods_receipts' AND NOT EXISTS (SELECT 1 FROM goods_receipts g WHERE g.id = l.doc_id)"),
   ('supplier_ledger', 'receipt reversal entry of a receipt that is not reversed',
       "SELECT l.id FROM supplier_ledger l WHERE l.kind = 'receipt_reversal' AND NOT EXISTS "
-          "(SELECT 1 FROM goods_receipts g WHERE g.id = l.ref_id AND g.status = 'reversed')"),
+          "(SELECT 1 FROM goods_receipts g WHERE g.status = 'reversed' AND (g.id = l.doc_id OR g.id = "
+          '(SELECT a.reversal_of FROM goods_receipts a WHERE a.id = l.doc_id)))'),
   ('supplier_ledger', 'payment entry without its payment',
-      "SELECT l.id FROM supplier_ledger l WHERE l.ref_type = 'supplier_payment' AND NOT EXISTS (SELECT 1 FROM supplier_payments p WHERE p.id = l.ref_id)"),
+      "SELECT l.id FROM supplier_ledger l WHERE l.doc_type = 'supplier_payments' AND NOT EXISTS (SELECT 1 FROM supplier_payments p WHERE p.id = l.doc_id)"),
   ('supplier_ledger', 'payment cancel entry of a payment that is not cancelled',
       "SELECT l.id FROM supplier_ledger l WHERE l.kind = 'payment_cancel' AND NOT EXISTS "
-          '(SELECT 1 FROM supplier_payments p WHERE p.id = l.ref_id AND p.cancelled_at IS NOT NULL)'),
+          '(SELECT 1 FROM supplier_payments p WHERE p.id = l.doc_id AND p.cancelled_at IS NOT NULL)'),
   ('sale_items', 'line without its sale', 'SELECT i.id FROM sale_items i WHERE NOT EXISTS (SELECT 1 FROM sales s WHERE s.id = i.sale_id)'),
   ('sale_payments', 'payment without a posted sale',
       "SELECT p.id FROM sale_payments p WHERE NOT EXISTS (SELECT 1 FROM sales s WHERE s.id = p.sale_id AND s.status <> 'held')"),
@@ -443,7 +447,10 @@ Future<List<InvariantViolation>> _moneyTotals(AppDatabase db) async {
     final id = r['receipt_id']! as String;
     lines[id] = (lines[id] ?? 0) + (_d(r['qty']) * _i(r['unit_cost'])).round();
   }
-  for (final r in await db.customSelect('SELECT id, total, note FROM goods_receipts WHERE deleted_at IS NULL').get()) {
+  // (an antipode has no lines: its total is the reversed receipt's, E5 G5)
+  for (final r in await db
+      .customSelect('SELECT id, total, note FROM goods_receipts WHERE deleted_at IS NULL AND reversal_of IS NULL')
+      .get()) {
     final id = r.read<String>('id');
     if (r.readNullable<String>('note') == syncOpeningNote) continue;
     final sum = lines[id] ?? 0;

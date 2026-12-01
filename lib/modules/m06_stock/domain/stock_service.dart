@@ -7,7 +7,8 @@ import '../../../core/db/database.dart';
 import '../../../core/db/migration/v8/writeoff_reasons.g.dart';
 import '../../../core/db/stock_store.dart';
 import '../../../core/doc_number.dart';
-import '../../../core/ids/effect_key.dart' show effectKey;
+import '../../../core/db/doc_context.dart';
+import '../../../core/ids/effect_key.dart' show effectKey, naturalId;
 import '../../../core/db/migration/legacy_v7/legacy_sql.dart';
 import '../../../core/money.dart';
 import '../../../domain/errors.dart';
@@ -28,6 +29,12 @@ import '../../m03_access/domain/permission_guard.dart';
 import 'stock_ledger_writer.dart';
 
 part 'stock_posters.dart';
+
+/// Id of the line of [variantId] in the count [countId] (DB §3.4.11:
+/// `naturalId('count_item', count, variant, batch ?? '*')`; the lines of v7
+/// keep their ids).
+String countItemId(String countId, String variantId) => naturalId('count_item', [countId, variantId, null]);
+
 
 /// A stock movement of v8 as the writer computed it (DB §3.4.1).
 typedef StockMoveResult = ({String id, double qtyAfter, int costAmount, bool estimated});

@@ -7,8 +7,9 @@
 // copy to `doc_type` / `doc_id`); the cache `stock_balances` replaces
 // `products.stock_qty`; the other tables of §3.4 are created empty (their
 // writers come with Э7+), `cost_adjustments` holds the migration's
-// «Начальная стоимость запасов» document. `inventory_counts` / `_items` get
-// their v8 columns with E5 G5.
+// «Начальная стоимость запасов» document. E5 G5: `inventory_counts` /
+// `_items` get their v8 columns by ADD COLUMN; the counting journal
+// `inventory_count_entries`, the zones and the `write_offs` documents.
 import 'package:drift/drift.dart';
 
 import 'access.dart';
@@ -356,7 +357,10 @@ class CostAdjustmentItems extends Table with SyncColumns {
   TextColumn get note => text().nullable()();
 }
 
-/// Inventory count (stocktake). status: draft | completed | cancelled
+/// Inventory count (stocktake; DB §3.4.11). status: draft | pending_approval
+/// | rejected | completed | cancelled | reversed (`completed` = posted, also
+/// for the antipode, DB §1.8 ⚠). The v8 columns came by ADD COLUMN (E5 G5;
+/// NN by the service, nullable for ADD COLUMN, DB §1.12 п. 2b).
 class InventoryCounts extends Table with SyncColumns {
   IntColumn get number => integer()();
   /// Register code (`A`, `B`…) when sync is on, else null (D-025). Display: `docNo`.
@@ -365,12 +369,112 @@ class InventoryCounts extends Table with SyncColumns {
   TextColumn get userId => text().nullable()();
   TextColumn get note => text().nullable()();
   DateTimeColumn get completedAt => dateTime().nullable()();
+
+  // v8 (set H)
+  TextColumn get branchId => text().nullable().references(Branches, #id)();
+  TextColumn get warehouseId => text().nullable().references(Warehouses, #id)();
+  DateTimeColumn get docDate => dateTime().nullable()();
+  TextColumn get businessDate => text().nullable()();
+  TextColumn get postedBy => text().nullable().references(Users, #id)();
+  TextColumn get reversalOf => text().nullable()();
+  TextColumn get approvalRequestId => text().nullable().references(ApprovalRequests, #id)();
+
+  /// full | category | selected | zone
+  TextColumn get scope => text().withDefault(const Constant('full'))();
+  TextColumn get scopeJson => text().nullable()();
+  BoolColumn get isBlind => boolean().withDefault(const Constant(false))();
+
+  /// The moment of the `expected_qty` snapshot.
+  DateTimeColumn get startedAt => dateTime().nullable()();
+  TextColumn get liableUserId => text().nullable().references(Users, #id)();
+  IntColumn get liableAmount => integer().withDefault(const Constant(0))();
+  IntColumn get surplusAmount => integer().withDefault(const Constant(0))();
+  IntColumn get shortageAmount => integer().withDefault(const Constant(0))();
+
+  /// count | spot | fix
+  TextColumn get kind => text().withDefault(const Constant('count'))();
+  TextColumn get correctsCountId => text().nullable().references(InventoryCounts, #id)();
+
+  /// `inventory_count_items` of the corrected count: a soft reference (a FK
+  /// would make a cycle counts <-> items, DB §1.12 п. 2a).
+  TextColumn get correctsItemId => text().nullable()();
 }
 
+/// Lines of a count (DB §3.4.11). `counted_qty` is the cache Σ
+/// `inventory_count_entries.qty` (NULL: not counted).
 class InventoryCountItems extends Table with SyncColumns {
   TextColumn get countId => text().references(InventoryCounts, #id)();
   TextColumn get productId => text().references(Products, #id)();
   RealColumn get expectedQty => real()();
   RealColumn get countedQty => real().nullable()();
   IntColumn get unitCost => integer().withDefault(const Constant(0))();
+
+  // v8
+  IntColumn get lineNo => integer().withDefault(const Constant(0))();
+  TextColumn get variantId => text().nullable().references(ProductVariants, #id)();
+  TextColumn get batchId => text().nullable().references(Batches, #id)();
+  RealColumn get bookQtyAtCount => real().nullable()();
+  DateTimeColumn get countedAt => dateTime().nullable()();
+  RealColumn get diffQty => real().nullable()();
+  IntColumn get diffAmount => integer().nullable()();
+
+  /// none | required | done
+  TextColumn get recountStatus => text().withDefault(const Constant('none'))();
+  DateTimeColumn get recountStartedAt => dateTime().nullable()();
+  RealColumn get postedCountedQty => real().nullable()();
+  TextColumn get note => text().nullable()();
+}
+
+/// The journal of the counting (DB §3.4.11; insert only, random ids): a
+/// signed increment of the counted quantity of a line.
+class InventoryCountEntries extends Table with SyncColumns {
+  TextColumn get countId => text().references(InventoryCounts, #id)();
+  TextColumn get itemId => text().references(InventoryCountItems, #id)();
+  RealColumn get qty => real()();
+  TextColumn get zone => text().nullable()();
+  TextColumn get deviceCode => text().nullable()();
+  TextColumn get userId => text().nullable()();
+  RealColumn get bookQtyAtEntry => real()();
+}
+
+/// «Zone counted» marks of a count (App. Б.1, INVENTORY §8.2; empty in E5):
+/// `id = naturalId('count_zone', count_id, zone)`.
+class InventoryCountZones extends Table with SyncColumns {
+  TextColumn get countId => text().references(InventoryCounts, #id)();
+  TextColumn get zone => text()();
+
+  /// open | done
+  TextColumn get status => text().withDefault(const Constant('open'))();
+  TextColumn get doneBy => text().nullable()();
+  DateTimeColumn get doneAt => dateTime().nullable()();
+}
+
+/// Write-offs (DB §3.4.12; set H). status: draft | pending_approval |
+/// rejected | posted | reversed | cancelled. The write-offs of v7 stay
+/// movements (`legacy_manual`).
+class WriteOffs extends Table with SyncColumns, DocHeaderColumns {
+  TextColumn get warehouseId => text().references(Warehouses, #id)();
+
+  /// spoilage | expired | defect | theft | shortage | internal_use | sample |
+  /// warranty_replacement | repair_parts | marking_blocked | other
+  TextColumn get reasonCode => text()();
+  TextColumn get liableUserId => text().nullable().references(Users, #id)();
+  IntColumn get totalCost => integer().withDefault(const Constant(0))();
+}
+
+/// Lines of a write-off (DB §3.4.12).
+class WriteOffItems extends Table with SyncColumns {
+  TextColumn get writeOffId => text().references(WriteOffs, #id)();
+  IntColumn get lineNo => integer()();
+  TextColumn get linesRev => text().nullable()();
+  TextColumn get variantId => text().references(ProductVariants, #id)();
+  TextColumn get productId => text().references(Products, #id)();
+  TextColumn get batchId => text().nullable().references(Batches, #id)();
+  TextColumn get unitId => text().nullable().references(Units, #id)();
+  RealColumn get unitFactor => real().withDefault(const Constant(1))();
+  RealColumn get qty => real()();
+  IntColumn get unitCost => integer().withDefault(const Constant(0))();
+  IntColumn get costAmount => integer().withDefault(const Constant(0))();
+  TextColumn get reasonCode => text().nullable()();
+  TextColumn get note => text().nullable()();
 }

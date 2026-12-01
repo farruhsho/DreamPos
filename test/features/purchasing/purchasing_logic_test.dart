@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart' show Value, BooleanExpressionOperators;
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/providers.dart';
 import 'package:dreampos/domain/errors.dart';
@@ -250,8 +250,12 @@ void main() {
       final b = await f.product('B');
       final oid = await repo.saveDraftOrder(supplierId: s.id, lines: [PoLineInput(productId: a.id, qty: 1, unitCost: 10)]);
       await repo.saveDraftOrder(id: oid, supplierId: s.id, lines: [PoLineInput(productId: b.id, qty: 2, unitCost: 10)]);
-      final items = await (f.db.select(f.db.purchaseOrderItems)..where((i) => i.orderId.equals(oid))).get();
+      // E5 G5 (v7-only assertion changed): the replaced lines are
+      // soft-deleted (DB §1.14, class L), the live set is the new one
+      final items =
+          await (f.db.select(f.db.purchaseOrderItems)..where((i) => i.orderId.equals(oid) & i.deletedAt.isNull())).get();
       expect(items.single.productId, b.id);
+      expect([items.single.lineNo, items.single.total], [1, 20]);
       await repo.markOrdered(oid);
       await expectLater(
           () => repo.saveDraftOrder(id: oid, supplierId: s.id, lines: [PoLineInput(productId: a.id, qty: 1, unitCost: 1)]),

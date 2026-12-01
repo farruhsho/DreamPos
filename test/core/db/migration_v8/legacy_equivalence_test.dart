@@ -4,7 +4,13 @@
 // perturbed. E5 G4: the stock part is left out on both sides — after the
 // migration the stock cache is `stock_balances` (V18, stock_test.dart), the
 // frozen stock query needs `products.stock_qty`, which the rebuild of M5
-// dropped (a perturbed v7 `stock_qty` is aligned by the `stock_fix` of M5):
+// dropped (a perturbed v7 `stock_qty` is aligned by the `stock_fix` of M5).
+// E5 G5: the base balance of a supplier (`balance_base`, v8 only) is left
+// out of the comparison of verifyAll; the normalisation is compared without
+// the supplier and received quantity perturbations — its rows go to the
+// supplier journal and the receipts, which M6 rebuilt in their v8 shape
+// (the frozen v7 INSERTs cannot write them; V19 / V21 and
+// purchasing_test.dart check those caches after the migration):
 //  * legacyVerifyAll == SyncAggregates.verifyAll (the same mismatch list);
 //  * legacyNormalize == SyncAggregates.normalize (the same result and the same
 //    rows: difference rows, opening receipts, `normalize` conflicts, outbox).
@@ -41,12 +47,15 @@ const _perturb = [
   "UPDATE sales SET status = 'returned' WHERE rowid = (SELECT MAX(rowid) FROM sales) AND status = 'completed'",
 ];
 
-File _load(String fixture, {required bool perturbed, Directory? dir}) {
+/// The perturbations whose normalisation writes v8-shaped purchasing rows.
+bool _purchasing(String s) => s.contains('suppliers SET') || s.contains('received_qty');
+
+File _load(String fixture, {required bool perturbed, Directory? dir, bool purchasing = true}) {
   final f = loadV7Fixture(fixture, dir);
   if (perturbed) {
     final raw = sql.sqlite3.open(f.path);
     try {
-      for (final s in _perturb) {
+      for (final s in _perturb.where((s) => purchasing || !_purchasing(s))) {
         raw.execute(s);
       }
     } finally {
@@ -74,7 +83,7 @@ void main() {
         addTearDown(db.close);
         final v7 = [
           for (final m in await SyncAggregates.verifyAll(db))
-            if (m.table != 'stock_balances') '$m',
+            if (m.table != 'stock_balances' && !(m.table == 'suppliers' && m.column == 'balance_base')) '$m',
         ];
         final frozen = [for (final m in await legacyVerifyAll(DriftLegacySql(db), stock: false)) '$m'];
         expect(frozen, v7);
@@ -83,7 +92,7 @@ void main() {
 
       test('legacyNormalize == SyncAggregates.normalize on $label', () async {
         final dir = fixtureTempDir();
-        final a = openFixture(_load(fixture, perturbed: perturbed, dir: dir));
+        final a = openFixture(_load(fixture, perturbed: perturbed, dir: dir, purchasing: false));
         final bFile = File('${dir.path}${Platform.pathSeparator}copy.sqlite');
         await a.customSelect('SELECT 1').get();
         await a.close();

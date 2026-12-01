@@ -15,13 +15,21 @@
 import 'package:dreampos/core/db/aggregates.dart';
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/db/migration/legacy_v7/legacy_schema.dart';
-import 'package:dreampos/core/db/migration/v8/migration_v8.dart' show v8DroppedIndexes;
+import 'package:dreampos/core/db/migration/v8/migration_v8.dart' show v8DroppedIndexes, v8UniqueNumberTables;
 
 import 'fixture_loader.dart';
 
 /// The v7 indexes the v8 step replaces (M8: `ux_products_barcode`,
 /// `ix_products_sku` since E5 G3): left out of the comparison.
-final _dropped = {for (final (name, _) in v8DroppedIndexes) name, 'ix_stock_mov_type'};
+/// E5 G5: the numbers of receipts, orders and counts become unique (M8:
+/// `ux_<t>_number` replaces `ix_<t>_code_number`), `ix_supplier_ledger_supplier`
+/// is rebuilt by `effect_date` with its table (M6).
+final _dropped = {
+  for (final (name, _) in v8DroppedIndexes) name,
+  'ix_stock_mov_type',
+  for (final (t, _) in v8UniqueNumberTables) 'ix_${t}_code_number',
+  'ix_supplier_ledger_supplier',
+};
 
 /// The recorded facts without `user_version` (see the header) and without
 /// the v7 indexes the v8 step drops.

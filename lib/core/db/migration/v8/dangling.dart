@@ -39,6 +39,12 @@ final class ForeignKeyRef {
 /// category tree (`categories.parent_id`, rebuilt in M4; v7 had no FK).
 const v8AddedForeignKeys = <ForeignKeyRef>[
   ForeignKeyRef('categories', 'parent_id', 'categories', notNull: false),
+  // E5 G5: the receipts of v7 had no FK to their supplier and order (rebuilt
+  // in M6; DB §4.4 M6 «висячие … → NULL»); the order line stays a soft
+  // reference (OQ-E5-88) but a dangling one is cleared the same way
+  ForeignKeyRef('goods_receipts', 'supplier_id', 'suppliers', notNull: false),
+  ForeignKeyRef('goods_receipts', 'order_id', 'purchase_orders', notNull: false),
+  ForeignKeyRef('goods_receipt_items', 'order_item_id', 'purchase_order_items', notNull: false),
 ];
 
 /// Required references kept dangling on purpose: the step named in the value

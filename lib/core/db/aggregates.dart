@@ -51,6 +51,7 @@ import '../ids/conflict_id.dart';
 import '../money.dart';
 import '../registries/conflict_kinds.g.dart';
 import 'migration/legacy_v7/legacy_normalize.dart' show legacySyncOpeningNote;
+import 'doc_context.dart';
 import 'stock_store.dart';
 
 /// Note of the v5 normalisation rows. Stored DB text stays Russian (D-024),
@@ -107,6 +108,9 @@ class AggregateTargets {
   final purchaseOrderItems = <String>{};
   final sales = <String>{};
 
+  /// Count lines whose `counted_qty` is rebuilt from their entries (E5 G5).
+  final countItems = <String>{};
+
   /// Variants whose `price_list_current` rows are rebuilt (E5 G3).
   final priceVariants = <String>{};
 
@@ -121,6 +125,7 @@ class AggregateTargets {
       purchaseOrders.isEmpty &&
       purchaseOrderItems.isEmpty &&
       sales.isEmpty &&
+      countItems.isEmpty &&
       priceVariants.isEmpty &&
       ftsProducts.isEmpty;
 }
@@ -238,6 +243,9 @@ abstract final class SyncAggregates {
       await lookup(t.ftsProducts, 'brands', 'SELECT id FROM products WHERE brand_id IN');
     }
 
+    t.countItems.addAll(ids('inventory_count_items'));
+    await lookup(t.countItems, 'inventory_count_entries', 'SELECT item_id FROM inventory_count_entries WHERE id IN');
+
     t.sales.addAll(ids('sales'));
     await lookup(t.sales, 'returns', 'SELECT sale_id FROM returns WHERE id IN');
     await lookup(t.sales, 'sale_items', 'SELECT sale_id FROM sale_items WHERE id IN');
@@ -283,22 +291,33 @@ abstract final class SyncAggregates {
                   createdAt: Value(now),
                   updatedAt: Value(now),
                 ));
+          case ('suppliers', 'balance_base'):
+            // the base cache of a supplier follows the journal (E5 G5)
+            await db.customStatement(_supplierBaseFromJournal, [m.id, m.id]);
           case ('suppliers', 'balance'):
             final cached = m.cached as int;
             final hasRows = await (db.select(db.supplierLedger)
                   ..where((l) => l.supplierId.equals(m.id))
                   ..limit(1))
                 .getSingleOrNull();
+            final doc = await docContextOf(DriftLegacySql(db));
+            final sup = await (db.select(db.suppliers)..where((t) => t.id.equals(m.id))).getSingle();
             await db.into(db.supplierLedger).insert(SupplierLedgerCompanion.insert(
                   id: id,
                   supplierId: m.id,
                   kind: hasRows == null ? 'opening' : 'adjustment',
                   amount: cached - (m.derived as int),
+                  currencyCode: sup.currencyCode ?? doc.currency,
+                  amountBase: cached - (m.derived as int),
                   balanceAfter: cached,
+                  docType: 'sync_opening',
+                  effectDate: now,
+                  businessDate: doc.businessDate(now),
                   note: const Value(syncOpeningNote),
                   createdAt: Value(now),
                   updatedAt: Value(now),
                 ));
+            await db.customStatement(_supplierBaseFromJournal, [m.id, m.id]);
           default:
             final details = '${m.column}: cached=${m.cached}; derived=${m.derived}';
             // once per finding, as v7 (a row of v7 keeps its legacy id);
@@ -329,6 +348,9 @@ abstract final class SyncAggregates {
     });
   }
 
+  static const _supplierBaseFromJournal = 'UPDATE suppliers SET balance_base = (SELECT COALESCE(SUM(amount_base), 0) '
+      'FROM supplier_ledger WHERE supplier_id = ? AND deleted_at IS NULL) WHERE id = ?';
+
   /// Order lines received before v3 have `received_qty` but no receipt
   /// documents, so a joining register would derive 0 and allow receiving the
   /// goods again. One posted receipt per order («Начальный остаток
@@ -345,6 +367,7 @@ abstract final class SyncAggregates {
           (it, Qty.round((m.cached as num).toDouble() - (m.derived as num).toDouble())));
     }
     final code = await db.deviceCode();
+    final doc = await docContextOf(DriftLegacySql(db));
     for (final e in byOrder.entries) {
       final order = await (db.select(db.purchaseOrders)..where((t) => t.id.equals(e.key))).getSingleOrNull();
       final at = order?.receivedAt ?? now;
@@ -353,13 +376,22 @@ abstract final class SyncAggregates {
             id: rid,
             number: await db.nextNumber('receipt'),
             deviceCode: Value(code),
+            branchId: Value(order?.branchId ?? doc.branchId),
+            docDate: at,
+            businessDate: doc.businessDate(at),
+            status: const Value('posted'),
+            postedAt: Value(at),
+            currencyCode: order?.currencyCode ?? doc.currency,
             supplierId: Value(order?.supplierId),
+            receiptKind: const Value('opening'),
             orderId: Value(e.key),
             total: const Value(0),
             note: const Value(syncOpeningNote),
+            warehouseId: order?.warehouseId ?? doc.warehouseId,
             createdAt: Value(at),
             updatedAt: Value(now),
           ));
+      var lineNo = 0;
       for (final (it, qty) in e.value) {
         await db.into(db.goodsReceiptItems).insert(GoodsReceiptItemsCompanion.insert(
               id: newId(),
@@ -368,6 +400,11 @@ abstract final class SyncAggregates {
               orderItemId: Value(it.id),
               qty: qty,
               unitCost: it.unitCost,
+              lineNo: ++lineNo,
+              variantId: it.variantId ?? it.productId,
+              unitCostDoc: it.unitCost,
+              total: (qty * it.unitCost).round(),
+              totalBase: Value((qty * it.unitCost).round()),
               createdAt: Value(at),
               updatedAt: Value(now),
             ));
@@ -384,6 +421,7 @@ abstract final class SyncAggregates {
         ...await _giftCards(db, t?.giftCards),
         ...await _orderPaid(db, t?.purchaseOrders),
         ...await _orderItemsReceived(db, t?.purchaseOrderItems),
+        ...await _countItems(db, t?.countItems),
         ...await _saleItemsReturned(db, t?.sales),
         ...await _sales(db, t?.sales),
         ...await _prices(db, t?.priceVariants),
@@ -467,14 +505,22 @@ abstract final class SyncAggregates {
   static Future<List<AggregateMismatch>> _suppliers(AppDatabase db, Set<String>? ids) async {
     final rows = await _rows(
         db,
-        'SELECT t.id, t.balance AS cached, (SELECT COALESCE(SUM(l.amount), 0) FROM supplier_ledger l '
-        'WHERE l.supplier_id = t.id AND l.deleted_at IS NULL) AS derived FROM suppliers t',
+        'SELECT t.id, t.balance AS cached, t.balance_base AS cached_base, '
+        '(SELECT COALESCE(SUM(l.amount), 0) FROM supplier_ledger l '
+        'WHERE l.supplier_id = t.id AND l.deleted_at IS NULL) AS derived, '
+        '(SELECT COALESCE(SUM(l.amount_base), 0) FROM supplier_ledger l '
+        'WHERE l.supplier_id = t.id AND l.deleted_at IS NULL) AS derived_base FROM suppliers t',
         ids);
     return [
-      for (final r in rows)
+      for (final r in rows) ...[
         if (r.read<int>('cached') != r.read<int>('derived'))
           AggregateMismatch('suppliers', r.read<String>('id'), 'balance', r.read<int>('cached'),
               r.read<int>('derived')),
+        // E5 G5: the base cache (DB §3.5.1, V19)
+        if (r.read<int>('cached_base') != r.read<int>('derived_base'))
+          AggregateMismatch('suppliers', r.read<String>('id'), 'balance_base', r.read<int>('cached_base'),
+              r.read<int>('derived_base')),
+      ],
     ];
   }
 
@@ -546,6 +592,33 @@ abstract final class SyncAggregates {
       'SELECT t.id, t.received_qty AS cached, (SELECT COALESCE(SUM(i.qty), 0.0) FROM goods_receipt_items i '
       "JOIN goods_receipts r ON r.id = i.receipt_id WHERE i.order_item_id = t.id AND r.status = 'posted' "
       'AND i.deleted_at IS NULL AND r.deleted_at IS NULL) AS derived FROM purchase_order_items t';
+
+  /// `inventory_count_items.counted_qty` = Σ `inventory_count_entries.qty`
+  /// of the line since its last recount, NULL without entries (DB §3.4.11
+  /// cache; E5 G5).
+  @visibleForTesting
+  static const countItemsSql = 'SELECT t.id, t.counted_qty AS cached, '
+      '(SELECT ROUND(TOTAL(e.qty), 3) FROM inventory_count_entries e WHERE $_countWindow) AS derived, '
+      '(SELECT COUNT(*) FROM inventory_count_entries e WHERE $_countWindow) AS entries FROM inventory_count_items t';
+
+  /// The entries of a line after its last recount (DB §3.4.11
+  /// `recount_started_at`: the entries until then are void; clearing a value
+  /// starts the window again, E5 G5).
+  static const _countWindow =
+      'e.item_id = t.id AND e.deleted_at IS NULL AND e.created_at > IFNULL(t.recount_started_at, -1)';
+
+  static Future<List<AggregateMismatch>> _countItems(AppDatabase db, Set<String>? ids) async {
+    final rows = await _rows(db, countItemsSql, ids);
+    return [
+      for (final r in rows)
+        if (r.read<int>('entries') > 0
+            ? r.readNullable<double>('cached') == null ||
+                _qtyDiffers(r.read<double>('cached'), Qty.round(r.read<double>('derived')))
+            : r.readNullable<double>('cached') != null)
+          AggregateMismatch('inventory_count_items', r.read<String>('id'), 'counted_qty',
+              r.readNullable<double>('cached'), r.read<int>('entries') > 0 ? Qty.round(r.read<double>('derived')) : null),
+    ];
+  }
 
   static Future<List<AggregateMismatch>> _orderItemsReceived(AppDatabase db, Set<String>? ids) async {
     final rows = await _rows(db, orderItemsReceivedSql, ids);

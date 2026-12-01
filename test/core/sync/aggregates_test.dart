@@ -226,7 +226,7 @@ void main() {
     final c = await f.customer('Старый долг', bonus: 70);
     await db.customStatement('UPDATE customers SET debt_balance = 400 WHERE id = ?', [c.id]);
     final s = await supplier('Старый');
-    await ledger.post(supplierId: s.id, kind: 'receipt', amount: 1000);
+    await ledger.post(docType: 'legacy_manual', supplierId: s.id, kind: 'receipt', amount: 1000);
     await db.customStatement('UPDATE suppliers SET balance = 1500 WHERE id = ?', [s.id]);
     await db.into(db.giftCards).insert(GiftCardsCompanion.insert(
         id: newId(), code: 'LEGACY000001', initialAmount: 1000, balance: 600));

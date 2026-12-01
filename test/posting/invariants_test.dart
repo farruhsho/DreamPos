@@ -102,9 +102,14 @@ void main() {
     final p = await one('SELECT product_id FROM sale_items WHERE sale_id = \'$voided\'');
     await insertRawMovement(db, id: 'x1', productId: p, type: 'sale_void', qty: 1, qtyAfter: 0, docType: 'sales', docId: voided);
     final receipt = await one("SELECT id FROM goods_receipts WHERE status = 'reversed'");
-    await db.customStatement("DELETE FROM supplier_ledger WHERE ref_id = ? AND kind = 'receipt_reversal'", [receipt]);
+    // E5 G5: the journal rows carry their document (`doc_id`); a v8 reversal
+    // is the antipode (its rows have the antipode's id)
+    await db.customStatement(
+        "DELETE FROM supplier_ledger WHERE kind = 'receipt_reversal' AND (doc_id = ? OR doc_id IN "
+        '(SELECT id FROM goods_receipts WHERE reversal_of = ?))',
+        [receipt, receipt]);
     final pay = await one('SELECT id FROM supplier_payments WHERE cancelled_at IS NOT NULL');
-    await db.customStatement("UPDATE supplier_ledger SET amount = amount + 1 WHERE ref_id = ? AND kind = 'payment_cancel'", [pay]);
+    await db.customStatement("UPDATE supplier_ledger SET amount = amount + 1 WHERE doc_id = ? AND kind = 'payment_cancel'", [pay]);
     await db.customStatement("UPDATE gift_cards SET balance = 10 WHERE code = 'INVTEST01'");
     expect(await idsOf('I-4'), [
       'sales:stock sale + void = 1.0',

@@ -88,7 +88,7 @@ Future<Supplier> _supplier({int balance = 100000}) async {
   await f.db.into(f.db.suppliers).insert(SuppliersCompanion.insert(id: id, name: 'Поставщик $id'));
   if (balance != 0) {
     await SupplierLedgerService(f.db)
-        .post(supplierId: id, kind: SupplierLedgerKind.adjustment, amount: balance, userId: f.owner.id);
+        .post(docType: 'legacy_manual', supplierId: id, kind: SupplierLedgerKind.adjustment, amount: balance, userId: f.owner.id);
   }
   return (f.db.select(f.db.suppliers)..where((s) => s.id.equals(id))).getSingle();
 }

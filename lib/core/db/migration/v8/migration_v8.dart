@@ -39,6 +39,7 @@ import 'level.dart';
 import 'm3_access.dart';
 import 'm4_catalog.dart';
 import 'm5_stock.dart';
+import 'm6_purchasing.dart';
 import 'report.dart';
 import 's18_audit.dart';
 import 'seed_names.dart';
@@ -121,7 +122,7 @@ final class V8Run {
 }
 
 /// Migration level of each E5 group's steps and checks (level.dart).
-const v8GroupLevels = {'G1b': 1, 'G2a': 2, 'G2b': 3, 'G3': 4, 'G4': 5};
+const v8GroupLevels = {'G1b': 1, 'G2a': 2, 'G2b': 3, 'G3': 4, 'G4': 5, 'G5': 6};
 
 /// One step of the migration.
 final class V8Step {
@@ -147,6 +148,7 @@ const v8Steps = <V8Step>[
   V8Step('M3', 'G2a', m3Access),
   V8Step('M4', 'G3', m4Catalog),
   V8Step('M5', 'G4', m5Stock),
+  V8Step('M6', 'G5', m6Purchasing),
   // step 18 stands after steps 1-17 of E5_SCHEMA_FREEZE §4 (the groups G3-G8
   // insert theirs before it)
   V8Step('step18', 'G2b', step18AuditConflicts),
@@ -267,12 +269,17 @@ const v8Snapshots = <M0Snapshot>[
   m5StatsSnapshot,
   m5MovIdsSnapshot,
   m5WarrantySnapshot,
+  m6StatsSnapshot,
+  m6SuppliersSnapshot,
+  m6ReceiptItemsSnapshot,
   s18AuditSnapshot,
   s18ConflictsSnapshot,
 ];
 
 /// Temporary tables the steps create besides the snapshots (dropped in M12).
-const v8TempTables = <String>['_v8_price_from', m4ProductsTable, m5ProductsTable, m5AddedTable, '_v8_opening'];
+const v8TempTables = <String>[
+  '_v8_price_from', m4ProductsTable, m5ProductsTable, m5AddedTable, '_v8_opening', m6LinesTable, //
+];
 
 /// Temporary indexes on v7 columns for the heavy steps (dropped in M12).
 const v8TempIndexes = <(String name, String table, String sql)>[];
@@ -340,20 +347,31 @@ Future<void> _m1(V8Run run) async {
   // leaves the file as the build of that level did)
   final catalog = run.level >= 4;
   final stock = run.level >= 5;
+  final purchasing = run.level >= 6;
   for (final sql in [
     ...v8NewTables.values,
     if (catalog) ...v8CatalogTables.values,
     if (stock) ...v8StockTables.values,
+    if (purchasing) ...v8PurchasingTables.values,
   ]) {
     await db.exec(sql);
   }
-  for (final e in [...v8AddedColumns.entries, if (catalog) ...v8CatalogAddedColumns.entries]) {
+  for (final e in [
+    ...v8AddedColumns.entries,
+    if (catalog) ...v8CatalogAddedColumns.entries,
+    if (purchasing) ...v8PurchasingAddedColumns.entries,
+  ]) {
     final have = await legacyColumnNames(db, e.key);
     for (final c in e.value.entries) {
       if (!have.contains(c.key)) await db.exec('ALTER TABLE "${e.key}" ADD COLUMN "${c.key}" ${c.value}');
     }
   }
-  for (final sql in [...v8Indexes, if (catalog) ...v8CatalogIndexes, if (stock) ...v8StockIndexes]) {
+  for (final sql in [
+    ...v8Indexes,
+    if (catalog) ...v8CatalogIndexes,
+    if (stock) ...v8StockIndexes,
+    if (purchasing) ...v8PurchasingIndexes,
+  ]) {
     await db.exec(sql);
   }
 }
@@ -504,16 +522,22 @@ String uuid5ForPath(String path) => const Uuid().v5(Namespace.url.value, 'dreamp
 const v8DroppedIndexes = <(String name, int level)>[('ux_products_barcode', 4), ('ix_products_sku', 4)];
 
 /// Numbered tables whose `ix_<t>_code_number` becomes the unique
-/// `ux_<t>_number` when the file has no duplicate numbers (DB §4.4 M8); the
-/// groups of the tables add them.
-const v8UniqueNumberTables = <String>[];
+/// `ux_<t>_number` when the file has no duplicate numbers (DB §4.4 M8), with
+/// the migration level that converts them; the groups of the tables add
+/// them (E5 G5: receipts, orders, counts).
+const v8UniqueNumberTables = <(String table, int level)>[
+  ('goods_receipts', 6),
+  ('purchase_orders', 6),
+  ('inventory_counts', 6),
+];
 
 Future<void> _m8(V8Run run) async {
   final db = run.db;
   for (final (name, level) in v8DroppedIndexes) {
     if (run.level >= level) await db.exec('DROP INDEX IF EXISTS $name');
   }
-  for (final t in v8UniqueNumberTables) {
+  for (final (t, level) in v8UniqueNumberTables) {
+    if (run.level < level) continue;
     final dup = await db.select(
         "SELECT ifnull(device_code, '') AS c, number AS n FROM $t GROUP BY ifnull(device_code, ''), number "
         'HAVING COUNT(*) > 1 LIMIT 1');
@@ -521,6 +545,8 @@ Future<void> _m8(V8Run run) async {
       await db.exec('DROP INDEX IF EXISTS ix_${t}_code_number');
       await db.exec("CREATE UNIQUE INDEX IF NOT EXISTS ux_${t}_number ON $t(ifnull(device_code, ''), number)");
     } else {
+      // the plain index stays (a rebuild of the table dropped it: again)
+      await db.exec("CREATE INDEX IF NOT EXISTS ix_${t}_code_number ON $t(ifnull(device_code, ''), number)");
       final code = '${dup.first['c']}', number = '${dup.first['n']}';
       await run.conflictOf(ConflictKinds.uniqueNumber, t, null, {'device_code': code, 'number': dup.first['n']},
           key: conflictKey(ConflictKinds.uniqueNumber, row: '$code:$number'));
@@ -637,6 +663,8 @@ Future<void> _m11(V8Run run) async {
   if (run.level >= 2) out.addAll(await m11AccessRows(run));
   // products with unsent edits: variant, barcode, prices, supplier (G3)
   if (run.level >= 4) out.addAll(await m11CatalogRows(run));
+  // counts, orders, receipts, payments with unsent edits (G5)
+  if (run.level >= 6) out.addAll(await m11PurchasingRows(run));
   for (final (entity, id) in out) {
     // once: a re-run of the level finds the row still unsent
     await db.exec(

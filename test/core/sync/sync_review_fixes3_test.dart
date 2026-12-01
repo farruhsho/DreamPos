@@ -261,7 +261,10 @@ void main() {
       final a = ds[0], b = ds[1];
       final p = await a.product('Товар', qty: 10);
       final cid = await InventoryRepo(a.db, a.stock).createCount(scope: CountScope.selected, productIds: [p.id]);
-      await a.db.customStatement('UPDATE inventory_count_items SET counted_qty = 7 WHERE count_id = ?', [cid]);
+      // v8 (E5 G5): a count is an entry of the counting journal (counted_qty
+      // is its cache, recomputed by every register)
+      final countItem = (await (a.db.select(a.db.inventoryCountItems)..where((i) => i.countId.equals(cid))).getSingle()).id;
+      await InventoryRepo(a.db, a.stock).saveCounted(cid, {countItem: 7});
       await syncAll(ds);
       await a.stock.completeCount(cid, userId: a.userId);
       await b.stock.completeCount(cid, userId: b.userId);
@@ -276,7 +279,7 @@ void main() {
       final ds = await devices(2);
       final a = ds[0], b = ds[1];
       final sup = await a.supplier('Поставщик');
-      await a.ledger.post(supplierId: sup.id, kind: 'receipt', amount: 5000);
+      await a.ledger.post(docType: 'legacy_manual', supplierId: sup.id, kind: 'receipt', amount: 5000);
       final pid = await a.ledger.pay(supplierId: sup.id, amount: 3000, method: 'card', userId: a.userId);
       await syncAll(ds);
       await a.ledger.cancelPayment(pid, reason: 'ошибка', userId: a.userId);
@@ -293,7 +296,7 @@ void main() {
     final ds = await devices(2);
     final a = ds[0], b = ds[1];
     final sup = await a.supplier('Поставщик');
-    await a.ledger.post(supplierId: sup.id, kind: 'receipt', amount: 5000);
+    await a.ledger.post(docType: 'legacy_manual', supplierId: sup.id, kind: 'receipt', amount: 5000);
     final pid = await a.ledger.pay(supplierId: sup.id, amount: 3000, method: 'cash', shiftId: a.shift!.id, userId: a.userId);
     await syncAll(ds);
     final before = (await a.shifts.report(a.shift!.id)).expectedCash;

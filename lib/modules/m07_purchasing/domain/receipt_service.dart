@@ -6,6 +6,7 @@ import '../../../l10n/l10n.dart';
 import '../../../core/db/catalog_reads.dart';
 import '../../../core/db/catalog_store.dart';
 import '../../../core/db/database.dart';
+import '../../../core/db/doc_context.dart';
 import '../../../core/doc_number.dart';
 import '../../../core/money.dart';
 import '../../../core/db/aggregates.dart' show syncOpeningNote;
@@ -63,8 +64,17 @@ class PostedReceipt {
 
 /// Goods receipt status values.
 abstract final class ReceiptStatus {
+  static const draft = 'draft';
   static const posted = 'posted';
   static const reversed = 'reversed';
+  static const cancelled = 'cancelled';
+}
+
+/// `goods_receipts.receipt_kind` (DB §3.5.5).
+abstract final class ReceiptKinds {
+  static const purchase = 'purchase';
+  static const opening = 'opening';
+  static const otherInflow = 'other_inflow';
 }
 
 /// Numbered goods receipt documents («Приход №N») and their reversal

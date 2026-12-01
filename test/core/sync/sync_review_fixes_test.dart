@@ -608,7 +608,7 @@ void main() {
     final sup = await b.supplier('S');
     final r = await b.receipts.post(
         lines: [ReceiptLineInput(productId: p.id, qty: 1, unitCost: 100)], supplierId: sup.id, userId: b.userId);
-    final note = await (b.db.select(b.db.supplierLedger)..where((l) => l.refId.equals(r.id))).getSingle();
+    final note = await (b.db.select(b.db.supplierLedger)..where((l) => l.docId.equals(r.id))).getSingle();
     expect(note.note, 'Приход №B-1');
     await b.receipts.reverse(r.id, reason: 'ошибка', userId: b.userId);
     await expectLater(b.receipts.reverse(r.id, reason: 'ещё раз', userId: b.userId),

@@ -29,7 +29,7 @@ import 'v7_truth.dart';
 /// step 18 since level 3, G2b).
 // E5 G3: + M4 (catalog) and step 23 (catalog_fts)
 // E5 G4: + M5 (stock)
-const _steps = ['M0', 'P6', 'M1', 'M2', 'M3', 'M4', 'M5', 'step18', 'M8', 'M9', 'step23', 'M10', 'M11', 'M12'];
+const _steps = ['M0', 'P6', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'step18', 'M8', 'M9', 'step23', 'M10', 'M11', 'M12'];
 
 /// DP_MIGRATION_FULL=1: the whole failAt x fixture matrix.
 final _full = Platform.environment['DP_MIGRATION_FULL'] == '1';
@@ -364,7 +364,9 @@ void main() {
       final err = await openError(db);
       await db.close();
       expect(err, isA<MigrationFailure>().having((e) => e.code, 'code', ErrorCodes.migrationCheckFailed));
-      expect((err! as MigrationFailure).details['check'], 'V-v7');
+      // E5 G5: I-M8 (fatal) compares every supplier with its v7 balance
+      // before the classified v7 check runs
+      expect((err! as MigrationFailure).details['check'], 'I-M8');
       expectValidV7(f, pristine, _eq);
     });
   });

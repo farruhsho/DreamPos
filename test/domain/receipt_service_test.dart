@@ -9,6 +9,7 @@ import 'package:dreampos/modules/m07_purchasing/domain/supplier_service.dart';
 import 'package:dreampos/modules/m06_stock/application/inventory_logic.dart' show ReceiptsFilter, allReceipts, goodsReceiptsProvider;
 import 'package:dreampos/modules/m07_purchasing/application/purchasing_logic.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:dreampos/core/ids/effect_key.dart' show reversalId;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers.dart';
@@ -113,8 +114,8 @@ void main() {
       expect(rows.map((e) => e.kind), ['receipt', 'receipt']);
       expect(rows.map((e) => e.amount), [5000, 3000]);
       expect(rows.map((e) => e.balanceAfter), [5000, 8000]);
-      expect(rows.first.refType, 'goods_receipt');
-      expect(rows.first.refId, r1.id);
+      expect(rows.first.docType, 'goods_receipts');
+      expect(rows.first.docId, r1.id);
       // D-021 as relaxed by D-025: cache == Σ amounts.
       expect((await reloadSupplier(f, s.id)).balance, rows.fold<int>(0, (a, e) => a + e.amount));
 
@@ -220,7 +221,9 @@ void main() {
       final rev = (await (f.db.select(f.db.stockMovements)..where((m) => m.type.equals('receipt_reversal'))).get()).single;
       expect(rev.qty, -10);
       expect(rev.docType, 'goods_receipts');
-      expect(rev.docId, r.id);
+      // E5 G5 (v7-only assertion changed): the reversal is the receipt's
+      // antipode (DB §1.8 п. 3): its movements belong to the antipode
+      expect(rev.docId, reversalId('goods_receipts', r.id));
       expect(rev.unitCost, 800);
 
       final rows = await ledgerOf(s.id);

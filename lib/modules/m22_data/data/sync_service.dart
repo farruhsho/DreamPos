@@ -147,6 +147,12 @@ const businessDataTables = <String>[
   'promotions',
   'inventory_counts',
   'warranty_claims',
+  // DB §4.7 п. 2 (E5 G5)
+  'stock_transfers',
+  'write_offs',
+  'cost_adjustments',
+  'price_revaluations',
+  'supplier_returns',
 ];
 
 /// Numbered documents: (device_code, number) identifies one document
@@ -1294,15 +1300,19 @@ class SyncService {
                 final v = payload[fk.column];
                 if (v is String && syncedTables.contains(fk.table)) await add(fk.table, v);
               }
+              // The document an antipode reverses (no FK, DB §1.8 п. 3) goes
+              // first: its sticky `reversed` arrives before the mirror rows.
+              final reversed = payload['reversal_of'];
+              if (reversed is String) await add(g.entity, reversed);
               // The document an effect row belongs to (no FK) goes first
               // too: another register never holds a reversal / count
               // correction while the document still says «posted» / «draft».
               // (v8 stock journal: `doc_type` / `doc_id`, E5 G4)
-              final stock = g.entity == 'stock_movements';
-              final soft = stock
-                  ? _stockDocsFirst.contains(payload['doc_type']) ? payload['doc_type'] as String : null
-                  : _docOfEffect[(g.entity, payload['ref_type'])];
-              final ref = stock ? payload['doc_id'] : payload['ref_id'];
+              // (v8 journals: `doc_type` / `doc_id`, E5 G4, G5)
+              final soft = _journalsDocsFirst.contains(g.entity) && _docsFirst.contains(payload['doc_type'])
+                  ? payload['doc_type'] as String
+                  : null;
+              final ref = payload['doc_id'];
               if (soft != null && ref is String) await add(soft, ref);
             }
             groups.add(g);
@@ -1643,7 +1653,7 @@ class SyncService {
       }
       await _saveParked(deferred);
       report.parked = deferred.length;
-      await _trimDraftOrderLines(touched);
+      await _trimDraftLines(touched);
       await _enqueueOwed(owed);
       final changed = await SyncAggregates.recompute(db, touched);
       conflicts.addAll(await _negativeConflicts(changed));
@@ -1979,20 +1989,36 @@ class SyncService {
   /// A change version (millisecond clock) as a `deleted_at` value (seconds).
   static int _versionSeconds(int version) => version ~/ 1000;
 
-  /// (effect table, `ref_type`) → document table of `ref_id`: pushed before
-  /// the effect rows ([_preparePush]).
-  static const _docOfEffect = <(String, Object?), String>{
-    ('supplier_ledger', 'goods_receipt'): 'goods_receipts',
-    ('supplier_ledger', 'supplier_payment'): 'supplier_payments',
-  };
+  /// The journals whose document (`doc_type` / `doc_id`, no FK) is pushed
+  /// before the effect rows ([_preparePush]; DB §4.7 п. 2: `_docOfEffect`
+  /// replaced by the row's `doc_type`, E5 G5).
+  static const _journalsDocsFirst = {'stock_movements', 'supplier_ledger'};
 
-  /// Documents of stock movements (`doc_type`) pushed before the movement.
-  static const _stockDocsFirst = {'goods_receipts', 'inventory_counts'};
+  /// Documents of effect rows pushed before the row (one with a sticky
+  /// status or a status a reversal / correction checks).
+  static const _docsFirst = {'goods_receipts', 'inventory_counts', 'write_offs', 'supplier_payments'};
 
   /// Rows that point at a row without a foreign key (soft references): a
-  /// remote delete keeps such a row, soft-deleted, like for a real FK.
+  /// remote delete keeps such a row, soft-deleted, like for a real FK. E5 G5:
+  /// the return to the supplier points softly at its receipt and receipt
+  /// line (§3.5.7).
   static const _softReferences = <String, List<({String table, String column})>>{
+    // the receipt line's order line stays soft (OQ-E5-88)
     'purchase_order_items': [(table: 'goods_receipt_items', column: 'order_item_id')],
+    'goods_receipts': [(table: 'supplier_returns', column: 'goods_receipt_id')],
+    'goods_receipt_items': [(table: 'supplier_return_items', column: 'receipt_item_id')],
+  };
+
+  /// Documents whose draft line set is saved as a whole under `lines_rev`
+  /// (DB §1.14, §4.7 п. 2 `_trimDraftLines`): header → (lines, FK column).
+  static const _draftLines = <String, ({String table, String column})>{
+    'purchase_orders': (table: 'purchase_order_items', column: 'order_id'),
+    'goods_receipts': (table: 'goods_receipt_items', column: 'receipt_id'),
+    'write_offs': (table: 'write_off_items', column: 'write_off_id'),
+    'stock_transfers': (table: 'stock_transfer_items', column: 'transfer_id'),
+    'supplier_returns': (table: 'supplier_return_items', column: 'supplier_return_id'),
+    'price_revaluations': (table: 'price_revaluation_items', column: 'revaluation_id'),
+    'cost_adjustments': (table: 'cost_adjustment_items', column: 'cost_adjustment_id'),
   };
 
   Future<void> _applyDelete(SyncChange c, Map<String, Set<String>> touched) async {
@@ -2013,6 +2039,7 @@ class SyncService {
     add('purchase_orders', t.purchaseOrders);
     add('purchase_order_items', t.purchaseOrderItems);
     add('sales', t.sales);
+    add('inventory_count_items', t.countItems);
     // A local child still references the row: keep it, soft-deleted.
     final refs = [...?(await _fkMap())[table], ...?_softReferences[table]];
     for (final r in refs) {
@@ -2031,49 +2058,53 @@ class SyncService {
     await db.customStatement('DELETE FROM $table WHERE id = ?', [c.entityId]);
   }
 
-  /// Draft purchase orders are saved as a whole line set (new line rows,
-  /// `lines_rev`). Two registers editing one draft offline would otherwise
-  /// end with the union of both line sets under one header: keep only the
-  /// lines of the header revision that won LWW (D-025).
-  Future<void> _trimDraftOrderLines(Map<String, Set<String>> touched) async {
-    final orders = <String>{...?touched['purchase_orders']};
-    final items = touched['purchase_order_items']?.toList() ?? const <String>[];
-    for (var i = 0; i < items.length; i += 500) {
-      final part = items.sublist(i, math.min(i + 500, items.length));
-      final rows = await db.customSelect(
-          'SELECT DISTINCT order_id FROM purchase_order_items WHERE id IN (${List.filled(part.length, '?').join(', ')})',
-          variables: [for (final id in part) Variable.withString(id)]).get();
-      orders.addAll(rows.map((r) => r.read<String>('order_id')));
-    }
-    for (final o in orders) {
-      final h = await db.customSelect('SELECT lines_rev FROM purchase_orders WHERE id = ?',
-          variables: [Variable.withString(o)]).getSingleOrNull();
-      final rev = h?.readNullable<String>('lines_rev');
-      if (rev == null) continue;
-      // Lines of a losing revision are only hidden (soft-deleted), never
-      // dropped: a later header change can make their revision win again
-      // (a draft edit and two offline «send order» crossing), and nobody
-      // would ever send them back. The stamp is the line's own creation
-      // time, the same on every register (it is not pushed).
-      final hidden = await db.customSelect(
-          'SELECT id FROM purchase_order_items '
-          "WHERE order_id = ? AND ifnull(lines_rev, '') <> ? AND deleted_at IS NULL",
-          variables: [Variable.withString(o), Variable.withString(rev)]).get();
-      final shown = await db.customSelect(
-          'SELECT id FROM purchase_order_items WHERE order_id = ? AND lines_rev = ? AND deleted_at IS NOT NULL',
-          variables: [Variable.withString(o), Variable.withString(rev)]).get();
-      if (hidden.isEmpty && shown.isEmpty) continue;
-      await db.customStatement(
-          "UPDATE purchase_order_items SET deleted_at = created_at WHERE order_id = ? AND ifnull(lines_rev, '') <> ? "
-          'AND deleted_at IS NULL',
-          [o, rev]);
-      // Lines of the winning revision hidden by an earlier pull come back.
-      await db.customStatement(
-          'UPDATE purchase_order_items SET deleted_at = NULL WHERE order_id = ? AND lines_rev = ? AND deleted_at IS NOT NULL',
-          [o, rev]);
-      touched.putIfAbsent('purchase_order_items', () => {}).addAll([
-        for (final r in [...hidden, ...shown]) r.read<String>('id'),
-      ]);
+  /// Drafts are saved as a whole line set (new line rows, `lines_rev`; v6
+  /// for purchase orders, every draft document of DB §1.14 since E5 G5). Two
+  /// registers editing one draft offline would otherwise end with the union
+  /// of both line sets under one header: keep only the lines of the header
+  /// revision that won LWW (D-025).
+  Future<void> _trimDraftLines(Map<String, Set<String>> touched) async {
+    for (final e in _draftLines.entries) {
+      final header = e.key;
+      final (table: lines, :column) = e.value;
+      final docs = <String>{...?touched[header]};
+      final items = touched[lines]?.toList() ?? const <String>[];
+      for (var i = 0; i < items.length; i += 500) {
+        final part = items.sublist(i, math.min(i + 500, items.length));
+        final rows = await db.customSelect(
+            'SELECT DISTINCT $column AS d FROM $lines WHERE id IN (${List.filled(part.length, '?').join(', ')})',
+            variables: [for (final id in part) Variable.withString(id)]).get();
+        docs.addAll(rows.map((r) => r.read<String>('d')));
+      }
+      for (final o in docs) {
+        final h = await db.customSelect('SELECT lines_rev FROM $header WHERE id = ?',
+            variables: [Variable.withString(o)]).getSingleOrNull();
+        final rev = h?.readNullable<String>('lines_rev');
+        if (rev == null) continue;
+        // Lines of a losing revision are only hidden (soft-deleted), never
+        // dropped: a later header change can make their revision win again
+        // (a draft edit and two offline «send order» crossing), and nobody
+        // would ever send them back. The stamp is the line's own creation
+        // time, the same on every register (it is not pushed).
+        final hidden = await db.customSelect(
+            "SELECT id FROM $lines WHERE $column = ? AND ifnull(lines_rev, '') <> ? AND deleted_at IS NULL",
+            variables: [Variable.withString(o), Variable.withString(rev)]).get();
+        final shown = await db.customSelect(
+            'SELECT id FROM $lines WHERE $column = ? AND lines_rev = ? AND deleted_at IS NOT NULL',
+            variables: [Variable.withString(o), Variable.withString(rev)]).get();
+        if (hidden.isEmpty && shown.isEmpty) continue;
+        await db.customStatement(
+            "UPDATE $lines SET deleted_at = created_at WHERE $column = ? AND ifnull(lines_rev, '') <> ? "
+            'AND deleted_at IS NULL',
+            [o, rev]);
+        // Lines of the winning revision hidden by an earlier pull come back.
+        await db.customStatement(
+            'UPDATE $lines SET deleted_at = NULL WHERE $column = ? AND lines_rev = ? AND deleted_at IS NOT NULL',
+            [o, rev]);
+        touched.putIfAbsent(lines, () => {}).addAll([
+          for (final r in [...hidden, ...shown]) r.read<String>('id'),
+        ]);
+      }
     }
   }
 

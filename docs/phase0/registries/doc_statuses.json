@@ -26,7 +26,8 @@
    "v7": ["posted", "reversed"],
    "v8": ["draft", "posted", "reversed", "cancelled"],
    "anchor": {"doc": "DATABASE_SCHEMA.md", "heading": "##### 3.5.5 "},
-   "sticky": "reversed"
+   "sticky": "reversed",
+   "initial": "draft"
   },
   {
    "table": "inventory_counts",
@@ -49,7 +50,32 @@
    "v7": [],
    "v8": ["posted", "cancelled"],
    "anchor": {"doc": "DATABASE_SCHEMA.md", "heading": "##### 3.5.9 "},
-   "note": "v7 has cancelled_at instead of a status column"
+   "note": "v7 has cancelled_at instead of a status column",
+   "sticky": "cancelled"
+  },
+  {
+   "table": "write_offs",
+   "v7": [],
+   "v8": ["draft", "pending_approval", "rejected", "posted", "reversed", "cancelled"],
+   "anchor": {"doc": "DATABASE_SCHEMA.md", "heading": "##### 3.4.12 "},
+   "note": "v7 write-offs are movements without a document (legacy_manual)",
+   "sticky": "reversed"
+  },
+  {
+   "table": "supplier_returns",
+   "v7": [],
+   "v8": ["draft", "posted", "reversed", "cancelled"],
+   "anchor": {"doc": "DATABASE_SCHEMA.md", "heading": "##### 3.5.7 "},
+   "note": "new in v8 (empty in E5)",
+   "sticky": "reversed"
+  },
+  {
+   "table": "supplier_adjustments",
+   "v7": [],
+   "v8": ["draft", "posted", "reversed", "cancelled"],
+   "anchor": {"doc": "DATABASE_SCHEMA.md", "heading": "##### 3.5.10 "},
+   "note": "new in v8 (empty in E5)",
+   "sticky": "reversed"
   },
   {
    "table": "shifts",

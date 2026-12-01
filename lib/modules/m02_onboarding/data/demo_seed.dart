@@ -6,6 +6,7 @@ import '../../../core/money.dart';
 import '../../../core/db/catalog_store.dart';
 import '../../../core/db/database.dart';
 import '../../../core/db/stock_store.dart';
+import '../../../core/ids/effect_key.dart' show normKey;
 import '../../../core/registries/effect_kinds.g.dart' show DocTypes;
 import '../../m01_tenancy/data/org_factory.dart';
 
@@ -42,9 +43,12 @@ class DemoSeeder {
             id: id, name: e.key, color: Value(e.value), sortOrder: Value(order++)));
       }
       final supplierId = newId();
+      const supplierName = 'ООО «Оптовик»';
       await db.into(db.suppliers).insert(SuppliersCompanion.insert(
-          id: supplierId, name: 'ООО «Оптовик»', phone: const Value('+998 90 000 00 00'),
-          contactPerson: const Value('Рустам')));
+          id: supplierId, name: supplierName, phone: const Value('+998 90 000 00 00'),
+          contactPerson: const Value('Рустам'),
+          nameKey: Value(normKey(supplierName)),
+          currencyCode: Value(await baseCurrencyOf(sql))));
 
       // name, category, price, cost, unit, stock, barcode, warrantyMonths
       final products = [
