@@ -993,10 +993,12 @@ class SyncService {
             // Fresh install: the store's settings win over local defaults,
             // and its organization rows over the ones the new file seeded
             // (E5 G1b, OrgFactory; the role rows since G2a; the units, price
-            // lists and label templates since G3).
+            // lists and label templates since G3; the currencies, the chart of
+            // accounts, the money accounts and the payment methods since G6).
             await db.customStatement("DELETE FROM sync_outbox WHERE entity IN ('settings', 'organizations', "
                 "'legal_entities', 'branches', 'warehouses', 'branch_settings', 'roles', 'role_permissions', "
-                "'units', 'price_lists', 'label_templates') AND synced_at IS NULL");
+                "'units', 'price_lists', 'label_templates', 'currencies', 'gl_accounts', 'finance_accounts', "
+                "'payment_methods', 'payment_method_accounts') AND synced_at IS NULL");
             await _set(SyncKeys.joinPending, '1');
             // Users made here before joining (the local setup wizard's
             // owner…) can share a PIN with a store user: salted hashes

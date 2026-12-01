@@ -30,8 +30,7 @@ Future<void> seedUsersAndShift(AppDatabase db) async {
   for (final (id, role) in [(ownerId, Role.owner), (cashierId, Role.cashier), (storekeeperId, Role.storekeeper)]) {
     await createUser(db, id: id, name: role.name, role: role);
   }
-  await db.into(db.shifts).insert(
-      ShiftsCompanion.insert(id: shiftId, number: 1, openedBy: ownerId, openedAt: DateTime(2026, 1, 1)));
+  await insertShift(db, id: shiftId, number: 1, openedBy: ownerId, openedAt: DateTime(2026, 1, 1));
 }
 
 /// Pay-in command. [failIn] names the step that throws: 'validate',

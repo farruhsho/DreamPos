@@ -23,6 +23,7 @@ import 'package:http/testing.dart';
 import 'package:path/path.dart' as p;
 
 import '../../helpers.dart';
+import '../../support/builders.dart';
 
 void main() {
   late Directory tmp;
@@ -167,6 +168,7 @@ void main() {
 
       // A shift of another register (other device code) is not ours.
       await f.db.setSetting(deviceCodeSettingKey, 'A');
+      await ensureRegister(f.db, 'reg-b');
       final other = await ShiftService(f.db).open(userId: f.owner.id, openingCash: 0, registerId: 'reg-b');
       await f.db.customStatement("UPDATE shifts SET device_code = 'B' WHERE id = ?", [other.id]);
       expect((await readInstallPolicy(f.db)).openShiftHere, isFalse);

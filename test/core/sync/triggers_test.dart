@@ -128,24 +128,33 @@ void main() {
   });
 
   test('settings: synced keys captured by key, local keys excluded', () async {
-    await db.setSetting('store_name', 'Магазин');
-    await db.setSetting('store_name', 'Магазин 2');
+    // E5 G6: `store_name` lives in the organization rows (was: a settings
+    // key of v7); the synced key of this test is `receipt_footer`
+    await db.setSetting('receipt_footer', 'Спасибо');
+    await db.setSetting('receipt_footer', 'Спасибо 2');
     await db.setSetting('syncx', '1'); // `_` in sync_% is not a wildcard
     for (final k in [...localSettingKeys, 'sync_store_id', 'sync_url', 'ui_locale', 'printer_name', 'backup_dir']) {
       expect(isLocalSettingKey(k), isTrue, reason: k);
       await db.setSetting(k, 'v');
       await db.setSetting(k, 'v2');
     }
-    await db.customStatement("DELETE FROM settings WHERE key IN ('store_name', 'sync_url')");
+    await db.customStatement("DELETE FROM settings WHERE key IN ('receipt_footer', 'sync_url')");
     final rows = await outbox();
     expect(rows.map((r) => (r.entity, r.entityId, r.op)).toList(), [
-      ('settings', 'store_name', 'upsert'),
-      ('settings', 'store_name', 'upsert'),
+      ('settings', 'receipt_footer', 'upsert'),
+      ('settings', 'receipt_footer', 'upsert'),
       ('settings', 'syncx', 'upsert'),
-      ('settings', 'store_name', 'delete'),
+      ('settings', 'receipt_footer', 'delete'),
     ]);
     expect(isLocalSettingKey('store_name'), isFalse);
     expect(isLocalSettingKey('receipt_locale'), isFalse);
+  });
+
+  test('settings: a requisite (store name) is captured as the organization rows it changes (E5 G6)', () async {
+    await db.setSetting('store_name', 'Магазин');
+    final rows = await outbox();
+    expect({for (final r in rows) r.entity}, {'branches', 'organizations', 'legal_entities'});
+    expect(rows.where((r) => r.entity == 'settings'), isEmpty);
   });
 
   test('markDirty is a no-op kept for compatibility', () async {

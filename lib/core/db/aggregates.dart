@@ -17,6 +17,7 @@
 // | sale_items.returned_qty            | sale voided → qty; else Qty.round(Σ return_items.qty of the item)    | SaleService.returnItems/voidSale |
 // | sales.refunded_total               | sale voided → total; else Σ returns.total of the sale               | SaleService.returnItems/voidSale |
 // | sales.status                       | voided/held kept; no returned qty → completed; every item fully returned → returned; else partially_returned | SaleService.returnItems/voidSale |
+// | finance_accounts.balance (v8)      | Σ money_movements.amount of the account (DB §5.5.3, V1)             | MoneyLedgerWriter (every money effect), migration M10 |
 // | price_list_current (local, v8)     | per (list, variant, unit, min_qty) the live price_list_items row in force with the greatest (valid_from, created_at, id) (DB §3.3.11-§3.3.12, catalog_store.dart) | catalog_store.addPrice (ProductsRepo, ReceiptService), migration M10 |
 // | catalog_fts (local, v8, FTS5 only) | the live variants with names, SKU, barcodes, brand, category (DB §3.3.16) | refreshCatalogFts after catalog writes |
 //
@@ -111,6 +112,9 @@ class AggregateTargets {
   /// Count lines whose `counted_qty` is rebuilt from their entries (E5 G5).
   final countItems = <String>{};
 
+  /// Money accounts whose `balance` is rebuilt from their movements (E5 G6).
+  final financeAccounts = <String>{};
+
   /// Variants whose `price_list_current` rows are rebuilt (E5 G3).
   final priceVariants = <String>{};
 
@@ -126,6 +130,7 @@ class AggregateTargets {
       purchaseOrderItems.isEmpty &&
       sales.isEmpty &&
       countItems.isEmpty &&
+      financeAccounts.isEmpty &&
       priceVariants.isEmpty &&
       ftsProducts.isEmpty;
 }
@@ -241,6 +246,11 @@ abstract final class SyncAggregates {
           'SELECT v.product_id FROM barcodes b JOIN product_variants v ON v.id = b.variant_id WHERE b.id IN');
       await lookup(t.ftsProducts, 'categories', 'SELECT id FROM products WHERE category_id IN');
       await lookup(t.ftsProducts, 'brands', 'SELECT id FROM products WHERE brand_id IN');
+    }
+
+    t.financeAccounts.addAll(ids('finance_accounts'));
+    if (await _hasTable(db, 'money_movements')) {
+      await lookup(t.financeAccounts, 'money_movements', 'SELECT account_id FROM money_movements WHERE id IN');
     }
 
     t.countItems.addAll(ids('inventory_count_items'));
@@ -425,7 +435,26 @@ abstract final class SyncAggregates {
         ...await _saleItemsReturned(db, t?.sales),
         ...await _sales(db, t?.sales),
         ...await _prices(db, t?.priceVariants),
+        ...await _financeAccounts(db, t?.financeAccounts),
       ];
+
+  /// `finance_accounts.balance` = Σ `money_movements.amount` (DB §5.5.3, V1;
+  /// E5 G6); none on a file without the money journal.
+  static Future<List<AggregateMismatch>> _financeAccounts(AppDatabase db, Set<String>? ids) async {
+    if (ids != null && ids.isEmpty) return const [];
+    if (!await _hasTable(db, 'money_movements')) return const [];
+    final rows = await _rows(
+        db,
+        'SELECT t.id, t.balance AS cached, (SELECT COALESCE(SUM(m.amount), 0) FROM money_movements m '
+        'WHERE m.account_id = t.id AND m.deleted_at IS NULL) AS derived FROM finance_accounts t',
+        ids);
+    return [
+      for (final r in rows)
+        if (r.read<int>('cached') != r.read<int>('derived'))
+          AggregateMismatch('finance_accounts', r.read<String>('id'), 'balance', r.read<int>('cached'),
+              r.read<int>('derived')),
+    ];
+  }
 
   static int _nowS() => DateTime.now().millisecondsSinceEpoch ~/ 1000;
 

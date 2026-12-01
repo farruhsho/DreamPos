@@ -17,6 +17,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/golden_harness.dart';
 import 'pos_shadow_fixtures.dart';
+import 'package:dreampos/core/ids/effect_key.dart' show v8MigrationId;
+import '../helpers.dart' show testOrgId;
 
 /// A step and whether it must succeed (as recorded).
 typedef _Case = (GoldenStep, bool ok);
@@ -30,7 +32,10 @@ _Case _step(
 
 String _describeShift(Object? v) {
   final s = v! as Shift;
-  return 'shift #${s.number} ${s.status} opening=${s.openingCash} register=${s.registerId} code=${s.deviceCode}';
+  // E5 G6: a shift opened without a register gets the default register of
+  // the organization (`register_id` NN, DB §5.2.1); 1.x stored NULL
+  final register = s.registerId == v8MigrationId('register:default:$testOrgId') ? null : s.registerId;
+  return 'shift #${s.number} ${s.status} opening=${s.openingCash} register=$register code=${s.deviceCode}';
 }
 
 String _describeReport(Object? v) {

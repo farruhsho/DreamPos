@@ -30,6 +30,7 @@ import '../../helpers.dart';
 import '../../support/firestore_emulator.dart';
 import '../../support/catalog_builders.dart';
 import 'sync_harness.dart' show dump, dumpDiff;
+import '../../support/builders.dart';
 
 const _project = emuProject;
 const _apiKey = emuApiKey;
@@ -861,6 +862,7 @@ void main() {
       expect(await dbB.getSetting('setup_done'), '1');
 
       Future<void> sell(AppDatabase db, double qty) async {
+        await ensureRegister(db, 'reg-${db.hashCode}');
         final shift = await ShiftService(db).open(userId: owner.id, openingCash: 0, registerId: 'reg-${db.hashCode}');
         await SaleService(db).checkout(CheckoutRequest(
           lines: [CheckoutLine(productId: pid, qty: qty, unitPrice: 1000)],

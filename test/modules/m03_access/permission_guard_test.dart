@@ -276,8 +276,8 @@ void main() {
 
     test('ShiftService.open / cashMovement / close and closeShiftWithCollection', () async {
       final svc = ShiftService(f.db);
-      await expectDenied(
-          () => svc.open(userId: storekeeper.id, openingCash: 0, registerId: 'r2'), PermKeys.shiftOpen);
+      await ensureRegister(f.db, 'r2');
+      await expectDenied(() => svc.open(userId: storekeeper.id, openingCash: 0, registerId: 'r2'), PermKeys.shiftOpen);
       for (final (kind, key) in [
         ('pay_in', PermKeys.cashInOut),
         ('pay_out', PermKeys.cashInOut),

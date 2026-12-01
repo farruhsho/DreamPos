@@ -269,10 +269,13 @@ void main() {
     });
 
     test('registers: create, validate unique, soft delete', () async {
-      final id = await upsertRegister(f.db, name: 'Касса 1', userId: f.owner.id);
+      // E5 G6: the shift of the fixture opened on the default register
+      // «Касса 1» of the organization (a shift needs a register in v8), so
+      // this register is «Касса 2»
+      final id = await upsertRegister(f.db, name: 'Касса 2', userId: f.owner.id);
       final all = await f.db.select(f.db.registers).get();
-      expect(validateRegisterName('касса 1', all), isNotNull);
-      expect(validateRegisterName('касса 1', all, selfId: id), isNull);
+      expect(validateRegisterName('касса 2', all), isNotNull);
+      expect(validateRegisterName('касса 2', all, selfId: id), isNull);
       expect(validateRegisterName('', all), isNotNull);
       await upsertRegister(f.db, id: id, name: 'Касса А', isActive: false);
       var r = await (f.db.select(f.db.registers)..where((t) => t.id.equals(id))).getSingle();

@@ -412,8 +412,7 @@ void main() {
     final shiftId = newId();
     final userId = newId();
     await createUser(db, id: userId, name: 'U', role: Role.owner);
-    await db.into(db.shifts).insert(
-        ShiftsCompanion.insert(id: shiftId, number: 1, openedBy: userId, openedAt: DateTime.now()));
+    await insertShift(db, id: shiftId, number: 1, openedBy: userId, openedAt: DateTime.now());
     final res = await GiftCardService(db).sell(GiftCardSaleRequest(
       code: 'NEWCARD123',
       amount: 1000,

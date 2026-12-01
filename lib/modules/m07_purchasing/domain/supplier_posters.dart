@@ -6,7 +6,14 @@
 // today's order and the writes in today's order ([PlanOrder.asWritten]).
 //
 // The payment id is the command id when the caller passes one (a repeat
-// returns the posted payment, plan_engine §7). The cancel keeps its status
+// returns the posted payment, plan_engine §7).
+//
+// E5 G6 (DB §5.5.6, §8.3 step 12): the payment writes its money effect
+// `supplier.pay` (−) on its account (cash: the cash account of the shift's
+// register; card, transfer: the bank of the organization) with the shift of
+// a cash payment; the cancel writes `supplier.pay_cancel` (+) with the SAME
+// shift and account, so the pair cancels out inside the shift of the
+// payment (X/Z of v7 leaves a cancelled payment out of that shift). The cancel keeps its status
 // refusal on a repeat (OQ-E4-10) and the legacy `payment_cancel` effect id of
 // its ledger row (DB §1.8 p.4: v3–v7 reversals stay in place).
 part of 'supplier_service.dart';
@@ -35,7 +42,8 @@ final class SupplierPaymentCommand {
 
 /// What [SupplierPaymentPoster.load] read and checked.
 final class SupplierPaymentState {
-  const SupplierPaymentState(this.paymentId, this.supplier, this.order, this.at, this.doc, this.deviceCode);
+  const SupplierPaymentState(this.paymentId, this.supplier, this.order, this.at, this.doc, this.deviceCode,
+      {required this.accountId, required this.shift});
   final String paymentId;
   final Supplier supplier;
   final PurchaseOrder? order;
@@ -46,6 +54,10 @@ final class SupplierPaymentState {
 
   /// Clock of the order update (`purchase_orders.updated_at`).
   final DateTime at;
+
+  /// The money account of the payment and the shift of a cash payment.
+  final String accountId;
+  final Shift? shift;
 }
 
 final class SupplierPaymentPoster extends DocumentPoster<SupplierPaymentCommand, SupplierPaymentState, String> {
@@ -106,12 +118,18 @@ final class SupplierPaymentPoster extends DocumentPoster<SupplierPaymentCommand,
         throw BusinessException(L.current.errOrderCancelled(docNo(order.number, order.deviceCode)));
       }
     }
+    Shift? shift;
     if (cmd.shiftId != null && cmd.method == 'cash') {
-      final sh = await (db.select(db.shifts)..where((t) => t.id.equals(cmd.shiftId!))).getSingleOrNull();
-      if (sh == null || sh.status != 'open') throw BusinessException(L.current.errShiftClosedOpenShift);
+      shift = await (db.select(db.shifts)..where((t) => t.id.equals(cmd.shiftId!))).getSingleOrNull();
+      if (shift == null || shift.status != 'open') throw BusinessException(L.current.errShiftClosedOpenShift);
     }
-    return SupplierPaymentState(run.ctx.commandId ?? newId(), s, order, _wholeSeconds(DateTime.now()),
-        await docContextOf(DriftLegacySql(db), userId: cmd.userId), await db.deviceCode());
+    final doc = await docContextOf(DriftLegacySql(db), userId: cmd.userId);
+    final accountId = shift != null
+        ? shift.cashAccountId
+        : await FinanceStore(db).accountOfMethod('transfer', registerId: null, branchId: doc.branchId);
+    return SupplierPaymentState(run.ctx.commandId ?? newId(), s, order, _wholeSeconds(DateTime.now()), doc,
+        await db.deviceCode(),
+        accountId: accountId, shift: shift);
   }
 
   /// The number of the payment (DB §3.5.9: counter `supplier_payment`, E5 G5).
@@ -150,9 +168,30 @@ final class SupplierPaymentPoster extends DocumentPoster<SupplierPaymentCommand,
             currencyCode: Value(s.supplier.currencyCode ?? s.doc.currency),
             rateE9: const Value(kBaseRateE9),
             amountBase: Value(cmd.amount),
+            accountId: Value(s.accountId),
             createdAt: Value(s.at),
             updatedAt: Value(s.at),
           )),
+      if (run.registry.hasWriter(EffectJournal.money))
+        MoneyEffects.move(
+          docType: DocTypes.supplierPayments,
+          docId: id,
+          kind: MoneyEffectKinds.supplierPay,
+          lineRef: 1,
+          accountId: s.accountId,
+          amount: -cmd.amount,
+          currency: s.supplier.currencyCode ?? s.doc.currency,
+          cfArticle: cfSupplierPayments,
+          effectDate: s.at,
+          businessDate: s.doc.businessDate(s.at),
+          branchId: s.doc.branchId,
+          glAccountId: FinanceStore(run.db).gl(glSuppliers),
+          counterpartyType: 'supplier',
+          counterpartyId: cmd.supplierId,
+          shiftId: s.shift?.id,
+          registerId: s.shift?.registerId,
+          userId: cmd.userId,
+        ),
       SupplierEffects.post(
         docType: DocTypes.supplierPayments,
         docId: id,
@@ -198,13 +237,20 @@ final class SupplierPaymentCancelCommand {
 
 /// What [SupplierPaymentCancelPoster.load] read and checked.
 final class SupplierPaymentCancelState {
-  const SupplierPaymentCancelState(this.payment, this.supplier, this.order, this.at);
+  const SupplierPaymentCancelState(this.payment, this.supplier, this.order, this.at,
+      {required this.accountId, required this.shift, required this.doc});
   final SupplierPayment payment;
 
   /// The supplier as the ledger row will find it (null: the ledger refuses).
   final Supplier? supplier;
   final PurchaseOrder? order;
   final DateTime at;
+
+  /// The account and the (existing) shift of the payment: the cancel moves
+  /// the money back there (DB §8.3 step 12).
+  final String accountId;
+  final Shift? shift;
+  final DocContext doc;
 }
 
 final class SupplierPaymentCancelPoster
@@ -256,7 +302,16 @@ final class SupplierPaymentCancelPoster
     final order = p.orderId == null
         ? null
         : await (db.select(db.purchaseOrders)..where((t) => t.id.equals(p.orderId!))).getSingleOrNull();
-    return SupplierPaymentCancelState(p, supplier, order, DateTime.now());
+    final shift = p.shiftId == null
+        ? null
+        : await (db.select(db.shifts)..where((t) => t.id.equals(p.shiftId!))).getSingleOrNull();
+    final doc = await docContextOf(DriftLegacySql(db), userId: cmd.userId);
+    final accountId = p.accountId ??
+        (p.method == 'cash' && shift != null
+            ? shift.cashAccountId
+            : await FinanceStore(db).accountOfMethod('transfer', registerId: null, branchId: doc.branchId));
+    return SupplierPaymentCancelState(p, supplier, order, _wholeSeconds(DateTime.now()),
+        accountId: accountId, shift: shift, doc: doc);
   }
 
   /// Payment marked cancelled → ledger `payment_cancel` (+amount, legacy id)
@@ -291,6 +346,26 @@ final class SupplierPaymentCancelPoster
         // registers offline restores the balance once.
         idPolicy: LegacyRowId(LegacyEffectKinds.paymentCancel, p.id),
       ),
+      if (run.registry.hasWriter(EffectJournal.money))
+        MoneyEffects.move(
+          docType: DocTypes.supplierPayments,
+          docId: p.id,
+          kind: MoneyEffectKinds.supplierPayCancel,
+          lineRef: 1,
+          accountId: s.accountId,
+          amount: p.amount,
+          currency: p.currencyCode ?? s.doc.currency,
+          cfArticle: cfSupplierPayments,
+          effectDate: s.at,
+          businessDate: s.doc.businessDate(s.at),
+          branchId: p.branchId ?? s.doc.branchId,
+          glAccountId: FinanceStore(run.db).gl(glSuppliers),
+          counterpartyType: 'supplier',
+          counterpartyId: p.supplierId,
+          shiftId: s.shift?.id,
+          registerId: s.shift?.registerId,
+          userId: cmd.userId,
+        ),
       if (order != null)
         RowWrite('purchase_orders', order.id,
             op: RowOp.update,

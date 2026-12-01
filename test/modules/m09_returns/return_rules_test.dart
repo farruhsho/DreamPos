@@ -31,6 +31,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../core/sync/sync_harness.dart';
 import '../../helpers.dart';
+import '../../support/builders.dart';
 import '../../support/fake_sync_server.dart';
 
 const ownerPin = '2580', cashierPin = '4826', managerPin = '7391';
@@ -322,8 +323,7 @@ void main() {
 
       // another register: by register id, and by device code (synced shift)
       final other = newId();
-      await f.db.into(f.db.shifts).insert(ShiftsCompanion.insert(
-          id: other, number: 99, openedBy: f.owner.id, openedAt: DateTime.now(), registerId: const Value('r2')));
+      await insertShift(f.db, id: other, number: 99, openedBy: f.owner.id, openedAt: DateTime.now(), registerId: 'r2');
       await _refused(() => _ret(s, 1, 'cash', shiftId: other, registerId: 'r1'), ErrorCodes.cashOpOtherShift);
       await f.db.setSetting(deviceCodeSettingKey, 'A');
       await f.db.customStatement("UPDATE shifts SET device_code = 'A' WHERE id = ?", [f.shift.id]);
@@ -381,6 +381,7 @@ void main() {
       await _refused(() => SaleService(f.db).voidSale(s.id, userId: manager.id, reason: 'ошибка', shiftId: f.shift.id),
           ErrorCodes.voidShiftClosed);
 
+      await ensureRegister(f.db, 'r2');
       final shift2 = await ShiftService(f.db).open(userId: f.owner.id, openingCash: 0, registerId: 'r2');
       final s2 = await _sale([PaymentInput('card', 2000)], shiftId: shift2.id);
       await _refused(

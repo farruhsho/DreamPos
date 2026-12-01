@@ -23,6 +23,8 @@ import '../../../domain/posting/posting_plan.dart';
 import '../../../domain/posting/reversal.dart';
 import '../../m03_access/domain/permission_guard.dart';
 import 'supplier_ledger_writer.dart';
+import '../../m13_finance/data/finance_store.dart';
+import '../../m13_finance/domain/money_ledger_writer.dart';
 
 part 'supplier_posters.dart';
 

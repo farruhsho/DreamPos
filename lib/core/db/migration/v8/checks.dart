@@ -27,9 +27,13 @@ import 'm3_access.dart' show hasTempTable;
 import 'm4_catalog.dart' show m4ProductsTable;
 import 'm5_stock.dart';
 import 'm6_purchasing.dart';
+import 's1_money.dart';
 import 's18_audit.dart';
+import '../../../registries/conflict_kinds.g.dart';
 
-enum CheckClass { fatal, classified }
+/// [conflict]: a finding is a conflict of [MigrationCheck.conflictKind] and a
+/// report line, never a failure (DB §8.5 «При нарушении: конфликт»).
+enum CheckClass { fatal, classified, conflict }
 
 /// One finding of a check. Findings are compared by [key] (and [data]) to
 /// tell an inherited discrepancy from a new one.
@@ -57,12 +61,15 @@ final class CheckScope {
 }
 
 final class MigrationCheck {
-  const MigrationCheck(this.id, this.cls, this.run, {this.nonLeaderExempt = false, this.minLevel = 1});
+  const MigrationCheck(this.id, this.cls, this.run, {this.nonLeaderExempt = false, this.minLevel = 1, this.conflictKind});
 
   final String id;
   final CheckClass cls;
   final Future<List<CheckFinding>> Function(CheckScope s) run;
   final bool nonLeaderExempt;
+
+  /// Conflict kind of a [CheckClass.conflict] check.
+  final String? conflictKind;
 
   /// Migration level that introduced the check (the test hook
   /// `V8MigrationInputs.untilLevel` runs the checks of a lower level only).
@@ -85,9 +92,16 @@ const v8Checks = <MigrationCheck>[
   MigrationCheck('I-M9', CheckClass.fatal, _iM9, minLevel: 6),
   MigrationCheck('V19', CheckClass.classified, _v19, minLevel: 6),
   MigrationCheck('V21', CheckClass.classified, _v21, minLevel: 6),
+  MigrationCheck('I-S5', CheckClass.fatal, _iS5, minLevel: 7),
+  MigrationCheck('I-S7', CheckClass.fatal, _iS7, minLevel: 7),
+  MigrationCheck('V1', CheckClass.fatal, _v1, minLevel: 7),
+  MigrationCheck('V13', CheckClass.fatal, _v13, minLevel: 7),
+  MigrationCheck('V9', CheckClass.conflict, _v9,
+      minLevel: 7, nonLeaderExempt: true, conflictKind: ConflictKinds.negativeAccount),
   MigrationCheck('I-M10', CheckClass.fatal, _iM10, minLevel: 2),
   MigrationCheck('I-M11', CheckClass.fatal, _iM11),
   MigrationCheck('I-M12', CheckClass.fatal, _iM12),
+  MigrationCheck('I-M12', CheckClass.fatal, _iM12Requisites, minLevel: 7),
   MigrationCheck('I-M13', CheckClass.fatal, _iM13),
   MigrationCheck('I-S18', CheckClass.fatal, _iS18, minLevel: 3),
   MigrationCheck('V-v7', CheckClass.classified, verifyFindings),
@@ -101,6 +115,15 @@ Future<List<CheckFinding>> _iM4(CheckScope s) => iM4(s.db);
 Future<List<CheckFinding>> _iM5(CheckScope s) => iM5(s.db);
 Future<List<CheckFinding>> _v18(CheckScope s) => v18(s.db);
 Future<List<CheckFinding>> _v20(CheckScope s) => v20(s.db);
+
+// ------------------------------------------------------------ money and shifts (E5 G6)
+
+Future<List<CheckFinding>> _iS5(CheckScope s) => iS5(s.db);
+Future<List<CheckFinding>> _iS7(CheckScope s) => iMoney(s.db);
+Future<List<CheckFinding>> _v1(CheckScope s) => v1(s.db);
+Future<List<CheckFinding>> _v9(CheckScope s) => v9Accounts(s.db);
+Future<List<CheckFinding>> _v13(CheckScope s) => v13CashOp(s.db, s.ctx.deviceCode);
+Future<List<CheckFinding>> _iM12Requisites(CheckScope s) => iM12Requisites(s.db);
 
 // ------------------------------------------------------------ purchasing (E5 G5)
 

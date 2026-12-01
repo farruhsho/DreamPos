@@ -8,7 +8,10 @@
 // templates and the 1.x roles (lib/core/db/migration/v8/access_seed.dart, the
 // rows of migration step M3). G3: the system units, the retail / wholesale
 // price lists and the label templates (lib/core/db/catalog_store.dart, the
-// rows of migration step M4); new registers sell from the retail list.
+// rows of migration step M4); new registers sell from the retail list. G6:
+// currencies, the chart of accounts, the money accounts and the payment
+// methods (lib/core/db/finance_seed.dart, the rows of steps 1-4); the
+// requisites keys move out of `settings`.
 //
 // Every seed row of a new organization is identical on the registers of that
 // organization (deterministic ids, the same time stamp): they are written
@@ -19,6 +22,7 @@
 import 'package:uuid/uuid.dart';
 
 import '../../../core/db/catalog_store.dart';
+import '../../../core/db/finance_seed.dart';
 import '../../../core/db/database.dart';
 import '../../../core/db/migration/legacy_v7/legacy_sql.dart';
 import '../../../core/db/migration/v8/access_seed.dart';
@@ -106,6 +110,14 @@ final class OrgFactory {
             [existing.orgId]);
         await _seedCatalog(existing.orgId, at ?? (o.first['created_at']! as num).toInt(),
             '${o.first['default_locale']}', '${o.first['base_currency_code']}');
+      }
+      // ... and a file of level 6 (G5) no finance rows (E5 G6)
+      final currencies = await sql.select('SELECT 1 FROM currencies LIMIT 1');
+      if (currencies.isEmpty) {
+        final o = await sql.select('SELECT default_locale, created_at FROM organizations WHERE id = ?', [existing.orgId]);
+        final le = await sql.select('SELECT legal_entity_id FROM branches WHERE id = ?', [existing.branchId]);
+        await _seedFinance(existing.branchId, '${le.first['legal_entity_id']}',
+            at ?? (o.first['created_at']! as num).toInt(), '${o.first['default_locale']}');
       }
       return existing;
     }
@@ -212,6 +224,9 @@ final class OrgFactory {
       'UPDATE registers SET branch_id = ?, warehouse_id = ? WHERE branch_id IS NULL',
       [branch, wh],
     );
+    // currencies, chart of accounts, money accounts, payment methods; the
+    // requisites leave `settings` (E5 G6, DB §8.3 steps 1-4)
+    await _seedFinance(branch, le, ts, locale);
     await sql.exec('UPDATE registers SET price_list_id = ? WHERE price_list_id IS NULL', [CatalogIds.retailList(org)]);
     await sql.exec(
       "INSERT OR REPLACE INTO device_settings (key, value, updated_at) VALUES ('org_id', ?, ?)",
@@ -229,6 +244,14 @@ final class OrgFactory {
   /// silenced like the role rows.
   Future<void> _seedCatalog(String org, int ts, String locale, String currency) =>
       seedOrgCatalog(sql, org: org, ts: ts, locale: locale, currency: currency, quiet: true);
+
+  /// The finance rows of the organization (DB §8.3 steps 1-4: the same rows
+  /// as the migration) from the currency the wizard wrote in `settings`; then
+  /// the requisites leave `settings` (they are in the organization rows;
+  /// lib/core/db/requisite_settings.dart). Change capture silenced: the seed
+  /// rows are identical on every register.
+  Future<void> _seedFinance(String branch, String le, int ts, String locale) =>
+      seedNewOrgFinance(sql, branch: branch, legalEntity: le, locale: locale, ts: ts);
 
   /// The retail price list of the organization (new registers sell from it,
   /// DB §3.1.5, Р-39); null before the setup wizard.

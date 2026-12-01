@@ -154,7 +154,7 @@ Object? _sorted(Object? v) => switch (v) {
 final class _Rollback implements Exception {}
 
 /// Counter series added by v8 (DB §5.0.3; not in the v7 truth).
-const _v8Series = {'cost_adj', 'writeoff', 'supplier_payment', 'supplier_return', 'supplier_adj'};
+const _v8Series = {'cost_adj', 'writeoff', 'supplier_payment', 'supplier_return', 'supplier_adj', 'cash_op'};
 
 /// Runs [body] and rolls its writes back (`nextNumber`, PIN login).
 Future<Object?> _dryRun(AppDatabase db, Future<Object?> Function() body) async {
@@ -202,12 +202,23 @@ Future<Map<String, Object?>> computeV7Truth(AppDatabase db, TruthContext ctx) as
   // ---- shifts: X/Z of every shift (closed) and expected cash (open)
   final shifts = <String, Object?>{};
   final shiftService = ShiftService(db);
+  // E5 G6: step 5 gives every shift a register (DB §8.3 step 5); the v7
+  // value of a shift whose register was missing or NULL is in the migration
+  // report (`shift_register_fallback`), so the truth keeps the v7 value
+  final v7Register = <String, Object?>{};
+  for (final j in await q("SELECT errors_json AS e FROM import_jobs WHERE kind = 'migration_report' ORDER BY created_at, id")) {
+    final m = jsonDecode('${j['e']}') as Map<String, Object?>;
+    for (final item in (m['reconciliation'] as List? ?? const [])) {
+      final i = (item as Map).cast<String, Object?>();
+      if (i['code'] == 'shift_register_fallback') v7Register[i['shift']! as String] = i['v7_register'];
+    }
+  }
   for (final s in await q('SELECT id FROM shifts ORDER BY opened_at, id')) {
     final r = await shiftService.report(s['id']! as String);
     shifts[r.shift.id] = {
       'number': r.shift.number,
       'device_code': r.shift.deviceCode,
-      'register_id': r.shift.registerId,
+      'register_id': v7Register.containsKey(r.shift.id) ? v7Register[r.shift.id] : r.shift.registerId,
       'status': r.shift.status,
       'opening_cash': r.shift.openingCash,
       'stored_expected_cash': r.shift.expectedCash,
@@ -507,11 +518,13 @@ Future<Map<String, Object?>> computeV7Truth(AppDatabase db, TruthContext ctx) as
   }
 
   // ---- next number of every counter series of v7 (rolled back; the series
-  // v8 adds — `cost_adj`, E5 G4 — are not part of the v7 truth)
+  // v8 adds — `cost_adj`, E5 G4, …, `cash_op`, E5 G6 — are not part of the
+  // v7 truth, also when the migration stored their counter)
   final series = {
     for (final s in AppDatabase.numberedDocumentTables.keys)
       if (!_v8Series.contains(s)) s,
-    for (final r in await q('SELECT name FROM counters')) r['name']! as String,
+    for (final r in await q('SELECT name FROM counters'))
+      if (!_v8Series.contains(r['name'])) r['name']! as String,
   }.toList()
     ..sort();
   final counters = <String, Object?>{for (final s in series) s: await _dryRun(db, () => db.nextNumber(s))};

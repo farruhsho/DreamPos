@@ -245,7 +245,9 @@ void main() {
       // the other role candidates), PIN verifier and 2 limits (access_test.dart)
       // ... and (E5 G3) the 2 unsent v7 product edits: 2 default variants,
       // 1 barcode, 2 retail price rows (catalog_test.dart)
-      expect(after.length - before.length, 4 + 1 + 21 + 1 + 2 + 5);
+      // ... and (E5 G6) the money row `cash.<kind>` of the unsent v7 cash
+      // operation (money_test.dart)
+      expect(after.length - before.length, 4 + 1 + 21 + 1 + 2 + 5 + 1);
       var transports = 0;
       final sync = SyncService(db, transportFactory: (_) {
         transports++;

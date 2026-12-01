@@ -23,7 +23,7 @@ part of 'sale_service.dart';
 /// expected cash, `shift.expected_cash.view`). Used by the M09 return too.
 Future<void> checkCashOut(
     DrawerCashPort drawer, PermissionGuard guard, CommandContext ctx, Shift shift, int amount) async {
-  final otherRegister = ctx.registerId != null && shift.registerId != null && ctx.registerId != shift.registerId;
+  final otherRegister = ctx.registerId != null && ctx.registerId != shift.registerId;
   if (otherRegister || !await drawer.isOwnShift(shift)) {
     throw BusinessException(L.current.errShiftOtherRegister, code: ErrorCodes.cashOpOtherShift);
   }

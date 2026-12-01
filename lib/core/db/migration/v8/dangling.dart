@@ -45,6 +45,9 @@ const v8AddedForeignKeys = <ForeignKeyRef>[
   ForeignKeyRef('goods_receipts', 'supplier_id', 'suppliers', notNull: false),
   ForeignKeyRef('goods_receipts', 'order_id', 'purchase_orders', notNull: false),
   ForeignKeyRef('goods_receipt_items', 'order_item_id', 'purchase_order_items', notNull: false),
+  // E5 G6: who closed a v7 shift had no FK (rebuilt in step 5; DB §5.2.1);
+  // the register of a shift is required and mapped by step 5 itself
+  ForeignKeyRef('shifts', 'closed_by', 'users', notNull: false),
 ];
 
 /// Required references kept dangling on purpose: the step named in the value

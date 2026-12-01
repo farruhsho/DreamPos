@@ -25,6 +25,8 @@
 // `inventory_spot`, `supplier_payment`) and the row count of `counters`; the
 // antipode of a reversal and the spot count of a manual correction are not
 // v7 documents (fact_projection.dart leaves them out of rows, docs, outbox).
+// E5 G6: the counter `cash_op` of the numbered cash operations and the
+// register rows the seeds create for the shifts (v8 FK).
 // Golden and engine deltas are recomputed from the normalised states, so a
 // step whose only v7 change was such a fact shows no change on either side.
 import 'dart:convert';
@@ -121,6 +123,10 @@ Map<String, Object?> v8LayoutFacts(Map<String, Object?> facts) => {
 /// payment is numbered) and the row count of `counters` they change.
 const _v8Counters = {
   'rows.counters', 'counter.writeoff', 'counter.inventory_spot', 'counter.supplier_payment', //
+  // E5 G6: cash operations are numbered (counter `cash_op`); a shift needs
+  // its register row (`shifts.register_id` NN FK), so the seeds that opened
+  // v7 shifts on made-up register ids create those rows
+  'counter.cash_op', 'rows.registers', 'outbox.registers.upsert',
 };
 
 Object? _v8Value(String key, Object? value) {

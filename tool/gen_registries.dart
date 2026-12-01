@@ -773,6 +773,14 @@ const _glClasses = {
 const _glSubledgers = {'none', 'finance_account', 'customer', 'supplier', 'employee', 'warehouse'};
 const _glFlags = {'system', 'manual', 'article', 'group', 'allow_in_expense', 'allow_in_income'};
 
+/// Cash-flow articles (DB §5.5.13).
+const _cfArticles = {
+  'sales_receipts', 'debt_receipts', 'installment_receipts', 'advances_received', 'gift_card_receipts', 'other_income', //
+  'refunds_paid', 'advances_refunded', 'supplier_payments', 'payroll', 'rent', 'utilities', 'acquiring_fees', //
+  'bank_fees', 'taxes', 'marketing', 'logistics', 'admin', 'cash_differences', 'other_expense', 'owner_contribution', //
+  'owner_draw', 'loans_in', 'loans_out', 'equipment', 'internal_transfer', 'fx_exchange', 'opening_balance',
+};
+
 String _glAccounts(Map<String, dynamic> j) {
   final accounts = objects(j['accounts'], 'gl_accounts.accounts');
   final codes = [for (final a in accounts) str(a, 'code', 'gl_accounts.accounts')];
@@ -793,12 +801,15 @@ String _glAccounts(Map<String, dynamic> j) {
   b.writeln('  bool isSystem,');
   b.writeln('  bool allowManual,');
   b.writeln('  bool isArticle,');
+  b.writeln('  bool allowInExpense,');
+  b.writeln('  bool allowInIncome,');
   b.writeln('  String subledger,');
   b.writeln('  String? parent,');
+  b.writeln('  String? cfArticle,');
   b.writeln('});');
   b.writeln();
-  b.writeln('/// The chart of accounts template v1. Used only by GL code behind');
-  b.writeln('/// build.posting_ek (no gl_* tables on schema v7).');
+  b.writeln('/// The chart of accounts template v1: the seed of `gl_accounts` (migration');
+  b.writeln('/// step 2 and a new organization, E5 G6) and the GL code behind build.posting_ek.');
   b.writeln('abstract final class GlAccounts {');
   b.writeln('  static const List<GlAccountSpec> all = [');
   for (final a in accounts) {
@@ -815,10 +826,14 @@ String _glAccounts(Map<String, dynamic> j) {
     }
     final parent = a['parent'] as String?;
     if (parent != null && !codes.contains(parent)) throw FormatException('gl account $code: unknown parent $parent');
+    final cf = a['cf'] as String?;
+    if (cf != null && !_cfArticles.contains(cf)) throw FormatException('gl account $code: bad cf article $cf');
     b.writeln('    (code: ${q(code)}, accountClass: ${q(cls as String)}, normalBalance: ${q(normal as String)}, '
         'isGroup: ${flags.contains('group')}, isSystem: ${flags.contains('system')}, '
         'allowManual: ${!flags.contains('group') && !noManual.contains(code)}, isArticle: ${flags.contains('article')}, '
-        'subledger: ${q(sub as String)}, parent: ${parent == null ? 'null' : q(parent)}),');
+        'allowInExpense: ${flags.contains('allow_in_expense')}, allowInIncome: ${flags.contains('allow_in_income')}, '
+        'subledger: ${q(sub as String)}, parent: ${parent == null ? 'null' : q(parent)}, '
+        'cfArticle: ${cf == null ? 'null' : q(cf)}),');
   }
   b.writeln('  ];');
   b.writeln();

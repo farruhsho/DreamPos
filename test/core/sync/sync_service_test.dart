@@ -359,6 +359,7 @@ void main() {
     final a = fresh('A');
     await a.createOwner();
     await a.db.setSetting('store_name', 'До синхронизации');
+    await a.db.setSetting('receipt_footer', 'Спасибо');
     await a.db.setSetting('theme_mode', 'dark');
     a.shift = await a.shifts.open(userId: a.userId, openingCash: 0);
     final p = await a.product('Старый товар', qty: 4);
@@ -367,9 +368,13 @@ void main() {
     await a.signIn();
     final info = await a.sync.createStoreAndUpload(name: 'Первый', environment: StoreEnvironment.test);
     final entities = server.changesOf(info.id).map((c) => c.entity).toSet();
-    expect(entities, containsAll(['users', 'products', 'stock_movements', 'shifts', 'sales', 'sale_items', 'settings']));
+    // E5 G6: the store name travels in the organization rows (was: the
+    // settings key `store_name`); the register's cash account with the shift
+    expect(entities, containsAll(['users', 'products', 'stock_movements', 'shifts', 'sales', 'sale_items', 'settings', //
+      'organizations', 'branches', 'finance_accounts']));
     expect(server.changesOf(info.id).where((c) => c.entity == 'settings').map((c) => c.entityId),
-        allOf(contains('store_name'), isNot(contains('theme_mode')), isNot(contains('device_code'))));
+        allOf(contains('receipt_footer'), isNot(contains('store_name')), isNot(contains('theme_mode')),
+            isNot(contains('device_code'))));
 
     final b = fresh('B');
     await b.signIn();

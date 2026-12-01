@@ -59,6 +59,8 @@ void main() {
     final internalCode = v7("SELECT COUNT(*) FROM products WHERE barcode LIKE '200%'");
     final wholesale = v7('SELECT COUNT(*) FROM products WHERE wholesale_price IS NOT NULL');
     final syncMov = v7("SELECT COUNT(*) FROM stock_movements WHERE ref_type = 'sync'");
+    final danglingRegister = v7('SELECT COUNT(*) FROM shifts s WHERE s.register_id IS NOT NULL AND NOT EXISTS '
+        '(SELECT 1 FROM registers r WHERE r.id = s.register_id)');
     raw.dispose();
     final db = openFixture(file);
     addTearDown(db.close);
@@ -80,8 +82,8 @@ void main() {
     expect(unknownRoles, 1);
     expect(locked, 1);
     expect(await n("SELECT COUNT(DISTINCT device_code) FROM sales WHERE device_code IN ('A', 'B')"), 2);
-    expect(await n('SELECT COUNT(*) FROM shifts s WHERE s.register_id IS NOT NULL AND NOT EXISTS '
-        '(SELECT 1 FROM registers r WHERE r.id = s.register_id)'), 1);
+    // the dangling register of a v7 shift is mapped by step 5 (E5 G6): read raw
+    expect(danglingRegister, 1);
     expect(await n("SELECT COUNT(DISTINCT kind) FROM cash_movements"), 4);
     expect(await n('SELECT COUNT(*) FROM cash_movements c WHERE NOT EXISTS (SELECT 1 FROM shifts s WHERE s.id = c.shift_id)'), 1);
     expect(await n('SELECT COUNT(*) FROM sales WHERE shift_id IS NULL'), 1);

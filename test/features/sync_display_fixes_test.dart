@@ -18,6 +18,20 @@ Shift _shift(String? code) => Shift(
       openedAt: DateTime(2026, 11, 25, 9),
       openingCash: 0,
       status: 'open',
+      registerId: 'r',
+      docDate: DateTime(2026, 11, 25, 9),
+      businessDate: '2026-11-25',
+      rateE9: 1000000000,
+      currencyCode: 'UZS',
+      cashAccountId: 'a',
+      openingExpected: 0,
+      openingDifference: 0,
+      overShortDisposition: 'pnl',
+      discrepancyStatus: 'none',
+      discrepancyApprovalStatus: 'none',
+      blindClose: false,
+      collectedAtClose: 0,
+      fiscalZStatus: 'not_required',
     );
 
 void main() {

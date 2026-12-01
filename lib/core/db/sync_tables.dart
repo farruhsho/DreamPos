@@ -26,6 +26,12 @@ import 'tables/common.dart' show sqlNowMs;
 /// `stock_movements` and `marking_code_events` after the documents). E5 G5:
 /// the purchasing documents, the supplier journal, the counts (with the
 /// counting journal and zones) and the write-offs in DB §4.7 п. 1 order.
+/// E5 G6: the finance masters (currencies, rates, chart of accounts, money
+/// accounts, payment methods) after the subscription rows (partition `org`,
+/// they point at registers, branches, users); the shift documents (counts,
+/// transfers, handovers, shortage assignments) around `shifts` /
+/// `cash_movements`; the finance documents and the money journal after the
+/// documents whose effects it holds.
 const syncedTables = <String>[
   'users',
   'organizations',
@@ -49,6 +55,12 @@ const syncedTables = <String>[
   'branch_settings',
   'entitlement_holds',
   'org_features',
+  'currencies',
+  'exchange_rates',
+  'gl_accounts',
+  'finance_accounts',
+  'payment_methods',
+  'payment_method_accounts',
   'categories',
   'brands',
   'units',
@@ -95,7 +107,15 @@ const syncedTables = <String>[
   'write_off_items',
   'document_steps',
   'shifts',
+  'shift_cash_counts',
+  'cash_transfers',
   'cash_movements',
+  'shift_handovers',
+  'shift_shortage_assignments',
+  'account_adjustments',
+  'recurring_expense_templates',
+  'expenses',
+  'incomes',
   'sales',
   'sale_items',
   'sale_payments',
@@ -111,6 +131,7 @@ const syncedTables = <String>[
   'stock_reservations',
   'stock_movements',
   'marking_code_events',
+  'money_movements',
   'warranty_claims',
   'audit_log',
   'sync_conflicts',
@@ -187,6 +208,8 @@ const appendOnlyTables = <String>{
   // journals of the stock (DB §3.4.7, Б.1; E5 G4)
   'marking_code_events',
   'document_steps',
+  // the money journal (DB §5.5.6; E5 G6)
+  'money_movements',
 };
 
 /// Cached (derived) columns per table, SQL names. A remote upsert of an
@@ -195,6 +218,8 @@ const appendOnlyTables = <String>{
 /// (`lib/core/sync/aggregates.dart`).
 const cachedColumns = <String, Set<String>>{
   'org_features': {'entitled'},
+  // Σ of the account's money movements (DB §5.5.3; E5 G6)
+  'finance_accounts': {'balance'},
   // the status of a serial unit / marking code derived from its movements /
   // events (DB §3.4.6-§3.4.7, §4.7 п. 2; E5 G4)
   'serial_units': {'status', 'warehouse_id', 'last_doc_type', 'last_doc_id', 'last_moved_at'},
@@ -230,6 +255,7 @@ const statColumns = <String, Set<String>>{
   },
   'staff_pin_credentials': {'failed_attempts', 'locked_until', 'lock_level'},
   'org_features': {'entitled'},
+  'finance_accounts': {'balance'},
   'serial_units': {'status', 'warehouse_id', 'last_doc_type', 'last_doc_id', 'last_moved_at'},
   'marking_codes': {'status', 'warehouse_id', 'last_event_at', 'last_check_at', 'last_check_result', 'last_check_ref'},
   // DB §4.7 п. 2 (E5 G3): the receipt statistics of a variant / supplier link

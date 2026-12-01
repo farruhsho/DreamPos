@@ -18,6 +18,7 @@ import 'package:dreampos/modules/m07_purchasing/domain/supplier_service.dart';
 import '../../helpers.dart';
 import '../../support/fake_sync_server.dart';
 import '../../support/catalog_builders.dart';
+import '../../support/builders.dart';
 
 const testEmail = 'owner@example.test';
 const testPassword = 'test-password';
@@ -68,6 +69,8 @@ class SyncDevice {
   Future<Shift> openShift({int openingCash = 10000}) async {
     final u = await (db.select(db.users)..limit(1)).getSingle();
     userId = u.id;
+    // E5 G6: the register of a shift is a required FK
+    await ensureRegister(db, 'reg-$name', name: 'Касса $name');
     return shift = await shifts.open(userId: userId, openingCash: openingCash, registerId: 'reg-$name');
   }
 

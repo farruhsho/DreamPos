@@ -683,3 +683,128 @@ const v8PurchasingAddedIndexes = <String>[
 /// The numbered tables of v7 whose numbers become unique by M8 when the file
 /// has no duplicate (DB §1.10, §4.4 M8); onCreate creates them unique.
 const v8PurchasingUniqueNumberTables = <String>['goods_receipts', 'purchase_orders', 'inventory_counts'];
+
+// ------------------------------------------------------------ E5 G6: money, shifts
+
+/// New tables of E5 G6 (DB §5.2.2, §5.5, §5.6.1, Б.1), parents first.
+const v8FinanceTables = <String, String>{
+  'currencies':
+      r'''CREATE TABLE IF NOT EXISTS "currencies" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "code" TEXT NOT NULL, "numeric_code" TEXT NULL, "name" TEXT NOT NULL, "symbol" TEXT NOT NULL, "decimals" INTEGER NOT NULL, "symbol_before" INTEGER NOT NULL DEFAULT 0 CHECK ("symbol_before" IN (0, 1)), "is_base" INTEGER NOT NULL DEFAULT 0 CHECK ("is_base" IN (0, 1)), "is_active" INTEGER NOT NULL DEFAULT 1 CHECK ("is_active" IN (0, 1)), "cash_rounding_step" INTEGER NULL, "banknotes_json" TEXT NULL, "sort_order" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY ("id"))''',
+  'exchange_rates':
+      r'''CREATE TABLE IF NOT EXISTS "exchange_rates" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "currency_code" TEXT NOT NULL, "base_currency_code" TEXT NOT NULL, "rate_type" TEXT NOT NULL DEFAULT 'official', "rate_date" TEXT NOT NULL, "valid_from" INTEGER NOT NULL, "rate_e9" INTEGER NOT NULL, "source" TEXT NOT NULL DEFAULT 'manual', "fetched_at" INTEGER NULL, "entered_by" TEXT NULL REFERENCES users (id), PRIMARY KEY ("id"))''',
+  'gl_accounts':
+      r'''CREATE TABLE IF NOT EXISTS "gl_accounts" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "code" TEXT NOT NULL, "name" TEXT NOT NULL, "name_key" TEXT NULL, "parent_code" TEXT NULL, "class" TEXT NOT NULL, "normal_balance" TEXT NOT NULL, "is_group" INTEGER NOT NULL DEFAULT 0 CHECK ("is_group" IN (0, 1)), "is_system" INTEGER NOT NULL DEFAULT 0 CHECK ("is_system" IN (0, 1)), "allow_manual" INTEGER NOT NULL DEFAULT 1 CHECK ("allow_manual" IN (0, 1)), "is_expense_category" INTEGER NOT NULL DEFAULT 0 CHECK ("is_expense_category" IN (0, 1)), "is_income_category" INTEGER NOT NULL DEFAULT 0 CHECK ("is_income_category" IN (0, 1)), "allow_in_expense" INTEGER NOT NULL DEFAULT 0 CHECK ("allow_in_expense" IN (0, 1)), "allow_in_income" INTEGER NOT NULL DEFAULT 0 CHECK ("allow_in_income" IN (0, 1)), "subledger" TEXT NOT NULL DEFAULT 'none', "cf_article" TEXT NULL, "pnl_line" TEXT NULL, "is_active" INTEGER NOT NULL DEFAULT 1 CHECK ("is_active" IN (0, 1)), PRIMARY KEY ("id"))''',
+  'finance_accounts':
+      r'''CREATE TABLE IF NOT EXISTS "finance_accounts" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "name" TEXT NOT NULL, "type" TEXT NOT NULL, "currency_code" TEXT NOT NULL, "branch_id" TEXT NULL REFERENCES branches (id), "register_id" TEXT NULL REFERENCES registers (id), "legal_entity_id" TEXT NULL REFERENCES legal_entities (id), "employee_id" TEXT NULL REFERENCES users (id), "bank_name" TEXT NULL, "bank_account_no" TEXT NULL, "bank_mfo" TEXT NULL, "provider" TEXT NULL, "settlement_account_id" TEXT NULL REFERENCES finance_accounts (id), "default_fee_percent" REAL NOT NULL DEFAULT 0.0, "is_primary" INTEGER NOT NULL DEFAULT 0 CHECK ("is_primary" IN (0, 1)), "allow_negative" INTEGER NOT NULL DEFAULT 0 CHECK ("allow_negative" IN (0, 1)), "gl_account_id" TEXT NOT NULL REFERENCES gl_accounts (id), "is_active" INTEGER NOT NULL DEFAULT 1 CHECK ("is_active" IN (0, 1)), "sort_order" INTEGER NOT NULL DEFAULT 0, "balance" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY ("id"))''',
+  'payment_methods':
+      r'''CREATE TABLE IF NOT EXISTS "payment_methods" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "code" TEXT NOT NULL, "name" TEXT NOT NULL, "name_key" TEXT NULL, "type" TEXT NOT NULL, "currency_code" TEXT NULL, "account_mode" TEXT NOT NULL, "account_id" TEXT NULL, "fee_percent" REAL NOT NULL DEFAULT 0.0, "fee_fixed" INTEGER NOT NULL DEFAULT 0, "refund_fee_policy" TEXT NOT NULL DEFAULT 'keep', "fee_gl_account_id" TEXT NULL REFERENCES gl_accounts (id), "fiscal_payment_type" TEXT NOT NULL, "requires_customer" INTEGER NOT NULL DEFAULT 0 CHECK ("requires_customer" IN (0, 1)), "requires_reference" INTEGER NOT NULL DEFAULT 0 CHECK ("requires_reference" IN (0, 1)), "requires_online" INTEGER NOT NULL DEFAULT 0 CHECK ("requires_online" IN (0, 1)), "allow_change" INTEGER NOT NULL DEFAULT 0 CHECK ("allow_change" IN (0, 1)), "allow_refund" INTEGER NOT NULL DEFAULT 1 CHECK ("allow_refund" IN (0, 1)), "opens_drawer" INTEGER NOT NULL DEFAULT 0 CHECK ("opens_drawer" IN (0, 1)), "branch_ids_json" TEXT NULL, "is_system" INTEGER NOT NULL DEFAULT 0 CHECK ("is_system" IN (0, 1)), "is_active" INTEGER NOT NULL DEFAULT 1 CHECK ("is_active" IN (0, 1)), "sort_order" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY ("id"))''',
+  'payment_method_accounts':
+      r'''CREATE TABLE IF NOT EXISTS "payment_method_accounts" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "payment_method_id" TEXT NOT NULL REFERENCES payment_methods (id), "branch_id" TEXT NOT NULL REFERENCES branches (id), "account_id" TEXT NOT NULL, PRIMARY KEY ("id"))''',
+  'cash_transfers':
+      r'''CREATE TABLE IF NOT EXISTS "cash_transfers" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "number" INTEGER NOT NULL, "device_code" TEXT NULL, "register_id" TEXT NULL REFERENCES registers (id), "branch_id" TEXT NULL REFERENCES branches (id), "doc_date" INTEGER NOT NULL, "business_date" TEXT NOT NULL, "status" TEXT NOT NULL DEFAULT 'draft', "posted_at" INTEGER NULL, "posted_by" TEXT NULL REFERENCES users (id), "created_by" TEXT NULL REFERENCES users (id), "reversal_of" TEXT NULL, "replaces_doc_id" TEXT NULL, "source_doc_type" TEXT NULL, "source_doc_id" TEXT NULL, "approval_request_id" TEXT NULL REFERENCES approval_requests (id), "currency_code" TEXT NOT NULL, "rate_e9" INTEGER NOT NULL DEFAULT 1000000000, "lines_rev" TEXT NULL, "note" TEXT NULL, "kind" TEXT NOT NULL DEFAULT 'transfer', "from_account_id" TEXT NOT NULL, "to_account_id" TEXT NOT NULL, "amount_from" INTEGER NOT NULL, "fee_amount" INTEGER NOT NULL DEFAULT 0, "amount_to" INTEGER NOT NULL, "amount_received" INTEGER NULL, "fee_gl_account_id" TEXT NULL REFERENCES gl_accounts (id), "shift_id" TEXT NULL, "sent_at" INTEGER NULL, "sent_by" TEXT NULL REFERENCES users (id), "received_at" INTEGER NULL, "received_by" TEXT NULL REFERENCES users (id), "reference" TEXT NULL, PRIMARY KEY ("id"))''',
+  'shift_cash_counts':
+      r'''CREATE TABLE IF NOT EXISTS "shift_cash_counts" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "shift_id" TEXT NOT NULL REFERENCES shifts (id), "phase" TEXT NOT NULL, "line_no" INTEGER NOT NULL, "account_id" TEXT NOT NULL REFERENCES finance_accounts (id), "currency_code" TEXT NOT NULL, "expected" INTEGER NOT NULL, "counted" INTEGER NOT NULL, "difference" INTEGER NOT NULL, "denominations_json" TEXT NULL, "counted_by" TEXT NOT NULL REFERENCES users (id), PRIMARY KEY ("id"))''',
+  'shift_handovers':
+      r'''CREATE TABLE IF NOT EXISTS "shift_handovers" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "number" INTEGER NOT NULL, "device_code" TEXT NULL, "register_id" TEXT NULL REFERENCES registers (id), "branch_id" TEXT NULL REFERENCES branches (id), "doc_date" INTEGER NOT NULL, "business_date" TEXT NOT NULL, "status" TEXT NOT NULL DEFAULT 'draft', "posted_at" INTEGER NULL, "posted_by" TEXT NULL REFERENCES users (id), "created_by" TEXT NULL REFERENCES users (id), "reversal_of" TEXT NULL, "replaces_doc_id" TEXT NULL, "source_doc_type" TEXT NULL, "source_doc_id" TEXT NULL, "approval_request_id" TEXT NULL REFERENCES approval_requests (id), "currency_code" TEXT NOT NULL, "rate_e9" INTEGER NOT NULL DEFAULT 1000000000, "lines_rev" TEXT NULL, "note" TEXT NULL, "shift_id" TEXT NOT NULL REFERENCES shifts (id), "from_user_id" TEXT NOT NULL REFERENCES users (id), "to_user_id" TEXT NOT NULL REFERENCES users (id), "expected_cash" INTEGER NOT NULL, "counted_cash" INTEGER NOT NULL, "difference" INTEGER NOT NULL, "at" INTEGER NOT NULL, "denominations_json" TEXT NULL, PRIMARY KEY ("id"))''',
+  'shift_shortage_assignments':
+      r'''CREATE TABLE IF NOT EXISTS "shift_shortage_assignments" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "number" INTEGER NOT NULL, "device_code" TEXT NULL, "register_id" TEXT NULL REFERENCES registers (id), "branch_id" TEXT NULL REFERENCES branches (id), "doc_date" INTEGER NOT NULL, "business_date" TEXT NOT NULL, "status" TEXT NOT NULL DEFAULT 'draft', "posted_at" INTEGER NULL, "posted_by" TEXT NULL REFERENCES users (id), "created_by" TEXT NULL REFERENCES users (id), "reversal_of" TEXT NULL, "replaces_doc_id" TEXT NULL, "source_doc_type" TEXT NULL, "source_doc_id" TEXT NULL, "approval_request_id" TEXT NULL REFERENCES approval_requests (id), "currency_code" TEXT NOT NULL, "rate_e9" INTEGER NOT NULL DEFAULT 1000000000, "lines_rev" TEXT NULL, "note" TEXT NULL, "shift_id" TEXT NOT NULL REFERENCES shifts (id), "user_id" TEXT NOT NULL REFERENCES users (id), "amount" INTEGER NOT NULL, "reason" TEXT NOT NULL, "approved_by" TEXT NULL REFERENCES users (id), "source" TEXT NOT NULL, "source_line_no" INTEGER NOT NULL, "seq" INTEGER NOT NULL, PRIMARY KEY ("id"))''',
+  'money_movements':
+      r'''CREATE TABLE IF NOT EXISTS "money_movements" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "doc_type" TEXT NOT NULL, "doc_id" TEXT NULL, "doc_line_id" TEXT NULL, "line_no" INTEGER NULL, "effect_date" INTEGER NOT NULL, "business_date" TEXT NOT NULL, "account_id" TEXT NOT NULL REFERENCES finance_accounts (id), "branch_id" TEXT NULL REFERENCES branches (id), "kind" TEXT NOT NULL, "amount" INTEGER NOT NULL, "currency_code" TEXT NOT NULL, "rate_e9" INTEGER NOT NULL DEFAULT 1000000000, "amount_base" INTEGER NOT NULL, "cf_article" TEXT NOT NULL, "gl_account_id" TEXT NULL REFERENCES gl_accounts (id), "counterparty_type" TEXT NOT NULL DEFAULT 'none', "counterparty_id" TEXT NULL, "shift_id" TEXT NULL REFERENCES shifts (id), "register_id" TEXT NULL REFERENCES registers (id), "user_id" TEXT NULL REFERENCES users (id), "reconciled_at" INTEGER NULL, "statement_ref" TEXT NULL, "note" TEXT NULL, PRIMARY KEY ("id"))''',
+  'account_adjustments':
+      r'''CREATE TABLE IF NOT EXISTS "account_adjustments" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "number" INTEGER NOT NULL, "device_code" TEXT NULL, "register_id" TEXT NULL REFERENCES registers (id), "branch_id" TEXT NULL REFERENCES branches (id), "doc_date" INTEGER NOT NULL, "business_date" TEXT NOT NULL, "status" TEXT NOT NULL DEFAULT 'draft', "posted_at" INTEGER NULL, "posted_by" TEXT NULL REFERENCES users (id), "created_by" TEXT NULL REFERENCES users (id), "reversal_of" TEXT NULL, "replaces_doc_id" TEXT NULL, "source_doc_type" TEXT NULL, "source_doc_id" TEXT NULL, "approval_request_id" TEXT NULL REFERENCES approval_requests (id), "currency_code" TEXT NOT NULL, "rate_e9" INTEGER NOT NULL DEFAULT 1000000000, "lines_rev" TEXT NULL, "note" TEXT NULL, "kind" TEXT NOT NULL, "account_id" TEXT NOT NULL REFERENCES finance_accounts (id), "amount" INTEGER NOT NULL, "gl_account_id" TEXT NOT NULL REFERENCES gl_accounts (id), "reason" TEXT NOT NULL, PRIMARY KEY ("id"))''',
+  'recurring_expense_templates':
+      r'''CREATE TABLE IF NOT EXISTS "recurring_expense_templates" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "name" TEXT NOT NULL, "category_gl_account_id" TEXT NOT NULL REFERENCES gl_accounts (id), "amount" INTEGER NOT NULL, "currency_code" TEXT NOT NULL, "branch_id" TEXT NULL REFERENCES branches (id), "payment_account_id" TEXT NULL, "counterparty_type" TEXT NULL, "counterparty_id" TEXT NULL, "schedule_kind" TEXT NOT NULL DEFAULT 'monthly', "day_of_month" INTEGER NULL, "weekday" INTEGER NULL, "start_date" TEXT NOT NULL, "end_date" TEXT NULL, "next_run_date" TEXT NOT NULL, "mode" TEXT NOT NULL DEFAULT 'create_draft', "is_active" INTEGER NOT NULL DEFAULT 1 CHECK ("is_active" IN (0, 1)), PRIMARY KEY ("id"))''',
+  'expenses':
+      r'''CREATE TABLE IF NOT EXISTS "expenses" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "number" INTEGER NOT NULL, "device_code" TEXT NULL, "register_id" TEXT NULL REFERENCES registers (id), "branch_id" TEXT NULL REFERENCES branches (id), "doc_date" INTEGER NOT NULL, "business_date" TEXT NOT NULL, "status" TEXT NOT NULL DEFAULT 'draft', "posted_at" INTEGER NULL, "posted_by" TEXT NULL REFERENCES users (id), "created_by" TEXT NULL REFERENCES users (id), "reversal_of" TEXT NULL, "replaces_doc_id" TEXT NULL, "source_doc_type" TEXT NULL, "source_doc_id" TEXT NULL, "approval_request_id" TEXT NULL REFERENCES approval_requests (id), "currency_code" TEXT NOT NULL, "rate_e9" INTEGER NOT NULL DEFAULT 1000000000, "lines_rev" TEXT NULL, "note" TEXT NULL, "category_gl_account_id" TEXT NOT NULL REFERENCES gl_accounts (id), "accrual_date" TEXT NOT NULL, "amount" INTEGER NOT NULL, "amount_base" INTEGER NOT NULL, "vat_amount" INTEGER NOT NULL DEFAULT 0, "payment_account_id" TEXT NULL REFERENCES finance_accounts (id), "cost_branch_id" TEXT NULL REFERENCES branches (id), "counterparty_type" TEXT NOT NULL DEFAULT 'none', "counterparty_id" TEXT NULL, "counterparty_name" TEXT NULL, "template_id" TEXT NULL REFERENCES recurring_expense_templates (id), "period_ref" TEXT NULL, "attachment_ref" TEXT NULL, PRIMARY KEY ("id"))''',
+  'incomes':
+      r'''CREATE TABLE IF NOT EXISTS "incomes" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "number" INTEGER NOT NULL, "device_code" TEXT NULL, "register_id" TEXT NULL REFERENCES registers (id), "branch_id" TEXT NULL REFERENCES branches (id), "doc_date" INTEGER NOT NULL, "business_date" TEXT NOT NULL, "status" TEXT NOT NULL DEFAULT 'draft', "posted_at" INTEGER NULL, "posted_by" TEXT NULL REFERENCES users (id), "created_by" TEXT NULL REFERENCES users (id), "reversal_of" TEXT NULL, "replaces_doc_id" TEXT NULL, "source_doc_type" TEXT NULL, "source_doc_id" TEXT NULL, "approval_request_id" TEXT NULL REFERENCES approval_requests (id), "currency_code" TEXT NOT NULL, "rate_e9" INTEGER NOT NULL DEFAULT 1000000000, "lines_rev" TEXT NULL, "note" TEXT NULL, "category_gl_account_id" TEXT NOT NULL REFERENCES gl_accounts (id), "accrual_date" TEXT NOT NULL, "account_id" TEXT NOT NULL REFERENCES finance_accounts (id), "amount" INTEGER NOT NULL, "amount_base" INTEGER NOT NULL, "counterparty_type" TEXT NOT NULL DEFAULT 'none', "counterparty_id" TEXT NULL, "counterparty_name" TEXT NULL, "claim_doc_type" TEXT NULL, "claim_doc_id" TEXT NULL, PRIMARY KEY ("id"))''',
+};
+
+/// `shifts` in its v8 shape (ONE rebuild, migration step 5; DB §5.2.1).
+const v8ShiftsDdl =
+    r'''CREATE TABLE "shifts_v8" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "updated_at" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), "deleted_at" INTEGER NULL, "number" INTEGER NOT NULL, "device_code" TEXT NULL, "register_id" TEXT NOT NULL REFERENCES registers (id), "branch_id" TEXT NULL REFERENCES branches (id), "doc_date" INTEGER NOT NULL, "business_date" TEXT NOT NULL, "status" TEXT NOT NULL DEFAULT 'open', "posted_at" INTEGER NULL, "posted_by" TEXT NULL REFERENCES users (id), "created_by" TEXT NULL REFERENCES users (id), "reversal_of" TEXT NULL, "replaces_doc_id" TEXT NULL, "source_doc_type" TEXT NULL, "source_doc_id" TEXT NULL, "approval_request_id" TEXT NULL REFERENCES approval_requests (id), "currency_code" TEXT NOT NULL, "rate_e9" INTEGER NOT NULL DEFAULT 1000000000, "lines_rev" TEXT NULL, "note" TEXT NULL, "cash_account_id" TEXT NOT NULL REFERENCES finance_accounts (id), "opened_by" TEXT NOT NULL REFERENCES users (id), "closed_by" TEXT NULL REFERENCES users (id), "opened_at" INTEGER NOT NULL, "closed_at" INTEGER NULL, "opening_cash" INTEGER NOT NULL DEFAULT 0, "opening_expected" INTEGER NOT NULL DEFAULT 0, "opening_difference" INTEGER NOT NULL DEFAULT 0, "expected_cash" INTEGER NULL, "counted_cash" INTEGER NULL, "cash_difference" INTEGER NULL, "over_short_disposition" TEXT NOT NULL DEFAULT 'pnl', "over_short_employee_id" TEXT NULL REFERENCES users (id), "discrepancy_status" TEXT NOT NULL DEFAULT 'none', "discrepancy_approval_status" TEXT NOT NULL DEFAULT 'none', "discrepancy_approval_id" TEXT NULL, "blind_close" INTEGER NOT NULL DEFAULT 0 CHECK ("blind_close" IN (0, 1)), "collected_at_close" INTEGER NOT NULL DEFAULT 0, "fiscal_shift_no" TEXT NULL, "fiscal_z_status" TEXT NOT NULL DEFAULT 'not_required', "fiscal_z_at" INTEGER NULL, PRIMARY KEY ("id"))''';
+
+/// Columns E5 G6 adds to `cash_movements` (set H, accounts; DB §5.2.3).
+const v8MoneyAddedColumns = <String, Map<String, String>>{
+  'cash_movements': {
+    'number': 'INTEGER NULL',
+    'device_code': 'TEXT NULL',
+    'register_id': 'TEXT NULL REFERENCES registers (id)',
+    'branch_id': 'TEXT NULL REFERENCES branches (id)',
+    'doc_date': 'INTEGER NULL',
+    'business_date': 'TEXT NULL',
+    'status': "TEXT NOT NULL DEFAULT 'posted'",
+    'posted_at': 'INTEGER NULL',
+    'posted_by': 'TEXT NULL REFERENCES users (id)',
+    'created_by': 'TEXT NULL REFERENCES users (id)',
+    'reversal_of': 'TEXT NULL',
+    'replaces_doc_id': 'TEXT NULL',
+    'source_doc_type': 'TEXT NULL',
+    'source_doc_id': 'TEXT NULL',
+    'approval_request_id': 'TEXT NULL REFERENCES approval_requests (id)',
+    'currency_code': 'TEXT NULL',
+    'rate_e9': 'INTEGER NOT NULL DEFAULT 1000000000',
+    'lines_rev': 'TEXT NULL',
+    'note': 'TEXT NULL',
+    'account_id': 'TEXT NULL REFERENCES finance_accounts (id)',
+    'counter_account_id': 'TEXT NULL REFERENCES finance_accounts (id)',
+    'transfer_id': 'TEXT NULL REFERENCES cash_transfers (id)',
+    'gl_account_id': 'TEXT NULL REFERENCES gl_accounts (id)',
+    'counterparty_type': "TEXT NOT NULL DEFAULT 'none'",
+    'counterparty_id': 'TEXT NULL',
+    'amount_base': 'INTEGER NOT NULL DEFAULT 0',
+    'voided_at': 'INTEGER NULL',
+    'voided_by': 'TEXT NULL REFERENCES users (id)',
+    'void_reason': 'TEXT NULL',
+  },
+};
+
+/// Indexes of the new tables of E5 G6 (M1; onCreate).
+const v8FinanceIndexes = <String>[
+  'CREATE INDEX IF NOT EXISTS ix_currencies_code ON currencies(code)',
+  'CREATE INDEX IF NOT EXISTS ix_rates_lookup ON exchange_rates(currency_code, rate_type, valid_from DESC)',
+  'CREATE INDEX IF NOT EXISTS ix_gl_accounts_code ON gl_accounts(code)',
+  'CREATE INDEX IF NOT EXISTS ix_fa_register ON finance_accounts(register_id) WHERE register_id IS NOT NULL',
+  'CREATE INDEX IF NOT EXISTS ix_fa_branch ON finance_accounts(branch_id, type)',
+  'CREATE UNIQUE INDEX IF NOT EXISTS ux_payment_methods_code ON payment_methods(code) WHERE deleted_at IS NULL',
+  'CREATE INDEX IF NOT EXISTS ix_pma_branch ON payment_method_accounts(branch_id)',
+  "CREATE UNIQUE INDEX IF NOT EXISTS ux_cash_transfers_number ON cash_transfers(ifnull(device_code, ''), number)",
+  'CREATE INDEX IF NOT EXISTS ix_cash_transfers_shift ON cash_transfers(shift_id) WHERE shift_id IS NOT NULL',
+  'CREATE UNIQUE INDEX IF NOT EXISTS ux_shift_cash_counts ON shift_cash_counts(shift_id, phase, currency_code)',
+  "CREATE UNIQUE INDEX IF NOT EXISTS ux_shift_handovers_number ON shift_handovers(ifnull(device_code, ''), number)",
+  'CREATE INDEX IF NOT EXISTS ix_shift_handovers_shift ON shift_handovers(shift_id)',
+  "CREATE UNIQUE INDEX IF NOT EXISTS ux_shift_shortage_assignments_number ON shift_shortage_assignments("
+      "ifnull(device_code, ''), number)",
+  'CREATE UNIQUE INDEX IF NOT EXISTS ux_ssa_seq ON shift_shortage_assignments(shift_id, source, source_line_no, seq) '
+      'WHERE reversal_of IS NULL',
+  'CREATE INDEX IF NOT EXISTS ix_mm_account_date ON money_movements(account_id, effect_date)',
+  'CREATE INDEX IF NOT EXISTS ix_mm_shift ON money_movements(shift_id) WHERE shift_id IS NOT NULL',
+  'CREATE INDEX IF NOT EXISTS ix_mm_doc ON money_movements(doc_type, doc_id)',
+  'CREATE INDEX IF NOT EXISTS ix_mm_branch_bdate ON money_movements(branch_id, business_date)',
+  'CREATE INDEX IF NOT EXISTS ix_mm_cf ON money_movements(cf_article, business_date)',
+  "CREATE UNIQUE INDEX IF NOT EXISTS ux_account_adjustments_number ON account_adjustments(ifnull(device_code, ''), number)",
+  "CREATE UNIQUE INDEX IF NOT EXISTS ux_expenses_number ON expenses(ifnull(device_code, ''), number)",
+  'CREATE INDEX IF NOT EXISTS ix_expenses_branch_day ON expenses(branch_id, business_date)',
+  "CREATE UNIQUE INDEX IF NOT EXISTS ux_incomes_number ON incomes(ifnull(device_code, ''), number)",
+  'CREATE INDEX IF NOT EXISTS ix_incomes_branch_day ON incomes(branch_id, business_date)',
+];
+
+/// Indexes of `shifts` after its rebuild (step 5; onCreate). The v7 index
+/// `ix_shifts_code_number` stays (database.dart `_syncIndexes`): the shift
+/// numbers stay non-unique as in v7 — duplicates are resolved by the sync
+/// engine (`_resolveNumber`); the UNIQUE index of DB §5.2.1 waits for the
+/// numbering review of G9a (OQ-E5-110).
+const v8ShiftsIndexes = <String>[
+  "CREATE INDEX IF NOT EXISTS ix_shifts_open ON shifts(register_id) WHERE status = 'open' AND deleted_at IS NULL",
+  'CREATE INDEX IF NOT EXISTS ix_shifts_branch_date ON shifts(branch_id, opened_at)',
+  "CREATE INDEX IF NOT EXISTS ix_shifts_code_number ON shifts(ifnull(device_code, ''), number)",
+];
+
+/// Indexes on the columns E5 G6 adds to `cash_movements` (step 7 after it
+/// fills them; onCreate): numbers of the series `cash_op` are unique at once
+/// (the migration numbers every v7 operation).
+const v8MoneyAddedIndexes = <String>[
+  "CREATE UNIQUE INDEX IF NOT EXISTS ux_cash_movements_number ON cash_movements(ifnull(device_code, ''), number) "
+      'WHERE number IS NOT NULL',
+  'CREATE INDEX IF NOT EXISTS ix_cash_mov_account ON cash_movements(account_id)',
+];

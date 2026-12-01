@@ -17,6 +17,7 @@ export 'tables/catalog.dart';
 export 'tables/common.dart';
 export 'tables/crm.dart';
 export 'tables/data.dart';
+export 'tables/finance.dart';
 export 'tables/purchasing.dart';
 export 'tables/sales.dart';
 export 'tables/service.dart';

@@ -29,7 +29,11 @@ import 'v7_truth.dart';
 /// step 18 since level 3, G2b).
 // E5 G3: + M4 (catalog) and step 23 (catalog_fts)
 // E5 G4: + M5 (stock)
-const _steps = ['M0', 'P6', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'step18', 'M8', 'M9', 'step23', 'M10', 'M11', 'M12'];
+const _steps = [
+  'M0', 'P6', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', //
+  'step1', 'step2', 'step3', 'step4', 'step5', 'step7', 'step12', 'step18', 'step20', //
+  'M8', 'M9', 'step23', 'M10', 'M11', 'M12',
+];
 
 /// DP_MIGRATION_FULL=1: the whole failAt x fixture matrix.
 final _full = Platform.environment['DP_MIGRATION_FULL'] == '1';
@@ -95,7 +99,9 @@ void main() {
     addTearDown(db.close);
     final org = (await rows(db, 'SELECT * FROM organizations')).single;
     expect(org['id'], fixtureOrgId);
-    final settings = {for (final r in await rows(db, 'SELECT key, value FROM settings')) r['key']: r['value']};
+    // E5 G6: the requisites read from the organization rows under their v7
+    // keys (lib/core/db/requisite_settings.dart)
+    final settings = await db.allSettings();
     expect(org['base_currency_code'], settings['currency_code']);
     expect(org['country_code'], 'UZ');
     expect(org['timezone'], 'Asia/Tashkent');
@@ -112,8 +118,11 @@ void main() {
     final seed = (await rows(db, 'SELECT MAX(updated_at) AS m FROM products')).single['m'];
     expect(org['created_at'], isNot(fixtureNow.millisecondsSinceEpoch ~/ 1000));
     expect((org['created_at']! as int) >= (seed! as int), isTrue);
-    // the store_* / currency_* / demo_mode keys stay until step 1 (G6)
-    expect(settings.containsKey('store_name'), isTrue);
+    // the store_* / currency_* / demo_mode keys left `settings` in step 1
+    // (E5 G6; was: «stay until step 1» at levels 1-6)
+    final raw = {for (final r in await rows(db, 'SELECT key FROM settings')) r['key']};
+    expect(raw.intersection({'store_name', 'currency_code', 'demo_mode'}), isEmpty);
+    expect(settings['store_name'], 'Rich shop');
   });
 
   test('kg fixture: KGS -> KG, Asia/Bishkek', () async {

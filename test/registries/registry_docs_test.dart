@@ -373,6 +373,9 @@ void main() {
         } else if (group != null && code[0] == group[0]) {
           rec['parent'] = group;
         }
+        // the cash-flow article of the column «ДДС» (E5 G6: seeded `cf_article`)
+        final cf = RegExp(r'ДДС `(\w+)`').firstMatch(cs[5]);
+        if (cf != null) rec['cf'] = cf[1];
         out.add(rec);
       }
       final g = reg('gl_accounts');

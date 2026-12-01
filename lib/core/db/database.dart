@@ -14,6 +14,7 @@ import 'migration/v8/inputs.dart';
 import 'migration/v8/level.dart';
 import 'migration/v8/migration_v8.dart';
 import 'migration/v8/report.dart';
+import 'requisite_settings.dart';
 import 'sync_tables.dart';
 import 'db_location.dart';
 import 'sql_functions.dart';
@@ -137,8 +138,23 @@ final class DriftLegacySql implements LegacySql {
   SupplierReturnItems,
   SupplierAdjustments,
   SupplierLedger,
+  Currencies,
+  ExchangeRates,
+  GlAccounts,
+  FinanceAccounts,
+  PaymentMethods,
+  PaymentMethodAccounts,
   Shifts,
+  ShiftCashCounts,
+  CashTransfers,
   CashMovements,
+  ShiftHandovers,
+  ShiftShortageAssignments,
+  MoneyMovements,
+  AccountAdjustments,
+  RecurringExpenseTemplates,
+  Expenses,
+  Incomes,
   Sales,
   SaleItems,
   SalePayments,
@@ -208,7 +224,8 @@ class AppDatabase extends _$AppDatabase {
             ..._indexes, ..._syncIndexes, ...v8Indexes, ...v8UsersIndexes, ...v8AuditLogIndexes, //
             ...v8SyncConflictsIndexes, ...v8CategoriesIndexes, ...v8CatalogIndexes, ...v8StockIndexes, //
             ...v8StockMovementsIndexes, ...v8ProductsIndexes, ...v8PurchasingIndexes, //
-            ...v8PurchasingRebuildIndexes, ...v8PurchasingAddedIndexes,
+            ...v8PurchasingRebuildIndexes, ...v8PurchasingAddedIndexes, //
+            ...v8FinanceIndexes, ...v8ShiftsIndexes, ...v8MoneyAddedIndexes,
             // E5 G5: the receipts, orders and counts of a new file have
             // unique numbers at once (DB §1.10; M8 for a migrated file)
             for (final t in v8PurchasingUniqueNumberTables)
@@ -373,6 +390,8 @@ class AppDatabase extends _$AppDatabase {
     'supplier_payment': 'supplier_payments',
     'supplier_return': 'supplier_returns',
     'supplier_adj': 'supplier_adjustments',
+    // E5 G6: cash operations of a shift (DB §5.2.3)
+    'cash_op': 'cash_movements',
   };
 
   /// Atomically increments and returns the next number for [name]
@@ -406,40 +425,76 @@ class AppDatabase extends _$AppDatabase {
 
   /// A setting. Device-local keys (scope `device` of
   /// docs/phase0/registries/settings_keys.json, [isLocalSettingKey]) live in
-  /// `device_settings`, the others in the synced `settings` (DB §3.1.7).
+  /// `device_settings`, the others in the synced `settings` (DB §3.1.7). The
+  /// requisites of v7 (store name, address, phone, taxpayer number,
+  /// currency, demo flag) live in the organization rows since v8 (E5 G6,
+  /// lib/core/db/requisite_settings.dart): read and written there under the
+  /// same keys once the file has its organization.
   Future<String?> getSetting(String key) async {
     if (isLocalSettingKey(key)) {
       return (await (select(deviceSettings)..where((s) => s.key.equals(key))).getSingleOrNull())?.value;
+    }
+    if (isRequisiteSettingKey(key)) {
+      final sql = DriftLegacySql(this);
+      if (await hasOrganization(sql)) return readRequisite(sql, key);
     }
     final row = await (select(settings)..where((s) => s.key.equals(key)))
         .getSingleOrNull();
     return row?.value;
   }
 
-  Future<void> setSetting(String key, String value) => isLocalSettingKey(key)
-      ? into(deviceSettings).insertOnConflictUpdate(
-          DeviceSettingsCompanion.insert(key: key, value: value, updatedAt: Value(DateTime.now())))
-      : into(settings).insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: value));
+  Future<void> setSetting(String key, String value) async {
+    if (isLocalSettingKey(key)) {
+      await into(deviceSettings).insertOnConflictUpdate(
+          DeviceSettingsCompanion.insert(key: key, value: value, updatedAt: Value(DateTime.now())));
+      return;
+    }
+    if (isRequisiteSettingKey(key)) {
+      final sql = DriftLegacySql(this);
+      if (await hasOrganization(sql)) {
+        await transaction(() => writeRequisite(sql, key, value, nowS: DateTime.now().millisecondsSinceEpoch ~/ 1000));
+        notifyUpdates({
+          for (final t in <TableInfo>[organizations, branches, legalEntities, currencies]) TableUpdate.onTable(t, kind: UpdateKind.update),
+        });
+        return;
+      }
+    }
+    await into(settings).insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: value));
+  }
 
-  /// Removes a setting from the table of its scope.
-  Future<void> deleteSetting(String key) => isLocalSettingKey(key)
-      ? (delete(deviceSettings)..where((s) => s.key.equals(key))).go()
-      : (delete(settings)..where((s) => s.key.equals(key))).go();
+  /// Removes a setting from the table of its scope (a requisite is cleared in
+  /// the organization rows).
+  Future<void> deleteSetting(String key) async {
+    if (isLocalSettingKey(key)) {
+      await (delete(deviceSettings)..where((s) => s.key.equals(key))).go();
+      return;
+    }
+    if (isRequisiteSettingKey(key) && await hasOrganization(DriftLegacySql(this))) {
+      if (!key.startsWith('currency_')) await setSetting(key, '');
+      return;
+    }
+    await (delete(settings)..where((s) => s.key.equals(key))).go();
+  }
+
+  /// `key, value` rows of every setting: the organization settings, this
+  /// device's settings, then the requisites of the organization rows (they
+  /// win over a stale key of the same name).
+  static const _allSettingsSql =
+      'SELECT key, value FROM settings UNION ALL SELECT key, value FROM device_settings UNION ALL $requisiteSettingsSql';
+
+  Set<ResultSetImplementation<dynamic, dynamic>> get _settingsSources =>
+      {settings, deviceSettings, organizations, branches, legalEntities, currencies, registers};
 
   /// The organization settings and this device's settings as one map
   /// (device-local keys never collide with organization keys).
-  Stream<Map<String, String>> watchSettings() => customSelect(
-        'SELECT key, value FROM settings UNION ALL SELECT key, value FROM device_settings',
-        readsFrom: {settings, deviceSettings},
-      ).watch().map((rows) => {for (final r in rows) r.read<String>('key'): r.read<String>('value')});
+  Stream<Map<String, String>> watchSettings() => customSelect(_allSettingsSql, readsFrom: _settingsSources)
+      .watch()
+      .map((rows) => {for (final r in rows) if (r.data['value'] != null) r.read<String>('key'): r.read<String>('value')});
 
   /// Every setting (organization + device) as one map.
   Future<Map<String, String>> allSettings() async => {
-        for (final r in await customSelect(
-          'SELECT key, value FROM settings UNION ALL SELECT key, value FROM device_settings',
-          readsFrom: {settings, deviceSettings},
-        ).get())
-          r.read<String>('key'): r.read<String>('value'),
+        for (final r in await customSelect(_allSettingsSql, readsFrom: _settingsSources).get())
+          if (r.data['value'] != null) r.read<String>('key'): r.read<String>('value'),
       };
 
   /// Writes one row of the audit journal (DB §5.10.1; SA ПР-126; E5 G2b):

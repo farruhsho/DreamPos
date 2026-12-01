@@ -41,6 +41,7 @@ import 'm4_catalog.dart';
 import 'm5_stock.dart';
 import 'm6_purchasing.dart';
 import 'report.dart';
+import 's1_money.dart';
 import 's18_audit.dart';
 import 'seed_names.dart';
 
@@ -122,7 +123,7 @@ final class V8Run {
 }
 
 /// Migration level of each E5 group's steps and checks (level.dart).
-const v8GroupLevels = {'G1b': 1, 'G2a': 2, 'G2b': 3, 'G3': 4, 'G4': 5, 'G5': 6};
+const v8GroupLevels = {'G1b': 1, 'G2a': 2, 'G2b': 3, 'G3': 4, 'G4': 5, 'G5': 6, 'G6': 7};
 
 /// One step of the migration.
 final class V8Step {
@@ -149,9 +150,18 @@ const v8Steps = <V8Step>[
   V8Step('M4', 'G3', m4Catalog),
   V8Step('M5', 'G4', m5Stock),
   V8Step('M6', 'G5', m6Purchasing),
+  // part 2 (DB §8.2): money and shifts (E5 G6)
+  V8Step('step1', 'G6', step1Currencies),
+  V8Step('step2', 'G6', step2GlAccounts),
+  V8Step('step3', 'G6', step3FinanceAccounts),
+  V8Step('step4', 'G6', step4PaymentMethods),
+  V8Step('step5', 'G6', step5Shifts),
+  V8Step('step7', 'G6', step7CashMovements),
+  V8Step('step12', 'G6', step12SupplierPayments),
   // step 18 stands after steps 1-17 of E5_SCHEMA_FREEZE §4 (the groups G3-G8
   // insert theirs before it)
   V8Step('step18', 'G2b', step18AuditConflicts),
+  V8Step('step20', 'G6', step20CashOpCounter),
   V8Step('M8', 'G1b', _m8),
   V8Step('M9', 'G1b', _m9),
   V8Step('step23', 'G3', step23CatalogFts),
@@ -272,13 +282,14 @@ const v8Snapshots = <M0Snapshot>[
   m6StatsSnapshot,
   m6SuppliersSnapshot,
   m6ReceiptItemsSnapshot,
+  s5ShiftsSnapshot,
   s18AuditSnapshot,
   s18ConflictsSnapshot,
 ];
 
 /// Temporary tables the steps create besides the snapshots (dropped in M12).
 const v8TempTables = <String>[
-  '_v8_price_from', m4ProductsTable, m5ProductsTable, m5AddedTable, '_v8_opening', m6LinesTable, //
+  '_v8_price_from', m4ProductsTable, m5ProductsTable, m5AddedTable, '_v8_opening', m6LinesTable, s5ShiftRegisterTable, //
 ];
 
 /// Temporary indexes on v7 columns for the heavy steps (dropped in M12).
@@ -348,11 +359,13 @@ Future<void> _m1(V8Run run) async {
   final catalog = run.level >= 4;
   final stock = run.level >= 5;
   final purchasing = run.level >= 6;
+  final money = run.level >= 7;
   for (final sql in [
     ...v8NewTables.values,
     if (catalog) ...v8CatalogTables.values,
     if (stock) ...v8StockTables.values,
     if (purchasing) ...v8PurchasingTables.values,
+    if (money) ...v8FinanceTables.values,
   ]) {
     await db.exec(sql);
   }
@@ -360,6 +373,7 @@ Future<void> _m1(V8Run run) async {
     ...v8AddedColumns.entries,
     if (catalog) ...v8CatalogAddedColumns.entries,
     if (purchasing) ...v8PurchasingAddedColumns.entries,
+    if (money) ...v8MoneyAddedColumns.entries,
   ]) {
     final have = await legacyColumnNames(db, e.key);
     for (final c in e.value.entries) {
@@ -371,6 +385,7 @@ Future<void> _m1(V8Run run) async {
     if (catalog) ...v8CatalogIndexes,
     if (stock) ...v8StockIndexes,
     if (purchasing) ...v8PurchasingIndexes,
+    if (money) ...v8FinanceIndexes,
   ]) {
     await db.exec(sql);
   }
@@ -492,7 +507,7 @@ Future<void> _m2(V8Run run) async {
   }
   await db.exec('DELETE FROM settings WHERE $where');
   // The store_*, currency_* and demo_mode keys leave `settings` after step 1
-  // (currencies, E5 G6).
+  // (currencies, E5 G6: s1_money.dart).
 
   final b = run.inputs.preV8Backup;
   if (b != null && !c.rehearsal) {
@@ -594,7 +609,11 @@ Future<void> _m9(V8Run run) => installV8SyncTriggers(run.db);
 /// Cache recomputations of the migration (DB §4.4 M10); the groups register
 /// theirs (stock balances, supplier balances …). None at level 1: the v7
 /// caches are kept as they are (a v7 discrepancy is reported, not fixed).
-const v8Recompute = <(int level, Future<void> Function(V8Run run))>[(4, m4RecomputePrices)];
+const v8Recompute = <(int level, Future<void> Function(V8Run run))>[
+  (4, m4RecomputePrices),
+  // the balances of the money accounts from their movements (E5 G6)
+  (7, recomputeFinanceBalances),
+];
 
 Future<void> _m10(V8Run run) async {
   for (final (level, r) in v8Recompute) {
@@ -609,6 +628,15 @@ Future<void> _m10(V8Run run) async {
     }
     final found = await check.run(scope);
     final fatal = <CheckFinding>[];
+    if (check.cls == CheckClass.conflict) {
+      // a finding is a conflict of its kind and a report line (DB §8.5 V9)
+      for (final f in found) {
+        await run.conflictOf(check.conflictKind!, f.entity, f.entityId, {'check': f.check, ...f.data},
+            key: conflictKey(check.conflictKind!, row: f.entityId));
+        run.report.reconciliation.add(ReportItem(check.conflictKind!, f.toJson()));
+      }
+      continue;
+    }
     if (check.cls == CheckClass.fatal) {
       fatal.addAll(found);
     } else {
@@ -665,6 +693,9 @@ Future<void> _m11(V8Run run) async {
   if (run.level >= 4) out.addAll(await m11CatalogRows(run));
   // counts, orders, receipts, payments with unsent edits (G5)
   if (run.level >= 6) out.addAll(await m11PurchasingRows(run));
+  // money rows of unsent cash operations and supplier payments; the base
+  // currency of an unsent currency edit (G6)
+  if (run.level >= 7) out.addAll(await m11MoneyRows(run));
   for (final (entity, id) in out) {
     // once: a re-run of the level finds the row still unsent
     await db.exec(

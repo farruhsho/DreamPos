@@ -111,17 +111,18 @@ Future<void> seedPos(AppDatabase db, {String? deviceCode}) async {
   await card(giftBlocked, 'BLOCK0001', 5000, status: 'blocked');
   await card(giftExpired, 'EXPIRE001', 5000, expires: DateTime(2026, 1, 1));
 
-  await db.into(db.shifts).insert(
-      ShiftsCompanion.insert(id: shiftOpen, number: 1, openedBy: ownerId, openedAt: DateTime(2026, 6, 1, 8)));
-  await db.into(db.shifts).insert(ShiftsCompanion.insert(
+  await insertShift(db, id: shiftOpen, number: 1, openedBy: ownerId, openedAt: DateTime(2026, 6, 1, 8));
+  await insertShift(db,
       id: shiftClosed,
       number: 2,
       openedBy: ownerId,
       openedAt: DateTime(2026, 5, 31, 8),
-      closedAt: Value(DateTime(2026, 5, 31, 20)),
-      status: const Value('closed')));
-  await db.into(db.shifts).insert(ShiftsCompanion.insert(
-      id: shiftOther, number: 3, openedBy: ownerId, openedAt: DateTime(2026, 6, 1, 8), registerId: const Value('r2')));
+      closedAt: DateTime(2026, 5, 31, 20),
+      status: 'closed');
+  await insertShift(db, id: shiftOther, number: 3, openedBy: ownerId, openedAt: DateTime(2026, 6, 1, 8), registerId: 'r2');
+  // E5 G6: the third register some scenarios open a shift on (`register_id`
+  // is a required FK since v8)
+  await ensureRegister(db, 'r3');
 
   for (final (k, v) in [
     ('loyalty_enabled', '1'),
