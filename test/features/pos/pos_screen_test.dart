@@ -6,6 +6,7 @@ import 'package:dreampos/core/providers.dart';
 import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
 import 'package:dreampos/modules/m08_pos/application/cart_controller.dart';
 import 'package:dreampos/features/pos/pos_screen.dart';
+import 'package:dreampos/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -291,6 +292,38 @@ void main() {
     expect(sale.registerId, regId);
     await tester.tap(find.text('Новая продажа (Enter)'));
     await _settle(tester);
+    await tearDownWidgets(tester, f);
+  });
+  testWidgets('customer picked in the payment dialog stays on the cart after closing it', (tester) async {
+    final f = (await tester.runAsync(Fixture.create))!;
+    final cust = (await tester.runAsync(() async {
+      await f.product('Вода', price: 3000);
+      return f.customer('Анвар', debtLimit: 100000);
+    }))!;
+    final (container, _) = await pumpPos(tester, f);
+
+    await tester.tap(find.text('Вода').first);
+    await _settle(tester);
+    expect(container.read(cartProvider).customerId, isNull);
+    await tester.tap(find.byKey(const Key('pos-pay')));
+    await _settle(tester);
+    await tester.ensureVisible(find.byKey(const Key('pay-debt-pick-customer')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('pay-debt-pick-customer')));
+    await _settle(tester);
+    await tester.tap(find.text('Анвар'));
+    await _settle(tester);
+    expect(find.byKey(const Key('pay-debt-customer')), findsOneWidget);
+    // the POS cart has the customer at once, as with F4
+    expect(container.read(cartProvider).customerId, cust.id);
+
+    // closed without paying
+    await tester.tap(find.byTooltip(L.current.posCloseEsc));
+    await _settle(tester);
+    expect(find.byKey(const Key('pay-total')), findsNothing);
+    expect(container.read(cartProvider).customerId, cust.id);
+    expect(container.read(cartProvider).customerName, 'Анвар');
+    expect(container.read(cartProvider).lines, hasLength(1));
     await tearDownWidgets(tester, f);
   });
 }

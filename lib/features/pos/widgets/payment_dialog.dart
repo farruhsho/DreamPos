@@ -1,5 +1,8 @@
-// Payment dialog: big total, cash with live change and quick tenders, split
-// payments (card / transfer / bonus / debt / gift card). Calls checkout.
+// Payment dialog: big total with an always-visible "left to allocate" box,
+// cash with live change and quick tenders, and one row per method (card /
+// transfer / bonus / debt / gift card) with its own amount and a "rest"
+// button, so a receipt is split in any order. The debt row picks the
+// customer itself. Calls checkout.
 import 'dart:math';
 
 import 'package:drift/drift.dart' hide Column;
@@ -12,6 +15,7 @@ import '../../../core/db/database.dart';
 import '../../../core/money.dart';
 import '../../../core/providers.dart';
 import '../../../core/design/design.dart';
+import '../../../core/widgets/pickers.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../domain/posting/command_context.dart';
 import '../../../l10n/l10n.dart';
@@ -48,6 +52,30 @@ class PaymentSplit {
   int get missing => max(0, cashNeeded - cash);
   bool get nonCashTooBig => nonCash > total;
 
+  /// Amount of one method: `cash`, `card`, `transfer`, `bonus`, `debt`, `gift`.
+  int amountOf(String method) => switch (method) {
+        'cash' => cash,
+        'card' => card,
+        'transfer' => transfer,
+        'bonus' => bonus,
+        'debt' => debt,
+        'gift' => gift,
+        _ => 0,
+      };
+
+  /// What is left for a non-cash [method]: the total minus every other
+  /// non-cash amount except [autoOther] (an amount the cashier did not type,
+  /// which gives way), minus the cash when the cashier typed it
+  /// ([cashTyped]); then capped by [cap]. Never below 0.
+  int restFor(String method, {required bool cashTyped, String? autoOther, int? cap}) {
+    final auto = autoOther == null || autoOther == method ? 0 : amountOf(autoOther);
+    final others = nonCash - amountOf(method) - auto;
+    final int open = max(0, total - others);
+    int rest = open - (cashTyped ? min(cash, open) : 0);
+    if (cap != null) rest = min(rest, cap);
+    return max(0, rest);
+  }
+
   /// Error message to show, or null if the split can be submitted.
   String? get error => errorIn(L.current);
 
@@ -61,8 +89,8 @@ class PaymentSplit {
   }
 }
 
-/// Width of the "Всё" / "Проверить" buttons, so every method field lines up
-/// (narrower on phones, where every pixel of the field counts).
+/// Width of the "Остаток" / "Проверить" buttons, so every method field lines
+/// up (narrower on phones, where every pixel of the field counts).
 double _trailingWidth(BuildContext context) => context.isCompact ? 84 : 96;
 
 class PaymentDialog extends ConsumerStatefulWidget {
@@ -75,6 +103,7 @@ class PaymentDialog extends ConsumerStatefulWidget {
     this.registerId,
     this.customer,
     this.cashTotal,
+    this.onCustomerChanged,
   });
 
   final CartState cart;
@@ -88,6 +117,10 @@ class PaymentDialog extends ConsumerStatefulWidget {
   /// Total when the whole receipt is paid in cash: rounded down by the
   /// `cash_rounding` setting (D-015). Null = quote it when the dialog opens.
   final int? cashTotal;
+
+  /// Called when the cashier picks a customer inside the dialog (debt row,
+  /// F4): the caller attaches it to the cart exactly as F4 on the POS does.
+  final ValueChanged<Customer>? onCustomerChanged;
 
   @override
   ConsumerState<PaymentDialog> createState() => _PaymentDialogState();
@@ -109,28 +142,54 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
   final _gift = TextEditingController();
   final _giftCode = TextEditingController();
   final _cashFocus = FocusNode();
+  final _giftCodeFocus = FocusNode();
 
+  static const _nonCashMethods = ['card', 'transfer', 'bonus', 'debt', 'gift'];
+  late final Map<String, TextEditingController> _ctl = {
+    'card': _card,
+    'transfer': _transfer,
+    'bonus': _bonus,
+    'debt': _debt,
+    'gift': _gift,
+  };
+  final _focus = {for (final m in _nonCashMethods) m: FocusNode()};
+  final _rowKeys = {for (final m in _nonCashMethods) m: GlobalKey()};
+  final _lastText = <String, String>{};
+
+  /// Alt + physical digit (layout independent): payment method.
+  static final _altKeys = <PhysicalKeyboardKey, String>{
+    PhysicalKeyboardKey.digit1: 'cash',
+    PhysicalKeyboardKey.digit2: 'card',
+    PhysicalKeyboardKey.digit4: 'transfer',
+    PhysicalKeyboardKey.digit5: 'bonus',
+    PhysicalKeyboardKey.digit6: 'gift',
+    PhysicalKeyboardKey.digit7: 'debt',
+  };
+
+  // what the dialog charges; a customer picked here re-quotes them
+  late CartState _cart = widget.cart;
+  late int _total = widget.total;
+  late int? _cashTotalKnown = widget.cashTotal;
+  late Customer? _customer = widget.customer;
+  bool _requoting = false;
+  /// Bumped by every re-quote: a late answer of an older quote is dropped.
+  int _quoteGen = 0;
+  String? _totalNote;
+
+  /// Cash the cashier has not typed follows the rest (the base auto amount).
   bool _cashTouched = false;
+
+  /// The non-cash method filled by "Остаток", its tile or Alt and not typed
+  /// into since: its amount gives way to what the cashier types elsewhere.
+  String? _auto;
+
+  /// True while the dialog itself writes amounts (no listener reaction).
+  bool _syncing = false;
   bool _busy = false;
   String? _serverError;
   GiftCard? _giftCard;
   String? _giftError;
   bool _checkingGift = false;
-  bool _showMore = false;
-  // the split card (POS-21): scrolled into view when a method opens it
-  final _splitKey = GlobalKey();
-
-  void _openSplit() {
-    setState(() => _showMore = true);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final ctx = _splitKey.currentContext;
-      if (!mounted || ctx == null) return;
-      // the card is the last block of the column: show it with its padding
-      final pos = Scrollable.maybeOf(ctx)?.position;
-      if (pos != null && pos.pixels < pos.maxScrollExtent) pos.jumpTo(pos.maxScrollExtent);
-    });
-  }
-  int? _quotedCashTotal;
   int _debtDays = 14;
   late DateTime _debtDue = _dueIn(14);
 
@@ -145,8 +204,9 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
   void initState() {
     super.initState();
     _cash.selection = TextSelection(baseOffset: 0, extentOffset: _cash.text.length);
-    for (final c in [_card, _transfer, _bonus, _debt, _gift]) {
-      c.addListener(_onNonCashChanged);
+    for (final m in _nonCashMethods) {
+      _lastText[m] = '';
+      _ctl[m]!.addListener(() => _onFieldChanged(m));
     }
     _cash.addListener(() => setState(() => _serverError = null));
     if (widget.cashTotal == null) _loadCashTotal();
@@ -154,22 +214,23 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
 
   /// Quotes the cash-only total (cash rounding) when the caller did not.
   Future<void> _loadCashTotal() async {
+    final gen = _quoteGen;
     try {
-      final q = await ref.read(saleServiceProvider).quote(widget.cart.toRequest(
+      final q = await ref.read(saleServiceProvider).quote(_cart.toRequest(
           cashierId: widget.cashierId,
           applyCashRounding: true,
-          payments: [PaymentInput('cash', widget.total)]));
-      if (!mounted || q.total == widget.total) return;
-      setState(() => _quotedCashTotal = q.total);
+          payments: [PaymentInput('cash', _total)]));
+      if (!mounted || gen != _quoteGen) return;
+      setState(() => _cashTotalKnown = q.total);
       // keep the prefilled cash in step with the (rounded) amount due
-      if (!_cashTouched && _nonCash == 0) _cash.text = Money.toInput(q.total);
+      _recompute();
     } catch (_) {
       // no rounding preview: checkout still rounds consistently
     }
   }
 
   /// Amount due when everything is paid in cash (rounded down).
-  int get _cashTotal => widget.cashTotal ?? _quotedCashTotal ?? widget.total;
+  int get _cashTotal => _cashTotalKnown ?? _total;
 
   int get _nonCash => _v(_card) + _v(_transfer) + _v(_bonus) + _v(_debt) + _v(_gift);
 
@@ -182,13 +243,17 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
       c.dispose();
     }
     _cashFocus.dispose();
+    _giftCodeFocus.dispose();
+    for (final f in _focus.values) {
+      f.dispose();
+    }
     super.dispose();
   }
 
   int _v(TextEditingController c) => c.text.trim().isEmpty ? 0 : (Money.parse(c.text) ?? 0);
 
-  PaymentSplit get _split => PaymentSplit(
-        total: _cashOnly ? _cashTotal : widget.total,
+  PaymentSplit _splitWith(int total) => PaymentSplit(
+        total: total,
         cash: _v(_cash),
         card: _v(_card),
         transfer: _v(_transfer),
@@ -197,14 +262,108 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
         gift: _v(_gift),
       );
 
-  void _onNonCashChanged() {
-    // While the cashier has not typed a cash amount, keep cash = remainder.
-    if (!_cashTouched) {
-      final need = _split.cashNeeded;
-      final t = need == 0 ? '' : Money.toInput(need);
-      if (_cash.text != t) _cash.text = t;
+  PaymentSplit get _split => _splitWith(_cashOnly ? _cashTotal : _total);
+
+  /// The split against the exact total (non-cash amounts are never rounded).
+  PaymentSplit get _exact => _splitWith(_total);
+
+  void _setAmount(TextEditingController c, int v) {
+    if (v == 0) {
+      if (c.text.isNotEmpty) c.text = '';
+    } else if (_v(c) != v) {
+      c.text = Money.toInput(v);
+    }
+  }
+
+  void _onFieldChanged(String m) {
+    final t = _ctl[m]!.text;
+    if (t == _lastText[m]) return; // caret / selection only
+    _lastText[m] = t;
+    if (_syncing) return;
+    // typed by the cashier: this amount is fixed from now on
+    if (_auto == m) _auto = null;
+    _recompute();
+  }
+
+  /// Keeps the auto amounts in step: the [_auto] method takes the rest, then
+  /// untouched cash takes what is still missing.
+  void _recompute({bool rewriteCash = true}) {
+    if (_syncing || !mounted) return;
+    _syncing = true;
+    try {
+      final a = _auto;
+      if (a != null) {
+        _setAmount(_ctl[a]!, _exact.restFor(a, cashTyped: _cashTouched, cap: _capFor(a)));
+      }
+      if (!_cashTouched && rewriteCash) _setAmount(_cash, _split.cashNeeded);
+    } finally {
+      _syncing = false;
     }
     setState(() => _serverError = null);
+  }
+
+  int? _capFor(String m) => switch (m) {
+        'bonus' => _maxBonus,
+        'debt' => _debtAvailable,
+        'gift' => _giftCard?.balance ?? 0,
+        _ => null,
+      };
+
+  /// Puts the remaining amount (not the whole total) on [m].
+  void _fillRest(String m) {
+    if (_busy) return;
+    if (m == 'cash') return _toCash();
+    final prev = _auto;
+    var rest = _exact.restFor(m, cashTyped: _cashTouched, autoOther: prev, cap: _capFor(m));
+    // one tap on an empty method while the typed cash already covers the
+    // receipt: the whole sum moves to that method (as before)
+    if (rest == 0 && _v(_ctl[m]!) == 0 && _cashTouched && _v(_cash) > 0) {
+      _cashTouched = false;
+      rest = _exact.restFor(m, cashTyped: false, autoOther: prev, cap: _capFor(m));
+    }
+    _syncing = true;
+    try {
+      if (prev != null && prev != m) _ctl[prev]!.clear();
+      _setAmount(_ctl[m]!, rest);
+    } finally {
+      _syncing = false;
+    }
+    _auto = rest > 0 ? m : null;
+    _recompute();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (posIsDesktop) {
+        // Enter in the field confirms; typing replaces the amount
+        final c = _ctl[m]!;
+        _focus[m]!.requestFocus();
+        c.selection = TextSelection(baseOffset: 0, extentOffset: c.text.length);
+      } else {
+        // no soft keyboard for a one-tap payment
+        _cashFocus.requestFocus();
+      }
+      _showRow(m);
+    });
+  }
+
+  void _showRow(String m) {
+    final ctx = _rowKeys[m]?.currentContext;
+    if (ctx != null) Scrollable.ensureVisible(ctx, alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
+  }
+
+  /// Cash takes the whole rest again: the auto method is cleared.
+  void _toCash() {
+    final a = _auto;
+    _syncing = true;
+    try {
+      if (a != null) _ctl[a]!.clear();
+    } finally {
+      _syncing = false;
+    }
+    _auto = null;
+    _cashTouched = false;
+    _recompute();
+    _cashFocus.requestFocus();
+    _cash.selection = TextSelection(baseOffset: 0, extentOffset: _cash.text.length);
   }
 
   void _setCash(int v) {
@@ -212,6 +371,107 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
     _cash.text = Money.toInput(v);
     _cashFocus.requestFocus();
     _cash.selection = TextSelection(baseOffset: 0, extentOffset: _cash.text.length);
+    _recompute();
+  }
+
+  void _focusGift() {
+    if (_giftCard != null) return _fillRest('gift');
+    _giftCodeFocus.requestFocus();
+    final ctx = _giftCodeKey.currentContext;
+    if (ctx != null) Scrollable.ensureVisible(ctx, alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
+  }
+
+  final _giftCodeKey = GlobalKey();
+
+  /// A method chosen by its tile or Alt + digit.
+  void _method(String m) {
+    if (_busy) return;
+    switch (m) {
+      case 'cash':
+        _toCash();
+      case 'debt':
+        if (_customer == null) {
+          _pickCustomer(forDebt: true);
+        } else {
+          _fillRest('debt');
+        }
+      case 'bonus':
+        if (_loyalty) _fillRest('bonus');
+      case 'gift':
+        _focusGift();
+      default:
+        _fillRest(m);
+    }
+  }
+
+  // ---- customer picked inside the dialog
+
+  /// Picks (or changes) the customer: the receipt is re-quoted with the
+  /// customer's discount and handed back to the POS cart as with F4.
+  /// [forDebt]: the rest goes to debt afterwards (debt row, tile, Alt+7).
+  Future<void> _pickCustomer({bool forDebt = false}) async {
+    if (_busy || _requoting) return;
+    final c = await pickCustomer(context);
+    if (c == null || !mounted) return;
+    final l = context.l10n;
+    final gen = ++_quoteGen;
+    final cart = _cart.copyWith(customerId: c.id, customerName: c.name);
+    setState(() {
+      _requoting = true;
+      _serverError = null;
+    });
+    try {
+      final svc = ref.read(saleServiceProvider);
+      final q = await svc.quote(cart.toRequest(cashierId: widget.cashierId));
+      if (!mounted || gen != _quoteGen) return;
+      if (cart.promoCode != null && q.promoCodeValid != true) {
+        setState(() {
+          _requoting = false;
+          _serverError = l.posPromoInvalid(cart.promoCode!);
+        });
+        return;
+      }
+      final cq = await svc.quote(cart.toRequest(
+          cashierId: widget.cashierId,
+          applyCashRounding: true,
+          payments: [PaymentInput('cash', q.total)]));
+      if (!mounted || gen != _quoteGen) return;
+      final changed = c.id != _customer?.id;
+      final old = _total;
+      if (changed) {
+        _syncing = true;
+        try {
+          _debt.clear();
+          _bonus.clear();
+        } finally {
+          _syncing = false;
+        }
+        if (_auto == 'debt' || _auto == 'bonus') _auto = null;
+      }
+      setState(() {
+        _cart = cart;
+        _customer = c;
+        _total = q.total;
+        _cashTotalKnown = cq.total;
+        _requoting = false;
+        if (q.total != old) {
+          _totalNote = l.posPayTotalRecalculated(Money.format(old), Money.format(q.total));
+        }
+      });
+      widget.onCustomerChanged?.call(c);
+      if (forDebt) {
+        _fillRest('debt');
+      } else {
+        _recompute();
+      }
+    } catch (e) {
+      if (mounted && gen == _quoteGen) {
+        setState(() {
+          _requoting = false;
+          _serverError = errorText(e);
+        });
+      }
+    }
   }
 
   void _setDebtDays(int days) => setState(() {
@@ -293,29 +553,32 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
     );
   }
 
-  /// Puts the whole remaining amount on a non-cash method.
-  void _payAllBy(TextEditingController c, {int? cap}) {
-    final others = _split.nonCash - _v(c);
-    var amount = max(0, widget.total - others);
-    if (cap != null) amount = min(amount, cap);
-    _cashTouched = false;
-    c.text = amount == 0 ? '' : Money.toInput(amount);
-    _onNonCashChanged();
-  }
-
   // ---- loyalty / debt limits
   bool get _loyaltyEnabled => ref.read(settingProvider('loyalty_enabled')) == '1';
+  bool get _loyalty {
+    final c = _customer;
+    return c != null && _loyaltyEnabled && c.bonusBalance > 0;
+  }
+
   double get _maxRedeemPct =>
       double.tryParse(ref.read(settingProvider('loyalty_max_redeem_percent')) ?? '') ?? 100;
   int get _maxBonus {
-    final c = widget.customer;
+    final c = _customer;
     if (c == null) return 0;
-    return min(c.bonusBalance, Money.percent(widget.total, _maxRedeemPct));
+    return min(c.bonusBalance, Money.percent(_total, _maxRedeemPct));
+  }
+
+  /// Checkout refuses debt to a customer without a limit when the setting
+  /// `debt_requires_limit` is on (errNoCredit): mirrored here.
+  bool get _debtNeedsLimit {
+    final c = _customer;
+    return c != null && c.debtLimit <= 0 && ref.read(settingProvider('debt_requires_limit')) == '1';
   }
 
   int? get _debtAvailable {
-    final c = widget.customer;
+    final c = _customer;
     if (c == null) return 0;
+    if (_debtNeedsLimit) return 0;
     if (c.debtLimit <= 0) return null; // no limit configured
     return max(0, c.debtLimit - c.debtBalance);
   }
@@ -326,6 +589,7 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
     if (s.bonus > 0 && s.bonus > _maxBonus) {
       return l.posBonusMax(Money.format(_maxBonus));
     }
+    if (s.debt > 0 && _debtNeedsLimit) return l.errNoCredit;
     final avail = _debtAvailable;
     if (s.debt > 0 && avail != null && s.debt > avail) {
       return l.posCreditExceeded(Money.format(avail));
@@ -371,7 +635,7 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
         _giftError = err;
         _giftCard = err == null ? card : null;
       });
-      if (err == null) _payAllBy(_gift, cap: card!.balance);
+      if (err == null) _fillRest('gift');
     } catch (e) {
       if (mounted) setState(() => _giftError = errorText(e));
     } finally {
@@ -380,7 +644,7 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
   }
 
   Future<void> _confirm() async {
-    if (_busy) return;
+    if (_busy || _requoting) return;
     final s = _split;
     final err = s.errorIn(context.l10n) ?? _validateExtras();
     if (err != null) {
@@ -408,11 +672,11 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
       final res = await runWithApproval<CheckoutResult>(
         context,
         ref,
-        approvalIds: [...widget.cart.grantIds, ..._grants],
+        approvalIds: [..._cart.grantIds, ..._grants],
         registerId: widget.registerId,
         onGranted: _grants.addAll,
         run: (ids) => ref.read(saleServiceProvider).checkout(
-            widget.cart.toRequest(
+            _cart.toRequest(
               cashierId: widget.cashierId,
               shiftId: widget.shiftId,
               registerId: widget.registerId,
@@ -443,152 +707,288 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
   Widget build(BuildContext context) {
     final dd = context.dd;
     final c = dd.colors;
+    // rebuild when the debt / loyalty settings arrive
+    ref.watch(settingProvider('debt_requires_limit'));
+    ref.watch(settingProvider('loyalty_enabled'));
     final s = _split;
-    final customer = widget.customer;
-    final loyalty = customer != null && _loyaltyEnabled && customer.bonusBalance > 0;
+    final customer = _customer;
+    final loyalty = _loyalty;
     final hasNonCash = s.nonCash > 0;
     final l = context.l10n;
     final extrasError = _validateExtras();
-    final canConfirm = s.errorIn(l) == null && extrasError == null && !_busy;
+    final canConfirm = s.errorIn(l) == null && extrasError == null && !_busy && !_requoting;
+    final canPick = !_busy && !_requoting;
     final tenders =
         quickTenders(s.cashNeeded, Money.currency, notes: ref.watch(posBanknotesProvider));
-    final rounding = hasNonCash ? 0 : widget.total - _cashTotal;
+    final rounding = hasNonCash ? 0 : _total - _cashTotal;
     // no keyboard hints on phones
     final compact = context.isCompact;
     final screen = MediaQuery.sizeOf(context);
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     // POS-20: methods column + main column from 1100 px, one column below
     final twoCols = screen.width >= 1100;
     final keys = posIsDesktop && !compact;
     const tab = [FontFeature.tabularFigures()];
-    final showSplit = _showMore || hasNonCash;
+    String? amountText(int v) => v > 0 ? Money.format(v, withSymbol: false) : null;
 
-    // ---- payment methods (`dd-paymethod`)
+    // ---- payment methods (`dd-paymethod`): tiles on wide screens, a chip
+    // bar above the cash field below 1100 px
     final methods = <Widget>[
       _PayMethod(
+        key: const Key('pay-method-cash'),
         icon: DdIcons.banknote,
         label: l.payCash,
-        amount: s.cash > 0 ? Money.format(s.cash, withSymbol: false) : null,
+        amount: amountText(s.cash),
         active: !hasNonCash,
         compact: !twoCols,
-        onTap: () {
-          _cashFocus.requestFocus();
-          _cash.selection = TextSelection(baseOffset: 0, extentOffset: _cash.text.length);
-        },
+        kbd: keys && twoCols ? 'Alt+1' : null,
+        onTap: _toCash,
       ),
       _PayMethod(
+        key: const Key('pay-method-card'),
         icon: DdIcons.card,
-        label: l.posByCard,
-        amount: s.card > 0 ? Money.format(s.card, withSymbol: false) : null,
+        label: l.payCard,
+        amount: amountText(s.card),
         done: s.card > 0,
         compact: !twoCols,
-        onTap: () {
-          _payAllBy(_card);
-          _openSplit();
-          _cashFocus.requestFocus();
-        },
+        kbd: keys && twoCols ? 'Alt+2' : null,
+        onTap: () => _fillRest('card'),
       ),
       _PayMethod(
+        key: const Key('pay-method-transfer'),
         icon: DdIcons.landmark,
-        label: l.posByTransfer,
-        amount: s.transfer > 0 ? Money.format(s.transfer, withSymbol: false) : null,
+        label: l.payTransfer,
+        amount: amountText(s.transfer),
         done: s.transfer > 0,
         compact: !twoCols,
-        onTap: () {
-          _payAllBy(_transfer);
-          _openSplit();
-          _cashFocus.requestFocus();
-        },
+        kbd: keys && twoCols ? 'Alt+4' : null,
+        onTap: () => _fillRest('transfer'),
       ),
       if (loyalty)
         _PayMethod(
+          key: const Key('pay-method-bonus'),
           icon: DdIcons.coins,
           label: l.payBonus,
-          sub: twoCols ? Money.format(customer.bonusBalance) : null,
-          amount: s.bonus > 0 ? Money.format(s.bonus, withSymbol: false) : null,
+          sub: twoCols ? Money.format(customer!.bonusBalance) : null,
+          amount: amountText(s.bonus),
           done: s.bonus > 0,
           compact: !twoCols,
-          onTap: _openSplit,
+          kbd: keys && twoCols ? 'Alt+5' : null,
+          onTap: () => _fillRest('bonus'),
         ),
       _PayMethod(
+        key: const Key('pay-method-debt'),
         icon: DdIcons.notebook,
         label: l.payDebt,
-        sub: customer == null && twoCols ? l.posSelectCustomerForDebt : null,
-        amount: s.debt > 0 ? Money.format(s.debt, withSymbol: false) : null,
+        sub: customer == null && twoCols ? l.posPayPickCustomer : null,
+        amount: amountText(s.debt),
         done: s.debt > 0,
         compact: !twoCols,
-        onTap: customer == null ? null : _openSplit,
+        kbd: keys && twoCols ? 'Alt+7' : null,
+        onTap: canPick ? () => _method('debt') : null,
       ),
       _PayMethod(
+        key: const Key('pay-method-gift'),
         icon: DdIcons.gift,
         label: l.payGiftCard,
-        amount: s.gift > 0 ? Money.format(s.gift, withSymbol: false) : null,
+        amount: amountText(s.gift),
         done: s.gift > 0,
         compact: !twoCols,
-        onTap: _openSplit,
-      ),
-      _PayMethod(
-        icon: DdIcons.split,
-        label: l.posMixed,
-        active: _showMore && !hasNonCash,
-        compact: !twoCols,
-        onTap: _openSplit,
+        kbd: keys && twoCols ? 'Alt+6' : null,
+        onTap: _focusGift,
       ),
     ];
 
-    Widget methodRow({
-      required DdIconData icon,
-      required String label,
-      required TextEditingController c,
-      String? helper,
-      int? cap,
-      Widget? extra,
-    }) =>
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s12),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (!compact) ...[
-              Padding(
-                padding: const EdgeInsets.only(top: DdSpace.s8),
-                child: _IconTile(icon: icon),
-              ),
-              const SizedBox(width: DdSpace.s12),
-            ],
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                MoneyField(label: label, controller: c, onSubmitted: (_) => _confirm()),
-                // own Text instead of the field's helper: it wraps on phones
-                // instead of being cut off with an ellipsis
-                if (helper != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(DdSpace.s4, DdSpace.s4, 0, 0),
-                    child: Text(helper, style: dd.type.bodySm.copyWith(color: dd.colors.textTertiary)),
-                  ),
-                ?extra,
-              ]),
-            ),
-            const SizedBox(width: DdSpace.s8),
-            // min width, grows for longer translated labels
-            ConstrainedBox(
-              constraints: BoxConstraints(minWidth: _trailingWidth(context)),
-              child: IntrinsicWidth(
-                child: DdButton(
-                  label: l.posAll,
-                  variant: DdButtonVariant.ghost,
-                  size: DdButtonSize.pos,
-                  block: true,
-                  onPressed: () => _payAllBy(c, cap: cap),
-                ),
-              ),
-            ),
-          ]),
+    Widget restButton(String m) {
+      final selected = _auto == m;
+      return ConstrainedBox(
+        // min width, grows for longer translated labels
+        constraints: BoxConstraints(minWidth: _trailingWidth(context)),
+        child: IntrinsicWidth(
+          child: DdButton(
+            key: Key('pay-rest-$m'),
+            label: l.posPayRest,
+            tooltip: l.posPayRestTooltip,
+            variant: selected ? DdButtonVariant.secondary : DdButtonVariant.ghost,
+            ddIcon: selected ? DdIcons.check : null,
+            size: DdButtonSize.pos,
+            block: true,
+            onPressed: _busy ? null : () => _fillRest(m),
+          ),
+        ),
+      );
+    }
+
+    Widget tile(DdIconData icon, VoidCallback? onTap) => Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            canRequestFocus: false,
+            borderRadius: DdRadius.borderMd,
+            child: _IconTile(icon: icon),
+          ),
         );
 
+    Widget methodRow({
+      required String method,
+      required DdIconData icon,
+      required String label,
+      String? helper,
+      Widget? header,
+      Widget? below,
+      Widget? extra,
+    }) =>
+        KeyedSubtree(
+          key: _rowKeys[method],
+          child: Padding(
+            key: Key('pay-row-$method'),
+            padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s12),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (header != null) ...[header, const SizedBox(height: DdSpace.s12)],
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                if (!compact) ...[
+                  Padding(
+                    padding: const EdgeInsets.only(top: DdSpace.s8),
+                    child: tile(icon, _busy ? null : () => _fillRest(method)),
+                  ),
+                  const SizedBox(width: DdSpace.s12),
+                ],
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    MoneyField(
+                      key: Key('pay-field-$method'),
+                      label: label,
+                      controller: _ctl[method],
+                      focusNode: _focus[method],
+                      onSubmitted: (_) => _confirm(),
+                    ),
+                    // own Text instead of the field's helper: it wraps on
+                    // phones instead of being cut off with an ellipsis
+                    if (helper != null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(DdSpace.s4, DdSpace.s4, 0, 0),
+                        child: Text(helper, style: dd.type.bodySm.copyWith(color: c.textTertiary)),
+                      ),
+                    if (below != null) ...[const SizedBox(height: DdSpace.s8), below],
+                    ?extra,
+                  ]),
+                ),
+                const SizedBox(width: DdSpace.s8),
+                restButton(method),
+              ]),
+            ]),
+          ),
+        );
+
+    // ---- debt row: the customer is chosen right here
+    Widget debtRow() {
+      if (customer == null) {
+        return KeyedSubtree(
+          key: _rowKeys['debt'],
+          child: Padding(
+            key: const Key('pay-row-debt'),
+            padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s12),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              if (!compact) ...[
+                tile(DdIcons.notebook, canPick ? () => _pickCustomer(forDebt: true) : null),
+                const SizedBox(width: DdSpace.s12),
+              ],
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Text(l.payDebt, style: dd.type.label.copyWith(color: c.textSecondary)),
+                  const SizedBox(height: DdSpace.s4),
+                  Row(children: [
+                    DdIcon(DdIcons.info, size: DdSizesTokens.iconSm, color: c.textTertiary),
+                    const SizedBox(width: DdSpace.s8),
+                    Expanded(
+                      child: Text(l.posPayDebtNeedsCustomer,
+                          style: dd.type.bodySm.copyWith(color: c.textTertiary)),
+                    ),
+                  ]),
+                  const SizedBox(height: DdSpace.s8),
+                  DdButton(
+                    key: const Key('pay-debt-pick-customer'),
+                    label: l.posPayPickCustomer,
+                    ddIcon: DdIcons.userPlus,
+                    variant: DdButtonVariant.secondary,
+                    size: DdButtonSize.pos,
+                    block: true,
+                    hotkey: keys ? 'F4' : null,
+                    loading: _requoting,
+                    onPressed: canPick ? () => _pickCustomer(forDebt: true) : null,
+                  ),
+                ]),
+              ),
+            ]),
+          ),
+        );
+      }
+      final avail = _debtAvailable;
+      final header = Row(children: [
+        PosAvatar(name: customer.name, size: 34),
+        const SizedBox(width: DdSpace.s8),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(customer.name,
+                key: const Key('pay-debt-customer'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: dd.type.bodyStrong.copyWith(color: c.textPrimary)),
+            if (customer.phone != null)
+              Text(customer.phone!, style: dd.type.bodySm.copyWith(color: c.textTertiary)),
+          ]),
+        ),
+        if (_requoting) ...[
+          SizedBox(
+            width: DdSizesTokens.iconSm,
+            height: DdSizesTokens.iconSm,
+            child: CircularProgressIndicator(strokeWidth: 2, color: c.textSecondary),
+          ),
+          const SizedBox(width: DdSpace.s8),
+        ],
+        DdButton(
+          key: const Key('pay-debt-change-customer'),
+          label: l.posPayChangeCustomer,
+          variant: DdButtonVariant.ghost,
+          tooltip: keys ? '${l.posPayPickCustomer} (F4)' : null,
+          onPressed: canPick ? () => _pickCustomer(forDebt: s.debt > 0 || _auto == 'debt') : null,
+        ),
+      ]);
+      final info = _debtNeedsLimit
+          ? Text(l.errNoCredit, style: dd.type.bodySm.copyWith(color: c.dangerText))
+          : Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s6, children: [
+              DdStatusPill(
+                label: '${l.posPayDebtNow}: ${Money.format(customer.debtBalance)}',
+                tone: customer.debtBalance > 0 ? DdTone.warning : DdTone.neutral,
+              ),
+              if (avail == null)
+                DdStatusPill(label: l.posPayDebtNoLimitShort, tone: DdTone.neutral)
+              else ...[
+                DdStatusPill(label: '${l.posPayDebtLimit}: ${Money.format(customer.debtLimit)}', tone: DdTone.neutral),
+                DdStatusPill(
+                  key: const Key('pay-debt-available'),
+                  label: '${l.posPayDebtAvailable}: ${Money.format(avail)}',
+                  tone: avail > 0 ? DdTone.success : DdTone.danger,
+                ),
+              ],
+            ]);
+      return methodRow(
+        method: 'debt',
+        icon: DdIcons.notebook,
+        label: l.payDebt,
+        header: header,
+        below: info,
+        extra: s.debt > 0 ? _debtDueRow(context) : null,
+      );
+    }
+
+    // POS-21 `dd-card dd-list`: every method has its own row
     final rows = <Widget>[
-      methodRow(icon: DdIcons.card, label: l.payCard, c: _card),
+      methodRow(method: 'card', icon: DdIcons.card, label: l.payCard),
       methodRow(
+        method: 'transfer',
         icon: DdIcons.landmark,
         label: l.payTransfer,
-        c: _transfer,
         extra: _v(_transfer) > 0
             ? Padding(
                 padding: const EdgeInsets.only(top: DdSpace.s8),
@@ -601,38 +1001,15 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
       ),
       if (loyalty)
         methodRow(
+          method: 'bonus',
           icon: DdIcons.coins,
           label: l.payBonus,
-          c: _bonus,
-          cap: _maxBonus,
-          helper: l.posBonusHelper(Money.format(customer.bonusBalance), Money.format(_maxBonus)),
+          helper: l.posBonusHelper(Money.format(customer!.bonusBalance), Money.format(_maxBonus)),
         ),
-      if (customer != null)
-        methodRow(
-          icon: DdIcons.notebook,
-          label: l.payDebt,
-          c: _debt,
-          cap: _debtAvailable,
-          helper: _debtAvailable == null
-              ? l.posDebtNoLimit(Money.format(customer.debtBalance))
-              : l.posDebtHelper(Money.format(customer.debtBalance), Money.format(customer.debtLimit),
-                  Money.format(_debtAvailable!)),
-          extra: s.debt > 0 ? _debtDueRow(context) : null,
-        )
-      else
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s12),
-          child: Row(children: [
-            DdIcon(DdIcons.info, size: DdSizesTokens.iconSm, color: c.textTertiary),
-            const SizedBox(width: DdSpace.s8),
-            Expanded(
-              child: Text(compact ? l.posSelectCustomerForDebt : l.posSelectCustomerForDebtF4,
-                  style: dd.type.bodySm.copyWith(color: c.textTertiary)),
-            ),
-          ]),
-        ),
+      debtRow(),
       // ---- gift card
       Padding(
+        key: _giftCodeKey,
         padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s12),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           // icon and button line up with the field under its label
@@ -644,6 +1021,7 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
           Expanded(
             child: DdTextField(
               controller: _giftCode,
+              focusNode: _giftCodeFocus,
               label: l.posGiftCode,
               errorText: _giftError,
               helper: _giftCard == null
@@ -652,10 +1030,10 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
                       (_giftCard!.expiresAt == null ? '' : ' · ${l.posUntil(formatDate(_giftCard!.expiresAt!))}'),
               onChanged: (_) {
                 if (_giftCard != null || _giftError != null) {
+                  _gift.clear();
                   setState(() {
                     _giftCard = null;
                     _giftError = null;
-                    _gift.clear();
                   });
                 }
               },
@@ -663,7 +1041,7 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
             ),
           ),
           const SizedBox(width: DdSpace.s8),
-          // own width: the check label is wider than the "all" column
+          // own width: the check label is wider than the "rest" column
           Container(
             padding: const EdgeInsets.only(top: DdSpace.s24),
             constraints: BoxConstraints(minWidth: _trailingWidth(context)),
@@ -679,11 +1057,10 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
           ),
         ]),
       ),
-      if (_giftCard != null)
-        methodRow(icon: DdIcons.gift, label: l.posPayByGift, c: _gift, cap: _giftCard!.balance),
+      if (_giftCard != null) methodRow(method: 'gift', icon: DdIcons.gift, label: l.posPayByGift),
     ];
 
-    // ---- main column
+    // ---- pinned top: the figure and the "left to allocate" box
     final figure = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -708,21 +1085,38 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
         ? Text(l.posRounding(Money.format(rounding)),
             key: const Key('pay-rounding'), style: dd.type.body.copyWith(color: c.textTertiary))
         : null;
+    final noteText = _totalNote == null
+        ? null
+        : Text(_totalNote!, key: const Key('pay-total-note'), style: dd.type.bodySm.copyWith(color: c.textSecondary));
+    // phones with the soft keyboard open: only the compact box stays
+    final showFigure = !(compact && keyboardOpen);
+    final hPad = compact ? DdSpace.s16 : DdSpace.s24;
 
+    final top = Padding(
+      padding: EdgeInsets.fromLTRB(hPad, compact ? DdSpace.s12 : DdSpace.s20, hPad, compact ? DdSpace.s8 : DdSpace.s12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        if (showFigure) ...[
+          if (compact) ...[
+            figure,
+            ?roundingText,
+          ] else
+            Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Expanded(child: figure),
+              if (roundingText != null) ...[const SizedBox(width: DdSpace.s12), roundingText],
+            ]),
+          if (noteText != null) Padding(padding: const EdgeInsets.only(top: DdSpace.s4), child: noteText),
+          SizedBox(height: compact ? DdSpace.s8 : DdSpace.s12),
+        ],
+        _RemainingBox(split: s, wide: !compact),
+      ]),
+    );
+
+    // ---- scrolled part
     final main = <Widget>[
-      if (compact) ...[
-        figure,
-        ?roundingText,
-      ] else
-        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Expanded(child: figure),
-          if (roundingText != null) ...[const SizedBox(width: DdSpace.s12), roundingText],
-        ]),
       if (!twoCols) ...[
-        const SizedBox(height: DdSpace.s16),
         Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: methods),
+        SizedBox(height: compact ? DdSpace.s16 : DdSpace.s20),
       ],
-      SizedBox(height: compact ? DdSpace.s16 : DdSpace.s20),
       // ---- cash (`dd-input-group--pos dd-money`)
       PosFieldLabel(l.posCashReceived),
       TextFormField(
@@ -743,9 +1137,10 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
           ),
           suffixText: Money.currency.symbol,
         ),
-        onChanged: (_) {
-          _cashTouched = true;
-          setState(() {});
+        onChanged: (v) {
+          // an emptied field follows the rest again (the text stays as typed)
+          _cashTouched = v.trim().isNotEmpty;
+          _recompute(rewriteCash: false);
         },
         onFieldSubmitted: (_) => _confirm(),
       ),
@@ -760,43 +1155,29 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
           _tender(context, label: Money.format(v, withSymbol: false), selected: s.cash == v, onTap: () => _setCash(v)),
       ]),
       SizedBox(height: compact ? DdSpace.s16 : DdSpace.s20),
-      // ---- change / missing
-      _ChangeBox(split: s, wide: !compact),
-      if (showSplit) ...[
-        SizedBox(height: compact ? DdSpace.s16 : DdSpace.s20),
-        if (hasNonCash && s.missing == 0 && !s.nonCashTooBig) ...[
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: DdStatusPill(label: l.posSplitComplete, tone: DdTone.success),
-          ),
-          const SizedBox(height: DdSpace.s8),
-        ],
-        // POS-21 `dd-card dd-list`: one card, rows split by border-subtle
-        Container(
-          key: _splitKey,
-          decoration: BoxDecoration(
-            color: c.surface,
-            borderRadius: DdRadius.borderLg,
-            border: Border.all(color: c.borderDefault),
-          ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            for (var i = 0; i < rows.length; i++) ...[
-              if (i > 0) Divider(height: 1, thickness: 1, color: c.borderSubtle),
-              rows[i],
-            ],
-          ]),
+      Container(
+        decoration: BoxDecoration(
+          color: c.surface,
+          borderRadius: DdRadius.borderLg,
+          border: Border.all(color: c.borderDefault),
         ),
-      ],
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          for (var i = 0; i < rows.length; i++) ...[
+            if (i > 0) Divider(height: 1, thickness: 1, color: c.borderSubtle),
+            rows[i],
+          ],
+        ]),
+      ),
     ];
 
     final mainScroll = SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        compact ? DdSpace.s16 : DdSpace.s24,
-        compact ? DdSpace.s12 : DdSpace.s20,
-        compact ? DdSpace.s16 : DdSpace.s24,
-        compact ? DdSpace.s12 : DdSpace.s20,
-      ),
+      padding: EdgeInsets.fromLTRB(hPad, compact ? DdSpace.s4 : DdSpace.s8, hPad, compact ? DdSpace.s12 : DdSpace.s20),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: main),
+    );
+    final mainColumn = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [top, Flexible(child: mainScroll)],
     );
 
     final error = _serverError ?? extrasError;
@@ -863,6 +1244,8 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
                         ? Wrap(spacing: DdSpace.s16, runSpacing: DdSpace.s4, children: [
                             PosKeyHint(keys: const ['Esc'], label: l.posHintClose),
                             PosKeyHint(keys: const ['Enter'], label: l.posHintConfirm),
+                            PosKeyHint(keys: const ['F4'], label: l.posHintCustomer),
+                            PosKeyHint(keys: const ['Alt', '1…7'], label: l.posHintMethod),
                           ])
                         : const SizedBox.shrink()),
               ),
@@ -878,7 +1261,7 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
     // ---- header (`ps-dlg`)
     final header = PosDialogHeader(
       title: l.commonPayment,
-      subtitle: l.posPositions('${widget.cart.lines.length}'),
+      subtitle: l.posPositions('${_cart.lines.length}'),
       trailing: customer == null || compact
           ? null
           : ConstrainedBox(
@@ -925,19 +1308,34 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
                 ]),
               ),
             ),
-            Expanded(child: mainScroll),
+            Expanded(child: mainColumn),
           ])
-        : mainScroll;
+        : mainColumn;
 
     return PopScope(
       // never close while checkout runs: the sale could be recorded while the
       // cart stays filled, inviting a second (duplicate) sale.
       canPop: !_busy,
       child: Focus(
-        // Enter confirms even when no text field has focus (e.g. after the
-        // "Картой" button was used). Fields and buttons keep their own Enter.
         onKeyEvent: (node, e) {
           if (e is! KeyDownEvent) return KeyEventResult.ignored;
+          final hk = HardwareKeyboard.instance;
+          final plainAlt = hk.isAltPressed && !hk.isControlPressed && !hk.isMetaPressed;
+          // F4: pick the customer (Alt+F4 stays with the window)
+          if (e.logicalKey == LogicalKeyboardKey.f4 && !hk.isAltPressed && !hk.isControlPressed && !hk.isMetaPressed) {
+            _pickCustomer();
+            return KeyEventResult.handled;
+          }
+          // Alt + digit (physical, any layout; not AltGr = Ctrl+Alt): a method
+          if (plainAlt) {
+            final m = _altKeys[e.physicalKey];
+            if (m != null) {
+              _method(m);
+              return KeyEventResult.handled;
+            }
+          }
+          // Enter confirms even when no text field has focus (e.g. after a
+          // method tile was used). Fields and buttons keep their own Enter.
           if (e.logicalKey != LogicalKeyboardKey.enter && e.logicalKey != LogicalKeyboardKey.numpadEnter) {
             return KeyEventResult.ignored;
           }
@@ -1024,9 +1422,10 @@ class _IconTile extends StatelessWidget {
 }
 
 /// Payment method button (`dd-paymethod`): icon tile, label, optional small
-/// line and amount. Active: primary; done (has an amount): success.
+/// line, amount and key hint. Active: primary; done (has an amount): success.
 class _PayMethod extends StatelessWidget {
   const _PayMethod({
+    super.key,
     required this.icon,
     required this.label,
     required this.onTap,
@@ -1035,6 +1434,7 @@ class _PayMethod extends StatelessWidget {
     this.active = false,
     this.done = false,
     this.compact = false,
+    this.kbd,
   });
 
   final DdIconData icon;
@@ -1044,6 +1444,7 @@ class _PayMethod extends StatelessWidget {
   final bool active;
   final bool done;
   final bool compact;
+  final String? kbd;
   final VoidCallback? onTap;
 
   @override
@@ -1106,6 +1507,10 @@ class _PayMethod extends StatelessWidget {
                     style: dd.type.posBodyStrong
                         .copyWith(color: c.textPrimary, fontFeatures: const [FontFeature.tabularFigures()])),
               ],
+              if (kbd != null && amount == null) ...[
+                const SizedBox(width: DdSpace.s8),
+                PosKbd(kbd!),
+              ],
             ]),
           ),
         ),
@@ -1114,8 +1519,10 @@ class _PayMethod extends StatelessWidget {
   }
 }
 
-class _ChangeBox extends StatelessWidget {
-  const _ChangeBox({required this.split, this.wide = true});
+/// Always-visible state of the split (`ps-change` / `ps-short`): what is
+/// still to allocate, the change, an overpay on non-cash, or "all set".
+class _RemainingBox extends StatelessWidget {
+  const _RemainingBox({required this.split, this.wide = true});
   final PaymentSplit split;
   final bool wide;
 
@@ -1124,27 +1531,56 @@ class _ChangeBox extends StatelessWidget {
     final dd = context.dd;
     final c = dd.colors;
     final l = context.l10n;
-    final missing = split.missing > 0 || split.nonCashTooBig;
-    // `ps-change` (success) / `ps-short` (warning)
-    final (Color bg, Color border, Color fg, Color value) = missing
+    final warn = split.missing > 0 || split.nonCashTooBig;
+    final (Color bg, Color border, Color fg, Color value) = warn
         ? (c.warningSubtle, c.warningBorder, c.warningText, c.textPrimary)
         : (c.successSubtle, c.successBorder, c.successText, c.moneyPositive);
-    final label = split.nonCashTooBig
-        ? l.posNonCashOverpay
-        : missing
-            ? l.posMissingLabel
-            : l.commonChange;
-    final amount = split.nonCashTooBig
-        ? split.nonCash - split.total
-        : missing
-            ? split.missing
-            : split.change;
+    final String label;
+    final int amount;
+    if (split.nonCashTooBig) {
+      label = l.posNonCashOverpay;
+      amount = split.nonCash - split.total;
+    } else if (split.missing > 0) {
+      label = l.posPayRemaining;
+      amount = split.missing;
+    } else if (split.change > 0) {
+      label = l.commonChange;
+      amount = split.change;
+    } else {
+      label = split.nonCash > 0 ? l.posSplitComplete : l.commonChange;
+      amount = 0;
+    }
     const tab = [FontFeature.tabularFigures()];
-    Widget kv(String k, int v) => Row(mainAxisSize: MainAxisSize.min, children: [
+    Widget kv(String k, int v, {Key? key}) => Row(mainAxisSize: MainAxisSize.min, children: [
           Text(k, style: dd.type.body.copyWith(color: c.textSecondary)),
           const SizedBox(width: DdSpace.s12),
-          Text(Money.format(v), style: dd.type.body.copyWith(color: c.textPrimary, fontFeatures: tab)),
+          Text(Money.format(v), key: key, style: dd.type.body.copyWith(color: c.textPrimary, fontFeatures: tab)),
         ]);
+    const remainingKey = Key('pay-remaining');
+    final valueText = Text(Money.format(amount),
+        key: const Key('pay-change'),
+        style: (wide ? dd.type.posTotal : dd.type.posHeading).copyWith(color: value, fontFeatures: tab));
+    if (!wide) {
+      // phones: one line plus the small "left to allocate" caption
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s8),
+        decoration: BoxDecoration(color: bg, borderRadius: DdRadius.borderLg, border: Border.all(color: border)),
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: dd.type.posLabel.copyWith(color: fg)),
+              Text('${l.posPayRemaining}: ${Money.format(split.missing)}',
+                  key: remainingKey,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: dd.type.bodySm.copyWith(color: c.textSecondary)),
+            ]),
+          ),
+          const SizedBox(width: DdSpace.s8),
+          FittedBox(fit: BoxFit.scaleDown, child: valueText),
+        ]),
+      );
+    }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: DdSpace.s20, vertical: DdSpace.s16),
       decoration: BoxDecoration(
@@ -1159,16 +1595,15 @@ class _ChangeBox extends StatelessWidget {
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: AlignmentDirectional.centerStart,
-              child: Text(Money.format(amount),
-                  key: const Key('pay-change'), style: dd.type.posTotal.copyWith(color: value)),
+              child: valueText,
             ),
           ]),
         ),
-        if (wide && split.cashNeeded > 0)
-          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            kv(l.posReceivedLabel, split.cash),
-            kv(l.posToPay, split.cashNeeded),
-          ]),
+        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          kv(l.posReceivedLabel, split.cash),
+          if (split.nonCash > 0) kv(l.posPayNonCash, split.nonCash),
+          kv(l.posPayRemaining, split.missing, key: remainingKey),
+        ]),
       ]),
     );
   }

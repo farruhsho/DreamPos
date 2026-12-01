@@ -5043,6 +5043,29 @@
       }
     }
   },
+  "posPayRemaining": "Осталось распределить",
+  "posPayRest": "Остаток",
+  "posPayRestTooltip": "Поставить весь остаток на этот способ",
+  "posPayPickCustomer": "Выбрать покупателя",
+  "posPayChangeCustomer": "Сменить",
+  "posPayDebtNeedsCustomer": "Для долга нужен клиент",
+  "posPayDebtNow": "Долг сейчас",
+  "posPayDebtLimit": "Лимит",
+  "posPayDebtAvailable": "Доступно",
+  "posPayDebtNoLimitShort": "лимит не задан",
+  "posPayTotalRecalculated": "Сумма пересчитана со скидкой клиента: {from} → {to}",
+  "@posPayTotalRecalculated": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "posPayNonCash": "Безнал и бонусы",
+  "posHintMethod": "способ оплаты",
   "prodRoundNearest": "До ближайшего",
   "prodRoundUp": "Вверх",
   "prodRoundDown": "Вниз",

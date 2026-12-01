@@ -6199,6 +6199,47 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
+  String get posPayRemaining => 'Бөлүштүрүү калды';
+
+  @override
+  String get posPayRest => 'Калдык';
+
+  @override
+  String get posPayRestTooltip => 'Бүт калдыкты ушул ыкмага коюу';
+
+  @override
+  String get posPayPickCustomer => 'Кардарды тандоо';
+
+  @override
+  String get posPayChangeCustomer => 'Алмаштыруу';
+
+  @override
+  String get posPayDebtNeedsCustomer => 'Карыз үчүн кардар керек';
+
+  @override
+  String get posPayDebtNow => 'Азыркы карыз';
+
+  @override
+  String get posPayDebtLimit => 'Лимит';
+
+  @override
+  String get posPayDebtAvailable => 'Жеткиликтүү';
+
+  @override
+  String get posPayDebtNoLimitShort => 'лимит коюлган эмес';
+
+  @override
+  String posPayTotalRecalculated(String from, String to) {
+    return 'Сумма кардардын арзандатуусу менен кайра эсептелди: $from → $to';
+  }
+
+  @override
+  String get posPayNonCash => 'Накталай эмес жана бонустар';
+
+  @override
+  String get posHintMethod => 'төлөө ыкмасы';
+
+  @override
   String get prodRoundNearest => 'Жакынкыга';
 
   @override

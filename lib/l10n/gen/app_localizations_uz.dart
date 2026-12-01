@@ -6208,6 +6208,47 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String get posPayRemaining => 'Taqsimlash qoldi';
+
+  @override
+  String get posPayRest => 'Qoldiq';
+
+  @override
+  String get posPayRestTooltip => 'Butun qoldiqni shu usulga qoʻyish';
+
+  @override
+  String get posPayPickCustomer => 'Mijozni tanlash';
+
+  @override
+  String get posPayChangeCustomer => 'Oʻzgartirish';
+
+  @override
+  String get posPayDebtNeedsCustomer => 'Qarz uchun mijoz kerak';
+
+  @override
+  String get posPayDebtNow => 'Hozirgi qarz';
+
+  @override
+  String get posPayDebtLimit => 'Limit';
+
+  @override
+  String get posPayDebtAvailable => 'Mavjud';
+
+  @override
+  String get posPayDebtNoLimitShort => 'limit belgilanmagan';
+
+  @override
+  String posPayTotalRecalculated(String from, String to) {
+    return 'Summa mijoz chegirmasi bilan qayta hisoblandi: $from → $to';
+  }
+
+  @override
+  String get posPayNonCash => 'Naqdsiz va bonuslar';
+
+  @override
+  String get posHintMethod => 'toʻlov usuli';
+
+  @override
   String get prodRoundNearest => 'Eng yaqiniga';
 
   @override

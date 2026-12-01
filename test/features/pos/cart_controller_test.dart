@@ -223,6 +223,29 @@ void main() {
       expect(const PaymentSplit(total: 10000, card: 10000, cash: 100).error, isNotNull);
       expect(const PaymentSplit(total: 10000, card: 10000).error, isNull);
     });
+
+    test('restFor: the rest, not the total; auto amounts give way', () {
+      // nothing typed: the whole total
+      expect(const PaymentSplit(total: 1000000, cash: 1000000).restFor('card', cashTyped: false), 1000000);
+      // typed cash and card: debt gets what is left
+      const owner = PaymentSplit(total: 1000000, cash: 300000, card: 200000);
+      expect(owner.restFor('debt', cashTyped: true), 500000);
+      // cash not typed (prefilled): it gives way
+      expect(owner.restFor('debt', cashTyped: false), 800000);
+      // the method's own amount is not counted
+      expect(const PaymentSplit(total: 1000000, cash: 300000, card: 200000, debt: 100000)
+          .restFor('debt', cashTyped: true), 500000);
+      // an auto amount on another method gives way (card tile, then debt)
+      expect(const PaymentSplit(total: 1000000, card: 1000000).restFor('debt', cashTyped: false, autoOther: 'card'),
+          1000000);
+      expect(const PaymentSplit(total: 1000000, card: 1000000).restFor('debt', cashTyped: false), 0);
+      // capped (debt limit, bonus cap, gift balance), never below 0
+      expect(owner.restFor('debt', cashTyped: true, cap: 300000), 300000);
+      expect(const PaymentSplit(total: 1000, cash: 5000).restFor('card', cashTyped: true), 0);
+      expect(const PaymentSplit(total: 1000, card: 3000).restFor('debt', cashTyped: false), 0);
+      expect(owner.amountOf('card'), 200000);
+      expect(owner.amountOf('gift'), 0);
+    });
   });
 
   group('approval and repricing (audit fixes)', () {
