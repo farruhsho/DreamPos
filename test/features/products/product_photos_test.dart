@@ -228,7 +228,9 @@ void main() {
       await _precache(tester, tileWith);
       final img = tester.widget<Image>(
           find.descendant(of: tileWith, matching: find.byKey(const ValueKey('product-photo-image'))));
-      expect(img.image, isA<ProductPhotoImage>());
+      final provider = img.image;
+      expect(provider is ResizeImage ? provider.imageProvider : provider, isA<ProductPhotoImage>());
+      if (provider is ResizeImage) expect(provider.width, lessThanOrEqualTo(400), reason: 'decoded at the shown size');
       expect(find.descendant(of: tileWith, matching: find.byKey(const ValueKey('product-photo-placeholder'))),
           findsNothing,
           reason: 'the photo has loaded');
@@ -381,7 +383,14 @@ void main() {
 
       Future<void> save() async {
         await tester.tap(find.text('Сохранить'));
-        await _settleReal(tester, 60);
+        final before = container.read(productPhotosProvider).revision;
+        // the save does real IO: wait for the index to change (bounded), a
+        // loaded machine may need more than one settle
+        for (var i = 0; i < 10; i++) {
+          await _settleReal(tester, 30);
+          if (container.read(productPhotosProvider).revision != before) break;
+        }
+        await _settleReal(tester, 10);
       }
 
       File photo() => File(p.join(dir.path, '$id.png'));
