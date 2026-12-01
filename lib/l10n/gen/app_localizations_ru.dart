@@ -6210,6 +6210,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get posPayRemaining => 'Осталось распределить';
 
   @override
+  String posPayAllocated(String amount) {
+    return 'Распределено: $amount';
+  }
+
+  @override
   String get posPayRest => 'Остаток';
 
   @override

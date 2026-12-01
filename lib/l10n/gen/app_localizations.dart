@@ -10403,6 +10403,12 @@ abstract class AppLocalizations {
   /// **'Осталось распределить'**
   String get posPayRemaining;
 
+  /// No description provided for @posPayAllocated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Распределено: {amount}'**
+  String posPayAllocated(String amount);
+
   /// No description provided for @posPayRest.
   ///
   /// In ru, this message translates to:

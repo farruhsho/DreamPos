@@ -237,6 +237,7 @@
   "posPriceNeedsPin": "Изменить цену — нужен PIN менеджера",
   "posApprovalPriceReason": "{name}: цена {from} → {to}",
   "posPayRemaining": "Осталось распределить",
+  "posPayAllocated": "Распределено: {amount}",
   "posPayRest": "Остаток",
   "posPayRestTooltip": "Поставить весь остаток на этот способ",
   "posPayPickCustomer": "Выбрать покупателя",

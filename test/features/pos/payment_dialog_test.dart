@@ -9,6 +9,7 @@ import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
 import 'package:dreampos/modules/m08_pos/application/cart_controller.dart';
 import 'package:dreampos/features/pos/widgets/payment_dialog.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,8 +27,8 @@ Future<void> _settle(WidgetTester tester) async {
 void main() {
   Future<(ProviderContainer, List<CheckoutResult?>)> pumpDialog(
       WidgetTester tester, Fixture f, CartState cart, int total,
-      {Customer? customer, List<Customer>? picked}) async {
-    tester.view.physicalSize = const Size(1200, 900);
+      {Customer? customer, List<Customer>? picked, Size size = const Size(1200, 900)}) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final container = ProviderContainer(overrides: [databaseProvider.overrideWithValue(f.db)]);
@@ -379,6 +380,8 @@ void main() {
     await typeIn(tester, 'cash', '30000');
     await tapKey(tester, 'pay-rest-card');
     expect(amountIn(tester, 'card'), 70000);
+    // a filled amount is grouped like a typed one
+    expect(tester.widget<TextField>(field('card')).controller!.text, Money.groupInput(Money.toInput(70000)));
     // the auto amount follows the cash
     await typeIn(tester, 'cash', '50000');
     expect(amountIn(tester, 'card'), 50000);
@@ -534,6 +537,79 @@ void main() {
     await tester.pump();
     expect(amountIn(tester, 'card'), 100000);
     expect(cashIn(tester), 0);
+    await finish(tester, f, c);
+  });
+  testWidgets('cash rounding: "Без сдачи" then card moves the whole exact sum to card', (tester) async {
+    final f = (await tester.runAsync(Fixture.create))!;
+    final p = (await tester.runAsync(() async {
+      await f.db.setSetting('cash_rounding', '1000');
+      return f.product('Сахар', price: 12500, stock: 2);
+    }))!;
+    final (c, results) = await pumpDialog(tester, f, cartOf(p, 1), 12500);
+
+    await tapKey(tester, 'pay-exact');
+    expect(cashIn(tester), 12000);
+    await tapKey(tester, 'pay-method-card');
+    // not just the 500 rounding gap on card with 12000 left in cash
+    expect(amountIn(tester, 'card'), 12500);
+    expect(cashIn(tester), 0);
+
+    await tester.tap(find.byKey(const Key('pay-confirm')));
+    await _settle(tester);
+    expect(results.single!.sale.total, 12500);
+    expect(await paymentsOf(tester, f), {'card': 12500});
+    await finish(tester, f, c);
+  });
+
+  testWidgets('cash rounding: typed part of cash plus card still splits the rest', (tester) async {
+    final f = (await tester.runAsync(Fixture.create))!;
+    final p = (await tester.runAsync(() async {
+      await f.db.setSetting('cash_rounding', '1000');
+      return f.product('Сахар', price: 12500, stock: 2);
+    }))!;
+    final (c, _) = await pumpDialog(tester, f, cartOf(p, 1), 12500);
+
+    await typeIn(tester, 'cash', '5000');
+    await tapKey(tester, 'pay-rest-card');
+    expect(amountIn(tester, 'card'), 7500);
+    expect(cashIn(tester), 5000);
+    await finish(tester, f, c);
+  });
+
+  testWidgets('Esc closes the dialog without a sale', (tester) async {
+    final f = (await tester.runAsync(Fixture.create))!;
+    final p = (await tester.runAsync(() => f.product('Стол', price: 100000, stock: 2)))!;
+    final (c, results) = await pumpDialog(tester, f, cartOf(p, 1), 100000);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await _settle(tester);
+    expect(find.byKey(const Key('pay-total')), findsNothing);
+    expect(results.single, isNull);
+    final sales = (await tester.runAsync(() => f.db.select(f.db.sales).get()))!;
+    expect(sales, isEmpty);
+    await finish(tester, f, c);
+  });
+
+  testWidgets('phone: remaining box does not repeat its headline; debt chips are not cut', (tester) async {
+    final f = (await tester.runAsync(Fixture.create))!;
+    final (p, cust) = (await tester.runAsync(() async =>
+        (await f.product('Диван', price: 1000000, stock: 2), await f.customer('Анвар', debtLimit: 2000000))))!;
+    final (c, _) = await pumpDialog(tester, f, cartOf(p, 1, customer: cust), 1000000,
+        customer: cust, size: const Size(390, 844));
+
+    await typeIn(tester, 'cash', '300000');
+    await typeIn(tester, 'card', '200000');
+    expect(find.text('Осталось распределить'), findsOneWidget);
+    expect(find.byKey(const Key('pay-remaining')), findsNothing);
+    expect(text(tester, 'pay-entered'), 'Распределено: ${Money.format(500000)}');
+    expect(text(tester, 'pay-change'), Money.format(500000));
+
+    // the "available" chip gets the full row width, its text is not cut off
+    await tester.ensureVisible(find.byKey(const Key('pay-debt-available')));
+    await tester.pump();
+    final chip = find.descendant(of: find.byKey(const Key('pay-debt-available')), matching: find.byType(Text));
+    final para = tester.renderObject<RenderParagraph>(chip.first);
+    expect(para.didExceedMaxLines, isFalse);
     await finish(tester, f, c);
   });
 }

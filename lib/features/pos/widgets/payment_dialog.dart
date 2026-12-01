@@ -271,7 +271,9 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
     if (v == 0) {
       if (c.text.isNotEmpty) c.text = '';
     } else if (_v(c) != v) {
-      c.text = Money.toInput(v);
+      // method fields group digits as typed ("500 000"): a filled amount
+      // looks the same; the cash field stays plain as before
+      c.text = identical(c, _cash) ? Money.toInput(v) : Money.groupInput(Money.toInput(v));
     }
   }
 
@@ -316,8 +318,13 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
     final prev = _auto;
     var rest = _exact.restFor(m, cashTyped: _cashTouched, autoOther: prev, cap: _capFor(m));
     // one tap on an empty method while the typed cash already covers the
-    // receipt: the whole sum moves to that method (as before)
-    if (rest == 0 && _v(_ctl[m]!) == 0 && _cashTouched && _v(_cash) > 0) {
+    // receipt: the whole sum moves to that method (as before). With cash
+    // rounding the typed cash may cover only the rounded cash-only total
+    // ("Без сдачи"): the rest is then just the rounding gap, and it still
+    // counts as covered when no other non-cash amount stays.
+    final othersStay = _nonCash - _v(_ctl[m]!) - (prev != null && prev != m ? _v(_ctl[prev]!) : 0);
+    final cashCovers = rest == 0 || (othersStay == 0 && _v(_cash) >= _cashTotal);
+    if (cashCovers && _v(_ctl[m]!) == 0 && _cashTouched && _v(_cash) > 0) {
       _cashTouched = false;
       rest = _exact.restFor(m, cashTyped: false, autoOther: prev, cap: _capFor(m));
     }
@@ -835,7 +842,6 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
       required String label,
       String? helper,
       Widget? header,
-      Widget? below,
       Widget? extra,
     }) =>
         KeyedSubtree(
@@ -869,7 +875,6 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
                         padding: const EdgeInsets.fromLTRB(DdSpace.s4, DdSpace.s4, 0, 0),
                         child: Text(helper, style: dd.type.bodySm.copyWith(color: c.textTertiary)),
                       ),
-                    if (below != null) ...[const SizedBox(height: DdSpace.s8), below],
                     ?extra,
                   ]),
                 ),
@@ -976,8 +981,13 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
         method: 'debt',
         icon: DdIcons.notebook,
         label: l.payDebt,
-        header: header,
-        below: info,
+        // chips under the customer at full row width (not squeezed left of
+        // the "Остаток" button): "Доступно" stays readable on phones
+        header: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          header,
+          const SizedBox(height: DdSpace.s8),
+          info,
+        ]),
         extra: s.debt > 0 ? _debtDueRow(context) : null,
       );
     }
@@ -1326,6 +1336,13 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
             _pickCustomer();
             return KeyEventResult.handled;
           }
+          // Esc closes, as the footer hint and the close tooltip say (the
+          // route is not barrier-dismissible, so Flutter's own Esc is off);
+          // PopScope still keeps the dialog open while checkout runs
+          if (e.logicalKey == LogicalKeyboardKey.escape && !hk.isAltPressed && !hk.isControlPressed && !hk.isMetaPressed) {
+            if (!_busy) Navigator.maybePop(context);
+            return KeyEventResult.handled;
+          }
           // Alt + digit (physical, any layout; not AltGr = Ctrl+Alt): a method
           if (plainAlt) {
             final m = _altKeys[e.physicalKey];
@@ -1569,11 +1586,20 @@ class _RemainingBox extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
               Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: dd.type.posLabel.copyWith(color: fg)),
-              Text('${l.posPayRemaining}: ${Money.format(split.missing)}',
-                  key: remainingKey,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: dd.type.bodySm.copyWith(color: c.textSecondary)),
+              // the headline already says "left to allocate": the caption
+              // then shows what is entered so far instead of repeating it
+              if (split.missing > 0 && !split.nonCashTooBig)
+                Text(l.posPayAllocated(Money.format(split.cash + split.nonCash)),
+                    key: const Key('pay-entered'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: dd.type.bodySm.copyWith(color: c.textSecondary))
+              else
+                Text('${l.posPayRemaining}: ${Money.format(split.missing)}',
+                    key: remainingKey,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: dd.type.bodySm.copyWith(color: c.textSecondary)),
             ]),
           ),
           const SizedBox(width: DdSpace.s8),

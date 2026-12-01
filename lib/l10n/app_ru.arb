@@ -5044,6 +5044,14 @@
     }
   },
   "posPayRemaining": "Осталось распределить",
+  "posPayAllocated": "Распределено: {amount}",
+  "@posPayAllocated": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "posPayRest": "Остаток",
   "posPayRestTooltip": "Поставить весь остаток на этот способ",
   "posPayPickCustomer": "Выбрать покупателя",

@@ -237,6 +237,7 @@
   "posPriceNeedsPin": "Change price — manager PIN needed",
   "posApprovalPriceReason": "{name}: price {from} → {to}",
   "posPayRemaining": "Left to allocate",
+  "posPayAllocated": "Allocated: {amount}",
   "posPayRest": "Rest",
   "posPayRestTooltip": "Put the whole rest on this method",
   "posPayPickCustomer": "Choose customer",

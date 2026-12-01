@@ -6202,6 +6202,11 @@ class AppLocalizationsKy extends AppLocalizations {
   String get posPayRemaining => 'Бөлүштүрүү калды';
 
   @override
+  String posPayAllocated(String amount) {
+    return 'Бөлүштүрүлдү: $amount';
+  }
+
+  @override
   String get posPayRest => 'Калдык';
 
   @override

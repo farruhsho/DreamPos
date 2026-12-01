@@ -6211,6 +6211,11 @@ class AppLocalizationsUz extends AppLocalizations {
   String get posPayRemaining => 'Taqsimlash qoldi';
 
   @override
+  String posPayAllocated(String amount) {
+    return 'Taqsimlandi: $amount';
+  }
+
+  @override
   String get posPayRest => 'Qoldiq';
 
   @override

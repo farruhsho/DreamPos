@@ -1714,6 +1714,7 @@
   "posPriceNeedsPin": "Бааны өзгөртүү — менеджердин PIN коду керек",
   "posApprovalPriceReason": "{name}: баа {from} → {to}",
   "posPayRemaining": "Бөлүштүрүү калды",
+  "posPayAllocated": "Бөлүштүрүлдү: {amount}",
   "posPayRest": "Калдык",
   "posPayRestTooltip": "Бүт калдыкты ушул ыкмага коюу",
   "posPayPickCustomer": "Кардарды тандоо",

@@ -1714,6 +1714,7 @@
   "posPriceNeedsPin": "Narxni oʻzgartirish — menejer PIN kodi kerak",
   "posApprovalPriceReason": "{name}: narx {from} → {to}",
   "posPayRemaining": "Taqsimlash qoldi",
+  "posPayAllocated": "Taqsimlandi: {amount}",
   "posPayRest": "Qoldiq",
   "posPayRestTooltip": "Butun qoldiqni shu usulga qoʻyish",
   "posPayPickCustomer": "Mijozni tanlash",
