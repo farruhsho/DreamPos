@@ -191,12 +191,16 @@ Chrome такого нет.
 Языковые данные OCR (rus, eng, uzb, uzb_cyrl) — те же `.traineddata`, что в Android
 (`android/app/src/main/assets/tessdata`), копируются при сборке.
 
-**Не загружено, нужно согласие владельца:** zxing-wasm 3.1.6 (`index.js` 37 951 Б и
-`zxing_reader.wasm` 946 860 Б) — распознавание штрихкодов камерой в браузерах без
-встроенного `BarcodeDetector` (Chrome/Edge на Windows, Safari на iPhone, Firefox). Без
-них там ручной ввод кода. Если владелец согласится: положить оба файла в
-`web/vendor/zxing-wasm/3.1.6/` (записать сюда URL и sha256), пересобрать — код их найдёт
-сам (запрос `HEAD` к `index.js`), `.wasm` берётся с сайта через `prepareZXingModule`.
+**zxing-wasm 3.1.6** (согласие владельца 2026-12-01) — распознавание штрихкодов камерой в
+браузерах без встроенного `BarcodeDetector` (Chrome/Edge на Windows, Safari на iPhone, Firefox).
+Лицензия MIT (ядро ZXing C++ — Apache-2.0).
+
+| Файл в `web/` | Источник | sha256 |
+|---|---|---|
+| `vendor/zxing-wasm/3.1.6/index.js` (37 951 Б) | https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.6/dist/iife/reader/index.js | `ffd72d59d54082194f7c086b384dcd930bdeb0c5b39fbb13779694e69bb0d344` |
+| `vendor/zxing-wasm/3.1.6/zxing_reader.wasm` (946 860 Б) | https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.6/dist/reader/zxing_reader.wasm | `5003fb4b88c4fbd1fd518a2fd8c8ad365c519e183a08c03a322dddfea3cea84e` |
+
+Хэши совпали с метаданными jsDelivr. `.wasm` берётся с сайта через `prepareZXingModule`.
 
 ## 6. Риски
 
