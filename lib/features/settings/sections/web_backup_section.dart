@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/db/web_db.dart';
 import '../../../core/db/web_db_ops.dart';
 import '../../../core/design/design.dart';
-import '../../../core/platform/downloads.dart';
 import '../../../core/platform/web_runtime.dart';
 import '../../../core/providers.dart';
 import '../../../core/widgets/widgets.dart';
@@ -20,8 +19,8 @@ import '../settings_widgets.dart';
 /// Whether a restore is staged for the next start of the page.
 final webPendingRestoreProvider = FutureProvider.autoDispose<bool>((_) => hasStagedWebRestore());
 
-/// Copy of the data taken before the last restore (IndexedDB).
-final webBeforeRestoreProvider = FutureProvider.autoDispose<Uint8List?>((_) => beforeRestoreCopy());
+/// Copies of the data taken before restores (IndexedDB), newest first.
+final webBeforeRestoreProvider = FutureProvider.autoDispose<List<BeforeRestoreCopy>>((_) => beforeRestoreCopies());
 
 /// «Резервное копирование» of the browser build (docs/WEB.md): there is no
 /// backups folder and no daily automatic copy; a copy is a download, a
@@ -35,6 +34,9 @@ class WebBackupSection extends ConsumerStatefulWidget {
 
 class _WebBackupSectionState extends ConsumerState<WebBackupSection> {
   bool _busy = false;
+
+  /// Why the last restore was not applied ([webRestoreResult]).
+  String? _result = webRestoreResult();
 
   BackupService get _svc => ref.read(backupServiceProvider);
 
@@ -65,12 +67,19 @@ class _WebBackupSectionState extends ConsumerState<WebBackupSection> {
       return;
     }
     if (!mounted) return;
-    switch (WebDb.checkRestoreBytes(bytes)) {
+    setState(() => _busy = true);
+    final why = await verifyWebRestoreBytes(bytes);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    switch (why) {
       case 'notSqlite':
         showError(context, l.settingsErrNotBackup(f.name));
         return;
       case 'newer':
         showError(context, l.webRestoreNewer(f.name));
+        return;
+      case 'damaged':
+        showError(context, l.webRestoreDamaged(f.name));
         return;
     }
     final ok = await confirm(
@@ -107,17 +116,41 @@ class _WebBackupSectionState extends ConsumerState<WebBackupSection> {
     ref.invalidate(webPendingRestoreProvider);
   }
 
-  void _downloadBeforeRestore(Uint8List bytes) {
-    final now = DateTime.now();
-    final name = backupFileName(now).replaceFirst('dreampos-', 'dreampos-before-restore-');
-    downloadBytes(name, bytes, mime: 'application/vnd.sqlite3');
-    showSuccess(context, context.l10n.webFileDownloaded(name));
+  Future<void> _downloadBeforeRestore(BeforeRestoreCopy copy) async {
+    String? name;
+    await runGuarded(context, () async {
+      name = await _svc.downloadBeforeRestoreCopy(copy, userId: currentUserId(ref));
+    });
+    final n = name;
+    if (mounted && n != null) showSuccess(context, context.l10n.webFileDownloaded(n));
+  }
+
+  Future<void> _deleteBeforeRestore(BeforeRestoreCopy copy) async {
+    final l = context.l10n;
+    final ok = await confirm(
+      context,
+      title: l.commonDelete,
+      message: l.webBeforeRestoreDeleteConfirm(_copyDate(copy)),
+      ok: l.commonDelete,
+      destructive: true,
+    );
+    if (!ok || !mounted) return;
+    await runGuarded(context, () => _svc.deleteBeforeRestore(copy, userId: currentUserId(ref)));
+    ref.invalidate(webBeforeRestoreProvider);
+  }
+
+  static String _copyDate(BeforeRestoreCopy c) => c.at == null ? '—' : formatDateTime(c.at!.toLocal());
+
+  void _hideResult() {
+    clearWebRestoreResult();
+    setState(() => _result = null);
   }
 
   @override
   Widget build(BuildContext context) {
     final pending = ref.watch(webPendingRestoreProvider).value ?? false;
-    final before = ref.watch(webBeforeRestoreProvider).value;
+    final copies = ref.watch(webBeforeRestoreProvider).value ?? const <BeforeRestoreCopy>[];
+    final result = _result;
     final lastIso = ref.watch(settingProvider(SettingKeys.lastBackupAt));
     final last = lastIso == null ? null : DateTime.tryParse(lastIso)?.toLocal();
     final stale = last == null || DateTime.now().difference(last).inDays >= 7;
@@ -140,6 +173,13 @@ class _WebBackupSectionState extends ConsumerState<WebBackupSection> {
       description: l.webBackupDesc,
       actions: [download],
       children: [
+        if (result != null)
+          InfoBanner(
+            lucide: DdIcons.alertTriangle,
+            tone: result == 'rolledBack' ? DdTone.danger : DdTone.warning,
+            text: result == 'rolledBack' ? l.webRestoreRolledBack : l.webRestoreAborted,
+            action: TextButton(onPressed: _hideResult, child: Text(l.commonClose)),
+          ),
         if (pending)
           InfoBanner(
             lucide: DdIcons.rotateCcw,
@@ -192,14 +232,24 @@ class _WebBackupSectionState extends ConsumerState<WebBackupSection> {
                 label: Text(l.webChooseFile),
               ),
             ),
-            if (before != null)
+            for (final copy in copies)
               SettingRow(
                 title: l.webBeforeRestoreCopy,
-                help: l.webBeforeRestoreCopyHint(formatBytes(before.length, l)),
-                control: OutlinedButton.icon(
-                  onPressed: () => _downloadBeforeRestore(before),
-                  icon: const DdIcon(DdIcons.download, size: iconSm),
-                  label: Text(l.webDownload),
+                help: l.webBeforeRestoreCopyHint(_copyDate(copy), formatBytes(copy.size, l)),
+                control: Wrap(
+                  spacing: DdSpace.s8,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: () => _downloadBeforeRestore(copy),
+                      icon: const DdIcon(DdIcons.download, size: iconSm),
+                      label: Text(l.webDownload),
+                    ),
+                    IconButton(
+                      tooltip: l.commonDelete,
+                      onPressed: () => _deleteBeforeRestore(copy),
+                      icon: const DdIcon(DdIcons.trash, size: iconSm),
+                    ),
+                  ],
                 ),
               ),
           ],

@@ -6,6 +6,7 @@ import '../core/providers.dart';
 import '../core/theme.dart';
 import '../l10n/l10n.dart';
 import 'router.dart';
+import 'web_storage_banner.dart';
 
 class DreamPosApp extends ConsumerWidget {
   const DreamPosApp({super.key});
@@ -40,9 +41,9 @@ class DreamPosApp extends ConsumerWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      builder: (context, child) => setup.isLoading
-          ? const Material(child: Center(child: CircularProgressIndicator()))
-          : child!,
+      builder: (context, child) => WebStorageBanner(
+        child: setup.isLoading ? const Material(child: Center(child: CircularProgressIndicator())) : child!,
+      ),
     );
   }
 }

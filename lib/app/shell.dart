@@ -11,6 +11,7 @@ import '../core/db/database.dart' show Shift;
 import '../core/design/design.dart';
 import '../core/app_version.g.dart';
 import '../core/doc_number.dart';
+import '../core/db/web_db.dart';
 import '../core/platform/web_runtime.dart';
 import '../core/permissions.dart';
 import '../core/providers.dart';
@@ -82,8 +83,9 @@ class _SessionScopeState extends ConsumerState<SessionScope> {
     if (_desktop && !kIsWeb) _life = AppLifecycleListener(onExitRequested: _onExitRequested);
     if (kIsWeb) {
       // Closing or reloading the tab with lines in the cart asks first (the
-      // browser shows its own text); parked receipts are kept anyway.
-      WebRuntime.setLeaveGuard(() => ref.read(cartProvider).isNotEmpty);
+      // browser shows its own text); parked receipts are kept anyway. With
+      // the database only in memory (WebDb.storageLost) it always asks.
+      WebRuntime.setLeaveGuard(() => WebDb.storageLost || ref.read(cartProvider).isNotEmpty);
       _versionTimer = Timer.periodic(webVersionCheckEvery, (_) => _checkVersion());
       Timer(const Duration(minutes: 1), _checkVersion);
     }
@@ -105,7 +107,7 @@ class _SessionScopeState extends ConsumerState<SessionScope> {
     _life?.dispose();
     _idle?.dispose();
     _versionTimer?.cancel();
-    if (kIsWeb) WebRuntime.setLeaveGuard(null);
+    if (kIsWeb) WebRuntime.setLeaveGuard(WebDb.storageLost ? () => true : null);
     super.dispose();
   }
 

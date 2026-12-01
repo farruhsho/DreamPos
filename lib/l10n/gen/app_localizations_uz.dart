@@ -14391,8 +14391,8 @@ class AppLocalizationsUz extends AppLocalizations {
   String get webBeforeRestoreCopy => 'Tiklashdan oldingi nusxa';
 
   @override
-  String webBeforeRestoreCopyHint(String size) {
-    return 'Oxirgi tiklashdan oldin brauzerda boʻlgan maʼlumotlar ($size).';
+  String webBeforeRestoreCopyHint(String date, String size) {
+    return 'Tiklashdan oldin brauzerda boʻlgan maʼlumotlar, $date ($size). Bulut kaliti nusxadan olib tashlangan.';
   }
 
   @override
@@ -14470,4 +14470,38 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get webDemoStep4 =>
       'DreamPOS sahifasini qayta oching — boshlangʻich sozlash ustasi ochiladi. “Demo maʼlumotlar bilan toʻldirish” belgisini qoʻymang.';
+
+  @override
+  String webBeforeRestoreDeleteConfirm(String date) {
+    return '$date sanadagi tiklashdan oldingi nusxa oʻchirilsinmi? Uni qaytarib boʻlmaydi.';
+  }
+
+  @override
+  String get webBeforeRestoreUnsafe =>
+      'Bu nusxa shikastlangan va undan bulut kalitini olib tashlab boʻlmadi. Yuklab olish bekor qilindi.';
+
+  @override
+  String webRestoreDamaged(String name) {
+    return '«$name» fayli shikastlangan yoki toʻliq yuklab olinmagan. Boshqa nusxani tanlang.';
+  }
+
+  @override
+  String get webRestoreAborted =>
+      'Tiklash bajarilmadi: joriy maʼlumotlar nusxasini saqlab boʻlmadi. Brauzerdagi maʼlumotlar oʻzgarmadi.';
+
+  @override
+  String get webRestoreRolledBack =>
+      'Tiklangan nusxa ochilmadi, shuning uchun tiklashdan oldingi maʼlumotlar qaytarildi. Bulutga qayta kiring.';
+
+  @override
+  String get webStorageLostBanner =>
+      'Maʼlumotlar bu brauzerda SAQLANMAYDI: varaq yopilsa yoki yangilansa hammasi yoʻqoladi. Bu yerda sotmang — DreamPOSʼni yangi Chrome, Edge yoki Safariʼning oddiy oynasida oching.';
+
+  @override
+  String get webStorageUnsafeBanner =>
+      'Bu brauzer maʼlumotlarni ishonchsiz saqlaydi. Bulutni ulang va muntazam nusxa yuklab oling (Sozlamalar → Zaxira nusxa).';
+
+  @override
+  String get webStorageNotPersistedBanner =>
+      'Brauzer DreamPOS maʼlumotlarini oʻchirib yuborishi mumkin. Bulutni ulang va nusxalarni yuklab oling. iPhoneʼda DreamPOSʼni «Uy» ekraniga qoʻshing.';
 }

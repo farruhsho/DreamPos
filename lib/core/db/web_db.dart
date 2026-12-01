@@ -1,8 +1,13 @@
 // The browser database of the web build (docs/WEB.md). Pure Dart: the
 // native build compiles it too but never opens anything through it.
+import 'dart:convert';
 import 'dart:typed_data';
 
 import '../app_version.g.dart';
+
+/// A copy of the browser database taken before a restore (IndexedDB):
+/// [at] is null for a key of an unknown form.
+typedef BeforeRestoreCopy = ({String key, DateTime? at, int size});
 
 /// Names, files and state of the browser database.
 abstract final class WebDb {
@@ -27,6 +32,59 @@ abstract final class WebDb {
 
   /// Storage that does not survive a reload or is not safe with two tabs.
   static bool get storageUnsafe => storage == 'inMemory' || storage == 'unsafeIndexedDb';
+
+  /// The database lives only in the page's memory: a reload loses it.
+  static bool get storageLost => storage == 'inMemory';
+
+  /// `sync_state` keys that never leave the live database (the cloud
+  /// refresh token, the in-flight push): removed from every copy.
+  static const secretSyncKeys = ['refresh_token', 'push_inflight'];
+
+  /// Prefix of the keys of the copies taken before a restore (IndexedDB).
+  static const beforeRestorePrefix = 'before-restore';
+
+  /// Key of the [index]-th database copied before the restore at [t]: one
+  /// key per restore, never reused, so no copy is ever overwritten.
+  static String beforeRestoreKey(DateTime t, [int index = 0]) =>
+      '$beforeRestorePrefix-${t.toUtc().millisecondsSinceEpoch}${index > 0 ? '-$index' : ''}';
+
+  /// When the copy under [key] was taken; null for an unknown key (the
+  /// single `before-restore` key of the first web builds).
+  static DateTime? beforeRestoreTime(String key) {
+    final m = RegExp('^$beforeRestorePrefix' r'-(\d+)(?:-\d+)?$').firstMatch(key);
+    final ms = m == null ? null : int.tryParse(m.group(1)!);
+    return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
+  }
+
+  /// Starts a staged restore may take before the copies are put back.
+  static const restoreMaxAttempts = 3;
+
+  /// The marker of a restore being applied: which copies hold the data from
+  /// before it and how many starts tried to open the restored database.
+  static Uint8List encodeRestoreMarker(List<String> copies, int attempts) =>
+      utf8.encode(jsonEncode({'copies': copies, 'attempts': attempts}));
+
+  /// [encodeRestoreMarker] read back; null when absent or unreadable.
+  static ({List<String> copies, int attempts})? decodeRestoreMarker(Uint8List? bytes) {
+    if (bytes == null) return null;
+    try {
+      final j = jsonDecode(utf8.decode(bytes));
+      if (j is! Map || j['copies'] is! List || j['attempts'] is! int) return null;
+      return (copies: [for (final c in j['copies'] as List) '$c'], attempts: j['attempts'] as int);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// What a start does with a staged restore, given its marker: `copy` (the
+  /// first start: copy the current data, then replace it), `retry` (an
+  /// earlier start replaced it but the restored database did not open: no
+  /// new copy) or `rollback` (it failed [restoreMaxAttempts] times: the
+  /// copy is put back).
+  static String restoreStep(({List<String> copies, int attempts})? marker) {
+    if (marker == null) return 'copy';
+    return marker.attempts >= restoreMaxAttempts ? 'rollback' : 'retry';
+  }
 
   static Uint8List? _initial;
 

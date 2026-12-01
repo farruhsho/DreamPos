@@ -14362,8 +14362,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get webBeforeRestoreCopy => 'Копия до восстановления';
 
   @override
-  String webBeforeRestoreCopyHint(String size) {
-    return 'Данные, которые были в браузере перед последним восстановлением ($size).';
+  String webBeforeRestoreCopyHint(String date, String size) {
+    return 'Данные, которые были в браузере перед восстановлением $date ($size). Ключ облака из копии убран.';
   }
 
   @override
@@ -14438,4 +14438,38 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get webDemoStep4 =>
       'Откройте страницу DreamPOS снова — откроется мастер первоначальной настройки. Не отмечайте «Демо-данные».';
+
+  @override
+  String webBeforeRestoreDeleteConfirm(String date) {
+    return 'Удалить копию данных до восстановления от $date? Её нельзя будет вернуть.';
+  }
+
+  @override
+  String get webBeforeRestoreUnsafe =>
+      'Эта копия повреждена, и из неё не удалось убрать ключ облака. Скачивание отменено.';
+
+  @override
+  String webRestoreDamaged(String name) {
+    return 'Файл «$name» повреждён или скачан не полностью. Выберите другую копию.';
+  }
+
+  @override
+  String get webRestoreAborted =>
+      'Восстановление не выполнено: не удалось сохранить копию текущих данных. Данные в браузере не изменены.';
+
+  @override
+  String get webRestoreRolledBack =>
+      'Восстановленная копия не открылась, поэтому возвращены данные, которые были до восстановления. Войдите в облако заново.';
+
+  @override
+  String get webStorageLostBanner =>
+      'Данные НЕ сохраняются в этом браузере: после закрытия или обновления вкладки всё пропадёт. Не продавайте здесь — откройте DreamPOS в обычном окне свежего Chrome, Edge или Safari.';
+
+  @override
+  String get webStorageUnsafeBanner =>
+      'Этот браузер хранит данные ненадёжно. Подключите облако и регулярно скачивайте копию (Настройки → Резервное копирование).';
+
+  @override
+  String get webStorageNotPersistedBanner =>
+      'Браузер может удалить данные DreamPOS. Подключите облако и скачивайте копии. На iPhone добавьте DreamPOS на экран «Домой».';
 }

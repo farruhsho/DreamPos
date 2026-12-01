@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 
 import '../../../core/db/database.dart';
 import '../../../core/db/db_location.dart';
+import '../../../core/db/web_db.dart';
 import '../../../core/db/web_db_ops.dart';
 import '../../../core/platform/downloads.dart';
 import '../../../core/money.dart';
@@ -208,6 +209,38 @@ class BackupService {
     await db.audit(AuditCodes.backupRestoreScheduled, userId: userId, entity: 'backup', details: name);
   }
 
+  /// Browser build: the copy taken before a restore ([copy]) as a `.sqlite`
+  /// download, with the secrets removed like every other backup
+  /// ([backupExcludedSyncKeys]; a copy of a damaged database is cleaned
+  /// without the integrity check, and refused when even that fails).
+  /// Audited as a backup. Returns the file name.
+  Future<String> downloadBeforeRestoreCopy(BeforeRestoreCopy copy, {String? userId}) async {
+    final raw = await readBeforeRestoreCopy(copy.key);
+    if (raw == null || raw.isEmpty) throw Exception(L.current.settingsErrBackupFailed);
+    Uint8List bytes;
+    try {
+      bytes = await scrubDatabaseBytes(raw, backupExcludedSyncKeys);
+    } catch (_) {
+      try {
+        bytes = await scrubDatabaseBytes(raw, backupExcludedSyncKeys, checkIntegrity: false);
+      } catch (e) {
+        debugPrint('Before-restore copy not cleaned: $e');
+        throw Exception(L.current.webBeforeRestoreUnsafe);
+      }
+    }
+    final name = backupFileName((copy.at ?? DateTime.now()).toLocal()).replaceFirst('dreampos-', 'dreampos-before-restore-');
+    downloadBytes(name, bytes, mime: 'application/vnd.sqlite3');
+    await db.audit(AuditCodes.backupCreate, userId: userId, entity: 'backup', details: name);
+    return name;
+  }
+
+  /// Browser build: deletes the copy taken before a restore (the owner
+  /// asked). Audited.
+  Future<void> deleteBeforeRestore(BeforeRestoreCopy copy, {String? userId}) async {
+    await deleteBeforeRestoreCopy(copy.key);
+    await db.audit(AuditCodes.backupDelete, userId: userId, entity: 'backup', details: copy.key);
+  }
+
   /// Automatic backup before an update or a schema migration (SA ПР‑134):
   /// `auto-before-<reason>-<version>-<YYYYMMDD-HHMMSS>.sqlite`, made like
   /// [create] (secrets scrubbed, photos and parked receipts copied). These
@@ -341,7 +374,7 @@ class BackupService {
   /// unconfirmed push of this moment. A restored backup asks to sign in to
   /// the cloud again; everything else (store, device id, cursor) is kept, so
   /// the restore is still recognised as a copy (D-025).
-  static const backupExcludedSyncKeys = ['refresh_token', 'push_inflight'];
+  static const backupExcludedSyncKeys = WebDb.secretSyncKeys;
 
   /// Removes [backupExcludedSyncKeys] from the backup file (secure delete:
   /// the freed pages are zeroed, the token is not left in the file).

@@ -6,7 +6,8 @@
     "COOP/COEP make the page cross-origin isolated: drift stores the database in OPFS (Chrome, Edge,",
     "Safari 17+); without them it falls back to IndexedDB. Only /app/** gets them, the download page",
     "is unaffected. Check after deploy: curl -I https://<site>/app/ and .../app/sqlite3.wasm",
-    "No rewrite to index.html: URLs are hash-based (/app/#/pos), and a missing file must stay a 404 (the app probes optional files such as vendor/zxing-wasm)."
+    "No rewrite to index.html: URLs are hash-based (/app/#/pos), and a missing file must stay a 404 (the app probes optional files such as vendor/zxing-wasm).",
+    "SECURITY: /app/ shares one origin with the download page at the site root, and browser storage (OPFS database with the cloud token, IndexedDB, localStorage) is per origin, not per path. Preferred: deploy the app as its own Hosting site/target and use these headers with '/app/**' replaced by '/**'. If it stays under /app/: the root page must load no third-party scripts, and the root gets a strict CSP (docs/WEB.md, risk 11)."
   ],
   "headers": [
     {

@@ -14350,8 +14350,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get webBeforeRestoreCopy => 'Copy before restore';
 
   @override
-  String webBeforeRestoreCopyHint(String size) {
-    return 'The data that was in the browser before the last restore ($size).';
+  String webBeforeRestoreCopyHint(String date, String size) {
+    return 'The data that was in the browser before the restore of $date ($size). The cloud key is removed from the copy.';
   }
 
   @override
@@ -14428,4 +14428,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get webDemoStep4 =>
       'Open the DreamPOS page again: the setup wizard opens. Do not tick “Fill with demo data”.';
+
+  @override
+  String webBeforeRestoreDeleteConfirm(String date) {
+    return 'Delete the copy taken before the restore of $date? It cannot be brought back.';
+  }
+
+  @override
+  String get webBeforeRestoreUnsafe =>
+      'This copy is damaged and the cloud key could not be removed from it. The download was cancelled.';
+
+  @override
+  String webRestoreDamaged(String name) {
+    return 'The file “$name” is damaged or was not fully downloaded. Choose another copy.';
+  }
+
+  @override
+  String get webRestoreAborted =>
+      'The restore was not done: a copy of the current data could not be saved. The data in the browser is unchanged.';
+
+  @override
+  String get webRestoreRolledBack =>
+      'The restored copy did not open, so the data from before the restore was put back. Sign in to the cloud again.';
+
+  @override
+  String get webStorageLostBanner =>
+      'Data is NOT saved in this browser: closing or reloading the tab loses everything. Do not sell here; open DreamPOS in a normal window of a recent Chrome, Edge or Safari.';
+
+  @override
+  String get webStorageUnsafeBanner =>
+      'This browser keeps data unreliably. Connect the cloud and download a copy regularly (Settings → Backup).';
+
+  @override
+  String get webStorageNotPersistedBanner =>
+      'The browser may delete the DreamPOS data. Connect the cloud and download copies. On iPhone, add DreamPOS to the Home Screen.';
 }

@@ -24,7 +24,7 @@
   "webRestoreReloadTitle": "Reload the page",
   "webRestoreReloadMessage": "The data of the copy is loaded after the page reloads.",
   "webBeforeRestoreCopy": "Copy before restore",
-  "webBeforeRestoreCopyHint": "The data that was in the browser before the last restore ({size}).",
+  "webBeforeRestoreCopyHint": "The data that was in the browser before the restore of {date} ({size}). The cloud key is removed from the copy.",
   "webRestoreInfo": "After a restore, sign in to the cloud again: copies do not contain the cloud access key.",
   "webStorageTitle": "Browser storage",
   "webStorageHint": "Where this browser keeps the DreamPOS database.",
@@ -44,5 +44,13 @@
   "webExportInfo": "CSV files (separator “;”, UTF-8) are downloaded to the browser's Downloads folder and open in Excel and Google Sheets. The customers file contains phone numbers and debts — do not share it.",
   "webDemoStep2": "Close every DreamPOS tab.",
   "webDemoStep3": "Delete this site’s data in the browser: the icon left of the address → “Site settings” (on iPhone: Settings → Safari → Advanced → Website Data) → delete data.",
-  "webDemoStep4": "Open the DreamPOS page again: the setup wizard opens. Do not tick “Fill with demo data”."
+  "webDemoStep4": "Open the DreamPOS page again: the setup wizard opens. Do not tick “Fill with demo data”.",
+  "webBeforeRestoreDeleteConfirm": "Delete the copy taken before the restore of {date}? It cannot be brought back.",
+  "webBeforeRestoreUnsafe": "This copy is damaged and the cloud key could not be removed from it. The download was cancelled.",
+  "webRestoreDamaged": "The file “{name}” is damaged or was not fully downloaded. Choose another copy.",
+  "webRestoreAborted": "The restore was not done: a copy of the current data could not be saved. The data in the browser is unchanged.",
+  "webRestoreRolledBack": "The restored copy did not open, so the data from before the restore was put back. Sign in to the cloud again.",
+  "webStorageLostBanner": "Data is NOT saved in this browser: closing or reloading the tab loses everything. Do not sell here; open DreamPOS in a normal window of a recent Chrome, Edge or Safari.",
+  "webStorageUnsafeBanner": "This browser keeps data unreliably. Connect the cloud and download a copy regularly (Settings → Backup).",
+  "webStorageNotPersistedBanner": "The browser may delete the DreamPOS data. Connect the cloud and download copies. On iPhone, add DreamPOS to the Home Screen."
 }

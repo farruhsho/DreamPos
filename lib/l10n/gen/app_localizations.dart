@@ -24122,8 +24122,8 @@ abstract class AppLocalizations {
   /// No description provided for @webBeforeRestoreCopyHint.
   ///
   /// In ru, this message translates to:
-  /// **'Данные, которые были в браузере перед последним восстановлением ({size}).'**
-  String webBeforeRestoreCopyHint(String size);
+  /// **'Данные, которые были в браузере перед восстановлением {date} ({size}). Ключ облака из копии убран.'**
+  String webBeforeRestoreCopyHint(String date, String size);
 
   /// No description provided for @webRestoreInfo.
   ///
@@ -24244,6 +24244,54 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Откройте страницу DreamPOS снова — откроется мастер первоначальной настройки. Не отмечайте «Демо-данные».'**
   String get webDemoStep4;
+
+  /// No description provided for @webBeforeRestoreDeleteConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить копию данных до восстановления от {date}? Её нельзя будет вернуть.'**
+  String webBeforeRestoreDeleteConfirm(String date);
+
+  /// No description provided for @webBeforeRestoreUnsafe.
+  ///
+  /// In ru, this message translates to:
+  /// **'Эта копия повреждена, и из неё не удалось убрать ключ облака. Скачивание отменено.'**
+  String get webBeforeRestoreUnsafe;
+
+  /// No description provided for @webRestoreDamaged.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл «{name}» повреждён или скачан не полностью. Выберите другую копию.'**
+  String webRestoreDamaged(String name);
+
+  /// No description provided for @webRestoreAborted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановление не выполнено: не удалось сохранить копию текущих данных. Данные в браузере не изменены.'**
+  String get webRestoreAborted;
+
+  /// No description provided for @webRestoreRolledBack.
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановленная копия не открылась, поэтому возвращены данные, которые были до восстановления. Войдите в облако заново.'**
+  String get webRestoreRolledBack;
+
+  /// No description provided for @webStorageLostBanner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные НЕ сохраняются в этом браузере: после закрытия или обновления вкладки всё пропадёт. Не продавайте здесь — откройте DreamPOS в обычном окне свежего Chrome, Edge или Safari.'**
+  String get webStorageLostBanner;
+
+  /// No description provided for @webStorageUnsafeBanner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Этот браузер хранит данные ненадёжно. Подключите облако и регулярно скачивайте копию (Настройки → Резервное копирование).'**
+  String get webStorageUnsafeBanner;
+
+  /// No description provided for @webStorageNotPersistedBanner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Браузер может удалить данные DreamPOS. Подключите облако и скачивайте копии. На iPhone добавьте DreamPOS на экран «Домой».'**
+  String get webStorageNotPersistedBanner;
 }
 
 class _AppLocalizationsDelegate

@@ -24,7 +24,7 @@
   "webRestoreReloadTitle": "Sahifani yangilash kerak",
   "webRestoreReloadMessage": "Nusxadagi maʼlumotlar sahifa yangilangandan keyin yuklanadi.",
   "webBeforeRestoreCopy": "Tiklashdan oldingi nusxa",
-  "webBeforeRestoreCopyHint": "Oxirgi tiklashdan oldin brauzerda boʻlgan maʼlumotlar ({size}).",
+  "webBeforeRestoreCopyHint": "Tiklashdan oldin brauzerda boʻlgan maʼlumotlar, {date} ({size}). Bulut kaliti nusxadan olib tashlangan.",
   "webRestoreInfo": "Tiklashdan soʻng bulutga qayta kirish kerak: nusxalarda bulutga kirish kaliti saqlanmaydi.",
   "webStorageTitle": "Brauzer xotirasi",
   "webStorageHint": "Bu brauzer DreamPOS maʼlumotlar bazasini qayerda saqlaydi.",
@@ -44,5 +44,13 @@
   "webExportInfo": "CSV formatidagi fayllar (ajratgich «;», UTF-8 kodlash) brauzerning «Yuklanmalar» papkasiga yuklab olinadi va Excel hamda Google Jadvallarda ochiladi. Mijozlar faylida telefonlar va qarzlar bor — uni begonalarga yubormang.",
   "webDemoStep2": "DreamPOS ochiq boʻlgan barcha varaqlarni yoping.",
   "webDemoStep3": "Brauzerda ushbu sayt maʼlumotlarini oʻchiring: manzil chap tomonidagi belgi → “Sayt sozlamalari” (iPhoneʼda: Sozlamalar → Safari → Qoʻshimcha → Sayt maʼlumotlari) → maʼlumotlarni oʻchirish.",
-  "webDemoStep4": "DreamPOS sahifasini qayta oching — boshlangʻich sozlash ustasi ochiladi. “Demo maʼlumotlar bilan toʻldirish” belgisini qoʻymang."
+  "webDemoStep4": "DreamPOS sahifasini qayta oching — boshlangʻich sozlash ustasi ochiladi. “Demo maʼlumotlar bilan toʻldirish” belgisini qoʻymang.",
+  "webBeforeRestoreDeleteConfirm": "{date} sanadagi tiklashdan oldingi nusxa oʻchirilsinmi? Uni qaytarib boʻlmaydi.",
+  "webBeforeRestoreUnsafe": "Bu nusxa shikastlangan va undan bulut kalitini olib tashlab boʻlmadi. Yuklab olish bekor qilindi.",
+  "webRestoreDamaged": "«{name}» fayli shikastlangan yoki toʻliq yuklab olinmagan. Boshqa nusxani tanlang.",
+  "webRestoreAborted": "Tiklash bajarilmadi: joriy maʼlumotlar nusxasini saqlab boʻlmadi. Brauzerdagi maʼlumotlar oʻzgarmadi.",
+  "webRestoreRolledBack": "Tiklangan nusxa ochilmadi, shuning uchun tiklashdan oldingi maʼlumotlar qaytarildi. Bulutga qayta kiring.",
+  "webStorageLostBanner": "Maʼlumotlar bu brauzerda SAQLANMAYDI: varaq yopilsa yoki yangilansa hammasi yoʻqoladi. Bu yerda sotmang — DreamPOSʼni yangi Chrome, Edge yoki Safariʼning oddiy oynasida oching.",
+  "webStorageUnsafeBanner": "Bu brauzer maʼlumotlarni ishonchsiz saqlaydi. Bulutni ulang va muntazam nusxa yuklab oling (Sozlamalar → Zaxira nusxa).",
+  "webStorageNotPersistedBanner": "Brauzer DreamPOS maʼlumotlarini oʻchirib yuborishi mumkin. Bulutni ulang va nusxalarni yuklab oling. iPhoneʼda DreamPOSʼni «Uy» ekraniga qoʻshing."
 }

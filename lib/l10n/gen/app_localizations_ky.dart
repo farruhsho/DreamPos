@@ -14366,8 +14366,8 @@ class AppLocalizationsKy extends AppLocalizations {
   String get webBeforeRestoreCopy => 'Калыбына келтирүүгө чейинки көчүрмө';
 
   @override
-  String webBeforeRestoreCopyHint(String size) {
-    return 'Акыркы калыбына келтирүүгө чейин браузерде болгон маалыматтар ($size).';
+  String webBeforeRestoreCopyHint(String date, String size) {
+    return 'Калыбына келтирүүгө чейин браузерде болгон маалыматтар, $date ($size). Булут ачкычы көчүрмөдөн алынып салынган.';
   }
 
   @override
@@ -14445,4 +14445,38 @@ class AppLocalizationsKy extends AppLocalizations {
   @override
   String get webDemoStep4 =>
       'DreamPOS баракчасын кайра ачыңыз — баштапкы жөндөө устасы ачылат. «Демо-маалымат менен толтуруу» белгисин койбоңуз.';
+
+  @override
+  String webBeforeRestoreDeleteConfirm(String date) {
+    return '$date күнкү калыбына келтирүүгө чейинки көчүрмөнү өчүрөсүзбү? Аны кайтаруу мүмкүн эмес.';
+  }
+
+  @override
+  String get webBeforeRestoreUnsafe =>
+      'Бул көчүрмө бузулган, андан булут ачкычын алып салуу мүмкүн болбоду. Жүктөп алуу жокко чыгарылды.';
+
+  @override
+  String webRestoreDamaged(String name) {
+    return '«$name» файлы бузулган же толук жүктөлгөн эмес. Башка көчүрмөнү тандаңыз.';
+  }
+
+  @override
+  String get webRestoreAborted =>
+      'Калыбына келтирүү аткарылган жок: учурдагы маалыматтардын көчүрмөсүн сактоо мүмкүн болбоду. Браузердеги маалыматтар өзгөргөн жок.';
+
+  @override
+  String get webRestoreRolledBack =>
+      'Калыбына келтирилген көчүрмө ачылган жок, ошондуктан калыбына келтирүүгө чейинки маалыматтар кайтарылды. Булутка кайра кириңиз.';
+
+  @override
+  String get webStorageLostBanner =>
+      'Маалыматтар бул браузерде САКТАЛБАЙТ: өтмөк жабылса же жаңыланса баары жоголот. Бул жерде сатпаңыз — DreamPOS’ту жаңы Chrome, Edge же Safari’нин кадимки терезесинде ачыңыз.';
+
+  @override
+  String get webStorageUnsafeBanner =>
+      'Бул браузер маалыматтарды ишенимсиз сактайт. Булутту туташтырып, көчүрмөнү үзгүлтүксүз жүктөп алыңыз (Жөндөөлөр → Резервдик көчүрмө).';
+
+  @override
+  String get webStorageNotPersistedBanner =>
+      'Браузер DreamPOS маалыматтарын өчүрүп салышы мүмкүн. Булутту туташтырып, көчүрмөлөрдү жүктөп алыңыз. iPhone’до DreamPOS’ту «Үй» экранына кошуңуз.';
 }
