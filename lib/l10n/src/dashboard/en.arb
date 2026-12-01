@@ -11,6 +11,7 @@
   "dashDebtors": "Debtors: {count}",
   "dashDuration": "{hours} h {minutes} min",
   "dashGrossProfit": "Gross profit",
+  "dashGrossProfitNoExpenses": "excluding operating expenses",
   "dashMargin": "margin {pct}%",
   "dashNoAccess": "No access to this section",
   "dashNoPaymentsToday": "No payments today yet",

@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/db/database.dart';
 import '../../../core/money.dart';
+import '../../../core/reorder.dart';
 import '../../../core/providers.dart';
 import '../../../domain/errors.dart';
 import '../../../domain/posting/document_poster.dart';
@@ -469,6 +470,10 @@ class ReorderSuggestion {
     required this.onOrder,
     required this.suggestedQty,
     required this.daysOfCover,
+    this.windowDays = reorderLookbackDays,
+    this.leadDays = defaultReorderLeadDays,
+    this.targetDays = defaultReorderTargetDays,
+    this.target = 0,
   });
   final Product product;
   final double avgDaily;
@@ -478,36 +483,55 @@ class ReorderSuggestion {
   /// Days current stock lasts; null = no sales.
   final double? daysOfCover;
 
+  /// N, L, T and max(m, ceil(avg × (L + T))) of [reorderNeed] (the
+  /// explanation of [suggestedQty]).
+  final int windowDays;
+  final int leadDays;
+  final int targetDays;
+  final double target;
+
   int get estimatedCost => (suggestedQty * product.costPrice).round();
 }
 
-/// Pure reorder math.
+/// Reorder suggestion of one product: a thin adapter over the one formula
+/// [reorderNeed] (lib/core/reorder.dart, BL OP-M07-17, CANON §22 #13) that the
+/// demand forecast (M17 computeForecast) uses too.
 ///
-/// * `avgDaily = soldQty / lookbackDays`
-/// * `daysOfCover = stock / avgDaily`
-/// * need = max(targetDays × avgDaily, minStock) − stock − onOrder,
-///   rounded up to whole units for piece goods.
-/// A product is suggested when stock ≤ minStock (minStock > 0) or when it
-/// will run out within the target period, and need > 0.
+/// [netSold] = sold − returned in the last [reorderLookbackDays] days (returns
+/// by return date, [PurchasingRepo.soldQtySince]); the window is the product
+/// age clamped to 7…28 days. Null when the product is not stock-tracked or
+/// nothing is to be ordered.
 ReorderSuggestion? computeReorder({
   required Product product,
-  required double soldQty,
-  required int lookbackDays,
-  required int targetDays,
+  required double netSold,
+  required DateTime now,
+  int targetDays = defaultReorderTargetDays,
+  int leadDays = defaultReorderLeadDays,
   double onOrder = 0,
 }) {
   if (!product.trackStock || !product.isActive || product.deletedAt != null) return null;
-  final avg = lookbackDays <= 0 ? 0.0 : math.max(0.0, soldQty) / lookbackDays;
-  final stock = product.stockQty;
-  final cover = avg > 0 ? math.max(0.0, stock) / avg : null;
-  final belowMin = product.minStock > 0 && stock <= product.minStock;
-  final runsOut = cover != null && cover < targetDays;
-  if (!belowMin && !runsOut) return null;
-  var need = math.max(targetDays * avg, product.minStock) - stock - onOrder;
-  if (need <= 0) return null;
-  need = Qty.isFractional(product.unit) ? Qty.round(need) : need.ceilToDouble();
-  if (need <= 0) return null;
-  return ReorderSuggestion(product: product, avgDaily: avg, onOrder: onOrder, suggestedQty: need, daysOfCover: cover);
+  final r = reorderNeed(ReorderInputs(
+    netSold: netSold,
+    ageDays: now.difference(product.createdAt).inDays,
+    stock: product.stockQty,
+    minStock: product.minStock,
+    onOrder: onOrder,
+    leadDays: leadDays,
+    targetDays: targetDays,
+    fractional: Qty.isFractional(product.unit),
+  ));
+  if (!r.suggest) return null;
+  return ReorderSuggestion(
+    product: product,
+    avgDaily: r.avgDaily,
+    onOrder: onOrder,
+    suggestedQty: r.qty,
+    daysOfCover: r.daysOfCover,
+    windowDays: r.windowDays,
+    leadDays: leadDays,
+    targetDays: targetDays,
+    target: r.target,
+  );
 }
 
 // ------------------------------------------------------------------ price control
@@ -890,16 +914,24 @@ class PurchasingRepo {
 
   // ---- reorder
 
-  /// Net sold qty per product since [since] (excludes voided/held sales).
-  Future<Map<String, double>> soldQtySince(DateTime since) async {
+  /// Net sold qty per product since [since]: sold in the window by sale date
+  /// (voided and held sales excluded) − returned in the window by return date
+  /// (FIN ПР-ФЛ-11, CANON §22 #13), the same rule as the products report.
+  Future<Map<String, double>> soldQtySince(DateTime since, {DateTime? until}) async {
+    final end = until ?? DateTime(9999);
     final rows = await db
         .customSelect(
-          'SELECT si.product_id AS pid, SUM(si.qty - si.returned_qty) AS q '
+          'SELECT pid, SUM(q) AS q FROM ('
+          'SELECT si.product_id AS pid, si.qty AS q '
           'FROM sale_items si JOIN sales s ON s.id = si.sale_id '
-          "WHERE s.created_at >= ? AND s.status NOT IN ('voided', 'held') AND s.deleted_at IS NULL "
-          'GROUP BY si.product_id',
-          variables: [Variable.withDateTime(since)],
-          readsFrom: {db.saleItems, db.sales},
+          "WHERE s.created_at >= ?1 AND s.created_at <= ?2 AND s.status NOT IN ('voided', 'held') "
+          'AND s.deleted_at IS NULL AND si.deleted_at IS NULL '
+          'UNION ALL '
+          'SELECT ri.product_id, -ri.qty FROM return_items ri JOIN returns r ON r.id = ri.return_id '
+          'WHERE r.created_at >= ?1 AND r.created_at <= ?2 AND r.deleted_at IS NULL'
+          ') GROUP BY pid',
+          variables: [Variable.withDateTime(since), Variable.withDateTime(end)],
+          readsFrom: {db.saleItems, db.sales, db.returnItems, db.returns},
         )
         .get();
     return {for (final r in rows) r.read<String>('pid'): r.read<double?>('q') ?? 0};
@@ -920,13 +952,19 @@ class PurchasingRepo {
     return {for (final r in rows) r.read<String>('pid'): math.max(0, r.read<double?>('q') ?? 0)};
   }
 
+  /// Suggestions of «Автозаказ» by [computeReorder]. [targetDays] (T) and
+  /// [leadDays] (L) default to the settings [reorderTargetDaysKey] /
+  /// [reorderLeadDaysKey].
   Future<List<ReorderSuggestion>> reorderSuggestions({
-    int targetDays = 14,
-    int lookbackDays = 30,
+    int? targetDays,
+    int? leadDays,
     DateTime? now,
   }) async {
-    final since = (now ?? DateTime.now()).subtract(Duration(days: lookbackDays));
-    final sold = await soldQtySince(since);
+    final n = now ?? DateTime.now();
+    final t = targetDays ??
+        parseReorderDays(await db.getSetting(reorderTargetDaysKey), defaultReorderTargetDays, min: 1);
+    final lead = leadDays ?? parseReorderDays(await db.getSetting(reorderLeadDaysKey), defaultReorderLeadDays);
+    final sold = await soldQtySince(n.subtract(const Duration(days: reorderLookbackDays)), until: n);
     final onOrder = await onOrderQty();
     final products =
         await (db.select(db.products)
@@ -937,9 +975,10 @@ class PurchasingRepo {
       for (final p in products)
         ?computeReorder(
           product: p,
-          soldQty: sold[p.id] ?? 0,
-          lookbackDays: lookbackDays,
-          targetDays: targetDays,
+          netSold: sold[p.id] ?? 0,
+          now: n,
+          targetDays: t,
+          leadDays: lead,
           onOrder: onOrder[p.id] ?? 0,
         ),
     ];

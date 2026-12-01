@@ -1763,6 +1763,9 @@ class AppLocalizationsUz extends AppLocalizations {
   String get custNoCreditLower => 'kredit ochilmagan';
 
   @override
+  String get custNoLimitLower => 'limitsiz';
+
+  @override
   String get custBdayToday => 'bugun!';
 
   @override
@@ -2192,6 +2195,16 @@ class AppLocalizationsUz extends AppLocalizations {
       'Aksiyalar bilan qoʻshilmaydi: eng yaxshisi olinadi';
 
   @override
+  String custDiscountLimitHelper(String limit) {
+    return '$limit % dan oshmasin. Aksiyalar bilan qoʻshilmaydi: eng yaxshisi olinadi';
+  }
+
+  @override
+  String custDiscountOverLimit(String limit) {
+    return 'Chegirma sizning limitingizdan katta ($limit %)';
+  }
+
+  @override
   String get custPercentRange => '0 dan 100% gacha';
 
   @override
@@ -2201,7 +2214,10 @@ class AppLocalizationsUz extends AppLocalizations {
   String get custDebtLimit => 'Qarz limiti';
 
   @override
-  String get custDebtLimitHelper => '0 — qarzga sotish taqiqlangan';
+  String get custDebtLimitHelperUnlimited => '0 — qarz summasi cheklanmagan';
+
+  @override
+  String get custDebtLimitHelperNoCredit => '0 — qarzga sotish taqiqlangan';
 
   @override
   String get custManagerOnly => 'Faqat menejer uchun';
@@ -2315,6 +2331,9 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get dashGrossProfit => 'Yalpi foyda';
+
+  @override
+  String get dashGrossProfitNoExpenses => 'operatsion xarajatlarsiz';
 
   @override
   String dashMargin(String pct) {
@@ -7829,6 +7848,11 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String purReorderTargetValue(String qty) {
+    return 'maqsad $qty';
+  }
+
+  @override
   String get purOpeningBalance => 'Davr boshidagi saldo';
 
   @override
@@ -8147,8 +8171,9 @@ class AppLocalizationsUz extends AppLocalizations {
       'Zaxiralar tanlangan davrga yetadi. Mahsulot kartochkalarida minimal qoldiqlarni belgilang.';
 
   @override
-  String get purReorderHint =>
-      'Oʻrtacha sarf 30 kunlik sotuvlar boʻyicha hisoblanadi; qoldiqlar, minimum va buyurtma qilinganlar hisobga olingan.';
+  String purReorderHint(String lead) {
+    return 'Oʻrtacha sarf — 28 kunlik sotuvlar minus qaytarishlar (yangi mahsulotlar — yaratilgan kundan, kamida 7 kun). Maqsad — minimum va sarf × ($lead kun yetkazish + zaxira) dan kattasi; qoldiq va buyurtma qilinganlar hisobga olingan.';
+  }
 
   @override
   String get purReorderNothingSelected => 'Birorta ham pozitsiya tanlanmagan';
@@ -8467,8 +8492,8 @@ class AppLocalizationsUz extends AppLocalizations {
   String get repForecastHow => 'Prognoz qanday hisoblanadi';
 
   @override
-  String repForecastHelp(String horizon, String riskDays) {
-    return '• Kuniga sotuv = oxirgi 28 kunda sotilgan (qaytarishlarsiz) ÷ 28. Yangi mahsulotlar uchun — qoʻshilgandan beri, lekin kamida 7 kun.\n• Yetadi = qoldiq ÷ kuniga sotuv.\n• Buyurtma = kuniga sotuv × $horizon kun + minimal qoldiq − joriy qoldiq.\n• “Xavf” — mahsulot yaqin $riskDays kun ichida tugaydi.';
+  String repForecastHelp(String lead, String horizon, String riskDays) {
+    return '• Kuniga sotuv = oxirgi 28 kunda sotilgan minus shu kunlarda qaytarilgan (qaytarish sanasi boʻyicha) ÷ 28. Yangi mahsulotlar uchun — qoʻshilgandan beri, lekin kamida 7 kun.\n• Yetadi = qoldiq ÷ kuniga sotuv.\n• Buyurtma = minimal qoldiq va kuniga sotuv × ($lead kun yetkazish + $horizon kun zaxira) dan kattasi, minus qoldiq va buyurtma qilingan. Xaridlardagi “Avtobuyurtma” ham shunday hisoblaydi.\n• “Xavf” — mahsulot yaqin $riskDays kun ichida tugaydi.';
   }
 
   @override
@@ -8865,7 +8890,10 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get repGrossProfitTooltip =>
-      'Sof tushum minus sotilgan mahsulot tannarxi (omborga qaytarishlar hisobga olingan)';
+      'Sof tushum minus sotilgan mahsulot tannarxi (omborga qaytarishlar hisobga olingan), operatsion xarajatlarsiz';
+
+  @override
+  String get repGrossProfitNoExpenses => 'operatsion xarajatlarsiz';
 
   @override
   String get repMargin => 'Marja';
@@ -10913,6 +10941,13 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get shiftGrossProfit => 'Yalpi foyda';
+
+  @override
+  String get shiftGrossProfitNoExpenses => 'operatsion xarajatlarsiz';
+
+  @override
+  String get shiftGrossProfitPrinted =>
+      'Yalpi foyda (operatsion xarajatlarsiz)';
 
   @override
   String get shiftNetRevenue => 'Qaytarishlarsiz tushum';

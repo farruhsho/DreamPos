@@ -39,6 +39,8 @@
   "shiftReturns": "Возвраты",
   "shiftNoReturns": "Возвратов не было",
   "shiftGrossProfit": "Валовая прибыль",
+  "shiftGrossProfitNoExpenses": "без операционных расходов",
+  "shiftGrossProfitPrinted": "Валовая прибыль (без операционных расходов)",
   "shiftNetRevenue": "Выручка без возвратов",
   "shiftRevenueValue": "Выручка {amount}",
   "shiftExpectedHint": "Наличные · размен {amount}",

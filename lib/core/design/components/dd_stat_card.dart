@@ -23,6 +23,7 @@ class DdStatCard extends StatelessWidget {
     this.deltaDirection = DdDeltaDirection.flat,
     this.deltaPositive,
     this.comparison,
+    this.caption,
     this.icon,
     this.tone = DdTone.neutral,
     this.onTap,
@@ -48,6 +49,10 @@ class DdStatCard extends StatelessWidget {
 
   /// Comparison text, e.g. «к прошлой пятнице».
   final String? comparison;
+
+  /// Fixed note under the figure that qualifies what it means (e.g. «без
+  /// операционных расходов» under gross profit). Shown on its own line.
+  final String? caption;
   final IconData? icon;
 
   /// Tone of [icon].
@@ -111,6 +116,10 @@ class DdStatCard extends StatelessWidget {
         if (delta != null || comparison != null) ...<Widget>[
           const SizedBox(height: DdSpace.s4),
           _delta(c, t),
+        ],
+        if (caption != null) ...<Widget>[
+          const SizedBox(height: DdSpace.s2),
+          Text(caption!, style: t.caption.copyWith(color: c.textTertiary)),
         ],
       ];
     }

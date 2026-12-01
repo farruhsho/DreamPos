@@ -5,7 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/db/database.dart';
 import '../../../core/providers.dart';
+import '../../../core/registries/effect_kinds.g.dart' show DocTypes;
+import '../../../core/registries/error_codes.g.dart';
+import '../../../core/registries/permission_catalog.g.dart';
 import '../../../domain/errors.dart';
+import '../../../domain/posting/command_context.dart';
+import '../../../domain/posting/posting_registry.dart';
 import '../../../l10n/l10n.dart';
 import '../domain/customer_logic.dart';
 import '../../../core/registries/audit_codes.g.dart';
@@ -49,6 +54,9 @@ class CustomerDraft {
   final List<String> tags;
   final String? note;
 }
+
+/// «10», «12.5»: a percent limit as the editor shows it.
+String percentText(double v) => v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(1);
 
 String? _blank(String? s) => (s == null || s.trim().isEmpty) ? null : s.trim();
 
@@ -108,8 +116,19 @@ class CustomerRepo {
   /// Validates business rules and inserts/updates. Returns the customer id.
   /// [canEditDiscount]/[canEditDebtLimit] reflect the user's permissions:
   /// without them the stored values may not change.
+  ///
+  /// A personal discount that is set (new customer with a discount > 0) or
+  /// changed needs `customers.discount.edit` with `max_pct` = the editor's
+  /// `max_discount_percent` (CANON §22 #9, approval mode «none»: over the
+  /// limit is refused with `customer_discount_limit`). Other fields of a
+  /// customer whose discount is above the editor's limit stay editable.
+  /// [ctx] defaults to the command of [userId].
   Future<String> save(CustomerDraft d,
-      {required String userId, bool canEditDiscount = true, bool canEditDebtLimit = true}) async {
+      {required String userId,
+      bool canEditDiscount = true,
+      bool canEditDebtLimit = true,
+      CommandContext? ctx}) async {
+    final command = ctx ?? CommandContext.of(userId);
     final name = d.name.trim();
     if (name.isEmpty) throw BusinessException(L.current.custEnterName);
     if (name.length > 160) throw BusinessException(L.current.custNameTooLong);
@@ -149,6 +168,7 @@ class CustomerRepo {
           throw BusinessException(L.current.custNoOpenCreditPerm);
         }
         final id = newId();
+        if (d.discountPercent > 0) await _requireDiscount(command, d.discountPercent, id);
         await db.into(db.customers).insert(comp.copyWith(id: Value(id), createdAt: Value(now)));
         await db.markDirty('customers', id);
         await db.audit(AuditCodes.customerCreate, userId: userId, entity: 'customer', entityId: id, details: name);
@@ -166,6 +186,7 @@ class CustomerRepo {
       if (!canEditDebtLimit && old.debtLimit != d.debtLimit) {
         throw BusinessException(L.current.custNoChangeDebtLimitPerm);
       }
+      if (old.discountPercent != d.discountPercent) await _requireDiscount(command, d.discountPercent, d.id);
       await (db.update(db.customers)..where((c) => c.id.equals(d.id!))).write(comp);
       await db.markDirty('customers', d.id!);
       if (old.discountPercent != d.discountPercent || old.debtLimit != d.debtLimit) {
@@ -175,6 +196,23 @@ class CustomerRepo {
       }
       return d.id!;
     });
+  }
+
+  /// `customers.discount.edit` within the editor's `max_pct` (§22 #9). The
+  /// guard's `limit_exceeded` becomes `customer_discount_limit` with the limit.
+  Future<void> _requireDiscount(CommandContext ctx, double percent, String? customerId) async {
+    try {
+      await PostingRegistry.of(db).guards.permission.require(ctx, PermKeys.customersDiscountEdit,
+          values: {'max_pct': percent}, docType: DocTypes.customers, docId: customerId);
+    } on BusinessException catch (e) {
+      if (e.code != ErrorCodes.limitExceeded) rethrow;
+      final uid = ctx.actor.userId;
+      final u = uid == null
+          ? null
+          : await (db.select(db.users)..where((t) => t.id.equals(uid))).getSingleOrNull();
+      throw BusinessException(L.current.custDiscountOverLimit(percentText(u?.maxDiscountPercent ?? 0)),
+          code: ErrorCodes.customerDiscountLimit);
+    }
   }
 
   /// Soft delete; blocked while the customer has debt or prepayment.

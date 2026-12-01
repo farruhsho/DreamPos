@@ -1765,6 +1765,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get custNoCreditLower => 'no credit line';
 
   @override
+  String get custNoLimitLower => 'no limit';
+
+  @override
   String get custBdayToday => 'today!';
 
   @override
@@ -2194,6 +2197,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Not combined with promotions: the best one applies';
 
   @override
+  String custDiscountLimitHelper(String limit) {
+    return 'At most $limit %. Not combined with promotions: the best one applies';
+  }
+
+  @override
+  String custDiscountOverLimit(String limit) {
+    return 'The discount is above your limit ($limit %)';
+  }
+
+  @override
   String get custPercentRange => 'From 0 to 100%';
 
   @override
@@ -2203,7 +2216,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get custDebtLimit => 'Debt limit';
 
   @override
-  String get custDebtLimitHelper => '0 — no sales on credit';
+  String get custDebtLimitHelperUnlimited => '0 — no limit on the debt amount';
+
+  @override
+  String get custDebtLimitHelperNoCredit => '0 — no sales on credit';
 
   @override
   String get custManagerOnly => 'Manager only';
@@ -2318,6 +2334,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashGrossProfit => 'Gross profit';
+
+  @override
+  String get dashGrossProfitNoExpenses => 'excluding operating expenses';
 
   @override
   String dashMargin(String pct) {
@@ -7806,6 +7825,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String purReorderTargetValue(String qty) {
+    return 'target $qty';
+  }
+
+  @override
   String get purOpeningBalance => 'Opening balance';
 
   @override
@@ -8122,8 +8146,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Stock covers the selected period. Set minimum stock in product cards.';
 
   @override
-  String get purReorderHint =>
-      'Average usage is based on 30 days of sales; stock, minimums and open orders are taken into account.';
+  String purReorderHint(String lead) {
+    return 'Average usage is 28 days of sales minus returns (new products: since created, at least 7 days). Target is the larger of the minimum and usage × ($lead d lead time + stock days); stock and open orders are taken into account.';
+  }
 
   @override
   String get purReorderNothingSelected => 'No lines selected';
@@ -8443,8 +8468,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get repForecastHow => 'How the forecast works';
 
   @override
-  String repForecastHelp(String horizon, String riskDays) {
-    return '• Sales/day = sold in the last 28 days (net of returns) ÷ 28. For new products — days since added, but at least 7.\n• Covers = stock ÷ sales/day.\n• To order = sales/day × $horizon d + minimum stock − current stock.\n• “Risk” — the product runs out within $riskDays days.';
+  String repForecastHelp(String lead, String horizon, String riskDays) {
+    return '• Sales/day = sold in the last 28 days minus returned in those days (by return date) ÷ 28. For new products — days since added, but at least 7.\n• Covers = stock ÷ sales/day.\n• To order = the larger of minimum stock and sales/day × ($lead d lead time + $horizon d of stock), minus stock and open orders. Auto-order in Purchasing uses the same formula.\n• “Risk” — the product runs out within $riskDays days.';
   }
 
   @override
@@ -8841,7 +8866,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get repGrossProfitTooltip =>
-      'Net revenue minus cost of goods sold (including returns to stock)';
+      'Net revenue minus cost of goods sold (including returns to stock), excluding operating expenses';
+
+  @override
+  String get repGrossProfitNoExpenses => 'excluding operating expenses';
 
   @override
   String get repMargin => 'Margin';
@@ -10883,6 +10911,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shiftGrossProfit => 'Gross profit';
+
+  @override
+  String get shiftGrossProfitNoExpenses => 'excluding operating expenses';
+
+  @override
+  String get shiftGrossProfitPrinted =>
+      'Gross profit (excluding operating expenses)';
 
   @override
   String get shiftNetRevenue => 'Revenue net of returns';

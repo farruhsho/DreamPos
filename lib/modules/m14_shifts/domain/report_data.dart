@@ -119,7 +119,8 @@ class ZReportData {
       ReportSection(t.shiftZSummary, [
         ReportLine(t.shiftZNetRevenue, m(figures.netRevenue), bold: true),
         if (showProfit) ReportLine(t.commonCost, m(figures.netCost)),
-        if (showProfit) ReportLine(t.shiftGrossProfit, m(figures.grossProfit), bold: true),
+        // CANON §22 #6: expenses of the shift are listed apart, not deducted.
+        if (showProfit) ReportLine(t.shiftGrossProfitPrinted, m(figures.grossProfit), bold: true),
       ]),
       ReportSection(t.shiftZCash, [
         ReportLine(t.shiftZOpeningCash, m(s.openingCash)),

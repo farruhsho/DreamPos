@@ -235,6 +235,10 @@ void main() {
     });
   });
 
+  // CANON §22 #13 (Э0): computeForecast is an adapter over reorderNeed (BL
+  // OP-M07-17, the formula of «Автозаказ»): to order = max(min, ceil(avg ×
+  // (L + T))) − stock − on order with L = 3 by default. The old expectations
+  // (avg × T + min − stock) were the §22.13 defect.
   group('forecast', () {
     final now = DateTime(2026, 11, 20, 10);
     DemandRow row({double stock = 10, double min = 0, double sold28 = 28, double sold7 = 7, int ageDays = 100, String unit = 'pcs'}) =>
@@ -256,15 +260,16 @@ void main() {
       expect(fc.avgDaily, 1);
       expect(fc.daysOfCover, 10);
       expect(fc.stockoutDate, now.add(const Duration(days: 10)));
-      expect(fc.reorderQty, 6); // 1×14 + 2 − 10
-      expect(fc.reorderCost, 600);
+      expect(fc.reorderQty, 7); // max(2, 1 × (3 + 14)) − 10
+      expect(fc.target, 17);
+      expect(fc.reorderCost, 700);
       expect(fc.atRisk, isFalse);
     });
 
     test('risk within 7 days and rounding up for pieces', () {
       final fc = computeForecast(row(stock: 5, sold28: 29), now: now, horizonDays: 14);
       expect(fc.atRisk, isTrue);
-      expect(fc.reorderQty, 10); // 29/28×14 = 14.5 − 5 = 9.5 → 10
+      expect(fc.reorderQty, 13); // 29/28 × 17 = 17.6 → 18 − 5
     });
 
     test('new products use their age (min 7 days) as the window', () {
@@ -272,9 +277,9 @@ void main() {
       expect(computeForecast(row(sold28: 14, ageDays: 2), now: now).avgDaily, 2);
     });
 
-    test('weighted goods round to 0.1, no demand → no cover', () {
+    test('weighted goods round to 0.001, no demand → no cover', () {
       final kg = computeForecast(row(stock: 1, sold28: 9.8, unit: 'kg'), now: now, horizonDays: 14);
-      expect(kg.reorderQty, closeTo(3.9, 1e-9)); // 0.35×14 = 4.9 − 1
+      expect(kg.reorderQty, closeTo(4.95, 1e-9)); // 0.35 × 17 = 5.95 − 1
       final none = computeForecast(row(sold28: 0, sold7: 0), now: now);
       expect(none.daysOfCover, isNull);
       expect(none.reorderQty, 0);

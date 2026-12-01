@@ -61,7 +61,7 @@ class ShiftReport {
   final int debtCollectedNonCash;
   final int supplierCashPaid;
   final int voidedCount;
-  /// Cost of goods returned in this shift.
+  /// Cost of goods returned to stock in this shift (restocked returns only, §22 #6).
   final int returnedCost;
 
   /// Gift card sale documents recorded in this shift (D-023), including ones
@@ -175,9 +175,13 @@ class ShiftService {
     var returnedCost = 0;
     if (rets.isNotEmpty) {
       final row = await db.customSelect(
+        // Only restocked returns give the cost back (§22 #6, same rule as
+        // report_queries.dart summary): a return that stays off the shelf is a
+        // loss, so its cost is not subtracted from the shift's cost.
         'SELECT COALESCE(SUM(ri.qty * si.unit_cost), 0) AS c FROM return_items ri '
+        'JOIN returns r ON r.id = ri.return_id '
         'JOIN sale_items si ON si.id = ri.sale_item_id '
-        'WHERE ri.return_id IN (${List.filled(rets.length, '?').join(',')})',
+        'WHERE ri.return_id IN (${List.filled(rets.length, '?').join(',')}) AND r.restock = 1',
         variables: [for (final r in rets) Variable.withString(r.id)],
       ).getSingle();
       returnedCost = (row.data['c'] as num).round();

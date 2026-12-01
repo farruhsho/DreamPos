@@ -11,6 +11,7 @@
   "dashDebtors": "Qarzdorlar: {count}",
   "dashDuration": "{hours} soat {minutes} daq",
   "dashGrossProfit": "Yalpi foyda",
+  "dashGrossProfitNoExpenses": "operatsion xarajatlarsiz",
   "dashMargin": "marja {pct}%",
   "dashNoAccess": "Boʻlimga ruxsat yoʻq",
   "dashNoPaymentsToday": "Bugun hali toʻlovlar boʻlmagan",

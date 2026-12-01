@@ -220,6 +220,8 @@ class OpenShiftDashboard extends ConsumerWidget {
                 value: Money.format(profit ? f.grossProfit : f.netRevenue, withSymbol: false),
                 unit: Money.currency.symbol,
                 comparison: profit ? l.shiftRevenueValue(Money.format(f.netRevenue)) : null,
+                // CANON §22 #6: shift expenses are not part of this profit.
+                caption: profit ? l.shiftGrossProfitNoExpenses : null,
               ),
               DdStatCard(
                 label: l.shiftExpectedInDrawer,

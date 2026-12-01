@@ -11,6 +11,7 @@
   "dashDebtors": "Должников: {count}",
   "dashDuration": "{hours} ч {minutes} мин",
   "dashGrossProfit": "Валовая прибыль",
+  "dashGrossProfitNoExpenses": "без операционных расходов",
   "dashMargin": "маржа {pct}%",
   "dashNoAccess": "Нет доступа к разделу",
   "dashNoPaymentsToday": "Оплат сегодня ещё не было",

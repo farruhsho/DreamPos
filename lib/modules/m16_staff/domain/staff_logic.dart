@@ -450,7 +450,9 @@ class MotivationRow {
 
 /// Sales credited to the seller (fallback: cashier) within [from, to),
 /// excluding voided/parked receipts, minus refunds made within the period on
-/// that seller's sales.
+/// that seller's sales (by return date, CANON §22 #13). The staff report
+/// grouped by seller uses `seller_id` without the cashier fallback (M17
+/// `_staffSql`): same totals, different split for receipts without a seller.
 Future<List<MotivationRow>> computeMotivation(AppDatabase db, DateTime from, DateTime to) async {
   final sales = await db
       .customSelect(

@@ -1759,6 +1759,9 @@ class AppLocalizationsKy extends AppLocalizations {
   String get custNoCreditLower => 'кредит ачылган эмес';
 
   @override
+  String get custNoLimitLower => 'лимитсиз';
+
+  @override
   String get custBdayToday => 'бүгүн!';
 
   @override
@@ -2188,6 +2191,16 @@ class AppLocalizationsKy extends AppLocalizations {
       'Акциялар менен кошулбайт: эң жакшысы алынат';
 
   @override
+  String custDiscountLimitHelper(String limit) {
+    return '$limit % ашпашы керек. Акциялар менен кошулбайт: эң жакшысы алынат';
+  }
+
+  @override
+  String custDiscountOverLimit(String limit) {
+    return 'Арзандатуу сиздин лимиттен чоң ($limit %)';
+  }
+
+  @override
   String get custPercentRange => '0дөн 100% чейин';
 
   @override
@@ -2197,7 +2210,10 @@ class AppLocalizationsKy extends AppLocalizations {
   String get custDebtLimit => 'Карыз лимити';
 
   @override
-  String get custDebtLimitHelper => '0 — карызга сатууга тыюу салынган';
+  String get custDebtLimitHelperUnlimited => '0 — карыздын суммасы чектелбейт';
+
+  @override
+  String get custDebtLimitHelperNoCredit => '0 — карызга сатууга тыюу салынган';
 
   @override
   String get custManagerOnly => 'Менеджер үчүн гана';
@@ -2310,6 +2326,9 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get dashGrossProfit => 'Дүң пайда';
+
+  @override
+  String get dashGrossProfitNoExpenses => 'операциялык чыгашаларсыз';
 
   @override
   String dashMargin(String pct) {
@@ -7811,6 +7830,11 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
+  String purReorderTargetValue(String qty) {
+    return 'максат $qty';
+  }
+
+  @override
   String get purOpeningBalance => 'Мезгил башындагы сальдо';
 
   @override
@@ -8128,8 +8152,9 @@ class AppLocalizationsKy extends AppLocalizations {
       'Запастар тандалган мезгилге жетет. Товар карточкаларында минималдуу калдыктарды белгилеңиз.';
 
   @override
-  String get purReorderHint =>
-      'Орточо сарп 30 күндүк сатуулар боюнча эсептелет; калдыктар, минимум жана буйрутмалангандар эске алынган.';
+  String purReorderHint(String lead) {
+    return 'Орточо сарп — 28 күндүк сатуулар минус кайтаруулар (жаңы товарлар — түзүлгөн күндөн, 7 күндөн кем эмес). Максат — минимум жана сарп × ($lead күн жеткирүү + запас) экөөнүн чоңу; калдык жана буйрутмаланган эске алынган.';
+  }
 
   @override
   String get purReorderNothingSelected => 'Бир да позиция тандалган жок';
@@ -8448,8 +8473,8 @@ class AppLocalizationsKy extends AppLocalizations {
   String get repForecastHow => 'Болжол кантип эсептелет';
 
   @override
-  String repForecastHelp(String horizon, String riskDays) {
-    return '• Күнүнө сатуу = акыркы 28 күндө сатылган (кайтаруулардан тышкары) ÷ 28. Жаңы товарлар үчүн — кошулгандан бери, бирок 7 күндөн кем эмес.\n• Жетет = калдык ÷ күнүнө сатуу.\n• Буйрутма берүү = күнүнө сатуу × $horizon күн + минималдуу калдык − учурдагы калдык.\n• «Тобокел» — товар жакынкы $riskDays күндө түгөнөт.';
+  String repForecastHelp(String lead, String horizon, String riskDays) {
+    return '• Күнүнө сатуу = акыркы 28 күндө сатылган минус ошол күндөрдө кайтарылган (кайтаруу күнү боюнча) ÷ 28. Жаңы товарлар үчүн — кошулгандан бери, бирок 7 күндөн кем эмес.\n• Жетет = калдык ÷ күнүнө сатуу.\n• Буйрутма берүү = минималдуу калдык жана күнүнө сатуу × ($lead күн жеткирүү + $horizon күн запас) экөөнүн чоңу, минус калдык жана буйрутмаланган. Сатып алуудагы «Автобуйрутма» да ушундай эсептейт.\n• «Тобокел» — товар жакынкы $riskDays күндө түгөнөт.';
   }
 
   @override
@@ -8846,7 +8871,10 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get repGrossProfitTooltip =>
-      'Таза түшүм минус сатылгандын өздүк наркы (кампага кайтаруулар эсепке алынган)';
+      'Таза түшүм минус сатылгандын өздүк наркы (кампага кайтаруулар эсепке алынган), операциялык чыгашаларсыз';
+
+  @override
+  String get repGrossProfitNoExpenses => 'операциялык чыгашаларсыз';
 
   @override
   String get repMargin => 'Маржа';
@@ -10895,6 +10923,12 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get shiftGrossProfit => 'Дүң пайда';
+
+  @override
+  String get shiftGrossProfitNoExpenses => 'операциялык чыгашаларсыз';
+
+  @override
+  String get shiftGrossProfitPrinted => 'Дүң пайда (операциялык чыгашаларсыз)';
 
   @override
   String get shiftNetRevenue => 'Кайтаруулар чегерилген түшүм';

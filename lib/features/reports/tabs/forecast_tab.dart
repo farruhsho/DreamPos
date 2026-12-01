@@ -25,21 +25,25 @@ class ForecastTab extends ConsumerStatefulWidget {
 }
 
 class _ForecastTabState extends ConsumerState<ForecastTab> {
-  int _horizon = 14;
+  /// T chosen here; null = the «Автозаказ» setting [forecastTargetDaysProvider].
+  int? _picked;
   bool _onlyAction = true;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final saved = ref.watch(forecastTargetDaysProvider);
+    final horizon = _picked ?? saved;
+    final lead = ref.watch(forecastLeadDaysProvider);
     final session = ref.watch(sessionProvider);
     final withCost = session?.can(Perm.viewCost) ?? false;
     final canBuy = session?.can(Perm.purchasing) ?? false;
-    final data = ref.watch(forecastProvider(_horizon));
+    final data = ref.watch(forecastProvider(horizon));
     final dd = context.dd;
 
     return AsyncView<List<Forecast>>(
       value: data,
-      onRetry: () => ref.invalidate(forecastProvider(_horizon)),
+      onRetry: () => ref.invalidate(forecastProvider(horizon)),
       data: (all) {
         final withDemand = all.where((f) => f.hasDemand).toList();
         final risk = withDemand.where((f) => f.atRisk).toList();
@@ -49,7 +53,7 @@ class _ForecastTabState extends ConsumerState<ForecastTab> {
         final shown = _onlyAction ? all.where((f) => f.atRisk || f.reorderQty > 0).toList() : all;
 
         final table = RTable(
-          title: l.repForecastTitle('$_horizon'),
+          title: l.repForecastTitle('$horizon'),
           subtitle: l.repAsOf(formatDateTime(DateTime.now())),
           columns: [
             RCol(l.commonProduct),
@@ -148,7 +152,7 @@ class _ForecastTabState extends ConsumerState<ForecastTab> {
                 expandedAlignment: Alignment.centerLeft,
                 children: [
                   Text(
-                    l.repForecastHelp('$_horizon', '$forecastRiskDays'),
+                    l.repForecastHelp('$horizon', '$forecastRiskDays', '$lead'),
                     style: dd.type.bodySm.copyWith(color: dd.colors.textSecondary),
                   ),
                 ],
@@ -160,19 +164,18 @@ class _ForecastTabState extends ConsumerState<ForecastTab> {
             initialSort: 4,
             initialAscending: true,
             emptyText: _onlyAction
-                ? l.repNothingToOrder('$_horizon')
+                ? l.repNothingToOrder('$horizon')
                 : l.repNoTrackedProducts,
             header: ReportFilterBar(children: [
                 SegmentedButton<int>(
                   showSelectedIcon: false,
                   style: reportSegmentedStyle(context),
                   segments: [
-                    ButtonSegment(value: 7, label: Text(l.repDaysShort('7'))),
-                    ButtonSegment(value: 14, label: Text(l.repDaysShort('14'))),
-                    ButtonSegment(value: 30, label: Text(l.repDaysShort('30'))),
+                    for (final d in ({7, 14, 30, saved}.toList()..sort()))
+                      ButtonSegment(value: d, label: Text(l.repDaysShort('$d'))),
                   ],
-                  selected: {_horizon},
-                  onSelectionChanged: (s) => setState(() => _horizon = s.first),
+                  selected: {horizon},
+                  onSelectionChanged: (s) => setState(() => _picked = s.first),
                 ),
                 FilterChip(
                   showCheckmark: false,

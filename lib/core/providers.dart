@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -154,11 +153,6 @@ final currentShiftProvider = StreamProvider<Shift?>((ref) async* {
   yield* db.currentShiftQuery(code, own).watchSingleOrNull();
 });
 
-final unreadNotificationsProvider = StreamProvider<int>((ref) {
-  final db = ref.watch(databaseProvider);
-  final c = db.notifications.id.count();
-  final q = db.selectOnly(db.notifications)
-    ..addColumns([c])
-    ..where(db.notifications.isRead.equals(false) & db.notifications.deletedAt.isNull());
-  return q.map((r) => r.read(c) ?? 0).watchSingle();
-});
+// The unread badge counts only notifications the user may see (SYS-06,
+// UR §12.6): unreadNotificationsProvider in
+// lib/modules/m18_notify/application/notification_access.dart.

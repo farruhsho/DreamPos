@@ -20,6 +20,7 @@ class KpiTile extends StatelessWidget {
     this.previousLabel,
     this.inverse = false,
     this.hint,
+    this.caption,
     this.onTap,
     this.tooltip,
     this.loading = false,
@@ -37,6 +38,9 @@ class KpiTile extends StatelessWidget {
   final String? previousLabel;
   final bool inverse;
   final String? hint;
+
+  /// Fixed qualifier under the value ([DdStatCard.caption]).
+  final String? caption;
   final VoidCallback? onTap;
   final String? tooltip;
 
@@ -70,6 +74,7 @@ class KpiTile extends StatelessWidget {
       deltaDirection: d?.dir ?? DdDeltaDirection.flat,
       deltaPositive: d?.good,
       comparison: previousLabel ?? hint,
+      caption: caption,
       onTap: onTap,
       loading: loading,
     );

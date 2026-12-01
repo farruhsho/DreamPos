@@ -516,6 +516,8 @@ class _Kpis extends ConsumerWidget {
               : s.net == 0
                   ? y(yest?.profit)
                   : l.dashMargin(s.marginPct.toStringAsFixed(1).replaceAll('.', ',')),
+          // CANON §22 #6: operating expenses are not part of this profit.
+          caption: l.dashGrossProfitNoExpenses,
           loading: loading,
         ),
       KpiTile(

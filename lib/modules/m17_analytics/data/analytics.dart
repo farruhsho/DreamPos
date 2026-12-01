@@ -2,6 +2,7 @@
 import 'dart:math' as math;
 
 import '../../../core/money.dart';
+import '../../../core/reorder.dart';
 import '../../../l10n/l10n.dart';
 import 'report_queries.dart';
 
@@ -57,8 +58,8 @@ Map<String, AbcClass> abcClassify(Iterable<MapEntry<String, int>> values,
 
 // ------------------------------------------------------------------ forecast
 
-const forecastWindowDays = 28;
-const forecastMinWindowDays = 7;
+const forecastWindowDays = reorderLookbackDays;
+const forecastMinWindowDays = reorderMinWindowDays;
 const forecastRiskDays = 7;
 
 class Forecast {
@@ -71,6 +72,8 @@ class Forecast {
     required this.stockoutDate,
     required this.reorderQty,
     required this.horizonDays,
+    this.leadDays = defaultReorderLeadDays,
+    this.target = 0,
   });
 
   final DemandRow row;
@@ -78,14 +81,20 @@ class Forecast {
   final int windowDays;
   /// Average daily demand over [windowDays].
   final double avgDaily;
-  /// Average daily demand over the last 7 days (trend hint).
+  /// Average daily demand over the last 7 days (trend hint, display only).
   final double recentDaily;
   /// Days the current stock lasts; null when there is no demand.
   final double? daysOfCover;
   final DateTime? stockoutDate;
-  /// Recommended purchase to cover [horizonDays] + keep min stock.
+  /// What «Автозаказ» suggests for this product ([reorderNeed]); 0 when
+  /// nothing is to be ordered.
   final double reorderQty;
+  /// T: days of stock to keep after the delivery.
   final int horizonDays;
+  /// L: supplier lead time in days.
+  final int leadDays;
+  /// max(m, ceil(avg × (L + T))).
+  final double target;
 
   bool get hasDemand => avgDaily > 0;
   bool get outOfStock => row.stock <= 0;
@@ -96,45 +105,48 @@ class Forecast {
   int get reorderCost => (reorderQty * row.costPrice).round();
 }
 
-/// Simple moving-average forecast:
-///   avg = net units sold in the last 28 days / window days
-///   (window = product age in days for new products, clamped to 7…28),
-///   cover = stock / avg, stockout = now + cover,
-///   reorder = avg × horizon + min stock − stock (rounded up; ≥ 0).
-Forecast computeForecast(DemandRow r, {required DateTime now, int horizonDays = 14}) {
-  final age = now.difference(r.createdAt).inDays;
-  final window = age.clamp(forecastMinWindowDays, forecastWindowDays);
-  final sold = math.max(0.0, r.sold28);
-  final avg = sold / window;
+/// Demand forecast of one product: a thin adapter over [reorderNeed] (the
+/// one auto-order formula, BL OP-M07-17, CANON §22 #13), so the forecast and
+/// «Автозаказ» (M07 computeReorder) show the same quantity:
+///   avg = net units sold in the last 28 days (returns by return date) /
+///   window (product age clamped to 7…28), cover = stock / avg,
+///   stockout = now + cover, reorder = need of [reorderNeed] with
+///   L = [leadDays], T = [horizonDays], O = open purchase orders.
+Forecast computeForecast(DemandRow r,
+    {required DateTime now, int horizonDays = defaultReorderTargetDays, int leadDays = defaultReorderLeadDays}) {
+  final res = reorderNeed(ReorderInputs(
+    netSold: r.sold28,
+    ageDays: now.difference(r.createdAt).inDays,
+    stock: r.stock,
+    minStock: r.minStock,
+    onOrder: r.onOrder,
+    leadDays: leadDays,
+    targetDays: horizonDays,
+    fractional: Qty.isFractional(r.unit),
+  ));
   final recent = math.max(0.0, r.sold7) / forecastMinWindowDays;
-  final stock = math.max(0.0, r.stock);
-  final cover = avg > 0 ? stock / avg : null;
+  final cover = res.daysOfCover;
   final stockout = cover == null
       ? null
       : now.add(Duration(minutes: (cover * 24 * 60).round()));
-  var need = avg * horizonDays + r.minStock - r.stock;
-  if (need <= 1e-9) {
-    need = 0;
-  } else if (Qty.isFractional(r.unit)) {
-    need = (need * 10).ceilToDouble() / 10;
-  } else {
-    need = (need - 1e-9).ceilToDouble();
-  }
   return Forecast(
     row: r,
-    windowDays: window,
-    avgDaily: avg,
+    windowDays: res.windowDays,
+    avgDaily: res.avgDaily,
     recentDaily: recent,
     daysOfCover: cover,
     stockoutDate: stockout,
-    reorderQty: need,
+    reorderQty: res.qty,
     horizonDays: horizonDays,
+    leadDays: leadDays,
+    target: res.target,
   );
 }
 
 /// Forecasts sorted by urgency: at-risk first (soonest stockout), then the rest.
-List<Forecast> forecastAll(List<DemandRow> rows, {required DateTime now, int horizonDays = 14}) {
-  final list = [for (final r in rows) computeForecast(r, now: now, horizonDays: horizonDays)];
+List<Forecast> forecastAll(List<DemandRow> rows,
+    {required DateTime now, int horizonDays = defaultReorderTargetDays, int leadDays = defaultReorderLeadDays}) {
+  final list = [for (final r in rows) computeForecast(r, now: now, horizonDays: horizonDays, leadDays: leadDays)];
   list.sort((a, b) {
     final ca = a.daysOfCover ?? double.infinity;
     final cb = b.daysOfCover ?? double.infinity;

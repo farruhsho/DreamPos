@@ -11,6 +11,7 @@ import '../../core/providers.dart';
 import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../reports/tabs/insights_tab.dart' show canOpenRoute;
+import '../../modules/m18_notify/application/notification_access.dart';
 import '../../modules/m18_notify/application/notification_engine.dart';
 import '../../l10n/l10n.dart';
 import '../../app/routes.dart' show AppRoutes;
@@ -168,9 +169,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(_notificationsProvider);
+    // SYS-06 / UR §12.6: only the kinds the user's rights receive; «Прочитать
+    // все» and «Удалить прочитанные» act on these only.
+    final keys = sessionPermissionKeys(ref.watch(sessionProvider), _db);
     final all = [
       for (final n in data.value ?? const <AppNotification>[])
-        if (!_hidden.contains(n.id)) n,
+        if (!_hidden.contains(n.id) && canSeeNotification(n.kind, keys)) n,
     ];
     final unread = all.where((n) => !n.isRead).length;
     final compact = context.isCompact;

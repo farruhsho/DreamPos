@@ -120,6 +120,8 @@ class _SummaryGrid extends StatelessWidget {
           previous: prev?.profit,
           previousLabel: pl(prev?.profit),
           tooltip: l.repGrossProfitTooltip,
+          // CANON §22 #6: operating expenses are not part of this profit.
+          caption: l.repGrossProfitNoExpenses,
         ),
         KpiTile(
           label: l.repMargin,

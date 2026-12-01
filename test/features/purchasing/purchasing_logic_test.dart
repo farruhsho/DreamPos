@@ -40,43 +40,58 @@ void main() {
     expect(poDisplayStatus('cancelled', anyReceived: false), 'cancelled');
   });
 
+  // CANON §22 #13 (Э0): computeReorder is an adapter over the one formula
+  // reorderNeed (BL OP-M07-17): window = age clamped to 7…28 days,
+  // target = max(min, ceil(avg × (L + T))), need = target − stock − on order.
+  // The old expectations (30-day window, no lead time) were the §22.13 defect.
   group('computeReorder (pure math)', () {
-    test('sales velocity drives the suggestion', () {
-      // 60 sold in 30 days -> 2/day; 14 days -> 28; stock 5 -> 23.
-      final s = computeReorder(product: _p(stock: 5), soldQty: 60, lookbackDays: 30, targetDays: 14)!;
+    final now = DateTime(2026).add(const Duration(days: 100)); // age 100 -> N = 28
+
+    test('sales velocity and lead time drive the suggestion', () {
+      // 56 net in 28 days -> 2/day; L3 + T14 = 17 days -> 34; stock 5 -> 29.
+      final s = computeReorder(product: _p(stock: 5), netSold: 56, now: now, targetDays: 14, leadDays: 3)!;
       expect(s.avgDaily, 2);
       expect(s.daysOfCover, 2.5);
-      expect(s.suggestedQty, 23);
-      expect(s.estimatedCost, 2300);
+      expect(s.target, 34);
+      expect(s.windowDays, 28);
+      expect(s.suggestedQty, 29);
+      expect(s.estimatedCost, 2900);
     });
 
     test('quantity already on order is subtracted', () {
-      final s = computeReorder(product: _p(stock: 5), soldQty: 60, lookbackDays: 30, targetDays: 14, onOrder: 10)!;
-      expect(s.suggestedQty, 13);
-      expect(computeReorder(product: _p(stock: 5), soldQty: 60, lookbackDays: 30, targetDays: 14, onOrder: 30),
-          isNull);
+      final s = computeReorder(product: _p(stock: 5), netSold: 56, now: now, onOrder: 10)!;
+      expect(s.suggestedQty, 19);
+      expect(computeReorder(product: _p(stock: 5), netSold: 56, now: now, onOrder: 30), isNull);
     });
 
     test('enough cover -> no suggestion', () {
-      expect(computeReorder(product: _p(stock: 100), soldQty: 60, lookbackDays: 30, targetDays: 14), isNull);
+      expect(computeReorder(product: _p(stock: 100), netSold: 56, now: now), isNull);
     });
 
     test('below minimum without sales tops up to minimum', () {
-      final s = computeReorder(product: _p(stock: 3, min: 10), soldQty: 0, lookbackDays: 30, targetDays: 14)!;
+      final s = computeReorder(product: _p(stock: 3, min: 10), netSold: 0, now: now)!;
       expect(s.daysOfCover, isNull);
       expect(s.suggestedQty, 7);
     });
 
-    test('piece goods are rounded up, weighted goods keep decimals', () {
-      final pcs = computeReorder(product: _p(stock: 0), soldQty: 10, lookbackDays: 30, targetDays: 14)!;
-      expect(pcs.suggestedQty, 5); // 4.67 -> 5
-      final kg = computeReorder(product: _p(stock: 0, unit: 'kg'), soldQty: 10, lookbackDays: 30, targetDays: 14)!;
-      expect(kg.suggestedQty, closeTo(4.667, 0.001));
+    test('piece goods are rounded up, weighted goods to 0.001', () {
+      // 10 / 28 × 17 = 6.07
+      final pcs = computeReorder(product: _p(stock: 0), netSold: 10, now: now)!;
+      expect(pcs.suggestedQty, 7);
+      final kg = computeReorder(product: _p(stock: 0, unit: 'kg'), netSold: 10, now: now)!;
+      expect(kg.suggestedQty, closeTo(6.072, 1e-9));
     });
 
     test('target days changes the result', () {
-      final s = computeReorder(product: _p(stock: 5), soldQty: 60, lookbackDays: 30, targetDays: 7)!;
-      expect(s.suggestedQty, 9);
+      final s = computeReorder(product: _p(stock: 5), netSold: 56, now: now, targetDays: 7)!;
+      expect(s.suggestedQty, 15); // 2 × (3 + 7) − 5
+    });
+
+    test('a new product averages over its age (at least 7 days)', () {
+      final young = DateTime(2026).add(const Duration(days: 10));
+      expect(computeReorder(product: _p(), netSold: 20, now: young)!.avgDaily, 2);
+      final baby = DateTime(2026).add(const Duration(days: 2));
+      expect(computeReorder(product: _p(), netSold: 14, now: baby)!.avgDaily, 2);
     });
   });
 
@@ -294,13 +309,14 @@ void main() {
         cashierId: f.owner.id,
         shiftId: f.shift.id,
       ));
-      // milk: 30 sold / 30 days = 1/day, stock 10 -> 14 - 10 = 4
+      // milk (created today: window 7 days): 30 / 7 per day × (L3 + T14)
+      // = 72.9 -> 73; stock 10 -> 63 (OP-M07-17, CANON §22 #13).
       final list = await repo.reorderSuggestions(targetDays: 14);
       expect(list.map((e) => e.product.id), [milk.id]);
-      expect(list.single.suggestedQty, 4);
+      expect(list.single.suggestedQty, 63);
 
       final ids = await repo.createOrdersFromSuggestions({
-        s.id: [PoLineInput(productId: milk.id, qty: 4, unitCost: 600)],
+        s.id: [PoLineInput(productId: milk.id, qty: 63, unitCost: 600)],
       });
       final o = (await f.db.select(f.db.purchaseOrders).get()).single;
       expect(ids, [o.id]);
@@ -312,7 +328,7 @@ void main() {
       expect(await repo.reorderSuggestions(targetDays: 14), isEmpty);
       // A cancelled order no longer covers anything.
       await repo.cancelOrder(o.id);
-      expect((await repo.reorderSuggestions(targetDays: 14)).single.suggestedQty, 4);
+      expect((await repo.reorderSuggestions(targetDays: 14)).single.suggestedQty, 63);
     });
 
     test('payment linked to an order: must be the same supplier, adds to paid', () async {

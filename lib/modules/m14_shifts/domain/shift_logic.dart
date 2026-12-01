@@ -177,7 +177,8 @@ class ShiftFigures {
 
   final ShiftReport report;
 
-  /// Cost of goods that came back with this shift's returns.
+  /// Cost of goods that came back to stock with this shift's returns
+  /// (restocked returns only, §22 #6).
   final int returnedCost;
   final Map<String, int> movementsByKind;
   final Map<String, int> expensesByCategory;
@@ -203,7 +204,8 @@ class ShiftFigures {
           'FROM return_items ri '
           'JOIN returns r ON r.id = ri.return_id '
           'JOIN sale_items si ON si.id = ri.sale_item_id '
-          'WHERE r.shift_id = ?',
+          // Restocked returns only (§22 #6), as ShiftService.report.
+          'WHERE r.shift_id = ? AND r.restock = 1',
           variables: [Variable.withString(shiftId)],
           readsFrom: {db.returnItems, db.returns, db.saleItems},
         )

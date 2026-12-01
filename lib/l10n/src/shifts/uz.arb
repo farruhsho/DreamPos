@@ -39,6 +39,8 @@
   "shiftReturns": "Qaytarishlar",
   "shiftNoReturns": "Qaytarishlar boʻlmadi",
   "shiftGrossProfit": "Yalpi foyda",
+  "shiftGrossProfitNoExpenses": "operatsion xarajatlarsiz",
+  "shiftGrossProfitPrinted": "Yalpi foyda (operatsion xarajatlarsiz)",
   "shiftNetRevenue": "Qaytarishlarsiz tushum",
   "shiftRevenueValue": "Tushum {amount}",
   "shiftExpectedHint": "Naqd · maydalik {amount}",

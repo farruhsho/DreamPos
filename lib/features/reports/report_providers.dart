@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
+import '../../core/reorder.dart';
 import '../../modules/m17_analytics/data/analytics.dart';
 import '../../modules/m17_analytics/data/gift_sales_report.dart';
 import '../../modules/m17_analytics/data/insights.dart';
@@ -73,13 +74,24 @@ final writeOffsProvider = StreamProvider.autoDispose.family<List<WriteOffRow>, R
   return watchWriteOffs(ref.watch(databaseProvider), p);
 });
 
-/// Live demand forecast; [horizon] = days to cover when reordering.
+/// Live demand forecast; [horizon] = T, days of stock to keep after the
+/// delivery; L comes from the setting [reorderLeadDaysKey], as in «Автозаказ».
 final forecastProvider = StreamProvider.autoDispose.family<List<Forecast>, int>((ref, horizon) {
   final now = DateTime.now();
+  final lead = ref.watch(forecastLeadDaysProvider);
   return demandQuery(ref.watch(databaseProvider), now: now)
       .watch()
-      .map((rows) => forecastAll(rows, now: now, horizonDays: horizon));
+      .map((rows) => forecastAll(rows, now: now, horizonDays: horizon, leadDays: lead));
 });
+
+/// L of the forecast and «Автозаказ» (setting [reorderLeadDaysKey]).
+final forecastLeadDaysProvider = Provider.autoDispose<int>(
+    (ref) => parseReorderDays(ref.watch(settingProvider(reorderLeadDaysKey)), defaultReorderLeadDays));
+
+/// T saved by «Автозаказ» (setting [reorderTargetDaysKey]): the forecast
+/// opens with it, so both screens show the same quantity.
+final forecastTargetDaysProvider = Provider.autoDispose<int>((ref) =>
+    parseReorderDays(ref.watch(settingProvider(reorderTargetDaysKey)), defaultReorderTargetDays, min: 1));
 
 /// Rule-based insights (recomputed on demand via ref.invalidate).
 final insightsDataProvider = FutureProvider.autoDispose<InsightData>(

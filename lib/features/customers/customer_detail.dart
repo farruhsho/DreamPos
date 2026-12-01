@@ -16,6 +16,7 @@ import 'customer_dialogs.dart';
 import 'customer_editor.dart';
 import '../../modules/m10_crm/domain/customer_logic.dart';
 import '../../modules/m10_crm/data/customer_repo.dart';
+import '../../modules/m01_tenancy/domain/settings_logic.dart' show SettingKeys;
 
 /// Tone of a sale status pill (CRM-03): paid = success, returns = warning,
 /// voided = danger, held = neutral.
@@ -113,6 +114,8 @@ class _CustomerDetailViewState extends ConsumerState<CustomerDetailView> {
   Widget _buildBody(Customer c) {
     final session = ref.watch(sessionProvider)!;
     final overdue = ref.watch(overdueDebtsProvider).value?[c.id] ?? 0;
+    // CANON §22 #5: a limit of 0 means «no limit» unless debt_requires_limit.
+    final zeroIsNoCredit = ref.watch(settingProvider(SettingKeys.debtRequiresLimit)) == '1';
     final salesCount = ref.watch(customerSalesProvider(c.id)).value?.length;
     final canEdit = session.can(Perm.editCustomers);
     final canPay = session.can(Perm.manageDebts) || session.can(Perm.sell);
@@ -148,7 +151,11 @@ class _CustomerDetailViewState extends ConsumerState<CustomerDetailView> {
               valueColor: c.debtBalance > 0 ? col.dangerText : null,
               hint: overdue > 0
                   ? l.custOverdueLower(Money.format(overdue))
-                  : (c.debtLimit > 0 ? l.custLimitLower(Money.format(c.debtLimit)) : l.custNoCreditLower),
+                  : (c.debtLimit > 0
+                      ? l.custLimitLower(Money.format(c.debtLimit))
+                      : zeroIsNoCredit
+                          ? l.custNoCreditLower
+                          : l.custNoLimitLower),
               hintColor: overdue > 0 ? col.dangerText : null,
               hint2: overdue > 0 && c.debtLimit > 0 ? l.custLimitLower(Money.format(c.debtLimit)) : null,
             ),

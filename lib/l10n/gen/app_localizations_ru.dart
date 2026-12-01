@@ -1776,6 +1776,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get custNoCreditLower => 'кредит не открыт';
 
   @override
+  String get custNoLimitLower => 'без лимита';
+
+  @override
   String get custBdayToday => 'сегодня!';
 
   @override
@@ -2203,6 +2206,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get custDiscountHelper => 'Не суммируется с акциями: берётся лучшая';
 
   @override
+  String custDiscountLimitHelper(String limit) {
+    return 'Не больше $limit %. Не суммируется с акциями: берётся лучшая';
+  }
+
+  @override
+  String custDiscountOverLimit(String limit) {
+    return 'Скидка больше вашего лимита ($limit %)';
+  }
+
+  @override
   String get custPercentRange => 'От 0 до 100%';
 
   @override
@@ -2212,7 +2225,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get custDebtLimit => 'Лимит долга';
 
   @override
-  String get custDebtLimitHelper => '0 — продажа в долг запрещена';
+  String get custDebtLimitHelperUnlimited => '0 — без ограничения суммы долга';
+
+  @override
+  String get custDebtLimitHelperNoCredit => '0 — продажа в долг запрещена';
 
   @override
   String get custManagerOnly => 'Только для менеджера';
@@ -2323,6 +2339,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get dashGrossProfit => 'Валовая прибыль';
+
+  @override
+  String get dashGrossProfitNoExpenses => 'без операционных расходов';
 
   @override
   String dashMargin(String pct) {
@@ -7820,6 +7839,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String purReorderTargetValue(String qty) {
+    return 'цель $qty';
+  }
+
+  @override
   String get purOpeningBalance => 'Сальдо на начало периода';
 
   @override
@@ -8136,8 +8160,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Запасов хватает на выбранный период. Задайте минимальные остатки в карточках товаров.';
 
   @override
-  String get purReorderHint =>
-      'Средний расход считается по продажам за 30 дней; учтены остатки, минимум и уже заказанное.';
+  String purReorderHint(String lead) {
+    return 'Средний расход — продажи за 28 дней минус возвраты (новые товары — с даты создания, не меньше 7 дней). Цель — большее из минимума и расхода × ($lead дн. поставки + запас); учтены остаток и уже заказанное.';
+  }
 
   @override
   String get purReorderNothingSelected => 'Не выбрано ни одной позиции';
@@ -8456,8 +8481,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get repForecastHow => 'Как считается прогноз';
 
   @override
-  String repForecastHelp(String horizon, String riskDays) {
-    return '• Продаж в день = продано за последние 28 дней (за вычетом возвратов) ÷ 28. Для новых товаров — за дни с момента добавления, но не меньше 7.\n• Хватит на = остаток ÷ продаж в день.\n• Заказать = продаж в день × $horizon дн. + минимальный остаток − текущий остаток.\n• «Риск» — товар закончится в ближайшие $riskDays дней.';
+  String repForecastHelp(String lead, String horizon, String riskDays) {
+    return '• Продаж в день = продано за последние 28 дней минус возвращённое за эти дни (по дате возврата) ÷ 28. Для новых товаров — за дни с момента добавления, но не меньше 7.\n• Хватит на = остаток ÷ продаж в день.\n• Заказать = большее из минимального остатка и продаж в день × ($lead дн. поставки + $horizon дн. запаса), минус остаток и уже заказанное. Так же считает «Автозаказ» в закупках.\n• «Риск» — товар закончится в ближайшие $riskDays дней.';
   }
 
   @override
@@ -8853,7 +8878,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get repGrossProfitTooltip =>
-      'Чистая выручка минус себестоимость проданного (с учётом возвратов на склад)';
+      'Чистая выручка минус себестоимость проданного (с учётом возвратов на склад), без операционных расходов';
+
+  @override
+  String get repGrossProfitNoExpenses => 'без операционных расходов';
 
   @override
   String get repMargin => 'Маржа';
@@ -10895,6 +10923,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shiftGrossProfit => 'Валовая прибыль';
+
+  @override
+  String get shiftGrossProfitNoExpenses => 'без операционных расходов';
+
+  @override
+  String get shiftGrossProfitPrinted =>
+      'Валовая прибыль (без операционных расходов)';
 
   @override
   String get shiftNetRevenue => 'Выручка без возвратов';

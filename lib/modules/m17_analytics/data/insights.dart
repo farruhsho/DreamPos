@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:drift/drift.dart';
 
+import '../../../core/reorder.dart';
 import '../../../core/db/database.dart';
 import '../../../core/money.dart';
 import '../../../l10n/l10n.dart';
@@ -334,7 +335,11 @@ Future<InsightData> loadInsightData(AppDatabase db, {DateTime? now}) async {
     week: await salesSummaryQuery(db, week).getSingle(),
     prevWeek: await salesSummaryQuery(db, prevWeek).getSingle(),
     month: await salesSummaryQuery(db, month).getSingle(),
-    forecasts: forecastAll(await demandQuery(db, now: n).get(), now: n),
+    forecasts: forecastAll(await demandQuery(db, now: n).get(),
+        now: n,
+        horizonDays:
+            parseReorderDays(await db.getSetting(reorderTargetDaysKey), defaultReorderTargetDays, min: 1),
+        leadDays: parseReorderDays(await db.getSetting(reorderLeadDaysKey), defaultReorderLeadDays)),
     categories: await byCategoryQuery(db, month).get(),
     products: await byProductQuery(db, month).get(),
     weekProducts: await byProductQuery(db, week).get(),

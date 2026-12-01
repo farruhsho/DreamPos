@@ -314,6 +314,13 @@ class StaffRow {
   int get avgCheck => receipts == 0 ? 0 : (revenue / receipts).round();
 }
 
+// Attribution (CANON §22 #13, UF ПР-UF-08): a return lowers the figures of
+// the receipt's employee on the return date. Grouping «по продавцу» uses
+// `sales.seller_id` as stored, so receipts without a seller form their own
+// «—» row; the motivation (M16 computeMotivation) credits
+// `COALESCE(seller_id, cashier_id)`, so the cashier gets them. Totals over all
+// rows are equal; the split per person differs only for receipts without a
+// seller. Kept as is in Э0 (no change of what the reports show).
 String _staffSql(StaffGrouping g) {
   final col = g == StaffGrouping.cashier ? 'cashier_id' : 'seller_id';
   return '''
@@ -525,6 +532,7 @@ class DemandRow {
     required this.createdAt,
     required this.sold28,
     required this.sold7,
+    this.onOrder = 0,
   });
   final String id;
   final String name;
@@ -533,18 +541,33 @@ class DemandRow {
   final double minStock;
   final int costPrice;
   final DateTime createdAt;
-  /// Net units sold in the last 28 days / 7 days.
+  /// Net units in the last 28 days / 7 days: sold by sale date − returned by
+  /// return date (FIN ПР-ФЛ-11, CANON §22 #13; the products report rule).
   final double sold28;
   final double sold7;
+  /// Still to come on open purchase orders (draft + ordered), as «Автозаказ».
+  final double onOrder;
 }
 
-const _demandSql = '''
+/// Net quantity of product `p` between [from] and ?3: sales of the window by
+/// sale date (voided and held excluded) minus returns of the window by
+/// return date.
+String _netQtySql(String from) => '''
+COALESCE((SELECT SUM(si.qty) FROM sale_items si JOIN sales s ON s.id = si.sale_id
+           WHERE si.product_id = p.id AND s.created_at >= $from AND s.created_at <= ?3 AND $validSale
+             AND si.deleted_at IS NULL), 0)
+ - COALESCE((SELECT SUM(ri.qty) FROM return_items ri JOIN returns r ON r.id = ri.return_id
+           WHERE ri.product_id = p.id AND r.created_at >= $from AND r.created_at <= ?3 AND r.deleted_at IS NULL), 0)''';
+
+final _demandSql = '''
 SELECT p.id AS id, p.name AS name, p.unit AS unit, p.stock_qty AS stock, p.min_stock AS min_stock,
        p.cost_price AS cost, p.created_at AS created_at,
-       COALESCE((SELECT SUM(si.qty - si.returned_qty) FROM sale_items si JOIN sales s ON s.id = si.sale_id
-                  WHERE si.product_id = p.id AND s.created_at >= ?1 AND s.created_at < ?3 AND $validSale), 0) AS sold28,
-       COALESCE((SELECT SUM(si.qty - si.returned_qty) FROM sale_items si JOIN sales s ON s.id = si.sale_id
-                  WHERE si.product_id = p.id AND s.created_at >= ?2 AND s.created_at < ?3 AND $validSale), 0) AS sold7
+       ${_netQtySql('?1')} AS sold28,
+       ${_netQtySql('?2')} AS sold7,
+       MAX(0, COALESCE((SELECT SUM(i.qty - i.received_qty) FROM purchase_order_items i
+                   JOIN purchase_orders o ON o.id = i.order_id
+                  WHERE i.product_id = p.id AND o.status IN ('draft', 'ordered')
+                    AND o.deleted_at IS NULL AND i.deleted_at IS NULL), 0)) AS on_order
   FROM products p
  WHERE p.deleted_at IS NULL AND p.is_active = 1 AND p.track_stock = 1
 ''';
@@ -559,7 +582,11 @@ Selectable<DemandRow> demandQuery(AppDatabase db, {DateTime? now}) {
       ], readsFrom: {
         db.products,
         db.sales,
-        db.saleItems
+        db.saleItems,
+        db.returns,
+        db.returnItems,
+        db.purchaseOrders,
+        db.purchaseOrderItems,
       })
       .map((r) => DemandRow(
             id: qs(r, 'id') ?? '',
@@ -571,5 +598,6 @@ Selectable<DemandRow> demandQuery(AppDatabase db, {DateTime? now}) {
             createdAt: r.read<DateTime>('created_at'),
             sold28: qd(r, 'sold28'),
             sold7: qd(r, 'sold7'),
+            onOrder: qd(r, 'on_order'),
           ));
 }

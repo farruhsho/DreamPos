@@ -9,8 +9,9 @@ import '../../../core/registries/permission_catalog.g.dart';
 ///
 /// G1: the personal customer discount is editable by every role with
 /// `editCustomers` today (customer_editor.dart, customer_repo.dart), cashiers
-/// included, so `editCustomers` also maps to `customers.discount.edit`, with
-/// no `max_pct` (the §22 #9 cap is OQ-P5).
+/// included, so `editCustomers` also maps to `customers.discount.edit`; since Э0 the key
+/// carries `max_pct = users.max_discount_percent` (CANON §22 #9, closes OQ-P5;
+/// `LegacyRolePermissionResolver.limitsOf`), checked by `CustomerRepo.save`.
 const Map<Perm, List<String>> legacyAdapterGaps = {
   Perm.editCustomers: [PermKeys.customersDiscountEdit],
 };

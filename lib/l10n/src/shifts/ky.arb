@@ -39,6 +39,8 @@
   "shiftReturns": "Кайтаруулар",
   "shiftNoReturns": "Кайтаруулар болгон жок",
   "shiftGrossProfit": "Дүң пайда",
+  "shiftGrossProfitNoExpenses": "операциялык чыгашаларсыз",
+  "shiftGrossProfitPrinted": "Дүң пайда (операциялык чыгашаларсыз)",
   "shiftNetRevenue": "Кайтаруулар чегерилген түшүм",
   "shiftRevenueValue": "Түшүм {amount}",
   "shiftExpectedHint": "Накталай · майда акча {amount}",

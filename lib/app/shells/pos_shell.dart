@@ -154,7 +154,8 @@ Future<void> _openPosMenu(
   if (session == null) return;
   final shift = ref.read(currentShiftProvider).value;
   final code = ref.read(syncStatusProvider).deviceCode;
-  final unread = ref.read(unreadNotificationsProvider).value ?? 0;
+  final unread = visibleUnreadCount(
+      ref.read(unreadNotificationsByKindProvider).value, sessionPermissionKeys(session, ref.read(databaseProvider)));
 
   PosMenuEntry dest(RouteMeta n, {String? sub}) => PosMenuEntry(
         id: 'nav-${n.id}',

@@ -5,6 +5,8 @@ import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
 import 'package:dreampos/modules/m14_shifts/domain/shift_service.dart';
 import 'package:dreampos/modules/m14_shifts/domain/shift_logic.dart';
 import 'package:dreampos/modules/m14_shifts/domain/report_data.dart';
+import 'package:dreampos/modules/m17_analytics/data/period.dart';
+import 'package:dreampos/modules/m17_analytics/data/report_queries.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
@@ -115,6 +117,57 @@ void main() {
       final text = ZReportData(figures: fig, settings: const {'store_name': 'Магазин'}, openedByName: 'Owner').toText();
       expect(text, contains('X-ОТЧЁТ'));
       expect(text, isNot(contains('Валовая прибыль')), reason: 'profit hidden without viewCost');
+    });
+
+    // W34 / CANON §22 #6: X/Z and the shift report treat `restock` as the sales
+    // reports do: a return that stays off the shelf gives no cost back.
+    test('W34: a return without restock does not lower cost; X = Z = sales report', () async {
+      final p = await f.product('Tea', price: 1000, cost: 600, stock: 10);
+      final sales = SaleService(f.db);
+      final res = await sales.checkout(
+        CheckoutRequest(
+          lines: [CheckoutLine(productId: p.id, qty: 3, unitPrice: 1000)],
+          payments: [PaymentInput('cash', 3000)],
+          cashierId: f.owner.id,
+          shiftId: f.shift.id,
+        ),
+      );
+      final item = (await f.db.select(f.db.saleItems).get()).single;
+      Future<void> giveBack({required bool restock}) => sales.returnItems(
+            saleId: res.sale.id,
+            lines: [ReturnLineInput(item.id, 1)],
+            refundMethod: 'cash',
+            userId: f.owner.id,
+            shiftId: f.shift.id,
+            restock: restock,
+          );
+      await giveBack(restock: false);
+
+      final rep = await ShiftService(f.db).report(f.shift.id);
+      final fig = await ShiftFigures.load(f.db, f.shift.id);
+      expect(rep.returnedCost, 0, reason: 'nothing came back to stock');
+      expect(fig.returnedCost, 0);
+      expect(fig.netCost, 1800);
+      expect(fig.grossProfit, 2000 - 1800);
+      expect(rep.grossProfit, fig.grossProfit, reason: 'X/Z = shift view');
+
+      final now = DateTime.now();
+      final today = ReportPeriod(DateTime(now.year, now.month, now.day), DateTime(now.year, now.month, now.day + 1));
+      final summary = await salesSummaryQuery(f.db, today).getSingle();
+      expect(summary.profit, fig.grossProfit, reason: 'sales report on the same data');
+
+      // A restocked return gives its cost back, in all three places.
+      await giveBack(restock: true);
+      final rep2 = await ShiftService(f.db).report(f.shift.id);
+      final fig2 = await ShiftFigures.load(f.db, f.shift.id);
+      final summary2 = await salesSummaryQuery(f.db, today).getSingle();
+      expect(fig2.returnedCost, 600);
+      expect(fig2.grossProfit, 1000 - (1800 - 600));
+      expect(rep2.grossProfit, fig2.grossProfit);
+      expect(summary2.profit, fig2.grossProfit);
+
+      final z = ZReportData(figures: fig2, settings: const {}, openedByName: 'Owner', showProfit: true).toText();
+      expect(z, contains('Валовая прибыль (без операционных расходов)'));
     });
 
     test('opening suggestion = counted cash of previous shift (after collection)', () async {

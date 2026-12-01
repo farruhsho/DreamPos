@@ -3017,6 +3017,12 @@ abstract class AppLocalizations {
   /// **'кредит не открыт'**
   String get custNoCreditLower;
 
+  /// No description provided for @custNoLimitLower.
+  ///
+  /// In ru, this message translates to:
+  /// **'без лимита'**
+  String get custNoLimitLower;
+
   /// No description provided for @custBdayToday.
   ///
   /// In ru, this message translates to:
@@ -3743,6 +3749,18 @@ abstract class AppLocalizations {
   /// **'Не суммируется с акциями: берётся лучшая'**
   String get custDiscountHelper;
 
+  /// No description provided for @custDiscountLimitHelper.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не больше {limit} %. Не суммируется с акциями: берётся лучшая'**
+  String custDiscountLimitHelper(String limit);
+
+  /// No description provided for @custDiscountOverLimit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скидка больше вашего лимита ({limit} %)'**
+  String custDiscountOverLimit(String limit);
+
   /// No description provided for @custPercentRange.
   ///
   /// In ru, this message translates to:
@@ -3761,11 +3779,17 @@ abstract class AppLocalizations {
   /// **'Лимит долга'**
   String get custDebtLimit;
 
-  /// No description provided for @custDebtLimitHelper.
+  /// No description provided for @custDebtLimitHelperUnlimited.
+  ///
+  /// In ru, this message translates to:
+  /// **'0 — без ограничения суммы долга'**
+  String get custDebtLimitHelperUnlimited;
+
+  /// No description provided for @custDebtLimitHelperNoCredit.
   ///
   /// In ru, this message translates to:
   /// **'0 — продажа в долг запрещена'**
-  String get custDebtLimitHelper;
+  String get custDebtLimitHelperNoCredit;
 
   /// No description provided for @custManagerOnly.
   ///
@@ -3958,6 +3982,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Валовая прибыль'**
   String get dashGrossProfit;
+
+  /// No description provided for @dashGrossProfitNoExpenses.
+  ///
+  /// In ru, this message translates to:
+  /// **'без операционных расходов'**
+  String get dashGrossProfitNoExpenses;
 
   /// No description provided for @dashMargin.
   ///
@@ -13107,6 +13137,12 @@ abstract class AppLocalizations {
   /// **'уже в заказах {qty}'**
   String purOnOrderValue(String qty);
 
+  /// No description provided for @purReorderTargetValue.
+  ///
+  /// In ru, this message translates to:
+  /// **'цель {qty}'**
+  String purReorderTargetValue(String qty);
+
   /// No description provided for @purOpeningBalance.
   ///
   /// In ru, this message translates to:
@@ -13608,8 +13644,8 @@ abstract class AppLocalizations {
   /// No description provided for @purReorderHint.
   ///
   /// In ru, this message translates to:
-  /// **'Средний расход считается по продажам за 30 дней; учтены остатки, минимум и уже заказанное.'**
-  String get purReorderHint;
+  /// **'Средний расход — продажи за 28 дней минус возвраты (новые товары — с даты создания, не меньше 7 дней). Цель — большее из минимума и расхода × ({lead} дн. поставки + запас); учтены остаток и уже заказанное.'**
+  String purReorderHint(String lead);
 
   /// No description provided for @purReorderNothingSelected.
   ///
@@ -14178,8 +14214,8 @@ abstract class AppLocalizations {
   /// No description provided for @repForecastHelp.
   ///
   /// In ru, this message translates to:
-  /// **'• Продаж в день = продано за последние 28 дней (за вычетом возвратов) ÷ 28. Для новых товаров — за дни с момента добавления, но не меньше 7.\n• Хватит на = остаток ÷ продаж в день.\n• Заказать = продаж в день × {horizon} дн. + минимальный остаток − текущий остаток.\n• «Риск» — товар закончится в ближайшие {riskDays} дней.'**
-  String repForecastHelp(String horizon, String riskDays);
+  /// **'• Продаж в день = продано за последние 28 дней минус возвращённое за эти дни (по дате возврата) ÷ 28. Для новых товаров — за дни с момента добавления, но не меньше 7.\n• Хватит на = остаток ÷ продаж в день.\n• Заказать = большее из минимального остатка и продаж в день × ({lead} дн. поставки + {horizon} дн. запаса), минус остаток и уже заказанное. Так же считает «Автозаказ» в закупках.\n• «Риск» — товар закончится в ближайшие {riskDays} дней.'**
+  String repForecastHelp(String lead, String horizon, String riskDays);
 
   /// No description provided for @repNothingToOrder.
   ///
@@ -14784,8 +14820,14 @@ abstract class AppLocalizations {
   /// No description provided for @repGrossProfitTooltip.
   ///
   /// In ru, this message translates to:
-  /// **'Чистая выручка минус себестоимость проданного (с учётом возвратов на склад)'**
+  /// **'Чистая выручка минус себестоимость проданного (с учётом возвратов на склад), без операционных расходов'**
   String get repGrossProfitTooltip;
+
+  /// No description provided for @repGrossProfitNoExpenses.
+  ///
+  /// In ru, this message translates to:
+  /// **'без операционных расходов'**
+  String get repGrossProfitNoExpenses;
 
   /// No description provided for @repMargin.
   ///
@@ -18193,6 +18235,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Валовая прибыль'**
   String get shiftGrossProfit;
+
+  /// No description provided for @shiftGrossProfitNoExpenses.
+  ///
+  /// In ru, this message translates to:
+  /// **'без операционных расходов'**
+  String get shiftGrossProfitNoExpenses;
+
+  /// No description provided for @shiftGrossProfitPrinted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Валовая прибыль (без операционных расходов)'**
+  String get shiftGrossProfitPrinted;
 
   /// No description provided for @shiftNetRevenue.
   ///

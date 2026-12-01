@@ -12,6 +12,7 @@ import '../../l10n/l10n.dart';
 import 'crm_ui.dart';
 import '../../modules/m10_crm/domain/customer_logic.dart';
 import '../../modules/m10_crm/data/customer_repo.dart';
+import '../../modules/m01_tenancy/domain/settings_logic.dart' show SettingKeys;
 
 /// Opens the create/edit dialog. Returns the saved customer id.
 Future<String?> showCustomerEditor(BuildContext context, {Customer? customer}) => showFormDialog<String>(
@@ -192,6 +193,12 @@ class _CustomerEditorState extends ConsumerState<CustomerEditor> {
     final session = ref.watch(sessionProvider)!;
     final canDiscount = session.can(Perm.editCustomers);
     final canDebt = session.can(Perm.manageDebts);
+    // CANON §22 #9: the editor may set a personal discount up to their own
+    // max_discount_percent; the owner is not limited in the hint.
+    final discountLimit = session.role == Role.owner ? null : session.user.maxDiscountPercent;
+    // CANON §22 #5: what a debt limit of 0 means follows debt_requires_limit
+    // (no behaviour change: SalePoster decides as before).
+    final zeroIsNoCredit = ref.watch(settingProvider(SettingKeys.debtRequiresLimit)) == '1';
     final existingTags = allTags(ref.watch(customersListProvider).value ?? const []);
     final currentTags = parseTags(_tags.text);
     final wide = MediaQuery.sizeOf(context).width >= 560;
@@ -358,12 +365,20 @@ class _CustomerEditorState extends ConsumerState<CustomerEditor> {
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
                     suffixText: '%',
-                    helper: l.custDiscountHelper,
+                    helper: discountLimit == null
+                        ? l.custDiscountHelper
+                        : l.custDiscountLimitHelper(percentText(discountLimit)),
                     helperMaxLines: 2,
                     validator: (v) {
                       final p = _parsePercent(v ?? '');
                       if (p == null) return l.commonEnterNumber;
                       if (p < 0 || p > 100) return l.custPercentRange;
+                      // An unchanged discount above the limit stays allowed.
+                      if (discountLimit != null &&
+                          p != (c?.discountPercent ?? 0) &&
+                          p > discountLimit + 1e-6) {
+                        return l.custDiscountOverLimit(percentText(discountLimit));
+                      }
                       return null;
                     },
                     onSubmitted: (_) => _save(),
@@ -376,7 +391,7 @@ class _CustomerEditorState extends ConsumerState<CustomerEditor> {
                       ? MoneyField(
                           label: l.custDebtLimit,
                           controller: _debtLimit,
-                          helper: l.custDebtLimitHelper,
+                          helper: zeroIsNoCredit ? l.custDebtLimitHelperNoCredit : l.custDebtLimitHelperUnlimited,
                           onSubmitted: (_) => _save(),
                         )
                       : DdField(

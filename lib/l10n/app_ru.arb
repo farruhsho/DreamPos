@@ -1235,6 +1235,7 @@
   },
   "custNoCredit": "Кредит не открыт",
   "custNoCreditLower": "кредит не открыт",
+  "custNoLimitLower": "без лимита",
   "custBdayToday": "сегодня!",
   "custBdayIn": "через {days} дн.",
   "@custBdayIn": {
@@ -1578,10 +1579,27 @@
   "custNoDiscountPerm": "Нет права изменять скидку",
   "custPersonalDiscount": "Персональная скидка",
   "custDiscountHelper": "Не суммируется с акциями: берётся лучшая",
+  "custDiscountLimitHelper": "Не больше {limit} %. Не суммируется с акциями: берётся лучшая",
+  "@custDiscountLimitHelper": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "custDiscountOverLimit": "Скидка больше вашего лимита ({limit} %)",
+  "@custDiscountOverLimit": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
   "custPercentRange": "От 0 до 100%",
   "custNoDebtPerm": "Нет права управлять долгами",
   "custDebtLimit": "Лимит долга",
-  "custDebtLimitHelper": "0 — продажа в долг запрещена",
+  "custDebtLimitHelperUnlimited": "0 — без ограничения суммы долга",
+  "custDebtLimitHelperNoCredit": "0 — продажа в долг запрещена",
   "custManagerOnly": "Только для менеджера",
   "custTags": "Теги",
   "custTagsHelper": "Через запятую, например: опт, постоянный",
@@ -1665,6 +1683,7 @@
     }
   },
   "dashGrossProfit": "Валовая прибыль",
+  "dashGrossProfitNoExpenses": "без операционных расходов",
   "dashMargin": "маржа {pct}%",
   "@dashMargin": {
     "placeholders": {
@@ -6290,6 +6309,14 @@
       }
     }
   },
+  "purReorderTargetValue": "цель {qty}",
+  "@purReorderTargetValue": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
   "purOpeningBalance": "Сальдо на начало периода",
   "purOpeningShort": "Сальдо на начало",
   "purOperation": "Операция",
@@ -6617,7 +6644,14 @@
   "purReorderDaysLabel": "Запас на, дней",
   "purReorderEmpty": "Заказывать нечего",
   "purReorderEmptyMessage": "Запасов хватает на выбранный период. Задайте минимальные остатки в карточках товаров.",
-  "purReorderHint": "Средний расход считается по продажам за 30 дней; учтены остатки, минимум и уже заказанное.",
+  "purReorderHint": "Средний расход — продажи за 28 дней минус возвраты (новые товары — с даты создания, не меньше 7 дней). Цель — большее из минимума и расхода × ({lead} дн. поставки + запас); учтены остаток и уже заказанное.",
+  "@purReorderHint": {
+    "placeholders": {
+      "lead": {
+        "type": "String"
+      }
+    }
+  },
   "purReorderNothingSelected": "Не выбрано ни одной позиции",
   "purReorderSkipped": "{count} поз. без поставщика пропущены",
   "@purReorderSkipped": {
@@ -6816,9 +6850,12 @@
   "repItemsToOrder": "Позиций к заказу",
   "repOrderSumAtCost": "Сумма заказа (по себестоимости)",
   "repForecastHow": "Как считается прогноз",
-  "repForecastHelp": "• Продаж в день = продано за последние 28 дней (за вычетом возвратов) ÷ 28. Для новых товаров — за дни с момента добавления, но не меньше 7.\n• Хватит на = остаток ÷ продаж в день.\n• Заказать = продаж в день × {horizon} дн. + минимальный остаток − текущий остаток.\n• «Риск» — товар закончится в ближайшие {riskDays} дней.",
+  "repForecastHelp": "• Продаж в день = продано за последние 28 дней минус возвращённое за эти дни (по дате возврата) ÷ 28. Для новых товаров — за дни с момента добавления, но не меньше 7.\n• Хватит на = остаток ÷ продаж в день.\n• Заказать = большее из минимального остатка и продаж в день × ({lead} дн. поставки + {horizon} дн. запаса), минус остаток и уже заказанное. Так же считает «Автозаказ» в закупках.\n• «Риск» — товар закончится в ближайшие {riskDays} дней.",
   "@repForecastHelp": {
     "placeholders": {
+      "lead": {
+        "type": "String"
+      },
       "horizon": {
         "type": "String"
       },
@@ -7263,7 +7300,8 @@
   "repNoVoids": "аннулирований нет",
   "repAvgCheck": "Средний чек",
   "repGrossProfit": "Валовая прибыль",
-  "repGrossProfitTooltip": "Чистая выручка минус себестоимость проданного (с учётом возвратов на склад)",
+  "repGrossProfitTooltip": "Чистая выручка минус себестоимость проданного (с учётом возвратов на склад), без операционных расходов",
+  "repGrossProfitNoExpenses": "без операционных расходов",
   "repMargin": "Маржа",
   "repCostHint": "себестоимость: {amount}",
   "@repCostHint": {
@@ -8760,6 +8798,8 @@
   "shiftReturns": "Возвраты",
   "shiftNoReturns": "Возвратов не было",
   "shiftGrossProfit": "Валовая прибыль",
+  "shiftGrossProfitNoExpenses": "без операционных расходов",
+  "shiftGrossProfitPrinted": "Валовая прибыль (без операционных расходов)",
   "shiftNetRevenue": "Выручка без возвратов",
   "shiftRevenueValue": "Выручка {amount}",
   "@shiftRevenueValue": {

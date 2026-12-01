@@ -70,7 +70,9 @@ abstract interface class PermissionResolver {
 ///
 /// Limits on v7: every parameter is null (no limit) except the manual
 /// discount, `pos.discount.manual.max_pct = users.max_discount_percent`, so the
-/// only approval that can be needed in production is today's discount one.
+/// only approval that can be needed in production is today's discount one,
+/// and the personal customer discount `customers.discount.edit.max_pct`
+/// (same column, approval mode «none»: over the limit is refused, §22 #9).
 /// [limitsOverride] (tests only) sets limits per role name (`'*'` = every
 /// role): `{'cashier': {'pos.return.receipt.max_amount': 5000}}`.
 final class LegacyRolePermissionResolver implements PermissionResolver {
@@ -111,9 +113,12 @@ final class LegacyRolePermissionResolver implements PermissionResolver {
     );
   }
 
-  /// Limits of a user row (v7: only the manual discount, plus test overrides).
+  /// Limits of a user row (v7: the manual discount and the personal customer
+  /// discount, both capped by `users.max_discount_percent` (CANON §22 #9,
+  /// OQ-P5), plus test overrides).
   Map<String, Object?> limitsOf(User u) => {
         '${PermKeys.posDiscountManual}.max_pct': u.maxDiscountPercent,
+        '${PermKeys.customersDiscountEdit}.max_pct': u.maxDiscountPercent,
         ...?limitsOverride['*'],
         ...?limitsOverride[Role.parse(u.role).name],
       };

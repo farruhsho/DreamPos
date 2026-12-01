@@ -241,15 +241,25 @@ class ProductsRepo {
 
   Stream<ProductStats> watchStats(String productId, {int days = 30}) {
     final since = DateTime.now().subtract(Duration(days: days));
+    // Net = sold in the window by sale date − returned in the window by
+    // return date (FIN ПР-ФЛ-11, CANON §22 #13), the products report rule:
+    // a return made today lowers today's figures, not the sale's day.
     final sales = db.customSelect(
-      'SELECT COALESCE(SUM(si.qty - si.returned_qty), 0) AS q, '
-      'COALESCE(SUM(CASE WHEN si.qty > 0 THEN si.total * (si.qty - si.returned_qty) / si.qty ELSE 0 END), 0) AS r, '
-      'COUNT(DISTINCT si.sale_id) AS n '
-      'FROM sale_items si JOIN sales s ON s.id = si.sale_id '
-      "WHERE si.product_id = ? AND s.created_at >= ? AND s.status NOT IN ('voided', 'held') "
-      'AND si.deleted_at IS NULL AND s.deleted_at IS NULL',
+      'SELECT COALESCE((SELECT SUM(si.qty) FROM sale_items si JOIN sales s ON s.id = si.sale_id '
+      "  WHERE si.product_id = ?1 AND s.created_at >= ?2 AND s.status NOT IN ('voided', 'held') "
+      '  AND si.deleted_at IS NULL AND s.deleted_at IS NULL), 0) '
+      '- COALESCE((SELECT SUM(ri.qty) FROM return_items ri JOIN returns r ON r.id = ri.return_id '
+      '  WHERE ri.product_id = ?1 AND r.created_at >= ?2 AND r.deleted_at IS NULL), 0) AS q, '
+      'COALESCE((SELECT SUM(si.total) FROM sale_items si JOIN sales s ON s.id = si.sale_id '
+      "  WHERE si.product_id = ?1 AND s.created_at >= ?2 AND s.status NOT IN ('voided', 'held') "
+      '  AND si.deleted_at IS NULL AND s.deleted_at IS NULL), 0) '
+      '- COALESCE((SELECT SUM(ri.amount) FROM return_items ri JOIN returns r ON r.id = ri.return_id '
+      '  WHERE ri.product_id = ?1 AND r.created_at >= ?2 AND r.deleted_at IS NULL), 0) AS r, '
+      '(SELECT COUNT(DISTINCT si.sale_id) FROM sale_items si JOIN sales s ON s.id = si.sale_id '
+      "  WHERE si.product_id = ?1 AND s.created_at >= ?2 AND s.status NOT IN ('voided', 'held') "
+      '  AND si.deleted_at IS NULL AND s.deleted_at IS NULL) AS n',
       variables: [Variable.withString(productId), Variable.withDateTime(since)],
-      readsFrom: {db.saleItems, db.sales, db.stockMovements},
+      readsFrom: {db.saleItems, db.sales, db.returnItems, db.returns, db.stockMovements},
     ).watchSingle();
     return sales.asyncMap((row) async {
       // Last receipt, ignoring lines of reversed receipt documents.
@@ -265,8 +275,8 @@ class ProductsRepo {
           .map((r) => r.readNullable<DateTime>('mx'))
           .getSingle();
       return ProductStats(
-        soldQty: Qty.round(row.read<double>('q')),
-        revenue: row.read<double>('r').round(),
+        soldQty: Qty.round((row.data['q'] as num? ?? 0).toDouble()),
+        revenue: (row.data['r'] as num? ?? 0).round(),
         receipts: row.read<int>('n'),
         lastReceiptAt: last,
       );

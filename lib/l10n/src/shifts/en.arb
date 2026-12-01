@@ -39,6 +39,8 @@
   "shiftReturns": "Returns",
   "shiftNoReturns": "No returns",
   "shiftGrossProfit": "Gross profit",
+  "shiftGrossProfitNoExpenses": "excluding operating expenses",
+  "shiftGrossProfitPrinted": "Gross profit (excluding operating expenses)",
   "shiftNetRevenue": "Revenue net of returns",
   "shiftRevenueValue": "Revenue {amount}",
   "shiftExpectedHint": "Cash · float {amount}",

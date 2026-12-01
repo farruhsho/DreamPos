@@ -14,6 +14,7 @@ import '../core/permissions.dart';
 import '../core/providers.dart';
 import '../modules/m22_data/data/sync_service.dart';
 import '../core/widgets/widgets.dart' show confirm, formatDate, formatTime, showError;
+import '../modules/m18_notify/application/notification_access.dart';
 import '../modules/m18_notify/application/notification_engine.dart';
 import '../features/pos/pos_actions.dart' show PosActions;
 import '../modules/m08_pos/application/cart_controller.dart' show cartProvider;
@@ -376,7 +377,9 @@ class _BellButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.dd.colors;
-    final unread = ref.watch(unreadNotificationsProvider).value ?? 0;
+    // SYS-06: only the kinds the signed-in user receives (UR §12.6).
+    final unread = visibleUnreadCount(ref.watch(unreadNotificationsByKindProvider).value,
+        sessionPermissionKeys(ref.watch(sessionProvider), ref.watch(databaseProvider)));
     return Stack(
       clipBehavior: Clip.none,
       children: [

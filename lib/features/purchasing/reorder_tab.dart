@@ -7,6 +7,7 @@ import '../../core/db/database.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
+import '../../core/reorder.dart';
 import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../stock/stock_ui.dart';
@@ -14,7 +15,6 @@ import '../../modules/m07_purchasing/application/purchasing_logic.dart';
 import '../../l10n/l10n.dart';
 
 const _noSupplier = '';
-const reorderTargetDaysKey = 'reorder_target_days';
 
 class _Row {
   _Row(this.s) : qty = TextEditingController(text: Qty.format(s.suggestedQty));
@@ -33,7 +33,8 @@ class ReorderTab extends ConsumerStatefulWidget {
 
 class _ReorderTabState extends ConsumerState<ReorderTab> {
   late final _days = TextEditingController();
-  int _target = 14;
+  int _target = defaultReorderTargetDays;
+  int _lead = defaultReorderLeadDays;
   List<_Row>? _rows;
   Object? _error;
   bool _busy = false;
@@ -46,8 +47,9 @@ class _ReorderTabState extends ConsumerState<ReorderTab> {
   }
 
   Future<void> _init() async {
-    final saved = int.tryParse(await ref.read(databaseProvider).getSetting(reorderTargetDaysKey) ?? '');
-    _target = saved != null && saved > 0 ? saved : 14;
+    final db = ref.read(databaseProvider);
+    _target = parseReorderDays(await db.getSetting(reorderTargetDaysKey), defaultReorderTargetDays, min: 1);
+    _lead = parseReorderDays(await db.getSetting(reorderLeadDaysKey), defaultReorderLeadDays);
     _days.text = '$_target';
     await _load();
   }
@@ -76,7 +78,7 @@ class _ReorderTabState extends ConsumerState<ReorderTab> {
       });
     }
     try {
-      final list = await ref.read(purchasingRepoProvider).reorderSuggestions(targetDays: _target);
+      final list = await ref.read(purchasingRepoProvider).reorderSuggestions(targetDays: _target, leadDays: _lead);
       if (!mounted) return;
       setState(() => _rows = [for (final s in list) _Row(s)]);
     } catch (e) {
@@ -187,7 +189,7 @@ class _ReorderTabState extends ConsumerState<ReorderTab> {
           ],
         ),
         const SizedBox(height: DdSpace.s8),
-        Text(l.purReorderHint, style: t.caption.copyWith(color: c.textTertiary)),
+        Text(l.purReorderHint('$_lead'), style: t.caption.copyWith(color: c.textTertiary)),
       ],
     );
 
@@ -377,6 +379,7 @@ class _ReorderTabState extends ConsumerState<ReorderTab> {
                 ? l.purNoSales
                 : l.purCoverDays(cover.toStringAsFixed(cover >= 10 ? 0 : 1).replaceAll('.', ',')),
             if (r.s.onOrder > 0) l.purOnOrderValue(Qty.format(r.s.onOrder)),
+            l.purReorderTargetValue(Qty.format(r.s.target, p.unit)),
           ].join(' · '),
           style: t.bodySm.copyWith(color: urgent ? c.dangerText : c.textTertiary),
         ),

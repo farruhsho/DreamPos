@@ -11,6 +11,7 @@
   "dashDebtors": "Карызкорлор: {count}",
   "dashDuration": "{hours} саат {minutes} мүн",
   "dashGrossProfit": "Дүң пайда",
+  "dashGrossProfitNoExpenses": "операциялык чыгашаларсыз",
   "dashMargin": "маржа {pct}%",
   "dashNoAccess": "Бөлүмгө кирүү укугу жок",
   "dashNoPaymentsToday": "Бүгүн азырынча төлөмдөр болгон эмес",
