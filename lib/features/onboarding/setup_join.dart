@@ -21,20 +21,29 @@ import '../settings/sync_widgets.dart';
 import '../../modules/m22_data/application/providers.dart';
 
 class SetupJoinPanel extends ConsumerStatefulWidget {
-  const SetupJoinPanel({super.key, required this.onBack, this.resume = false});
+  const SetupJoinPanel({super.key, required this.onBack, this.resume = false, this.canCreate = true, this.onAborted});
 
   /// Back to creating a new local store.
   final VoidCallback onBack;
 
   /// The database is already connected (an earlier join did not finish):
-  /// only «Повторить загрузку», never back to a local store.
+  /// «Повторить загрузку», or «Отключиться от магазина» ([onAborted]);
+  /// never back to a local store.
   final bool resume;
 
+  /// False when an interrupted join left store data on this device (it was
+  /// disconnected with «Отключиться от магазина»): a new local store must
+  /// not be created on top of it, only the join can be repeated.
+  final bool canCreate;
+
+  /// Called after «Отключиться от магазина» in the resume state.
+  final VoidCallback? onAborted;
+
   @override
-  ConsumerState<SetupJoinPanel> createState() => _SetupJoinPanelState();
+  ConsumerState<SetupJoinPanel> createState() => SetupJoinPanelState();
 }
 
-class _SetupJoinPanelState extends ConsumerState<SetupJoinPanel> {
+class SetupJoinPanelState extends ConsumerState<SetupJoinPanel> {
   String? _email;
 
   /// The account was just registered here (it has no stores yet).
@@ -73,6 +82,56 @@ class _SetupJoinPanelState extends ConsumerState<SetupJoinPanel> {
   }
 
   SyncService get _svc => ref.read(syncServiceProvider);
+
+  /// Whether «Создать новый магазин» (and the Android back button) may leave
+  /// the panel now.
+  bool get _canGoBack => widget.canCreate && !_busy && !_partial && !_authBusy;
+
+  /// Android back: same as the back link. Returns true when handled.
+  bool handleBack() {
+    if (!_canGoBack) return false;
+    widget.onBack();
+    return true;
+  }
+
+  /// «Сменить аккаунт»: back to the sign-in form (a wrong account, or an
+  /// account without access to the store).
+  void _switchAccount() {
+    if (_busy || _partial) return;
+    setState(() {
+      _email = null;
+      _newAccount = false;
+      _storeId = null;
+      _stores = const AsyncLoading();
+      _error = null;
+    });
+  }
+
+  /// «Отключиться от магазина» while the first download keeps failing: the
+  /// device leaves the store (data already downloaded stays here, nothing
+  /// is deleted) and the wizard returns to the join step.
+  Future<void> _abort() async {
+    if (_busy) return;
+    final l = context.l10n;
+    final ok = await confirm(context,
+        title: l.setupJoinAbortQ, message: l.setupJoinAbortMessage, ok: l.setupJoinAbort, destructive: true);
+    if (!ok || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await _svc.abortJoin();
+    } catch (e) {
+      if (mounted) {
+        setState(() => _busy = false);
+        showError(context, e);
+      }
+      return;
+    }
+    if (!mounted) return;
+    ref.invalidate(syncConnectedProvider);
+    ref.invalidate(syncJoinAbortedProvider);
+    ref.invalidate(syncHasBusinessDataProvider);
+    widget.onAborted?.call();
+  }
 
   Future<void> _signIn(SyncEndpoint endpoint, String email, String password) async {
     final s = await _svc.signIn(endpoint: endpoint, email: email, password: password);
@@ -205,14 +264,21 @@ class _SetupJoinPanelState extends ConsumerState<SetupJoinPanel> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (!noStores) ...[
+        if (!widget.canCreate) ...[
+          DdBanner(
+            key: const ValueKey('setup-join-leftover'),
+            variant: DdBannerVariant.warning,
+            message: l.setupJoinLeftover,
+          ),
+          const SizedBox(height: DdSpace.s16),
+        ] else if (!noStores) ...[
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
               key: const ValueKey('setup-join-back'),
               // Once connected the database belongs to the store: no way back.
               // Not while signing in / registering either.
-              onPressed: _busy || _partial || _authBusy ? null : widget.onBack,
+              onPressed: _canGoBack ? widget.onBack : null,
               style: TextButton.styleFrom(
                 foregroundColor: c.textSecondary,
                 minimumSize: const Size(0, DdSizesTokens.controlSm),
@@ -264,6 +330,11 @@ class _SetupJoinPanelState extends ConsumerState<SetupJoinPanel> {
                   style: dd.type.body.copyWith(color: c.textPrimary),
                 ),
               ),
+              TextButton(
+                key: const ValueKey('setup-join-switch-account'),
+                onPressed: _busy || _partial ? null : _switchAccount,
+                child: Text(l.setupJoinSwitchAccount),
+              ),
             ],
           ),
           const SizedBox(height: DdSpace.s16),
@@ -313,6 +384,7 @@ class _SetupJoinPanelState extends ConsumerState<SetupJoinPanel> {
               onPressed: _busy || _storeId == null || !_stores.hasValue ? null : _join,
               label: _partial ? l.setupJoinRetry : l.syncConnect,
             ),
+            if (_partial) _abortButton(l),
           ],
         ],
       ],
@@ -352,7 +424,22 @@ class _SetupJoinPanelState extends ConsumerState<SetupJoinPanel> {
           const SizedBox(height: DdSpace.s24),
           _submit(onPressed: _busy ? null : _join, label: l.setupJoinRetry),
         ],
+        _abortButton(l),
       ],
     );
   }
+
+  /// R4: never a dead end when the first download keeps failing.
+  Widget _abortButton(AppLocalizations l) => Padding(
+        padding: const EdgeInsets.only(top: DdSpace.s16),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            key: const ValueKey('setup-join-abort'),
+            onPressed: _busy ? null : _abort,
+            icon: const DdIcon(DdIcons.logOut, size: DdSizesTokens.iconSm),
+            label: Text(l.setupJoinAbort),
+          ),
+        ),
+      );
 }

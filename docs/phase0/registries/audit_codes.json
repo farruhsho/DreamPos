@@ -113,6 +113,7 @@
   {"code": "product.delete", "level": "info", "status": "exists"},
   {"code": "product.import", "level": "info", "status": "exists"},
   {"code": "product.bulk_category", "level": "info", "status": "exists"},
+  {"code": "product.barcode_generate", "level": "info", "status": "exists"},
   {"code": "product.price", "level": "warning", "status": "exists"},
   {"code": "product.bulk_price", "level": "warning", "status": "exists"},
   {"code": "product.cost", "level": "critical", "status": "exists"},

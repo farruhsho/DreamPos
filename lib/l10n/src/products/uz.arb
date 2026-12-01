@@ -188,7 +188,7 @@
   "prodInternalEan": "Ichki EAN-13",
   "prodSectionCodes": "Kodlar",
   "prodScanOrType": "Skanerlang yoki kiriting",
-  "prodGenerateBarcode": "Ichki EAN-13 yaratish (200 prefiksi)",
+  "prodGenerateBarcode": "Doʻkon shtrix-kodini yaratish (EAN-13, 201…)",
   "prodBarcodeTooLong": "Shtrix-kod juda uzun",
   "prodBarcodeNoSpaces": "Shtrix-kodda boʻsh joy boʻlmasligi kerak",
   "prodSkuLabel": "Artikul (SKU)",
@@ -317,5 +317,16 @@
   "prodPhotoErrSave": "«{name}» mahsuloti saqlandi, lekin rasm saqlanmadi. Mahsulotni ochib, rasmni qayta qoʻshing",
   "prodCheckFieldNamed": "«{field}» maydonini tekshiring",
   "prodPhotoErrUnreadable": "«{name}» faylini oʻqib boʻlmadi. Uni kompyuterdagi oddiy papkaga nusxalab, qayta tanlang",
-  "prodPhotoErrTooLarge": "«{name}» rasmi juda katta: {mb} MB gacha, {mp} MP dan va uzun tomoni {px} pikseldan oshmaydigan fayl tanlang"
+  "prodPhotoErrTooLarge": "«{name}» rasmi juda katta: {mb} MB gacha, {mp} MP dan va uzun tomoni {px} pikseldan oshmaydigan fayl tanlang",
+  "prodErrBarcodeDeviceRange": "«{code}» kassa kodi doʻkon shtrix-kodlari uchun mos emas. DreamPOS yordam xizmatiga murojaat qiling",
+  "prodErrBarcodeRangeFull": "Bu kassaning boʻsh shtrix-kodlari tugadi (999 999). DreamPOS yordam xizmatiga murojaat qiling",
+  "prodGenBarcodes": "Shtrix-kodlarni yaratish",
+  "prodGenBarcodesAll": "Kodsiz tovarlar uchun shtrix-kodlar",
+  "prodGenBarcodesAllSub": "Mavjud shtrix-kodlar oʻzgarmaydi",
+  "prodGenBarcodesQ": "Shtrix-kodlar yaratilsinmi?",
+  "prodGenBarcodesMessage": "Shtrix-kodsiz tovarlar: {count}. Ularga doʻkon shtrix-kodlari beriladi (EAN-13, 201 bilan boshlanadi). Shtrix-kodi bor tovarlar oʻzgarmaydi.",
+  "prodGenBarcodesNone": "Shtrix-kodsiz tovarlar yoʻq, hech narsa oʻzgarmadi",
+  "prodGenBarcodesDone": "Yaratilgan shtrix-kodlar: {count}",
+  "prodGenBarcodesDoneMessage": "Kassa yangi kodlarni skanerlashi uchun narx yorliqlarini chop etib, tovarlarga yopishtiring.",
+  "prodGenBarcodesPrint": "Narx yorliqlarini chop etish"
 }

@@ -169,5 +169,7 @@
   "platformColDevices": "Registers",
   "platformColChanges": "Changes",
   "platformColRegistered": "Registered",
-  "platformFacts": "Details"
+  "platformFacts": "Details",
+  "platformBackToLogin": "Back to the store login",
+  "platformBackToSetup": "Back to store setup"
 }

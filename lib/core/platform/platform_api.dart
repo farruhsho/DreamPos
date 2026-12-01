@@ -518,19 +518,28 @@ class PlatformApi extends FirebaseRestClient {
         final u = _id(uid);
         final index = await listAll('users/$u/stores');
         final ids = [for (final d in index) _idOf(d['name'] as String)];
-        final members = ids.isEmpty
+        // Members and the store documents in one read: the store's current
+        // name (R5a: a shop renamed itself) wins over the index entry, which
+        // only the renaming account updates.
+        final docs = ids.isEmpty
             ? const <String, Object?>{}
-            : await batchGet([for (final id in ids) doc('stores/${_id(id)}/members/$u')]);
+            : await batchGet([
+                for (final id in ids) ...[doc('stores/${_id(id)}/members/$u'), doc('stores/${_id(id)}')],
+              ]);
         return [
           for (final d in index)
             () {
               final id = _idOf(d['name'] as String);
               final f = _fields(d);
-              final m = members[doc('stores/$id/members/$u')];
+              final m = docs[doc('stores/$id/members/$u')];
               final mf = m == null ? null : _fields(m);
+              final st = docs[doc('stores/$id')];
+              final stName = st == null ? null : _fields(st)['name'];
               return PlatformMembership(
                 storeId: id,
-                storeName: f['name'] is String ? f['name'] as String : '',
+                storeName: stName is String && stName.trim().isNotEmpty
+                    ? stName
+                    : (f['name'] is String ? f['name'] as String : ''),
                 environment: StoreEnvironment.parse(f['environment'] is String ? f['environment'] as String : null),
                 role: mf?['role'] is String ? mf!['role'] as String : null,
                 removed: mf?['removed'] == true,

@@ -1653,6 +1653,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authStaffListLabel => 'Employees';
 
   @override
+  String get setupJoinAbort => 'Disconnect from the store';
+
+  @override
+  String get setupJoinAbortQ => 'Stop connecting?';
+
+  @override
+  String get setupJoinAbortMessage =>
+      'The register disconnects from the store. Data already downloaded stays on this device; nothing is deleted. You can connect again right away, also with another account that has access to this store.';
+
+  @override
+  String get setupJoinLeftover =>
+      'Data downloaded from a store is still on this device. Connect to that store again: a new store cannot be created on top of it.';
+
+  @override
+  String get setupJoinSwitchAccount => 'Switch account';
+
+  @override
   String get custCreated => 'Customer created';
 
   @override
@@ -5834,6 +5851,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get platformFacts => 'Details';
 
   @override
+  String get platformBackToLogin => 'Back to the store login';
+
+  @override
+  String get platformBackToSetup => 'Back to store setup';
+
+  @override
   String posNotFound(String code) {
     return 'Not found: $code';
   }
@@ -7530,7 +7553,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prodScanOrType => 'Scan or type';
 
   @override
-  String get prodGenerateBarcode => 'Generate internal EAN-13 (prefix 200)';
+  String get prodGenerateBarcode => 'Generate a store barcode (EAN-13, 201…)';
 
   @override
   String get prodBarcodeTooLong => 'Barcode is too long';
@@ -8000,6 +8023,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String prodPhotoErrTooLarge(String name, String mb, String mp, String px) {
     return 'The photo “$name” is too large: choose a file up to $mb MB, at most $mp MP and at most $px pixels on the long side';
   }
+
+  @override
+  String prodErrBarcodeDeviceRange(String code) {
+    return 'Register code «$code» cannot be used for store barcodes. Contact DreamPOS support';
+  }
+
+  @override
+  String get prodErrBarcodeRangeFull =>
+      'This register has run out of free barcodes (999 999). Contact DreamPOS support';
+
+  @override
+  String get prodGenBarcodes => 'Generate barcodes';
+
+  @override
+  String get prodGenBarcodesAll => 'Barcodes for products without one';
+
+  @override
+  String get prodGenBarcodesAllSub => 'Existing barcodes are not changed';
+
+  @override
+  String get prodGenBarcodesQ => 'Generate barcodes?';
+
+  @override
+  String prodGenBarcodesMessage(String count) {
+    return 'Products without a barcode: $count. They get store barcodes (EAN-13, starting with 201). Products that already have a barcode are not changed.';
+  }
+
+  @override
+  String get prodGenBarcodesNone =>
+      'No products without a barcode, nothing changed';
+
+  @override
+  String prodGenBarcodesDone(String count) {
+    return 'Barcodes created: $count';
+  }
+
+  @override
+  String get prodGenBarcodesDoneMessage =>
+      'Print price tags and stick them on the products so the register can scan the new codes.';
+
+  @override
+  String get prodGenBarcodesPrint => 'Print price tags';
 
   @override
   String get purActCopied =>
@@ -13081,6 +13146,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String staffUnlocked(String name) {
     return '$name: unlocked';
   }
+
+  @override
+  String get staffAuditProductBarcodeGenerate => 'Barcode generation';
 
   @override
   String get syncErrNetwork =>

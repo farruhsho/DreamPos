@@ -1647,6 +1647,23 @@ class AppLocalizationsKy extends AppLocalizations {
   String get authStaffListLabel => 'Кызматкерлер';
 
   @override
+  String get setupJoinAbort => 'Дүкөндөн ажыратуу';
+
+  @override
+  String get setupJoinAbortQ => 'Туташуу токтотулсунбу?';
+
+  @override
+  String get setupJoinAbortMessage =>
+      'Касса дүкөндөн ажыратылат. Жүктөлгөн маалыматтар ушул түзмөктө калат, эч нерсе өчүрүлбөйт. Дароо кайра туташууга болот, ушул дүкөнгө кирүү укугу бар башка аккаунт менен да.';
+
+  @override
+  String get setupJoinLeftover =>
+      'Бул түзмөктө дүкөндөн жүктөлгөн маалыматтар калды. Ушул дүкөнгө кайра туташыңыз: алардын үстүнө жаңы дүкөн түзүүгө болбойт.';
+
+  @override
+  String get setupJoinSwitchAccount => 'Аккаунтту алмаштыруу';
+
+  @override
   String get custCreated => 'Кардар түзүлдү';
 
   @override
@@ -5834,6 +5851,12 @@ class AppLocalizationsKy extends AppLocalizations {
   String get platformFacts => 'Маалымат';
 
   @override
+  String get platformBackToLogin => 'Дүкөнгө кирүүгө кайтуу';
+
+  @override
+  String get platformBackToSetup => 'Дүкөндү жөндөөгө кайтуу';
+
+  @override
   String posNotFound(String code) {
     return 'Табылган жок: $code';
   }
@@ -7530,7 +7553,7 @@ class AppLocalizationsKy extends AppLocalizations {
   String get prodScanOrType => 'Сканерлеңиз же киргизиңиз';
 
   @override
-  String get prodGenerateBarcode => 'Ички EAN-13 түзүү (200 префикси)';
+  String get prodGenerateBarcode => 'Дүкөндүн штрих-кодун түзүү (EAN-13, 201…)';
 
   @override
   String get prodBarcodeTooLong => 'Штрих-код өтө узун';
@@ -8005,6 +8028,48 @@ class AppLocalizationsKy extends AppLocalizations {
   String prodPhotoErrTooLarge(String name, String mb, String mp, String px) {
     return '«$name» сүрөтү өтө чоң: $mb МБ чейинки, $mp Мп жана узун жагы $px пикселден ашпаган файл тандаңыз';
   }
+
+  @override
+  String prodErrBarcodeDeviceRange(String code) {
+    return '«$code» касса коду дүкөндүн штрих-коддоруна туура келбейт. DreamPOS колдоо кызматына кайрылыңыз';
+  }
+
+  @override
+  String get prodErrBarcodeRangeFull =>
+      'Бул кассанын бош штрих-коддору бүттү (999 999). DreamPOS колдоо кызматына кайрылыңыз';
+
+  @override
+  String get prodGenBarcodes => 'Штрих-коддорду түзүү';
+
+  @override
+  String get prodGenBarcodesAll => 'Коду жок товарлар үчүн штрих-коддор';
+
+  @override
+  String get prodGenBarcodesAllSub => 'Учурдагы штрих-коддор өзгөрбөйт';
+
+  @override
+  String get prodGenBarcodesQ => 'Штрих-коддор түзүлсүнбү?';
+
+  @override
+  String prodGenBarcodesMessage(String count) {
+    return 'Штрих-коду жок товарлар: $count. Аларга дүкөндүн штрих-коддору берилет (EAN-13, 201 менен башталат). Штрих-коду бар товарлар өзгөрбөйт.';
+  }
+
+  @override
+  String get prodGenBarcodesNone =>
+      'Штрих-коду жок товарлар жок, эч нерсе өзгөргөн жок';
+
+  @override
+  String prodGenBarcodesDone(String count) {
+    return 'Түзүлгөн штрих-коддор: $count';
+  }
+
+  @override
+  String get prodGenBarcodesDoneMessage =>
+      'Касса жаңы коддорду сканерлеши үчүн ценниктерди басып чыгарып, товарларга чаптаңыз.';
+
+  @override
+  String get prodGenBarcodesPrint => 'Ценниктерди басып чыгаруу';
 
   @override
   String get purActCopied => 'Салыштыруу актысы көчүрүлдү — Excelге коюңуз';
@@ -13094,6 +13159,9 @@ class AppLocalizationsKy extends AppLocalizations {
   String staffUnlocked(String name) {
     return '$name: бөгөт алынды';
   }
+
+  @override
+  String get staffAuditProductBarcodeGenerate => 'Штрих-коддорду түзүү';
 
   @override
   String get syncErrNetwork =>

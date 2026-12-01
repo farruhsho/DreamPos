@@ -26,7 +26,13 @@ enum FakeFailure {
 class FakeStore {
   FakeStore(this.id, this.name, this.environment, this.createdBy);
   final String id;
-  final String name;
+
+  /// Changed by [StoreRenamer.renameStore] (R5a).
+  String name;
+
+  /// Name of this store in each member's store list (user id -> name).
+  final indexNames = <String, String>{};
+  int renames = 0;
   final StoreEnvironment environment;
   final String createdBy;
   final members = <String, String>{}; // userId -> role
@@ -55,6 +61,9 @@ class _State {
   final profileTouches = <String>[];
   bool failTouchProfile = false;
 
+  /// Rules older than R5a: [StoreRenamer.renameStore] is refused (403).
+  bool refuseRename = false;
+
   FakeFailure? failNextPush;
   bool failNextPull = false;
   bool offline = false;
@@ -64,7 +73,7 @@ class _State {
 
 /// One client view (session) of a shared in-memory server. [client] makes
 /// another view of the same server for another device.
-class FakeSyncServer implements SyncTransport {
+class FakeSyncServer implements SyncTransport, StoreRenamer {
   FakeSyncServer() : _s = _State();
   FakeSyncServer._(this._s);
 
@@ -113,6 +122,8 @@ class FakeSyncServer implements SyncTransport {
 
   /// Password of [email] as the server holds it (null: no such account).
   String? passwordOf(String email) => _s.users[email.toLowerCase()]?.password;
+
+  set refuseRename(bool v) => _s.refuseRename = v;
 
   set failNextPush(FakeFailure? f) => _s.failNextPush = f;
   set failNextPull(bool v) => _s.failNextPull = v;
@@ -254,6 +265,23 @@ class FakeSyncServer implements SyncTransport {
     _net();
     if (_s.failTouchProfile) throw SyncException(SyncErrorKind.forbidden, detail: '403');
     _s.profileTouches.add(_user());
+  }
+
+  @override
+  Future<void> renameStore(String storeId, String name) async {
+    _net();
+    final uid = _user();
+    final st = _s.stores[storeId];
+    if (st == null) throw SyncException(SyncErrorKind.storeNotFound);
+    if (_s.refuseRename) throw SyncException(SyncErrorKind.forbidden, detail: '403');
+    if (!st.members.containsKey(uid)) throw SyncException(SyncErrorKind.forbidden, detail: '403');
+    if (_s.blockedUsers.contains(uid)) throw SyncException(SyncErrorKind.blocked, detail: 'account');
+    if (_s.blockedStores.contains(storeId)) throw SyncException(SyncErrorKind.blocked, detail: 'store');
+    final n = name.trim();
+    if (n.isEmpty || n.length > 200) throw ArgumentError.value(name, 'name');
+    st.name = n;
+    st.indexNames[uid] = n;
+    st.renames++;
   }
 
   @override

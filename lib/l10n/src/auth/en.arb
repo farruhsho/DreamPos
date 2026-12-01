@@ -48,5 +48,10 @@
   "authOtherEmployee": "Another employee",
   "authHintPickStaff": "choose employee",
   "authHintResetPin": "clear PIN",
-  "authStaffListLabel": "Employees"
+  "authStaffListLabel": "Employees",
+  "setupJoinAbort": "Disconnect from the store",
+  "setupJoinAbortQ": "Stop connecting?",
+  "setupJoinAbortMessage": "The register disconnects from the store. Data already downloaded stays on this device; nothing is deleted. You can connect again right away, also with another account that has access to this store.",
+  "setupJoinLeftover": "Data downloaded from a store is still on this device. Connect to that store again: a new store cannot be created on top of it.",
+  "setupJoinSwitchAccount": "Switch account"
 }

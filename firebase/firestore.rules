@@ -14,6 +14,11 @@ rules_version = '2';
 //     `stores/{store}.nextSeq` forward (the transport does this in a
 //     transaction), and `nextSeq` / `nextCode` only grow.
 //   * A store's environment ('test' / 'production') is fixed at creation.
+//   * A store's name may be changed by its members (R5a: the shop renamed
+//     itself in Settings → Магазин): `name` alone, 1..200 characters, not
+//     while the store or the account is blocked; a member may also rename
+//     its own store index entry (`users/{uid}/stores/{store}.name`). Older
+//     clients never do either, so they are unaffected.
 //   * Nothing may be deleted, anywhere: a removed member is marked
 //     `removed: true`, a super admin is deactivated (`active: false`).
 //
@@ -341,6 +346,16 @@ service cloud.firestore {
           && resource.data.get('blocked', false) != true
           && accountActive())
         ||
+        // Members: the store's name only (R5a rename propagation), not
+        // while the store or the account is blocked.
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1
+          && request.resource.data.name.size() <= 200
+          && isMember(storeId)
+          && resource.data.get('blocked', false) != true
+          && accountActive())
+        ||
         // Platform admins: the admin fields only. Any change of the block
         // fields (blocking, unblocking, or only the reason / who / when)
         // carries a valid reason, the caller and the request time.
@@ -481,7 +496,16 @@ service cloud.firestore {
         && request.resource.data.name.size() <= 200
         && validEnv(request.resource.data.environment)
         && request.resource.data.environment == getAfter(storePath(storeId)).data.environment;
-      allow update, delete: if false;
+      // R5a: the account renames its own entry (name only) while it is a
+      // member of the store; the environment never changes.
+      allow update: if signedIn()
+        && uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 200
+        && isMember(storeId);
+      allow delete: if false;
     }
 
     // Everything else: no access.

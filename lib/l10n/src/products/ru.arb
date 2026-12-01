@@ -188,7 +188,7 @@
   "prodInternalEan": "Внутренний EAN-13",
   "prodSectionCodes": "Коды",
   "prodScanOrType": "Отсканируйте или введите",
-  "prodGenerateBarcode": "Сгенерировать внутренний EAN-13 (префикс 200)",
+  "prodGenerateBarcode": "Сгенерировать штрихкод магазина (EAN-13, 201…)",
   "prodBarcodeTooLong": "Слишком длинный штрихкод",
   "prodBarcodeNoSpaces": "Штрихкод не должен содержать пробелы",
   "prodSkuLabel": "Артикул (SKU)",
@@ -317,5 +317,16 @@
   "prodPhotoErrSave": "Товар «{name}» сохранён, но фото не сохранено. Откройте товар и добавьте фото ещё раз",
   "prodCheckFieldNamed": "Проверьте поле «{field}»",
   "prodPhotoErrUnreadable": "Не удалось прочитать файл «{name}». Скопируйте его в обычную папку на компьютере и выберите ещё раз",
-  "prodPhotoErrTooLarge": "Фото «{name}» слишком большое: нужен файл до {mb} МБ, не больше {mp} Мп и не больше {px} пикселей по длинной стороне"
+  "prodPhotoErrTooLarge": "Фото «{name}» слишком большое: нужен файл до {mb} МБ, не больше {mp} Мп и не больше {px} пикселей по длинной стороне",
+  "prodErrBarcodeDeviceRange": "Код кассы «{code}» не подходит для штрихкодов магазина. Обратитесь в поддержку DreamPOS",
+  "prodErrBarcodeRangeFull": "Свободные штрихкоды этой кассы закончились (999 999). Обратитесь в поддержку DreamPOS",
+  "prodGenBarcodes": "Сгенерировать штрихкоды",
+  "prodGenBarcodesAll": "Штрихкоды для товаров без кода",
+  "prodGenBarcodesAllSub": "Существующие штрихкоды не меняются",
+  "prodGenBarcodesQ": "Сгенерировать штрихкоды?",
+  "prodGenBarcodesMessage": "Товаров без штрихкода: {count}. Они получат штрихкоды магазина (EAN-13, начинаются с 201). Товары, у которых штрихкод уже есть, не меняются.",
+  "prodGenBarcodesNone": "Товаров без штрихкода нет, ничего не изменено",
+  "prodGenBarcodesDone": "Создано штрихкодов: {count}",
+  "prodGenBarcodesDoneMessage": "Напечатайте ценники и наклейте их на товары, чтобы касса сканировала новые коды.",
+  "prodGenBarcodesPrint": "Печать ценников"
 }

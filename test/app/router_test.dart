@@ -191,10 +191,12 @@ void main() {
       expect(_go(_state(), '/onboarding/start'), '/auth/pin');
     });
 
-    test('/platform: allowed without a PIN session once set up', () {
+    test('/platform: allowed without a PIN session, also before setup (R4: fresh install)', () {
       expect(_go(_state(), '/platform'), isNull);
       expect(_go(_state(role: Role.cashier), '/platform'), isNull);
-      expect(_go(_state(done: false), '/platform'), '/onboarding/start');
+      expect(_go(_state(done: false), '/platform'), isNull);
+      // Leaving the console on a fresh install: /auth/pin → the wizard.
+      expect(_land(_state(done: false), '/auth/pin'), '/onboarding/start');
     });
 
     test('G7: no PIN session → the PIN screen', () {

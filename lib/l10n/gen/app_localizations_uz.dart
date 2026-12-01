@@ -1651,6 +1651,23 @@ class AppLocalizationsUz extends AppLocalizations {
   String get authStaffListLabel => 'Xodimlar';
 
   @override
+  String get setupJoinAbort => 'Doʻkondan uzilish';
+
+  @override
+  String get setupJoinAbortQ => 'Ulanish toʻxtatilsinmi?';
+
+  @override
+  String get setupJoinAbortMessage =>
+      'Kassa doʻkondan uziladi. Yuklab olingan maʼlumotlar shu qurilmada qoladi, hech narsa oʻchirilmaydi. Darhol qayta ulanish mumkin, shu doʻkonga kirish huquqi bor boshqa akkaunt orqali ham.';
+
+  @override
+  String get setupJoinLeftover =>
+      'Bu qurilmada doʻkondan yuklangan maʼlumotlar qoldi. Shu doʻkonga qayta ulaning: ularning ustiga yangi doʻkon yaratib boʻlmaydi.';
+
+  @override
+  String get setupJoinSwitchAccount => 'Akkauntni almashtirish';
+
+  @override
   String get custCreated => 'Mijoz yaratildi';
 
   @override
@@ -5839,6 +5856,12 @@ class AppLocalizationsUz extends AppLocalizations {
   String get platformFacts => 'Maʼlumotlar';
 
   @override
+  String get platformBackToLogin => 'Doʻkonga kirishga qaytish';
+
+  @override
+  String get platformBackToSetup => 'Doʻkonni sozlashga qaytish';
+
+  @override
   String posNotFound(String code) {
     return 'Topilmadi: $code';
   }
@@ -7542,7 +7565,8 @@ class AppLocalizationsUz extends AppLocalizations {
   String get prodScanOrType => 'Skanerlang yoki kiriting';
 
   @override
-  String get prodGenerateBarcode => 'Ichki EAN-13 yaratish (200 prefiksi)';
+  String get prodGenerateBarcode =>
+      'Doʻkon shtrix-kodini yaratish (EAN-13, 201…)';
 
   @override
   String get prodBarcodeTooLong => 'Shtrix-kod juda uzun';
@@ -8019,6 +8043,48 @@ class AppLocalizationsUz extends AppLocalizations {
   String prodPhotoErrTooLarge(String name, String mb, String mp, String px) {
     return '«$name» rasmi juda katta: $mb MB gacha, $mp MP dan va uzun tomoni $px pikseldan oshmaydigan fayl tanlang';
   }
+
+  @override
+  String prodErrBarcodeDeviceRange(String code) {
+    return '«$code» kassa kodi doʻkon shtrix-kodlari uchun mos emas. DreamPOS yordam xizmatiga murojaat qiling';
+  }
+
+  @override
+  String get prodErrBarcodeRangeFull =>
+      'Bu kassaning boʻsh shtrix-kodlari tugadi (999 999). DreamPOS yordam xizmatiga murojaat qiling';
+
+  @override
+  String get prodGenBarcodes => 'Shtrix-kodlarni yaratish';
+
+  @override
+  String get prodGenBarcodesAll => 'Kodsiz tovarlar uchun shtrix-kodlar';
+
+  @override
+  String get prodGenBarcodesAllSub => 'Mavjud shtrix-kodlar oʻzgarmaydi';
+
+  @override
+  String get prodGenBarcodesQ => 'Shtrix-kodlar yaratilsinmi?';
+
+  @override
+  String prodGenBarcodesMessage(String count) {
+    return 'Shtrix-kodsiz tovarlar: $count. Ularga doʻkon shtrix-kodlari beriladi (EAN-13, 201 bilan boshlanadi). Shtrix-kodi bor tovarlar oʻzgarmaydi.';
+  }
+
+  @override
+  String get prodGenBarcodesNone =>
+      'Shtrix-kodsiz tovarlar yoʻq, hech narsa oʻzgarmadi';
+
+  @override
+  String prodGenBarcodesDone(String count) {
+    return 'Yaratilgan shtrix-kodlar: $count';
+  }
+
+  @override
+  String get prodGenBarcodesDoneMessage =>
+      'Kassa yangi kodlarni skanerlashi uchun narx yorliqlarini chop etib, tovarlarga yopishtiring.';
+
+  @override
+  String get prodGenBarcodesPrint => 'Narx yorliqlarini chop etish';
 
   @override
   String get purActCopied =>
@@ -13117,6 +13183,9 @@ class AppLocalizationsUz extends AppLocalizations {
   String staffUnlocked(String name) {
     return '$name: blok olib tashlandi';
   }
+
+  @override
+  String get staffAuditProductBarcodeGenerate => 'Shtrix-kodlarni yaratish';
 
   @override
   String get syncErrNetwork =>

@@ -550,6 +550,7 @@ Map<String, String> _auditLabels(AppLocalizations l) => {
   AuditCodes.productImport: l.staffAuditProductImport,
   AuditCodes.productBulkPrice: l.staffAuditProductBulkPrice,
   AuditCodes.productBulkCategory: l.staffAuditProductBulkCategory,
+  AuditCodes.productBarcodeGenerate: l.staffAuditProductBarcodeGenerate,
   AuditCodes.categoryDelete: l.staffAuditCategoryDelete,
   AuditCodes.customerCreate: l.staffAuditCustomerCreate,
   AuditCodes.customerDelete: l.staffAuditCustomerDelete,

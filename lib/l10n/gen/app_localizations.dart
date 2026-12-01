@@ -2849,6 +2849,36 @@ abstract class AppLocalizations {
   /// **'Сотрудники'**
   String get authStaffListLabel;
 
+  /// No description provided for @setupJoinAbort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отключиться от магазина'**
+  String get setupJoinAbort;
+
+  /// No description provided for @setupJoinAbortQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прервать подключение?'**
+  String get setupJoinAbortQ;
+
+  /// No description provided for @setupJoinAbortMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Касса отключится от магазина. Уже загруженные данные останутся на этом устройстве, ничего не удаляется. Подключиться снова можно сразу, в том числе под другим аккаунтом с доступом к этому магазину.'**
+  String get setupJoinAbortMessage;
+
+  /// No description provided for @setupJoinLeftover.
+  ///
+  /// In ru, this message translates to:
+  /// **'На этом устройстве остались данные, загруженные из магазина. Подключитесь к этому магазину снова: создать новый магазин поверх них нельзя.'**
+  String get setupJoinLeftover;
+
+  /// No description provided for @setupJoinSwitchAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сменить аккаунт'**
+  String get setupJoinSwitchAccount;
+
   /// No description provided for @custCreated.
   ///
   /// In ru, this message translates to:
@@ -9791,6 +9821,18 @@ abstract class AppLocalizations {
   /// **'Сведения'**
   String get platformFacts;
 
+  /// No description provided for @platformBackToLogin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуться ко входу в магазин'**
+  String get platformBackToLogin;
+
+  /// No description provided for @platformBackToSetup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуться к настройке магазина'**
+  String get platformBackToSetup;
+
   /// No description provided for @posNotFound.
   ///
   /// In ru, this message translates to:
@@ -12656,7 +12698,7 @@ abstract class AppLocalizations {
   /// No description provided for @prodGenerateBarcode.
   ///
   /// In ru, this message translates to:
-  /// **'Сгенерировать внутренний EAN-13 (префикс 200)'**
+  /// **'Сгенерировать штрихкод магазина (EAN-13, 201…)'**
   String get prodGenerateBarcode;
 
   /// No description provided for @prodBarcodeTooLong.
@@ -13432,6 +13474,72 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Фото «{name}» слишком большое: нужен файл до {mb} МБ, не больше {mp} Мп и не больше {px} пикселей по длинной стороне'**
   String prodPhotoErrTooLarge(String name, String mb, String mp, String px);
+
+  /// No description provided for @prodErrBarcodeDeviceRange.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код кассы «{code}» не подходит для штрихкодов магазина. Обратитесь в поддержку DreamPOS'**
+  String prodErrBarcodeDeviceRange(String code);
+
+  /// No description provided for @prodErrBarcodeRangeFull.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свободные штрихкоды этой кассы закончились (999 999). Обратитесь в поддержку DreamPOS'**
+  String get prodErrBarcodeRangeFull;
+
+  /// No description provided for @prodGenBarcodes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сгенерировать штрихкоды'**
+  String get prodGenBarcodes;
+
+  /// No description provided for @prodGenBarcodesAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Штрихкоды для товаров без кода'**
+  String get prodGenBarcodesAll;
+
+  /// No description provided for @prodGenBarcodesAllSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Существующие штрихкоды не меняются'**
+  String get prodGenBarcodesAllSub;
+
+  /// No description provided for @prodGenBarcodesQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сгенерировать штрихкоды?'**
+  String get prodGenBarcodesQ;
+
+  /// No description provided for @prodGenBarcodesMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Товаров без штрихкода: {count}. Они получат штрихкоды магазина (EAN-13, начинаются с 201). Товары, у которых штрихкод уже есть, не меняются.'**
+  String prodGenBarcodesMessage(String count);
+
+  /// No description provided for @prodGenBarcodesNone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Товаров без штрихкода нет, ничего не изменено'**
+  String get prodGenBarcodesNone;
+
+  /// No description provided for @prodGenBarcodesDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создано штрихкодов: {count}'**
+  String prodGenBarcodesDone(String count);
+
+  /// No description provided for @prodGenBarcodesDoneMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напечатайте ценники и наклейте их на товары, чтобы касса сканировала новые коды.'**
+  String get prodGenBarcodesDoneMessage;
+
+  /// No description provided for @prodGenBarcodesPrint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Печать ценников'**
+  String get prodGenBarcodesPrint;
 
   /// No description provided for @purActCopied.
   ///
@@ -22033,6 +22141,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'{name}: блокировка снята'**
   String staffUnlocked(String name);
+
+  /// No description provided for @staffAuditProductBarcodeGenerate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Генерация штрихкодов'**
+  String get staffAuditProductBarcodeGenerate;
 
   /// No description provided for @syncErrNetwork.
   ///

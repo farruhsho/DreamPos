@@ -169,5 +169,7 @@
   "platformColDevices": "Kassalar",
   "platformColChanges": "Oʻzgarishlar",
   "platformColRegistered": "Roʻyxatdan oʻtgan",
-  "platformFacts": "Maʼlumotlar"
+  "platformFacts": "Maʼlumotlar",
+  "platformBackToLogin": "Doʻkonga kirishga qaytish",
+  "platformBackToSetup": "Doʻkonni sozlashga qaytish"
 }

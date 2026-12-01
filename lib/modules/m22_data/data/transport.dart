@@ -440,6 +440,15 @@ abstract interface class ClockSkewSource {
   ClockSkew? get clockSkew;
 }
 
+/// A transport that can rename the store in the cloud (R5a): the store
+/// document's `name` (platform console, «Подключиться к существующему»
+/// lists) and the signed-in account's own store index entry. The rules let
+/// a member change `name` only. The shop's own name is the synced setting
+/// `store_name`; the engine calls this after a sync when they differ.
+abstract interface class StoreRenamer {
+  Future<void> renameStore(String storeId, String name);
+}
+
 /// Creates the transport for an endpoint. The Firebase implementation is
 /// provided through `syncTransportFactoryProvider` (m22_data/application/providers.dart).
 typedef SyncTransportFactory = SyncTransport Function(SyncEndpoint endpoint);

@@ -10,7 +10,10 @@ import '../../modules/m03_access/domain/pin.dart';
 import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
-import '../settings/sync_widgets.dart' show syncConnectedProvider, syncHasBusinessDataProvider;
+import '../settings/sync_widgets.dart' show syncConnectedProvider, syncHasBusinessDataProvider, syncJoinAbortedProvider;
+import 'package:go_router/go_router.dart';
+
+import '../../app/routes.dart' show AppRoutes;
 import 'setup_join.dart';
 import '../../modules/m22_data/application/providers.dart';
 
@@ -104,12 +107,47 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   // ONB-06-owner-pin): side column with progress and steps on a desktop,
   // breadcrumbs, step head, the step card and a footer bar. Joining an
   // existing store uses the `au-frame` of AUTH-03 (bar + centred card).
+  final _joinKey = GlobalKey<SetupJoinPanelState>();
+
+  /// «Отключиться от магазина» after an interrupted join: back to the start
+  /// (or, with downloaded data left, to the join panel).
+  void _onJoinAborted() {
+    if (mounted) setState(() => _joining = false);
+  }
+
   @override
   Widget build(BuildContext context) {
     final connected = ref.watch(syncConnectedProvider).value ?? false;
-    if (connected) return _joinFrame(context, SetupJoinPanel(resume: true, onBack: () {}));
-    if (_joining) return _joinFrame(context, SetupJoinPanel(onBack: () => setState(() => _joining = false)));
+    // An interrupted join that was disconnected: only that store can be
+    // joined again (no local store on top of the rows already pulled).
+    final leftover = !connected && (ref.watch(syncJoinAbortedProvider).value ?? false);
+    final Widget page;
+    if (connected) {
+      page = _joinFrame(context, SetupJoinPanel(resume: true, onBack: () {}, onAborted: _onJoinAborted));
+    } else if (leftover) {
+      page = _joinFrame(context, SetupJoinPanel(canCreate: false, onBack: () {}));
+    } else if (_joining) {
+      page = _joinFrame(context, SetupJoinPanel(key: _joinKey, onBack: () => setState(() => _joining = false)));
+    } else {
+      page = _wizard(context);
+    }
+    // Android back (R4): previous step / back from «Подключиться»; on the
+    // first step it closes the app as usual.
+    return PopScope(
+      canPop: connected || leftover || (!_joining && _step == 0),
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (_joining) {
+          _joinKey.currentState?.handleBack();
+        } else if (_step > 0 && !_busy) {
+          setState(() => _step--);
+        }
+      },
+      child: page,
+    );
+  }
 
+  Widget _wizard(BuildContext context) {
     final l = context.l10n;
     final dd = context.dd;
     final c = dd.colors;
@@ -179,6 +217,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                     stepHead,
                     card,
                     if (_step == 0 && _canJoin()) _joinOffer(),
+                    if (_step == 0) _platformLink(),
                   ],
                 ),
               ),
@@ -397,6 +436,25 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         const SizedBox(height: DdSpace.s8),
         Text(l.setupJoinStoreHint, textAlign: TextAlign.center, style: caption),
       ],
+    );
+  }
+
+  /// R4: the platform owner can open the console on a fresh install (a new
+  /// laptop) without creating a store first.
+  Widget _platformLink() {
+    final dd = context.dd;
+    return Padding(
+      padding: const EdgeInsets.only(top: DdSpace.s16),
+      child: Center(
+        child: TextButton.icon(
+          key: const ValueKey('setup-platform'),
+          // The route, not features/platform (features stay isolated, SA §2.7).
+          onPressed: _busy ? null : () => context.push(AppRoutes.platform),
+          icon: const DdIcon(DdIcons.shieldCheck, size: DdSizesTokens.iconSm),
+          label: Text(context.l10n.platformEntryLink),
+          style: TextButton.styleFrom(foregroundColor: dd.colors.textSecondary, textStyle: dd.type.bodySm),
+        ),
+      ),
     );
   }
 

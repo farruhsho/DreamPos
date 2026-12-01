@@ -48,5 +48,10 @@
   "authOtherEmployee": "Boshqa xodim",
   "authHintPickStaff": "xodimni tanlash",
   "authHintResetPin": "PINni tozalash",
-  "authStaffListLabel": "Xodimlar"
+  "authStaffListLabel": "Xodimlar",
+  "setupJoinAbort": "Doʻkondan uzilish",
+  "setupJoinAbortQ": "Ulanish toʻxtatilsinmi?",
+  "setupJoinAbortMessage": "Kassa doʻkondan uziladi. Yuklab olingan maʼlumotlar shu qurilmada qoladi, hech narsa oʻchirilmaydi. Darhol qayta ulanish mumkin, shu doʻkonga kirish huquqi bor boshqa akkaunt orqali ham.",
+  "setupJoinLeftover": "Bu qurilmada doʻkondan yuklangan maʼlumotlar qoldi. Shu doʻkonga qayta ulaning: ularning ustiga yangi doʻkon yaratib boʻlmaydi.",
+  "setupJoinSwitchAccount": "Akkauntni almashtirish"
 }

@@ -169,5 +169,7 @@
   "platformColDevices": "Кассалар",
   "platformColChanges": "Өзгөрүүлөр",
   "platformColRegistered": "Катталган",
-  "platformFacts": "Маалымат"
+  "platformFacts": "Маалымат",
+  "platformBackToLogin": "Дүкөнгө кирүүгө кайтуу",
+  "platformBackToSetup": "Дүкөндү жөндөөгө кайтуу"
 }

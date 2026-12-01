@@ -289,5 +289,6 @@
   "staffPlanFactTitle": "Plan vs actual by seller",
   "staffLockedUntil": "Locked until {time}",
   "staffUnlock": "Unlock",
-  "staffUnlocked": "{name}: unlocked"
+  "staffUnlocked": "{name}: unlocked",
+  "staffAuditProductBarcodeGenerate": "Barcode generation"
 }

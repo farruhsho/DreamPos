@@ -1665,6 +1665,23 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authStaffListLabel => 'Сотрудники';
 
   @override
+  String get setupJoinAbort => 'Отключиться от магазина';
+
+  @override
+  String get setupJoinAbortQ => 'Прервать подключение?';
+
+  @override
+  String get setupJoinAbortMessage =>
+      'Касса отключится от магазина. Уже загруженные данные останутся на этом устройстве, ничего не удаляется. Подключиться снова можно сразу, в том числе под другим аккаунтом с доступом к этому магазину.';
+
+  @override
+  String get setupJoinLeftover =>
+      'На этом устройстве остались данные, загруженные из магазина. Подключитесь к этому магазину снова: создать новый магазин поверх них нельзя.';
+
+  @override
+  String get setupJoinSwitchAccount => 'Сменить аккаунт';
+
+  @override
   String get custCreated => 'Клиент создан';
 
   @override
@@ -5841,6 +5858,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get platformFacts => 'Сведения';
 
   @override
+  String get platformBackToLogin => 'Вернуться ко входу в магазин';
+
+  @override
+  String get platformBackToSetup => 'Вернуться к настройке магазина';
+
+  @override
   String posNotFound(String code) {
     return 'Не найдено: $code';
   }
@@ -7545,7 +7568,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get prodGenerateBarcode =>
-      'Сгенерировать внутренний EAN-13 (префикс 200)';
+      'Сгенерировать штрихкод магазина (EAN-13, 201…)';
 
   @override
   String get prodBarcodeTooLong => 'Слишком длинный штрихкод';
@@ -8017,6 +8040,48 @@ class AppLocalizationsRu extends AppLocalizations {
   String prodPhotoErrTooLarge(String name, String mb, String mp, String px) {
     return 'Фото «$name» слишком большое: нужен файл до $mb МБ, не больше $mp Мп и не больше $px пикселей по длинной стороне';
   }
+
+  @override
+  String prodErrBarcodeDeviceRange(String code) {
+    return 'Код кассы «$code» не подходит для штрихкодов магазина. Обратитесь в поддержку DreamPOS';
+  }
+
+  @override
+  String get prodErrBarcodeRangeFull =>
+      'Свободные штрихкоды этой кассы закончились (999 999). Обратитесь в поддержку DreamPOS';
+
+  @override
+  String get prodGenBarcodes => 'Сгенерировать штрихкоды';
+
+  @override
+  String get prodGenBarcodesAll => 'Штрихкоды для товаров без кода';
+
+  @override
+  String get prodGenBarcodesAllSub => 'Существующие штрихкоды не меняются';
+
+  @override
+  String get prodGenBarcodesQ => 'Сгенерировать штрихкоды?';
+
+  @override
+  String prodGenBarcodesMessage(String count) {
+    return 'Товаров без штрихкода: $count. Они получат штрихкоды магазина (EAN-13, начинаются с 201). Товары, у которых штрихкод уже есть, не меняются.';
+  }
+
+  @override
+  String get prodGenBarcodesNone =>
+      'Товаров без штрихкода нет, ничего не изменено';
+
+  @override
+  String prodGenBarcodesDone(String count) {
+    return 'Создано штрихкодов: $count';
+  }
+
+  @override
+  String get prodGenBarcodesDoneMessage =>
+      'Напечатайте ценники и наклейте их на товары, чтобы касса сканировала новые коды.';
+
+  @override
+  String get prodGenBarcodesPrint => 'Печать ценников';
 
   @override
   String get purActCopied => 'Акт сверки скопирован — вставьте в Excel';
@@ -13096,6 +13161,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String staffUnlocked(String name) {
     return '$name: блокировка снята';
   }
+
+  @override
+  String get staffAuditProductBarcodeGenerate => 'Генерация штрихкодов';
 
   @override
   String get syncErrNetwork =>

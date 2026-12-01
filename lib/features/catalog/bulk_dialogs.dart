@@ -10,6 +10,7 @@ import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import '../../modules/m04_catalog/domain/product_logic.dart';
+import 'price_labels.dart';
 import 'product_ui.dart';
 import 'product_widgets.dart';
 import '../../modules/m04_catalog/data/products_repo.dart';
@@ -280,4 +281,46 @@ class _BulkPriceDialogState extends ConsumerState<_BulkPriceDialog> {
       ),
     );
   }
+}
+
+/// Gives store barcodes (R1, `201…`) to the products [ids] that have none,
+/// or, when [ids] is null, to every active product without one; then offers
+/// to print their price tags. Existing barcodes are never changed. Returns
+/// true when codes were written.
+Future<bool> generateBarcodesAction(BuildContext context, WidgetRef ref, {Set<String>? ids}) async {
+  final repo = ref.read(productsRepoProvider);
+  final l = context.l10n;
+  final int count;
+  try {
+    count = await repo.countMissingBarcodes(ids: ids);
+  } catch (e) {
+    if (context.mounted) showError(context, e);
+    return false;
+  }
+  if (!context.mounted) return false;
+  if (count == 0) {
+    showSuccess(context, l.prodGenBarcodesNone);
+    return false;
+  }
+  final ok = await confirm(context,
+      title: l.prodGenBarcodesQ, message: l.prodGenBarcodesMessage('$count'), ok: l.prodGenBarcodes);
+  if (!ok || !context.mounted) return false;
+  List<(String, String)> made = const [];
+  final done = await runGuarded(context, () async {
+    made = await repo.generateMissingBarcodes(ids: ids, userId: ref.read(sessionProvider)?.user.id);
+  });
+  if (!done || !context.mounted) return false;
+  if (made.isEmpty) {
+    showSuccess(context, l.prodGenBarcodesNone);
+    return false;
+  }
+  final print = await confirm(context,
+      title: l.prodGenBarcodesDone('${made.length}'),
+      message: l.prodGenBarcodesDoneMessage,
+      ok: l.prodGenBarcodesPrint,
+      cancel: l.commonClose);
+  if (print && context.mounted) {
+    await showPriceLabelsDialog(context, {for (final m in made) m.$1});
+  }
+  return true;
 }

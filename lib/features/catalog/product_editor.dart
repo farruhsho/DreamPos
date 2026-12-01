@@ -150,9 +150,16 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
           ok: l.prodReplace);
       if (!ok) return;
     }
-    final code = await ref.read(productsRepoProvider).nextInternalBarcode();
+    final String code;
+    try {
+      code = await ref.read(productsRepoProvider).nextStoreBarcode();
+    } catch (e) {
+      if (mounted) showError(_toastContext, e);
+      return;
+    }
     if (!mounted) return;
     setState(() {
+      d.generatedBarcode = code;
       _barcode.text = code;
       _barcodeError = null;
       _dirty = true;
@@ -689,7 +696,7 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
     if (RegExp(r'^\d{13}$').hasMatch(bc)) {
       bcInvalid = !Ean13.isValid(bc);
       bcHelper = !bcInvalid
-          ? (bc.startsWith(Ean13.internalPrefix) ? l.prodInternalEan : 'EAN-13 ✓')
+          ? (Ean13.isInternal(bc) ? l.prodInternalEan : 'EAN-13 ✓')
           : l.prodEan13BadCheck;
     }
     return FormSection(title: l.prodSectionCodes, children: [

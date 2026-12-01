@@ -1,6 +1,7 @@
 import 'package:dreampos/core/money.dart';
 import 'package:dreampos/modules/m04_catalog/domain/product_logic.dart';
 import 'package:dreampos/l10n/l10n.dart';
+import 'package:dreampos/modules/m22_data/data/transport.dart' show deviceCodeForIndex;
 import 'package:flutter_test/flutter_test.dart';
 
 const uzs = CurrencyConfig(code: 'UZS', symbol: 'сум', decimals: 0);
@@ -34,6 +35,41 @@ void main() {
       }
       expect(Ean13.internalSeq('4006381333931'), isNull);
       expect(() => Ean13.internal(1000000000), throwsRangeError);
+    });
+
+    test('store codes (R1): 201 + device + sequence + check digit, round trip', () {
+      final code = Ean13.store(1, 1);
+      expect(code, startsWith('201001000001'));
+      expect(code.length, 13);
+      expect(Ean13.isValid(code), isTrue);
+      for (final (dev, seq) in [(0, 1), (1, 1), (26, 42), (27, 999999), (999, 123456)]) {
+        final c = Ean13.store(dev, seq);
+        expect(Ean13.isValid(c), isTrue, reason: c);
+        expect(Ean13.storeParts(c), (dev, seq));
+        expect(Ean13.isInternal(c), isTrue);
+        expect(Ean13.internalSeq(c), isNull, reason: 'not a legacy 200 code');
+      }
+      expect(Ean13.storeParts(Ean13.internal(5)), isNull);
+      expect(Ean13.isInternal(Ean13.internal(5)), isTrue);
+      expect(Ean13.isInternal('4006381333931'), isFalse);
+      expect(() => Ean13.store(1000, 1), throwsRangeError);
+      expect(() => Ean13.store(1, 0), throwsRangeError);
+      expect(() => Ean13.store(1, 1000000), throwsRangeError);
+    });
+
+    test('device index: bijective base 26 = inverse of the register code', () {
+      expect(Ean13.deviceIndexOf(null), 0);
+      expect(Ean13.deviceIndexOf(''), 0);
+      expect(Ean13.deviceIndexOf('A'), 1);
+      expect(Ean13.deviceIndexOf('Z'), 26);
+      expect(Ean13.deviceIndexOf('AA'), 27);
+      expect(Ean13.deviceIndexOf('ALK'), 999);
+      expect(Ean13.deviceIndexOf('ALL'), isNull, reason: '1000 does not fit');
+      expect(Ean13.deviceIndexOf('a'), isNull);
+      expect(Ean13.deviceIndexOf('A~1F2C'), isNull);
+      for (var i = 0; i < 999; i++) {
+        expect(Ean13.deviceIndexOf(deviceCodeForIndex(i)), i + 1);
+      }
     });
 
     test('EAN-8 validation', () {

@@ -188,7 +188,7 @@
   "prodInternalEan": "Internal EAN-13",
   "prodSectionCodes": "Codes",
   "prodScanOrType": "Scan or type",
-  "prodGenerateBarcode": "Generate internal EAN-13 (prefix 200)",
+  "prodGenerateBarcode": "Generate a store barcode (EAN-13, 201…)",
   "prodBarcodeTooLong": "Barcode is too long",
   "prodBarcodeNoSpaces": "Barcode must not contain spaces",
   "prodSkuLabel": "SKU",
@@ -317,5 +317,16 @@
   "prodPhotoErrSave": "Product “{name}” is saved, but the photo was not. Open the product and add the photo again",
   "prodCheckFieldNamed": "Check the “{field}” field",
   "prodPhotoErrUnreadable": "Could not read the file “{name}”. Copy it to a regular folder on this computer and choose it again",
-  "prodPhotoErrTooLarge": "The photo “{name}” is too large: choose a file up to {mb} MB, at most {mp} MP and at most {px} pixels on the long side"
+  "prodPhotoErrTooLarge": "The photo “{name}” is too large: choose a file up to {mb} MB, at most {mp} MP and at most {px} pixels on the long side",
+  "prodErrBarcodeDeviceRange": "Register code «{code}» cannot be used for store barcodes. Contact DreamPOS support",
+  "prodErrBarcodeRangeFull": "This register has run out of free barcodes (999 999). Contact DreamPOS support",
+  "prodGenBarcodes": "Generate barcodes",
+  "prodGenBarcodesAll": "Barcodes for products without one",
+  "prodGenBarcodesAllSub": "Existing barcodes are not changed",
+  "prodGenBarcodesQ": "Generate barcodes?",
+  "prodGenBarcodesMessage": "Products without a barcode: {count}. They get store barcodes (EAN-13, starting with 201). Products that already have a barcode are not changed.",
+  "prodGenBarcodesNone": "No products without a barcode, nothing changed",
+  "prodGenBarcodesDone": "Barcodes created: {count}",
+  "prodGenBarcodesDoneMessage": "Print price tags and stick them on the products so the register can scan the new codes.",
+  "prodGenBarcodesPrint": "Print price tags"
 }

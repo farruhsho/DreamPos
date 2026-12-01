@@ -726,6 +726,13 @@ class _Rules {
       need(asSelf || asAdmin);
       return;
     }
+    if (s[0] == 'users' && s.length == 4 && s[2] == 'stores' && old != null) {
+      // R5a: own entry, name only, while a member.
+      need(s[1] == uid && {'name'}.containsAll(changed()));
+      need(now['name'] is String && (now['name'] as String).isNotEmpty && (now['name'] as String).length <= 200);
+      need(emu._member(s[3], uid));
+      return;
+    }
     if (s[0] == 'users') {
       need(s.length == 4 && s[2] == 'stores' && old == null && (s[1] == uid || admin));
       need(after.containsKey('stores/${s[3]}/members/${s[1]}'));
@@ -778,6 +785,13 @@ class _Rules {
             emu._member(storeId, uid) &&
             old['blocked'] != true &&
             emu._accountActive(uid);
+        final byMemberRename = {'name'}.containsAll(c) &&
+            now['name'] is String &&
+            (now['name'] as String).isNotEmpty &&
+            (now['name'] as String).length <= 200 &&
+            emu._member(storeId, uid) &&
+            old['blocked'] != true &&
+            emu._accountActive(uid);
         final byAdmin = {'blocked', 'blockedReason', 'blockedBy', 'blockedAt', 'plan', 'notes'}.containsAll(c) &&
             (!c.any({'blocked', 'blockedReason', 'blockedBy', 'blockedAt'}.contains) ||
                 (now['blocked'] is bool &&
@@ -787,7 +801,7 @@ class _Rules {
             optString(now, 'plan', 100) &&
             optString(now, 'notes', 2000) &&
             admin;
-        need(byRegister || byAdmin);
+        need(byRegister || byMemberRename || byAdmin);
       }
       return;
     }

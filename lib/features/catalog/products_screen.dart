@@ -165,11 +165,18 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
             showImportDialog(context);
           case 'export':
             exportProductsCsv(context, ref, _q);
+          case 'barcodes':
+            generateBarcodesAction(context, ref);
         }
       },
       itemBuilder: (_) => [
         if (compact) PopupMenuItem(value: 'categories', child: menuRow(DdIcons.folder, l.prodCategories)),
         if (canEdit) PopupMenuItem(value: 'import', child: menuRow(DdIcons.upload, l.prodImportFromCsv)),
+        if (canEdit)
+          PopupMenuItem(
+              key: const ValueKey('products-gen-barcodes-all'),
+              value: 'barcodes',
+              child: menuRow(DdIcons.scan, l.prodGenBarcodesAll, subtitle: l.prodGenBarcodesAllSub)),
         PopupMenuItem(
             value: 'export',
             child: menuRow(DdIcons.download, l.prodExportToCsv,
@@ -454,6 +461,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       (DdIcons.percent, l.prodPricesPercent, !canPrices || none ? null : () => _afterBulk(showBulkPriceDialog(context, ids)),
           canPrices ? null : l.prodNoPricePerm),
       (DdIcons.tag, l.prodPriceLabels, none ? null : () => showPriceLabelsDialog(context, ids), null),
+      (DdIcons.scan, l.prodGenBarcodes, !canEdit || none ? null : () => _afterBulk(generateBarcodesAction(context, ref, ids: ids)),
+          canEdit ? null : l.prodNoEditPerm),
       (DdIcons.archive, l.prodToArchive, !canEdit || none ? null : () => _bulkActive(ids, false),
           canEdit ? null : l.prodNoEditPerm),
       (DdIcons.undo2, l.prodRestore, !canEdit || none ? null : () => _bulkActive(ids, true),

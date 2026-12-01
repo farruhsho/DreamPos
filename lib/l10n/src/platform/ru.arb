@@ -175,5 +175,7 @@
   "platformColDevices": "Кассы",
   "platformColChanges": "Изменения",
   "platformColRegistered": "Регистрация",
-  "platformFacts": "Сведения"
+  "platformFacts": "Сведения",
+  "platformBackToLogin": "Вернуться ко входу в магазин",
+  "platformBackToSetup": "Вернуться к настройке магазина"
 }

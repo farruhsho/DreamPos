@@ -188,7 +188,7 @@
   "prodInternalEan": "Ички EAN-13",
   "prodSectionCodes": "Коддор",
   "prodScanOrType": "Сканерлеңиз же киргизиңиз",
-  "prodGenerateBarcode": "Ички EAN-13 түзүү (200 префикси)",
+  "prodGenerateBarcode": "Дүкөндүн штрих-кодун түзүү (EAN-13, 201…)",
   "prodBarcodeTooLong": "Штрих-код өтө узун",
   "prodBarcodeNoSpaces": "Штрих-коддо боштук болбошу керек",
   "prodSkuLabel": "Артикул (SKU)",
@@ -317,5 +317,16 @@
   "prodPhotoErrSave": "«{name}» товары сакталды, бирок сүрөт сакталган жок. Товарды ачып, сүрөттү кайра кошуңуз",
   "prodCheckFieldNamed": "«{field}» талаасын текшериңиз",
   "prodPhotoErrUnreadable": "«{name}» файлын окуу мүмкүн болгон жок. Аны компьютердеги кадимки папкага көчүрүп, кайра тандаңыз",
-  "prodPhotoErrTooLarge": "«{name}» сүрөтү өтө чоң: {mb} МБ чейинки, {mp} Мп жана узун жагы {px} пикселден ашпаган файл тандаңыз"
+  "prodPhotoErrTooLarge": "«{name}» сүрөтү өтө чоң: {mb} МБ чейинки, {mp} Мп жана узун жагы {px} пикселден ашпаган файл тандаңыз",
+  "prodErrBarcodeDeviceRange": "«{code}» касса коду дүкөндүн штрих-коддоруна туура келбейт. DreamPOS колдоо кызматына кайрылыңыз",
+  "prodErrBarcodeRangeFull": "Бул кассанын бош штрих-коддору бүттү (999 999). DreamPOS колдоо кызматына кайрылыңыз",
+  "prodGenBarcodes": "Штрих-коддорду түзүү",
+  "prodGenBarcodesAll": "Коду жок товарлар үчүн штрих-коддор",
+  "prodGenBarcodesAllSub": "Учурдагы штрих-коддор өзгөрбөйт",
+  "prodGenBarcodesQ": "Штрих-коддор түзүлсүнбү?",
+  "prodGenBarcodesMessage": "Штрих-коду жок товарлар: {count}. Аларга дүкөндүн штрих-коддору берилет (EAN-13, 201 менен башталат). Штрих-коду бар товарлар өзгөрбөйт.",
+  "prodGenBarcodesNone": "Штрих-коду жок товарлар жок, эч нерсе өзгөргөн жок",
+  "prodGenBarcodesDone": "Түзүлгөн штрих-коддор: {count}",
+  "prodGenBarcodesDoneMessage": "Касса жаңы коддорду сканерлеши үчүн ценниктерди басып чыгарып, товарларга чаптаңыз.",
+  "prodGenBarcodesPrint": "Ценниктерди басып чыгаруу"
 }

@@ -41,7 +41,7 @@ import 'dart:math' as math;
 
 import 'package:drift/drift.dart';
 import 'package:drift/remote.dart' show DriftRemoteException;
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 import 'package:sqlite3/common.dart' show SqliteException;
 import 'package:uuid/uuid.dart';
 
@@ -87,6 +87,25 @@ abstract final class SyncKeys {
   /// '1' after joining a store until the first complete sync (then the
   /// device-local `setup_done` is set: users came from the cloud).
   static const joinPending = 'join_pending';
+
+  /// '1' after «Отключиться от магазина» during an interrupted first join
+  /// (R4): rows already pulled from that store (users included) stay, so
+  /// only that store may be joined again and no local store is created on
+  /// top. Cleared when a join completes.
+  static const joinAborted = 'join_aborted';
+
+  /// R5a: when renaming the store in the cloud last failed (epoch ms) and
+  /// for which name (`<ms>|<name>`): retried after [storeRenameRetry] or
+  /// at once for another name.
+  static const storeRenameFailed = 'store_rename_failed';
+
+  /// R5a: the `store_name` setting this register last matched with the
+  /// cloud (written at connect, at the end of a join's first download and
+  /// after each accepted rename). Only a setting that differs from it is a
+  /// rename: the name typed for the cloud store at creation is never
+  /// overwritten by an older setting. Absent (a register connected by 1.0)
+  /// = taken from the setting on the first sync, without a write.
+  static const storeNameBase = 'store_name_base';
 
   /// Remote changes whose parent rows have not arrived yet (JSON list of
   /// [SyncChange.toJson]); retried with every later pull page.
@@ -923,11 +942,19 @@ class SyncService {
           throw SyncException(SyncErrorKind.environmentMismatch);
         }
         final reconnect = await _get(SyncKeys.storeId) == storeId;
+        final aborted = await _get(SyncKeys.joinAborted) == '1';
+        // After an aborted join only that store: its pulled rows (users
+        // too, which are not «business data») must not reach another one.
+        if (aborted && !reconnect) throw SyncException(SyncErrorKind.notEmpty);
         if (!reconnect && await hasBusinessData()) throw SyncException(SyncErrorKind.notEmpty);
         final reg = await t.registerDevice(storeId: storeId, deviceId: await deviceId(), name: deviceName);
         await _persistSession();
         await db.transaction(() async {
           await _connect(info, reg.code);
+          // The aborted join is finished like a first join (setup_done
+          // after the first complete sync); its outbox and local-user list
+          // were kept by the disconnect.
+          if (aborted) await _set(SyncKeys.joinPending, '1');
           if (!reconnect) {
             // The outbox of a never-connected database is pruned on open
             // (AppDatabase.pruneUnconnectedOutbox): upload its users,
@@ -954,15 +981,75 @@ class SyncService {
         return info;
       });
 
+  /// How long a refused cloud rename waits before it is tried again (rules
+  /// older than R5a refuse it; nothing else depends on it).
+  static const storeRenameRetry = Duration(hours: 6);
+
+  /// R5a: the store's name is the synced setting `store_name`, so a rename
+  /// on one register reaches every register through the change log. Here
+  /// the cloud follows (store document: platform console, «Подключиться»
+  /// lists; this account's index entry) and so does this register's
+  /// `sync_state.store_name` (Settings → Синхронизация «Магазин»). Runs
+  /// after every successful sync but writes only while the names differ.
+  /// A failure is never a sync error: the local name is updated anyway only
+  /// after the cloud accepted it, and the next try waits [storeRenameRetry].
+  Future<void> _propagateStoreName(SyncTransport t, String storeId) async {
+    final name = (await db.getSetting('store_name'))?.trim() ?? '';
+    final base = await _get(SyncKeys.storeNameBase);
+    // A join's first download brings the store's own setting: the baseline,
+    // not a rename. Same for a register connected before R5a.
+    if (base == null || await _get(SyncKeys.joinPending) == '1') {
+      await _set(SyncKeys.storeNameBase, name);
+      return;
+    }
+    if (name.isEmpty || name.length > 200 || name == base) return;
+    if (t is! StoreRenamer) return;
+    final failed = await _get(SyncKeys.storeRenameFailed);
+    if (failed != null) {
+      final bar = failed.indexOf('|');
+      final at = int.tryParse(bar < 0 ? failed : failed.substring(0, bar));
+      final forName = bar < 0 ? null : failed.substring(bar + 1);
+      if (at != null &&
+          forName == name &&
+          DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(at)) < storeRenameRetry) {
+        return;
+      }
+    }
+    try {
+      await (t as StoreRenamer).renameStore(storeId, name);
+    } catch (e) {
+      debugPrint('Store rename not sent to the cloud: $e');
+      await _set(SyncKeys.storeRenameFailed, '${DateTime.now().millisecondsSinceEpoch}|$name');
+      return;
+    }
+    await _set(SyncKeys.storeName, name);
+    await _set(SyncKeys.storeNameBase, name);
+    await _del(SyncKeys.storeRenameFailed);
+  }
+
   /// A join whose first download has not finished yet (the app was closed
   /// or the network failed): the setup wizard resumes it instead of creating
   /// a local store on a connected database.
   Future<bool> joinPending() async => await isConnected() && await _get(SyncKeys.joinPending) == '1';
 
+  /// True after [abortJoin] until a join completes: the setup wizard then
+  /// offers only joining that store again.
+  Future<bool> joinAborted() async => !await isConnected() && await _get(SyncKeys.joinAborted) == '1';
+
+  /// «Отключиться от магазина» while the first download of a join keeps
+  /// failing (R4 exit path): [disconnect] (nothing is deleted) and, when
+  /// the join had not finished, mark it aborted (see [SyncKeys.joinAborted]).
+  Future<void> abortJoin() async {
+    final pending = await joinPending();
+    await disconnect();
+    if (pending) await _set(SyncKeys.joinAborted, '1');
+  }
+
   Future<void> _connect(StoreInfo info, String code) async {
     await db.setSetting(deviceCodeSettingKey, code);
     await _set(SyncKeys.storeId, info.id);
     await _set(SyncKeys.storeName, info.name);
+    await _set(SyncKeys.storeNameBase, (await db.getSetting('store_name'))?.trim() ?? '');
     await _set(SyncKeys.storeEnv, info.environment.wire);
     await _set(SyncKeys.pullCursor, '0');
     await _set(SyncKeys.connected, '1');
@@ -1051,6 +1138,7 @@ class SyncService {
       await _retireJoinLocalUsers(report);
       await _reidentifyIfPending(t, storeId, report);
       report.pushed = await _push(t, storeId, await deviceId());
+      await _propagateStoreName(t, storeId);
       await _persistSession();
       await _noteClockSkew();
       await cleanupOutbox();
@@ -1059,6 +1147,7 @@ class SyncService {
       if (await _get(SyncKeys.joinPending) == '1') {
         await db.setSetting('setup_done', '1');
         await _del(SyncKeys.joinPending);
+        await _del(SyncKeys.joinAborted);
       }
       _failures = 0;
       _nextAttemptAt = null;
