@@ -22,13 +22,22 @@ import 'providers.dart' show syncStatusProvider;
 /// tests (no profiles there unless a test overrides it).
 final storeProfilesBootProvider = Provider<StoreProfilesBoot?>((ref) => kIsWeb ? null : StoreProfilesBoot.current);
 
+/// How long a store switch waits for the open database to close before the
+/// app restarts anyway.
+const restartCloseTimeout = Duration(seconds: 3);
+
 /// Closes the open database and restarts the app; null where a restart is
 /// not possible (web, iOS). Tests override it with a fake.
 final appRestartProvider = Provider<Future<void> Function()?>((ref) {
   if (kIsWeb) return null;
+  // The close is bounded: after a PIN session it was seen to never complete
+  // on Windows (pending work of the open shell), which left the app running
+  // on the old store while the registry already named the new one. Every
+  // write is committed (SQLite WAL), and the new process opens ANOTHER
+  // store's file, so leaving without a finished close is safe.
   Future<void> closeDb() async {
     try {
-      await ref.read(databaseProvider).close();
+      await ref.read(databaseProvider).close().timeout(restartCloseTimeout);
     } catch (e) {
       debugPrint('Store profiles: database not closed: $e');
     }
@@ -100,6 +109,11 @@ class StoreProfilesState {
 
 class StoreProfilesController extends Notifier<StoreProfilesState> {
   StoreProfilesFs? _fs;
+
+  /// The profile whose database this process opened. After «Добавить» /
+  /// «Перейти» the registry already names the next one while the restart
+  /// is pending: the name of the open store must not land on that entry.
+  String? _openId;
   Future<void> _writing = Future.value();
 
   @override
@@ -109,6 +123,7 @@ class StoreProfilesController extends Notifier<StoreProfilesState> {
     _fs = boot?.fs;
     if (boot == null) return StoreProfilesState(registry: ProfileRegistry.single());
     final reg = boot.load.registry;
+    _openId = reg.active;
     // Keep the list's name of the open store in step with the store itself.
     ref.listen<String?>(settingProvider('store_name'), (_, v) => _syncCurrent(label: v), fireImmediately: true);
     ref.listen<String?>(syncStatusProvider.select((s) => s.storeId), (_, v) => _syncCurrent(storeId: v),
@@ -143,7 +158,8 @@ class StoreProfilesController extends Notifier<StoreProfilesState> {
       if (!ref.mounted) return;
       final s = state;
       if (!s.persisted || !s.available) return;
-      final cur = s.current;
+      final cur = s.registry.byId(_openId) ?? s.current;
+      if (cur.id != s.registry.active) return; // a restart is pending
       final name = label?.trim();
       final wantLabel = name != null && name.isNotEmpty && name != cur.label;
       final wantStore = storeId != null && storeId.isNotEmpty && storeId != cur.storeId;
@@ -181,7 +197,14 @@ class StoreProfilesController extends Notifier<StoreProfilesState> {
   /// new store or join an existing one). The open store is not changed.
   Future<void> addStore() async {
     final fs = _requireFs;
-    final next = await fs.add(state.registry);
+    // The open store's name goes into the list now: until this first add
+    // there was no registry file to keep it in (the list showed «Магазин 1»).
+    var reg = state.registry;
+    final name = ref.read(settingProvider('store_name'))?.trim();
+    if (name != null && name.isNotEmpty && reg.current.label == null) {
+      reg = reg.update(reg.current.id, (e) => e.copyWith(label: name));
+    }
+    final next = await fs.add(reg);
     state = state.copyWith(registry: next, persisted: true);
     await _restart();
   }

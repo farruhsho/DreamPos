@@ -8,6 +8,8 @@ import '../../../core/providers.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
 import '../../../modules/m01_tenancy/domain/settings_logic.dart';
+import '../../../l10n/subscription_labels.dart';
+import '../../../modules/m22_data/application/subscription_providers.dart';
 import '../../../modules/m22_data/application/update_controller.dart';
 import '../../../modules/m22_data/application/updater.dart';
 import '../../../modules/m22_data/domain/update_manifest.dart';
@@ -22,7 +24,6 @@ class AboutSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final installed = ref.watch(installedAtProvider);
     final diag = ref.watch(diagnosticsProvider);
     final settings = ref.watch(settingsProvider).value ?? const {};
     final l = context.l10n;
@@ -61,54 +62,9 @@ class AboutSection extends ConsumerWidget {
           ),
         ),
         const _UpdateGroup(),
-        SettingsGroup(
-          title: l.settingsLicense,
-          child: SettingsCard(
-            child: AsyncView(
-              value: installed,
-              onRetry: () => ref.invalidate(installedAtProvider),
-              data: (at) {
-                final left = trialDaysLeft(at, DateTime.now());
-                final expired = left == 0;
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SettingRow(
-                      title: l.settingsPlan,
-                      control: DdStatusPill(
-                        label: expired ? l.settingsTrialExpired : l.settingsTrial,
-                        tone: expired ? DdTone.danger : DdTone.info,
-                      ),
-                    ),
-                    Divider(height: 1, thickness: 1, color: c.borderSubtle),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: DdSpace.s20, vertical: DdSpace.s16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          LinearProgressIndicator(
-                            value: (trialPeriodDays - left) / trialPeriodDays,
-                            minHeight: DdSpace.s6,
-                            borderRadius: DdRadius.borderFull,
-                            color: expired ? c.danger : c.primary,
-                            backgroundColor: c.surface3,
-                          ),
-                          const SizedBox(height: DdSpace.s8),
-                          Text(
-                            expired
-                                ? l.settingsTrialEnded
-                                : l.settingsTrialLeft(left, '$trialPeriodDays', formatDate(at.toLocal())),
-                            style: dd.type.bodySm.copyWith(color: c.textSecondary),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ),
-        ),
+        // R3: the store's real subscription (the cached cloud document; a
+        // store without one is «Пилот»), not the old 30-day trial placeholder.
+        const _SubscriptionGroup(),
         SettingsGroup(
           title: l.settingsThisDevice,
           child: SettingsCard(
@@ -555,6 +511,64 @@ class _CrashLogGroup extends ConsumerWidget {
                     ),
                   ],
                 ),
+        ),
+      ),
+    );
+  }
+}
+
+/// «Лицензия»: tariff and status of the store's subscription as the shop app
+/// enforces it ([subscriptionProvider]), the end date and the contact for
+/// payments. The pilot store (no subscription document) shows «Пилот».
+class _SubscriptionGroup extends ConsumerWidget {
+  const _SubscriptionGroup();
+
+  static DdTone toneOf(SubStatus s) => switch (s) {
+        SubStatus.pilot || SubStatus.active => DdTone.success,
+        SubStatus.trial => DdTone.info,
+        SubStatus.grace => DdTone.warning,
+        SubStatus.expired || SubStatus.blocked => DdTone.danger,
+      };
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final dd = context.dd;
+    final c = dd.colors;
+    final sub = ref.watch(subscriptionProvider);
+    final until = sub.subscription.endsAt;
+    final showTerm = sub.status != SubStatus.pilot && until != null;
+    return SettingsGroup(
+      title: l.settingsLicense,
+      child: SettingsCard(
+        key: const ValueKey('about-subscription'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SettingRow(
+              title: l.subscriptionSettingsRow,
+              control: DdStatusPill(
+                label: sub.status == SubStatus.pilot
+                    ? tariffLabel(l, sub.tariff)
+                    : l.subscriptionSettingsValue(tariffLabel(l, sub.tariff), subStatusLabel(l, sub.status)),
+                tone: toneOf(sub.status),
+              ),
+            ),
+            if (showTerm || sub.status != SubStatus.pilot) ...[
+              Divider(height: 1, thickness: 1, color: c.borderSubtle),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: DdSpace.s20, vertical: DdSpace.s16),
+                child: Text(
+                  [
+                    if (showTerm) l.subscriptionUntil(formatDate(until.toLocal())),
+                    if (showTerm && sub.daysLeft != null && sub.daysLeft! > 0) l.subscriptionDaysLeft('${sub.daysLeft}'),
+                    subscriptionContactLine(l, sub.subscription),
+                  ].join(' · '),
+                  style: dd.type.bodySm.copyWith(color: c.textSecondary),
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );

@@ -249,6 +249,28 @@ void main() {
         await app.dispose();
       });
 
+      testWidgets('«О программе» shows the real subscription, not the old 30-day trial', (tester) async {
+        final (f, _) = await _store(tester);
+        for (final (sub, text) in [
+          (null, 'Пилот'),
+          (_startActive, 'Старт · Активна'),
+          (_expired, 'Бизнес · Истекла'),
+        ]) {
+          final app = await _pump(tester, f.db, size, sub: sub, login: f.owner);
+          await app.go('/app/settings');
+          await app.tapKey('nav-about');
+          final card = find.byKey(const ValueKey('about-subscription'));
+          await tester.ensureVisible(card);
+          await app.settle(2);
+          expect(find.descendant(of: card, matching: find.text(text)), findsOneWidget, reason: text);
+          expect(find.textContaining('Пробный период'), findsNothing);
+          await tester.pumpWidget(const SizedBox());
+          app.container.dispose();
+          await tester.pump(const Duration(milliseconds: 200));
+        }
+        await tester.runAsync(f.db.close);
+      });
+
       testWidgets('grace: the owner is warned, the cashier is not', (tester) async {
         final (f, cashier) = await _store(tester);
         final owner = await _pump(tester, f.db, size, sub: _grace, login: f.owner);

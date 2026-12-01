@@ -193,6 +193,13 @@ void main() {
         expect(load.registry.profiles, hasLength(2));
         expect(load.registry.active, isNot(kDefaultProfileId));
         expect(load.registry.previous, kDefaultProfileId);
+        // The open store keeps its own name in the list (not «Магазин 1»),
+        // and the new, empty store does not inherit it while the restart
+        // is pending.
+        expect(load.registry.byId(kDefaultProfileId)!.label, 'Тестовый магазин');
+        expect(load.registry.current.label, isNull);
+        await w.settle();
+        expect((await w.load()).registry.current.label, isNull);
         expect(Directory(p.join(support.path, 'profiles', load.registry.active)).existsSync(), isTrue);
         expect(w.container.read(sessionProvider), isNull, reason: 'no PIN session is opened by a switch');
         await w.dispose(f.db);
