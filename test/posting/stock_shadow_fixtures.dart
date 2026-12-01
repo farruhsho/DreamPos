@@ -3,7 +3,7 @@
 // stock adjustment, inventory count, warranty replacement). Builds on the pos
 // seed (users of every role, products, shifts) and adds suppliers, purchase
 // orders, inventory counts and warranty claims — every row with an explicit
-// id (test/support/shadow_harness.dart).
+// id (test/support/golden_harness.dart).
 import 'package:drift/drift.dart' hide isNull;
 import 'package:dreampos/core/db/aggregates.dart' show syncOpeningNote;
 import 'package:dreampos/core/db/database.dart';

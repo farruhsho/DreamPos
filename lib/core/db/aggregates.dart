@@ -45,10 +45,11 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'database.dart';
 import '../money.dart';
 import '../registries/conflict_kinds.g.dart';
+import 'migration/legacy_v7/legacy_normalize.dart' show legacySyncOpeningNote;
 
 /// Note of the v5 normalisation rows. Stored DB text stays Russian (D-024),
 /// like the v3 «Начальный остаток» opening rows (D-022).
-const syncOpeningNote = 'Начальный остаток (синхронизация)'; // l10n-ignore: stored ledger note
+const syncOpeningNote = legacySyncOpeningNote;
 
 /// One cache whose stored value differs from the value derived from its
 /// ledger / documents.

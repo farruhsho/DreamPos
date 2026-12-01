@@ -3,7 +3,8 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 import '../registries/effect_kinds.g.dart';
-import 'aggregates.dart';
+import 'migration/legacy_v7/legacy_sql.dart';
+import 'migration/legacy_v7/legacy_steps.dart';
 import 'sync_tables.dart';
 import 'db_location.dart';
 import 'sql_functions.dart';
@@ -26,33 +27,28 @@ const _effectNamespace = EffectKeyFormat.namespace;
 /// effect exists once instead of twice (append-only rows: one wins LWW).
 String effectId(String kind, String sourceId) => _uuid.v5(_effectNamespace, '$kind:$sourceId');
 
-/// Migration v2 → v3 back-fill: every supplier with a non-zero cached
-/// balance gets an `opening` ledger row so that `suppliers.balance` equals the
-/// last `balanceAfter`. Suppliers that already have ledger rows are skipped,
-/// which makes the function safe to run twice. Returns the number of rows
-/// inserted.
-Future<int> insertOpeningSupplierEntries(AppDatabase db) async {
-  final sups = await (db.select(db.suppliers)..where((s) => s.balance.equals(0).not())).get();
-  var n = 0;
-  for (final s in sups) {
-    final has = await (db.select(db.supplierLedger)
-          ..where((l) => l.supplierId.equals(s.id))
-          ..limit(1))
-        .getSingleOrNull();
-    if (has != null) continue;
-    final id = newId();
-    await db.into(db.supplierLedger).insert(SupplierLedgerCompanion.insert(
-          id: id,
-          supplierId: s.id,
-          kind: 'opening',
-          amount: s.balance,
-          balanceAfter: s.balance,
-          note: const Value('Начальный остаток'),
-        ));
-    await db.markDirty('supplier_ledger', id);
-    n++;
-  }
-  return n;
+/// Migration v2 → v3 back-fill (frozen SQL since E5 G1a:
+/// [legacyInsertOpeningSupplierEntries]): every supplier with a non-zero
+/// cached balance gets an `opening` ledger row so that `suppliers.balance`
+/// equals the last `balanceAfter`. Suppliers that already have ledger rows are
+/// skipped, which makes the function safe to run twice. Returns the number of
+/// rows inserted.
+Future<int> insertOpeningSupplierEntries(AppDatabase db) =>
+    legacyInsertOpeningSupplierEntries(DriftLegacySql(db));
+
+/// [LegacySql] over a drift database (the frozen v7 code of
+/// lib/core/db/migration/legacy_v7/ runs raw SQL only).
+final class DriftLegacySql implements LegacySql {
+  DriftLegacySql(this.db);
+  final GeneratedDatabase db;
+
+  @override
+  Future<void> exec(String sql, [List<Object?> args = const []]) => db.customStatement(sql, args);
+
+  @override
+  Future<List<Map<String, Object?>>> select(String sql, [List<Object?> args = const []]) async => [
+        for (final r in await db.customSelect(sql, variables: [for (final a in args) Variable(a)]).get()) r.data,
+      ];
 }
 
 @DriftDatabase(tables: [
@@ -117,98 +113,12 @@ class AppDatabase extends _$AppDatabase {
           await _installSync();
         },
         onUpgrade: (m, from, to) async {
-          // v3: goods receipt documents + supplier ledger (D-021, D-022).
-          // drift does not wrap onUpgrade in a transaction and sets
-          // user_version only afterwards, so the step is both atomic (SQLite
-          // DDL is transactional) and idempotent (a file left half-migrated by
-          // an older build still upgrades: ADD COLUMN has no IF NOT EXISTS).
-          if (from < 3) {
-            await transaction(() async {
-              await m.createTable(goodsReceipts);
-              await m.createTable(goodsReceiptItems);
-              await m.createTable(supplierLedger);
-              final cols = await _columnNames('supplier_payments');
-              if (!cols.contains(supplierPayments.cancelledAt.name)) {
-                await m.addColumn(supplierPayments, supplierPayments.cancelledAt);
-              }
-              if (!cols.contains(supplierPayments.cancelReason.name)) {
-                await m.addColumn(supplierPayments, supplierPayments.cancelReason);
-              }
-              await insertOpeningSupplierEntries(this);
-            });
-          }
-          // v4: gift card sale documents (D-023). createTable is
-          // CREATE TABLE IF NOT EXISTS, so a half-migrated file still
-          // upgrades. No back-fill: older cards keep soldSaleId = null.
-          if (from < 4) {
-            await transaction(() async {
-              await m.createTable(giftCardSales);
-              await m.createTable(giftCardSalePayments);
-            });
-          }
-          // v5: multi-register sync (D-025, docs/specs/multi-register-sync.md).
-          // Idempotent like v3/v4: CREATE TABLE IF NOT EXISTS, columns added
-          // only when missing, triggers dropped and re-created, the outbox
-          // seconds → milliseconds conversion only touches values that are
-          // still seconds, and normalisation only inserts the differences.
-          if (from < 5) {
-            await transaction(() async {
-              await m.createTable(syncFlags);
-              await m.createTable(syncState);
-              await m.createTable(syncRowVersions);
-              await m.createTable(syncConflicts);
-              for (final (table, column) in <(TableInfo, GeneratedColumn)>[
-                (sales, sales.deviceCode),
-                (returns, returns.deviceCode),
-                (shifts, shifts.deviceCode),
-                (goodsReceipts, goodsReceipts.deviceCode),
-                (giftCardSales, giftCardSales.deviceCode),
-                (purchaseOrders, purchaseOrders.deviceCode),
-                (inventoryCounts, inventoryCounts.deviceCode),
-                (warrantyClaims, warrantyClaims.deviceCode),
-              ]) {
-                if (!(await _columnNames(table.actualTableName)).contains(column.name)) {
-                  await m.addColumn(table, column);
-                }
-              }
-              // sync_outbox.at: epoch seconds (drift DateTime) → milliseconds.
-              await customStatement('UPDATE sync_outbox SET at = at * 1000 WHERE at < 100000000000');
-              // Document numbers are unique per register code.
-              for (final sql in _numberIndexes) {
-                await customStatement('DROP INDEX IF EXISTS ${sql.name}');
-                await customStatement(sql.ddl);
-              }
-              // The triggers and the normalisation below read the v6
-              // columns (sale_payments.gift_card_id…): add them first, or a
-              // real v2–v4 file fails here and never opens.
-              await _addV6Columns(m);
-              await _installSync();
-              await SyncAggregates.normalize(this);
-            });
-          }
-          // v6: sync review fixes (D-025). Gift card redemptions keep the card
-          // id; draft purchase orders carry a line-set revision; the UPDATE
-          // triggers split person edits (`upsert`) from bookkeeping (`stat`).
-          // Idempotent: columns added only when missing, triggers re-created.
-          if (from < 6) {
-            await transaction(() async {
-              await _addV6Columns(m);
-              await _installSync();
-            });
-          }
-          // v7: login bookkeeping of `users` (last_login_at, failed PIN
-          // attempts, lock) is a stat part (`statColumns`), so a login on one
-          // register never re-sends that register's stale PIN / role /
-          // is_active over the owner's change on another (D-025). The
-          // triggers are re-created; idempotent.
-          if (from < 7) {
-            await transaction(_installSync);
-          }
-          // v2: report/lookup indexes. All index DDL is IF NOT EXISTS, so
-          // re-running the full list is the simplest correct migration.
-          for (final sql in _indexes) {
-            await customStatement(sql);
-          }
+          // v3–v7 (v2 report indexes, receipts and supplier ledger, gift card
+          // sales, multi-register sync, sync review fixes, login
+          // bookkeeping): the frozen SQL steps of v7 (E5 G1a,
+          // E5_SCHEMA_FREEZE Р-9), one transaction per step as before; each
+          // step is idempotent, so a half-migrated file still upgrades.
+          await runLegacyV7Steps(DriftLegacySql(this), from, inTransaction: (body) => transaction(body));
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
@@ -239,36 +149,6 @@ class AppDatabase extends _$AppDatabase {
         for (final t in allTables)
           if (syncedTables.contains(t.actualTableName)) t.actualTableName: [for (final c in t.$columns) c.name],
       };
-
-  /// UNIQUE(ifnull(device_code,''), number) indexes of numbered documents
-  /// (v5; before: UNIQUE(number)). Names kept from v1/v4.
-  static const _numberIndexes = [
-    (
-      name: 'ux_sales_number',
-      ddl: "CREATE UNIQUE INDEX IF NOT EXISTS ux_sales_number ON sales(ifnull(device_code, ''), number)",
-    ),
-    (
-      name: 'ux_gift_sales_number',
-      ddl: "CREATE UNIQUE INDEX IF NOT EXISTS ux_gift_sales_number ON gift_card_sales(ifnull(device_code, ''), number)",
-    ),
-  ];
-
-  /// v6 columns (idempotent: added only when missing) and their indexes.
-  /// Also run by the v5 step, which already reads them.
-  Future<void> _addV6Columns(Migrator m) async {
-    for (final (table, column) in <(TableInfo, GeneratedColumn)>[
-      (salePayments, salePayments.giftCardId),
-      (purchaseOrders, purchaseOrders.linesRev),
-      (purchaseOrderItems, purchaseOrderItems.linesRev),
-    ]) {
-      if (!(await _columnNames(table.actualTableName)).contains(column.name)) {
-        await m.addColumn(table, column);
-      }
-    }
-    for (final sql in _syncIndexes) {
-      await customStatement(sql);
-    }
-  }
 
   /// Indexes the sync engine relies on: outbox lookups per entity (push
   /// collapse, LWW pending checks), gift card redemptions by card id /
@@ -308,11 +188,6 @@ class AppDatabase extends _$AppDatabase {
         "(SELECT 1 FROM sync_state WHERE key = 'store_id')",
         updates: {syncOutbox},
         updateKind: UpdateKind.delete);
-  }
-
-  Future<Set<String>> _columnNames(String table) async {
-    final rows = await customSelect('PRAGMA table_info($table)').get();
-    return {for (final r in rows) r.read<String>('name')};
   }
 
   static const _indexes = [

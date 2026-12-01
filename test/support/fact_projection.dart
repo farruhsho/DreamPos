@@ -1,0 +1,166 @@
+// Business-fact projection of a database (E5 G1a; replaces the Э4 shadow
+// comparison with the frozen legacy services): what a document did, without
+// ids, timestamps or table layout details —
+//  * row counts per table and per kind / status / method column;
+//  * journal sums per kind (stock qty, customer and supplier ledgers, cash
+//    operations, payments, refunds);
+//  * stock, cost and price per product; customer, supplier and gift card
+//    balances;
+//  * numbered documents by «<device code>#<number>» with their status and
+//    totals;
+//  * the audit action sequence and the outbox (entity, op) multiset;
+//  * counters.
+// Entities are named by their seeded ids (fixed in the scenario seeds), gift
+// cards by code, documents by number. test/posting/golden_v7/<scenario>.json
+// holds the projection of the v7 legacy services after every step of the
+// shadow scenarios; the posting engine must reproduce it (golden_harness.dart).
+// When later E5 groups change the tables, they change the queries here so
+// that the projection of the same business facts stays the same.
+import 'dart:convert';
+
+import 'package:dreampos/core/db/database.dart';
+
+/// Discriminator columns: `rows.<table>.<column>=<value>` counts.
+const _kinds = <String, String>{
+  'stock_movements': 'type',
+  'customer_ledger': 'kind',
+  'supplier_ledger': 'kind',
+  'cash_movements': 'kind',
+  'sale_payments': 'method',
+  'gift_card_sale_payments': 'method',
+  'supplier_payments': 'method',
+  'sales': 'status',
+  'returns': 'refund_method',
+  'gift_card_sales': 'status',
+  'gift_cards': 'status',
+  'goods_receipts': 'status',
+  'purchase_orders': 'status',
+  'inventory_counts': 'status',
+  'warranty_claims': 'status',
+  'shifts': 'status',
+  'notifications': 'kind',
+  'sync_conflicts': 'kind',
+};
+
+/// Journal sums: `sum.<table>.<group>` of the amount column per group column.
+const _sums = <(String table, String group, String amount)>[
+  ('stock_movements', 'type', 'qty'),
+  ('customer_ledger', 'kind', 'amount'),
+  ('supplier_ledger', 'kind', 'amount'),
+  ('cash_movements', 'kind', 'amount'),
+  ('sale_payments', 'method', 'amount'),
+  ('gift_card_sale_payments', 'method', 'amount'),
+  ('supplier_payments', "method || CASE WHEN cancelled_at IS NULL THEN '' ELSE '.cancelled' END", 'amount'),
+  ('returns', 'refund_method', 'total'),
+  ('sale_items', "'all'", 'qty'),
+  ('return_items', "'all'", 'amount'),
+  ('goods_receipt_items', "'all'", 'qty'),
+];
+
+/// Numbered documents: `doc.<table>.<code>#<number>` with these columns.
+const _documents = <String, List<String>>{
+  'sales': [
+    'status',
+    'subtotal',
+    'discount_total',
+    'total',
+    'cost_total',
+    'vat_total',
+    'paid_total',
+    'change_due',
+    'bonus_earned',
+    'refunded_total',
+    'promo_code',
+    'customer_id',
+    'void_reason',
+  ],
+  'returns': ['total', 'refund_method', 'restock', 'reason'],
+  'shifts': ['status', 'opening_cash', 'expected_cash', 'counted_cash'],
+  'goods_receipts': ['status', 'total', 'supplier_id', 'supplier_invoice', 'reverse_reason'],
+  'purchase_orders': ['status', 'total', 'paid'],
+  'gift_card_sales': ['status', 'amount', 'change_due', 'void_reason'],
+  'inventory_counts': ['status'],
+  'warranty_claims': ['status', 'resolution'],
+};
+
+/// The projection of [db] (a flat, JSON-ready map; keys sorted by the caller).
+Future<Map<String, Object?>> factProjection(AppDatabase db) async {
+  Future<List<Map<String, Object?>>> q(String sql) async => [for (final r in await db.customSelect(sql).get()) r.data];
+  Object? num6(Object? v) => v is double ? double.parse(v.toStringAsFixed(6)) : v;
+  final out = <String, Object?>{};
+
+  final tables = [
+    for (final r in await q("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name"))
+      r['name']! as String,
+  ];
+  for (final t in tables) {
+    if (t == 'sync_outbox' || t == 'audit_log') continue;
+    out['rows.$t'] = (await q('SELECT COUNT(*) AS n FROM "$t"')).single['n'];
+  }
+  for (final e in _kinds.entries) {
+    for (final r in await q('SELECT ${e.value} AS k, COUNT(*) AS n FROM ${e.key} GROUP BY 1')) {
+      out['rows.${e.key}.${e.value}=${r['k']}'] = r['n'];
+    }
+  }
+  for (final (t, group, amount) in _sums) {
+    for (final r in await q('SELECT $group AS k, SUM($amount) AS s FROM $t WHERE deleted_at IS NULL GROUP BY 1')) {
+      out['sum.$t.${r['k']}'] = num6(r['s']);
+    }
+  }
+  for (final r in await q('SELECT id, stock_qty, cost_price, price FROM products')) {
+    out['product.${r['id']}'] = {'stock_qty': num6(r['stock_qty']), 'cost_price': r['cost_price'], 'price': r['price']};
+  }
+  for (final r in await q('SELECT id, debt_balance, bonus_balance, total_spent, visits FROM customers')) {
+    out['customer.${r['id']}'] = {
+      'debt': r['debt_balance'],
+      'bonus': r['bonus_balance'],
+      'total_spent': r['total_spent'],
+      'visits': r['visits'],
+    };
+  }
+  for (final r in await q('SELECT id, balance FROM suppliers')) {
+    out['supplier.${r['id']}'] = r['balance'];
+  }
+  for (final r in await q('SELECT code, initial_amount, balance, status, customer_id FROM gift_cards')) {
+    out['gift.${r['code']}'] = {
+      'initial': r['initial_amount'],
+      'balance': r['balance'],
+      'status': r['status'],
+      'customer': r['customer_id'],
+    };
+  }
+  for (final e in _documents.entries) {
+    for (final r in await q("SELECT ifnull(device_code, '') AS c, number, ${e.value.join(', ')} FROM ${e.key}")) {
+      out['doc.${e.key}.${r['c']}#${r['number']}'] = {for (final c in e.value) c: num6(r[c])};
+    }
+  }
+  out['audit'] = [for (final r in await q('SELECT action FROM audit_log ORDER BY seq')) r['action']];
+  for (final r in await q('SELECT entity, op, COUNT(*) AS n FROM sync_outbox GROUP BY entity, op')) {
+    out['outbox.${r['entity']}.${r['op']}'] = r['n'];
+  }
+  for (final r in await q('SELECT name, value FROM counters')) {
+    out['counter.${r['name']}'] = r['value'];
+  }
+  return out;
+}
+
+/// Value of a removed key in a [factDelta].
+const removedFact = '<removed>';
+
+/// Keys of [after] that differ from [before] (removed keys → [removedFact]).
+Map<String, Object?> factDelta(Map<String, Object?> before, Map<String, Object?> after) => {
+      for (final k in {...before.keys, ...after.keys})
+        if (!after.containsKey(k))
+          k: removedFact
+        else if (!before.containsKey(k) || factsJson(before[k]) != factsJson(after[k]))
+          k: after[k],
+    };
+
+/// JSON with sorted keys (golden files, exact comparison).
+String factsJson(Object? v) => const JsonEncoder.withIndent(' ').convert(_sorted(v));
+
+Object? _sorted(Object? v) => switch (v) {
+      Map() => {for (final k in (v.keys.map((k) => '$k').toList()..sort())) k: _sorted(v[k])},
+      Iterable() => [for (final e in v) _sorted(e)],
+      _ => v,
+    };

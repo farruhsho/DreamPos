@@ -1,7 +1,7 @@
-// Seed and helpers of the Э4 shadow comparison of the "pos" documents (sale,
-// return, void, debt payment, gift card sale and void). Every seeded row has
-// an explicit id, so both databases of a shadow run hold the same ids
-// (test/support/shadow_harness.dart).
+// Seed and helpers of the golden comparison (was the Э4 shadow comparison)
+// of the "pos" documents (sale, return, void, debt payment, gift card sale
+// and void). Every seeded row has an explicit id: the recorded facts name
+// entities by these ids (test/support/golden_harness.dart).
 import 'package:drift/drift.dart' hide isNull;
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/db/sync_tables.dart' show deviceCodeSettingKey;

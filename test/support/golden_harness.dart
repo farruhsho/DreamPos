@@ -1,0 +1,135 @@
+// Golden comparison of the posting engine (E5 G1a; replaces the Э4 shadow
+// mode, plan_engine §13.2): the Э4 shadow scenarios ran each command through
+// the frozen pre-engine services and the engine and compared the canonical
+// dumps. Before those legacy services were deleted (their TODO(E5)), the
+// legacy side of every step was recorded as a business-fact projection
+// (fact_projection.dart) in test/posting/golden_v7/<scenario>.json: the
+// outcome of the step and the facts it changed. Now the scenario runs through
+// today's services only; after every step the outcome and the change of the
+// facts must equal the golden step. The report lists every difference of every
+// step, not only the first.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:dreampos/core/db/database.dart';
+import 'package:dreampos/domain/errors.dart';
+
+import '../helpers.dart' show memoryDb;
+import 'fact_projection.dart';
+
+/// One command of a scenario.
+final class GoldenStep {
+  GoldenStep(this.name, this.run, {this.describe});
+
+  final String name;
+  final Future<Object?> Function(AppDatabase db) run;
+
+  /// Canonical text of a successful result (must not contain random ids);
+  /// null: only success/failure is compared.
+  final String Function(Object? value)? describe;
+}
+
+/// Result of a step (the text format of the recorded goldens).
+final class Outcome {
+  Outcome.ok(this.value) : error = null;
+  Outcome.failed(Object e)
+      : value = null,
+        error = e is BusinessException
+            ? '${e.runtimeType}(code: ${e.code}, message: ${e.message})'
+            : '${e.runtimeType}: $e';
+  final String? value;
+  final String? error;
+
+  bool get ok => error == null;
+
+  @override
+  String toString() => error == null ? 'ok(${value ?? ''})' : 'error $error';
+}
+
+final class GoldenStepReport {
+  GoldenStepReport(this.index, this.name, this.outcome, this.expectedOutcome, this.factDiffs);
+  final int index;
+  final String name;
+  final Outcome outcome;
+  final String expectedOutcome;
+  final List<String> factDiffs;
+
+  bool get isClean => '$outcome' == expectedOutcome && factDiffs.isEmpty;
+
+  @override
+  String toString() => [
+        'step $index «$name»:',
+        if ('$outcome' != expectedOutcome) '  outcome: golden $expectedOutcome | engine $outcome',
+        ...factDiffs.map((l) => '  $l'),
+      ].join('\n');
+}
+
+final class GoldenReport {
+  GoldenReport(this.seedDiffs, this.steps);
+  final List<String> seedDiffs;
+  final List<GoldenStepReport> steps;
+  bool get isClean => seedDiffs.isEmpty && steps.every((s) => s.isClean);
+
+  @override
+  String toString() => isClean
+      ? 'golden: ${steps.length} step(s), no differences'
+      : [
+          if (seedDiffs.isNotEmpty) 'seed:\n  ${seedDiffs.join('\n  ')}',
+          ...steps.where((s) => !s.isClean),
+        ].join('\n');
+}
+
+/// The recorded golden [name] (test/posting/golden_v7/NAME.json).
+Map<String, Object?> readGolden(String name) =>
+    (jsonDecode(File('test/posting/golden_v7/$name.json').readAsStringSync()) as Map).cast();
+
+List<String> _diff(Map<String, Object?> expected, Map<String, Object?> actual) => [
+      for (final k in ({...expected.keys, ...actual.keys}.toList()..sort()))
+        if (factsJson(expected[k]) != factsJson(actual[k]))
+          '$k: golden ${factsJson(expected.containsKey(k) ? expected[k] : '(unchanged)')} | engine '
+              '${factsJson(actual.containsKey(k) ? actual[k] : '(unchanged)')}',
+    ];
+
+/// Runs [steps] on a database seeded by [seed] and compares every step with
+/// the golden [golden]: the step names, the outcomes and the fact changes.
+Future<GoldenReport> runGolden({
+  required String golden,
+  required Future<void> Function(AppDatabase db) seed,
+  required List<GoldenStep> steps,
+  AppDatabase Function() open = memoryDb,
+}) async {
+  final g = readGolden(golden);
+  final recorded = [for (final s in g['steps']! as List) (s as Map).cast<String, Object?>()];
+  if (recorded.length != steps.length) {
+    throw StateError('golden $golden has ${recorded.length} steps, the scenario ${steps.length}');
+  }
+  final db = open();
+  try {
+    await seed(db);
+    var facts = await factProjection(db);
+    final seedDiffs = _diff(jsonDecode(factsJson((g['seed']! as Map).cast<String, Object?>())) as Map<String, Object?>,
+        jsonDecode(factsJson(facts)) as Map<String, Object?>);
+    final reports = <GoldenStepReport>[];
+    for (var i = 0; i < steps.length; i++) {
+      final s = steps[i];
+      if (recorded[i]['name'] != s.name) {
+        throw StateError('step $i is «${s.name}», the golden has «${recorded[i]['name']}»');
+      }
+      Outcome o;
+      try {
+        final v = await s.run(db);
+        o = Outcome.ok(s.describe?.call(v));
+      } catch (e) {
+        o = Outcome.failed(e);
+      }
+      final next = await factProjection(db);
+      final delta = jsonDecode(factsJson(factDelta(facts, next))) as Map<String, Object?>;
+      facts = next;
+      reports.add(GoldenStepReport(i, s.name, o, recorded[i]['outcome']! as String,
+          _diff((recorded[i]['facts']! as Map).cast<String, Object?>(), delta)));
+    }
+    return GoldenReport(seedDiffs, reports);
+  } finally {
+    await db.close();
+  }
+}

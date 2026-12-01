@@ -1,0 +1,242 @@
+{
+ "caches": {
+  "customers": [
+   {
+    "bonus_balance": 40,
+    "debt_balance": 2500,
+    "id": "be202e40-5eac-5e23-a055-89a11dfebd2d"
+   }
+  ],
+  "gift_cards": [
+   {
+    "balance": 500,
+    "code": "OLD0000001",
+    "id": "45b321d1-0c0c-5609-adb4-15a19e31a65d",
+    "status": "active"
+   }
+  ],
+  "products": [
+   {
+    "id": "00441ce5-03e2-5701-877e-cb18a9dff50d",
+    "stock_qty": 8.0
+   }
+  ],
+  "suppliers": [
+   {
+    "balance": 900,
+    "id": "e45c4681-79f0-5ea2-84d8-df71c935e8aa"
+   }
+  ]
+ },
+ "customer_ledger": [
+  {
+   "amount": 40,
+   "balance_after": 40,
+   "customer_id": "be202e40-5eac-5e23-a055-89a11dfebd2d",
+   "kind": "bonus_adjust",
+   "note": "Начальный остаток (синхронизация)",
+   "ref_type": "sync"
+  },
+  {
+   "amount": 2500,
+   "balance_after": 2500,
+   "customer_id": "be202e40-5eac-5e23-a055-89a11dfebd2d",
+   "kind": "debt_adjust",
+   "note": "Начальный остаток (синхронизация)",
+   "ref_type": "sync"
+  }
+ ],
+ "goods_receipts": [],
+ "indexes": [
+  "ix_audit_at: CREATE INDEX ix_audit_at ON audit_log(at)",
+  "ix_cash_mov_shift: CREATE INDEX ix_cash_mov_shift ON cash_movements(shift_id)",
+  "ix_customers_phone: CREATE INDEX ix_customers_phone ON customers(phone)",
+  "ix_gift_sale_payments_sale: CREATE INDEX ix_gift_sale_payments_sale ON gift_card_sale_payments(sale_id)",
+  "ix_gift_sales_card: CREATE INDEX ix_gift_sales_card ON gift_card_sales(gift_card_id)",
+  "ix_gift_sales_created: CREATE INDEX ix_gift_sales_created ON gift_card_sales(created_at)",
+  "ix_gift_sales_shift: CREATE INDEX ix_gift_sales_shift ON gift_card_sales(shift_id)",
+  "ix_gift_sales_void_shift: CREATE INDEX ix_gift_sales_void_shift ON gift_card_sales(void_shift_id)",
+  "ix_goods_receipt_items_order_item: CREATE INDEX ix_goods_receipt_items_order_item ON goods_receipt_items(order_item_id)",
+  "ix_goods_receipt_items_receipt: CREATE INDEX ix_goods_receipt_items_receipt ON goods_receipt_items(receipt_id)",
+  "ix_goods_receipts_code_number: CREATE INDEX ix_goods_receipts_code_number ON goods_receipts(ifnull(device_code, ''), number)",
+  "ix_goods_receipts_created: CREATE INDEX ix_goods_receipts_created ON goods_receipts(created_at)",
+  "ix_goods_receipts_order: CREATE INDEX ix_goods_receipts_order ON goods_receipts(order_id)",
+  "ix_goods_receipts_supplier: CREATE INDEX ix_goods_receipts_supplier ON goods_receipts(supplier_id)",
+  "ix_inventory_counts_code_number: CREATE INDEX ix_inventory_counts_code_number ON inventory_counts(ifnull(device_code, ''), number)",
+  "ix_ledger_customer: CREATE INDEX ix_ledger_customer ON customer_ledger(customer_id, created_at)",
+  "ix_ledger_kind: CREATE INDEX ix_ledger_kind ON customer_ledger(kind, customer_id, created_at)",
+  "ix_products_category: CREATE INDEX ix_products_category ON products(category_id)",
+  "ix_products_name: CREATE INDEX ix_products_name ON products(name)",
+  "ix_products_sku: CREATE INDEX ix_products_sku ON products(sku)",
+  "ix_purchase_orders_code_number: CREATE INDEX ix_purchase_orders_code_number ON purchase_orders(ifnull(device_code, ''), number)",
+  "ix_return_items_return: CREATE INDEX ix_return_items_return ON return_items(return_id)",
+  "ix_return_items_sale_item: CREATE INDEX ix_return_items_sale_item ON return_items(sale_item_id)",
+  "ix_returns_code_number: CREATE INDEX ix_returns_code_number ON returns(ifnull(device_code, ''), number)",
+  "ix_returns_sale: CREATE INDEX ix_returns_sale ON returns(sale_id)",
+  "ix_returns_shift: CREATE INDEX ix_returns_shift ON returns(shift_id)",
+  "ix_sale_items_product: CREATE INDEX ix_sale_items_product ON sale_items(product_id)",
+  "ix_sale_items_sale: CREATE INDEX ix_sale_items_sale ON sale_items(sale_id)",
+  "ix_sale_payments_gift_card: CREATE INDEX ix_sale_payments_gift_card ON sale_payments(gift_card_id) WHERE method = 'gift_card'",
+  "ix_sale_payments_gift_ref: CREATE INDEX ix_sale_payments_gift_ref ON sale_payments(reference) WHERE method = 'gift_card'",
+  "ix_sale_payments_sale: CREATE INDEX ix_sale_payments_sale ON sale_payments(sale_id)",
+  "ix_sales_created: CREATE INDEX ix_sales_created ON sales(created_at)",
+  "ix_sales_customer: CREATE INDEX ix_sales_customer ON sales(customer_id)",
+  "ix_sales_shift: CREATE INDEX ix_sales_shift ON sales(shift_id)",
+  "ix_sales_status_created: CREATE INDEX ix_sales_status_created ON sales(status, created_at)",
+  "ix_shifts_code_number: CREATE INDEX ix_shifts_code_number ON shifts(ifnull(device_code, ''), number)",
+  "ix_stock_mov_product: CREATE INDEX ix_stock_mov_product ON stock_movements(product_id, created_at)",
+  "ix_stock_mov_type: CREATE INDEX ix_stock_mov_type ON stock_movements(type, created_at)",
+  "ix_supplier_ledger_supplier: CREATE INDEX ix_supplier_ledger_supplier ON supplier_ledger(supplier_id, created_at)",
+  "ix_sync_outbox_entity: CREATE INDEX ix_sync_outbox_entity ON sync_outbox(entity, entity_id, synced_at)",
+  "ix_warranty_claims_code_number: CREATE INDEX ix_warranty_claims_code_number ON warranty_claims(ifnull(device_code, ''), number)",
+  "ux_customers_card: CREATE UNIQUE INDEX ux_customers_card ON customers(card_number) WHERE card_number IS NOT NULL AND deleted_at IS NULL",
+  "ux_gift_code: CREATE UNIQUE INDEX ux_gift_code ON gift_cards(code)",
+  "ux_gift_sales_number: CREATE UNIQUE INDEX ux_gift_sales_number ON gift_card_sales(ifnull(device_code, ''), number)",
+  "ux_products_barcode: CREATE UNIQUE INDEX ux_products_barcode ON products(barcode) WHERE barcode IS NOT NULL AND deleted_at IS NULL",
+  "ux_sales_number: CREATE UNIQUE INDEX ux_sales_number ON sales(ifnull(device_code, ''), number)"
+ ],
+ "outbox": [],
+ "sales": [
+  {
+   "device_code": null,
+   "id": "ddf4afac-7d22-5a53-a603-a14ef0e3471b",
+   "number": 1
+  },
+  {
+   "device_code": null,
+   "id": "5cf10163-1937-5a9f-8dcd-58bcbf714e93",
+   "number": 2
+  }
+ ],
+ "stock_movements": [
+  {
+   "product_id": "00441ce5-03e2-5701-877e-cb18a9dff50d",
+   "qty": 8.0,
+   "qty_after": 8.0,
+   "reason": "Начальный остаток (синхронизация)",
+   "ref_id": null,
+   "ref_type": "sync",
+   "type": "adjustment",
+   "unit_cost": 700
+  }
+ ],
+ "supplier_ledger": [
+  {
+   "amount": 900,
+   "balance_after": 900,
+   "kind": "opening",
+   "note": "Начальный остаток (синхронизация)",
+   "supplier_id": "e45c4681-79f0-5ea2-84d8-df71c935e8aa"
+  }
+ ],
+ "sync_conflicts": [],
+ "sync_flags": [
+  {
+   "applying": 0,
+   "id": 1
+  }
+ ],
+ "triggers": [
+  "trg_sync_cash_movements_del",
+  "trg_sync_cash_movements_ins",
+  "trg_sync_cash_movements_upd",
+  "trg_sync_categories_del",
+  "trg_sync_categories_ins",
+  "trg_sync_categories_upd",
+  "trg_sync_customer_ledger_del",
+  "trg_sync_customer_ledger_ins",
+  "trg_sync_customer_ledger_upd",
+  "trg_sync_customers_del",
+  "trg_sync_customers_ins",
+  "trg_sync_customers_upd",
+  "trg_sync_customers_upds",
+  "trg_sync_gift_card_sale_payments_del",
+  "trg_sync_gift_card_sale_payments_ins",
+  "trg_sync_gift_card_sale_payments_upd",
+  "trg_sync_gift_card_sales_del",
+  "trg_sync_gift_card_sales_ins",
+  "trg_sync_gift_card_sales_upd",
+  "trg_sync_gift_cards_del",
+  "trg_sync_gift_cards_ins",
+  "trg_sync_gift_cards_upd",
+  "trg_sync_gift_cards_upds",
+  "trg_sync_goods_receipt_items_del",
+  "trg_sync_goods_receipt_items_ins",
+  "trg_sync_goods_receipt_items_upd",
+  "trg_sync_goods_receipts_del",
+  "trg_sync_goods_receipts_ins",
+  "trg_sync_goods_receipts_upd",
+  "trg_sync_inventory_count_items_del",
+  "trg_sync_inventory_count_items_ins",
+  "trg_sync_inventory_count_items_upd",
+  "trg_sync_inventory_counts_del",
+  "trg_sync_inventory_counts_ins",
+  "trg_sync_inventory_counts_upd",
+  "trg_sync_products_del",
+  "trg_sync_products_ins",
+  "trg_sync_products_upd",
+  "trg_sync_products_upds",
+  "trg_sync_promotions_del",
+  "trg_sync_promotions_ins",
+  "trg_sync_promotions_upd",
+  "trg_sync_purchase_order_items_del",
+  "trg_sync_purchase_order_items_ins",
+  "trg_sync_purchase_order_items_upd",
+  "trg_sync_purchase_order_items_upds",
+  "trg_sync_purchase_orders_del",
+  "trg_sync_purchase_orders_ins",
+  "trg_sync_purchase_orders_upd",
+  "trg_sync_purchase_orders_upds",
+  "trg_sync_registers_del",
+  "trg_sync_registers_ins",
+  "trg_sync_registers_upd",
+  "trg_sync_return_items_del",
+  "trg_sync_return_items_ins",
+  "trg_sync_return_items_upd",
+  "trg_sync_returns_del",
+  "trg_sync_returns_ins",
+  "trg_sync_returns_upd",
+  "trg_sync_sale_items_del",
+  "trg_sync_sale_items_ins",
+  "trg_sync_sale_items_upd",
+  "trg_sync_sale_items_upds",
+  "trg_sync_sale_payments_del",
+  "trg_sync_sale_payments_ins",
+  "trg_sync_sale_payments_upd",
+  "trg_sync_sales_del",
+  "trg_sync_sales_ins",
+  "trg_sync_sales_upd",
+  "trg_sync_sales_upds",
+  "trg_sync_settings_del",
+  "trg_sync_settings_ins",
+  "trg_sync_settings_upd",
+  "trg_sync_shifts_del",
+  "trg_sync_shifts_ins",
+  "trg_sync_shifts_upd",
+  "trg_sync_stock_movements_del",
+  "trg_sync_stock_movements_ins",
+  "trg_sync_stock_movements_upd",
+  "trg_sync_supplier_ledger_del",
+  "trg_sync_supplier_ledger_ins",
+  "trg_sync_supplier_ledger_upd",
+  "trg_sync_supplier_payments_del",
+  "trg_sync_supplier_payments_ins",
+  "trg_sync_supplier_payments_upd",
+  "trg_sync_suppliers_del",
+  "trg_sync_suppliers_ins",
+  "trg_sync_suppliers_upd",
+  "trg_sync_suppliers_upds",
+  "trg_sync_users_del",
+  "trg_sync_users_ins",
+  "trg_sync_users_upd",
+  "trg_sync_users_upds",
+  "trg_sync_warranty_claims_del",
+  "trg_sync_warranty_claims_ins",
+  "trg_sync_warranty_claims_upd",
+  "trg_sync_work_sessions_del",
+  "trg_sync_work_sessions_ins",
+  "trg_sync_work_sessions_upd"
+ ],
+ "user_version": 7,
+ "verify_all": []
+}

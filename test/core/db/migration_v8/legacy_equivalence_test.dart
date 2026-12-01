@@ -1,0 +1,115 @@
+// The frozen SQL ports of the v7 aggregates (E5 G1a; E5_SCHEMA_FREEZE §4 P2a,
+// Р-9) equal the v7 Dart code on every v7 fixture, as loaded (the rich family
+// carries intentional inconsistencies) and with every cache of the file
+// perturbed:
+//  * legacyVerifyAll == SyncAggregates.verifyAll (the same mismatch list);
+//  * legacyNormalize == SyncAggregates.normalize (the same result and the same
+//    rows: difference rows, opening receipts, `normalize` conflicts, outbox).
+import 'dart:io';
+
+import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:dreampos/core/db/aggregates.dart';
+import 'package:dreampos/core/db/database.dart';
+import 'package:dreampos/core/db/migration/legacy_v7/legacy_normalize.dart';
+import 'package:dreampos/core/db/migration/legacy_v7/legacy_verify.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart' as sql;
+
+import '../../../support/canonical_dump.dart';
+import 'fixture_loader.dart';
+
+/// Breaks every kind of cache of the first rows of a file (both directions
+/// of `received_qty`: an opening receipt and a conflict).
+const _perturb = [
+  'UPDATE products SET stock_qty = stock_qty + 1.5 WHERE rowid = (SELECT MIN(rowid) FROM products)',
+  'UPDATE customers SET debt_balance = debt_balance + 100, bonus_balance = bonus_balance - 7 '
+      'WHERE rowid = (SELECT MIN(rowid) FROM customers)',
+  'UPDATE suppliers SET balance = balance + 300 WHERE rowid = (SELECT MIN(rowid) FROM suppliers)',
+  'UPDATE gift_cards SET balance = balance - 1 WHERE rowid = (SELECT MIN(rowid) FROM gift_cards)',
+  "UPDATE gift_cards SET status = 'used' WHERE rowid = (SELECT MAX(rowid) FROM gift_cards)",
+  'UPDATE purchase_orders SET paid = paid + 10 WHERE rowid = (SELECT MIN(rowid) FROM purchase_orders)',
+  'UPDATE purchase_order_items SET received_qty = received_qty + 2 WHERE rowid = (SELECT MIN(rowid) FROM purchase_order_items)',
+  'UPDATE purchase_order_items SET received_qty = received_qty - 0.5 '
+      'WHERE rowid = (SELECT MAX(rowid) FROM purchase_order_items) AND received_qty > 0',
+  'UPDATE sale_items SET returned_qty = returned_qty + 0.5 WHERE rowid = (SELECT MIN(rowid) FROM sale_items)',
+  'UPDATE sales SET refunded_total = refunded_total + 1 WHERE rowid = (SELECT MIN(rowid) FROM sales)',
+  "UPDATE sales SET status = 'returned' WHERE rowid = (SELECT MAX(rowid) FROM sales) AND status = 'completed'",
+];
+
+File _load(String fixture, {required bool perturbed, Directory? dir}) {
+  final f = loadV7Fixture(fixture, dir);
+  if (perturbed) {
+    final raw = sql.sqlite3.open(f.path);
+    try {
+      for (final s in _perturb) {
+        raw.execute(s);
+      }
+    } finally {
+      raw.dispose();
+    }
+  }
+  return f;
+}
+
+Future<Set<String>> _ids(AppDatabase db) => allIds(db);
+
+void main() {
+  tearDownAll(deleteFixtureTempDirs);
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+
+  for (final fixture in v7Fixtures) {
+    for (final perturbed in [false, true]) {
+      final label = '«$fixture»${perturbed ? ' with every cache perturbed' : ''}';
+
+      test('legacyVerifyAll == SyncAggregates.verifyAll on $label', () async {
+        final db = openFixture(_load(fixture, perturbed: perturbed));
+        addTearDown(db.close);
+        final v7 = [for (final m in await SyncAggregates.verifyAll(db)) '$m'];
+        final frozen = [for (final m in await legacyVerifyAll(DriftLegacySql(db))) '$m'];
+        expect(frozen, v7);
+        if (perturbed && fixture != 'empty') expect(v7, isNotEmpty);
+      });
+
+      test('legacyNormalize == SyncAggregates.normalize on $label', () async {
+        final dir = fixtureTempDir();
+        final a = openFixture(_load(fixture, perturbed: perturbed, dir: dir));
+        final bFile = File('${dir.path}${Platform.pathSeparator}copy.sqlite');
+        await a.customSelect('SELECT 1').get();
+        await a.close();
+        File('${dir.path}${Platform.pathSeparator}$fixture.sqlite').copySync(bFile.path);
+        final dbA = openFixture(File('${dir.path}${Platform.pathSeparator}$fixture.sqlite'));
+        final dbB = openFixture(bFile);
+        addTearDown(dbA.close);
+        addTearDown(dbB.close);
+        final keep = await _ids(dbA);
+        expect(await _ids(dbB), keep);
+
+        final v7 = [for (final m in await SyncAggregates.normalize(dbA)) '$m'];
+        final frozen = [
+          for (final m in await dbB.transaction(() => legacyNormalize(DriftLegacySql(dbB)))) '$m',
+        ];
+        expect(frozen, v7);
+        final diff = dumpDiff(await canonicalDump(dbA, keepIds: keep), await canonicalDump(dbB, keepIds: keep),
+            left: 'SyncAggregates.normalize', right: 'legacyNormalize');
+        expect(diff.isEmpty, isTrue, reason: '$diff');
+
+        // idempotent like v7: a second run adds nothing on either side
+        final again = [for (final m in await dbB.transaction(() => legacyNormalize(DriftLegacySql(dbB)))) '$m'];
+        expect(again, [for (final m in await SyncAggregates.normalize(dbA)) '$m']);
+        final diff2 = dumpDiff(await canonicalDump(dbA, keepIds: keep), await canonicalDump(dbB, keepIds: keep),
+            left: 'SyncAggregates.normalize', right: 'legacyNormalize');
+        expect(diff2.isEmpty, isTrue, reason: '$diff2');
+        expect(again.every((m) => !LegacyMismatchText.ledgerBacked(m)), isTrue, reason: again.join('\n'));
+      });
+    }
+  }
+}
+
+/// [LegacyMismatch.ledgerBacked] of a mismatch text (`table.column[id]: …`).
+abstract final class LegacyMismatchText {
+  static bool ledgerBacked(String m) {
+    final head = m.substring(0, m.indexOf('['));
+    final dot = head.indexOf('.');
+    return LegacyMismatch(head.substring(0, dot), '', head.substring(dot + 1), null, null).ledgerBacked;
+  }
+}

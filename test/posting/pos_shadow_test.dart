@@ -1,11 +1,12 @@
-// Э4 shadow comparison of the "pos" documents (DEVELOPMENT_ROADMAP §7 «Э4»
-// «Готово, когда»; plan_engine §13.2–13.4): sale checkout (mixed payment,
-// debt, gift card tender, discounts, approvals, rounding, promo code),
-// return (refund methods and their checks), void, debt payment, gift card
-// sale and its void. Each step runs through the frozen pre-engine services
-// (test/posting/legacy/) on one database and through today's services — the
-// posting engine — on an identically seeded other one; after every step the
-// outcomes and the canonical dumps must be equal (no allowed differences).
+// Golden comparison of the "pos" documents (E5 G1a; was the Э4 shadow
+// comparison, DEVELOPMENT_ROADMAP §7 «Э4» «Готово, когда», plan_engine
+// §13.2–13.4): sale checkout (mixed payment, debt, gift card tender,
+// discounts, approvals, rounding, promo code), return (refund methods and
+// their checks), void, debt payment, gift card sale and its void. The frozen
+// pre-engine services were deleted in E5 G1a after their side of every step
+// was recorded as business facts (test/posting/golden_v7/pos*.json,
+// test/support/fact_projection.dart); today's services — the posting engine —
+// must reproduce the outcome and the facts of every step.
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/registries/audit_codes.g.dart';
 import 'package:dreampos/core/registries/error_codes.g.dart';
@@ -17,115 +18,72 @@ import 'package:dreampos/modules/m12_credit/domain/customer_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers.dart';
-import '../support/shadow_harness.dart';
-import 'legacy/legacy_customer_service.dart';
-import 'legacy/legacy_gift_card_service.dart';
-import 'legacy/legacy_sale_service.dart';
+import '../support/golden_harness.dart';
 import 'pos_shadow_fixtures.dart';
 
 /// A step and whether it must succeed (keeps the scenario honest: a step
-/// meant to post must post, a refusal must refuse — on the legacy side).
-typedef _Case = (ShadowStep, bool ok);
+/// meant to post must post, a refusal must refuse — as recorded).
+typedef _Case = (GoldenStep, bool ok);
 
-_Case _checkout(String name, CheckoutRequest r, {bool ok = true}) => (
-      ShadowStep(name,
-          legacy: (db) => LegacySaleService(db).checkout(r),
-          engine: (db) => SaleService(db).checkout(r),
-          describe: describeCheckout),
-      ok
-    );
+_Case _checkout(String name, CheckoutRequest r, {bool ok = true}) =>
+    (GoldenStep(name, (db) => SaleService(db).checkout(r), describe: describeCheckout), ok);
 
 /// A return of sale [saleNumber]: lines (product, index among its items, qty).
 _Case _return(String name, int saleNumber, List<(String, int, double)> lines, String method,
     {String userId = ownerId, String? shift = shiftOpen, bool restock = true, String? reason, DateTime? at, bool ok = true}) {
-  Future<Return> run(AppDatabase db, bool legacy) async {
+  Future<Return> run(AppDatabase db) async {
     final input = [
       for (final (product, index, qty) in lines) ReturnLineInput((await itemsOf(db, saleNumber, product))[index].id, qty),
     ];
     final s = await saleNo(db, saleNumber);
-    final args = (
-      saleId: s.id,
-      lines: input,
-      refundMethod: method,
-      userId: userId,
-      shiftId: shift,
-      reason: reason,
-      restock: restock,
-      now: at ?? now.add(const Duration(days: 1)),
-    );
-    return legacy
-        ? LegacySaleService(db).returnItems(
-            saleId: args.saleId,
-            lines: args.lines,
-            refundMethod: args.refundMethod,
-            userId: args.userId,
-            shiftId: args.shiftId,
-            reason: args.reason,
-            restock: args.restock,
-            now: args.now)
-        : SaleService(db).returnItems(
-            saleId: args.saleId,
-            lines: args.lines,
-            refundMethod: args.refundMethod,
-            userId: args.userId,
-            shiftId: args.shiftId,
-            reason: args.reason,
-            restock: args.restock,
-            now: args.now);
+    return SaleService(db).returnItems(
+        saleId: s.id,
+        lines: input,
+        refundMethod: method,
+        userId: userId,
+        shiftId: shift,
+        reason: reason,
+        restock: restock,
+        now: at ?? now.add(const Duration(days: 1)));
   }
 
-  return (
-    ShadowStep(name, legacy: (db) => run(db, true), engine: (db) => run(db, false), describe: describeReturn),
-    ok
-  );
+  return (GoldenStep(name, run, describe: describeReturn), ok);
 }
 
 _Case _void(String name, int? saleNumber,
     {String userId = ownerId, String reason = 'mistake', String? shift = shiftOpen, bool ok = true}) {
-  Future<Object?> run(AppDatabase db, bool legacy) async {
+  Future<Object?> run(AppDatabase db) async {
     final id = saleNumber == null ? '00000000-0000-4000-8000-0000000fffff' : (await saleNo(db, saleNumber)).id;
-    legacy
-        ? await LegacySaleService(db).voidSale(id, userId: userId, reason: reason, shiftId: shift)
-        : await SaleService(db).voidSale(id, userId: userId, reason: reason, shiftId: shift);
+    await SaleService(db).voidSale(id, userId: userId, reason: reason, shiftId: shift);
     return null;
   }
 
-  return (ShadowStep(name, legacy: (db) => run(db, true), engine: (db) => run(db, false)), ok);
+  return (GoldenStep(name, run), ok);
 }
 
 _Case _payDebt(String name, String customer, int amount, String method,
     {String? shift = shiftOpen, String userId = cashierId, bool ok = true}) {
-  Future<Object?> run(AppDatabase db, bool legacy) async {
-    legacy
-        ? await LegacyCustomerService(db)
-            .payDebt(customerId: customer, amount: amount, method: method, userId: userId, shiftId: shift, note: 'n')
-        : await CustomerService(db)
-            .payDebt(customerId: customer, amount: amount, method: method, userId: userId, shiftId: shift, note: 'n');
+  Future<Object?> run(AppDatabase db) async {
+    await CustomerService(db)
+        .payDebt(customerId: customer, amount: amount, method: method, userId: userId, shiftId: shift, note: 'n');
     return null;
   }
 
-  return (ShadowStep(name, legacy: (db) => run(db, true), engine: (db) => run(db, false)), ok);
+  return (GoldenStep(name, run), ok);
 }
 
-_Case _giftSell(String name, GiftCardSaleRequest r, {bool ok = true}) => (
-      ShadowStep(name,
-          legacy: (db) => LegacyGiftCardService(db).sell(r),
-          engine: (db) => GiftCardService(db).sell(r),
-          describe: describeGiftSale),
-      ok
-    );
+_Case _giftSell(String name, GiftCardSaleRequest r, {bool ok = true}) =>
+    (GoldenStep(name, (db) => GiftCardService(db).sell(r), describe: describeGiftSale), ok);
 
 _Case _giftVoid(String name, int giftNumber,
     {String userId = ownerId, String reason = ' wrong card ', String? shift = shiftOpen, bool ok = true}) {
-  Future<Object?> run(AppDatabase db, bool legacy) async {
+  Future<Object?> run(AppDatabase db) async {
     final id = (await giftSaleNo(db, giftNumber)).id;
-    legacy
-        ? await LegacyGiftCardService(db).voidSale(id, reason: reason, userId: userId, shiftId: shift, now: now)
-        : await GiftCardService(db).voidSale(id, reason: reason, userId: userId, shiftId: shift, now: now);
+    await GiftCardService(db).voidSale(id, reason: reason, userId: userId, shiftId: shift, now: now);
     return null;
   }
 
-  return (ShadowStep(name, legacy: (db) => run(db, true), engine: (db) => run(db, false)), ok);
+  return (GoldenStep(name, run), ok);
 }
 
 PaymentInput _cash(int a) => PaymentInput('cash', a);
@@ -267,7 +225,7 @@ List<_Case> _scenario() => [
       _void('V11 void the sale paid with the new card', 13),
     ];
 
-/// Steps whose engine outcome differs from the frozen legacy services since
+/// Steps whose engine outcome differs from the recorded legacy services since
 /// stage Э0 (CANON §22 #2, CSI POS-48), so they cannot be compared with it:
 /// they run on the engine only, after the compared scenario (their sales
 /// are untouched by it), with the outcome Э0 prescribes — a refusal [code],
@@ -326,7 +284,7 @@ Future<void> _expectChangedSinceE0() async {
   await seedPos(db);
   for (final c in _scenario()) {
     try {
-      await c.$1.engine(db);
+      await c.$1.run(db);
     } catch (_) {
       // the compared test checks these outcomes (V10 fails with a StateError)
     }
@@ -334,7 +292,7 @@ Future<void> _expectChangedSinceE0() async {
   for (final (c, :code, :audit) in _changedSinceE0) {
     final before = await (db.select(db.auditLog)).get();
     try {
-      await c.$1.engine(db);
+      await c.$1.run(db);
       expect(code, isNull, reason: '${c.$1.name}: expected a refusal $code');
       final added = (await (db.select(db.auditLog)).get()).skip(before.length).map((a) => a.action);
       expect(added, contains(audit), reason: c.$1.name);
@@ -346,32 +304,32 @@ Future<void> _expectChangedSinceE0() async {
   }
   for (final (c, action) in _auditDroppedSinceE0) {
     final before = await (db.select(db.auditLog)).get();
-    await c.$1.engine(db);
+    await c.$1.run(db);
     final added = (await (db.select(db.auditLog)).get()).skip(before.length).map((a) => a.action);
     expect(added, isNot(contains(action)), reason: c.$1.name);
     expect(added, contains('sale.discount'), reason: c.$1.name);
   }
 }
 
-Future<void> _expectClean(List<_Case> cases, {String? deviceCode}) async {
-  final report = await runShadow(
+Future<void> _expectClean(List<_Case> cases, {String? deviceCode, required String golden}) async {
+  final report = await runGolden(
+    golden: golden,
     seed: (db) => seedPos(db, deviceCode: deviceCode),
     steps: [for (final c in cases) c.$1],
-    exactTimestamps: exactTimestamps,
   );
   expect(report.isClean, isTrue, reason: report.toString());
   final wrong = [
     for (var i = 0; i < cases.length; i++)
-      if ((report.steps[i].legacy.error == null) != cases[i].$2)
-        '${cases[i].$1.name}: expected ${cases[i].$2 ? 'success' : 'refusal'}, got ${report.steps[i].legacy}',
+      if (report.steps[i].outcome.ok != cases[i].$2)
+        '${cases[i].$1.name}: expected ${cases[i].$2 ? 'success' : 'refusal'}, got ${report.steps[i].outcome}',
   ];
   expect(wrong, isEmpty, reason: wrong.join('\n'));
 }
 
 void main() {
-  test('pos documents: legacy and engine write the same rows, step by step', () => _expectClean(_scenario()));
+  test('pos documents: the engine reproduces the recorded v7 facts, step by step', () => _expectClean(_scenario(), golden: 'pos'));
 
-  test('pos documents with sync numbering (device code) as well', () => _expectClean(_scenario(), deviceCode: 'A'));
+  test('pos documents with sync numbering (device code) as well', () => _expectClean(_scenario(), deviceCode: 'A', golden: 'pos_device_a'));
 
   test('changed since Э0 (§22 #1, #2, #14, POS-48): engine-only steps with the prescribed outcome',
       _expectChangedSinceE0);
@@ -380,14 +338,8 @@ void main() {
     // The context path (ctx with the user actor) and the legacy id path.
     final r = sale([line(milk, 1, 1000)], [_cash(1000)], cashier: managerId, orderPct: 25);
     final ctx = CommandContext(Actor.user(managerId), now: now);
-    await _expectClean([
-      (
-        ShadowStep('checkout with ctx',
-            legacy: (db) => LegacySaleService(db).checkout(r, ctx: ctx),
-            engine: (db) => SaleService(db).checkout(r, ctx: ctx),
-            describe: describeCheckout),
-        true
-      ),
+    await _expectClean(golden: 'pos_ctx', [
+      (GoldenStep('checkout with ctx', (db) => SaleService(db).checkout(r, ctx: ctx), describe: describeCheckout), true),
     ]);
   });
 }
