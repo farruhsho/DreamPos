@@ -14299,4 +14299,164 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get warrantyReplaceNeedsStockRight =>
       'Almashtirish uchun «Ombor» huquqi kerak: dona ombordan hisobdan chiqariladi';
+
+  @override
+  String get webReload => 'Sahifani yangilash';
+
+  @override
+  String get webChooseFile => 'Faylni tanlash…';
+
+  @override
+  String get webDownload => 'Yuklab olish';
+
+  @override
+  String get webAllFiles => 'Barcha fayllar';
+
+  @override
+  String get webFileDownloadedTitle => 'Fayl yuklab olindi';
+
+  @override
+  String webFileDownloaded(String name) {
+    return '«$name» fayli brauzerning «Yuklanmalar» papkasiga yuklab olindi.';
+  }
+
+  @override
+  String get webDownloadedAs =>
+      'Fayl brauzerning «Yuklanmalar» papkasiga yuklab olindi:';
+
+  @override
+  String get webCameraHelp => 'Kamerani qanday yoqish';
+
+  @override
+  String get webCameraHelpTitle => 'Kameraga ruxsat';
+
+  @override
+  String get webCameraHelpIos =>
+      'iPhoneʼda: manzil satridagi «aA» belgisini bosing → «Veb-sayt sozlamalari» → «Kamera» → «Ruxsat berish». Yoki Sozlamalar → Safari → Kameraʼni oching. Keyin qaytib, «Qayta urinish»ni bosing.';
+
+  @override
+  String get webCameraHelpOther =>
+      'Sayt manzili chap tomonidagi belgini bosing → «Ruxsatlar» (yoki «Sayt sozlamalari») → «Kamera» → «Ruxsat berish». Keyin «Qayta urinish»ni bosing.';
+
+  @override
+  String get webScanNoDecoder =>
+      'Bu brauzer kameradan shtrix-kodlarni taniy olmaydi. Kodni qoʻlda kiriting yoki shtrix-kod skaneridan foydalaning.';
+
+  @override
+  String get webScanManualApply => 'Kiritish';
+
+  @override
+  String get webBackupDesc =>
+      'Brauzerda maʼlumotlar shu sayt xotirasida saqlanadi. Muntazam nusxa yuklab oling va bulutli sinxronlashni ulang — shunda brauzer tozalanganda maʼlumotlar yoʻqolmaydi.';
+
+  @override
+  String get webBackupDownload => 'Nusxani yuklab olish';
+
+  @override
+  String get webBackupFiles => 'DreamPOS nusxalari';
+
+  @override
+  String get webBackupNoAuto =>
+      'Brauzerda har kungi avtomatik nusxa imkonsiz: sayt kompyuterga fayllarni oʻzi saqlay olmaydi. Maʼlumotlarni bulutli sinxronlash himoya qiladi, nusxani esa qoʻlda yuklab oling.';
+
+  @override
+  String get webRestoreFromFile => 'Fayldan tiklash';
+
+  @override
+  String get webRestoreFromFileHint =>
+      '.sqlite fayli — brauzerdan yuklab olingan yoki Windows kassasida qilingan nusxa.';
+
+  @override
+  String webRestoreNewer(String name) {
+    return '«$name» nusxasi DreamPOSʼning yangiroq versiyasida qilingan. Sahifani yangilang va qayta urinib koʻring.';
+  }
+
+  @override
+  String webRestoreConfirm(String name) {
+    return 'Ushbu brauzerdagi barcha joriy maʼlumotlar «$name» maʼlumotlari bilan almashtiriladi. Joriy maʼlumotlar «tiklashdan oldingi nusxa» sifatida saqlanadi. Shundan soʻng sahifa qayta yuklanadi.';
+  }
+
+  @override
+  String get webRestorePending =>
+      'Fayldan tiklash tayyorlandi va sahifa keyingi yuklanganda bajariladi.';
+
+  @override
+  String get webRestoreReloadTitle => 'Sahifani yangilash kerak';
+
+  @override
+  String get webRestoreReloadMessage =>
+      'Nusxadagi maʼlumotlar sahifa yangilangandan keyin yuklanadi.';
+
+  @override
+  String get webBeforeRestoreCopy => 'Tiklashdan oldingi nusxa';
+
+  @override
+  String webBeforeRestoreCopyHint(String size) {
+    return 'Oxirgi tiklashdan oldin brauzerda boʻlgan maʼlumotlar ($size).';
+  }
+
+  @override
+  String get webRestoreInfo =>
+      'Tiklashdan soʻng bulutga qayta kirish kerak: nusxalarda bulutga kirish kaliti saqlanmaydi.';
+
+  @override
+  String get webStorageTitle => 'Brauzer xotirasi';
+
+  @override
+  String get webStorageHint =>
+      'Bu brauzer DreamPOS maʼlumotlar bazasini qayerda saqlaydi.';
+
+  @override
+  String get webStorageMode => 'Saqlash usuli';
+
+  @override
+  String get webStoragePersisted =>
+      'Brauzer sayt maʼlumotlarini oʻchirmaslikka vaʼda berdi';
+
+  @override
+  String get webStorageNotPersisted =>
+      'Brauzer sayt maʼlumotlarini oʻchirib yuborishi mumkin';
+
+  @override
+  String get webStorageNotPersistedHint =>
+      'Joy yetishmaganda yoki uzoq tanaffusdan keyin brauzer maʼlumotlarni oʻchirishi mumkin. Bulutli sinxronlashni ulang va nusxalarni yuklab oling. iPhoneʼda DreamPOSʼni «Uy» ekraniga qoʻshing.';
+
+  @override
+  String get webStorageUnsafe =>
+      'Bu brauzer ishonchli xotira bermaydi: varaq yopilgach maʼlumotlar yoʻqolishi mumkin. Chrome, Edge yoki Safariʼning yangi versiyasidan foydalaning.';
+
+  @override
+  String get webUpdateAuto => 'Veb-versiya oʻzi yangilanadi';
+
+  @override
+  String get webUpdateHint =>
+      'Yangi versiya sahifa yangilanganda yuklanadi. Oʻrnatuvchi kerak emas.';
+
+  @override
+  String webUpdateAvailable(String version, String build) {
+    return '$version versiyasi mavjud (yigʻma $build)';
+  }
+
+  @override
+  String webNewVersion(String version) {
+    return 'DreamPOSʼning yangi $version versiyasi chiqdi. Qulay paytda sahifani yangilang.';
+  }
+
+  @override
+  String get webPrintHint =>
+      'Brauzerda chek brauzerning chop etish oynasi orqali chiqariladi: chek printerini, qogʻoz oʻlchamini tanlang va chekka hamda kolontitullarni oʻchiring.';
+
+  @override
+  String get webCustNewTooltip => 'Yangi mijoz (Alt+N)';
+
+  @override
+  String get webStartFailedTitle => 'DreamPOS ishga tushmadi';
+
+  @override
+  String get webStartFailedMessage =>
+      'Bu brauzerda maʼlumotlar bazasini ochib boʻlmadi. Sahifani yangilang. Yordam bermasa — brauzer inkognito rejimida emasligini va sayt uchun maʼlumot saqlashga ruxsat berilganini tekshiring.';
+
+  @override
+  String get webExportInfo =>
+      'CSV formatidagi fayllar (ajratgich «;», UTF-8 kodlash) brauzerning «Yuklanmalar» papkasiga yuklab olinadi va Excel hamda Google Jadvallarda ochiladi. Mijozlar faylida telefonlar va qarzlar bor — uni begonalarga yubormang.';
 }

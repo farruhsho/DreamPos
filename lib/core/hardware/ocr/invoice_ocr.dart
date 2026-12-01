@@ -1,11 +1,13 @@
-// Invoice photo → recognized page (plan_final §4, G9). Android only: the
-// Tesseract plugin has no Windows implementation, so every entry point is
-// gated by [invoiceOcrSupportProvider].
+// Invoice photo → recognized page (plan_final §4, G9). Android, and the
+// browser build with its own self-hosted tesseract.js (web_ocr.dart,
+// docs/WEB.md): the Tesseract plugin has no Windows implementation, so every
+// entry point is gated by [invoiceOcrSupportProvider].
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
+import 'package:flutter/painting.dart' show FileImage, ImageProvider, NetworkImage;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
@@ -16,15 +18,23 @@ import 'package:tesseract_ocr/tesseract_ocr.dart';
 import '../../ocr/hocr.dart';
 import '../../ocr/ocr_page.dart';
 import '../camera/device_channel.dart';
+import '../web_ocr.dart';
 
-/// Whether invoice photos can be recognized here (Android; tests override).
-final invoiceOcrSupportProvider = Provider<bool>((_) => !kIsWeb && Platform.isAndroid);
+/// Whether invoice photos can be recognized here (Android, browsers with
+/// WebAssembly; tests override).
+final invoiceOcrSupportProvider = Provider<bool>((_) => kIsWeb ? webOcrSupported() : Platform.isAndroid);
 
 /// The OCR engine (tests override with a fake).
-final invoiceOcrProvider = Provider<InvoiceOcr>((_) => const TesseractInvoiceOcr());
+final invoiceOcrProvider = Provider<InvoiceOcr>((_) => kIsWeb ? createWebInvoiceOcr() : const TesseractInvoiceOcr());
 
 /// Where invoice photos come from (tests override with a fake).
-final invoiceImageSourceProvider = Provider<InvoiceImageSource>((_) => const DeviceInvoiceImageSource());
+final invoiceImageSourceProvider = Provider<InvoiceImageSource>(
+  (_) => kIsWeb ? createWebInvoiceImageSource() : const DeviceInvoiceImageSource(),
+);
+
+/// The picture of an [InvoiceImage.path]: a file on Android, a `blob:` URL
+/// in the browser build.
+ImageProvider invoiceImage(String path) => kIsWeb ? NetworkImage(path) : FileImage(File(path));
 
 /// Language sets offered for recognition (tessdata_fast names).
 abstract final class OcrLangs {

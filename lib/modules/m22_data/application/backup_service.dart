@@ -1,10 +1,14 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:path/path.dart' as p;
 
 import '../../../core/db/database.dart';
 import '../../../core/db/db_location.dart';
+import '../../../core/db/web_db_ops.dart';
+import '../../../core/platform/downloads.dart';
 import '../../../core/money.dart';
 import '../../../l10n/l10n.dart';
 import '../../m01_tenancy/domain/settings_logic.dart';
@@ -167,6 +171,41 @@ class BackupService {
     await db.setSetting(SettingKeys.lastBackupAt, t.toUtc().toIso8601String());
     await db.audit(AuditCodes.backupCreate, userId: userId, entity: 'backup', details: name);
     return info;
+  }
+
+  /// Browser build: the database as a `.sqlite` download (same format as a
+  /// Windows backup: a Windows till can restore it), checked and with the
+  /// secrets scrubbed in memory ([backupExcludedSyncKeys]). A copy torn by a
+  /// concurrent write fails the integrity check and is taken again. Returns
+  /// the file name and size.
+  Future<({String name, int size})> downloadBrowserBackup({DateTime? now, String? userId}) async {
+    final t = now ?? DateTime.now();
+    Uint8List? bytes;
+    Object? lastError;
+    for (var attempt = 0; attempt < 3 && bytes == null; attempt++) {
+      final raw = await exportWebDatabase();
+      if (raw == null || raw.isEmpty) throw Exception(L.current.settingsErrBackupFailed);
+      try {
+        bytes = await scrubDatabaseBytes(raw, backupExcludedSyncKeys);
+      } catch (e) {
+        lastError = e;
+        debugPrint('Browser backup: attempt ${attempt + 1} failed: $e');
+      }
+    }
+    if (bytes == null) throw Exception('${L.current.settingsErrBackupFailed} ($lastError)');
+    final name = backupFileName(t);
+    downloadBytes(name, bytes, mime: 'application/vnd.sqlite3');
+    await db.setSetting(SettingKeys.lastBackupAt, t.toUtc().toIso8601String());
+    await db.audit(AuditCodes.backupCreate, userId: userId, entity: 'backup', details: name);
+    return (name: name, size: bytes.length);
+  }
+
+  /// Browser build: stages [bytes] of a backup file to replace the data on
+  /// the next start (the page is reloaded after this). Throws with the
+  /// reason when the file cannot be restored here.
+  Future<void> stageBrowserRestore(String name, Uint8List bytes, {String? userId}) async {
+    await stageWebRestore(bytes);
+    await db.audit(AuditCodes.backupRestoreScheduled, userId: userId, entity: 'backup', details: name);
   }
 
   /// Automatic backup before an update or a schema migration (SA ПР‑134):
@@ -429,15 +468,46 @@ class BackupService {
 
   String _stamp(DateTime t) => backupFileName(t).replaceFirst('dreampos-', '').replaceFirst('.sqlite', '');
 
+  /// File name of a CSV export.
+  String exportFileName(String prefix, DateTime t) => '$prefix-${_stamp(t)}.csv';
+
+  /// Text of a CSV export: UTF-8 BOM (so Excel opens Cyrillic correctly),
+  /// CRLF lines.
+  static String csvText(List<String> rows) => '\uFEFF${rows.join('\r\n')}\r\n';
+
   Future<File> _writeCsv(String prefix, List<String> rows, DateTime t) async {
     final dir = await exportsDir();
-    final f = File(p.join(dir.path, '$prefix-${_stamp(t)}.csv'));
-    // UTF-8 BOM so Excel opens Cyrillic correctly.
-    await f.writeAsString('﻿${rows.join('\r\n')}\r\n', flush: true);
+    final f = File(p.join(dir.path, exportFileName(prefix, t)));
+    await f.writeAsString(csvText(rows), flush: true);
     return f;
   }
 
+  /// Browser build: the products (`products`) or customers (`customers`)
+  /// CSV as a download; returns the file name.
+  Future<String> downloadExport(String what, {DateTime? now, String? userId}) async {
+    final t = now ?? DateTime.now();
+    final (lines, count) = what == 'products' ? await _productLines() : await _customerLines();
+    final name = exportFileName(what, t);
+    downloadBytes(name, Uint8List.fromList(utf8.encode(csvText(lines))), mime: 'text/csv');
+    await db.audit(AuditCodes.dataExport, userId: userId, entity: what, details: '$count строк'); // l10n-ignore
+    return name;
+  }
+
   Future<File> exportProducts({DateTime? now, String? userId}) async {
+    final (lines, count) = await _productLines();
+    final f = await _writeCsv('products', lines, now ?? DateTime.now());
+    await db.audit(AuditCodes.dataExport, userId: userId, entity: 'products', details: '$count строк'); // l10n-ignore
+    return f;
+  }
+
+  Future<File> exportCustomers({DateTime? now, String? userId}) async {
+    final (lines, count) = await _customerLines();
+    final f = await _writeCsv('customers', lines, now ?? DateTime.now());
+    await db.audit(AuditCodes.dataExport, userId: userId, entity: 'customers', details: '$count строк'); // l10n-ignore
+    return f;
+  }
+
+  Future<(List<String>, int)> _productLines() async {
     final c = Money.currency;
     final l = L.current;
     final cats = {for (final x in await db.select(db.categories).get()) x.id: x.name};
@@ -472,12 +542,10 @@ class BackupService {
           r.isActive ? l.settingsYesLower : l.settingsNoLower,
         ]),
     ];
-    final f = await _writeCsv('products', lines, now ?? DateTime.now());
-    await db.audit(AuditCodes.dataExport, userId: userId, entity: 'products', details: '${rows.length} строк'); // l10n-ignore
-    return f;
+    return (lines, rows.length);
   }
 
-  Future<File> exportCustomers({DateTime? now, String? userId}) async {
+  Future<(List<String>, int)> _customerLines() async {
     final c = Money.currency;
     final l = L.current;
     final rows = await (db.select(db.customers)..where((t) => t.deletedAt.isNull())).get();
@@ -509,8 +577,6 @@ class BackupService {
           r.visits,
         ]),
     ];
-    final f = await _writeCsv('customers', lines, now ?? DateTime.now());
-    await db.audit(AuditCodes.dataExport, userId: userId, entity: 'customers', details: '${rows.length} строк'); // l10n-ignore
-    return f;
+    return (lines, rows.length);
   }
 }

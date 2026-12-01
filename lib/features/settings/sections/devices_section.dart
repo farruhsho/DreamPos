@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'dart:typed_data';
 
@@ -394,6 +395,9 @@ class _PrinterCardState extends ConsumerState<_PrinterCard> {
               label: Text(l.settingsPrintTest),
             ),
           ),
+          // Browser build: no direct printing, the print dialog of the
+          // browser chooses the printer and the margins.
+          if (kIsWeb) InfoBanner(lucide: DdIcons.info, tone: DdTone.info, text: l.webPrintHint),
         ],
       ),
     );

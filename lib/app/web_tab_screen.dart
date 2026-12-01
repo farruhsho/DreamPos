@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../core/design/design.dart';
+import '../core/platform/web_runtime.dart';
 import '../core/theme.dart';
 import '../l10n/l10n.dart';
 
@@ -67,4 +68,64 @@ class WebTabBlockedScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Web build: the app could not start (the browser database did not open).
+/// Shown instead of a blank page; «Обновить страницу» tries again.
+class WebStartErrorApp extends StatelessWidget {
+  const WebStartErrorApp({super.key, required this.uiLocale, required this.details});
+
+  final String uiLocale;
+
+  /// The error, for support.
+  final String details;
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'DreamPOS',
+        debugShowCheckedModeBanner: false,
+        theme: buildTheme(Brightness.light),
+        darkTheme: buildTheme(Brightness.dark),
+        locale: Locale(AppLocalizations.supportedLocales.any((l) => l.languageCode == uiLocale) ? uiLocale : 'ru'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: Builder(builder: (context) {
+          final l = context.l10n;
+          final dd = context.dd;
+          return Scaffold(
+            key: const ValueKey('web-start-error'),
+            backgroundColor: dd.colors.canvas,
+            body: SafeArea(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(DdSpace.s24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      DdEmptyState(
+                        kind: DdEmptyKind.error,
+                        title: l.webStartFailedTitle,
+                        message: l.webStartFailedMessage,
+                        actionLabel: l.webReload,
+                        onAction: WebRuntime.reload,
+                      ),
+                      const SizedBox(height: DdSpace.s16),
+                      SelectableText(
+                        details,
+                        textAlign: TextAlign.center,
+                        style: dd.type.monoSm.copyWith(color: dd.colors.textTertiary),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        }),
+      );
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -540,10 +541,14 @@ Future<void> showSavedDialog(BuildContext context, String path) => showDialog<vo
     final dd = c.dd;
     return AlertDialog(
       icon: DdIcon(DdIcons.checkCircle, size: DdSizesTokens.iconLg, color: dd.colors.successText),
-      title: Text(c.l10n.repFileSaved),
-      content: SelectableText(path, style: dd.type.monoSm.copyWith(color: dd.colors.textSecondary)),
+      title: Text(kIsWeb ? c.l10n.webFileDownloadedTitle : c.l10n.repFileSaved),
+      content: SelectableText(
+        kIsWeb ? c.l10n.webFileDownloaded(path) : path,
+        style: (kIsWeb ? dd.type.body : dd.type.monoSm).copyWith(color: dd.colors.textSecondary),
+      ),
       actions: [
-        DdButton(
+        if (!kIsWeb)
+          DdButton(
           variant: DdButtonVariant.ghost,
           onPressed: () {
             Clipboard.setData(ClipboardData(text: path));

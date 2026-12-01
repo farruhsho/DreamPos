@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:file_selector/file_selector.dart' show XTypeGroup, openFile;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../core/money.dart';
 import '../../core/permissions.dart';
+import '../../core/platform/downloads.dart';
 import '../../core/providers.dart';
 import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
@@ -100,6 +103,24 @@ class _ImportDialogState extends ConsumerState<_ImportDialog> {
       if (!mounted) return;
       setState(() => _text.text = text);
       showSuccess(context, l.prodImpFileLoaded(p.basename(path)));
+    } catch (e) {
+      if (mounted) showError(context, e);
+    }
+  }
+
+  /// Browser build: no file paths, the file comes from the file picker.
+  Future<void> _pickFile() async {
+    final l = context.l10n;
+    try {
+      final f = await openFile(acceptedTypeGroups: [
+        XTypeGroup(label: 'CSV', extensions: const ['csv', 'txt'], mimeTypes: const ['text/csv', 'text/plain']),
+      ]);
+      if (f == null) return;
+      if (await f.length() > 20 * 1024 * 1024) throw Exception(l.prodImpFileTooBig);
+      final text = decodeCsvBytes(await f.readAsBytes());
+      if (!mounted) return;
+      setState(() => _text.text = text);
+      showSuccess(context, l.prodImpFileLoaded(f.name));
     } catch (e) {
       if (mounted) showError(context, e);
     }
@@ -243,6 +264,18 @@ class _ImportDialogState extends ConsumerState<_ImportDialog> {
           border: Border.all(color: c.borderStrong),
         ),
         child: LayoutBuilder(builder: (context, box) {
+          if (kIsWeb) {
+            return Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: PBtn(
+                key: const ValueKey('imp-pick-file'),
+                variant: DdButtonVariant.secondary,
+                icon: DdIcons.upload,
+                onPressed: _pickFile,
+                label: l.webChooseFile,
+              ),
+            );
+          }
           final field = DdTextField(
             label: l.prodImpOrPath,
             controller: _path,
@@ -450,13 +483,19 @@ Future<void> exportProductsCsv(BuildContext context, WidgetRef ref, ProductQuery
   String? path;
   Object? saveError;
   try {
-    final dir = await getApplicationDocumentsDirectory();
     final now = DateTime.now();
     String two(int v) => v.toString().padLeft(2, '0');
     final name = 'dreampos_${l.prodExpFileStem}_${now.year}${two(now.month)}${two(now.day)}_${two(now.hour)}${two(now.minute)}.csv';
-    path = p.join(dir.path, name);
-    // BOM so Excel opens UTF-8 Cyrillic correctly.
-    await File(path).writeAsString('\uFEFF$csv', encoding: utf8);
+    if (kIsWeb) {
+      // Browser build: a download (the name is shown instead of a path).
+      downloadBytes(name, Uint8List.fromList(utf8.encode('\uFEFF$csv')), mime: 'text/csv');
+      path = name;
+    } else {
+      final dir = await getApplicationDocumentsDirectory();
+      path = p.join(dir.path, name);
+      // BOM so Excel opens UTF-8 Cyrillic correctly.
+      await File(path).writeAsString('\uFEFF$csv', encoding: utf8);
+    }
   } catch (e) {
     saveError = e;
     path = null;
@@ -473,7 +512,7 @@ Future<void> exportProductsCsv(BuildContext context, WidgetRef ref, ProductQuery
           Text(l.prodExpCopied, style: c.dd.type.body.copyWith(color: c.dd.colors.textSecondary)),
           const SizedBox(height: DdSpace.s12),
           if (path != null) ...[
-            Text(l.prodExpSaved, style: c.dd.type.body.copyWith(color: c.dd.colors.textSecondary)),
+            Text(kIsWeb ? l.webDownloadedAs : l.prodExpSaved, style: c.dd.type.body.copyWith(color: c.dd.colors.textSecondary)),
             const SizedBox(height: DdSpace.s4),
             Container(
               width: double.infinity,
@@ -491,7 +530,7 @@ Future<void> exportProductsCsv(BuildContext context, WidgetRef ref, ProductQuery
         ]),
       ),
       actions: [
-        if (path != null)
+        if (path != null && !kIsWeb)
           PBtn(
             variant: DdButtonVariant.ghost,
             icon: DdIcons.copy,

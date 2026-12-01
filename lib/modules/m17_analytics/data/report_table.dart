@@ -11,6 +11,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../../../core/design/status/dd_tone.dart';
 import '../../../core/money.dart';
+import '../../../core/platform/downloads.dart';
 import '../../../core/hardware/pdf_fonts.dart';
 import '../../../core/format.dart' show formatDateTime;
 import '../../../l10n/l10n.dart';
@@ -161,8 +162,14 @@ Future<Directory> reportsDirectory() async {
   return dir;
 }
 
-/// Writes CSV with a UTF-8 BOM (so Excel detects Cyrillic). Returns the path.
+/// Writes CSV with a UTF-8 BOM (so Excel detects Cyrillic). Returns the path
+/// (browser build: the file is downloaded, the file name is returned).
 Future<String> saveCsv(RTable t) async {
+  if (kIsWeb) {
+    final name = '${t.fileBaseName()}.csv';
+    downloadBytes(name, Uint8List.fromList([0xEF, 0xBB, 0xBF, ...utf8.encode(t.toCsv())]), mime: 'text/csv');
+    return name;
+  }
   final dir = await reportsDirectory();
   final f = File(p.join(dir.path, '${t.fileBaseName()}.csv'));
   await f.writeAsBytes([0xEF, 0xBB, 0xBF, ...utf8.encode(t.toCsv())]);
@@ -170,6 +177,11 @@ Future<String> saveCsv(RTable t) async {
 }
 
 Future<String> savePdf(RTable t, {String? storeName}) async {
+  if (kIsWeb) {
+    final name = '${t.fileBaseName()}.pdf';
+    downloadBytes(name, await t.toPdf(storeName: storeName), mime: 'application/pdf');
+    return name;
+  }
   final dir = await reportsDirectory();
   final f = File(p.join(dir.path, '${t.fileBaseName()}.pdf'));
   await f.writeAsBytes(await t.toPdf(storeName: storeName));

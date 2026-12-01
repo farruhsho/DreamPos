@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../core/design/design.dart';
@@ -92,7 +93,9 @@ List<KeyHelpGroup> backOfficeKeyGroups(AppLocalizations l, Session? s) {
     ]),
     KeyHelpGroup(l.appKeysGroupLists, [
       if (listWhere.isNotEmpty) KeyHelpRow([const ['Ctrl', 'F']], l.appKeysListSearch, where: listWhere),
-      if (canCreate) KeyHelpRow([const ['Ctrl', 'N']], l.appKeysNewItem, where: where(createWhere)),
+      // Browsers keep Ctrl+N (new window): the web build uses Alt+N.
+      if (canCreate)
+        KeyHelpRow(kIsWeb ? [const ['Alt', 'N']] : [const ['Ctrl', 'N']], l.appKeysNewItem, where: where(createWhere)),
       if (can(AppRoutes.catalogProducts))
         KeyHelpRow([const ['Esc']], l.appKeysCloseCard, where: where([AppRoutes.catalogProducts])),
       KeyHelpRow([const ['F5']], l.appKeysRefreshNotifications, where: where([AppRoutes.notifications])),

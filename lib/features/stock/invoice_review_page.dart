@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/db/database.dart';
 import '../../core/design/design.dart';
 import '../../core/hardware/camera/camera_scan.dart';
+import '../../core/hardware/ocr/invoice_ocr.dart' show invoiceImage;
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
@@ -233,7 +233,7 @@ class _InvoiceReviewPageState extends ConsumerState<InvoiceReviewPage> {
             if (path != null)
               InteractiveViewer(
                 maxScale: 6,
-                child: Image.file(File(path), errorBuilder: (_, _, _) => const SizedBox.shrink()),
+                child: Image(image: invoiceImage(path), errorBuilder: (_, _, _) => const SizedBox.shrink()),
               ),
             SingleChildScrollView(child: SelectableText(text.isEmpty ? '—' : text)),
           ]),
@@ -271,7 +271,7 @@ class _InvoiceReviewPageState extends ConsumerState<InvoiceReviewPage> {
                       borderRadius: DdRadius.borderMd,
                       child: SizedBox.square(
                         dimension: 64,
-                        child: Image.file(File(widget.imagePath!),
+                        child: Image(image: invoiceImage(widget.imagePath!),
                             fit: BoxFit.cover,
                             errorBuilder: (_, _, _) => DdIcon(DdIcons.image, color: c.textTertiary)),
                       ),

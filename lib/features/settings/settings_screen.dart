@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -16,6 +17,7 @@ import 'sections/loyalty_section.dart';
 import 'sections/sales_section.dart';
 import 'sections/store_section.dart';
 import 'sections/sync_section.dart';
+import 'sections/web_backup_section.dart';
 import 'settings_providers.dart';
 import 'settings_widgets.dart';
 
@@ -76,7 +78,7 @@ enum SettingsSection {
     devices => const DevicesSection(),
     sync => const SyncSection(),
     appearance => const AppearanceSection(),
-    backup => const BackupSection(),
+    backup => kIsWeb ? const WebBackupSection() : const BackupSection(),
     data => const DataSection(),
     about => const AboutSection(),
   };

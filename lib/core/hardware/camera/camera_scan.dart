@@ -10,18 +10,26 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../../l10n/l10n.dart';
 import '../../design/design.dart';
 import '../../money.dart';
+import '../../platform/platform_info.dart';
 import '../../widgets/widgets.dart' show QtyField;
+import '../web_scan.dart';
 import 'device_channel.dart';
 import 'scan_debouncer.dart';
 
-/// Phone camera barcode scanning (mobile_scanner, Android only; docs/MOBILE.md).
+/// Phone camera barcode scanning (mobile_scanner; Android, and phone
+/// browsers in the web build: docs/MOBILE.md, docs/WEB.md).
 ///
 /// Desktop tills keep their HID scanners: there [cameraScanSupportProvider] is
 /// false and every camera button is hidden. Tests override both providers
 /// (a fake [CameraScanner] feeds codes without a camera).
 
-/// True where the camera scanner exists (Android). Overridable in tests.
-final cameraScanSupportProvider = Provider<bool>((_) => !kIsWeb && Platform.isAndroid);
+/// True where the camera scanner exists: Android, the iOS app (docs/IOS.md);
+/// in a browser, a page with
+/// camera access on a phone or where the browser decodes barcodes itself
+/// (desktop tills keep their HID scanners). Overridable in tests.
+final cameraScanSupportProvider = Provider<bool>((_) => kIsWeb
+    ? WebScan.cameraPresent && (PlatformInfo.isPhoneBrowser || WebScan.hasBarcodeDetector)
+    : Platform.isAndroid || Platform.isIOS);
 
 /// Opens the scanner. Overridable in tests.
 final cameraScannerProvider = Provider<CameraScanner>((_) => const MobileCameraScanner());
@@ -167,6 +175,20 @@ class _CameraScanPageState extends State<CameraScanPage> {
 
   bool get _continuous => widget.onCode != null;
 
+  /// Web: the browser's barcode decoder (null while it is being chosen);
+  /// [WebScanEngine.none] shows manual code entry instead of the camera.
+  WebScanEngine? _engine;
+
+  @override
+  void initState() {
+    super.initState();
+    if (kIsWeb) {
+      WebScan.prepare().then((e) {
+        if (mounted) setState(() => _engine = e);
+      });
+    }
+  }
+
   @override
   void dispose() {
     unawaited(_controller.dispose());
@@ -184,6 +206,17 @@ class _CameraScanPageState extends State<CameraScanPage> {
     if (codes.length != 1) return;
     final code = codes.single;
     if (!_debouncer.accept(code)) return;
+    await _accept(code);
+  }
+
+  /// A typed code (web without a barcode decoder).
+  Future<void> _manual(String raw) async {
+    final code = raw.trim();
+    if (code.isEmpty || _busy || _paused || !mounted) return;
+    await _accept(code);
+  }
+
+  Future<void> _accept(String code) async {
     if (!_continuous) {
       _setBusy(true);
       await _signal(ScanFeedbackKind.ok);
@@ -248,8 +281,12 @@ class _CameraScanPageState extends State<CameraScanPage> {
     await _resume();
   }
 
+  /// The camera runs (not the web manual entry, not while choosing).
+  bool get _cameraOn => !kIsWeb || (_engine != null && _engine != WebScanEngine.none);
+
   Future<void> _pause() async {
     _paused = true;
+    if (!_cameraOn) return;
     try {
       await _controller.stop();
     } catch (_) {}
@@ -257,6 +294,10 @@ class _CameraScanPageState extends State<CameraScanPage> {
 
   Future<void> _resume() async {
     if (!mounted) return;
+    if (!_cameraOn) {
+      _paused = false;
+      return;
+    }
     try {
       await _controller.start();
     } catch (_) {}
@@ -315,6 +356,9 @@ class _CameraScanPageState extends State<CameraScanPage> {
     final winH = (winW * 0.6).clamp(140.0, 240.0);
     final top = size.height * 0.36 - winH / 2;
     final window = Rect.fromLTWH((size.width - winW) / 2, top, winW, winH);
+    final waiting = kIsWeb && _engine == null;
+    final manual = kIsWeb && _engine == WebScanEngine.none;
+    final camera = !waiting && !manual;
     return Scaffold(
       // The keyboard must not shrink the preview under a scan window
       // computed from the full screen.
@@ -323,35 +367,39 @@ class _CameraScanPageState extends State<CameraScanPage> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          MobileScanner(
-            controller: _controller,
-            scanWindow: window,
-            onDetect: _onDetect,
-            errorBuilder: (context, error) => _ScanError(
-              error: error,
-              onRetry: () => _controller.start(),
+          if (waiting) Center(child: CircularProgressIndicator(color: c.textOnInverse)),
+          if (camera)
+            MobileScanner(
+              controller: _controller,
+              scanWindow: window,
+              onDetect: _onDetect,
+              errorBuilder: (context, error) => _ScanError(
+                error: error,
+                onRetry: () => _controller.start(),
+              ),
             ),
-          ),
-          IgnorePointer(child: CustomPaint(painter: _WindowPainter(window, c.scrim, c.textOnInverse))),
-          Positioned(
-            left: DdSpace.s16,
-            right: DdSpace.s16,
-            top: window.bottom + DdSpace.s12,
-            child: Text(
-              _several ? l.coreScanOneOnly : l.coreScanHint,
-              textAlign: TextAlign.center,
-              style: t.bodyStrong.copyWith(color: _several ? c.warning : c.textOnInverse),
+          if (camera) IgnorePointer(child: CustomPaint(painter: _WindowPainter(window, c.scrim, c.textOnInverse))),
+          if (camera)
+            Positioned(
+              left: DdSpace.s16,
+              right: DdSpace.s16,
+              top: window.bottom + DdSpace.s12,
+              child: Text(
+                _several ? l.coreScanOneOnly : l.coreScanHint,
+                textAlign: TextAlign.center,
+                style: t.bodyStrong.copyWith(color: _several ? c.warning : c.textOnInverse),
+              ),
             ),
-          ),
           SafeArea(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _TopBar(
                   title: widget.title ?? l.coreScanTitle,
-                  controller: _controller,
+                  controller: camera ? _controller : null,
                   onClose: () => Navigator.of(context).pop(),
                 ),
+                if (manual) _ManualEntry(onCode: _manual),
                 const Spacer(),
                 if (_continuous)
                   _BottomPanel(
@@ -375,7 +423,9 @@ class _CameraScanPageState extends State<CameraScanPage> {
 class _TopBar extends StatelessWidget {
   const _TopBar({required this.title, required this.controller, required this.onClose});
   final String title;
-  final MobileScannerController controller;
+
+  /// Null without a camera (web manual entry): no torch / switch buttons.
+  final MobileScannerController? controller;
   final VoidCallback onClose;
 
   @override
@@ -406,24 +456,25 @@ class _TopBar extends StatelessWidget {
               style: t.heading3.copyWith(color: c.textOnInverse),
             ),
           ),
-          ValueListenableBuilder<MobileScannerState>(
-            valueListenable: controller,
-            builder: (context, s, _) {
-              final torch = s.torchState;
-              return Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (torch != TorchState.unavailable)
-                    btn(DdIcons.flashlight, l.coreScanTorch, () => controller.toggleTorch(),
-                        on: torch == TorchState.on),
-                  if ((s.availableCameras ?? 2) > 1) ...[
-                    const SizedBox(width: DdSpace.s8),
-                    btn(DdIcons.refresh, l.coreScanSwitchCamera, () => controller.switchCamera()),
+          if (controller case final controller?)
+            ValueListenableBuilder<MobileScannerState>(
+              valueListenable: controller,
+              builder: (context, s, _) {
+                final torch = s.torchState;
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (torch != TorchState.unavailable)
+                      btn(DdIcons.flashlight, l.coreScanTorch, () => controller.toggleTorch(),
+                          on: torch == TorchState.on),
+                    if ((s.availableCameras ?? 2) > 1) ...[
+                      const SizedBox(width: DdSpace.s8),
+                      btn(DdIcons.refresh, l.coreScanSwitchCamera, () => controller.switchCamera()),
+                    ],
                   ],
-                ],
-              );
-            },
-          ),
+                );
+              },
+            ),
         ],
       ),
     );
@@ -564,10 +615,90 @@ class _ScanError extends StatelessWidget {
             message: denied ? l.coreScanNoPermissionMessage : l.coreScanUnavailableMessage,
             actionLabel: l.commonRetry,
             onAction: onRetry,
-            secondaryActionLabel: denied ? l.coreScanOpenSettings : null,
-            onSecondaryAction: denied ? () => DeviceChannel.openAppSettings() : null,
+            secondaryActionLabel: denied ? (kIsWeb ? l.webCameraHelp : l.coreScanOpenSettings) : null,
+            onSecondaryAction: denied
+                ? () => kIsWeb ? showWebCameraHelp(context) : DeviceChannel.openAppSettings()
+                : null,
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Web: how to allow the camera in this browser (there is no app settings
+/// page to open).
+Future<void> showWebCameraHelp(BuildContext context) => showDialog<void>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(c.l10n.webCameraHelpTitle),
+        content: Text(PlatformInfo.isIosBrowser ? c.l10n.webCameraHelpIos : c.l10n.webCameraHelpOther),
+        actions: [FilledButton(onPressed: () => Navigator.pop(c), child: Text(c.l10n.commonClose))],
+      ),
+    );
+
+/// Web without a barcode decoder: why the camera is not used, and a field
+/// for the code (Enter or the button sends it like a scanned code).
+class _ManualEntry extends StatefulWidget {
+  const _ManualEntry({required this.onCode});
+  final Future<void> Function(String code) onCode;
+
+  @override
+  State<_ManualEntry> createState() => _ManualEntryState();
+}
+
+class _ManualEntryState extends State<_ManualEntry> {
+  final _ctl = TextEditingController();
+  final _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _ctl.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final code = _ctl.text;
+    _ctl.clear();
+    await widget.onCode(code);
+    if (mounted) _focus.requestFocus();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
+    return Container(
+      key: const ValueKey('scan-manual'),
+      margin: const EdgeInsets.all(DdSpace.s12),
+      padding: const EdgeInsets.all(DdSpace.s12),
+      decoration: BoxDecoration(color: c.surface, borderRadius: DdRadius.borderLg),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l.webScanNoDecoder, style: t.body.copyWith(color: c.textSecondary)),
+          const SizedBox(height: DdSpace.s12),
+          Row(
+            children: [
+              Expanded(
+                child: DdTextField(
+                  key: const ValueKey('scan-manual-field'),
+                  controller: _ctl,
+                  focusNode: _focus,
+                  autofocus: true,
+                  label: l.commonBarcode,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _submit(),
+                ),
+              ),
+              const SizedBox(width: DdSpace.s8),
+              FilledButton(onPressed: _submit, child: Text(l.webScanManualApply)),
+            ],
+          ),
+        ],
       ),
     );
   }

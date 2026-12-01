@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:ui' show AppExitResponse;
 
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,7 +9,9 @@ import 'package:go_router/go_router.dart';
 
 import '../core/db/database.dart' show Shift;
 import '../core/design/design.dart';
+import '../core/app_version.g.dart';
 import '../core/doc_number.dart';
+import '../core/platform/web_runtime.dart';
 import '../core/permissions.dart';
 import '../core/providers.dart';
 import '../core/registries/audit_codes.g.dart';
@@ -63,6 +65,12 @@ class _SessionScopeState extends ConsumerState<SessionScope> {
   AppLifecycleListener? _idle;
   IdleLockTimer? _idleTimer;
 
+  /// Web: checks the deployed version ([_checkVersion]).
+  Timer? _versionTimer;
+
+  /// Web: a newer version is deployed (shown with «Обновить»).
+  String? _newVersion;
+
   static bool get _desktop => switch (defaultTargetPlatform) {
         TargetPlatform.windows || TargetPlatform.linux || TargetPlatform.macOS => true,
         _ => false,
@@ -71,7 +79,14 @@ class _SessionScopeState extends ConsumerState<SessionScope> {
   @override
   void initState() {
     super.initState();
-    if (_desktop) _life = AppLifecycleListener(onExitRequested: _onExitRequested);
+    if (_desktop && !kIsWeb) _life = AppLifecycleListener(onExitRequested: _onExitRequested);
+    if (kIsWeb) {
+      // Closing or reloading the tab with lines in the cart asks first (the
+      // browser shows its own text); parked receipts are kept anyway.
+      WebRuntime.setLeaveGuard(() => ref.read(cartProvider).isNotEmpty);
+      _versionTimer = Timer.periodic(webVersionCheckEvery, (_) => _checkVersion());
+      Timer(const Duration(minutes: 1), _checkVersion);
+    }
     if (ref.read(idleLockEnabledProvider)) {
       final timer = _idleTimer = IdleLockTimer(
         timeout: ref.read(idleLockTimeoutProvider),
@@ -89,7 +104,16 @@ class _SessionScopeState extends ConsumerState<SessionScope> {
   void dispose() {
     _life?.dispose();
     _idle?.dispose();
+    _versionTimer?.cancel();
+    if (kIsWeb) WebRuntime.setLeaveGuard(null);
     super.dispose();
+  }
+
+  Future<void> _checkVersion() async {
+    final d = await WebRuntime.deployedVersion();
+    if (!mounted || d == null) return;
+    final v = d.version != kAppVersion || d.build != kAppBuild ? '${d.version} (${d.build})' : null;
+    if (v != _newVersion) setState(() => _newVersion = v);
   }
 
   /// Phone idle lock (G8): back after the timeout in the background, the
@@ -118,9 +142,32 @@ class _SessionScopeState extends ConsumerState<SessionScope> {
       ref.watch(notificationEngineProvider);
       ref.watch(backgroundJobsProvider);
     }
-    return widget.child;
+    final v = _newVersion;
+    if (v == null) return widget.child;
+    final l = context.l10n;
+    return Column(
+      children: [
+        Expanded(child: widget.child),
+        Material(
+          child: SafeArea(
+            top: false,
+            child: DdBanner(
+              key: const ValueKey('web-new-version'),
+              strip: true,
+              message: l.webNewVersion(v),
+              actions: [DdBannerAction(label: l.webReload, onPressed: WebRuntime.reload)],
+              onDismiss: () => setState(() => _newVersion = null),
+              dismissTooltip: l.commonClose,
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }
+
+/// Web: how often the deployed version is checked.
+const webVersionCheckEvery = Duration(hours: 6);
 
 /// Before the till is locked (Ctrl+L, «Заблокировать») or the app is closed:
 /// when receipts are parked or the cart has lines, asks to confirm (CANON

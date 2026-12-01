@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -272,6 +273,11 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         const SingleActivator(LogicalKeyboardKey.keyN, control: true): () {
           if (canEdit) _create();
         },
+        // Browsers keep Ctrl+N (new window): Alt+N in the web build.
+        if (kIsWeb)
+          const SingleActivator(LogicalKeyboardKey.keyN, alt: true): () {
+            if (canEdit) _create();
+          },
         const SingleActivator(LogicalKeyboardKey.keyF, control: true): () => _searchFocus.requestFocus(),
         const SingleActivator(LogicalKeyboardKey.escape): () {
           if (_selectionMode) {

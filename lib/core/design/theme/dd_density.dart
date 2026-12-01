@@ -2,7 +2,7 @@
 // never by Material's VisualDensity (ddTheme keeps VisualDensity.standard).
 import 'dart:ui' show lerpDouble;
 
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 
 import '../tokens/dd_tokens.g.dart';
@@ -17,10 +17,11 @@ import '../tokens/dd_tokens.g.dart';
 enum DdDensity { desktop, touch, pos }
 
 /// Back-office density for a platform (UI §5.2): [DdDensity.touch] on
-/// Android and iOS apps, [DdDensity.desktop] on Windows, macOS, Linux and the
-/// web. The till overrides it with [DdDensity.pos] on its route root.
+/// Android and iOS (apps, and phone/tablet browsers: on the web
+/// [defaultTargetPlatform] is the browser's OS), [DdDensity.desktop] on
+/// Windows, macOS, Linux and desktop browsers. The till overrides it with
+/// [DdDensity.pos] on its route root.
 DdDensity ddPlatformDensity([TargetPlatform? platform]) {
-  if (kIsWeb) return DdDensity.desktop;
   return switch (platform ?? defaultTargetPlatform) {
     TargetPlatform.android ||
     TargetPlatform.iOS ||

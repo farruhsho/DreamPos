@@ -11,6 +11,7 @@ import '../../core/db/database.dart';
 import '../../core/db/db_location.dart';
 import '../../core/diagnostics/crash_log.dart';
 import '../../core/platform/platform_info.dart';
+import '../../core/platform/web_runtime.dart';
 import '../../core/providers.dart';
 import '../../modules/m22_data/application/backup_service.dart';
 import '../../modules/m01_tenancy/domain/settings_logic.dart';
@@ -38,8 +39,12 @@ final pendingRestoreProvider = FutureProvider.autoDispose<bool>(
 );
 
 final databasePathProvider = FutureProvider.autoDispose<String>(
-  (ref) async => (await ref.watch(backupServiceProvider).databaseFile()).path,
+  (ref) async => kIsWeb ? DbLocation.dbPath() : (await ref.watch(backupServiceProvider).databaseFile()).path,
 );
+
+/// Browser build: whether the browser promised to keep this site's data
+/// (null: it cannot tell). Native builds: null.
+final webStoragePersistedProvider = FutureProvider.autoDispose<bool?>((_) => WebRuntime.persistStorage());
 
 /// True once any sale exists -> currency is locked.
 final hasSalesProvider = StreamProvider<bool>((ref) => watchHasAnySale(ref.watch(databaseProvider)));

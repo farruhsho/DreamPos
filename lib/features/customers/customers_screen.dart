@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -107,6 +108,8 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
           bindings: {
             const SingleActivator(LogicalKeyboardKey.keyF, control: true): () => _searchFocus.requestFocus(),
             if (canEdit) const SingleActivator(LogicalKeyboardKey.keyN, control: true): () => _create(wide),
+            // Browsers keep Ctrl+N (new window): Alt+N in the web build.
+            if (canEdit && kIsWeb) const SingleActivator(LogicalKeyboardKey.keyN, alt: true): () => _create(wide),
           },
           child: Scaffold(
             backgroundColor: dd.colors.canvas,
@@ -129,7 +132,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                       if (canEdit)
                         box.maxWidth < 480
                             ? IconButton.filled(
-                                tooltip: l.custNewTooltip,
+                                tooltip: kIsWeb ? l.webCustNewTooltip : l.custNewTooltip,
                                 onPressed: () => _create(wide),
                                 icon: const DdIcon(DdIcons.userPlus),
                               )

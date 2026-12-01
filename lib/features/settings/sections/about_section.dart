@@ -1,9 +1,15 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/app_version.g.dart';
 import '../../../core/design/design.dart';
 import '../../../core/diagnostics/crash_log.dart';
+import '../../../core/platform/downloads.dart';
+import '../../../core/platform/web_runtime.dart';
 import '../../../core/providers.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
@@ -59,7 +65,7 @@ class AboutSection extends ConsumerWidget {
             ],
           ),
         ),
-        const _UpdateGroup(),
+        if (kIsWeb) const _WebUpdateGroup() else const _UpdateGroup(),
         SettingsGroup(
           title: l.settingsLicense,
           child: SettingsCard(
@@ -178,6 +184,52 @@ String updateErrorText(AppLocalizations l, Object? e) => switch (e) {
 
 /// «Обновления» (SET‑45): check, download with progress, SHA‑256 verified,
 /// backup before the install.
+/// Browser build: no installer. The page loads the deployed version on
+/// every reload; the deployed version is shown with a reload button when it
+/// differs from the running one.
+class _WebUpdateGroup extends ConsumerWidget {
+  const _WebUpdateGroup();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final deployed = ref.watch(webDeployedVersionProvider);
+    final d = deployed.value;
+    final newer = d != null && (d.version != appVersion || d.build != kAppBuild);
+    return SettingsGroup(
+      title: l.settingsUpdates,
+      child: SettingsCard(
+        key: const ValueKey('about-web-update'),
+        child: SettingRow(
+          leading: SettingsIcon(
+            newer ? DdIcons.download : DdIcons.checkCircle,
+            tone: newer ? DdTone.info : DdTone.success,
+          ),
+          title: newer ? l.webUpdateAvailable(d.version, '${d.build}') : l.webUpdateAuto,
+          help: l.webUpdateHint,
+          control: Wrap(
+            spacing: DdSpace.s8,
+            children: [
+              if (!newer)
+                IconButton(
+                  tooltip: l.settingsRefresh,
+                  onPressed: () => ref.invalidate(webDeployedVersionProvider),
+                  icon: const DdIcon(DdIcons.refresh),
+                ),
+              if (newer)
+                FilledButton(onPressed: WebRuntime.reload, child: Text(l.webReload)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Version of the deployed site (`version.json`), browser build only.
+final webDeployedVersionProvider =
+    FutureProvider.autoDispose<({String version, int build})?>((_) => WebRuntime.deployedVersion());
+
 class _UpdateGroup extends ConsumerWidget {
   const _UpdateGroup();
 
@@ -388,6 +440,13 @@ class _CrashLogGroup extends ConsumerWidget {
     final name =
         'dreampos-crash-${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}.log';
     try {
+      if (kIsWeb) {
+        // No save dialog in a browser: the log is a download.
+        final out = await log.exportText();
+        downloadBytes(name, Uint8List.fromList(utf8.encode(out.text)), mime: 'text/plain');
+        if (context.mounted) showSuccess(context, l.settingsCrashLogSaved('${out.lines}'));
+        return;
+      }
       final path = await ref.read(crashLogSavePathProvider)(name);
       if (path == null) return;
       final n = await log.exportTo(path);

@@ -35,8 +35,23 @@ Future<void> main() async {
 
 Bootstrap? _boot;
 
+/// Web: the browser database did not open within this time (a blocked
+/// worker, a broken download): an error screen replaces the blank page.
+const _webStartTimeout = Duration(seconds: 90);
+
 Future<void> _start() async {
-  final boot = _boot = await bootstrap();
+  final Bootstrap boot;
+  if (kIsWeb) {
+    try {
+      boot = _boot = await bootstrap().timeout(_webStartTimeout);
+    } catch (e, st) {
+      debugPrint('Web start failed: $e $st');
+      runApp(WebStartErrorApp(uiLocale: await _uiLocale(), details: '$e'));
+      return;
+    }
+  } else {
+    boot = _boot = await bootstrap();
+  }
   if (boot.blocked) {
     runApp(NewerDatabaseApp(uiLocale: boot.uiLocale, fileSchema: boot.newerSchema!));
     return;

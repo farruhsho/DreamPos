@@ -14271,4 +14271,160 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get warrantyReplaceNeedsStockRight =>
       'Для замены нужно право «Склад»: единица списывается со склада';
+
+  @override
+  String get webReload => 'Обновить страницу';
+
+  @override
+  String get webChooseFile => 'Выбрать файл…';
+
+  @override
+  String get webDownload => 'Скачать';
+
+  @override
+  String get webAllFiles => 'Все файлы';
+
+  @override
+  String get webFileDownloadedTitle => 'Файл скачан';
+
+  @override
+  String webFileDownloaded(String name) {
+    return 'Файл «$name» скачан в папку «Загрузки» браузера.';
+  }
+
+  @override
+  String get webDownloadedAs => 'Файл скачан в папку «Загрузки» браузера:';
+
+  @override
+  String get webCameraHelp => 'Как разрешить камеру';
+
+  @override
+  String get webCameraHelpTitle => 'Доступ к камере';
+
+  @override
+  String get webCameraHelpIos =>
+      'На iPhone: нажмите «аА» слева в адресной строке → «Настройки веб-сайта» → «Камера» → «Разрешить». Или откройте Настройки → Safari → Камера. Затем вернитесь и нажмите «Повторить».';
+
+  @override
+  String get webCameraHelpOther =>
+      'Нажмите значок слева от адреса сайта → «Разрешения» (или «Настройки сайтов») → «Камера» → «Разрешить». Затем нажмите «Повторить».';
+
+  @override
+  String get webScanNoDecoder =>
+      'Этот браузер не умеет распознавать штрихкоды с камеры. Введите код вручную или используйте сканер штрихкодов.';
+
+  @override
+  String get webScanManualApply => 'Ввести';
+
+  @override
+  String get webBackupDesc =>
+      'В браузере данные хранятся в памяти этого сайта. Регулярно скачивайте копию и подключите облачную синхронизацию — тогда данные не пропадут при очистке браузера.';
+
+  @override
+  String get webBackupDownload => 'Скачать копию';
+
+  @override
+  String get webBackupFiles => 'Копии DreamPOS';
+
+  @override
+  String get webBackupNoAuto =>
+      'Автоматическая ежедневная копия в браузере невозможна: сайт не может сам сохранять файлы на компьютер. Данные защищает облачная синхронизация, а копию скачивайте вручную.';
+
+  @override
+  String get webRestoreFromFile => 'Восстановить из файла';
+
+  @override
+  String get webRestoreFromFileHint =>
+      'Файл .sqlite — копия, скачанная из браузера или сделанная на кассе Windows.';
+
+  @override
+  String webRestoreNewer(String name) {
+    return 'Копия «$name» сделана более новой версией DreamPOS. Обновите страницу и попробуйте снова.';
+  }
+
+  @override
+  String webRestoreConfirm(String name) {
+    return 'Все текущие данные в этом браузере будут заменены данными из «$name». Текущие данные сохранятся как «копия до восстановления». После этого страница перезагрузится.';
+  }
+
+  @override
+  String get webRestorePending =>
+      'Восстановление из файла подготовлено и будет выполнено при следующей загрузке страницы.';
+
+  @override
+  String get webRestoreReloadTitle => 'Нужно обновить страницу';
+
+  @override
+  String get webRestoreReloadMessage =>
+      'Данные из копии будут загружены после обновления страницы.';
+
+  @override
+  String get webBeforeRestoreCopy => 'Копия до восстановления';
+
+  @override
+  String webBeforeRestoreCopyHint(String size) {
+    return 'Данные, которые были в браузере перед последним восстановлением ($size).';
+  }
+
+  @override
+  String get webRestoreInfo =>
+      'После восстановления вход в облако нужно выполнить заново: копии не содержат ключ доступа к облаку.';
+
+  @override
+  String get webStorageTitle => 'Хранилище браузера';
+
+  @override
+  String get webStorageHint => 'Где этот браузер хранит базу данных DreamPOS.';
+
+  @override
+  String get webStorageMode => 'Способ хранения';
+
+  @override
+  String get webStoragePersisted => 'Браузер обещал не удалять данные сайта';
+
+  @override
+  String get webStorageNotPersisted => 'Браузер может удалить данные сайта';
+
+  @override
+  String get webStorageNotPersistedHint =>
+      'При нехватке места или после долгого перерыва браузер может стереть данные. Подключите облачную синхронизацию и скачивайте копии. На iPhone добавьте DreamPOS на экран «Домой».';
+
+  @override
+  String get webStorageUnsafe =>
+      'Этот браузер не даёт надёжного хранилища: данные могут пропасть после закрытия вкладки. Используйте свежую версию Chrome, Edge или Safari.';
+
+  @override
+  String get webUpdateAuto => 'Веб-версия обновляется сама';
+
+  @override
+  String get webUpdateHint =>
+      'Новая версия загружается при обновлении страницы. Установщик не нужен.';
+
+  @override
+  String webUpdateAvailable(String version, String build) {
+    return 'Доступна версия $version (сборка $build)';
+  }
+
+  @override
+  String webNewVersion(String version) {
+    return 'Вышла новая версия DreamPOS $version. Обновите страницу, когда будет удобно.';
+  }
+
+  @override
+  String get webPrintHint =>
+      'В браузере чек печатается через окно печати браузера: выберите принтер чеков, размер бумаги и отключите поля и колонтитулы.';
+
+  @override
+  String get webCustNewTooltip => 'Новый клиент (Alt+N)';
+
+  @override
+  String get webStartFailedTitle => 'DreamPOS не запустился';
+
+  @override
+  String get webStartFailedMessage =>
+      'Не удалось открыть базу данных в этом браузере. Обновите страницу. Если не помогает — проверьте, что браузер не в режиме инкогнито и что для сайта разрешено хранение данных.';
+
+  @override
+  String get webExportInfo =>
+      'Файлы в формате CSV (разделитель «;», кодировка UTF-8) скачиваются в папку «Загрузки» браузера и открываются в Excel и Google Таблицах. Файл клиентов содержит телефоны и долги — не пересылайте его посторонним.';
 }

@@ -14258,4 +14258,163 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get warrantyReplaceNeedsStockRight =>
       'Replacement needs the Stock right: the unit is written off from stock';
+
+  @override
+  String get webReload => 'Reload page';
+
+  @override
+  String get webChooseFile => 'Choose file…';
+
+  @override
+  String get webDownload => 'Download';
+
+  @override
+  String get webAllFiles => 'All files';
+
+  @override
+  String get webFileDownloadedTitle => 'File downloaded';
+
+  @override
+  String webFileDownloaded(String name) {
+    return 'The file “$name” was downloaded to the browser\'s Downloads folder.';
+  }
+
+  @override
+  String get webDownloadedAs =>
+      'The file was downloaded to the browser\'s Downloads folder:';
+
+  @override
+  String get webCameraHelp => 'How to allow the camera';
+
+  @override
+  String get webCameraHelpTitle => 'Camera access';
+
+  @override
+  String get webCameraHelpIos =>
+      'On iPhone: tap “aA” in the address bar → “Website Settings” → “Camera” → “Allow”. Or open Settings → Safari → Camera. Then come back and tap “Retry”.';
+
+  @override
+  String get webCameraHelpOther =>
+      'Click the icon left of the site address → “Permissions” (or “Site settings”) → “Camera” → “Allow”. Then tap “Retry”.';
+
+  @override
+  String get webScanNoDecoder =>
+      'This browser cannot read barcodes from the camera. Type the code or use a barcode scanner.';
+
+  @override
+  String get webScanManualApply => 'Enter';
+
+  @override
+  String get webBackupDesc =>
+      'In the browser, data is stored in this site\'s storage. Download a copy regularly and connect cloud sync, so the data survives clearing the browser.';
+
+  @override
+  String get webBackupDownload => 'Download copy';
+
+  @override
+  String get webBackupFiles => 'DreamPOS copies';
+
+  @override
+  String get webBackupNoAuto =>
+      'A daily automatic copy is not possible in a browser: a site cannot save files to the computer by itself. Cloud sync protects the data; download a copy manually.';
+
+  @override
+  String get webRestoreFromFile => 'Restore from file';
+
+  @override
+  String get webRestoreFromFileHint =>
+      'A .sqlite file: a copy downloaded from the browser or made on a Windows till.';
+
+  @override
+  String webRestoreNewer(String name) {
+    return 'The copy “$name” was made by a newer version of DreamPOS. Reload the page and try again.';
+  }
+
+  @override
+  String webRestoreConfirm(String name) {
+    return 'All current data in this browser will be replaced with the data from “$name”. The current data is kept as the “copy before restore”. The page then reloads.';
+  }
+
+  @override
+  String get webRestorePending =>
+      'A restore from file is prepared and runs the next time the page loads.';
+
+  @override
+  String get webRestoreReloadTitle => 'Reload the page';
+
+  @override
+  String get webRestoreReloadMessage =>
+      'The data of the copy is loaded after the page reloads.';
+
+  @override
+  String get webBeforeRestoreCopy => 'Copy before restore';
+
+  @override
+  String webBeforeRestoreCopyHint(String size) {
+    return 'The data that was in the browser before the last restore ($size).';
+  }
+
+  @override
+  String get webRestoreInfo =>
+      'After a restore, sign in to the cloud again: copies do not contain the cloud access key.';
+
+  @override
+  String get webStorageTitle => 'Browser storage';
+
+  @override
+  String get webStorageHint =>
+      'Where this browser keeps the DreamPOS database.';
+
+  @override
+  String get webStorageMode => 'Storage method';
+
+  @override
+  String get webStoragePersisted =>
+      'The browser promised to keep the site data';
+
+  @override
+  String get webStorageNotPersisted => 'The browser may delete the site data';
+
+  @override
+  String get webStorageNotPersistedHint =>
+      'When space runs low or after a long break, the browser may erase the data. Connect cloud sync and download copies. On iPhone, add DreamPOS to the Home Screen.';
+
+  @override
+  String get webStorageUnsafe =>
+      'This browser gives no reliable storage: data may be lost when the tab closes. Use a recent Chrome, Edge or Safari.';
+
+  @override
+  String get webUpdateAuto => 'The web version updates itself';
+
+  @override
+  String get webUpdateHint =>
+      'A new version loads when the page reloads. No installer is needed.';
+
+  @override
+  String webUpdateAvailable(String version, String build) {
+    return 'Version $version is available (build $build)';
+  }
+
+  @override
+  String webNewVersion(String version) {
+    return 'DreamPOS $version is out. Reload the page when convenient.';
+  }
+
+  @override
+  String get webPrintHint =>
+      'In the browser, receipts print through the browser\'s print dialog: choose the receipt printer and paper size, and turn off margins and headers.';
+
+  @override
+  String get webCustNewTooltip => 'New customer (Alt+N)';
+
+  @override
+  String get webStartFailedTitle => 'DreamPOS did not start';
+
+  @override
+  String get webStartFailedMessage =>
+      'The database could not be opened in this browser. Reload the page. If that does not help, check that the browser is not in private mode and that the site may store data.';
+
+  @override
+  String get webExportInfo =>
+      'CSV files (separator “;”, UTF-8) are downloaded to the browser\'s Downloads folder and open in Excel and Google Sheets. The customers file contains phone numbers and debts — do not share it.';
 }

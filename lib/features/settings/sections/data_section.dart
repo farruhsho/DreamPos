@@ -1,8 +1,10 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/db/web_db.dart';
 import '../../../core/providers.dart';
 import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
@@ -21,23 +23,33 @@ class DataSection extends ConsumerStatefulWidget {
 
 class _DataSectionState extends ConsumerState<DataSection> {
   String? _busy;
-  File? _lastExport;
+
+  /// Path of the last export (a file name in the browser build, where the
+  /// export is a download).
+  String? _lastExport;
 
   Future<void> _export(String what) async {
     setState(() => _busy = what);
     final svc = ref.read(backupServiceProvider);
-    File? f;
+    String? path;
     await runGuarded(context, () async {
-      f = what == 'products'
+      if (kIsWeb) {
+        path = await svc.downloadExport(what, userId: currentUserId(ref));
+        return;
+      }
+      final File f = what == 'products'
           ? await svc.exportProducts(userId: currentUserId(ref))
           : await svc.exportCustomers(userId: currentUserId(ref));
+      path = f.path;
     });
     if (!mounted) return;
     setState(() {
       _busy = null;
-      if (f != null) _lastExport = f;
+      if (path != null) _lastExport = path;
     });
-    if (f != null) showSuccess(context, context.l10n.settingsFileSaved(f!.path));
+    if (path != null) {
+      showSuccess(context, kIsWeb ? context.l10n.webFileDownloaded(path!) : context.l10n.settingsFileSaved(path!));
+    }
   }
 
   @override
@@ -104,7 +116,7 @@ class _DataSectionState extends ConsumerState<DataSection> {
                   InfoBanner(tone: DdTone.warning, lucide: DdIcons.alertTriangle, text: l.settingsDemoWarning),
                   const SizedBox(height: DdSpace.s16),
                   SettingsSteps([l.settingsDemoStep1, l.settingsDemoStep2, l.settingsDemoStep3, l.settingsDemoStep4]),
-                  if (dbPath != null) ...[
+                  if (dbPath != null && !kIsWeb) ...[
                     const SizedBox(height: DdSpace.s16),
                     SettingsCodeBox(l.settingsDbFile(dbPath)),
                     const SizedBox(height: DdSpace.s8),
@@ -124,7 +136,7 @@ class _DataSectionState extends ConsumerState<DataSection> {
         ),
         SettingsGroup(
           title: l.commonExport,
-          description: l.settingsExportInfo,
+          description: kIsWeb ? l.webExportInfo : l.settingsExportInfo,
           child: TileCard(
             children: [
               exportRow('products', l.commonProducts, l.settingsExportProductsHint),
@@ -133,17 +145,57 @@ class _DataSectionState extends ConsumerState<DataSection> {
                 SettingRow(
                   leading: const SettingsIcon(DdIcons.checkCircle, tone: DdTone.success),
                   title: l.settingsLastFile,
-                  helpWidget: SelectableText(_lastExport!.path, style: dd.type.monoSm.copyWith(color: c.textTertiary)),
-                  control: IconButton(
-                    tooltip: l.settingsCopyPath,
-                    icon: const DdIcon(DdIcons.copy),
-                    onPressed: () => copyToClipboard(context, _lastExport!.path, message: l.settingsPathCopied),
-                  ),
+                  helpWidget: SelectableText(_lastExport!, style: dd.type.monoSm.copyWith(color: c.textTertiary)),
+                  control: kIsWeb
+                      ? null
+                      : IconButton(
+                          tooltip: l.settingsCopyPath,
+                          icon: const DdIcon(DdIcons.copy),
+                          onPressed: () => copyToClipboard(context, _lastExport!, message: l.settingsPathCopied),
+                        ),
                 ),
             ],
           ),
         ),
+        if (kIsWeb) const _BrowserStorageGroup(),
       ],
+    );
+  }
+}
+
+/// Browser build: where the data lives and whether the browser keeps it
+/// (docs/WEB.md, risks).
+class _BrowserStorageGroup extends ConsumerWidget {
+  const _BrowserStorageGroup();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final persisted = ref.watch(webStoragePersistedProvider).value;
+    final mode = WebDb.storage ?? '?';
+    final unsafe = WebDb.storageUnsafe;
+    return SettingsGroup(
+      title: l.webStorageTitle,
+      description: l.webStorageHint,
+      child: TileCard(
+        children: [
+          SettingRow(
+            leading: SettingsIcon(DdIcons.database, tone: unsafe ? DdTone.danger : DdTone.success),
+            title: l.webStorageMode,
+            helpWidget: SettingsCodeBox(mode),
+          ),
+          SettingRow(
+            leading: SettingsIcon(
+              persisted == true ? DdIcons.checkCircle : DdIcons.alertTriangle,
+              tone: persisted == true ? DdTone.success : DdTone.warning,
+            ),
+            title: persisted == true ? l.webStoragePersisted : l.webStorageNotPersisted,
+            help: persisted == true ? null : l.webStorageNotPersistedHint,
+          ),
+          if (unsafe)
+            InfoBanner(lucide: DdIcons.alertTriangle, tone: DdTone.danger, text: l.webStorageUnsafe),
+        ],
+      ),
     );
   }
 }

@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -182,8 +180,8 @@ class _InvoiceCapturePageState extends ConsumerState<InvoiceCapturePage> {
                 borderRadius: DdRadius.borderMd,
                 child: RotatedBox(
                   quarterTurns: _turns,
-                  child: Image.file(
-                    File(img.path),
+                  child: Image(
+                    image: invoiceImage(img.path),
                     fit: BoxFit.contain,
                     errorBuilder: (_, _, _) => Center(child: DdIcon(DdIcons.image, color: c.textTertiary)),
                   ),

@@ -23968,6 +23968,264 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Для замены нужно право «Склад»: единица списывается со склада'**
   String get warrantyReplaceNeedsStockRight;
+
+  /// No description provided for @webReload.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновить страницу'**
+  String get webReload;
+
+  /// No description provided for @webChooseFile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать файл…'**
+  String get webChooseFile;
+
+  /// No description provided for @webDownload.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачать'**
+  String get webDownload;
+
+  /// No description provided for @webAllFiles.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все файлы'**
+  String get webAllFiles;
+
+  /// No description provided for @webFileDownloadedTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл скачан'**
+  String get webFileDownloadedTitle;
+
+  /// No description provided for @webFileDownloaded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл «{name}» скачан в папку «Загрузки» браузера.'**
+  String webFileDownloaded(String name);
+
+  /// No description provided for @webDownloadedAs.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл скачан в папку «Загрузки» браузера:'**
+  String get webDownloadedAs;
+
+  /// No description provided for @webCameraHelp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как разрешить камеру'**
+  String get webCameraHelp;
+
+  /// No description provided for @webCameraHelpTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доступ к камере'**
+  String get webCameraHelpTitle;
+
+  /// No description provided for @webCameraHelpIos.
+  ///
+  /// In ru, this message translates to:
+  /// **'На iPhone: нажмите «аА» слева в адресной строке → «Настройки веб-сайта» → «Камера» → «Разрешить». Или откройте Настройки → Safari → Камера. Затем вернитесь и нажмите «Повторить».'**
+  String get webCameraHelpIos;
+
+  /// No description provided for @webCameraHelpOther.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нажмите значок слева от адреса сайта → «Разрешения» (или «Настройки сайтов») → «Камера» → «Разрешить». Затем нажмите «Повторить».'**
+  String get webCameraHelpOther;
+
+  /// No description provided for @webScanNoDecoder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Этот браузер не умеет распознавать штрихкоды с камеры. Введите код вручную или используйте сканер штрихкодов.'**
+  String get webScanNoDecoder;
+
+  /// No description provided for @webScanManualApply.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ввести'**
+  String get webScanManualApply;
+
+  /// No description provided for @webBackupDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'В браузере данные хранятся в памяти этого сайта. Регулярно скачивайте копию и подключите облачную синхронизацию — тогда данные не пропадут при очистке браузера.'**
+  String get webBackupDesc;
+
+  /// No description provided for @webBackupDownload.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачать копию'**
+  String get webBackupDownload;
+
+  /// No description provided for @webBackupFiles.
+  ///
+  /// In ru, this message translates to:
+  /// **'Копии DreamPOS'**
+  String get webBackupFiles;
+
+  /// No description provided for @webBackupNoAuto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Автоматическая ежедневная копия в браузере невозможна: сайт не может сам сохранять файлы на компьютер. Данные защищает облачная синхронизация, а копию скачивайте вручную.'**
+  String get webBackupNoAuto;
+
+  /// No description provided for @webRestoreFromFile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановить из файла'**
+  String get webRestoreFromFile;
+
+  /// No description provided for @webRestoreFromFileHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл .sqlite — копия, скачанная из браузера или сделанная на кассе Windows.'**
+  String get webRestoreFromFileHint;
+
+  /// No description provided for @webRestoreNewer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Копия «{name}» сделана более новой версией DreamPOS. Обновите страницу и попробуйте снова.'**
+  String webRestoreNewer(String name);
+
+  /// No description provided for @webRestoreConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все текущие данные в этом браузере будут заменены данными из «{name}». Текущие данные сохранятся как «копия до восстановления». После этого страница перезагрузится.'**
+  String webRestoreConfirm(String name);
+
+  /// No description provided for @webRestorePending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановление из файла подготовлено и будет выполнено при следующей загрузке страницы.'**
+  String get webRestorePending;
+
+  /// No description provided for @webRestoreReloadTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужно обновить страницу'**
+  String get webRestoreReloadTitle;
+
+  /// No description provided for @webRestoreReloadMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные из копии будут загружены после обновления страницы.'**
+  String get webRestoreReloadMessage;
+
+  /// No description provided for @webBeforeRestoreCopy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Копия до восстановления'**
+  String get webBeforeRestoreCopy;
+
+  /// No description provided for @webBeforeRestoreCopyHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные, которые были в браузере перед последним восстановлением ({size}).'**
+  String webBeforeRestoreCopyHint(String size);
+
+  /// No description provided for @webRestoreInfo.
+  ///
+  /// In ru, this message translates to:
+  /// **'После восстановления вход в облако нужно выполнить заново: копии не содержат ключ доступа к облаку.'**
+  String get webRestoreInfo;
+
+  /// No description provided for @webStorageTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Хранилище браузера'**
+  String get webStorageTitle;
+
+  /// No description provided for @webStorageHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Где этот браузер хранит базу данных DreamPOS.'**
+  String get webStorageHint;
+
+  /// No description provided for @webStorageMode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Способ хранения'**
+  String get webStorageMode;
+
+  /// No description provided for @webStoragePersisted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Браузер обещал не удалять данные сайта'**
+  String get webStoragePersisted;
+
+  /// No description provided for @webStorageNotPersisted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Браузер может удалить данные сайта'**
+  String get webStorageNotPersisted;
+
+  /// No description provided for @webStorageNotPersistedHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'При нехватке места или после долгого перерыва браузер может стереть данные. Подключите облачную синхронизацию и скачивайте копии. На iPhone добавьте DreamPOS на экран «Домой».'**
+  String get webStorageNotPersistedHint;
+
+  /// No description provided for @webStorageUnsafe.
+  ///
+  /// In ru, this message translates to:
+  /// **'Этот браузер не даёт надёжного хранилища: данные могут пропасть после закрытия вкладки. Используйте свежую версию Chrome, Edge или Safari.'**
+  String get webStorageUnsafe;
+
+  /// No description provided for @webUpdateAuto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Веб-версия обновляется сама'**
+  String get webUpdateAuto;
+
+  /// No description provided for @webUpdateHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая версия загружается при обновлении страницы. Установщик не нужен.'**
+  String get webUpdateHint;
+
+  /// No description provided for @webUpdateAvailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доступна версия {version} (сборка {build})'**
+  String webUpdateAvailable(String version, String build);
+
+  /// No description provided for @webNewVersion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вышла новая версия DreamPOS {version}. Обновите страницу, когда будет удобно.'**
+  String webNewVersion(String version);
+
+  /// No description provided for @webPrintHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'В браузере чек печатается через окно печати браузера: выберите принтер чеков, размер бумаги и отключите поля и колонтитулы.'**
+  String get webPrintHint;
+
+  /// No description provided for @webCustNewTooltip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый клиент (Alt+N)'**
+  String get webCustNewTooltip;
+
+  /// No description provided for @webStartFailedTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'DreamPOS не запустился'**
+  String get webStartFailedTitle;
+
+  /// No description provided for @webStartFailedMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось открыть базу данных в этом браузере. Обновите страницу. Если не помогает — проверьте, что браузер не в режиме инкогнито и что для сайта разрешено хранение данных.'**
+  String get webStartFailedMessage;
+
+  /// No description provided for @webExportInfo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файлы в формате CSV (разделитель «;», кодировка UTF-8) скачиваются в папку «Загрузки» браузера и открываются в Excel и Google Таблицах. Файл клиентов содержит телефоны и долги — не пересылайте его посторонним.'**
+  String get webExportInfo;
 }
 
 class _AppLocalizationsDelegate

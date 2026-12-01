@@ -52,6 +52,19 @@ abstract final class WebDb {
 
   static const _header = 'SQLite format 3\u0000';
 
+  /// A copy of [bytes] whose header says "rollback journal" instead of
+  /// "WAL" (file format bytes 18/19 = 2). A copied database file has no
+  /// `-wal` next to it, and the browser's SQLite has no shared memory for
+  /// WAL: as a rollback-journal file it opens everywhere (Windows too).
+  /// Other bytes are returned unchanged.
+  static Uint8List rollbackJournalHeader(Uint8List bytes) {
+    if (bytes.length < 100 || bytes[18] != 2 || bytes[19] != 2) return bytes;
+    final out = Uint8List.fromList(bytes);
+    out[18] = 1;
+    out[19] = 1;
+    return out;
+  }
+
   /// Why [bytes] cannot be restored here, or null when they can: `notSqlite`
   /// (no SQLite header) or `newer` (written by a newer DreamPOS schema,
   /// `PRAGMA user_version` at offset 60).

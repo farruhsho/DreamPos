@@ -14274,4 +14274,164 @@ class AppLocalizationsKy extends AppLocalizations {
   @override
   String get warrantyReplaceNeedsStockRight =>
       'Алмаштыруу үчүн «Кампа» укугу керек: бирдик кампадан эсептен чыгарылат';
+
+  @override
+  String get webReload => 'Баракты жаңылоо';
+
+  @override
+  String get webChooseFile => 'Файлды тандоо…';
+
+  @override
+  String get webDownload => 'Жүктөп алуу';
+
+  @override
+  String get webAllFiles => 'Бардык файлдар';
+
+  @override
+  String get webFileDownloadedTitle => 'Файл жүктөлүп алынды';
+
+  @override
+  String webFileDownloaded(String name) {
+    return '«$name» файлы браузердин «Жүктөлүп алынгандар» папкасына жүктөлдү.';
+  }
+
+  @override
+  String get webDownloadedAs =>
+      'Файл браузердин «Жүктөлүп алынгандар» папкасына жүктөлдү:';
+
+  @override
+  String get webCameraHelp => 'Камераны кантип уруксат кылуу';
+
+  @override
+  String get webCameraHelpTitle => 'Камерага уруксат';
+
+  @override
+  String get webCameraHelpIos =>
+      'iPhone’до: дарек сабындагы «аА» белгисин басыңыз → «Веб-сайттын жөндөөлөрү» → «Камера» → «Уруксат берүү». Же Жөндөөлөр → Safari → Камераны ачыңыз. Андан кийин кайтып келип «Кайталоо» баскычын басыңыз.';
+
+  @override
+  String get webCameraHelpOther =>
+      'Сайттын дарегинин сол жагындагы белгини басыңыз → «Уруксаттар» (же «Сайттын жөндөөлөрү») → «Камера» → «Уруксат берүү». Андан кийин «Кайталоо» баскычын басыңыз.';
+
+  @override
+  String get webScanNoDecoder =>
+      'Бул браузер камерадан штрих-коддорду тааный албайт. Кодду кол менен киргизиңиз же штрих-код сканерин колдонуңуз.';
+
+  @override
+  String get webScanManualApply => 'Киргизүү';
+
+  @override
+  String get webBackupDesc =>
+      'Браузерде маалыматтар ушул сайттын эсинде сакталат. Көчүрмөнү үзгүлтүксүз жүктөп алып, булуттук синхрондоштурууну туташтырыңыз — ошондо браузер тазаланганда маалыматтар жоголбойт.';
+
+  @override
+  String get webBackupDownload => 'Көчүрмөнү жүктөп алуу';
+
+  @override
+  String get webBackupFiles => 'DreamPOS көчүрмөлөрү';
+
+  @override
+  String get webBackupNoAuto =>
+      'Браузерде күн сайын автоматтык көчүрмө мүмкүн эмес: сайт компьютерге файлдарды өзү сактай албайт. Маалыматтарды булуттук синхрондоштуруу коргойт, ал эми көчүрмөнү кол менен жүктөп алыңыз.';
+
+  @override
+  String get webRestoreFromFile => 'Файлдан калыбына келтирүү';
+
+  @override
+  String get webRestoreFromFileHint =>
+      '.sqlite файлы — браузерден жүктөлүп алынган же Windows кассасында жасалган көчүрмө.';
+
+  @override
+  String webRestoreNewer(String name) {
+    return '«$name» көчүрмөсү DreamPOS’тун жаңыраак версиясында жасалган. Баракты жаңылап, кайра аракет кылыңыз.';
+  }
+
+  @override
+  String webRestoreConfirm(String name) {
+    return 'Бул браузердеги бардык учурдагы маалыматтар «$name» маалыматтары менен алмаштырылат. Учурдагы маалыматтар «калыбына келтирүүгө чейинки көчүрмө» катары сакталат. Андан кийин барак кайра жүктөлөт.';
+  }
+
+  @override
+  String get webRestorePending =>
+      'Файлдан калыбына келтирүү даярдалды жана барак кийинки жолу жүктөлгөндө аткарылат.';
+
+  @override
+  String get webRestoreReloadTitle => 'Баракты жаңылоо керек';
+
+  @override
+  String get webRestoreReloadMessage =>
+      'Көчүрмөдөгү маалыматтар барак жаңылангандан кийин жүктөлөт.';
+
+  @override
+  String get webBeforeRestoreCopy => 'Калыбына келтирүүгө чейинки көчүрмө';
+
+  @override
+  String webBeforeRestoreCopyHint(String size) {
+    return 'Акыркы калыбына келтирүүгө чейин браузерде болгон маалыматтар ($size).';
+  }
+
+  @override
+  String get webRestoreInfo =>
+      'Калыбына келтиргенден кийин булутка кайра кирүү керек: көчүрмөлөрдө булутка кирүү ачкычы сакталбайт.';
+
+  @override
+  String get webStorageTitle => 'Браузердин сактагычы';
+
+  @override
+  String get webStorageHint =>
+      'Бул браузер DreamPOS маалымат базасын кайда сактайт.';
+
+  @override
+  String get webStorageMode => 'Сактоо ыкмасы';
+
+  @override
+  String get webStoragePersisted =>
+      'Браузер сайттын маалыматтарын өчүрбөөгө убада берди';
+
+  @override
+  String get webStorageNotPersisted =>
+      'Браузер сайттын маалыматтарын өчүрүп салышы мүмкүн';
+
+  @override
+  String get webStorageNotPersistedHint =>
+      'Орун жетишпегенде же узак тыныгуудан кийин браузер маалыматтарды өчүрүшү мүмкүн. Булуттук синхрондоштурууну туташтырып, көчүрмөлөрдү жүктөп алыңыз. iPhone’до DreamPOS’ту «Үй» экранына кошуңуз.';
+
+  @override
+  String get webStorageUnsafe =>
+      'Бул браузер ишенимдүү сактагыч бербейт: өтмөк жабылгандан кийин маалыматтар жоголушу мүмкүн. Chrome, Edge же Safari’нин жаңы версиясын колдонуңуз.';
+
+  @override
+  String get webUpdateAuto => 'Веб-версия өзү жаңыланат';
+
+  @override
+  String get webUpdateHint =>
+      'Жаңы версия барак жаңыланганда жүктөлөт. Орноткуч керек эмес.';
+
+  @override
+  String webUpdateAvailable(String version, String build) {
+    return '$version версиясы бар (жыйнак $build)';
+  }
+
+  @override
+  String webNewVersion(String version) {
+    return 'DreamPOS’тун жаңы $version версиясы чыкты. Ыңгайлуу убакта баракты жаңылаңыз.';
+  }
+
+  @override
+  String get webPrintHint =>
+      'Браузерде чек браузердин басып чыгаруу терезеси аркылуу басылат: чек принтерин, кагаздын өлчөмүн тандап, талааларды жана колонтитулдарды өчүрүңүз.';
+
+  @override
+  String get webCustNewTooltip => 'Жаңы кардар (Alt+N)';
+
+  @override
+  String get webStartFailedTitle => 'DreamPOS иштеп баштаган жок';
+
+  @override
+  String get webStartFailedMessage =>
+      'Бул браузерде маалымат базасын ачуу мүмкүн болгон жок. Баракты жаңылаңыз. Жардам бербесе — браузер жашыруун режимде эмес экенин жана сайт үчүн маалыматтарды сактоого уруксат берилгенин текшериңиз.';
+
+  @override
+  String get webExportInfo =>
+      'CSV форматындагы файлдар (бөлгүч «;», UTF-8 коддоосу) браузердин «Жүктөлүп алынгандар» папкасына жүктөлөт жана Excel менен Google Таблицаларда ачылат. Кардарлар файлында телефондор жана карыздар бар — аны бөтөн адамдарга жөнөтпөңүз.';
 }

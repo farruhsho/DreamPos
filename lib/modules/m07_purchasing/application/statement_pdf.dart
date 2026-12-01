@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path/path.dart' as p;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -9,6 +10,7 @@ import 'package:printing/printing.dart';
 
 import '../../../core/db/database.dart';
 import '../../../core/money.dart';
+import '../../../core/platform/downloads.dart';
 import '../../../core/hardware/pdf_fonts.dart';
 import '../../../core/format.dart' show formatDate, formatDateTime;
 import '../../m17_analytics/data/report_table.dart' show reportsDirectory;
@@ -204,6 +206,11 @@ Future<void> shareStatement(StatementData d) async =>
 /// Saves the act as CSV (UTF-8 with BOM, for Excel) into the reports folder.
 /// Returns the file path.
 Future<String> saveStatementCsv(StatementData d) async {
+  if (kIsWeb) {
+    final name = '${d.fileBase}.csv';
+    downloadBytes(name, Uint8List.fromList([0xEF, 0xBB, 0xBF, ...utf8.encode(d.toCsv())]), mime: 'text/csv');
+    return name;
+  }
   final dir = await reportsDirectory();
   final f = File(p.join(dir.path, '${d.fileBase}.csv'));
   await f.writeAsBytes([0xEF, 0xBB, 0xBF, ...utf8.encode(d.toCsv())]);
