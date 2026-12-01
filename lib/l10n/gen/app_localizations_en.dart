@@ -8365,6 +8365,87 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prodGenBarcodesPrint => 'Print price tags';
 
   @override
+  String get profilesSwitch => 'Switch store';
+
+  @override
+  String get profilesAdd => 'Add store';
+
+  @override
+  String get profilesTitle => 'Stores on this device';
+
+  @override
+  String get profilesLead =>
+      'Each store keeps its own data: products, sales, staff, backups and the cloud connection. Switching restarts the app.';
+
+  @override
+  String get profilesCurrent => 'Open now';
+
+  @override
+  String profilesUnnamed(String n) {
+    return 'Store $n';
+  }
+
+  @override
+  String profilesPosition(String n, String total) {
+    return 'Store $n of $total';
+  }
+
+  @override
+  String profilesSwitchTitle(String name) {
+    return 'Switch to “$name”?';
+  }
+
+  @override
+  String get profilesSwitchText =>
+      'The app closes and opens again with this store\'s data. The current store\'s data stays where it is.';
+
+  @override
+  String get profilesSwitchOk => 'Switch';
+
+  @override
+  String get profilesAddTitle => 'Add a store to this device?';
+
+  @override
+  String profilesAddText(String name) {
+    return 'A separate database is created on this device for the new store; the data of “$name” is not changed. The app restarts: create a new store or connect to an existing one through the cloud.';
+  }
+
+  @override
+  String get profilesAddOk => 'Add and restart';
+
+  @override
+  String profilesReturn(String name) {
+    return 'Back to “$name”';
+  }
+
+  @override
+  String get profilesNoticeUnreadable =>
+      'The list of stores on this device could not be read, so the main store was opened. Other stores were found by their folders; check their names in Settings → Data.';
+
+  @override
+  String get profilesNoticeMissing =>
+      'The folder of the chosen store was not found, so the main store was opened.';
+
+  @override
+  String get profilesRename => 'Rename in the list';
+
+  @override
+  String get profilesRenameTitle => 'Name in the store list';
+
+  @override
+  String get profilesHide => 'Hide from the list';
+
+  @override
+  String get profilesShow => 'Show in the list';
+
+  @override
+  String get profilesHidden => 'Hidden, data kept';
+
+  @override
+  String get profilesSwitchWhere =>
+      'Switch stores on the sign-in screen: Lock, then Switch store.';
+
+  @override
   String get purActCopied =>
       'Reconciliation statement copied — paste it into Excel';
 

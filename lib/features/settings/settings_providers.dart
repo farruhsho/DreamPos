@@ -59,20 +59,21 @@ final registersProvider = StreamProvider<List<Register>>((ref) {
       .watch();
 });
 
-/// Register bound to this device (shared_preferences, not synced).
+/// Register bound to this device (shared_preferences, not synced; one key
+/// per store profile, `DbLocation.prefKey`).
 class DeviceRegisterNotifier extends AsyncNotifier<String?> {
   @override
   Future<String?> build() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(deviceRegisterPrefKey);
+    return prefs.getString(DbLocation.prefKey(deviceRegisterPrefKey));
   }
 
   Future<void> set(String? id) async {
     final prefs = await SharedPreferences.getInstance();
     if (id == null) {
-      await prefs.remove(deviceRegisterPrefKey);
+      await prefs.remove(DbLocation.prefKey(deviceRegisterPrefKey));
     } else {
-      await prefs.setString(deviceRegisterPrefKey, id);
+      await prefs.setString(DbLocation.prefKey(deviceRegisterPrefKey), id);
     }
     state = AsyncData(id);
   }

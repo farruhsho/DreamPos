@@ -143,7 +143,8 @@ class BackupService {
     return d;
   }
 
-  Future<Directory> backupsDir() => _sub(['DreamPOS', 'backups']);
+  /// Backups of the open store (per store profile, `DbLocation`).
+  Future<Directory> backupsDir() => _sub(DbLocation.backupsSubPath());
   Future<Directory> exportsDir() => _sub(['DreamPOS', 'exports']);
 
   Future<File> databaseFile() async => File(await dbPath());

@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'store_profiles.dart';
+
 /// Where the database lives and how backups are restored.
 ///
 /// The DB is stored in the application-support directory (not the user's
@@ -30,6 +32,12 @@ import 'package:path_provider/path_provider.dart';
 ///      `parked_carts.json.before-restore-<ts>` (never deleted) and the staged
 ///      one takes its place. Without a staged file (old backups) the current
 ///      list is kept; a staged file without `<db>.restore` is a leftover.
+///
+/// Store profiles (platform-plus R5b, store_profiles.dart): every path above
+/// is relative to the folder of the ACTIVE profile ([activeProfileId], set
+/// once in main() before the database is opened). The default profile keeps
+/// exactly the paths of a single-store install; restore, photos and parked
+/// receipts therefore always act on the open store only.
 class DbLocation {
   DbLocation._();
 
@@ -41,7 +49,53 @@ class DbLocation {
     return d;
   }
 
-  static Future<String> dbPath() async => p.join((await dataDir()).path, fileName);
+  /// Profile whose data is used by this process (never changes while the
+  /// app runs: a switch restarts the app).
+  static String activeProfileId = kDefaultProfileId;
+
+  static bool get isDefaultProfile => activeProfileId == kDefaultProfileId;
+
+  /// Data folder of the active profile: the app-support dir itself for the
+  /// default profile, `<app-support>/profiles/<id>` otherwise.
+  static Future<Directory> profileDir() async {
+    final base = await dataDir();
+    if (isDefaultProfile) return base;
+    final d = Directory(StoreProfilesFs.profileDirPath(base.path, activeProfileId));
+    if (!await d.exists()) await d.create(recursive: true);
+    return d;
+  }
+
+  static Future<String> dbPath() async => p.join((await profileDir()).path, fileName);
+
+  /// Name of drift's shared database isolate (one per profile).
+  static String get driftName => isDefaultProfile ? 'dreampos' : 'dreampos-$activeProfileId';
+
+  /// Device-local preference [key] of the active profile (`register_id` for
+  /// the default profile, `p.<id>.register_id` for the others).
+  static String prefKey(String key) => isDefaultProfile ? key : 'p.$activeProfileId.$key';
+
+  /// Backups folder below the Documents dir: `DreamPOS/backups` for the
+  /// default profile, `DreamPOS/backups/profiles/<id>` for the others.
+  static List<String> backupsSubPath() => [
+    'DreamPOS',
+    'backups',
+    if (!isDefaultProfile) ...['profiles', activeProfileId],
+  ];
+
+  /// Reads the profile registry and selects the profile to open (fallbacks:
+  /// see store_profiles.dart). Must run before the database is opened. Any
+  /// error ⇒ the default profile.
+  static Future<StoreProfilesBoot?> activateProfile() async {
+    try {
+      final fs = StoreProfilesFs(await dataDir());
+      final load = await fs.load();
+      activeProfileId = load.registry.active;
+      return StoreProfilesBoot.current = StoreProfilesBoot(fs, load);
+    } catch (_) {
+      activeProfileId = kDefaultProfileId;
+      return null;
+    }
+  }
 
   /// Folder of the product photos, next to the DB (M04 ProductPhotoStore).
   static const photosDirName = 'product_photos';
@@ -71,7 +125,7 @@ class DbLocation {
 
   static Future<Directory> backupsDir() async {
     final docs = await getApplicationDocumentsDirectory();
-    final d = Directory(p.join(docs.path, 'DreamPOS', 'backups'));
+    final d = Directory(p.joinAll([docs.path, ...backupsSubPath()]));
     if (!await d.exists()) await d.create(recursive: true);
     return d;
   }

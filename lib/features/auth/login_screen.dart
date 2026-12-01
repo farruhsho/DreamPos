@@ -15,10 +15,12 @@ import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../domain/errors.dart';
 import '../../l10n/l10n.dart';
+import '../../app/store_profiles_ui.dart';
 import '../platform/platform_screen.dart' show openPlatform;
 import '../settings/sync_widgets.dart';
 import '../../modules/m03_access/application/providers.dart';
 import '../../modules/m22_data/application/providers.dart';
+import '../../modules/m22_data/application/store_profiles.dart' show storeProfilesProvider;
 
 /// PIN login / lock screen (AUTH-12) in two modes (UR §7.1 ПР-U07, setting
 /// `login_pin_only`): employee tiles → PIN of the chosen employee with the
@@ -204,8 +206,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: dd.type.heading3.copyWith(color: c.textPrimary)),
+              // R5b: «Магазин 2 из 3» when this device holds several stores
+              // (on a phone in the line of the clock: the bar is 56 px).
+              if (!phone) const StorePositionLabel(),
               if (phone)
-                Text('${formatTime(_now)} · ${formatDate(_now)}',
+                Text(
+                    [
+                      ?storePositionText(l, ref.watch(storeProfilesProvider)),
+                      formatTime(_now),
+                      formatDate(_now),
+                    ].join(' · '),
                     maxLines: 1,
                     style: dd.type.caption.copyWith(color: c.textTertiary, fontFeatures: numeric)),
             ],
@@ -233,6 +243,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          const StoreProfileNotice(),
           if (demo || testStore) ...[
             Wrap(
               alignment: WrapAlignment.center,
@@ -272,6 +283,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               minimumSize: const Size(0, DdSizesTokens.controlSm),
             ),
           ),
+          StoreSwitchButton(enabled: !_busy),
         ],
       ),
     );
@@ -393,6 +405,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const StoreProfileNotice(),
                 if (badges != null) ...[badges, const SizedBox(height: DdSpace.s16)],
                 Semantics(
                   header: true,
@@ -431,7 +444,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 const SizedBox(height: DdSpace.s20),
                 Text(l.authStaffMissingHint, style: dd.type.posLabel.copyWith(color: c.textTertiary)),
                 const SizedBox(height: DdSpace.s12),
-                _platformLink(context),
+                Wrap(
+                  spacing: DdSpace.s8,
+                  runSpacing: DdSpace.s4,
+                  children: [_platformLink(context), StoreSwitchButton(enabled: !_busy)],
+                ),
               ],
             ),
           ),

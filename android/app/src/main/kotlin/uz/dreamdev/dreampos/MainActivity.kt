@@ -54,6 +54,10 @@ import java.util.zip.ZipFile
  *   `installApk` (the system package installer through the FileProvider;
  *   cache/updates/ only). Android itself refuses an APK signed with another
  *   key, so the app data is never replaced by a foreign build.
+ * - Store profiles (platform-plus R5b, lib/core/db/store_profiles.dart):
+ *   `restartApp` starts the launcher activity in a new task and ends this
+ *   process, so the next start opens the store chosen in profiles.json (the
+ *   database is closed on the Dart side first).
  */
 class MainActivity : FlutterActivity() {
     private var tone: ToneGenerator? = null
@@ -122,9 +126,25 @@ class MainActivity : FlutterActivity() {
                             result.success(installApk(path))
                         }
                     }
+                    "restartApp" -> {
+                        val launch = packageManager.getLaunchIntentForPackage(packageName)
+                        if (launch?.component == null) {
+                            result.success(false)
+                        } else {
+                            result.success(true)
+                            main.postDelayed({ restartApp(launch) }, 300)
+                        }
+                    }
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    // ------------------------------------------------------- restart (R5b)
+
+    private fun restartApp(launch: Intent) {
+        startActivity(Intent.makeRestartActivityTask(launch.component))
+        Runtime.getRuntime().exit(0)
     }
 
     // ------------------------------------------------------------ photo

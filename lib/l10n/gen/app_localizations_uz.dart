@@ -8385,6 +8385,87 @@ class AppLocalizationsUz extends AppLocalizations {
   String get prodGenBarcodesPrint => 'Narx yorliqlarini chop etish';
 
   @override
+  String get profilesSwitch => 'Do\'konni almashtirish';
+
+  @override
+  String get profilesAdd => 'Do\'kon qo\'shish';
+
+  @override
+  String get profilesTitle => 'Ushbu qurilmadagi do\'konlar';
+
+  @override
+  String get profilesLead =>
+      'Har bir do\'konning o\'z ma\'lumotlari bor: tovarlar, sotuvlar, xodimlar, zaxira nusxalar va bulutga ulanish. O\'tishda ilova qayta ishga tushadi.';
+
+  @override
+  String get profilesCurrent => 'Hozir ochiq';
+
+  @override
+  String profilesUnnamed(String n) {
+    return 'Do\'kon $n';
+  }
+
+  @override
+  String profilesPosition(String n, String total) {
+    return '$total tadan $n-do\'kon';
+  }
+
+  @override
+  String profilesSwitchTitle(String name) {
+    return '«$name» do\'koniga o\'tilsinmi?';
+  }
+
+  @override
+  String get profilesSwitchText =>
+      'Ilova yopiladi va shu do\'kon ma\'lumotlari bilan qayta ochiladi. Joriy do\'kon ma\'lumotlari o\'z joyida qoladi.';
+
+  @override
+  String get profilesSwitchOk => 'O\'tish';
+
+  @override
+  String get profilesAddTitle => 'Ushbu qurilmaga do\'kon qo\'shilsinmi?';
+
+  @override
+  String profilesAddText(String name) {
+    return 'Yangi do\'kon uchun ushbu qurilmada alohida baza yaratiladi, «$name» ma\'lumotlari o\'zgarmaydi. Ilova qayta ishga tushadi: yangi do\'kon yarating yoki bulut orqali mavjudiga ulaning.';
+  }
+
+  @override
+  String get profilesAddOk => 'Qo\'shish va qayta ishga tushirish';
+
+  @override
+  String profilesReturn(String name) {
+    return '«$name» do\'koniga qaytish';
+  }
+
+  @override
+  String get profilesNoticeUnreadable =>
+      'Ushbu qurilmadagi do\'konlar ro\'yxati o\'qilmadi — asosiy do\'kon ochildi. Boshqa do\'konlar papkalari orqali topildi, nomlarini «Sozlamalar → Ma\'lumotlar» bo\'limida tekshiring.';
+
+  @override
+  String get profilesNoticeMissing =>
+      'Tanlangan do\'kon papkasi topilmadi — asosiy do\'kon ochildi.';
+
+  @override
+  String get profilesRename => 'Ro\'yxatda nomini o\'zgartirish';
+
+  @override
+  String get profilesRenameTitle => 'Do\'konlar ro\'yxatidagi nomi';
+
+  @override
+  String get profilesHide => 'Ro\'yxatdan yashirish';
+
+  @override
+  String get profilesShow => 'Ro\'yxatda ko\'rsatish';
+
+  @override
+  String get profilesHidden => 'Yashirilgan, ma\'lumotlar saqlangan';
+
+  @override
+  String get profilesSwitchWhere =>
+      'Do\'konni kirish ekranida almashtirish mumkin: «Bloklash», so\'ng «Do\'konni almashtirish».';
+
+  @override
   String get purActCopied =>
       'Solishtirma dalolatnoma nusxalandi — Excelga joylang';
 

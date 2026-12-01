@@ -99,7 +99,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   static QueryExecutor _openConnection() => driftDatabase(
-        name: 'dreampos',
+        name: DbLocation.driftName,
         native: const DriftNativeOptions(
             databasePath: DbLocation.dbPath, shareAcrossIsolates: true, setup: registerSqlFunctions),
       );

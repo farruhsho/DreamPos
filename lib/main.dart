@@ -21,6 +21,9 @@ Future<void> main() async {
       logs = Directory('${(await DbLocation.dataDir()).path}${Platform.pathSeparator}logs');
     } catch (_) {}
     log = CrashLog(logs)..install();
+    // Store profiles (R5b): choose the store's data folder before anything
+    // opens the database; any problem ⇒ the default (single-store) paths.
+    await DbLocation.activateProfile();
     final boot = await bootstrap();
     if (boot.blocked) {
       runApp(NewerDatabaseApp(uiLocale: boot.uiLocale, fileSchema: boot.newerSchema!));

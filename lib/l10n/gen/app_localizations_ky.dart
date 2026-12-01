@@ -8370,6 +8370,87 @@ class AppLocalizationsKy extends AppLocalizations {
   String get prodGenBarcodesPrint => 'Ценниктерди басып чыгаруу';
 
   @override
+  String get profilesSwitch => 'Дүкөндү алмаштыруу';
+
+  @override
+  String get profilesAdd => 'Дүкөн кошуу';
+
+  @override
+  String get profilesTitle => 'Бул түзмөктөгү дүкөндөр';
+
+  @override
+  String get profilesLead =>
+      'Ар бир дүкөндүн өз маалыматтары бар: товарлар, сатуулар, кызматкерлер, камдык көчүрмөлөр жана булутка туташуу. Өткөндө колдонмо кайра ачылат.';
+
+  @override
+  String get profilesCurrent => 'Азыр ачык';
+
+  @override
+  String profilesUnnamed(String n) {
+    return 'Дүкөн $n';
+  }
+
+  @override
+  String profilesPosition(String n, String total) {
+    return '$total дүкөндүн $n-си';
+  }
+
+  @override
+  String profilesSwitchTitle(String name) {
+    return '«$name» дүкөнүнө өтөсүзбү?';
+  }
+
+  @override
+  String get profilesSwitchText =>
+      'Колдонмо жабылып, ушул дүкөндүн маалыматтары менен кайра ачылат. Учурдагы дүкөндүн маалыматтары ордунда калат.';
+
+  @override
+  String get profilesSwitchOk => 'Өтүү';
+
+  @override
+  String get profilesAddTitle => 'Бул түзмөккө дүкөн кошосузбу?';
+
+  @override
+  String profilesAddText(String name) {
+    return 'Жаңы дүкөн үчүн бул түзмөктө өзүнчө база түзүлөт, «$name» маалыматтары өзгөрбөйт. Колдонмо кайра ачылат: жаңы дүкөн түзүңүз же булут аркылуу барына туташыңыз.';
+  }
+
+  @override
+  String get profilesAddOk => 'Кошуу жана кайра ачуу';
+
+  @override
+  String profilesReturn(String name) {
+    return '«$name» дүкөнүнө кайтуу';
+  }
+
+  @override
+  String get profilesNoticeUnreadable =>
+      'Бул түзмөктөгү дүкөндөрдүн тизмеси окулган жок — негизги дүкөн ачылды. Башка дүкөндөр папкалары боюнча табылды, аталыштарын «Жөндөөлөр → Маалыматтар» бөлүмүнөн текшериңиз.';
+
+  @override
+  String get profilesNoticeMissing =>
+      'Тандалган дүкөндүн папкасы табылган жок — негизги дүкөн ачылды.';
+
+  @override
+  String get profilesRename => 'Тизмеде атын өзгөртүү';
+
+  @override
+  String get profilesRenameTitle => 'Дүкөндөр тизмесиндеги аты';
+
+  @override
+  String get profilesHide => 'Тизмеден жашыруу';
+
+  @override
+  String get profilesShow => 'Тизмеде көрсөтүү';
+
+  @override
+  String get profilesHidden => 'Жашырылган, маалыматтар сакталган';
+
+  @override
+  String get profilesSwitchWhere =>
+      'Дүкөндү кирүү экранында алмаштырса болот: «Бөгөттөө», андан кийин «Дүкөндү алмаштыруу».';
+
+  @override
   String get purActCopied => 'Салыштыруу актысы көчүрүлдү — Excelге коюңуз';
 
   @override

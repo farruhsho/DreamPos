@@ -14039,6 +14039,138 @@ abstract class AppLocalizations {
   /// **'Печать ценников'**
   String get prodGenBarcodesPrint;
 
+  /// No description provided for @profilesSwitch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сменить магазин'**
+  String get profilesSwitch;
+
+  /// No description provided for @profilesAdd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить магазин'**
+  String get profilesAdd;
+
+  /// No description provided for @profilesTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазины на этом устройстве'**
+  String get profilesTitle;
+
+  /// No description provided for @profilesLead.
+  ///
+  /// In ru, this message translates to:
+  /// **'У каждого магазина свои данные: товары, продажи, сотрудники, резервные копии и подключение к облаку. При переходе приложение перезапускается.'**
+  String get profilesLead;
+
+  /// No description provided for @profilesCurrent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыт сейчас'**
+  String get profilesCurrent;
+
+  /// No description provided for @profilesUnnamed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазин {n}'**
+  String profilesUnnamed(String n);
+
+  /// No description provided for @profilesPosition.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазин {n} из {total}'**
+  String profilesPosition(String n, String total);
+
+  /// No description provided for @profilesSwitchTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перейти в «{name}»?'**
+  String profilesSwitchTitle(String name);
+
+  /// No description provided for @profilesSwitchText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приложение закроется и откроется снова с данными этого магазина. Данные текущего магазина остаются на месте.'**
+  String get profilesSwitchText;
+
+  /// No description provided for @profilesSwitchOk.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перейти'**
+  String get profilesSwitchOk;
+
+  /// No description provided for @profilesAddTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить магазин на это устройство?'**
+  String get profilesAddTitle;
+
+  /// No description provided for @profilesAddText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для нового магазина создаётся отдельная база на этом устройстве, данные «{name}» не меняются. Приложение перезапустится: создайте новый магазин или подключитесь к существующему через облако.'**
+  String profilesAddText(String name);
+
+  /// No description provided for @profilesAddOk.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить и перезапустить'**
+  String get profilesAddOk;
+
+  /// No description provided for @profilesReturn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуться к «{name}»'**
+  String profilesReturn(String name);
+
+  /// No description provided for @profilesNoticeUnreadable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список магазинов на этом устройстве не прочитан — открыт основной магазин. Другие магазины найдены по их папкам, проверьте названия в «Настройки → Данные».'**
+  String get profilesNoticeUnreadable;
+
+  /// No description provided for @profilesNoticeMissing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Папка выбранного магазина не найдена — открыт основной магазин.'**
+  String get profilesNoticeMissing;
+
+  /// No description provided for @profilesRename.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переименовать в списке'**
+  String get profilesRename;
+
+  /// No description provided for @profilesRenameTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название в списке магазинов'**
+  String get profilesRenameTitle;
+
+  /// No description provided for @profilesHide.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скрыть из списка'**
+  String get profilesHide;
+
+  /// No description provided for @profilesShow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать в списке'**
+  String get profilesShow;
+
+  /// No description provided for @profilesHidden.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скрыт, данные сохранены'**
+  String get profilesHidden;
+
+  /// No description provided for @profilesSwitchWhere.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сменить магазин можно на экране входа: «Заблокировать», затем «Сменить магазин».'**
+  String get profilesSwitchWhere;
+
   /// No description provided for @purActCopied.
   ///
   /// In ru, this message translates to:

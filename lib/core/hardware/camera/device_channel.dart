@@ -122,4 +122,19 @@ class DeviceChannel {
     if (!isSupported) return false;
     return await _ch.invokeMethod<bool>('installApk', {'path': path}) ?? false;
   }
+
+  // ------------------------------------------------- store profiles (R5b)
+
+  /// Restarts the app (a new process opens the store profile chosen in the
+  /// registry). The process ends shortly after this returns true; false when
+  /// the restart could not be scheduled.
+  static Future<bool> restartApp() async {
+    if (!isSupported) return false;
+    try {
+      return await _ch.invokeMethod<bool>('restartApp') ?? false;
+    } catch (e) {
+      debugPrint('DeviceChannel.restartApp: $e');
+      return false;
+    }
+  }
 }

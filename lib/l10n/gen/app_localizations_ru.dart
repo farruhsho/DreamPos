@@ -8383,6 +8383,87 @@ class AppLocalizationsRu extends AppLocalizations {
   String get prodGenBarcodesPrint => 'Печать ценников';
 
   @override
+  String get profilesSwitch => 'Сменить магазин';
+
+  @override
+  String get profilesAdd => 'Добавить магазин';
+
+  @override
+  String get profilesTitle => 'Магазины на этом устройстве';
+
+  @override
+  String get profilesLead =>
+      'У каждого магазина свои данные: товары, продажи, сотрудники, резервные копии и подключение к облаку. При переходе приложение перезапускается.';
+
+  @override
+  String get profilesCurrent => 'Открыт сейчас';
+
+  @override
+  String profilesUnnamed(String n) {
+    return 'Магазин $n';
+  }
+
+  @override
+  String profilesPosition(String n, String total) {
+    return 'Магазин $n из $total';
+  }
+
+  @override
+  String profilesSwitchTitle(String name) {
+    return 'Перейти в «$name»?';
+  }
+
+  @override
+  String get profilesSwitchText =>
+      'Приложение закроется и откроется снова с данными этого магазина. Данные текущего магазина остаются на месте.';
+
+  @override
+  String get profilesSwitchOk => 'Перейти';
+
+  @override
+  String get profilesAddTitle => 'Добавить магазин на это устройство?';
+
+  @override
+  String profilesAddText(String name) {
+    return 'Для нового магазина создаётся отдельная база на этом устройстве, данные «$name» не меняются. Приложение перезапустится: создайте новый магазин или подключитесь к существующему через облако.';
+  }
+
+  @override
+  String get profilesAddOk => 'Добавить и перезапустить';
+
+  @override
+  String profilesReturn(String name) {
+    return 'Вернуться к «$name»';
+  }
+
+  @override
+  String get profilesNoticeUnreadable =>
+      'Список магазинов на этом устройстве не прочитан — открыт основной магазин. Другие магазины найдены по их папкам, проверьте названия в «Настройки → Данные».';
+
+  @override
+  String get profilesNoticeMissing =>
+      'Папка выбранного магазина не найдена — открыт основной магазин.';
+
+  @override
+  String get profilesRename => 'Переименовать в списке';
+
+  @override
+  String get profilesRenameTitle => 'Название в списке магазинов';
+
+  @override
+  String get profilesHide => 'Скрыть из списка';
+
+  @override
+  String get profilesShow => 'Показать в списке';
+
+  @override
+  String get profilesHidden => 'Скрыт, данные сохранены';
+
+  @override
+  String get profilesSwitchWhere =>
+      'Сменить магазин можно на экране входа: «Заблокировать», затем «Сменить магазин».';
+
+  @override
   String get purActCopied => 'Акт сверки скопирован — вставьте в Excel';
 
   @override

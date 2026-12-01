@@ -14,6 +14,7 @@ import '../settings/sync_widgets.dart' show syncConnectedProvider, syncHasBusine
 import 'package:go_router/go_router.dart';
 
 import '../../app/routes.dart' show AppRoutes;
+import '../../app/store_profiles_ui.dart' show StoreReturnButton;
 import 'setup_join.dart';
 import '../../modules/m22_data/application/providers.dart';
 
@@ -218,6 +219,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                     card,
                     if (_step == 0 && _canJoin()) _joinOffer(),
                     if (_step == 0) _platformLink(),
+                    // R5b: a store added on this device can go back to the
+                    // store it was added from (exit path).
+                    if (_step == 0) StoreReturnButton(enabled: !_busy),
                   ],
                 ),
               ),
@@ -389,7 +393,11 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                         border: Border.all(color: c.borderDefault),
                         boxShadow: phone ? null : dd.shadows.sm,
                       ),
-                      child: panel,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [panel, const StoreReturnButton()],
+                      ),
                     ),
                   ),
                 ),

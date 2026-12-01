@@ -6726,6 +6726,66 @@
   },
   "prodGenBarcodesDoneMessage": "Напечатайте ценники и наклейте их на товары, чтобы касса сканировала новые коды.",
   "prodGenBarcodesPrint": "Печать ценников",
+  "profilesSwitch": "Сменить магазин",
+  "profilesAdd": "Добавить магазин",
+  "profilesTitle": "Магазины на этом устройстве",
+  "profilesLead": "У каждого магазина свои данные: товары, продажи, сотрудники, резервные копии и подключение к облаку. При переходе приложение перезапускается.",
+  "profilesCurrent": "Открыт сейчас",
+  "profilesUnnamed": "Магазин {n}",
+  "@profilesUnnamed": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "profilesPosition": "Магазин {n} из {total}",
+  "@profilesPosition": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "profilesSwitchTitle": "Перейти в «{name}»?",
+  "@profilesSwitchTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profilesSwitchText": "Приложение закроется и откроется снова с данными этого магазина. Данные текущего магазина остаются на месте.",
+  "profilesSwitchOk": "Перейти",
+  "profilesAddTitle": "Добавить магазин на это устройство?",
+  "profilesAddText": "Для нового магазина создаётся отдельная база на этом устройстве, данные «{name}» не меняются. Приложение перезапустится: создайте новый магазин или подключитесь к существующему через облако.",
+  "@profilesAddText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profilesAddOk": "Добавить и перезапустить",
+  "profilesReturn": "Вернуться к «{name}»",
+  "@profilesReturn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profilesNoticeUnreadable": "Список магазинов на этом устройстве не прочитан — открыт основной магазин. Другие магазины найдены по их папкам, проверьте названия в «Настройки → Данные».",
+  "profilesNoticeMissing": "Папка выбранного магазина не найдена — открыт основной магазин.",
+  "profilesRename": "Переименовать в списке",
+  "profilesRenameTitle": "Название в списке магазинов",
+  "profilesHide": "Скрыть из списка",
+  "profilesShow": "Показать в списке",
+  "profilesHidden": "Скрыт, данные сохранены",
+  "profilesSwitchWhere": "Сменить магазин можно на экране входа: «Заблокировать», затем «Сменить магазин».",
   "purActCopied": "Акт сверки скопирован — вставьте в Excel",
   "purActCopyCsv": "Копировать CSV",
   "purActFilePrefix": "Акт_сверки",

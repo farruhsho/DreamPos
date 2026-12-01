@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 import 'package:flutter_riverpod/misc.dart' show Override;
-import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqlite3/sqlite3.dart' as sql;
 
@@ -133,8 +132,7 @@ File vacuumIntoReadOnly(String source, String target) {
   return File(target);
 }
 
-Future<Directory> _defaultBackupsDir() async =>
-    Directory('${(await getApplicationDocumentsDirectory()).path}${Platform.pathSeparator}DreamPOS${Platform.pathSeparator}backups');
+Future<Directory> _defaultBackupsDir() async => DbLocation.backupsDir();
 
 Future<DbFileCheck> _defaultCheck() async =>
     checkDatabaseFile(dbPath: await DbLocation.dbPath(), backupsDir: _defaultBackupsDir);

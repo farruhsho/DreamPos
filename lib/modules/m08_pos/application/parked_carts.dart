@@ -105,6 +105,9 @@ class ParkedCartsController extends AsyncNotifier<List<ParkedCart>> {
       }
     }
     // One-time move from shared_preferences (versions before the file).
+    // Those versions had one store only: its list belongs to the default
+    // store profile, never to another store opened on this device.
+    if (!DbLocation.isDefaultProfile) return [];
     final prefs = await SharedPreferences.getInstance();
     final old = prefs.getString(prefsKey);
     if (old == null) return [];
