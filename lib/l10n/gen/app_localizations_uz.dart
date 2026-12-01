@@ -1469,6 +1469,22 @@ class AppLocalizationsUz extends AppLocalizations {
       'Bu toʻlov uchun kassada naqd pul yetarli emas';
 
   @override
+  String get errDraftClosed =>
+      'Qoralama allaqachon oʻtkazilgan yoki oʻchirilgan';
+
+  @override
+  String get errDraftChangedElsewhere =>
+      'Qoralama boshqa qurilmada oʻzgartirilgan — uni qaytadan oching';
+
+  @override
+  String errDraftTooManyLines(String n) {
+    return 'Qoralamada $n tadan koʻp qator boʻlmasligi kerak';
+  }
+
+  @override
+  String get errDraftTooLarge => 'Qoralama juda katta — yuk xatini boʻling';
+
+  @override
   String get authEnterPin => 'PIN-kodni kiriting';
 
   @override
@@ -3732,6 +3748,354 @@ class AppLocalizationsUz extends AppLocalizations {
   String invNotInSheetPending(String name, String qty) {
     return '$name: $qty — roʻyxatda yoʻq, kamera yopilganda soʻraymiz';
   }
+
+  @override
+  String get invHubInvoicePhoto => 'Yuk xati rasmi boʻyicha';
+
+  @override
+  String get invHubInvoicePhotoHint =>
+      'Yuk xatini suratga oling — kirim qatorlari oʻzi toʻladi, ularni tekshiring';
+
+  @override
+  String invHubDrafts(String n) {
+    return 'Kirim qoralamalari · $n';
+  }
+
+  @override
+  String get invHubDraftsHint => 'Telefon va kassadan oʻtkazilmagan kirimlar';
+
+  @override
+  String get invDraftsTitle => 'Kirim qoralamalari';
+
+  @override
+  String invDraftsSegment(String n) {
+    return 'Qoralamalar ($n)';
+  }
+
+  @override
+  String get invDraftsEmpty => 'Qoralamalar yoʻq';
+
+  @override
+  String get invDraftsEmptyHint =>
+      'Qoralama telefonda yuk xati rasmi koʻrib chiqilgandan keyin paydo boʻladi.';
+
+  @override
+  String invDraftUnmatched(String n) {
+    return 'Tovarsiz: $n';
+  }
+
+  @override
+  String get invDraftUnsent => 'Yuborilmagan';
+
+  @override
+  String get invDraftDiscard => 'Qoralamani oʻchirish';
+
+  @override
+  String get invDraftDiscardTitle => 'Qoralama oʻchirilsinmi?';
+
+  @override
+  String get invDraftDiscardMessage =>
+      'Qoralama barcha qurilmalarda roʻyxatdan yoʻqoladi. Oʻtkazilgan kirimlar oʻzgarmaydi.';
+
+  @override
+  String get invDraftOpen => 'Qoralamani ochish';
+
+  @override
+  String get invDraftReplaceTitle => 'Joriy kirim almashtirilsinmi?';
+
+  @override
+  String get invDraftReplaceMessage =>
+      'Shaklda allaqachon qatorlar bor. Ular qoralama qatorlari bilan almashtiriladi.';
+
+  @override
+  String invDraftMissingProducts(String n) {
+    return 'Tovarsiz qatorlar oʻtkazib yuborildi: $n';
+  }
+
+  @override
+  String invDraftLoaded(String author, String date) {
+    return 'Qoralama: $author, $date';
+  }
+
+  @override
+  String get invDraftLoadedHint =>
+      'Qatorlarni tekshiring va kirimni oʻtkazing. Qoralama oʻtkazilgan deb belgilanadi.';
+
+  @override
+  String invDraftPricesProposed(String n, String author) {
+    return 'Yangi chakana narxlar taklif qilingan: $n (muallif: $author). Ular faqat siz yoqsangiz qoʻllanadi.';
+  }
+
+  @override
+  String invDraftPricesNoRight(String n) {
+    return 'Qoralamada $n ta taklif qilingan narx bor; sizda narxni oʻzgartirish huquqi yoʻq, ular qoʻllanmaydi.';
+  }
+
+  @override
+  String get invDraftPricesApply => 'Narxlarni qoʻllash';
+
+  @override
+  String get invDraftPricesUnapply => 'Narxlarni oʻzgartirmaslik';
+
+  @override
+  String get invDraftUnlink => 'Qoralamadan ajratish';
+
+  @override
+  String invDraftAlreadyPosted(String device, String doc) {
+    return 'Qoralama $device qurilmasida allaqachon oʻtkazilgan (kirim №$doc).';
+  }
+
+  @override
+  String get invDraftOfflineCheck =>
+      'Bulut bilan aloqa yoʻq: dublikatlar faqat shu qurilma maʼlumotlari boʻyicha tekshirildi.';
+
+  @override
+  String get invDupTitle => 'Yuk xati allaqachon kirim qilingan';
+
+  @override
+  String get invDupWarnTitle => 'Yuk xati takrorlanishi mumkin';
+
+  @override
+  String get invDupBadge => 'Yuk xati takrorlanishi mumkin';
+
+  @override
+  String invDupPosted(String no, String doc, String date) {
+    return 'Ushbu yetkazib beruvchining №$no yuk xati allaqachon kirim qilingan: $date dagi №$doc kirim.';
+  }
+
+  @override
+  String invDupPostedLongAgo(String no, String doc, String date) {
+    return '$no raqami $date dagi №$doc kirimda boʻlgan (180 kundan oldin). Bu boshqa yuk xati ekanini tekshiring.';
+  }
+
+  @override
+  String invDupReversed(String no, String doc) {
+    return '№$no yuk xati №$doc kirimda boʻlgan, u storno qilingan.';
+  }
+
+  @override
+  String invDupDraft(String no, String date) {
+    return '№$no yuk xati $date dagi qoralamada allaqachon bor.';
+  }
+
+  @override
+  String invDupSameAmountReceipt(String doc, String date) {
+    return 'Oʻxshash kirim: oʻsha yetkazib beruvchi va summa — $date dagi №$doc.';
+  }
+
+  @override
+  String invDupSameAmountDraft(String date) {
+    return 'Oʻxshash qoralama: oʻsha yetkazib beruvchi va summa, $date.';
+  }
+
+  @override
+  String invDupSamePhoto(String date) {
+    return 'Bu rasm allaqachon import qilingan ($date).';
+  }
+
+  @override
+  String get invDupOpenReceipt => 'Kirimni ochish';
+
+  @override
+  String get invDupOpenDraft => 'Qoralamani ochish';
+
+  @override
+  String get invDupContinue => 'Davom etish';
+
+  @override
+  String get invDupPostAnyway => 'Baribir oʻtkazish…';
+
+  @override
+  String get invDupSaveAnyway => 'Baribir saqlash…';
+
+  @override
+  String get invDupOverrideTitle => 'Nega bu takror emas?';
+
+  @override
+  String get invDupOverrideReason => 'Sabab (jurnalga yoziladi)';
+
+  @override
+  String get invCaptureTitle => 'Yuk xati rasmi boʻyicha';
+
+  @override
+  String get invCaptureHint =>
+      'Yuk xatini tekis, soyasiz qoʻying, butun varaq kadrga tushsin. Tanish telefonda internetsiz ishlaydi va xato qilishi mumkin — qatorlarni tekshirish kerak.';
+
+  @override
+  String get invCaptureTake => 'Suratga olish';
+
+  @override
+  String get invCapturePick => 'Rasm tanlash';
+
+  @override
+  String get invCaptureImages => 'Rasmlar';
+
+  @override
+  String get invCapturePending => 'Ilova yopilishidan oldin olingan rasm bor.';
+
+  @override
+  String get invCaptureUsePending => 'Oxirgi rasm bilan davom etish';
+
+  @override
+  String get invCaptureRotateHint =>
+      'Matn qatorlari chapdan oʻngga borishi kerak — kerak boʻlsa rasmni aylantiring.';
+
+  @override
+  String get invCaptureRotateLeft => 'Chapga aylantirish';
+
+  @override
+  String get invCaptureRotateRight => 'Oʻngga aylantirish';
+
+  @override
+  String get invCaptureLangRuUz => 'Rus + oʻzbek';
+
+  @override
+  String get invCaptureLangRuEn => 'Rus + ingliz';
+
+  @override
+  String get invCaptureLangUzCyr => 'Oʻzbek (kirill) + rus';
+
+  @override
+  String get invCaptureLangAll => 'Barcha toʻrt til';
+
+  @override
+  String get invCaptureLangAllSlow =>
+      'Barcha tillar — sekinroq va koʻproq xotira talab qiladi.';
+
+  @override
+  String get invCaptureRecognize => 'Tanish';
+
+  @override
+  String get invCaptureAnother => 'Boshqa rasm';
+
+  @override
+  String get invCaptureRunning => 'Tanilmoqda… odatda 5–30 soniya';
+
+  @override
+  String get invCaptureCameraDenied =>
+      'Kameraga ruxsat yoʻq — telefon sozlamalarida ruxsat bering';
+
+  @override
+  String get invCaptureFailed => 'Rasmni olib boʻlmadi';
+
+  @override
+  String get invCaptureOcrFailed =>
+      'Rasmni tanib boʻlmadi — qayta urinib koʻring yoki qayta suratga oling';
+
+  @override
+  String get invReviewTitle => 'Yuk xatini tekshirish';
+
+  @override
+  String get invReviewSource => 'Rasm va tanilgan matn';
+
+  @override
+  String get invReviewPhoto => 'Rasm';
+
+  @override
+  String get invReviewOcrText => 'Tanilgan matn';
+
+  @override
+  String invReviewSupplierPrinted(String name) {
+    return 'Yuk xatida: $name';
+  }
+
+  @override
+  String get invReviewDate => 'Yuk xati sanasi';
+
+  @override
+  String get invReviewDateHint => 'kk.oo.yyyy';
+
+  @override
+  String get invReviewDateInvalid => 'Sana 14.11.2026 koʻrinishida';
+
+  @override
+  String get invReviewInvoiceTotal => 'Yuk xati boʻyicha jami';
+
+  @override
+  String get invReviewUnreadable => 'Matn tanilmadi';
+
+  @override
+  String get invReviewUnreadableHint =>
+      'Rasmni aylantiring yoki yaxshi yorugʻlikda tekis qayta suratga oling. Qatorlarni skaner bilan qoʻshish mumkin.';
+
+  @override
+  String invReviewMerged(String n) {
+    return 'Bir xil qatorlar birlashtirildi: $n';
+  }
+
+  @override
+  String get invReviewUndoMerge => 'Birlashtirishni bekor qilish';
+
+  @override
+  String get invReviewBandAuto => 'Tovar topildi';
+
+  @override
+  String get invReviewBandSuggested => 'Oʻxshash tovar — tasdiqlang';
+
+  @override
+  String get invReviewBandUnmatched =>
+      'Tovar topilmadi — tanlang yoki yarating';
+
+  @override
+  String get invReviewPickProduct => 'Tovar tanlash';
+
+  @override
+  String get invReviewRemoveLine => 'Qatorni qabul qilmaslik';
+
+  @override
+  String invReviewLineSum(String sum) {
+    return 'Qator summasi: $sum';
+  }
+
+  @override
+  String invReviewFlagSum(String sum) {
+    return 'Miqdor × narx yuk xatidagi summaga teng emas ($sum)';
+  }
+
+  @override
+  String invReviewFlagUnit(String unit) {
+    return 'Yuk xatida boshqa birlik: $unit';
+  }
+
+  @override
+  String get invReviewFlagLowConf => 'Qator matni ishonchsiz tanildi';
+
+  @override
+  String get invReviewFlagSamePrice =>
+      'Xuddi shu tovar boshqa qatorda boshqa narxda';
+
+  @override
+  String invReviewFlagMerged(String n) {
+    return 'Birlashtirilgan qatorlar: $n';
+  }
+
+  @override
+  String invReviewTotalOk(String total) {
+    return 'Yuk xati jamisiga mos ($total)';
+  }
+
+  @override
+  String invReviewTotalDiff(String total, String diff) {
+    return 'Yuk xati jami $total, farq $diff — qatorlarni tekshiring';
+  }
+
+  @override
+  String get invReviewCheckAll =>
+      'Barcha qatorlarni tekshiring — tanish xato qilishi mumkin.';
+
+  @override
+  String get invReviewSaveDraft => 'Qoralamani saqlash';
+
+  @override
+  String get invReviewCreateDraft => 'Kirim qoralamasini yaratish';
+
+  @override
+  String invReviewUnmatchedLeft(String n) {
+    return 'Barcha qatorlar uchun tovar tanlang (qoldi $n) yoki qoralamani saqlang';
+  }
+
+  @override
+  String get invReviewAddByScanner => 'Qatorlarni skaner bilan qoʻshish';
 
   @override
   String get mktTitle => 'Marketing';

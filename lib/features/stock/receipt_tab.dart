@@ -2,18 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
+import '../../core/db/sync_tables.dart' show deviceCodeSettingKey;
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
 import '../../core/design/design.dart';
+import '../../core/doc_number.dart';
 import '../../core/hardware/camera/camera_scan.dart';
 import '../../core/widgets/pickers.dart';
 import '../../core/widgets/product_hooks.dart';
 import '../../core/widgets/widgets.dart';
 import '../../domain/posting/command_context.dart';
 import '../../modules/m06_stock/application/inventory_logic.dart';
+import '../../modules/m07_purchasing/application/invoice_import.dart';
+import '../../modules/m07_purchasing/domain/invoice/receipt_draft.dart';
+import '../../modules/m22_data/application/providers.dart' show syncServiceProvider;
 import 'receipt_document.dart';
 import 'receipt_documents_view.dart';
+import 'receipt_drafts_view.dart';
 import 'stock_phone.dart' show receiptInboxProvider;
 import 'stock_ui.dart';
 import '../../l10n/l10n.dart';
@@ -41,24 +47,33 @@ class _Line {
   }
 }
 
-enum _ReceiptView { form, documents }
+enum _ReceiptView { form, drafts, documents }
 
 /// «Приход»: new goods receipt (no purchase order) and the journal of
 /// receipt documents, switched by a segmented control. Both views stay alive
 /// so a half-filled receipt survives a look at the documents.
-class ReceiptTab extends StatefulWidget {
+class ReceiptTab extends ConsumerStatefulWidget {
   const ReceiptTab({super.key});
   @override
-  State<ReceiptTab> createState() => _ReceiptTabState();
+  ConsumerState<ReceiptTab> createState() => _ReceiptTabState();
 }
 
-class _ReceiptTabState extends State<ReceiptTab> {
+class _ReceiptTabState extends ConsumerState<ReceiptTab> {
   _ReceiptView _view = _ReceiptView.form;
 
   @override
   Widget build(BuildContext context) {
     final compact = context.isCompact;
     final l = context.l10n;
+    // A draft opened from the list (or the review page) shows the form.
+    ref.listen(receiptDraftToOpenProvider, (_, d) {
+      if (d != null && _view != _ReceiptView.form) setState(() => _view = _ReceiptView.form);
+    });
+    final drafts = ref.watch(openReceiptDraftsProvider).length;
+    // Phones reach the drafts from the «Склад» tiles; the segment is for
+    // the till.
+    final views = [_ReceiptView.form, if (!compact) _ReceiptView.drafts, _ReceiptView.documents];
+    final view = views.contains(_view) ? _view : _ReceiptView.form;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -70,18 +85,27 @@ class _ReceiptTabState extends State<ReceiptTab> {
             style: const ButtonStyle(visualDensity: VisualDensity.compact),
             segments: [
               ButtonSegment(value: _ReceiptView.form, label: Text(l.invNewReceipt)),
+              if (!compact)
+                ButtonSegment(
+                  value: _ReceiptView.drafts,
+                  label: Text(l.invDraftsSegment('$drafts'), key: const ValueKey('receipt-drafts-segment')),
+                ),
               ButtonSegment(value: _ReceiptView.documents, label: Text(l.invDocuments)),
             ],
-            selected: {_view},
+            selected: {view},
             onSelectionChanged: (v) => setState(() => _view = v.first),
           ),
         ),
         const SizedBox(height: DdSpace.s16),
         Expanded(
           child: IndexedStack(
-            index: _view.index,
+            index: view.index,
             sizing: StackFit.expand,
-            children: const [_ReceiptForm(), ReceiptDocumentsView()],
+            children: [
+              const _ReceiptForm(),
+              if (!compact) const ReceiptDraftsList() else const SizedBox.shrink(),
+              const ReceiptDocumentsView(),
+            ],
           ),
         ),
       ],
@@ -109,11 +133,95 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
   String? _supplierId;
   bool _busy = false;
 
+  /// The draft this form was loaded from (plan_final §5), if any.
+  ReceiptDraft? _draft;
+
+  /// Retail prices proposed in [_draft] (product id → price, G6): applied
+  /// only when the posting user may edit prices and ticks them.
+  Map<String, int> _proposed = const {};
+  bool _applyProposed = false;
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _takeInbox());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _takeInbox();
+      _takeDraft();
+    });
   }
+
+  /// A draft sent here by «Открыть» / «Создать черновик прихода».
+  Future<void> _takeDraft() async {
+    if (!mounted) return;
+    final d = ref.read(receiptDraftToOpenProvider.notifier).take();
+    if (d == null) return;
+    final l = context.l10n;
+    if (_lines.isNotEmpty && _draft?.id != d.id) {
+      final ok = await confirm(context, title: l.invDraftReplaceTitle, message: l.invDraftReplaceMessage, ok: l.invDraftOpen);
+      if (!ok || !mounted) return;
+    }
+    final db = ref.read(databaseProvider);
+    final lines = <_Line>[];
+    final proposed = <String, int>{};
+    var missing = 0;
+    for (final dl in d.lines) {
+      final p = dl.productId == null ? null : await productById(db, dl.productId!);
+      if (p == null || p.deletedAt != null) {
+        missing++;
+        continue;
+      }
+      final existing = lines.where((x) => x.product.id == p.id).firstOrNull;
+      if (existing != null) {
+        existing.qty.text = Qty.format((existing.q ?? 0) + dl.qty);
+        continue;
+      }
+      final line = _Line(p);
+      line.qty.text = Qty.format(dl.qty);
+      line.cost.text = Money.toInput(dl.unitCost);
+      lines.add(line);
+      if (dl.newPrice != null && d.pricesBy != null) proposed[p.id] = dl.newPrice!;
+    }
+    final code = (await db.deviceCode()) ?? ref.read(settingsProvider).value?[deviceCodeSettingKey];
+    if (!mounted) {
+      for (final x in lines) {
+        x.dispose();
+      }
+      return;
+    }
+    setState(() {
+      for (final x in _lines) {
+        x.dispose();
+      }
+      _lines
+        ..clear()
+        ..addAll(lines);
+      _supplierId = d.supplierId;
+      _invoice.text = d.invoiceNo ?? '';
+      _note.text = d.note ?? '';
+      _draft = d;
+      _proposed = proposed;
+      _applyProposed = false;
+      // G1: the receipt id is derived from the draft and this device, so a
+      // retry here finds the same receipt and another device makes its own.
+      _commandId = derivedReceiptId(d.id, code);
+    });
+    if (missing > 0) showError(context, l.invDraftMissingProducts('$missing'));
+  }
+
+  void _setApplyProposed(bool v) => setState(() {
+        _applyProposed = v;
+        for (final line in _lines) {
+          final p = _proposed[line.product.id];
+          if (p != null) line.price.text = v ? Money.toInput(p) : '';
+        }
+      });
+
+  void _unlinkDraft() => setState(() {
+        _draft = null;
+        _proposed = const {};
+        _applyProposed = false;
+        _commandId = newId();
+      });
 
   /// Products sent here by «В приход» (product lookup): +1 each.
   void _takeInbox() {
@@ -239,6 +347,10 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
       _note.clear();
       _invoice.clear();
       _supplierId = null;
+      _draft = null;
+      _proposed = const {};
+      _applyProposed = false;
+      _commandId = newId();
     });
   }
 
@@ -257,12 +369,48 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
     }
     final sup = suppliers.where((s) => s.id == _supplierId).firstOrNull;
     final total = _total;
+    final draft = _draft;
+    // A draft: fetch what other devices did first (G1), then make sure it
+    // was not posted anywhere yet.
+    var checkedOnline = true;
+    if (draft != null) {
+      checkedOnline = await _syncBeforePost();
+      if (!mounted) return;
+      final drafts = ref.read(receiptDraftServiceProvider);
+      final fresh = await drafts.get(draft.id);
+      final elsewhere = await drafts.postedElsewhere(draft.id);
+      if (!mounted) return;
+      if (elsewhere != null || (fresh != null && fresh.status == DraftStatus.posted)) {
+        showError(
+          context,
+          l.invDraftAlreadyPosted(
+            elsewhere?.deviceCode ?? fresh?.postedDevice ?? '—',
+            elsewhere == null ? '—' : docNo(elsewhere.number, elsewhere.deviceCode),
+          ),
+        );
+        return;
+      }
+    }
+    // D1 / D1b: the supplier's invoice is already in a receipt.
+    final invoiceNo = _invoice.text.trim();
+    final hits = await ref.read(invoiceDuplicateCheckerProvider).check(
+          supplierId: _supplierId,
+          invoiceNo: invoiceNo.isEmpty ? null : invoiceNo,
+          invoiceDate: draft?.invoiceDate,
+          total: total,
+          excludeDraftId: draft?.id,
+        );
+    if (!mounted) return;
+    final override =
+        await resolveInvoiceDuplicates(context, ref, hits, posting: true, initialReason: draft?.overrideReason);
+    if (override == null || !mounted) return;
     final ok = await confirm(
       context,
       title: l.invPostReceiptTitle,
       message: [
         l.invPostReceiptMessage('${_lines.length}', Money.format(total)),
         if (sup != null) l.invPostReceiptDebt(sup.name, Money.format(total)),
+        if (draft != null && !checkedOnline) l.invDraftOfflineCheck,
       ].join('\n\n'),
       ok: l.invPost,
     );
@@ -286,11 +434,20 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
             note: _note.text,
             supplierInvoice: invoice.isEmpty ? null : invoice,
             canEditPrices: canPrices,
+            duplicateOverride: override.isEmpty ? null : override,
             ctx: CommandContext.of(ref.read(sessionProvider)?.user.id, commandId: _commandId),
           ),
     );
     if (!mounted) return;
     if (done && posted != null) {
+      if (draft != null) {
+        await runGuarded(
+          context,
+          () => ref.read(receiptDraftServiceProvider).markPosted(draft.id, posted!.id,
+              userId: ref.read(sessionProvider)?.user.id, overrideReason: override.isEmpty ? null : override),
+        );
+        if (!mounted) return;
+      }
       showReceiptPosted(context, posted!, details: l.invLinesFor('${lines.length}', Money.format(posted!.total)));
     }
     setState(() {
@@ -298,6 +455,9 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
       if (done) {
         // The next receipt of this form is a new command.
         _commandId = newId();
+        _draft = null;
+        _proposed = const {};
+        _applyProposed = false;
         for (final l in _lines) {
           l.dispose();
         }
@@ -306,6 +466,20 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
         _invoice.clear();
       }
     });
+  }
+
+  /// Sync-then-recheck before posting a draft (G1). False when sync is
+  /// configured but could not run (offline): duplicates were then checked
+  /// only against this device's data.
+  Future<bool> _syncBeforePost() async {
+    try {
+      final sync = ref.read(syncServiceProvider);
+      if (!sync.status.configured) return true;
+      await sync.syncNow().timeout(const Duration(seconds: 20));
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   Widget _postButton(List<Supplier> suppliers) {
@@ -404,6 +578,31 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
     ref.listen(receiptInboxProvider, (_, next) {
       if (next.isNotEmpty) WidgetsBinding.instance.addPostFrameCallback((_) => _takeInbox());
     });
+    ref.listen(receiptDraftToOpenProvider, (_, next) {
+      if (next != null) WidgetsBinding.instance.addPostFrameCallback((_) => _takeDraft());
+    });
+    final users = _draft == null ? const <String, String>{} : ref.watch(invUserNamesProvider).value ?? const {};
+    final draftBanner = _draft == null
+        ? null
+        : DdBanner(
+            key: const ValueKey('receipt-draft-banner'),
+            variant: DdBannerVariant.info,
+            title: l.invDraftLoaded(users[_draft!.createdBy] ?? '—',
+                formatDateTime(_draft!.updatedAt ?? _draft!.createdAt ?? DateTime.now())),
+            message: _proposed.isEmpty
+                ? l.invDraftLoadedHint
+                : (canPrices
+                    ? l.invDraftPricesProposed('${_proposed.length}', users[_draft!.pricesBy] ?? '—')
+                    : l.invDraftPricesNoRight('${_proposed.length}')),
+            actions: [
+              if (_proposed.isNotEmpty && canPrices)
+                DdBannerAction(
+                  label: _applyProposed ? l.invDraftPricesUnapply : l.invDraftPricesApply,
+                  onPressed: () => _setApplyProposed(!_applyProposed),
+                ),
+              DdBannerAction(label: l.invDraftUnlink, onPressed: _unlinkDraft),
+            ],
+          );
     final cameraScan = ref.watch(cameraScanSupportProvider);
     final camera = CameraScanButton(onScan: _onCameraCode, title: l.invReceipt);
 
@@ -602,6 +801,7 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
           Expanded(
             child: ListView(
               children: [
+                if (draftBanner != null) ...[draftBanner, SizedBox(height: gap)],
                 LayoutBuilder(
                   builder: (context, box) {
                     if (box.maxWidth >= 1000) {

@@ -29,3 +29,12 @@ lib/modules/m07_purchasing/domain/receipt_posters.dart | сумма ${r.total}; 
 lib/modules/m08_pos/domain/void_poster.dart | Аннулирование чека №
 lib/modules/m06_stock/domain/stock_posters.dart | Инвентаризация №${docNo(count.number
 lib/modules/m07_purchasing/domain/supplier_posters.dart | баланс
+
+# Invoice recognition (plan_final §4): words, units, month names, letter
+# look-alikes and the transliteration table printed invoices are read with.
+# Recognition data, not UI text.
+lib/modules/m07_purchasing/domain/invoice/invoice_vocab.dart
+lib/modules/m07_purchasing/domain/invoice/invoice_numbers.dart
+lib/modules/m07_purchasing/domain/invoice/invoice_parser.dart
+lib/modules/m07_purchasing/domain/invoice/product_matcher.dart
+lib/modules/m07_purchasing/domain/receipt_posters.dart | дубль накладной

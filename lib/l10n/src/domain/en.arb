@@ -134,5 +134,9 @@
   "errShiftOtherRegister": "This is another register’s shift — cash can be paid out only in this register’s shift",
   "errVoidShiftClosed": "The receipt’s shift is closed — it cannot be voided, make a return instead",
   "errCashOverDrawer": "{amount} in cash is needed, but the drawer has {cash}",
-  "errCashOverDrawerHidden": "There is not enough cash in the drawer for this payout"
+  "errCashOverDrawerHidden": "There is not enough cash in the drawer for this payout",
+  "errDraftClosed": "The draft is already posted or discarded",
+  "errDraftChangedElsewhere": "The draft was changed on another device; open it again",
+  "errDraftTooManyLines": "A draft can have at most {n} lines",
+  "errDraftTooLarge": "The draft is too large; split the invoice"
 }

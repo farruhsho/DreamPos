@@ -10,6 +10,7 @@ import '../../core/doc_number.dart';
 import '../../core/money.dart';
 import '../../core/widgets/widgets.dart';
 import '../../modules/m06_stock/application/inventory_logic.dart';
+import '../../modules/m07_purchasing/application/invoice_import.dart' show duplicateInvoiceReceiptIdsProvider;
 import 'receipt_document.dart';
 import 'stock_tab.dart' show InvChipBar;
 import 'stock_ui.dart';
@@ -107,6 +108,8 @@ class _ReceiptDocumentsViewState extends ConsumerState<ReceiptDocumentsView> {
     final compact = context.isCompact;
     final suppliers = ref.watch(invSuppliersProvider).value ?? const <Supplier>[];
     final supplierNames = ref.watch(invSupplierNamesProvider).value ?? const <String, String>{};
+    // G3: receipts that share supplier + invoice № with another one.
+    final duplicates = ref.watch(duplicateInvoiceReceiptIdsProvider).value ?? const <String>{};
     final f = _filter;
 
     // Dense selects in the filter bar (`dd-select--sm`): no visible label,
@@ -230,8 +233,8 @@ class _ReceiptDocumentsViewState extends ConsumerState<ReceiptDocumentsView> {
                     Expanded(
                       child: LayoutBuilder(
                         builder: (context, box) => box.maxWidth >= 820
-                            ? _ReceiptsTable(rows: rows, suppliers: supplierNames)
-                            : _ReceiptsCards(rows: rows, suppliers: supplierNames),
+                            ? _ReceiptsTable(rows: rows, suppliers: supplierNames, duplicates: duplicates)
+                            : _ReceiptsCards(rows: rows, suppliers: supplierNames, duplicates: duplicates),
                       ),
                     ),
                     // `tfoot` / pagination line: count and the posted total.
@@ -270,9 +273,10 @@ const double _wStatus = 132;
 const double _wSource = 112;
 
 class _ReceiptsTable extends StatelessWidget {
-  const _ReceiptsTable({required this.rows, required this.suppliers});
+  const _ReceiptsTable({required this.rows, required this.suppliers, this.duplicates = const {}});
   final List<ReceiptListRow> rows;
   final Map<String, String> suppliers;
+  final Set<String> duplicates;
 
   @override
   Widget build(BuildContext context) {
@@ -337,6 +341,12 @@ class _ReceiptsTable extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: t.monoSm.copyWith(color: c.textTertiary)),
+                        if (duplicates.contains(r.id))
+                          Text(l.invDupBadge,
+                              key: ValueKey('receipt-dup-${r.id}'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.bodySm.copyWith(color: c.warningText)),
                       ],
                     ),
                   ),
@@ -369,9 +379,10 @@ class _ReceiptsTable extends StatelessWidget {
 /// Phone list (`cp-item`): «Приход №N» + status, meta lines, positions and
 /// the amount on the right.
 class _ReceiptsCards extends StatelessWidget {
-  const _ReceiptsCards({required this.rows, required this.suppliers});
+  const _ReceiptsCards({required this.rows, required this.suppliers, this.duplicates = const {}});
   final List<ReceiptListRow> rows;
   final Map<String, String> suppliers;
+  final Set<String> duplicates;
 
   @override
   Widget build(BuildContext context) {
@@ -420,6 +431,9 @@ class _ReceiptsCards extends StatelessWidget {
                     style: sub,
                   ),
                   if (extra.isNotEmpty) Text(extra, maxLines: 1, overflow: TextOverflow.ellipsis, style: sub),
+                  if (duplicates.contains(r.id))
+                    Text(l.invDupBadge,
+                        key: ValueKey('receipt-dup-${r.id}'), style: t.bodySm.copyWith(color: c.warningText)),
                   const SizedBox(height: DdSpace.s4),
                   Row(
                     children: [

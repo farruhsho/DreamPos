@@ -134,5 +134,9 @@
   "errShiftOtherRegister": "Bu boshqa kassaning smenasi — naqd pulni faqat shu kassaning smenasida berish mumkin",
   "errVoidShiftClosed": "Chek smenasi yopilgan — bekor qilib boʻlmaydi, qaytarishni rasmiylashtiring",
   "errCashOverDrawer": "Naqd {amount} berish kerak, kassada esa {cash}",
-  "errCashOverDrawerHidden": "Bu toʻlov uchun kassada naqd pul yetarli emas"
+  "errCashOverDrawerHidden": "Bu toʻlov uchun kassada naqd pul yetarli emas",
+  "errDraftClosed": "Qoralama allaqachon oʻtkazilgan yoki oʻchirilgan",
+  "errDraftChangedElsewhere": "Qoralama boshqa qurilmada oʻzgartirilgan — uni qaytadan oching",
+  "errDraftTooManyLines": "Qoralamada {n} tadan koʻp qator boʻlmasligi kerak",
+  "errDraftTooLarge": "Qoralama juda katta — yuk xatini boʻling"
 }

@@ -1484,6 +1484,22 @@ class AppLocalizationsRu extends AppLocalizations {
       'В кассе недостаточно наличных для этой выдачи';
 
   @override
+  String get errDraftClosed => 'Черновик уже проведён или удалён';
+
+  @override
+  String get errDraftChangedElsewhere =>
+      'Черновик изменён на другом устройстве — откройте его заново';
+
+  @override
+  String errDraftTooManyLines(String n) {
+    return 'В черновике не больше $n строк';
+  }
+
+  @override
+  String get errDraftTooLarge =>
+      'Черновик слишком большой — разделите накладную';
+
+  @override
   String get authEnterPin => 'Введите PIN-код';
 
   @override
@@ -3735,6 +3751,355 @@ class AppLocalizationsRu extends AppLocalizations {
   String invNotInSheetPending(String name, String qty) {
     return '$name: $qty — нет в ведомости, спросим при закрытии камеры';
   }
+
+  @override
+  String get invHubInvoicePhoto => 'Накладная по фото';
+
+  @override
+  String get invHubInvoicePhotoHint =>
+      'Сфотографируйте накладную — строки прихода заполнятся сами, проверьте их';
+
+  @override
+  String invHubDrafts(String n) {
+    return 'Черновики приходов · $n';
+  }
+
+  @override
+  String get invHubDraftsHint => 'Не проведённые приходы с телефона и кассы';
+
+  @override
+  String get invDraftsTitle => 'Черновики приходов';
+
+  @override
+  String invDraftsSegment(String n) {
+    return 'Черновики ($n)';
+  }
+
+  @override
+  String get invDraftsEmpty => 'Черновиков нет';
+
+  @override
+  String get invDraftsEmptyHint =>
+      'Черновик появляется после разбора накладной по фото на телефоне.';
+
+  @override
+  String invDraftUnmatched(String n) {
+    return 'Без товара: $n';
+  }
+
+  @override
+  String get invDraftUnsent => 'Не отправлено';
+
+  @override
+  String get invDraftDiscard => 'Удалить черновик';
+
+  @override
+  String get invDraftDiscardTitle => 'Удалить черновик?';
+
+  @override
+  String get invDraftDiscardMessage =>
+      'Черновик исчезнет из списка на всех устройствах. Проведённые приходы не изменятся.';
+
+  @override
+  String get invDraftOpen => 'Открыть черновик';
+
+  @override
+  String get invDraftReplaceTitle => 'Заменить текущий приход?';
+
+  @override
+  String get invDraftReplaceMessage =>
+      'В форме уже есть строки. Они будут заменены строками черновика.';
+
+  @override
+  String invDraftMissingProducts(String n) {
+    return 'Строк без товара пропущено: $n';
+  }
+
+  @override
+  String invDraftLoaded(String author, String date) {
+    return 'Черновик: $author, $date';
+  }
+
+  @override
+  String get invDraftLoadedHint =>
+      'Проверьте строки и проведите приход. Черновик отметится проведённым.';
+
+  @override
+  String invDraftPricesProposed(String n, String author) {
+    return 'Предложено новых розничных цен: $n (автор: $author). Они применятся, только если вы их включите.';
+  }
+
+  @override
+  String invDraftPricesNoRight(String n) {
+    return 'В черновике $n предложенных цен; у вас нет права менять цены, они не применятся.';
+  }
+
+  @override
+  String get invDraftPricesApply => 'Применить цены';
+
+  @override
+  String get invDraftPricesUnapply => 'Не менять цены';
+
+  @override
+  String get invDraftUnlink => 'Отвязать от черновика';
+
+  @override
+  String invDraftAlreadyPosted(String device, String doc) {
+    return 'Черновик уже проведён на устройстве $device (приход №$doc).';
+  }
+
+  @override
+  String get invDraftOfflineCheck =>
+      'Нет связи с облаком: дубли проверены только по данным этого устройства.';
+
+  @override
+  String get invDupTitle => 'Накладная уже оприходована';
+
+  @override
+  String get invDupWarnTitle => 'Возможный дубль накладной';
+
+  @override
+  String get invDupBadge => 'Возможный дубль накладной';
+
+  @override
+  String invDupPosted(String no, String doc, String date) {
+    return 'Накладная №$no этого поставщика уже оприходована: приход №$doc от $date.';
+  }
+
+  @override
+  String invDupPostedLongAgo(String no, String doc, String date) {
+    return 'Номер $no уже был в приходе №$doc от $date (больше 180 дней назад). Проверьте, что это другая накладная.';
+  }
+
+  @override
+  String invDupReversed(String no, String doc) {
+    return 'Накладная №$no была в приходе №$doc, он сторнирован.';
+  }
+
+  @override
+  String invDupDraft(String no, String date) {
+    return 'Накладная №$no уже есть в черновике от $date.';
+  }
+
+  @override
+  String invDupSameAmountReceipt(String doc, String date) {
+    return 'Похожий приход: тот же поставщик и сумма — №$doc от $date.';
+  }
+
+  @override
+  String invDupSameAmountDraft(String date) {
+    return 'Похожий черновик: тот же поставщик и сумма, от $date.';
+  }
+
+  @override
+  String invDupSamePhoto(String date) {
+    return 'Это фото уже импортировано ($date).';
+  }
+
+  @override
+  String get invDupOpenReceipt => 'Открыть приход';
+
+  @override
+  String get invDupOpenDraft => 'Открыть черновик';
+
+  @override
+  String get invDupContinue => 'Продолжить';
+
+  @override
+  String get invDupPostAnyway => 'Всё равно провести…';
+
+  @override
+  String get invDupSaveAnyway => 'Всё равно сохранить…';
+
+  @override
+  String get invDupOverrideTitle => 'Почему это не дубль?';
+
+  @override
+  String get invDupOverrideReason => 'Причина (попадёт в журнал)';
+
+  @override
+  String get invCaptureTitle => 'Накладная по фото';
+
+  @override
+  String get invCaptureHint =>
+      'Положите накладную ровно, без тени, чтобы весь лист был в кадре. Распознавание работает на телефоне без интернета и может ошибаться — строки нужно проверить.';
+
+  @override
+  String get invCaptureTake => 'Сфотографировать';
+
+  @override
+  String get invCapturePick => 'Выбрать фото';
+
+  @override
+  String get invCaptureImages => 'Изображения';
+
+  @override
+  String get invCapturePending =>
+      'Есть фото, снятое перед закрытием приложения.';
+
+  @override
+  String get invCaptureUsePending => 'Продолжить с последним фото';
+
+  @override
+  String get invCaptureRotateHint =>
+      'Строки текста должны идти слева направо — поверните фото, если нужно.';
+
+  @override
+  String get invCaptureRotateLeft => 'Повернуть влево';
+
+  @override
+  String get invCaptureRotateRight => 'Повернуть вправо';
+
+  @override
+  String get invCaptureLangRuUz => 'Русский + узбекский';
+
+  @override
+  String get invCaptureLangRuEn => 'Русский + английский';
+
+  @override
+  String get invCaptureLangUzCyr => 'Узбекский (кириллица) + русский';
+
+  @override
+  String get invCaptureLangAll => 'Все четыре языка';
+
+  @override
+  String get invCaptureLangAllSlow =>
+      'Все языки — медленнее и требует больше памяти.';
+
+  @override
+  String get invCaptureRecognize => 'Распознать';
+
+  @override
+  String get invCaptureAnother => 'Другое фото';
+
+  @override
+  String get invCaptureRunning => 'Распознаём… обычно 5–30 секунд';
+
+  @override
+  String get invCaptureCameraDenied =>
+      'Нет доступа к камере — разрешите его в настройках телефона';
+
+  @override
+  String get invCaptureFailed => 'Не удалось получить фото';
+
+  @override
+  String get invCaptureOcrFailed =>
+      'Не удалось распознать фото — попробуйте ещё раз или переснимите';
+
+  @override
+  String get invReviewTitle => 'Проверка накладной';
+
+  @override
+  String get invReviewSource => 'Фото и распознанный текст';
+
+  @override
+  String get invReviewPhoto => 'Фото';
+
+  @override
+  String get invReviewOcrText => 'Распознанный текст';
+
+  @override
+  String invReviewSupplierPrinted(String name) {
+    return 'На накладной: $name';
+  }
+
+  @override
+  String get invReviewDate => 'Дата накладной';
+
+  @override
+  String get invReviewDateHint => 'дд.мм.гггг';
+
+  @override
+  String get invReviewDateInvalid => 'Дата в виде 14.11.2026';
+
+  @override
+  String get invReviewInvoiceTotal => 'Итого по накладной';
+
+  @override
+  String get invReviewUnreadable => 'Текст не распознан';
+
+  @override
+  String get invReviewUnreadableHint =>
+      'Поверните фото или переснимите ровно, при хорошем свете. Строки можно добавить сканером.';
+
+  @override
+  String invReviewMerged(String n) {
+    return 'Одинаковые строки объединены: $n';
+  }
+
+  @override
+  String get invReviewUndoMerge => 'Отменить объединение';
+
+  @override
+  String get invReviewBandAuto => 'Товар найден';
+
+  @override
+  String get invReviewBandSuggested => 'Похожий товар — подтвердите';
+
+  @override
+  String get invReviewBandUnmatched =>
+      'Товар не найден — выберите или создайте';
+
+  @override
+  String get invReviewPickProduct => 'Выбрать товар';
+
+  @override
+  String get invReviewRemoveLine => 'Не принимать строку';
+
+  @override
+  String invReviewLineSum(String sum) {
+    return 'Сумма строки: $sum';
+  }
+
+  @override
+  String invReviewFlagSum(String sum) {
+    return 'Кол-во × цена не равно сумме в накладной ($sum)';
+  }
+
+  @override
+  String invReviewFlagUnit(String unit) {
+    return 'В накладной другая единица: $unit';
+  }
+
+  @override
+  String get invReviewFlagLowConf => 'Текст строки распознан неуверенно';
+
+  @override
+  String get invReviewFlagSamePrice =>
+      'Тот же товар в другой строке с другой ценой';
+
+  @override
+  String invReviewFlagMerged(String n) {
+    return 'Объединено строк: $n';
+  }
+
+  @override
+  String invReviewTotalOk(String total) {
+    return 'Сходится с итогом накладной ($total)';
+  }
+
+  @override
+  String invReviewTotalDiff(String total, String diff) {
+    return 'Итог накладной $total, разница $diff — проверьте строки';
+  }
+
+  @override
+  String get invReviewCheckAll =>
+      'Проверьте все строки — распознавание может ошибаться.';
+
+  @override
+  String get invReviewSaveDraft => 'Сохранить черновик';
+
+  @override
+  String get invReviewCreateDraft => 'Создать черновик прихода';
+
+  @override
+  String invReviewUnmatchedLeft(String n) {
+    return 'Выберите товар для всех строк (осталось $n) или сохраните черновик';
+  }
+
+  @override
+  String get invReviewAddByScanner => 'Добавить строки сканером';
 
   @override
   String get mktTitle => 'Маркетинг';

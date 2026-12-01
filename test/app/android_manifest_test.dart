@@ -53,4 +53,23 @@ void main() {
     expect(RegExp(r'^\s+mobile_scanner: \d+\.\d+\.\d+$', multiLine: true).hasMatch(pubspec), isTrue);
     expect(RegExp(r'^\s+tesseract_ocr: \d+\.\d+\.\d+$', multiLine: true).hasMatch(pubspec), isTrue);
   });
+
+  test('tessdata_fast files are bundled with the sizes recorded in docs/MOBILE.md', () {
+    const sizes = {
+      'rus.traineddata': 3861738,
+      'eng.traineddata': 4113088,
+      'uzb.traineddata': 6470703,
+      'uzb_cyrl.traineddata': 1563501,
+    };
+    final docs = _read('docs/MOBILE.md');
+    for (final e in sizes.entries) {
+      final f = File('android/app/src/main/assets/tessdata/${e.key}');
+      expect(f.existsSync(), isTrue, reason: e.key);
+      expect(f.lengthSync(), e.value, reason: e.key);
+      expect(docs, contains(e.key));
+    }
+    expect(File('android/app/src/main/assets/tessdata/LICENSE.tessdata_fast').existsSync(), isTrue);
+    // Kept uncompressed in the APK (copied out on first use).
+    expect(_read('android/app/build.gradle.kts'), contains('noCompress += "traineddata"'));
+  });
 }

@@ -95,6 +95,7 @@ class ReceiptService {
     String? note,
     String? userId,
     bool canEditPrices = true,
+    String? duplicateOverride,
     CommandContext? ctx,
   }) async {
     if (lines.isEmpty) throw BusinessException(L.current.errAddLine);
@@ -114,7 +115,8 @@ class ReceiptService {
             supplierInvoice: supplierInvoice,
             note: note,
             userId: userId,
-            canEditPrices: canEditPrices),
+            canEditPrices: canEditPrices,
+            duplicateOverride: duplicateOverride),
         c);
   }
 

@@ -1466,6 +1466,21 @@ class AppLocalizationsKy extends AppLocalizations {
       'Бул төлөм үчүн кассада накталай акча жетишсиз';
 
   @override
+  String get errDraftClosed => 'Долбоор мурунтан өткөрүлгөн же өчүрүлгөн';
+
+  @override
+  String get errDraftChangedElsewhere =>
+      'Долбоор башка түзмөктө өзгөртүлгөн — аны кайра ачыңыз';
+
+  @override
+  String errDraftTooManyLines(String n) {
+    return 'Долбоордо $n саптан ашпашы керек';
+  }
+
+  @override
+  String get errDraftTooLarge => 'Долбоор өтө чоң — накладнойду бөлүңүз';
+
+  @override
   String get authEnterPin => 'PIN-кодду киргизиңиз';
 
   @override
@@ -3519,7 +3534,7 @@ class AppLocalizationsKy extends AppLocalizations {
   String get invSaving => 'Сакталууда…';
 
   @override
-  String get invDraftSaved => 'Каралама сакталды';
+  String get invDraftSaved => 'Долбоор сакталды';
 
   @override
   String get invBlank => 'Бланк';
@@ -3726,6 +3741,355 @@ class AppLocalizationsKy extends AppLocalizations {
   String invNotInSheetPending(String name, String qty) {
     return '$name: $qty — тизмеде жок, камера жабылганда сурайбыз';
   }
+
+  @override
+  String get invHubInvoicePhoto => 'Накладной сүрөт боюнча';
+
+  @override
+  String get invHubInvoicePhotoHint =>
+      'Накладнойду сүрөткө тартыңыз — кириш саптары өзү толот, аларды текшериңиз';
+
+  @override
+  String invHubDrafts(String n) {
+    return 'Кириш долбоорлору · $n';
+  }
+
+  @override
+  String get invHubDraftsHint =>
+      'Телефондон жана кассадан өткөрүлө элек кириштер';
+
+  @override
+  String get invDraftsTitle => 'Кириш долбоорлору';
+
+  @override
+  String invDraftsSegment(String n) {
+    return 'Долбоорлор ($n)';
+  }
+
+  @override
+  String get invDraftsEmpty => 'Долбоорлор жок';
+
+  @override
+  String get invDraftsEmptyHint =>
+      'Долбоор телефондо накладнойдун сүрөтү каралгандан кийин пайда болот.';
+
+  @override
+  String invDraftUnmatched(String n) {
+    return 'Товарсыз: $n';
+  }
+
+  @override
+  String get invDraftUnsent => 'Жөнөтүлгөн жок';
+
+  @override
+  String get invDraftDiscard => 'Долбоорду өчүрүү';
+
+  @override
+  String get invDraftDiscardTitle => 'Долбоор өчүрүлсүнбү?';
+
+  @override
+  String get invDraftDiscardMessage =>
+      'Долбоор бардык түзмөктөрдө тизмеден жоголот. Өткөрүлгөн кириштер өзгөрбөйт.';
+
+  @override
+  String get invDraftOpen => 'Долбоорду ачуу';
+
+  @override
+  String get invDraftReplaceTitle => 'Учурдагы кириш алмаштырылсынбы?';
+
+  @override
+  String get invDraftReplaceMessage =>
+      'Формада саптар бар. Алар долбоордун саптары менен алмаштырылат.';
+
+  @override
+  String invDraftMissingProducts(String n) {
+    return 'Товарсыз саптар өткөрүлүп жиберилди: $n';
+  }
+
+  @override
+  String invDraftLoaded(String author, String date) {
+    return 'Долбоор: $author, $date';
+  }
+
+  @override
+  String get invDraftLoadedHint =>
+      'Саптарды текшерип, киришти өткөрүңүз. Долбоор өткөрүлдү деп белгиленет.';
+
+  @override
+  String invDraftPricesProposed(String n, String author) {
+    return 'Жаңы чекене баалар сунушталган: $n (автору: $author). Алар сиз күйгүзсөңүз гана колдонулат.';
+  }
+
+  @override
+  String invDraftPricesNoRight(String n) {
+    return 'Долбоордо $n сунушталган баа бар; сизде бааны өзгөртүү укугу жок, алар колдонулбайт.';
+  }
+
+  @override
+  String get invDraftPricesApply => 'Бааларды колдонуу';
+
+  @override
+  String get invDraftPricesUnapply => 'Бааларды өзгөртпөө';
+
+  @override
+  String get invDraftUnlink => 'Долбоордон ажыратуу';
+
+  @override
+  String invDraftAlreadyPosted(String device, String doc) {
+    return 'Долбоор $device түзмөгүндө мурунтан өткөрүлгөн (кириш №$doc).';
+  }
+
+  @override
+  String get invDraftOfflineCheck =>
+      'Булут менен байланыш жок: кайталанмалар ушул түзмөктүн маалыматы боюнча гана текшерилди.';
+
+  @override
+  String get invDupTitle => 'Накладной мурунтан кириш кылынган';
+
+  @override
+  String get invDupWarnTitle => 'Накладной кайталанышы мүмкүн';
+
+  @override
+  String get invDupBadge => 'Накладной кайталанышы мүмкүн';
+
+  @override
+  String invDupPosted(String no, String doc, String date) {
+    return 'Бул жеткирүүчүнүн №$no накладнойу мурунтан кириш кылынган: $date күнкү №$doc кириш.';
+  }
+
+  @override
+  String invDupPostedLongAgo(String no, String doc, String date) {
+    return '$no номуру $date күнкү №$doc кириште болгон (180 күндөн мурун). Бул башка накладной экенин текшериңиз.';
+  }
+
+  @override
+  String invDupReversed(String no, String doc) {
+    return '№$no накладной №$doc кириште болгон, ал сторно кылынган.';
+  }
+
+  @override
+  String invDupDraft(String no, String date) {
+    return '№$no накладной $date күнкү долбоордо мурунтан бар.';
+  }
+
+  @override
+  String invDupSameAmountReceipt(String doc, String date) {
+    return 'Окшош кириш: ошол эле жеткирүүчү жана сумма — $date күнкү №$doc.';
+  }
+
+  @override
+  String invDupSameAmountDraft(String date) {
+    return 'Окшош долбоор: ошол эле жеткирүүчү жана сумма, $date.';
+  }
+
+  @override
+  String invDupSamePhoto(String date) {
+    return 'Бул сүрөт мурунтан импорттолгон ($date).';
+  }
+
+  @override
+  String get invDupOpenReceipt => 'Киришти ачуу';
+
+  @override
+  String get invDupOpenDraft => 'Долбоорду ачуу';
+
+  @override
+  String get invDupContinue => 'Улантуу';
+
+  @override
+  String get invDupPostAnyway => 'Баары бир өткөрүү…';
+
+  @override
+  String get invDupSaveAnyway => 'Баары бир сактоо…';
+
+  @override
+  String get invDupOverrideTitle => 'Эмне үчүн бул кайталоо эмес?';
+
+  @override
+  String get invDupOverrideReason => 'Себеп (журналга жазылат)';
+
+  @override
+  String get invCaptureTitle => 'Накладной сүрөт боюнча';
+
+  @override
+  String get invCaptureHint =>
+      'Накладнойду түз, көлөкөсүз коюңуз, бүт барак кадрга кирсин. Таануу телефондо интернетсиз иштейт жана жаңылышы мүмкүн — саптарды текшерүү керек.';
+
+  @override
+  String get invCaptureTake => 'Сүрөткө тартуу';
+
+  @override
+  String get invCapturePick => 'Сүрөт тандоо';
+
+  @override
+  String get invCaptureImages => 'Сүрөттөр';
+
+  @override
+  String get invCapturePending =>
+      'Колдонмо жабылардан мурун тартылган сүрөт бар.';
+
+  @override
+  String get invCaptureUsePending => 'Акыркы сүрөт менен улантуу';
+
+  @override
+  String get invCaptureRotateHint =>
+      'Тексттин саптары солдон оңго жүрүшү керек — керек болсо сүрөттү буруңуз.';
+
+  @override
+  String get invCaptureRotateLeft => 'Солго буруу';
+
+  @override
+  String get invCaptureRotateRight => 'Оңго буруу';
+
+  @override
+  String get invCaptureLangRuUz => 'Орусча + өзбекче';
+
+  @override
+  String get invCaptureLangRuEn => 'Орусча + англисче';
+
+  @override
+  String get invCaptureLangUzCyr => 'Өзбекче (кирилл) + орусча';
+
+  @override
+  String get invCaptureLangAll => 'Бардык төрт тил';
+
+  @override
+  String get invCaptureLangAllSlow =>
+      'Бардык тилдер — жайыраак жана көбүрөөк эс талап кылат.';
+
+  @override
+  String get invCaptureRecognize => 'Таануу';
+
+  @override
+  String get invCaptureAnother => 'Башка сүрөт';
+
+  @override
+  String get invCaptureRunning => 'Таанылууда… адатта 5–30 секунд';
+
+  @override
+  String get invCaptureCameraDenied =>
+      'Камерага уруксат жок — телефондун жөндөөлөрүндө уруксат бериңиз';
+
+  @override
+  String get invCaptureFailed => 'Сүрөттү алуу мүмкүн болбоду';
+
+  @override
+  String get invCaptureOcrFailed =>
+      'Сүрөттү таануу мүмкүн болбоду — кайра аракет кылыңыз же кайра тартыңыз';
+
+  @override
+  String get invReviewTitle => 'Накладнойду текшерүү';
+
+  @override
+  String get invReviewSource => 'Сүрөт жана таанылган текст';
+
+  @override
+  String get invReviewPhoto => 'Сүрөт';
+
+  @override
+  String get invReviewOcrText => 'Таанылган текст';
+
+  @override
+  String invReviewSupplierPrinted(String name) {
+    return 'Накладнойдо: $name';
+  }
+
+  @override
+  String get invReviewDate => 'Накладнойдун күнү';
+
+  @override
+  String get invReviewDateHint => 'кк.аа.жжжж';
+
+  @override
+  String get invReviewDateInvalid => 'Күн 14.11.2026 түрүндө';
+
+  @override
+  String get invReviewInvoiceTotal => 'Накладной боюнча жыйынтык';
+
+  @override
+  String get invReviewUnreadable => 'Текст таанылган жок';
+
+  @override
+  String get invReviewUnreadableHint =>
+      'Сүрөттү буруңуз же жакшы жарыкта түз кайра тартыңыз. Саптарды сканер менен кошсо болот.';
+
+  @override
+  String invReviewMerged(String n) {
+    return 'Бирдей саптар бириктирилди: $n';
+  }
+
+  @override
+  String get invReviewUndoMerge => 'Бириктирүүнү жокко чыгаруу';
+
+  @override
+  String get invReviewBandAuto => 'Товар табылды';
+
+  @override
+  String get invReviewBandSuggested => 'Окшош товар — ырастаңыз';
+
+  @override
+  String get invReviewBandUnmatched =>
+      'Товар табылган жок — тандаңыз же түзүңүз';
+
+  @override
+  String get invReviewPickProduct => 'Товар тандоо';
+
+  @override
+  String get invReviewRemoveLine => 'Сапты кабыл албоо';
+
+  @override
+  String invReviewLineSum(String sum) {
+    return 'Саптын суммасы: $sum';
+  }
+
+  @override
+  String invReviewFlagSum(String sum) {
+    return 'Саны × баа накладнойдогу суммага барабар эмес ($sum)';
+  }
+
+  @override
+  String invReviewFlagUnit(String unit) {
+    return 'Накладнойдо башка бирдик: $unit';
+  }
+
+  @override
+  String get invReviewFlagLowConf => 'Саптын тексти ишенимсиз таанылды';
+
+  @override
+  String get invReviewFlagSamePrice => 'Ошол эле товар башка сапта башка баада';
+
+  @override
+  String invReviewFlagMerged(String n) {
+    return 'Бириктирилген саптар: $n';
+  }
+
+  @override
+  String invReviewTotalOk(String total) {
+    return 'Накладнойдун жыйынтыгына дал келет ($total)';
+  }
+
+  @override
+  String invReviewTotalDiff(String total, String diff) {
+    return 'Накладнойдун жыйынтыгы $total, айырма $diff — саптарды текшериңиз';
+  }
+
+  @override
+  String get invReviewCheckAll =>
+      'Бардык саптарды текшериңиз — таануу жаңылышы мүмкүн.';
+
+  @override
+  String get invReviewSaveDraft => 'Долбоорду сактоо';
+
+  @override
+  String get invReviewCreateDraft => 'Кириш долбоорун түзүү';
+
+  @override
+  String invReviewUnmatchedLeft(String n) {
+    return 'Бардык саптар үчүн товар тандаңыз ($n калды) же долбоорду сактаңыз';
+  }
+
+  @override
+  String get invReviewAddByScanner => 'Саптарды сканер менен кошуу';
 
   @override
   String get mktTitle => 'Маркетинг';

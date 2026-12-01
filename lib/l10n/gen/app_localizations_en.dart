@@ -1472,6 +1472,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'There is not enough cash in the drawer for this payout';
 
   @override
+  String get errDraftClosed => 'The draft is already posted or discarded';
+
+  @override
+  String get errDraftChangedElsewhere =>
+      'The draft was changed on another device; open it again';
+
+  @override
+  String errDraftTooManyLines(String n) {
+    return 'A draft can have at most $n lines';
+  }
+
+  @override
+  String get errDraftTooLarge => 'The draft is too large; split the invoice';
+
+  @override
   String get authEnterPin => 'Enter PIN';
 
   @override
@@ -3730,6 +3745,355 @@ class AppLocalizationsEn extends AppLocalizations {
   String invNotInSheetPending(String name, String qty) {
     return '$name: $qty — not in the sheet, we will ask when the camera closes';
   }
+
+  @override
+  String get invHubInvoicePhoto => 'Invoice from a photo';
+
+  @override
+  String get invHubInvoicePhotoHint =>
+      'Photograph the supplier invoice: the receipt lines fill in, then check them';
+
+  @override
+  String invHubDrafts(String n) {
+    return 'Receipt drafts · $n';
+  }
+
+  @override
+  String get invHubDraftsHint =>
+      'Receipts not posted yet, from phones and the till';
+
+  @override
+  String get invDraftsTitle => 'Receipt drafts';
+
+  @override
+  String invDraftsSegment(String n) {
+    return 'Drafts ($n)';
+  }
+
+  @override
+  String get invDraftsEmpty => 'No drafts';
+
+  @override
+  String get invDraftsEmptyHint =>
+      'A draft appears after an invoice photo is reviewed on a phone.';
+
+  @override
+  String invDraftUnmatched(String n) {
+    return 'No product: $n';
+  }
+
+  @override
+  String get invDraftUnsent => 'Not sent';
+
+  @override
+  String get invDraftDiscard => 'Discard draft';
+
+  @override
+  String get invDraftDiscardTitle => 'Discard the draft?';
+
+  @override
+  String get invDraftDiscardMessage =>
+      'The draft disappears from the list on every device. Posted receipts do not change.';
+
+  @override
+  String get invDraftOpen => 'Open draft';
+
+  @override
+  String get invDraftReplaceTitle => 'Replace the current receipt?';
+
+  @override
+  String get invDraftReplaceMessage =>
+      'The form already has lines. They will be replaced with the draft\'s lines.';
+
+  @override
+  String invDraftMissingProducts(String n) {
+    return 'Lines without a product skipped: $n';
+  }
+
+  @override
+  String invDraftLoaded(String author, String date) {
+    return 'Draft: $author, $date';
+  }
+
+  @override
+  String get invDraftLoadedHint =>
+      'Check the lines and post the receipt. The draft is then marked posted.';
+
+  @override
+  String invDraftPricesProposed(String n, String author) {
+    return '$n new retail prices proposed (by $author). They apply only if you switch them on.';
+  }
+
+  @override
+  String invDraftPricesNoRight(String n) {
+    return 'The draft proposes $n prices; you may not change prices, so they will not apply.';
+  }
+
+  @override
+  String get invDraftPricesApply => 'Apply prices';
+
+  @override
+  String get invDraftPricesUnapply => 'Keep prices';
+
+  @override
+  String get invDraftUnlink => 'Detach from draft';
+
+  @override
+  String invDraftAlreadyPosted(String device, String doc) {
+    return 'The draft was already posted on device $device (receipt No. $doc).';
+  }
+
+  @override
+  String get invDraftOfflineCheck =>
+      'No cloud connection: duplicates were checked against this device\'s data only.';
+
+  @override
+  String get invDupTitle => 'The invoice is already received';
+
+  @override
+  String get invDupWarnTitle => 'Possible duplicate invoice';
+
+  @override
+  String get invDupBadge => 'Possible duplicate invoice';
+
+  @override
+  String invDupPosted(String no, String doc, String date) {
+    return 'Invoice No. $no of this supplier is already received: receipt No. $doc of $date.';
+  }
+
+  @override
+  String invDupPostedLongAgo(String no, String doc, String date) {
+    return 'Number $no was in receipt No. $doc of $date (more than 180 days ago). Check that this is another invoice.';
+  }
+
+  @override
+  String invDupReversed(String no, String doc) {
+    return 'Invoice No. $no was in receipt No. $doc, which was reversed.';
+  }
+
+  @override
+  String invDupDraft(String no, String date) {
+    return 'Invoice No. $no is already in a draft of $date.';
+  }
+
+  @override
+  String invDupSameAmountReceipt(String doc, String date) {
+    return 'Similar receipt: same supplier and amount, No. $doc of $date.';
+  }
+
+  @override
+  String invDupSameAmountDraft(String date) {
+    return 'Similar draft: same supplier and amount, of $date.';
+  }
+
+  @override
+  String invDupSamePhoto(String date) {
+    return 'This photo was already imported ($date).';
+  }
+
+  @override
+  String get invDupOpenReceipt => 'Open receipt';
+
+  @override
+  String get invDupOpenDraft => 'Open draft';
+
+  @override
+  String get invDupContinue => 'Continue';
+
+  @override
+  String get invDupPostAnyway => 'Post anyway…';
+
+  @override
+  String get invDupSaveAnyway => 'Save anyway…';
+
+  @override
+  String get invDupOverrideTitle => 'Why is this not a duplicate?';
+
+  @override
+  String get invDupOverrideReason => 'Reason (goes to the audit log)';
+
+  @override
+  String get invCaptureTitle => 'Invoice from a photo';
+
+  @override
+  String get invCaptureHint =>
+      'Lay the invoice flat, without shadows, with the whole sheet in the frame. Recognition runs on the phone offline and can be wrong: check the lines.';
+
+  @override
+  String get invCaptureTake => 'Take a photo';
+
+  @override
+  String get invCapturePick => 'Choose a photo';
+
+  @override
+  String get invCaptureImages => 'Images';
+
+  @override
+  String get invCapturePending =>
+      'There is a photo taken before the app was closed.';
+
+  @override
+  String get invCaptureUsePending => 'Continue with the last photo';
+
+  @override
+  String get invCaptureRotateHint =>
+      'Text lines must run left to right: rotate the photo if needed.';
+
+  @override
+  String get invCaptureRotateLeft => 'Rotate left';
+
+  @override
+  String get invCaptureRotateRight => 'Rotate right';
+
+  @override
+  String get invCaptureLangRuUz => 'Russian + Uzbek';
+
+  @override
+  String get invCaptureLangRuEn => 'Russian + English';
+
+  @override
+  String get invCaptureLangUzCyr => 'Uzbek (Cyrillic) + Russian';
+
+  @override
+  String get invCaptureLangAll => 'All four languages';
+
+  @override
+  String get invCaptureLangAllSlow =>
+      'All languages: slower and needs more memory.';
+
+  @override
+  String get invCaptureRecognize => 'Recognize';
+
+  @override
+  String get invCaptureAnother => 'Another photo';
+
+  @override
+  String get invCaptureRunning => 'Recognizing… usually 5–30 seconds';
+
+  @override
+  String get invCaptureCameraDenied =>
+      'No camera access: allow it in the phone settings';
+
+  @override
+  String get invCaptureFailed => 'Could not get the photo';
+
+  @override
+  String get invCaptureOcrFailed =>
+      'Could not recognize the photo: try again or take it again';
+
+  @override
+  String get invReviewTitle => 'Check the invoice';
+
+  @override
+  String get invReviewSource => 'Photo and recognized text';
+
+  @override
+  String get invReviewPhoto => 'Photo';
+
+  @override
+  String get invReviewOcrText => 'Recognized text';
+
+  @override
+  String invReviewSupplierPrinted(String name) {
+    return 'On the invoice: $name';
+  }
+
+  @override
+  String get invReviewDate => 'Invoice date';
+
+  @override
+  String get invReviewDateHint => 'dd.mm.yyyy';
+
+  @override
+  String get invReviewDateInvalid => 'Date as 14.11.2026';
+
+  @override
+  String get invReviewInvoiceTotal => 'Invoice total';
+
+  @override
+  String get invReviewUnreadable => 'No text recognized';
+
+  @override
+  String get invReviewUnreadableHint =>
+      'Rotate the photo or retake it flat in good light. Lines can be added with the scanner.';
+
+  @override
+  String invReviewMerged(String n) {
+    return 'Identical lines merged: $n';
+  }
+
+  @override
+  String get invReviewUndoMerge => 'Undo merge';
+
+  @override
+  String get invReviewBandAuto => 'Product found';
+
+  @override
+  String get invReviewBandSuggested => 'Similar product: confirm it';
+
+  @override
+  String get invReviewBandUnmatched => 'No product found: choose or create one';
+
+  @override
+  String get invReviewPickProduct => 'Choose product';
+
+  @override
+  String get invReviewRemoveLine => 'Do not receive this line';
+
+  @override
+  String invReviewLineSum(String sum) {
+    return 'Line sum: $sum';
+  }
+
+  @override
+  String invReviewFlagSum(String sum) {
+    return 'Qty × price differs from the invoice sum ($sum)';
+  }
+
+  @override
+  String invReviewFlagUnit(String unit) {
+    return 'The invoice has another unit: $unit';
+  }
+
+  @override
+  String get invReviewFlagLowConf =>
+      'The line text was recognized with low confidence';
+
+  @override
+  String get invReviewFlagSamePrice =>
+      'The same product is on another line with another price';
+
+  @override
+  String invReviewFlagMerged(String n) {
+    return 'Lines merged: $n';
+  }
+
+  @override
+  String invReviewTotalOk(String total) {
+    return 'Matches the invoice total ($total)';
+  }
+
+  @override
+  String invReviewTotalDiff(String total, String diff) {
+    return 'Invoice total $total, difference $diff: check the lines';
+  }
+
+  @override
+  String get invReviewCheckAll => 'Check every line: recognition can be wrong.';
+
+  @override
+  String get invReviewSaveDraft => 'Save draft';
+
+  @override
+  String get invReviewCreateDraft => 'Create receipt draft';
+
+  @override
+  String invReviewUnmatchedLeft(String n) {
+    return 'Choose a product for every line ($n left) or save the draft';
+  }
+
+  @override
+  String get invReviewAddByScanner => 'Add lines with the scanner';
 
   @override
   String get mktTitle => 'Marketing';

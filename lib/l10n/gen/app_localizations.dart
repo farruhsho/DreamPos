@@ -2525,6 +2525,30 @@ abstract class AppLocalizations {
   /// **'В кассе недостаточно наличных для этой выдачи'**
   String get errCashOverDrawerHidden;
 
+  /// No description provided for @errDraftClosed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Черновик уже проведён или удалён'**
+  String get errDraftClosed;
+
+  /// No description provided for @errDraftChangedElsewhere.
+  ///
+  /// In ru, this message translates to:
+  /// **'Черновик изменён на другом устройстве — откройте его заново'**
+  String get errDraftChangedElsewhere;
+
+  /// No description provided for @errDraftTooManyLines.
+  ///
+  /// In ru, this message translates to:
+  /// **'В черновике не больше {n} строк'**
+  String errDraftTooManyLines(String n);
+
+  /// No description provided for @errDraftTooLarge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Черновик слишком большой — разделите накладную'**
+  String get errDraftTooLarge;
+
   /// No description provided for @authEnterPin.
   ///
   /// In ru, this message translates to:
@@ -6279,6 +6303,576 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'{name}: {qty} — нет в ведомости, спросим при закрытии камеры'**
   String invNotInSheetPending(String name, String qty);
+
+  /// No description provided for @invHubInvoicePhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Накладная по фото'**
+  String get invHubInvoicePhoto;
+
+  /// No description provided for @invHubInvoicePhotoHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сфотографируйте накладную — строки прихода заполнятся сами, проверьте их'**
+  String get invHubInvoicePhotoHint;
+
+  /// No description provided for @invHubDrafts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Черновики приходов · {n}'**
+  String invHubDrafts(String n);
+
+  /// No description provided for @invHubDraftsHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не проведённые приходы с телефона и кассы'**
+  String get invHubDraftsHint;
+
+  /// No description provided for @invDraftsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Черновики приходов'**
+  String get invDraftsTitle;
+
+  /// No description provided for @invDraftsSegment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Черновики ({n})'**
+  String invDraftsSegment(String n);
+
+  /// No description provided for @invDraftsEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Черновиков нет'**
+  String get invDraftsEmpty;
+
+  /// No description provided for @invDraftsEmptyHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Черновик появляется после разбора накладной по фото на телефоне.'**
+  String get invDraftsEmptyHint;
+
+  /// No description provided for @invDraftUnmatched.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без товара: {n}'**
+  String invDraftUnmatched(String n);
+
+  /// No description provided for @invDraftUnsent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не отправлено'**
+  String get invDraftUnsent;
+
+  /// No description provided for @invDraftDiscard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить черновик'**
+  String get invDraftDiscard;
+
+  /// No description provided for @invDraftDiscardTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить черновик?'**
+  String get invDraftDiscardTitle;
+
+  /// No description provided for @invDraftDiscardMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Черновик исчезнет из списка на всех устройствах. Проведённые приходы не изменятся.'**
+  String get invDraftDiscardMessage;
+
+  /// No description provided for @invDraftOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть черновик'**
+  String get invDraftOpen;
+
+  /// No description provided for @invDraftReplaceTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заменить текущий приход?'**
+  String get invDraftReplaceTitle;
+
+  /// No description provided for @invDraftReplaceMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'В форме уже есть строки. Они будут заменены строками черновика.'**
+  String get invDraftReplaceMessage;
+
+  /// No description provided for @invDraftMissingProducts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Строк без товара пропущено: {n}'**
+  String invDraftMissingProducts(String n);
+
+  /// No description provided for @invDraftLoaded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Черновик: {author}, {date}'**
+  String invDraftLoaded(String author, String date);
+
+  /// No description provided for @invDraftLoadedHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте строки и проведите приход. Черновик отметится проведённым.'**
+  String get invDraftLoadedHint;
+
+  /// No description provided for @invDraftPricesProposed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предложено новых розничных цен: {n} (автор: {author}). Они применятся, только если вы их включите.'**
+  String invDraftPricesProposed(String n, String author);
+
+  /// No description provided for @invDraftPricesNoRight.
+  ///
+  /// In ru, this message translates to:
+  /// **'В черновике {n} предложенных цен; у вас нет права менять цены, они не применятся.'**
+  String invDraftPricesNoRight(String n);
+
+  /// No description provided for @invDraftPricesApply.
+  ///
+  /// In ru, this message translates to:
+  /// **'Применить цены'**
+  String get invDraftPricesApply;
+
+  /// No description provided for @invDraftPricesUnapply.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не менять цены'**
+  String get invDraftPricesUnapply;
+
+  /// No description provided for @invDraftUnlink.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отвязать от черновика'**
+  String get invDraftUnlink;
+
+  /// No description provided for @invDraftAlreadyPosted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Черновик уже проведён на устройстве {device} (приход №{doc}).'**
+  String invDraftAlreadyPosted(String device, String doc);
+
+  /// No description provided for @invDraftOfflineCheck.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет связи с облаком: дубли проверены только по данным этого устройства.'**
+  String get invDraftOfflineCheck;
+
+  /// No description provided for @invDupTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Накладная уже оприходована'**
+  String get invDupTitle;
+
+  /// No description provided for @invDupWarnTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Возможный дубль накладной'**
+  String get invDupWarnTitle;
+
+  /// No description provided for @invDupBadge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Возможный дубль накладной'**
+  String get invDupBadge;
+
+  /// No description provided for @invDupPosted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Накладная №{no} этого поставщика уже оприходована: приход №{doc} от {date}.'**
+  String invDupPosted(String no, String doc, String date);
+
+  /// No description provided for @invDupPostedLongAgo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер {no} уже был в приходе №{doc} от {date} (больше 180 дней назад). Проверьте, что это другая накладная.'**
+  String invDupPostedLongAgo(String no, String doc, String date);
+
+  /// No description provided for @invDupReversed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Накладная №{no} была в приходе №{doc}, он сторнирован.'**
+  String invDupReversed(String no, String doc);
+
+  /// No description provided for @invDupDraft.
+  ///
+  /// In ru, this message translates to:
+  /// **'Накладная №{no} уже есть в черновике от {date}.'**
+  String invDupDraft(String no, String date);
+
+  /// No description provided for @invDupSameAmountReceipt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Похожий приход: тот же поставщик и сумма — №{doc} от {date}.'**
+  String invDupSameAmountReceipt(String doc, String date);
+
+  /// No description provided for @invDupSameAmountDraft.
+  ///
+  /// In ru, this message translates to:
+  /// **'Похожий черновик: тот же поставщик и сумма, от {date}.'**
+  String invDupSameAmountDraft(String date);
+
+  /// No description provided for @invDupSamePhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это фото уже импортировано ({date}).'**
+  String invDupSamePhoto(String date);
+
+  /// No description provided for @invDupOpenReceipt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть приход'**
+  String get invDupOpenReceipt;
+
+  /// No description provided for @invDupOpenDraft.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть черновик'**
+  String get invDupOpenDraft;
+
+  /// No description provided for @invDupContinue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продолжить'**
+  String get invDupContinue;
+
+  /// No description provided for @invDupPostAnyway.
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё равно провести…'**
+  String get invDupPostAnyway;
+
+  /// No description provided for @invDupSaveAnyway.
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё равно сохранить…'**
+  String get invDupSaveAnyway;
+
+  /// No description provided for @invDupOverrideTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Почему это не дубль?'**
+  String get invDupOverrideTitle;
+
+  /// No description provided for @invDupOverrideReason.
+  ///
+  /// In ru, this message translates to:
+  /// **'Причина (попадёт в журнал)'**
+  String get invDupOverrideReason;
+
+  /// No description provided for @invCaptureTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Накладная по фото'**
+  String get invCaptureTitle;
+
+  /// No description provided for @invCaptureHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Положите накладную ровно, без тени, чтобы весь лист был в кадре. Распознавание работает на телефоне без интернета и может ошибаться — строки нужно проверить.'**
+  String get invCaptureHint;
+
+  /// No description provided for @invCaptureTake.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сфотографировать'**
+  String get invCaptureTake;
+
+  /// No description provided for @invCapturePick.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать фото'**
+  String get invCapturePick;
+
+  /// No description provided for @invCaptureImages.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изображения'**
+  String get invCaptureImages;
+
+  /// No description provided for @invCapturePending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Есть фото, снятое перед закрытием приложения.'**
+  String get invCapturePending;
+
+  /// No description provided for @invCaptureUsePending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продолжить с последним фото'**
+  String get invCaptureUsePending;
+
+  /// No description provided for @invCaptureRotateHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Строки текста должны идти слева направо — поверните фото, если нужно.'**
+  String get invCaptureRotateHint;
+
+  /// No description provided for @invCaptureRotateLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повернуть влево'**
+  String get invCaptureRotateLeft;
+
+  /// No description provided for @invCaptureRotateRight.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повернуть вправо'**
+  String get invCaptureRotateRight;
+
+  /// No description provided for @invCaptureLangRuUz.
+  ///
+  /// In ru, this message translates to:
+  /// **'Русский + узбекский'**
+  String get invCaptureLangRuUz;
+
+  /// No description provided for @invCaptureLangRuEn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Русский + английский'**
+  String get invCaptureLangRuEn;
+
+  /// No description provided for @invCaptureLangUzCyr.
+  ///
+  /// In ru, this message translates to:
+  /// **'Узбекский (кириллица) + русский'**
+  String get invCaptureLangUzCyr;
+
+  /// No description provided for @invCaptureLangAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все четыре языка'**
+  String get invCaptureLangAll;
+
+  /// No description provided for @invCaptureLangAllSlow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все языки — медленнее и требует больше памяти.'**
+  String get invCaptureLangAllSlow;
+
+  /// No description provided for @invCaptureRecognize.
+  ///
+  /// In ru, this message translates to:
+  /// **'Распознать'**
+  String get invCaptureRecognize;
+
+  /// No description provided for @invCaptureAnother.
+  ///
+  /// In ru, this message translates to:
+  /// **'Другое фото'**
+  String get invCaptureAnother;
+
+  /// No description provided for @invCaptureRunning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Распознаём… обычно 5–30 секунд'**
+  String get invCaptureRunning;
+
+  /// No description provided for @invCaptureCameraDenied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет доступа к камере — разрешите его в настройках телефона'**
+  String get invCaptureCameraDenied;
+
+  /// No description provided for @invCaptureFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось получить фото'**
+  String get invCaptureFailed;
+
+  /// No description provided for @invCaptureOcrFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось распознать фото — попробуйте ещё раз или переснимите'**
+  String get invCaptureOcrFailed;
+
+  /// No description provided for @invReviewTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверка накладной'**
+  String get invReviewTitle;
+
+  /// No description provided for @invReviewSource.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото и распознанный текст'**
+  String get invReviewSource;
+
+  /// No description provided for @invReviewPhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото'**
+  String get invReviewPhoto;
+
+  /// No description provided for @invReviewOcrText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Распознанный текст'**
+  String get invReviewOcrText;
+
+  /// No description provided for @invReviewSupplierPrinted.
+  ///
+  /// In ru, this message translates to:
+  /// **'На накладной: {name}'**
+  String invReviewSupplierPrinted(String name);
+
+  /// No description provided for @invReviewDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата накладной'**
+  String get invReviewDate;
+
+  /// No description provided for @invReviewDateHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'дд.мм.гггг'**
+  String get invReviewDateHint;
+
+  /// No description provided for @invReviewDateInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата в виде 14.11.2026'**
+  String get invReviewDateInvalid;
+
+  /// No description provided for @invReviewInvoiceTotal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Итого по накладной'**
+  String get invReviewInvoiceTotal;
+
+  /// No description provided for @invReviewUnreadable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текст не распознан'**
+  String get invReviewUnreadable;
+
+  /// No description provided for @invReviewUnreadableHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поверните фото или переснимите ровно, при хорошем свете. Строки можно добавить сканером.'**
+  String get invReviewUnreadableHint;
+
+  /// No description provided for @invReviewMerged.
+  ///
+  /// In ru, this message translates to:
+  /// **'Одинаковые строки объединены: {n}'**
+  String invReviewMerged(String n);
+
+  /// No description provided for @invReviewUndoMerge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить объединение'**
+  String get invReviewUndoMerge;
+
+  /// No description provided for @invReviewBandAuto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Товар найден'**
+  String get invReviewBandAuto;
+
+  /// No description provided for @invReviewBandSuggested.
+  ///
+  /// In ru, this message translates to:
+  /// **'Похожий товар — подтвердите'**
+  String get invReviewBandSuggested;
+
+  /// No description provided for @invReviewBandUnmatched.
+  ///
+  /// In ru, this message translates to:
+  /// **'Товар не найден — выберите или создайте'**
+  String get invReviewBandUnmatched;
+
+  /// No description provided for @invReviewPickProduct.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать товар'**
+  String get invReviewPickProduct;
+
+  /// No description provided for @invReviewRemoveLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не принимать строку'**
+  String get invReviewRemoveLine;
+
+  /// No description provided for @invReviewLineSum.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма строки: {sum}'**
+  String invReviewLineSum(String sum);
+
+  /// No description provided for @invReviewFlagSum.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кол-во × цена не равно сумме в накладной ({sum})'**
+  String invReviewFlagSum(String sum);
+
+  /// No description provided for @invReviewFlagUnit.
+  ///
+  /// In ru, this message translates to:
+  /// **'В накладной другая единица: {unit}'**
+  String invReviewFlagUnit(String unit);
+
+  /// No description provided for @invReviewFlagLowConf.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текст строки распознан неуверенно'**
+  String get invReviewFlagLowConf;
+
+  /// No description provided for @invReviewFlagSamePrice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тот же товар в другой строке с другой ценой'**
+  String get invReviewFlagSamePrice;
+
+  /// No description provided for @invReviewFlagMerged.
+  ///
+  /// In ru, this message translates to:
+  /// **'Объединено строк: {n}'**
+  String invReviewFlagMerged(String n);
+
+  /// No description provided for @invReviewTotalOk.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сходится с итогом накладной ({total})'**
+  String invReviewTotalOk(String total);
+
+  /// No description provided for @invReviewTotalDiff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Итог накладной {total}, разница {diff} — проверьте строки'**
+  String invReviewTotalDiff(String total, String diff);
+
+  /// No description provided for @invReviewCheckAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте все строки — распознавание может ошибаться.'**
+  String get invReviewCheckAll;
+
+  /// No description provided for @invReviewSaveDraft.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить черновик'**
+  String get invReviewSaveDraft;
+
+  /// No description provided for @invReviewCreateDraft.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать черновик прихода'**
+  String get invReviewCreateDraft;
+
+  /// No description provided for @invReviewUnmatchedLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите товар для всех строк (осталось {n}) или сохраните черновик'**
+  String invReviewUnmatchedLeft(String n);
+
+  /// No description provided for @invReviewAddByScanner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить строки сканером'**
+  String get invReviewAddByScanner;
 
   /// No description provided for @mktTitle.
   ///

@@ -28,6 +28,7 @@ final class ReceiptCommand {
     this.note,
     this.userId,
     this.canEditPrices = true,
+    this.duplicateOverride,
   });
   final List<ReceiptLineInput> lines;
   final String? supplierId;
@@ -36,6 +37,11 @@ final class ReceiptCommand {
   final String? note;
   final String? userId;
   final bool canEditPrices;
+
+  /// Why the user posts although the supplier invoice № is already in a
+  /// receipt (D1). Appended to the `receipt.post` audit details only when
+  /// set, so existing callers write what they always wrote.
+  final String? duplicateOverride;
 }
 
 /// What [ReceiptPoster.load] read and checked.
@@ -248,7 +254,8 @@ final class ReceiptPoster extends DocumentPoster<ReceiptCommand, ReceiptState, P
           entityId: id,
           details: '№$number; позиций ${lines.length}; сумма $total'
               '${sup != null ? '; поставщик ${sup.name}' : ''}'
-              '${order != null ? '; заказ №${order.number}' : ''}'),
+              '${order != null ? '; заказ №${order.number}' : ''}'
+              '${_clean(cmd.duplicateOverride) != null ? '; дубль накладной: ${_clean(cmd.duplicateOverride)}' : ''}'),
     ];
     return PostingPlan(order: PlanOrder.asWritten, steps: steps.map(planStep).toList(), events: [
       DomainEvent(EventNames.receiptPosted, docType: DocTypes.goodsReceipts, docId: id, payload: {'total': total}),

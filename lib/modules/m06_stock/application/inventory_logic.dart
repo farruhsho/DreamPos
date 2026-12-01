@@ -537,6 +537,7 @@ class InventoryRepo {
     String? note,
     String? supplierInvoice,
     bool canEditPrices = true,
+    String? duplicateOverride,
     CommandContext? ctx,
   }) async {
     if (lines.isEmpty) throw BusinessException(L.current.invAddAtLeastOneLine);
@@ -555,6 +556,7 @@ class InventoryRepo {
       note: note,
       userId: userId,
       canEditPrices: canEditPrices,
+      duplicateOverride: duplicateOverride,
       ctx: ctx,
     );
   }

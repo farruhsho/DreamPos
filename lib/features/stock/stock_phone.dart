@@ -6,6 +6,7 @@ import '../../app/routes.dart';
 import '../../core/db/database.dart';
 import '../../core/design/design.dart';
 import '../../core/hardware/camera/camera_scan.dart';
+import '../../core/hardware/ocr/invoice_ocr.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
@@ -14,6 +15,9 @@ import '../../core/widgets/product_hooks.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import '../../modules/m06_stock/application/inventory_logic.dart';
+import '../../modules/m07_purchasing/application/invoice_import.dart' show openReceiptDraftsProvider;
+import 'invoice_capture_page.dart';
+import 'receipt_drafts_view.dart';
 import 'stock_ui.dart';
 
 /// Phone «Склад» (plan_final §3): on a phone-width screen the stock section
@@ -67,6 +71,8 @@ class StockPhoneHub extends ConsumerWidget {
     final session = ref.watch(sessionProvider);
     final stock = session?.can(Perm.stockOps) ?? false;
     final view = session?.can(Perm.viewProducts) ?? false;
+    final ocr = ref.watch(invoiceOcrSupportProvider);
+    final drafts = stock ? ref.watch(openReceiptDraftsProvider).length : 0;
     void open(StockSection s) => ref.read(stockPhoneSectionProvider.notifier).open(s);
     final tiles = <Widget>[
       if (stock)
@@ -76,6 +82,23 @@ class StockPhoneHub extends ConsumerWidget {
           title: l.invReceipt,
           subtitle: l.invHubReceiptHint,
           onTap: () => open(StockSection.receipt),
+        ),
+      if (stock && ocr)
+        _HubTile(
+          key: const ValueKey('hub-invoice'),
+          icon: DdIcons.camera,
+          title: l.invHubInvoicePhoto,
+          subtitle: l.invHubInvoicePhotoHint,
+          onTap: () => openInvoiceCapture(context),
+        ),
+      if (stock)
+        _HubTile(
+          key: const ValueKey('hub-drafts'),
+          icon: DdIcons.fileText,
+          title: l.invHubDrafts('$drafts'),
+          subtitle: l.invHubDraftsHint,
+          onTap: () => Navigator.of(context, rootNavigator: true)
+              .push<void>(MaterialPageRoute(builder: (_) => const ReceiptDraftsPage())),
         ),
       if (stock)
         _HubTile(

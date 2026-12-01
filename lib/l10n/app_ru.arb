@@ -1036,6 +1036,17 @@
     }
   },
   "errCashOverDrawerHidden": "В кассе недостаточно наличных для этой выдачи",
+  "errDraftClosed": "Черновик уже проведён или удалён",
+  "errDraftChangedElsewhere": "Черновик изменён на другом устройстве — откройте его заново",
+  "errDraftTooManyLines": "В черновике не больше {n} строк",
+  "@errDraftTooManyLines": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "errDraftTooLarge": "Черновик слишком большой — разделите накладную",
   "authEnterPin": "Введите PIN-код",
   "authDemoMode": "Демо-режим",
   "setupDefaultReceiptFooter": "Спасибо за покупку!",
@@ -2973,6 +2984,302 @@
       }
     }
   },
+  "invHubInvoicePhoto": "Накладная по фото",
+  "invHubInvoicePhotoHint": "Сфотографируйте накладную — строки прихода заполнятся сами, проверьте их",
+  "invHubDrafts": "Черновики приходов · {n}",
+  "@invHubDrafts": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "invHubDraftsHint": "Не проведённые приходы с телефона и кассы",
+  "invDraftsTitle": "Черновики приходов",
+  "invDraftsSegment": "Черновики ({n})",
+  "@invDraftsSegment": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "invDraftsEmpty": "Черновиков нет",
+  "invDraftsEmptyHint": "Черновик появляется после разбора накладной по фото на телефоне.",
+  "invDraftUnmatched": "Без товара: {n}",
+  "@invDraftUnmatched": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "invDraftUnsent": "Не отправлено",
+  "invDraftDiscard": "Удалить черновик",
+  "invDraftDiscardTitle": "Удалить черновик?",
+  "invDraftDiscardMessage": "Черновик исчезнет из списка на всех устройствах. Проведённые приходы не изменятся.",
+  "invDraftOpen": "Открыть черновик",
+  "invDraftReplaceTitle": "Заменить текущий приход?",
+  "invDraftReplaceMessage": "В форме уже есть строки. Они будут заменены строками черновика.",
+  "invDraftMissingProducts": "Строк без товара пропущено: {n}",
+  "@invDraftMissingProducts": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "invDraftLoaded": "Черновик: {author}, {date}",
+  "@invDraftLoaded": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "invDraftLoadedHint": "Проверьте строки и проведите приход. Черновик отметится проведённым.",
+  "invDraftPricesProposed": "Предложено новых розничных цен: {n} (автор: {author}). Они применятся, только если вы их включите.",
+  "@invDraftPricesProposed": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "author": {
+        "type": "String"
+      }
+    }
+  },
+  "invDraftPricesNoRight": "В черновике {n} предложенных цен; у вас нет права менять цены, они не применятся.",
+  "@invDraftPricesNoRight": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "invDraftPricesApply": "Применить цены",
+  "invDraftPricesUnapply": "Не менять цены",
+  "invDraftUnlink": "Отвязать от черновика",
+  "invDraftAlreadyPosted": "Черновик уже проведён на устройстве {device} (приход №{doc}).",
+  "@invDraftAlreadyPosted": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "doc": {
+        "type": "String"
+      }
+    }
+  },
+  "invDraftOfflineCheck": "Нет связи с облаком: дубли проверены только по данным этого устройства.",
+  "invDupTitle": "Накладная уже оприходована",
+  "invDupWarnTitle": "Возможный дубль накладной",
+  "invDupBadge": "Возможный дубль накладной",
+  "invDupPosted": "Накладная №{no} этого поставщика уже оприходована: приход №{doc} от {date}.",
+  "@invDupPosted": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      },
+      "doc": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "invDupPostedLongAgo": "Номер {no} уже был в приходе №{doc} от {date} (больше 180 дней назад). Проверьте, что это другая накладная.",
+  "@invDupPostedLongAgo": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      },
+      "doc": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "invDupReversed": "Накладная №{no} была в приходе №{doc}, он сторнирован.",
+  "@invDupReversed": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      },
+      "doc": {
+        "type": "String"
+      }
+    }
+  },
+  "invDupDraft": "Накладная №{no} уже есть в черновике от {date}.",
+  "@invDupDraft": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "invDupSameAmountReceipt": "Похожий приход: тот же поставщик и сумма — №{doc} от {date}.",
+  "@invDupSameAmountReceipt": {
+    "placeholders": {
+      "doc": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "invDupSameAmountDraft": "Похожий черновик: тот же поставщик и сумма, от {date}.",
+  "@invDupSameAmountDraft": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "invDupSamePhoto": "Это фото уже импортировано ({date}).",
+  "@invDupSamePhoto": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "invDupOpenReceipt": "Открыть приход",
+  "invDupOpenDraft": "Открыть черновик",
+  "invDupContinue": "Продолжить",
+  "invDupPostAnyway": "Всё равно провести…",
+  "invDupSaveAnyway": "Всё равно сохранить…",
+  "invDupOverrideTitle": "Почему это не дубль?",
+  "invDupOverrideReason": "Причина (попадёт в журнал)",
+  "invCaptureTitle": "Накладная по фото",
+  "invCaptureHint": "Положите накладную ровно, без тени, чтобы весь лист был в кадре. Распознавание работает на телефоне без интернета и может ошибаться — строки нужно проверить.",
+  "invCaptureTake": "Сфотографировать",
+  "invCapturePick": "Выбрать фото",
+  "invCaptureImages": "Изображения",
+  "invCapturePending": "Есть фото, снятое перед закрытием приложения.",
+  "invCaptureUsePending": "Продолжить с последним фото",
+  "invCaptureRotateHint": "Строки текста должны идти слева направо — поверните фото, если нужно.",
+  "invCaptureRotateLeft": "Повернуть влево",
+  "invCaptureRotateRight": "Повернуть вправо",
+  "invCaptureLangRuUz": "Русский + узбекский",
+  "invCaptureLangRuEn": "Русский + английский",
+  "invCaptureLangUzCyr": "Узбекский (кириллица) + русский",
+  "invCaptureLangAll": "Все четыре языка",
+  "invCaptureLangAllSlow": "Все языки — медленнее и требует больше памяти.",
+  "invCaptureRecognize": "Распознать",
+  "invCaptureAnother": "Другое фото",
+  "invCaptureRunning": "Распознаём… обычно 5–30 секунд",
+  "invCaptureCameraDenied": "Нет доступа к камере — разрешите его в настройках телефона",
+  "invCaptureFailed": "Не удалось получить фото",
+  "invCaptureOcrFailed": "Не удалось распознать фото — попробуйте ещё раз или переснимите",
+  "invReviewTitle": "Проверка накладной",
+  "invReviewSource": "Фото и распознанный текст",
+  "invReviewPhoto": "Фото",
+  "invReviewOcrText": "Распознанный текст",
+  "invReviewSupplierPrinted": "На накладной: {name}",
+  "@invReviewSupplierPrinted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "invReviewDate": "Дата накладной",
+  "invReviewDateHint": "дд.мм.гггг",
+  "invReviewDateInvalid": "Дата в виде 14.11.2026",
+  "invReviewInvoiceTotal": "Итого по накладной",
+  "invReviewUnreadable": "Текст не распознан",
+  "invReviewUnreadableHint": "Поверните фото или переснимите ровно, при хорошем свете. Строки можно добавить сканером.",
+  "invReviewMerged": "Одинаковые строки объединены: {n}",
+  "@invReviewMerged": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "invReviewUndoMerge": "Отменить объединение",
+  "invReviewBandAuto": "Товар найден",
+  "invReviewBandSuggested": "Похожий товар — подтвердите",
+  "invReviewBandUnmatched": "Товар не найден — выберите или создайте",
+  "invReviewPickProduct": "Выбрать товар",
+  "invReviewRemoveLine": "Не принимать строку",
+  "invReviewLineSum": "Сумма строки: {sum}",
+  "@invReviewLineSum": {
+    "placeholders": {
+      "sum": {
+        "type": "String"
+      }
+    }
+  },
+  "invReviewFlagSum": "Кол-во × цена не равно сумме в накладной ({sum})",
+  "@invReviewFlagSum": {
+    "placeholders": {
+      "sum": {
+        "type": "String"
+      }
+    }
+  },
+  "invReviewFlagUnit": "В накладной другая единица: {unit}",
+  "@invReviewFlagUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "invReviewFlagLowConf": "Текст строки распознан неуверенно",
+  "invReviewFlagSamePrice": "Тот же товар в другой строке с другой ценой",
+  "invReviewFlagMerged": "Объединено строк: {n}",
+  "@invReviewFlagMerged": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "invReviewTotalOk": "Сходится с итогом накладной ({total})",
+  "@invReviewTotalOk": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "invReviewTotalDiff": "Итог накладной {total}, разница {diff} — проверьте строки",
+  "@invReviewTotalDiff": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "diff": {
+        "type": "String"
+      }
+    }
+  },
+  "invReviewCheckAll": "Проверьте все строки — распознавание может ошибаться.",
+  "invReviewSaveDraft": "Сохранить черновик",
+  "invReviewCreateDraft": "Создать черновик прихода",
+  "invReviewUnmatchedLeft": "Выберите товар для всех строк (осталось {n}) или сохраните черновик",
+  "@invReviewUnmatchedLeft": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "invReviewAddByScanner": "Добавить строки сканером",
   "mktTitle": "Маркетинг",
   "mktTabPromos": "Акции",
   "mktTabGiftCards": "Сертификаты",
