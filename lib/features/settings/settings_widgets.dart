@@ -584,8 +584,9 @@ mixin SettingsFormMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
         const SingleActivator(LogicalKeyboardKey.keyS, control: true): save,
         const SingleActivator(LogicalKeyboardKey.keyS, meta: true): save,
       },
-      child: Focus(
-        autofocus: false,
+      // A focus scope, not a plain Focus: a click outside a text field moves
+      // the focus to this scope (under the shortcuts), so Ctrl+S still saves.
+      child: FocusScope(
         child: Form(
           key: formKey,
           autovalidateMode: AutovalidateMode.onUserInteraction,
