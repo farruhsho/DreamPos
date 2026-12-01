@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../modules/m02_onboarding/data/demo_seed.dart';
+import '../../core/env/app_env.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
@@ -71,7 +72,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         'receipt_footer': L.current.setupDefaultReceiptFooter,
         // receipts start in the language chosen in the wizard (footer matches)
         'receipt_locale': L.current.localeName,
-        'demo_mode': _demo ? '1' : '0',
+        'demo_mode': _demo && ref.read(appEnvProvider).environment != AppEnvironment.prod ? '1' : '0',
         // A new store signs in through employee tiles (UR §7.1 ПР-U07).
         ...newStoreSettings,
       };
@@ -79,7 +80,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         await db.setSetting(e.key, e.value);
       }
       Money.currency = _currency;
-      if (_demo) await DemoSeeder(db).seed(ownerId: user.id);
+      if (_demo && ref.read(appEnvProvider).environment != AppEnvironment.prod) {
+        await DemoSeeder(db).seed(ownerId: user.id);
+      }
       await db.setSetting('setup_done', '1');
       ref.read(sessionProvider.notifier).login(user);
       ref.invalidate(setupDoneProvider);
@@ -408,16 +411,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   Widget _storeStep() {
     final l = context.l10n;
     final phone = DdLayout.of(context).isPhone;
-    final phoneField = DdTextField(
-      controller: _phone,
-      keyboardType: TextInputType.phone,
-      label: l.commonPhone,
-    );
-    final taxField = DdTextField(
-      controller: _taxId,
-      label: l.setupTaxId,
-      mono: true,
-    );
+    final phoneField = DdTextField(controller: _phone, keyboardType: TextInputType.phone, label: l.commonPhone);
+    final taxField = DdTextField(controller: _taxId, label: l.setupTaxId, mono: true);
     return Form(
       key: _storeKey,
       child: Column(
@@ -434,10 +429,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
             validator: (v) => (v ?? '').trim().isEmpty ? l.setupEnterStoreName : null,
           ),
           const SizedBox(height: DdSpace.s16),
-          DdTextField(
-            controller: _address,
-            label: l.commonAddress,
-          ),
+          DdTextField(controller: _address, label: l.commonAddress),
           const SizedBox(height: DdSpace.s16),
           if (phone) ...[
             phoneField,
@@ -556,24 +548,27 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                 Expanded(child: pin2),
               ],
             ),
-          const SizedBox(height: DdSpace.s16),
-          // `au-inset`: the demo data choice.
-          Container(
-            decoration: BoxDecoration(
-              color: c.surface2,
-              borderRadius: DdRadius.borderMd,
-              border: Border.all(color: c.borderSubtle),
+          // `au-inset`: the demo data choice; never in a production build
+          // (a real shop starts empty, owner decision 2026-12-01).
+          if (ref.watch(appEnvProvider).environment != AppEnvironment.prod) ...[
+            const SizedBox(height: DdSpace.s16),
+            Container(
+              decoration: BoxDecoration(
+                color: c.surface2,
+                borderRadius: DdRadius.borderMd,
+                border: Border.all(color: c.borderSubtle),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8, vertical: DdSpace.s4),
+              child: CheckboxListTile(
+                value: _demo,
+                onChanged: (v) => setState(() => _demo = v ?? false),
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                title: Text(l.setupDemo, style: dd.type.bodyStrong.copyWith(color: c.textPrimary)),
+                subtitle: Text(l.setupDemoHint, style: dd.type.bodySm.copyWith(color: c.textSecondary)),
+              ),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8, vertical: DdSpace.s4),
-            child: CheckboxListTile(
-              value: _demo,
-              onChanged: (v) => setState(() => _demo = v ?? false),
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              title: Text(l.setupDemo, style: dd.type.bodyStrong.copyWith(color: c.textPrimary)),
-              subtitle: Text(l.setupDemoHint, style: dd.type.bodySm.copyWith(color: c.textSecondary)),
-            ),
-          ),
+          ],
         ],
       ),
     );
