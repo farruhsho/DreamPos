@@ -178,8 +178,8 @@ class StockService {
   }
 
   /// Completes an inventory count through [CountPoster]: every counted line
-  /// becomes an 'inventory' movement equal to the difference counted -
-  /// current stock.
+  /// becomes an 'inventory' movement equal to the difference counted −
+  /// book at the moment the line was counted (CANON §22 #7).
   Future<void> completeCount(String countId, {String? userId, CommandContext? ctx}) async {
     final cx = commandContext(ctx, userId);
     await PostingEngine(db).post(const CountPoster(), CountCommand(countId: countId, userId: userId), cx);

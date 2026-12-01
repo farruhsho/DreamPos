@@ -8,6 +8,9 @@
 // identically seeded other one; after every step the outcomes and the
 // canonical dumps must be equal (no allowed differences).
 import 'package:dreampos/core/db/database.dart';
+import 'package:dreampos/core/registries/audit_codes.g.dart';
+import 'package:dreampos/core/registries/error_codes.g.dart';
+import 'package:dreampos/domain/errors.dart';
 import 'package:dreampos/domain/posting/command_context.dart';
 import 'package:dreampos/modules/m06_stock/application/inventory_logic.dart';
 import 'package:dreampos/modules/m06_stock/domain/stock_service.dart';
@@ -17,6 +20,7 @@ import 'package:dreampos/modules/m07_purchasing/domain/supplier_service.dart';
 import 'package:dreampos/modules/m23_service/data/warranty_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../helpers.dart' show memoryDb;
 import '../support/shadow_harness.dart';
 import 'legacy/legacy_composites.dart';
 import 'legacy/legacy_receipt_service.dart';
@@ -137,14 +141,21 @@ _Case _countRepo(String name, String count, Map<String, double?> pending, {Strin
         (db) => InventoryRepo(db, StockService(db)).completeCount(count, userId: userId, pending: pending),
         ok: ok);
 
+/// A status change: the legacy side writes off when [to] is a replacement
+/// (its flag), today's replacement always does (CANON §22 #10).
 _Case _warranty(String name, String claim, String to,
-        {String? note, bool writeOff = false, String userId = ownerId, bool stock = true, bool ok = true}) =>
+        {String? note, String userId = ownerId, bool stock = true, bool ok = true}) =>
     _step(
         name,
         (db) => LegacyWarrantyChangeStatus(db).changeStatus(
-            claimId: claim, to: to, userId: userId, note: note, writeOff: writeOff, stock: stock ? LegacyStockService(db) : null),
+            claimId: claim,
+            to: to,
+            userId: userId,
+            note: note,
+            writeOff: to == 'replaced',
+            stock: stock ? LegacyStockService(db) : null),
         (db) => WarrantyRepository(db).changeStatus(
-            claimId: claim, to: to, userId: userId, note: note, writeOff: writeOff, stock: stock ? StockService(db) : null),
+            claimId: claim, to: to, userId: userId, note: note, stock: stock ? StockService(db) : null),
         ok: ok);
 
 /// The scenario: receipts #1…, reversals, receiving by order, supplier
@@ -297,31 +308,87 @@ List<_Case> _scenario() => [
           (db) => StockService(db).setStock(productId: supA, newQty: 1, reason: 'x', userId: ownerId),
           ok: false),
 
-      // ---- inventory count (§12.12)
+      // ---- inventory count (§12.12); K2, K3, K7, K8 moved to [_changedSinceE0]
       _count('K1 cashier (refused)', count1, userId: cashierId, ok: false),
-      _count('K2 several lines, one product twice, not tracked, no difference', count1),
-      _count('K3 again (refused)', count1, ok: false),
       _count('K4 completed count (refused)', count3, ok: false),
       _count('K5 its correction is already here (refused)', count5, ok: false),
       _countRepo('K6 nothing counted (refused)', count4, const {}, ok: false),
-      _countRepo('K7 with pending values', count2, const {count2Sugar: 2.0, count2Bread: 3.0}),
-      _countRepo('K8 pending value on a completed count (refused)', count2, const {count2Bread: 1.0}, ok: false),
       _count('K9 nothing counted, direct call with a null user (completes empty)', count4, userId: null),
 
-      // ---- warranty replacement (§12.13)
-      _warranty('WR1 replace the phone, one unit written off', claim1, 'replaced', note: 'new unit', writeOff: true),
-      _warranty('WR2 replace again (refused)', claim1, 'replaced', note: 'x', writeOff: true, ok: false),
-      _warranty('WR3 in repair → replaced with write-off', claim2, 'replaced', note: 'swap', writeOff: true),
-      _warranty('WR4 no product (refused)', claim3, 'replaced', note: 'x', writeOff: true, ok: false),
-      _warranty('WR5 no stock (refused)', claim4, 'replaced', note: 'x', writeOff: true, ok: false),
-      _warranty('WR6 write-off already here (status only)', claim5, 'replaced', note: 'done', writeOff: true),
-      _warranty('WR7 write-off on a non-replacement (refused)', claim6, 'rejected', note: 'x', writeOff: true, ok: false),
-      _warranty('WR8 no stock service (refused)', claim6, 'replaced', note: 'x', writeOff: true, stock: false, ok: false),
-      _warranty('WR9 cashier write-off (refused)', claim6, 'replaced', note: 'x', writeOff: true,
-          userId: cashierId, ok: false),
+      // ---- warranty replacement (§12.13); WR1, WR3, WR5, WR11 moved to
+      // [_changedSinceE0], WR2 dropped (the phone is never replaced now);
+      // WR7 (a write-off flag on a non-replacement) is gone with the flag.
+      _warranty('WR4 no product (refused)', claim3, 'replaced', note: 'x', ok: false),
+      _warranty('WR6 write-off already here (status only)', claim5, 'replaced', note: 'done'),
+      _warranty('WR8 no stock service (refused)', claim6, 'replaced', note: 'x', stock: false, ok: false),
+      _warranty('WR9 cashier write-off (refused)', claim6, 'replaced', note: 'x', userId: cashierId, ok: false),
       _warranty('WR10 status change without write-off', claim6, 'in_repair', note: 'sent'),
-      _warranty('WR11 handed back', claim1, 'returned_to_client'),
     ];
+
+/// Steps whose engine outcome differs from the frozen legacy services since
+/// stage Э0, so they run on the engine only, after the compared scenario,
+/// with the outcome Э0 prescribes — a refusal [code] (null: any refusal of
+/// a step expected to fail) or success with the audit row [audit]:
+/// - §22 #7 (INV §8.5): a count posts counted − book at the moment the line
+///   was counted ([countedAt]), so the movements of the scenario made after
+///   it are kept; the old absolute rule (counted − current) was the bug;
+/// - §22 #10: a replacement always issues a unit and needs one in stock
+///   and is refused for a not tracked product. With the movements after
+///   counting kept, the phone and the milk have no unit to give (WR1, WR3)
+///   while the «empty» product does (WR5).
+final _changedSinceE0 = <(_Case, {String? code, String? audit})>[
+  (_count('K2 several lines, one product twice, not tracked, no difference', count1),
+      code: null, audit: AuditCodes.stockAdjust),
+  (_count('K3 again (refused)', count1, ok: false), code: null, audit: null),
+  (_countRepo('K7 with pending values', count2, const {count2Sugar: 2.0, count2Bread: 3.0}),
+      code: null, audit: AuditCodes.stockAdjust),
+  (_countRepo('K8 pending value on a completed count (refused)', count2, const {count2Bread: 1.0}, ok: false),
+      code: null, audit: null),
+  // The phone was counted 2; after that 3 came in (R7) and 5 went out (W0).
+  (_warranty('WR1 replace the phone: written off after counting (refused)', claim1, 'replaced', note: 'new unit',
+          ok: false),
+      code: ErrorCodes.replacementStock, audit: null),
+  // Milk was counted 12 and 11 (the second line wins) and then went down
+  // by more after counting: below one unit now.
+  (_warranty('WR3 in repair → replaced, milk short after counting (refused)', claim2, 'replaced', note: 'swap',
+          ok: false),
+      code: ErrorCodes.replacementStock, audit: null),
+  // The «empty» product got 2 by R6 after it was counted 0.5: the count
+  // keeps the receipt (2.5 now), so its replacement goes through.
+  (_warranty('WR5 counted product with a receipt after counting', claim4, 'replaced', note: 'x'),
+      code: null, audit: AuditCodes.warrantyStatus),
+  (_warranty('WR12 not tracked product (refused)', claim7, 'replaced', note: 'x', ok: false),
+      code: ErrorCodes.replacementStock, audit: null),
+  (_warranty('WR11 handed back without a decision (refused)', claim1, 'returned_to_client', ok: false),
+      code: null, audit: null),
+];
+
+/// The compared scenario on the engine only, then [_changedSinceE0].
+Future<void> _expectChangedSinceE0() async {
+  final db = memoryDb();
+  addTearDown(db.close);
+  await seedStock(db);
+  for (final c in _scenario()) {
+    try {
+      await c.$1.engine(db);
+    } catch (_) {
+      // the compared test checks these outcomes
+    }
+  }
+  for (final (c, :code, :audit) in _changedSinceE0) {
+    final before = await (db.select(db.auditLog)).get();
+    try {
+      await c.$1.engine(db);
+      expect(c.$2, isTrue, reason: '${c.$1.name}: expected a refusal');
+      final added = (await (db.select(db.auditLog)).get()).skip(before.length).map((a) => a.action);
+      expect(added, contains(audit), reason: c.$1.name);
+    } on BusinessException catch (e) {
+      expect(c.$2, isFalse, reason: '${c.$1.name}: ${e.message}');
+      if (code != null) expect(e.code, code, reason: '${c.$1.name}: ${e.message}');
+      expect((await (db.select(db.auditLog)).get()).length, before.length, reason: c.$1.name);
+    }
+  }
+}
 
 Future<void> _expectClean(List<_Case> cases, {String? deviceCode}) async {
   final report = await runShadow(
@@ -340,6 +407,8 @@ Future<void> _expectClean(List<_Case> cases, {String? deviceCode}) async {
 
 void main() {
   test('stock documents: legacy and engine write the same rows, step by step', () => _expectClean(_scenario()));
+
+  test('changed since Э0 (§22 #7, #10): engine-only steps with the prescribed outcome', _expectChangedSinceE0);
 
   test('stock documents with sync numbering (device code) as well', () async {
     // With a device code the seeded shifts are other registers' shifts: the

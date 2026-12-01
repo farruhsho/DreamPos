@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/db/database.dart' show AuditEntry;
+import '../../core/money.dart' show Qty;
 import '../../core/design/design.dart';
 import '../../core/doc_number.dart';
 import '../../core/permissions.dart';
@@ -97,26 +98,38 @@ class _Body extends ConsumerWidget {
       ],
     );
 
+    // A replacement writes one unit off: without the stock right it is not
+    // offered (CANON §22 #10), the button says why.
+    final canStock = ref.watch(sessionProvider)?.can(Perm.stockOps) ?? false;
+    Widget why(String s, Widget button) => s == WStatus.replaced && !canStock
+        ? Tooltip(message: l.warrantyReplaceNeedsStockRight, child: button)
+        : button;
+    VoidCallback? onStatus(String s) => s == WStatus.replaced && !canStock ? null : () => _change(context, ref, s);
     final actions = _ActionGrid(
       children: [
         for (final (i, s) in next.indexed)
-          i == 0
-              ? FilledButton.icon(
-                  onPressed: () => _change(context, ref, s),
-                  icon: DdIcon(warrantyActionIcon(s)),
-                  label: Text(warrantyActionLabel(s, l)),
-                )
-              : OutlinedButton.icon(
-                  style: s == WStatus.rejected
-                      ? OutlinedButton.styleFrom(
-                          foregroundColor: col.dangerText,
-                          side: BorderSide(color: col.dangerBorder),
-                        )
-                      : null,
-                  onPressed: () => _change(context, ref, s),
-                  icon: DdIcon(warrantyActionIcon(s)),
-                  label: Text(warrantyActionLabel(s, l)),
-                ),
+          why(
+            s,
+            i == 0
+                ? FilledButton.icon(
+                    key: ValueKey('warranty_to_$s'),
+                    onPressed: onStatus(s),
+                    icon: DdIcon(warrantyActionIcon(s)),
+                    label: Text(warrantyActionLabel(s, l)),
+                  )
+                : OutlinedButton.icon(
+                    key: ValueKey('warranty_to_$s'),
+                    style: s == WStatus.rejected
+                        ? OutlinedButton.styleFrom(
+                            foregroundColor: col.dangerText,
+                            side: BorderSide(color: col.dangerBorder),
+                          )
+                        : null,
+                    onPressed: onStatus(s),
+                    icon: DdIcon(warrantyActionIcon(s)),
+                    label: Text(warrantyActionLabel(s, l)),
+                  ),
+          ),
         if (row.saleNumber != null && c.status != WStatus.refunded)
           OutlinedButton.icon(
             onPressed: toReceipt,
@@ -315,14 +328,14 @@ class _Body extends ConsumerWidget {
 
   Future<void> _change(BuildContext context, WidgetRef ref, String to) async {
     final session = ref.read(sessionProvider)!;
-    final r = await showDialog<(String, bool)>(
+    final note = await showDialog<String>(
       context: context,
       barrierColor: context.dd.colors.scrim,
-      builder: (_) =>
-          _StatusDialog(row: row, to: to, canWriteOff: session.can(Perm.stockOps) && row.claim.productId != null),
+      builder: (_) => _StatusDialog(row: row, to: to),
     );
-    if (r == null || !context.mounted) return;
+    if (note == null || !context.mounted) return;
     final l = context.l10n;
+    final replace = to == WStatus.replaced;
     final ok = await runGuarded(
       context,
       () => ref
@@ -331,11 +344,10 @@ class _Body extends ConsumerWidget {
             claimId: row.claim.id,
             to: to,
             userId: session.user.id,
-            note: r.$1,
-            writeOff: r.$2,
+            note: note,
             stock: ref.read(stockServiceProvider),
           ),
-      success: r.$2
+      success: replace
           ? l.warrantyStatusChangedWriteOff(warrantyStatusLabel(to, l))
           : l.warrantyStatusChanged(warrantyStatusLabel(to, l)),
     );
@@ -488,21 +500,48 @@ class _Stepper extends StatelessWidget {
 }
 
 /// SRV-04: confirm a status change with a note (required for decisions),
-/// the write-off option for a replacement and the refund note.
-class _StatusDialog extends StatefulWidget {
-  const _StatusDialog({required this.row, required this.to, required this.canWriteOff});
+/// the unit a replacement issues from stock (always written off, CANON §22
+/// #10) and the refund note.
+class _StatusDialog extends ConsumerStatefulWidget {
+  const _StatusDialog({required this.row, required this.to});
   final ClaimRow row;
   final String to;
-  final bool canWriteOff;
 
   @override
-  State<_StatusDialog> createState() => _StatusDialogState();
+  ConsumerState<_StatusDialog> createState() => _StatusDialogState();
 }
 
-class _StatusDialogState extends State<_StatusDialog> {
+class _StatusDialogState extends ConsumerState<_StatusDialog> {
   final _note = TextEditingController();
   final _key = GlobalKey<FormState>();
-  late bool _writeOff = widget.to == WStatus.replaced && widget.canWriteOff;
+
+  /// The replacement problem shown by the last build (blocks Save).
+  String? _problem;
+
+  /// Why a replacement cannot be posted (no unit in stock, not tracked, no
+  /// product), null when it can.
+  String? _replaceProblem(AppLocalizations l) {
+    final id = widget.row.claim.productId;
+    if (id == null) return l.warrantyNoProductInClaim;
+    final p = ref.watch(replacementProductProvider(id)).value;
+    if (p == null) return null;
+    if (!p.trackStock) return l.warrantyReplaceUntracked;
+    if (p.stockQty < 1) return l.warrantyReplaceNoStock(Qty.format(p.stockQty, p.unit));
+    return null;
+  }
+
+  /// SRV-04 «Замена»: the unit issued from stock is always written off, so
+  /// the dialog says how much is left, or why it cannot be done.
+  Widget _replacementStock(AppLocalizations l, String? problem) {
+    if (problem != null) {
+      return DdBanner(key: const ValueKey('warranty_replace_blocked'), variant: DdBannerVariant.danger, message: problem);
+    }
+    final p = ref.watch(replacementProductProvider(widget.row.claim.productId!)).value;
+    return DdBanner(
+      key: const ValueKey('warranty_replace_stock'),
+      message: p == null ? l.warrantyWriteOffHint : l.warrantyReplaceWillWriteOff(Qty.format(p.stockQty, p.unit)),
+    );
+  }
 
   @override
   void dispose() {
@@ -514,9 +553,10 @@ class _StatusDialogState extends State<_StatusDialog> {
 
   void _ok() {
     // guard: a double click must not pop the page under the dialog
+    if (_problem != null) return;
     if (_closed || !_key.currentState!.validate()) return;
     _closed = true;
-    Navigator.pop(context, (_note.text.trim(), _writeOff));
+    Navigator.pop(context, _note.text.trim());
   }
 
   @override
@@ -526,6 +566,7 @@ class _StatusDialogState extends State<_StatusDialog> {
     final to = widget.to;
     final l = context.l10n;
     final required = resolutionRequired(to);
+    final problem = _problem = to == WStatus.replaced ? _replaceProblem(l) : null;
     final hint = switch (to) {
       WStatus.inRepair => l.warrantyHintInRepair,
       WStatus.replaced => l.warrantyHintReplaced,
@@ -591,15 +632,7 @@ class _StatusDialogState extends State<_StatusDialog> {
                 ),
                 const SizedBox(height: DdSpace.s16),
                 if (to == WStatus.replaced) ...[
-                  CrmInset(
-                    padding: const EdgeInsets.fromLTRB(DdSpace.s4, DdSpace.s4, DdSpace.s12, DdSpace.s4),
-                    child: CrmCheckRow(
-                      value: _writeOff,
-                      onChanged: widget.canWriteOff ? (v) => setState(() => _writeOff = v) : null,
-                      label: l.warrantyWriteOffOne,
-                      hint: widget.canWriteOff ? l.warrantyWriteOffHint : l.warrantyWriteOffUnavailable,
-                    ),
-                  ),
+                  _replacementStock(l, problem),
                   const SizedBox(height: DdSpace.s16),
                 ],
                 if (to == WStatus.refunded) ...[
@@ -625,7 +658,8 @@ class _StatusDialogState extends State<_StatusDialog> {
             style: to == WStatus.rejected
                 ? FilledButton.styleFrom(backgroundColor: col.danger, foregroundColor: col.onDanger)
                 : null,
-            onPressed: _ok,
+            key: const ValueKey('warranty_status_save'),
+            onPressed: problem == null ? _ok : null,
             child: Text(l.commonSave),
           ),
         ],

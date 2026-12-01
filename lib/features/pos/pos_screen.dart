@@ -28,7 +28,11 @@ import 'widgets/product_area.dart';
 const _kSideCartMinWidth = 900.0;
 
 class PosScreen extends ConsumerStatefulWidget {
-  const PosScreen({super.key});
+  const PosScreen({super.key, this.openParked = false});
+
+  /// Opens the parked receipts list on arrival (the close-shift check,
+  /// POS-42 «Проверки»).
+  final bool openParked;
 
   @override
   ConsumerState<PosScreen> createState() => _PosScreenState();
@@ -54,6 +58,11 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   void initState() {
     super.initState();
     PosActions.scannerRefocus = _refocus;
+    if (widget.openParked) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _actions(context).showParked();
+      });
+    }
   }
 
   @override

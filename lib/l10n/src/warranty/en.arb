@@ -128,5 +128,9 @@
   "warrantyChangedByOther": "The claim has already been changed by another user",
   "warrantyStepAccepted": "Accepted",
   "warrantyStepDecision": "Decision",
-  "warrantyStepIssued": "Returned to customer"
+  "warrantyStepIssued": "Returned to customer",
+  "warrantyReplaceNoStock": "No unit to replace with: {qty} in stock",
+  "warrantyReplaceUntracked": "A product without stock tracking cannot be issued as a replacement",
+  "warrantyReplaceWillWriteOff": "1 unit will be written off from stock ({qty} in stock)",
+  "warrantyReplaceNeedsStockRight": "Replacement needs the Stock right: the unit is written off from stock"
 }

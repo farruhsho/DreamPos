@@ -128,5 +128,9 @@
   "warrantyChangedByOther": "Заявка уже изменена другим пользователем",
   "warrantyStepAccepted": "Принята",
   "warrantyStepDecision": "Решение",
-  "warrantyStepIssued": "Выдана клиенту"
+  "warrantyStepIssued": "Выдана клиенту",
+  "warrantyReplaceNoStock": "Нет товара для замены: остаток {qty}",
+  "warrantyReplaceUntracked": "Товар без учёта остатков нельзя выдать на замену",
+  "warrantyReplaceWillWriteOff": "Будет списана 1 ед. со склада (остаток {qty})",
+  "warrantyReplaceNeedsStockRight": "Для замены нужно право «Склад»: единица списывается со склада"
 }

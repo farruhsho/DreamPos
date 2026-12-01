@@ -449,7 +449,7 @@ void main() {
     expect((await b.productById(p.id)).stockQty, 9);
     for (final d in ds) {
       await WarrantyRepository(d.db)
-          .changeStatus(claimId: claim.id, to: WStatus.replaced, note: 'замена', userId: d.userId, writeOff: true, stock: d.stock);
+          .changeStatus(claimId: claim.id, to: WStatus.replaced, note: 'замена', userId: d.userId, stock: d.stock);
     }
     await syncAll(ds);
     for (final d in ds) {

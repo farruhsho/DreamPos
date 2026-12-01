@@ -128,5 +128,9 @@
   "warrantyChangedByOther": "Арызды башка колдонуучу мурунтан өзгөрткөн",
   "warrantyStepAccepted": "Кабыл алынды",
   "warrantyStepDecision": "Чечим",
-  "warrantyStepIssued": "Кардарга берилди"
+  "warrantyStepIssued": "Кардарга берилди",
+  "warrantyReplaceNoStock": "Алмаштыруу үчүн товар жок: калдык {qty}",
+  "warrantyReplaceUntracked": "Калдыгы эсепке алынбаган товарды алмаштырууга берүүгө болбойт",
+  "warrantyReplaceWillWriteOff": "Кампадан 1 бирдик эсептен чыгарылат (калдык {qty})",
+  "warrantyReplaceNeedsStockRight": "Алмаштыруу үчүн «Кампа» укугу керек: бирдик кампадан эсептен чыгарылат"
 }

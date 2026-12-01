@@ -70,5 +70,12 @@
   "appKeysCloseCard": "Belgilashni bekor qilish, kartani yopish",
   "appKeysRefreshNotifications": "Bildirishnomalarni tekshirish",
   "appKeysSave": "Saqlash",
-  "appKeysMainAction": "Oynaning asosiy amali: saqlash, oʻtkazish"
+  "appKeysMainAction": "Oynaning asosiy amali: saqlash, oʻtkazish",
+  "appLockPendingTitle": "Kassani bloklaysizmi?",
+  "appExitPendingTitle": "DreamPOS yopilsinmi?",
+  "appPendingParked": "Kechiktirilgan cheklar: {count}",
+  "appPendingCart": "Joriy chekda mahsulotlar bor",
+  "appPendingKept": "Kechiktirilgan cheklar saqlanadi va kirgandan keyin kassada boʻladi.",
+  "appLockAnyway": "Bloklash",
+  "appExitAnyway": "Chiqish"
 }

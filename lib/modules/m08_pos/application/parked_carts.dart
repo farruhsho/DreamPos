@@ -1,9 +1,16 @@
-// Parked (held) receipts: kept in memory and mirrored to shared_preferences
-// so that a crash or restart of the till never loses a customer's basket.
+// Parked (held) receipts: kept in memory and mirrored to
+// `parked_carts.json` next to the database, so that a crash or restart of
+// the till never loses a customer's basket and a backup carries them (CANON
+// §22 #11, DbLocation). Older versions kept them in shared_preferences; the
+// first load moves them to the file.
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../core/db/db_location.dart';
 
 import 'cart_controller.dart';
 
@@ -63,19 +70,66 @@ List<ParkedCart> decodeParked(String? raw) {
   }
 }
 
+/// Where the parked receipts file lives (next to the DB). Injected so tests
+/// can use a temporary directory; a null path (or one that cannot be found)
+/// keeps the list in memory only.
+final parkedCartsFileProvider = Provider<Future<String?> Function()>(
+    (ref) => () async => DbLocation.parkedFileFor(await DbLocation.dbPath()).path);
+
 class ParkedCartsController extends AsyncNotifier<List<ParkedCart>> {
+  /// The shared_preferences key of versions before the file (migrated once).
   static const prefsKey = 'pos.parked_carts.v1';
+
+  File? _file;
+
+  /// Writes run one after another (a park right after a take must not let
+  /// the older list win).
+  Future<void> _writing = Future.value();
 
   @override
   Future<List<ParkedCart>> build() async {
+    String? path;
+    try {
+      path = await ref.watch(parkedCartsFileProvider)();
+    } catch (e) {
+      debugPrint('Parked receipts: no file location ($e), kept in memory');
+    }
+    if (path == null) return [];
+    final file = _file = File(path);
+    if (await file.exists()) {
+      try {
+        return decodeParked(await file.readAsString());
+      } catch (e) {
+        debugPrint('Parked receipts: file not readable ($e)');
+        return [];
+      }
+    }
+    // One-time move from shared_preferences (versions before the file).
     final prefs = await SharedPreferences.getInstance();
-    return decodeParked(prefs.getString(prefsKey));
+    final old = prefs.getString(prefsKey);
+    if (old == null) return [];
+    final list = decodeParked(old);
+    await _write(file, encodeParked(list));
+    await prefs.remove(prefsKey);
+    return list;
+  }
+
+  /// Atomic write: a temporary file renamed over the list.
+  static Future<void> _write(File file, String data) async {
+    await file.parent.create(recursive: true);
+    final tmp = File('${file.path}.tmp');
+    await tmp.writeAsString(data, flush: true);
+    await tmp.rename(file.path);
   }
 
   Future<void> _save(List<ParkedCart> list) async {
     state = AsyncData(list);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(prefsKey, encodeParked(list));
+    final file = _file;
+    if (file == null) return;
+    final data = encodeParked(list);
+    final done = _writing.then((_) => _write(file, data));
+    _writing = done.catchError((Object e) => debugPrint('Parked receipts: not saved ($e)'));
+    await done;
   }
 
   Future<List<ParkedCart>> _current() async => state.value ?? await future;

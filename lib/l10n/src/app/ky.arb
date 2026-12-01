@@ -70,5 +70,12 @@
   "appKeysCloseCard": "Белгилөөнү алып салуу, карточканы жабуу",
   "appKeysRefreshNotifications": "Билдирмелерди текшерүү",
   "appKeysSave": "Сактоо",
-  "appKeysMainAction": "Терезенин негизги аракети: сактоо, өткөрүү"
+  "appKeysMainAction": "Терезенин негизги аракети: сактоо, өткөрүү",
+  "appLockPendingTitle": "Кассаны бөгөттөйсүзбү?",
+  "appExitPendingTitle": "DreamPOS жабылсынбы?",
+  "appPendingParked": "Кийинкиге калтырылган чектер: {count}",
+  "appPendingCart": "Учурдагы чекте товарлар бар",
+  "appPendingKept": "Калтырылган чектер сакталат жана киргенден кийин кассада болот.",
+  "appLockAnyway": "Бөгөттөө",
+  "appExitAnyway": "Чыгуу"
 }

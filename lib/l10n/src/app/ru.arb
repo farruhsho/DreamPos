@@ -70,5 +70,12 @@
   "appKeysCloseCard": "Снять выделение, закрыть карточку",
   "appKeysRefreshNotifications": "Проверить уведомления",
   "appKeysSave": "Сохранить",
-  "appKeysMainAction": "Главное действие окна: сохранить, провести"
+  "appKeysMainAction": "Главное действие окна: сохранить, провести",
+  "appLockPendingTitle": "Заблокировать кассу?",
+  "appExitPendingTitle": "Закрыть DreamPOS?",
+  "appPendingParked": "Отложено чеков: {count}",
+  "appPendingCart": "В текущем чеке есть товары",
+  "appPendingKept": "Отложенные чеки сохранятся и будут на кассе после входа.",
+  "appLockAnyway": "Заблокировать",
+  "appExitAnyway": "Выйти"
 }

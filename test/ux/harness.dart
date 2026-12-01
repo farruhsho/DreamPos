@@ -29,6 +29,7 @@ import 'package:dreampos/core/permissions.dart';
 import 'package:dreampos/core/providers.dart';
 import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
 import 'package:dreampos/modules/m04_catalog/application/product_photo_store.dart';
+import 'package:dreampos/modules/m08_pos/application/parked_carts.dart' show parkedCartsFileProvider;
 import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
 import 'package:dreampos/modules/m14_shifts/domain/shift_service.dart';
 import 'package:dreampos/l10n/l10n.dart';
@@ -129,6 +130,8 @@ class UxHarness {
       databaseProvider.overrideWithValue(db),
       uiLocaleProvider.overrideWith(() => UiLocaleNotifier(lang)),
       productPhotoDirProvider.overrideWithValue(() async => photos),
+      // parked receipts stay in memory (never the test runner's app folder)
+      parkedCartsFileProvider.overrideWithValue(() async => null),
     ]);
     final dir = Directory(Platform.environment['SCREENSHOTS_DIR'] ?? 'build/screens')
       ..createSync(recursive: true);

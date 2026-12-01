@@ -70,5 +70,12 @@
   "appKeysCloseCard": "Clear the selection, close the card",
   "appKeysRefreshNotifications": "Check notifications",
   "appKeysSave": "Save",
-  "appKeysMainAction": "Main action of the dialog: save, post"
+  "appKeysMainAction": "Main action of the dialog: save, post",
+  "appLockPendingTitle": "Lock the till?",
+  "appExitPendingTitle": "Close DreamPOS?",
+  "appPendingParked": "Parked receipts: {count}",
+  "appPendingCart": "The current receipt has items",
+  "appPendingKept": "Parked receipts are kept and will be on the till after sign-in.",
+  "appLockAnyway": "Lock",
+  "appExitAnyway": "Exit"
 }

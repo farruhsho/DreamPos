@@ -827,6 +827,30 @@ class AppLocalizationsUz extends AppLocalizations {
   String get appKeysMainAction => 'Oynaning asosiy amali: saqlash, oʻtkazish';
 
   @override
+  String get appLockPendingTitle => 'Kassani bloklaysizmi?';
+
+  @override
+  String get appExitPendingTitle => 'DreamPOS yopilsinmi?';
+
+  @override
+  String appPendingParked(String count) {
+    return 'Kechiktirilgan cheklar: $count';
+  }
+
+  @override
+  String get appPendingCart => 'Joriy chekda mahsulotlar bor';
+
+  @override
+  String get appPendingKept =>
+      'Kechiktirilgan cheklar saqlanadi va kirgandan keyin kassada boʻladi.';
+
+  @override
+  String get appLockAnyway => 'Bloklash';
+
+  @override
+  String get appExitAnyway => 'Chiqish';
+
+  @override
   String get domCustomerDiscount => 'Mijoz chegirmasi';
 
   @override
@@ -3316,7 +3340,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String invCompleteChanged(String count) {
-    return '$count poz. boʻyicha qoldiq qaydnoma yaratilgandan keyin oʻzgardi (sotuvlar, kirimlar). Farqlar JORIY qoldiqdan hisoblangan.';
+    return '$count poz. boʻyicha qoldiq qaydnoma yaratilgandan keyin oʻzgardi (sotuvlar, kirimlar). Farqlar har bir qator sanalgan paytdagi qoldiqdan hisoblanadi; sanashdan keyingi sotuvlar va kirimlar saqlanadi.';
   }
 
   @override
@@ -11224,6 +11248,29 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String get shiftCheckTitle => 'Smenani yopishdan oldingi tekshiruvlar';
+
+  @override
+  String shiftCheckParked(String count, String amount) {
+    return 'Kechiktirilgan cheklar: $count, jami $amount';
+  }
+
+  @override
+  String shiftCheckParkedMore(String count) {
+    return 'yana $count';
+  }
+
+  @override
+  String get shiftCheckParkedHint =>
+      'Ular keyingi smenagacha kassada qoladi. Ularni oʻtkazish yoki oʻchirish uchun oching.';
+
+  @override
+  String get shiftOpenParked => 'Kechiktirilganlarni ochish';
+
+  @override
+  String get shiftCloseAnyway => 'Baribir smenani yopish';
+
+  @override
   String get staffTitle => 'Xodimlar';
 
   @override
@@ -13281,4 +13328,22 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get warrantyStepIssued => 'Mijozga berildi';
+
+  @override
+  String warrantyReplaceNoStock(String qty) {
+    return 'Almashtirish uchun mahsulot yoʻq: qoldiq $qty';
+  }
+
+  @override
+  String get warrantyReplaceUntracked =>
+      'Qoldigʻi hisobga olinmaydigan mahsulotni almashtirishga berib boʻlmaydi';
+
+  @override
+  String warrantyReplaceWillWriteOff(String qty) {
+    return 'Ombordan 1 dona hisobdan chiqariladi (qoldiq $qty)';
+  }
+
+  @override
+  String get warrantyReplaceNeedsStockRight =>
+      'Almashtirish uchun «Ombor» huquqi kerak: dona ombordan hisobdan chiqariladi';
 }

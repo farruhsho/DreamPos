@@ -148,7 +148,10 @@ void main() {
   });
 
   group('stocktake', () {
-    test('completion posts differences against CURRENT stock', () async {
+    // CANON §22 #7 (INV §8.5): this test asserted the old absolute rule
+    // (difference against the CURRENT stock: the apple sale during the count
+    // was lost); a count now posts counted − book at the moment of counting.
+    test('completion posts differences against the book at the moment of counting', () async {
       final a = await f.product('Apple', cost: 100, stock: 10);
       final b = await f.product('Banana', cost: 50, stock: 5);
       final c = await f.product('Cherry', cost: 10, stock: 7);
@@ -163,7 +166,10 @@ void main() {
       String item(Product p) => lines.firstWhere((l) => l.item.productId == p.id).item.id;
 
       await repo.saveCounted(id, {item(a): 8, item(b): 7});
-      // A sale of 2 apples happens during the count.
+      // The lines were counted a minute ago (v7 keeps whole seconds).
+      await (f.db.update(f.db.inventoryCountItems)..where((i) => i.countId.equals(id)))
+          .write(InventoryCountItemsCompanion(updatedAt: Value(DateTime.now().subtract(const Duration(minutes: 1)))));
+      // A sale of 2 apples happens after the apples were counted.
       await SaleService(f.db).checkout(CheckoutRequest(
         lines: [CheckoutLine(productId: a.id, qty: 2, unitPrice: 1000)],
         payments: [PaymentInput('cash', 2000)],
@@ -175,21 +181,24 @@ void main() {
       final la = lines.firstWhere((l) => l.item.productId == a.id);
       expect(la.stockChanged, isTrue);
       expect(la.currentQty, 8);
-      expect(la.diff, 0); // counted 8 vs current 8 (not vs snapshot 10)
+      expect(la.movedSinceCount, -2);
+      expect(la.bookQty, 10);
+      expect(la.diff, -2); // counted 8 vs book 10 at the moment of counting
       final s = CountSummary.of(lines);
       expect(s.counted, 2);
       expect(s.uncounted, 1);
       expect(s.surplusLines, 1);
       expect(s.surplusValue, 100); // banana +2 * 50
-      expect(s.shortageLines, 0);
+      expect(s.shortageLines, 1);
+      expect(s.shortageValue, 200); // apple −2 * 100
       expect(s.changedSinceStart, 1);
 
-      await repo.completeCount(id, userId: f.owner.id, pending: {item(c): 6});
-      expect((await f.reload(a)).stockQty, 8);
+      await repo.completeCount(id, userId: f.owner.id, pending: {item(c): 6, item(b): 7});
+      expect((await f.reload(a)).stockQty, 6); // the sale after counting is kept
       expect((await f.reload(b)).stockQty, 7);
       expect((await f.reload(c)).stockQty, 6);
       final moves = await (f.db.select(f.db.stockMovements)..where((m) => m.refId.equals(id))).get();
-      expect(moves.map((m) => m.productId).toSet(), {b.id, c.id}); // no movement for zero diff
+      expect({for (final m in moves) m.productId: m.qty}, {a.id: -2, b.id: 2, c.id: -1});
       expect(moves.every((m) => m.type == 'inventory'), isTrue);
       final done = await (f.db.select(f.db.inventoryCounts)..where((t) => t.id.equals(id))).getSingle();
       expect(done.status, 'completed');

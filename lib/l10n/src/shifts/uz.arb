@@ -136,5 +136,11 @@
   "shiftReportHeader": "{title} · smena №{number}",
   "shiftReportTitle": "Smena hisoboti",
   "shiftColOpened": "Ochilgan · kim",
-  "shiftColSales": "Savdo, {currency}"
+  "shiftColSales": "Savdo, {currency}",
+  "shiftCheckTitle": "Smenani yopishdan oldingi tekshiruvlar",
+  "shiftCheckParked": "Kechiktirilgan cheklar: {count}, jami {amount}",
+  "shiftCheckParkedMore": "yana {count}",
+  "shiftCheckParkedHint": "Ular keyingi smenagacha kassada qoladi. Ularni oʻtkazish yoki oʻchirish uchun oching.",
+  "shiftOpenParked": "Kechiktirilganlarni ochish",
+  "shiftCloseAnyway": "Baribir smenani yopish"
 }

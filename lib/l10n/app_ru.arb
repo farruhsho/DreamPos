@@ -464,6 +464,20 @@
   "appKeysRefreshNotifications": "Проверить уведомления",
   "appKeysSave": "Сохранить",
   "appKeysMainAction": "Главное действие окна: сохранить, провести",
+  "appLockPendingTitle": "Заблокировать кассу?",
+  "appExitPendingTitle": "Закрыть DreamPOS?",
+  "appPendingParked": "Отложено чеков: {count}",
+  "@appPendingParked": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "appPendingCart": "В текущем чеке есть товары",
+  "appPendingKept": "Отложенные чеки сохранятся и будут на кассе после входа.",
+  "appLockAnyway": "Заблокировать",
+  "appExitAnyway": "Выйти",
   "domCustomerDiscount": "Скидка клиента",
   "errPinInUse": "Этот PIN уже используется другим сотрудником",
   "errTooManyAttempts": "Слишком много неверных попыток. Подождите {minutes} минут",
@@ -2598,7 +2612,7 @@
       }
     }
   },
-  "invCompleteChanged": "По {count} поз. остаток изменился после создания ведомости (продажи, приходы). Расхождения рассчитаны от ТЕКУЩЕГО остатка.",
+  "invCompleteChanged": "По {count} поз. остаток изменился после создания ведомости (продажи, приходы). Расхождения считаются от остатка на момент подсчёта строки; продажи и приходы после подсчёта сохраняются.",
   "@invCompleteChanged": {
     "placeholders": {
       "count": {
@@ -8975,6 +8989,29 @@
       }
     }
   },
+  "shiftCheckTitle": "Проверки перед закрытием смены",
+  "shiftCheckParked": "Отложено чеков: {count} на {amount}",
+  "@shiftCheckParked": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "shiftCheckParkedMore": "и ещё {count}",
+  "@shiftCheckParkedMore": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "shiftCheckParkedHint": "Они останутся на кассе до следующей смены. Откройте их, чтобы провести или удалить.",
+  "shiftOpenParked": "Открыть отложенные",
+  "shiftCloseAnyway": "Закрыть смену всё равно",
   "staffTitle": "Сотрудники",
   "staffNoAccess": "Нет доступа",
   "staffNoAccessHint": "Раздел доступен владельцу и администратору",
@@ -10278,5 +10315,23 @@
   "warrantyChangedByOther": "Заявка уже изменена другим пользователем",
   "warrantyStepAccepted": "Принята",
   "warrantyStepDecision": "Решение",
-  "warrantyStepIssued": "Выдана клиенту"
+  "warrantyStepIssued": "Выдана клиенту",
+  "warrantyReplaceNoStock": "Нет товара для замены: остаток {qty}",
+  "@warrantyReplaceNoStock": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "warrantyReplaceUntracked": "Товар без учёта остатков нельзя выдать на замену",
+  "warrantyReplaceWillWriteOff": "Будет списана 1 ед. со склада (остаток {qty})",
+  "@warrantyReplaceWillWriteOff": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "warrantyReplaceNeedsStockRight": "Для замены нужно право «Склад»: единица списывается со склада"
 }

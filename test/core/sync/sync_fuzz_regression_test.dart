@@ -210,7 +210,7 @@ Future<void> _run(int seed) async {
         final claims = await (db.select(db.warrantyClaims)..where((w) => w.status.isIn(WStatus.open))).get();
         if (claims.isEmpty) return 'noop';
         await WarrantyRepository(db).changeStatus(
-            claimId: pick(claims).id, to: WStatus.replaced, note: 'замена', userId: d.userId, writeOff: true, stock: d.stock);
+            claimId: pick(claims).id, to: WStatus.replaced, note: 'замена', userId: d.userId, stock: d.stock);
         return 'replace';
       default:
         await db.setSetting(pick(['receipt_footer', 'store_phone']), 'v${rnd.nextInt(1000)}');

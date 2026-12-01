@@ -87,7 +87,10 @@ Future<Uint8List> buildCountSheetPdf({
                 lines[i].name,
                 lines[i].product?.barcode ?? lines[i].product?.sku ?? '',
                 L.printable(Qty.unitLabel(lines[i].unit, l)),
-                if (showExpected) Qty.format(lines[i].item.expectedQty),
+                // A counted line shows the book at the moment it was counted
+                // (what the count posts against, INV §8.5).
+                if (showExpected)
+                  Qty.format(lines[i].item.countedQty == null ? lines[i].item.expectedQty : lines[i].bookQty),
                 lines[i].item.countedQty == null ? '' : Qty.format(lines[i].item.countedQty!),
               ],
           ],

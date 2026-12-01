@@ -199,9 +199,9 @@ void main() {
     test('a warranty replacement repeated is refused and changes nothing', () async {
       final repo = WarrantyRepository(db);
       await repo.changeStatus(
-          claimId: claim1, to: 'replaced', userId: ownerId, note: 'new unit', writeOff: true, stock: StockService(db));
+          claimId: claim1, to: 'replaced', userId: ownerId, note: 'new unit', stock: StockService(db));
       await expectRefusedNoChange(() => repo.changeStatus(
-          claimId: claim1, to: 'replaced', userId: ownerId, note: 'new unit', writeOff: true, stock: StockService(db)));
+          claimId: claim1, to: 'replaced', userId: ownerId, note: 'new unit', stock: StockService(db)));
     });
   });
 
@@ -232,7 +232,7 @@ void main() {
       expect(delivered.map((e) => e.name), [EventNames.countPosted, EventNames.stockMoved]);
       delivered.clear();
       await WarrantyRepository(db).changeStatus(
-          claimId: claim1, to: 'replaced', userId: ownerId, note: 'new', writeOff: true, stock: StockService(db));
+          claimId: claim1, to: 'replaced', userId: ownerId, note: 'new', stock: StockService(db));
       expect(delivered.map((e) => e.name), [EventNames.writeoffPosted, EventNames.stockMoved]);
     });
   });

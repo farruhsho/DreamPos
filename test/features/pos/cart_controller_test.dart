@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/money.dart';
 import 'package:dreampos/core/permissions.dart';
@@ -9,6 +11,7 @@ import 'package:dreampos/features/pos/widgets/payment_dialog.dart';
 import 'package:dreampos/features/pos/widgets/pos_dialogs.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers.dart';
@@ -329,17 +332,21 @@ void main() {
       expect(decodeParked(null), isEmpty);
     });
 
-    test('park / take persist to shared_preferences', () async {
+    test('park / take persist to the parked receipts file (§22 #11)', () async {
       SharedPreferences.setMockInitialValues({});
-      ctl().addProduct(_p('a'));
-      final n = c.read(parkedCartsProvider.notifier);
-      await c.read(parkedCartsProvider.future);
-      final parked = await n.park(st(), note: 'Покупатель в синем');
-      final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString(ParkedCartsController.prefsKey), contains('Покупатель в синем'));
+      final dir = Directory.systemTemp.createTempSync('dp_parked_cart');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final file = File(p.join(dir.path, 'parked_carts.json'));
+      final c1 = ProviderContainer(overrides: [parkedCartsFileProvider.overrideWithValue(() async => file.path)]);
+      addTearDown(c1.dispose);
+      c1.read(cartProvider.notifier).addProduct(_p('a'));
+      final n = c1.read(parkedCartsProvider.notifier);
+      await c1.read(parkedCartsProvider.future);
+      final parked = await n.park(c1.read(cartProvider), note: 'Покупатель в синем');
+      expect(file.readAsStringSync(), contains('Покупатель в синем'));
 
       // a fresh container (= app restart) sees the parked cart
-      final c2 = ProviderContainer();
+      final c2 = ProviderContainer(overrides: [parkedCartsFileProvider.overrideWithValue(() async => file.path)]);
       addTearDown(c2.dispose);
       final list = await c2.read(parkedCartsProvider.future);
       expect(list.single.id, parked.id);
@@ -347,7 +354,7 @@ void main() {
       final taken = await n.take(parked.id);
       expect(taken!.cart.lines.single.productId, 'a');
       expect(await n.take(parked.id), isNull);
-      expect(decodeParked(prefs.getString(ParkedCartsController.prefsKey)), isEmpty);
+      expect(decodeParked(file.readAsStringSync()), isEmpty);
     });
   });
 }

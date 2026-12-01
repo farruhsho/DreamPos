@@ -1,6 +1,7 @@
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/providers.dart';
 import 'package:dreampos/features/shifts/shifts_view.dart';
+import 'package:dreampos/modules/m08_pos/application/parked_carts.dart';
 import 'package:dreampos/modules/m14_shifts/domain/shift_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,7 +17,12 @@ class _FixedSession extends SessionNotifier {
 }
 
 Widget _app(AppDatabase db, User user) => ProviderScope(
-  overrides: [databaseProvider.overrideWithValue(db), sessionProvider.overrideWith(() => _FixedSession(user))],
+  overrides: [
+    databaseProvider.overrideWithValue(db),
+    sessionProvider.overrideWith(() => _FixedSession(user)),
+    // no parked receipts file in a widget test (the list stays in memory)
+    parkedCartsFileProvider.overrideWithValue(() async => null),
+  ],
   child: const MaterialApp(home: ShiftsView()),
 );
 

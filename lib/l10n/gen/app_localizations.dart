@@ -1524,6 +1524,48 @@ abstract class AppLocalizations {
   /// **'Главное действие окна: сохранить, провести'**
   String get appKeysMainAction;
 
+  /// No description provided for @appLockPendingTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заблокировать кассу?'**
+  String get appLockPendingTitle;
+
+  /// No description provided for @appExitPendingTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть DreamPOS?'**
+  String get appExitPendingTitle;
+
+  /// No description provided for @appPendingParked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отложено чеков: {count}'**
+  String appPendingParked(String count);
+
+  /// No description provided for @appPendingCart.
+  ///
+  /// In ru, this message translates to:
+  /// **'В текущем чеке есть товары'**
+  String get appPendingCart;
+
+  /// No description provided for @appPendingKept.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отложенные чеки сохранятся и будут на кассе после входа.'**
+  String get appPendingKept;
+
+  /// No description provided for @appLockAnyway.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заблокировать'**
+  String get appLockAnyway;
+
+  /// No description provided for @appExitAnyway.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти'**
+  String get appExitAnyway;
+
   /// No description provided for @domCustomerDiscount.
   ///
   /// In ru, this message translates to:
@@ -5599,7 +5641,7 @@ abstract class AppLocalizations {
   /// No description provided for @invCompleteChanged.
   ///
   /// In ru, this message translates to:
-  /// **'По {count} поз. остаток изменился после создания ведомости (продажи, приходы). Расхождения рассчитаны от ТЕКУЩЕГО остатка.'**
+  /// **'По {count} поз. остаток изменился после создания ведомости (продажи, приходы). Расхождения считаются от остатка на момент подсчёта строки; продажи и приходы после подсчёта сохраняются.'**
   String invCompleteChanged(String count);
 
   /// No description provided for @invCompleteFinal.
@@ -18740,6 +18782,42 @@ abstract class AppLocalizations {
   /// **'Продажи, {currency}'**
   String shiftColSales(String currency);
 
+  /// No description provided for @shiftCheckTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверки перед закрытием смены'**
+  String get shiftCheckTitle;
+
+  /// No description provided for @shiftCheckParked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отложено чеков: {count} на {amount}'**
+  String shiftCheckParked(String count, String amount);
+
+  /// No description provided for @shiftCheckParkedMore.
+  ///
+  /// In ru, this message translates to:
+  /// **'и ещё {count}'**
+  String shiftCheckParkedMore(String count);
+
+  /// No description provided for @shiftCheckParkedHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Они останутся на кассе до следующей смены. Откройте их, чтобы провести или удалить.'**
+  String get shiftCheckParkedHint;
+
+  /// No description provided for @shiftOpenParked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть отложенные'**
+  String get shiftOpenParked;
+
+  /// No description provided for @shiftCloseAnyway.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть смену всё равно'**
+  String get shiftCloseAnyway;
+
   /// No description provided for @staffTitle.
   ///
   /// In ru, this message translates to:
@@ -22324,6 +22402,30 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Выдана клиенту'**
   String get warrantyStepIssued;
+
+  /// No description provided for @warrantyReplaceNoStock.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет товара для замены: остаток {qty}'**
+  String warrantyReplaceNoStock(String qty);
+
+  /// No description provided for @warrantyReplaceUntracked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Товар без учёта остатков нельзя выдать на замену'**
+  String get warrantyReplaceUntracked;
+
+  /// No description provided for @warrantyReplaceWillWriteOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Будет списана 1 ед. со склада (остаток {qty})'**
+  String warrantyReplaceWillWriteOff(String qty);
+
+  /// No description provided for @warrantyReplaceNeedsStockRight.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для замены нужно право «Склад»: единица списывается со склада'**
+  String get warrantyReplaceNeedsStockRight;
 }
 
 class _AppLocalizationsDelegate

@@ -15,6 +15,8 @@ import '../../m08_pos/data/sales_queries.dart' show findSaleByNumber;
 import '../domain/warranty_logic.dart';
 import '../../../core/registries/audit_codes.g.dart';
 import '../../../core/registries/effect_kinds.g.dart';
+import '../../../core/registries/error_codes.g.dart';
+import '../../../core/money.dart' show Qty;
 
 class ClaimRow {
   ClaimRow({
@@ -254,15 +256,17 @@ class WarrantyRepository {
     });
   }
 
-  /// Moves a claim along the workflow. When [writeOff] is set (replacement),
-  /// one unit of the product is written off via [stock] in the same
-  /// transaction — if that fails (no stock), the status is not changed.
+  /// Moves a claim along the workflow. A replacement (`replaced`) always
+  /// issues one unit of the claim's product: it is written off via [stock]
+  /// in the same transaction, and without that write-off the status is not
+  /// changed (CANON §22 #10, BL M23 п. 4, ПР-ИЛ-11). It is refused when the
+  /// claim has no product, the product is not tracked, or there is less than
+  /// one unit in stock — whatever `allow_negative_stock` says (OQ-E0-11).
   Future<void> changeStatus({
     required String claimId,
     required String to,
     required String userId,
     String? note,
-    bool writeOff = false,
     StockService? stock,
   }) async {
     final c = await (db.select(db.warrantyClaims)..where((w) => w.id.equals(claimId))).getSingleOrNull();
@@ -273,8 +277,8 @@ class WarrantyRepository {
     }
     final text = note?.trim() ?? '';
     if (resolutionRequired(to) && text.isEmpty) throw BusinessException(l.warrantyEnterClaimResolution);
-    if (writeOff) {
-      if (to != WStatus.replaced) throw BusinessException(l.warrantyWriteOffOnlyReplace);
+    final replace = to == WStatus.replaced;
+    if (replace) {
       if (c.productId == null) throw BusinessException(l.warrantyNoProductInClaim);
       if (stock == null) throw BusinessException(l.warrantyStockUnavailable);
     }
@@ -288,9 +292,18 @@ class WarrantyRepository {
       // writes the unit off once; when the write-off of this claim is
       // already here (pulled from another register) it is not repeated.
       final writeOffId = effectId(LegacyEffectKinds.warrantyReplacement, claimId);
-      final alreadyWrittenOff = writeOff &&
+      final alreadyWrittenOff = replace &&
           await (db.select(db.stockMovements)..where((m) => m.id.equals(writeOffId))).getSingleOrNull() != null;
-      if (writeOff && !alreadyWrittenOff) {
+      if (replace && !alreadyWrittenOff) {
+        final p = await (db.select(db.products)..where((t) => t.id.equals(c.productId!))).getSingleOrNull();
+        if (p == null) throw BusinessException(l.warrantyNoProductInClaim);
+        if (!p.trackStock) {
+          throw BusinessException(l.warrantyReplaceUntracked, code: ErrorCodes.replacementStock);
+        }
+        if (p.stockQty < 1) {
+          throw BusinessException(l.warrantyReplaceNoStock(Qty.format(p.stockQty, p.unit)),
+              code: ErrorCodes.replacementStock);
+        }
         // Posted through the engine in a nested transaction (savepoint) of
         // this scope: rolled back together with the status.
         // The movement reason is stored in the DB and stays Russian (spec «Not translated»).
@@ -319,10 +332,16 @@ class WarrantyRepository {
         entity: 'warranty_claim',
         entityId: claimId,
         // audit details are stored in the DB (not translated)
-        details: '${c.status}→$to${writeOff ? '; списана 1 ед.' : ''}${text.isEmpty ? '' : '; $text'}', // l10n-ignore
+        details: '${c.status}→$to${replace ? '; списана 1 ед.' : ''}${text.isEmpty ? '' : '; $text'}', // l10n-ignore
       );
     });
   }
 }
+
+/// The product a replacement issues, live (its stock for SRV-04).
+final replacementProductProvider = StreamProvider.autoDispose.family<Product?, String>((ref, productId) {
+  final db = ref.watch(databaseProvider);
+  return (db.select(db.products)..where((t) => t.id.equals(productId))).watchSingleOrNull();
+});
 
 final warrantyRepositoryProvider = Provider((ref) => WarrantyRepository(ref.watch(databaseProvider)));

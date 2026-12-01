@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:ui' show AppExitResponse;
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,9 +13,11 @@ import '../core/doc_number.dart';
 import '../core/permissions.dart';
 import '../core/providers.dart';
 import '../modules/m22_data/data/sync_service.dart';
-import '../core/widgets/widgets.dart' show formatDate, formatTime, showError;
+import '../core/widgets/widgets.dart' show confirm, formatDate, formatTime, showError;
 import '../modules/m18_notify/application/notification_engine.dart';
 import '../features/pos/pos_actions.dart' show PosActions;
+import '../modules/m08_pos/application/cart_controller.dart' show cartProvider;
+import '../modules/m08_pos/application/parked_carts.dart' show parkedCartsProvider;
 import '../features/pos/widgets/pos_menu.dart';
 import '../features/pos/widgets/pos_ui.dart' show PosIconButton, posIsDesktop;
 import '../features/staff/time_tab.dart' show ClockButton;
@@ -37,19 +41,79 @@ final GlobalKey _posContentKey = GlobalKey(debugLabel: 'pos-content');
 
 /// Session scope of the signed-in routes (outer ShellRoute around the till
 /// and the back office): the background engines live as long as someone is
-/// logged in, across switches between the two shells (SA RP‑10).
-class SessionScope extends ConsumerWidget {
+/// logged in, across switches between the two shells (SA RP‑10). On desktop
+/// it also asks before the app is closed while receipts are parked or the
+/// cart has lines (CANON §22 #11, W40).
+class SessionScope extends ConsumerStatefulWidget {
   const SessionScope({super.key, required this.child});
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SessionScope> createState() => _SessionScopeState();
+}
+
+class _SessionScopeState extends ConsumerState<SessionScope> {
+  AppLifecycleListener? _life;
+
+  static bool get _desktop => switch (defaultTargetPlatform) {
+        TargetPlatform.windows || TargetPlatform.linux || TargetPlatform.macOS => true,
+        _ => false,
+      };
+
+  @override
+  void initState() {
+    super.initState();
+    if (_desktop) _life = AppLifecycleListener(onExitRequested: _onExitRequested);
+  }
+
+  @override
+  void dispose() {
+    _life?.dispose();
+    super.dispose();
+  }
+
+  Future<AppExitResponse> _onExitRequested() async {
+    if (!mounted || ref.read(sessionProvider) == null) return AppExitResponse.exit;
+    final ok = await confirmPendingReceipts(context, ref, exit: true);
+    return ok ? AppExitResponse.exit : AppExitResponse.cancel;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     if (ref.watch(sessionProvider) != null) {
       ref.watch(notificationEngineProvider);
       ref.watch(backgroundJobsProvider);
     }
-    return child;
+    return widget.child;
   }
+}
+
+/// Before the till is locked (Ctrl+L, «Заблокировать») or the app is closed:
+/// when receipts are parked or the cart has lines, asks to confirm (CANON
+/// §22 #11). Returns true to go on. Nothing is lost either way — parked
+/// receipts are in their file next to the DB — the question only reminds
+/// the cashier of them.
+Future<bool> confirmPendingReceipts(BuildContext context, WidgetRef ref, {bool exit = false}) async {
+  int parked;
+  try {
+    parked = (await ref.read(parkedCartsProvider.future).timeout(const Duration(seconds: 2))).length;
+  } catch (_) {
+    parked = 0;
+  }
+  final cart = ref.read(cartProvider).isNotEmpty;
+  if (parked == 0 && !cart) return true;
+  if (!context.mounted) return false;
+  final l = context.l10n;
+  return confirm(
+    context,
+    title: exit ? l.appExitPendingTitle : l.appLockPendingTitle,
+    message: [
+      if (parked > 0) l.appPendingParked('$parked'),
+      if (cart) l.appPendingCart,
+      if (parked > 0) '\n${l.appPendingKept}',
+    ].join('\n'),
+    ok: exit ? l.appExitAnyway : l.appLockAnyway,
+  );
 }
 
 /// App chrome (SHELL §1–§3, SCR-SYS-01/02). [AppShell.backOffice]: sidebar
@@ -83,7 +147,11 @@ class AppShell extends ConsumerWidget {
     final l = context.l10n;
     final title = meta == null || !meta.allows(session) ? '' : meta.labelOf(l);
 
-    void lock() => ref.read(sessionProvider.notifier).logout();
+    Future<void> lock() async {
+      if (!await confirmPendingReceipts(context, ref)) return;
+      ref.read(sessionProvider.notifier).logout();
+    }
+
     void openKeys() => _openKeyHelp(context, ref, pos: pos);
     void openMenu() => _openPosMenu(context, ref, items: items, onLock: lock, onKeys: openKeys);
     void openPalette() => _openPalette(context, ref, onLock: lock, onKeys: openKeys);

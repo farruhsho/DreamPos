@@ -197,8 +197,10 @@ final class CountCommand {
   final String? userId;
 }
 
-/// One correction of a count: the product as it is before this line.
-typedef CountLineState = ({InventoryCountItem item, Product before});
+/// One correction of a count: the product as it is before this line, the
+/// book quantity at the moment the line was counted and the difference
+/// counted − book that is posted (INV §8.5, ПР-ИЛ-09).
+typedef CountLineState = ({InventoryCountItem item, Product before, double book, double delta});
 
 final class CountState {
   const CountState(this.count, this.lines, this.at);
@@ -210,8 +212,12 @@ final class CountState {
 }
 
 /// Every counted line becomes an `inventory` movement equal to the
-/// difference counted − current stock (absolute semantics kept, OQ-E4-05),
-/// each with its `stock.adjust` audit row, then the count is completed.
+/// difference counted − book at the moment the line was counted (CANON §22
+/// #7, INV §8.5, ПР-ИЛ-09): the book is the stock now minus the movements
+/// written after the line's `updated_at` (STK-19 on v7: `created_at` of every
+/// document; a movement in the same second counts as before the count), so
+/// sales and receipts made after counting are kept. Each line has its
+/// `stock.adjust` audit row, then the count is completed.
 final class CountPoster extends DocumentPoster<CountCommand, CountState, bool> {
   const CountPoster();
 
@@ -234,38 +240,21 @@ final class CountPoster extends DocumentPoster<CountCommand, CountState, bool> {
         throw BusinessException(L.current.errEffectDoneElsewhere, code: ErrorCodes.effectDone);
       }
     }
-    final products = {
-      for (final p in await (db.select(db.products)..where((t) => t.id.isIn(items.map((i) => i.productId)))).get())
-        p.id: p
-    };
+    // The shortage is the one the count posts: the lines' differences from
+    // the book at the moment of counting, at today's cost.
     var shortage = 0.0;
-    for (final it in items) {
-      final p = products[it.productId];
-      if (p != null && it.countedQty! < p.stockQty) shortage += (p.stockQty - it.countedQty!) * p.costPrice;
+    for (final (item: _, :before, book: _, :delta) in await _countLines(run, items)) {
+      if (delta < 0) shortage += -delta * before.costPrice;
     }
     return GuardRequirement(docType: DocTypes.inventoryCounts, docId: cmd.countId, permissions: [
       PermissionNeed(PermKeys.stockCountPost, values: {'max_shortage_value': shortage.round()}),
     ]);
   }
 
-  /// The lines in today's order; a product counted on two lines is seen
-  /// with the stock the first line left (a not tracked product keeps its
-  /// stock: its movement is skipped, its audit row is not).
   @override
   Future<CountState> load(CountCommand cmd, PostingRun run) async {
-    final db = run.db;
     final (count, items) = await _countAndItems(run, cmd.countId);
-    final now = <String, Product>{};
-    final lines = <CountLineState>[];
-    for (final it in items) {
-      final p = now[it.productId] ??=
-          await (db.select(db.products)..where((t) => t.id.equals(it.productId))).getSingle();
-      final delta = Qty.round(it.countedQty! - p.stockQty);
-      if (delta == 0) continue;
-      lines.add((item: it, before: p));
-      if (p.trackStock) now[p.id] = p.copyWith(stockQty: Qty.round(p.stockQty + delta));
-    }
-    return CountState(count, lines, DateTime.now());
+    return CountState(count, await _countLines(run, items), DateTime.now());
   }
 
   @override
@@ -274,14 +263,14 @@ final class CountPoster extends DocumentPoster<CountCommand, CountState, bool> {
     final countId = count.id;
     final reason = 'Инвентаризация №${docNo(count.number, count.deviceCode)}';
     final steps = <Object>[
-      for (final (:item, :before) in s.lines) ...[
+      for (final (:item, :before, :book, :delta) in s.lines) ...[
         StockEffects.move(
           docType: DocTypes.inventoryCounts,
           docId: countId,
           kind: StockEffectKinds.count,
           lineRef: item.id,
           productId: before.id,
-          delta: Qty.round(item.countedQty! - before.stockQty),
+          delta: delta,
           type: 'inventory',
           refType: 'count',
           refId: countId,
@@ -295,7 +284,7 @@ final class CountPoster extends DocumentPoster<CountCommand, CountState, bool> {
             userId: cmd.userId,
             entity: 'product',
             entityId: before.id,
-            details: '${before.stockQty} → ${item.countedQty!}; $reason'),
+            details: '$book → ${item.countedQty!} (${before.stockQty} → ${Qty.round(before.stockQty + delta)}); $reason'),
       ],
       RowWrite('inventory_counts', countId,
           op: RowOp.update,
@@ -325,6 +314,43 @@ final class CountPoster extends DocumentPoster<CountCommand, CountState, bool> {
 
   @override
   Future<bool> result(CountCommand cmd, CountState state, PostingPlan plan, PostingRun run) async => true;
+}
+
+/// The lines with a difference, in today's order. For each counted line the
+/// book at the moment of counting is the product's stock minus the
+/// movements written after the line's `updated_at`; the line posts
+/// counted − book. A product counted on two lines is seen with the stock the
+/// first line left (a not tracked product keeps its stock: its movement is
+/// skipped, its audit row is not). A zero difference posts nothing.
+Future<List<CountLineState>> _countLines(PostingRun run, List<InventoryCountItem> items) async {
+  final db = run.db;
+  final now = <String, Product>{};
+  final lines = <CountLineState>[];
+  for (final it in items) {
+    final p = now[it.productId] ??=
+        await (db.select(db.products)..where((t) => t.id.equals(it.productId))).getSingle();
+    final moved = await stockMovedSince(db, it.productId, it.updatedAt);
+    final book = Qty.round(p.stockQty - moved);
+    final delta = Qty.round(it.countedQty! - book);
+    if (delta == 0) continue;
+    lines.add((item: it, before: p, book: book, delta: delta));
+    if (p.trackStock) now[p.id] = p.copyWith(stockQty: Qty.round(p.stockQty + delta));
+  }
+  return lines;
+}
+
+/// Sum of the live movements of [productId] written strictly after [at]
+/// (whole seconds, as v7 stores them: a movement in the same second as the
+/// count counts as before it).
+Future<double> stockMovedSince(AppDatabase db, String productId, DateTime at) async {
+  final sum = db.stockMovements.qty.sum();
+  final row = await (db.selectOnly(db.stockMovements)
+        ..addColumns([sum])
+        ..where(db.stockMovements.productId.equals(productId) &
+            db.stockMovements.deletedAt.isNull() &
+            db.stockMovements.createdAt.isBiggerThanValue(at)))
+      .getSingle();
+  return Qty.round(row.read(sum) ?? 0);
 }
 
 /// The draft count [countId] and its counted lines (refuses a closed count).

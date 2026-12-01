@@ -1,22 +1,52 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/money.dart';
 import '../../core/providers.dart';
 import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
+import '../../app/routes.dart' show AppRoutes;
+import '../../modules/m08_pos/application/parked_carts.dart';
 import '../../modules/m14_shifts/domain/shift_logic.dart';
 import 'shift_providers.dart';
 import 'shift_widgets.dart';
 import 'z_report.dart';
 
 /// Opens the close-shift (Z) flow. Returns true when the shift was closed.
+///
+/// POS-42 «Проверки» first: parked receipts of this till are warned about
+/// (CANON §22 #11, W26) — «Открыть отложенные» takes the cashier to them,
+/// «Закрыть смену всё равно» goes on to the count (they stay parked).
 Future<bool> showCloseShiftDialog(BuildContext context, String shiftId) async {
   // The caller (open-shift dashboard) is unmounted as soon as the shift is
   // closed, so the Z-report is shown from the navigator's own context.
   final navContext = Navigator.of(context).context;
+  List<ParkedCart> parked;
+  try {
+    // loaded with the till; a list that cannot be read in time never blocks
+    // the close
+    parked = await ProviderScope.containerOf(context, listen: false)
+        .read(parkedCartsProvider.future)
+        .timeout(const Duration(seconds: 2));
+  } catch (_) {
+    parked = const [];
+  }
+  if (!context.mounted) return false;
+  if (parked.isNotEmpty) {
+    final choice = await showDialog<_ParkedChoice>(
+      context: context,
+      barrierColor: context.dd.colors.scrim,
+      builder: (_) => _ParkedCheckDialog(parked: parked),
+    );
+    if (!context.mounted || choice == null) return false;
+    if (choice == _ParkedChoice.open) {
+      GoRouter.of(context).go(AppRoutes.posParked);
+      return false;
+    }
+  }
   final closed = await showFormDialog<bool>(
     context,
     title: context.l10n.shiftClosingTitle,
@@ -528,6 +558,64 @@ class _DenominationRowState extends State<_DenominationRow> {
           ),
         ],
       ),
+    );
+  }
+}
+
+enum _ParkedChoice { open, closeAnyway }
+
+/// POS-42 «Проверки» (canvas pos-m/POS-42-close-shift-checks): the till
+/// still has parked receipts.
+class _ParkedCheckDialog extends StatelessWidget {
+  const _ParkedCheckDialog({required this.parked});
+  final List<ParkedCart> parked;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final dd = context.dd;
+    final total = parked.fold<int>(0, (s, p) => s + p.grossTotal);
+    const shown = 3;
+    final lines = [
+      for (final p in parked.take(shown))
+        [
+          formatTime(p.createdAt),
+          if (p.cashierName != null) p.cashierName!,
+          if (p.note != null) p.note!,
+          Money.format(p.grossTotal),
+        ].join(' · '),
+      if (parked.length > shown) l.shiftCheckParkedMore('${parked.length - shown}'),
+    ];
+    return AlertDialog(
+      key: const ValueKey('close_parked_check'),
+      title: Text(l.shiftCheckTitle, style: dd.type.heading2.copyWith(color: dd.colors.textPrimary)),
+      content: SizedBox(
+        width: DdSizesTokens.dialogMd - 2 * DdSpace.s24,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            DdBanner(
+              variant: DdBannerVariant.warning,
+              title: l.shiftCheckParked('${parked.length}', Money.format(total)),
+              message: [...lines, l.shiftCheckParkedHint].join('\n'),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l.commonCancel)),
+        OutlinedButton(
+          key: const ValueKey('close_open_parked'),
+          onPressed: () => Navigator.pop(context, _ParkedChoice.open),
+          child: Text(l.shiftOpenParked),
+        ),
+        FilledButton(
+          key: const ValueKey('close_anyway'),
+          onPressed: () => Navigator.pop(context, _ParkedChoice.closeAnyway),
+          child: Text(l.shiftCloseAnyway),
+        ),
+      ],
     );
   }
 }

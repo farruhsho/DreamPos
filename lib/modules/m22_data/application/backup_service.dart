@@ -41,6 +41,11 @@ class BackupInfo {
 /// Photos are not essential: a photo that cannot be copied into a backup is
 /// skipped (and logged), it never fails the DB backup. Staging a restore is
 /// all or nothing: if the photos cannot be staged, nothing new is staged.
+///
+/// Parked receipts (CANON §22 #11, `DbLocation.parkedFileFor(db)`) are copied
+/// the same way to `<backup name>.parked.json` (best effort) and staged as
+/// `parked_carts.json.restore` together with the DB. A backup without that
+/// file restores the DB and keeps the current parked list.
 class BackupService {
   BackupService(this.db, this.documentsDir,
       {Future<String> Function()? dbPath, Future<void> Function(File from, String to)? copyFile})
@@ -60,6 +65,16 @@ class BackupService {
   /// Photo folder of [backup] (may not exist: old backups, no photos).
   Directory backupPhotosDir(BackupInfo backup) =>
       Directory(p.join(p.dirname(backup.file.path), '${p.basenameWithoutExtension(backup.file.path)}.photos'));
+
+  /// Live parked receipts file (next to the DB).
+  Future<File> parkedFile() async => DbLocation.parkedFileFor(await dbPath());
+
+  /// Parked receipts of [backup] (may not exist: old backups).
+  File backupParkedFile(BackupInfo backup) =>
+      File(p.join(p.dirname(backup.file.path), '${p.basenameWithoutExtension(backup.file.path)}.parked.json'));
+
+  /// Parked receipts staged for restore (`DbLocation.applyPendingRestore`).
+  Future<File> pendingParkedFile() async => DbLocation.pendingParkedFileFor(await dbPath());
 
   /// Photo folder staged for restore (`DbLocation.applyPendingRestore`).
   Future<Directory> pendingPhotosDir() async =>
@@ -135,6 +150,21 @@ class BackupService {
       debugPrint('Backup: photos not copied: $err');
       await _deleteQuietly(photoCopy);
     }
+    // Parked receipts, best effort as the photos: no live file means no
+    // parked receipts, written as an empty list so the restore gives back
+    // exactly that.
+    final parkedCopy = backupParkedFile(BackupInfo(f, 0, t));
+    try {
+      final live = await parkedFile();
+      if (await live.exists()) {
+        await _copyFile(live, parkedCopy.path);
+      } else {
+        await parkedCopy.writeAsString('[]', flush: true);
+      }
+    } catch (err) {
+      debugPrint('Backup: parked receipts not copied: $err');
+      await _deleteQuietly(parkedCopy);
+    }
     await db.setSetting(SettingKeys.lastBackupAt, t.toUtc().toIso8601String());
     await db.audit(AuditCodes.backupCreate, userId: userId, entity: 'backup', details: name);
     final st = await f.stat();
@@ -184,6 +214,8 @@ class BackupService {
     if (await b.file.exists()) await b.file.delete();
     final photos = backupPhotosDir(b);
     if (await photos.exists()) await photos.delete(recursive: true);
+    final parked = backupParkedFile(b);
+    if (await parked.exists()) await parked.delete();
     await db.audit(AuditCodes.backupDelete, userId: userId, entity: 'backup', details: b.name);
   }
 
@@ -217,26 +249,36 @@ class BackupService {
     final tmpDir = Directory('${staged.path}.tmp');
     final photos = backupPhotosDir(backup);
     final hasPhotos = await photos.exists();
+    final stagedParked = await pendingParkedFile();
+    final tmpParked = File('${stagedParked.path}.tmp');
+    final parked = backupParkedFile(backup);
+    final hasParked = await parked.exists();
     // 1. copy everything to temporary names (earlier staging untouched)
     try {
       if (hasPhotos) await _copyFlat(photos, tmpDir);
+      if (hasParked) await _copyFile(parked, tmpParked.path);
       await backup.file.copy(tmp.path);
     } catch (_) {
       await _deleteQuietly(tmp);
       await _deleteQuietly(tmpDir);
+      await _deleteQuietly(tmpParked);
       rethrow;
     }
     // 2. swap: drop the earlier staging, then put the new one in place
     try {
       if (await staged.exists()) await staged.delete(recursive: true);
+      if (await stagedParked.exists()) await stagedParked.delete();
       if (await target.exists()) await target.delete();
       if (hasPhotos) await tmpDir.rename(staged.path);
+      if (hasParked) await tmpParked.rename(stagedParked.path);
       await tmp.rename(target.path);
     } catch (_) {
       await _deleteQuietly(target);
       await _deleteQuietly(staged);
+      await _deleteQuietly(stagedParked);
       await _deleteQuietly(tmp);
       await _deleteQuietly(tmpDir);
+      await _deleteQuietly(tmpParked);
       rethrow;
     }
     await db.audit(AuditCodes.backupRestoreScheduled, userId: userId, entity: 'backup', details: backup.name);
@@ -249,6 +291,8 @@ class BackupService {
     final f = await pendingRestoreFile();
     final staged = await pendingPhotosDir();
     if (await staged.exists()) await staged.delete(recursive: true);
+    final stagedParked = await pendingParkedFile();
+    if (await stagedParked.exists()) await stagedParked.delete();
     if (await f.exists()) {
       await f.delete();
       await db.audit(AuditCodes.backupRestoreCancelled, userId: userId, entity: 'backup');

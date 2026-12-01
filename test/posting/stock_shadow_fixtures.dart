@@ -51,6 +51,13 @@ const claim3 = '00000000-0000-4000-8000-0000000aa003'; // no product
 const claim4 = '00000000-0000-4000-8000-0000000aa004'; // zero stock product
 const claim5 = '00000000-0000-4000-8000-0000000aa005'; // bread, write-off already here
 const claim6 = '00000000-0000-4000-8000-0000000aa006'; // sugar, received
+const claim7 = '00000000-0000-4000-8000-0000000aa007'; // not tracked service, received
+
+/// Moment every seeded count line was counted (`inventory_count_items
+/// .updated_at`): fixed in the past, so every movement of the scenario is
+/// after it and the count posts the difference from the book at that moment
+/// (CANON §22 #7) the same way on every run.
+final countedAt = DateTime(2026, 1, 1, 10);
 
 /// Seeds the pos catalog plus the purchasing, count and warranty rows.
 Future<void> seedStock(AppDatabase db, {String? deviceCode}) async {
@@ -89,7 +96,12 @@ Future<void> seedStock(AppDatabase db, {String? deviceCode}) async {
         InventoryCountsCompanion.insert(id: id, number: number, status: Value(status), userId: const Value(ownerId)));
     for (final (itemId, productId, expected, counted) in items) {
       await db.into(db.inventoryCountItems).insert(InventoryCountItemsCompanion.insert(
-          id: itemId, countId: id, productId: productId, expectedQty: expected, countedQty: Value(counted)));
+          id: itemId,
+          countId: id,
+          productId: productId,
+          expectedQty: expected,
+          countedQty: Value(counted),
+          updatedAt: Value(countedAt)));
     }
   }
 
@@ -125,6 +137,7 @@ Future<void> seedStock(AppDatabase db, {String? deviceCode}) async {
   await claim(claim4, 4, zeroStock, 'received');
   await claim(claim5, 5, bread, 'received');
   await claim(claim6, 6, sugar, 'received');
+  await claim(claim7, 7, service, 'received');
   // The claim5 replacement unit was already written off on another register.
   await db.into(db.stockMovements).insert(StockMovementsCompanion.insert(
       id: effectId(LegacyEffectKinds.warrantyReplacement, claim5),

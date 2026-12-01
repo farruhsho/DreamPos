@@ -202,7 +202,7 @@
   "invCompleteShortage": "Kamomad: {count} poz.",
   "invCompleteShortageSum": "Kamomad: {count} poz., {amount}",
   "invCompleteNet": "Natija: {amount}",
-  "invCompleteChanged": "{count} poz. boʻyicha qoldiq qaydnoma yaratilgandan keyin oʻzgardi (sotuvlar, kirimlar). Farqlar JORIY qoldiqdan hisoblangan.",
+  "invCompleteChanged": "{count} poz. boʻyicha qoldiq qaydnoma yaratilgandan keyin oʻzgardi (sotuvlar, kirimlar). Farqlar har bir qator sanalgan paytdagi qoldiqdan hisoblanadi; sanashdan keyingi sotuvlar va kirimlar saqlanadi.",
   "invCompleteFinal": "Qoldiqlar haqiqiy holatga keltiriladi. Amalni qaytarib boʻlmaydi.",
   "invCountCompletedToast": "Inventarizatsiya №{number} oʻtkazildi",
   "invCancelCountTitle": "Inventarizatsiya №{number} bekor qilinsinmi?",

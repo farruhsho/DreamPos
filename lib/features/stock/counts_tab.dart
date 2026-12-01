@@ -657,13 +657,15 @@ class _CountEditorState extends ConsumerState<CountEditor> {
             final posted = count.status == 'completed'
                 ? ref.watch(_countMovesProvider(count.id)).value ?? const {}
                 : const <String, double>{};
-            // Merge pending (unsaved) values so totals update while typing.
+            final moved = ref.watch(countMovedSinceProvider(count.id)).value ?? const <String, double>{};
+            // Merge pending (unsaved) values so totals update while typing; a
+            // changed value will be counted now, so nothing has moved since.
             final lines = [
               for (final it in items)
-                CountLine(
-                  _pending.containsKey(it.id) ? it.copyWith(countedQty: Value(_pending[it.id])) : it,
-                  products[it.productId],
-                ),
+                if (_pending.containsKey(it.id) && _pending[it.id] != it.countedQty)
+                  CountLine(it.copyWith(countedQty: Value(_pending[it.id])), products[it.productId])
+                else
+                  CountLine(it, products[it.productId], movedSinceCount: moved[it.id] ?? 0),
             ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
             final s = CountSummary.of(lines);
             final shown = lines.where((l) {

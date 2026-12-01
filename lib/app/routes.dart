@@ -25,6 +25,9 @@ abstract final class AppRoutes {
   static const onboardingStart = '/onboarding/start';
   static const platform = '/platform';
   static const pos = '/pos';
+
+  /// The till with the parked receipts list open (close-shift check, POS-42).
+  static const posParked = '$pos?parked=1';
   static const app = '/app';
   static const dashboard = '/app/dashboard';
   static const salesReceipts = '/app/sales/receipts';

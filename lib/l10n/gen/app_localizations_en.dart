@@ -835,6 +835,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appKeysMainAction => 'Main action of the dialog: save, post';
 
   @override
+  String get appLockPendingTitle => 'Lock the till?';
+
+  @override
+  String get appExitPendingTitle => 'Close DreamPOS?';
+
+  @override
+  String appPendingParked(String count) {
+    return 'Parked receipts: $count';
+  }
+
+  @override
+  String get appPendingCart => 'The current receipt has items';
+
+  @override
+  String get appPendingKept =>
+      'Parked receipts are kept and will be on the till after sign-in.';
+
+  @override
+  String get appLockAnyway => 'Lock';
+
+  @override
+  String get appExitAnyway => 'Exit';
+
+  @override
   String get domCustomerDiscount => 'Customer discount';
 
   @override
@@ -3316,7 +3340,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String invCompleteChanged(String count) {
-    return 'For $count lines the stock changed after the sheet was created (sales, goods receipts). Differences are calculated from the CURRENT stock.';
+    return 'For $count lines the stock changed after the sheet was created (sales, goods receipts). Differences are calculated from the stock at the moment each line was counted; sales and receipts after counting are kept.';
   }
 
   @override
@@ -11193,6 +11217,29 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get shiftCheckTitle => 'Checks before closing the shift';
+
+  @override
+  String shiftCheckParked(String count, String amount) {
+    return 'Parked receipts: $count for $amount';
+  }
+
+  @override
+  String shiftCheckParkedMore(String count) {
+    return 'and $count more';
+  }
+
+  @override
+  String get shiftCheckParkedHint =>
+      'They stay on the till until the next shift. Open them to complete or delete them.';
+
+  @override
+  String get shiftOpenParked => 'Open parked';
+
+  @override
+  String get shiftCloseAnyway => 'Close the shift anyway';
+
+  @override
   String get staffTitle => 'Staff';
 
   @override
@@ -13244,4 +13291,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get warrantyStepIssued => 'Returned to customer';
+
+  @override
+  String warrantyReplaceNoStock(String qty) {
+    return 'No unit to replace with: $qty in stock';
+  }
+
+  @override
+  String get warrantyReplaceUntracked =>
+      'A product without stock tracking cannot be issued as a replacement';
+
+  @override
+  String warrantyReplaceWillWriteOff(String qty) {
+    return '1 unit will be written off from stock ($qty in stock)';
+  }
+
+  @override
+  String get warrantyReplaceNeedsStockRight =>
+      'Replacement needs the Stock right: the unit is written off from stock';
 }

@@ -81,7 +81,10 @@ final routerProvider = Provider<GoRouter>((ref) {
               child: AppShell.pos(location: state.uri.path, child: child),
             ),
             routes: [
-              GoRoute(path: AppRoutes.pos, pageBuilder: (_, _) => page(const PosScreen())),
+              GoRoute(
+                  path: AppRoutes.pos,
+                  pageBuilder: (_, state) =>
+                      page(PosScreen(openParked: state.uri.queryParameters['parked'] == '1'))),
             ],
           ),
           ShellRoute(

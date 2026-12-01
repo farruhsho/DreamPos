@@ -128,5 +128,9 @@
   "warrantyChangedByOther": "Ariza boshqa foydalanuvchi tomonidan allaqachon oʻzgartirilgan",
   "warrantyStepAccepted": "Qabul qilindi",
   "warrantyStepDecision": "Qaror",
-  "warrantyStepIssued": "Mijozga berildi"
+  "warrantyStepIssued": "Mijozga berildi",
+  "warrantyReplaceNoStock": "Almashtirish uchun mahsulot yoʻq: qoldiq {qty}",
+  "warrantyReplaceUntracked": "Qoldigʻi hisobga olinmaydigan mahsulotni almashtirishga berib boʻlmaydi",
+  "warrantyReplaceWillWriteOff": "Ombordan 1 dona hisobdan chiqariladi (qoldiq {qty})",
+  "warrantyReplaceNeedsStockRight": "Almashtirish uchun «Ombor» huquqi kerak: dona ombordan hisobdan chiqariladi"
 }

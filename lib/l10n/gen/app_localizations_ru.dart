@@ -850,6 +850,30 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appKeysMainAction => 'Главное действие окна: сохранить, провести';
 
   @override
+  String get appLockPendingTitle => 'Заблокировать кассу?';
+
+  @override
+  String get appExitPendingTitle => 'Закрыть DreamPOS?';
+
+  @override
+  String appPendingParked(String count) {
+    return 'Отложено чеков: $count';
+  }
+
+  @override
+  String get appPendingCart => 'В текущем чеке есть товары';
+
+  @override
+  String get appPendingKept =>
+      'Отложенные чеки сохранятся и будут на кассе после входа.';
+
+  @override
+  String get appLockAnyway => 'Заблокировать';
+
+  @override
+  String get appExitAnyway => 'Выйти';
+
+  @override
   String get domCustomerDiscount => 'Скидка клиента';
 
   @override
@@ -3322,7 +3346,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String invCompleteChanged(String count) {
-    return 'По $count поз. остаток изменился после создания ведомости (продажи, приходы). Расхождения рассчитаны от ТЕКУЩЕГО остатка.';
+    return 'По $count поз. остаток изменился после создания ведомости (продажи, приходы). Расхождения считаются от остатка на момент подсчёта строки; продажи и приходы после подсчёта сохраняются.';
   }
 
   @override
@@ -11206,6 +11230,29 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get shiftCheckTitle => 'Проверки перед закрытием смены';
+
+  @override
+  String shiftCheckParked(String count, String amount) {
+    return 'Отложено чеков: $count на $amount';
+  }
+
+  @override
+  String shiftCheckParkedMore(String count) {
+    return 'и ещё $count';
+  }
+
+  @override
+  String get shiftCheckParkedHint =>
+      'Они останутся на кассе до следующей смены. Откройте их, чтобы провести или удалить.';
+
+  @override
+  String get shiftOpenParked => 'Открыть отложенные';
+
+  @override
+  String get shiftCloseAnyway => 'Закрыть смену всё равно';
+
+  @override
   String get staffTitle => 'Сотрудники';
 
   @override
@@ -13253,4 +13300,22 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get warrantyStepIssued => 'Выдана клиенту';
+
+  @override
+  String warrantyReplaceNoStock(String qty) {
+    return 'Нет товара для замены: остаток $qty';
+  }
+
+  @override
+  String get warrantyReplaceUntracked =>
+      'Товар без учёта остатков нельзя выдать на замену';
+
+  @override
+  String warrantyReplaceWillWriteOff(String qty) {
+    return 'Будет списана 1 ед. со склада (остаток $qty)';
+  }
+
+  @override
+  String get warrantyReplaceNeedsStockRight =>
+      'Для замены нужно право «Склад»: единица списывается со склада';
 }

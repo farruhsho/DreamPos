@@ -202,7 +202,7 @@
   "invCompleteShortage": "Shortage lines: {count}",
   "invCompleteShortageSum": "Shortage lines: {count}, {amount}",
   "invCompleteNet": "Net: {amount}",
-  "invCompleteChanged": "For {count} lines the stock changed after the sheet was created (sales, goods receipts). Differences are calculated from the CURRENT stock.",
+  "invCompleteChanged": "For {count} lines the stock changed after the sheet was created (sales, goods receipts). Differences are calculated from the stock at the moment each line was counted; sales and receipts after counting are kept.",
   "invCompleteFinal": "Stock will be set to the counted quantities. This cannot be undone.",
   "invCountCompletedToast": "Stocktake No. {number} posted",
   "invCancelCountTitle": "Cancel stocktake No. {number}?",

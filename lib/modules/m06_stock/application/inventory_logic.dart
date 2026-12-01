@@ -119,6 +119,27 @@ final inventoryCountProvider = StreamProvider.family<InventoryCount?, String>((r
   return (db.select(db.inventoryCounts)..where((c) => c.id.equals(id))).watchSingleOrNull();
 });
 
+/// Stock moved after each counted line of [countId] was counted (item id →
+/// signed sum, whole seconds as v7 stores them). The count's own movements
+/// are included, so a completed count still shows the book at the moment of
+/// counting.
+Selectable<({String id, double moved})> countMovedSince(AppDatabase db, String countId) => db
+    .customSelect(
+      'SELECT i.id AS id, COALESCE((SELECT SUM(m.qty) FROM stock_movements m '
+      'WHERE m.product_id = i.product_id AND m.deleted_at IS NULL '
+      "AND (m.created_at > i.updated_at OR (m.ref_type = 'count' AND m.ref_id = i.count_id))), 0) AS moved "
+      'FROM inventory_count_items i WHERE i.count_id = ?1 AND i.counted_qty IS NOT NULL',
+      variables: [Variable.withString(countId)],
+      readsFrom: {db.stockMovements, db.inventoryCountItems},
+    )
+    .map((r) => (id: r.read<String>('id'), moved: Qty.round(r.read<double>('moved'))));
+
+/// [countMovedSince] as a live map for the count screen.
+final countMovedSinceProvider = StreamProvider.family<Map<String, double>, String>((ref, countId) {
+  final db = ref.watch(databaseProvider);
+  return countMovedSince(db, countId).watch().map((rows) => {for (final r in rows) r.id: r.moved});
+});
+
 final inventoryCountItemsProvider = StreamProvider.family<List<InventoryCountItem>, String>((ref, id) {
   final db = ref.watch(databaseProvider);
   return (db.select(db.inventoryCountItems)..where((i) => i.countId.equals(id) & i.deletedAt.isNull())).watch();
@@ -400,9 +421,13 @@ enum CountScope { all, category, selected }
 
 /// One stocktake line joined with its product and live stock.
 class CountLine {
-  CountLine(this.item, this.product);
+  CountLine(this.item, this.product, {this.movedSinceCount = 0});
   final InventoryCountItem item;
   final Product? product;
+
+  /// Stock moved after the line was counted (its `updated_at`): sales,
+  /// receipts… made after counting, which the count keeps (INV §8.5).
+  final double movedSinceCount;
 
   String get name => product?.name ?? L.current.invDeletedProduct;
   String get unit => product?.unit ?? 'pcs';
@@ -412,8 +437,12 @@ class CountLine {
   /// Stock moved (sales etc.) since the count was created.
   bool get stockChanged => Qty.round(currentQty - item.expectedQty) != 0;
 
-  /// Difference against the CURRENT stock: this is what completion posts.
-  double? get diff => item.countedQty == null ? null : Qty.round(item.countedQty! - currentQty);
+  /// Book quantity at the moment the line was counted.
+  double get bookQty => Qty.round(currentQty - movedSinceCount);
+
+  /// Difference against the book at the moment of counting: this is what
+  /// completion posts (CANON §22 #7).
+  double? get diff => item.countedQty == null ? null : Qty.round(item.countedQty! - bookQty);
   int get diffValue => diff == null ? 0 : lineValue(diff!, unitCost);
 }
 
@@ -608,13 +637,27 @@ class InventoryRepo {
     await db.transaction(() async {
       await _draft(countId);
       final now = DateTime.now();
+      final current = {
+        for (final i in await (db.select(db.inventoryCountItems)
+              ..where((i) => i.countId.equals(countId) & i.id.isIn(values.keys)))
+            .get())
+          i.id: i.countedQty,
+      };
+      var changed = false;
       for (final e in values.entries) {
         final v = e.value;
         if (v != null && v < 0) throw BusinessException(L.current.invQtyNegative);
+        if (!current.containsKey(e.key)) continue;
+        final next = v == null ? null : Qty.round(v);
+        // `updated_at` is the moment the line was counted (INV §8.5): an
+        // unchanged value keeps it.
+        if (next == current[e.key]) continue;
         await (db.update(db.inventoryCountItems)..where((i) => i.id.equals(e.key) & i.countId.equals(countId))).write(
-          InventoryCountItemsCompanion(countedQty: Value(v == null ? null : Qty.round(v)), updatedAt: Value(now)),
+          InventoryCountItemsCompanion(countedQty: Value(next), updatedAt: Value(now)),
         );
+        changed = true;
       }
+      if (!changed) return;
       await (db.update(
         db.inventoryCounts,
       )..where((c) => c.id.equals(countId))).write(InventoryCountsCompanion(updatedAt: Value(now)));
@@ -679,13 +722,15 @@ class InventoryRepo {
     });
   }
 
-  /// Loads count lines joined with current product state.
+  /// Loads count lines joined with current product state and the stock
+  /// moved since each line was counted.
   Future<List<CountLine>> loadLines(String countId) async {
     final items = await (db.select(db.inventoryCountItems)..where((i) => i.countId.equals(countId))).get();
     final ids = items.map((i) => i.productId).toSet().toList();
     final products = await (db.select(db.products)..where((p) => p.id.isIn(ids))).get();
     final map = {for (final p in products) p.id: p};
-    return [for (final i in items) CountLine(i, map[i.productId])]
+    final moved = {for (final r in await countMovedSince(db, countId).get()) r.id: r.moved};
+    return [for (final i in items) CountLine(i, map[i.productId], movedSinceCount: moved[i.id] ?? 0)]
       ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
   }
 }

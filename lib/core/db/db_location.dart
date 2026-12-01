@@ -23,6 +23,13 @@ import 'package:path_provider/path_provider.dart';
 ///      current folder is put back and a marker `<db>.photos-swap-pending`
 ///      makes the next start retry the swap; a staged folder without the
 ///      marker and without `<db>.restore` is a leftover and is dropped.
+///   4. Parked receipts (CANON §22 #11): the till's parked carts live in
+///      `parked_carts.json` next to the DB ([parkedFileFor]). A backup that
+///      has them stages `parked_carts.json.restore`; when the DB restore is
+///      applied the current file is renamed to
+///      `parked_carts.json.before-restore-<ts>` (never deleted) and the staged
+///      one takes its place. Without a staged file (old backups) the current
+///      list is kept; a staged file without `<db>.restore` is a leftover.
 class DbLocation {
   DbLocation._();
 
@@ -46,6 +53,15 @@ class DbLocation {
 
   /// Photo folder that belongs to the DB at [dbPath].
   static Directory photosDirFor(String dbPath) => Directory(p.join(p.dirname(dbPath), photosDirName));
+
+  /// File of the parked receipts, next to the DB (M08 ParkedCartsController).
+  static const parkedFileName = 'parked_carts.json';
+
+  /// Parked receipts file that belongs to the DB at [dbPath].
+  static File parkedFileFor(String dbPath) => File(p.join(p.dirname(dbPath), parkedFileName));
+
+  /// Parked receipts file staged by a restore (`parked_carts.json.restore`).
+  static File pendingParkedFileFor(String dbPath) => File('${parkedFileFor(dbPath).path}$photosRestoreSuffix');
 
   /// Marker next to the DB: the restored DB is active but its staged photos
   /// still have to be swapped in (retried on the next start).
@@ -79,7 +95,11 @@ class DbLocation {
     final photos = photosDirFor(db);
     final stagedPhotos = Directory('${photos.path}$photosRestoreSuffix');
     final swapPending = File('$db$photosSwapPendingSuffix');
+    final parked = parkedFileFor(db);
+    final stagedParked = pendingParkedFileFor(db);
     if (!await restore.exists()) {
+      // a staged parked list without a DB to restore is a leftover
+      await _deleteQuietly(stagedParked);
       if (await swapPending.exists()) {
         // the DB was restored on an earlier start, its photos were not
         final ts = (now ?? DateTime.now()).toIso8601String().replaceAll(RegExp(r'[:.]'), '-');
@@ -98,6 +118,7 @@ class DbLocation {
     if (!await isSqliteFile(restore)) {
       await restore.rename('$db.invalid-restore-$ts');
       await _deleteQuietly(stagedPhotos);
+      await _deleteQuietly(stagedParked);
       return false;
     }
     // 2. move the current DB aside (never deleted)
@@ -117,9 +138,13 @@ class DbLocation {
       for (final e in moved.entries) {
         await File(e.key).rename(e.value);
       }
+      await _deleteQuietly(stagedParked);
       rethrow;
     }
-    // 4. photos of the backup (if it had any folder): the current ones are
+    // 4. parked receipts of the backup (if it had the file): the current
+    // list is moved aside, never deleted. On failure the current list stays.
+    if (await stagedParked.exists()) await _swapParked(parked, stagedParked, ts);
+    // 5. photos of the backup (if it had any folder): the current ones are
     // moved aside, never deleted. A failure here keeps the restored DB and
     // the current photos, and the swap is retried on the next start.
     if (await stagedPhotos.exists() && !await _swapPhotos(photos, stagedPhotos, ts)) {
@@ -128,6 +153,23 @@ class DbLocation {
       } catch (_) {/* nothing more to do: the staged folder is dropped next start */}
     }
     return true;
+  }
+
+  /// Moves the current parked list aside and puts [staged] in its place. On
+  /// failure the current list is put back and the staged file dropped.
+  static Future<void> _swapParked(File parked, File staged, String ts) async {
+    File? aside;
+    try {
+      if (await parked.exists()) aside = await parked.rename('${parked.path}.before-restore-$ts');
+      await staged.rename(parked.path);
+    } catch (_) {
+      if (aside != null && !await parked.exists()) {
+        try {
+          await aside.rename(parked.path);
+        } catch (_) {/* the list is in the .before-restore file */}
+      }
+      await _deleteQuietly(staged);
+    }
   }
 
   /// Moves [photos] aside and puts [staged] in its place. On failure the

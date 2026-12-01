@@ -185,7 +185,6 @@ void main() {
         to: WStatus.replaced,
         userId: f.owner.id,
         note: 'Замена',
-        writeOff: true,
         stock: stock,
       );
       expect((await f.reload(p)).stockQty, 0);
@@ -201,7 +200,6 @@ void main() {
           to: WStatus.replaced,
           userId: f.owner.id,
           note: 'Замена',
-          writeOff: true,
           stock: stock,
         ),
         throwsA(isA<BusinessException>()),
@@ -210,11 +208,9 @@ void main() {
       expect(after.status, WStatus.received);
       expect((await f.reload(p)).stockQty, 0);
 
-      expect(
-        () => repo.changeStatus(claimId: c2.id, to: WStatus.inRepair, userId: f.owner.id, writeOff: true, stock: stock),
-        throwsA(isA<BusinessException>()),
-        reason: 'write-off only on replacement',
-      );
+      // any other status writes nothing off (the replacement flag is gone, §22 #10)
+      await repo.changeStatus(claimId: c2.id, to: WStatus.inRepair, userId: f.owner.id, stock: stock);
+      expect(await (f.db.select(f.db.stockMovements)..where((m) => m.productId.equals(p.id))).get(), hasLength(1));
     });
 
     test('group filters', () async {

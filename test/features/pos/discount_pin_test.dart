@@ -54,6 +54,7 @@ void main() {
     container = ProviderContainer(overrides: [
       databaseProvider.overrideWithValue(f.db),
       sessionProvider.overrideWith(() => _Session(cashier)),
+      parkedCartsFileProvider.overrideWithValue(() async => null), // in memory
     ]);
     await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const MaterialApp(home: PosScreen())));
     await settleAsync(tester);

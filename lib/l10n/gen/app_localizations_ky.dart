@@ -826,6 +826,30 @@ class AppLocalizationsKy extends AppLocalizations {
   String get appKeysMainAction => 'Терезенин негизги аракети: сактоо, өткөрүү';
 
   @override
+  String get appLockPendingTitle => 'Кассаны бөгөттөйсүзбү?';
+
+  @override
+  String get appExitPendingTitle => 'DreamPOS жабылсынбы?';
+
+  @override
+  String appPendingParked(String count) {
+    return 'Кийинкиге калтырылган чектер: $count';
+  }
+
+  @override
+  String get appPendingCart => 'Учурдагы чекте товарлар бар';
+
+  @override
+  String get appPendingKept =>
+      'Калтырылган чектер сакталат жана киргенден кийин кассада болот.';
+
+  @override
+  String get appLockAnyway => 'Бөгөттөө';
+
+  @override
+  String get appExitAnyway => 'Чыгуу';
+
+  @override
   String get domCustomerDiscount => 'Кардардын арзандатуусу';
 
   @override
@@ -3310,7 +3334,7 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String invCompleteChanged(String count) {
-    return '$count поз. боюнча калдык ведомость түзүлгөндөн кийин өзгөрдү (сатуулар, кириштер). Айырмалар УЧУРДАГЫ калдыктан эсептелди.';
+    return '$count поз. боюнча калдык ведомость түзүлгөндөн кийин өзгөрдү (сатуулар, кириштер). Айырмалар ар бир сап эсептелген учурдагы калдыктан эсептелет; эсептөөдөн кийинки сатуулар жана кириштер сакталат.';
   }
 
   @override
@@ -11206,6 +11230,29 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
+  String get shiftCheckTitle => 'Сменаны жабуудан мурунку текшерүүлөр';
+
+  @override
+  String shiftCheckParked(String count, String amount) {
+    return 'Кийинкиге калтырылган чектер: $count, жалпы $amount';
+  }
+
+  @override
+  String shiftCheckParkedMore(String count) {
+    return 'дагы $count';
+  }
+
+  @override
+  String get shiftCheckParkedHint =>
+      'Алар кийинки сменага чейин кассада калат. Аларды өткөрүү же өчүрүү үчүн ачыңыз.';
+
+  @override
+  String get shiftOpenParked => 'Калтырылгандарды ачуу';
+
+  @override
+  String get shiftCloseAnyway => 'Баары бир сменаны жабуу';
+
+  @override
   String get staffTitle => 'Кызматкерлер';
 
   @override
@@ -13258,4 +13305,22 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get warrantyStepIssued => 'Кардарга берилди';
+
+  @override
+  String warrantyReplaceNoStock(String qty) {
+    return 'Алмаштыруу үчүн товар жок: калдык $qty';
+  }
+
+  @override
+  String get warrantyReplaceUntracked =>
+      'Калдыгы эсепке алынбаган товарды алмаштырууга берүүгө болбойт';
+
+  @override
+  String warrantyReplaceWillWriteOff(String qty) {
+    return 'Кампадан 1 бирдик эсептен чыгарылат (калдык $qty)';
+  }
+
+  @override
+  String get warrantyReplaceNeedsStockRight =>
+      'Алмаштыруу үчүн «Кампа» укугу керек: бирдик кампадан эсептен чыгарылат';
 }

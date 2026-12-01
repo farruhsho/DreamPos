@@ -136,5 +136,11 @@
   "shiftReportHeader": "{title} · смена №{number}",
   "shiftReportTitle": "Отчёт по смене",
   "shiftColOpened": "Открыта · кто",
-  "shiftColSales": "Продажи, {currency}"
+  "shiftColSales": "Продажи, {currency}",
+  "shiftCheckTitle": "Проверки перед закрытием смены",
+  "shiftCheckParked": "Отложено чеков: {count} на {amount}",
+  "shiftCheckParkedMore": "и ещё {count}",
+  "shiftCheckParkedHint": "Они останутся на кассе до следующей смены. Откройте их, чтобы провести или удалить.",
+  "shiftOpenParked": "Открыть отложенные",
+  "shiftCloseAnyway": "Закрыть смену всё равно"
 }

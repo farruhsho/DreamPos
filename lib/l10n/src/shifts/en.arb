@@ -136,5 +136,11 @@
   "shiftReportHeader": "{title} · shift No. {number}",
   "shiftReportTitle": "Shift report",
   "shiftColOpened": "Opened · by",
-  "shiftColSales": "Sales, {currency}"
+  "shiftColSales": "Sales, {currency}",
+  "shiftCheckTitle": "Checks before closing the shift",
+  "shiftCheckParked": "Parked receipts: {count} for {amount}",
+  "shiftCheckParkedMore": "and {count} more",
+  "shiftCheckParkedHint": "They stay on the till until the next shift. Open them to complete or delete them.",
+  "shiftOpenParked": "Open parked",
+  "shiftCloseAnyway": "Close the shift anyway"
 }

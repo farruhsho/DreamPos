@@ -1,4 +1,5 @@
 // Visual QA screenshots for the warranty module (run with SCREENSHOTS=1).
+import 'package:dreampos/core/db/database.dart' show ProductsCompanion;
 import 'package:dreampos/l10n/l10n.dart';
 import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/material.dart';
@@ -48,6 +49,24 @@ void main() {
         await h.settle();
         await h.shot('warranty_created_confirm');
         if (find.text(l.commonCancel).evaluate().isNotEmpty) {
+          await tester.tap(find.text(l.commonCancel).last);
+          await h.settle();
+        }
+        // SRV-04 «Замена»: the unit is always written off (§22 #10)
+        final replace = find.byKey(const ValueKey('warranty_to_replaced'));
+        if (wide && replace.evaluate().isNotEmpty) {
+          await tester.ensureVisible(replace.first);
+          await tester.tap(replace.first);
+          await h.settle();
+          await h.shot('warranty_replace_dialog');
+          await tester.tap(find.text(l.commonCancel).last);
+          await h.settle();
+          // no unit left: the reason instead of the write-off, Save disabled
+          await tester.runAsync(() => (h.db.update(h.db.products)..where((t) => t.id.equals(item.productId)))
+              .write(const ProductsCompanion(stockQty: Value(0))));
+          await tester.tap(replace.first);
+          await h.settle();
+          await h.shot('warranty_replace_blocked');
           await tester.tap(find.text(l.commonCancel).last);
           await h.settle();
         }
