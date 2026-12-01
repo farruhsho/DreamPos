@@ -36,12 +36,15 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final db = memoryDb();
+    // long enough that a slow first settle never outlives it (was 2 s: flaky
+    // under load); the wait below runs to the real end of the lock
+    final lockEnd = DateTime.now().add(const Duration(seconds: 6));
     final (cashier, manager) = (await tester.runAsync(() async {
       final auth = AuthService(db);
       final c = await auth.createUser(name: 'Кассир', role: Role.cashier, pin: '1357');
       final m = await auth.createUser(name: 'Менеджер', role: Role.manager, pin: '2468');
       await (db.update(db.users)..where((u) => u.id.equals(m.id)))
-          .write(UsersCompanion(lockedUntil: Value(DateTime.now().add(const Duration(seconds: 2)))));
+          .write(UsersCompanion(lockedUntil: Value(lockEnd)));
       await db.setSetting(SettingKeys.loginPinOnly, '0');
       return (c, m);
     }))!;
@@ -62,8 +65,9 @@ void main() {
     expect(find.text('PIN — Менеджер'), findsNothing);
 
     // the lock runs out (real time), then only the dialog's own timer fires
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 2200)));
-    await tester.pump(const Duration(seconds: 3));
+    await tester.runAsync(() => Future<void>.delayed(
+        lockEnd.difference(DateTime.now()) + const Duration(milliseconds: 200)));
+    await tester.pump(const Duration(seconds: 7));
     expect(find.descendant(of: tile, matching: find.textContaining('Заблокирован до')), findsNothing);
     await tester.tap(tile);
     await tester.pump();
