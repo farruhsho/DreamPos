@@ -5,8 +5,8 @@
 // support. An external crash service (РВ‑09) needs the owner's decision.
 //
 // Personal data is scrubbed before anything is written: e-mail addresses,
-// runs of 9+ digits (phones, card and account numbers) and tokens after
-// `refresh_token` / `Bearer`. Writing never throws: a broken folder, a full
+// runs of 9+ digits (phones, card and account numbers), tokens after
+// `refresh_token` / `Bearer` and the user name in home folder paths. Writing never throws: a broken folder, a full
 // disk or a locked file only lose the line.
 import 'dart:convert';
 import 'dart:io';
@@ -21,6 +21,10 @@ abstract final class CrashKinds {
   static const flutter = 'flutter';
   static const platform = 'platform';
   static const zone = 'zone';
+
+  /// Caught and shown to the user, recorded so a release build can still be
+  /// diagnosed (e.g. a failed product photo pick).
+  static const handled = 'handled';
 }
 
 class CrashLog {
@@ -152,11 +156,13 @@ class CrashLog {
   static final _digits = RegExp(r'\d{9,}');
   static final _refresh = RegExp(r'''(refresh_?token["']?\s*[:=]?\s*["']?)[^\s"'&,;}]+''', caseSensitive: false);
   static final _bearer = RegExp(r'(Bearer\s+)[A-Za-z0-9._~+/=-]+', caseSensitive: false);
+  static final _homeDir = RegExp(r'([\\/](?:Users|home)[\\/])[^\\/:*?"<>|\r\n]+', caseSensitive: false);
 
   /// Removes personal data and secrets from [text].
   static String scrub(String text) => text
       .replaceAllMapped(_refresh, (m) => '${m[1]}<redacted>')
       .replaceAllMapped(_bearer, (m) => '${m[1]}<redacted>')
+      .replaceAllMapped(_homeDir, (m) => '${m[1]}<user>')
       .replaceAll(_email, '<email>')
       .replaceAll(_digits, '<digits>');
 

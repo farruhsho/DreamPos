@@ -5928,6 +5928,39 @@
       }
     }
   },
+  "prodCheckFieldNamed": "Проверьте поле «{field}»",
+  "@prodCheckFieldNamed": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "prodPhotoErrUnreadable": "Не удалось прочитать файл «{name}». Скопируйте его в обычную папку на компьютере и выберите ещё раз",
+  "@prodPhotoErrUnreadable": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prodPhotoErrTooLarge": "Фото «{name}» слишком большое: нужен файл до {mb} МБ, не больше {mp} Мп и не больше {px} пикселей по длинной стороне",
+  "@prodPhotoErrTooLarge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "mb": {
+        "type": "String"
+      },
+      "mp": {
+        "type": "String"
+      },
+      "px": {
+        "type": "String"
+      }
+    }
+  },
   "purActCopied": "Акт сверки скопирован — вставьте в Excel",
   "purActCopyCsv": "Копировать CSV",
   "purActFilePrefix": "Акт_сверки",

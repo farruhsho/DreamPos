@@ -66,6 +66,17 @@ void main() {
     expect(text, isNot(contains('998901234567')));
   });
 
+  test('scrubbing: the user name in home folder paths', () {
+    final s = CrashLog.scrub(r"PathNotFoundException: path = 'C:\Users\Ivanov\Pictures\a.jpg' and /home/petrov/x.png");
+    expect(s, isNot(contains('Ivanov')));
+    expect(s, isNot(contains('petrov')));
+    expect(s, contains(r'C:\Users\<user>\Pictures\a.jpg'));
+    expect(s, contains('/home/<user>/x.png'));
+    // a package path in a stack frame stays readable
+    expect(CrashLog.scrub('package:dreampos/features/catalog/product_photo_field.dart:120'),
+        'package:dreampos/features/catalog/product_photo_field.dart:120');
+  });
+
   test('rotation at the size limit keeps 3 files', () async {
     final log = CrashLog(logs(), maxBytes: 2000);
     for (var i = 0; i < 60; i++) {

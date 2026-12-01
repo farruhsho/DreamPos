@@ -63,12 +63,7 @@ class AuthService {
     if (err != null) throw BusinessException(err);
     if (name.trim().isEmpty) throw BusinessException(L.current.commonEnterName);
     return db.transaction(() async {
-      final all = await (db.select(db.users)..where((u) => u.deletedAt.isNull() & u.isActive.equals(true))).get();
-      for (final u in all) {
-        if (PinHasher.verify(pin, u.pinSalt, u.pinHash)) {
-          throw BusinessException(L.current.errPinInUse);
-        }
-      }
+      if (await isPinInUse(pin)) throw BusinessException(L.current.errPinInUse);
       final salt = PinHasher.newSalt();
       final id = newId();
       await db.into(db.users).insert(UsersCompanion.insert(
@@ -88,6 +83,12 @@ class AuthService {
           details: '${role.name} $name');
       return (db.select(db.users)..where((u) => u.id.equals(id))).getSingle();
     });
+  }
+
+  /// Whether an active employee signs in with [pin].
+  Future<bool> isPinInUse(String pin) async {
+    final all = await (db.select(db.users)..where((u) => u.deletedAt.isNull() & u.isActive.equals(true))).get();
+    return all.any((u) => PinHasher.verify(pin, u.pinSalt, u.pinHash));
   }
 
   Future<void> changePin(String userId, String newPin, {String? actorId}) async {

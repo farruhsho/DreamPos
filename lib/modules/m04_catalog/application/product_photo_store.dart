@@ -19,10 +19,14 @@ import 'package:path/path.dart' as p;
 import '../../../core/db/db_location.dart';
 
 /// The chosen file is not an image this app can read (wrong format or
-/// corrupt). The UI shows its own message; [message] is for logs.
+/// corrupt), or is [tooLarge] to decode safely. The UI shows its own
+/// message; [message] is for logs.
 class ProductPhotoException implements Exception {
-  const ProductPhotoException(this.message);
+  const ProductPhotoException(this.message, {this.tooLarge = false});
   final String message;
+
+  /// Over the file size or pixel limits (a different message for the user).
+  final bool tooLarge;
   @override
   String toString() => 'ProductPhotoException: $message';
 }
@@ -75,7 +79,7 @@ Future<PreparedPhoto> preparePhoto(
   int keepBytes = ProductPhotoStore.keepBytes,
 }) async {
   if (bytes.length > ProductPhotoStore.maxFileBytes) {
-    throw ProductPhotoException('file too large: ${bytes.length} bytes');
+    throw ProductPhotoException('file too large: ${bytes.length} bytes', tooLarge: true);
   }
   final format = sniffImageFormat(bytes);
   if (format == null) throw const ProductPhotoException('not a jpg, png or webp image');
@@ -90,7 +94,7 @@ Future<PreparedPhoto> preparePhoto(
     final h = descriptor.height;
     if (w <= 0 || h <= 0) throw const ProductPhotoException('empty image');
     if (math.max(w, h) > ProductPhotoStore.maxDecodeSide || w * h > ProductPhotoStore.maxPixels) {
-      throw ProductPhotoException('image too large: ${w}x$h');
+      throw ProductPhotoException('image too large: ${w}x$h', tooLarge: true);
     }
     final long = math.max(w, h);
     if (long <= maxSide && bytes.length <= keepBytes) {

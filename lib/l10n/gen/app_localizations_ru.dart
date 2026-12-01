@@ -7374,6 +7374,21 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String prodCheckFieldNamed(String field) {
+    return 'Проверьте поле «$field»';
+  }
+
+  @override
+  String prodPhotoErrUnreadable(String name) {
+    return 'Не удалось прочитать файл «$name». Скопируйте его в обычную папку на компьютере и выберите ещё раз';
+  }
+
+  @override
+  String prodPhotoErrTooLarge(String name, String mb, String mp, String px) {
+    return 'Фото «$name» слишком большое: нужен файл до $mb МБ, не больше $mp Мп и не больше $px пикселей по длинной стороне';
+  }
+
+  @override
   String get purActCopied => 'Акт сверки скопирован — вставьте в Excel';
 
   @override

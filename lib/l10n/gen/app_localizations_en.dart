@@ -7359,6 +7359,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String prodCheckFieldNamed(String field) {
+    return 'Check the “$field” field';
+  }
+
+  @override
+  String prodPhotoErrUnreadable(String name) {
+    return 'Could not read the file “$name”. Copy it to a regular folder on this computer and choose it again';
+  }
+
+  @override
+  String prodPhotoErrTooLarge(String name, String mb, String mp, String px) {
+    return 'The photo “$name” is too large: choose a file up to $mb MB, at most $mp MP and at most $px pixels on the long side';
+  }
+
+  @override
   String get purActCopied =>
       'Reconciliation statement copied — paste it into Excel';
 
