@@ -78,7 +78,7 @@ Phase Zero — проектирование целевой платформы **
 | [SHELL.md](design/SHELL.md) | SH | каркасы `_shell/` (бэк‑офис, касса, владелец‑мобильный, Console) — копируются в артборды буквально |
 | [ARTBOARD_RULES.md](design/ARTBOARD_RULES.md) | AR | формат артборда `.dc.html` для холстов |
 | [DATASET.md](design/DATASET.md) | DS | единый демо‑набор цифр и имён для всех артбордов |
-| [PICKER_SPEC.md](design/PICKER_SPEC.md) | PICKER | «Подбор товаров» по запросу владельца (2026‑11‑28): SCR‑SYS‑48…50, PW W42 и W43, ПР‑ПДБ‑01…ПР‑ПДБ‑11, артборды PICK‑01…16; §12 — чек‑лист правок соседних документов |
+| [PICKER_SPEC.md](design/PICKER_SPEC.md) | PICKER | «Подбор товаров» по запросу владельца (2026‑11‑28): SCR‑SYS‑48…50, PW W42 и W43, ПР‑ПДБ‑01…ПР‑ПДБ‑11, артборды PICK‑01…19; §12 — чек‑лист правок соседних документов |
 
 **[foundation/](foundation/)** — основа, обязательная для всех документов:
 [CANON.md](foundation/CANON.md) — канон Phase Zero (решения, имена сущностей, модули M01–M25, рынок §21, дефекты v7
@@ -124,16 +124,17 @@ python -X utf8 -I render.py canvas <папка для PNG> [--dark] pick/PICK-01
 | Что | Ссылка | Состав |
 |---|---|---|
 | Дизайн‑система Dream UI | https://claude.ai/artifact/PjGR5R7zNNCnLvF19WpaHA | брендбук `README.md`, `tokens.json`, `tokens.css`, `components/bundle.css` (классы `dd-*`), 38 компонентов |
-| Холст I | https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1 | 12 страниц: overview, auth, dash, pos, pos‑m, pick, cat, stk, pur, sys, mob, flow (458 артбордов) |
+| Холст I | https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1 | 12 страниц: overview, auth, dash, pos, pos‑m, pick, cat, stk, pur, sys, mob, flow (461 артборд) |
 | Холст II | https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N | 9 страниц: overview, crm, fin, stf, anl, set, srv, adm, adm‑b (402 артборда) |
 
 - Ссылка на страницу — `<холст>#page-<id>`, на артборд — `<холст>#artboard-<группа>-<файл без .dc.html>`. «Подбор
   товаров»: https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1#page-pick.
 - **Это приватные артефакты claude.ai:** их видит только владелец учётной записи, пока сам не поделится ссылкой. Для
   остальных ссылки в документах не откроются.
-- Последняя полная публикация — 2026‑12‑03: 852 артборда (холст I — 458, холст II — 402; обзор и 7 каркасов — на
-  обоих), `published_snapshot.json` обновлён (DR §4.3). Страница «Подбор товаров» — 16 артбордов (ПК 1440 — 8,
-  планшет 1024 — 2, телефон 390 — 6), опубликованы все; PICK‑06, PICK‑07 и PICK‑08 дорисованы 2026‑12‑02 (DR §4.7).
+- Последняя полная публикация — 2026‑12‑03: 855 артбордов (холст I — 461, холст II — 402; обзор и 7 каркасов — на
+  обоих), `published_snapshot.json` обновлён (DR §4.3). Страница «Подбор товаров» — 19 артбордов (ПК 1440 — 10,
+  планшет 1024 — 2, телефон 390 — 7), опубликованы все; PICK‑06, PICK‑07 и PICK‑08 дорисованы 2026‑12‑02, состояния
+  PICK‑17 (камера без доступа), PICK‑18 (каталог пуст) и PICK‑19 (тариф «Старт») — 2026‑12‑03 (DR §4.7).
 - До 2026‑12‑03 документы ссылались на холсты 3iLq…/4MLi… (публикация 2026‑11‑30 из другой учётной записи); из
   учётной записи владельца они не открываются, поэтому ссылки возвращены на эти два холста (DR §4.3).
 

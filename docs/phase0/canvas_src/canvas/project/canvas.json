@@ -1962,6 +1962,32 @@
    "title": "Подбор на телефоне — плитки с фото",
    "page": "pick"
   },
+  "pick/PICK-17-phone-camera-denied.dc.html": {
+   "x": 5028,
+   "y": 2140,
+   "w": 390,
+   "h": 844,
+   "title": "Подбор на телефоне — нет доступа к камере",
+   "page": "pick"
+  },
+  "pick/PICK-18-desktop-empty-catalog.dc.html": {
+   "x": 0,
+   "y": 3104,
+   "w": 1440,
+   "h": 900,
+   "title": "Подбор — каталог пуст",
+   "page": "pick",
+   "expand": "fill"
+  },
+  "pick/PICK-19-desktop-tariff-limit.dc.html": {
+   "x": 1520,
+   "y": 3104,
+   "w": 1440,
+   "h": 900,
+   "title": "Подбор на тарифе «Старт» — один склад и розничная цена",
+   "page": "pick",
+   "expand": "fill"
+  },
   "cat/CAT-01-catalog-empty.dc.html": {
    "x": 0,
    "y": 0,
@@ -4279,6 +4305,9 @@
   "pick/PICK-14-phone-quantity.dc.html",
   "pick/PICK-15-phone-unknown-code.dc.html",
   "pick/PICK-16-phone-tiles.dc.html",
+  "pick/PICK-17-phone-camera-denied.dc.html",
+  "pick/PICK-18-desktop-empty-catalog.dc.html",
+  "pick/PICK-19-desktop-tariff-limit.dc.html",
   "cat/CAT-01-catalog-empty.dc.html",
   "cat/CAT-01-catalog-grid.dc.html",
   "cat/CAT-01-catalog-limit.dc.html",

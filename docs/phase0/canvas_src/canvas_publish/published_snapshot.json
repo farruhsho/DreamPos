@@ -179,7 +179,7 @@
  "project/auth/ONB-10-migrate-success.dc.html": "449f4ddc3654cd38304f84c2ec05380a9452e28c",
  "project/auth/ONB-10-migrate.dc.html": "68f374356517b56bb9707e20e7f9f546003e445b",
  "project/auth/ONB-11-checklist.dc.html": "db1877d903c79dc8f2863894a71d764a6ce16193",
- "project/canvas.json": "f043c81f3cd8764f83d42a302f7e6da2c8cfd4de",
+ "project/canvas.json": "e71932fc2cf5a172e1c0bbcd0f465880993f6d4c",
  "project/cat/CAT-01-catalog-empty.dc.html": "437cbf15f9219203e76d06db1339129b752ebfc4",
  "project/cat/CAT-01-catalog-grid.dc.html": "7fd3af7f3df24cfe2e21072cf2d3fe02d9c56746",
  "project/cat/CAT-01-catalog-limit.dc.html": "adb24e43033867abbe57a353314d7aef5d680c4a",
@@ -855,5 +855,8 @@
  "index2/canvas.json": "02c3f5ae8701ba10742d2235075a3250c3da1fb2",
  "project/pick/PICK-06-desktop-purchase-order.dc.html": "dc064861bc2f5122f1f254cf8b18a5fa1f3d5a70",
  "project/pick/PICK-07-desktop-offline.dc.html": "0a91cbbd6fad43c8b35261b557d0a756b4a60daa",
- "project/pick/PICK-08-desktop-empty-no-access.dc.html": "3d4a6bc521cb59830d5cd06f099937b75ecbf8af"
+ "project/pick/PICK-08-desktop-empty-no-access.dc.html": "3d4a6bc521cb59830d5cd06f099937b75ecbf8af",
+ "project/pick/PICK-17-phone-camera-denied.dc.html": "9b877126cef113848e483a6bc39442993510f895",
+ "project/pick/PICK-18-desktop-empty-catalog.dc.html": "db940d32a3564201aa0c5756ce422475f0cfc081",
+ "project/pick/PICK-19-desktop-tariff-limit.dc.html": "31471f9b1122075e427616b5ed382629dce33b0b"
 }
