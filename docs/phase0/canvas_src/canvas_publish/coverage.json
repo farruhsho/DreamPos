@@ -1,7 +1,7 @@
 {
  "stats": {
-  "drawn": 386,
-  "pattern_only": 21,
+  "drawn": 390,
+  "pattern_only": 20,
   "none": 0
  },
  "none": [],
@@ -32,21 +32,7 @@
   "stk/SET-06  ← SCR-SET-06 → set/SET-06-warehouses (canonical list; stk/SET-06 dropped; the SET-",
   "stk/CAT-11-serial-history  ← SCR-CAT-11 → cat/CAT-11-serials (canonical; it includes the unit history drawer;"
  ],
- "notInManifest": [
-  "pick/PICK-01-desktop-table.dc.html",
-  "pick/PICK-02-desktop-tiles.dc.html",
-  "pick/PICK-03-desktop-scan-multiple.dc.html",
-  "pick/PICK-04-desktop-unknown-code.dc.html",
-  "pick/PICK-05-desktop-units-tiers.dc.html",
-  "pick/PICK-09-tablet-tiles-tree.dc.html",
-  "pick/PICK-10-tablet-table.dc.html",
-  "pick/PICK-11-phone-list.dc.html",
-  "pick/PICK-12-phone-groups.dc.html",
-  "pick/PICK-13-phone-camera.dc.html",
-  "pick/PICK-14-phone-quantity.dc.html",
-  "pick/PICK-15-phone-unknown-code.dc.html",
-  "pick/PICK-16-phone-tiles.dc.html"
- ],
+ "notInManifest": [],
  "manifestMissingOnDisk": [],
  "orphans": []
 }

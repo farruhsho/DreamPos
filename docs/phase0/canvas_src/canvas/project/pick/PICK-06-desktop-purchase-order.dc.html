@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Заказ поставщику: подбор с нормами и корзиной «Подобрано»</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds/dreamui/tokens.css">
+<link rel="stylesheet" href="../ds/dreamui/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+/* SH:BEGIN — Dream UI · shell additions v1 (_shell/SHELL.md §0). Tokens only. Copy this whole block into <helmet><style>. */
+/* sidebar: organization switcher, expandable groups, session row */
+.sh-org{width:100%;min-height:var(--touch-min);padding:var(--space-4) var(--space-8) var(--space-4) var(--space-6);border:1px solid var(--border-default);background:var(--surface);box-shadow:var(--shadow-xs)}
+.sh-org:hover{background:var(--surface);border-color:var(--border-strong)}
+.sh-org>span:nth-child(2){flex:1 1 auto;min-width:0}
+.sh-org .dd-switcher__org,.sh-org .dd-switcher__branch{overflow:hidden;text-overflow:ellipsis}
+.dd-nav-item[aria-expanded="true"]{color:var(--text-primary)}
+.sh-chev{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.sh-subnav{display:flex;flex-direction:column;gap:0;margin:var(--space-2) 0 var(--space-4) calc(var(--space-8) + var(--icon-md) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.sh-subnav .dd-nav-item{height:var(--control-sm);padding:0 var(--space-8) 0 var(--space-16);font-weight:400}
+.sh-subnav .dd-nav-item--active{font-weight:500}
+.sh-session{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) var(--space-4) 0 var(--space-8)}
+.dd-sidebar__footer>.dd-nav-item{height:var(--control-sm)}
+.sh-session__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.sh-session__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-session__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-touch .dd-nav-item,.sh-touch .sh-subnav .dd-nav-item{height:var(--touch-min)}
+/* topbar */
+.sh-vsep{flex:none;width:1px;height:var(--space-24);background:var(--border-default)}
+.sh-count{position:absolute;top:calc(var(--space-2) * -1);right:calc(var(--space-2) * -1);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+.dd-topbar .dd-breadcrumbs{margin:0;min-width:0;white-space:nowrap}
+.sh-crumb-current{color:var(--text-primary);font-weight:500}
+.dd-search-trigger>span:first-of-type{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-title{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* page */
+.sh-page{display:flex;flex-direction:column;gap:var(--space-24)}
+.sh-page-head{display:flex;flex-direction:column;gap:var(--space-16)}
+.sh-page-head .dd-page-header{margin:0}
+.sh-content-wide{padding:var(--space-32) var(--space-40)}
+/* POS frame */
+.sh-pos-bar{height:var(--control-pos-lg);padding:0 var(--space-12) 0 var(--space-16)}
+.sh-reg{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.sh-reg__icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--primary-subtle);color:var(--primary-text)}
+.sh-reg__title{display:block;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);white-space:nowrap}
+.sh-reg__meta{display:block;font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
+.sh-clock{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.sh-clock__time{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.sh-clock__date{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cashier{min-height:var(--touch-pos);height:var(--touch-pos);padding:0 var(--space-12) 0 var(--space-6)}
+.sh-catalog{padding:0;gap:0;overflow:hidden}
+.sh-catalog__tools{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-8)}
+.sh-catalog__scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--space-8) var(--space-16) var(--space-16)}
+.sh-hints{display:flex;align-items:center;gap:var(--space-6) var(--space-20);flex-wrap:wrap;padding:var(--space-8) var(--space-16);border-top:1px solid var(--border-default);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.sh-hints>span{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.sh-cart-meta{display:block;font-size:14px;line-height:20px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cart-customer{padding:var(--space-12) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.sh-cart-customer .dd-customer-chip{width:100%}
+.sh-cart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+/* phone */
+.sh-phone-bar{padding:0 var(--space-8) 0 var(--space-12);gap:var(--space-4)}
+.dd-bottomnav__item{position:relative}
+.sh-tabcount{position:absolute;top:var(--space-6);left:calc(50% + var(--space-4));box-shadow:0 0 0 2px var(--surface)}
+.sh-drawer-left{left:0;right:auto;width:calc(100% - var(--space-48));border-left:0;border-right:1px solid var(--border-default)}
+.sh-drawer-left>.dd-sidebar{width:100%;border-right:0;background:var(--surface-overlay)}
+/* SH:END */
+/* PS — из «Касса — ПК» (POS-01): покупатель в чеке */
+.ps-bare{display:flex;align-items:center;gap:var(--space-12);flex:1 1 auto;min-width:0;padding:0;border:0;background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer;border-radius:var(--radius-full)}
+.dd-customer-chip>.ps-bare{align-self:stretch}
+.ps-bare:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+/* PK:BEGIN — «Подбор товаров» SCR-SYS-48 (PICKER_SPEC §2.1, §3): раскладка и состояния. Только токены.
+   --picker-tree-width и --picker-col-* — предложенные токены (PICKER_SPEC §12, UI: picker-tree-width 200, ширины колонок §3.1).
+   Таблица = 1440 − 200 − 420 = 820: Товар 292 · Зал 56 · Склады филиала 64 · Др. 72 · Розница 104 · Опт 96 · Кол‑во 136. */
+.pk-catalog{--picker-tree-width:200px;--picker-col-hall:56px;--picker-col-branch:64px;--picker-col-other:72px;--picker-col-price:104px;--picker-col-price2:96px;--picker-col-qty:136px;display:grid;grid-template-columns:var(--picker-tree-width) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.pk-keys{display:inline-flex;align-items:center;gap:var(--space-2)}
+/* дерево групп */
+.pk-tree{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--border-default)}
+.pk-tree__head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);padding:var(--space-16) var(--space-12) var(--space-8) var(--space-16)}
+.pk-tree__title{font-size:13px;line-height:18px;font-weight:600;color:var(--text-secondary)}
+.pk-tree__list{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:auto;padding:0 var(--space-8) var(--space-8);-webkit-mask-image:linear-gradient(to bottom,black calc(100% - var(--space-32)),transparent);mask-image:linear-gradient(to bottom,black calc(100% - var(--space-32)),transparent)}
+.pk-node{display:flex;align-items:center;gap:var(--space-8);flex:none;width:100%;min-height:var(--touch-pos);padding:var(--space-4) var(--space-8);border:0;border-radius:var(--radius-md);background:transparent;color:var(--text-secondary);font-family:inherit;font-size:15px;line-height:20px;font-weight:500;text-align:left;cursor:pointer}
+.pk-node:hover{background:var(--surface-3);color:var(--text-primary)}
+.pk-node:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px}
+.pk-node>.dd-icon,.pk-node__spacer{flex:none;width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.pk-node__label{flex:1 1 auto;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pk-node__count{flex:none;font-size:13px;line-height:18px;font-weight:500;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+.pk-node--active,.pk-node--active:hover{background:var(--primary-subtle);color:var(--primary-text)}
+.pk-node--active>.dd-icon,.pk-node--active .pk-node__count{color:var(--primary-text)}
+.pk-node[aria-expanded="true"]{color:var(--text-primary)}
+/* раскрытый узел: отступ и линия как .sh-subnav */
+.pk-tree__group{display:flex;flex-direction:column;flex:none;margin:0 0 var(--space-4) calc(var(--space-8) + var(--icon-sm) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.pk-node--child{padding-left:var(--space-12);font-weight:400}
+.pk-tree__sep{flex:none;height:1px;margin:var(--space-8);background:var(--border-subtle)}
+.pk-tree__foot{padding:var(--space-8);border-top:1px solid var(--border-default)}
+.pk-tree__foot .dd-btn{justify-content:flex-start;padding:0 var(--space-12)}
+.pk-tree__foot .dd-btn__hint{margin-left:auto}
+/* центральная колонка */
+.pk-main{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--surface)}
+.pk-tools{display:flex;flex-direction:column;gap:var(--space-8);padding:var(--space-12) var(--space-16) var(--space-8)}
+.pk-toolrow{display:flex;align-items:center;gap:var(--space-8);min-width:0}
+.pk-toolrow .dd-segmented,.pk-toolrow .dd-chip,.pk-toolrow .dd-btn,.pk-toolrow .dd-icon-btn{flex:none}
+.pk-toolrow .dd-segmented--pos .dd-segmented__item{height:calc(var(--control-pos) - var(--space-6))}
+.pk-toolrow .dd-chip .dd-icon:last-child,.pk-toolrow .dd-btn .pk-chev{color:var(--text-tertiary)}
+.pk-toolrow .pk-chev{width:var(--icon-sm);height:var(--icon-sm)}
+.pk-toolrow .dd-breadcrumbs{margin:0 0 0 var(--space-8);white-space:nowrap;font-size:14px;line-height:20px}
+/* рамка таблицы — dd-table-wrap--fill без боковых рамок; низ гаснет: строк больше, чем видно (18 из 18 в «Избранном») */
+.pk-main>.dd-table-wrap{border-width:1px 0 0;border-radius:0;-webkit-mask-image:linear-gradient(to bottom,black calc(100% - var(--space-32)),transparent);mask-image:linear-gradient(to bottom,black calc(100% - var(--space-32)),transparent)}
+/* таблица */
+.pk-table{table-layout:fixed}
+.pk-col--hall{width:var(--picker-col-hall)}
+.pk-col--branch{width:var(--picker-col-branch)}
+.pk-col--other{width:var(--picker-col-other)}
+.pk-col--price{width:var(--picker-col-price)}
+.pk-col--price2{width:var(--picker-col-price2)}
+.pk-col--qty{width:var(--picker-col-qty)}
+.pk-table th{padding:0 var(--space-8)}
+.pk-table td{padding:0 var(--space-8)}
+.pk-table th:first-child,.pk-table td:first-child{padding-left:var(--space-16)}
+.pk-table td:first-child{padding-right:var(--space-4)}
+.pk-table th:last-child,.pk-table td:last-child{padding-right:var(--space-8)}
+.pk-th{display:inline-flex;flex-direction:column;align-items:flex-end;line-height:16px}
+.pk-th__sub{display:inline-flex;align-items:center;gap:var(--space-4);font-weight:500;color:var(--text-tertiary)}
+.pk-th__sub .dd-icon{width:var(--icon-xs);height:var(--icon-xs)}
+.dd-table th.pk-th--active{color:var(--primary-text);box-shadow:inset 0 -2px 0 var(--primary)}
+.dd-table th.pk-th--active .pk-th__sub{color:var(--primary-text)}
+.pk-qhead{text-align:center !important}
+.pk-prod{display:flex;align-items:center;gap:var(--space-8);min-width:0}
+/* место под фото 40 (§3.1): та же заглушка, что у плиток, — заливка без рамки */
+.pk-thumb{display:grid;place-items:center;flex:none;width:var(--avatar-lg);height:var(--avatar-lg);border-radius:var(--radius-md);background:var(--surface-3);color:var(--text-tertiary)}
+.pk-thumb .dd-icon{width:var(--icon-md);height:var(--icon-md)}
+.pk-prod__text{display:flex;flex-direction:column;gap:var(--space-2);flex:1 1 auto;min-width:0}
+/* название переносится на 2-ю строку, а не обрезается; метки учёта идут за ним */
+.pk-prod__l1{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:18px}
+.pk-prod__name{font-weight:500;letter-spacing:-0.01em;color:var(--text-primary)}
+.pk-prod__l1 .pk-tag{line-height:16px;vertical-align:top}
+/* бейдж состояния в строке названия: высота строки 18, чтобы перенос оставался в 56 */
+.pk-prod__l1 .dd-badge{height:calc(var(--space-16) + var(--space-2));vertical-align:top}
+.pk-prod__l2{display:flex;align-items:center;min-width:0}
+.pk-prod__meta{display:inline-flex;align-items:center;gap:var(--space-4);min-width:0;white-space:nowrap;font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.pk-prod__meta .dd-mono{font-size:12px}
+.pk-prod__meta .dd-icon{flex:none;width:var(--icon-xs);height:var(--icon-xs)}
+.pk-prod__meta--info{color:var(--text-secondary)}
+/* метка учёта: IMEI, S/N, DM — один вид для всех типов (Enter откроет свой диалог) */
+.pk-tag{display:inline-flex;align-items:center;padding:0 var(--space-4);border:1px solid var(--border-default);border-radius:var(--radius-xs);font-size:12px;line-height:14px;font-weight:600;letter-spacing:0.02em;color:var(--text-tertiary);white-space:nowrap}
+.pk-n{font-size:15px;line-height:20px;font-variant-numeric:tabular-nums;color:var(--text-secondary)}
+.pk-n--own{font-weight:500;color:var(--text-primary)}
+.pk-low,.pk-low .pk-n{color:var(--warning-text)}
+.pk-none,.pk-n.pk-none{color:var(--text-tertiary);font-weight:400}
+.pk-flag{display:inline-flex;align-items:center;gap:var(--space-4);vertical-align:middle}
+.pk-flag .dd-icon{width:var(--icon-xs);height:var(--icon-xs);color:var(--warning-text)}
+.pk-price{font-size:15px;line-height:20px;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.pk-price2{font-size:14px;line-height:20px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+/* количество в строке (DdQtyField с суффиксом): поле 64 + единица 56; цель касания — вся ячейка 56 */
+.pk-qcell{position:relative}
+.pk-qty{display:flex;align-items:center;width:100%;height:var(--control-lg);padding:0 0 0 var(--space-8);border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:var(--surface-2);cursor:text}
+.pk-qty::after{content:"";position:absolute;inset:0}
+.pk-qty input{flex:1 1 auto;min-width:0;width:100%;height:100%;padding:0;border:0;outline:0;background:transparent;color:var(--text-primary);font-family:inherit;font-size:18px;line-height:24px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.pk-qty input::placeholder{color:var(--text-tertiary);font-weight:500;opacity:1}
+/* одна единица — простой текст без разделителя; при нескольких единицах — ▾ и список (PICK-05) */
+.pk-qty__unit{flex:none;display:inline-flex;align-items:center;justify-content:center;align-self:stretch;min-width:var(--touch-pos);font-size:14px;line-height:20px;color:var(--text-tertiary)}
+.pk-qty--focus{background:var(--surface);border-color:var(--focus-ring);box-shadow:0 0 0 1px var(--focus-ring)}
+.pk-qty--focus .pk-qty__unit{color:var(--text-secondary)}
+.pk-caret{flex:none;width:2px;height:var(--space-24);margin-left:var(--space-2);background:var(--text-primary)}
+.pk-qty--off{background:var(--surface-2);border-color:transparent;cursor:not-allowed}
+.pk-qty--off .pk-qty__lock{flex:1 1 auto;display:inline-flex;justify-content:flex-end;color:var(--text-disabled)}
+.pk-qty--off .pk-qty__lock .dd-icon{width:var(--icon-sm);height:var(--icon-sm)}
+.pk-qty--off .pk-qty__unit{color:var(--text-disabled)}
+/* строка‑курсор = dd-row--selected + кольцо фокуса (UI §7.13) */
+.pk-table tbody tr.dd-row--selected td{box-shadow:inset 0 2px 0 var(--focus-ring),inset 0 -2px 0 var(--focus-ring)}
+.pk-table tbody tr.dd-row--selected td:first-child{box-shadow:inset 2px 0 0 var(--focus-ring),inset 0 2px 0 var(--focus-ring),inset 0 -2px 0 var(--focus-ring)}
+.pk-table tbody tr.dd-row--selected td:last-child{box-shadow:inset -2px 0 0 var(--focus-ring),inset 0 2px 0 var(--focus-ring),inset 0 -2px 0 var(--focus-ring)}
+/* заблокированная строка = dd-row--muted: серые название, остатки и цены */
+.pk-table tbody tr.dd-row--muted .pk-prod__name{color:var(--text-secondary)}
+.pk-table tbody tr.dd-row--muted .pk-n,.pk-table tbody tr.dd-row--muted .pk-price,.pk-table tbody tr.dd-row--muted .pk-price2{color:var(--text-tertiary);font-weight:400}
+/* строка подсказок: буфер; «Alt ←→ единица» — только у товара с несколькими единицами (у кабеля одна — шт) */
+.pk-buffer{color:var(--text-primary)}
+.pk-buffer b{font-weight:600;font-variant-numeric:tabular-nums}
+/* PK:END */
+/* PD:BEGIN — подбор в документе (PICKER_SPEC §2.2): полноэкранный слой поверх редактора, меню бэк‑офиса скрыто.
+   Шапка 56 (назад · поиск и контекст · кто и закрыть); тело: группы 216 | таблица | «Подобрано» 360; плотность desktop — строка 44.
+   --picker-basket-width — предложенный токен (PICKER_SPEC §12). Только токены. */
+.pd-app{--picker-tree-width:216px;--picker-basket-width:360px;--picker-col-hall:56px;--picker-col-branch:64px;--picker-col-other:72px;--picker-col-price:104px;--picker-col-price2:96px;--picker-col-qty-doc:120px;--picker-col-sum:112px;position:relative;display:grid;grid-template-columns:var(--picker-tree-width) minmax(0,1fr) var(--picker-basket-width);grid-template-rows:var(--topbar-height) minmax(0,1fr);height:100%;min-height:0;background:var(--canvas)}
+.pd-head{grid-column:1/-1;display:grid;grid-template-columns:var(--picker-tree-width) minmax(0,1fr) var(--picker-basket-width);align-items:center;min-width:0;height:var(--topbar-height);border-bottom:1px solid var(--border-default);background:var(--surface)}
+.pd-head__back{display:flex;align-items:center;height:100%;padding:0 var(--space-8);border-right:1px solid var(--border-default);min-width:0}
+.pd-head__back .dd-btn{max-width:100%;justify-content:flex-start;padding:0 var(--space-8)}
+.pd-head__back .dd-btn>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd-head__main{display:flex;align-items:center;gap:var(--space-16);min-width:0;height:100%;padding:0 var(--space-16)}
+.pd-head__main .dd-input-group{flex:0 1 400px;min-width:0}
+.pd-ctx{display:flex;flex-direction:column;min-width:0}
+.pd-ctx__title{font-size:14px;line-height:20px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pd-ctx__meta{display:flex;align-items:center;gap:var(--space-6);font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pd-ctx__meta .dd-icon{flex:none;width:var(--icon-xs);height:var(--icon-xs)}
+.pd-head__side{display:flex;align-items:center;justify-content:flex-end;gap:var(--space-8);height:100%;padding:0 var(--space-12) 0 var(--space-16);border-left:1px solid var(--border-default);min-width:0}
+.pd-who{display:flex;align-items:center;gap:var(--space-8);min-width:0;margin-right:auto}
+.pd-who__text{display:flex;flex-direction:column;min-width:0}
+.pd-who__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pd-who__role{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+/* дерево и таблица — плотнее, чем на кассе (мышь и клавиатура) */
+.pd-app .pk-tree{background:var(--surface)}
+.pd-app .pk-tree__head{padding:var(--space-12) var(--space-12) var(--space-4) var(--space-16)}
+.pd-app .pk-node{min-height:var(--control-md);font-size:14px;line-height:20px;padding:var(--space-2) var(--space-8)}
+.pd-app .pk-node--child{padding-left:var(--space-12)}
+.pd-app .pk-tree__foot .dd-btn{height:var(--control-md)}
+.pd-app .pk-main{position:relative}
+.pd-app .pk-tools{padding:var(--space-12) var(--space-16)}
+.pd-app .pk-toolrow .dd-breadcrumbs{font-size:13px;line-height:18px}
+.pd-table td{height:var(--row-comfortable)}
+.pd-col--qty{width:var(--picker-col-qty-doc)}
+.pd-col--sum{width:var(--picker-col-sum)}
+.pd-table td:first-child{padding-right:var(--space-4)}
+.pd-table .pk-thumb{width:var(--avatar-md);height:var(--avatar-md);border-radius:var(--radius-sm)}
+.pd-table .pk-thumb .dd-icon{width:var(--icon-sm);height:var(--icon-sm)}
+.pd-table .pk-prod__l1{font-size:14px;line-height:18px;-webkit-line-clamp:1}
+.pd-table .pk-n,.pd-table .pk-price,.pd-table .pk-price2{font-size:14px;line-height:20px}
+.pd-table .pk-qty{height:var(--control-md);padding-left:var(--space-8)}
+.pd-table .pk-qty input{font-size:15px;line-height:20px}
+.pd-table .pk-qty__unit{min-width:var(--control-md);font-size:13px}
+.pd-table .pk-caret{height:var(--space-20)}
+.pd-sum{font-size:14px;line-height:20px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.pd-sum--none{color:var(--text-tertiary);font-weight:400}
+/* «Подобрано» */
+.pd-basket{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--border-default);background:var(--surface)}
+.pd-basket__head{display:flex;align-items:center;gap:var(--space-8);min-height:var(--control-pos-lg);padding:var(--space-8) var(--space-12) var(--space-8) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.pd-basket__title{margin:0;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.pd-basket__sub{display:block;font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.pd-basket__lines{flex:1 1 auto;min-height:0;overflow:auto}
+.pd-line{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--space-12);row-gap:var(--space-2);padding:var(--space-12) var(--space-16) var(--space-12) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.pd-line__name{font-size:14px;line-height:20px;font-weight:500;color:var(--text-primary);min-width:0}
+.pd-line__total{font-size:14px;line-height:20px;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.pd-line__meta{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2) var(--space-6);font-size:13px;line-height:18px;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+.pd-line__meta b{font-weight:600;color:var(--text-secondary)}
+.pd-line--flash{background:var(--highlight)}
+.pd-line--flash .pd-line__meta{color:var(--text-secondary)}
+.pd-basket__foot{display:flex;flex-direction:column;gap:var(--space-6);padding:var(--space-16) var(--space-20) var(--space-20);border-top:1px solid var(--border-default);background:var(--surface-2)}
+.pd-row{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-12);font-size:14px;line-height:20px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.pd-row>:last-child{color:var(--text-primary);font-weight:500;white-space:nowrap}
+.pd-row--muted,.pd-row--muted>:last-child{font-size:13px;line-height:18px;color:var(--text-tertiary);font-weight:400}
+.pd-total{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-12);margin:var(--space-6) 0 var(--space-12);padding-top:var(--space-12);border-top:1px solid var(--border-default)}
+.pd-total__label{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.pd-total__value{font-size:24px;line-height:32px;font-weight:700;letter-spacing:-0.01em;color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pd-total__value small{margin-left:var(--space-4);font-size:14px;line-height:20px;font-weight:600;color:var(--text-secondary)}
+.pd-basket__foot .dd-btn--primary{justify-content:space-between}
+/* PD:END */
+/* PU5 (из PICK-05): подписи под числами и поле с выбором единицы «л. ▾». Только токены. */
+.pk-sub{display:block;font-size:12px;line-height:16px;font-weight:400;color:var(--text-tertiary);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pk-sub--ok{color:var(--success-text)}
+.pk-qty__unit--menu{gap:var(--space-2);margin-left:var(--space-4);padding:0 var(--space-6) 0 var(--space-8);border-left:1px solid var(--border-subtle);color:var(--text-secondary);font-weight:500;cursor:pointer}
+.pk-unit-chev{width:var(--icon-xs);height:var(--icon-xs);color:var(--text-tertiary)}
+.pk-qty--focus .pk-qty__unit--menu{border-left-color:var(--border-default);color:var(--text-primary)}
+/* PO:BEGIN — подбор в заказ поставщику (PICKER_SPEC §1.1 «Заказ поставщику», §2.2, §6.4; BL OP‑M07‑17). Только токены.
+   Таблица = 1440 − 216 − 360 = 864: Товар · арт. поставщика 220 (минимум §3.1) · База 72 · В заказах 70 · Норма 80 ·
+   Предложено 72 · Кратность 74 · Закупка 62 · Кол‑во 120 (= --picker-col-qty-doc, PICK-04) · Сумма 94.
+   Остатки, норма, предложено и кратность — в базовой единице
+   (как считает OP‑M07‑17); Кол‑во — в единице закупки (фасовка поставщика, CSI PUR‑02). --picker-col-* — предложенные токены. */
+.po-app{--picker-col-base:72px;--picker-col-onorder:70px;--picker-col-norm:80px;--picker-col-suggest:72px;--picker-col-pack:74px;--picker-col-cost:62px;--picker-col-qty-po:120px;--picker-col-sum-po:94px}
+.po-col--base{width:var(--picker-col-base)}
+.po-col--onorder{width:var(--picker-col-onorder)}
+.po-col--norm{width:var(--picker-col-norm)}
+.po-col--suggest{width:var(--picker-col-suggest)}
+.po-col--pack{width:var(--picker-col-pack)}
+.po-col--cost{width:var(--picker-col-cost)}
+.po-col--qty{width:var(--picker-col-qty-po)}
+.po-col--sum{width:var(--picker-col-sum-po)}
+/* 9 колонок в 864: поля ячеек 6 вместо 8. ОТСТУПЛЕНИЕ от §2.2 (строка 44, row-comfortable, как PICK-04): в «Товар» 220
+   название переносится на 2 строки (§3.1 — не обрезается), метка учёта «Партия» идёт за ним; бейдж «Подобрано · N»
+   за названием не помещается (ушёл бы в 3-ю строку и обрезался), поэтому стоит строкой ниже вместе с артикулом
+   поставщика — строка до 68 (название в 1 строку — 51). Число в бейдже — в единице поля «Кол‑во», как серое число
+   в пустом поле; артикул поставщика — без префикса (короткий код), чтобы бейдж с числом и артикул помещались в 160. */
+.po-table th,.po-table td{padding:0 var(--space-6)}
+.po-table td{padding-top:var(--space-6);padding-bottom:var(--space-6)}
+.po-table th.po-th-wrap{white-space:normal;line-height:16px}
+.po-table .pk-prod__l1{-webkit-line-clamp:2}
+.po-table .pk-prod__l2{gap:var(--space-6)}
+.po-table .pk-prod__l2 .dd-badge{flex:none;height:calc(var(--space-16) + var(--space-2))}
+.po-table .pk-prod__meta .dd-mono{color:var(--text-secondary)}
+.po-sugg{font-weight:600;color:var(--text-primary)}
+/* поле 120, как в PICK-04: суффикс с ▾ и левое поле (число прижато вправо) на 4 уже, чтобы «=450» с курсором
+   помещалось рядом с «меш. ▾» */
+.po-table .pk-qty{padding-left:var(--space-4)}
+.po-table .pk-qty__unit--menu{margin-left:0;padding:0 var(--space-4)}
+/* все 4 строки видны — низ не гаснет; рамка таблицы закрыта снизу */
+.pk-main>.dd-table-wrap.po-wrap{flex:none;border-bottom-width:1px;-webkit-mask-image:none;mask-image:none}
+.pk-main>.sh-hints{margin-top:auto}
+/* расчёт «Предложено» для строки в фокусе */
+.po-calc{flex:none;margin:var(--space-16);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface);overflow:hidden}
+.po-calc__head{display:flex;align-items:baseline;flex-wrap:wrap;gap:var(--space-2) var(--space-8);padding:var(--space-12) var(--space-16);border-bottom:1px solid var(--border-subtle);background:var(--surface-2)}
+.po-calc__title{margin:0;font-size:14px;line-height:20px;font-weight:600;color:var(--text-primary)}
+.po-calc__sub{font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.po-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:var(--space-12) var(--space-16)}
+.po-step{display:flex;flex-direction:column;gap:var(--space-2);min-width:0;padding:0 var(--space-12);border-left:1px solid var(--border-subtle)}
+.po-step:first-child{padding-left:0;border-left:0}
+.po-step__label{font-size:12px;line-height:16px;font-weight:500;color:var(--text-tertiary)}
+.po-step__value{font-size:18px;line-height:24px;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.po-step__value small{margin-left:var(--space-4);font-size:13px;line-height:18px;font-weight:500;color:var(--text-secondary)}
+.po-step__calc{font-size:12px;line-height:16px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.po-step--result .po-step__value{color:var(--primary-text)}
+.po-change{display:flex;align-items:flex-start;gap:var(--space-8);margin:0 var(--space-16) var(--space-16);padding:var(--space-8) var(--space-12);border:1px solid var(--info-border);border-radius:var(--radius-md);background:var(--info-subtle);font-size:13px;line-height:18px;color:var(--text-primary)}
+.po-change>.dd-icon{flex:none;width:var(--icon-sm);height:var(--icon-sm);margin-top:var(--space-2);color:var(--info-text)}
+.po-change b{font-weight:600;font-variant-numeric:tabular-nums}
+/* остаток с заказом против нормы: шкала 0…макс. 1 000, засечка — мин. 800 (ширины в % — раскладка) */
+.po-bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--space-8) var(--space-12);padding:0 var(--space-16) var(--space-12)}
+.po-bars__label{font-size:12px;line-height:16px;font-weight:500;color:var(--text-secondary);white-space:nowrap}
+.po-bars__val{font-size:13px;line-height:18px;color:var(--text-secondary);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.po-bars__val b{font-weight:600;color:var(--text-primary)}
+.po-bar{position:relative;height:var(--space-12);border-radius:var(--radius-full);background:var(--surface-3)}
+.po-bar__have{position:absolute;top:0;bottom:0;left:0;border-radius:var(--radius-full) 0 0 var(--radius-full);background:var(--border-strong)}
+.po-bar__order{position:absolute;top:0;bottom:0;background:var(--primary)}
+.po-bar__order--alt{background:var(--info)}
+.po-bar__min{position:absolute;top:calc(var(--space-4) * -1);bottom:calc(var(--space-4) * -1);width:2px;margin-left:-1px;border-radius:var(--radius-full);background:var(--text-primary)}
+.po-scale{grid-column:2;position:relative;height:var(--space-16);font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;font-variant-numeric:tabular-nums}
+.po-scale>span{position:absolute;top:0;transform:translateX(-50%)}
+.po-scale>span:first-child{transform:none}
+.po-scale>span:last-child{transform:translateX(-100%)}
+/* «Подобрано»: строка как предложено; ожидающая замена у строки в фокусе */
+.po-line-note{grid-column:1/-1;display:flex;align-items:center;gap:var(--space-4);margin-top:var(--space-2);font-size:12px;line-height:16px;color:var(--info-text);font-variant-numeric:tabular-nums}
+.po-line-note .dd-icon{flex:none;width:var(--icon-xs);height:var(--icon-xs)}
+.po-line-note--ok{color:var(--success-text)}
+/* PO:END */
+</style>
+</helmet>
+<div class="dd-screen" data-theme="{{theme}}">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M17 7v10"/></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+<symbol id="i-cloud-check" viewBox="0 0 24 24"><path d="m17 15-5.5 5.5L9 18"/><path d="M5 17.743A7 7 0 1 1 15.71 10h1.79a4.5 4.5 0 0 1 1.5 8.742"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-package" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+<symbol id="i-arrow-down-right" viewBox="0 0 24 24"><path d="m7 7 10 10"/><path d="M17 7v10H7"/></symbol>
+<symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+<symbol id="i-clipboard-check" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-arrow-up-down" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></symbol>
+<symbol id="i-columns" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="m2 12 8.58 3.91a2 2 0 0 0 1.66 0L21 12"/><path d="m2 17 8.58 3.91a2 2 0 0 0 1.66 0L21 17"/></symbol>
+<symbol id="i-ruler" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></symbol>
+<symbol id="i-hammer" viewBox="0 0 24 24"><path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+</svg>
+<div class="pd-app po-app">
+  <!-- ═══ Шапка 56 (PICKER_SPEC §2.2): назад · поиск (Ctrl+F; F2 в бэк‑офисе — «Чеки») и контекст · кто и закрыть ═══ -->
+  <header class="pd-head">
+    <div class="pd-head__back"><button class="dd-btn dd-btn--ghost" type="button" aria-label="К заказу ЗП‑000087, Esc"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-left"/></svg><span>К заказу ЗП‑000087</span></button></div>
+    <div class="pd-head__main">
+      <label class="dd-input-group">
+        <span class="dd-input-group__affix"><svg class="dd-icon" aria-hidden="true"><use href="#i-scan"/></svg></span>
+        <input type="search" placeholder="Скан или поиск: название, артикул" aria-label="Поиск во всех группах: название, наш артикул или артикул поставщика, штрихкод, QR. Ctrl+F. Скан принимается при любом фокусе">
+        <span class="dd-input-group__affix"><span class="pk-keys"><kbd class="dd-kbd">Ctrl</kbd><kbd class="dd-kbd">F</kbd></span></span>
+      </label>
+      <div class="pd-ctx"><span class="pd-ctx__title">Подбор в заказ ЗП‑000087</span><span class="pd-ctx__meta"><svg class="dd-icon" aria-hidden="true"><use href="#i-truck"/></svg>Gips Profil Trade <span aria-hidden="true">→</span> База · закупка с НДС · срок поставки 5 дн.</span></div>
+    </div>
+    <div class="pd-head__side">
+      <span class="pd-who"><span class="dd-avatar">УН</span><span class="pd-who__text"><span class="pd-who__name">Улугбек Норматов</span><span class="pd-who__role">Управляющий филиалом</span></span></span>
+      <span class="dd-sync dd-sync--synced" role="status" aria-label="Синхронизировано" title="Синхронизировано"><svg class="dd-icon" aria-hidden="true"><use href="#i-cloud-check"/></svg></span>
+      <button class="dd-icon-btn" type="button" aria-label="Закрыть подбор, Esc. Подобрано 4 позиции — спросим «Закрыть подбор?»" aria-haspopup="dialog"><svg class="dd-icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+  </header>
+
+  <!-- ═══ ГРУППЫ 216 (§5.1): Qurilish Savdo, 1 240 товаров; в закупочном документе служебные узлы «Ассортимент поставщика» и «Ниже нормы» ═══ -->
+  <nav class="pk-tree" aria-label="Группы товаров">
+    <div class="pk-tree__head">
+      <span class="pk-tree__title" id="pk-tree-title">Группы</span>
+      <span class="pk-keys" title="Скрыть или показать группы"><kbd class="dd-kbd">Ctrl</kbd><kbd class="dd-kbd">G</kbd></span>
+    </div>
+    <div class="pk-tree__list" role="tree" aria-labelledby="pk-tree-title">
+      <button class="pk-node" type="button" role="treeitem" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-package"/></svg><span class="pk-node__label">Все товары</span><span class="pk-node__count">1 240</span></button>
+      <button class="pk-node pk-node--active" type="button" role="treeitem" aria-selected="true" title="Товары, которые возит Gips Profil Trade: ГКЛ, профиль, саморезы, шпаклёвка"><svg class="dd-icon" aria-hidden="true"><use href="#i-truck"/></svg><span class="pk-node__label">Ассортимент поставщика</span><span class="pk-node__count">4</span></button>
+      <button class="pk-node" type="button" role="treeitem" aria-selected="false" title="Товары, у которых доступно на складе «База» меньше нормы мин."><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-down-right"/></svg><span class="pk-node__label">Ниже нормы</span></button>
+      <button class="pk-node" type="button" role="treeitem" aria-selected="false" title="Позиции чеков филиала за 7 дней"><svg class="dd-icon" aria-hidden="true"><use href="#i-history"/></svg><span class="pk-node__label">Недавно продано</span></button>
+      <button class="pk-node" type="button" role="treeitem" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-clipboard-check"/></svg><span class="pk-node__label">Подобрано</span><span class="pk-node__count">4</span></button>
+      <div class="pk-tree__sep" role="none"></div>
+      <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Сухие смеси</span><span class="pk-node__count">186</span></button>
+      <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Металлопрокат</span><span class="pk-node__count">214</span></button>
+      <button class="pk-node" type="button" role="treeitem" aria-selected="false"><span class="pk-node__spacer" aria-hidden="true"></span><span class="pk-node__label">Гипсокартон и профиль</span><span class="pk-node__count">96</span></button>
+      <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Крепёж</span><span class="pk-node__count">268</span></button>
+      <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Плитка и наполь&shy;ные покрытия</span><span class="pk-node__count">172</span></button>
+      <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Электрика</span><span class="pk-node__count">118</span></button>
+      <button class="pk-node" type="button" role="treeitem" aria-selected="false"><span class="pk-node__spacer" aria-hidden="true"></span><span class="pk-node__label">Кирпич и блоки</span><span class="pk-node__count">42</span></button>
+      <button class="pk-node" type="button" role="treeitem" aria-selected="false"><span class="pk-node__spacer" aria-hidden="true"></span><span class="pk-node__label">Утеплители</span><span class="pk-node__count">38</span></button>
+      <button class="pk-node" type="button" role="treeitem" aria-selected="false"><span class="pk-node__spacer" aria-hidden="true"></span><span class="pk-node__label">Лакокрасочные</span><span class="pk-node__count">64</span></button>
+      <button class="pk-node" type="button" role="treeitem" aria-selected="false"><span class="pk-node__spacer" aria-hidden="true"></span><span class="pk-node__label">Инструмент</span><span class="pk-node__count">42</span></button>
+    </div>
+    <div class="pk-tree__foot">
+      <button class="dd-btn dd-btn--secondary dd-btn--block" type="button" aria-label="Все фильтры: наличие, бренд, цена, учёт, характеристики, архивные. Ctrl+Shift+F"><svg class="dd-icon" aria-hidden="true"><use href="#i-sliders"/></svg>Фильтры<span class="dd-btn__hint">Ctrl ⇧ F</span></button>
+    </div>
+  </nav>
+
+  <div class="pk-main">
+    <div class="pk-tools">
+      <div class="pk-toolrow">
+        <button class="dd-chip" type="button" aria-pressed="false">Ниже нормы</button>
+        <button class="dd-chip" type="button" aria-haspopup="listbox">Бренд<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+        <span class="dd-breadcrumbs dd-grow" aria-live="polite"><span class="sh-crumb-current">Ассортимент поставщика</span><span aria-hidden="true">·</span><span>4 товара</span></span>
+        <button class="dd-btn dd-btn--ghost dd-btn--sm" type="button" aria-haspopup="listbox" aria-label="Сортировка: по названию"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-up-down"/></svg>По названию</button>
+        <button class="dd-icon-btn dd-icon-btn--outline" type="button" aria-label="Настроить колонки: видимость, порядок, ширина. Закупочные цены — с правом «Видеть себестоимость»"><svg class="dd-icon" aria-hidden="true"><use href="#i-columns"/></svg></button>
+      </div>
+    </div>
+
+    <!-- ТАБЛИЦА (§3, §1.1 «Заказ поставщику»): склад доставки База; «Предложено» — BL OP‑M07‑17 при L = 5 (срок поставки),
+         T = 14 (запас), O = 0; цель = max(норма мин., ⌈спрос × (L + T)⌉); нужно = цель − доступно − в заказах; не выше
+         макс. − доступно − в заказах; вверх до кратности, затем мин. партия. Все 4 строки уже подобраны «как предложено»
+         (PICKER_SPEC §10.4) = 91 700 000. Розничных цен в подборе заказа нет. -->
+    <div class="dd-table-wrap po-wrap">
+      <table class="dd-table pk-table pd-table po-table" role="grid" aria-label="Ассортимент поставщика Gips Profil Trade: 4 товара" aria-rowcount="5">
+        <colgroup>
+          <col>
+          <col class="po-col--base">
+          <col class="po-col--onorder">
+          <col class="po-col--norm">
+          <col class="po-col--suggest">
+          <col class="po-col--pack">
+          <col class="po-col--cost">
+          <col class="po-col--qty">
+          <col class="po-col--sum">
+        </colgroup>
+        <thead>
+          <tr>
+            <th scope="col">Товар · арт. поставщика</th>
+            <th scope="col" class="dd-table__num" title="Склад доставки «База — открытая площадка»: доступно = остаток − резерв, в базовой единице"><span class="pk-th"><span>База</span><span class="pk-th__sub">доступно</span></span></th>
+            <th scope="col" class="dd-table__num" title="Заказано и не получено: заказы «На согласовании» и «Заказан» плюс перемещения в пути на «Базу». Черновики не учитываются">В заказах</th>
+            <th scope="col" class="dd-table__num" title="Норма склада «База»: минимальный и максимальный остаток"><span class="pk-th"><span>Норма</span><span class="pk-th__sub">мин–макс</span></span></th>
+            <th scope="col" class="dd-table__num po-th-wrap" title="Предложено: цель − доступно − в заказах, не выше максимума, вверх до кратности. Цель — большее из нормы мин. и спроса за срок поставки 5 дн. + запас 14 дн.">Предло&shy;жено</th>
+            <th scope="col" class="dd-table__num" title="Кратность и минимальная партия поставщика, в базовой единице">Кратность</th>
+            <th scope="col" class="dd-table__num pk-th--active" title="Активная цена: последняя закупочная у Gips Profil Trade, с НДС. Видна с правом «Видеть себестоимость»"><span class="pk-th"><span>Закупка</span><span class="pk-th__sub">с НДС</span></span></th>
+            <th scope="col" class="pk-qhead">Кол‑во</th>
+            <th scope="col" class="dd-table__num">Сумма</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- 1 · ГКЛ: A 900, спрос 40/день × 19 = 760 < мин. 1 500 → цель 1 500; нужно 600; ≤ 2 000 − 900 − 0 = 1 100;
+               кратно 50 (поддон), мин. партия 100 → 600 = 12 поддонов; 600 × 52 000 = 31 200 000 -->
+          <tr aria-selected="false">
+            <td><div class="pk-prod"><span class="pk-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-layers"/></svg></span><span class="pk-prod__text"><span class="pk-prod__l1"><span class="pk-prod__name">Гипсокартон ГКЛ 12,5 мм 1200×2500</span></span><span class="pk-prod__l2"><span class="dd-badge dd-badge--primary-solid" title="Подобрано 600 л. (12 поддонов)">Подобрано · 600</span><span class="pk-prod__meta"><span class="dd-mono" title="Артикул поставщика. Наш артикул — QS-GKL-125">10125</span></span></span></span></div></td>
+            <td class="dd-table__num"><span class="pk-n pk-n--own">900</span><span class="pk-sub">л.</span></td>
+            <td class="dd-table__num"><span class="pk-n pk-none">0</span></td>
+            <td class="dd-table__num"><span class="pk-n">1 500</span><span class="pk-sub">до 2 000</span></td>
+            <td class="dd-table__num"><span class="pk-n po-sugg">600</span><span class="pk-sub pk-sub--ok">принято</span></td>
+            <td class="dd-table__num" title="Кратность 50 листов (поддон), минимальная партия 100 листов"><span class="pk-n">50</span><span class="pk-sub">поддон</span></td>
+            <td class="dd-table__num"><span class="pk-price">52 000</span><span class="pk-sub">за л.</span></td>
+            <td class="pk-qcell"><label class="pk-qty" title="Подобрано 600 л. Набранное добавится; «=» — заменить"><input type="text" inputmode="decimal" placeholder="600" aria-label="Количество: Гипсокартон ГКЛ 12,5 мм; подобрано 600 листов, набранное добавится"><span class="pk-qty__unit pk-qty__unit--menu">л.<svg class="dd-icon pk-unit-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label></td>
+            <td class="dd-table__num"><span class="pd-sum">31 200 000</span></td>
+          </tr>
+          <!-- 2 · Профиль: A 1 800, спрос 60 × 19 = 1 140 < мин. 3 000 → нужно 1 200; ≤ 3 600 − 1 800 = 1 800; кратно 12 (связка)
+               → 1 200 шт = 100 связок; 1 200 × 20 500 = 24 600 000 -->
+          <tr aria-selected="false">
+            <td><div class="pk-prod"><span class="pk-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-ruler"/></svg></span><span class="pk-prod__text"><span class="pk-prod__l1"><span class="pk-prod__name">Профиль ПП 60×27, 3 м</span></span><span class="pk-prod__l2"><span class="dd-badge dd-badge--primary-solid" title="Подобрано 100 связ. = 1 200 шт">Подобрано · 100</span><span class="pk-prod__meta"><span class="dd-mono" title="Артикул поставщика. Наш артикул — QS-PP-6027">20627</span></span></span></span></div></td>
+            <td class="dd-table__num"><span class="pk-n pk-n--own">1 800</span><span class="pk-sub">шт</span></td>
+            <td class="dd-table__num"><span class="pk-n pk-none">0</span></td>
+            <td class="dd-table__num"><span class="pk-n">3 000</span><span class="pk-sub">до 3 600</span></td>
+            <td class="dd-table__num"><span class="pk-n po-sugg">1 200</span><span class="pk-sub pk-sub--ok">принято</span></td>
+            <td class="dd-table__num" title="Кратность 12 шт (связка)"><span class="pk-n">12</span><span class="pk-sub">связка</span></td>
+            <td class="dd-table__num"><span class="pk-price">20 500</span><span class="pk-sub">за шт</span></td>
+            <td class="pk-qcell"><label class="pk-qty" title="Подобрано 100 связ. = 1 200 шт. Набранное добавится; «=» — заменить"><input type="text" inputmode="decimal" placeholder="100" aria-label="Количество: Профиль ПП 60×27; подобрано 100 связок = 1 200 шт, набранное добавится"><span class="pk-qty__unit pk-qty__unit--menu">связ.<svg class="dd-icon pk-unit-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label></td>
+            <td class="dd-table__num"><span class="pd-sum">24 600 000</span></td>
+          </tr>
+          <!-- 3 · Саморезы: A 350 000, спрос 12 000 × 19 = 228 000 < мин. 600 000 → нужно 250 000; ≤ 800 000 − 350 000 = 450 000;
+               кратно 10 000 (коробка) → 250 000 шт = 250 упак. (25 коробок); 250 × 46 000 = 11 500 000 -->
+          <tr aria-selected="false">
+            <td><div class="pk-prod"><span class="pk-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-hammer"/></svg></span><span class="pk-prod__text"><span class="pk-prod__l1"><span class="pk-prod__name">Саморезы ГКЛ‑металл 3,5×25</span></span><span class="pk-prod__l2"><span class="dd-badge dd-badge--primary-solid" title="Подобрано 250 упак. = 250 000 шт (25 коробок)">Подобрано · 250</span><span class="pk-prod__meta"><span class="dd-mono" title="Артикул поставщика. Наш артикул — QS-SMZ-3525">30325</span></span></span></span></div></td>
+            <td class="dd-table__num"><span class="pk-n pk-n--own">350 000</span><span class="pk-sub">шт</span></td>
+            <td class="dd-table__num"><span class="pk-n pk-none">0</span></td>
+            <td class="dd-table__num"><span class="pk-n">600 000</span><span class="pk-sub">до 800 000</span></td>
+            <td class="dd-table__num"><span class="pk-n po-sugg">250 000</span><span class="pk-sub pk-sub--ok">принято</span></td>
+            <td class="dd-table__num" title="Кратность 10 000 шт (коробка = 10 упак.)"><span class="pk-n">10 000</span><span class="pk-sub">коробка</span></td>
+            <td class="dd-table__num"><span class="pk-price">46 000</span><span class="pk-sub">за упак.</span></td>
+            <td class="pk-qcell"><label class="pk-qty" title="Подобрано 250 упак. = 250 000 шт. Набранное добавится; «=» — заменить"><input type="text" inputmode="decimal" placeholder="250" aria-label="Количество: Саморезы ГКЛ‑металл 3,5×25; подобрано 250 упаковок = 250 000 шт, набранное добавится"><span class="pk-qty__unit pk-qty__unit--menu">упак.<svg class="dd-icon pk-unit-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label></td>
+            <td class="dd-table__num"><span class="pd-sum">11 500 000</span></td>
+          </tr>
+          <!-- 4 · В ФОКУСЕ. Шпаклёвка: A 400, спрос 20 × 19 = 380 < мин. 800 → нужно 400; ≤ 1 000 − 400 = 600; кратно 40 (поддон)
+               → 400 = 10 поддонов; подобрано 400 × 61 000 = 24 400 000. Пользователь меняет предложение: набрал «= 450» —
+               не кратно 40 → Enter округлит вверх до 480 (12 поддонов): 480 × 61 000 = 29 280 000; 480 ≤ 600 — максимум не превышен.
+               До Enter «Подобрано» и итог не меняются. -->
+          <tr class="dd-row--selected" aria-selected="true">
+            <td><div class="pk-prod"><span class="pk-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-package"/></svg></span><span class="pk-prod__text"><span class="pk-prod__l1"><span class="pk-prod__name">Шпаклёвка финишная гипсовая, 25 кг</span> <span class="pk-tag" title="Учёт партий: партия и срок указываются при приходе">Партия</span></span><span class="pk-prod__l2"><span class="dd-badge dd-badge--primary-solid" title="Подобрано 400 меш. (10 поддонов)">Подобрано · 400</span><span class="pk-prod__meta"><span class="dd-mono" title="Артикул поставщика. Наш артикул — QS-SHP-25">40025</span></span></span></span></div></td>
+            <td class="dd-table__num"><span class="pk-n pk-n--own">400</span><span class="pk-sub">меш.</span></td>
+            <td class="dd-table__num"><span class="pk-n pk-none">0</span></td>
+            <td class="dd-table__num"><span class="pk-n">800</span><span class="pk-sub">до 1 000</span></td>
+            <td class="dd-table__num"><span class="pk-n po-sugg">400</span><span class="pk-sub pk-sub--ok">принято</span></td>
+            <td class="dd-table__num" title="Кратность 40 мешков (поддон)"><span class="pk-n">40</span><span class="pk-sub">поддон</span></td>
+            <td class="dd-table__num"><span class="pk-price">61 000</span><span class="pk-sub">за меш.</span></td>
+            <td class="pk-qcell"><label class="pk-qty pk-qty--focus" title="Подобрано 400 меш. «=» — заменить"><input type="text" inputmode="decimal" value="=450" aria-label="Количество: Шпаклёвка финишная гипсовая; подобрано 400 мешков; набрано «= 450», округлится до 480 — кратно 40" aria-describedby="pk-buf"><span class="pk-caret" aria-hidden="true"></span><span class="pk-qty__unit pk-qty__unit--menu">меш.<svg class="dd-icon pk-unit-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label></td>
+            <td class="dd-table__num"><span class="pd-sum">24 400 000</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Как посчитано «Предложено» для строки в фокусе (BL OP‑M07‑17, единая формула автозаказа) и что даст замена -->
+    <section class="po-calc" aria-labelledby="po-calc-title">
+      <div class="po-calc__head"><h2 class="po-calc__title" id="po-calc-title">Как посчитано «Предложено» · Шпаклёвка финишная гипсовая, 25 кг</h2><span class="po-calc__sub">склад База · срок поставки 5 дн. + запас 14 дн.</span></div>
+      <div class="po-steps">
+        <div class="po-step"><span class="po-step__label">Спрос за 19 дн.</span><span class="po-step__value">380<small>меш.</small></span><span class="po-step__calc">20 в день × (5 + 14) дн.</span></div>
+        <div class="po-step"><span class="po-step__label">Цель</span><span class="po-step__value">800<small>меш.</small></span><span class="po-step__calc">норма мин. 800 больше спроса 380</span></div>
+        <div class="po-step"><span class="po-step__label">Не хватает</span><span class="po-step__value">400<small>меш.</small></span><span class="po-step__calc">800 − 400 на «Базе» − 0 в заказах</span></div>
+        <div class="po-step"><span class="po-step__label">До максимума</span><span class="po-step__value">600<small>меш.</small></span><span class="po-step__calc">1 000 − 400 − 0 = 600; 400 помещается</span></div>
+        <div class="po-step po-step--result"><span class="po-step__label">Предложено</span><span class="po-step__value">400<small>меш.</small></span><span class="po-step__calc">кратно 40 — 10 поддонов</span></div>
+      </div>
+      <div class="po-bars" aria-label="Остаток на «Базе» с заказом против нормы 800–1 000 мешков">
+        <span class="po-bars__label">Как предложено</span>
+        <div class="po-bar" role="img" aria-label="400 на «Базе» + 400 в заказе = 800 — ровно норма мин."><span class="po-bar__have" style="width:40%"></span><span class="po-bar__order" style="left:40%;width:40%"></span><span class="po-bar__min" style="left:80%"></span></div>
+        <span class="po-bars__val">400 + 400 = <b>800</b></span>
+        <span class="po-bars__label">После замены</span>
+        <div class="po-bar" role="img" aria-label="400 на «Базе» + 480 в заказе = 880 — выше мин. 800, ниже макс. 1 000"><span class="po-bar__have" style="width:40%"></span><span class="po-bar__order po-bar__order--alt" style="left:40%;width:48%"></span><span class="po-bar__min" style="left:80%"></span></div>
+        <span class="po-bars__val">400 + 480 = <b>880</b></span>
+        <div class="po-scale" aria-hidden="true"><span style="left:0">0</span><span style="left:40%">на «Базе» 400</span><span style="left:80%">мин. 800</span><span style="left:100%">макс. 1 000</span></div>
+      </div>
+      <p class="po-change" id="po-change"><svg class="dd-icon" aria-hidden="true"><use href="#i-info"/></svg><span>Вы меняете предложение: набрано «=&nbsp;450» — не кратно 40, по Enter округлится вверх до <b>480 меш.</b> (12 поддонов): 480&nbsp;×&nbsp;61 000 = <b>29 280 000 сум</b>. 480 меньше 600 до максимума — предупреждения нет. Итог заказа станет 96 580 000 сум.</span></p>
+    </section>
+
+    <footer class="sh-hints" aria-label="Горячие клавиши">
+      <span class="pk-buffer" id="pk-buf">=&nbsp;450 → кратно 40: <b>480 меш.</b> · <b>29 280 000 сум</b></span>
+      <span><kbd class="dd-kbd">Enter</kbd>480 вместо 400</span>
+      <span><kbd class="dd-kbd">Esc</kbd>сбросить</span>
+      <span><kbd class="dd-kbd">Ctrl</kbd><kbd class="dd-kbd">Enter</kbd>перенести в заказ</span>
+    </footer>
+  </div>
+
+  <!-- ═══ «ПОДОБРАНО» 360 (§1.3): 4 строки ЗП‑000087 (PICKER_SPEC §10.4): 31 200 000 + 24 600 000 + 11 500 000 + 24 400 000
+       = 91 700 000; НДС 12 % в цене: 91 700 000 × 12 / 112 = 9 825 000. Перенос — одной ревизией строк заказа. ═══ -->
+  <aside class="pd-basket" aria-label="Подобрано в заказ">
+    <div class="pd-basket__head">
+      <div class="dd-grow"><h2 class="pd-basket__title">Подобрано · 4 поз.</h2><span class="pd-basket__sub">в заказ ЗП‑000087 · ещё не перенесено</span></div>
+      <button class="dd-icon-btn" type="button" aria-label="Очистить подобранное" aria-haspopup="dialog"><svg class="dd-icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+    </div>
+    <div class="pd-basket__lines" role="list">
+      <div class="pd-line" role="listitem"><span class="pd-line__name">Гипсокартон ГКЛ 12,5 мм 1200×2500</span><span class="pd-line__total">31 200 000</span><span class="pd-line__meta"><b>600 л.</b> × 52 000 · 12 поддонов</span><span class="po-line-note po-line-note--ok"><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>Как предложено</span></div>
+      <div class="pd-line" role="listitem"><span class="pd-line__name">Профиль ПП 60×27, 3 м</span><span class="pd-line__total">24 600 000</span><span class="pd-line__meta"><b>100 связ.</b> = 1 200 шт × 20 500</span><span class="po-line-note po-line-note--ok"><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>Как предложено</span></div>
+      <div class="pd-line" role="listitem"><span class="pd-line__name">Саморезы ГКЛ‑металл 3,5×25</span><span class="pd-line__total">11 500 000</span><span class="pd-line__meta"><b>250 упак.</b> × 46 000 · 250 000 шт</span><span class="po-line-note po-line-note--ok"><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>Как предложено</span></div>
+      <div class="pd-line" role="listitem"><span class="pd-line__name">Шпаклёвка финишная гипсовая, 25 кг</span><span class="pd-line__total">24 400 000</span><span class="pd-line__meta"><b>400 меш.</b> × 61 000 · 10 поддонов</span><span class="po-line-note po-line-note--ok"><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>Как предложено</span><span class="po-line-note"><svg class="dd-icon" aria-hidden="true"><use href="#i-info"/></svg>Набрано «=&nbsp;450» — по Enter станет 480 меш.</span></div>
+    </div>
+    <div class="pd-basket__foot">
+      <div class="pd-row"><span>Позиций</span><span>4</span></div>
+      <div class="pd-row pd-row--muted"><span>В т. ч. НДС 12 %</span><span>9 825 000 сум</span></div>
+      <div class="pd-total"><span class="pd-total__label">Итого</span><span class="pd-total__value">91 700 000<small>сум</small></span></div>
+      <button class="dd-btn dd-btn--primary dd-btn--lg dd-btn--block" type="button">Перенести в заказ<span class="pk-keys"><kbd class="dd-kbd dd-kbd--inverse">Ctrl</kbd><kbd class="dd-kbd dd-kbd--inverse">Enter</kbd></span></button>
+    </div>
+  </aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

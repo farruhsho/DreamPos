@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Подбор — ничего не найдено, колонки без прав</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds/dreamui/tokens.css">
+<link rel="stylesheet" href="../ds/dreamui/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+/* SH:BEGIN — Dream UI · shell additions v1 (_shell/SHELL.md §0). Tokens only. Copy this whole block into <helmet><style>. */
+/* sidebar: organization switcher, expandable groups, session row */
+.sh-org{width:100%;min-height:var(--touch-min);padding:var(--space-4) var(--space-8) var(--space-4) var(--space-6);border:1px solid var(--border-default);background:var(--surface);box-shadow:var(--shadow-xs)}
+.sh-org:hover{background:var(--surface);border-color:var(--border-strong)}
+.sh-org>span:nth-child(2){flex:1 1 auto;min-width:0}
+.sh-org .dd-switcher__org,.sh-org .dd-switcher__branch{overflow:hidden;text-overflow:ellipsis}
+.dd-nav-item[aria-expanded="true"]{color:var(--text-primary)}
+.sh-chev{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.sh-subnav{display:flex;flex-direction:column;gap:0;margin:var(--space-2) 0 var(--space-4) calc(var(--space-8) + var(--icon-md) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.sh-subnav .dd-nav-item{height:var(--control-sm);padding:0 var(--space-8) 0 var(--space-16);font-weight:400}
+.sh-subnav .dd-nav-item--active{font-weight:500}
+.sh-session{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) var(--space-4) 0 var(--space-8)}
+.dd-sidebar__footer>.dd-nav-item{height:var(--control-sm)}
+.sh-session__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.sh-session__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-session__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-touch .dd-nav-item,.sh-touch .sh-subnav .dd-nav-item{height:var(--touch-min)}
+/* topbar */
+.sh-vsep{flex:none;width:1px;height:var(--space-24);background:var(--border-default)}
+.sh-count{position:absolute;top:calc(var(--space-2) * -1);right:calc(var(--space-2) * -1);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+.dd-topbar .dd-breadcrumbs{margin:0;min-width:0;white-space:nowrap}
+.sh-crumb-current{color:var(--text-primary);font-weight:500}
+.dd-search-trigger>span:first-of-type{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-title{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* page */
+.sh-page{display:flex;flex-direction:column;gap:var(--space-24)}
+.sh-page-head{display:flex;flex-direction:column;gap:var(--space-16)}
+.sh-page-head .dd-page-header{margin:0}
+.sh-content-wide{padding:var(--space-32) var(--space-40)}
+/* POS frame */
+.sh-pos-bar{height:var(--control-pos-lg);padding:0 var(--space-12) 0 var(--space-16)}
+.sh-reg{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.sh-reg__icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--primary-subtle);color:var(--primary-text)}
+.sh-reg__title{display:block;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);white-space:nowrap}
+.sh-reg__meta{display:block;font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
+.sh-clock{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.sh-clock__time{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.sh-clock__date{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cashier{min-height:var(--touch-pos);height:var(--touch-pos);padding:0 var(--space-12) 0 var(--space-6)}
+.sh-catalog{padding:0;gap:0;overflow:hidden}
+.sh-catalog__tools{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-8)}
+.sh-catalog__scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--space-8) var(--space-16) var(--space-16)}
+.sh-hints{display:flex;align-items:center;gap:var(--space-6) var(--space-20);flex-wrap:wrap;padding:var(--space-8) var(--space-16);border-top:1px solid var(--border-default);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.sh-hints>span{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.sh-cart-meta{display:block;font-size:14px;line-height:20px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cart-customer{padding:var(--space-12) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.sh-cart-customer .dd-customer-chip{width:100%}
+.sh-cart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+/* phone */
+.sh-phone-bar{padding:0 var(--space-8) 0 var(--space-12);gap:var(--space-4)}
+.dd-bottomnav__item{position:relative}
+.sh-tabcount{position:absolute;top:var(--space-6);left:calc(50% + var(--space-4));box-shadow:0 0 0 2px var(--surface)}
+.sh-drawer-left{left:0;right:auto;width:calc(100% - var(--space-48));border-left:0;border-right:1px solid var(--border-default)}
+.sh-drawer-left>.dd-sidebar{width:100%;border-right:0;background:var(--surface-overlay)}
+/* SH:END */
+/* PS — из «Касса — ПК» (POS-01): покупатель в чеке */
+.ps-bare{display:flex;align-items:center;gap:var(--space-12);flex:1 1 auto;min-width:0;padding:0;border:0;background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer;border-radius:var(--radius-full)}
+.dd-customer-chip>.ps-bare{align-self:stretch}
+.ps-bare:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+/* PK:BEGIN — «Подбор товаров» SCR-SYS-48 (PICKER_SPEC §2.1, §3): раскладка и состояния. Только токены.
+   --picker-tree-width и --picker-col-* — предложенные токены (PICKER_SPEC §12, UI: picker-tree-width 200, ширины колонок §3.1).
+   Таблица = 1440 − 200 − 420 = 820: Товар 292 · Зал 56 · Склады филиала 64 · Др. 72 · Розница 104 · Опт 96 · Кол‑во 136. */
+.pk-catalog{--picker-tree-width:200px;--picker-col-hall:56px;--picker-col-branch:64px;--picker-col-other:72px;--picker-col-price:104px;--picker-col-price2:96px;--picker-col-qty:136px;display:grid;grid-template-columns:var(--picker-tree-width) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.pk-keys{display:inline-flex;align-items:center;gap:var(--space-2)}
+/* дерево групп */
+.pk-tree{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--border-default)}
+.pk-tree__head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);padding:var(--space-16) var(--space-12) var(--space-8) var(--space-16)}
+.pk-tree__title{font-size:13px;line-height:18px;font-weight:600;color:var(--text-secondary)}
+.pk-tree__list{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:auto;padding:0 var(--space-8) var(--space-8);-webkit-mask-image:linear-gradient(to bottom,black calc(100% - var(--space-32)),transparent);mask-image:linear-gradient(to bottom,black calc(100% - var(--space-32)),transparent)}
+.pk-node{display:flex;align-items:center;gap:var(--space-8);flex:none;width:100%;min-height:var(--touch-pos);padding:var(--space-4) var(--space-8);border:0;border-radius:var(--radius-md);background:transparent;color:var(--text-secondary);font-family:inherit;font-size:15px;line-height:20px;font-weight:500;text-align:left;cursor:pointer}
+.pk-node:hover{background:var(--surface-3);color:var(--text-primary)}
+.pk-node:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px}
+.pk-node>.dd-icon,.pk-node__spacer{flex:none;width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.pk-node__label{flex:1 1 auto;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pk-node__count{flex:none;font-size:13px;line-height:18px;font-weight:500;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+.pk-node--active,.pk-node--active:hover{background:var(--primary-subtle);color:var(--primary-text)}
+.pk-node--active>.dd-icon,.pk-node--active .pk-node__count{color:var(--primary-text)}
+.pk-node[aria-expanded="true"]{color:var(--text-primary)}
+/* раскрытый узел: отступ и линия как .sh-subnav */
+.pk-tree__group{display:flex;flex-direction:column;flex:none;margin:0 0 var(--space-4) calc(var(--space-8) + var(--icon-sm) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.pk-node--child{padding-left:var(--space-12);font-weight:400}
+.pk-tree__sep{flex:none;height:1px;margin:var(--space-8);background:var(--border-subtle)}
+.pk-tree__foot{padding:var(--space-8);border-top:1px solid var(--border-default)}
+.pk-tree__foot .dd-btn{justify-content:flex-start;padding:0 var(--space-12)}
+.pk-tree__foot .dd-btn__hint{margin-left:auto}
+/* центральная колонка */
+.pk-main{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--surface)}
+.pk-tools{display:flex;flex-direction:column;gap:var(--space-8);padding:var(--space-12) var(--space-16) var(--space-8)}
+.pk-toolrow{display:flex;align-items:center;gap:var(--space-8);min-width:0}
+.pk-toolrow .dd-segmented,.pk-toolrow .dd-chip,.pk-toolrow .dd-btn,.pk-toolrow .dd-icon-btn{flex:none}
+.pk-toolrow .dd-segmented--pos .dd-segmented__item{height:calc(var(--control-pos) - var(--space-6))}
+.pk-toolrow .dd-chip .dd-icon:last-child,.pk-toolrow .dd-btn .pk-chev{color:var(--text-tertiary)}
+.pk-toolrow .pk-chev{width:var(--icon-sm);height:var(--icon-sm)}
+.pk-toolrow .dd-breadcrumbs{margin:0 0 0 var(--space-8);white-space:nowrap;font-size:14px;line-height:20px}
+/* рамка таблицы — dd-table-wrap--fill без боковых рамок; низ гаснет: строк больше, чем видно (18 из 18 в «Избранном») */
+.pk-main>.dd-table-wrap{border-width:1px 0 0;border-radius:0;-webkit-mask-image:linear-gradient(to bottom,black calc(100% - var(--space-32)),transparent);mask-image:linear-gradient(to bottom,black calc(100% - var(--space-32)),transparent)}
+/* таблица */
+.pk-table{table-layout:fixed}
+.pk-col--hall{width:var(--picker-col-hall)}
+.pk-col--branch{width:var(--picker-col-branch)}
+.pk-col--other{width:var(--picker-col-other)}
+.pk-col--price{width:var(--picker-col-price)}
+.pk-col--price2{width:var(--picker-col-price2)}
+.pk-col--qty{width:var(--picker-col-qty)}
+.pk-table th{padding:0 var(--space-8)}
+.pk-table td{padding:0 var(--space-8)}
+.pk-table th:first-child,.pk-table td:first-child{padding-left:var(--space-16)}
+.pk-table td:first-child{padding-right:var(--space-4)}
+.pk-table th:last-child,.pk-table td:last-child{padding-right:var(--space-8)}
+.pk-th{display:inline-flex;flex-direction:column;align-items:flex-end;line-height:16px}
+.pk-th__sub{display:inline-flex;align-items:center;gap:var(--space-4);font-weight:500;color:var(--text-tertiary)}
+.pk-th__sub .dd-icon{width:var(--icon-xs);height:var(--icon-xs)}
+.dd-table th.pk-th--active{color:var(--primary-text);box-shadow:inset 0 -2px 0 var(--primary)}
+.dd-table th.pk-th--active .pk-th__sub{color:var(--primary-text)}
+.pk-qhead{text-align:center !important}
+.pk-prod{display:flex;align-items:center;gap:var(--space-8);min-width:0}
+/* место под фото 40 (§3.1): та же заглушка, что у плиток, — заливка без рамки */
+.pk-thumb{display:grid;place-items:center;flex:none;width:var(--avatar-lg);height:var(--avatar-lg);border-radius:var(--radius-md);background:var(--surface-3);color:var(--text-tertiary)}
+.pk-thumb .dd-icon{width:var(--icon-md);height:var(--icon-md)}
+.pk-prod__text{display:flex;flex-direction:column;gap:var(--space-2);flex:1 1 auto;min-width:0}
+/* название переносится на 2-ю строку, а не обрезается; метки учёта идут за ним */
+.pk-prod__l1{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:18px}
+.pk-prod__name{font-weight:500;letter-spacing:-0.01em;color:var(--text-primary)}
+.pk-prod__l1 .pk-tag{line-height:16px;vertical-align:top}
+/* бейдж состояния в строке названия: высота строки 18, чтобы перенос оставался в 56 */
+.pk-prod__l1 .dd-badge{height:calc(var(--space-16) + var(--space-2));vertical-align:top}
+.pk-prod__l2{display:flex;align-items:center;min-width:0}
+.pk-prod__meta{display:inline-flex;align-items:center;gap:var(--space-4);min-width:0;white-space:nowrap;font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.pk-prod__meta .dd-mono{font-size:12px}
+.pk-prod__meta .dd-icon{flex:none;width:var(--icon-xs);height:var(--icon-xs)}
+.pk-prod__meta--info{color:var(--text-secondary)}
+/* метка учёта: IMEI, S/N, DM — один вид для всех типов (Enter откроет свой диалог) */
+.pk-tag{display:inline-flex;align-items:center;padding:0 var(--space-4);border:1px solid var(--border-default);border-radius:var(--radius-xs);font-size:12px;line-height:14px;font-weight:600;letter-spacing:0.02em;color:var(--text-tertiary);white-space:nowrap}
+.pk-n{font-size:15px;line-height:20px;font-variant-numeric:tabular-nums;color:var(--text-secondary)}
+.pk-n--own{font-weight:500;color:var(--text-primary)}
+.pk-low,.pk-low .pk-n{color:var(--warning-text)}
+.pk-none,.pk-n.pk-none{color:var(--text-tertiary);font-weight:400}
+.pk-flag{display:inline-flex;align-items:center;gap:var(--space-4);vertical-align:middle}
+.pk-flag .dd-icon{width:var(--icon-xs);height:var(--icon-xs);color:var(--warning-text)}
+.pk-price{font-size:15px;line-height:20px;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.pk-price2{font-size:14px;line-height:20px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+/* количество в строке (DdQtyField с суффиксом): поле 64 + единица 56; цель касания — вся ячейка 56 */
+.pk-qcell{position:relative}
+.pk-qty{display:flex;align-items:center;width:100%;height:var(--control-lg);padding:0 0 0 var(--space-8);border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:var(--surface-2);cursor:text}
+.pk-qty::after{content:"";position:absolute;inset:0}
+.pk-qty input{flex:1 1 auto;min-width:0;width:100%;height:100%;padding:0;border:0;outline:0;background:transparent;color:var(--text-primary);font-family:inherit;font-size:18px;line-height:24px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.pk-qty input::placeholder{color:var(--text-tertiary);font-weight:500;opacity:1}
+/* одна единица — простой текст без разделителя; при нескольких единицах — ▾ и список (PICK-05) */
+.pk-qty__unit{flex:none;display:inline-flex;align-items:center;justify-content:center;align-self:stretch;min-width:var(--touch-pos);font-size:14px;line-height:20px;color:var(--text-tertiary)}
+.pk-qty--focus{background:var(--surface);border-color:var(--focus-ring);box-shadow:0 0 0 1px var(--focus-ring)}
+.pk-qty--focus .pk-qty__unit{color:var(--text-secondary)}
+.pk-caret{flex:none;width:2px;height:var(--space-24);margin-left:var(--space-2);background:var(--text-primary)}
+.pk-qty--off{background:var(--surface-2);border-color:transparent;cursor:not-allowed}
+.pk-qty--off .pk-qty__lock{flex:1 1 auto;display:inline-flex;justify-content:flex-end;color:var(--text-disabled)}
+.pk-qty--off .pk-qty__lock .dd-icon{width:var(--icon-sm);height:var(--icon-sm)}
+.pk-qty--off .pk-qty__unit{color:var(--text-disabled)}
+/* строка‑курсор = dd-row--selected + кольцо фокуса (UI §7.13) */
+.pk-table tbody tr.dd-row--selected td{box-shadow:inset 0 2px 0 var(--focus-ring),inset 0 -2px 0 var(--focus-ring)}
+.pk-table tbody tr.dd-row--selected td:first-child{box-shadow:inset 2px 0 0 var(--focus-ring),inset 0 2px 0 var(--focus-ring),inset 0 -2px 0 var(--focus-ring)}
+.pk-table tbody tr.dd-row--selected td:last-child{box-shadow:inset -2px 0 0 var(--focus-ring),inset 0 2px 0 var(--focus-ring),inset 0 -2px 0 var(--focus-ring)}
+/* заблокированная строка = dd-row--muted: серые название, остатки и цены */
+.pk-table tbody tr.dd-row--muted .pk-prod__name{color:var(--text-secondary)}
+.pk-table tbody tr.dd-row--muted .pk-n,.pk-table tbody tr.dd-row--muted .pk-price,.pk-table tbody tr.dd-row--muted .pk-price2{color:var(--text-tertiary);font-weight:400}
+/* строка подсказок: буфер; «Alt ←→ единица» — только у товара с несколькими единицами (у кабеля одна — шт) */
+.pk-buffer{color:var(--text-primary)}
+.pk-buffer b{font-weight:600;font-variant-numeric:tabular-nums}
+/* PK:END */
+/* PE:BEGIN — «Ничего не найдено» и настройка колонок без прав (PICKER_SPEC §1.2, §3.1, §5.3, §9; UI §8.11.2 SYS‑21,
+   §8.11.6 SYS‑24, ПР‑UI‑25). Только токены. Слой «Колонки» 336 = dialog-sm − space-64 (как список единиц PICK‑05),
+   прижат к кнопке колонок. Пустое состояние на артборде центрировано в части таблицы слева от слоя, чтобы слой
+   его не закрывал; в продукте оно по центру области данных (UI EmptyState). */
+.pk-catalog{--picker-cols-pop:calc(var(--dialog-sm) - var(--space-64))}
+.pk-main{position:relative}
+/* дерево: подпись «Числа — в наличии» — включён фильтр «В наличии» (§5.1) */
+.pk-tree__head{padding-bottom:0}
+.pk-tree__note{margin:0;padding:var(--space-2) var(--space-12) var(--space-8) var(--space-16);font-size:12px;line-height:16px;color:var(--text-tertiary)}
+/* «Фильтры» с числом включённых (§5.2 «Фильтры · 2»): счётчик в углу кнопки, как у отложенных чеков (.sh-count, SH §0) —
+   в строке 184 место занято подписью и «Ctrl ⇧ F» */
+.pk-tree__foot .dd-btn{position:relative}
+/* поиск сужен до группы: чип «Только в «Смартфоны»» внутри поля (§5.3) */
+.pk-search .dd-chip{height:calc(var(--control-sm) - var(--space-2))}
+.pk-search input{font-weight:500}
+.pk-toolrow .dd-chip[aria-pressed="true"] .dd-icon{color:var(--primary-text)}
+/* кнопка колонок, пока слой открыт */
+.pk-colbtn--open,.pk-colbtn--open:hover{background:var(--primary-subtle);border-color:var(--primary);color:var(--primary-text)}
+/* таблица без строк: шапка + пустое состояние (как SYS‑21) — без затухания низа */
+.pk-main>.dd-table-wrap{-webkit-mask-image:none;mask-image:none}
+.pk-emptyzone{display:flex;justify-content:center;padding:var(--space-40) calc(var(--picker-cols-pop) + var(--space-32)) var(--space-24) var(--space-16)}
+.pk-empty{max-width:calc(var(--dialog-sm) + var(--space-20));margin:0;padding:0}
+.pk-empty .dd-empty__actions{flex-direction:column;align-items:stretch;width:100%}
+.pk-empty .dd-btn--primary .dd-kbd{margin-left:var(--space-4)}
+.pk-empty__note{margin:var(--space-16) 0 0;font-size:13px;line-height:18px;color:var(--text-tertiary)}
+.pk-empty__note b{font-weight:500;color:var(--text-secondary)}
+/* слой «Колонки таблицы»: видимость (флажки), порядок (перетаскивание), остатки суммами или по складам */
+.pk-cols{position:absolute;top:calc(var(--space-12) + var(--control-pos) + var(--space-8) + var(--control-pos) + var(--space-4));right:var(--space-16);z-index:var(--z-dropdown);display:flex;flex-direction:column;width:var(--picker-cols-pop);padding:0;overflow:hidden;box-shadow:var(--shadow-overlay)}
+.pk-cols__head{display:flex;flex-direction:column;padding:var(--space-16) var(--space-16) 0}
+.pk-cols__title{margin:0;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.pk-cols__sub{font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.pk-cols__label{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-8);padding:var(--space-8) var(--space-16) var(--space-2);font-size:12px;line-height:16px;font-weight:600;color:var(--text-tertiary)}
+.pk-cols__label>span{font-weight:400}
+.pk-cols__list{display:flex;flex-direction:column;margin:0;padding:0 var(--space-8);list-style:none}
+.pk-colrow{display:flex;align-items:center;gap:var(--space-2);min-height:var(--control-lg);padding-right:var(--space-8);border-radius:var(--radius-md)}
+.pk-colrow:hover{background:var(--surface-3)}
+.pk-colrow .dd-checkbox{flex:1 1 auto;align-items:center;min-width:0;min-height:var(--control-lg);padding:0}
+.pk-colrow .dd-checkbox__box{margin-top:0}
+.pk-colrow__meta{flex:none;font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.pk-grip{display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--space-24);height:var(--control-lg);padding:0;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--text-tertiary);cursor:grab}
+.pk-grip .dd-icon{width:var(--icon-sm);height:var(--icon-sm)}
+.pk-grip--none{cursor:default}
+/* недоступный пункт (SYS‑24): флажок отключён, причина — подписью, а не только в тултипе */
+.pk-colrow--off,.pk-colrow--off:hover{background:transparent}
+.pk-colrow--off .dd-checkbox{align-items:flex-start;padding:var(--space-6) 0}
+.pk-colrow--off .dd-checkbox__box{margin-top:var(--space-2)}
+.pk-colrow__text{display:flex;flex-direction:column;min-width:0}
+.pk-colrow__why{display:inline-flex;align-items:center;gap:var(--space-4);font-size:12px;line-height:16px;color:var(--text-secondary)}
+.pk-colrow__why .dd-icon{flex:none;width:var(--icon-xs);height:var(--icon-xs);color:var(--text-tertiary)}
+.pk-cols__sep{flex:none;height:1px;margin:var(--space-2) var(--space-16) 0;background:var(--border-subtle)}
+.pk-cols__mode{display:flex;align-items:center;justify-content:space-between;gap:var(--space-12);padding:var(--space-8) var(--space-16)}
+.pk-cols__mode-label{font-size:14px;line-height:20px;font-weight:500;color:var(--text-primary)}
+/* переключатель на кассе — не ниже строк слоя (44, как список единиц PICK‑05) */
+.pk-cols .dd-segmented__item{height:var(--control-lg)}
+.pk-cols__foot{display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);padding:var(--space-12) var(--space-16);border-top:1px solid var(--border-subtle);background:var(--surface-2)}
+/* PE:END */
+</style>
+</helmet>
+<div class="dd-screen" data-theme="{{theme}}">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-cloud-check" viewBox="0 0 24 24"><path d="m17 15-5.5 5.5L9 18"/><path d="M5 17.743A7 7 0 1 1 15.71 10h1.79a4.5 4.5 0 0 1 1.5 8.742"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 12h16"/><path d="M4 6h16"/><path d="M4 18h16"/></symbol>
+<symbol id="i-more-horizontal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+<symbol id="i-percent" viewBox="0 0 24 24"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M17 7v10"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M11.53 2.3a.53.53 0 0 1 .95 0l2.31 4.68a2.12 2.12 0 0 0 1.6 1.16l5.16.76a.53.53 0 0 1 .3.9l-3.74 3.64a2.12 2.12 0 0 0-.61 1.88l.88 5.14a.53.53 0 0 1-.77.56l-4.62-2.43a2.12 2.12 0 0 0-1.97 0L6.4 21.01a.53.53 0 0 1-.77-.56l.88-5.14a2.12 2.12 0 0 0-.61-1.88L2.16 9.8a.53.53 0 0 1 .3-.91l5.16-.75a2.12 2.12 0 0 0 1.6-1.16z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-table" viewBox="0 0 24 24"><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+<symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+<symbol id="i-receipt-text" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/></symbol>
+<symbol id="i-columns" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/></symbol>
+<symbol id="i-arrow-up-down" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></symbol>
+<symbol id="i-package" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-search-x" viewBox="0 0 24 24"><path d="m13.5 8.5-5 5"/><path d="m8.5 8.5 5 5"/><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+<symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></symbol>
+</svg>
+<div class="dd-pos-app">
+
+  <!-- ═══ Полоса кассы 64 (SH §2.2) ═══ -->
+  <header class="dd-topbar sh-pos-bar">
+    <div class="sh-reg">
+      <span class="sh-reg__icon" aria-hidden="true"><svg class="dd-icon"><use href="#i-cart"/></svg></span>
+      <span><span class="sh-reg__title">Касса A · Филиал Чиланзар</span><span class="sh-reg__meta">Baraka Savdo</span></span>
+    </div>
+    <span class="sh-vsep" aria-hidden="true"></span>
+    <span class="dd-pill dd-pill--success"><span class="dd-pill__dot"></span>Смена A‑3 открыта · с 09:00</span>
+    <span class="dd-topbar__spacer"></span>
+    <span class="dd-sync dd-sync--synced" role="status"><svg class="dd-icon" aria-hidden="true"><use href="#i-cloud-check"/></svg>Синхронизировано</span>
+    <span class="sh-vsep" aria-hidden="true"></span>
+    <span class="sh-clock" aria-label="Время 14:32, пятница, 27 ноября"><span class="sh-clock__time">14:32</span><span class="sh-clock__date">пт, 27 нояб.</span></span>
+    <button class="dd-switcher sh-cashier" type="button" aria-haspopup="menu" aria-label="Кассир Дилноза Юсупова. Сменить кассира или заблокировать, Ctrl+L">
+      <span class="dd-avatar dd-avatar--lg">ДЮ</span>
+      <span><span class="dd-switcher__org">Дилноза Юсупова</span><span class="dd-switcher__branch">Кассир</span></span>
+      <svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+    </button>
+    <button class="dd-btn dd-btn--secondary dd-btn--pos" type="button" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-menu"/></svg>Меню<span class="dd-btn__hint">Ctrl K</span></button>
+  </header>
+
+  <div class="dd-pos">
+    <!-- ═══ Область товаров = «Подбор» SCR-SYS-48: группы 200 | таблица 820 ═══ -->
+    <section class="dd-pos__catalog sh-catalog pk-catalog" aria-label="Подбор товаров">
+
+      <!-- ГРУППЫ (PICKER_SPEC §5.1). Включён фильтр «В наличии» (склад продаж кассы A — Ч‑зал), поэтому числа — товары
+           в наличии; в подсказке узла — «из» числа каталога (§10.1). Выбрана и раскрыта группа «Смартфоны».
+           Числа «в наличии» — иллюстрация макета, в DATASET их нет; выведены так, чтобы не спорить с DS:
+           ≤ числа каталога, дочерние = родителю (38 + 47 + 64 + 19 = 168), группы = «Все товары»
+           (168 + 88 + 71 + 142 + 55 + 318 + 287 + 149 + 176 + 97 + 81 + 52 + 12 = 1 696); «Избранное» 17 из 18 —
+           нет в зале только Power bank (DS §5: 0 в Ч‑зале). Услуги без учёта остатка фильтр не скрывает —
+           допущение макета, в PICKER_SPEC §5.2 не оговорено [УТОЧНИТЬ]. -->
+      <nav class="pk-tree" aria-label="Группы товаров">
+        <div class="pk-tree__head">
+          <span class="pk-tree__title" id="pk-tree-title">Группы</span>
+          <span class="pk-keys" title="Скрыть или показать группы"><kbd class="dd-kbd">Ctrl</kbd><kbd class="dd-kbd">G</kbd></span>
+        </div>
+        <p class="pk-tree__note" title="Включён фильтр «В наличии»: числа — товары в наличии в торговом зале. Всего в каталоге 2 418 товаров">Числа — в наличии в зале</p>
+        <div class="pk-tree__list" role="tree" aria-labelledby="pk-tree-title">
+          <button class="pk-node" type="button" role="treeitem" aria-selected="false" title="В наличии 1 696 из 2 418"><svg class="dd-icon" aria-hidden="true"><use href="#i-package"/></svg><span class="pk-node__label">Все товары</span><span class="pk-node__count">1 696</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-selected="false" title="В наличии 17 из 18"><svg class="dd-icon" aria-hidden="true"><use href="#i-star"/></svg><span class="pk-node__label">Избранное</span><span class="pk-node__count">17</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-selected="false" title="Позиции чеков филиала за 7 дней"><svg class="dd-icon" aria-hidden="true"><use href="#i-history"/></svg><span class="pk-node__label">Недавно продано</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-receipt-text"/></svg><span class="pk-node__label">В чеке</span><span class="pk-node__count">3</span></button>
+          <div class="pk-tree__sep" role="none"></div>
+          <button class="pk-node pk-node--active" type="button" role="treeitem" aria-expanded="true" aria-selected="true" aria-owns="pk-grp-phones" title="В наличии 168 из 214"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg><span class="pk-node__label">Смартфоны</span><span class="pk-node__count">168</span></button>
+          <div class="pk-tree__group" role="group" id="pk-grp-phones" aria-label="Смартфоны">
+            <button class="pk-node pk-node--child" type="button" role="treeitem" aria-selected="false" title="В наличии 38 из 46"><span class="pk-node__label">Apple</span><span class="pk-node__count">38</span></button>
+            <button class="pk-node pk-node--child" type="button" role="treeitem" aria-selected="false" title="В наличии 47 из 58"><span class="pk-node__label">Samsung</span><span class="pk-node__count">47</span></button>
+            <button class="pk-node pk-node--child" type="button" role="treeitem" aria-selected="false" title="В наличии 64 из 82"><span class="pk-node__label">Xiaomi</span><span class="pk-node__count">64</span></button>
+            <button class="pk-node pk-node--child" type="button" role="treeitem" aria-selected="false" title="В наличии 19 из 28"><span class="pk-node__label">Другие</span><span class="pk-node__count">19</span></button>
+          </div>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false" title="В наличии 88 из 132"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Планшеты и ноутбуки</span><span class="pk-node__count">88</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false" title="В наличии 71 из 96"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Часы</span><span class="pk-node__count">71</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false" title="В наличии 142 из 186"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Наушники и колонки</span><span class="pk-node__count">142</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false" title="В наличии 55 из 62"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Чехлы и стёкла</span><span class="pk-node__count">55</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false" title="В наличии 318 из 406"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Зарядки и кабели</span><span class="pk-node__count">318</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false" title="В наличии 287 из 412"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Компьютерная периферия</span><span class="pk-node__count">287</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false" title="В наличии 149 из 236"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">ТВ и аудио</span><span class="pk-node__count">149</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false" title="В наличии 176 из 298"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Бытовая техника</span><span class="pk-node__count">176</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false" title="В наличии 97 из 154"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Умный дом</span><span class="pk-node__count">97</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false" title="В наличии 81 из 126"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Игры и консоли</span><span class="pk-node__count">81</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false" title="В наличии 52 из 84"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Фото и видео</span><span class="pk-node__count">52</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-selected="false" title="Услуги без учёта остатка: 12 из 12"><span class="pk-node__spacer" aria-hidden="true"></span><span class="pk-node__label">Услуги</span><span class="pk-node__count">12</span></button>
+        </div>
+        <div class="pk-tree__foot">
+          <button class="dd-btn dd-btn--secondary dd-btn--pos dd-btn--block" type="button" aria-label="Все фильтры: наличие, бренд, цена, учёт, характеристики, архивные. Включён 1 фильтр — «В наличии». Ctrl+Shift+F"><svg class="dd-icon" aria-hidden="true"><use href="#i-sliders"/></svg>Фильтры<span class="dd-btn__hint">Ctrl ⇧ F</span><span class="dd-badge dd-badge--count dd-badge--primary-solid sh-count" aria-hidden="true">1</span></button>
+        </div>
+      </nav>
+
+      <div class="pk-main">
+        <!-- Поиск по умолчанию идёт во всех группах; здесь он сужен до выбранной группы чипом «Только в «Смартфоны»» (§5.3).
+             Фильтр «В наличии» включён (чип нажат). Крошки: группа и число найденного. -->
+        <div class="pk-tools">
+          <div class="pk-toolrow">
+            <label class="dd-input-group dd-input-group--pos dd-grow pk-search">
+              <span class="dd-input-group__affix"><svg class="dd-icon dd-icon--lg" aria-hidden="true"><use href="#i-scan"/></svg></span>
+              <input type="search" value="galaxy s30" aria-label="Поиск: «galaxy s30», только в группе «Смартфоны», среди товаров в наличии — ничего не найдено. Enter — искать во всех группах, Esc — очистить" aria-describedby="pk-empty-title">
+              <span class="dd-input-group__affix"><span class="dd-chip dd-chip--active" title="Поиск сужен до выбранной группы. Без чипа поиск идёт во всех группах">Только в «Смартфоны»<button class="dd-chip__remove" type="button" aria-label="Убрать «Только в «Смартфоны»» — искать во всех группах"><svg class="dd-icon" aria-hidden="true"><use href="#i-x"/></svg></button></span><kbd class="dd-kbd" title="Очистить поиск">Esc</kbd></span>
+            </label>
+            <div class="dd-segmented dd-segmented--pos" role="group" aria-label="Вид подбора, Ctrl+T">
+              <button class="dd-segmented__item dd-segmented__item--active" type="button" aria-pressed="true"><svg class="dd-icon" aria-hidden="true"><use href="#i-table"/></svg>Таблица</button>
+              <button class="dd-segmented__item" type="button" aria-pressed="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-grid"/></svg>Плитки<span class="pk-keys"><kbd class="dd-kbd">Ctrl</kbd><kbd class="dd-kbd">T</kbd></span></button>
+            </div>
+          </div>
+          <div class="pk-toolrow">
+            <button class="dd-chip dd-chip--pos" type="button" aria-pressed="true" title="Только товары в наличии в торговом зале — склад продаж кассы A"><svg class="dd-icon" aria-hidden="true"><use href="#i-check"/></svg>В наличии</button>
+            <button class="dd-chip dd-chip--pos" type="button" aria-haspopup="listbox">Бренд<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+            <button class="dd-chip dd-chip--pos" type="button" aria-haspopup="dialog">Цена<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+            <span class="dd-breadcrumbs dd-grow" aria-live="polite"><span class="sh-crumb-current">Смартфоны</span><span aria-hidden="true">·</span><span>найдено 0</span></span>
+            <button class="dd-btn dd-btn--ghost dd-btn--pos" type="button" aria-haspopup="listbox" aria-label="Сортировка: продажи за 30 дней, затем название" title="Сортировка: продажи за 30 дней, затем название"><svg class="dd-icon" aria-hidden="true"><use href="#i-arrow-up-down"/></svg>30 дн.<svg class="dd-icon pk-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+            <button class="dd-icon-btn dd-icon-btn--pos dd-icon-btn--outline pk-colbtn--open" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="pk-cols" aria-label="Настроить колонки: видимость, порядок, ширина; остатки — суммами или по каждому складу. Открыто"><svg class="dd-icon" aria-hidden="true"><use href="#i-columns"/></svg></button>
+          </div>
+        </div>
+
+        <!-- ТАБЛИЦА без строк: шапка с колонками остаётся (её и настраивает слой «Колонки»), под ней — пустое состояние
+             SYS‑21 «нет результатов фильтра» с условием словами (UI §8.11.2) и действиями PICKER_SPEC §9.
+             «Создать товар» не показан: у кассира нет `catalog.edit` (UR №30) — без права нет кнопки, вместо неё
+             «Сообщить управляющему» (PW W04: уведомление M18). -->
+        <div class="dd-table-wrap dd-table-wrap--fill">
+          <table class="dd-table dd-table--pos pk-table" role="grid" aria-label="Смартфоны, в наличии, по запросу «galaxy s30»: ничего не найдено" aria-rowcount="1">
+            <colgroup>
+              <col>
+              <col class="pk-col--hall">
+              <col class="pk-col--branch">
+              <col class="pk-col--other">
+              <col class="pk-col--price">
+              <col class="pk-col--price2">
+              <col class="pk-col--qty">
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">Товар · артикул</th>
+                <th scope="col" class="dd-table__num" title="Торговый зал — склад продаж кассы A">Зал</th>
+                <th scope="col" class="dd-table__num" title="Склад за залом и Центральный склад (без зала)"><span class="pk-th"><span>Склады</span><span>филиала</span></span></th>
+                <th scope="col" class="dd-table__num" title="Юнусабад — на 14:31, Самарканд — снимок на 13:58. Сумма только положительных остатков"><span class="pk-th"><span>Др. фил.</span><span class="pk-th__sub"><svg class="dd-icon" aria-hidden="true"><use href="#i-clock"/></svg>13:58</span></span></th>
+                <th scope="col" class="dd-table__num pk-th--active" title="Активная цена: прайс кассы A"><span class="pk-th"><span>Розница</span><span class="pk-th__sub">касса A</span></span></th>
+                <th scope="col" class="dd-table__num">Опт</th>
+                <th scope="col" class="pk-qhead">Кол‑во</th>
+              </tr>
+            </thead>
+          </table>
+          <div class="pk-emptyzone">
+            <div class="dd-empty pk-empty" role="status">
+              <span class="dd-empty__icon"><svg class="dd-icon" aria-hidden="true"><use href="#i-search-x"/></svg></span>
+              <h2 class="dd-empty__title" id="pk-empty-title">Ничего не найдено по «galaxy s30» в «Смартфоны»</h2>
+              <p class="dd-empty__body">Среди товаров в наличии в зале совпадений нет. Искали по названию, артикулу, штрихкоду и IMEI.</p>
+              <div class="dd-empty__actions">
+                <button class="dd-btn dd-btn--primary dd-btn--pos dd-btn--block" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-search"/></svg>Искать во всех группах<kbd class="dd-kbd dd-kbd--inverse">Enter</kbd></button>
+                <button class="dd-btn dd-btn--secondary dd-btn--pos dd-btn--block" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-x"/></svg>Сбросить фильтр «В наличии»</button>
+                <button class="dd-btn dd-btn--secondary dd-btn--pos dd-btn--block" type="button" aria-describedby="pk-empty-note"><svg class="dd-icon" aria-hidden="true"><use href="#i-bell"/></svg>Сообщить управляющему</button>
+              </div>
+              <p class="pk-empty__note" id="pk-empty-note">Создать товар может управляющий филиалом. Шахзод Алимов получит уведомление: <b>спрашивали «galaxy s30» на кассе A</b>.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- СЛОЙ «КОЛОНКИ ТАБЛИЦЫ» (§3.1, ПР‑UI‑25): видимость — флажки, порядок — перетаскивание, ширина — граница шапки;
+             «Товар» и «Кол‑во» закреплены; сохраняется в представлении на пользователя и устройство (ПР‑UI‑23).
+             Пункты без права или без контекста не скрыты, а отключены с причиной подписью (SYS‑24, UI §8.11.6):
+             «Себестоимость» — у роли «Кассир» нет `catalog.cost.view` (UR №38, §8.1; PICKER_SPEC §1.2);
+             «Договорные прайсы» — покупатель в чеке не выбран, а договорной прайс виден только при клиенте этого
+             прайса, чужие — никогда (§1.2). «Опт» в списке — из прайсов, разрешённых настройкой кассы (ПР‑ПДБ‑10).
+             «Скрыты» — все колонки, которые касса может включить (§1.1, §3.1): «Резерв», «В пути» (на кассе по умолчанию
+             скрыта; источник — перемещения на склады филиала, ПР‑ПДБ‑11 [УТОЧНИТЬ]), «Себестоимость», «Договорные прайсы».
+             «Сумма» (на кассе — в чеке × цена, §3.1) тоже включается, но в макет не вошла: слой и так доходит до строки
+             подсказок. В продукте список «Скрыты» прокручивается внутри слоя (затухание низа, как у дерева групп). -->
+        <div class="dd-popover pk-cols" id="pk-cols" role="dialog" aria-modal="false" aria-labelledby="pk-cols-title">
+          <div class="pk-cols__head">
+            <h2 class="pk-cols__title" id="pk-cols-title">Колонки таблицы</h2>
+            <span class="pk-cols__sub">Для вас на кассе A · «Товар» и «Кол‑во» закреплены</span>
+          </div>
+          <div class="pk-cols__label">Показаны<span>порядок — перетаскиванием</span></div>
+          <ul class="pk-cols__list">
+            <li class="pk-colrow"><button class="pk-grip" type="button" aria-label="Переместить колонку «Зал»: перетащите или Alt+↑↓"><svg class="dd-icon" aria-hidden="true"><use href="#i-grip"/></svg></button><label class="dd-checkbox"><input type="checkbox" checked><span class="dd-checkbox__box"><svg class="dd-icon"><use href="#i-check"/></svg></span>Зал</label><span class="pk-colrow__meta">склад продаж</span></li>
+            <li class="pk-colrow"><button class="pk-grip" type="button" aria-label="Переместить колонку «Склады филиала»"><svg class="dd-icon" aria-hidden="true"><use href="#i-grip"/></svg></button><label class="dd-checkbox"><input type="checkbox" checked><span class="dd-checkbox__box"><svg class="dd-icon"><use href="#i-check"/></svg></span>Склады филиала</label><span class="pk-colrow__meta">Ч‑склад, центральный</span></li>
+            <li class="pk-colrow"><button class="pk-grip" type="button" aria-label="Переместить колонку «Др. филиалы»"><svg class="dd-icon" aria-hidden="true"><use href="#i-grip"/></svg></button><label class="dd-checkbox"><input type="checkbox" checked><span class="dd-checkbox__box"><svg class="dd-icon"><use href="#i-check"/></svg></span>Др. филиалы</label><span class="pk-colrow__meta">Юнусабад, Самарканд</span></li>
+            <li class="pk-colrow"><button class="pk-grip" type="button" aria-label="Переместить колонку «Розница · касса A»"><svg class="dd-icon" aria-hidden="true"><use href="#i-grip"/></svg></button><label class="dd-checkbox"><input type="checkbox" checked><span class="dd-checkbox__box"><svg class="dd-icon"><use href="#i-check"/></svg></span>Розница · касса A</label><span class="pk-colrow__meta">активная цена</span></li>
+            <li class="pk-colrow"><button class="pk-grip" type="button" aria-label="Переместить колонку «Опт»"><svg class="dd-icon" aria-hidden="true"><use href="#i-grip"/></svg></button><label class="dd-checkbox"><input type="checkbox" checked><span class="dd-checkbox__box"><svg class="dd-icon"><use href="#i-check"/></svg></span>Опт</label><span class="pk-colrow__meta">прайс‑лист</span></li>
+          </ul>
+          <div class="pk-cols__sep" role="none"></div>
+          <div class="pk-cols__label">Скрыты</div>
+          <ul class="pk-cols__list">
+            <li class="pk-colrow"><span class="pk-grip pk-grip--none" aria-hidden="true"></span><label class="dd-checkbox"><input type="checkbox"><span class="dd-checkbox__box"><svg class="dd-icon"><use href="#i-check"/></svg></span>Резерв</label><span class="pk-colrow__meta">в зале</span></li>
+            <li class="pk-colrow" title="Отгружено на склады филиала и ещё не принято (перемещения в пути)"><span class="pk-grip pk-grip--none" aria-hidden="true"></span><label class="dd-checkbox"><input type="checkbox"><span class="dd-checkbox__box"><svg class="dd-icon"><use href="#i-check"/></svg></span>В пути</label><span class="pk-colrow__meta">на склады филиала</span></li>
+            <li class="pk-colrow pk-colrow--off" title="Себестоимость видят роли с правом «Видеть себестоимость»: владелец, администратор, управляющий филиалом, кладовщик, бухгалтер"><span class="pk-grip pk-grip--none" aria-hidden="true"></span><label class="dd-checkbox"><input type="checkbox" disabled aria-describedby="pk-why-cost"><span class="dd-checkbox__box"><svg class="dd-icon"><use href="#i-check"/></svg></span><span class="pk-colrow__text"><span>Себестоимость</span><span class="pk-colrow__why" id="pk-why-cost"><svg class="dd-icon" aria-hidden="true"><use href="#i-lock"/></svg>Нужно право «Видеть себестоимость»</span></span></label></li>
+            <li class="pk-colrow pk-colrow--off" title="Договорной прайс появляется, когда в чеке выбран клиент с этим прайсом; чужие договорные прайсы не показываются"><span class="pk-grip pk-grip--none" aria-hidden="true"></span><label class="dd-checkbox"><input type="checkbox" disabled aria-describedby="pk-why-contract"><span class="dd-checkbox__box"><svg class="dd-icon"><use href="#i-check"/></svg></span><span class="pk-colrow__text"><span>Договорные прайсы</span><span class="pk-colrow__why" id="pk-why-contract"><svg class="dd-icon" aria-hidden="true"><use href="#i-user"/></svg>Только при выбранном клиенте</span></span></label></li>
+          </ul>
+          <div class="pk-cols__mode">
+            <span class="pk-cols__mode-label" id="pk-stock-mode">Остатки</span>
+            <div class="dd-segmented" role="group" aria-labelledby="pk-stock-mode">
+              <button class="dd-segmented__item dd-segmented__item--active" type="button" aria-pressed="true">Суммами</button>
+              <button class="dd-segmented__item" type="button" aria-pressed="false" title="Колонка на каждый склад и филиал: Ч‑склад, Центр., Юнусабад, Самарканд">По складам</button>
+            </div>
+          </div>
+          <div class="pk-cols__foot">
+            <button class="dd-btn dd-btn--ghost dd-btn--lg" type="button">По умолчанию</button>
+            <button class="dd-btn dd-btn--primary dd-btn--lg" type="button">Готово<kbd class="dd-kbd dd-kbd--inverse">Esc</kbd></button>
+          </div>
+        </div>
+
+        <!-- Строка подсказок SCR-POS-56 — по текущей области клавиатуры (PICKER_SPEC §8.1): открыт слой «Колонки», поэтому
+             его клавиши; Esc здесь один — закрыть слой. Enter пустого результата — с пометкой «после закрытия»
+             (фокус вернётся в поиск). Esc поиска («очистить») подписан у самого поля. -->
+        <footer class="sh-hints" aria-label="Горячие клавиши">
+          <span><kbd class="dd-kbd">Пробел</kbd>показать / скрыть</span>
+          <span><kbd class="dd-kbd">Alt</kbd><kbd class="dd-kbd">↑</kbd><kbd class="dd-kbd">↓</kbd>порядок</span>
+          <span><kbd class="dd-kbd">Esc</kbd>закрыть колонки</span>
+          <span>затем<kbd class="dd-kbd">Enter</kbd>искать во всех группах</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ═══ ЧЕК 420 (SH §2.4): позиции A‑000483, итог и «Оплатить» всегда видны. Покупатель ещё не выбран — поэтому
+         договорные прайсы в настройке колонок недоступны; суммы чека от покупателя не зависят (DS §5). ═══ -->
+    <aside class="dd-pos__cart" aria-label="Текущий чек">
+      <div class="dd-pos__cart-head">
+        <div class="dd-grow" style="min-width: 0;"><h2 class="pos-heading">Чек</h2><span class="sh-cart-meta">Новый чек · 3 позиции</span><span class="sh-cart-meta">Продавец: Сардор Ахмедов</span></div>
+        <button class="dd-icon-btn dd-icon-btn--pos" type="button" aria-label="Отложенные чеки: 2, F9"><svg class="dd-icon" aria-hidden="true"><use href="#i-clock"/></svg><span class="dd-badge dd-badge--count dd-badge--primary-solid sh-count">2</span></button>
+        <button class="dd-icon-btn dd-icon-btn--pos" type="button" aria-label="Действия с чеком: очистить, комментарий, продавец" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button>
+      </div>
+      <div class="sh-cart-customer">
+        <button class="dd-customer-chip dd-customer-chip--empty" type="button"><svg class="dd-icon" aria-hidden="true"><use href="#i-user-plus"/></svg><span class="dd-customer-chip__name dd-grow">Добавить покупателя</span><span class="dd-kbd">F4</span></button>
+      </div>
+      <div class="dd-pos__lines" role="listbox" aria-label="Позиции чека">
+        <div class="dd-cart-line" role="option" aria-selected="false">
+          <span class="dd-cart-line__name">iPhone 15 128GB, чёрный</span>
+          <span class="dd-cart-line__total">11 890 000</span>
+          <span class="dd-cart-line__meta">1 × 11 890 000 · IMEI …9536</span>
+        </div>
+        <div class="dd-cart-line" role="option" aria-selected="false">
+          <span class="dd-cart-line__name">Чехол Spigen Ultra Hybrid, iPhone 15</span>
+          <span class="dd-cart-line__total">448 200</span>
+          <span class="dd-cart-line__meta">2 × 249 000 · акция «Комплект» −49 800</span>
+        </div>
+        <div class="dd-cart-line" role="option" aria-selected="false">
+          <span class="dd-cart-line__name">Защитное стекло 3D, iPhone 15</span>
+          <span class="dd-cart-line__total">134 100</span>
+          <span class="dd-cart-line__meta">1 × 149 000 · акция «Комплект» −14 900</span>
+        </div>
+      </div>
+      <div class="dd-totals">
+        <div class="dd-totals__row"><span>Товаров: 4 шт.</span><span>12 537 000 сум</span></div>
+        <div class="dd-totals__row"><span>Скидка</span><span>−64 700 сум</span></div>
+        <div class="dd-totals__row dd-totals__row--muted"><span>В т. ч. НДС 12 %</span><span>1 336 318 сум</span></div>
+        <div class="dd-totals__due" aria-live="polite"><span class="dd-totals__due-label">К оплате</span><span class="dd-totals__due-value">12 472 300<small>сум</small></span></div>
+        <div class="sh-cart-actions">
+          <button class="dd-btn dd-btn--secondary dd-btn--pos" type="button">Отложить<span class="dd-btn__hint">F8</span></button>
+          <button class="dd-btn dd-btn--secondary dd-btn--pos" type="button" aria-label="Скидка на чек, Shift+F5" title="Скидка на чек (скидка на позицию — F5)"><svg class="dd-icon" aria-hidden="true"><use href="#i-percent"/></svg>На чек<span class="dd-btn__hint">Shift F5</span></button>
+        </div>
+        <button class="dd-pay" type="button"><span>Оплатить</span><span class="dd-pay__amount"><kbd class="dd-kbd">F12</kbd></span></button>
+      </div>
+    </aside>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

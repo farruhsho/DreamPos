@@ -1,0 +1,201 @@
+{
+ "artboards": [
+  {
+   "path": "pick/PICK-01-desktop-table.dc.html",
+   "title": "Подбор — таблица: остатки по складам и цены в строке",
+   "screenIds": [
+    "SCR-SYS-48",
+    "SCR-POS-01",
+    "SCR-POS-02",
+    "SCR-POS-04"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "pick/PICK-02-desktop-tiles.dc.html",
+   "title": "Подбор — плитки с фото и счётчиком",
+   "screenIds": [
+    "SCR-SYS-48",
+    "SCR-POS-04"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "pick/PICK-03-desktop-scan-multiple.dc.html",
+   "title": "Подбор — по коду найдено несколько товаров",
+   "screenIds": [
+    "SCR-POS-03",
+    "SCR-SYS-48"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "pick/PICK-04-desktop-unknown-code.dc.html",
+   "title": "Приход: неизвестный штрихкод — привязать или создать",
+   "screenIds": [
+    "SCR-POS-59",
+    "SCR-STK-05",
+    "SCR-SYS-48"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "pick/PICK-05-desktop-units-tiers.dc.html",
+   "title": "Подбор стройматериалов — единицы, упаковки и цена от количества",
+   "screenIds": [
+    "SCR-SYS-48",
+    "SCR-SYS-50",
+    "SCR-POS-01"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "pick/PICK-06-desktop-purchase-order.dc.html",
+   "title": "Заказ поставщику: подбор с нормами и корзиной «Подобрано»",
+   "screenIds": [
+    "SCR-PUR-02",
+    "SCR-SYS-48"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 1000,
+   "interactive": false
+  },
+  {
+   "path": "pick/PICK-07-desktop-offline.dc.html",
+   "title": "Подбор офлайн — остатки других филиалов на 13:58",
+   "screenIds": [
+    "SCR-POS-54",
+    "SCR-SYS-48"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "pick/PICK-08-desktop-empty-no-access.dc.html",
+   "title": "Подбор — ничего не найдено, колонки без прав",
+   "screenIds": [
+    "SCR-POS-02",
+    "SCR-SYS-24",
+    "SCR-SYS-48"
+   ],
+   "kind": "page",
+   "w": 1440,
+   "h": 900,
+   "interactive": false
+  },
+  {
+   "path": "pick/PICK-09-tablet-tiles-tree.dc.html",
+   "title": "Подбор на планшете — плитки и группы в шторке",
+   "screenIds": [
+    "SCR-SYS-48",
+    "SCR-POS-04"
+   ],
+   "kind": "tablet",
+   "w": 1024,
+   "h": 768,
+   "interactive": false
+  },
+  {
+   "path": "pick/PICK-10-tablet-table.dc.html",
+   "title": "Подбор на планшете — таблица и экранная клавиатура",
+   "screenIds": [
+    "SCR-SYS-48",
+    "SCR-POS-58"
+   ],
+   "kind": "tablet",
+   "w": 1024,
+   "h": 768,
+   "interactive": false
+  },
+  {
+   "path": "pick/PICK-11-phone-list.dc.html",
+   "title": "Подбор на телефоне — список с ценами и остатками",
+   "screenIds": [
+    "SCR-SYS-48",
+    "SCR-POS-74"
+   ],
+   "kind": "phone",
+   "w": 390,
+   "h": 844,
+   "interactive": false
+  },
+  {
+   "path": "pick/PICK-12-phone-groups.dc.html",
+   "title": "Подбор на телефоне — группы и фильтры",
+   "screenIds": [
+    "SCR-SYS-48",
+    "SCR-SYS-41"
+   ],
+   "kind": "phone",
+   "w": 390,
+   "h": 844,
+   "interactive": false
+  },
+  {
+   "path": "pick/PICK-13-phone-camera.dc.html",
+   "title": "Подбор на телефоне — непрерывное сканирование камерой",
+   "screenIds": [
+    "SCR-SYS-49",
+    "SCR-STK-05"
+   ],
+   "kind": "phone",
+   "w": 390,
+   "h": 844,
+   "interactive": false
+  },
+  {
+   "path": "pick/PICK-14-phone-quantity.dc.html",
+   "title": "Подбор на телефоне — количество, единица и остатки по складам",
+   "screenIds": [
+    "SCR-SYS-50"
+   ],
+   "kind": "phone",
+   "w": 390,
+   "h": 844,
+   "interactive": false
+  },
+  {
+   "path": "pick/PICK-15-phone-unknown-code.dc.html",
+   "title": "Подбор на телефоне — неизвестный штрихкод",
+   "screenIds": [
+    "SCR-POS-59",
+    "SCR-SYS-49"
+   ],
+   "kind": "phone",
+   "w": 390,
+   "h": 844,
+   "interactive": false
+  },
+  {
+   "path": "pick/PICK-16-phone-tiles.dc.html",
+   "title": "Подбор на телефоне — плитки с фото",
+   "screenIds": [
+    "SCR-SYS-48",
+    "SCR-POS-74"
+   ],
+   "kind": "phone",
+   "w": 390,
+   "h": 844,
+   "interactive": false
+  }
+ ],
+ "coveredByPattern": []
+}

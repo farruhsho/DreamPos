@@ -74,9 +74,9 @@
       <p class="mn-lead">Холст экранов платформы для розницы Узбекистана, Кыргызстана и Казахстана: касса, бэк‑офис и кабинет владельца DreamPOS и панель платформы DREAM DEV Console. Каждый артборд — экран из реестра COMPLETE_SCREEN_INVENTORY (его SCR‑ID — в манифесте страницы), собран из Dream UI и переключается между светлой и тёмной темой.</p>
     </div>
     <div class="mn-stats">
-      <div class="mn-stat"><span class="kpi">403</span><span class="body-sm dd-text-secondary">экрана в реестре</span></div>
-      <div class="mn-stat"><span class="kpi">258</span><span class="body-sm dd-text-secondary">с приоритетом P0</span></div>
-      <div class="mn-stat"><span class="kpi">214</span><span class="body-sm dd-text-secondary">новых, 189 — развитие кода</span></div>
+      <div class="mn-stat"><span class="kpi">410</span><span class="body-sm dd-text-secondary">экранов в реестре</span></div>
+      <div class="mn-stat"><span class="kpi">265</span><span class="body-sm dd-text-secondary">с приоритетом P0</span></div>
+      <div class="mn-stat"><span class="kpi">219</span><span class="body-sm dd-text-secondary">новых, 191 — развитие кода</span></div>
       <div class="mn-stat"><span class="kpi">25</span><span class="body-sm dd-text-secondary">модулей M01–M25</span></div>
       <div class="mn-stat"><span class="kpi">4</span><span class="body-sm dd-text-secondary">языка: ru, uz, ky, en</span></div>
     </div>
@@ -181,28 +181,29 @@
 
   <!-- ═══ СТРАНИЦЫ ХОЛСТА ═══ -->
   <section class="mn-sec" aria-labelledby="mn-pages">
-    <div class="mn-sec__head"><h2 class="heading-2" id="mn-pages">Что на холсте</h2><span class="mn-kicker">19 страниц на двух холстах · группа экранов — префикс SCR‑ID</span></div>
-    <p class="mn-lead">Экраны разложены на два холста: в один холст помещается не больше 512 файлов. <b>Холст I</b> — страницы 01–08 и 17–19: вход, обзор, касса, товары, склад, закупки, состояния, мобильный владелец и схемы процессов. <b>Холст II</b> — страницы 09–16: клиенты, финансы, персонал, аналитика, настройки, сервис и DREAM DEV Console. Этот лист и каркасы есть на обоих холстах.</p>
+    <div class="mn-sec__head"><h2 class="heading-2" id="mn-pages">Что на холсте</h2><span class="mn-kicker">20 страниц на двух холстах · группа экранов — префикс SCR‑ID</span></div>
+    <p class="mn-lead">Экраны разложены на два холста: в один холст помещается не больше 512 файлов. <b>Холст I</b> — страницы 01–12: вход, обзор, касса, подбор товаров, товары, склад, закупки, состояния, мобильный владелец и схемы процессов. <b>Холст II</b> — страницы 13–20: клиенты, финансы, персонал, аналитика, настройки, сервис и DREAM DEV Console. Этот лист и каркасы (страница 01) есть на обоих холстах.</p>
     <div class="mn-grid3">
       <div class="mn-page"><span class="mn-page__n">01</span><span><span class="mn-page__t">Обзор и каркас</span><span class="mn-page__d"><b>SYS</b> · этот лист, каркасы кассы, бэк‑офиса, владельца и Console</span></span></div>
       <div class="mn-page"><span class="mn-page__n">02</span><span><span class="mn-page__t">Вход и настройка</span><span class="mn-page__d"><b>AUTH · ONB</b> · вход, регистрация, мастер настройки, привязка кассы, PIN</span></span></div>
       <div class="mn-page"><span class="mn-page__n">03</span><span><span class="mn-page__t">Обзор (дашборд)</span><span class="mn-page__d"><b>DASH</b> · сводка по филиалам, виджеты, уведомления, палитра команд</span></span></div>
       <div class="mn-page"><span class="mn-page__n">04</span><span><span class="mn-page__t">Касса — ПК</span><span class="mn-page__d"><b>POS</b> · продажа, скан, варианты и IMEI, скидки, оплата, возврат</span></span></div>
-      <div class="mn-page"><span class="mn-page__n">05</span><span><span class="mn-page__t">Касса — планшет/телефон и смены</span><span class="mn-page__d"><b>POS</b> · Android‑раскладки, смена, X/Z‑отчёт, инкассация, офлайн</span></span></div>
-      <div class="mn-page"><span class="mn-page__n">06</span><span><span class="mn-page__t">Товары</span><span class="mn-page__d"><b>CAT</b> · каталог, карточка, варианты, цены и переоценка, этикетки</span></span></div>
-      <div class="mn-page"><span class="mn-page__n">07</span><span><span class="mn-page__t">Склад</span><span class="mn-page__d"><b>STK</b> · остатки, приходы, перемещения, инвентаризация, списания</span></span></div>
-      <div class="mn-page"><span class="mn-page__n">08</span><span><span class="mn-page__t">Закупки</span><span class="mn-page__d"><b>PUR</b> · заказы поставщикам, поставщики, взаиморасчёты, возвраты</span></span></div>
-      <div class="mn-page"><span class="mn-page__n">09</span><span><span class="mn-page__t">Клиенты и лояльность</span><span class="mn-page__d"><b>CRM · LOY</b> · клиенты, долги и рассрочки, бонусы, акции, сертификаты</span></span></div>
-      <div class="mn-page"><span class="mn-page__n">10</span><span><span class="mn-page__t">Финансы</span><span class="mn-page__d"><b>FIN</b> · счета и кассы, операции, валюты, P&amp;L, ДДС, закрытие периода</span></span></div>
-      <div class="mn-page"><span class="mn-page__n">11</span><span><span class="mn-page__t">Персонал</span><span class="mn-page__d"><b>STF</b> · сотрудники, роли и права, табель, зарплата, журнал действий</span></span></div>
-      <div class="mn-page"><span class="mn-page__n">12</span><span><span class="mn-page__t">Аналитика</span><span class="mn-page__d"><b>ANL</b> · продажи, маржа, ABC/XYZ, склад, клиенты, рекомендации</span></span></div>
-      <div class="mn-page"><span class="mn-page__n">13</span><span><span class="mn-page__t">Настройки и подписка</span><span class="mn-page__d"><b>SET</b> · организация, филиалы, кассы, чек, оборудование, тариф</span></span></div>
-      <div class="mn-page"><span class="mn-page__n">14</span><span><span class="mn-page__t">Сервис и данные</span><span class="mn-page__d"><b>SRV</b> · гарантия, ремонт, синхронизация, резервные копии, импорт</span></span></div>
-      <div class="mn-page"><span class="mn-page__n">15</span><span><span class="mn-page__t">Console I</span><span class="mn-page__d"><b>ADM</b> · обзор платформы, организации, подписки, тарифы, флаги</span></span></div>
-      <div class="mn-page"><span class="mn-page__n">16</span><span><span class="mn-page__t">Console II</span><span class="mn-page__d"><b>ADM</b> · платежи, доходы, отток, поддержка, мониторинг, журнал</span></span></div>
-      <div class="mn-page"><span class="mn-page__n">17</span><span><span class="mn-page__t">Состояния и паттерны</span><span class="mn-page__d"><b>SYS</b> · загрузка, пусто, ошибка, офлайн, нет прав, лимит тарифа</span></span></div>
-      <div class="mn-page"><span class="mn-page__n">18</span><span><span class="mn-page__t">Владелец — мобильный</span><span class="mn-page__d"><b>MOB</b> · сводка, продажи, остатки, согласования, уведомления</span></span></div>
-      <div class="mn-page"><span class="mn-page__n">19</span><span><span class="mn-page__t">Схемы процессов</span><span class="mn-page__d"><b>FL</b> · карта модулей, жизнь продажи, возврат, перемещение, подписка</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">05</span><span><span class="mn-page__t">Касса — планшет, телефон и смены</span><span class="mn-page__d"><b>POS</b> · Android‑раскладки, смена, X/Z‑отчёт, инкассация, офлайн</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">06</span><span><span class="mn-page__t">Подбор товаров</span><span class="mn-page__d"><b>SYS‑48…50</b> · таблица с количеством в строке, остатки и цены, дерево групп, плитки, скан; ПК, планшет, телефон iOS/Android (iOS — РВ‑45)</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">07</span><span><span class="mn-page__t">Товары</span><span class="mn-page__d"><b>CAT</b> · каталог, карточка, варианты, цены и переоценка, этикетки</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">08</span><span><span class="mn-page__t">Склад</span><span class="mn-page__d"><b>STK</b> · остатки, приходы, перемещения, инвентаризация, списания</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">09</span><span><span class="mn-page__t">Закупки</span><span class="mn-page__d"><b>PUR</b> · заказы поставщикам, поставщики, взаиморасчёты, возвраты</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">10</span><span><span class="mn-page__t">Состояния и паттерны</span><span class="mn-page__d"><b>SYS</b> · загрузка, пусто, ошибка, офлайн, нет прав, лимит тарифа</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">11</span><span><span class="mn-page__t">Владелец — мобильный</span><span class="mn-page__d"><b>MOB</b> · сводка, продажи, остатки, согласования, уведомления</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">12</span><span><span class="mn-page__t">Схемы процессов</span><span class="mn-page__d"><b>FL</b> · карта модулей, жизнь продажи, возврат, перемещение, подписка</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">13</span><span><span class="mn-page__t">Клиенты и лояльность</span><span class="mn-page__d"><b>CRM · LOY</b> · клиенты, долги и рассрочки, бонусы, акции, сертификаты</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">14</span><span><span class="mn-page__t">Финансы</span><span class="mn-page__d"><b>FIN</b> · счета и кассы, операции, валюты, P&amp;L, ДДС, закрытие периода</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">15</span><span><span class="mn-page__t">Персонал</span><span class="mn-page__d"><b>STF</b> · сотрудники, роли и права, табель, зарплата, журнал действий</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">16</span><span><span class="mn-page__t">Аналитика</span><span class="mn-page__d"><b>ANL</b> · продажи, маржа, ABC/XYZ, склад, клиенты, рекомендации</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">17</span><span><span class="mn-page__t">Настройки и подписка</span><span class="mn-page__d"><b>SET</b> · организация, филиалы, кассы, чек, оборудование, тариф</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">18</span><span><span class="mn-page__t">Сервис и данные</span><span class="mn-page__d"><b>SRV</b> · гарантия, ремонт, синхронизация, резервные копии, импорт</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">19</span><span><span class="mn-page__t">Console I</span><span class="mn-page__d"><b>ADM</b> · обзор платформы, организации, подписки, тарифы, флаги</span></span></div>
+      <div class="mn-page"><span class="mn-page__n">20</span><span><span class="mn-page__t">Console II</span><span class="mn-page__d"><b>ADM</b> · платежи, доходы, отток, поддержка, мониторинг, журнал</span></span></div>
     </div>
   </section>
 
@@ -298,7 +299,7 @@
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":2790}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":2917}}'>
 class Component extends DCLogic {
   renderVals() { return { theme: this.props.theme ?? 'light' }; }
 }

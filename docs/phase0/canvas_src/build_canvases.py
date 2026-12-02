@@ -25,7 +25,7 @@ DS_URL = 'https://claude.ai/artifact/PjGR5R7zNNCnLvF19WpaHA'
 
 CANVASES = [
     {
-        'key': 'I', 'url': 'https://claude.ai/artifact/3iLqcTx9S8nKP7TECe5PBx',
+        'key': 'I', 'url': 'https://claude.ai/artifact/K1WJGVc2gkpxiurNe2jyK1',
         'index': PROJ / 'canvas.json',
         'title': 'DREAM DEV Universal POS & ERP — экраны',
         'pages': [
@@ -44,7 +44,7 @@ CANVASES = [
         ],
     },
     {
-        'key': 'II', 'url': 'https://claude.ai/artifact/4MLi5EJWzFZDHUwNodtkmD',
+        'key': 'II', 'url': 'https://claude.ai/artifact/HH6n4Frq9BntouRocstS8N',
         'index': ROOT / 'index2' / 'canvas.json',
         'title': 'DREAM DEV Universal POS & ERP — экраны II',
         'pages': [
