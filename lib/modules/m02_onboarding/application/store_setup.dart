@@ -43,12 +43,20 @@ Future<User> createLocalStore(
 /// done) an active owner with the same name and PIN left by an interrupted
 /// setup of an older version, so finishing it does not add a second owner.
 Future<User> _owner(AppDatabase db, String name, String pin) async {
-  final done = await (db.select(db.settings)..where((s) => s.key.equals('setup_done'))).getSingleOrNull();
+  // v8: `setup_done` is a device setting (device_settings, E5 G6)
+  final done = await db.getSetting('setup_done');
   final auth = AuthService(db);
-  if (done?.value != '1') {
+  if (done != '1') {
     // v8 (E5 G2a): the role and the PIN verifier live in the access tables
     for (final u in await auth.usersWithPin(pin)) {
-      if (u.name == name && (await auth.records.of(u.id))?.role == Role.owner) return u;
+      final a = await auth.records.of(u.id);
+      if (u.name == name && a?.role == Role.owner) {
+        // the session takes the role and the discount limit from the
+        // in-memory profile (createUser notes it; a reused owner must too,
+        // or it signs in as a cashier with a 0 % limit)
+        UserProfiles.note(u.id, a!.role, a.maxDiscountPercent);
+        return u;
+      }
     }
   }
   return auth.createUser(name: name, role: Role.owner, pin: pin);

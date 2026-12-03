@@ -5,6 +5,7 @@
 // another owner on every retry.
 // Ported from release/1.0 (5fcfba1) to schema v8: the role and the PIN verifier
 // live in the access tables (E5 G2a), the price in the price register (E5 G3).
+import 'package:drift/drift.dart' show Value;
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/money.dart';
 import 'package:dreampos/core/permissions.dart';
@@ -129,6 +130,67 @@ void main() {
     expect(owner.id, old.id);
     expect(await users(), hasLength(1));
     expect(await setting('setup_done'), '1');
+  });
+
+  test('a reused owner signs in as the owner (the in-memory profile is noted, review 2026-12-03)', () async {
+    final old = await auth.createUser(name: 'Эстер', role: Role.owner, pin: '1357');
+    UserProfiles.reset(); // a fresh start of the app: nothing noted yet
+    final owner = await setup(pin: '1357', demo: false);
+    expect(owner.id, old.id);
+    expect(UserProfiles.of(owner.id)?.role, Role.owner);
+    expect(UserProfiles.of(owner.id)?.maxDiscountPercent, 100);
+  });
+
+  test('after a finished setup the same name and PIN are refused, not reused', () async {
+    await setup(pin: '1357', demo: false);
+    await expectLater(setup(pin: '1357', demo: false), throwsA(isA<BusinessException>()));
+    expect(await withRole(Role.owner), hasLength(1));
+  });
+
+  // An older build committed the demo catalog, then failed on the demo staff
+  // (owner PIN 1357 / 2468): owner + catalog (+ maybe the cashier), no
+  // setup_done. Retrying with demo data must finish it, not hit the unique
+  // barcode / card indexes (release/1.0 bc33cf9, ported to v8).
+  for (final leftCashier in [false, true]) {
+    test('retry over a half-seeded store of an older version${leftCashier ? ' (cashier left too)' : ''}: '
+        'no duplicate catalog, staff completed, setup done', () async {
+      final old = await auth.createUser(name: 'Эстер', role: Role.owner, pin: '1357');
+      await DemoSeeder(db, currency: _uzs).seed(ownerId: old.id);
+      // back to the old partial state: the demo staff missing (soft-deleted)
+      for (final u in [...await withRole(Role.manager), if (!leftCashier) ...await withRole(Role.cashier)]) {
+        await (db.update(db.users)..where((x) => x.id.equals(u.id)))
+            .write(UsersCompanion(isActive: const Value(false), deletedAt: Value(DateTime.now())));
+      }
+      final products = await db.select(db.products).get();
+      final customers = await db.select(db.customers).get();
+      expect(products, hasLength(DemoSeeder.barcodes.length));
+      expect(await setting('setup_done'), isNull);
+
+      final owner = await setup(pin: '1357');
+      expect(owner.id, old.id);
+      expect((await db.select(db.products).get()).map((p) => p.id).toSet(), products.map((p) => p.id).toSet());
+      expect(await db.select(db.customers).get(), hasLength(customers.length));
+      expect(await demoCategories(), 6);
+      final active = [
+        for (final u in await users())
+          if (u.isActive && u.deletedAt == null) u,
+      ];
+      expect([for (final u in active) if (await roleOf(u) == Role.owner) u], hasLength(1));
+      expect([for (final u in active) if (await roleOf(u) == Role.cashier) u], hasLength(1));
+      expect([for (final u in active) if (await roleOf(u) == Role.manager) u], hasLength(1));
+      for (final u in active.where((u) => u.id != owner.id)) {
+        expect(await hasPin(u, '1357'), isFalse, reason: '${u.name} has the owner PIN');
+      }
+      expect(await setting('setup_done'), '1');
+    });
+  }
+
+  test('a demo customer card already taken is skipped, the rest is seeded', () async {
+    await db.into(db.customers).insert(CustomersCompanion.insert(id: newId(), name: 'Свой', cardNumber: const Value('DP1001')));
+    await setup(pin: '2580');
+    final cards = (await db.select(db.customers).get()).map((c) => c.cardNumber).toList();
+    expect(cards.where((c) => c == 'DP1001'), hasLength(1));
+    expect(cards, containsAll(['DP1000', 'DP1002', 'DP1003']));
   });
 
   test('demo prices use the currency chosen in the wizard, not the global one', () async {
