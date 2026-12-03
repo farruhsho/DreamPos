@@ -286,5 +286,7 @@
   "posColName": "Nomi",
   "posColStock": "Qoldiq",
   "posColPrice": "Narx",
-  "posKeyViewHelp": "Tovarlar: kartalar yoki jadval"
+  "posKeyViewHelp": "Tovarlar: kartalar yoki jadval",
+  "posScanRefused": "Skan qabul qilinmadi — avval oynani yoping",
+  "posScanRefusedIn": "Skan qabul qilinmadi — avval “{window}” oynasini yoping"
 }

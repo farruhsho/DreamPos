@@ -7,5 +7,5 @@ abstract final class WebScan {
   static bool get cameraPresent => false;
   static bool get hasBarcodeDetector => false;
   static Future<WebScanEngine> prepare() async => WebScanEngine.none;
-  static Future<void> beep() async {}
+  static Future<void> beep({double frequency = 1760}) async {}
 }

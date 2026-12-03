@@ -15,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/l10n.dart';
 import '../design/design.dart';
 import '../format.dart';
+import '../hardware/hid_scan_listener.dart';
 import '../money.dart';
 import '../theme.dart';
 
@@ -395,9 +396,13 @@ Future<bool> confirm(BuildContext context,
   return r != null;
 }
 
+Widget _maybeScanInput(bool scanInput, Widget field) => scanInput ? HidScanZone.input(child: field) : field;
+
 /// Asks for a single line of text (e.g. a reason). Returns null if cancelled.
+/// [scanInput]: the field expects a code, a barcode scanner types into it
+/// (§7.5 п. 3); otherwise the till refuses a scan while it is open.
 Future<String?> promptText(BuildContext context,
-    {required String title, String? label, String? initial, bool required = true}) {
+    {required String title, String? label, String? initial, bool required = true, bool scanInput = false}) {
   final ctl = TextEditingController(text: initial);
   final key = GlobalKey<FormState>();
   return showDialog<String>(
@@ -416,13 +421,16 @@ Future<String?> promptText(BuildContext context,
           key: key,
           child: SizedBox(
             width: DdSizesTokens.dialogSm - 2 * DdSpace.s24,
-            child: DdTextField(
-              controller: ctl,
-              autofocus: true,
-              label: label,
-              required: required && label != null,
-              validator: (v) => required && (v == null || v.trim().isEmpty) ? c.l10n.commonRequired : null,
-              onSubmitted: (_) => submit(),
+            child: _maybeScanInput(
+              scanInput,
+              DdTextField(
+                controller: ctl,
+                autofocus: true,
+                label: label,
+                required: required && label != null,
+                validator: (v) => required && (v == null || v.trim().isEmpty) ? c.l10n.commonRequired : null,
+                onSubmitted: (_) => submit(),
+              ),
             ),
           ),
         ),

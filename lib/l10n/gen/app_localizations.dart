@@ -11561,6 +11561,18 @@ abstract class AppLocalizations {
   /// **'Товары: сетка или таблица'**
   String get posKeyViewHelp;
 
+  /// No description provided for @posScanRefused.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скан не принят — сначала закройте окно'**
+  String get posScanRefused;
+
+  /// No description provided for @posScanRefusedIn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скан не принят — сначала закройте «{window}»'**
+  String posScanRefusedIn(String window);
+
   /// No description provided for @prodRoundNearest.
   ///
   /// In ru, this message translates to:
@@ -18833,7 +18845,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsScannerTip4.
   ///
   /// In ru, this message translates to:
-  /// **'Проверка: откройте поиск товара и отсканируйте штрихкод — код должен появиться целиком.'**
+  /// **'Проверка: на кассе отсканируйте штрихкод, не щёлкая в поле поиска — товар добавится в чек, а незнакомый код целиком появится в строке «Не найдено».'**
   String get settingsScannerTip4;
 
   /// No description provided for @settingsScannerTip5.

@@ -6898,6 +6898,15 @@ class AppLocalizationsKy extends AppLocalizations {
   String get posKeyViewHelp => 'Товарлар: карточкалар же таблица';
 
   @override
+  String get posScanRefused =>
+      'Скан кабыл алынган жок — адегенде терезени жабыңыз';
+
+  @override
+  String posScanRefusedIn(String window) {
+    return 'Скан кабыл алынган жок — адегенде «$window» терезесин жабыңыз';
+  }
+
+  @override
   String get prodRoundNearest => 'Жакынкыга';
 
   @override
@@ -11305,7 +11314,7 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get settingsScannerTip4 =>
-      'Текшерүү: товар издөөнү ачып, штрих-кодду сканерлеңиз — код толугу менен чыгышы керек.';
+      'Текшерүү: кассада издөө талаасын баспай туруп штрих-кодду сканерлеңиз — товар чекке кошулат, ал эми белгисиз код «Табылган жок» сабында толугу менен чыгат.';
 
   @override
   String get settingsScannerTip5 =>

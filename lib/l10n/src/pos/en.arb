@@ -286,5 +286,7 @@
   "posColName": "Name",
   "posColStock": "Stock",
   "posColPrice": "Price",
-  "posKeyViewHelp": "Products: grid or table"
+  "posKeyViewHelp": "Products: grid or table",
+  "posScanRefused": "Scan not accepted — close the window first",
+  "posScanRefusedIn": "Scan not accepted — close “{window}” first"
 }
