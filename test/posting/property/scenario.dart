@@ -35,6 +35,8 @@ import 'package:dreampos/modules/m14_shifts/domain/shift_service.dart';
 
 import '../../helpers.dart' show memoryDb;
 import '../pos_shadow_fixtures.dart' show rawDump;
+import '../../support/builders.dart';
+import '../../support/catalog_builders.dart';
 
 /// Seed of scenario [index] of a run with [base] (each scenario reproduces
 /// alone from its own seed).
@@ -174,7 +176,7 @@ final class World {
   }
 
   Future<Product> product(int i) =>
-      (db.select(db.products)..where((p) => p.id.equals(at(products, i)))).getSingle();
+      reloadProduct(db, at(products, i));
 }
 
 Future<World> buildWorld(int seed, Setup s, {AppDatabase? db}) async {
@@ -183,9 +185,7 @@ Future<World> buildWorld(int seed, Setup s, {AppDatabase? db}) async {
   for (final (who, maxPct) in [(Who.owner, 100.0), (Who.manager, 30.0), (Who.cashier, 5.0), (Who.storekeeper, 0.0)]) {
     final id = w.newSetupId();
     w.users[who] = id;
-    await d.into(d.users).insert(UsersCompanion.insert(
-        id: id, name: who.name, role: Role.values.byName(who.name).name, pinHash: 'h', pinSalt: 's',
-        maxDiscountPercent: Value(maxPct)));
+    await createUser(d, id: id, name: who.name, role: Role.values.byName(who.name), maxDiscount: maxPct);
   }
   final owner = w.user(Who.owner);
   for (final (k, v) in [
@@ -200,17 +200,7 @@ Future<World> buildWorld(int seed, Setup s, {AppDatabase? db}) async {
   for (final (i, p) in s.products.indexed) {
     final id = w.newSetupId();
     w.products.add(id);
-    await d.into(d.products).insert(ProductsCompanion.insert(
-          id: id,
-          name: 'P$i',
-          price: p.price,
-          costPrice: Value(p.cost),
-          unit: Value(p.kg ? 'kg' : 'pcs'),
-          trackStock: Value(p.track),
-          allowNegativeStock: Value(p.minus),
-          vatPercent: Value(p.vat),
-          warrantyMonths: Value(p.warranty),
-        ));
+    await insertProduct(d, id: id, name: 'P$i', price: p.price, cost: p.cost, unit: p.kg ? 'kg' : 'pcs', trackStock: p.track, allowNegativeStock: p.minus, vat: p.vat, warrantyMonths: p.warranty);
     if (p.track && p.stock > 0) {
       await w.stock.setStock(productId: id, newQty: p.kg ? p.stock / 2 : p.stock, reason: 'setup', userId: owner);
     }

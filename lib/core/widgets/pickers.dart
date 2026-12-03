@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
+import '../db/catalog_reads.dart';
 import '../db/database.dart';
 import '../money.dart';
 import '../providers.dart';
@@ -10,31 +11,21 @@ import '../design/design.dart';
 import 'widgets.dart';
 
 /// Search products by name / SKU / barcode (prefix + contains), active only.
+/// v8: SKU of the default variant, the live barcodes (E5 G3, CatalogReads).
 Future<List<Product>> searchProducts(AppDatabase db, String query, {int limit = 50}) {
   final q = query.trim();
-  final sel = db.select(db.products)
-    ..where((p) => p.deletedAt.isNull() & p.isActive.equals(true));
+  final where = ['p.deleted_at IS NULL AND p.is_active = 1'];
+  final args = <Object?>[];
   if (q.isNotEmpty) {
     final like = '%${q.replaceAll('%', '').replaceAll('_', '')}%';
-    sel.where((p) =>
-        p.name.like(like) | p.sku.equals(q) | p.barcode.equals(q) | p.sku.like(like));
+    where.add('(p.name LIKE ? OR ${CatalogSql.sku()} = ? OR ${CatalogSql.hasBarcode()} OR ${CatalogSql.sku()} LIKE ?)');
+    args.addAll([like, q, q, like]);
   }
-  sel
-    ..orderBy([(p) => OrderingTerm.asc(p.name)])
-    ..limit(limit);
-  return sel.get();
+  return CatalogReads(db).list(where: where.join(' AND '), args: args, orderBy: 'p.name', limit: limit);
 }
 
-/// Exact barcode/SKU lookup (scanner input).
-Future<Product?> findByCode(AppDatabase db, String code) async {
-  final c = code.trim();
-  if (c.isEmpty) return null;
-  final list = await (db.select(db.products)
-        ..where((p) => p.deletedAt.isNull() & (p.barcode.equals(c) | p.sku.equals(c)))
-        ..limit(1))
-      .get();
-  return list.isEmpty ? null : list.first;
-}
+/// Exact barcode/SKU lookup (scanner input): a live barcode, then the SKU.
+Future<Product?> findByCode(AppDatabase db, String code) => CatalogReads(db).byCode(code);
 
 /// Modal product picker. Returns the chosen product or null.
 /// [title] defaults to «Выбор товара» in the UI language.

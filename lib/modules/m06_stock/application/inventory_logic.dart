@@ -5,7 +5,9 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/db/catalog_reads.dart';
 import '../../../core/db/database.dart';
+import '../../../core/db/doc_context.dart';
 import '../../../core/db/doc_number_sql.dart';
 import '../../../core/money.dart';
 import '../../../core/providers.dart';
@@ -20,6 +22,7 @@ import '../../m07_purchasing/application/providers.dart';
 import '../../../core/registries/audit_codes.g.dart';
 
 export '../../m07_purchasing/domain/receipt_service.dart' show PostedReceipt, ReceiptLineInput, ReceiptStatus;
+export '../../../core/db/stock_store.dart' show valueOnlyMovementTypes;
 
 // ------------------------------------------------------------------ labels
 
@@ -37,7 +40,12 @@ Map<String, String> movementTypeLabelsOf(AppLocalizations l) => {
 /// Movement type labels in the UI language.
 Map<String, String> get movementTypeLabels => movementTypeLabelsOf(L.current);
 
-String movementLabel(String type, [AppLocalizations? l]) => movementTypeLabelsOf(l ?? L.current)[type] ?? type;
+String movementLabel(String type, [AppLocalizations? l]) =>
+    movementTypeLabelsOf(l ?? L.current)[type == 'sale_void' ? 'return' : type] ?? type;
+
+/// The journal types a type filter of the 1.x journal covers: «Возврат»
+/// shows the voids of sales too, as 1.x did (v8 type `sale_void`).
+List<String> movementTypesOf(String type) => type == 'return' ? const ['return', 'sale_void'] : [type];
 
 /// Write-off reason chips; the last one is «Другое» (comment required).
 /// The chosen label is written to the movement reason as typed text.
@@ -73,16 +81,13 @@ Map<String, String> get countStatusLabels => countStatusLabelsOf(L.current);
 /// All tracked, non-deleted products (live).
 final invProductsProvider = StreamProvider<List<Product>>((ref) {
   final db = ref.watch(databaseProvider);
-  return (db.select(db.products)
-        ..where((p) => p.deletedAt.isNull())
-        ..orderBy([(p) => OrderingTerm.asc(p.name)]))
-      .watch();
+  return CatalogReads(db).watch(where: 'p.deleted_at IS NULL', orderBy: 'p.name');
 });
 
 /// Every product including deleted ones, by id (journals reference old rows).
 final invProductMapProvider = StreamProvider<Map<String, Product>>((ref) {
   final db = ref.watch(databaseProvider);
-  return db.select(db.products).watch().map((l) => {for (final p in l) p.id: p});
+  return CatalogReads(db).watch().map((l) => {for (final p in l) p.id: p});
 });
 
 final invCategoriesProvider = StreamProvider<List<Category>>((ref) {
@@ -106,10 +111,13 @@ final invUserNamesProvider = StreamProvider<Map<String, String>>((ref) {
   return db.select(db.users).watch().map((l) => {for (final u in l) u.id: u.name});
 });
 
+/// The stocktakes of the counts screen. A manual stock correction is a
+/// spot count of its own (E5 G5, Р-16): the screen lists the counts as in
+/// 1.x, the corrections stay in the stock movements.
 final inventoryCountsProvider = StreamProvider<List<InventoryCount>>((ref) {
   final db = ref.watch(databaseProvider);
   return (db.select(db.inventoryCounts)
-        ..where((c) => c.deletedAt.isNull())
+        ..where((c) => c.deletedAt.isNull() & c.kind.equals(CountKinds.spot).not())
         ..orderBy([(c) => OrderingTerm.desc(c.createdAt), (c) => OrderingTerm.desc(c.number)]))
       .watch();
 });
@@ -127,7 +135,7 @@ Selectable<({String id, double moved})> countMovedSince(AppDatabase db, String c
     .customSelect(
       'SELECT i.id AS id, COALESCE((SELECT SUM(m.qty) FROM stock_movements m '
       'WHERE m.product_id = i.product_id AND m.deleted_at IS NULL '
-      "AND (m.created_at > i.updated_at OR (m.ref_type = 'count' AND m.ref_id = i.count_id))), 0) AS moved "
+      "AND (m.created_at > i.updated_at OR (m.doc_type = 'inventory_counts' AND m.doc_id = i.count_id))), 0) AS moved "
       'FROM inventory_count_items i WHERE i.count_id = ?1 AND i.counted_qty IS NOT NULL',
       variables: [Variable.withString(countId)],
       readsFrom: {db.stockMovements, db.inventoryCountItems},
@@ -189,7 +197,9 @@ final goodsReceiptsProvider = StreamProvider.family<List<ReceiptListRow>, Receip
 
 /// Query behind [goodsReceiptsProvider] (also usable without Riverpod).
 Stream<List<ReceiptListRow>> watchGoodsReceipts(AppDatabase db, ReceiptsFilter f) {
-  final where = <String>['r.deleted_at IS NULL'];
+  // the antipode of a reversal is not a receipt of the list (DB §1.8 п. 3):
+  // the receipt it reverses shows «Сторно», as in 1.x
+  final where = <String>['r.deleted_at IS NULL', 'r.reversal_of IS NULL'];
   final vars = <Variable>[];
   if (f.from != null) {
     where.add('r.created_at >= ?');
@@ -255,11 +265,22 @@ final goodsReceiptItemsProvider = StreamProvider.family<List<GoodsReceiptItem>, 
       .watch();
 });
 
-/// Receipt display number by id («15» / «A-15») — movements with
-/// `refType == 'receipt'` show «Приход №N».
+/// Receipt display number by id («15» / «A-15») — movements and supplier
+/// ledger rows of a receipt show «Приход №N». The antipode of a reversed
+/// receipt (DB §1.8 п. 3, E5 G5) shows the number of the receipt it
+/// reverses, as the in-place reversal of 1.x did.
 final goodsReceiptNumbersProvider = StreamProvider<Map<String, String>>((ref) {
   final db = ref.watch(databaseProvider);
-  return db.select(db.goodsReceipts).watch().map((l) => {for (final r in l) r.id: docNo(r.number, r.deviceCode)});
+  return db.select(db.goodsReceipts).watch().map((l) {
+    final byId = {for (final r in l) r.id: r};
+    return {
+      for (final r in l)
+        r.id: switch (byId[r.reversalOf]) {
+          final GoodsReceipt o => docNo(o.number, o.deviceCode),
+          null => docNo(r.number, r.deviceCode),
+        },
+    };
+  });
 });
 
 /// Every supplier name by id, including deleted suppliers (documents keep
@@ -298,8 +319,8 @@ List<ReceiptDocLine> receiptDocLines(List<GoodsReceiptItem> items, Map<String, P
 /// «Приход №N» reference text for a stock movement, or null.
 /// [receiptNumbers]: receipt id → display number (or a bare int).
 String? movementReference(StockMovement m, Map<String, Object> receiptNumbers) {
-  if (m.refType != 'receipt' || m.refId == null) return null;
-  final n = receiptNumbers[m.refId];
+  if (m.docType != 'goods_receipts' || m.docId == null) return null;
+  final n = receiptNumbers[m.docId];
   return n == null ? null : L.current.invReceiptRef('$n');
 }
 
@@ -563,7 +584,9 @@ class InventoryRepo {
   Future<void> reverseReceipt(String receiptId, {required String reason, String? userId}) =>
       receipts.reverse(receiptId, reason: reason, userId: userId);
 
-  /// Creates a stocktake draft with an expected-qty snapshot.
+  /// Creates a stocktake draft with an expected-qty snapshot (DB §3.4.11:
+  /// set H of the main branch and its sales floor, `started_at`, the scope;
+  /// lines `naturalId('count_item', count, variant, '*')`).
   Future<String> createCount({
     required CountScope scope,
     String? categoryId,
@@ -571,25 +594,28 @@ class InventoryRepo {
     String? userId,
     String? note,
   }) async {
-    final sel = db.select(db.products)
-      ..where((p) => p.deletedAt.isNull() & p.trackStock.equals(true))
-      ..orderBy([(p) => OrderingTerm.asc(p.name)]);
+    final where = ['p.deleted_at IS NULL AND p.track_stock = 1'];
+    final args = <Object?>[];
     switch (scope) {
       case CountScope.all:
-        sel.where((p) => p.isActive.equals(true));
+        where.add('p.is_active = 1');
       case CountScope.category:
         if (categoryId == null) throw BusinessException(L.current.invSelectCategory);
-        sel.where((p) => p.categoryId.equals(categoryId) & p.isActive.equals(true));
+        where.add('p.category_id = ? AND p.is_active = 1');
+        args.add(categoryId);
       case CountScope.selected:
         if (productIds.isEmpty) throw BusinessException(L.current.invSelectProducts);
-        sel.where((p) => p.id.isIn(productIds));
+        where.add('p.id IN (${List.filled(productIds.toSet().length, '?').join(', ')})');
+        args.addAll(productIds.toSet());
     }
-    final products = await sel.get();
+    final products = await CatalogReads(db).list(where: where.join(' AND '), args: args, orderBy: 'p.name');
     if (products.isEmpty) throw BusinessException(L.current.invNoProductsToCount);
     final id = newId();
     await db.transaction(() async {
       final number = await db.nextNumber('inventory');
       final deviceCode = await db.deviceCode();
+      final doc = await docContextOf(DriftLegacySql(db));
+      final now = _wholeSeconds(DateTime.now());
       await db
           .into(db.inventoryCounts)
           .insert(
@@ -599,17 +625,34 @@ class InventoryRepo {
               deviceCode: Value(deviceCode),
               userId: Value(userId),
               note: Value(note == null || note.trim().isEmpty ? null : note.trim()),
+              branchId: Value(doc.branchId),
+              warehouseId: Value(doc.warehouseId),
+              docDate: Value(now),
+              businessDate: Value(doc.businessDate(now)),
+              scope: Value(switch (scope) {
+                CountScope.all => 'full',
+                CountScope.category => 'category',
+                CountScope.selected => 'selected',
+              }),
+              scopeJson: Value(scope == CountScope.category ? '["$categoryId"]' : null),
+              startedAt: Value(now),
+              createdAt: Value(now),
+              updatedAt: Value(now),
             ),
           );
       await db.batch((b) {
         b.insertAll(db.inventoryCountItems, [
-          for (final p in products)
+          for (final (i, p) in products.indexed)
             InventoryCountItemsCompanion.insert(
-              id: newId(),
+              id: countItemId(id, p.id),
               countId: id,
               productId: p.id,
               expectedQty: p.stockQty,
               unitCost: Value(p.costPrice),
+              lineNo: Value(i + 1),
+              variantId: Value(p.id),
+              createdAt: Value(now),
+              updatedAt: Value(now),
             ),
         ]);
       });
@@ -634,38 +677,78 @@ class InventoryRepo {
   /// Persists counted quantities (itemId -> qty, null clears).
   /// [countedAt] (itemId -> moment) is when the value was entered, e.g. the
   /// keystroke before the count screen's delayed save: it becomes the line's
-  /// `updated_at`, the counting moment of INV §8.5 (§22 #7), so a sale made
-  /// while the save was pending counts as after the count. Missing or in the
-  /// future → now.
+  /// `counted_at` / `updated_at`, the counting moment of INV §8.5 (§22 #7),
+  /// so a sale made while the save was pending counts as after the count.
+  /// Missing or in the future → now.
+  ///
+  /// v8 (DB §3.4.11, E5 G5): a value is an entry of the counting journal
+  /// `inventory_count_entries` (the signed increment to the new value, the
+  /// book stock at the entry); `counted_qty` is the cache Σ entries since the
+  /// line's last `recount_started_at`. Clearing a value starts that window
+  /// again (the line is not counted, as in 1.x) without an entry.
   Future<void> saveCounted(String countId, Map<String, double?> values,
       {Map<String, DateTime> countedAt = const {}}) async {
     if (values.isEmpty) return;
     await db.transaction(() async {
-      await _draft(countId);
-      final now = DateTime.now();
+      final count = await _draft(countId);
+      final now = _wholeSeconds(DateTime.now());
       DateTime at(String itemId) {
         final t = countedAt[itemId];
-        return t == null || t.isAfter(now) ? now : t;
+        return t == null || t.isAfter(now) ? now : _wholeSeconds(t);
       }
 
       final current = {
         for (final i in await (db.select(db.inventoryCountItems)
               ..where((i) => i.countId.equals(countId) & i.id.isIn(values.keys)))
             .get())
-          i.id: i.countedQty,
+          i.id: i,
       };
+      final code = await db.deviceCode();
       var changed = false;
       for (final e in values.entries) {
         final v = e.value;
         if (v != null && v < 0) throw BusinessException(L.current.invQtyNegative);
-        if (!current.containsKey(e.key)) continue;
+        final item = current[e.key];
+        if (item == null) continue;
         final next = v == null ? null : Qty.round(v);
-        // `updated_at` is the moment the line was counted (INV §8.5): an
+        // `counted_at` is the moment the line was counted (INV §8.5): an
         // unchanged value keeps it.
-        if (next == current[e.key]) continue;
-        await (db.update(db.inventoryCountItems)..where((i) => i.id.equals(e.key) & i.countId.equals(countId))).write(
-          InventoryCountItemsCompanion(countedQty: Value(next), updatedAt: Value(at(e.key))),
-        );
+        if (next == item.countedQty) continue;
+        var t = at(e.key);
+        if (next == null) {
+          // the entries until the clear (whole seconds) are void: the window
+          // starts after the last of them
+          final last = await db
+              .customSelect('SELECT MAX(created_at) AS m FROM inventory_count_entries WHERE item_id = ?',
+                  variables: [Variable.withString(e.key)])
+              .getSingle();
+          final m = last.readNullable<DateTime>('m');
+          if (m != null && m.isAfter(t)) t = m;
+          await (db.update(db.inventoryCountItems)..where((i) => i.id.equals(e.key) & i.countId.equals(countId))).write(
+            InventoryCountItemsCompanion(
+                countedQty: const Value(null), countedAt: const Value(null), recountStartedAt: Value(t), updatedAt: Value(t)),
+          );
+        } else {
+          // an entry belongs to the window after the last recount
+          final start = item.recountStartedAt;
+          if (start != null && !t.isAfter(start)) t = start.add(const Duration(seconds: 1));
+          final entryId = newId();
+          await db.into(db.inventoryCountEntries).insert(InventoryCountEntriesCompanion.insert(
+                id: entryId,
+                countId: countId,
+                itemId: e.key,
+                qty: Qty.round(next - (item.countedQty ?? 0)),
+                deviceCode: Value(code),
+                userId: Value(count.userId),
+                bookQtyAtEntry: await _bookQty(item.productId),
+                createdAt: Value(t),
+                updatedAt: Value(t),
+              ));
+          await db.markDirty('inventory_count_entries', entryId);
+          await (db.update(db.inventoryCountItems)..where((i) => i.id.equals(e.key) & i.countId.equals(countId))).write(
+            InventoryCountItemsCompanion(countedQty: Value(next), countedAt: Value(t), updatedAt: Value(t)),
+          );
+        }
         changed = true;
       }
       if (!changed) return;
@@ -676,7 +759,18 @@ class InventoryRepo {
     });
   }
 
-  /// Adds a product to an open count (e.g. found while scanning).
+  /// The book stock of [productId] now (Σ of its balances).
+  Future<double> _bookQty(String productId) async {
+    final r = await db
+        .customSelect('SELECT TOTAL(qty_on_hand) AS q FROM stock_balances WHERE variant_id = ?',
+            variables: [Variable.withString(productId)])
+        .getSingle();
+    return Qty.round(r.read<double>('q'));
+  }
+
+  /// Adds a product to an open count (e.g. found while scanning): the line
+  /// `naturalId('count_item', count, variant, '*')` (DB §3.4.11: found on
+  /// two devices = one line) and, with [counted], its first entry.
   Future<String> addCountItem(String countId, Product p, {double? counted}) async {
     return db.transaction(() async {
       await _draft(countId);
@@ -684,8 +778,13 @@ class InventoryRepo {
         db.inventoryCountItems,
       )..where((i) => i.countId.equals(countId) & i.productId.equals(p.id))).getSingleOrNull();
       if (existing != null) return existing.id;
-      final id = newId();
-      final fresh = await (db.select(db.products)..where((t) => t.id.equals(p.id))).getSingle();
+      final id = countItemId(countId, p.id);
+      final fresh = (await CatalogReads(db).byId(p.id))!;
+      final next = await db
+          .customSelect('SELECT IFNULL(MAX(line_no), 0) + 1 AS n FROM inventory_count_items WHERE count_id = ?',
+              variables: [Variable.withString(countId)])
+          .getSingle();
+      final now = _wholeSeconds(DateTime.now());
       await db
           .into(db.inventoryCountItems)
           .insert(
@@ -694,11 +793,16 @@ class InventoryRepo {
               countId: countId,
               productId: p.id,
               expectedQty: fresh.stockQty,
-              countedQty: Value(counted),
               unitCost: Value(fresh.costPrice),
+              lineNo: Value(next.read<int>('n')),
+              variantId: Value(p.id),
+              createdAt: Value(now),
+              updatedAt: Value(now),
             ),
           );
+      await db.markDirty('inventory_count_items', id);
       await db.markDirty('inventory_counts', countId);
+      if (counted != null) await saveCounted(countId, {id: counted});
       return id;
     });
   }
@@ -738,10 +842,13 @@ class InventoryRepo {
   Future<List<CountLine>> loadLines(String countId) async {
     final items = await (db.select(db.inventoryCountItems)..where((i) => i.countId.equals(countId))).get();
     final ids = items.map((i) => i.productId).toSet().toList();
-    final products = await (db.select(db.products)..where((p) => p.id.isIn(ids))).get();
+    final products = await CatalogReads(db).byIds(ids);
     final map = {for (final p in products) p.id: p};
     final moved = {for (final r in await countMovedSince(db, countId).get()) r.id: r.moved};
     return [for (final i in items) CountLine(i, map[i.productId], movedSinceCount: moved[i.id] ?? 0)]
       ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
   }
 }
+
+
+DateTime _wholeSeconds(DateTime t) => DateTime.fromMillisecondsSinceEpoch(t.millisecondsSinceEpoch ~/ 1000 * 1000);

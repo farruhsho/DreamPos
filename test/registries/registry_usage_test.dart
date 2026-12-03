@@ -116,7 +116,12 @@ Set<String> tableComment(String tables, String className, String column) {
 void main() {
   final root = Directory.current.path;
   final files = libSources(root);
-  final tables = File('$root/lib/core/db/tables.dart').readAsStringSync();
+  // the drift schema, one file per DB section since E5 G1b
+  final tables = [
+    for (final f in (Directory('$root/lib/core/db/tables').listSync().whereType<File>().toList()
+      ..sort((a, b) => a.path.compareTo(b.path))))
+      f.readAsStringSync(),
+  ].join('\n');
 
   group('audit codes', () {
     test('db.audit(...) and AuditRecord(...) take catalog constants; every cash kind has its code', () {
@@ -226,9 +231,16 @@ void main() {
     });
 
     test('v7 journal column values are registry values (tables.dart)', () {
-      expect(tableComment(tables, 'StockMovements', 'type'), JournalColumnKinds.stockMovementTypesV7);
+      // E5 G4: `stock_movements` has its v8 shape (DB §3.4.1 closed list;
+      // the v7 values are a subset of it)
+      expect(tableComment(tables, 'StockMovements', 'type'), JournalColumnKinds.stockMovementTypes);
+      expect(JournalColumnKinds.stockMovementTypes.containsAll(JournalColumnKinds.stockMovementTypesV7.difference({'transfer'})),
+          isTrue);
       expect(tableComment(tables, 'CustomerLedger', 'kind'), JournalColumnKinds.customerLedgerV7);
-      expect(tableComment(tables, 'SupplierLedger', 'kind'), JournalColumnKinds.supplierLedgerV7);
+      // E5 G5: `supplier_ledger` has its v8 shape (DB §3.5.8 closed list; the
+      // v7 values are a subset of it)
+      expect(tableComment(tables, 'SupplierLedger', 'kind'), JournalColumnKinds.supplierLedger);
+      expect(JournalColumnKinds.supplierLedger.containsAll(JournalColumnKinds.supplierLedgerV7), isTrue);
       for (final k in tableComment(tables, 'CashMovements', 'kind')) {
         expect(MoneyEffectKinds.all, contains('cash.$k'), reason: 'cash_movements.kind $k has no money kind cash.$k');
       }
@@ -289,8 +301,13 @@ void main() {
         'warranty_claims': 'WarrantyClaims',
       };
       expect(classes.keys.toSet(), DocStatuses.v7.keys.toSet());
+      // E5 G5: the receipts, counts and orders have their v8 status lists
+      // (the v7 values are a subset of them)
+      const v8Shaped = {'goods_receipts', 'inventory_counts', 'purchase_orders'};
       for (final e in classes.entries) {
-        expect(tableComment(tables, e.value, 'status'), DocStatuses.v7[e.key], reason: e.key);
+        final v8 = v8Shaped.contains(e.key);
+        expect(tableComment(tables, e.value, 'status'), v8 ? DocStatuses.v8[e.key] : DocStatuses.v7[e.key], reason: e.key);
+        if (v8) expect(DocStatuses.v8[e.key]!.containsAll(DocStatuses.v7[e.key]!), isTrue, reason: e.key);
       }
     });
   });

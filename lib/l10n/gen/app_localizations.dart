@@ -822,6 +822,30 @@ abstract class AppLocalizations {
   /// **'Кладовщик'**
   String get roleStorekeeper;
 
+  /// No description provided for @roleBranchManager.
+  ///
+  /// In ru, this message translates to:
+  /// **'Управляющий филиалом'**
+  String get roleBranchManager;
+
+  /// No description provided for @roleSeniorCashier.
+  ///
+  /// In ru, this message translates to:
+  /// **'Старший кассир'**
+  String get roleSeniorCashier;
+
+  /// No description provided for @roleSalesConsultant.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продавец-консультант'**
+  String get roleSalesConsultant;
+
+  /// No description provided for @roleAccountant.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бухгалтер'**
+  String get roleAccountant;
+
   /// No description provided for @coreLanguage.
   ///
   /// In ru, this message translates to:
@@ -1595,6 +1619,90 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Требуется обновление: нужна версия {min}, на этом компьютере {current}. Продажи и документы сохраняются на устройстве.'**
   String appUpdateRequiredMessage(String min, String current);
+
+  /// No description provided for @appMigrationDisabledTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Эта сборка ещё не умеет обновлять базу данных'**
+  String get appMigrationDisabledTitle;
+
+  /// No description provided for @appMigrationDisabledMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл данных этого компьютера создан предыдущей версией DreamPOS (схема v{file}). Эта сборка ещё не умеет обновлять базу данных и ничего в файле не меняет. Установите выпущенную версию DreamPOS.'**
+  String appMigrationDisabledMessage(String file);
+
+  /// No description provided for @appMigrationFailedTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось обновить базу данных. Данные не изменены'**
+  String get appMigrationFailedTitle;
+
+  /// No description provided for @appMigrationFailedMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл данных остался в прежней версии, его по‑прежнему открывает предыдущая версия DreamPOS. Скопируйте диагностику и отправьте её в поддержку.'**
+  String get appMigrationFailedMessage;
+
+  /// No description provided for @appMigrationDiskTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недостаточно места на диске для обновления базы данных'**
+  String get appMigrationDiskTitle;
+
+  /// No description provided for @appMigrationDiskMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для обновления нужно не меньше {size} свободного места. Освободите место на диске и запустите DreamPOS снова. Данные не изменены.'**
+  String appMigrationDiskMessage(String size);
+
+  /// No description provided for @appMigrationBackupTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось создать резервную копию перед обновлением'**
+  String get appMigrationBackupTitle;
+
+  /// No description provided for @appMigrationBackupMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновление базы данных не начиналось, данные не изменены. Проверьте свободное место и доступ к папке «Документы» и запустите DreamPOS снова.'**
+  String get appMigrationBackupMessage;
+
+  /// No description provided for @appMigrationDanglingTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновление не выполнено: в данных есть записи без обязательной связи'**
+  String get appMigrationDanglingTitle;
+
+  /// No description provided for @appMigrationDanglingMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найдено записей: {count}. Данные не изменены. Скопируйте диагностику и обратитесь в поддержку.'**
+  String appMigrationDanglingMessage(String count);
+
+  /// No description provided for @appOrgMismatchTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл данных принадлежит другой организации'**
+  String get appOrgMismatchTitle;
+
+  /// No description provided for @appOrgMismatchMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл данных на этом компьютере не совпадает с организацией, записанной в реестре устройства. Чтобы не смешать данные, DreamPOS его не открывает. Обратитесь в поддержку.'**
+  String get appOrgMismatchMessage;
+
+  /// No description provided for @appCopyDiagnostics.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скопировать диагностику'**
+  String get appCopyDiagnostics;
+
+  /// No description provided for @appDiagnosticsCopied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Диагностика скопирована'**
+  String get appDiagnosticsCopied;
 
   /// No description provided for @domCustomerDiscount.
   ///
@@ -12293,6 +12401,24 @@ abstract class AppLocalizations {
   /// **'Товар «{name}» сохранён, но фото не сохранено. Откройте товар и добавьте фото ещё раз'**
   String prodPhotoErrSave(String name);
 
+  /// No description provided for @prodCheckFieldNamed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте поле «{field}»'**
+  String prodCheckFieldNamed(String field);
+
+  /// No description provided for @prodPhotoErrUnreadable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось прочитать файл «{name}». Скопируйте его в обычную папку на компьютере и выберите ещё раз'**
+  String prodPhotoErrUnreadable(String name);
+
+  /// No description provided for @prodPhotoErrTooLarge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото «{name}» слишком большое: нужен файл до {mb} МБ, не больше {mp} Мп и не больше {px} пикселей по длинной стороне'**
+  String prodPhotoErrTooLarge(String name, String mb, String mp, String px);
+
   /// No description provided for @purActCopied.
   ///
   /// In ru, this message translates to:
@@ -18146,6 +18272,12 @@ abstract class AppLocalizations {
   /// **'Перед обновлением синхронизируйте все кассы. Перед установкой создадим резервную копию.'**
   String get settingsUpdateBeforeNote;
 
+  /// No description provided for @settingsUpdateCartOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'В кассе открыт чек. Оплатите, отложите или очистите его, затем запустите установку.'**
+  String get settingsUpdateCartOpen;
+
   /// No description provided for @settingsUpdateDownloading.
   ///
   /// In ru, this message translates to:
@@ -21971,6 +22103,18 @@ abstract class AppLocalizations {
   /// **'Часы кассы'**
   String get syncConflictKindClockSkew;
 
+  /// No description provided for @syncConflictKindAuditTamper.
+  ///
+  /// In ru, this message translates to:
+  /// **'Журнал действий изменён'**
+  String get syncConflictKindAuditTamper;
+
+  /// No description provided for @syncConflictAuditTamperBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Строка журнала действий пришла с другим содержимым или была удалена на другом устройстве. Изменение не применено.'**
+  String get syncConflictAuditTamperBody;
+
   /// No description provided for @syncConflictClockSkewBody.
   ///
   /// In ru, this message translates to:
@@ -21982,6 +22126,84 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Часы кассы расходятся с сервером на {minutes} мин. Проверьте дату, время и часовой пояс компьютера.'**
   String syncClockSkew(String minutes);
+
+  /// No description provided for @syncErrCloudV8Unavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перенос в новую версию облака — в следующем обновлении'**
+  String get syncErrCloudV8Unavailable;
+
+  /// No description provided for @syncV8Pending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Синхронизация приостановлена до переноса магазина в новую версию облака. Касса работает, изменения сохраняются на этом компьютере и будут отправлены после переноса.'**
+  String get syncV8Pending;
+
+  /// No description provided for @syncConflictKindSku.
+  ///
+  /// In ru, this message translates to:
+  /// **'Совпадение артикула'**
+  String get syncConflictKindSku;
+
+  /// No description provided for @syncConflictKindPlu.
+  ///
+  /// In ru, this message translates to:
+  /// **'Совпадение кода PLU'**
+  String get syncConflictKindPlu;
+
+  /// No description provided for @syncConflictKindDefaultVariant.
+  ///
+  /// In ru, this message translates to:
+  /// **'Два основных варианта'**
+  String get syncConflictKindDefaultVariant;
+
+  /// No description provided for @syncConflictKindBrand.
+  ///
+  /// In ru, this message translates to:
+  /// **'Совпадение бренда'**
+  String get syncConflictKindBrand;
+
+  /// No description provided for @syncConflictSubjectSku.
+  ///
+  /// In ru, this message translates to:
+  /// **'артикул {code}'**
+  String syncConflictSubjectSku(String code);
+
+  /// No description provided for @syncConflictSubjectPlu.
+  ///
+  /// In ru, this message translates to:
+  /// **'PLU {code}'**
+  String syncConflictSubjectPlu(String code);
+
+  /// No description provided for @syncConflictSubjectBrand.
+  ///
+  /// In ru, this message translates to:
+  /// **'бренд «{name}»'**
+  String syncConflictSubjectBrand(String name);
+
+  /// No description provided for @syncConflictSkuBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Артикул {code} был назначен двум товарам на разных кассах. Он оставлен у товара «{winner}», у товара «{loser}» артикул очищен.'**
+  String syncConflictSkuBody(String code, String winner, String loser);
+
+  /// No description provided for @syncConflictPluBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код PLU {code} был назначен двум товарам на разных кассах. Он оставлен у товара «{winner}», у товара «{loser}» код очищен.'**
+  String syncConflictPluBody(String code, String winner, String loser);
+
+  /// No description provided for @syncConflictDefaultVariantBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'У товара «{name}» на разных кассах появилось два основных варианта. Один из них больше не основной.'**
+  String syncConflictDefaultVariantBody(String name);
+
+  /// No description provided for @syncConflictBrandBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бренд «{name}» был создан на двух кассах. Второй переименован в «{newName}».'**
+  String syncConflictBrandBody(String name, String newName);
 
   /// No description provided for @warrantyTitle.
   ///

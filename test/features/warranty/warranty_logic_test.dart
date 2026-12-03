@@ -8,6 +8,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
+import '../../support/catalog_builders.dart';
 
 void main() {
   group('workflow rules', () {
@@ -47,9 +48,7 @@ void main() {
 
     Future<(Sale, SaleItem, Product, Customer)> sold({int warrantyMonths = 12}) async {
       final p = await f.product('Смартфон', price: 300000, stock: 3);
-      await (f.db.update(
-        f.db.products,
-      )..where((t) => t.id.equals(p.id))).write(ProductsCompanion(warrantyMonths: Value(warrantyMonths)));
+      await updateProduct(f.db, p.id, values: ProductsCompanion(warrantyMonths: Value(warrantyMonths)));
       final c = await f.customer('Алишер');
       final r = await SaleService(f.db).checkout(
         CheckoutRequest(
@@ -187,7 +186,7 @@ void main() {
         note: 'Замена',
         stock: stock,
       );
-      expect((await f.reload(p)).stockQty, 0);
+      expect((await stockOf(f.db, p.id)), 0);
       final mv = await (f.db.select(f.db.stockMovements)..where((m) => m.productId.equals(p.id))).get();
       expect(mv.single.reason, 'Гарантийная замена');
       expect(mv.single.type, 'writeoff');
@@ -206,7 +205,7 @@ void main() {
       );
       final after = await (f.db.select(f.db.warrantyClaims)..where((w) => w.id.equals(c2.id))).getSingle();
       expect(after.status, WStatus.received);
-      expect((await f.reload(p)).stockQty, 0);
+      expect((await stockOf(f.db, p.id)), 0);
 
       // any other status writes nothing off (the replacement flag is gone, §22 #10)
       await repo.changeStatus(claimId: c2.id, to: WStatus.inRepair, userId: f.owner.id, stock: stock);

@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers.dart';
 import 'pos_shadow_fixtures.dart';
+import '../support/catalog_builders.dart';
 
 const _cmd = '00000000-0000-4000-8000-0000000c0001';
 
@@ -175,6 +176,6 @@ void main() {
     await svc.checkout(r);
     await svc.checkout(r);
     expect(await db.select(db.sales).get(), hasLength(2));
-    expect((await (db.select(db.products)..where((p) => p.id.equals(milk))).getSingle()).stockQty, 8);
+    expect((await reloadProduct(db, milk)).stockQty, 8);
   });
 }

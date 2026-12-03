@@ -16,6 +16,7 @@ import 'package:dreampos/modules/m06_stock/domain/stock_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers.dart';
+import '../support/catalog_builders.dart';
 
 void main() {
   late Fixture f;
@@ -47,7 +48,7 @@ void main() {
     expect(res.sale.total, 3000);
     expect(res.changeDue, 2000);
     expect(res.sale.costTotal, 2000);
-    expect((await f.reload(p)).stockQty, 3);
+    expect((await stockOf(f.db, p.id)), 3);
     final mv = await f.db.select(f.db.stockMovements).get();
     expect(mv.single.qty, -2);
     final pays = await f.db.select(f.db.salePayments).get();
@@ -60,7 +61,7 @@ void main() {
         () => sales.checkout(req([CheckoutLine(productId: p.id, qty: 2, unitPrice: 1000)],
             [PaymentInput('cash', 2000)])),
         throwsA(isA<BusinessException>()));
-    expect((await f.reload(p)).stockQty, 1, reason: 'transaction rolled back');
+    expect((await stockOf(f.db, p.id)), 1, reason: 'transaction rolled back');
     expect(await f.db.select(f.db.sales).get(), isEmpty);
   });
 
@@ -130,7 +131,7 @@ void main() {
         saleId: res.sale.id, lines: [ReturnLineInput(item.id, 2)], refundMethod: 'cash',
         userId: f.owner.id, shiftId: f.shift.id);
     expect(r1.total + r2.total, 2900);
-    expect((await f.reload(p)).stockQty, 10);
+    expect((await stockOf(f.db, p.id)), 10);
     final sale = await (f.db.select(f.db.sales)..where((s) => s.id.equals(res.sale.id))).getSingle();
     expect(sale.status, 'returned');
     expect(
@@ -168,7 +169,7 @@ void main() {
     final res = await sales.checkout(req([CheckoutLine(productId: p.id, qty: 2, unitPrice: 500)],
         [PaymentInput('debt', 1000)], customerId: c.id));
     await sales.voidSale(res.sale.id, userId: f.owner.id, reason: 'mistake', shiftId: f.shift.id);
-    expect((await f.reload(p)).stockQty, 4);
+    expect((await stockOf(f.db, p.id)), 4);
     expect((await f.reloadC(c)).debtBalance, 0);
     final rep = await ShiftService(f.db).report(f.shift.id);
     expect(rep.salesCount, 0);
@@ -210,7 +211,7 @@ void main() {
     await f.db.into(f.db.inventoryCountItems).insert(InventoryCountItemsCompanion.insert(
         id: newId(), countId: countId, productId: p.id, expectedQty: 10, countedQty: const Value(7)));
     await StockService(f.db).completeCount(countId, userId: f.owner.id);
-    expect((await f.reload(p)).stockQty, 7);
+    expect((await stockOf(f.db, p.id)), 7);
   });
 
   test('receipt recalculates weighted average cost', () async {

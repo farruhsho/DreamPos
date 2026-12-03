@@ -19,6 +19,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../../helpers.dart';
 import '../../support/dd_finders.dart';
+import '../../support/catalog_builders.dart';
 
 class _LoggedIn extends SessionNotifier {
   _LoggedIn(this.u);
@@ -55,9 +56,7 @@ class _Data {
 Future<_Data> _seed() async {
   final f = await Fixture.create();
   final milk = await f.product('Молоко 1л', price: 12000, cost: 9000, stock: 2);
-  await (f.db.update(
-    f.db.products,
-  )..where((t) => t.id.equals(milk.id))).write(const ProductsCompanion(barcode: Value('4780001')));
+  await updateProduct(f.db, milk.id, barcode: Value('4780001'));
   final bread = await f.product('Хлеб', price: 4000, cost: 2500, stock: 30);
   final sid = newId();
   await f.db.into(f.db.suppliers).insert(SuppliersCompanion.insert(id: sid, name: 'Молочный завод'));
@@ -134,7 +133,10 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Сторнировать').last);
     await _settle(tester, 20);
 
-    final after = (await tester.runAsync(() => d.db.select(d.db.goodsReceipts).getSingle()))!;
+    // E5 G5: the reversal is an antipode document (not listed); the receipt
+    // itself shows «Сторно»
+    final after =
+        (await tester.runAsync(() => (d.db.select(d.db.goodsReceipts)..where((r) => r.reversalOf.isNull())).getSingle()))!;
     expect(after.status, ReceiptStatus.reversed);
     expect(after.reverseReason, 'Ошибка ввода');
     final milk = (await tester.runAsync(() => d.f.reload(d.milk)))!;

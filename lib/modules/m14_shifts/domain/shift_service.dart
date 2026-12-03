@@ -2,6 +2,8 @@ import 'package:drift/drift.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../core/db/database.dart';
+import '../../../core/db/doc_context.dart';
+import '../../../core/db/finance_seed.dart';
 import '../../../core/doc_number.dart';
 import '../../../domain/errors.dart';
 import '../../../core/registries/audit_codes.g.dart';
@@ -17,6 +19,8 @@ import '../../../domain/posting/posting_guard.dart';
 import '../../../domain/posting/posting_plan.dart';
 import '../../../domain/posting/reversal.dart';
 import '../../m03_access/domain/permission_guard.dart';
+import '../../m13_finance/data/finance_store.dart';
+import '../../m13_finance/domain/money_ledger_writer.dart';
 
 part 'shift_posters.dart';
 

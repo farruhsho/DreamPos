@@ -1,0 +1,1061 @@
+// GENERATOR of the v7 fixtures (E5 G1a; E5_SCHEMA_FREEZE §6, DB §4.6,
+// DEVELOPMENT_ROADMAP §6.9). Kept for provenance as
+// test/fixtures/v7/GENERATOR.dart.txt (not compiled). It ran ONCE on the v7
+// code (main @ 5a58850 + the frozen legacy chain of E5 G1a) from a scratch
+// copy: copy it to test/_gen_e5/generator_test.dart and run
+//   flutter test test/_gen_e5/generator_test.dart
+// It drives the real v7 services/posters on temporary file databases
+// (NativeDatabase in the system temp folder; never the real data folder),
+// remaps the wall-clock timestamps onto the scenario calendar (ScenarioClock),
+// and writes into test/fixtures/v7/:
+//   schema_v7.sql                       sqlite_master DDL (tables, indexes, triggers)
+//   <fixture>.sql                       deterministic INSERT dump, PRAGMA user_version = 7
+//   <fixture>.truth.json                context + «v7 truth» (v7_truth.dart)
+//   parked_carts.json                   the parked receipts file of «rich»
+// and test/fixtures/v4/<name>.sql + <name>.truth.json (a v4 file and the facts
+// of its upgrade recorded with the v7 drift-class chain, old_v7_chain.dart).
+//
+// Ids of master data are UUID v5 of '<fixture>:<key>' (readable in the truth);
+// documents get the ids their services give them.
+// ignore_for_file: avoid_print
+import 'dart:io';
+
+import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:drift/native.dart';
+import 'package:dreampos/core/db/aggregates.dart';
+import 'package:dreampos/core/db/database.dart';
+import 'package:dreampos/core/db/sql_functions.dart';
+import 'package:dreampos/core/db/sync_tables.dart';
+import 'package:dreampos/core/permissions.dart';
+import 'package:dreampos/modules/m01_tenancy/domain/settings_logic.dart' show newStoreSettings;
+import 'package:dreampos/modules/m02_onboarding/data/demo_seed.dart';
+import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
+import 'package:dreampos/modules/m03_access/domain/pin.dart';
+import 'package:dreampos/modules/m04_catalog/data/products_repo.dart';
+import 'package:dreampos/modules/m06_stock/application/inventory_logic.dart';
+import 'package:dreampos/modules/m06_stock/domain/stock_service.dart';
+import 'package:dreampos/modules/m07_purchasing/application/purchasing_logic.dart';
+import 'package:dreampos/modules/m07_purchasing/domain/receipt_service.dart';
+import 'package:dreampos/modules/m07_purchasing/domain/supplier_service.dart';
+import 'package:dreampos/modules/m08_pos/application/cart_controller.dart';
+import 'package:dreampos/modules/m08_pos/application/parked_carts.dart';
+import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
+import 'package:dreampos/modules/m11_marketing/domain/gift_card_service.dart';
+import 'package:dreampos/modules/m12_credit/domain/customer_service.dart';
+import 'package:dreampos/modules/m14_shifts/domain/shift_service.dart';
+import 'package:dreampos/modules/m18_notify/application/notification_engine.dart';
+import 'package:dreampos/modules/m22_data/data/sync_service.dart';
+import 'package:dreampos/modules/m22_data/data/transport.dart';
+import 'package:dreampos/modules/m23_service/data/warranty_repository.dart';
+import 'package:dreampos/modules/m23_service/domain/warranty_logic.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:uuid/uuid.dart';
+
+import '../core/db/migration_v8/old_v7_chain.dart';
+import '../core/db/migration_v8/v4_facts.dart';
+import '../core/db/migration_v8/v7_truth.dart';
+import '../support/fake_sync_server.dart';
+
+const _v7Dir = 'test/fixtures/v7';
+const _v4Dir = 'test/fixtures/v4';
+
+/// «Now» of every fixture truth.
+final asOf = DateTime.utc(2026, 11, 30, 12);
+const tzUz = 18000; // +05:00
+const tzKg = 21600; // +06:00
+
+const _ns = '6f1d2c3b-4a59-5e6f-8a7b-9c0d1e2f3a4b';
+String fid(String fixture, String key) => const Uuid().v5(_ns, '$fixture:$key');
+
+/// A dangling reference (no such row anywhere).
+String dead(int n) => '00000000-dead-4000-8000-${n.toString().padLeft(12, '0')}';
+
+int _nowSec() => DateTime.now().millisecondsSinceEpoch ~/ 1000;
+
+/// Scenario calendar: [at] starts a segment at a fresh wall-clock second;
+/// every wall-clock timestamp written in it is moved onto the scenario time
+/// by [remap] (services that take no `now` write DateTime.now()).
+final class ScenarioClock {
+  final int genStart = _nowSec();
+  final segments = <(int real, int scen)>[];
+  int _real = 0, _scen = 0;
+
+  Future<void> at(DateTime t) async {
+    final ms = DateTime.now().millisecondsSinceEpoch;
+    await Future<void>.delayed(Duration(milliseconds: 1000 - ms % 1000 + 30));
+    _real = _nowSec();
+    _scen = t.millisecondsSinceEpoch ~/ 1000;
+    segments.add((_real, _scen));
+  }
+
+  DateTime get now => DateTime.fromMillisecondsSinceEpoch((_scen + _nowSec() - _real) * 1000, isUtc: true);
+
+  /// SQL CASE mapping a wall-clock value [col] (seconds × [scale]).
+  String caseSql(String col, int scale) {
+    final b = StringBuffer('CASE');
+    for (final (real, scen) in segments.reversed) {
+      b.write(' WHEN $col >= ${real * scale} THEN $col - ${real * scale} + ${scen * scale}');
+    }
+    final (r0, s0) = segments.first;
+    b.write(' ELSE $col - ${r0 * scale} + ${s0 * scale} END');
+    return b.toString();
+  }
+}
+
+/// Moves every wall-clock timestamp of [db] onto the scenario calendar.
+Future<void> remap(AppDatabase db, ScenarioClock clk) async {
+  final lo = clk.genStart - 5, hi = _nowSec() + 3600;
+  await db.withSyncSuppressed(() async {
+    for (final t in db.allTables) {
+      for (final c in t.$columns) {
+        if (c.type != DriftSqlType.dateTime) continue;
+        final n = '"${c.name}"';
+        await db.customStatement(
+            'UPDATE "${t.actualTableName}" SET $n = ${clk.caseSql(n, 1)} WHERE $n BETWEEN $lo AND $hi');
+      }
+    }
+    await db.customStatement(
+        'UPDATE sync_outbox SET at = ${clk.caseSql('at', 1000)} WHERE at BETWEEN ${lo * 1000} AND ${hi * 1000}');
+  });
+}
+
+AppDatabase openFile(String path) => AppDatabase(NativeDatabase(File(path), setup: registerSqlFunctions));
+
+String _sqlValue(Object? v) => switch (v) {
+      null => 'NULL',
+      int() => '$v',
+      double() => v.isFinite ? '$v' : throw StateError('non-finite'),
+      String() => "'${v.replaceAll("'", "''")}'",
+      _ => throw StateError('unsupported ${v.runtimeType}'),
+    };
+
+/// Deterministic data dump: tables in schema order, rows by rowid, then
+/// sqlite_sequence; PRAGMA user_version last.
+Future<String> dumpData(AppDatabase db, String title, {bool withSchema = false}) async {
+  final b = StringBuffer()
+    ..writeln('-- DreamPOS fixture «$title» (test/fixtures/v7/GENERATOR.dart.txt). Generated; do not edit.')
+    ..writeln(withSchema
+        ? '-- Full file: schema statements first, then the data.'
+        : '-- Data only: load after the tables and indexes of schema_v7.sql, before its triggers (fixture_loader.dart).');
+  final master = await db.customSelect("SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL "
+          "AND name NOT LIKE 'sqlite_%' ORDER BY CASE type WHEN 'table' THEN 0 WHEN 'index' THEN 1 ELSE 2 END, rowid")
+      .get();
+  if (withSchema) {
+    for (final m in master) {
+      b.writeln('${m.read<String>('sql').replaceAll('\n', ' ')};');
+    }
+  }
+  for (final m in master.where((m) => m.read<String>('type') == 'table')) {
+    final t = m.read<String>('name');
+    final cols = [for (final r in await db.customSelect('PRAGMA table_info("$t")').get()) r.read<String>('name')];
+    final rows = await db.customSelect('SELECT ${cols.map((c) => '"$c"').join(', ')} FROM "$t" ORDER BY rowid').get();
+    for (final r in rows) {
+      b.writeln('INSERT INTO "$t" (${cols.map((c) => '"$c"').join(', ')}) VALUES '
+          '(${[for (final c in cols) _sqlValue(r.data[c])].join(', ')});');
+    }
+  }
+  final seq = await db.customSelect(
+          "SELECT name, seq FROM sqlite_sequence WHERE EXISTS (SELECT 1 FROM sqlite_master WHERE name = 'sqlite_sequence') "
+          'ORDER BY name')
+      .get()
+      .catchError((Object _) => <QueryRow>[]);
+  if (seq.isNotEmpty) b.writeln('DELETE FROM sqlite_sequence;');
+  for (final r in seq) {
+    b.writeln('INSERT INTO sqlite_sequence (name, seq) VALUES (${_sqlValue(r.data['name'])}, ${_sqlValue(r.data['seq'])});');
+  }
+  final v = (await db.customSelect('PRAGMA user_version').getSingle()).data.values.first;
+  b.writeln('PRAGMA user_version = $v;');
+  return b.toString();
+}
+
+void _write(String path, String content) {
+  File(path)
+    ..parent.createSync(recursive: true)
+    ..writeAsStringSync(content.replaceAll('\r\n', '\n'));
+  print('wrote $path (${content.length} chars)');
+}
+
+/// Closes [db], reopens it (as the next start of the app would: the outbox of
+/// a never-connected file is pruned), writes the dump and the truth.
+Future<void> finish(String name, String path, AppDatabase db, ScenarioClock? clk, TruthContext ctx,
+    {String dir = _v7Dir}) async {
+  if (clk != null) await remap(db, clk);
+  await db.close();
+  final again = openFile(path);
+  try {
+    await again.customSelect('SELECT 1').get();
+    _write('$dir/$name.sql', await dumpData(again, name));
+    final truth = await computeV7Truth(again, ctx);
+    _write('$dir/$name.truth.json', '${canonicalJson({'context': ctx.toJson(), 'truth': truth})}\n');
+  } finally {
+    await again.close();
+  }
+}
+
+// ----------------------------------------------------------------- shop
+
+/// One shop under construction: file database, services, clock, ids.
+final class Shop {
+  Shop(this.name, this.path) : db = openFile(path);
+  final String name;
+  final String path;
+  final AppDatabase db;
+  final clk = ScenarioClock();
+
+  late final stock = StockService(db);
+  late final ledger = SupplierLedgerService(db);
+  late final receipts = ReceiptService(db, stock, ledger);
+  late final sales = SaleService(db);
+  late final shifts = ShiftService(db);
+  late final customers = CustomerService(db);
+  late final gifts = GiftCardService(db);
+  late final inventory = InventoryRepo(db, stock, receipts);
+  late final purchasing = PurchasingRepo(db, stock, receipts, ledger);
+  late final auth = AuthService(db);
+  late final warranty = WarrantyRepository(db);
+
+  String id(String key) => fid(name, key);
+
+  Future<void> setup({String store = 'Shop', bool loyalty = true, Map<String, String> extra = const {}}) async {
+    final s = <String, String>{
+      'store_name': store,
+      'store_address': 'Tashkent, Amir Temur 1',
+      'store_phone': '+998 71 000 00 00',
+      'store_tax_id': '301234567',
+      'currency_code': 'UZS',
+      'currency_symbol': "so'm",
+      'currency_decimals': '0',
+      'currency_symbol_before': '0',
+      'require_shift': '1',
+      'allow_negative_stock': '0',
+      'return_days': '14',
+      'loyalty_enabled': loyalty ? '1' : '0',
+      'loyalty_earn_percent': '2',
+      'loyalty_max_redeem_percent': '50',
+      'receipt_footer': 'Thank you!',
+      'receipt_locale': 'ru',
+      'demo_mode': '0',
+      ...newStoreSettings,
+      ...extra,
+    };
+    for (final e in s.entries) {
+      await db.setSetting(e.key, e.value);
+    }
+    await db.setSetting('setup_done', '1');
+  }
+
+  Future<User> user(String name, Role role, String pin, {double maxPct = 0, int plan = 0, double commission = 0}) =>
+      auth.createUser(name: name, role: role, pin: pin, maxDiscountPercent: maxPct, salesPlan: plan, commissionPercent: commission);
+
+  /// A user row the services would refuse (unknown role, duplicate PIN).
+  Future<void> rawUser(String key, String name, String role, String pin) async {
+    final salt = PinHasher.newSalt();
+    await db.into(db.users).insert(UsersCompanion.insert(
+        id: id(key), name: name, role: role, pinHash: PinHasher.hash(pin, salt), pinSalt: salt));
+  }
+
+  Future<void> product(String key, String name, int price, int cost,
+      {String unit = 'pcs',
+      String? sku,
+      String? barcode,
+      String? category,
+      int? wholesale,
+      bool track = true,
+      bool minus = false,
+      int warranty = 0,
+      double vat = 0,
+      double minStock = 0,
+      String? supplier}) async {
+    await db.into(db.products).insert(ProductsCompanion.insert(
+          id: id(key),
+          name: name,
+          price: price,
+          costPrice: Value(cost),
+          unit: Value(unit),
+          sku: Value(sku),
+          barcode: Value(barcode),
+          categoryId: Value(category == null ? null : id(category)),
+          wholesalePrice: Value(wholesale),
+          trackStock: Value(track),
+          allowNegativeStock: Value(minus),
+          warrantyMonths: Value(warranty),
+          vatPercent: Value(vat),
+          minStock: Value(minStock),
+          supplierId: Value(supplier == null ? null : id(supplier)),
+        ));
+  }
+
+  Future<Product> p(String key) => (db.select(db.products)..where((t) => t.id.equals(id(key)))).getSingle();
+  Future<Customer> c(String key) => (db.select(db.customers)..where((t) => t.id.equals(id(key)))).getSingle();
+
+  String? shiftId;
+
+  Future<Shift> openShift(String userKey, int cash, {String? register}) async {
+    final s = await shifts.open(userId: id(userKey), openingCash: cash, registerId: register == null ? null : id(register));
+    shiftId = s.id;
+    return s;
+  }
+
+  Future<ShiftReport> closeShift(String userKey, {int diff = 0}) async {
+    final expected = (await shifts.report(shiftId!)).expectedCash;
+    final r = await shifts.close(shiftId: shiftId!, userId: id(userKey), countedCash: expected + diff);
+    shiftId = null;
+    return r;
+  }
+
+  /// A sale through `SaleService.checkout`; [pay]: cash | card | transfer |
+  /// mixed | debt | debt_half | bonus | gift:CODE:AMOUNT.
+  Future<Sale> sell(String userKey, List<(String, double)> lines, String pay,
+      {String? customer,
+      String? seller,
+      String? promo,
+      double orderPct = 0,
+      DateTime? due,
+      String? register,
+      bool noShift = false,
+      bool rounding = false}) async {
+    final cart = <CheckoutLine>[];
+    for (final (key, qty) in lines) {
+      final pr = await p(key);
+      cart.add(CheckoutLine(productId: pr.id, qty: qty, unitPrice: pr.price, basePrice: pr.price));
+    }
+    final now = clk.now;
+    CheckoutRequest req(List<PaymentInput> payments) => CheckoutRequest(
+          lines: cart,
+          payments: payments,
+          cashierId: id(userKey),
+          shiftId: noShift ? null : shiftId,
+          registerId: register == null ? null : id(register),
+          sellerId: seller == null ? null : id(seller),
+          customerId: customer == null ? null : id(customer),
+          promoCode: promo,
+          manualOrderDiscountPercent: orderPct,
+          debtDueDate: due,
+          applyCashRounding: rounding,
+          now: now,
+        );
+    final total = (await sales.quote(req(const []))).total;
+    int up(int a) => (a + 999) ~/ 1000 * 1000;
+    final payments = switch (pay.split(':')) {
+      ['cash'] => [PaymentInput('cash', up(total))],
+      ['card'] => [PaymentInput('card', total)],
+      ['transfer'] => [PaymentInput('transfer', total)],
+      ['mixed'] => [PaymentInput('card', total ~/ 2), PaymentInput('cash', total - total ~/ 2)],
+      ['debt'] => [PaymentInput('debt', total)],
+      ['debt_half'] => [PaymentInput('debt', total ~/ 2), PaymentInput('cash', total - total ~/ 2)],
+      ['bonus'] => await () async {
+          final cu = await c(customer!);
+          final b = cu.bonusBalance < total ~/ 2 ? cu.bonusBalance : total ~/ 2;
+          return [PaymentInput('bonus', b), PaymentInput('cash', total - b)];
+        }(),
+      ['gift', final code, final amount] => [
+          PaymentInput('gift_card', int.parse(amount), reference: code),
+          PaymentInput('cash', total - int.parse(amount)),
+        ],
+      _ => throw StateError(pay),
+    };
+    return (await sales.checkout(req(payments))).sale;
+  }
+
+  Future<List<SaleItem>> items(String saleId) =>
+      (db.select(db.saleItems)..where((i) => i.saleId.equals(saleId))..orderBy([(i) => OrderingTerm.asc(i.rowId)])).get();
+
+  Future<Return> returnLines(String userKey, Sale sale, List<(int, double)> lines, String method,
+      {bool restock = true}) async {
+    final its = await items(sale.id);
+    return sales.returnItems(
+      saleId: sale.id,
+      lines: [for (final (i, q) in lines) ReturnLineInput(its[i].id, q)],
+      refundMethod: method,
+      userId: id(userKey),
+      shiftId: shiftId,
+      reason: 'fixture',
+      restock: restock,
+      now: clk.now,
+    );
+  }
+
+  Future<GiftSaleResult> giftSell(String userKey, String code, int amount, String method,
+          {String? customer, DateTime? expires}) =>
+      gifts.sell(GiftCardSaleRequest(
+        code: code,
+        amount: amount,
+        payments: [GiftSalePaymentInput(method, amount)],
+        cashierId: id(userKey),
+        shiftId: shiftId,
+        customerId: customer == null ? null : id(customer),
+        expiresAt: expires,
+        now: clk.now,
+      ));
+
+  Future<PostedReceipt> receive(String userKey, String? supplier, List<(String, double, int)> lines,
+          {String? invoice}) async =>
+      receipts.post(
+        lines: [for (final (k, q, cost) in lines) ReceiptLineInput(productId: id(k), qty: q, unitCost: cost)],
+        supplierId: supplier == null ? null : id(supplier),
+        supplierInvoice: invoice,
+        userId: id(userKey),
+      );
+
+  /// Raw SQL with the foreign keys off (dangling references on purpose).
+  Future<void> raw(List<String> sql) async {
+    await db.customStatement('PRAGMA foreign_keys = OFF');
+    for (final s in sql) {
+      await db.customStatement(s);
+    }
+    await db.customStatement('PRAGMA foreign_keys = ON');
+  }
+}
+
+String _tmp(String name) {
+  final dir = Directory.systemTemp.createTempSync('dreampos_e5_gen_');
+  return '${dir.path}${Platform.pathSeparator}$name.sqlite';
+}
+
+// ------------------------------------------------------------- fixtures
+
+Future<void> genSchema() async {
+  final path = _tmp('schema');
+  final db = openFile(path);
+  await db.customSelect('SELECT 1').get();
+  final rows = await db.customSelect("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' "
+          "ORDER BY CASE type WHEN 'table' THEN 0 WHEN 'index' THEN 1 ELSE 2 END, rowid")
+      .get();
+  final b = StringBuffer()
+    ..writeln('-- DreamPOS schema v7 (PRAGMA user_version = 7): sqlite_master of a file created by onCreate of the')
+    ..writeln('-- v7 build (main @ 5a58850) and opened once. Tables, indexes, triggers; each in creation order.')
+    ..writeln('-- Frozen in E5 G1a (docs/phase0/E5_SCHEMA_FREEZE.md §4, Р-9) by test/fixtures/v7/GENERATOR.dart.txt. Do not edit.');
+  for (final r in rows) {
+    b.writeln('${r.read<String>('sql').replaceAll('\n', ' ')};');
+  }
+  await db.close();
+  _write('$_v7Dir/schema_v7.sql', b.toString());
+}
+
+/// «empty»: the setup wizard finished without demo data (owner + settings).
+Future<void> genEmpty() async {
+  final s = Shop('empty', _tmp('empty'));
+  await s.clk.at(DateTime.utc(2026, 11, 1, 4));
+  await s.setup(store: 'Empty shop', loyalty: false);
+  await s.db.into(s.db.users).insert(UsersCompanion.insert(
+      id: s.id('owner'), name: 'Owner', role: Role.owner.name, pinHash: '', pinSalt: '', maxDiscountPercent: const Value(100)));
+  await s.db.customStatement("UPDATE users SET pin_salt = ?, pin_hash = ? WHERE id = ?", () {
+    final salt = PinHasher.newSalt();
+    return [salt, PinHasher.hash('2580', salt), s.id('owner')];
+  }());
+  await finish('empty', s.path, s.db, s.clk, TruthContext(asOf: asOf, tzOffsetS: tzUz, thisRegister: null, pins: ['2580']));
+}
+
+/// «demo»: the setup wizard with demo data (DemoSeeder) and a first day of work.
+Future<void> genDemo() async {
+  final s = Shop('demo', _tmp('demo'));
+  await s.clk.at(DateTime.utc(2026, 11, 1, 4));
+  await s.setup(store: 'Demo shop', loyalty: false, extra: {'demo_mode': '1'});
+  final owner = await s.auth.createUser(name: 'Owner', role: Role.owner, pin: '2580');
+  await DemoSeeder(s.db).seed(ownerId: owner.id);
+  final register = (await s.db.select(s.db.registers).getSingle()).id;
+  final water = (await (s.db.select(s.db.products)..orderBy([(p) => OrderingTerm.asc(p.rowId)])..limit(1)).getSingle());
+  await s.clk.at(DateTime.utc(2026, 11, 2, 4));
+  final shift = await s.shifts.open(userId: owner.id, openingCash: 100000, registerId: register);
+  await s.sales.checkout(CheckoutRequest(
+    lines: [CheckoutLine(productId: water.id, qty: 3, unitPrice: water.price)],
+    payments: [PaymentInput('cash', 20000)],
+    cashierId: owner.id,
+    shiftId: shift.id,
+    registerId: register,
+    now: s.clk.now,
+  ));
+  await finish('demo', s.path, s.db, s.clk,
+      TruthContext(asOf: asOf, tzOffsetS: tzUz, thisRegister: register, pins: ['2580', '1357', '2468'], carts: [
+        RefCart('water_2_plus_1', [(product: water.id, qty: 3, price: null, manual: 0)]),
+        RefCart('welcome_code', [(product: water.id, qty: 1, price: null, manual: 0)], promoCode: 'WELCOME'),
+      ]));
+}
+
+/// «backoffice»: a back-office computer (no registers, no shifts, no
+/// `register_id` in the preferences).
+Future<void> genBackoffice() async {
+  final s = Shop('backoffice', _tmp('backoffice'));
+  await s.clk.at(DateTime.utc(2026, 10, 1, 4));
+  await s.setup(store: 'Back office');
+  await s.user('Owner', Role.owner, '2580');
+  final owner = (await s.db.select(s.db.users).getSingle()).id;
+  await s.db.customStatement('UPDATE users SET id = ? WHERE id = ?', [s.id('owner'), owner]);
+  await s.user('Keeper', Role.storekeeper, '8642');
+  await s.db.into(s.db.categories).insert(CategoriesCompanion.insert(id: s.id('cat'), name: 'Goods'));
+  await s.db.into(s.db.suppliers).insert(SuppliersCompanion.insert(id: s.id('sup'), name: 'Supplier'));
+  await s.product('tea', 'Tea', 18000, 12000, category: 'cat', sku: 'TEA', barcode: '4780000000042');
+  await s.product('rice', 'Rice', 26000, 19000, unit: 'kg', category: 'cat', barcode: '2000000000022');
+  await s.db.into(s.db.customers).insert(CustomersCompanion.insert(id: s.id('cust'), name: 'Wholesale client'));
+  await s.receive('owner', 'sup', [('tea', 40, 12000), ('rice', 25.5, 19000)], invoice: 'INV-1');
+  await s.clk.at(DateTime.utc(2026, 10, 3, 6));
+  final po = await s.purchasing.saveDraftOrder(
+      supplierId: s.id('sup'), lines: [PoLineInput(productId: s.id('tea'), qty: 10, unitCost: 12500)], userId: s.id('owner'));
+  await s.purchasing.markOrdered(po, userId: s.id('owner'));
+  await s.ledger.pay(supplierId: s.id('sup'), amount: 300000, method: 'transfer', userId: s.id('owner'));
+  final count = await s.inventory.createCount(scope: CountScope.selected, productIds: [s.id('tea')], userId: s.id('owner'));
+  final it = await (s.db.select(s.db.inventoryCountItems)..where((i) => i.countId.equals(count))).getSingle();
+  await s.inventory.saveCounted(count, {it.id: 39});
+  await s.stock.completeCount(count, userId: s.id('owner'));
+  await finish('backoffice', s.path, s.db, s.clk,
+      TruthContext(asOf: asOf, tzOffsetS: tzUz, thisRegister: null, pins: ['2580', '8642']));
+}
+
+/// «orphan_notnull»: a NOT NULL reference without its parent (a sale line
+/// whose sale is missing) — P6 must refuse to start (E5_SCHEMA_FREEZE Р-29).
+Future<void> genOrphan() async {
+  final s = Shop('orphan_notnull', _tmp('orphan'));
+  await s.clk.at(DateTime.utc(2026, 11, 1, 4));
+  await s.setup(store: 'Orphan');
+  await s.product('milk', 'Milk', 12000, 9000);
+  await s.raw([
+    'INSERT INTO sale_items (id, sale_id, product_id, product_name, qty, unit_price, total) '
+        "VALUES ('${s.id('orphan_line')}', '${dead(1)}', '${s.id('milk')}', 'Milk', 1, 12000, 12000)",
+  ]);
+  await finish('orphan_notnull', s.path, s.db, s.clk, TruthContext(asOf: asOf, tzOffsetS: tzUz));
+}
+
+/// «rich»: every v7 feature and every edge case of DB §4.6 / ROADMAP §6.9.
+Future<String> genRich() async {
+  final s = Shop('rich', _tmp('rich'));
+  final db = s.db;
+  String i(String k) => s.id(k);
+
+  // ---------------------------------------------------------------- setup
+  await s.clk.at(DateTime.utc(2026, 7, 1, 4));
+  await s.setup(store: 'Rich shop', extra: {'cash_rounding': '100', 'debt_requires_limit': '0'});
+  await db.setSetting(deviceCodeSettingKey, 'A');
+  for (final (key, name) in [('regA', 'Касса 1'), ('regB', 'Касса 2')]) {
+    await db.into(db.registers).insert(RegistersCompanion.insert(id: i(key), name: name));
+  }
+  Future<void> u(String key, String name, Role role, String pin, {double maxPct = 0, int plan = 0, double com = 0}) async {
+    final x = await s.user(name, role, pin, maxPct: maxPct, plan: plan, commission: com);
+    await db.customStatement('UPDATE users SET id = ? WHERE id = ?', [i(key), x.id]);
+  }
+
+  await u('owner', 'Owner', Role.owner, '2580');
+  await u('admin', 'Admin', Role.admin, '1470');
+  await u('manager', 'Manager', Role.manager, '2468', maxPct: 35); // ≠ template
+  await u('cashier', 'Cashier', Role.cashier, '1357', maxPct: 5, plan: 3000000, com: 2);
+  await u('seller', 'Seller', Role.cashier, '9753', maxPct: 3, plan: 1000000, com: 1.5);
+  await u('keeper', 'Keeper', Role.storekeeper, '8642');
+  await u('locked', 'Locked', Role.cashier, '4731');
+  await u('former', 'Former', Role.cashier, '5821');
+  await s.rawUser('supervisor', 'Supervisor', 'supervisor', '1111'); // unknown role
+  await s.rawUser('twin', 'Twin', Role.cashier.name, '1357'); // duplicate PIN of Cashier
+  await db.customStatement('UPDATE users SET failed_pin_attempts = 5, locked_until = ? WHERE id = ?',
+      [DateTime.utc(2099).millisecondsSinceEpoch ~/ 1000, i('locked')]);
+  await db.customStatement('UPDATE users SET is_active = 0 WHERE id = ?', [i('former')]);
+
+  for (final (key, name, parent) in [
+    ('dairy', 'Dairy', null),
+    ('cheese', 'Cheese', 'dairy'),
+    ('bakery', 'Bakery', null),
+    ('tech', 'Electronics', null),
+    ('lost', 'Lost child', 'missing_parent'), // dangling parent
+  ]) {
+    await db.into(db.categories).insert(CategoriesCompanion.insert(
+        id: i(key), name: name, parentId: Value(parent == null ? null : (parent == 'missing_parent' ? dead(2) : i(parent)))));
+  }
+  for (final (key, name) in [('sup', 'Main supplier'), ('supGone', 'Gone supplier'), ('supNorm', 'Legacy balance'),
+    ('supV3', 'Opening v3'), ('supNoLedger', 'Card supplier')]) {
+    await db.into(db.suppliers).insert(SuppliersCompanion.insert(id: i(key), name: name));
+  }
+  await s.product('milk', 'Milk 1l', 12000, 9000,
+      sku: 'MLK-1', barcode: '4780000000066', category: 'dairy', wholesale: 11000, minStock: 5, supplier: 'sup');
+  await s.product('bread', 'Bread', 4000, 2500, sku: 'DUP-SKU', category: 'bakery', wholesale: 3600);
+  await s.product('butter', 'Butter', 28000, 21000, sku: 'DUP-SKU', category: 'dairy', vat: 12); // duplicate SKU
+  await s.product('cheese', 'Cheese', 95000, 72000, unit: 'kg', barcode: '2000000000015', category: 'cheese');
+  await s.product('boxes', 'Napkins', 30000, 20000, unit: 'box', sku: 'BOX-1'); // unknown unit
+  await s.product('phone', 'Phone', 2500000, 1700000, warranty: 12, category: 'tech', barcode: '4780000000165');
+  await s.product('service', 'Delivery', 15000, 0, track: false); // sold within 90 days
+  await s.product('wrap', 'Gift wrap', 5000, 0, track: false); // last sale > 90 days ago
+  await s.product('minus', 'Ice', 3000, 1000, minus: true); // goes negative
+  await s.product('old', 'Discontinued', 7000, 5000);
+  await s.product('gone', 'Gone supplier goods', 8000, 6000, supplier: 'supGone');
+  for (final (key, name, limit, pct) in [
+    ('c1', 'Debtor limited', 1000000, 0.0),
+    ('c2', 'Zero limit with debt', 0, 0.0),
+    ('c3', 'Zero limit no debt', 0, 5.0),
+    ('c4', 'Negative debt', 100000, 0.0),
+    ('c5', 'Bonus customer', 0, 0.0),
+    ('c6', 'Overdue customer', 500000, 0.0),
+    ('c7', 'Legacy balances', 0, 0.0),
+  ]) {
+    await db.into(db.customers).insert(CustomersCompanion.insert(
+        id: i(key), name: name, debtLimit: Value(limit), discountPercent: Value(pct), cardNumber: Value('DP-$key')));
+  }
+  for (final (key, name, type, value, target, code, minTotal, buy, get, active, ends) in [
+    ('pp', 'Milk -10%', 'percent_product', 10.0, 'milk', null, 0, 0, 0, true, null),
+    ('pc', 'Cheese -5%', 'percent_category', 5.0, 'cheese', null, 0, 0, 0, true, null),
+    ('bxgy', 'Bread 2+1', 'buy_x_get_y', 0.0, 'bread', null, 0, 2, 1, true, null),
+    ('po', 'Big order -3%', 'percent_order', 3.0, null, null, 3000000, 0, 0, true, null),
+    ('ao', 'Order -2000', 'amount_order', 2000.0, null, null, 100000, 0, 0, true, null),
+    ('code10', 'SALE10', 'promo_code', 10.0, null, 'SALE10', 0, 0, 0, true, null),
+    ('code5000', 'MINUS5000', 'promo_code', 5000.0, null, 'MINUS5000', 0, 0, 0, true, null),
+    ('expired', 'Butter old', 'percent_product', 20.0, 'butter', null, 0, 0, 0, true, DateTime.utc(2026, 9, 1)),
+    ('inactive', 'Inactive', 'amount_order', 1000.0, null, null, 0, 0, 0, false, null),
+  ]) {
+    await db.into(db.promotions).insert(PromotionsCompanion.insert(
+          id: i(key),
+          name: name,
+          type: type,
+          value: value,
+          targetId: Value(target == null ? null : i(target)),
+          code: Value(code),
+          minOrderTotal: Value(minTotal),
+          buyQty: Value(buy),
+          getQty: Value(get),
+          isActive: Value(active),
+          endsAt: Value(ends),
+        ));
+  }
+  // pre-v4 gift cards: no sale document (one consistent, one with a stale balance)
+  await db.into(db.giftCards).insert(
+      GiftCardsCompanion.insert(id: i('giftOld'), code: 'OLD0000001', initialAmount: 30000, balance: 30000));
+  await db.into(db.giftCards).insert(
+      GiftCardsCompanion.insert(id: i('giftStale'), code: 'OLD0000002', initialAmount: 20000, balance: 19000));
+
+  await s.receive('owner', 'sup', [
+    ('milk', 100, 9000),
+    ('bread', 200, 2500),
+    ('butter', 40, 21000),
+    ('cheese', 12.5, 72000),
+    ('boxes', 10, 20000),
+    ('phone', 5, 1700000),
+    ('minus', 2, 1000),
+    ('old', 6, 5000),
+  ], invoice: 'INV-001');
+  await s.receive('owner', 'supGone', [('gone', 10, 6000)], invoice: 'GONE-1');
+
+  // ---- an old shift (> 90 days before as-of): the only sale of «wrap»
+  await s.clk.at(DateTime.utc(2026, 7, 15, 5));
+  await s.openShift('cashier', 50000, register: 'regA');
+  await s.sell('cashier', [('wrap', 2)], 'cash');
+  await s.sell('cashier', [('old', 1)], 'cash');
+  await s.closeShift('cashier');
+
+  // ---------------------------------------------------- shift 1 (A): all kinds
+  await s.clk.at(DateTime.utc(2026, 10, 1, 4));
+  await s.openShift('cashier', 100000, register: 'regA');
+  await s.giftSell('cashier', 'GIFT-A1', 50000, 'cash', customer: 'c5');
+  await s.giftSell('cashier', 'GIFT-EXP', 20000, 'card', expires: DateTime.utc(2026, 11, 1));
+  await s.customers.adjustBonus(customerId: i('c5'), delta: 5000, userId: i('owner'), reason: 'welcome');
+  final saleCash = await s.sell('cashier', [('milk', 2), ('bread', 1)], 'cash', seller: 'seller');
+  final saleCard = await s.sell('cashier', [('butter', 1)], 'card', customer: 'c5');
+  final saleTransfer = await s.sell('cashier', [('bread', 3)], 'transfer');
+  final saleMixed = await s.sell('cashier', [('milk', 1), ('cheese', 1.25)], 'mixed');
+  final saleDebt = await s.sell('cashier', [('milk', 3)], 'debt', customer: 'c1', due: DateTime.utc(2026, 10, 15));
+  final saleBonus = await s.sell('cashier', [('butter', 1), ('bread', 1)], 'bonus', customer: 'c5');
+  final saleGift = await s.sell('cashier', [('milk', 2)], 'gift:GIFT-A1:20000');
+  await s.sell('cashier', [('milk', 2)], 'cash', promo: 'SALE10');
+  await s.sell('cashier', [('phone', 1)], 'card', promo: 'MINUS5000', customer: 'c6');
+  await s.sell('cashier', [('bread', 2)], 'debt_half', customer: 'c2');
+  await s.sell('cashier', [('minus', 5)], 'cash'); // negative stock
+  await s.sell('cashier', [('service', 1)], 'cash', seller: 'seller');
+  await s.sell('cashier', [('cheese', 0.333)], 'cash', rounding: true);
+  await s.shifts.cashMovement(shiftId: s.shiftId!, kind: 'pay_in', amount: 20000, userId: i('cashier'), reason: 'change');
+  await s.shifts.cashMovement(shiftId: s.shiftId!, kind: 'pay_out', amount: 5000, userId: i('owner'), reason: 'owner');
+  await s.shifts.cashMovement(
+      shiftId: s.shiftId!, kind: 'expense', amount: 3000, userId: i('cashier'), reason: 'water', expenseCategory: 'household');
+  await s.shifts.cashMovement(shiftId: s.shiftId!, kind: 'collection', amount: 50000, userId: i('owner'), reason: 'bank');
+  await s.customers.payDebt(customerId: i('c1'), amount: 5000, method: 'cash', userId: i('cashier'), shiftId: s.shiftId);
+  await s.ledger.pay(supplierId: i('sup'), amount: 10000, method: 'cash', shiftId: s.shiftId, userId: i('owner'));
+  final cancelled =
+      await s.ledger.pay(supplierId: i('sup'), amount: 4000, method: 'cash', shiftId: s.shiftId, userId: i('owner'));
+  await s.ledger.cancelPayment(cancelled, reason: 'typo', userId: i('owner'));
+  await s.closeShift('cashier', diff: 500); // surplus
+
+  // ------------------------------------------- shift 2 (A): returns and voids
+  await s.clk.at(DateTime.utc(2026, 10, 2, 4));
+  await s.openShift('owner', 50000, register: 'regA');
+  await s.returnLines('owner', saleCash, [(0, 1)], 'cash'); // partial cash
+  await s.returnLines('owner', saleTransfer, [(0, 3)], 'transfer'); // full
+  await s.returnLines('owner', saleCard, [(0, 1)], 'card', restock: false); // full, not restocked
+  await s.returnLines('owner', saleBonus, [(1, 1)], 'bonus');
+  await s.returnLines('owner', saleDebt, [(0, 1)], 'debt');
+  await s.returnLines('owner', saleGift, [(0, 1)], 'gift_card');
+  await s.returnLines('owner', saleMixed, [(1, 0.25)], 'card');
+  final toVoid = await s.sell('owner', [('bread', 4)], 'cash');
+  await s.sales.voidSale(toVoid.id, userId: i('owner'), reason: 'mistake', shiftId: s.shiftId);
+  final gv = await s.giftSell('owner', 'GIFT-VOID', 15000, 'cash');
+  await s.gifts.voidSale(gv.saleId, reason: 'wrong card', userId: i('owner'), shiftId: s.shiftId, now: s.clk.now);
+  await s.customers.payDebt(customerId: i('c1'), amount: 2000, method: 'card', userId: i('owner'), shiftId: s.shiftId);
+  final c4sale = await s.sell('owner', [('milk', 1)], 'debt', customer: 'c4');
+  await s.customers.payDebt(customerId: i('c4'), amount: c4sale.total, method: 'cash', userId: i('owner'), shiftId: s.shiftId);
+  // v7 refuses a debt refund over the debt; a void of the paid debt sale may
+  // take it below zero (the legacy cache below does in any case)
+  try {
+    await s.sales.voidSale(c4sale.id, userId: i('owner'), reason: 'paid then voided', shiftId: s.shiftId);
+  } on Exception catch (e) {
+    print('c4 void refused: $e');
+  }
+  await s.closeShift('owner', diff: -1000); // shortage
+
+  // --------------------------------------- no shift: back office and old rows
+  await s.clk.at(DateTime.utc(2026, 10, 5, 6));
+  await s.customers.payDebt(customerId: i('c2'), amount: 1000, method: 'card', userId: i('owner'));
+  await db.setSetting('require_shift', '0');
+  await s.sell('owner', [('bread', 1)], 'card', noShift: true); // sale without a shift
+  await db.setSetting('require_shift', '1');
+  await s.ledger.pay(supplierId: i('sup'), amount: 25000, method: 'card', userId: i('owner'));
+  await s.ledger.pay(supplierId: i('sup'), amount: 30000, method: 'transfer', userId: i('owner'));
+  final po = await s.purchasing.saveDraftOrder(supplierId: i('sup'), lines: [
+    PoLineInput(productId: i('milk'), qty: 10, unitCost: 9100),
+    PoLineInput(productId: i('bread'), qty: 20, unitCost: 2600),
+  ], userId: i('owner'));
+  await s.purchasing.markOrdered(po, userId: i('owner'));
+  final poItems = await (db.select(db.purchaseOrderItems)..where((t) => t.orderId.equals(po))..orderBy([(t) => OrderingTerm.asc(t.rowId)])).get();
+  await s.purchasing.receiveOrderDoc(po, [ReceiveLineInput(itemId: poItems.first.id, qty: 6)], userId: i('owner'));
+  await s.ledger.pay(supplierId: i('sup'), amount: 20000, method: 'transfer', orderId: po, userId: i('owner'));
+  final draftPo = await s.purchasing.saveDraftOrder(
+      supplierId: i('sup'), lines: [PoLineInput(productId: i('butter'), qty: 5, unitCost: 21000)], userId: i('owner'));
+  final reversed = await s.receive('owner', 'sup', [('boxes', 5, 20000)], invoice: 'INV-REV');
+  await s.receipts.reverse(reversed.id, reason: 'wrong supplier', userId: i('owner'));
+  await db.customStatement('UPDATE suppliers SET deleted_at = ? WHERE id = ?', [s.clk.now.millisecondsSinceEpoch ~/ 1000, i('supGone')]);
+
+  // ------------------------------------------------------ counts, write-off
+  await s.clk.at(DateTime.utc(2026, 10, 10, 6));
+  final count = await s.inventory.createCount(
+      scope: CountScope.selected, productIds: [i('milk'), i('bread'), i('phone')], userId: i('keeper'));
+  final citems = await (db.select(db.inventoryCountItems)..where((t) => t.countId.equals(count))).get();
+  await s.inventory.saveCounted(count, {
+    for (final it in citems)
+      it.id: it.productId == i('milk') ? it.expectedQty - 1 : (it.productId == i('phone') ? it.expectedQty + 1 : it.expectedQty),
+  });
+  await s.stock.completeCount(count, userId: i('keeper'));
+  final draft = await s.inventory.createCount(scope: CountScope.selected, productIds: [i('butter'), i('cheese')], userId: i('keeper'));
+  final ditems = await (db.select(db.inventoryCountItems)..where((t) => t.countId.equals(draft))).get();
+  await s.inventory.saveCounted(draft, {ditems.first.id: ditems.first.expectedQty + 2});
+  await s.stock.writeOff(productId: i('bread'), qty: 1, reason: 'damage', userId: i('keeper'));
+
+  // ------------------------------------------------- shift 3 (A): warranty
+  await s.clk.at(DateTime.utc(2026, 10, 12, 5));
+  await s.openShift('seller', 30000, register: 'regA');
+  final phoneSale = await s.sell('seller', [('phone', 1)], 'transfer', customer: 'c6');
+  final phoneItem = (await s.items(phoneSale.id)).single;
+  final claim = await s.warranty.createClaim(
+      saleItemId: phoneItem.id, customerId: i('c6'), serialNumber: 'SN-001', problem: 'no power', userId: i('seller'));
+  await s.warranty.changeStatus(claimId: claim.id, to: WStatus.replaced, userId: i('owner'), note: 'replaced', stock: s.stock);
+  await s.warranty.createClaim(productId: i('phone'), problem: 'scratches', userId: i('seller')); // open draft
+  await s.closeShift('seller');
+
+  // --------------------------------------- shift 4 (B): second device code
+  await s.clk.at(DateTime.utc(2026, 10, 20, 5));
+  await db.setSetting(deviceCodeSettingKey, 'B');
+  await s.openShift('seller', 20000, register: 'regB');
+  await s.sell('seller', [('milk', 1)], 'cash', register: 'regB');
+  await s.sell('seller', [('butter', 2)], 'debt', customer: 'c6', due: DateTime.utc(2026, 10, 25), register: 'regB');
+  await s.customers.payDebt(customerId: i('c1'), amount: 3000, method: 'cash', userId: i('seller'), shiftId: s.shiftId);
+  await s.closeShift('seller');
+
+  // ------------------------------------- shift 5 (B): around local midnight
+  await s.clk.at(DateTime.utc(2026, 11, 10, 18));
+  await s.openShift('seller', 20000, register: 'regB');
+  await s.clk.at(DateTime.utc(2026, 11, 10, 18, 59, 30)); // 23:59:30 local
+  await s.sell('seller', [('bread', 1)], 'cash', register: 'regB');
+  await s.clk.at(DateTime.utc(2026, 11, 10, 19, 0, 30)); // 00:00:30 local, next day
+  await s.sell('seller', [('bread', 2)], 'card', register: 'regB');
+  await s.clk.at(DateTime.utc(2026, 11, 10, 19, 10));
+  await s.closeShift('seller');
+
+  // ------------------------------------------- shift 6 (A): stays open
+  await s.clk.at(DateTime.utc(2026, 11, 20, 4));
+  await db.setSetting(deviceCodeSettingKey, 'A');
+  await s.openShift('cashier', 40000, register: 'regA');
+  await s.sell('cashier', [('milk', 1)], 'cash', customer: 'c3');
+  await s.shifts.cashMovement(shiftId: s.shiftId!, kind: 'pay_in', amount: 10000, userId: i('cashier'), reason: 'change');
+
+  // ------------------------- legacy rows: v3 opening, v5 normalisation rows
+  await s.clk.at(DateTime.utc(2026, 11, 25, 6));
+  await db.customStatement('UPDATE suppliers SET balance = 7000 WHERE id = ?', [i('supV3')]);
+  await insertOpeningSupplierEntries(db); // «Начальный остаток» (v3)
+  await db.customStatement('UPDATE products SET stock_qty = stock_qty + 2 WHERE id = ?', [i('bread')]);
+  await db.customStatement('UPDATE customers SET debt_balance = 15000, bonus_balance = 300 WHERE id = ?', [i('c7')]);
+  await db.customStatement('UPDATE suppliers SET balance = 20000 WHERE id = ?', [i('supNorm')]);
+  await db.customStatement('UPDATE customers SET debt_balance = debt_balance - 5000 WHERE id = ?', [i('c4')]); // negative debt
+  await db.customStatement('UPDATE purchase_order_items SET received_qty = 5 WHERE id = ?', [poItems.last.id]);
+  await SyncAggregates.normalize(db); // v5 rows + a `normalize` conflict (stale gift card)
+  await runNotificationChecks(db, now: s.clk.now);
+
+  // --------------------- dangling references (one per FK a v8 rebuild adds)
+  final firstSale = await db.customSelect('SELECT id FROM sales ORDER BY created_at, rowid LIMIT 1').getSingle();
+  final someReturn = await db.customSelect("SELECT id FROM returns WHERE refund_method = 'transfer' ORDER BY rowid LIMIT 1").getSingle();
+  final someMovement = await db.customSelect("SELECT id FROM stock_movements WHERE type = 'sale' ORDER BY rowid LIMIT 1").getSingle();
+  await s.raw([
+    "UPDATE sales SET seller_id = '${dead(10)}' WHERE id = '${firstSale.read<String>('id')}'",
+    "UPDATE sales SET customer_id = '${dead(11)}', register_id = '${dead(12)}' WHERE id = '${saleTransfer.id}'",
+    "UPDATE sales SET shift_id = '${dead(13)}', cashier_id = '${dead(14)}' WHERE id = '${toVoid.id}'",
+    "UPDATE returns SET shift_id = '${dead(15)}', user_id = '${dead(16)}' WHERE id = '${someReturn.read<String>('id')}'",
+    "UPDATE shifts SET register_id = '${dead(17)}', closed_by = '${dead(18)}' WHERE id = (SELECT id FROM shifts ORDER BY opened_at LIMIT 1)",
+    "UPDATE goods_receipts SET supplier_id = '${dead(19)}' WHERE supplier_invoice = 'INV-REV'",
+    "INSERT INTO goods_receipts (id, number, device_code, supplier_id, order_id, status, total, note) VALUES "
+        "('${i('receiptDangling')}', 9001, 'A', '${i('sup')}', '${dead(20)}', 'posted', 0, 'dangling order')",
+    "INSERT INTO goods_receipt_items (id, receipt_id, product_id, order_item_id, qty, unit_cost) VALUES "
+        "('${i('receiptDanglingLine')}', '${i('receiptDangling')}', '${i('milk')}', '${dead(21)}', 0, 9000)",
+    "UPDATE stock_movements SET user_id = '${dead(22)}' WHERE id = '${someMovement.read<String>('id')}'",
+    "UPDATE supplier_payments SET shift_id = '${dead(23)}', order_id = '${dead(24)}' WHERE id = '$cancelled'",
+    "UPDATE customer_ledger SET shift_id = '${dead(25)}', user_id = '${dead(26)}' "
+        "WHERE id = (SELECT id FROM customer_ledger WHERE kind = 'debt_payment' AND payment_method = 'card' ORDER BY rowid LIMIT 1)",
+    "UPDATE gift_cards SET customer_id = '${dead(27)}' WHERE code = 'GIFT-EXP'",
+    "UPDATE gift_card_sales SET customer_id = '${dead(28)}' WHERE id = '${gv.saleId}'",
+    "UPDATE products SET supplier_id = '${dead(29)}' WHERE id = '${i('old')}'",
+    "UPDATE warranty_claims SET customer_id = '${dead(30)}' WHERE status = 'received'",
+    "UPDATE purchase_orders SET user_id = '${dead(31)}' WHERE id = '$draftPo'",
+    "INSERT INTO audit_log (at, user_id, action, entity, entity_id, details) VALUES "
+        "(${DateTime.utc(2026, 11, 25, 7).millisecondsSinceEpoch ~/ 1000}, '${dead(32)}', 'user.login', 'user', '${dead(32)}', 'dangling user')",
+    // a cash operation whose shift is missing (cash_movements.shift_id is NOT NULL with an FK in v7)
+    "INSERT INTO cash_movements (id, shift_id, kind, amount, reason, user_id) VALUES "
+        "('${i('cashOrphan')}', '${dead(33)}', 'pay_out', 1500, 'lost shift', '${i('owner')}')",
+  ]);
+
+  final ctx = TruthContext(
+    asOf: asOf,
+    tzOffsetS: tzUz,
+    thisRegister: i('regA'),
+    pins: ['2580', '1357', '9753', '4731', '1111', '5821', '0000'],
+    carts: _richCarts(i),
+  );
+  await finish('rich', s.path, s.db, s.clk, ctx);
+
+  // the parked receipts file next to the rich database
+  final milk = i('milk'), bread = i('bread');
+  _write('$_v7Dir/parked_carts.json', '${encodeParked([
+        ParkedCart(
+          id: '1764480000000001',
+          createdAt: DateTime.utc(2026, 11, 29, 10),
+          note: 'waiting for the customer',
+          cashierName: 'Cashier',
+          cart: CartState(lines: [
+            CartLine(key: 'k1', productId: milk, name: 'Milk 1l', unit: 'pcs', basePrice: 12000, unitPrice: 12000, qty: 2),
+            CartLine(key: 'k2', productId: bread, name: 'Bread', unit: 'pcs', basePrice: 4000, unitPrice: 3500, qty: 1,
+                priceEditedBy: i('owner')),
+          ], customerId: i('c5'), customerName: 'Bonus customer'),
+        ),
+        ParkedCart(
+          id: '1764480000000002',
+          createdAt: DateTime.utc(2026, 11, 29, 11),
+          cart: CartState(lines: [
+            CartLine(key: 'k3', productId: i('cheese'), name: 'Cheese', unit: 'kg', basePrice: 95000, unitPrice: 95000, qty: 0.4),
+          ], promoCode: 'SALE10'),
+        ),
+      ])}\n');
+  return s.path;
+}
+
+List<RefCart> _richCarts(String Function(String) i) {
+  ({String product, double qty, int? price, int manual}) l(String k, double q, {int? price, int manual = 0}) =>
+      (product: i(k), qty: q, price: price, manual: manual);
+  return [
+    RefCart('percent_product', [l('milk', 1)]),
+    RefCart('percent_category', [l('cheese', 0.5)]),
+    RefCart('buy_x_get_y', [l('bread', 3)]),
+    RefCart('percent_order', [l('phone', 2)]),
+    RefCart('amount_order', [l('butter', 4)]),
+    RefCart('promo_code_percent', [l('milk', 2)], promoCode: 'SALE10'),
+    RefCart('promo_code_amount_over_100', [l('butter', 1)], promoCode: 'MINUS5000'),
+    RefCart('promo_code_unknown', [l('bread', 1)], promoCode: 'NOPE'),
+    RefCart('expired_and_inactive_promos', [l('butter', 1)]),
+    RefCart('customer_discount', [l('bread', 2)], customerId: i('c3')),
+    RefCart('manual_line_and_order', [l('bread', 2, manual: 500)], orderPct: 3),
+    RefCart('manual_amount', [l('milk', 1)], orderAmount: 700),
+    RefCart('cash_rounding', [l('cheese', 0.333)], rounding: true),
+    RefCart('edited_price', [l('milk', 1, price: 10000)]),
+    RefCart('bonus_max_redeem', [l('butter', 1)], customerId: i('c5')),
+    RefCart('bonus_small_balance', [l('phone', 1)], customerId: i('c5')),
+    RefCart('wholesale_vat', [l('butter', 3)]),
+  ];
+}
+
+/// Variants of «rich»: a copy of the file with other settings.
+Future<void> genRichVariant(String richPath, String name, Future<void> Function(AppDatabase db) change,
+    TruthContext Function(TruthContext rich) ctx) async {
+  final path = _tmp(name);
+  File(richPath).copySync(path);
+  final db = openFile(path);
+  await db.customSelect('SELECT 1').get();
+  await change(db);
+  final rich = TruthContext(
+      asOf: asOf, tzOffsetS: tzUz, thisRegister: fid('rich', 'regA'),
+      pins: ['2580', '1357', '9753', '4731', '1111', '5821', '0000'], carts: _richCarts((k) => fid('rich', k)));
+  await finish(name, path, db, null, ctx(rich));
+}
+
+/// «connected»: a register of a store (FakeSyncServer, no real cloud) with
+/// pulled rows of another register and unsent changes in its outbox.
+Future<void> genConnected() async {
+  final s = Shop('connected', _tmp('connected'));
+  final db = s.db;
+  String i(String k) => s.id(k);
+  await s.clk.at(DateTime.utc(2026, 11, 1, 4));
+  await s.setup(store: 'Connected shop');
+  final owner = await s.user('Owner', Role.owner, '2580');
+  await db.into(db.registers).insert(RegistersCompanion.insert(id: i('regA'), name: 'Касса 1'));
+  await db.into(db.registers).insert(RegistersCompanion.insert(id: i('regB'), name: 'Касса 2'));
+  await s.product('milk', 'Milk', 12000, 9000, barcode: '4780000000066');
+  await s.product('bread', 'Bread', 4000, 2500);
+  await s.stock.receive(productId: i('milk'), qty: 50, unitCost: 9000, userId: owner.id);
+  await s.stock.receive(productId: i('bread'), qty: 80, unitCost: 2500, userId: owner.id);
+  await db.into(db.customers).insert(CustomersCompanion.insert(id: i('c1'), name: 'Debtor', debtLimit: const Value(500000)));
+  await db.into(db.suppliers).insert(SuppliersCompanion.insert(id: i('sup'), name: 'Supplier'));
+
+  final server = FakeSyncServer()..addUser('owner@example.test', 'test-password');
+  const endpoint = SyncEndpoint(projectId: 'dreampos-fake', apiKey: 'test-api-key-0001');
+  final syncA = SyncService(db, transportFactory: (_) => server.client());
+  await syncA.signIn(endpoint: endpoint, email: 'owner@example.test', password: 'test-password');
+  final info = await syncA.createStoreAndUpload(name: 'Connected shop', environment: StoreEnvironment.test);
+
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  final dbB = AppDatabase(NativeDatabase.memory(setup: registerSqlFunctions));
+  final syncB = SyncService(dbB, transportFactory: (_) => server.client());
+  await syncB.signIn(endpoint: endpoint, email: 'owner@example.test', password: 'test-password');
+  await syncB.joinStore(info.id);
+  await syncB.syncNow();
+  await s.clk.at(DateTime.utc(2026, 11, 2, 4));
+  final shiftB = await ShiftService(dbB).open(userId: owner.id, openingCash: 10000, registerId: i('regB'));
+  await SaleService(dbB).checkout(CheckoutRequest(
+    lines: [CheckoutLine(productId: i('bread'), qty: 2, unitPrice: 4000)],
+    payments: [PaymentInput('cash', 8000)],
+    cashierId: owner.id,
+    shiftId: shiftB.id,
+    registerId: i('regB'),
+    now: s.clk.now,
+  ));
+  await syncB.syncNow();
+
+  await s.openShift('x', 20000, register: 'regA').catchError((Object _) async {
+    final sh = await s.shifts.open(userId: owner.id, openingCash: 20000, registerId: i('regA'));
+    s.shiftId = sh.id;
+    return sh;
+  });
+  await s.sales.checkout(CheckoutRequest(
+    lines: [CheckoutLine(productId: i('milk'), qty: 1, unitPrice: 12000)],
+    payments: [PaymentInput('debt', 12000)],
+    cashierId: owner.id,
+    shiftId: s.shiftId,
+    customerId: i('c1'),
+    now: s.clk.now,
+  ));
+  await syncA.syncNow();
+  await syncA.syncNow();
+
+  // ---- unsent changes (the outbox the migration must keep)
+  await s.clk.at(DateTime.utc(2026, 11, 3, 5));
+  await ProductsRepo(db, s.stock).applyPrices({i('milk'): 13000}, userId: owner.id);
+  await s.auth.createUser(name: 'New cashier', role: Role.cashier, pin: '1357', maxDiscountPercent: 5);
+  await s.inventory.createCount(scope: CountScope.selected, productIds: [i('milk')], userId: owner.id);
+  await db.setSetting('store_name', 'Connected shop (renamed)');
+  await s.sales.checkout(CheckoutRequest(
+    lines: [CheckoutLine(productId: i('bread'), qty: 1, unitPrice: 4000)],
+    payments: [PaymentInput('cash', 5000)],
+    cashierId: owner.id,
+    shiftId: s.shiftId,
+    now: s.clk.now,
+  ));
+  await s.shifts.cashMovement(shiftId: s.shiftId!, kind: 'pay_in', amount: 5000, userId: owner.id, reason: 'change');
+  await s.customers.payDebt(customerId: i('c1'), amount: 2000, method: 'cash', userId: owner.id, shiftId: s.shiftId);
+  await s.gifts.sell(GiftCardSaleRequest(
+    code: 'GIFT-C1',
+    amount: 25000,
+    payments: [const GiftSalePaymentInput('cash', 25000)],
+    cashierId: owner.id,
+    shiftId: s.shiftId,
+    now: s.clk.now,
+  ));
+  syncA.dispose();
+  syncB.dispose();
+  await dbB.close();
+  await finish('connected', s.path, db, s.clk,
+      TruthContext(asOf: asOf, tzOffsetS: tzUz, thisRegister: i('regA'), pins: ['2580', '1357']));
+}
+
+// ------------------------------------------------------------- v4 files
+
+/// The data of test/core/sync/migration_v5_test.dart, stripped to v4 like
+/// that test did, dumped as a full file; the truth is the upgrade by the v7
+/// drift-class chain (old_v7_chain.dart).
+Future<void> genV4(String name, Future<void> Function(AppDatabase db, String Function(String) i) fill) async {
+  final path = _tmp('v4_$name');
+  String i(String k) => fid('v4_$name', k);
+  final db = openFile(path);
+  await fill(db, i);
+  const numbered = [
+    'sales', 'returns', 'shifts', 'goods_receipts', 'gift_card_sales', 'purchase_orders', 'inventory_counts',
+    'warranty_claims',
+  ];
+  for (final sql in [
+    for (final t in syncTriggerNames()) 'DROP TRIGGER IF EXISTS $t',
+    'DROP TABLE sync_flags',
+    'DROP TABLE sync_state',
+    'DROP TABLE sync_row_versions',
+    'DROP TABLE sync_conflicts',
+    'DROP INDEX ux_sales_number',
+    'DROP INDEX ux_gift_sales_number',
+    for (final t in numbered) 'DROP INDEX IF EXISTS ix_${t}_code_number',
+    for (final t in numbered) 'ALTER TABLE $t DROP COLUMN device_code',
+    'DROP INDEX IF EXISTS ix_sale_payments_gift_card',
+    'DROP INDEX IF EXISTS ix_sale_payments_gift_ref',
+    'DROP INDEX IF EXISTS ix_sync_outbox_entity',
+    'DROP INDEX IF EXISTS ix_return_items_sale_item',
+    'DROP INDEX IF EXISTS ix_goods_receipt_items_order_item',
+    'ALTER TABLE sale_payments DROP COLUMN gift_card_id',
+    'ALTER TABLE purchase_orders DROP COLUMN lines_rev',
+    'ALTER TABLE purchase_order_items DROP COLUMN lines_rev',
+    'CREATE UNIQUE INDEX ux_sales_number ON sales(number)',
+    'CREATE UNIQUE INDEX ux_gift_sales_number ON gift_card_sales(number)',
+    'DELETE FROM sync_outbox',
+    "INSERT INTO sync_outbox (entity, entity_id, op, at) VALUES ('products', 'old', 'upsert', 1764000000)",
+    'PRAGMA user_version = 4',
+  ]) {
+    await db.customStatement(sql);
+  }
+  _write('$_v4Dir/$name.sql', await dumpData(db, 'v4 $name', withSchema: true));
+  await db.close();
+  // the upgrade by the v7 drift-class chain
+  final up = OldChainDatabase.file(path);
+  final facts = await v4UpgradeFacts(up);
+  await up.close();
+  _write('$_v4Dir/$name.truth.json', '${canonicalJson(facts)}\n');
+}
+
+void main() {
+  test('generate the v7 and v4 fixtures', () async {
+    await genSchema();
+    await genEmpty();
+    await genDemo();
+    await genBackoffice();
+    await genOrphan();
+    final rich = await genRich();
+    await genRichVariant(rich, 'rich_requires_limit', (db) => db.setSetting('debt_requires_limit', '1'), (c) => c);
+    await genRichVariant(rich, 'rich_kg', (db) async {
+      for (final (k, v) in [('currency_code', 'KGS'), ('currency_symbol', 'сом'), ('currency_decimals', '2')]) {
+        await db.setSetting(k, v);
+      }
+    }, (c) => TruthContext(asOf: c.asOf, tzOffsetS: tzKg, country: 'KG', thisRegister: c.thisRegister, pins: c.pins, carts: c.carts));
+    await genRichVariant(rich, 'rich_no_loyalty', (db) => db.customStatement("DELETE FROM settings WHERE key LIKE 'loyalty_%'"),
+        (c) => c);
+    await genConnected();
+    await genV4('basic', (db, i) async {
+      await db.into(db.users).insert(UsersCompanion.insert(id: i('user'), name: 'U', role: 'owner', pinHash: 'x', pinSalt: 'y'));
+      await db.into(db.products).insert(ProductsCompanion.insert(
+          id: i('product'), name: 'Товар', price: 1000, costPrice: const Value(700), stockQty: const Value(8)));
+      await db.into(db.customers).insert(CustomersCompanion.insert(
+          id: i('customer'), name: 'Клиент', debtBalance: const Value(2500), bonusBalance: const Value(40)));
+      await db.into(db.suppliers).insert(SuppliersCompanion.insert(id: i('supplier'), name: 'Поставщик', balance: const Value(900)));
+      await db.into(db.giftCards).insert(
+          GiftCardsCompanion.insert(id: i('gift'), code: 'OLD0000001', initialAmount: 500, balance: 500));
+      for (var n = 0; n < 2; n++) {
+        await db.into(db.sales).insert(SalesCompanion.insert(
+            id: i('sale$n'), number: n + 1, status: 'completed', subtotal: 100, total: 100, paidTotal: const Value(100)));
+      }
+      await db.into(db.counters).insert(CountersCompanion.insert(name: 'sale', value: 2));
+    });
+    await genV4('gift', (db, i) async {
+      await db.into(db.giftCards).insert(GiftCardsCompanion.insert(id: i('gift'), code: 'G1', initialAmount: 1000, balance: 700));
+      await db.into(db.sales).insert(SalesCompanion.insert(
+          id: i('sale'), number: 1, status: 'completed', subtotal: 300, total: 300, paidTotal: const Value(300)));
+      await db.into(db.salePayments).insert(SalePaymentsCompanion.insert(
+          id: i('payment'), saleId: i('sale'), method: 'gift_card', amount: 300, reference: const Value('G1')));
+    });
+  }, timeout: const Timeout(Duration(minutes: 20)));
+}

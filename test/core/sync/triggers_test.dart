@@ -81,6 +81,20 @@ void main() {
     for (final t in syncedTables) {
       final start = (await outbox()).length;
       final id = await insertRow(t);
+      if (firstWriteWinsTables.contains(t)) {
+        // E5 G2b: the journal is append-only (no UPDATE ever; a DELETE only
+        // under the purge flag of the row's partition)
+        await expectLater(db.customStatement('UPDATE $t SET updated_at = updated_at + 1 WHERE id = ?', [id]),
+            throwsA(anything));
+        await expectLater(db.customStatement('DELETE FROM $t WHERE id = ?', [id]), throwsA(anything));
+        await db.customStatement("UPDATE sync_flags SET purging_partition = 'org'");
+        await db.customStatement('DELETE FROM $t WHERE id = ?', [id]);
+        await db.customStatement('UPDATE sync_flags SET purging_partition = NULL');
+        expect([for (final r in (await outbox()).skip(start)) (r.entity, r.entityId, r.op)],
+            [(t, id, 'upsert'), (t, id, 'delete')],
+            reason: t);
+        continue;
+      }
       await db.customStatement('UPDATE $t SET updated_at = updated_at + 1 WHERE id = ?', [id]);
       await db.customStatement('DELETE FROM $t WHERE id = ?', [id]);
       final rows = (await outbox()).skip(start).toList();
@@ -100,6 +114,7 @@ void main() {
     await db.withSyncSuppressed(() async {
       for (final t in syncedTables) {
         final id = await insertRow(t);
+        if (firstWriteWinsTables.contains(t)) continue; // append-only (above)
         await db.customStatement('UPDATE $t SET updated_at = updated_at + 1 WHERE id = ?', [id]);
         await db.customStatement('DELETE FROM $t WHERE id = ?', [id]);
       }
@@ -113,24 +128,33 @@ void main() {
   });
 
   test('settings: synced keys captured by key, local keys excluded', () async {
-    await db.setSetting('store_name', 'Магазин');
-    await db.setSetting('store_name', 'Магазин 2');
+    // E5 G6: `store_name` lives in the organization rows (was: a settings
+    // key of v7); the synced key of this test is `receipt_footer`
+    await db.setSetting('receipt_footer', 'Спасибо');
+    await db.setSetting('receipt_footer', 'Спасибо 2');
     await db.setSetting('syncx', '1'); // `_` in sync_% is not a wildcard
     for (final k in [...localSettingKeys, 'sync_store_id', 'sync_url', 'ui_locale', 'printer_name', 'backup_dir']) {
       expect(isLocalSettingKey(k), isTrue, reason: k);
       await db.setSetting(k, 'v');
       await db.setSetting(k, 'v2');
     }
-    await db.customStatement("DELETE FROM settings WHERE key IN ('store_name', 'sync_url')");
+    await db.customStatement("DELETE FROM settings WHERE key IN ('receipt_footer', 'sync_url')");
     final rows = await outbox();
     expect(rows.map((r) => (r.entity, r.entityId, r.op)).toList(), [
-      ('settings', 'store_name', 'upsert'),
-      ('settings', 'store_name', 'upsert'),
+      ('settings', 'receipt_footer', 'upsert'),
+      ('settings', 'receipt_footer', 'upsert'),
       ('settings', 'syncx', 'upsert'),
-      ('settings', 'store_name', 'delete'),
+      ('settings', 'receipt_footer', 'delete'),
     ]);
     expect(isLocalSettingKey('store_name'), isFalse);
     expect(isLocalSettingKey('receipt_locale'), isFalse);
+  });
+
+  test('settings: a requisite (store name) is captured as the organization rows it changes (E5 G6)', () async {
+    await db.setSetting('store_name', 'Магазин');
+    final rows = await outbox();
+    expect({for (final r in rows) r.entity}, {'branches', 'organizations', 'legal_entities'});
+    expect(rows.where((r) => r.entity == 'settings'), isEmpty);
   });
 
   test('markDirty is a no-op kept for compatibility', () async {

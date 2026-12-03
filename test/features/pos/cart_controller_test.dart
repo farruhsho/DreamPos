@@ -15,6 +15,7 @@ import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers.dart';
+import 'package:dreampos/modules/m03_access/domain/access_records.dart';
 
 Product _p(String id, {int price = 1000, String unit = 'pcs', String? cat}) => Product(
       id: id,
@@ -32,6 +33,12 @@ Product _p(String id, {int price = 1000, String unit = 'pcs', String? cat}) => P
       warrantyMonths: 0,
       isActive: true,
       isFavorite: false,
+      type: 'goods',
+      vatMode: 'standard',
+      tracking: 'none',
+      marking: 'none',
+      isWeighted: false,
+      ageRestricted: false,
       categoryId: cat,
     );
 
@@ -303,10 +310,12 @@ void main() {
       final owner = await auth.createUser(name: 'Владелец', role: Role.owner, pin: '3691');
       final cashier2 = await auth.createUser(
           name: 'Кассир 2', role: Role.cashier, pin: '4826', maxDiscountPercent: 50);
-      expect(approvalError(manager, cashier, 15), isNull);
-      expect(approvalError(manager, cashier, 25), isNotNull);
-      expect(approvalError(owner, cashier, 90), isNull);
-      expect(approvalError(cashier2, cashier, 10), contains('нет права'));
+      final access = await AccessRecords(db).all();
+      final c = access[cashier.id]!.maxDiscountPercent;
+      expect(approvalError(manager, access[manager.id]!, c, 15), isNull);
+      expect(approvalError(manager, access[manager.id]!, c, 25), isNotNull);
+      expect(approvalError(owner, access[owner.id]!, c, 90), isNull);
+      expect(approvalError(cashier2, access[cashier2.id]!, c, 10), contains('нет права'));
     });
   });
 

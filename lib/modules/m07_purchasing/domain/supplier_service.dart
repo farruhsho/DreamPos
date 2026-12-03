@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../core/db/database.dart';
+import '../../../core/db/doc_context.dart';
 import '../../../core/doc_number.dart';
 import '../../../core/money.dart';
 import '../../../domain/errors.dart';
@@ -22,11 +23,19 @@ import '../../../domain/posting/posting_plan.dart';
 import '../../../domain/posting/reversal.dart';
 import '../../m03_access/domain/permission_guard.dart';
 import 'supplier_ledger_writer.dart';
+import '../../m13_finance/data/finance_store.dart';
+import '../../m13_finance/domain/money_ledger_writer.dart';
 
 part 'supplier_posters.dart';
 
 /// Supplier payment methods accepted by [SupplierLedgerService.pay].
 const supplierPaymentMethods = <String>{'cash', 'card', 'transfer'};
+
+/// Statuses of a supplier payment (DB §3.5.9; `cancelled` is sticky).
+abstract final class SupplierPaymentStatus {
+  static const posted = 'posted';
+  static const cancelled = 'cancelled';
+}
 
 /// Supplier ledger kinds.
 abstract final class SupplierLedgerKind {
@@ -48,19 +57,25 @@ class SupplierLedgerService {
   final PermissionGuard guard;
 
   /// Applies a signed [amount] (positive = store owes the supplier more) and
-  /// writes a ledger row. Runs in its own transaction which nests into the
-  /// caller's. A port of the supplier journal writer of the posting engine
+  /// writes a ledger row in its v8 shape (DB §3.5.8: the document of the
+  /// effect [docType]/[docId]/[lineNo], the supplier's currency, the base
+  /// amount at the rate 10⁹ of 2.0, the effect and business dates). Runs in
+  /// its own transaction which nests into the caller's. A port of the
+  /// supplier journal writer of the posting engine
   /// (supplier_ledger_writer.dart), used by the commands below and by the
   /// goods receipt (no guard of its own: the calling command checked its key).
-  /// Returns the new balance. [id] is the ledger row id (default:
-  /// a new one; a one-time effect passes `effectId`, D-025).
+  /// Returns the new balance. [id] is the ledger row id (default: a new one;
+  /// a one-time effect passes its key or `effectId`, D-025).
   Future<int> post({
     String? id,
     required String supplierId,
     required String kind,
     required int amount,
-    String? refType,
-    String? refId,
+    required String docType,
+    String? docId,
+    int? lineNo,
+    String? docLineId,
+    String? dueDate,
     String? userId,
     String? note,
   }) {
@@ -79,21 +94,35 @@ class SupplierLedgerService {
         // document header (see StockService.move).
         throw BusinessException(L.current.errEffectDoneElsewhere, code: ErrorCodes.effectDone);
       }
+      final ctx = await docContextOf(DriftLegacySql(db));
       final after = s.balance + amount;
       final rowId = id ?? newId();
+      // whole seconds, as every row of the file stores them
+      final now = DateTime.fromMillisecondsSinceEpoch(DateTime.now().millisecondsSinceEpoch ~/ 1000 * 1000);
       await db.into(db.supplierLedger).insert(SupplierLedgerCompanion.insert(
             id: rowId,
             supplierId: supplierId,
             kind: kind,
             amount: amount,
+            // 2.0: every document is in the base currency (rate 10⁹)
+            currencyCode: s.currencyCode ?? ctx.currency,
+            amountBase: amount,
             balanceAfter: after,
-            refType: Value(refType),
-            refId: Value(refId),
+            dueDate: Value(dueDate),
+            branchId: Value(ctx.branchId),
+            docType: docType,
+            docId: Value(docId),
+            docLineId: Value(docLineId),
+            lineNo: Value(lineNo),
+            effectDate: now,
+            businessDate: ctx.businessDate(now),
             userId: Value(userId),
             note: Value(note),
+            createdAt: Value(now),
+            updatedAt: Value(now),
           ));
-      await (db.update(db.suppliers)..where((t) => t.id.equals(supplierId)))
-          .write(SuppliersCompanion(balance: Value(after), updatedAt: Value(DateTime.now())));
+      await (db.update(db.suppliers)..where((t) => t.id.equals(supplierId))).write(SuppliersCompanion(
+          balance: Value(after), balanceBase: Value(s.balanceBase + amount), updatedAt: Value(DateTime.now())));
       await db.markDirty('suppliers', supplierId);
       await db.markDirty('supplier_ledger', rowId);
       return after;

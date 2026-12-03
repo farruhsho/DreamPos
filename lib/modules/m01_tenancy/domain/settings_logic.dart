@@ -9,6 +9,7 @@ import '../../../core/money.dart';
 import '../../../core/format.dart' show formatDateTime;
 import '../../../l10n/l10n.dart';
 import '../../../core/registries/audit_codes.g.dart';
+import '../data/org_factory.dart';
 
 /// Application version shown in «О программе»: generated from pubspec.yaml
 /// (SA ПР‑131, tool/gen_version.dart).
@@ -563,11 +564,19 @@ Future<String> upsertRegister(
 }) async {
   final now = DateTime.now();
   final rid = id ?? newId();
+  // A new register belongs to the main branch and sells from its sales floor
+  // (DB §3.1.5; no organization yet: filled when the organization is created).
+  final org = id == null ? await OrgFactory(db).current() : null;
+  final priceList = org == null ? null : await OrgFactory(db).retailPriceListId();
   await db.transaction(() async {
     if (id == null) {
-      await db
-          .into(db.registers)
-          .insert(RegistersCompanion.insert(id: rid, name: name.trim(), isActive: Value(isActive)));
+      await db.into(db.registers).insert(RegistersCompanion.insert(
+          id: rid,
+          name: name.trim(),
+          isActive: Value(isActive),
+          branchId: Value(org?.branchId),
+          warehouseId: Value(org?.warehouseId),
+          priceListId: Value(priceList)));
     } else {
       if (!isActive && await registerHasOpenShift(db, rid)) throw Exception(registerBusyMessage);
       await (db.update(db.registers)..where((r) => r.id.equals(rid))).write(

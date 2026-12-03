@@ -1,10 +1,19 @@
 // Data access for the products module: catalog queries (paged, filtered in
 // SQL), reference-data writes (products, categories) and bulk / import ops.
 // Stock is only changed through StockService (initial stock on creation).
+//
+// v8 (E5 G3, DB §3.3): reads go through CatalogReads (SKU of the default
+// variant, primary barcode, prices of the retail / wholesale lists, default
+// supplier); a write keeps those rows (product_variants, barcodes, the price
+// register + price_list_current, product_suppliers) and the v7 columns of
+// `products` as mirrors in the same transaction (catalog_store.dart).
 import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/db/catalog_reads.dart';
+import '../../../core/db/stock_store.dart' show valueOnlyMovementTypes;
+import '../../../core/db/catalog_store.dart';
 import '../../../core/db/database.dart';
 import '../../../core/money.dart';
 import '../../../core/providers.dart';
@@ -117,96 +126,108 @@ String? _blankToNull(String? s) {
 }
 
 class ProductsRepo {
-  ProductsRepo(this.db, [StockService? stock]) : stock = stock ?? StockService(db);
+  ProductsRepo(this.db, [StockService? stock])
+      : stock = stock ?? StockService(db),
+        reads = CatalogReads(db),
+        _sql = DriftLegacySql(db);
   final AppDatabase db;
   final StockService stock;
+  final CatalogReads reads;
+  final DriftLegacySql _sql;
 
   // ------------------------------------------------------------------ queries
 
-  Expression<bool> _where($ProductsTable p, ProductQuery q) {
-    Expression<bool> w = p.deletedAt.isNull();
+  /// SQL condition (and its arguments) of [q] over `products p`.
+  Future<(String, List<Object?>)> _where(ProductQuery q) async {
+    final w = <String>['p.deleted_at IS NULL'];
+    final args = <Object?>[];
     switch (q.active) {
       case ActiveFilter.active:
-        w = w & p.isActive.equals(true);
+        w.add('p.is_active = 1');
       case ActiveFilter.archived:
-        w = w & p.isActive.equals(false);
+        w.add('p.is_active = 0');
       case ActiveFilter.all:
         break;
     }
     if (q.categoryId == noCategoryId) {
-      w = w & p.categoryId.isNull();
+      w.add('p.category_id IS NULL');
     } else if (q.categoryId != null) {
-      w = w & p.categoryId.equals(q.categoryId!);
+      w.add('p.category_id = ?');
+      args.add(q.categoryId);
     }
-    if (q.favoritesOnly) w = w & p.isFavorite.equals(true);
+    if (q.favoritesOnly) w.add('p.is_favorite = 1');
+    // the stock and minimum of the v8 tables (E5 G4)
+    final qty = CatalogSql.stockQty(), min = CatalogSql.minStock();
     switch (q.stock) {
       case StockFilter.all:
         break;
       case StockFilter.inStock:
         // Untracked goods (services, bags…) are always available.
-        w = w & (p.trackStock.equals(false) | p.stockQty.isBiggerThanValue(0));
+        w.add('(p.track_stock = 0 OR $qty > 0)');
       case StockFilter.low:
-        w = w &
-            p.trackStock.equals(true) &
-            p.minStock.isBiggerThanValue(0) &
-            p.stockQty.isBiggerThanValue(0) &
-            p.stockQty.isSmallerOrEqual(p.minStock);
+        w.add('p.track_stock = 1 AND $min > 0 AND $qty > 0 AND $qty <= $min');
       case StockFilter.out:
-        w = w & p.trackStock.equals(true) & p.stockQty.isSmallerOrEqualValue(0);
+        w.add('p.track_stock = 1 AND $qty <= 0');
       case StockFilter.negative:
-        w = w & p.trackStock.equals(true) & p.stockQty.isSmallerThanValue(0);
+        w.add('p.track_stock = 1 AND $qty < 0');
     }
     final s = likeSafe(q.search.trim());
     if (s.isNotEmpty) {
-      Expression<bool> m = p.barcode.equals(s) | p.sku.like('%$s%') | p.barcode.like('%$s%');
+      final m = <String>[CatalogSql.hasBarcode(), CatalogSql.barcodeLike(), '${CatalogSql.sku()} LIKE ?'];
+      args.addAll([s, '%$s%', '%$s%']);
       for (final v in caseVariants(s)) {
-        m = m | p.name.like('%$v%') | p.sku.like('%$v%');
+        m.addAll(['p.name LIKE ?', '${CatalogSql.sku()} LIKE ?']);
+        args.addAll(['%$v%', '%$v%']);
       }
-      w = w & m;
+      // the FTS5 index adds word-prefix and transliterated matches (DB §7.2);
+      // the substring LIKE of 1.x stays, so nothing found before is lost
+      final fts = catalogFtsQuery(s);
+      if (fts != null && await reads.hasFts()) {
+        m.add(CatalogSql.ftsMatch());
+        args.add(fts);
+      }
+      w.add('(${m.join(' OR ')})');
     }
-    return w;
+    return (w.join(' AND '), args);
   }
 
-  SimpleSelectStatement<$ProductsTable, Product> _select(ProductQuery q) {
-    final sel = db.select(db.products)..where((p) => _where(p, q));
-    final mode = q.descending ? OrderingMode.desc : OrderingMode.asc;
-    sel.orderBy([
-      (p) => switch (q.sort) {
-            ProductSort.name => OrderingTerm(expression: p.name, mode: mode),
-            ProductSort.price => OrderingTerm(expression: p.price, mode: mode),
-            ProductSort.stock => OrderingTerm(expression: p.stockQty, mode: mode),
-            ProductSort.margin => OrderingTerm(
-                expression: const CustomExpression<double>(
-                    'CASE WHEN price > 0 THEN (price - cost_price) * 1.0 / price ELSE -1 END'),
-                mode: mode),
-            ProductSort.updated => OrderingTerm(expression: p.updatedAt, mode: mode),
-          },
-      (p) => OrderingTerm.asc(p.name),
-      (p) => OrderingTerm.asc(p.id),
-    ]);
-    if (q.limit > 0) sel.limit(q.limit);
-    return sel;
+  String _orderBy(ProductQuery q) {
+    final dir = q.descending ? 'DESC' : 'ASC';
+    final first = switch (q.sort) {
+      ProductSort.name => 'p.name $dir',
+      ProductSort.price => '${CatalogSql.price()} $dir',
+      ProductSort.stock => '${CatalogSql.stockQty()} $dir',
+      ProductSort.margin =>
+        'CASE WHEN ${CatalogSql.price()} > 0 THEN (${CatalogSql.price()} - ${CatalogSql.costPrice()}) * 1.0 / ${CatalogSql.price()} '
+            'ELSE -1 END $dir',
+      ProductSort.updated => 'p.updated_at $dir',
+    };
+    return '$first, p.name ASC, p.id ASC';
   }
 
-  Stream<List<Product>> watchProducts(ProductQuery q) => _select(q).watch();
-  Future<List<Product>> listProducts(ProductQuery q) => _select(q).get();
-
-  Stream<int> watchCount(ProductQuery q) {
-    final c = db.products.id.count();
-    final sel = db.selectOnly(db.products)
-      ..addColumns([c])
-      ..where(_where(db.products, q));
-    return sel.map((r) => r.read(c) ?? 0).watchSingle();
+  Stream<List<Product>> watchProducts(ProductQuery q) async* {
+    final (where, args) = await _where(q);
+    yield* reads.watch(where: where, args: args, orderBy: _orderBy(q), limit: q.limit > 0 ? q.limit : null);
   }
 
-  Stream<Product?> watchProduct(String id) =>
-      (db.select(db.products)..where((p) => p.id.equals(id))).watchSingleOrNull();
+  Future<List<Product>> listProducts(ProductQuery q) async {
+    final (where, args) = await _where(q);
+    return reads.list(where: where, args: args, orderBy: _orderBy(q), limit: q.limit > 0 ? q.limit : null);
+  }
+
+  Stream<int> watchCount(ProductQuery q) async* {
+    final (where, args) = await _where(q);
+    yield* db
+        .customSelect('SELECT COUNT(*) AS n FROM products p WHERE $where',
+            variables: [for (final a in args) Variable(a)], readsFrom: reads.readsFrom)
+        .map((r) => r.read<int>('n'))
+        .watchSingle();
+  }
+
+  Stream<Product?> watchProduct(String id) => reads.watchById(id);
 
   Future<List<Product>> byIds(Iterable<String> ids) async {
-    final out = <Product>[];
-    for (final chunk in ids.toList().slices(500)) {
-      out.addAll(await (db.select(db.products)..where((p) => p.id.isIn(chunk))).get());
-    }
+    final out = await reads.byIds(ids);
     out.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     return out;
   }
@@ -234,7 +255,8 @@ class ProductsRepo {
 
   Stream<List<StockMovement>> watchMovements(String productId, {int limit = 50}) =>
       (db.select(db.stockMovements)
-            ..where((m) => m.productId.equals(productId) & m.deletedAt.isNull())
+            ..where((m) =>
+                m.productId.equals(productId) & m.deletedAt.isNull() & m.type.isNotIn(valueOnlyMovementTypes))
             ..orderBy([(m) => OrderingTerm.desc(m.createdAt)])
             ..limit(limit))
           .watch();
@@ -267,7 +289,7 @@ class ProductsRepo {
           .customSelect(
             'SELECT MAX(m.created_at) AS mx FROM stock_movements m '
             "WHERE m.product_id = ? AND m.type = 'receipt' AND m.deleted_at IS NULL "
-            "AND NOT (m.ref_type = 'receipt' AND m.ref_id IN "
+            "AND NOT (m.doc_type = 'goods_receipts' AND m.doc_id IN "
             "(SELECT id FROM goods_receipts WHERE status = 'reversed'))",
             variables: [Variable.withString(productId)],
             readsFrom: {db.stockMovements, db.goodsReceipts},
@@ -285,40 +307,27 @@ class ProductsRepo {
 
   // ------------------------------------------------------------- validation
 
-  /// Returns the product (non-deleted) that already uses [barcode], except
-  /// [excludeId]; null when the barcode is free.
+  /// Returns the product (non-deleted) that already uses [barcode] (a live
+  /// row of `barcodes`), except [excludeId]; null when the barcode is free.
   Future<Product?> barcodeOwner(String barcode, {String? excludeId}) async {
     final b = barcode.trim();
     if (b.isEmpty) return null;
-    final sel = db.select(db.products)
-      ..where((p) => p.deletedAt.isNull() & p.barcode.equals(b))
-      ..limit(1);
-    if (excludeId != null) sel.where((p) => p.id.equals(excludeId).not());
-    return sel.getSingleOrNull();
+    return reads.byBarcode(b, excludeId: excludeId);
   }
 
   /// Exact lookup for scanners: barcode first, then SKU (non-deleted).
-  Future<Product?> findByCode(String code) async {
-    final c = code.trim();
-    if (c.isEmpty) return null;
-    final byBarcode = await barcodeOwner(c);
-    if (byBarcode != null) return byBarcode;
-    return (db.select(db.products)
-          ..where((p) => p.deletedAt.isNull() & p.sku.equals(c))
-          ..limit(1))
-        .getSingleOrNull();
-  }
+  Future<Product?> findByCode(String code) => reads.byCode(code);
 
   Future<bool> isBarcodeTaken(String barcode, {String? excludeId}) async =>
       await barcodeOwner(barcode, excludeId: excludeId) != null;
 
-  /// Next free internal EAN-13 (200…). Deleted products count too so a
-  /// deleted product's label never scans as a new item.
+  /// Next free internal EAN-13 (200…). Removed barcodes and those of deleted
+  /// products count too, so an old label never scans as a new item.
   Future<String> nextInternalBarcode() async {
     final rows = await db.customSelect(
-      "SELECT MAX(CAST(SUBSTR(barcode, 4, 9) AS INTEGER)) AS m FROM products "
-      "WHERE LENGTH(barcode) = 13 AND barcode GLOB '200[0-9]*' AND barcode NOT GLOB '*[^0-9]*'",
-      readsFrom: {db.products},
+      "SELECT MAX(CAST(SUBSTR(code, 4, 9) AS INTEGER)) AS m FROM barcodes "
+      "WHERE LENGTH(code) = 13 AND code GLOB '200[0-9]*' AND code NOT GLOB '*[^0-9]*'",
+      readsFrom: {db.barcodes},
     ).getSingle();
     var seq = (rows.read<int?>('m') ?? 0) + 1;
     while (true) {
@@ -331,9 +340,9 @@ class ProductsRepo {
   /// Suggests the next numeric SKU (max numeric SKU + 1, zero-padded to 5).
   Future<String> suggestSku() async {
     final row = await db.customSelect(
-      "SELECT MAX(CAST(sku AS INTEGER)) AS m, MAX(LENGTH(sku)) AS l FROM products "
+      "SELECT MAX(CAST(sku AS INTEGER)) AS m, MAX(LENGTH(sku)) AS l FROM product_variants "
       "WHERE sku IS NOT NULL AND sku <> '' AND sku NOT GLOB '*[^0-9]*'",
-      readsFrom: {db.products},
+      readsFrom: {db.productVariants},
     ).getSingle();
     final next = (row.read<int?>('m') ?? 0) + 1;
     final width = (row.read<int?>('l') ?? 5).clamp(5, 12);
@@ -409,26 +418,29 @@ class ProductsRepo {
         await db.into(db.products).insert(ProductsCompanion.insert(
               id: id,
               name: name,
-              price: d.price,
-              costPrice: Value(d.costPrice),
-              sku: Value(_blankToNull(d.sku)),
-              barcode: Value(barcode),
               categoryId: Value(d.categoryId),
               unit: Value(d.unit),
-              wholesalePrice: Value(d.wholesalePrice),
               vatPercent: Value(d.vatPercent),
               trackStock: Value(d.trackStock),
               allowNegativeStock: Value(d.allowNegativeStock),
-              minStock: Value(Qty.round(d.minStock)),
               warrantyMonths: Value(d.warrantyMonths),
               isActive: Value(d.isActive),
               isFavorite: Value(d.isFavorite),
               description: Value(_blankToNull(d.description)),
-              supplierId: Value(d.supplierId),
               createdAt: Value(now),
               updatedAt: Value(now),
+              isWeighted: Value(d.unit == 'kg'),
             ));
         await db.markDirty('products', id);
+        // the v8 rows of the card (DB §3.3.5, §3.3.9, §3.3.11, §3.5.2)
+        final at = _s(now);
+        await ensureDefaultVariant(_sql, id,
+            sku: _blankToNull(d.sku), minStock: Qty.round(d.minStock), lastCost: d.costPrice, atS: at);
+        if (barcode != null) await setPrimaryBarcode(_sql, id, barcode, atS: at);
+        await _setPrice(PriceListCodes.retail, id, d.price, userId, at);
+        if (d.wholesalePrice != null) await _setPrice(PriceListCodes.wholesale, id, d.wholesalePrice, userId, at);
+        if (d.supplierId != null) await setDefaultSupplier(_sql, id, d.supplierId, atS: at);
+        await refreshCatalogFts(_sql, productIds: [id]);
         await db.audit(AuditCodes.productCreate,
             userId: userId,
             entity: 'product',
@@ -439,7 +451,6 @@ class ProductsRepo {
             productId: id,
             qty: Qty.round(d.initialStock),
             unitCost: d.costPrice,
-            refType: 'manual',
             userId: userId,
             reason: 'Начальный остаток', // l10n-ignore
           );
@@ -448,8 +459,7 @@ class ProductsRepo {
       }
 
       // Current row (may differ from the snapshot if someone else saved).
-      final cur = await (db.select(db.products)..where((p) => p.id.equals(existing.id)))
-          .getSingle();
+      final cur = (await reads.byId(existing.id))!;
       if (cur.deletedAt != null) throw BusinessException(l.prodErrAlreadyDeleted);
       var c = const ProductsCompanion();
       final changes = <String>[];
@@ -480,32 +490,54 @@ class ProductsRepo {
       diff('активность', e.isActive, cur.isActive, d.isActive, (c) => c.copyWith(isActive: Value(d.isActive))); // l10n-ignore
       diff('избранное', e.isFavorite, cur.isFavorite, d.isFavorite, // l10n-ignore
           (c) => c.copyWith(isFavorite: Value(d.isFavorite)));
+      // the values of the v8 rows (variant, barcode, prices, supplier, stock
+      // cost): flags instead of product columns (E5 G4)
+      final v8 = <String>{};
+      void diffV8<T>(String key, String label, T base, T current, T newV) {
+        if (base != newV && current != newV) {
+          v8.add(key);
+          changes.add(label);
+        }
+      }
+
       final priceChanged = e.price != d.price && cur.price != d.price;
-      diff('цена', e.price, cur.price, d.price, (c) => c.copyWith(price: Value(d.price))); // l10n-ignore
+      diffV8('price', 'цена', e.price, cur.price, d.price); // l10n-ignore
       final costChanged = e.costPrice != d.costPrice && cur.costPrice != d.costPrice;
-      diff('себестоимость', e.costPrice, cur.costPrice, d.costPrice, // l10n-ignore
-          (c) => c.copyWith(costPrice: Value(d.costPrice)));
-      diff('опт', e.wholesalePrice, cur.wholesalePrice, d.wholesalePrice, // l10n-ignore
-          (c) => c.copyWith(wholesalePrice: Value(d.wholesalePrice)));
+      diffV8('cost', 'себестоимость', e.costPrice, cur.costPrice, d.costPrice); // l10n-ignore
+      diffV8('wholesale', 'опт', e.wholesalePrice, cur.wholesalePrice, d.wholesalePrice); // l10n-ignore
       diff('НДС', e.vatPercent, cur.vatPercent, d.vatPercent, (c) => c.copyWith(vatPercent: Value(d.vatPercent))); // l10n-ignore
-      diff('штрихкод', e.barcode, cur.barcode, barcode, (c) => c.copyWith(barcode: Value(barcode))); // l10n-ignore
+      diffV8('barcode', 'штрихкод', e.barcode, cur.barcode, barcode); // l10n-ignore
       final sku = _blankToNull(d.sku);
-      diff('артикул', e.sku, cur.sku, sku, (c) => c.copyWith(sku: Value(sku))); // l10n-ignore
+      diffV8('sku', 'артикул', e.sku, cur.sku, sku); // l10n-ignore
       diff('учёт остатка', e.trackStock, cur.trackStock, d.trackStock, // l10n-ignore
           (c) => c.copyWith(trackStock: Value(d.trackStock)));
       diff('минус', e.allowNegativeStock, cur.allowNegativeStock, d.allowNegativeStock, // l10n-ignore
           (c) => c.copyWith(allowNegativeStock: Value(d.allowNegativeStock)));
       final minStock = Qty.round(d.minStock);
-      diff('мин. остаток', e.minStock, cur.minStock, minStock, (c) => c.copyWith(minStock: Value(minStock))); // l10n-ignore
+      diffV8('min', 'мин. остаток', e.minStock, cur.minStock, minStock); // l10n-ignore
       diff('гарантия', e.warrantyMonths, cur.warrantyMonths, d.warrantyMonths, // l10n-ignore
           (c) => c.copyWith(warrantyMonths: Value(d.warrantyMonths)));
-      diff('поставщик', e.supplierId, cur.supplierId, d.supplierId, // l10n-ignore
-          (c) => c.copyWith(supplierId: Value(d.supplierId)));
+      diffV8('supplier', 'поставщик', e.supplierId, cur.supplierId, d.supplierId); // l10n-ignore
       if (changes.isEmpty) return cur.id;
 
+      if (c.unit.present) c = c.copyWith(isWeighted: Value(d.unit == 'kg'));
       await (db.update(db.products)..where((p) => p.id.equals(cur.id)))
           .write(c.copyWith(updatedAt: Value(now)));
       await db.markDirty('products', cur.id);
+      // the v8 rows of the changed fields (the columns above are mirrors)
+      final at = _s(now);
+      await ensureDefaultVariant(_sql, cur.id, atS: at);
+      if (v8.contains('price')) await _setPrice(PriceListCodes.retail, cur.id, d.price, userId, at);
+      if (v8.contains('wholesale')) {
+        await _setPrice(PriceListCodes.wholesale, cur.id, d.wholesalePrice, userId, at);
+      }
+      if (v8.contains('barcode')) await setPrimaryBarcode(_sql, cur.id, barcode, atS: at);
+      if (v8.contains('sku')) await setVariantSku(_sql, cur.id, sku, atS: at);
+      if (v8.contains('min')) await setVariantMinStock(_sql, cur.id, minStock, atS: at);
+      if (v8.contains('supplier')) await setDefaultSupplier(_sql, cur.id, d.supplierId, atS: at);
+      // a new cost: the stock is revalued by a cost adjustment (DB §3.4.13)
+      if (v8.contains('cost')) await stock.adjustUnitCost(productId: cur.id, unitCost: d.costPrice, userId: userId);
+      await refreshCatalogFts(_sql, productIds: [cur.id]);
       if (priceChanged) {
         await db.audit(AuditCodes.productPrice,
             userId: userId,
@@ -537,6 +569,7 @@ class ProductsRepo {
       for (final id in list) {
         await db.markDirty('products', id);
       }
+      await refreshCatalogFts(_sql, productIds: list);
       await db.audit(active ? AuditCodes.productUnarchive : AuditCodes.productArchive,
           userId: userId,
           entity: 'product',
@@ -560,9 +593,20 @@ class ProductsRepo {
             code: ErrorCodes.hasHistory);
       }
       final p = await (db.select(db.products)..where((t) => t.id.equals(id))).getSingle();
+      final now = DateTime.now();
       await (db.update(db.products)..where((t) => t.id.equals(id))).write(ProductsCompanion(
-          deletedAt: Value(DateTime.now()), isActive: const Value(false), updatedAt: Value(DateTime.now())));
+          deletedAt: Value(now), isActive: const Value(false), updatedAt: Value(now)));
       await db.markDirty('products', id, op: 'delete');
+      // its variant, barcodes and supplier links go with it: the barcode is
+      // free again, as in 1.x (the unique index covered live products)
+      final at = _s(now);
+      for (final t in ['barcodes', 'product_variants', 'product_suppliers']) {
+        await _sql.exec(
+            'UPDATE $t SET deleted_at = ?, updated_at = ? WHERE ${t == 'barcodes' ? 'variant_id IN (SELECT id FROM '
+            'product_variants WHERE product_id = ?)' : 'product_id = ?'} AND deleted_at IS NULL',
+            [at, at, id]);
+      }
+      await refreshCatalogFts(_sql, productIds: [id]);
       await db.audit(AuditCodes.productDelete, userId: userId, entity: 'product', entityId: id, details: p.name);
     });
   }
@@ -578,6 +622,7 @@ class ProductsRepo {
       for (final id in list) {
         await db.markDirty('products', id);
       }
+      await refreshCatalogFts(_sql, productIds: list);
       await db.audit(AuditCodes.productBulkCategory,
           userId: userId, entity: 'category', entityId: categoryId, details: '${list.length} товаров'); // l10n-ignore
     });
@@ -594,8 +639,9 @@ class ProductsRepo {
         if (np < 0) throw BusinessException(L.current.prodErrPriceNegativeFor(p.name));
         if (np == p.price) continue;
         await (db.update(db.products)..where((t) => t.id.equals(p.id)))
-            .write(ProductsCompanion(price: Value(np), updatedAt: Value(now)));
+            .write(ProductsCompanion(updatedAt: Value(now)));
         await db.markDirty('products', p.id);
+        await _setPrice(PriceListCodes.retail, p.id, np, userId, _s(now));
         await db.audit(AuditCodes.productPrice,
             userId: userId,
             entity: 'product',
@@ -607,6 +653,28 @@ class ProductsRepo {
           userId: userId, details: '${note ?? ''}; изменено $changed из ${newPrices.length}'); // l10n-ignore
     });
     return changed;
+  }
+
+  static int _s(DateTime t) => t.millisecondsSinceEpoch ~/ 1000;
+
+  /// A price of the default variant in the list [code] (a row of the price
+  /// register + `price_list_current`, DB §3.3.11); the list becomes active
+  /// with its first price.
+  Future<void> _setPrice(String code, String productId, int? price, String? userId, int at) async {
+    final listId = code == PriceListCodes.retail ? await defaultPriceListId(_sql) : await wholesalePriceListId(_sql);
+    if (listId == null) throw StateError('price list $code is missing');
+    if (code == PriceListCodes.wholesale && price != null) {
+      await _sql.exec('UPDATE price_lists SET is_active = 1, updated_at = ? WHERE id = ? AND is_active = 0', [at, listId]);
+    }
+    await addPrice(_sql,
+        listId: listId,
+        variantId: productId,
+        productId: productId,
+        price: price,
+        docType: PriceDocTypes.products,
+        docId: productId,
+        userId: userId,
+        atS: at);
   }
 
   // -------------------------------------------------------------- categories
@@ -760,8 +828,7 @@ class ProductsRepo {
             await saveProduct(draft, userId: userId);
             res.created++;
           case ImportAction.update:
-            final cur = await (db.select(db.products)..where((p) => p.id.equals(pl.existing!.id)))
-                .getSingle();
+            final cur = (await reads.byId(pl.existing!.id))!;
             final draft = ProductDraft.fromProduct(cur)..name = r.name;
             // An empty unit cell must not reset e.g. «кг» to «шт».
             if (r.unitGiven) draft.unit = r.unit;

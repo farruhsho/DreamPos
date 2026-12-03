@@ -31,20 +31,19 @@ import '../ux/harness.dart';
 
 Session _session(Role role) {
   final t = DateTime(2026);
-  return Session(User(
-    id: 'u-${role.name}',
-    createdAt: t,
-    updatedAt: t,
-    name: role.name,
-    role: role.name,
-    pinHash: '',
-    pinSalt: '',
-    isActive: true,
-    maxDiscountPercent: 0,
-    salesPlan: 0,
-    commissionPercent: 0,
-    failedPinAttempts: 0,
-  ));
+  return Session(
+      User(
+        id: 'u-${role.name}',
+        createdAt: t,
+        updatedAt: t,
+        name: role.name,
+        isActive: true,
+        inviteStatus: 'none',
+        pinMinLength: 4,
+        salesPlan: 0,
+        commissionPercent: 0,
+      ),
+      role: role);
 }
 
 GuardState _state({bool loading = false, bool done = true, Role? role}) =>
@@ -289,6 +288,26 @@ void main() {
       expect(find.byType(PosScreen), findsOneWidget);
       await h.go('/app');
       expect(location(h), '/app/dashboard');
+      await h.finish();
+    });
+
+    testWidgets('a page pushed over a screen closes on a menu change (owner report 2026-12-01)', (tester) async {
+      final h = await UxHarness.start(tester);
+      await h.go('/app/purchasing');
+      expect(find.byType(PurchasingScreen), findsOneWidget);
+      // what «Заказ» does on a narrow window, «Открыть» on a receipt, etc.
+      final ctx = tester.element(find.byType(PurchasingScreen));
+      Navigator.of(ctx).push(PageRouteBuilder<void>(
+        pageBuilder: (_, _, _) => const ColoredBox(key: Key('pushed-page'), color: Color(0xFF000000)),
+      ));
+      await h.settle();
+      expect(find.byKey(const Key('pushed-page')), findsOneWidget);
+      for (final path in ['/app/customers', '/app/dashboard']) {
+        await h.go(path);
+        expect(location(h), path);
+        expect(find.byKey(const Key('pushed-page')), findsNothing, reason: 'stale page over $path');
+      }
+      expect(find.byType(DashboardScreen), findsOneWidget);
       await h.finish();
     });
 

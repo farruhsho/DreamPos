@@ -177,6 +177,21 @@
   "syncEndpointFromBuild": "Set in this DreamPOS build",
   "syncErrMigrated": "The store was moved to the new version — update DreamPOS",
   "syncConflictKindClockSkew": "Register clock",
+  "syncConflictKindAuditTamper": "Audit journal changed",
+  "syncConflictAuditTamperBody": "A row of the audit journal came with different content or was deleted on another device. The change was not applied.",
   "syncConflictClockSkewBody": "The register clock differs from the server by {minutes} min (server: {server}, register: {local}). Check the computer's date, time and time zone.",
-  "syncClockSkew": "The register clock differs from the server by {minutes} min. Check the computer's date, time and time zone."
+  "syncClockSkew": "The register clock differs from the server by {minutes} min. Check the computer's date, time and time zone.",
+  "syncErrCloudV8Unavailable": "Moving to the new cloud version comes in the next update",
+  "syncV8Pending": "Sync is paused until the store is moved to the new cloud version. The register works; changes are kept on this computer and will be sent after the move.",
+  "syncConflictKindSku": "Duplicate SKU",
+  "syncConflictKindPlu": "Duplicate PLU code",
+  "syncConflictKindDefaultVariant": "Two default variants",
+  "syncConflictKindBrand": "Duplicate brand",
+  "syncConflictSubjectSku": "SKU {code}",
+  "syncConflictSubjectPlu": "PLU {code}",
+  "syncConflictSubjectBrand": "brand “{name}”",
+  "syncConflictSkuBody": "SKU {code} was given to two products on different registers. It stays with “{winner}”; the SKU of “{loser}” was cleared.",
+  "syncConflictPluBody": "PLU code {code} was given to two products on different registers. It stays with “{winner}”; the code of “{loser}” was cleared.",
+  "syncConflictDefaultVariantBody": "Product “{name}” got two default variants on different registers. One of them is no longer the default.",
+  "syncConflictBrandBody": "Brand “{name}” was created on two registers. The second one was renamed “{newName}”."
 }

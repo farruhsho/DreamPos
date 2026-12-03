@@ -8,7 +8,10 @@ import 'dart:math' as math;
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/db/catalog_reads.dart';
 import '../../../core/db/database.dart';
+import '../../../core/db/doc_context.dart';
+import '../../../core/ids/effect_key.dart' show normKey;
 import '../../../core/money.dart';
 import '../../../core/reorder.dart';
 import '../../../core/providers.dart';
@@ -84,7 +87,7 @@ final purSupplierNamesProvider = StreamProvider<Map<String, String>>((ref) {
 
 final purProductMapProvider = StreamProvider<Map<String, Product>>((ref) {
   final db = ref.watch(databaseProvider);
-  return db.select(db.products).watch().map((l) => {for (final p in l) p.id: p});
+  return CatalogReads(db).watch().map((l) => {for (final p in l) p.id: p});
 });
 
 final purOrdersProvider = StreamProvider<List<PurchaseOrder>>((ref) {
@@ -153,7 +156,7 @@ final purReceiptMovementsProvider = StreamProvider.family<List<StockMovement>, i
       .customSelect(
         'SELECT m.* FROM stock_movements m '
         "WHERE m.type = 'receipt' AND m.created_at >= ? AND m.deleted_at IS NULL "
-        "AND NOT (m.ref_type = 'receipt' AND m.ref_id IN "
+        "AND NOT (m.doc_type = 'goods_receipts' AND m.doc_id IN "
         "(SELECT id FROM goods_receipts WHERE status = 'reversed'))",
         variables: [Variable.withDateTime(since)],
         readsFrom: {db.stockMovements, db.goodsReceipts},
@@ -274,10 +277,10 @@ String supplierLedgerOperation(
   switch (e.kind) {
     case SupplierLedgerKind.receipt:
     case SupplierLedgerKind.receiptReversal:
-      final n = e.refId == null ? null : receiptNumbers[e.refId];
+      final n = e.docId == null ? null : receiptNumbers[e.docId];
       return n == null ? base : L.current.purLedgerOpNumbered(base, '$n');
     case SupplierLedgerKind.payment:
-      final p = e.refId == null ? null : payments[e.refId];
+      final p = e.docId == null ? null : payments[e.docId];
       final m = p == null ? null : paymentMethodLabels[p.method] ?? p.method;
       return m == null ? base : '$base ($m)';
     default:
@@ -288,8 +291,8 @@ String supplierLedgerOperation(
 /// Payment that a `payment` ledger row can cancel: the referenced payment
 /// when it exists and is not cancelled yet; null otherwise.
 SupplierPayment? cancellablePayment(SupplierLedgerEntry e, Map<String, SupplierPayment> payments) {
-  if (e.kind != SupplierLedgerKind.payment || e.refId == null) return null;
-  final p = payments[e.refId];
+  if (e.kind != SupplierLedgerKind.payment || e.docId == null) return null;
+  final p = payments[e.docId];
   if (p == null || p.cancelledAt != null || p.deletedAt != null) return null;
   return p;
 }
@@ -604,11 +607,17 @@ class PurchasingRepo {
       taxId: Value(_clean(input.taxId)),
       address: Value(_clean(input.address)),
       note: Value(_clean(input.note)),
+      // DB §3.5.1 (E5 G5): the duplicate key; the currency of a new supplier
+      // is the base one (2.0)
+      nameKey: Value(normKey(name)),
       updatedAt: Value(now),
     );
     await db.transaction(() async {
       if (id == null) {
-        await db.into(db.suppliers).insert(comp.copyWith(id: Value(sid), createdAt: Value(now)));
+        final currency = (await docContextOf(DriftLegacySql(db))).currency;
+        await db
+            .into(db.suppliers)
+            .insert(comp.copyWith(id: Value(sid), createdAt: Value(now), currencyCode: Value(currency)));
       } else {
         await (db.update(db.suppliers)..where((s) => s.id.equals(id))).write(comp);
       }
@@ -707,10 +716,11 @@ class PurchasingRepo {
     await db.transaction(() async {
       final s = await (db.select(db.suppliers)..where((t) => t.id.equals(supplierId))).getSingleOrNull();
       if (s == null || s.deletedAt != null) throw BusinessException(L.current.purSelectSupplier);
-      final now = DateTime.now();
+      final now = DateTime.fromMillisecondsSinceEpoch(DateTime.now().millisecondsSinceEpoch ~/ 1000 * 1000);
       if (id == null) {
         final number = await db.nextNumber('po');
         final deviceCode = await db.deviceCode();
+        final doc = await docContextOf(DriftLegacySql(db));
         await db
             .into(db.purchaseOrders)
             .insert(
@@ -724,6 +734,15 @@ class PurchasingRepo {
                 note: Value(_clean(note)),
                 userId: Value(userId),
                 linesRev: Value(rev),
+                // set H (DB §3.5.3; E5 G5)
+                branchId: Value(doc.branchId),
+                warehouseId: Value(doc.warehouseId),
+                docDate: Value(now),
+                businessDate: Value(doc.businessDate(now)),
+                currencyCode: Value(s.currencyCode ?? doc.currency),
+                totalBase: Value(total),
+                createdAt: Value(now),
+                updatedAt: Value(now),
               ),
             );
       } else {
@@ -733,16 +752,27 @@ class PurchasingRepo {
           PurchaseOrdersCompanion(
             supplierId: Value(supplierId),
             total: Value(total),
+            totalBase: Value(total),
             expectedAt: Value(expectedAt),
             note: Value(_clean(note)),
             linesRev: Value(rev),
             updatedAt: Value(now),
           ),
         );
-        await (db.delete(db.purchaseOrderItems)..where((i) => i.orderId.equals(id))).go();
+        // the lines of the previous revision are soft-deleted (DB §1.14: class
+        // L; E5 G5): a register that received a line meanwhile keeps it as a
+        // soft-deleted row too, so the registers converge
+        // (stamped with the line's own creation time, as the sync engine
+        // hides a losing revision: every register stores the same value)
+        await db.customUpdate(
+            'UPDATE purchase_order_items SET deleted_at = created_at, updated_at = ? WHERE order_id = ? '
+            'AND deleted_at IS NULL',
+            variables: [Variable.withDateTime(now), Variable.withString(id)],
+            updates: {db.purchaseOrderItems});
       }
-      for (final l in lines) {
+      for (final (i, l) in lines.indexed) {
         final iid = newId();
+        final qty = Qty.round(l.qty);
         await db
             .into(db.purchaseOrderItems)
             .insert(
@@ -750,9 +780,15 @@ class PurchasingRepo {
                 id: iid,
                 orderId: oid,
                 productId: l.productId,
-                qty: Qty.round(l.qty),
+                qty: qty,
                 unitCost: l.unitCost,
                 linesRev: Value(rev),
+                // DB §3.5.4, §1.14: numbered inside the revision
+                lineNo: Value(i + 1),
+                variantId: Value(l.productId),
+                total: Value((qty * l.unitCost).round()),
+                createdAt: Value(now),
+                updatedAt: Value(now),
               ),
             );
       }
@@ -770,7 +806,12 @@ class PurchasingRepo {
       final n = await (db.select(db.purchaseOrderItems)..where((i) => i.orderId.equals(orderId) & i.deletedAt.isNull())).get();
       if (n.isEmpty) throw BusinessException(L.current.purErrNoLines);
       await (db.update(db.purchaseOrders)..where((t) => t.id.equals(orderId))).write(
-        PurchaseOrdersCompanion(status: const Value('ordered'), updatedAt: Value(DateTime.now())),
+        // `posted_at` = the moment «Заказан» (DB §3.5.3)
+        PurchaseOrdersCompanion(
+            status: const Value('ordered'),
+            postedAt: Value(DateTime.now()),
+            postedBy: Value((await docContextOf(DriftLegacySql(db), userId: userId)).user),
+            updatedAt: Value(DateTime.now())),
       );
       await db.markDirty('purchase_orders', orderId);
       await db.audit(
@@ -850,7 +891,7 @@ class PurchasingRepo {
         final it = items[l.itemId];
         if (it == null) throw BusinessException(L.current.purErrLineNotFound);
         if (!seen.add(it.id)) throw BusinessException(L.current.purErrLineTwice);
-        final p = await (db.select(db.products)..where((t) => t.id.equals(it.productId))).getSingle();
+        final p = (await CatalogReads(db).byId(it.productId))!;
         final rest = remainingQty(it);
         if (Qty.round(l.qty) > rest + 1e-9) {
           throw BusinessException(L.current.purErrReceiveAtMost(p.name, Qty.format(rest, p.unit)));
@@ -967,10 +1008,8 @@ class PurchasingRepo {
     final sold = await soldQtySince(n.subtract(const Duration(days: reorderLookbackDays)), until: n);
     final onOrder = await onOrderQty();
     final products =
-        await (db.select(db.products)
-              ..where((p) => p.deletedAt.isNull() & p.isActive.equals(true) & p.trackStock.equals(true))
-              ..orderBy([(p) => OrderingTerm.asc(p.name)]))
-            .get();
+        await CatalogReads(db)
+            .list(where: 'p.deleted_at IS NULL AND p.is_active = 1 AND p.track_stock = 1', orderBy: 'p.name');
     return [
       for (final p in products)
         ?computeReorder(

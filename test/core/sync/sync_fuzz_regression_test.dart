@@ -29,6 +29,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_sync_server.dart';
 import 'sync_harness.dart';
+import '../../support/catalog_builders.dart';
+import 'package:dreampos/core/db/catalog_reads.dart';
 
 const _ops = 500;
 const _faultRate = 0.2;
@@ -59,8 +61,10 @@ Future<void> _run(int seed) async {
   Future<String?> freeCode(SyncDevice d, String table, String column, String prefix) async {
     final c = code(prefix);
     if (c == null) return null;
+    // v8 (E5 G3): the barcodes live in `barcodes` (products.barcode is a mirror)
+    final (t, col) = table == 'products' && column == 'barcode' ? ('barcodes', 'code') : (table, column);
     final used = await d.db
-        .customSelect('SELECT 1 FROM $table WHERE $column = ? AND deleted_at IS NULL', variables: [Variable.withString(c)])
+        .customSelect('SELECT 1 FROM $t WHERE $col = ? AND deleted_at IS NULL', variables: [Variable.withString(c)])
         .get();
     if (used.isNotEmpty) throw BusinessException('taken');
     return c;
@@ -73,7 +77,7 @@ Future<void> _run(int seed) async {
     final db = d.db;
     final inv = InventoryRepo(db, d.stock, d.receipts);
     final pur = PurchasingRepo(db, d.stock, d.receipts, d.ledger);
-    final products = await (db.select(db.products)..where((p) => p.deletedAt.isNull())).get();
+    final products = await CatalogReads(db).list(where: 'p.deleted_at IS NULL', orderBy: 'p.rowid');
     final suppliers = await (db.select(db.suppliers)..where((s) => s.deletedAt.isNull())).get();
     switch (rnd.nextInt(21)) {
       case 0:
@@ -82,10 +86,7 @@ Future<void> _run(int seed) async {
       case 1:
         if (products.isEmpty) return 'noop';
         final p = pick(products);
-        await (db.update(db.products)..where((t) => t.id.equals(p.id))).write(ProductsCompanion(
-            name: Value('${p.name}*'),
-            barcode: Value(await freeCode(d, 'products', 'barcode', '46')),
-            updatedAt: Value(DateTime.now())));
+        await updateProduct(db, p.id, values: ProductsCompanion(name: Value('${p.name}*'), updatedAt: Value(DateTime.now())), barcode: Value(await freeCode(d, 'products', 'barcode', '46')));
         return 'editProduct';
       case 2 || 3:
         if (products.isEmpty) return 'noop';

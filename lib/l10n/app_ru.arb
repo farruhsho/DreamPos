@@ -176,6 +176,10 @@
   "roleManager": "Менеджер",
   "roleCashier": "Кассир",
   "roleStorekeeper": "Кладовщик",
+  "roleBranchManager": "Управляющий филиалом",
+  "roleSeniorCashier": "Старший кассир",
+  "roleSalesConsultant": "Продавец-консультант",
+  "roleAccountant": "Бухгалтер",
   "coreLanguage": "Язык",
   "coreUiLanguage": "Язык интерфейса",
   "coreReceiptLanguage": "Язык чека",
@@ -516,6 +520,41 @@
       }
     }
   },
+  "appMigrationDisabledTitle": "Эта сборка ещё не умеет обновлять базу данных",
+  "appMigrationDisabledMessage": "Файл данных этого компьютера создан предыдущей версией DreamPOS (схема v{file}). Эта сборка ещё не умеет обновлять базу данных и ничего в файле не меняет. Установите выпущенную версию DreamPOS.",
+  "@appMigrationDisabledMessage": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "appMigrationFailedTitle": "Не удалось обновить базу данных. Данные не изменены",
+  "appMigrationFailedMessage": "Файл данных остался в прежней версии, его по‑прежнему открывает предыдущая версия DreamPOS. Скопируйте диагностику и отправьте её в поддержку.",
+  "appMigrationDiskTitle": "Недостаточно места на диске для обновления базы данных",
+  "appMigrationDiskMessage": "Для обновления нужно не меньше {size} свободного места. Освободите место на диске и запустите DreamPOS снова. Данные не изменены.",
+  "@appMigrationDiskMessage": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "appMigrationBackupTitle": "Не удалось создать резервную копию перед обновлением",
+  "appMigrationBackupMessage": "Обновление базы данных не начиналось, данные не изменены. Проверьте свободное место и доступ к папке «Документы» и запустите DreamPOS снова.",
+  "appMigrationDanglingTitle": "Обновление не выполнено: в данных есть записи без обязательной связи",
+  "appMigrationDanglingMessage": "Найдено записей: {count}. Данные не изменены. Скопируйте диагностику и обратитесь в поддержку.",
+  "@appMigrationDanglingMessage": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "appOrgMismatchTitle": "Файл данных принадлежит другой организации",
+  "appOrgMismatchMessage": "Файл данных на этом компьютере не совпадает с организацией, записанной в реестре устройства. Чтобы не смешать данные, DreamPOS его не открывает. Обратитесь в поддержку.",
+  "appCopyDiagnostics": "Скопировать диагностику",
+  "appDiagnosticsCopied": "Диагностика скопирована",
   "domCustomerDiscount": "Скидка клиента",
   "errPinInUse": "Этот PIN уже используется другим сотрудником",
   "errTooManyAttempts": "Слишком много неверных попыток. Подождите {minutes} минут",
@@ -5897,6 +5936,39 @@
       }
     }
   },
+  "prodCheckFieldNamed": "Проверьте поле «{field}»",
+  "@prodCheckFieldNamed": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "prodPhotoErrUnreadable": "Не удалось прочитать файл «{name}». Скопируйте его в обычную папку на компьютере и выберите ещё раз",
+  "@prodPhotoErrUnreadable": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prodPhotoErrTooLarge": "Фото «{name}» слишком большое: нужен файл до {mb} МБ, не больше {mp} Мп и не больше {px} пикселей по длинной стороне",
+  "@prodPhotoErrTooLarge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "mb": {
+        "type": "String"
+      },
+      "mp": {
+        "type": "String"
+      },
+      "px": {
+        "type": "String"
+      }
+    }
+  },
   "purActCopied": "Акт сверки скопирован — вставьте в Excel",
   "purActCopyCsv": "Копировать CSV",
   "purActFilePrefix": "Акт_сверки",
@@ -8825,6 +8897,7 @@
     }
   },
   "settingsUpdateBeforeNote": "Перед обновлением синхронизируйте все кассы. Перед установкой создадим резервную копию.",
+  "settingsUpdateCartOpen": "В кассе открыт чек. Оплатите, отложите или очистите его, затем запустите установку.",
   "settingsUpdateDownloading": "Загрузка… {percent} %",
   "@settingsUpdateDownloading": {
     "placeholders": {
@@ -10214,6 +10287,8 @@
   "syncEndpointFromBuild": "Задан в этой сборке DreamPOS",
   "syncErrMigrated": "Магазин переведён на новую версию — обновите DreamPOS",
   "syncConflictKindClockSkew": "Часы кассы",
+  "syncConflictKindAuditTamper": "Журнал действий изменён",
+  "syncConflictAuditTamperBody": "Строка журнала действий пришла с другим содержимым или была удалена на другом устройстве. Изменение не применено.",
   "syncConflictClockSkewBody": "Часы кассы расходятся с сервером на {minutes} мин (сервер: {server}, касса: {local}). Проверьте дату, время и часовой пояс компьютера.",
   "@syncConflictClockSkewBody": {
     "placeholders": {
@@ -10232,6 +10307,83 @@
   "@syncClockSkew": {
     "placeholders": {
       "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "syncErrCloudV8Unavailable": "Перенос в новую версию облака — в следующем обновлении",
+  "syncV8Pending": "Синхронизация приостановлена до переноса магазина в новую версию облака. Касса работает, изменения сохраняются на этом компьютере и будут отправлены после переноса.",
+  "syncConflictKindSku": "Совпадение артикула",
+  "syncConflictKindPlu": "Совпадение кода PLU",
+  "syncConflictKindDefaultVariant": "Два основных варианта",
+  "syncConflictKindBrand": "Совпадение бренда",
+  "syncConflictSubjectSku": "артикул {code}",
+  "@syncConflictSubjectSku": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "syncConflictSubjectPlu": "PLU {code}",
+  "@syncConflictSubjectPlu": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "syncConflictSubjectBrand": "бренд «{name}»",
+  "@syncConflictSubjectBrand": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncConflictSkuBody": "Артикул {code} был назначен двум товарам на разных кассах. Он оставлен у товара «{winner}», у товара «{loser}» артикул очищен.",
+  "@syncConflictSkuBody": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "winner": {
+        "type": "String"
+      },
+      "loser": {
+        "type": "String"
+      }
+    }
+  },
+  "syncConflictPluBody": "Код PLU {code} был назначен двум товарам на разных кассах. Он оставлен у товара «{winner}», у товара «{loser}» код очищен.",
+  "@syncConflictPluBody": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "winner": {
+        "type": "String"
+      },
+      "loser": {
+        "type": "String"
+      }
+    }
+  },
+  "syncConflictDefaultVariantBody": "У товара «{name}» на разных кассах появилось два основных варианта. Один из них больше не основной.",
+  "@syncConflictDefaultVariantBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncConflictBrandBody": "Бренд «{name}» был создан на двух кассах. Второй переименован в «{newName}».",
+  "@syncConflictBrandBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "newName": {
         "type": "String"
       }
     }

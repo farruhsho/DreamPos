@@ -25,6 +25,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers.dart';
 import 'stock_shadow_fixtures.dart';
+import '../support/catalog_builders.dart';
 
 const _cmd = '00000000-0000-4000-8000-0000000c1001';
 
@@ -88,7 +89,7 @@ void main() {
 
     test('through InventoryRepo (the receipt form)', () async {
       final repo = InventoryRepo(db, StockService(db));
-      final product = await (db.select(db.products)..where((p) => p.id.equals(milk))).getSingle();
+      final product = await reloadProduct(db, milk);
       final line = [ReceiptLine(product: product, qty: 2, unitCost: 600)];
       final first = await repo.postReceiptDoc(lines: line, userId: ownerId, ctx: _ctx(ownerId));
       await expectNoChange(() => repo.postReceiptDoc(lines: line, userId: ownerId, ctx: _ctx(ownerId)));
@@ -169,10 +170,13 @@ void main() {
   });
 
   group('write-off and adjustment', () {
-    test('the write-off repeat writes nothing (movement id = command id)', () async {
+    test('the write-off repeat writes nothing (document id = command id)', () async {
       final svc = StockService(db);
       await svc.writeOff(productId: milk, qty: 2, reason: 'damaged', userId: ownerId, ctx: _ctx(ownerId));
-      expect((await (db.select(db.stockMovements)..where((m) => m.id.equals(_cmd))).getSingle()).qty, -2);
+      // E5 G5 (v7-only assertion changed): the write-off is a `write_offs`
+      // document of the command id; its movement has the document's key
+      expect((await (db.select(db.writeOffs)..where((w) => w.id.equals(_cmd))).getSingle()).status, 'posted');
+      expect((await (db.select(db.stockMovements)..where((m) => m.docId.equals(_cmd))).getSingle()).qty, -2);
       await expectNoChange(
           () => svc.writeOff(productId: milk, qty: 2, reason: 'damaged', userId: ownerId, ctx: _ctx(ownerId)));
     });
@@ -197,7 +201,10 @@ void main() {
     test('the adjustment repeat writes nothing', () async {
       final svc = StockService(db);
       await svc.setStock(productId: bread, newQty: 7, reason: 'recount', userId: ownerId, ctx: _ctx(ownerId));
-      expect((await (db.select(db.stockMovements)..where((m) => m.id.equals(_cmd))).getSingle()).qty, 2);
+      // E5 G5 (v7-only assertion changed): a spot count of the command id
+      // (Р-16); its movement has the count's key
+      expect((await (db.select(db.inventoryCounts)..where((c) => c.id.equals(_cmd))).getSingle()).kind, 'spot');
+      expect((await (db.select(db.stockMovements)..where((m) => m.docId.equals(_cmd))).getSingle()).qty, 2);
       await expectNoChange(
           () => svc.setStock(productId: bread, newQty: 7, reason: 'recount', userId: ownerId, ctx: _ctx(ownerId)));
     });

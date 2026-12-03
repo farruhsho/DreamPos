@@ -8,6 +8,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/db/catalog_reads.dart' show CatalogSql;
 import '../../../core/db/database.dart';
 import '../../../core/money.dart';
 import '../../../core/providers.dart';
@@ -74,9 +75,11 @@ Future<NotificationCheckResult> runNotificationChecksDetailed(AppDatabase db, {D
   final candidates = <_Candidate>[];
 
   // ---- stock: low (0 < stock ≤ min) and out (stock ≤ 0, ever stocked or min set)
+  // the stock and minimum of the v8 tables (E5 G4)
   final stockRows = await db.customSelect(
     'SELECT p.id AS id, p.name AS name, p.unit AS unit, p.stock_qty AS stock, p.min_stock AS min '
-    'FROM products p '
+    'FROM (SELECT p.*, COALESCE(${CatalogSql.stockQty()}, 0) AS stock_qty, COALESCE(${CatalogSql.minStock()}, 0) '
+    'AS min_stock FROM products p) p '
     'WHERE p.deleted_at IS NULL AND p.is_active = 1 AND p.track_stock = 1 '
     'AND ((p.stock_qty > 0 AND p.stock_qty <= p.min_stock) '
     '  OR (p.stock_qty <= 0 AND (p.min_stock > 0 OR EXISTS '
@@ -154,16 +157,25 @@ Future<NotificationCheckResult> runNotificationChecksDetailed(AppDatabase db, {D
   // OQ-E0-06): a `system` notice for the managers (`staff.manage` holders see
   // «Персонал», where the lock is lifted). The lock itself is written by
   // AuthService (M03); the notice is raised here, in its owning module.
-  final locked = await (db.select(db.users)
-        ..where((u) =>
-            u.deletedAt.isNull() &
-            u.isActive.equals(true) &
-            u.lockedUntil.isBiggerThanValue(at) &
-            u.failedPinAttempts.isBiggerOrEqualValue(AuthService.lockStep * AuthService.notifyLockLevel)))
-      .get();
-  for (final u in locked) {
-    candidates.add(_Candidate(NotificationKind.system, 'user', u.id, l.notifUserLockedTitle(u.name),
-        l.notifUserLockedBody('${u.failedPinAttempts}', formatTime(u.lockedUntil!))));
+  // E5 G2a: the lock lives on the PIN verifier (DB §3.2.5 `lock_level`).
+  final locked = await db.customSelect(
+    'SELECT u.id AS id, u.name AS name, c.lock_level AS lvl, c.failed_attempts AS n, c.locked_until AS until '
+    'FROM users u JOIN (SELECT user_id, lock_level, failed_attempts, locked_until FROM user_pin_credentials '
+    'WHERE deleted_at IS NULL UNION ALL SELECT user_id, lock_level, failed_attempts, locked_until '
+    'FROM staff_pin_credentials WHERE deleted_at IS NULL) c ON c.user_id = u.id '
+    'WHERE u.deleted_at IS NULL AND u.is_active = 1 AND c.locked_until > ?1 AND c.lock_level >= ?2 '
+    'ORDER BY u.name, u.id',
+    variables: [Variable.withDateTime(at), Variable.withInt(AuthService.notifyLockLevel)],
+    readsFrom: {db.users, db.userPinCredentials, db.staffPinCredentials},
+  ).get();
+  final seen = <String>{};
+  for (final r in locked) {
+    final id = r.read<String>('id');
+    if (!seen.add(id)) continue;
+    final attempts = r.read<int>('lvl') * AuthService.lockStep + r.read<int>('n');
+    final until = DateTime.fromMillisecondsSinceEpoch(r.read<int>('until') * 1000);
+    candidates.add(_Candidate(NotificationKind.system, 'user', id, l.notifUserLockedTitle(r.read<String>('name')),
+        l.notifUserLockedBody('$attempts', formatTime(until))));
   }
 
   return db.transaction(() async {

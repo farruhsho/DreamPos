@@ -449,6 +449,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get roleStorekeeper => 'Кладовщик';
 
   @override
+  String get roleBranchManager => 'Управляющий филиалом';
+
+  @override
+  String get roleSeniorCashier => 'Старший кассир';
+
+  @override
+  String get roleSalesConsultant => 'Продавец-консультант';
+
+  @override
+  String get roleAccountant => 'Бухгалтер';
+
+  @override
   String get coreLanguage => 'Язык';
 
   @override
@@ -893,6 +905,63 @@ class AppLocalizationsRu extends AppLocalizations {
   String appUpdateRequiredMessage(String min, String current) {
     return 'Требуется обновление: нужна версия $min, на этом компьютере $current. Продажи и документы сохраняются на устройстве.';
   }
+
+  @override
+  String get appMigrationDisabledTitle =>
+      'Эта сборка ещё не умеет обновлять базу данных';
+
+  @override
+  String appMigrationDisabledMessage(String file) {
+    return 'Файл данных этого компьютера создан предыдущей версией DreamPOS (схема v$file). Эта сборка ещё не умеет обновлять базу данных и ничего в файле не меняет. Установите выпущенную версию DreamPOS.';
+  }
+
+  @override
+  String get appMigrationFailedTitle =>
+      'Не удалось обновить базу данных. Данные не изменены';
+
+  @override
+  String get appMigrationFailedMessage =>
+      'Файл данных остался в прежней версии, его по‑прежнему открывает предыдущая версия DreamPOS. Скопируйте диагностику и отправьте её в поддержку.';
+
+  @override
+  String get appMigrationDiskTitle =>
+      'Недостаточно места на диске для обновления базы данных';
+
+  @override
+  String appMigrationDiskMessage(String size) {
+    return 'Для обновления нужно не меньше $size свободного места. Освободите место на диске и запустите DreamPOS снова. Данные не изменены.';
+  }
+
+  @override
+  String get appMigrationBackupTitle =>
+      'Не удалось создать резервную копию перед обновлением';
+
+  @override
+  String get appMigrationBackupMessage =>
+      'Обновление базы данных не начиналось, данные не изменены. Проверьте свободное место и доступ к папке «Документы» и запустите DreamPOS снова.';
+
+  @override
+  String get appMigrationDanglingTitle =>
+      'Обновление не выполнено: в данных есть записи без обязательной связи';
+
+  @override
+  String appMigrationDanglingMessage(String count) {
+    return 'Найдено записей: $count. Данные не изменены. Скопируйте диагностику и обратитесь в поддержку.';
+  }
+
+  @override
+  String get appOrgMismatchTitle =>
+      'Файл данных принадлежит другой организации';
+
+  @override
+  String get appOrgMismatchMessage =>
+      'Файл данных на этом компьютере не совпадает с организацией, записанной в реестре устройства. Чтобы не смешать данные, DreamPOS его не открывает. Обратитесь в поддержку.';
+
+  @override
+  String get appCopyDiagnostics => 'Скопировать диагностику';
+
+  @override
+  String get appDiagnosticsCopied => 'Диагностика скопирована';
 
   @override
   String get domCustomerDiscount => 'Скидка клиента';
@@ -7328,6 +7397,21 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String prodCheckFieldNamed(String field) {
+    return 'Проверьте поле «$field»';
+  }
+
+  @override
+  String prodPhotoErrUnreadable(String name) {
+    return 'Не удалось прочитать файл «$name». Скопируйте его в обычную папку на компьютере и выберите ещё раз';
+  }
+
+  @override
+  String prodPhotoErrTooLarge(String name, String mb, String mp, String px) {
+    return 'Фото «$name» слишком большое: нужен файл до $mb МБ, не больше $mp Мп и не больше $px пикселей по длинной стороне';
+  }
+
+  @override
   String get purActCopied => 'Акт сверки скопирован — вставьте в Excel';
 
   @override
@@ -10890,6 +10974,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Перед обновлением синхронизируйте все кассы. Перед установкой создадим резервную копию.';
 
   @override
+  String get settingsUpdateCartOpen =>
+      'В кассе открыт чек. Оплатите, отложите или очистите его, затем запустите установку.';
+
+  @override
   String settingsUpdateDownloading(String percent) {
     return 'Загрузка… $percent %';
   }
@@ -13066,6 +13154,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get syncConflictKindClockSkew => 'Часы кассы';
 
   @override
+  String get syncConflictKindAuditTamper => 'Журнал действий изменён';
+
+  @override
+  String get syncConflictAuditTamperBody =>
+      'Строка журнала действий пришла с другим содержимым или была удалена на другом устройстве. Изменение не применено.';
+
+  @override
   String syncConflictClockSkewBody(
     String minutes,
     String server,
@@ -13077,6 +13172,61 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String syncClockSkew(String minutes) {
     return 'Часы кассы расходятся с сервером на $minutes мин. Проверьте дату, время и часовой пояс компьютера.';
+  }
+
+  @override
+  String get syncErrCloudV8Unavailable =>
+      'Перенос в новую версию облака — в следующем обновлении';
+
+  @override
+  String get syncV8Pending =>
+      'Синхронизация приостановлена до переноса магазина в новую версию облака. Касса работает, изменения сохраняются на этом компьютере и будут отправлены после переноса.';
+
+  @override
+  String get syncConflictKindSku => 'Совпадение артикула';
+
+  @override
+  String get syncConflictKindPlu => 'Совпадение кода PLU';
+
+  @override
+  String get syncConflictKindDefaultVariant => 'Два основных варианта';
+
+  @override
+  String get syncConflictKindBrand => 'Совпадение бренда';
+
+  @override
+  String syncConflictSubjectSku(String code) {
+    return 'артикул $code';
+  }
+
+  @override
+  String syncConflictSubjectPlu(String code) {
+    return 'PLU $code';
+  }
+
+  @override
+  String syncConflictSubjectBrand(String name) {
+    return 'бренд «$name»';
+  }
+
+  @override
+  String syncConflictSkuBody(String code, String winner, String loser) {
+    return 'Артикул $code был назначен двум товарам на разных кассах. Он оставлен у товара «$winner», у товара «$loser» артикул очищен.';
+  }
+
+  @override
+  String syncConflictPluBody(String code, String winner, String loser) {
+    return 'Код PLU $code был назначен двум товарам на разных кассах. Он оставлен у товара «$winner», у товара «$loser» код очищен.';
+  }
+
+  @override
+  String syncConflictDefaultVariantBody(String name) {
+    return 'У товара «$name» на разных кассах появилось два основных варианта. Один из них больше не основной.';
+  }
+
+  @override
+  String syncConflictBrandBody(String name, String newName) {
+    return 'Бренд «$name» был создан на двух кассах. Второй переименован в «$newName».';
   }
 
   @override

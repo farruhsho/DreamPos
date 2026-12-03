@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart' as sql;
 
+import '../../../core/db/catalog_reads.dart';
 import '../../../core/db/database.dart';
 import '../../../core/db/db_location.dart';
 import '../../../core/money.dart';
@@ -23,6 +24,12 @@ const pendingRestoreSuffix = '.restore';
 abstract final class AutoBackupReasons {
   static const update = 'update';
   static const migration = 'migration';
+
+  /// The copy of a v7 file before its migration to v8 (DB §4.3 P2, E5_SCHEMA_FREEZE
+  /// Р-23): `pre-v8-<YYYYMMDD-HHmmss>.sqlite`, never deleted automatically
+  /// (DB §5.10.10 «до ручного удаления»; OQ-E5-31). Re-runs of a migration
+  /// level make copies with the reason [migration].
+  static const preV8 = 'pre_v8';
 }
 
 String _two(int v) => v.toString().padLeft(2, '0');
@@ -33,6 +40,14 @@ String autoBackupFileName(String reason, String version, DateTime t) {
   final v = version.replaceAll(RegExp(r'[^0-9A-Za-z.+-]'), '_');
   return 'auto-before-$reason-$v-${t.year}${_two(t.month)}${_two(t.day)}-${_two(t.hour)}${_two(t.minute)}${_two(t.second)}.sqlite';
 }
+
+/// `pre-v8-<YYYYMMDD-HHMMSS>.sqlite` ([AutoBackupReasons.preV8]): not an
+/// `auto-before-*` name, so [BackupService.pruneAutoBackups] never sees it.
+String preV8BackupFileName(DateTime t) =>
+    'pre-v8-${t.year}${_two(t.month)}${_two(t.day)}-${_two(t.hour)}${_two(t.minute)}${_two(t.second)}.sqlite';
+
+/// True for a [preV8BackupFileName] (with an optional `-N` suffix).
+bool isPreV8BackupName(String name) => RegExp(r'^pre-v8-\d{8}-\d{6}(?:-\d+)?\.sqlite$').hasMatch(name);
 
 final _autoRe = RegExp(r'^auto-before-([a-z]+)-.+-(\d{8}-\d{6})(?:-(\d+))?\.sqlite$');
 
@@ -224,20 +239,31 @@ class BackupService {
   /// its own connection: the live file stays untouched); restoring it after
   /// a failed migration asks to sign in to the cloud again, like any
   /// restore. Returns null when [dbFile] does not exist.
+  ///
+  /// [reason] [AutoBackupReasons.preV8] names the copy
+  /// `pre-v8-<YYYYMMDD-HHMMSS>.sqlite` and never prunes (E5_SCHEMA_FREEZE
+  /// Р-23); [AutoBackupReasons.migration] keeps the newest [autoBackupKeep].
   static Future<File?> snapshotFileBeforeMigration({
     required File dbFile,
     required Directory backupsDir,
     required String version,
     required File Function(String source, String target) vacuumInto,
     DateTime? now,
+    String reason = AutoBackupReasons.migration,
   }) async {
     if (!await dbFile.exists()) return null;
     await backupsDir.create(recursive: true);
     final t = now ?? DateTime.now();
-    var name = autoBackupFileName(AutoBackupReasons.migration, version, t);
+    String nameOf(int n) {
+      final base =
+          reason == AutoBackupReasons.preV8 ? preV8BackupFileName(t) : autoBackupFileName(reason, version, t);
+      return n < 2 ? base : base.replaceFirst('.sqlite', '-$n.sqlite');
+    }
+
+    var name = nameOf(1);
     var n = 2;
     while (await File(p.join(backupsDir.path, name)).exists()) {
-      name = autoBackupFileName(AutoBackupReasons.migration, version, t).replaceFirst('.sqlite', '-${n++}.sqlite');
+      name = nameOf(n++);
     }
     final target = p.join(backupsDir.path, name);
     File out;
@@ -257,7 +283,7 @@ class BackupService {
       // as it is, it is the only way back
       debugPrint('Backup before migration: secrets not scrubbed: $err');
     }
-    await pruneAutoBackups(backupsDir, AutoBackupReasons.migration);
+    if (reason != AutoBackupReasons.preV8) await pruneAutoBackups(backupsDir, reason);
     return out;
   }
 
@@ -453,7 +479,7 @@ class BackupService {
     final c = Money.currency;
     final l = L.current;
     final cats = {for (final x in await db.select(db.categories).get()) x.id: x.name};
-    final rows = await (db.select(db.products)..where((t) => t.deletedAt.isNull())).get();
+    final rows = await CatalogReads(db).list(where: 'p.deleted_at IS NULL');
     rows.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     final lines = [
       csvRow([

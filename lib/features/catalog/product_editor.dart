@@ -56,6 +56,11 @@ class ProductEditor extends ConsumerStatefulWidget {
 
 class _ProductEditorState extends ConsumerState<ProductEditor> {
   final _form = GlobalKey<FormState>();
+
+  /// The editor's own [Scaffold] (under its own [ScaffoldMessenger] in the
+  /// dialog): messages about the form show inside the editor, not on the
+  /// page under the modal barrier.
+  final _scaffold = GlobalKey<ScaffoldState>();
   late final ProductDraft d;
   late final TextEditingController _name;
   late final TextEditingController _desc;
@@ -186,17 +191,53 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
     } catch (e) {
       if (mounted) {
         setState(() => _saving = false);
-        showError(context, e);
+        showError(_toastContext, e);
       }
     }
+  }
+
+  /// Context for messages shown while the editor stays open.
+  BuildContext get _toastContext => _scaffold.currentContext ?? context;
+
+  /// Scrolls to the topmost invalid field, focuses it and names it in the
+  /// message: with the photo block the price section starts below the fold,
+  /// and a red field out of sight looked like a frozen button.
+  void _revealFirstInvalid(Set<FormFieldState<Object?>> invalid) {
+    final l = context.l10n;
+    FormFieldState<Object?>? first;
+    var firstTop = double.infinity;
+    for (final f in invalid) {
+      final box = f.context.findRenderObject();
+      if (box is! RenderBox || !box.attached) continue;
+      final top = box.localToGlobal(Offset.zero).dy;
+      if (top < firstTop) {
+        firstTop = top;
+        first = f;
+      }
+    }
+    if (first == null) {
+      showError(_toastContext, l.prodCheckFields);
+      return;
+    }
+    final fieldContext = first.context;
+    // Jump first, then focus. An animated scroll followed by the focus was
+    // overridden by the text field's own caret reveal (a minimal scroll):
+    // the field stopped at the bottom edge, under the toast, with its error
+    // line cut off. With the field already near the top the caret is in
+    // view and that reveal does not move anything.
+    Scrollable.ensureVisible(fieldContext, alignment: 0.2);
+    _focusNodeIn(fieldContext)?.requestFocus();
+    final label = fieldContext.findAncestorWidgetOfExactType<DdTextField>()?.label?.replaceAll('*', '').trim();
+    showError(_toastContext, label == null || label.isEmpty ? l.prodCheckFields : l.prodCheckFieldNamed(label));
   }
 
   /// Returns true when the product was saved and the editor closed.
   Future<bool> _doSave() async {
     setState(() => _barcodeError = null);
     final l = context.l10n;
-    if (!_form.currentState!.validate()) {
-      showError(context, l.prodCheckFields);
+    final invalid = _form.currentState!.validateGranularly();
+    if (invalid.isNotEmpty) {
+      _revealFirstInvalid(invalid);
       return false;
     }
     final session = ref.read(sessionProvider);
@@ -217,7 +258,7 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
       if (owner != null) {
         if (!mounted) return false;
         setState(() => _barcodeError = l.prodBarcodeInUseBy(owner.name));
-        showError(context, l.prodBarcodeAssignedTo(bc, owner.name));
+        showError(_toastContext, l.prodBarcodeAssignedTo(bc, owner.name));
         return false;
       }
     }
@@ -253,6 +294,8 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
       }
     }
     if (!mounted) return true;
+    // These two show after the editor closes: the page's messenger (the
+    // editor's own one goes away with the dialog).
     if (photoFailed) {
       // one message, no success toast on top of it
       showError(context, l.prodPhotoErrSave(d.name));
@@ -277,15 +320,18 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
     final body = Form(
       key: _form,
       onChanged: _touch,
-      child: ListView(
+      // Not a lazy ListView: every section stays built, so validate() sees
+      // every field (a lazily skipped stock or warranty field was saved
+      // unchecked) and an invalid field can be scrolled to.
+      child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(compact ? DdSpace.s16 : DdSpace.s24, DdSpace.s20, compact ? DdSpace.s16 : DdSpace.s24, DdSpace.s8),
-        children: [
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           _basicSection(),
           _pricesSection(canPrice, canCost),
           _codesSection(),
           _stockSection(),
           _extraSection(),
-        ],
+        ]),
       ),
     );
 
@@ -299,18 +345,25 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
       label: _isNew ? l.prodCreateProduct : l.commonSave,
     );
 
-    final content = CallbackShortcuts(
+    // The shortcuts sit ABOVE the editor's focus scope: a mouse click outside
+    // a text field (photo button, footer, blank space) and the return from
+    // the native file dialog leave the focus on the scope node itself, and
+    // key events only travel up from the focused node.
+    return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.keyS, control: true): _save,
         const SingleActivator(LogicalKeyboardKey.escape): _close,
       },
-      child: PopScope(
+      child: FocusScope(
+        autofocus: true,
+        child: PopScope(
         canPop: !_dirty,
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) _close();
         },
         child: compact
             ? Scaffold(
+                key: _scaffold,
                 appBar: AppBar(
                   leading: IconButton(icon: const DdIcon(DdIcons.x), tooltip: l.commonClose, onPressed: _close),
                   title: Text(title),
@@ -329,37 +382,46 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
                   ),
                 ),
               )
-            : Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                DecoratedBox(
-                  decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.borderSubtle))),
-                  child: PDialogHead(
-                    icon: DdIcons.package,
-                    title: title,
-                    subtitle: widget.product?.name,
-                    onClose: _close,
-                    closeTooltip: l.prodCloseEsc,
-                  ),
-                ),
-                Flexible(child: body),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: DdSpace.s24, vertical: DdSpace.s12),
-                  decoration: BoxDecoration(
-                    color: c.surface2,
-                    border: Border(top: BorderSide(color: c.borderDefault)),
-                  ),
-                  child: Row(children: [
-                    Expanded(
-                      child: Text(l.prodEditorShortcuts, style: dd.type.caption.copyWith(color: c.textTertiary)),
+            // Own messenger + transparent scaffold: a toast (check the
+            // fields, barcode in use, save error) shows inside the dialog,
+            // above its footer, instead of under the modal barrier.
+            : ScaffoldMessenger(
+                child: Scaffold(
+                  key: _scaffold,
+                  backgroundColor: Colors.transparent,
+                  body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    DecoratedBox(
+                      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.borderSubtle))),
+                      child: PDialogHead(
+                        icon: DdIcons.package,
+                        title: title,
+                        subtitle: widget.product?.name,
+                        onClose: _close,
+                        closeTooltip: l.prodCloseEsc,
+                      ),
                     ),
-                    PBtn(variant: DdButtonVariant.ghost, onPressed: _close, label: l.commonCancel),
-                    const SizedBox(width: DdSpace.s8),
-                    saveBtn,
+                    Expanded(child: body),
                   ]),
+                  bottomNavigationBar: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: DdSpace.s24, vertical: DdSpace.s12),
+                    decoration: BoxDecoration(
+                      color: c.surface2,
+                      border: Border(top: BorderSide(color: c.borderDefault)),
+                    ),
+                    child: Row(children: [
+                      Expanded(
+                        child: Text(l.prodEditorShortcuts, style: dd.type.caption.copyWith(color: c.textTertiary)),
+                      ),
+                      PBtn(variant: DdButtonVariant.ghost, onPressed: _close, label: l.commonCancel),
+                      const SizedBox(width: DdSpace.s8),
+                      saveBtn,
+                    ]),
+                  ),
                 ),
-              ]),
+              ),
+        ),
       ),
     );
-    return FocusScope(autofocus: true, child: content);
   }
 
   // ---------------------------------------------------------------- sections
@@ -756,6 +818,24 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
       ]),
     ]);
   }
+}
+
+/// The text input inside the form field at [field] (a [TextFormField] or a
+/// [DdTextField]/[MoneyField] around one); null for a dropdown.
+FocusNode? _focusNodeIn(BuildContext field) {
+  FocusNode? found;
+  void visit(Element e) {
+    if (found != null) return;
+    final w = e.widget;
+    if (w is EditableText) {
+      found = w.focusNode;
+      return;
+    }
+    e.visitChildren(visit);
+  }
+
+  (field as Element).visitChildren(visit);
+  return found;
 }
 
 String _unitName(String u, AppLocalizations l) => switch (u) {

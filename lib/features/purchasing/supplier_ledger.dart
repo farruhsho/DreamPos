@@ -499,7 +499,7 @@ class _SupplierLedgerViewState extends ConsumerState<SupplierLedgerView> {
                   return _BalanceRow(label: l.purClosingBalance, balance: st.closing, wide: wide, closing: true);
                 }
                 final e = st.rows[k - 1];
-                final pay = e.kind == SupplierLedgerKind.payment && e.refId != null ? payments[e.refId] : null;
+                final pay = e.kind == SupplierLedgerKind.payment && e.docId != null ? payments[e.docId] : null;
                 final cp = cancellablePayment(e, payments);
                 final cancellable = cp != null && supplierPaymentCancelAllowed(cp, canCash: canCash) ? cp : null;
                 return _LedgerRow(

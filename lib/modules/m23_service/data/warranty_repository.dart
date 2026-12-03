@@ -4,6 +4,7 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/db/catalog_reads.dart';
 import '../../../core/db/database.dart';
 import '../../../core/providers.dart';
 import '../../../domain/errors.dart';
@@ -154,7 +155,7 @@ Stream<ClaimRow?> watchClaim(AppDatabase db, String id) => db
 Stream<List<(AuditEntry, String?)>> watchClaimHistory(AppDatabase db, String id) => db
     .customSelect(
       '''SELECT a.*, u.name AS x_user FROM audit_log a LEFT JOIN users u ON u.id = a.user_id
-         WHERE a.entity = 'warranty_claim' AND a.entity_id = ? ORDER BY a.seq''',
+         WHERE a.entity = 'warranty_claim' AND a.entity_id = ? ORDER BY a.at, a.chain_seq''',
       variables: [Variable.withString(id)],
       readsFrom: {db.auditLog, db.users},
     )
@@ -295,7 +296,7 @@ class WarrantyRepository {
       final alreadyWrittenOff = replace &&
           await (db.select(db.stockMovements)..where((m) => m.id.equals(writeOffId))).getSingleOrNull() != null;
       if (replace && !alreadyWrittenOff) {
-        final p = await (db.select(db.products)..where((t) => t.id.equals(c.productId!))).getSingleOrNull();
+        final p = await CatalogReads(db).byId(c.productId!);
         if (p == null) throw BusinessException(l.warrantyNoProductInClaim);
         if (!p.trackStock) {
           throw BusinessException(l.warrantyReplaceUntracked, code: ErrorCodes.replacementStock);
@@ -313,6 +314,10 @@ class WarrantyRepository {
           qty: 1,
           reason: 'Гарантийная замена', // l10n-ignore: stored movement reason
           userId: userId,
+          // the claim is the document of the movement (DB §3.4.1)
+          sourceDocType: DocTypes.warrantyClaims,
+          sourceDocId: claimId,
+          reasonCode: 'warranty_replacement',
         );
       }
       await (db.update(db.warrantyClaims)..where((w) => w.id.equals(claimId))).write(
@@ -341,7 +346,7 @@ class WarrantyRepository {
 /// The product a replacement issues, live (its stock for SRV-04).
 final replacementProductProvider = StreamProvider.autoDispose.family<Product?, String>((ref, productId) {
   final db = ref.watch(databaseProvider);
-  return (db.select(db.products)..where((t) => t.id.equals(productId))).watchSingleOrNull();
+  return CatalogReads(db).watchById(productId);
 });
 
 final warrantyRepositoryProvider = Provider((ref) => WarrantyRepository(ref.watch(databaseProvider)));

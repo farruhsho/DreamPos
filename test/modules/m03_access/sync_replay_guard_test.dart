@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../core/sync/sync_harness.dart';
 import '../../support/fake_sync_server.dart';
+import '../../support/catalog_builders.dart';
 
 /// Refuses everything and counts how often it was asked.
 final class _DenyAll implements PermissionResolver {
@@ -50,7 +51,7 @@ void main() {
       expect(deny.calls, 0);
       final onB = await (b.db.select(b.db.sales)..where((s) => s.id.equals(s2.sale.id))).getSingle();
       expect(onB.status, 'voided');
-      expect((await b.productById(p.id)).stockQty, 9);
+      expect((await stockOf(b.db, p.id)), 9);
       expect(await SyncAggregates.verifyAll(b.db), isEmpty);
     } finally {
       for (final d in ds) {

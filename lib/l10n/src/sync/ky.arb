@@ -177,6 +177,21 @@
   "syncEndpointFromBuild": "Бул DreamPOS жыйнагында берилген",
   "syncErrMigrated": "Дүкөн жаңы версияга которулду — DreamPOSту жаңыртыңыз",
   "syncConflictKindClockSkew": "Кассанын сааты",
+  "syncConflictKindAuditTamper": "Аракеттер журналы өзгөртүлгөн",
+  "syncConflictAuditTamperBody": "Аракеттер журналынын сабы башка түзмөктө башка мазмун менен келди же өчүрүлдү. Өзгөртүү колдонулган жок.",
   "syncConflictClockSkewBody": "Кассанын сааты сервер менен {minutes} мүнөткө айырмаланат (сервер: {server}, касса: {local}). Компьютердин датасын, убактысын жана убакыт алкагын текшериңиз.",
-  "syncClockSkew": "Кассанын сааты сервер менен {minutes} мүнөткө айырмаланат. Компьютердин датасын, убактысын жана убакыт алкагын текшериңиз."
+  "syncClockSkew": "Кассанын сааты сервер менен {minutes} мүнөткө айырмаланат. Компьютердин датасын, убактысын жана убакыт алкагын текшериңиз.",
+  "syncErrCloudV8Unavailable": "Булуттун жаңы версиясына көчүү — кийинки жаңыртууда",
+  "syncV8Pending": "Дүкөн булуттун жаңы версиясына көчүрүлгөнгө чейин синхрондоштуруу токтотулду. Касса иштейт, өзгөртүүлөр ушул компьютерде сакталат жана көчүрүлгөндөн кийин жөнөтүлөт.",
+  "syncConflictKindSku": "Артикул дал келди",
+  "syncConflictKindPlu": "PLU коду дал келди",
+  "syncConflictKindDefaultVariant": "Эки негизги вариант",
+  "syncConflictKindBrand": "Бренд дал келди",
+  "syncConflictSubjectSku": "артикул {code}",
+  "syncConflictSubjectPlu": "PLU {code}",
+  "syncConflictSubjectBrand": "«{name}» бренди",
+  "syncConflictSkuBody": "{code} артикулу ар башка кассаларда эки товарга берилген. Ал «{winner}» товарында калтырылды, «{loser}» товарынын артикулу тазаланды.",
+  "syncConflictPluBody": "{code} PLU коду ар башка кассаларда эки товарга берилген. Ал «{winner}» товарында калтырылды, «{loser}» товарынын коду тазаланды.",
+  "syncConflictDefaultVariantBody": "«{name}» товарында ар башка кассаларда эки негизги вариант пайда болду. Алардын бири мындан ары негизги эмес.",
+  "syncConflictBrandBody": "«{name}» бренди эки кассада түзүлгөн. Экинчиси «{newName}» деп кайра аталды."
 }

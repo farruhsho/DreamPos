@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:drift/drift.dart' show BooleanExpressionOperators;
 
+import '../../core/db/catalog_reads.dart';
 import '../../core/db/database.dart';
 import '../../core/design/design.dart';
 import '../../core/db/doc_number_sql.dart';
@@ -76,7 +77,10 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
   Future<void> _create(bool wide) async {
     final id = await showPoEditor(context);
     if (id == null || !mounted) return;
-    wide ? setState(() => _selected = id) : pushOrderPage(context, id);
+    // After «Сохранить» / «Отправить поставщику» the cashier is back on the
+    // list (owner report 2026-12-01): a narrow window no longer opens the
+    // order page on top; the new order is selected for the wide layout.
+    setState(() => _selected = id);
   }
 
   @override
@@ -916,7 +920,7 @@ class _PoEditorState extends ConsumerState<PoEditor> {
     setState(() => _loading = true);
     final db = ref.read(databaseProvider);
     final items = await (db.select(db.purchaseOrderItems)..where((i) => i.orderId.equals(widget.order!.id) & i.deletedAt.isNull())).get();
-    final ps = await (db.select(db.products)..where((p) => p.id.isIn(items.map((i) => i.productId)))).get();
+    final ps = await CatalogReads(db).byIds(items.map((i) => i.productId));
     final map = {for (final p in ps) p.id: p};
     if (!mounted) return;
     setState(() {
@@ -1340,7 +1344,7 @@ class _ReceiveFormState extends ConsumerState<_ReceiveForm> {
   Future<void> _load() async {
     final db = ref.read(databaseProvider);
     final items = await (db.select(db.purchaseOrderItems)..where((i) => i.orderId.equals(widget.o.id) & i.deletedAt.isNull())).get();
-    final ps = await (db.select(db.products)..where((p) => p.id.isIn(items.map((i) => i.productId)))).get();
+    final ps = await CatalogReads(db).byIds(items.map((i) => i.productId));
     final map = {for (final p in ps) p.id: p};
     if (!mounted) return;
     setState(

@@ -514,7 +514,7 @@ Future<void> showProductHistoryDialog(BuildContext context, Product p) =>
 final _productMovesProvider = StreamProvider.family<List<StockMovement>, String>((ref, id) {
   final db = ref.watch(databaseProvider);
   return (db.select(db.stockMovements)
-        ..where((m) => m.productId.equals(id))
+        ..where((m) => m.productId.equals(id) & m.type.isNotIn(valueOnlyMovementTypes))
         ..orderBy([(m) => OrderingTerm.desc(m.createdAt)])
         ..limit(200))
       .watch();
@@ -560,7 +560,7 @@ MovementRow _refRow(BuildContext context, Map<String, String> numbers, StockMove
     m: m,
     unit: unit,
     reference: reference,
-    onTap: reference == null ? null : () => showReceiptDocument(context, m.refId!),
+    onTap: reference == null ? null : () => showReceiptDocument(context, m.docId!),
   );
 }
 

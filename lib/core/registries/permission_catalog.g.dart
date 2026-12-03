@@ -682,6 +682,34 @@ abstract final class PermissionCatalog {
     (no: 191, key: 'finance.owner_equity', module: 'M13', risk: PermRisk.critical, scope: PermScope.orgOnly, limits: [], approval: PermApproval.none, audit: PermAudit.always, auditCodes: ['finance.owner_equity'], requires: ['finance.view'], ownerOnly: false),
     (no: 192, key: 'finance.budget.manage', module: 'M13', risk: PermRisk.high, scope: PermScope.orgOnly, limits: [], approval: PermApproval.none, audit: PermAudit.always, auditCodes: ['budget.change'], requires: ['finance.view'], ownerOnly: false),
   ];
+
+  /// Keys of status "new": rights without a counterpart in 1.x (UR §3,
+  /// column status; UR §10.4 compares the v7 roles with the templates
+  /// up to these).
+  static const Set<String> newInV8 = {
+    'org.legal_entities.manage', 'org.branches.manage', 'org.warehouses.manage', 'org.support_access.grant',
+    'org.close', 'settings.view', 'staff.invite', 'staff.roles.manage', 'staff.sessions.manage',
+    'approvals.remote', 'approvals.view', 'catalog.attributes.manage', 'catalog.price_lists.manage',
+    'catalog.revaluation.post', 'labels.templates.manage', 'barcodes.policy.manage', 'marking.view',
+    'marking.manage', 'stock.view.all_branches', 'stock.transfer', 'stock.transfer.receive',
+    'stock.transfer.discrepancy', 'stock.reserve.manage', 'stock.batches.manage', 'stock.serials.manage',
+    'stock.negative.override', 'purchasing.return', 'pos.hold.manage_others', 'pos.drawer.open',
+    'pos.weight.manual', 'pos.fx_rate.override', 'pos.return.no_receipt', 'pos.return.expired',
+    'pos.return.other_branch', 'pos.return.method_override', 'pos.exchange', 'customers.pii.view',
+    'customers.merge', 'debts.limit.exceed', 'debts.adjust', 'debts.write_off', 'installments.view',
+    'installments.create', 'installments.manage', 'finance.view', 'finance.manage', 'finance.reverse',
+    'finance.accounts.manage', 'finance.payment_methods.manage', 'finance.rates.manage', 'shift.close.other',
+    'shift.expected_cash.view', 'cash.discrepancy.assign', 'accounting.reports.view', 'accounting.gl.view',
+    'accounting.chart.manage', 'accounting.cost.adjust', 'accounting.period.close',
+    'accounting.period.reopen', 'accounting.gl.rebuild', 'staff.schedule.manage', 'staff.payroll',
+    'staff.payroll.post', 'staff.advances.manage', 'reports.schedule', 'reports.ai',
+    'notifications.rules.manage', 'automation.manage', 'billing.pay', 'billing.manage', 'integrations.view',
+    'integrations.manage', 'integrations.api_keys.manage', 'integrations.telegram.link', 'data.import',
+    'audit.export', 'repair.orders.manage', 'orders.view', 'orders.create', 'orders.issue', 'orders.cancel',
+    'fiscal.view', 'fiscal.manage', 'fiscal.retry', 'fiscal.correction', 'esf.manage',
+    'orders.prepayment.accept', 'settings.limit_levels.manage', 'accounting.gl.journal.post',
+    'debts.advance.refund', 'gift_cards.adjust', 'finance.owner_equity', 'finance.budget.manage',
+  };
 }
 
 /// UR §10.2: v7 `Perm` (by name) -> catalog keys, the data of the

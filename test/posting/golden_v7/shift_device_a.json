@@ -1,0 +1,748 @@
+{
+ "scenario": "shift_device_a",
+ "seed": {
+  "audit": [],
+  "customer.00000000-0000-4000-8000-00000000c001": {
+   "bonus": 5000,
+   "debt": 0,
+   "total_spent": 20000,
+   "visits": 3
+  },
+  "customer.00000000-0000-4000-8000-00000000c002": {
+   "bonus": 0,
+   "debt": 3000,
+   "total_spent": 0,
+   "visits": 0
+  },
+  "customer.00000000-0000-4000-8000-00000000c003": {
+   "bonus": 0,
+   "debt": 0,
+   "total_spent": 0,
+   "visits": 0
+  },
+  "customer.00000000-0000-4000-8000-00000000c004": {
+   "bonus": 100,
+   "debt": 0,
+   "total_spent": 0,
+   "visits": 0
+  },
+  "doc.shifts.#1": {
+   "counted_cash": null,
+   "expected_cash": null,
+   "opening_cash": 0,
+   "status": "open"
+  },
+  "doc.shifts.#2": {
+   "counted_cash": null,
+   "expected_cash": null,
+   "opening_cash": 0,
+   "status": "closed"
+  },
+  "doc.shifts.#3": {
+   "counted_cash": null,
+   "expected_cash": null,
+   "opening_cash": 0,
+   "status": "open"
+  },
+  "gift.BLOCK0001": {
+   "balance": 5000,
+   "customer": null,
+   "initial": 5000,
+   "status": "blocked"
+  },
+  "gift.EXPIRE001": {
+   "balance": 5000,
+   "customer": null,
+   "initial": 5000,
+   "status": "active"
+  },
+  "gift.GIFT0001": {
+   "balance": 5000,
+   "customer": null,
+   "initial": 5000,
+   "status": "active"
+  },
+  "outbox.categories.upsert": 1,
+  "outbox.customers.upsert": 4,
+  "outbox.gift_cards.upsert": 3,
+  "outbox.products.upsert": 7,
+  "outbox.promotions.upsert": 2,
+  "outbox.settings.upsert": 4,
+  "outbox.shifts.upsert": 3,
+  "outbox.users.upsert": 4,
+  "product.00000000-0000-4000-8000-00000000b001": {
+   "cost_price": 600,
+   "price": 1000,
+   "stock_qty": 10.0
+  },
+  "product.00000000-0000-4000-8000-00000000b002": {
+   "cost_price": 250,
+   "price": 400,
+   "stock_qty": 5.0
+  },
+  "product.00000000-0000-4000-8000-00000000b003": {
+   "cost_price": 30000,
+   "price": 50000,
+   "stock_qty": 2.0
+  },
+  "product.00000000-0000-4000-8000-00000000b004": {
+   "cost_price": 533,
+   "price": 800,
+   "stock_qty": 2.5
+  },
+  "product.00000000-0000-4000-8000-00000000b005": {
+   "cost_price": 0,
+   "price": 2000,
+   "stock_qty": 0.0
+  },
+  "product.00000000-0000-4000-8000-00000000b006": {
+   "cost_price": 50,
+   "price": 100,
+   "stock_qty": 1.0
+  },
+  "product.00000000-0000-4000-8000-00000000b007": {
+   "cost_price": 1000,
+   "price": 3000,
+   "stock_qty": 0.0
+  },
+  "rows.cash_movements": 0,
+  "rows.categories": 1,
+  "rows.counters": 0,
+  "rows.customer_ledger": 0,
+  "rows.customers": 4,
+  "rows.gift_card_sale_payments": 0,
+  "rows.gift_card_sales": 0,
+  "rows.gift_cards": 3,
+  "rows.gift_cards.status=active": 2,
+  "rows.gift_cards.status=blocked": 1,
+  "rows.goods_receipt_items": 0,
+  "rows.goods_receipts": 0,
+  "rows.inventory_count_items": 0,
+  "rows.inventory_counts": 0,
+  "rows.notifications": 0,
+  "rows.products": 7,
+  "rows.promotions": 2,
+  "rows.purchase_order_items": 0,
+  "rows.purchase_orders": 0,
+  "rows.registers": 0,
+  "rows.return_items": 0,
+  "rows.returns": 0,
+  "rows.sale_items": 0,
+  "rows.sale_payments": 0,
+  "rows.sales": 0,
+  "rows.settings": 5,
+  "rows.shifts": 3,
+  "rows.shifts.status=closed": 1,
+  "rows.shifts.status=open": 2,
+  "rows.stock_movements": 0,
+  "rows.supplier_ledger": 0,
+  "rows.supplier_payments": 0,
+  "rows.suppliers": 0,
+  "rows.sync_conflicts": 0,
+  "rows.sync_flags": 1,
+  "rows.sync_row_versions": 0,
+  "rows.sync_state": 0,
+  "rows.users": 4,
+  "rows.warranty_claims": 0,
+  "rows.work_sessions": 0
+ },
+ "steps": [
+  {
+   "facts": {
+    "audit": [
+     "shift.open"
+    ],
+    "counter.shift": 1,
+    "doc.shifts.A#1": {
+     "counted_cash": null,
+     "expected_cash": null,
+     "opening_cash": 5000,
+     "status": "open"
+    },
+    "outbox.shifts.upsert": 4,
+    "rows.counters": 1,
+    "rows.shifts": 4,
+    "rows.shifts.status=open": 3
+   },
+   "name": "O0 while the seeded shift is open (refused)",
+   "outcome": "ok(shift #1 open opening=5000 register=null code=A)"
+  },
+  {
+   "facts": {
+    "audit": [
+     "shift.open",
+     "cash.pay_in"
+    ],
+    "outbox.cash_movements.upsert": 1,
+    "rows.cash_movements": 1,
+    "rows.cash_movements.kind=pay_in": 1,
+    "sum.cash_movements.pay_in": 10000
+   },
+   "name": "M1 pay-in",
+   "outcome": "ok()"
+  },
+  {
+   "facts": {
+    "counter.sale": 1,
+    "doc.sales.A#1": {
+     "bonus_earned": 0,
+     "change_due": 0,
+     "cost_total": 1200,
+     "customer_id": null,
+     "discount_total": 0,
+     "paid_total": 2000,
+     "promo_code": null,
+     "refunded_total": 0,
+     "status": "completed",
+     "subtotal": 2000,
+     "total": 2000,
+     "vat_total": 214,
+     "void_reason": null
+    },
+    "outbox.products.stat": 1,
+    "outbox.sale_items.upsert": 1,
+    "outbox.sale_payments.upsert": 1,
+    "outbox.sales.upsert": 1,
+    "outbox.stock_movements.upsert": 1,
+    "product.00000000-0000-4000-8000-00000000b001": {
+     "cost_price": 600,
+     "price": 1000,
+     "stock_qty": 8.0
+    },
+    "rows.counters": 2,
+    "rows.sale_items": 1,
+    "rows.sale_payments": 1,
+    "rows.sale_payments.method=cash": 1,
+    "rows.sales": 1,
+    "rows.sales.status=completed": 1,
+    "rows.stock_movements": 1,
+    "rows.stock_movements.type=sale": 1,
+    "sum.sale_items.all": 2.0,
+    "sum.sale_payments.cash": 2000,
+    "sum.stock_movements.sale": -2.0
+   },
+   "name": "M2 a cash sale in the shift",
+   "outcome": "ok()"
+  },
+  {
+   "facts": {
+    "audit": [
+     "shift.open",
+     "cash.pay_in",
+     "cash.pay_out"
+    ],
+    "outbox.cash_movements.upsert": 2,
+    "rows.cash_movements": 2,
+    "rows.cash_movements.kind=pay_out": 1,
+    "sum.cash_movements.pay_out": 3000
+   },
+   "name": "M3 cashier pay-out",
+   "outcome": "ok()"
+  },
+  {
+   "facts": {
+    "audit": [
+     "shift.open",
+     "cash.pay_in",
+     "cash.pay_out",
+     "cash.pay_out"
+    ],
+    "outbox.cash_movements.upsert": 3,
+    "rows.cash_movements": 3,
+    "rows.cash_movements.kind=pay_out": 2,
+    "sum.cash_movements.pay_out": 5000
+   },
+   "name": "M4 cashier second pay-out (cumulative limit)",
+   "outcome": "ok()"
+  },
+  {
+   "facts": {},
+   "name": "M5 pay-out over the drawer (refused)",
+   "outcome": "error BusinessException(code: null, message: В кассе недостаточно наличных)"
+  },
+  {
+   "facts": {
+    "audit": [
+     "shift.open",
+     "cash.pay_in",
+     "cash.pay_out",
+     "cash.pay_out",
+     "cash.expense"
+    ],
+    "outbox.cash_movements.upsert": 4,
+    "rows.cash_movements": 4,
+    "rows.cash_movements.kind=expense": 1,
+    "sum.cash_movements.expense": 1000
+   },
+   "name": "M6 expense with a category",
+   "outcome": "ok()"
+  },
+  {
+   "facts": {
+    "audit": [
+     "shift.open",
+     "cash.pay_in",
+     "cash.pay_out",
+     "cash.pay_out",
+     "cash.expense",
+     "cash.collection"
+    ],
+    "outbox.cash_movements.upsert": 5,
+    "rows.cash_movements": 5,
+    "rows.cash_movements.kind=collection": 1,
+    "sum.cash_movements.collection": 2000
+   },
+   "name": "M7 collection",
+   "outcome": "ok()"
+  },
+  {
+   "facts": {
+    "audit": [
+     "shift.open",
+     "cash.pay_in",
+     "cash.pay_out",
+     "cash.pay_out",
+     "cash.expense",
+     "cash.collection",
+     "cash.pay_in"
+    ],
+    "outbox.cash_movements.upsert": 6,
+    "rows.cash_movements": 6,
+    "rows.cash_movements.kind=pay_in": 2,
+    "sum.cash_movements.pay_in": 10500
+   },
+   "name": "M8 pay-in without a reason",
+   "outcome": "ok()"
+  },
+  {
+   "facts": {},
+   "name": "M9 storekeeper pay-in (refused)",
+   "outcome": "error AccessDeniedException(code: no_permission, message: Недостаточно прав: «Внесения и выплаты». Обратитесь к управляющему)"
+  },
+  {
+   "facts": {
+    "audit": [
+     "shift.open",
+     "cash.pay_in",
+     "cash.pay_out",
+     "cash.pay_out",
+     "cash.expense",
+     "cash.collection",
+     "cash.pay_in",
+     "cash.expense"
+    ],
+    "outbox.cash_movements.upsert": 7,
+    "rows.cash_movements": 7,
+    "rows.cash_movements.kind=expense": 2,
+    "sum.cash_movements.expense": 1100
+   },
+   "name": "M10 cashier expense",
+   "outcome": "ok()"
+  },
+  {
+   "facts": {
+    "audit": [
+     "shift.open",
+     "cash.pay_in",
+     "cash.pay_out",
+     "cash.pay_out",
+     "cash.expense",
+     "cash.collection",
+     "cash.pay_in",
+     "cash.expense",
+     "cash.collection"
+    ],
+    "outbox.cash_movements.upsert": 8,
+    "rows.cash_movements": 8,
+    "rows.cash_movements.kind=collection": 2,
+    "sum.cash_movements.collection": 2100
+   },
+   "name": "M11 cashier collection",
+   "outcome": "ok()"
+  },
+  {
+   "facts": {},
+   "name": "M12 closed shift (refused)",
+   "outcome": "error BusinessException(code: null, message: Смена закрыта)"
+  },
+  {
+   "facts": {},
+   "name": "M13 unknown shift (refused)",
+   "outcome": "error StateError: Bad state: No element"
+  },
+  {
+   "facts": {},
+   "name": "M14 amount 0 (refused)",
+   "outcome": "error BusinessException(code: null, message: Сумма должна быть больше нуля)"
+  },
+  {
+   "facts": {},
+   "name": "M15 unknown kind (refused)",
+   "outcome": "error BusinessException(code: null, message: Неизвестная операция)"
+  },
+  {
+   "facts": {
+    "audit": [
+     "shift.open",
+     "cash.pay_in",
+     "cash.pay_out",
+     "cash.pay_out",
+     "cash.expense",
+     "cash.collection",
+     "cash.pay_in",
+     "cash.expense",
+     "cash.collection",
+     "cash.pay_in"
+    ],
+    "outbox.cash_movements.upsert": 9,
+    "rows.cash_movements": 9,
+    "rows.cash_movements.kind=pay_in": 3,
+    "sum.cash_movements.pay_in": 11200
+   },
+   "name": "M16 explicit context",
+   "outcome": "ok()"
+  },
+  {
+   "facts": {
+    "audit": [
+     "shift.open",
+     "cash.pay_in",
+     "cash.pay_out",
+     "cash.pay_out",
+     "cash.expense",
+     "cash.collection",
+     "cash.pay_in",
+     "cash.expense",
+     "cash.collection",
+     "cash.pay_in",
+     "cash.pay_in"
+    ],
+    "outbox.cash_movements.upsert": 10,
+    "rows.cash_movements": 10,
+    "rows.cash_movements.kind=pay_in": 4,
+    "sum.cash_movements.pay_in": 11500
+   },
+   "name": "M17 pay-in on the other register's shift",
+   "outcome": "ok()"
+  },
+  {
+   "facts": {
+    "audit": [
+     "shift.open",
+     "cash.pay_in",
+     "cash.pay_out",
+     "cash.pay_out",
+     "cash.expense",
+     "cash.collection",
+     "cash.pay_in",
+     "cash.expense",
+     "cash.collection",
+     "cash.pay_in",
+     "cash.pay_in",
+     "bonus.adjust"
+    ],
+    "customer.00000000-0000-4000-8000-00000000c001": {
+     "bonus": 5500,
+     "debt": 0,
+     "total_spent": 20000,
+     "visits": 3
+    },
+    "outbox.customer_ledger.upsert": 1,
+    "outbox.customers.stat": 1,
+    "rows.customer_ledger": 1,
+    "rows.customer_ledger.kind=bonus_adjust": 1,
+    "sum.customer_ledger.bonus_adjust": 500
+   },
+   "name": "B1 add",
+   "outcome": "ok()"
+  },
+  {
+   "facts": {
+    "audit": [
+     "shift.open",
+     "cash.pay_in",
+     "cash.pay_out",
+     "cash.pay_out",
+     "cash.expense",
+     "cash.collection",
+     "cash.pay_in",
+     "cash.expense",
+     "cash.collection",
+     "cash.pay_in",
+     "cash.pay_in",
+     "bonus.adjust",
+     "bonus.adjust"
+    ],
+    "customer.00000000-0000-4000-8000-00000000c001": {
+     "bonus": 5300,
+     "debt": 0,
+     "total_spent": 20000,
+     "visits": 3
+    },
+    "outbox.customer_ledger.upsert": 2,
+    "outbox.customers.stat": 2,
+    "rows.customer_ledger": 2,
+    "rows.customer_ledger.kind=bonus_adjust": 2,
+    "sum.customer_ledger.bonus_adjust": 300
+   },
+   "name": "B2 remove",
+   "outcome": "ok()"
+  },
+  {
+   "facts": {},
+   "name": "B3 below zero (refused)",
+   "outcome": "error BusinessException(code: null, message: Баланс бонусов не может быть отрицательным)"
+  },
+  {
+   "facts": {},
+   "name": "B4 zero (nothing written)",
+   "outcome": "ok()"
+  },
+  {
+   "facts": {},
+   "name": "B5 cashier (refused)",
+   "outcome": "error ApprovalRequiredException(code: approval_required, message: Нужно подтверждение: «Акции и маркетинг»)"
+  },
+  {
+   "facts": {},
+   "name": "B6 unknown customer (refused)",
+   "outcome": "error StateError: Bad state: No element"
+  },
+  {
+   "facts": {
+    "audit": [
+     "shift.open",
+     "cash.pay_in",
+     "cash.pay_out",
+     "cash.pay_out",
+     "cash.expense",
+     "cash.collection",
+     "cash.pay_in",
+     "cash.expense",
+     "cash.collection",
+     "cash.pay_in",
+     "cash.pay_in",
+     "bonus.adjust",
+     "bonus.adjust",
+     "bonus.adjust"
+    ],
+    "customer.00000000-0000-4000-8000-00000000c004": {
+     "bonus": 150,
+     "debt": 0,
+     "total_spent": 0,
+     "visits": 0
+    },
+    "outbox.customer_ledger.upsert": 3,
+    "outbox.customers.stat": 3,
+    "rows.customer_ledger": 3,
+    "rows.customer_ledger.kind=bonus_adjust": 3,
+    "sum.customer_ledger.bonus_adjust": 350
+   },
+   "name": "B7 manager",
+   "outcome": "ok()"
+  },
+  {
+   "facts": {},
+   "name": "C1 storekeeper (refused)",
+   "outcome": "error AccessDeniedException(code: no_permission, message: Недостаточно прав: «Открытие/закрытие смены». Обратитесь к управляющему)"
+  },
+  {
+   "facts": {},
+   "name": "C2 negative counted (refused)",
+   "outcome": "error BusinessException(code: null, message: Сумма не может быть отрицательной)"
+  },
+  {
+   "facts": {
+    "audit": [
+     "shift.open",
+     "cash.pay_in",
+     "cash.pay_out",
+     "cash.pay_out",
+     "cash.expense",
+     "cash.collection",
+     "cash.pay_in",
+     "cash.expense",
+     "cash.collection",
+     "cash.pay_in",
+     "cash.pay_in",
+     "bonus.adjust",
+     "bonus.adjust",
+     "bonus.adjust",
+     "shift.close"
+    ],
+    "doc.shifts.#1": {
+     "counted_cash": 0,
+     "expected_cash": 5000,
+     "opening_cash": 0,
+     "status": "closed"
+    },
+    "outbox.shifts.upsert": 5,
+    "rows.shifts.status=closed": 2,
+    "rows.shifts.status=open": 2
+   },
+   "name": "C3 cashier with a big shortage",
+   "outcome": "ok(shift #1 closed expected=5000 counted=0 diff=-5000 in=11200 out=8200 sales=1/2000)"
+  },
+  {
+   "facts": {},
+   "name": "C4 closed again (refused)",
+   "outcome": "error BusinessException(code: null, message: Смена уже закрыта)"
+  },
+  {
+   "facts": {},
+   "name": "C5 unknown shift (refused)",
+   "outcome": "error StateError: Bad state: No element"
+  },
+  {
+   "facts": {},
+   "name": "C6 collection bigger than the drawer (refused, nothing written)",
+   "outcome": "error BusinessException(code: null, message: В кассе недостаточно наличных)"
+  },
+  {
+   "facts": {
+    "audit": [
+     "shift.open",
+     "cash.pay_in",
+     "cash.pay_out",
+     "cash.pay_out",
+     "cash.expense",
+     "cash.collection",
+     "cash.pay_in",
+     "cash.expense",
+     "cash.collection",
+     "cash.pay_in",
+     "cash.pay_in",
+     "bonus.adjust",
+     "bonus.adjust",
+     "bonus.adjust",
+     "shift.close",
+     "cash.collection",
+     "shift.close"
+    ],
+    "doc.shifts.#3": {
+     "counted_cash": 5000,
+     "expected_cash": 0,
+     "opening_cash": 0,
+     "status": "closed"
+    },
+    "outbox.cash_movements.upsert": 11,
+    "outbox.shifts.upsert": 6,
+    "rows.cash_movements": 11,
+    "rows.cash_movements.kind=collection": 3,
+    "rows.shifts.status=closed": 3,
+    "rows.shifts.status=open": 1,
+    "sum.cash_movements.collection": 2400
+   },
+   "name": "C7 with a collection",
+   "outcome": "ok(shift #3 closed expected=0 counted=5000 diff=5000 in=300 out=300 sales=0/0)"
+  },
+  {
+   "facts": {},
+   "name": "C8 closed with a collection again (refused)",
+   "outcome": "error BusinessException(code: null, message: Смена закрыта)"
+  },
+  {
+   "facts": {},
+   "name": "O1 negative (refused)",
+   "outcome": "error BusinessException(code: null, message: Сумма не может быть отрицательной)"
+  },
+  {
+   "facts": {},
+   "name": "O2 storekeeper (refused)",
+   "outcome": "error AccessDeniedException(code: no_permission, message: Недостаточно прав: «Открытие/закрытие смены». Обратитесь к управляющему)"
+  },
+  {
+   "facts": {},
+   "name": "O3 owner",
+   "outcome": "error BusinessException(code: null, message: Смена №A-1 уже открыта)"
+  },
+  {
+   "facts": {},
+   "name": "O4 again (refused: already open)",
+   "outcome": "error BusinessException(code: null, message: Смена №A-1 уже открыта)"
+  },
+  {
+   "facts": {
+    "audit": [
+     "shift.open",
+     "cash.pay_in",
+     "cash.pay_out",
+     "cash.pay_out",
+     "cash.expense",
+     "cash.collection",
+     "cash.pay_in",
+     "cash.expense",
+     "cash.collection",
+     "cash.pay_in",
+     "cash.pay_in",
+     "bonus.adjust",
+     "bonus.adjust",
+     "bonus.adjust",
+     "shift.close",
+     "cash.collection",
+     "shift.close",
+     "shift.open"
+    ],
+    "counter.shift": 2,
+    "doc.shifts.A#2": {
+     "counted_cash": null,
+     "expected_cash": null,
+     "opening_cash": 0,
+     "status": "open"
+    },
+    "outbox.shifts.upsert": 7,
+    "rows.shifts": 5,
+    "rows.shifts.status=open": 2
+   },
+   "name": "O5 another register",
+   "outcome": "ok(shift #2 open opening=0 register=r2 code=A)"
+  },
+  {
+   "facts": {},
+   "name": "O6 that register again (refused)",
+   "outcome": "error BusinessException(code: null, message: Смена №A-2 уже открыта)"
+  },
+  {
+   "facts": {
+    "audit": [
+     "shift.open",
+     "cash.pay_in",
+     "cash.pay_out",
+     "cash.pay_out",
+     "cash.expense",
+     "cash.collection",
+     "cash.pay_in",
+     "cash.expense",
+     "cash.collection",
+     "cash.pay_in",
+     "cash.pay_in",
+     "bonus.adjust",
+     "bonus.adjust",
+     "bonus.adjust",
+     "shift.close",
+     "cash.collection",
+     "shift.close",
+     "shift.open",
+     "shift.open"
+    ],
+    "counter.shift": 3,
+    "doc.shifts.A#3": {
+     "counted_cash": null,
+     "expected_cash": null,
+     "opening_cash": 5000,
+     "status": "open"
+    },
+    "outbox.shifts.upsert": 8,
+    "rows.shifts": 6,
+    "rows.shifts.status=open": 3
+   },
+   "name": "O7 explicit context, third register",
+   "outcome": "ok(shift #3 open opening=5000 register=r3 code=A)"
+  },
+  {
+   "facts": {},
+   "name": "O8 pay-in in the new shift",
+   "outcome": "error BusinessException(code: null, message: Смена закрыта)"
+  }
+ ]
+}

@@ -1,12 +1,12 @@
-// Э4 shadow comparison of the "shift" documents (DEVELOPMENT_ROADMAP §7
-// «Э4» «Готово, когда»; plan_engine §12.5, §12.14, §13.2–13.4): shift open,
-// cash operations (pay-in, pay-out, expense, collection), shift close (direct
-// and with a collection, closeShiftWithCollection) and the manual bonus
-// correction (the last mutating service method that was not on the engine).
-// Each step runs through the frozen pre-engine code (test/posting/legacy/)
-// on one database and through today's services — the posting engine — on an
-// identically seeded other one; after every step the outcomes and the
-// canonical dumps must be equal (no allowed differences).
+// Golden comparison of the "shift" documents (E5 G1a; was the Э4 shadow
+// comparison, DEVELOPMENT_ROADMAP §7 «Э4» «Готово, когда»; plan_engine
+// §12.5, §12.14, §13.2–13.4): shift open, cash operations (pay-in, pay-out,
+// expense, collection), shift close (direct and with a collection,
+// closeShiftWithCollection) and the manual bonus correction. The frozen
+// pre-engine code was deleted in E5 G1a after its side of every step was
+// recorded as business facts (test/posting/golden_v7/shift*.json); today's
+// services — the posting engine — must reproduce the outcome and the facts
+// of every step.
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/domain/posting/command_context.dart';
 import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
@@ -15,26 +15,27 @@ import 'package:dreampos/modules/m14_shifts/domain/shift_logic.dart';
 import 'package:dreampos/modules/m14_shifts/domain/shift_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/shadow_harness.dart';
-import 'legacy/legacy_customer_service.dart';
-import 'legacy/legacy_sale_service.dart';
-import 'legacy/legacy_shift_service.dart';
+import '../support/golden_harness.dart';
 import 'pos_shadow_fixtures.dart';
+import 'package:dreampos/core/ids/effect_key.dart' show v8MigrationId;
+import '../helpers.dart' show testOrgId;
 
-/// A step and whether it must succeed (on the legacy side).
-typedef _Case = (ShadowStep, bool ok);
+/// A step and whether it must succeed (as recorded).
+typedef _Case = (GoldenStep, bool ok);
 
 _Case _step(
   String name,
-  Future<Object?> Function(AppDatabase db) legacy,
   Future<Object?> Function(AppDatabase db) engine, {
   bool ok = true,
   String Function(Object?)? describe,
-}) => (ShadowStep(name, legacy: legacy, engine: engine, describe: describe), ok);
+}) => (GoldenStep(name, engine, describe: describe), ok);
 
 String _describeShift(Object? v) {
   final s = v! as Shift;
-  return 'shift #${s.number} ${s.status} opening=${s.openingCash} register=${s.registerId} code=${s.deviceCode}';
+  // E5 G6: a shift opened without a register gets the default register of
+  // the organization (`register_id` NN, DB §5.2.1); 1.x stored NULL
+  final register = s.registerId == v8MigrationId('register:default:$testOrgId') ? null : s.registerId;
+  return 'shift #${s.number} ${s.status} opening=${s.openingCash} register=$register code=${s.deviceCode}';
 }
 
 String _describeReport(Object? v) {
@@ -52,7 +53,6 @@ _Case _open(
   bool ok = true,
 }) => _step(
   name,
-  (db) => LegacyShiftService(db).open(userId: userId, openingCash: cash, registerId: register, ctx: ctx),
   (db) => ShiftService(db).open(userId: userId, openingCash: cash, registerId: register, ctx: ctx),
   ok: ok,
   describe: _describeShift,
@@ -70,15 +70,6 @@ _Case _cash(
   bool ok = true,
 }) => _step(
   name,
-  (db) => LegacyShiftService(db).cashMovement(
-    shiftId: shift,
-    kind: kind,
-    amount: amount,
-    userId: userId,
-    reason: reason,
-    expenseCategory: category,
-    ctx: ctx,
-  ),
   (db) => ShiftService(db).cashMovement(
     shiftId: shift,
     kind: kind,
@@ -93,7 +84,6 @@ _Case _cash(
 
 _Case _close(String name, String shift, int counted, {String userId = ownerId, String? note, bool ok = true}) => _step(
   name,
-  (db) => LegacyShiftService(db).close(shiftId: shift, userId: userId, countedCash: counted, note: note),
   (db) => ShiftService(db).close(shiftId: shift, userId: userId, countedCash: counted, note: note),
   ok: ok,
   describe: _describeReport,
@@ -109,14 +99,6 @@ _Case _closeWith(
   bool ok = true,
 }) => _step(
   name,
-  (db) => legacyCloseShiftWithCollection(
-    db,
-    shiftId: shift,
-    userId: userId,
-    counted: counted,
-    collection: collection,
-    note: note,
-  ),
   (db) => closeShiftWithCollection(
     db,
     shiftId: shift,
@@ -138,7 +120,6 @@ _Case _bonus(
   bool ok = true,
 }) => _step(
   name,
-  (db) => LegacyCustomerService(db).adjustBonus(customerId: customer, delta: delta, userId: userId, reason: reason),
   (db) => CustomerService(db).adjustBonus(customerId: customer, delta: delta, userId: userId, reason: reason),
   ok: ok,
 );
@@ -146,7 +127,7 @@ _Case _bonus(
 /// A sale in the open shift, so the expected cash has sales in it.
 _Case _sale(String name) {
   final req = sale([line(milk, 2, 1000)], [PaymentInput('cash', 2000)], cashier: ownerId);
-  return _step(name, (db) => LegacySaleService(db).checkout(req), (db) => SaleService(db).checkout(req));
+  return _step(name, (db) => SaleService(db).checkout(req));
 }
 
 List<_Case> _scenario() => [
@@ -206,25 +187,25 @@ List<_Case> _scenario() => [
   _cash('O8 pay-in in the new shift', 'pay_in', 100, shift: shiftOpen, ok: false),
 ];
 
-Future<void> _expectClean(List<_Case> cases, {String? deviceCode}) async {
-  final report = await runShadow(
+Future<void> _expectClean(List<_Case> cases, {String? deviceCode, required String golden}) async {
+  final report = await runGolden(
+    golden: golden,
     seed: (db) => seedPos(db, deviceCode: deviceCode),
     steps: [for (final c in cases) c.$1],
-    exactTimestamps: exactTimestamps,
   );
   expect(report.isClean, isTrue, reason: report.toString());
   final wrong = [
     for (var i = 0; i < cases.length; i++)
-      if ((report.steps[i].legacy.error == null) != cases[i].$2)
-        '${cases[i].$1.name}: expected ${cases[i].$2 ? 'success' : 'refusal'}, got ${report.steps[i].legacy}',
+      if (report.steps[i].outcome.ok != cases[i].$2)
+        '${cases[i].$1.name}: expected ${cases[i].$2 ? 'success' : 'refusal'}, got ${report.steps[i].outcome}',
   ];
   expect(wrong, isEmpty, reason: wrong.join('\n'));
 }
 
 void main() {
   test(
-    'shift documents and the bonus correction: legacy and engine write the same rows, step by step',
-    () => _expectClean(_scenario()),
+    'shift documents and the bonus correction: the engine reproduces the recorded v7 facts, step by step',
+    () => _expectClean(_scenario(), golden: 'shift'),
   );
 
   test('shift documents with sync numbering (device code) as well', () async {
@@ -235,6 +216,6 @@ void main() {
       for (final c in _scenario())
         if (c.$1.name.startsWith('O0')) (c.$1, true) else if (c.$1.name.startsWith('O3')) (c.$1, false) else c,
     ];
-    await _expectClean(cases, deviceCode: 'A');
+    await _expectClean(cases, deviceCode: 'A', golden: 'shift_device_a');
   });
 }

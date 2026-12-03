@@ -118,8 +118,9 @@ class CustomerRepo {
   /// without them the stored values may not change.
   ///
   /// A personal discount that is set (new customer with a discount > 0) or
-  /// changed needs `customers.discount.edit` with `max_pct` = the editor's
-  /// `max_discount_percent` (CANON §22 #9, approval mode «none»: over the
+  /// changed needs `customers.discount.edit` within the editor's `max_pct`
+  /// (the v7 `max_discount_percent`, a personal `limit` since E5 G2a;
+  /// CANON §22 #9, approval mode «none»: over the
   /// limit is refused with `customer_discount_limit`). Other fields of a
   /// customer whose discount is above the editor's limit stay editable.
   /// [ctx] defaults to the command of [userId].
@@ -206,11 +207,9 @@ class CustomerRepo {
           values: {'max_pct': percent}, docType: DocTypes.customers, docId: customerId);
     } on BusinessException catch (e) {
       if (e.code != ErrorCodes.limitExceeded) rethrow;
-      final uid = ctx.actor.userId;
-      final u = uid == null
-          ? null
-          : await (db.select(db.users)..where((t) => t.id.equals(uid))).getSingleOrNull();
-      throw BusinessException(L.current.custDiscountOverLimit(percentText(u?.maxDiscountPercent ?? 0)),
+      // the editor's limit (`max_pct` of the guard's refusal, E5 G2a)
+      final limit = e.details['limit'];
+      throw BusinessException(L.current.custDiscountOverLimit(percentText(limit is num ? limit.toDouble() : 0)),
           code: ErrorCodes.customerDiscountLimit);
     }
   }

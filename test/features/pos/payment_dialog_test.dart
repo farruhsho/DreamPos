@@ -8,7 +8,9 @@ import 'package:dreampos/core/widgets/widgets.dart';
 import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
 import 'package:dreampos/modules/m08_pos/application/cart_controller.dart';
 import 'package:dreampos/features/pos/widgets/payment_dialog.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -99,6 +101,62 @@ void main() {
     expect(pays.single.method, 'card');
     expect(pays.single.amount, 50000);
     expect((await tester.runAsync(() => f.reload(p)))!.stockQty, 1);
+    await finish(tester, f, c);
+  });
+
+  testWidgets('Esc closes the dialog without a sale (release/1.0 7fa893f)', (tester) async {
+    final f = (await tester.runAsync(Fixture.create))!;
+    final p = (await tester.runAsync(() => f.product('Стол', price: 100000, stock: 2)))!;
+    final (c, results) = await pumpDialog(tester, f, cartOf(p, 1), 100000);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await _settle(tester);
+    expect(find.byKey(const Key('pay-total')), findsNothing);
+    expect(results.single, isNull);
+    final sales = (await tester.runAsync(() => f.db.select(f.db.sales).get()))!;
+    expect(sales, isEmpty);
+    await finish(tester, f, c);
+  });
+
+  testWidgets('Esc still closes after a click outside the fields (Windows: the focus drops to the scope)',
+      variant: TargetPlatformVariant.only(TargetPlatform.windows), (tester) async {
+    final f = (await tester.runAsync(Fixture.create))!;
+    final p = (await tester.runAsync(() => f.product('Стол', price: 100000, stock: 2)))!;
+    final (c, results) = await pumpDialog(tester, f, cartOf(p, 1), 100000);
+
+    // a pointer-down outside the autofocused cash field unfocuses it
+    await tester.tap(find.byKey(const Key('pay-total')));
+    await _settle(tester);
+    expect(FocusManager.instance.primaryFocus, isA<FocusScopeNode>(), reason: 'no field has the focus');
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await _settle(tester);
+    expect(find.byKey(const Key('pay-total')), findsNothing);
+    expect(results.single, isNull);
+    await finish(tester, f, c);
+  });
+
+  testWidgets('Esc over an open context menu of a field closes only the menu',
+      variant: TargetPlatformVariant.only(TargetPlatform.windows), (tester) async {
+    final f = (await tester.runAsync(Fixture.create))!;
+    final p = (await tester.runAsync(() => f.product('Стол', price: 100000, stock: 2)))!;
+    final (c, results) = await pumpDialog(tester, f, cartOf(p, 1), 100000);
+
+    final gesture = await tester.startGesture(tester.getCenter(find.byKey(const Key('pay-cash'))),
+        kind: PointerDeviceKind.mouse, buttons: kSecondaryMouseButton);
+    await gesture.up();
+    await gesture.removePointer();
+    await _settle(tester);
+    expect(find.byType(AdaptiveTextSelectionToolbar), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await _settle(tester);
+    expect(find.byType(AdaptiveTextSelectionToolbar), findsNothing);
+    expect(find.byKey(const Key('pay-total')), findsOneWidget, reason: 'the dialog stays');
+    expect(results, isEmpty);
+    // a second Esc closes the dialog
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await _settle(tester);
+    expect(find.byKey(const Key('pay-total')), findsNothing);
+    expect(results.single, isNull);
     await finish(tester, f, c);
   });
 

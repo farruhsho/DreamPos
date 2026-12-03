@@ -20,6 +20,7 @@ import 'package:dreampos/modules/m17_analytics/data/report_queries.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
+import '../../support/catalog_builders.dart';
 
 void main() {
   late Fixture f;
@@ -66,8 +67,7 @@ void main() {
     a = await f.product('Молоко', price: 1000, cost: 600, stock: 30);
     b = await f.product('Сыр', price: 2500, cost: 1500, stock: 20);
     c = await f.product('Соль', price: 500, cost: 200, stock: 3);
-    await (f.db.update(f.db.products)..where((p) => p.id.equals(c.id)))
-        .write(const ProductsCompanion(minStock: Value(10)));
+    await updateProduct(f.db, c.id, minStock: Value(10));
 
     // Day 1: a receipt with a seller, one without, one voided, a gift card.
     final s1 = await sell([(a, 3), (b, 1)], method: 'cash', seller: manager.id); // 5500

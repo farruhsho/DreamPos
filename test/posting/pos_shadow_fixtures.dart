@@ -1,13 +1,15 @@
-// Seed and helpers of the Э4 shadow comparison of the "pos" documents (sale,
-// return, void, debt payment, gift card sale and void). Every seeded row has
-// an explicit id, so both databases of a shadow run hold the same ids
-// (test/support/shadow_harness.dart).
+// Seed and helpers of the golden comparison (was the Э4 shadow comparison)
+// of the "pos" documents (sale, return, void, debt payment, gift card sale
+// and void). Every seeded row has an explicit id: the recorded facts name
+// entities by these ids (test/support/golden_harness.dart).
 import 'package:drift/drift.dart' hide isNull;
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/db/sync_tables.dart' show deviceCodeSettingKey;
 import 'package:dreampos/core/permissions.dart';
 import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
 import 'package:dreampos/modules/m11_marketing/domain/gift_card_service.dart';
+import '../support/builders.dart';
+import '../support/catalog_builders.dart';
 
 const ownerId = '00000000-0000-4000-8000-00000000a001';
 const cashierId = '00000000-0000-4000-8000-00000000a002';
@@ -59,8 +61,7 @@ Future<void> seedPos(AppDatabase db, {String? deviceCode}) async {
     (managerId, Role.manager, 30.0),
     (storekeeperId, Role.storekeeper, 0.0),
   ]) {
-    await db.into(db.users).insert(UsersCompanion.insert(
-        id: id, name: role.name, role: role.name, pinHash: 'h', pinSalt: 's', maxDiscountPercent: Value(maxPct)));
+    await createUser(db, id: id, name: role.name, role: role, maxDiscount: maxPct);
   }
   await db.into(db.categories).insert(CategoriesCompanion.insert(id: breadCategory, name: 'Bakery'));
   Future<void> product(String id, String name, int price, int cost,
@@ -72,20 +73,7 @@ Future<void> seedPos(AppDatabase db, {String? deviceCode}) async {
           double vat = 0,
           String? category,
           DateTime? deletedAt}) =>
-      db.into(db.products).insert(ProductsCompanion.insert(
-            id: id,
-            name: name,
-            price: price,
-            costPrice: Value(cost),
-            stockQty: Value(stock),
-            unit: Value(unit),
-            trackStock: Value(track),
-            allowNegativeStock: Value(minus),
-            warrantyMonths: Value(warranty),
-            vatPercent: Value(vat),
-            categoryId: Value(category),
-            deletedAt: Value(deletedAt),
-          ));
+      insertProduct(db, id: id, name: name, price: price, cost: cost, stock: stock, unit: unit, trackStock: track, allowNegativeStock: minus, warrantyMonths: warranty, vat: vat, categoryId: category, deletedAt: deletedAt);
   await product(milk, 'Milk', 1000, 600, stock: 10, vat: 12);
   await product(bread, 'Bread', 400, 250, stock: 5, category: breadCategory);
   await product(phone, 'Phone', 50000, 30000, stock: 2, warranty: 12);
@@ -123,17 +111,18 @@ Future<void> seedPos(AppDatabase db, {String? deviceCode}) async {
   await card(giftBlocked, 'BLOCK0001', 5000, status: 'blocked');
   await card(giftExpired, 'EXPIRE001', 5000, expires: DateTime(2026, 1, 1));
 
-  await db.into(db.shifts).insert(
-      ShiftsCompanion.insert(id: shiftOpen, number: 1, openedBy: ownerId, openedAt: DateTime(2026, 6, 1, 8)));
-  await db.into(db.shifts).insert(ShiftsCompanion.insert(
+  await insertShift(db, id: shiftOpen, number: 1, openedBy: ownerId, openedAt: DateTime(2026, 6, 1, 8));
+  await insertShift(db,
       id: shiftClosed,
       number: 2,
       openedBy: ownerId,
       openedAt: DateTime(2026, 5, 31, 8),
-      closedAt: Value(DateTime(2026, 5, 31, 20)),
-      status: const Value('closed')));
-  await db.into(db.shifts).insert(ShiftsCompanion.insert(
-      id: shiftOther, number: 3, openedBy: ownerId, openedAt: DateTime(2026, 6, 1, 8), registerId: const Value('r2')));
+      closedAt: DateTime(2026, 5, 31, 20),
+      status: 'closed');
+  await insertShift(db, id: shiftOther, number: 3, openedBy: ownerId, openedAt: DateTime(2026, 6, 1, 8), registerId: 'r2');
+  // E5 G6: the third register some scenarios open a shift on (`register_id`
+  // is a required FK since v8)
+  await ensureRegister(db, 'r3');
 
   for (final (k, v) in [
     ('loyalty_enabled', '1'),
@@ -247,7 +236,9 @@ Future<String> rawDump(AppDatabase db) async {
   final out = StringBuffer();
   for (final t in db.allTables) {
     final name = t.actualTableName;
-    final rows = await db.customSelect('SELECT * FROM "$name" ORDER BY rowid').get();
+    // a WITHOUT ROWID table (v8_legacy_rows) is ordered by its key
+    final order = t.withoutRowId ? '1, 2' : 'rowid';
+    final rows = await db.customSelect('SELECT * FROM "$name" ORDER BY $order').get();
     out.writeln('## $name ${rows.length}');
     for (final r in rows) {
       out.writeln(r.data.toString());

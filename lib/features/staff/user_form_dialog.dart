@@ -9,15 +9,18 @@ import '../../core/design/design.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
+import '../../modules/m03_access/application/providers.dart';
 import '../../modules/m16_staff/domain/staff_logic.dart';
 import 'staff_providers.dart';
 
 /// Create ([user] == null) or edit a staff member. Returns the saved user.
-Future<User?> showUserFormDialog(BuildContext context, {User? user}) => showFormDialog<User>(
+/// [access]: the role and discount limit of [user] (the access tables, E5
+/// G2a; `staffAccessProvider`).
+Future<User?> showUserFormDialog(BuildContext context, {User? user, StaffAccess? access}) => showFormDialog<User>(
   context,
   title: user == null ? context.l10n.staffNewUser : context.l10n.staffUserTitle(user.name),
   width: DdSizesTokens.dialogMd,
-  child: UserForm(user: user),
+  child: UserForm(user: user, access: access),
 );
 
 /// Asks for a new PIN (with confirmation). Returns null if cancelled.
@@ -29,8 +32,11 @@ Future<String?> showPinDialog(BuildContext context, {required String title, Stri
 );
 
 class UserForm extends ConsumerStatefulWidget {
-  const UserForm({super.key, this.user});
+  const UserForm({super.key, this.user, this.access});
   final User? user;
+
+  /// Role and discount limit of [user] when it is edited.
+  final StaffAccess? access;
 
   @override
   ConsumerState<UserForm> createState() => _UserFormState();
@@ -42,9 +48,9 @@ class _UserFormState extends ConsumerState<UserForm> {
   late final _phone = TextEditingController(text: widget.user?.phone);
   final _pin = TextEditingController();
   final _pin2 = TextEditingController();
-  late final _discount = TextEditingController(text: _pct(widget.user?.maxDiscountPercent ?? 0));
+  late final _discount = TextEditingController(text: _pct(widget.user == null ? 0 : widget.access?.maxDiscountPercent ?? 0));
   late final _commission = TextEditingController(text: _pct(widget.user?.commissionPercent ?? 0));
-  late Role _role = widget.user == null ? Role.cashier : Role.parse(widget.user!.role);
+  late Role _role = widget.user == null ? Role.cashier : widget.access?.role ?? Role.cashier;
   late int _plan = widget.user?.salesPlan ?? 0;
   late bool _changePin = widget.user == null;
   bool _busy = false;
@@ -82,7 +88,7 @@ class _UserFormState extends ConsumerState<UserForm> {
       return;
     }
     final isMe = widget.user?.id == actor.id;
-    if (isMe && _role != Role.parse(widget.user!.role) && !_role.can(Perm.manageStaff)) {
+    if (isMe && _role != (widget.access?.role ?? Role.cashier) && !_role.can(Perm.manageStaff)) {
       final l = context.l10n;
       final ok = await confirm(
         context,
@@ -129,10 +135,12 @@ class _UserFormState extends ConsumerState<UserForm> {
     final l = context.l10n;
     final actorRole = ref.watch(sessionProvider)?.role ?? Role.cashier;
     final users = ref.watch(staffUsersProvider).value ?? const <User>[];
+    final access = ref.watch(staffAccessProvider).value ?? const <String, StaffAccess>{};
     final roles = Role.values.where((r) => canAssignRole(actorRole, r) || r == _role).toList();
     final ownerGuard = widget.user == null
         ? null
-        : lastOwnerGuard(users, userId: widget.user!.id, newRole: Role.cashier, newActive: widget.user!.isActive);
+        : lastOwnerGuard(users, {for (final e in access.entries) e.key: e.value.role},
+            userId: widget.user!.id, newRole: Role.cashier, newActive: widget.user!.isActive);
     final roleLocked =
         widget.user != null && ((!canAssignRole(actorRole, _role) && _role == Role.owner) || ownerGuard != null);
 

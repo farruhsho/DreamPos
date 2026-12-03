@@ -3,7 +3,10 @@ import 'dart:math' as math;
 import 'package:drift/drift.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../../core/db/catalog_reads.dart';
+import '../../../core/db/catalog_store.dart';
 import '../../../core/db/database.dart';
+import '../../../core/db/doc_context.dart';
 import '../../../core/doc_number.dart';
 import '../../../core/money.dart';
 import '../../../core/db/aggregates.dart' show syncOpeningNote;
@@ -61,8 +64,17 @@ class PostedReceipt {
 
 /// Goods receipt status values.
 abstract final class ReceiptStatus {
+  static const draft = 'draft';
   static const posted = 'posted';
   static const reversed = 'reversed';
+  static const cancelled = 'cancelled';
+}
+
+/// `goods_receipts.receipt_kind` (DB §3.5.5).
+abstract final class ReceiptKinds {
+  static const purchase = 'purchase';
+  static const opening = 'opening';
+  static const otherInflow = 'other_inflow';
 }
 
 /// Numbered goods receipt documents («Приход №N») and their reversal
@@ -130,9 +142,24 @@ class ReceiptService {
   }
 }
 
+/// The product write of a receipt line or its reversal: the retail price as
+/// a row of the price register (DB §3.3.11: `doc_type = goods_receipts`;
+/// E5 G3). The average cost is the journal's (stock_balances, E5 G4).
+final class ReceiptProductWrite {
+  const ReceiptProductWrite(
+      {required this.at, required this.receiptId, this.lineId, this.lineNo, this.retailPrice, this.userId});
+
+  final DateTime at;
+  final String receiptId;
+  final String? lineId;
+  final int? lineNo;
+  final int? retailPrice;
+  final String? userId;
+}
+
 /// Writes one row of a receipt document: its header and lines, the retail
-/// price / average cost a receipt or its reversal sets on a product (the
-/// single `products` write of M07) and the received quantities and status
+/// price a receipt or its reversal sets on a product (a price register row)
+/// and the received quantities and status
 /// of its purchase order.
 Future<void> _writeReceiptRow(AppDatabase db, RowWrite row) async {
   final v = row.values;
@@ -144,7 +171,23 @@ Future<void> _writeReceiptRow(AppDatabase db, RowWrite row) async {
     case ('goods_receipt_items', RowOp.insert):
       await db.into(db.goodsReceiptItems).insert(v! as GoodsReceiptItemsCompanion);
     case ('products', RowOp.update):
-      await (db.update(db.products)..where((t) => t.id.equals(row.id))).write(v! as ProductsCompanion);
+      final w = v! as ReceiptProductWrite;
+      if (w.retailPrice != null) {
+        final sql = DriftLegacySql(db);
+        final listId = await defaultPriceListId(sql);
+        if (listId == null) throw StateError('the retail price list is missing');
+        await addPrice(sql,
+            listId: listId,
+            variantId: row.id,
+            productId: row.id,
+            price: w.retailPrice,
+            docType: PriceDocTypes.goodsReceipts,
+            docId: w.receiptId,
+            docLineId: w.lineId,
+            lineNo: w.lineNo,
+            userId: w.userId,
+            atS: w.at.millisecondsSinceEpoch ~/ 1000);
+      }
     case ('purchase_order_items', RowOp.update):
       await (db.update(db.purchaseOrderItems)..where((t) => t.id.equals(row.id)))
           .write(v! as PurchaseOrderItemsCompanion);

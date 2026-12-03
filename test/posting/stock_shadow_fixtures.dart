@@ -3,15 +3,17 @@
 // stock adjustment, inventory count, warranty replacement). Builds on the pos
 // seed (users of every role, products, shifts) and adds suppliers, purchase
 // orders, inventory counts and warranty claims — every row with an explicit
-// id (test/support/shadow_harness.dart).
+// id (test/support/golden_harness.dart).
 import 'package:drift/drift.dart' hide isNull;
 import 'package:dreampos/core/db/aggregates.dart' show syncOpeningNote;
 import 'package:dreampos/core/db/database.dart';
+import 'package:dreampos/core/db/stock_store.dart' show currentStockWarehouse;
 import 'package:dreampos/core/registries/effect_kinds.g.dart' show LegacyEffectKinds;
 import 'package:dreampos/modules/m07_purchasing/application/purchasing_logic.dart' show ReceiveResult;
 import 'package:dreampos/modules/m07_purchasing/domain/receipt_service.dart';
 
 import 'pos_shadow_fixtures.dart';
+import '../support/catalog_builders.dart';
 
 export 'pos_shadow_fixtures.dart';
 
@@ -62,8 +64,7 @@ final countedAt = DateTime(2026, 1, 1, 10);
 /// Seeds the pos catalog plus the purchasing, count and warranty rows.
 Future<void> seedStock(AppDatabase db, {String? deviceCode}) async {
   await seedPos(db, deviceCode: deviceCode);
-  await db.into(db.products).insert(ProductsCompanion.insert(
-      id: zeroStock, name: 'Empty', price: 500, costPrice: const Value(300), stockQty: const Value(0)));
+  await insertProduct(db, id: zeroStock, name: 'Empty', price: 500, cost: 300, stock: 0);
 
   Future<void> supplier(String id, String name, {int balance = 0, DateTime? deletedAt}) =>
       db.into(db.suppliers).insert(
@@ -76,9 +77,10 @@ Future<void> seedStock(AppDatabase db, {String? deviceCode}) async {
       {int total = 0}) async {
     await db.into(db.purchaseOrders).insert(PurchaseOrdersCompanion.insert(
         id: id, number: number, supplierId: supplierId, status: Value(status), total: Value(total)));
-    for (final (itemId, productId, qty, cost) in items) {
-      await db.into(db.purchaseOrderItems).insert(
-          PurchaseOrderItemsCompanion.insert(id: itemId, orderId: id, productId: productId, qty: qty, unitCost: cost));
+    for (final (i, (itemId, productId, qty, cost)) in items.indexed) {
+      // v8 lines are numbered inside their revision (E5 G5, DB §1.14)
+      await db.into(db.purchaseOrderItems).insert(PurchaseOrderItemsCompanion.insert(
+          id: itemId, orderId: id, productId: productId, qty: qty, unitCost: cost, lineNo: Value(i + 1), variantId: Value(productId)));
     }
   }
 
@@ -89,7 +91,16 @@ Future<void> seedStock(AppDatabase db, {String? deviceCode}) async {
   await order(po4, 4, supB, 'ordered', [(po4Milk, milk, 3, 500), (po4Milk2, milk, 3, 520)], total: 3060);
 
   await db.into(db.goodsReceipts).insert(
-      GoodsReceiptsCompanion.insert(id: openingReceipt, number: 900, note: const Value(syncOpeningNote)));
+      GoodsReceiptsCompanion.insert(
+          id: openingReceipt,
+          number: 900,
+          note: const Value(syncOpeningNote),
+          status: const Value('posted'),
+          receiptKind: const Value('opening'),
+          docDate: DateTime.utc(2026),
+          businessDate: '2026-01-01',
+          currencyCode: 'UZS',
+          warehouseId: (await currentStockWarehouse(DriftLegacySql(db)))!.warehouseId));
 
   Future<void> count(String id, int number, String status, List<(String, String, double, double?)> items) async {
     await db.into(db.inventoryCounts).insert(
@@ -118,15 +129,16 @@ Future<void> seedStock(AppDatabase db, {String? deviceCode}) async {
   await count(count3, 3, 'completed', [('00000000-0000-4000-8000-0000000a9031', milk, 10, 9)]);
   await count(count4, 4, 'draft', [(count4Milk, milk, 10, null)]);
   await count(count5, 5, 'draft', [(count5Milk, milk, 10, 8)]);
+
   // The count5 correction was already pulled from another register.
-  await db.into(db.stockMovements).insert(StockMovementsCompanion.insert(
+  await insertRawMovement(db,
       id: effectId(LegacyEffectKinds.inventoryCount, count5Milk),
       productId: milk,
       type: 'inventory',
       qty: -2,
       qtyAfter: 8,
-      refType: const Value('count'),
-      refId: const Value(count5)));
+      docType: 'inventory_counts',
+      docId: count5);
 
   Future<void> claim(String id, int number, String? productId, String status) => db.into(db.warrantyClaims).insert(
       WarrantyClaimsCompanion.insert(
@@ -139,13 +151,15 @@ Future<void> seedStock(AppDatabase db, {String? deviceCode}) async {
   await claim(claim6, 6, sugar, 'received');
   await claim(claim7, 7, service, 'received');
   // The claim5 replacement unit was already written off on another register.
-  await db.into(db.stockMovements).insert(StockMovementsCompanion.insert(
+  await insertRawMovement(db,
       id: effectId(LegacyEffectKinds.warrantyReplacement, claim5),
       productId: bread,
       type: 'writeoff',
       qty: -1,
       qtyAfter: 5,
-      refType: const Value('manual')));
+      docType: 'warranty_claims',
+      docId: claim5,
+      reasonCode: 'warranty_replacement');
 }
 
 /// The receipt with document [number].

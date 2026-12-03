@@ -15,8 +15,9 @@ void main() {
     }
     // AUTH-12 tile mode (login_pin_only = 0), one employee locked (W01)
     await tester.runAsync(() => h.db.setSetting('login_pin_only', '0'));
+    // (E5 G2a: the lock lives on the cashiers' PIN verifiers)
     await tester.runAsync(() => h.db.customStatement(
-        "UPDATE users SET failed_pin_attempts = 5, locked_until = ? WHERE role = 'cashier'",
+        'UPDATE staff_pin_credentials SET failed_attempts = 0, lock_level = 1, locked_until = ?',
         [DateTime.now().add(const Duration(minutes: 5)).millisecondsSinceEpoch ~/ 1000]));
     await h.settle(8);
     for (final size in uxSizes.keys) {

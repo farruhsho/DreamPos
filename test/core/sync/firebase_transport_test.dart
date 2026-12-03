@@ -28,7 +28,9 @@ import 'package:http/testing.dart';
 
 import '../../helpers.dart';
 import '../../support/firestore_emulator.dart';
+import '../../support/catalog_builders.dart';
 import 'sync_harness.dart' show dump, dumpDiff;
+import '../../support/builders.dart';
 
 const _project = emuProject;
 const _apiKey = emuApiKey;
@@ -51,7 +53,11 @@ FirebaseTransport _transport(http.Client client,
         Duration timeout = const Duration(seconds: 20),
         DateTime Function()? clock}) =>
     FirebaseTransport(endpoint,
-        client: client, timeout: timeout, clock: clock, retryDelay: (_) => const Duration(milliseconds: 1));
+        client: client,
+        timeout: timeout,
+        clock: clock,
+        retryDelay: (_) => const Duration(milliseconds: 1),
+        storeSetupAllowed: true); // the emulator; the app refuses until E6 (Р-20)
 
 void main() {
   group('endpoint validation', () {
@@ -364,8 +370,8 @@ void main() {
       expect((await t.registerDevice(storeId: s.id, deviceId: 'dev-b', name: 'Касса 2')).code, 'B');
       emu.requests.clear();
       expect((await t.registerDevice(storeId: s.id, deviceId: 'dev-a', name: 'Касса 1')).code, 'A');
-      expect(emu.requests.map((r) => r.url.path.split(':').last), ['beginTransaction', 'batchGet', 'rollback'],
-          reason: 'nothing written for a known device');
+      expect(emu.requests.map((r) => r.url.path.split(':').last), ['batchGet'],
+          reason: 'nothing written for a known device (no read-write transaction: Firestore refuses them to end users)');
       expect(emu.fields('stores/${s.id}/codes/B'), {'deviceId': 'dev-b'});
       expect(emu.fields('stores/${s.id}/devices/dev-b')['name'], 'Касса 2');
       expect(emu.fields('stores/${s.id}')['nextCode'], 2);
@@ -392,17 +398,17 @@ void main() {
       emu.requests.clear();
       final res = await t.push(storeId: s.id, deviceId: 'dev-a', changes: changes);
       expect([res.accepted, res.maxSeq], [2, 2]);
-      expect(emu.requests.map((r) => r.url.path.split(':').last), ['beginTransaction', 'batchGet', 'commit']);
-      final batchGet = jsonDecode(emu.requests[1].body) as Map;
-      expect(batchGet['transaction'], isNotEmpty);
+      expect(emu.requests.map((r) => r.url.path.split(':').last), ['batchGet', 'commit']);
+      final batchGet = jsonDecode(emu.requests[0].body) as Map;
+      expect(batchGet.containsKey('transaction'), isFalse);
       expect((batchGet['documents'] as List).map((d) => (d as String).replaceFirst('$_root/', '')), [
         'stores/${s.id}',
         'stores/${s.id}/devices/dev-a',
         'stores/${s.id}/changes/c1',
         'stores/${s.id}/changes/c2',
       ]);
-      final commit = jsonDecode(emu.requests[2].body) as Map;
-      expect(commit['transaction'], batchGet['transaction']);
+      final commit = jsonDecode(emu.requests[1].body) as Map;
+      expect(commit.containsKey('transaction'), isFalse);
       final w = commit['writes'] as List;
       expect(w, hasLength(4));
       expect(w[0]['update']['fields'], {
@@ -422,6 +428,9 @@ void main() {
       expect(w[2]['updateMask'], {
         'fieldPaths': ['nextSeq', 'hasData'],
       });
+      // the store and the device are pinned to the versions just read
+      expect((w[2]['currentDocument'] as Map).keys, ['updateTime']);
+      expect((w[3]['currentDocument'] as Map).keys, ['updateTime']);
       expect(w[3]['updateMask'], {
         'fieldPaths': ['lastSeenAt'],
       });
@@ -440,7 +449,7 @@ void main() {
       emu.requests.clear();
       final none = await t.push(storeId: s.id, deviceId: 'dev-a', changes: changes);
       expect([none.accepted, none.maxSeq], [0, 3]);
-      expect(emu.requests.map((r) => r.url.path.split(':').last), ['beginTransaction', 'batchGet', 'rollback']);
+      expect(emu.requests.map((r) => r.url.path.split(':').last), ['batchGet']);
 
       final page = await t.pull(storeId: s.id, since: 0);
       expect(page.changes.map((c) => '${c.seq}:${c.changeId}'), ['1:c1', '2:c2', '3:c3']);
@@ -542,14 +551,14 @@ void main() {
       expect(page.changes.map((c) => c.changeId), [for (var i = 0; i < 1000; i++) 'c$i']);
     });
 
-    test('contention: ABORTED commits are retried in a new transaction, then give up', () async {
+    test('contention: ABORTED commits are retried on fresh reads, then give up', () async {
       final s = await t.createStore(name: 'M', environment: StoreEnvironment.test);
       await t.registerDevice(storeId: s.id, deviceId: 'dev-a', name: 'A');
       const c = SyncChange(changeId: 'c1', entity: 'e', entityId: 'i', op: SyncOp.delete, version: 1, deviceId: 'dev-a');
       emu.abortCommits = 2;
       emu.requests.clear();
       expect((await t.push(storeId: s.id, deviceId: 'dev-a', changes: const [c])).accepted, 1);
-      expect(emu.requests.where((r) => r.url.path.endsWith(':beginTransaction')), hasLength(3));
+      expect(emu.requests.where((r) => r.url.path.endsWith(':batchGet')), hasLength(3));
 
       emu.abortCommits = 100;
       await expectLater(
@@ -557,7 +566,7 @@ void main() {
             SyncChange(changeId: 'c2', entity: 'e', entityId: 'i', op: SyncOp.delete, version: 2, deviceId: 'dev-a'),
           ]),
           throwsA(_kind(SyncErrorKind.server).having((e) => e.detail, 'detail', contains('ABORTED'))));
-      expect(emu.requests.where((r) => r.url.path.endsWith(':beginTransaction')), hasLength(3 + FirebaseTransport.maxAttempts));
+      expect(emu.requests.where((r) => r.url.path.endsWith(':batchGet')), hasLength(3 + FirebaseTransport.maxAttempts));
     });
 
     test('a concurrent register writing between read and commit: the retry takes the next seq', () async {
@@ -841,7 +850,7 @@ void main() {
 
       final owner = await AuthService(dbA).createUser(name: 'Владелец', role: Role.owner, pin: '2580');
       final pid = newId();
-      await dbA.into(dbA.products).insert(ProductsCompanion.insert(id: pid, name: 'Чай', price: 1000));
+      await insertProduct(dbA, id: pid, name: 'Чай', price: 1000);
       await StockService(dbA).receive(productId: pid, qty: 20, unitCost: 600, userId: owner.id);
 
       await a.signIn(endpoint: _endpoint, email: _email, password: 'secret-pw');
@@ -856,6 +865,7 @@ void main() {
       expect(await dbB.getSetting('setup_done'), '1');
 
       Future<void> sell(AppDatabase db, double qty) async {
+        await ensureRegister(db, 'reg-${db.hashCode}');
         final shift = await ShiftService(db).open(userId: owner.id, openingCash: 0, registerId: 'reg-${db.hashCode}');
         await SaleService(db).checkout(CheckoutRequest(
           lines: [CheckoutLine(productId: pid, qty: qty, unitPrice: 1000)],
@@ -869,7 +879,7 @@ void main() {
       emu.expireAccessTokens();
       await sell(dbA, 2);
       await sell(dbB, 3);
-      await (dbA.update(dbA.products)..where((p) => p.id.equals(pid))).write(const ProductsCompanion(price: Value(1500)));
+      await updateProduct(dbA, pid, price: Value(1500));
       for (var round = 0; round < 2; round++) {
         await a.syncNow();
         await b.syncNow();
@@ -877,7 +887,7 @@ void main() {
       expect(emu.refreshes, greaterThanOrEqualTo(2));
 
       for (final db in [dbA, dbB]) {
-        final p = await (db.select(db.products)..where((p) => p.id.equals(pid))).getSingle();
+        final p = await reloadProduct(db, pid);
         expect(p.stockQty, 15, reason: 'stock after 2 + 3 sold on two registers');
         expect(p.price, 1500);
         final nos = [for (final s in await db.select(db.sales).get()) docNo(s.number, s.deviceCode)]..sort();
@@ -926,13 +936,15 @@ void main() {
       final info = await a.createStoreAndUpload(name: 'Магазин', environment: StoreEnvironment.test);
       final n = emu.changeSeqs(info.id).length;
 
-      await db.into(db.products).insert(ProductsCompanion.insert(id: newId(), name: 'Чай', price: 1000));
+      // one product = 3 rows since v8 (E5 G3): the product, its default
+      // variant and its retail price row
+      await insertProduct(db, id: newId(), name: 'Чай', price: 1000);
       emu.loseNextCommitAnswer = true;
       await expectLater(a.syncNow(), throwsA(_kind(SyncErrorKind.network)));
-      expect(emu.changeSeqs(info.id), hasLength(n + 1), reason: 'stored although the answer was lost');
-      expect(await a.pendingCount(), 1);
+      expect(emu.changeSeqs(info.id), hasLength(n + 3), reason: 'stored although the answer was lost');
+      expect(await a.pendingCount(), 3);
       await a.syncNow();
-      expect(emu.changeSeqs(info.id), hasLength(n + 1), reason: 'the retry is idempotent');
+      expect(emu.changeSeqs(info.id), hasLength(n + 3), reason: 'the retry is idempotent');
       expect(await a.pendingCount(), 0);
     });
 
@@ -952,7 +964,7 @@ void main() {
 
       emu.expireAccessTokens();
       emu.failOps.add('commit');
-      await db.into(db.products).insert(ProductsCompanion.insert(id: newId(), name: 'Чай', price: 1000));
+      await insertProduct(db, id: newId(), name: 'Чай', price: 1000);
       await expectLater(a.syncNow(), throwsA(_kind(SyncErrorKind.server)));
       expect(emu.refreshes, 1);
       expect(await stored(), allOf(isNotNull, isNot(before)), reason: 'the rotated token is kept after the failure');

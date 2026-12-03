@@ -28,6 +28,8 @@ const registryFiles = [
   'gl_accounts.json',
   'gl_rules.json',
   'permissions.json',
+  'role_templates.json',
+  'settings_keys.json',
 ];
 
 void main(List<String> args) {
@@ -116,6 +118,8 @@ Map<String, String> generateRegistries(Map<String, String> jsonTexts) {
   final glAccounts = load('gl_accounts');
   final glRules = load('gl_rules');
   final perms = load('permissions');
+  final roles = load('role_templates');
+  final settingKeys = load('settings_keys');
   final out = {
     '$outputDir/audit_codes.g.dart': _auditCodes(audit),
     '$outputDir/conflict_kinds.g.dart': _conflictKinds(conflicts),
@@ -125,6 +129,8 @@ Map<String, String> generateRegistries(Map<String, String> jsonTexts) {
     '$outputDir/gl_accounts.g.dart': _glAccounts(glAccounts),
     '$outputDir/gl_rules.g.dart': _glRules(glRules),
     '$outputDir/permission_catalog.g.dart': _permissions(perms, audit),
+    '$outputDir/role_templates.g.dart': _roleTemplates(roles, perms),
+    '$outputDir/settings_keys.g.dart': _settingsKeys(settingKeys),
   };
   for (final e in out.entries) {
     final i = e.value.indexOf(RegExp('[Ѐ-ӿ]'));
@@ -253,7 +259,7 @@ String header(String source, String doc) {
 
 // ---------------------------------------------------------------- audit codes
 
-final _auditRe = RegExp(r'^[a-z_]+(\.[a-z_]+)+$');
+final _auditRe = RegExp(r'^[a-z_]+(\.[a-z_0-9]+)+$');
 const _levels = {'info', 'warning', 'critical'};
 const _statuses = {'exists', 'partial', 'new'};
 
@@ -346,6 +352,14 @@ String _conflictKinds(Map<String, dynamic> j) {
   final values = [for (final k in kinds) str(k, 'kind', 'conflict_kinds.kinds')];
   unique(values, 'conflict_kinds.kinds');
   matchAll(values, _snake, 'conflict_kinds.kinds');
+  const keyRules = {'row', 'const', 'const:verify', 'device_day', 'period', 'check_device'};
+  for (final k in kinds) {
+    final rule = k['key'];
+    if (rule is! String || !keyRules.contains(rule)) {
+      throw FormatException('conflict kind ${k['kind']}: key must be one of $keyRules');
+    }
+    if (k['key_doc'] is! String) throw FormatException('conflict kind ${k['kind']}: key_doc (DB §5.10.7 «{key}») is missing');
+  }
   final former = objects(j['former_names'], 'conflict_kinds.former_names');
   for (final f in former) {
     if (values.contains(f['kind'])) throw FormatException('former conflict kind ${f['kind']} is a current kind');
@@ -366,6 +380,17 @@ String _conflictKinds(Map<String, dynamic> j) {
         for (final k in kinds)
           if (k['status'] != 'new') k['kind'] as String
       ])};');
+  b.writeln();
+  b.writeln('  /// The `{key}` rule of each kind (DB §5.10.7 column {key}, SA PR-110):');
+  b.writeln('  /// `row` — the id of a row (the trigger document, the losing row …);');
+  b.writeln('  /// `const` — the kind itself; `const:<c>` — the constant after the colon;');
+  b.writeln('  /// `device_day` — `device_id:yyyymmdd`; `period` — the period;');
+  b.writeln('  /// `check_device` — `<check>:device_id`.');
+  b.writeln('  static const Map<String, String> keyRules = {');
+  for (final k in kinds) {
+    b.writeln('    ${q(k['kind'] as String)}: ${q(k['key'] as String)},');
+  }
+  b.writeln('  };');
   b.writeln();
   b.writeln('  /// Former names (DB §5.10.7, column 1) and the kind that replaced them.');
   b.writeln('  static const List<({String former, String use})> formerNames = [');
@@ -420,8 +445,10 @@ String _docStatuses(Map<String, dynamic> j) {
     for (final t in tables) {
       final v = t[key];
       if (v == null) continue;
-      if (v is! String || !strings(t['v7'], '').contains(v)) {
-        throw FormatException('doc_statuses.${t['table']}.$key: "$v" is not a v7 value');
+      // since E5 G5 a sticky / initial value may be a v8 one (the tables of
+      // v8 written by v8 code: supplier_payments `cancelled`, write_offs …)
+      if (v is! String || !{...strings(t['v7'], ''), ...strings(t['v8'], '')}.contains(v)) {
+        throw FormatException('doc_statuses.${t['table']}.$key: "$v" is not a v7 or v8 value');
       }
       b.writeln('    ${q(t['table'] as String)}: ${q(v)},');
     }
@@ -746,6 +773,14 @@ const _glClasses = {
 const _glSubledgers = {'none', 'finance_account', 'customer', 'supplier', 'employee', 'warehouse'};
 const _glFlags = {'system', 'manual', 'article', 'group', 'allow_in_expense', 'allow_in_income'};
 
+/// Cash-flow articles (DB §5.5.13).
+const _cfArticles = {
+  'sales_receipts', 'debt_receipts', 'installment_receipts', 'advances_received', 'gift_card_receipts', 'other_income', //
+  'refunds_paid', 'advances_refunded', 'supplier_payments', 'payroll', 'rent', 'utilities', 'acquiring_fees', //
+  'bank_fees', 'taxes', 'marketing', 'logistics', 'admin', 'cash_differences', 'other_expense', 'owner_contribution', //
+  'owner_draw', 'loans_in', 'loans_out', 'equipment', 'internal_transfer', 'fx_exchange', 'opening_balance',
+};
+
 String _glAccounts(Map<String, dynamic> j) {
   final accounts = objects(j['accounts'], 'gl_accounts.accounts');
   final codes = [for (final a in accounts) str(a, 'code', 'gl_accounts.accounts')];
@@ -766,12 +801,15 @@ String _glAccounts(Map<String, dynamic> j) {
   b.writeln('  bool isSystem,');
   b.writeln('  bool allowManual,');
   b.writeln('  bool isArticle,');
+  b.writeln('  bool allowInExpense,');
+  b.writeln('  bool allowInIncome,');
   b.writeln('  String subledger,');
   b.writeln('  String? parent,');
+  b.writeln('  String? cfArticle,');
   b.writeln('});');
   b.writeln();
-  b.writeln('/// The chart of accounts template v1. Used only by GL code behind');
-  b.writeln('/// build.posting_ek (no gl_* tables on schema v7).');
+  b.writeln('/// The chart of accounts template v1: the seed of `gl_accounts` (migration');
+  b.writeln('/// step 2 and a new organization, E5 G6) and the GL code behind build.posting_ek.');
   b.writeln('abstract final class GlAccounts {');
   b.writeln('  static const List<GlAccountSpec> all = [');
   for (final a in accounts) {
@@ -788,10 +826,14 @@ String _glAccounts(Map<String, dynamic> j) {
     }
     final parent = a['parent'] as String?;
     if (parent != null && !codes.contains(parent)) throw FormatException('gl account $code: unknown parent $parent');
+    final cf = a['cf'] as String?;
+    if (cf != null && !_cfArticles.contains(cf)) throw FormatException('gl account $code: bad cf article $cf');
     b.writeln('    (code: ${q(code)}, accountClass: ${q(cls as String)}, normalBalance: ${q(normal as String)}, '
         'isGroup: ${flags.contains('group')}, isSystem: ${flags.contains('system')}, '
         'allowManual: ${!flags.contains('group') && !noManual.contains(code)}, isArticle: ${flags.contains('article')}, '
-        'subledger: ${q(sub as String)}, parent: ${parent == null ? 'null' : q(parent)}),');
+        'allowInExpense: ${flags.contains('allow_in_expense')}, allowInIncome: ${flags.contains('allow_in_income')}, '
+        'subledger: ${q(sub as String)}, parent: ${parent == null ? 'null' : q(parent)}, '
+        'cfArticle: ${cf == null ? 'null' : q(cf)}),');
   }
   b.writeln('  ];');
   b.writeln();
@@ -949,6 +991,11 @@ String _permissions(Map<String, dynamic> j, Map<String, dynamic> audit) {
         'requires: ${listOf(strings(p['requires'], ''))}, ownerOnly: ${p['owner_only']}),');
   }
   b.writeln('  ];');
+  b.writeln();
+  b.writeln('  /// Keys of status "new": rights without a counterpart in 1.x (UR §3,');
+  b.writeln('  /// column status; UR §10.4 compares the v7 roles with the templates');
+  b.writeln('  /// up to these).');
+  b.writeln('  static const Set<String> newInV8 = ${setOf([for (final p in perms) if (p['status'] == 'new') p['key'] as String])};');
   b.writeln('}');
   b.writeln();
   b.writeln('/// UR §10.2: v7 `Perm` (by name) -> catalog keys, the data of the');
@@ -966,6 +1013,176 @@ String _permissions(Map<String, dynamic> j, Map<String, dynamic> audit) {
     b.writeln('    (allOf: ${listOf(strings(m['all_of'], ''))}, keys: ${listOf(strings(m['keys'], ''))}),');
   }
   b.writeln('  ];');
+  b.writeln('}');
+  return b.toString();
+}
+
+// ---------------------------------------------------------------- role templates
+
+const _roleScopes = {'all': 'all', 'any': 'any', 'branches': 'branches', 'branches_or_all': 'branchesOrAll'};
+const _v7Roles = {'manager', 'cashier', 'storekeeper'};
+
+/// Canonical JSON of a limit parameter object (sorted keys at every level):
+/// the stored `role_permissions.params_json` text.
+String canonicalJson(Object? v) {
+  if (v is Map) {
+    final keys = v.keys.cast<String>().toList()..sort();
+    return '{${keys.map((k) => '${jsonEncode(k)}:${canonicalJson(v[k])}').join(',')}}';
+  }
+  return jsonEncode(v);
+}
+
+String _roleTemplates(Map<String, dynamic> j, Map<String, dynamic> perms) {
+  final catalog = {for (final p in objects(perms['permissions'], 'permissions.permissions')) p['key'] as String: p};
+  final version = j['catalog_version'];
+  if (version is! int || version < 1) throw const FormatException('role_templates.catalog_version must be >= 1');
+  final templates = objects(j['templates'], 'role_templates.templates');
+  final codes = [for (final t in templates) str(t, 'code', 'role_templates.templates')];
+  unique(codes, 'role_templates.templates');
+  matchAll(codes, RegExp(r'^[a-z][a-z0-9]*(_[a-z0-9]+)*$'), 'role_templates codes');
+  final legacy = objects(j['legacy_roles'], 'role_templates.legacy_roles');
+  unique([for (final l in legacy) str(l, 'v7_role', 'role_templates.legacy_roles')], 'role_templates.legacy_roles');
+  final b = StringBuffer(header('role_templates.json',
+      'Role templates of USER_ROLES_AND_PERMISSIONS §4 and the 1.x migration roles (§10.4; DB §3.2.2, §4.2).'));
+  b.writeln('/// Scope of assignment of a template (UR §4.1): only every branch, any,');
+  b.writeln('/// branches, branches or every branch.');
+  b.writeln('enum RoleTemplateScope { all, any, branches, branchesOrAll }');
+  b.writeln();
+  b.writeln('/// One template: its permission keys with the default limit parameters');
+  b.writeln('/// (canonical JSON text of `role_permissions.params_json`; null = no limit).');
+  b.writeln('typedef RoleTemplateSpec = ({');
+  b.writeln('  String code,');
+  b.writeln('  String nameKey,');
+  b.writeln('  int pinMinLength,');
+  b.writeln('  RoleTemplateScope scope,');
+  b.writeln('  int sortOrder,');
+  b.writeln('  Map<String, String?> permissions,');
+  b.writeln('});');
+  b.writeln();
+  b.writeln('/// A migration role "... (DreamPOS 1.x)" of the v7 role `v7Role` (UR §10.4).');
+  b.writeln('typedef LegacyRoleSpec = ({String v7Role, String basedOnTemplate, String nameKey, int sortOrder});');
+  b.writeln();
+  b.writeln('/// `roles.template_code` values (DB §3.2.2).');
+  b.writeln('abstract final class RoleTemplateCodes {');
+  constants(b, codes);
+  b.writeln();
+  b.writeln('  static const List<String> values = ${listOf(codes)};');
+  b.writeln('}');
+  b.writeln();
+  b.writeln('abstract final class RoleTemplates {');
+  b.writeln('  /// Version of the permission catalog the templates materialize');
+  b.writeln('  /// (`roles.catalog_version`).');
+  b.writeln('  static const int catalogVersion = $version;');
+  b.writeln();
+  b.writeln('  static const List<RoleTemplateSpec> templates = [');
+  for (final t in templates) {
+    final code = t['code'] as String;
+    final pin = t['pin_min_length'];
+    if (pin is! int || pin < 4 || pin > 8) throw FormatException('template $code: pin_min_length must be 4..8');
+    final scope = _roleScopes[t['scope']];
+    if (scope == null) throw FormatException('template $code: bad scope ${t['scope']}');
+    if (t['sort_order'] is! int) throw FormatException('template $code: sort_order must be an integer');
+    final nameKey = str(t, 'name_key', 'template $code');
+    final ps = t['permissions'];
+    if (ps is! Map<String, dynamic> || ps.isEmpty) {
+      throw FormatException('template $code: permissions must be an object');
+    }
+    b.writeln('    (');
+    b.writeln('      code: ${q(code)},');
+    b.writeln('      nameKey: ${q(nameKey)},');
+    b.writeln('      pinMinLength: $pin,');
+    b.writeln('      scope: RoleTemplateScope.$scope,');
+    b.writeln('      sortOrder: ${t['sort_order']},');
+    b.writeln('      permissions: {');
+    for (final e in ps.entries) {
+      final spec = catalog[e.key];
+      if (spec == null) throw FormatException('template $code: unknown permission ${e.key}');
+      if (spec['owner_only'] == true && code != 'owner') {
+        throw FormatException('template $code: ${e.key} is owner-only (UR §3.27)');
+      }
+      final v = e.value;
+      if (v != null) {
+        if (v is! Map<String, dynamic> || v.isEmpty) {
+          throw FormatException('template $code: ${e.key} params must be an object');
+        }
+        final limits = strings(spec['limits'], '${e.key} limits');
+        for (final k in v.keys) {
+          if (!limits.contains(k)) throw FormatException('template $code: ${e.key} has no limit parameter $k');
+        }
+      }
+      b.writeln('        ${q(e.key)}: ${v == null ? 'null' : q(canonicalJson(v))},');
+    }
+    b.writeln('      },');
+    b.writeln('    ),');
+  }
+  b.writeln('  ];');
+  b.writeln();
+  b.writeln('  static const List<LegacyRoleSpec> legacy = [');
+  for (final l in legacy) {
+    final v7 = l['v7_role'] as String;
+    if (!_v7Roles.contains(v7)) throw FormatException('legacy role $v7: not a v7 role with a legacy form');
+    final base = str(l, 'based_on_template', 'legacy role $v7');
+    if (!codes.contains(base)) throw FormatException('legacy role $v7: unknown template $base');
+    if (l['sort_order'] is! int) throw FormatException('legacy role $v7: sort_order must be an integer');
+    b.writeln('    (v7Role: ${q(v7)}, basedOnTemplate: ${q(base)}, nameKey: ${q(str(l, 'name_key', 'legacy role $v7'))}, '
+        'sortOrder: ${l['sort_order']}),');
+  }
+  b.writeln('  ];');
+  b.writeln('}');
+  return b.toString();
+}
+
+// ---------------------------------------------------------------- settings keys
+
+const _settingScopes = {'org', 'branch', 'device'};
+
+String _settingsKeys(Map<String, dynamic> j) {
+  final keys = objects(j['keys'], 'settings_keys.keys');
+  final values = [for (final k in keys) str(k, 'key', 'settings_keys.keys')];
+  unique(values, 'settings_keys.keys');
+  matchAll(values, RegExp(r'^[a-z][a-z0-9]*(_[a-z0-9]+)*$'), 'settings_keys.keys');
+  final prefixes = strings(j['device_prefixes'], 'settings_keys.device_prefixes');
+  for (final k in keys) {
+    if (!_settingScopes.contains(k['scope'])) throw FormatException('setting ${k['key']}: bad scope ${k['scope']}');
+    final d = k['default'];
+    if (d != null && d is! String) throw FormatException('setting ${k['key']}: default must be a string or null');
+    str(k, 'source', 'settings_keys.${k['key']}');
+    for (final p in prefixes) {
+      if ((k['key'] as String).startsWith(p) && k['scope'] != 'device') {
+        throw FormatException('setting ${k['key']}: the prefix $p is device-local');
+      }
+    }
+  }
+  final b = StringBuffer(header('settings_keys.json',
+      'Setting keys, scopes and defaults (DATABASE_SCHEMA §3.1.7, §5.0.10; E5_SCHEMA_FREEZE R-33).'));
+  b.writeln('/// Where a setting is stored (DB §3.1.7): `settings` (organization, synced),');
+  b.writeln('/// `settings` + `branch_settings` override, or `device_settings` (local).');
+  b.writeln('enum SettingScope { org, branch, device }');
+  b.writeln();
+  b.writeln('/// The setting key registry. A key that is not listed is an organization');
+  b.writeln('/// key unless it starts with one of [devicePrefixes].');
+  b.writeln('abstract final class SettingKeyRegistry {');
+  constants(b, values, docs: {for (final k in keys) k['key'] as String: '${k['scope']}; ${k['source']}'});
+  b.writeln();
+  b.writeln('  /// Every registry key.');
+  b.writeln('  static const Set<String> all = ${setOf(values)};');
+  b.writeln();
+  b.writeln('  /// Prefixes of device-local keys (sync bookkeeping, UI, printer, hardware, backups).');
+  b.writeln('  static const List<String> devicePrefixes = ${listOf(prefixes)};');
+  b.writeln();
+  b.writeln('  /// Scope of each registry key.');
+  b.writeln('  static const Map<String, SettingScope> scopes = {');
+  for (final k in keys) {
+    b.writeln('    ${q(k['key'] as String)}: SettingScope.${k['scope']},');
+  }
+  b.writeln('  };');
+  b.writeln();
+  b.writeln('  /// Value of an absent key (keys without a registry default are absent here).');
+  b.writeln('  static const Map<String, String> defaults = {');
+  for (final k in keys) {
+    if (k['default'] != null) b.writeln('    ${q(k['key'] as String)}: ${q(k['default'] as String)},');
+  }
+  b.writeln('  };');
   b.writeln('}');
   return b.toString();
 }

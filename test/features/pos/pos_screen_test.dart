@@ -15,6 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers.dart';
 import '../../support/dd_finders.dart';
 import 'package:dreampos/modules/m14_shifts/application/providers.dart';
+import '../../support/catalog_builders.dart';
 
 class _TestSession extends SessionNotifier {
   _TestSession(this.user);
@@ -65,8 +66,7 @@ void main() {
     final f = (await tester.runAsync(Fixture.create))!;
     final p = (await tester.runAsync(() async {
       final p = await f.product('Хлеб белый', price: 4000, stock: 10);
-      await (f.db.update(f.db.products)..where((t) => t.id.equals(p.id)))
-          .write(const ProductsCompanion(barcode: Value('4780000000011')));
+      await updateProduct(f.db, p.id, barcode: Value('4780000000011'));
       return p;
     }))!;
     final (container, _) = await pumpPos(tester, f);
@@ -222,8 +222,7 @@ void main() {
     final f = (await tester.runAsync(Fixture.create))!;
     final p = (await tester.runAsync(() async {
       final p = await f.product('Хлеб белый', price: 4000, stock: 10);
-      await (f.db.update(f.db.products)..where((t) => t.id.equals(p.id)))
-          .write(const ProductsCompanion(barcode: Value('4780000000011')));
+      await updateProduct(f.db, p.id, barcode: Value('4780000000011'));
       return p;
     }))!;
     final (container, _) = await pumpPos(tester, f);

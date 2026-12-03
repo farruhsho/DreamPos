@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_sync_server.dart';
 import 'sync_harness.dart';
+import '../../support/catalog_builders.dart';
 
 void main() {
   late FakeSyncServer server;
@@ -93,7 +94,7 @@ void main() {
     await syncAll(ds);
 
     for (final d in ds) {
-      expect((await d.productById(p.id)).stockQty, 12, reason: d.name);
+      expect((await stockOf(d.db, p.id)), 12, reason: d.name);
       final sales = await d.db.select(d.db.sales).get();
       expect({for (final s in sales) docNo(s.number, s.deviceCode)}, {'A-1', 'B-1'});
     }
@@ -106,11 +107,9 @@ void main() {
     final p = await a.product('Сахар');
     await syncAll(ds);
 
-    await (a.db.update(a.db.products)..where((t) => t.id.equals(p.id)))
-        .write(ProductsCompanion(name: const Value('Сахар A'), price: const Value(1100), updatedAt: Value(DateTime.now())));
+    await updateProduct(a.db, p.id, values: ProductsCompanion(name: const Value('Сахар A'), updatedAt: Value(DateTime.now())), price: Value(1100));
     await Future<void>.delayed(const Duration(milliseconds: 5));
-    await (b.db.update(b.db.products)..where((t) => t.id.equals(p.id)))
-        .write(ProductsCompanion(name: const Value('Сахар B'), updatedAt: Value(DateTime.now())));
+    await updateProduct(b.db, p.id, values: ProductsCompanion(name: const Value('Сахар B'), updatedAt: Value(DateTime.now())));
     // A pushes first, B second: B's version is higher (HLC after pulling A).
     await a.syncNow();
     await b.syncNow();
@@ -118,7 +117,10 @@ void main() {
     for (final d in ds) {
       final x = await d.productById(p.id);
       expect(x.name, 'Сахар B', reason: d.name);
-      expect(x.price, 1000, reason: 'whole-row LWW: B never saw A\'s price (${d.name})');
+      // v8 (E5 G3, DB §3.3.11): the price is a row of the price register, not
+      // a column of the row's LWW, so A's price change stays (in v7 the
+      // whole-row LWW of B dropped it)
+      expect(x.price, 1100, reason: 'the price register keeps A\'s price (${d.name})');
     }
     await expectConverged(ds);
   });
@@ -149,7 +151,7 @@ void main() {
     await syncAll(ds);
 
     for (final d in ds) {
-      expect((await d.productById(p.id)).stockQty, 50 - 4 + 1 + 10, reason: d.name);
+      expect((await stockOf(d.db, p.id)), 50 - 4 + 1 + 10, reason: d.name);
       expect((await d.customerById(cust.id)).debtBalance, 3000 - 1000 - 500, reason: d.name);
       final s = await d.supplierById(sup.id);
       final sum = await d.db.customSelect('SELECT SUM(amount) AS s FROM supplier_ledger WHERE supplier_id = ?',
@@ -197,7 +199,7 @@ void main() {
     await b.sell(p.id, 1);
     await syncAll(ds);
     for (final d in ds) {
-      expect((await d.productById(p.id)).stockQty, -1);
+      expect((await stockOf(d.db, p.id)), -1);
       expect((await d.db.select(d.db.syncConflicts).get()).map((c) => c.kind), contains(SyncConflictKind.negativeStock));
     }
     await expectConverged(ds);
@@ -216,7 +218,12 @@ void main() {
       expect((await d.productById(pa.id)).barcode, isNull, reason: d.name);
       expect((await d.productById(pb.id)).barcode, '4600000000017', reason: d.name);
       final k = await d.db.select(d.db.syncConflicts).get();
-      expect(k.where((c) => c.kind == SyncConflictKind.uniqueBarcode && c.entityId == pa.id), hasLength(1), reason: d.name);
+      // v8 (E5 G3): the losing row is A's `barcodes` row (soft-deleted)
+      final lost = (await d.db.customSelect('SELECT id FROM barcodes WHERE variant_id = ?',
+              variables: [Variable.withString(pa.id)]).getSingle())
+          .read<String>('id');
+      expect(k.where((c) => c.kind == SyncConflictKind.uniqueBarcode && c.entity == 'barcodes' && c.entityId == lost),
+          hasLength(1), reason: d.name);
       final n = await d.db.select(d.db.notifications).get();
       expect(n.where((x) => x.title == 'Конфликт синхронизации: штрихкод 4600000000017'), hasLength(1));
     }
@@ -246,8 +253,7 @@ void main() {
     await syncAll(ds);
     expect(await b.db.select(b.db.promotions).get(), hasLength(1));
 
-    await (a.db.update(a.db.products)..where((t) => t.id.equals(p.id)))
-        .write(ProductsCompanion(deletedAt: Value(DateTime.now()), updatedAt: Value(DateTime.now())));
+    await updateProduct(a.db, p.id, values: ProductsCompanion(deletedAt: Value(DateTime.now()), updatedAt: Value(DateTime.now())));
     await (b.db.delete(b.db.promotions)..where((t) => t.id.equals(promoId))).go();
     await syncAll(ds);
     for (final d in ds) {
@@ -277,7 +283,7 @@ void main() {
     expect(a.sync.status.phase, SyncPhase.idle);
     expect(a.sync.status.lastError, isNull);
     await b.syncNow();
-    expect((await b.productById(p.id)).stockQty, 5);
+    expect((await stockOf(b.db, p.id)), 5);
     await expectConverged(ds);
   });
 
@@ -288,7 +294,7 @@ void main() {
     server.failNextPush = FakeFailure.beforeAccept;
     await expectLater(a.syncNow(), throwsA(isA<SyncException>()));
     await syncAll(ds);
-    expect((await b.productById(p.id)).stockQty, 7);
+    expect((await stockOf(b.db, p.id)), 7);
     await expectConverged(ds);
   });
 
@@ -353,6 +359,7 @@ void main() {
     final a = fresh('A');
     await a.createOwner();
     await a.db.setSetting('store_name', 'До синхронизации');
+    await a.db.setSetting('receipt_footer', 'Спасибо');
     await a.db.setSetting('theme_mode', 'dark');
     a.shift = await a.shifts.open(userId: a.userId, openingCash: 0);
     final p = await a.product('Старый товар', qty: 4);
@@ -361,9 +368,13 @@ void main() {
     await a.signIn();
     final info = await a.sync.createStoreAndUpload(name: 'Первый', environment: StoreEnvironment.test);
     final entities = server.changesOf(info.id).map((c) => c.entity).toSet();
-    expect(entities, containsAll(['users', 'products', 'stock_movements', 'shifts', 'sales', 'sale_items', 'settings']));
+    // E5 G6: the store name travels in the organization rows (was: the
+    // settings key `store_name`); the register's cash account with the shift
+    expect(entities, containsAll(['users', 'products', 'stock_movements', 'shifts', 'sales', 'sale_items', 'settings', //
+      'organizations', 'branches', 'finance_accounts']));
     expect(server.changesOf(info.id).where((c) => c.entity == 'settings').map((c) => c.entityId),
-        allOf(contains('store_name'), isNot(contains('theme_mode')), isNot(contains('device_code'))));
+        allOf(contains('receipt_footer'), isNot(contains('store_name')), isNot(contains('theme_mode')),
+            isNot(contains('device_code'))));
 
     final b = fresh('B');
     await b.signIn();
@@ -463,7 +474,7 @@ void main() {
     final keys = {for (final s in await b.db.select(b.db.syncState).get()) s.key};
     expect(keys, isNot(contains(SyncKeys.refreshToken)));
     expect(keys, isNot(contains(SyncKeys.connected)));
-    expect((await b.productById(p.id)).stockQty, 3);
+    expect((await stockOf(b.db, p.id)), 3);
     await expectLater(b.syncNow(), throwsA(isA<SyncException>().having((e) => e.kind, 'kind', SyncErrorKind.notConfigured)));
 
     // work offline while disconnected, then reconnect (non-empty DB, same store)
@@ -473,7 +484,7 @@ void main() {
     await b.sync.joinStore(storeId);
     expect(await b.db.deviceCode(), 'B');
     await syncAll(ds);
-    expect((await a.productById(p.id)).stockQty, 2);
+    expect((await stockOf(a.db, p.id)), 2);
     await expectConverged(ds);
   });
 

@@ -31,6 +31,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../core/sync/sync_harness.dart';
 import '../../helpers.dart';
+import '../../support/builders.dart';
 import '../../support/fake_sync_server.dart';
 
 const ownerPin = '2580', cashierPin = '4826', managerPin = '7391';
@@ -42,12 +43,14 @@ var _codes = 0;
 /// Every row of every table: a refused command leaves it unchanged.
 Future<String> _dbHash(AppDatabase db) async {
   final b = StringBuffer();
-  final tables = await db.customSelect("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").get();
+  final tables = await db.customSelect("SELECT name, sql FROM sqlite_master WHERE type = 'table' ORDER BY name").get();
   for (final t in tables) {
     final name = t.read<String>('name');
     if (name.startsWith('sqlite_')) continue;
     b.writeln('## $name');
-    for (final r in await db.customSelect('SELECT * FROM "$name" ORDER BY rowid').get()) {
+    // a WITHOUT ROWID table (v8_legacy_rows) is ordered by its key
+    final order = (t.read<String?>('sql') ?? '').contains('WITHOUT ROWID') ? '1, 2' : 'rowid';
+    for (final r in await db.customSelect('SELECT * FROM "$name" ORDER BY $order').get()) {
       b.writeln(r.data.toString());
     }
   }
@@ -320,8 +323,7 @@ void main() {
 
       // another register: by register id, and by device code (synced shift)
       final other = newId();
-      await f.db.into(f.db.shifts).insert(ShiftsCompanion.insert(
-          id: other, number: 99, openedBy: f.owner.id, openedAt: DateTime.now(), registerId: const Value('r2')));
+      await insertShift(f.db, id: other, number: 99, openedBy: f.owner.id, openedAt: DateTime.now(), registerId: 'r2');
       await _refused(() => _ret(s, 1, 'cash', shiftId: other, registerId: 'r1'), ErrorCodes.cashOpOtherShift);
       await f.db.setSetting(deviceCodeSettingKey, 'A');
       await f.db.customStatement("UPDATE shifts SET device_code = 'A' WHERE id = ?", [f.shift.id]);
@@ -343,7 +345,7 @@ void main() {
 
     test('without shift.expected_cash.view the refusal shows no amounts', () async {
       PermissionGuard.install(
-          f.db, PermissionGuard(f.db, resolver: LegacyRolePermissionResolver(f.db, entitlements: const _NoDrawerView())));
+          f.db, PermissionGuard(f.db, resolver: TablePermissionResolver(f.db, entitlements: const _NoDrawerView())));
       final s = await _sale([PaymentInput('cash', 2000)]);
       await ShiftService(f.db)
           .cashMovement(shiftId: f.shift.id, kind: 'pay_out', amount: 11500, userId: f.owner.id, reason: 'инкассация');
@@ -379,6 +381,7 @@ void main() {
       await _refused(() => SaleService(f.db).voidSale(s.id, userId: manager.id, reason: 'ошибка', shiftId: f.shift.id),
           ErrorCodes.voidShiftClosed);
 
+      await ensureRegister(f.db, 'r2');
       final shift2 = await ShiftService(f.db).open(userId: f.owner.id, openingCash: 0, registerId: 'r2');
       final s2 = await _sale([PaymentInput('card', 2000)], shiftId: shift2.id);
       await _refused(

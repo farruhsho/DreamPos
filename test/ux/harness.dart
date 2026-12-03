@@ -20,7 +20,6 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:dreampos/app/app.dart';
 import 'package:dreampos/app/router.dart';
 import 'package:dreampos/core/db/database.dart';
@@ -45,6 +44,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../design/support/load_dd_fonts.dart';
 import '../helpers.dart';
 import '../support/png_fixture.dart';
+import 'package:dreampos/core/db/catalog_reads.dart';
 
 /// Screenshot tests run only with env SCREENSHOTS=1.
 final bool screenshotsEnabled = Platform.environment['SCREENSHOTS'] == '1';
@@ -84,9 +84,8 @@ Future<void> loadUxFonts() async {
 
   await load('Roboto', ['assets/fonts/Roboto-Regular.ttf', 'assets/fonts/Roboto-Bold.ttf']);
   await load('RobotoMono', ['assets/fonts/RobotoMono-Regular.ttf', 'assets/fonts/RobotoMono-Bold.ttf']);
-  final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? r'C:\dev\flutter';
-  await load('MaterialIcons',
-      ['$flutterRoot/bin/cache/artifacts/material_fonts/materialicons-regular.otf']);
+  // From the test asset bundle, not the SDK folder (case-sensitive on Linux CI).
+  await loadMaterialIconsFont();
   _fontsLoaded = true;
 }
 
@@ -263,7 +262,7 @@ Future<User> seedDemoStore(AppDatabase db) async {
 /// and returns it.
 Future<Directory> _seedDemoPhotos(AppDatabase db) async {
   final dir = await Directory.systemTemp.createTemp('dreampos_ux_photos');
-  final products = await (db.select(db.products)..orderBy([(p) => OrderingTerm.asc(p.name)])).get();
+  final products = await CatalogReads(db).list(orderBy: 'p.name');
   const palette = [
     (0x60A5FA, 0x1E3A8A),
     (0xFBBF24, 0xB45309),
@@ -280,7 +279,7 @@ Future<Directory> _seedDemoPhotos(AppDatabase db) async {
 
 Future<void> _seedSales(AppDatabase db, String userId, String shiftId) async {
   final svc = SaleService(db);
-  final products = await db.select(db.products).get();
+  final products = await CatalogReads(db).list(orderBy: 'p.rowid');
   final customers = await db.select(db.customers).get();
   final now = DateTime.now();
   var n = 0;

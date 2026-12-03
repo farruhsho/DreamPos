@@ -158,7 +158,7 @@ void main() {
     guard = PermissionGuard.install(
         f.db,
         PermissionGuard(f.db,
-            resolver: LegacyRolePermissionResolver(f.db, limitsOverride: {
+            resolver: TablePermissionResolver(f.db, limitsOverride: {
               'cashier': {'pos.sell.debt.max_amount': 0},
             })));
   });

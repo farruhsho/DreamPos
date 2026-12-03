@@ -15,6 +15,9 @@ import 'package:dreampos/modules/m17_analytics/data/report_queries.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers.dart';
+import '../support/builders.dart';
+import 'package:dreampos/core/permissions.dart';
+import '../support/v7_files.dart';
 
 void main() {
   late Fixture f;
@@ -371,25 +374,21 @@ void main() {
         dir.deleteSync(recursive: true);
       } catch (_) {}
     });
-    final file = File('${dir.path}${Platform.pathSeparator}v3.sqlite');
     final cardId = newId();
-    // Build the v4 schema, then strip it down to v3.
-    final v3 = AppDatabase(NativeDatabase(file, setup: registerSqlFunctions));
-    await v3.into(v3.giftCards).insert(
-        GiftCardsCompanion.insert(id: cardId, code: 'OLDCARD123', initialAmount: 5000, balance: 5000));
-    for (final sql in [
+    // The frozen v7 schema stripped down to v3 (E5 G4: a file of this build
+    // has the v8 shapes the frozen chain does not read).
+    final file = v7SchemaFile(dir, 'v3.sqlite');
+    rawExec(file, [
+      "INSERT INTO gift_cards (id, code, initial_amount, balance) VALUES ('$cardId', 'OLDCARD123', 5000, 5000)",
       'DROP TABLE gift_card_sale_payments',
       'DROP TABLE gift_card_sales',
       'PRAGMA user_version = 3',
-    ]) {
-      await v3.customStatement(sql);
-    }
-    await v3.close();
+    ]);
 
     final db = AppDatabase(NativeDatabase(file, setup: registerSqlFunctions));
     addTearDown(db.close);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.data.values.first, 7);
+    expect(version.data.values.first, 8); // E5 G1b: the chain goes on to v8
     final idx = await db
         .customSelect("SELECT name FROM sqlite_master WHERE type = 'index' AND name LIKE '%gift_sale%'")
         .get();
@@ -412,9 +411,8 @@ void main() {
     expect(owner, isEmpty);
     final shiftId = newId();
     final userId = newId();
-    await db.into(db.users).insert(UsersCompanion.insert(id: userId, name: 'U', role: 'owner', pinHash: 'x', pinSalt: 'y'));
-    await db.into(db.shifts).insert(
-        ShiftsCompanion.insert(id: shiftId, number: 1, openedBy: userId, openedAt: DateTime.now()));
+    await createUser(db, id: userId, name: 'U', role: Role.owner);
+    await insertShift(db, id: shiftId, number: 1, openedBy: userId, openedAt: DateTime.now());
     final res = await GiftCardService(db).sell(GiftCardSaleRequest(
       code: 'NEWCARD123',
       amount: 1000,
@@ -433,15 +431,12 @@ void main() {
         dir.deleteSync(recursive: true);
       } catch (_) {}
     });
-    final file = File('${dir.path}${Platform.pathSeparator}v3.sqlite');
-    final v3 = AppDatabase(NativeDatabase(file, setup: registerSqlFunctions));
-    await v3.customStatement('DROP TABLE gift_card_sale_payments');
-    await v3.customStatement('PRAGMA user_version = 3');
-    await v3.close();
+    final file = v7SchemaFile(dir, 'v3.sqlite');
+    rawExec(file, ['DROP TABLE gift_card_sale_payments', 'PRAGMA user_version = 3']);
     final db = AppDatabase(NativeDatabase(file, setup: registerSqlFunctions));
     addTearDown(db.close);
     expect(await db.select(db.giftCardSalePayments).get(), isEmpty);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.data.values.first, 7);
+    expect(version.data.values.first, 8); // E5 G1b: the chain goes on to v8
   });
 }

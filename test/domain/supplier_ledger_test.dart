@@ -10,9 +10,13 @@ import 'package:dreampos/modules/m14_shifts/domain/shift_service.dart';
 import 'package:dreampos/modules/m06_stock/domain/stock_service.dart';
 import 'package:dreampos/modules/m07_purchasing/domain/supplier_service.dart';
 import 'package:dreampos/modules/m07_purchasing/application/purchasing_logic.dart';
+import 'package:dreampos/core/db/migration/legacy_v7/legacy_steps.dart' show legacyInsertOpeningSupplierEntries;
+import 'package:dreampos/core/db/migration/v8/sqlite3_sql.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart' as sql;
 
 import '../helpers.dart';
+import '../support/v7_files.dart';
 
 void main() {
   late Fixture f;
@@ -28,7 +32,7 @@ void main() {
     final id = newId();
     await f.db.into(f.db.suppliers).insert(SuppliersCompanion.insert(id: id, name: name));
     if (balance != 0) {
-      await ledger.post(supplierId: id, kind: SupplierLedgerKind.opening, amount: balance, note: 'Начальный остаток');
+      await ledger.post(docType: 'legacy_manual', supplierId: id, kind: SupplierLedgerKind.opening, amount: balance, note: 'Начальный остаток');
     }
     return (f.db.select(f.db.suppliers)..where((s) => s.id.equals(id))).getSingle();
   }
@@ -55,10 +59,10 @@ void main() {
 
   test('post: running balance, markDirty; unknown supplier refused', () async {
     final s = await supplier();
-    expect(await ledger.post(supplierId: s.id, kind: 'receipt', amount: 500), 500);
-    expect(await ledger.post(supplierId: s.id, kind: 'payment', amount: -200), 300);
+    expect(await ledger.post(docType: 'legacy_manual', supplierId: s.id, kind: 'receipt', amount: 500), 500);
+    expect(await ledger.post(docType: 'legacy_manual', supplierId: s.id, kind: 'payment', amount: -200), 300);
     await expectConsistent(s.id);
-    await expectLater(ledger.post(supplierId: 'missing', kind: 'receipt', amount: 1), throwsA(isA<BusinessException>()));
+    await expectLater(ledger.post(docType: 'legacy_manual', supplierId: 'missing', kind: 'receipt', amount: 1), throwsA(isA<BusinessException>()));
     final dirty = (await f.db.select(f.db.syncOutbox).get()).map((e) => e.entity).toSet();
     expect(dirty, containsAll(['suppliers', 'supplier_ledger']));
   });
@@ -66,7 +70,7 @@ void main() {
   test('post: a deleted supplier is refused except for the opening back-fill', () async {
     final s = await supplier();
     final pid = await ledger.pay(supplierId: s.id, amount: 400, method: 'transfer', allowOverpay: true);
-    await ledger.post(supplierId: s.id, kind: SupplierLedgerKind.adjustment, amount: 400);
+    await ledger.post(docType: 'legacy_manual', supplierId: s.id, kind: SupplierLedgerKind.adjustment, amount: 400);
     expect((await reloadS(s.id)).balance, 0);
     await (f.db.update(f.db.suppliers)..where((t) => t.id.equals(s.id)))
         .write(SuppliersCompanion(deletedAt: Value(DateTime.now())));
@@ -77,13 +81,13 @@ void main() {
       SupplierLedgerKind.paymentCancel,
       SupplierLedgerKind.adjustment,
     ]) {
-      await expectLater(ledger.post(supplierId: s.id, kind: kind, amount: -100), throwsA(isA<BusinessException>()));
+      await expectLater(ledger.post(docType: 'legacy_manual', supplierId: s.id, kind: kind, amount: -100), throwsA(isA<BusinessException>()));
     }
     // Cancelling an old payment of a deleted supplier would hide a debt too.
     await expectLater(ledger.cancelPayment(pid, reason: 'x'), throwsA(isA<BusinessException>()));
     expect((await reloadS(s.id)).balance, 0);
     expect((await f.db.select(f.db.supplierPayments).getSingle()).cancelledAt, isNull);
-    expect(await ledger.post(supplierId: s.id, kind: SupplierLedgerKind.opening, amount: 0), 0);
+    expect(await ledger.post(docType: 'legacy_manual', supplierId: s.id, kind: SupplierLedgerKind.opening, amount: 0), 0);
     await expectConsistent(s.id);
   });
 
@@ -105,8 +109,8 @@ void main() {
     final row = (await ledgerOf(s.id)).last;
     expect(row.kind, 'payment');
     expect(row.amount, -1500);
-    expect(row.refType, 'supplier_payment');
-    expect(row.refId, pid);
+    expect(row.docType, 'supplier_payments');
+    expect(row.docId, pid);
     final o = await (f.db.select(f.db.purchaseOrders)..where((t) => t.id.equals(oid))).getSingle();
     expect(o.paid, 1500);
     expect((await f.db.select(f.db.auditLog).get()).map((e) => e.action), contains('supplier.payment'));
@@ -132,7 +136,7 @@ void main() {
     final rows = await ledgerOf(s.id);
     expect(rows.map((e) => e.kind), ['opening', 'payment', 'payment_cancel']);
     expect(rows.last.amount, 2000);
-    expect(rows.last.refId, pid);
+    expect(rows.last.docId, pid);
     final o = await (f.db.select(f.db.purchaseOrders)..where((t) => t.id.equals(oid))).getSingle();
     expect(o.paid, 0);
     expect((await f.db.select(f.db.auditLog).get()).map((e) => e.action), contains('supplier.payment_cancel'));
@@ -205,17 +209,32 @@ void main() {
 
   group('migration v2 → v3', () {
     test('opening entries back-fill is idempotent', () async {
+      // E5 G5 (v7-only assertion changed): the frozen v3 back-fill writes the
+      // v7 shape of the journal, so it runs on a v7 file (the v8 journal was
+      // rebuilt by M6)
+      final dir = Directory.systemTemp.createTempSync('dreampos_mig_v3_');
+      addTearDown(() {
+        try {
+          dir.deleteSync(recursive: true);
+        } catch (_) {}
+      });
       final a = newId(), b = newId();
-      await f.db.into(f.db.suppliers).insert(SuppliersCompanion.insert(id: a, name: 'A', balance: const Value(7000)));
-      await f.db.into(f.db.suppliers).insert(SuppliersCompanion.insert(id: b, name: 'B'));
-      expect(await insertOpeningSupplierEntries(f.db), 1);
-      expect(await insertOpeningSupplierEntries(f.db), 0);
-      final rows = await f.db.select(f.db.supplierLedger).get();
-      expect(rows.single.supplierId, a);
-      expect(rows.single.kind, 'opening');
-      expect(rows.single.amount, 7000);
-      expect(rows.single.balanceAfter, 7000);
-      expect(rows.single.note, 'Начальный остаток');
+      final file = v7SchemaFile(dir, 'v7.sqlite');
+      rawExec(file, [
+        "INSERT INTO suppliers (id, name, balance) VALUES ('$a', 'A', 7000)",
+        "INSERT INTO suppliers (id, name) VALUES ('$b', 'B')",
+      ]);
+      final raw = sql.sqlite3.open(file.path);
+      addTearDown(raw.dispose);
+      final legacy = Sqlite3LegacySql(raw);
+      expect(await legacyInsertOpeningSupplierEntries(legacy), 1);
+      expect(await legacyInsertOpeningSupplierEntries(legacy), 0);
+      final rows = raw.select('SELECT * FROM supplier_ledger');
+      expect(rows.single['supplier_id'], a);
+      expect(rows.single['kind'], 'opening');
+      expect(rows.single['amount'], 7000);
+      expect(rows.single['balance_after'], 7000);
+      expect(rows.single['note'], 'Начальный остаток');
     });
 
     test('a half-migrated v2 file (column already added) still upgrades', () async {
@@ -225,20 +244,17 @@ void main() {
           dir.deleteSync(recursive: true);
         } catch (_) {}
       });
-      final file = File('${dir.path}${Platform.pathSeparator}v2.sqlite');
       final owes = newId();
-      final v2 = AppDatabase(NativeDatabase(file, setup: registerSqlFunctions));
-      await v2.into(v2.suppliers).insert(SuppliersCompanion.insert(id: owes, name: 'Должны', balance: const Value(900)));
-      // An interrupted earlier upgrade: tables created, cancelled_at added,
-      // cancel_reason not yet, no opening rows, user_version still 2.
-      for (final sql in [
+      // The frozen v7 schema stripped down (E5 G4): an interrupted earlier
+      // upgrade: tables created, cancelled_at added, cancel_reason not yet,
+      // no opening rows, user_version still 2.
+      final file = v7SchemaFile(dir, 'v2.sqlite');
+      rawExec(file, [
+        "INSERT INTO suppliers (id, name, balance) VALUES ('$owes', 'Должны', 900)",
         'DROP TABLE supplier_ledger',
         'ALTER TABLE supplier_payments DROP COLUMN cancel_reason',
         'PRAGMA user_version = 2',
-      ]) {
-        await v2.customStatement(sql);
-      }
-      await v2.close();
+      ]);
 
       final db = AppDatabase(NativeDatabase(file, setup: registerSqlFunctions));
       addTearDown(db.close);
@@ -249,7 +265,7 @@ void main() {
       final cols = await db.customSelect('PRAGMA table_info(supplier_payments)').get();
       expect(cols.map((r) => r.read<String>('name')), containsAll(['cancelled_at', 'cancel_reason']));
       final version = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(version.data.values.first, 7);
+      expect(version.data.values.first, 8); // E5 G1b: the chain goes on to v8
     });
 
     test('a v2 database is upgraded: tables, columns, indexes, opening entries', () async {
@@ -259,25 +275,21 @@ void main() {
           dir.deleteSync(recursive: true);
         } catch (_) {}
       });
-      final file = File('${dir.path}${Platform.pathSeparator}v2.sqlite');
       final owes = newId(), zero = newId(), credit = newId();
 
-      // Build the v3 schema, then strip it down to v2.
-      final v2 = AppDatabase(NativeDatabase(file, setup: registerSqlFunctions));
-      await v2.into(v2.suppliers).insert(SuppliersCompanion.insert(id: owes, name: 'Должны', balance: const Value(12500)));
-      await v2.into(v2.suppliers).insert(SuppliersCompanion.insert(id: zero, name: 'Ноль'));
-      await v2.into(v2.suppliers).insert(SuppliersCompanion.insert(id: credit, name: 'Аванс', balance: const Value(-300)));
-      for (final sql in [
+      // The frozen v7 schema stripped down to v2 (E5 G4).
+      final file = v7SchemaFile(dir, 'v2.sqlite');
+      rawExec(file, [
+        "INSERT INTO suppliers (id, name, balance) VALUES ('$owes', 'Должны', 12500)",
+        "INSERT INTO suppliers (id, name) VALUES ('$zero', 'Ноль')",
+        "INSERT INTO suppliers (id, name, balance) VALUES ('$credit', 'Аванс', -300)",
         'DROP TABLE supplier_ledger',
         'DROP TABLE goods_receipt_items',
         'DROP TABLE goods_receipts',
         'ALTER TABLE supplier_payments DROP COLUMN cancel_reason',
         'ALTER TABLE supplier_payments DROP COLUMN cancelled_at',
         'PRAGMA user_version = 2',
-      ]) {
-        await v2.customStatement(sql);
-      }
-      await v2.close();
+      ]);
 
       final db = AppDatabase(NativeDatabase(file, setup: registerSqlFunctions));
       addTearDown(db.close);
@@ -292,7 +304,7 @@ void main() {
       expect(byS.containsKey(zero), isFalse);
 
       final version = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(version.data.values.first, 7);
+      expect(version.data.values.first, 8); // E5 G1b: the chain goes on to v8
       final idx = await db
           .customSelect("SELECT name FROM sqlite_master WHERE type = 'index' AND name LIKE 'ix_%'")
           .get();

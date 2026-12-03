@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart' show Value, BooleanExpressionOperators;
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/providers.dart';
 import 'package:dreampos/domain/errors.dart';
@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
+import '../../support/catalog_builders.dart';
 
 Product _p({double stock = 0, double min = 0, String unit = 'pcs', int cost = 100}) => Product(
       id: 'p',
@@ -27,6 +28,12 @@ Product _p({double stock = 0, double min = 0, String unit = 'pcs', int cost = 10
       warrantyMonths: 0,
       isActive: true,
       isFavorite: false,
+      type: 'goods',
+      vatMode: 'standard',
+      tracking: 'none',
+      marking: 'none',
+      isWeighted: false,
+      ageRestricted: false,
     );
 
 void main() {
@@ -143,8 +150,8 @@ void main() {
       final r1 = await repo.receiveOrder(oid, [ReceiveLineInput(itemId: ia.id, qty: 4)], userId: f.owner.id);
       expect(r1.value, 2000);
       expect(r1.fullyReceived, isFalse);
-      expect((await f.reload(a)).stockQty, 4);
-      expect((await f.reload(a)).costPrice, 500);
+      expect((await stockOf(f.db, a.id)), 4);
+      expect((await costOf(f.db, a.id)), 500);
       expect((await reloadS(s)).balance, 2000);
       o = await (f.db.select(f.db.purchaseOrders)..where((t) => t.id.equals(oid))).getSingle();
       expect(o.status, 'ordered');
@@ -160,9 +167,9 @@ void main() {
       ]);
       expect(r2.fullyReceived, isTrue);
       expect(r2.value, 3000 + 1250);
-      expect((await f.reload(a)).stockQty, 10);
-      expect((await f.reload(b)).stockQty, 5);
-      expect((await f.reload(b)).costPrice, 250);
+      expect((await stockOf(f.db, a.id)), 10);
+      expect((await stockOf(f.db, b.id)), 5);
+      expect((await costOf(f.db, b.id)), 250);
       expect((await reloadS(s)).balance, 2000 + 4250);
       o = await (f.db.select(f.db.purchaseOrders)..where((t) => t.id.equals(oid))).getSingle();
       expect(o.status, 'received');
@@ -171,9 +178,9 @@ void main() {
       final docs = await (f.db.select(f.db.goodsReceipts)..where((r) => r.orderId.equals(oid))).get();
       expect(docs.map((d) => d.number).toList()..sort(), [1, 2], reason: 'one receipt document per receiving');
       expect(docs.every((d) => d.supplierId == s.id && d.status == 'posted'), isTrue);
-      final moves = await (f.db.select(f.db.stockMovements)..where((m) => m.refId.isIn(docs.map((d) => d.id)))).get();
+      final moves = await (f.db.select(f.db.stockMovements)..where((m) => m.docId.isIn(docs.map((d) => d.id)))).get();
       expect(moves.length, 3);
-      expect(moves.every((m) => m.refType == 'receipt' && m.type == 'receipt'), isTrue);
+      expect(moves.every((m) => m.docType == 'goods_receipts' && m.type == 'receipt'), isTrue);
       final docItems = await f.db.select(f.db.goodsReceiptItems).get();
       expect(docItems.length, 3);
       expect(docItems.every((i) => i.orderItemId != null), isTrue);
@@ -234,7 +241,7 @@ void main() {
       await repo.cancelOrder(oid, reason: 'недопоставка');
       final o = await (f.db.select(f.db.purchaseOrders)..where((t) => t.id.equals(oid))).getSingle();
       expect(o.status, 'received');
-      expect((await f.reload(a)).stockQty, 3);
+      expect((await stockOf(f.db, a.id)), 3);
     });
 
     test('draft edit replaces lines; non-draft cannot be edited', () async {
@@ -243,8 +250,12 @@ void main() {
       final b = await f.product('B');
       final oid = await repo.saveDraftOrder(supplierId: s.id, lines: [PoLineInput(productId: a.id, qty: 1, unitCost: 10)]);
       await repo.saveDraftOrder(id: oid, supplierId: s.id, lines: [PoLineInput(productId: b.id, qty: 2, unitCost: 10)]);
-      final items = await (f.db.select(f.db.purchaseOrderItems)..where((i) => i.orderId.equals(oid))).get();
+      // E5 G5 (v7-only assertion changed): the replaced lines are
+      // soft-deleted (DB §1.14, class L), the live set is the new one
+      final items =
+          await (f.db.select(f.db.purchaseOrderItems)..where((i) => i.orderId.equals(oid) & i.deletedAt.isNull())).get();
       expect(items.single.productId, b.id);
+      expect([items.single.lineNo, items.single.total], [1, 20]);
       await repo.markOrdered(oid);
       await expectLater(
           () => repo.saveDraftOrder(id: oid, supplierId: s.id, lines: [PoLineInput(productId: a.id, qty: 1, unitCost: 1)]),
@@ -296,8 +307,7 @@ void main() {
     test('reorder suggestions from real sales, grouped orders created', () async {
       final s = await supplier();
       final milk = await f.product('Молоко', price: 1000, cost: 600, stock: 40);
-      await (f.db.update(f.db.products)..where((p) => p.id.equals(milk.id)))
-          .write(ProductsCompanion(supplierId: Value(s.id)));
+      await updateProduct(f.db, milk.id, supplierId: Value(s.id));
       final slow = await f.product('Соль', stock: 100);
       final sales = SaleService(f.db);
       await sales.checkout(CheckoutRequest(
@@ -372,7 +382,7 @@ void main() {
                 ReceiveLineInput(itemId: ib.id, qty: 3), // more than ordered
               ]),
           throwsA(isA<BusinessException>()));
-      expect((await f.reload(a)).stockQty, 0);
+      expect((await stockOf(f.db, a.id)), 0);
       expect((await reloadS(s)).balance, 0);
       final again = await (f.db.select(f.db.purchaseOrderItems)..where((i) => i.orderId.equals(oid))).get();
       expect(again.every((i) => i.receivedQty == 0), isTrue);
@@ -384,11 +394,18 @@ void main() {
             id: '$pid$day',
             createdAt: DateTime(2026, 1, day),
             updatedAt: DateTime(2026, 1, day),
+            docType: 'goods_receipts',
+            effectDate: DateTime(2026, 1, day),
+            businessDate: '2026-01-0$day',
+            warehouseId: 'wh',
+            variantId: pid,
             productId: pid,
             type: 'receipt',
             qty: 1,
             qtyAfter: 1,
             unitCost: cost,
+            costAmount: cost,
+            costEstimated: false,
           );
       final h = buildPriceHistory([m('a', 1100, 3), m('a', 1000, 1), m('a', 1120, 2), m('b', 500, 1)]);
       final a = h['a']!;

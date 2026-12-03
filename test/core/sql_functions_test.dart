@@ -5,6 +5,7 @@ import 'package:dreampos/core/widgets/pickers.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers.dart';
+import '../support/catalog_builders.dart';
 
 void main() {
   test('likeToRegExp handles wildcards and escape', () {
@@ -17,10 +18,8 @@ void main() {
   test('Cyrillic LIKE / lower / upper are case-insensitive in SQL', () async {
     final db = memoryDb();
     addTearDown(db.close);
-    await db.into(db.products).insert(
-        ProductsCompanion.insert(id: newId(), name: 'Молоко 2.5% 1л', price: 1000));
-    await db.into(db.products).insert(
-        ProductsCompanion.insert(id: newId(), name: "O'zbek choyi", price: 1000));
+    await insertProduct(db, id: newId(), name: 'Молоко 2.5% 1л', price: 1000);
+    await insertProduct(db, id: newId(), name: "O'zbek choyi", price: 1000);
     expect((await searchProducts(db, 'молоко')).single.name, 'Молоко 2.5% 1л');
     expect((await searchProducts(db, 'МОЛОКО')).length, 1);
     expect((await searchProducts(db, "o'ZBEK")).length, 1);

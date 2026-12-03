@@ -39,8 +39,11 @@ const movementsLimit = 500;
 
 final movementsProvider = StreamProvider.family<List<StockMovement>, MovementQuery>((ref, q) {
   final db = ref.watch(databaseProvider);
-  final sel = db.select(db.stockMovements)..where((m) => m.deletedAt.isNull());
-  if (q.type != null) sel.where((m) => m.type.equals(q.type!));
+  // value-only rows of v8 (cost adjustments, qty 0) are not stock moves of
+  // the 1.x journal; a void of a sale shows as a return, as in 1.x (E5 G4)
+  final sel = db.select(db.stockMovements)
+    ..where((m) => m.deletedAt.isNull() & m.type.isNotIn(valueOnlyMovementTypes));
+  if (q.type != null) sel.where((m) => m.type.isIn(movementTypesOf(q.type!)));
   if (q.productId != null) sel.where((m) => m.productId.equals(q.productId!));
   if (q.from != null) sel.where((m) => m.createdAt.isBiggerOrEqualValue(q.from!));
   if (q.to != null) sel.where((m) => m.createdAt.isSmallerThanValue(q.to!));
@@ -236,7 +239,7 @@ class _MovementsTabState extends ConsumerState<MovementsTab> {
                     productName: p?.name ?? l.invDeletedProduct,
                     userName: users[m.userId],
                     reference: reference,
-                    onTap: reference == null ? null : () => showReceiptDocument(context, m.refId!),
+                    onTap: reference == null ? null : () => showReceiptDocument(context, m.docId!),
                   );
                 }
 

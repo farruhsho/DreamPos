@@ -53,7 +53,7 @@ final syncPrefillProvider = FutureProvider.autoDispose<SyncPrefill>((ref) async 
 final syncConflictsProvider = StreamProvider.autoDispose<List<SyncConflict>>((ref) {
   final db = ref.watch(databaseProvider);
   final q = db.select(db.syncConflicts)
-    ..orderBy([(c) => OrderingTerm.desc(c.id)])
+    ..orderBy([(c) => OrderingTerm.desc(c.at), (c) => OrderingTerm.desc(c.id)])
     ..limit(200);
   return q.watch();
 });

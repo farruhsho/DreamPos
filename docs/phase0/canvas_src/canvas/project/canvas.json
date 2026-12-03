@@ -64,7 +64,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 2790,
+   "h": 2917,
    "title": "Обзор холста: продукт, приложения, страницы, принципы, основа, обозначения",
    "page": "overview",
    "expand": "fill"
@@ -105,7 +105,7 @@
   },
   "_shell/shell-mobile.dc.html": {
    "x": 0,
-   "y": 2910,
+   "y": 3037,
    "w": 390,
    "h": 844,
    "title": "Каркас владельца — телефон (нижняя навигация, сводка)",
@@ -113,7 +113,7 @@
   },
   "_shell/shell-pos-tablet.dc.html": {
    "x": 470,
-   "y": 2910,
+   "y": 3037,
    "w": 1024,
    "h": 768,
    "title": "Каркас кассы — планшет (офлайн‑индикатор)",
@@ -121,7 +121,7 @@
   },
   "_shell/shell-pos.dc.html": {
    "x": 1574,
-   "y": 2910,
+   "y": 3037,
    "w": 1440,
    "h": 900,
    "title": "Каркас кассы — ПК (полоса кассы, каталог, чек, подсказки клавиш)",
@@ -1831,7 +1831,7 @@
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "Подбор — таблица",
+   "title": "Подбор — таблица: остатки по складам и цены в строке",
    "page": "pick",
    "expand": "fill"
   },
@@ -1840,7 +1840,7 @@
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "Подбор — плитки",
+   "title": "Подбор — плитки с фото и счётчиком",
    "page": "pick",
    "expand": "fill"
   },
@@ -1849,7 +1849,7 @@
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "Подбор — несколько по коду",
+   "title": "Подбор — по коду найдено несколько товаров",
    "page": "pick",
    "expand": "fill"
   },
@@ -1858,7 +1858,7 @@
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "Приход — неизвестный штрихкод",
+   "title": "Приход: неизвестный штрихкод — привязать или создать",
    "page": "pick",
    "expand": "fill"
   },
@@ -1867,73 +1867,126 @@
    "y": 1020,
    "w": 1440,
    "h": 900,
-   "title": "Подбор — единицы и ступени",
+   "title": "Подбор стройматериалов — единицы, упаковки и цена от количества",
+   "page": "pick",
+   "expand": "fill"
+  },
+  "pick/PICK-06-desktop-purchase-order.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 1000,
+   "title": "Заказ поставщику: подбор с нормами и корзиной «Подобрано»",
+   "page": "pick",
+   "expand": "fill"
+  },
+  "pick/PICK-07-desktop-offline.dc.html": {
+   "x": 3040,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Подбор офлайн — остатки других филиалов на 13:58",
+   "page": "pick",
+   "expand": "fill"
+  },
+  "pick/PICK-08-desktop-empty-no-access.dc.html": {
+   "x": 4560,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Подбор — ничего не найдено, колонки без прав",
    "page": "pick",
    "expand": "fill"
   },
   "pick/PICK-09-tablet-tiles-tree.dc.html": {
-   "x": 1520,
-   "y": 1020,
+   "x": 0,
+   "y": 2140,
    "w": 1024,
    "h": 768,
-   "title": "Подбор на планшете — плитки и группы",
+   "title": "Подбор на планшете — плитки и группы в шторке",
    "page": "pick"
   },
   "pick/PICK-10-tablet-table.dc.html": {
-   "x": 2624,
-   "y": 1020,
+   "x": 1104,
+   "y": 2140,
    "w": 1024,
    "h": 768,
-   "title": "Подбор на планшете — таблица",
+   "title": "Подбор на планшете — таблица и экранная клавиатура",
    "page": "pick"
   },
   "pick/PICK-11-phone-list.dc.html": {
-   "x": 3728,
-   "y": 1020,
+   "x": 2208,
+   "y": 2140,
    "w": 390,
    "h": 844,
-   "title": "Подбор на телефоне — список",
+   "title": "Подбор на телефоне — список с ценами и остатками",
    "page": "pick"
   },
   "pick/PICK-12-phone-groups.dc.html": {
-   "x": 4198,
-   "y": 1020,
+   "x": 2678,
+   "y": 2140,
    "w": 390,
    "h": 844,
-   "title": "Подбор на телефоне — группы",
+   "title": "Подбор на телефоне — группы и фильтры",
    "page": "pick"
   },
   "pick/PICK-13-phone-camera.dc.html": {
-   "x": 4668,
-   "y": 1020,
+   "x": 3148,
+   "y": 2140,
    "w": 390,
    "h": 844,
-   "title": "Подбор камерой подряд",
+   "title": "Подбор на телефоне — непрерывное сканирование камерой",
    "page": "pick"
   },
   "pick/PICK-14-phone-quantity.dc.html": {
-   "x": 5138,
-   "y": 1020,
+   "x": 3618,
+   "y": 2140,
    "w": 390,
    "h": 844,
-   "title": "Подбор — количество и единица",
+   "title": "Подбор на телефоне — количество, единица и остатки по складам",
    "page": "pick"
   },
   "pick/PICK-15-phone-unknown-code.dc.html": {
-   "x": 5608,
-   "y": 1020,
+   "x": 4088,
+   "y": 2140,
    "w": 390,
    "h": 844,
-   "title": "Подбор — неизвестный штрихкод",
+   "title": "Подбор на телефоне — неизвестный штрихкод",
    "page": "pick"
   },
   "pick/PICK-16-phone-tiles.dc.html": {
-   "x": 0,
-   "y": 2040,
+   "x": 4558,
+   "y": 2140,
    "w": 390,
    "h": 844,
-   "title": "Подбор на телефоне — плитки",
+   "title": "Подбор на телефоне — плитки с фото",
    "page": "pick"
+  },
+  "pick/PICK-17-phone-camera-denied.dc.html": {
+   "x": 5028,
+   "y": 2140,
+   "w": 390,
+   "h": 844,
+   "title": "Подбор на телефоне — нет доступа к камере",
+   "page": "pick"
+  },
+  "pick/PICK-18-desktop-empty-catalog.dc.html": {
+   "x": 0,
+   "y": 3104,
+   "w": 1440,
+   "h": 900,
+   "title": "Подбор — каталог пуст",
+   "page": "pick",
+   "expand": "fill"
+  },
+  "pick/PICK-19-desktop-tariff-limit.dc.html": {
+   "x": 1520,
+   "y": 3104,
+   "w": 1440,
+   "h": 900,
+   "title": "Подбор на тарифе «Старт» — один склад и розничная цена",
+   "page": "pick",
+   "expand": "fill"
   },
   "cat/CAT-01-catalog-empty.dc.html": {
    "x": 0,
@@ -4241,6 +4294,9 @@
   "pick/PICK-03-desktop-scan-multiple.dc.html",
   "pick/PICK-04-desktop-unknown-code.dc.html",
   "pick/PICK-05-desktop-units-tiers.dc.html",
+  "pick/PICK-06-desktop-purchase-order.dc.html",
+  "pick/PICK-07-desktop-offline.dc.html",
+  "pick/PICK-08-desktop-empty-no-access.dc.html",
   "pick/PICK-09-tablet-tiles-tree.dc.html",
   "pick/PICK-10-tablet-table.dc.html",
   "pick/PICK-11-phone-list.dc.html",
@@ -4249,6 +4305,9 @@
   "pick/PICK-14-phone-quantity.dc.html",
   "pick/PICK-15-phone-unknown-code.dc.html",
   "pick/PICK-16-phone-tiles.dc.html",
+  "pick/PICK-17-phone-camera-denied.dc.html",
+  "pick/PICK-18-desktop-empty-catalog.dc.html",
+  "pick/PICK-19-desktop-tariff-limit.dc.html",
   "cat/CAT-01-catalog-empty.dc.html",
   "cat/CAT-01-catalog-grid.dc.html",
   "cat/CAT-01-catalog-limit.dc.html",

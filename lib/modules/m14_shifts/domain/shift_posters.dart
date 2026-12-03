@@ -5,11 +5,18 @@
 // checks inside it in today's order and the writes in today's order
 // ([PlanOrder.asWritten]).
 //
-// v7 has no money journal: a cash operation is its `cash_movements` row (the
-// drawer is derived from document rows in [ShiftService.report]), so the
-// posters write document rows only.
-// TODO(E5): v8 `MoneyEffect`s `cash.<kind>` (legs 1/2), `shift.close_diff`
-//   and `shift.open_diff` behind build.posting_ek (MM §6.17–6.20).
+// E5 G6 (DB §5.2.1, §5.2.3; FINANCIAL_LOGIC ПР-ФЛ-02): a shift is opened on
+// its register (`register_id` NN: the bound register, else by device code,
+// else R0 — the rule of migration step 5) with the register's primary cash
+// account and the set H; a cash operation gets its number (counter
+// `cash_op`), accounts and article and writes its money effects `cash.<kind>`
+// — leg 1 on the register's cash account with the shift, and for a
+// collection leg 2 on the branch safe without a shift (keys
+// `effectKey('cash_movements', id, 'cash.<kind>', 1|2)`). The close writes
+// `posted_at/by` and `cash_difference`. The drawer (X/Z) keeps the v7
+// formula from the document rows; `opening_expected` / `opening_difference`
+// and the `shift.open_diff` / `shift.close_diff` effects come with E5 G9b
+// (E5_SCHEMA_FREEZE Р-37).
 //
 // Idempotency (plan_engine §7): the shift id and the cash movement id are
 // the command id when the caller passes one, so a repeat finds the posted
@@ -26,10 +33,18 @@ final class ShiftOpenCommand {
 
 /// What [ShiftOpenPoster.load] read.
 final class ShiftOpenState {
-  const ShiftOpenState(this.shiftId, this.deviceCode, this.at);
+  const ShiftOpenState(this.shiftId, this.deviceCode, this.at,
+      {required this.registerId, required this.cashAccountId, required this.doc});
   final String shiftId;
   final String? deviceCode;
   final DateTime at;
+
+  /// The register of the shift and its primary cash account (DB §5.2.1).
+  final String registerId;
+  final String cashAccountId;
+
+  /// Branch, currency, business date of the shift (set H).
+  final DocContext doc;
 }
 
 final class ShiftOpenPoster extends DocumentPoster<ShiftOpenCommand, ShiftOpenState, Shift> {
@@ -49,7 +64,9 @@ final class ShiftOpenPoster extends DocumentPoster<ShiftOpenCommand, ShiftOpenSt
     final db = run.db;
     final s = await (db.select(db.shifts)..where((t) => t.id.equals(id))).getSingleOrNull();
     if (s == null) return null;
-    if (s.openedBy != cmd.userId || s.openingCash != cmd.openingCash || s.registerId != cmd.registerId) {
+    if (s.openedBy != cmd.userId ||
+        s.openingCash != cmd.openingCash ||
+        (cmd.registerId != null && s.registerId != cmd.registerId)) {
       throw alreadyPostedByOther();
     }
     return s;
@@ -66,7 +83,12 @@ final class ShiftOpenPoster extends DocumentPoster<ShiftOpenCommand, ShiftOpenSt
     if (existing != null) {
       throw BusinessException(L.current.errShiftAlreadyOpen(docNo(existing.number, existing.deviceCode)));
     }
-    return ShiftOpenState(run.ctx.commandId ?? newId(), await run.db.deviceCode(), DateTime.now());
+    final sql = DriftLegacySql(run.db);
+    final doc = await docContextOf(sql, userId: cmd.userId);
+    final code = await run.db.deviceCode();
+    final register = await shiftRegisterFor(sql, preferred: cmd.registerId ?? doc.registerId, deviceCode: code);
+    return ShiftOpenState(run.ctx.commandId ?? newId(), code, _wholeSeconds(DateTime.now()),
+        registerId: register, cashAccountId: FinanceIds.registerCash(register, doc.currency), doc: doc);
   }
 
   @override
@@ -86,10 +108,18 @@ final class ShiftOpenPoster extends DocumentPoster<ShiftOpenCommand, ShiftOpenSt
           id: s.shiftId,
           number: numbers['shift']!,
           deviceCode: Value(s.deviceCode),
-          registerId: Value(cmd.registerId),
+          registerId: s.registerId,
+          branchId: Value(s.doc.branchId),
+          docDate: s.at,
+          businessDate: s.doc.businessDate(s.at),
+          createdBy: Value(s.doc.user),
+          currencyCode: s.doc.currency,
+          cashAccountId: s.cashAccountId,
           openedBy: cmd.userId,
           openedAt: s.at,
           openingCash: Value(cmd.openingCash),
+          createdAt: Value(s.at),
+          updatedAt: Value(s.at),
         ),
       ),
       AuditRecord(
@@ -139,7 +169,35 @@ final class CashMovementCommand {
   final String? expenseCategory;
 }
 
-final class CashMovementPoster extends DocumentPoster<CashMovementCommand, String, bool> {
+/// What [CashMovementPoster.load] read: the movement id, the shift, the
+/// tenancy of the document and the accounts / article (DB §5.2.3).
+final class CashMovementState {
+  const CashMovementState({
+    required this.id,
+    required this.shift,
+    required this.doc,
+    required this.at,
+    required this.deviceCode,
+    required this.glAccountId,
+    required this.cfArticle,
+    required this.counterAccountId,
+  });
+  final String id;
+  final Shift shift;
+  final DocContext doc;
+  final DateTime at;
+  final String? deviceCode;
+
+  /// Article: the expense category's 6xxx, 3200 for a pay-in, 3300 for a
+  /// pay-out; none for a collection.
+  final String? glAccountId;
+  final String cfArticle;
+
+  /// The branch safe of a collection (DB §8.3 step 7: direct collection).
+  final String? counterAccountId;
+}
+
+final class CashMovementPoster extends DocumentPoster<CashMovementCommand, CashMovementState, bool> {
   const CashMovementPoster(this.svc);
   final ShiftService svc;
 
@@ -198,9 +256,10 @@ final class CashMovementPoster extends DocumentPoster<CashMovementCommand, Strin
     return GuardRequirement(docType: DocTypes.cashMovements, docId: cmd.shiftId, permissions: [need]);
   }
 
-  /// The shift must be open; money going out must be in the drawer.
+  /// The shift must be open; money going out must be in the drawer. Then the
+  /// accounts and the article of the operation (DB §5.2.3).
   @override
-  Future<String> load(CashMovementCommand cmd, PostingRun run) async {
+  Future<CashMovementState> load(CashMovementCommand cmd, PostingRun run) async {
     final db = run.db;
     final shift = await (db.select(db.shifts)..where((s) => s.id.equals(cmd.shiftId))).getSingle();
     if (shift.status != 'open') throw BusinessException(L.current.errShiftClosed);
@@ -210,54 +269,142 @@ final class CashMovementPoster extends DocumentPoster<CashMovementCommand, Strin
         throw BusinessException(L.current.errNotEnoughCash);
       }
     }
-    return run.ctx.commandId ?? newId();
+    final store = FinanceStore(db);
+    final glCode = switch (cmd.kind) {
+      'pay_in' => glOwnerContribution,
+      'pay_out' => glOwnerDraw,
+      'expense' => glCodeOfExpenseCategory(cmd.expenseCategory),
+      _ => null,
+    };
+    final cf = switch (cmd.kind) {
+      'collection' => cfInternalTransfer,
+      'pay_in' => cfOwnerContribution,
+      _ => (glCode == null ? null : await store.cfOf(glCode)) ?? cfOtherExpense,
+    };
+    final doc = await docContextOf(DriftLegacySql(db), userId: cmd.userId);
+    final branch = shift.branchId ?? doc.branchId;
+    return CashMovementState(
+      id: run.ctx.commandId ?? newId(),
+      shift: shift,
+      doc: doc,
+      at: _wholeSeconds(DateTime.now()),
+      deviceCode: await db.deviceCode(),
+      glAccountId: glCode == null ? null : store.gl(glCode),
+      cfArticle: cf,
+      counterAccountId: cmd.kind == 'collection' && branch != null ? store.safeOf(branch) : null,
+    );
   }
 
-  /// Movement row → audit `cash.<kind>`, as before.
+  /// The number of the operation (DB §5.2.3: counter `cash_op`, E5 G6).
   @override
-  PostingPlan plan(CashMovementCommand cmd, String id, Map<String, int> numbers, PostingRun run) => PostingPlan(
-    order: PlanOrder.asWritten,
-    steps: [
-      RowWrite(
-        'cash_movements',
-        id,
-        values: CashMovementsCompanion.insert(
-          id: id,
-          shiftId: cmd.shiftId,
-          kind: cmd.kind,
-          amount: cmd.amount,
-          reason: Value(cmd.reason),
-          expenseCategory: Value(cmd.expenseCategory),
-          userId: Value(cmd.userId),
+  Future<Map<String, int>> allocateNumbers(CashMovementCommand cmd, CashMovementState state, PostingRun run) async =>
+      {'cash_op': await run.db.nextNumber('cash_op')};
+
+  /// Movement row → money `cash.<kind>` (leg 1, and leg 2 of a collection)
+  /// → audit `cash.<kind>`, as before.
+  @override
+  PostingPlan plan(CashMovementCommand cmd, CashMovementState s, Map<String, int> numbers, PostingRun run) {
+    final id = s.id;
+    final shift = s.shift;
+    final kind = 'cash.${cmd.kind}';
+    final leg1 = cmd.kind == 'pay_in' ? cmd.amount : -cmd.amount;
+    final businessDate = s.doc.businessDate(s.at);
+    final branch = shift.branchId ?? s.doc.branchId;
+    final money = run.registry.hasWriter(EffectJournal.money);
+    return PostingPlan(
+      order: PlanOrder.asWritten,
+      steps: [
+        RowWrite(
+          'cash_movements',
+          id,
+          values: CashMovementsCompanion.insert(
+            id: id,
+            shiftId: cmd.shiftId,
+            kind: cmd.kind,
+            amount: cmd.amount,
+            reason: Value(cmd.reason),
+            expenseCategory: Value(cmd.expenseCategory),
+            userId: Value(cmd.userId),
+            number: Value(numbers['cash_op']),
+            deviceCode: Value(s.deviceCode),
+            registerId: Value(shift.registerId),
+            branchId: Value(branch),
+            docDate: Value(s.at),
+            businessDate: Value(businessDate),
+            status: const Value('posted'),
+            postedAt: Value(s.at),
+            postedBy: Value(s.doc.user),
+            createdBy: Value(s.doc.user),
+            currencyCode: Value(shift.currencyCode),
+            amountBase: Value(cmd.amount),
+            accountId: Value(shift.cashAccountId),
+            counterAccountId: Value(s.counterAccountId),
+            glAccountId: Value(s.glAccountId),
+            createdAt: Value(s.at),
+            updatedAt: Value(s.at),
+          ),
         ),
-      ),
-      AuditRecord(
-        _cashAuditCodes[cmd.kind]!,
-        userId: cmd.userId,
-        entity: 'shift',
-        entityId: cmd.shiftId,
-        details: '${cmd.amount}; ${cmd.reason ?? ''}',
-      ),
-    ].map(planStep).toList(),
-    events: [
-      DomainEvent(
-        switch (cmd.kind) {
-          'pay_in' => EventNames.cashPaidIn,
-          'collection' => EventNames.cashCollected,
-          _ => EventNames.cashPaidOut, // pay_out, expense: cash leaves the drawer
-        },
-        docType: DocTypes.cashMovements,
-        docId: id,
-        payload: {'shift_id': cmd.shiftId, 'amount': cmd.amount},
-      ),
-    ],
-  );
+        if (money)
+          MoneyEffects.move(
+            docType: DocTypes.cashMovements,
+            docId: id,
+            kind: kind,
+            lineRef: 1,
+            accountId: shift.cashAccountId,
+            amount: leg1,
+            currency: shift.currencyCode,
+            cfArticle: s.cfArticle,
+            effectDate: s.at,
+            businessDate: businessDate,
+            branchId: branch,
+            glAccountId: s.glAccountId,
+            shiftId: shift.id,
+            registerId: shift.registerId,
+            userId: cmd.userId,
+          ),
+        if (money && s.counterAccountId != null)
+          MoneyEffects.move(
+            docType: DocTypes.cashMovements,
+            docId: id,
+            kind: kind,
+            lineRef: 2,
+            accountId: s.counterAccountId!,
+            amount: cmd.amount,
+            currency: shift.currencyCode,
+            cfArticle: cfInternalTransfer,
+            effectDate: s.at,
+            businessDate: businessDate,
+            branchId: branch,
+            userId: cmd.userId,
+          ),
+        AuditRecord(
+          _cashAuditCodes[cmd.kind]!,
+          userId: cmd.userId,
+          entity: 'shift',
+          entityId: cmd.shiftId,
+          details: '${cmd.amount}; ${cmd.reason ?? ''}',
+        ),
+      ].map(planStep).toList(),
+      events: [
+        DomainEvent(
+          switch (cmd.kind) {
+            'pay_in' => EventNames.cashPaidIn,
+            'collection' => EventNames.cashCollected,
+            _ => EventNames.cashPaidOut, // pay_out, expense: cash leaves the drawer
+          },
+          docType: DocTypes.cashMovements,
+          docId: id,
+          payload: {'shift_id': cmd.shiftId, 'amount': cmd.amount},
+        ),
+      ],
+    );
+  }
 
   @override
   Future<void> writeRow(RowWrite row, PostingRun run) => _writeShiftRow(run.db, row);
 
   @override
-  Future<bool> result(CashMovementCommand cmd, String id, PostingPlan plan, PostingRun run) async => true;
+  Future<bool> result(CashMovementCommand cmd, CashMovementState s, PostingPlan plan, PostingRun run) async => true;
 }
 
 /// A shift close command (`countedCash` ≥ 0 checked by [ShiftService.close]).
@@ -316,15 +463,26 @@ final class ShiftClosePoster extends DocumentPoster<ShiftCloseCommand, ShiftRepo
         cmd.shiftId,
         op: RowOp.update,
         phase: PlanPhase.status,
-        values: ShiftsCompanion(
-          status: const Value('closed'),
-          closedBy: Value(cmd.userId),
-          closedAt: Value(DateTime.now()),
-          expectedCash: Value(rep.expectedCash),
-          countedCash: Value(cmd.countedCash),
-          note: Value(cmd.note),
-          updatedAt: Value(DateTime.now()),
-        ),
+        values: () {
+          final at = _wholeSeconds(DateTime.now());
+          final diff = cmd.countedCash - rep.expectedCash;
+          return ShiftsCompanion(
+            status: const Value('closed'),
+            closedBy: Value(cmd.userId),
+            closedAt: Value(at),
+            postedAt: Value(at),
+            postedBy: Value(cmd.userId),
+            expectedCash: Value(rep.expectedCash),
+            countedCash: Value(cmd.countedCash),
+            cashDifference: Value(diff),
+            // the difference passed `shift.close` with `max_discrepancy` (or
+            // a manager's PIN): accepted, not yet assigned (DB §5.2.1)
+            discrepancyStatus: Value(diff == 0 ? 'none' : 'open'),
+            discrepancyApprovalStatus: Value(diff == 0 ? 'none' : 'accepted'),
+            note: Value(cmd.note),
+            updatedAt: Value(at),
+          );
+        }(),
       ),
       AuditRecord(
         AuditCodes.shiftClose,
@@ -354,10 +512,16 @@ final class ShiftClosePoster extends DocumentPoster<ShiftCloseCommand, ShiftRepo
 }
 
 /// The rows of the shift documents: the shift itself and its cash movements.
+/// A new shift first gets its register (the default register of the
+/// organization when the file has none, DB §4.2) and the register's cash
+/// account (deterministic ids, lib/core/db/finance_seed.dart).
 Future<void> _writeShiftRow(AppDatabase db, RowWrite row) async {
   switch ((row.table, row.op)) {
     case ('shifts', RowOp.insert):
-      await db.into(db.shifts).insert(row.values! as ShiftsCompanion);
+      final v = row.values! as ShiftsCompanion;
+      await ensureShiftRegister(DriftLegacySql(db), v.registerId.value,
+          ts: DateTime.now().millisecondsSinceEpoch ~/ 1000);
+      await db.into(db.shifts).insert(v);
     case ('shifts', RowOp.update):
       await (db.update(db.shifts)..where((s) => s.id.equals(row.id))).write(row.values! as ShiftsCompanion);
     case ('cash_movements', RowOp.insert):
@@ -375,3 +539,6 @@ const _cashAuditCodes = <String, String>{
   'expense': AuditCodes.cashExpense,
   'collection': AuditCodes.cashCollection,
 };
+
+/// [t] without its milliseconds (the columns store seconds).
+DateTime _wholeSeconds(DateTime t) => DateTime.fromMillisecondsSinceEpoch(t.millisecondsSinceEpoch ~/ 1000 * 1000);

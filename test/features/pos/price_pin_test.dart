@@ -66,7 +66,7 @@ void main() {
 
   testWidgets('a cashier changes a price: POS-13 → manager PIN → the sale consumes the grant', (tester) async {
     await pumpPos(tester);
-    expect(cashier.role, 'cashier');
+    expect(Session(cashier).role, Role.cashier);
     expect(Session(cashier).can(Perm.editPrices), isFalse);
     await tester.tap(find.text('Пальто'));
     await settleAsync(tester);

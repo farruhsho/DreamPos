@@ -1,11 +1,14 @@
-// Writer of the stock journal (MM §5.1 step 4, INV §2.2 StockLedger; v7:
-// `stock_movements` + the `products.stock_qty` cache through
-// [StockService.move], the single stock write site of M06).
+// Writer of the stock journal (MM §5.1 step 4, INV §2.2 StockLedger; E5 G4:
+// `stock_movements` in its v8 shape + the `stock_balances` cache through
+// [StockService.moveRow], the single stock write site of M06).
 //
-// A stock effect is cache-aware (plan_engine §4.2): the balance check and
-// `qty_after` (and for a receipt line the weighted average cost) are computed
-// from the product row at apply time, exactly as `move` / `receive` do for
-// the legacy services.
+// A stock effect is cache-aware (plan_engine §4.2): the balance check,
+// `qty_after` and the cost of the movement (average of the key, the exact
+// receipt sum, the share of the sale a return negates, the true-up of an
+// incoming movement into a negative key) are computed from `stock_balances`
+// at apply time. The row id is the effect's policy: its effect key on v8
+// (DB §1.9), a legacy `effectId` or the command id where the document gives
+// those (D-025).
 import '../../../domain/posting/document_poster.dart';
 import '../../../domain/posting/effects.dart';
 import '../../../domain/posting/posting_registry.dart';
@@ -14,9 +17,10 @@ import 'stock_service.dart';
 
 /// Builds stock effects for posters (data contract of [StockLedgerWriter]).
 abstract final class StockEffects {
-  /// One `move`: [delta] signed, v7 `type`/`ref_type`/`ref_id` columns as
-  /// today; [unitCost] null = the product's current cost; [enforce] refuses
-  /// a negative balance (`code: stock`).
+  /// One movement of [delta] (signed) of the v8 [type] (DB §3.4.1);
+  /// [unitCost]: the cost of an incoming movement with its own cost (null =
+  /// the key's average); [sourceSaleId]: the sale a return / void negates;
+  /// [enforce] refuses a negative balance (`code: stock`).
   static Effect move({
     required String docType,
     required String docId,
@@ -25,13 +29,13 @@ abstract final class StockEffects {
     required String productId,
     required double delta,
     required String type,
-    String? refType,
-    String? refId,
+    String? sourceSaleId,
+    String? reasonCode,
     String? userId,
     String? reason,
     int? unitCost,
     bool enforce = false,
-    RowIdPolicy idPolicy = const RandomRowId(),
+    RowIdPolicy idPolicy = const EffectKeyRowId(),
     String? id,
   }) =>
       Effect(
@@ -45,8 +49,8 @@ abstract final class StockEffects {
           'productId': productId,
           'delta': delta,
           'type': type,
-          'refType': refType,
-          'refId': refId,
+          'sourceSaleId': sourceSaleId,
+          'reasonCode': reasonCode,
           'userId': userId,
           'reason': reason,
           'unitCost': unitCost,
@@ -55,9 +59,8 @@ abstract final class StockEffects {
         },
       );
 
-  /// One goods receipt line ([StockService.receive]): the weighted average
-  /// cost is recomputed from the product row at apply time, then `+qty` is
-  /// moved at [unitCost] (v7 `type` `receipt`).
+  /// One goods receipt line ([StockService.receive]): `+qty` at the exact
+  /// line sum, the true-up of a negative key (`cost_trueup`).
   static Effect receive({
     required String docType,
     required String docId,
@@ -65,10 +68,9 @@ abstract final class StockEffects {
     required String productId,
     required double qty,
     required int unitCost,
-    String? refType,
-    String? refId,
     String? userId,
     String? reason,
+    RowIdPolicy idPolicy = const EffectKeyRowId(),
   }) =>
       Effect(
         journal: EffectJournal.stock,
@@ -76,13 +78,12 @@ abstract final class StockEffects {
         docId: docId,
         kind: StockEffectKinds.stock,
         lineRef: lineRef,
+        idPolicy: idPolicy,
         data: {
           'receive': true,
           'productId': productId,
           'qty': qty,
           'unitCost': unitCost,
-          'refType': refType,
-          'refId': refId,
           'userId': userId,
           'reason': reason,
         },
@@ -98,28 +99,33 @@ final class StockLedgerWriter implements EffectWriter {
   @override
   Future<void> apply(Effect e, PostingRun run) async {
     final d = e.data;
+    // An id given by the command (a legacy `effectId` passed by its caller),
+    // else the effect's policy (a random id: a new UUID v7).
+    final id = d['id'] as String? ?? run.rowIdOf(e);
     if (d['receive'] == true) {
       await StockService(run.db).receive(
+        id: id,
         productId: d['productId']! as String,
         qty: d['qty']! as double,
         unitCost: d['unitCost']! as int,
-        refType: d['refType'] as String?,
-        refId: d['refId'] as String?,
+        docType: e.docType,
+        docId: e.docId,
+        lineRef: e.lineRef,
         userId: d['userId'] as String?,
         reason: d['reason'] as String?,
       );
       return;
     }
     await StockService(run.db).move(
-      // An id given by the command (a legacy `effectId` passed by its
-      // caller), else the effect's policy; a random id is made by `move`
-      // itself (the legacy call passes none).
-      id: d['id'] as String? ?? (e.idPolicy is RandomRowId ? null : run.rowIdOf(e)),
+      id: id,
       productId: d['productId']! as String,
       delta: d['delta']! as double,
       type: d['type']! as String,
-      refType: d['refType'] as String?,
-      refId: d['refId'] as String?,
+      docType: e.docType,
+      docId: e.docId,
+      lineRef: e.lineRef,
+      sourceSaleId: d['sourceSaleId'] as String?,
+      reasonCode: d['reasonCode'] as String?,
       userId: d['userId'] as String?,
       reason: d['reason'] as String?,
       unitCost: d['unitCost'] as int?,

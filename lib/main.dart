@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
 import 'app/bootstrap.dart';
+import 'app/migration_blocked_screen.dart';
 import 'app/newer_db_screen.dart';
 import 'core/db/db_location.dart';
 import 'core/diagnostics/crash_log.dart';
@@ -21,8 +22,12 @@ Future<void> main() async {
     } catch (_) {}
     log = CrashLog(logs)..install();
     final boot = await bootstrap();
+    if (boot.block == DbBlock.newer) {
+      runApp(NewerDatabaseApp(uiLocale: boot.uiLocale, fileSchema: boot.newerSchema!, fileLabel: boot.fileSchema));
+      return;
+    }
     if (boot.blocked) {
-      runApp(NewerDatabaseApp(uiLocale: boot.uiLocale, fileSchema: boot.newerSchema!));
+      runApp(MigrationBlockedApp(uiLocale: boot.uiLocale, boot: boot));
       return;
     }
     runApp(ProviderScope(overrides: boot.overrides, child: const DreamPosApp()));

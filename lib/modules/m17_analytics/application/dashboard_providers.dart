@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/db/catalog_reads.dart' show CatalogSql;
 import '../../../core/db/database.dart';
 import '../../../core/providers.dart';
 import '../data/report_queries.dart';
@@ -39,8 +40,10 @@ Selectable<StockAlerts> stockAlertsQuery(AppDatabase db) => db.customSelect(
       'SELECT '
       'SUM(CASE WHEN stock_qty > 0 AND min_stock > 0 AND stock_qty <= min_stock THEN 1 ELSE 0 END) AS low, '
       'SUM(CASE WHEN stock_qty <= 0 THEN 1 ELSE 0 END) AS out_ '
-      'FROM products WHERE deleted_at IS NULL AND is_active = 1 AND track_stock = 1',
-      readsFrom: {db.products},
+      // the stock and minimum of the v8 tables (E5 G4)
+      'FROM (SELECT COALESCE(${CatalogSql.stockQty()}, 0) AS stock_qty, COALESCE(${CatalogSql.minStock()}, 0) '
+      'AS min_stock FROM products p WHERE p.deleted_at IS NULL AND p.is_active = 1 AND p.track_stock = 1)',
+      readsFrom: {db.products, db.stockBalances, db.productVariants},
     ).map((r) => StockAlerts(low: qi(r, 'low'), out: qi(r, 'out_')));
 
 final stockAlertsProvider = StreamProvider.autoDispose<StockAlerts>(

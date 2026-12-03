@@ -1,5 +1,5 @@
 {
- "project/Main.dc.html": "34df96727e5975ce06a52118c5acec58cc3ab871",
+ "project/Main.dc.html": "0bd54b8266686d95ebeeac103b655dd76fec7114",
  "project/_shell/shell-backoffice-phone.dc.html": "ebfade96cea98c27d894a905e9d4b30f640c80ef",
  "project/_shell/shell-backoffice-rail.dc.html": "0cc648d1eab318f5d4479f35dcf93725bff7cd4f",
  "project/_shell/shell-backoffice.dc.html": "f818f9e0bdc98b88df7b301b6d1441eee8ea3119",
@@ -179,7 +179,7 @@
  "project/auth/ONB-10-migrate-success.dc.html": "449f4ddc3654cd38304f84c2ec05380a9452e28c",
  "project/auth/ONB-10-migrate.dc.html": "68f374356517b56bb9707e20e7f9f546003e445b",
  "project/auth/ONB-11-checklist.dc.html": "db1877d903c79dc8f2863894a71d764a6ce16193",
- "project/canvas.json": "4110d5f55f72bf7794831a7e26d20dc0d306da68",
+ "project/canvas.json": "e71932fc2cf5a172e1c0bbcd0f465880993f6d4c",
  "project/cat/CAT-01-catalog-empty.dc.html": "437cbf15f9219203e76d06db1339129b752ebfc4",
  "project/cat/CAT-01-catalog-grid.dc.html": "7fd3af7f3df24cfe2e21072cf2d3fe02d9c56746",
  "project/cat/CAT-01-catalog-limit.dc.html": "adb24e43033867abbe57a353314d7aef5d680c4a",
@@ -546,7 +546,7 @@
  "project/pos/POS-69-shift-history.dc.html": "d7277dac7be619360534e1ebe0e3b3e8ccafad0f",
  "project/pos/POS-72-esf.dc.html": "d0fd18507ca3b75b639cd12a0091b783133a32be",
  "project/pos/POS-73-fiscal.dc.html": "c87277232db5d516613a94dd6221f66f5b28f532",
- "project/pos/POS-75-wholesale-invoice.dc.html": "0f9daa9fd60d25f80ecb932edf59a1f93882797c",
+ "project/pos/POS-75-wholesale-invoice.dc.html": "005975e779442c7ecc8bf21f5de44c8119da6dd9",
  "project/pos/POS-PROTO-quick-sale.dc.html": "c888d27b3c0718c9640f736001d698385312bb16",
  "project/pur/PUR-01-orders-empty.dc.html": "86deeff8fa794cec1a165609b3c30c7ed0592328",
  "project/pur/PUR-01-orders.dc.html": "2fd8f96ce896c143d2b118d60c76fe3ab1eebe90",
@@ -852,5 +852,11 @@
  "project/sys/SYS-44-qty-errors.dc.html": "7fa58f022a2b726b84868dddac2e05cbd503cfeb",
  "project/sys/SYS-45-clock-drift.dc.html": "17af1207f2a1f9021398d32e9a343fd8de95385c",
  "project/sys/SYS-46-demo-org.dc.html": "27872b39905073dbeadde71880aef156c3d3e152",
- "index2/canvas.json": "b1a610d925960fcee99f191f9cb610c5c67f4a30"
+ "index2/canvas.json": "02c3f5ae8701ba10742d2235075a3250c3da1fb2",
+ "project/pick/PICK-06-desktop-purchase-order.dc.html": "dc064861bc2f5122f1f254cf8b18a5fa1f3d5a70",
+ "project/pick/PICK-07-desktop-offline.dc.html": "0a91cbbd6fad43c8b35261b557d0a756b4a60daa",
+ "project/pick/PICK-08-desktop-empty-no-access.dc.html": "3d4a6bc521cb59830d5cd06f099937b75ecbf8af",
+ "project/pick/PICK-17-phone-camera-denied.dc.html": "9b877126cef113848e483a6bc39442993510f895",
+ "project/pick/PICK-18-desktop-empty-catalog.dc.html": "db940d32a3564201aa0c5756ce422475f0cfc081",
+ "project/pick/PICK-19-desktop-tariff-limit.dc.html": "31471f9b1122075e427616b5ed382629dce33b0b"
 }

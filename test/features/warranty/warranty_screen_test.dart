@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
+import '../../support/catalog_builders.dart';
 
 class _LoggedIn extends SessionNotifier {
   _LoggedIn(this.user);
@@ -79,9 +80,7 @@ void main() {
     late Sale sale;
     await tester.runAsync(() async {
       final p = await f.product('Смартфон', price: 300000, stock: 2);
-      await (f.db.update(
-        f.db.products,
-      )..where((t) => t.id.equals(p.id))).write(const ProductsCompanion(warrantyMonths: Value(12)));
+      await updateProduct(f.db, p.id, values: ProductsCompanion(warrantyMonths: Value(12)));
       sale = (await SaleService(f.db).checkout(
         CheckoutRequest(
           lines: [CheckoutLine(productId: p.id, qty: 1, unitPrice: 300000)],

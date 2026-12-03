@@ -1,11 +1,11 @@
 // Visual QA screenshots for the warranty module (run with SCREENSHOTS=1).
-import 'package:dreampos/core/db/database.dart' show ProductsCompanion;
 import 'package:dreampos/l10n/l10n.dart';
 import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../ux/harness.dart';
+import '../../support/catalog_builders.dart';
 
 void main() {
   for (final size in ['desktop', 'tablet', 'phone']) {
@@ -62,8 +62,7 @@ void main() {
           await tester.tap(find.text(l.commonCancel).last);
           await h.settle();
           // no unit left: the reason instead of the write-off, Save disabled
-          await tester.runAsync(() => (h.db.update(h.db.products)..where((t) => t.id.equals(item.productId)))
-              .write(const ProductsCompanion(stockQty: Value(0))));
+          await tester.runAsync(() => updateProduct(h.db, item.productId, stock: Value(0)));
           await tester.tap(replace.first);
           await h.settle();
           await h.shot('warranty_replace_blocked');

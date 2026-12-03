@@ -23,6 +23,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_sync_server.dart';
 import 'sync_harness.dart';
+import '../../support/catalog_builders.dart';
 
 /// Delegates to [inner]; `registerDevice` fails [failRegisterTimes] times.
 class _FlakyRegister implements SyncTransport {
@@ -200,7 +201,10 @@ void main() {
       final rb2 = await b.syncNow();
       expect(rb.reidentified || rb2.reidentified, isFalse, reason: 'the original register keeps its identity');
       expect(await b.db.deviceCode(), 'B');
-      expect(await conflicts(b, SyncConflictKind.identity), isEmpty);
+      // E5 G2b: conflicts are synced (SA ПР-110), so b may hold the copy's
+      // identity conflict; none of its own
+      final own = await b.db.auditDeviceId();
+      expect([for (final c in await conflicts(b, SyncConflictKind.identity)) if (c.detectedByDevice == own) c], isEmpty);
       expect(rc.reidentified, isTrue);
       expect(await b2.db.deviceCode(), isNot('B'));
       await syncAll([a, b, b2]);
@@ -369,7 +373,7 @@ void main() {
             ..where((i) => i.orderId.equals(oid) & i.deletedAt.isNull()))
           .get();
       expect(items.map((i) => (i.productId, i.receivedQty)), [(p1.id, 5.0)], reason: d.name);
-      expect((await d.productById(p1.id)).stockQty, 5, reason: d.name);
+      expect((await stockOf(d.db, p1.id)), 5, reason: d.name);
       expect((await d.supplierById(s.id)).balance, 500, reason: d.name);
     }
     await expectConverged(ds);
@@ -416,11 +420,9 @@ void main() {
     final a = ds[0], b = ds[1];
     final p = await a.product('X', qty: 0);
     await syncAll(ds);
-    await (b.db.update(b.db.products)..where((t) => t.id.equals(p.id)))
-        .write(ProductsCompanion(price: const Value(1500), updatedAt: Value(DateTime.now())));
+    await updateProduct(b.db, p.id, values: ProductsCompanion(updatedAt: Value(DateTime.now())), price: Value(1500));
     await Future<void>.delayed(const Duration(milliseconds: 1100));
-    await (a.db.update(a.db.products)..where((t) => t.id.equals(p.id)))
-        .write(ProductsCompanion(name: const Value('X2'), updatedAt: Value(DateTime.now())));
+    await updateProduct(a.db, p.id, values: ProductsCompanion(name: const Value('X2'), updatedAt: Value(DateTime.now())));
     // B's clock-ordered version is ahead (it pulled a later change): its
     // older edit wins over A's pending one.
     await setHlc(b.db, DateTime.now().millisecondsSinceEpoch + 60000);

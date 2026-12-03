@@ -1,10 +1,22 @@
-// UR §6.2 approval grants on v7 (no `approval_requests` table yet).
+// UR §6.2 approval grants (E5 G2a: persisted). A PIN entered at the place
+// (channel `pin`) creates one `approval_requests` row per basis with status
+// `approved` (DB §3.2.7); the command that uses it writes the
+// `approval_consumptions` row and sets the request `consumed` in its own
+// transaction ([DbApprovalConsumptionStore], the posting port of
+// lib/domain/posting/v8_ports.dart). The PIN-at-place behaviour of 1.x is
+// unchanged: the grants of this process are also kept in memory, so the UI
+// and the guard read them synchronously.
 import 'dart:async';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
+import 'package:drift/drift.dart';
 
 import '../../../core/db/database.dart';
+import '../../../core/ids/effect_key.dart' show naturalId;
+import '../../../domain/posting/v8_ports.dart';
+import '../../m01_tenancy/data/org_factory.dart';
+import '../../m01_tenancy/domain/own_device.dart';
 import '../../../core/registries/audit_codes.g.dart';
 import '../../../core/registries/error_codes.g.dart';
 import '../../../core/registries/permission_catalog.g.dart';
@@ -52,16 +64,18 @@ final class ApprovalGrant {
   bool revoked = false;
 }
 
-/// Grants of one database, kept in this process (OQ-P4: v7 has no table, so
-/// a grant does not survive a restart, cannot be decided remotely and is not
-/// seen by other registers; TODO(E5): `approval_requests`,
-/// `approval_consumptions`).
+/// Grants of one database: `approval_requests` rows (DB §3.2.7) and their
+/// copy in this process (the PIN channel is local and offline; remote
+/// decisions are E6+).
 final class ApprovalService {
-  ApprovalService(this.db, this.resolver, {DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
+  ApprovalService(this.db, this.resolver, {DateTime Function()? clock, ApprovalConsumptionStore? consumptions})
+      : _clock = clock ?? DateTime.now,
+        consumptions = consumptions ?? DbApprovalConsumptionStore(db, clock: clock);
 
   final AppDatabase db;
   final PermissionResolver resolver;
   final DateTime Function() _clock;
+  final ApprovalConsumptionStore consumptions;
   final Map<String, ApprovalGrant> _grants = {};
 
   /// `approval_pin_grant_ttl_sec` (UR §6.7, ПР‑U10).
@@ -98,7 +112,9 @@ final class ApprovalService {
     if (approverId != null && u.id != approverId) {
       throw AccessDeniedException(L.current.errWrongPin, code: ErrorCodes.badPin, key: PermKeys.approvalsApprove);
     }
-    // TODO(E5): pin_min_length of the approver (INV-11) once PIN policies exist.
+    // INV-11 (PIN of an approver >= 6 digits) is not enforced in E5: the 1.x
+    // PINs of 4-5 digits keep approving (users.pin_min_length stays 4 after
+    // the migration, DB §4.4 M3; OQ-E5-44).
     final now = _clock();
     final approver = await resolver.resolve(u.id, branchId: branchId);
     for (final b in bases) {
@@ -116,27 +132,99 @@ final class ApprovalService {
         issuedAt: now,
         expiresAt: now.add(b.key == PermKeys.posDiscountManual ? discountGrantTtl : pinGrantTtl),
       );
-      _grants[g.id] = g;
       out.add(g);
     }
+    await _persist(out, bases: bases, registerId: registerId, now: now);
+    for (final g in out) {
+      _grants[g.id] = g;
+    }
     return out;
+  }
+
+  /// The `approval_requests` rows of a PIN decision: channel `pin`, status
+  /// `approved`, decided by the approver now (DB §3.2.7, UR §6.6).
+  Future<void> _persist(List<ApprovalGrant> grants,
+      {required List<ApprovalBasis> bases, String? registerId, required DateTime now}) async {
+    await db.transaction(() async {
+      final org = await OrgFactory(db).current() ?? await OrgFactory(db).ensure();
+      final device = await ensureOwnDevice(db, clock: _clock);
+      final register = registerId == null
+          ? null
+          : (await db.customSelect('SELECT id FROM registers WHERE id = ?', variables: [Variable(registerId)]).get())
+              .firstOrNull
+              ?.data['id'] as String?;
+      for (final (i, g) in grants.indexed) {
+        final b = bases[i];
+        final pct = b.values['max_pct'];
+        final amount = [for (final v in b.values.values) if (v is int) v].firstOrNull;
+        await db.into(db.approvalRequests).insert(ApprovalRequestsCompanion.insert(
+              id: g.id,
+              createdAt: Value(now),
+              updatedAt: Value(now),
+              branchId: org.branchId,
+              registerId: Value(register),
+              deviceId: device,
+              requestedBy: g.actorId,
+              requestedAt: Value(now),
+              permissionKey: g.key,
+              reasonCode: b.values.isEmpty ? 'missing_permission' : 'over_limit',
+              requestedValue: Value(amount),
+              requestedPct: Value(pct is num ? pct.toDouble() : null),
+              docType: b.docType,
+              docId: Value(b.docId),
+              fingerprint: g.fingerprint,
+              summaryJson: jsonEncode({'m': 'approval.${g.key}', 'a': g.values}),
+              channel: 'pin',
+              expiresAt: Value(g.expiresAt),
+              status: const Value('approved'),
+              decidedBy: Value(g.approverId),
+              decidedAt: Value(now),
+              grantExpiresAt: Value(g.expiresAt),
+            ));
+      }
+    });
+  }
+
+  /// `cancelled` for the requests of withdrawn grants (bookkeeping: the
+  /// cache decides at once; a failure to write leaves the request `approved`
+  /// until it expires).
+  void _persistRevoke(List<String> ids) {
+    if (ids.isEmpty) return;
+    final now = _clock();
+    unawaited(db
+        .customUpdate(
+            "UPDATE approval_requests SET status = 'cancelled', updated_at = ? "
+            "WHERE status = 'approved' AND id IN (${List.filled(ids.length, '?').join(', ')})",
+            variables: [Variable(now.millisecondsSinceEpoch ~/ 1000), for (final id in ids) Variable(id)],
+            updates: {db.approvalRequests})
+        .then((_) {}, onError: (_) {}));
   }
 
   /// Withdraws the grants [ids] that are not consumed yet (the cart they
   /// were issued for was cleared or parked).
   void revoke(Iterable<String> ids) {
+    final out = <String>[];
     for (final id in ids) {
       final g = _grants[id];
-      if (g != null && !g.consumed) g.revoked = true;
+      if (g != null && !g.consumed && !g.revoked) {
+        g.revoked = true;
+        out.add(id);
+      }
     }
+    _persistRevoke(out);
   }
 
   /// Withdraws every unused grant issued to [actorId] (the session user
   /// changed: lock, sign-out, another cashier). §22 #1, OQ-E4-44/45 on v7.
   void revokeFor(String actorId) {
+    final out = <String>[];
     for (final g in _grants.values) {
-      if (g.actorId == actorId && !g.consumed) g.revoked = true;
+      if (g.actorId == actorId && !g.consumed && !g.revoked) {
+        g.revoked = true;
+        out.add(g.id);
+      }
     }
+    _persistRevoke(out);
   }
 
   /// Whether the grant [id] can still be consumed by [actorId] at [at]
@@ -217,6 +305,9 @@ final class ApprovalService {
     // p.5: rights may have changed between the decision and the posting.
     final approver = await resolver.resolve(g.approverId, branchId: ctx.branchId);
     checkApprover(approver, actorId: actorId!, key: key, values: values, at: now);
+    // the consumption journal row and the request status, in the command's
+    // transaction (rolled back with it)
+    await consumptions.consume(id, docType: docType, docId: docId ?? ctx.commandId ?? id);
     g.consumed = true;
     final pending = Zone.current[consumedInZone];
     if (pending is List<ApprovalGrant>) pending.add(g);
@@ -256,4 +347,38 @@ final class ApprovalService {
 
   /// Zone key of the grants consumed inside a `PermissionGuard.transaction`.
   static final Object consumedInZone = Object();
+}
+
+/// [ApprovalConsumptionStore] over `approval_consumptions` (DB §3.2.7): one
+/// row per request (`id = naturalId('approval', request_id)`, the same on
+/// every register), written in the posting transaction together with the
+/// `consumed` status of the request.
+final class DbApprovalConsumptionStore implements ApprovalConsumptionStore {
+  DbApprovalConsumptionStore(this.db, {DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
+
+  final AppDatabase db;
+  final DateTime Function() _clock;
+
+  @override
+  Future<void> consume(String approvalRequestId, {required String docType, required String docId}) async {
+    final now = _clock();
+    final device = await ensureOwnDevice(db, clock: _clock);
+    await db.into(db.approvalConsumptions).insert(ApprovalConsumptionsCompanion.insert(
+          id: naturalId('approval', [approvalRequestId]),
+          createdAt: Value(now),
+          updatedAt: Value(now),
+          approvalRequestId: approvalRequestId,
+          docType: docType,
+          docId: docId,
+          consumedAt: now,
+          deviceId: device,
+        ));
+    await (db.update(db.approvalRequests)..where((t) => t.id.equals(approvalRequestId))).write(
+        ApprovalRequestsCompanion(
+            status: const Value('consumed'),
+            consumedAt: Value(now),
+            consumedDocType: Value(docType),
+            consumedDocId: Value(docId),
+            updatedAt: Value(now)));
+  }
 }

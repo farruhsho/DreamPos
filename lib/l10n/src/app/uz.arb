@@ -82,5 +82,19 @@
   "appNewerDbMessage": "Ushbu kompyuterning maʼlumotlar fayli DreamPOSning yangi versiyasida yozilgan (sxema v{file}), oʻrnatilgan versiya esa {version} (sxema v{schema}). Maʼlumotlar buzilmasligi uchun bu versiya uni ochmaydi va hech narsani oʻzgartirmaydi. DreamPOSning yangi versiyasini oʻrnating.",
   "appNewerDbCode": "Fayl sxemasi v{file} · qoʻllab-quvvatlanadi v{schema}",
   "appNewerDbExit": "Chiqish",
-  "appUpdateRequiredMessage": "Yangilash kerak: {min} versiyasi kerak, bu kompyuterda {current}. Sotuvlar va hujjatlar qurilmada saqlanadi."
+  "appUpdateRequiredMessage": "Yangilash kerak: {min} versiyasi kerak, bu kompyuterda {current}. Sotuvlar va hujjatlar qurilmada saqlanadi.",
+  "appMigrationDisabledTitle": "Bu yig‘ma ma’lumotlar bazasini hali yangilay olmaydi",
+  "appMigrationDisabledMessage": "Bu kompyuterdagi ma’lumotlar fayli DreamPOS’ning oldingi versiyasida yaratilgan (sxema v{file}). Bu yig‘ma ma’lumotlar bazasini hali yangilay olmaydi va faylda hech narsani o‘zgartirmaydi. DreamPOS’ning chiqarilgan versiyasini o‘rnating.",
+  "appMigrationFailedTitle": "Ma’lumotlar bazasini yangilab bo‘lmadi. Ma’lumotlar o‘zgarmadi",
+  "appMigrationFailedMessage": "Ma’lumotlar fayli oldingi versiyada qoldi, uni DreamPOS’ning oldingi versiyasi ochadi. Diagnostikani nusxalab, qo‘llab-quvvatlash xizmatiga yuboring.",
+  "appMigrationDiskTitle": "Ma’lumotlar bazasini yangilash uchun diskda joy yetarli emas",
+  "appMigrationDiskMessage": "Yangilash uchun kamida {size} bo‘sh joy kerak. Diskda joy bo‘shating va DreamPOS’ni qayta ishga tushiring. Ma’lumotlar o‘zgarmadi.",
+  "appMigrationBackupTitle": "Yangilashdan oldin zaxira nusxa yaratib bo‘lmadi",
+  "appMigrationBackupMessage": "Ma’lumotlar bazasini yangilash boshlanmadi, ma’lumotlar o‘zgarmadi. Bo‘sh joyni va «Hujjatlar» papkasiga kirishni tekshiring, so‘ng DreamPOS’ni qayta ishga tushiring.",
+  "appMigrationDanglingTitle": "Yangilash bajarilmadi: ma’lumotlarda majburiy bog‘lanishsiz yozuvlar bor",
+  "appMigrationDanglingMessage": "Topilgan yozuvlar: {count}. Ma’lumotlar o‘zgarmadi. Diagnostikani nusxalab, qo‘llab-quvvatlash xizmatiga murojaat qiling.",
+  "appOrgMismatchTitle": "Ma’lumotlar fayli boshqa tashkilotga tegishli",
+  "appOrgMismatchMessage": "Bu kompyuterdagi ma’lumotlar fayli qurilma reyestridagi tashkilotga mos kelmaydi. Ma’lumotlar aralashmasligi uchun DreamPOS uni ochmaydi. Qo‘llab-quvvatlash xizmatiga murojaat qiling.",
+  "appCopyDiagnostics": "Diagnostikani nusxalash",
+  "appDiagnosticsCopied": "Diagnostika nusxalandi"
 }

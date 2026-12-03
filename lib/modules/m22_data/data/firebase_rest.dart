@@ -716,23 +716,6 @@ class FirebaseRestClient implements ClockSkewSource {
 
   // ---------------------------------------------------------- transactions
 
-  Future<String> _begin() async {
-    final j = await fs('$root:beginTransaction', body: {
-      'options': {'readWrite': <String, Object?>{}},
-    });
-    final tx = (j as Map)['transaction'];
-    if (tx is! String || tx.isEmpty) throw const FormatException('transaction');
-    return tx;
-  }
-
-  Future<void> _rollback(String tx) async {
-    try {
-      await fs('$root:rollback', body: {'transaction': tx});
-    } catch (_) {
-      // Best effort: an unfinished transaction expires by itself.
-    }
-  }
-
   /// Documents [names] (full resource names), read in [tx] when given:
   /// name -> document (absent = missing). Every name must come back as
   /// `found` or `missing`: an error element or a cut-off answer never makes
@@ -742,6 +725,7 @@ class FirebaseRestClient implements ClockSkewSource {
     final j = await fs('$root:batchGet', body: {'documents': names, 'transaction': ?tx});
     final out = <String, Object?>{};
     final answered = <String>{};
+    final reads = Zone.current[_readsKey] as Map<String, String?>?;
     for (final e in j as List) {
       throwStreamError(e);
       final found = (e as Map)['found'];
@@ -750,8 +734,14 @@ class FirebaseRestClient implements ClockSkewSource {
         final name = found['name'] as String;
         out[name] = found;
         answered.add(name);
+        final version = found['updateTime'];
+        if (reads != null) {
+          if (version is! String || version.isEmpty) throw const FormatException('updateTime');
+          reads[name] = version;
+        }
       } else if (missing is String) {
         answered.add(missing);
+        reads?[missing] = null;
       }
     }
     if (!answered.containsAll(names)) throw const FormatException('batchGet incomplete');
@@ -762,37 +752,54 @@ class FirebaseRestClient implements ClockSkewSource {
   Future<void> commit(List<Map<String, Object?>> writes, {String? tx}) =>
       fs('$root:commit', body: {'writes': writes, 'transaction': ?tx});
 
-  /// Runs [attempt] in a read-write transaction, retrying on contention
-  /// (ABORTED / ALREADY_EXISTS) up to [maxAttempts] times with jittered
-  /// backoff. [attempt] commits, or returns without writing (then the
-  /// transaction is rolled back).
+  /// Runs [attempt] as an optimistic read-check-write, retrying on
+  /// contention up to [maxAttempts] times with jittered backoff.
+  ///
+  /// Firestore refuses read-write transactions (`beginTransaction`
+  /// readWrite) to Firebase Auth end users over REST (403, found by the live
+  /// test 2026-12-01). So [attempt] reads with [batchGet] (no transaction;
+  /// `tx` is always null) and every document it read is pinned in the
+  /// commit: a write to a document that existed gets a `currentDocument.
+  /// updateTime` precondition, one that was missing `exists: false`. If
+  /// another register changed it in between, the commit fails with
+  /// FAILED_PRECONDITION / ALREADY_EXISTS and the attempt runs again on
+  /// fresh data. Every allocation (store counters `nextSeq` / `nextCode`)
+  /// writes the store document it read, so two registers never get the
+  /// same numbers. [attempt] returns the writes, or none (nothing to do).
   @protected
-  Future<T> transaction<T>(String what, Future<(T, List<Map<String, Object?>>?)> Function(String tx) attempt) async {
+  Future<T> transaction<T>(String what, Future<(T, List<Map<String, Object?>>?)> Function(String? tx) attempt) async {
     for (var n = 1;; n++) {
-      final tx = await _begin();
-      var finished = false;
+      final reads = <String, String?>{};
       try {
-        final (result, writes) = await attempt(tx);
-        if (writes == null || writes.isEmpty) {
-          finished = true;
-          await _rollback(tx);
-          return result;
-        }
-        finished = true; // a failed commit ends the transaction
-        await commit(writes, tx: tx);
+        final (result, writes) =
+            await runZoned(() => attempt(null), zoneValues: {_readsKey: reads});
+        if (writes == null || writes.isEmpty) return result;
+        await commit([for (final w in writes) _pinned(w, reads)]);
         return result;
       } on FsFailure catch (f) {
-        if (!finished) await _rollback(tx);
-        if (!f.contention) rethrow;
+        if (!(f.contention || f.status == 'FAILED_PRECONDITION')) rethrow;
         if (n >= maxAttempts) {
           throw SyncException(SyncErrorKind.server, detail: 'HTTP ${f.code} ${f.status} ($what)');
         }
-      } catch (_) {
-        if (!finished) await _rollback(tx);
-        rethrow;
       }
       await Future<void>.delayed(_retryDelay(n));
     }
+  }
+
+  static final _readsKey = Object();
+
+  /// [w] with the precondition of the version of its document read in this
+  /// attempt (see [transaction]); writes to documents not read keep theirs.
+  static Map<String, Object?> _pinned(Map<String, Object?> w, Map<String, String?> reads) {
+    final update = w['update'];
+    if (update is! Map) return w;
+    final name = update['name'];
+    if (name is! String || !reads.containsKey(name)) return w;
+    final version = reads[name];
+    return {
+      ...w,
+      'currentDocument': version == null ? {'exists': false} : {'updateTime': version},
+    };
   }
 
   /// Pages of the collection at [path] (relative to the root) of up to

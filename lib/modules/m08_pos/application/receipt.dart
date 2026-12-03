@@ -35,7 +35,7 @@ class ReceiptData {
     final sale = await (db.select(db.sales)..where((s) => s.id.equals(saleId))).getSingle();
     final items = await (db.select(db.saleItems)..where((i) => i.saleId.equals(saleId))).get();
     final pays = await (db.select(db.salePayments)..where((p) => p.saleId.equals(saleId))).get();
-    final settings = {for (final s in await db.select(db.settings).get()) s.key: s.value};
+    final settings = await db.allSettings();
     final cashier = sale.cashierId == null
         ? null
         : await (db.select(db.users)..where((u) => u.id.equals(sale.cashierId!))).getSingleOrNull();

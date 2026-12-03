@@ -12,9 +12,11 @@ import 'package:dreampos/modules/m03_access/domain/permission_resolver.dart';
 import 'package:dreampos/modules/m06_stock/application/inventory_logic.dart';
 import 'package:dreampos/modules/m06_stock/domain/stock_service.dart';
 import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
+import 'package:dreampos/core/ids/effect_key.dart' show effectKey;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
+import '../../support/catalog_builders.dart';
 
 void main() {
   late Fixture f;
@@ -40,7 +42,7 @@ void main() {
 
   /// Moves every movement of [p] written now to [at] (v7 created_at).
   Future<void> movedAt(Product p, DateTime at) => (f.db.update(f.db.stockMovements)
-        ..where((m) => m.productId.equals(p.id) & m.refType.isNotValue('count')))
+        ..where((m) => m.productId.equals(p.id) & m.docType.isNotValue('inventory_counts')))
       .write(StockMovementsCompanion(createdAt: Value(at)));
 
   Future<void> sell(Product p, double qty) => SaleService(f.db).checkout(CheckoutRequest(
@@ -51,14 +53,14 @@ void main() {
       ));
 
   Future<List<StockMovement>> countMoves(String countId) =>
-      (f.db.select(f.db.stockMovements)..where((m) => m.refId.equals(countId) & m.refType.equals('count'))).get();
+      (f.db.select(f.db.stockMovements)..where((m) => m.docId.equals(countId) & m.docType.equals('inventory_counts'))).get();
 
   test('J06: counted 8 of 10, a sale of 1 after counting, then post → stock 7, movement −2', () async {
     final p = await f.product('Молоко', stock: 10, cost: 500);
     final (countId, _) = await countedAt(p, 8, t1);
     await sell(p, 1);
     await movedAt(p, t2);
-    expect((await f.reload(p)).stockQty, 9);
+    expect((await stockOf(f.db, p.id)), 9);
 
     final line = (await repo.loadLines(countId)).single;
     expect(line.movedSinceCount, -1);
@@ -66,11 +68,14 @@ void main() {
     expect(line.diff, -2);
 
     await repo.completeCount(countId, userId: f.owner.id);
-    expect((await f.reload(p)).stockQty, 7);
+    expect((await stockOf(f.db, p.id)), 7);
     final moves = await countMoves(countId);
     expect(moves.single.qty, -2);
     expect(moves.single.qtyAfter, 7);
-    expect(moves.single.id, effectId('inventory_count', line.item.id), reason: 'legacy effect id unchanged');
+    // E5 G5 (v7-only assertion changed): a count posted on v8 has the v8
+    // key `inventory_counts:<count>:count:<item>` (DB §3.4.11); the legacy
+    // id stays only on the counts of v7 (checked before posting, Р-36)
+    expect(moves.single.id, effectKey('inventory_counts', countId, 'count', line.item.id));
     final audit = await (f.db.select(f.db.auditLog)..where((a) => a.action.equals(AuditCodes.stockAdjust))).get();
     expect(audit.single.details, startsWith('10.0 → 8.0 (9.0 → 7.0)'));
   });
@@ -96,7 +101,7 @@ void main() {
     expect(line.bookQty, 10);
     expect(line.diff, 0);
     await repo.completeCount(id, userId: f.owner.id);
-    expect((await f.reload(p)).stockQty, 9, reason: 'the shelf holds 9: the sold unit is not restored');
+    expect((await stockOf(f.db, p.id)), 9, reason: 'the shelf holds 9: the sold unit is not restored');
     expect(await countMoves(id), isEmpty);
   });
 
@@ -117,7 +122,7 @@ void main() {
     await StockService(f.db).receive(productId: p.id, qty: 5, unitCost: 600, userId: f.owner.id);
     await movedAt(p, t2);
     await repo.completeCount(countId, userId: f.owner.id);
-    expect((await f.reload(p)).stockQty, 13);
+    expect((await stockOf(f.db, p.id)), 13);
     expect((await countMoves(countId)).single.qty, -2);
   });
 
@@ -145,7 +150,7 @@ void main() {
     await movedAt(p, t1);
     final (countId, _) = await countedAt(p, 8, t2);
     await repo.completeCount(countId, userId: f.owner.id);
-    expect((await f.reload(p)).stockQty, 8);
+    expect((await stockOf(f.db, p.id)), 8);
     expect((await countMoves(countId)).single.qty, -1);
   });
 
@@ -155,7 +160,7 @@ void main() {
     await sell(p, 3);
     await movedAt(p, t2);
     await repo.completeCount(countId, userId: f.owner.id);
-    expect((await f.reload(p)).stockQty, 7);
+    expect((await stockOf(f.db, p.id)), 7);
     expect(await countMoves(countId), isEmpty);
   });
 
@@ -168,7 +173,7 @@ void main() {
     PermissionGuard.install(
         f.db,
         PermissionGuard(f.db,
-            resolver: LegacyRolePermissionResolver(f.db, limitsOverride: {
+            resolver: TablePermissionResolver(f.db, limitsOverride: {
               'owner': {'stock.count.post.max_shortage_value': 150},
             })));
     try {
@@ -180,10 +185,10 @@ void main() {
     PermissionGuard.install(
         f.db,
         PermissionGuard(f.db,
-            resolver: LegacyRolePermissionResolver(f.db, limitsOverride: {
+            resolver: TablePermissionResolver(f.db, limitsOverride: {
               'owner': {'stock.count.post.max_shortage_value': 250},
             })));
     await InventoryRepo(f.db, StockService(f.db)).completeCount(countId, userId: f.owner.id);
-    expect((await f.reload(p)).stockQty, 13);
+    expect((await stockOf(f.db, p.id)), 13);
   });
 }

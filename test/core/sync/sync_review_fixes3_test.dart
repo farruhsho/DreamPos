@@ -6,7 +6,6 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/permissions.dart';
-import 'package:dreampos/modules/m03_access/domain/pin.dart';
 import 'package:dreampos/core/db/aggregates.dart';
 import 'package:dreampos/modules/m22_data/data/conflict_text.dart';
 import 'package:dreampos/modules/m22_data/data/sync_service.dart';
@@ -22,6 +21,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../helpers.dart';
 import '../../support/fake_sync_server.dart';
 import 'sync_harness.dart';
+import '../../support/builders.dart';
+import '../../support/catalog_builders.dart';
 
 TypeMatcher<BusinessException> _err(String message) =>
     isA<BusinessException>().having((e) => e.message, 'message', message);
@@ -98,7 +99,7 @@ void main() {
       final doc = await (a.db.select(a.db.goodsReceipts)..where((r) => r.orderId.equals(oid))).getSingle();
       expect((doc.status, doc.total, doc.note), ('posted', 0, syncOpeningNote));
       // no stock or supplier effect, and it cannot be reversed
-      expect((await a.productById(p.id)).stockQty, 0);
+      expect((await stockOf(a.db, p.id)), 0);
       expect((await a.supplierById(sup.id)).balance, 0);
       await expectLater(a.receipts.reverse(doc.id, reason: 'x', userId: a.userId),
           throwsA(_err(L.current.errReceiptOpeningNoReversal('${doc.number}'))));
@@ -141,6 +142,9 @@ void main() {
         expect(u.lastLoginAt, isNotNull, reason: '${d.name}: the login itself is kept');
         await expectLater(AuthService(d.db).loginWithPin('4826'), throwsA(isA<BusinessException>()), reason: d.name);
       }
+      // the refused logins wrote `auth.fail` rows: the journal is synced
+      // since v8 (E5 G2b), so they travel before the comparison
+      await syncAll([a, b]);
       await expectConverged([a, b]);
     });
 
@@ -208,9 +212,7 @@ void main() {
       final auth = AuthService(db);
       await auth.createUser(name: 'Первый', role: Role.owner, pin: '3917');
       // created on another register before they synced
-      final salt = PinHasher.newSalt();
-      await db.into(db.users).insert(UsersCompanion.insert(
-          id: newId(), name: 'Второй', role: 'cashier', pinHash: PinHasher.hash('3917', salt), pinSalt: salt));
+      await createUser(db, name: 'Второй', role: Role.cashier, pin: '3917');
       await expectLater(auth.loginWithPin('3917'),
           throwsA(isA<BusinessException>().having((e) => e.code, 'code', 'pin_conflict')));
       expect((await db.select(db.users).get()).every((u) => u.lastLoginAt == null), isTrue);
@@ -237,12 +239,12 @@ void main() {
       final r = await a.receipts.post(
           lines: [ReceiptLineInput(productId: p.id, qty: 10, unitCost: 500)], supplierId: sup.id, userId: a.userId);
       await syncAll(ds);
-      expect((await b.productById(p.id)).stockQty, 10);
+      expect((await stockOf(b.db, p.id)), 10);
       await a.receipts.reverse(r.id, reason: 'ошибка', userId: a.userId);
       await b.receipts.reverse(r.id, reason: 'ошибка', userId: b.userId);
       await syncAll(ds);
       for (final d in ds) {
-        expect((await d.productById(p.id)).stockQty, 0, reason: d.name);
+        expect((await stockOf(d.db, p.id)), 0, reason: d.name);
         expect((await d.supplierById(sup.id)).balance, 0, reason: d.name);
         final mv = await (d.db.select(d.db.stockMovements)..where((m) => m.type.equals('receipt_reversal'))).get();
         expect(mv, hasLength(1), reason: d.name);
@@ -259,13 +261,16 @@ void main() {
       final a = ds[0], b = ds[1];
       final p = await a.product('Товар', qty: 10);
       final cid = await InventoryRepo(a.db, a.stock).createCount(scope: CountScope.selected, productIds: [p.id]);
-      await a.db.customStatement('UPDATE inventory_count_items SET counted_qty = 7 WHERE count_id = ?', [cid]);
+      // v8 (E5 G5): a count is an entry of the counting journal (counted_qty
+      // is its cache, recomputed by every register)
+      final countItem = (await (a.db.select(a.db.inventoryCountItems)..where((i) => i.countId.equals(cid))).getSingle()).id;
+      await InventoryRepo(a.db, a.stock).saveCounted(cid, {countItem: 7});
       await syncAll(ds);
       await a.stock.completeCount(cid, userId: a.userId);
       await b.stock.completeCount(cid, userId: b.userId);
       await syncAll(ds);
       for (final d in ds) {
-        expect((await d.productById(p.id)).stockQty, 7, reason: d.name);
+        expect((await stockOf(d.db, p.id)), 7, reason: d.name);
       }
       await expectConverged(ds);
     });
@@ -274,7 +279,7 @@ void main() {
       final ds = await devices(2);
       final a = ds[0], b = ds[1];
       final sup = await a.supplier('Поставщик');
-      await a.ledger.post(supplierId: sup.id, kind: 'receipt', amount: 5000);
+      await a.ledger.post(docType: 'legacy_manual', supplierId: sup.id, kind: 'receipt', amount: 5000);
       final pid = await a.ledger.pay(supplierId: sup.id, amount: 3000, method: 'card', userId: a.userId);
       await syncAll(ds);
       await a.ledger.cancelPayment(pid, reason: 'ошибка', userId: a.userId);
@@ -291,7 +296,7 @@ void main() {
     final ds = await devices(2);
     final a = ds[0], b = ds[1];
     final sup = await a.supplier('Поставщик');
-    await a.ledger.post(supplierId: sup.id, kind: 'receipt', amount: 5000);
+    await a.ledger.post(docType: 'legacy_manual', supplierId: sup.id, kind: 'receipt', amount: 5000);
     final pid = await a.ledger.pay(supplierId: sup.id, amount: 3000, method: 'cash', shiftId: a.shift!.id, userId: a.userId);
     await syncAll(ds);
     final before = (await a.shifts.report(a.shift!.id)).expectedCash;

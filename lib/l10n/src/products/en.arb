@@ -314,5 +314,8 @@
   "prodPhotoErrRead": "Could not open the image “{name}”",
   "prodPhotoFileTypes": "Images",
   "prodPhotoErrPick": "Could not open the file dialog",
-  "prodPhotoErrSave": "Product “{name}” is saved, but the photo was not. Open the product and add the photo again"
+  "prodPhotoErrSave": "Product “{name}” is saved, but the photo was not. Open the product and add the photo again",
+  "prodCheckFieldNamed": "Check the “{field}” field",
+  "prodPhotoErrUnreadable": "Could not read the file “{name}”. Copy it to a regular folder on this computer and choose it again",
+  "prodPhotoErrTooLarge": "The photo “{name}” is too large: choose a file up to {mb} MB, at most {mp} MP and at most {px} pixels on the long side"
 }

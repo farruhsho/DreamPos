@@ -17,6 +17,8 @@ import 'package:dreampos/modules/m07_purchasing/domain/supplier_service.dart';
 
 import '../../helpers.dart';
 import '../../support/fake_sync_server.dart';
+import '../../support/catalog_builders.dart';
+import '../../support/builders.dart';
 
 const testEmail = 'owner@example.test';
 const testPassword = 'test-password';
@@ -67,6 +69,8 @@ class SyncDevice {
   Future<Shift> openShift({int openingCash = 10000}) async {
     final u = await (db.select(db.users)..limit(1)).getSingle();
     userId = u.id;
+    // E5 G6: the register of a shift is a required FK
+    await ensureRegister(db, 'reg-$name', name: 'Касса $name');
     return shift = await shifts.open(userId: userId, openingCash: openingCash, registerId: 'reg-$name');
   }
 
@@ -74,18 +78,13 @@ class SyncDevice {
 
   Future<Product> product(String name, {int price = 1000, double qty = 20, String? barcode}) async {
     final id = newId();
-    await db.into(db.products).insert(ProductsCompanion.insert(
-          id: id,
-          name: name,
-          price: price,
-          costPrice: const Value(600),
-          barcode: Value(barcode),
-        ));
+    await insertProduct(db, id: id, name: name, price: price, cost: 600, barcode: barcode);
     if (qty > 0) await stock.receive(productId: id, qty: qty, unitCost: 600, userId: userId);
     return productById(id);
   }
 
-  Future<Product> productById(String id) => (db.select(db.products)..where((p) => p.id.equals(id))).getSingle();
+  /// The product as the app reads it (v8 catalog values, E5 G3).
+  Future<Product> productById(String id) => reloadProduct(db, id);
   Future<Customer> customerById(String id) => (db.select(db.customers)..where((p) => p.id.equals(id))).getSingle();
   Future<GiftCard> giftById(String id) => (db.select(db.giftCards)..where((p) => p.id.equals(id))).getSingle();
   Future<Supplier> supplierById(String id) => (db.select(db.suppliers)..where((p) => p.id.equals(id))).getSingle();
@@ -145,12 +144,43 @@ Future<List<SyncDevice>> cluster(int n, {FakeSyncServer? server, String storeNam
 
 /// Two rounds of push+pull on every device: after it everybody has
 /// everything (round 1 pushes, round 2 pulls what others pushed later).
+/// Returns once the wall clock has passed every device's HLC
+/// ([clocksPastHlc]).
 Future<void> syncAll(List<SyncDevice> devices) async {
   for (var round = 0; round < 2; round++) {
     for (final d in devices) {
       await d.syncNow();
     }
   }
+  await clocksPastHlc(devices);
+}
+
+/// Waits until the wall clock is past the hybrid logical clock (HLC) of every
+/// device, unless that is more than [maxWait] away.
+///
+/// A push gives each row max(its outbox time, hlc + 1). A big push, such as
+/// the ~1 000 rows a new v8 organization uploads in [cluster], therefore
+/// leaves the HLC up to about a second ahead of the wall clock, on every
+/// device that pulls it. While the HLC is ahead, a remote change beats a local
+/// unpushed edit made later in wall time: `_localWins` compares the edit's
+/// outbox time with the remote version. Tests that make an edit «5 ms later»
+/// and expect it to win hold only once the clock has caught up.
+///
+/// A slower machine reached those edits after that point, so the tests
+/// passed. The Linux CI runner reached them first, and they failed: 6 sync
+/// tests on 2026-12-02, after E5 grew the organization's first push. A test
+/// that moves an HLC minutes ahead on purpose (`setHlc`) is left alone.
+Future<void> clocksPastHlc(List<SyncDevice> devices, {Duration maxWait = const Duration(seconds: 5)}) async {
+  var hlc = 0;
+  for (final d in devices) {
+    final row = await (d.db.select(d.db.syncState)..where((s) => s.key.equals(SyncKeys.hlc))).getSingleOrNull();
+    final v = int.tryParse(row?.value ?? '') ?? 0;
+    if (v > hlc) hlc = v;
+  }
+  // +2: SQLite's julianday('now') of the outbox time rounds to the millisecond.
+  final wait = hlc + 2 - DateTime.now().millisecondsSinceEpoch;
+  if (wait <= 0 || wait > maxWait.inMilliseconds) return;
+  await Future<void>.delayed(Duration(milliseconds: wait));
 }
 
 /// Full dump of the synced data: every synced table (all columns, by id) and

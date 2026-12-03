@@ -15,7 +15,6 @@ lib/core/money.dart | 'тг'
 
 # Text stored in the DB (ledger notes, stock movement reasons, audit details)
 # stays as written; it is user data afterwards (spec «Not translated»).
-lib/core/db/database.dart | Начальный остаток
 lib/modules/m07_purchasing/domain/receipt_posters.dart | Приход №
 lib/modules/m07_purchasing/domain/receipt_posters.dart | Поставщик: ${sup.name}
 lib/modules/m07_purchasing/domain/receipt_posters.dart | Заказ поставщику №

@@ -106,10 +106,10 @@ String approvalKeyTitle(String key, [AppLocalizations? loc]) {
   };
 }
 
-/// Whether [u] may be offered as an approver to [actorId] (the service
-/// re-checks the key, the limit and the lock when the PIN is entered).
-bool canOfferAsApprover(User u, String actorId) =>
-    u.id != actorId && u.isActive && u.deletedAt == null && Role.parse(u.role).can(Perm.applyDiscount);
+/// Whether [u] (1.x [role]) may be offered as an approver to [actorId] (the
+/// service re-checks the key, the limit and the lock when the PIN is entered).
+bool canOfferAsApprover(User u, String actorId, Role role) =>
+    u.id != actorId && u.isActive && u.deletedAt == null && role.can(Perm.applyDiscount);
 
 class ApprovalDialog extends ConsumerStatefulWidget {
   const ApprovalDialog({super.key, required this.bases, this.reasons = const [], this.registerId, this.now});
@@ -131,7 +131,11 @@ class _ApprovalDialogState extends ConsumerState<ApprovalDialog> {
   final _pad = GlobalKey<PinPadState>();
 
   DateTime get _now => widget.now ?? DateTime.now();
-  bool _locked(User u) => u.lockedUntil != null && u.lockedUntil!.isAfter(_now);
+
+  /// Roles and PIN locks of the users (the access tables, E5 G2a).
+  Map<String, StaffAccess> _access = const {};
+  DateTime? _lockOf(User u, DateTime at) => _access[u.id]?.approverLockedUntil(at);
+  bool _locked(User u) => _lockOf(u, _now) != null;
 
   /// Rebuilds when the earliest lock of the listed approvers runs out, so
   /// the tile turns tappable again while the dialog stays open (the users
@@ -144,8 +148,8 @@ class _ApprovalDialogState extends ConsumerState<ApprovalDialog> {
     final now = DateTime.now();
     DateTime? next;
     for (final u in approvers) {
-      final t = u.lockedUntil;
-      if (t != null && t.isAfter(now) && (next == null || t.isBefore(next))) next = t;
+      final t = _lockOf(u, now);
+      if (t != null && (next == null || t.isBefore(next))) next = t;
     }
     if (next == _unlockAt) return;
     _unlock?.cancel();
@@ -164,7 +168,7 @@ class _ApprovalDialogState extends ConsumerState<ApprovalDialog> {
 
   List<User> _approvers(String actorId) => [
         for (final u in ref.watch(loginUsersProvider).value ?? const <User>[])
-          if (canOfferAsApprover(u, actorId)) u,
+          if (canOfferAsApprover(u, actorId, _access[u.id]?.role ?? Role.cashier)) u,
       ];
 
   void _choose(User u) {
@@ -227,6 +231,7 @@ class _ApprovalDialogState extends ConsumerState<ApprovalDialog> {
     final actor = ref.watch(sessionProvider)?.user;
     final actorId = actor?.id ?? '';
     final pinOnly = isLoginPinOnly(ref.watch(settingProvider(SettingKeys.loginPinOnly)));
+    _access = ref.watch(staffAccessProvider).value ?? const {};
     final approvers = pinOnly ? const <User>[] : _approvers(actorId);
     _watchLocks(approvers);
     if (!pinOnly && _approverId == null) {
@@ -277,8 +282,9 @@ class _ApprovalDialogState extends ConsumerState<ApprovalDialog> {
             _ApproverTile(
               key: Key('approver-${u.id}'),
               user: u,
+              role: _access[u.id]?.role ?? Role.cashier,
               selected: u.id == _approverId,
-              lockedUntil: _locked(u) ? u.lockedUntil : null,
+              lockedUntil: _lockOf(u, _now),
               onTap: () => _choose(u),
             ),
             const SizedBox(height: DdSpace.s6),
@@ -382,8 +388,10 @@ class _ApprovalDialogState extends ConsumerState<ApprovalDialog> {
 /// One approver (initials, name, role); a locked one shows «Заблокирован до
 /// HH:MM» and cannot be chosen (UR §7.1, AUTH-12 tiles).
 class _ApproverTile extends StatelessWidget {
-  const _ApproverTile({super.key, required this.user, required this.selected, this.lockedUntil, this.onTap});
+  const _ApproverTile(
+      {super.key, required this.user, required this.role, required this.selected, this.lockedUntil, this.onTap});
   final User user;
+  final Role role;
   final bool selected;
   final DateTime? lockedUntil;
   final VoidCallback? onTap;
@@ -442,7 +450,7 @@ class _ApproverTile extends StatelessWidget {
                         style: dd.type.bodyStrong.copyWith(color: locked ? c.textTertiary : c.textPrimary),
                       ),
                       Text(
-                        locked ? l.authLockedUntil(formatTime(lockedUntil!)) : Role.parse(user.role).labelIn(l),
+                        locked ? l.authLockedUntil(formatTime(lockedUntil!)) : role.labelIn(l),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: dd.type.caption.copyWith(color: locked ? c.warningText : c.textTertiary),

@@ -37,6 +37,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../core/sync/sync_harness.dart' show dump, dumpDiff;
 import '../helpers.dart';
+import '../support/catalog_builders.dart';
 
 String? _env(String k) {
   final v = Platform.environment[k]?.trim();
@@ -76,7 +77,7 @@ void main() {
     // Register A: owner + product with 20 pcs, then creates the cloud store.
     final owner = await AuthService(a).createUser(name: 'Владелец', role: Role.owner, pin: '2580');
     final productId = newId();
-    await a.into(a.products).insert(ProductsCompanion.insert(id: productId, name: 'Живой тест товар', price: 1000));
+    await insertProduct(a, id: productId, name: 'Живой тест товар', price: 1000);
     await StockService(a).receive(productId: productId, qty: 20, unitCost: 600, userId: owner.id);
 
     // Anonymous: one cloud identity used by both registers (like one owner account).
@@ -135,7 +136,7 @@ void main() {
     }
 
     for (final db in [a, b]) {
-      final p = await (db.select(db.products)..where((t) => t.id.equals(productId))).getSingle();
+      final p = await reloadProduct(db, productId);
       expect(p.stockQty, 15, reason: 'stock after 2 + 3 sold on two registers');
       final nos = [for (final s in await db.select(db.sales).get()) docNo(s.number, s.deviceCode)]..sort();
       expect(nos, ['$codeA-1', '$codeB-1']..sort());

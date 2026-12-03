@@ -19,6 +19,7 @@ import 'package:dreampos/domain/posting/event_outbox.dart';
 import 'package:dreampos/domain/posting/posting_guard.dart';
 import 'package:dreampos/domain/posting/posting_plan.dart';
 import 'package:dreampos/domain/posting/posting_registry.dart';
+import '../support/builders.dart';
 
 const ownerId = '00000000-0000-4000-8000-0000000000a1';
 const cashierId = '00000000-0000-4000-8000-0000000000a2';
@@ -27,10 +28,9 @@ const shiftId = '00000000-0000-4000-8000-0000000000b1';
 
 Future<void> seedUsersAndShift(AppDatabase db) async {
   for (final (id, role) in [(ownerId, Role.owner), (cashierId, Role.cashier), (storekeeperId, Role.storekeeper)]) {
-    await db.into(db.users).insert(UsersCompanion.insert(id: id, name: role.name, role: role.name, pinHash: 'h', pinSalt: 's'));
+    await createUser(db, id: id, name: role.name, role: role);
   }
-  await db.into(db.shifts).insert(
-      ShiftsCompanion.insert(id: shiftId, number: 1, openedBy: ownerId, openedAt: DateTime(2026, 1, 1)));
+  await insertShift(db, id: shiftId, number: 1, openedBy: ownerId, openedAt: DateTime(2026, 1, 1));
 }
 
 /// Pay-in command. [failIn] names the step that throws: 'validate',

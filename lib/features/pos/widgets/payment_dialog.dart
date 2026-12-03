@@ -948,27 +948,45 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
           }
           return KeyEventResult.ignored;
         },
-        child: Dialog(
-          insetPadding: compact ? EdgeInsets.zero : const EdgeInsets.all(DdSpace.s16),
-          backgroundColor: c.surfaceRaised,
-          surfaceTintColor: Colors.transparent,
-          shape: compact
-              ? const RoundedRectangleBorder()
-              : const RoundedRectangleBorder(borderRadius: DdRadius.borderXl),
-          clipBehavior: Clip.antiAlias,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: twoCols ? 1040 : (compact ? double.infinity : DdSizesTokens.dialogMd),
-              maxHeight: compact ? double.infinity : screen.height * 0.95,
-            ),
-            child: Column(
-              mainAxisSize: compact ? MainAxisSize.max : MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                header,
-                Flexible(fit: compact ? FlexFit.tight : FlexFit.loose, child: body),
-                footer,
-              ],
+        // Esc closes, as the footer hint and the close tooltip say
+        // (release/1.0 7fa893f). The route is not barrier-dismissible, so
+        // Flutter's own Esc (DismissIntent) is off: this action takes it.
+        // A text field still sees DismissIntent first and only closes its
+        // open context menu; PopScope keeps the dialog open during checkout.
+        child: Actions(
+          actions: <Type, Action<Intent>>{
+            DismissIntent: CallbackAction<DismissIntent>(onInvoke: (_) {
+              if (!_busy) Navigator.maybePop(context);
+              return null;
+            }),
+          },
+          // Own scope: a click outside a field (Windows unfocuses to the
+          // nearest scope) leaves the focus inside this dialog, so Esc and
+          // Enter still reach it.
+          child: FocusScope(
+            child: Dialog(
+              insetPadding: compact ? EdgeInsets.zero : const EdgeInsets.all(DdSpace.s16),
+              backgroundColor: c.surfaceRaised,
+              surfaceTintColor: Colors.transparent,
+              shape: compact
+                  ? const RoundedRectangleBorder()
+                  : const RoundedRectangleBorder(borderRadius: DdRadius.borderXl),
+              clipBehavior: Clip.antiAlias,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: twoCols ? 1040 : (compact ? double.infinity : DdSizesTokens.dialogMd),
+                  maxHeight: compact ? double.infinity : screen.height * 0.95,
+                ),
+                child: Column(
+                  mainAxisSize: compact ? MainAxisSize.max : MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    header,
+                    Flexible(fit: compact ? FlexFit.tight : FlexFit.loose, child: body),
+                    footer,
+                  ],
+                ),
+              ),
             ),
           ),
         ),

@@ -3,6 +3,7 @@ import 'package:dreampos/modules/m09_returns/application/return_slip.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
+import '../../support/catalog_builders.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -34,6 +35,6 @@ void main() {
     expect(data.lines.single.$1, 'Товар');
     final bytes = await buildReturnSlipPdf(data);
     expect(bytes.length, greaterThan(1000));
-    expect((await f.reload(a)).stockQty, 9, reason: 'restock off keeps stock unchanged');
+    expect((await stockOf(f.db, a.id)), 9, reason: 'restock off keeps stock unchanged');
   });
 }

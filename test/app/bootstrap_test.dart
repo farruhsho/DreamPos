@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:dreampos/app/bootstrap.dart';
 import 'package:dreampos/app/newer_db_screen.dart';
 import 'package:dreampos/core/app_version.g.dart';
+import 'package:dreampos/core/db/database.dart' show kV8MigrationLevel;
 import 'package:dreampos/core/money.dart';
 import 'package:dreampos/core/providers.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -121,12 +122,15 @@ void main() {
       expect(Directory(p.join(tmp.path, 'backups')).existsSync(), isFalse);
     });
 
-    test('older: copied to auto-before-migration before drift opens it', () async {
+    // E5 G1b (Р-23, Р-26): was «older: copied to auto-before-migration»; an
+    // older file is copied to pre-v8-<ts>.sqlite (never pruned) when the
+    // build migrates, and neither copied nor opened when it does not.
+    test('older + build.e5_migration: copied to pre-v8 before drift opens it', () async {
       final path = dbFile(kSchemaVersion - 1);
-      final check = await checkDatabaseFile(dbPath: path, backupsDir: backups, now: DateTime(2026, 12, 1, 9, 0, 1));
+      final check = await checkDatabaseFile(
+          dbPath: path, backupsDir: backups, now: DateTime(2026, 12, 1, 9, 0, 1), migrationEnabled: true);
       expect(check.state, DbFileState.older);
-      expect(p.basename(check.backup!.path),
-          'auto-before-migration-v${kSchemaVersion - 1}-to-$kAppVersion-20261201-090001.sqlite');
+      expect(p.basename(check.backup!.path), 'pre-v8-20261201-090001.sqlite');
       final copy = sql.sqlite3.open(check.backup!.path, mode: sql.OpenMode.readOnly);
       addTearDown(copy.dispose);
       expect(copy.userVersion, kSchemaVersion - 1);
@@ -140,6 +144,57 @@ void main() {
       expect(boot.migrationBackup?.path, check.backup!.path);
       final audit = await db.select(db.auditLog).get();
       expect(audit.where((a) => a.action == 'backup.auto').single.details, p.basename(check.backup!.path));
+    });
+
+    test('older without build.e5_migration: not copied, not opened, not written (Р-26)', () async {
+      final path = dbFile(kSchemaVersion - 1);
+      final before = File(path).readAsBytesSync();
+      final check = await checkDatabaseFile(dbPath: path, backupsDir: backups);
+      expect(check.state, DbFileState.migrationDisabled);
+      var opened = false;
+      SharedPreferences.setMockInitialValues({});
+      final boot = await bootstrap(
+          applyRestore: () async => false,
+          checkDb: () async => check,
+          openDb: () {
+            opened = true;
+            return memoryDb();
+          });
+      expect(opened, isFalse);
+      expect(boot.block, DbBlock.migrationDisabled);
+      expect(boot.fileSchema, '${kSchemaVersion - 1}');
+      expect(File(path).readAsBytesSync(), before);
+      expect(Directory(p.join(tmp.path, 'backups')).existsSync(), isFalse);
+    });
+
+    test('older, too little free space (P1): nothing copied, not opened', () async {
+      final path = dbFile(kSchemaVersion - 1);
+      final check = await checkDatabaseFile(
+          dbPath: path, backupsDir: backups, migrationEnabled: true, freeSpace: (_) => 10);
+      expect(check.state, DbFileState.diskSpace);
+      expect(check.needBytes, (File(path).lengthSync() * migrationSpaceFactor).ceil());
+      expect(Directory(p.join(tmp.path, 'backups')).existsSync(), isFalse);
+      SharedPreferences.setMockInitialValues({});
+      final boot = await bootstrap(applyRestore: () async => false, checkDb: () async => check);
+      expect(boot.block, DbBlock.diskSpace);
+    });
+
+    test('a v8 file of a higher migration level is newer', () async {
+      final path = p.join(tmp.path, 'dreampos.sqlite');
+      final c = sql.sqlite3.open(path);
+      c.execute('CREATE TABLE sync_state (key TEXT PRIMARY KEY, value TEXT NOT NULL)');
+      c.execute("INSERT INTO sync_state VALUES ('schema_v8_level', '${kV8MigrationLevel + 1}')");
+      c.userVersion = kSchemaVersion;
+      c.dispose();
+      final before = File(path).readAsBytesSync();
+      final check = await checkDatabaseFile(dbPath: path, backupsDir: backups);
+      expect(check.state, DbFileState.newer);
+      expect(check.level, kV8MigrationLevel + 1);
+      SharedPreferences.setMockInitialValues({});
+      final boot = await bootstrap(applyRestore: () async => false, checkDb: () async => check);
+      expect(boot.block, DbBlock.newer);
+      expect(boot.fileSchema, '$kSchemaVersion.${kV8MigrationLevel + 1}');
+      expect(File(path).readAsBytesSync(), before);
     });
 
     test('equal or missing: nothing copied, opened as before', () async {

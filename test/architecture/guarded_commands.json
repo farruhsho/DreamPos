@@ -56,7 +56,7 @@
   {"file": "lib/modules/m06_stock/domain/stock_service.dart", "class": "StockService",
    "commands": {},
    "posted": {"writeOff": "WriteOffPoster(", "setStock": "SetStockPoster(", "completeCount": "CountPoster("},
-   "ports": ["move", "receive"], "reads": []},
+   "ports": ["move", "receive", "adjustUnitCost"], "reads": []},
   {"file": "lib/modules/m11_marketing/domain/gift_card_service.dart", "class": "GiftCardService",
    "commands": {},
    "posted": {"sell": "GiftSalePoster(", "voidSale": "GiftVoidPoster("},

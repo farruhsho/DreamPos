@@ -433,6 +433,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roleStorekeeper => 'Storekeeper';
 
   @override
+  String get roleBranchManager => 'Branch manager';
+
+  @override
+  String get roleSeniorCashier => 'Senior cashier';
+
+  @override
+  String get roleSalesConsultant => 'Sales consultant';
+
+  @override
+  String get roleAccountant => 'Accountant';
+
+  @override
   String get coreLanguage => 'Language';
 
   @override
@@ -878,6 +890,63 @@ class AppLocalizationsEn extends AppLocalizations {
   String appUpdateRequiredMessage(String min, String current) {
     return 'Update required: version $min is needed, this computer has $current. Sales and documents are kept on the device.';
   }
+
+  @override
+  String get appMigrationDisabledTitle =>
+      'This build cannot update the database yet';
+
+  @override
+  String appMigrationDisabledMessage(String file) {
+    return 'This computer\'s data file was created by an earlier DreamPOS (schema v$file). This build cannot update the database yet and changes nothing in the file. Install the released DreamPOS.';
+  }
+
+  @override
+  String get appMigrationFailedTitle =>
+      'The database could not be updated. Data was not changed';
+
+  @override
+  String get appMigrationFailedMessage =>
+      'The data file stayed at its previous version; the previous DreamPOS still opens it. Copy the diagnostics and send them to support.';
+
+  @override
+  String get appMigrationDiskTitle =>
+      'Not enough disk space to update the database';
+
+  @override
+  String appMigrationDiskMessage(String size) {
+    return 'The update needs at least $size of free space. Free some disk space and start DreamPOS again. Data was not changed.';
+  }
+
+  @override
+  String get appMigrationBackupTitle =>
+      'The backup before the update could not be made';
+
+  @override
+  String get appMigrationBackupMessage =>
+      'The database update did not start; data was not changed. Check the free space and access to the Documents folder, then start DreamPOS again.';
+
+  @override
+  String get appMigrationDanglingTitle =>
+      'Update not done: some records lack a required link';
+
+  @override
+  String appMigrationDanglingMessage(String count) {
+    return 'Records found: $count. Data was not changed. Copy the diagnostics and contact support.';
+  }
+
+  @override
+  String get appOrgMismatchTitle =>
+      'The data file belongs to another organization';
+
+  @override
+  String get appOrgMismatchMessage =>
+      'The data file on this computer does not match the organization in the device registry. DreamPOS does not open it so the data is not mixed up. Contact support.';
+
+  @override
+  String get appCopyDiagnostics => 'Copy diagnostics';
+
+  @override
+  String get appDiagnosticsCopied => 'Diagnostics copied';
 
   @override
   String get domCustomerDiscount => 'Customer discount';
@@ -7313,6 +7382,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String prodCheckFieldNamed(String field) {
+    return 'Check the “$field” field';
+  }
+
+  @override
+  String prodPhotoErrUnreadable(String name) {
+    return 'Could not read the file “$name”. Copy it to a regular folder on this computer and choose it again';
+  }
+
+  @override
+  String prodPhotoErrTooLarge(String name, String mb, String mp, String px) {
+    return 'The photo “$name” is too large: choose a file up to $mb MB, at most $mp MP and at most $px pixels on the long side';
+  }
+
+  @override
   String get purActCopied =>
       'Reconciliation statement copied — paste it into Excel';
 
@@ -10875,6 +10959,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sync all registers before updating. A backup is made before the install.';
 
   @override
+  String get settingsUpdateCartOpen =>
+      'A receipt is open in the till. Pay, park or clear it, then start the installation.';
+
+  @override
   String settingsUpdateDownloading(String percent) {
     return 'Downloading… $percent %';
   }
@@ -13054,6 +13142,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncConflictKindClockSkew => 'Register clock';
 
   @override
+  String get syncConflictKindAuditTamper => 'Audit journal changed';
+
+  @override
+  String get syncConflictAuditTamperBody =>
+      'A row of the audit journal came with different content or was deleted on another device. The change was not applied.';
+
+  @override
   String syncConflictClockSkewBody(
     String minutes,
     String server,
@@ -13065,6 +13160,61 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String syncClockSkew(String minutes) {
     return 'The register clock differs from the server by $minutes min. Check the computer\'s date, time and time zone.';
+  }
+
+  @override
+  String get syncErrCloudV8Unavailable =>
+      'Moving to the new cloud version comes in the next update';
+
+  @override
+  String get syncV8Pending =>
+      'Sync is paused until the store is moved to the new cloud version. The register works; changes are kept on this computer and will be sent after the move.';
+
+  @override
+  String get syncConflictKindSku => 'Duplicate SKU';
+
+  @override
+  String get syncConflictKindPlu => 'Duplicate PLU code';
+
+  @override
+  String get syncConflictKindDefaultVariant => 'Two default variants';
+
+  @override
+  String get syncConflictKindBrand => 'Duplicate brand';
+
+  @override
+  String syncConflictSubjectSku(String code) {
+    return 'SKU $code';
+  }
+
+  @override
+  String syncConflictSubjectPlu(String code) {
+    return 'PLU $code';
+  }
+
+  @override
+  String syncConflictSubjectBrand(String name) {
+    return 'brand “$name”';
+  }
+
+  @override
+  String syncConflictSkuBody(String code, String winner, String loser) {
+    return 'SKU $code was given to two products on different registers. It stays with “$winner”; the SKU of “$loser” was cleared.';
+  }
+
+  @override
+  String syncConflictPluBody(String code, String winner, String loser) {
+    return 'PLU code $code was given to two products on different registers. It stays with “$winner”; the code of “$loser” was cleared.';
+  }
+
+  @override
+  String syncConflictDefaultVariantBody(String name) {
+    return 'Product “$name” got two default variants on different registers. One of them is no longer the default.';
+  }
+
+  @override
+  String syncConflictBrandBody(String name, String newName) {
+    return 'Brand “$name” was created on two registers. The second one was renamed “$newName”.';
   }
 
   @override

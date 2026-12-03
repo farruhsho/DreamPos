@@ -82,7 +82,7 @@ void main() {
     });
   });
 
-  group('row id policies on v7', () {
+  group('row id policies (schema v8, E5 G1b)', () {
     late AppDatabase db;
     late PostingRun run;
     setUp(() async {
@@ -102,8 +102,11 @@ void main() {
       expect(run.rowIdOf(_e(id: const CommandRowId())), 'cmd-1');
     });
 
-    test('effect-key ids refuse a v7 database', () {
-      expect(() => run.rowIdOf(_e(id: const EffectKeyRowId())), throwsStateError);
+    // E5 G1b: the flag is on with v8 (was: effect-key ids refuse a v7
+    // database; a v7 database cannot be opened by this build any more).
+    test('effect-key ids are the effect key on v8 with build.posting_ek', () {
+      final e = _e(id: const EffectKeyRowId());
+      expect(run.rowIdOf(e), e.key);
     });
 
     test('a plan with v8 effects is refused without the flag', () {
@@ -114,20 +117,23 @@ void main() {
       PostingPlan(steps: [EffectStep(_e())]).checkSchema(postingEk: false);
     });
 
-    test('the engine refuses build.posting_ek on schema v7', () {
-      expect(db.schemaVersion, lessThan(kPostingEkMinSchema));
-      expect(() => PostingEngine(db, registry: PostingRegistry(guards: GuardChain(permission: PermissionGuard.forDb(db)), postingEk: true)),
-          throwsStateError);
+    // E5 G1b (was: the engine refuses build.posting_ek on schema v7; the
+    // refusal itself is the `gate` test below).
+    test('the engine accepts build.posting_ek on schema v8', () {
+      expect(db.schemaVersion, kPostingEkMinSchema);
+      PostingEngine(db, registry: PostingRegistry(guards: GuardChain(permission: PermissionGuard.forDb(db)), postingEk: true));
     });
   });
 
   group('build.posting_ek', () {
-    test('is off in this build', () => expect(kPostingEk, isFalse));
+    test('is on in this build (schema v8, E5 G1b)', () => expect(kPostingEk, isTrue));
     test('gate', () {
       expect(() => assertPostingEkSupported(7, enabled: true), throwsStateError);
       assertPostingEkSupported(8, enabled: true);
       assertPostingEkSupported(7, enabled: false);
-      assertPostingEkSupported(7);
+      // E5 G1b: the flag is on by default, so the default refuses v7
+      expect(() => assertPostingEkSupported(7), throwsStateError);
+      assertPostingEkSupported(8);
     });
   });
 

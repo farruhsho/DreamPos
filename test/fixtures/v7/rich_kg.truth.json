@@ -1,0 +1,2447 @@
+{
+ "context": {
+  "as_of": "2026-11-30T12:00:00.000Z",
+  "carts": [
+   {
+    "customer": null,
+    "lines": [
+     {
+      "manual_discount": 0,
+      "price": null,
+      "product": "50ceb30e-cbe3-53fd-b470-114d724bcecd",
+      "qty": 1.0
+     }
+    ],
+    "name": "percent_product",
+    "order_amount": 0,
+    "order_pct": 0.0,
+    "promo_code": null,
+    "rounding": false
+   },
+   {
+    "customer": null,
+    "lines": [
+     {
+      "manual_discount": 0,
+      "price": null,
+      "product": "4d86d75a-0932-5225-886e-e75db37d4a0f",
+      "qty": 0.5
+     }
+    ],
+    "name": "percent_category",
+    "order_amount": 0,
+    "order_pct": 0.0,
+    "promo_code": null,
+    "rounding": false
+   },
+   {
+    "customer": null,
+    "lines": [
+     {
+      "manual_discount": 0,
+      "price": null,
+      "product": "db0e4af6-a55b-5b01-a13a-5c9edc716950",
+      "qty": 3.0
+     }
+    ],
+    "name": "buy_x_get_y",
+    "order_amount": 0,
+    "order_pct": 0.0,
+    "promo_code": null,
+    "rounding": false
+   },
+   {
+    "customer": null,
+    "lines": [
+     {
+      "manual_discount": 0,
+      "price": null,
+      "product": "4cd8c8b2-ed06-55a7-b069-0e5d73d8a97d",
+      "qty": 2.0
+     }
+    ],
+    "name": "percent_order",
+    "order_amount": 0,
+    "order_pct": 0.0,
+    "promo_code": null,
+    "rounding": false
+   },
+   {
+    "customer": null,
+    "lines": [
+     {
+      "manual_discount": 0,
+      "price": null,
+      "product": "9d12bfb7-71ef-5eda-a5c8-e005bf81ddeb",
+      "qty": 4.0
+     }
+    ],
+    "name": "amount_order",
+    "order_amount": 0,
+    "order_pct": 0.0,
+    "promo_code": null,
+    "rounding": false
+   },
+   {
+    "customer": null,
+    "lines": [
+     {
+      "manual_discount": 0,
+      "price": null,
+      "product": "50ceb30e-cbe3-53fd-b470-114d724bcecd",
+      "qty": 2.0
+     }
+    ],
+    "name": "promo_code_percent",
+    "order_amount": 0,
+    "order_pct": 0.0,
+    "promo_code": "SALE10",
+    "rounding": false
+   },
+   {
+    "customer": null,
+    "lines": [
+     {
+      "manual_discount": 0,
+      "price": null,
+      "product": "9d12bfb7-71ef-5eda-a5c8-e005bf81ddeb",
+      "qty": 1.0
+     }
+    ],
+    "name": "promo_code_amount_over_100",
+    "order_amount": 0,
+    "order_pct": 0.0,
+    "promo_code": "MINUS5000",
+    "rounding": false
+   },
+   {
+    "customer": null,
+    "lines": [
+     {
+      "manual_discount": 0,
+      "price": null,
+      "product": "db0e4af6-a55b-5b01-a13a-5c9edc716950",
+      "qty": 1.0
+     }
+    ],
+    "name": "promo_code_unknown",
+    "order_amount": 0,
+    "order_pct": 0.0,
+    "promo_code": "NOPE",
+    "rounding": false
+   },
+   {
+    "customer": null,
+    "lines": [
+     {
+      "manual_discount": 0,
+      "price": null,
+      "product": "9d12bfb7-71ef-5eda-a5c8-e005bf81ddeb",
+      "qty": 1.0
+     }
+    ],
+    "name": "expired_and_inactive_promos",
+    "order_amount": 0,
+    "order_pct": 0.0,
+    "promo_code": null,
+    "rounding": false
+   },
+   {
+    "customer": "39166f30-280c-57c3-b9df-82d03ca9f329",
+    "lines": [
+     {
+      "manual_discount": 0,
+      "price": null,
+      "product": "db0e4af6-a55b-5b01-a13a-5c9edc716950",
+      "qty": 2.0
+     }
+    ],
+    "name": "customer_discount",
+    "order_amount": 0,
+    "order_pct": 0.0,
+    "promo_code": null,
+    "rounding": false
+   },
+   {
+    "customer": null,
+    "lines": [
+     {
+      "manual_discount": 500,
+      "price": null,
+      "product": "db0e4af6-a55b-5b01-a13a-5c9edc716950",
+      "qty": 2.0
+     }
+    ],
+    "name": "manual_line_and_order",
+    "order_amount": 0,
+    "order_pct": 3.0,
+    "promo_code": null,
+    "rounding": false
+   },
+   {
+    "customer": null,
+    "lines": [
+     {
+      "manual_discount": 0,
+      "price": null,
+      "product": "50ceb30e-cbe3-53fd-b470-114d724bcecd",
+      "qty": 1.0
+     }
+    ],
+    "name": "manual_amount",
+    "order_amount": 700,
+    "order_pct": 0.0,
+    "promo_code": null,
+    "rounding": false
+   },
+   {
+    "customer": null,
+    "lines": [
+     {
+      "manual_discount": 0,
+      "price": null,
+      "product": "4d86d75a-0932-5225-886e-e75db37d4a0f",
+      "qty": 0.333
+     }
+    ],
+    "name": "cash_rounding",
+    "order_amount": 0,
+    "order_pct": 0.0,
+    "promo_code": null,
+    "rounding": true
+   },
+   {
+    "customer": null,
+    "lines": [
+     {
+      "manual_discount": 0,
+      "price": 10000,
+      "product": "50ceb30e-cbe3-53fd-b470-114d724bcecd",
+      "qty": 1.0
+     }
+    ],
+    "name": "edited_price",
+    "order_amount": 0,
+    "order_pct": 0.0,
+    "promo_code": null,
+    "rounding": false
+   },
+   {
+    "customer": "a550ed59-5b57-5b0d-bac1-cc1a74983cce",
+    "lines": [
+     {
+      "manual_discount": 0,
+      "price": null,
+      "product": "9d12bfb7-71ef-5eda-a5c8-e005bf81ddeb",
+      "qty": 1.0
+     }
+    ],
+    "name": "bonus_max_redeem",
+    "order_amount": 0,
+    "order_pct": 0.0,
+    "promo_code": null,
+    "rounding": false
+   },
+   {
+    "customer": "a550ed59-5b57-5b0d-bac1-cc1a74983cce",
+    "lines": [
+     {
+      "manual_discount": 0,
+      "price": null,
+      "product": "4cd8c8b2-ed06-55a7-b069-0e5d73d8a97d",
+      "qty": 1.0
+     }
+    ],
+    "name": "bonus_small_balance",
+    "order_amount": 0,
+    "order_pct": 0.0,
+    "promo_code": null,
+    "rounding": false
+   },
+   {
+    "customer": null,
+    "lines": [
+     {
+      "manual_discount": 0,
+      "price": null,
+      "product": "9d12bfb7-71ef-5eda-a5c8-e005bf81ddeb",
+      "qty": 3.0
+     }
+    ],
+    "name": "wholesale_vat",
+    "order_amount": 0,
+    "order_pct": 0.0,
+    "promo_code": null,
+    "rounding": false
+   }
+  ],
+  "country": "KG",
+  "pins": [
+   "2580",
+   "1357",
+   "9753",
+   "4731",
+   "1111",
+   "5821",
+   "0000"
+  ],
+  "this_register": "6e649979-6053-51c2-9dd5-f6506ebe898b",
+  "tz_offset_s": 21600
+ },
+ "truth": {
+  "carts": {
+   "amount_order": {
+    "applied_promotions": [
+     "Order -2000"
+    ],
+    "bonus": null,
+    "discount_total": 2000,
+    "lines": [
+     {
+      "auto": 0,
+      "manual": 0,
+      "order": 2000,
+      "product": "9d12bfb7-71ef-5eda-a5c8-e005bf81ddeb",
+      "total": 110000,
+      "vat": 11786
+     }
+    ],
+    "promo_code_valid": null,
+    "rounding_discount": 0,
+    "subtotal": 112000,
+    "total": 110000,
+    "vat_total": 11786
+   },
+   "bonus_max_redeem": {
+    "applied_promotions": [],
+    "bonus": {
+     "balance": 3934,
+     "earned_with_redeem": 481,
+     "earned_without_redeem": 560,
+     "enabled": true,
+     "max_redeem": 14000,
+     "redeem": 3934
+    },
+    "discount_total": 0,
+    "lines": [
+     {
+      "auto": 0,
+      "manual": 0,
+      "order": 0,
+      "product": "9d12bfb7-71ef-5eda-a5c8-e005bf81ddeb",
+      "total": 28000,
+      "vat": 3000
+     }
+    ],
+    "promo_code_valid": null,
+    "rounding_discount": 0,
+    "subtotal": 28000,
+    "total": 28000,
+    "vat_total": 3000
+   },
+   "bonus_small_balance": {
+    "applied_promotions": [
+     "Order -2000"
+    ],
+    "bonus": {
+     "balance": 3934,
+     "earned_with_redeem": 49881,
+     "earned_without_redeem": 49960,
+     "enabled": true,
+     "max_redeem": 1249000,
+     "redeem": 3934
+    },
+    "discount_total": 2000,
+    "lines": [
+     {
+      "auto": 0,
+      "manual": 0,
+      "order": 2000,
+      "product": "4cd8c8b2-ed06-55a7-b069-0e5d73d8a97d",
+      "total": 2498000,
+      "vat": 0
+     }
+    ],
+    "promo_code_valid": null,
+    "rounding_discount": 0,
+    "subtotal": 2500000,
+    "total": 2498000,
+    "vat_total": 0
+   },
+   "buy_x_get_y": {
+    "applied_promotions": [
+     "Bread 2+1"
+    ],
+    "bonus": null,
+    "discount_total": 4000,
+    "lines": [
+     {
+      "auto": 4000,
+      "manual": 0,
+      "order": 0,
+      "product": "db0e4af6-a55b-5b01-a13a-5c9edc716950",
+      "total": 8000,
+      "vat": 0
+     }
+    ],
+    "promo_code_valid": null,
+    "rounding_discount": 0,
+    "subtotal": 12000,
+    "total": 8000,
+    "vat_total": 0
+   },
+   "cash_rounding": {
+    "applied_promotions": [
+     "Cheese -5%"
+    ],
+    "bonus": null,
+    "discount_total": 1635,
+    "lines": [
+     {
+      "auto": 1582,
+      "manual": 0,
+      "order": 53,
+      "product": "4d86d75a-0932-5225-886e-e75db37d4a0f",
+      "total": 30000,
+      "vat": 0
+     }
+    ],
+    "promo_code_valid": null,
+    "rounding_discount": 53,
+    "subtotal": 31635,
+    "total": 30000,
+    "vat_total": 0
+   },
+   "customer_discount": {
+    "applied_promotions": [
+     "Скидка клиента"
+    ],
+    "bonus": {
+     "balance": 216,
+     "earned_with_redeem": 148,
+     "earned_without_redeem": 152,
+     "enabled": true,
+     "max_redeem": 3800,
+     "redeem": 216
+    },
+    "discount_total": 400,
+    "lines": [
+     {
+      "auto": 400,
+      "manual": 0,
+      "order": 0,
+      "product": "db0e4af6-a55b-5b01-a13a-5c9edc716950",
+      "total": 7600,
+      "vat": 0
+     }
+    ],
+    "promo_code_valid": null,
+    "rounding_discount": 0,
+    "subtotal": 8000,
+    "total": 7600,
+    "vat_total": 0
+   },
+   "edited_price": {
+    "applied_promotions": [
+     "Milk -10%"
+    ],
+    "bonus": null,
+    "discount_total": 1000,
+    "lines": [
+     {
+      "auto": 1000,
+      "manual": 0,
+      "order": 0,
+      "product": "50ceb30e-cbe3-53fd-b470-114d724bcecd",
+      "total": 9000,
+      "vat": 0
+     }
+    ],
+    "promo_code_valid": null,
+    "rounding_discount": 0,
+    "subtotal": 10000,
+    "total": 9000,
+    "vat_total": 0
+   },
+   "expired_and_inactive_promos": {
+    "applied_promotions": [],
+    "bonus": null,
+    "discount_total": 0,
+    "lines": [
+     {
+      "auto": 0,
+      "manual": 0,
+      "order": 0,
+      "product": "9d12bfb7-71ef-5eda-a5c8-e005bf81ddeb",
+      "total": 28000,
+      "vat": 3000
+     }
+    ],
+    "promo_code_valid": null,
+    "rounding_discount": 0,
+    "subtotal": 28000,
+    "total": 28000,
+    "vat_total": 3000
+   },
+   "manual_amount": {
+    "applied_promotions": [
+     "Milk -10%"
+    ],
+    "bonus": null,
+    "discount_total": 1900,
+    "lines": [
+     {
+      "auto": 1200,
+      "manual": 0,
+      "order": 700,
+      "product": "50ceb30e-cbe3-53fd-b470-114d724bcecd",
+      "total": 10100,
+      "vat": 0
+     }
+    ],
+    "promo_code_valid": null,
+    "rounding_discount": 0,
+    "subtotal": 12000,
+    "total": 10100,
+    "vat_total": 0
+   },
+   "manual_line_and_order": {
+    "applied_promotions": [],
+    "bonus": null,
+    "discount_total": 725,
+    "lines": [
+     {
+      "auto": 0,
+      "manual": 500,
+      "order": 225,
+      "product": "db0e4af6-a55b-5b01-a13a-5c9edc716950",
+      "total": 7275,
+      "vat": 0
+     }
+    ],
+    "promo_code_valid": null,
+    "rounding_discount": 0,
+    "subtotal": 8000,
+    "total": 7275,
+    "vat_total": 0
+   },
+   "percent_category": {
+    "applied_promotions": [
+     "Cheese -5%"
+    ],
+    "bonus": null,
+    "discount_total": 2375,
+    "lines": [
+     {
+      "auto": 2375,
+      "manual": 0,
+      "order": 0,
+      "product": "4d86d75a-0932-5225-886e-e75db37d4a0f",
+      "total": 45125,
+      "vat": 0
+     }
+    ],
+    "promo_code_valid": null,
+    "rounding_discount": 0,
+    "subtotal": 47500,
+    "total": 45125,
+    "vat_total": 0
+   },
+   "percent_order": {
+    "applied_promotions": [
+     "Big order -3%"
+    ],
+    "bonus": null,
+    "discount_total": 150000,
+    "lines": [
+     {
+      "auto": 0,
+      "manual": 0,
+      "order": 150000,
+      "product": "4cd8c8b2-ed06-55a7-b069-0e5d73d8a97d",
+      "total": 4850000,
+      "vat": 0
+     }
+    ],
+    "promo_code_valid": null,
+    "rounding_discount": 0,
+    "subtotal": 5000000,
+    "total": 4850000,
+    "vat_total": 0
+   },
+   "percent_product": {
+    "applied_promotions": [
+     "Milk -10%"
+    ],
+    "bonus": null,
+    "discount_total": 1200,
+    "lines": [
+     {
+      "auto": 1200,
+      "manual": 0,
+      "order": 0,
+      "product": "50ceb30e-cbe3-53fd-b470-114d724bcecd",
+      "total": 10800,
+      "vat": 0
+     }
+    ],
+    "promo_code_valid": null,
+    "rounding_discount": 0,
+    "subtotal": 12000,
+    "total": 10800,
+    "vat_total": 0
+   },
+   "promo_code_amount_over_100": {
+    "applied_promotions": [
+     "MINUS5000"
+    ],
+    "bonus": null,
+    "discount_total": 5000,
+    "lines": [
+     {
+      "auto": 0,
+      "manual": 0,
+      "order": 5000,
+      "product": "9d12bfb7-71ef-5eda-a5c8-e005bf81ddeb",
+      "total": 23000,
+      "vat": 2464
+     }
+    ],
+    "promo_code_valid": true,
+    "rounding_discount": 0,
+    "subtotal": 28000,
+    "total": 23000,
+    "vat_total": 2464
+   },
+   "promo_code_percent": {
+    "applied_promotions": [
+     "Milk -10%",
+     "SALE10"
+    ],
+    "bonus": null,
+    "discount_total": 4560,
+    "lines": [
+     {
+      "auto": 2400,
+      "manual": 0,
+      "order": 2160,
+      "product": "50ceb30e-cbe3-53fd-b470-114d724bcecd",
+      "total": 19440,
+      "vat": 0
+     }
+    ],
+    "promo_code_valid": true,
+    "rounding_discount": 0,
+    "subtotal": 24000,
+    "total": 19440,
+    "vat_total": 0
+   },
+   "promo_code_unknown": {
+    "applied_promotions": [],
+    "bonus": null,
+    "discount_total": 0,
+    "lines": [
+     {
+      "auto": 0,
+      "manual": 0,
+      "order": 0,
+      "product": "db0e4af6-a55b-5b01-a13a-5c9edc716950",
+      "total": 4000,
+      "vat": 0
+     }
+    ],
+    "promo_code_valid": false,
+    "rounding_discount": 0,
+    "subtotal": 4000,
+    "total": 4000,
+    "vat_total": 0
+   },
+   "wholesale_vat": {
+    "applied_promotions": [],
+    "bonus": null,
+    "discount_total": 0,
+    "lines": [
+     {
+      "auto": 0,
+      "manual": 0,
+      "order": 0,
+      "product": "9d12bfb7-71ef-5eda-a5c8-e005bf81ddeb",
+      "total": 84000,
+      "vat": 9000
+     }
+    ],
+    "promo_code_valid": null,
+    "rounding_discount": 0,
+    "subtotal": 84000,
+    "total": 84000,
+    "vat_total": 9000
+   }
+  },
+  "commissions": {
+   "2026-07": {
+    "004b030a-72a3-5dce-9f5b-71b3fe4a8792": {
+     "commission": 0,
+     "gross": 0,
+     "net": 0,
+     "plan": 1000000,
+     "receipts": 0,
+     "refunds": 0
+    },
+    "2f4999fa-253d-53d1-9cc7-7ccc68fa65df": {
+     "commission": 0,
+     "gross": 0,
+     "net": 0,
+     "plan": 0,
+     "receipts": 0,
+     "refunds": 0
+    },
+    "53be2bea-c7e1-5b67-8063-cad403bf3bef": {
+     "commission": 0,
+     "gross": 0,
+     "net": 0,
+     "plan": 0,
+     "receipts": 0,
+     "refunds": 0
+    },
+    "c33c31df-0e8a-5126-b95b-798a6647c7f4": {
+     "commission": 0,
+     "gross": 0,
+     "net": 0,
+     "plan": 0,
+     "receipts": 0,
+     "refunds": 0
+    },
+    "cc5637ab-c05f-5145-87bc-de8f105598c0": {
+     "commission": 0,
+     "gross": 0,
+     "net": 0,
+     "plan": 0,
+     "receipts": 0,
+     "refunds": 0
+    },
+    "d7bee442-a041-52ae-a996-7c708b4c4aed": {
+     "commission": 140,
+     "gross": 7000,
+     "net": 7000,
+     "plan": 3000000,
+     "receipts": 1,
+     "refunds": 0
+    },
+    "e51556a8-5c0b-5e2f-be82-b3cc63079068": {
+     "commission": 0,
+     "gross": 0,
+     "net": 0,
+     "plan": 0,
+     "receipts": 0,
+     "refunds": 0
+    },
+    "f6af563a-8273-58e0-87d1-12b22a267aaf": {
+     "commission": 0,
+     "gross": 0,
+     "net": 0,
+     "plan": 0,
+     "receipts": 0,
+     "refunds": 0
+    }
+   },
+   "2026-10": {
+    "004b030a-72a3-5dce-9f5b-71b3fe4a8792": {
+     "commission": 38919,
+     "gross": 2605400,
+     "net": 2594600,
+     "plan": 1000000,
+     "receipts": 5,
+     "refunds": 10800
+    },
+    "2f4999fa-253d-53d1-9cc7-7ccc68fa65df": {
+     "commission": 0,
+     "gross": 0,
+     "net": 0,
+     "plan": 0,
+     "receipts": 0,
+     "refunds": 0
+    },
+    "53be2bea-c7e1-5b67-8063-cad403bf3bef": {
+     "commission": 0,
+     "gross": 4000,
+     "net": 4000,
+     "plan": 0,
+     "receipts": 1,
+     "refunds": 0
+    },
+    "c33c31df-0e8a-5126-b95b-798a6647c7f4": {
+     "commission": 0,
+     "gross": 0,
+     "net": 0,
+     "plan": 0,
+     "receipts": 0,
+     "refunds": 0
+    },
+    "cc5637ab-c05f-5145-87bc-de8f105598c0": {
+     "commission": 0,
+     "gross": 0,
+     "net": 0,
+     "plan": 0,
+     "receipts": 0,
+     "refunds": 0
+    },
+    "d7bee442-a041-52ae-a996-7c708b4c4aed": {
+     "commission": 54545,
+     "gross": 2811052,
+     "net": 2727255,
+     "plan": 3000000,
+     "receipts": 11,
+     "refunds": 83797
+    },
+    "e51556a8-5c0b-5e2f-be82-b3cc63079068": {
+     "commission": 0,
+     "gross": 0,
+     "net": 0,
+     "plan": 0,
+     "receipts": 0,
+     "refunds": 0
+    },
+    "f6af563a-8273-58e0-87d1-12b22a267aaf": {
+     "commission": 0,
+     "gross": 0,
+     "net": 0,
+     "plan": 0,
+     "receipts": 0,
+     "refunds": 0
+    }
+   },
+   "2026-11": {
+    "004b030a-72a3-5dce-9f5b-71b3fe4a8792": {
+     "commission": 180,
+     "gross": 12000,
+     "net": 12000,
+     "plan": 1000000,
+     "receipts": 2,
+     "refunds": 0
+    },
+    "2f4999fa-253d-53d1-9cc7-7ccc68fa65df": {
+     "commission": 0,
+     "gross": 0,
+     "net": 0,
+     "plan": 0,
+     "receipts": 0,
+     "refunds": 0
+    },
+    "53be2bea-c7e1-5b67-8063-cad403bf3bef": {
+     "commission": 0,
+     "gross": 0,
+     "net": 0,
+     "plan": 0,
+     "receipts": 0,
+     "refunds": 0
+    },
+    "c33c31df-0e8a-5126-b95b-798a6647c7f4": {
+     "commission": 0,
+     "gross": 0,
+     "net": 0,
+     "plan": 0,
+     "receipts": 0,
+     "refunds": 0
+    },
+    "cc5637ab-c05f-5145-87bc-de8f105598c0": {
+     "commission": 0,
+     "gross": 0,
+     "net": 0,
+     "plan": 0,
+     "receipts": 0,
+     "refunds": 0
+    },
+    "d7bee442-a041-52ae-a996-7c708b4c4aed": {
+     "commission": 216,
+     "gross": 10800,
+     "net": 10800,
+     "plan": 3000000,
+     "receipts": 1,
+     "refunds": 0
+    },
+    "e51556a8-5c0b-5e2f-be82-b3cc63079068": {
+     "commission": 0,
+     "gross": 0,
+     "net": 0,
+     "plan": 0,
+     "receipts": 0,
+     "refunds": 0
+    },
+    "f6af563a-8273-58e0-87d1-12b22a267aaf": {
+     "commission": 0,
+     "gross": 0,
+     "net": 0,
+     "plan": 0,
+     "receipts": 0,
+     "refunds": 0
+    }
+   }
+  },
+  "customers": {
+   "2cf221f3-b27a-5231-9745-323c555b0af9": {
+    "bonus": 300,
+    "credit": "unlimited",
+    "debt": 15000,
+    "debt_limit": 0,
+    "deleted": false,
+    "headroom": null,
+    "last_visit_at": null,
+    "name": "Legacy balances",
+    "overdue": 0,
+    "total_spent": 0,
+    "visits": 0
+   },
+   "39166f30-280c-57c3-b9df-82d03ca9f329": {
+    "bonus": 216,
+    "credit": "unlimited",
+    "debt": 0,
+    "debt_limit": 0,
+    "deleted": false,
+    "headroom": null,
+    "last_visit_at": 1795147200,
+    "name": "Zero limit no debt",
+    "overdue": 0,
+    "total_spent": 10800,
+    "visits": 1
+   },
+   "760b6232-7b0e-5404-a6cb-b7e4dcf2a1ba": {
+    "bonus": 160,
+    "credit": "unlimited",
+    "debt": 3000,
+    "debt_limit": 0,
+    "deleted": false,
+    "headroom": null,
+    "last_visit_at": 1790827200,
+    "name": "Zero limit with debt",
+    "overdue": 0,
+    "total_spent": 8000,
+    "visits": 1
+   },
+   "79e7697e-eab9-51b2-8df8-0b7b45132c38": {
+    "bonus": 0,
+    "credit": "limited",
+    "debt": -15800,
+    "debt_limit": 100000,
+    "deleted": false,
+    "headroom": 115800,
+    "last_visit_at": 1790913600,
+    "name": "Negative debt",
+    "overdue": 0,
+    "total_spent": 0,
+    "visits": 0
+   },
+   "96644479-1c07-5c35-9137-dd4b1d1bacd8": {
+    "bonus": 100980,
+    "credit": "limited",
+    "debt": 56000,
+    "debt_limit": 500000,
+    "deleted": false,
+    "headroom": 444000,
+    "last_visit_at": 1792472400,
+    "name": "Overdue customer",
+    "overdue": 56000,
+    "total_spent": 5049000,
+    "visits": 3
+   },
+   "a550ed59-5b57-5b0d-bac1-cc1a74983cce": {
+    "bonus": 3934,
+    "credit": "unlimited",
+    "debt": 0,
+    "debt_limit": 0,
+    "deleted": false,
+    "headroom": null,
+    "last_visit_at": 1790827200,
+    "name": "Bonus customer",
+    "overdue": 0,
+    "total_spent": 28000,
+    "visits": 2
+   },
+   "f4d7b288-82d0-5cc2-b0cd-f8445a1d4811": {
+    "bonus": 432,
+    "credit": "limited",
+    "debt": 11600,
+    "debt_limit": 1000000,
+    "deleted": false,
+    "headroom": 988400,
+    "last_visit_at": 1790827200,
+    "name": "Debtor limited",
+    "overdue": 11600,
+    "total_spent": 21600,
+    "visits": 1
+   }
+  },
+  "debt_report": {
+   "adjusted": -11600,
+   "collected": 21800,
+   "debtors": 4,
+   "issued": 103200,
+   "outstanding": 85600
+  },
+  "gift_cards": {
+   "GIFTA1": {
+    "balance": 40800,
+    "expired": false,
+    "expires_at": null,
+    "formula_balance": 40800,
+    "id": "b3bb6106-d7df-4cd6-8a3f-e5180b955c27",
+    "initial": 50000,
+    "status": "active"
+   },
+   "GIFTEXP": {
+    "balance": 20000,
+    "expired": true,
+    "expires_at": 1793491200,
+    "formula_balance": 20000,
+    "id": "ab10fab4-0360-494f-9f15-b93edb2311a3",
+    "initial": 20000,
+    "status": "active"
+   },
+   "GIFTVOID": {
+    "balance": 0,
+    "expired": false,
+    "expires_at": null,
+    "formula_balance": 0,
+    "id": "9ffb8c7a-3c3f-45eb-b36e-50c6d280f7c2",
+    "initial": 15000,
+    "status": "blocked"
+   },
+   "OLD0000001": {
+    "balance": 30000,
+    "expired": false,
+    "expires_at": null,
+    "formula_balance": 30000,
+    "id": "a80e5e7c-1108-57fd-9732-58820002fb29",
+    "initial": 30000,
+    "status": "active"
+   },
+   "OLD0000002": {
+    "balance": 19000,
+    "expired": false,
+    "expires_at": null,
+    "formula_balance": 20000,
+    "id": "a47a1dd9-e358-57aa-873e-2e242537d9de",
+    "initial": 20000,
+    "status": "active"
+   }
+  },
+  "next_numbers": {
+   "gift_sale": 4,
+   "inventory": 3,
+   "po": 3,
+   "receipt": 9002,
+   "return": 8,
+   "sale": 25,
+   "shift": 8,
+   "warranty": 3
+  },
+  "pin_logins": {
+   "0000": "error:bad_pin",
+   "1111": "f6af563a-8273-58e0-87d1-12b22a267aaf",
+   "1357": "error:pin_conflict",
+   "2580": "53be2bea-c7e1-5b67-8063-cad403bf3bef",
+   "4731": "error:Учётная запись временно заблокирована. Попробуйте позже",
+   "5821": "error:bad_pin",
+   "9753": "004b030a-72a3-5dce-9f5b-71b3fe4a8792"
+  },
+  "products": {
+   "2fb64bb6-41a1-54e1-998a-8355aba4ed43": {
+    "cost_price": 0,
+    "deleted": false,
+    "name": "Gift wrap",
+    "price": 5000,
+    "qty": 0.0,
+    "track_stock": false,
+    "unit": "pcs",
+    "value": 0,
+    "wholesale_price": null
+   },
+   "44df9078-1b5b-5f1f-8380-ce2940051ec2": {
+    "cost_price": 0,
+    "deleted": false,
+    "name": "Delivery",
+    "price": 15000,
+    "qty": 0.0,
+    "track_stock": false,
+    "unit": "pcs",
+    "value": 0,
+    "wholesale_price": null
+   },
+   "48d2c976-db82-5926-94b1-6786d23305fd": {
+    "cost_price": 5000,
+    "deleted": false,
+    "name": "Discontinued",
+    "price": 7000,
+    "qty": 5.0,
+    "track_stock": true,
+    "unit": "pcs",
+    "value": 25000,
+    "wholesale_price": null
+   },
+   "4cd8c8b2-ed06-55a7-b069-0e5d73d8a97d": {
+    "cost_price": 1700000,
+    "deleted": false,
+    "name": "Phone",
+    "price": 2500000,
+    "qty": 3.0,
+    "track_stock": true,
+    "unit": "pcs",
+    "value": 5100000,
+    "wholesale_price": null
+   },
+   "4d86d75a-0932-5225-886e-e75db37d4a0f": {
+    "cost_price": 72000,
+    "deleted": false,
+    "name": "Cheese",
+    "price": 95000,
+    "qty": 11.167,
+    "track_stock": true,
+    "unit": "kg",
+    "value": 804024,
+    "wholesale_price": null
+   },
+   "50ceb30e-cbe3-53fd-b470-114d724bcecd": {
+    "cost_price": 9006,
+    "deleted": false,
+    "name": "Milk 1l",
+    "price": 12000,
+    "qty": 96.0,
+    "track_stock": true,
+    "unit": "pcs",
+    "value": 864576,
+    "wholesale_price": 11000
+   },
+   "8d14983c-0b29-5eb1-842f-099529f21e9d": {
+    "cost_price": 20000,
+    "deleted": false,
+    "name": "Napkins",
+    "price": 30000,
+    "qty": 10.0,
+    "track_stock": true,
+    "unit": "box",
+    "value": 200000,
+    "wholesale_price": null
+   },
+   "9d12bfb7-71ef-5eda-a5c8-e005bf81ddeb": {
+    "cost_price": 21000,
+    "deleted": false,
+    "name": "Butter",
+    "price": 28000,
+    "qty": 36.0,
+    "track_stock": true,
+    "unit": "pcs",
+    "value": 756000,
+    "wholesale_price": null
+   },
+   "c8f03af2-e400-5e66-a95d-b28d2bd4155f": {
+    "cost_price": 1000,
+    "deleted": false,
+    "name": "Ice",
+    "price": 3000,
+    "qty": -3.0,
+    "track_stock": true,
+    "unit": "pcs",
+    "value": -3000,
+    "wholesale_price": null
+   },
+   "db0e4af6-a55b-5b01-a13a-5c9edc716950": {
+    "cost_price": 2500,
+    "deleted": false,
+    "name": "Bread",
+    "price": 4000,
+    "qty": 194.0,
+    "track_stock": true,
+    "unit": "pcs",
+    "value": 485000,
+    "wholesale_price": 3600
+   },
+   "e5334916-1188-522b-bdcf-ec54ea24790f": {
+    "cost_price": 6000,
+    "deleted": false,
+    "name": "Gone supplier goods",
+    "price": 8000,
+    "qty": 10.0,
+    "track_stock": true,
+    "unit": "pcs",
+    "value": 60000,
+    "wholesale_price": null
+   }
+  },
+  "purchase_orders": {
+   "9ac9b470-b319-4dc1-b145-4482f6c0a0ca": {
+    "device_code": "A",
+    "items": [
+     {
+      "product": "db0e4af6-a55b-5b01-a13a-5c9edc716950",
+      "qty": 20.0,
+      "received_qty": 5.0,
+      "unit_cost": 2600
+     },
+     {
+      "product": "50ceb30e-cbe3-53fd-b470-114d724bcecd",
+      "qty": 10.0,
+      "received_qty": 6.0,
+      "unit_cost": 9100
+     }
+    ],
+    "number": 1,
+    "paid": 20000,
+    "received_value": 54600,
+    "status": "ordered",
+    "total": 143000
+   },
+   "b91effbf-b24a-46ee-bc3a-b8ff74fe5760": {
+    "device_code": "A",
+    "items": [
+     {
+      "product": "9d12bfb7-71ef-5eda-a5c8-e005bf81ddeb",
+      "qty": 5.0,
+      "received_qty": 0.0,
+      "unit_cost": 21000
+     }
+    ],
+    "number": 2,
+    "paid": 0,
+    "received_value": 0,
+    "status": "draft",
+    "total": 105000
+   }
+  },
+  "sales_by_day": {
+   "2026-07-15": {
+    "cost": 5000,
+    "discounts": 0,
+    "gross": 17000,
+    "receipts": 2,
+    "returns": 0
+   },
+   "2026-10-01": {
+    "cost": 1968476,
+    "discounts": 32733,
+    "gross": 2851652,
+    "receipts": 13,
+    "returns": 0
+   },
+   "2026-10-02": {
+    "cost": -55000.0,
+    "discounts": 0,
+    "gross": 0,
+    "receipts": 0,
+    "returns": 94597
+   },
+   "2026-10-05": {
+    "cost": 2500,
+    "discounts": 0,
+    "gross": 4000,
+    "receipts": 1,
+    "returns": 0
+   },
+   "2026-10-12": {
+    "cost": 1700000,
+    "discounts": 2000,
+    "gross": 2498000,
+    "receipts": 1,
+    "returns": 0
+   },
+   "2026-10-20": {
+    "cost": 51006,
+    "discounts": 1200,
+    "gross": 66800,
+    "receipts": 2,
+    "returns": 0
+   },
+   "2026-11-11": {
+    "cost": 7500,
+    "discounts": 0,
+    "gross": 12000,
+    "receipts": 2,
+    "returns": 0
+   },
+   "2026-11-20": {
+    "cost": 9006,
+    "discounts": 1200,
+    "gross": 10800,
+    "receipts": 1,
+    "returns": 0
+   }
+  },
+  "shifts": {
+   "3de5c60a-fbc8-49c0-99be-8a14ec6d91c0": {
+    "by_method": {
+     "cash": 10800,
+     "debt": 56000
+    },
+    "cost_total": 51006,
+    "counted_cash": 33800,
+    "debt_collected_cash": 3000,
+    "debt_collected_non_cash": 0,
+    "device_code": "B",
+    "difference": 0,
+    "discount_total": 1200,
+    "expected_cash": 33800,
+    "gift_refunds_by_method": {},
+    "gift_sales_by_method": {},
+    "gift_sales_count": 0,
+    "gift_voids_count": 0,
+    "gross_profit": 15794,
+    "net_revenue": 66800,
+    "number": 5,
+    "opening_cash": 20000,
+    "pay_in": 0,
+    "pay_out": 0,
+    "refunds_by_method": {},
+    "register_id": "8ea00675-9e35-5df2-95a7-ba2aa2d84303",
+    "returned_cost": 0,
+    "returns_count": 0,
+    "returns_total": 0,
+    "sales_count": 2,
+    "sales_total": 66800,
+    "status": "closed",
+    "stored_expected_cash": 33800,
+    "supplier_cash_paid": 0,
+    "voided_count": 0
+   },
+   "42255749-504e-4e66-ada7-41e9de7f724f": {
+    "by_method": {
+     "cash": 17000
+    },
+    "cost_total": 5000,
+    "counted_cash": 67000,
+    "debt_collected_cash": 0,
+    "debt_collected_non_cash": 0,
+    "device_code": "A",
+    "difference": 0,
+    "discount_total": 0,
+    "expected_cash": 67000,
+    "gift_refunds_by_method": {},
+    "gift_sales_by_method": {},
+    "gift_sales_count": 0,
+    "gift_voids_count": 0,
+    "gross_profit": 12000,
+    "net_revenue": 17000,
+    "number": 1,
+    "opening_cash": 50000,
+    "pay_in": 0,
+    "pay_out": 0,
+    "refunds_by_method": {},
+    "register_id": "00000000-dead-4000-8000-000000000017",
+    "returned_cost": 0,
+    "returns_count": 0,
+    "returns_total": 0,
+    "sales_count": 2,
+    "sales_total": 17000,
+    "status": "closed",
+    "stored_expected_cash": 67000,
+    "supplier_cash_paid": 0,
+    "voided_count": 0
+   },
+   "661fd0fe-42dd-4b0f-ad9b-032ea1926f7b": {
+    "by_method": {
+     "transfer": 2498000
+    },
+    "cost_total": 1700000,
+    "counted_cash": 30000,
+    "debt_collected_cash": 0,
+    "debt_collected_non_cash": 0,
+    "device_code": "A",
+    "difference": 0,
+    "discount_total": 2000,
+    "expected_cash": 30000,
+    "gift_refunds_by_method": {},
+    "gift_sales_by_method": {},
+    "gift_sales_count": 0,
+    "gift_voids_count": 0,
+    "gross_profit": 798000,
+    "net_revenue": 2498000,
+    "number": 4,
+    "opening_cash": 30000,
+    "pay_in": 0,
+    "pay_out": 0,
+    "refunds_by_method": {},
+    "register_id": "6e649979-6053-51c2-9dd5-f6506ebe898b",
+    "returned_cost": 0,
+    "returns_count": 0,
+    "returns_total": 0,
+    "sales_count": 1,
+    "sales_total": 2498000,
+    "status": "closed",
+    "stored_expected_cash": 30000,
+    "supplier_cash_paid": 0,
+    "voided_count": 0
+   },
+   "8fbdd4f3-daf5-44f7-ae90-637c65dd7ed3": {
+    "by_method": {},
+    "cost_total": 0,
+    "counted_cash": 49000,
+    "debt_collected_cash": 10800,
+    "debt_collected_non_cash": 0,
+    "device_code": "A",
+    "difference": -1000,
+    "discount_total": 0,
+    "expected_cash": 50000,
+    "gift_refunds_by_method": {
+     "cash": 15000
+    },
+    "gift_sales_by_method": {
+     "cash": 15000
+    },
+    "gift_sales_count": 1,
+    "gift_voids_count": 1,
+    "gross_profit": -39097,
+    "net_revenue": -86597,
+    "number": 3,
+    "opening_cash": 50000,
+    "pay_in": 0,
+    "pay_out": 0,
+    "refunds_by_method": {
+     "bonus": 4000,
+     "card": 50197,
+     "cash": 10800,
+     "debt": 10800,
+     "gift_card": 10800
+    },
+    "register_id": "6e649979-6053-51c2-9dd5-f6506ebe898b",
+    "returned_cost": 47500,
+    "returns_count": 6,
+    "returns_total": 86597,
+    "sales_count": 0,
+    "sales_total": 0,
+    "status": "closed",
+    "stored_expected_cash": 50000,
+    "supplier_cash_paid": 0,
+    "voided_count": 1
+   },
+   "e1f57dcf-9b4e-4270-8ec2-f9649468724f": {
+    "by_method": {
+     "cash": 10800
+    },
+    "cost_total": 9006,
+    "counted_cash": null,
+    "debt_collected_cash": 0,
+    "debt_collected_non_cash": 0,
+    "device_code": "A",
+    "difference": null,
+    "discount_total": 1200,
+    "expected_cash": 60800,
+    "gift_refunds_by_method": {},
+    "gift_sales_by_method": {},
+    "gift_sales_count": 0,
+    "gift_voids_count": 0,
+    "gross_profit": 1794,
+    "net_revenue": 10800,
+    "number": 7,
+    "opening_cash": 40000,
+    "pay_in": 10000,
+    "pay_out": 0,
+    "refunds_by_method": {},
+    "register_id": "6e649979-6053-51c2-9dd5-f6506ebe898b",
+    "returned_cost": 0,
+    "returns_count": 0,
+    "returns_total": 0,
+    "sales_count": 1,
+    "sales_total": 10800,
+    "status": "open",
+    "stored_expected_cash": null,
+    "supplier_cash_paid": 0,
+    "voided_count": 0
+   },
+   "e6095427-ee5d-4bac-ab74-548a52f72122": {
+    "by_method": {
+     "bonus": 5560,
+     "card": 2583806,
+     "cash": 197886,
+     "debt": 36400,
+     "gift_card": 20000,
+     "transfer": 8000
+    },
+    "cost_total": 1968476,
+    "counted_cash": 305386,
+    "debt_collected_cash": 5000,
+    "debt_collected_non_cash": 0,
+    "device_code": "A",
+    "difference": 500,
+    "discount_total": 32733,
+    "expected_cash": 304886,
+    "gift_refunds_by_method": {},
+    "gift_sales_by_method": {
+     "card": 20000,
+     "cash": 50000
+    },
+    "gift_sales_count": 2,
+    "gift_voids_count": 0,
+    "gross_profit": 883176,
+    "net_revenue": 2851652,
+    "number": 2,
+    "opening_cash": 100000,
+    "pay_in": 20000,
+    "pay_out": 58000,
+    "refunds_by_method": {},
+    "register_id": "6e649979-6053-51c2-9dd5-f6506ebe898b",
+    "returned_cost": 0,
+    "returns_count": 0,
+    "returns_total": 0,
+    "sales_count": 13,
+    "sales_total": 2851652,
+    "status": "closed",
+    "stored_expected_cash": 304886,
+    "supplier_cash_paid": 10000,
+    "voided_count": 0
+   },
+   "f3be32eb-a0c8-4157-a119-d4c2acbf5acf": {
+    "by_method": {
+     "card": 8000,
+     "cash": 4000
+    },
+    "cost_total": 7500,
+    "counted_cash": 24000,
+    "debt_collected_cash": 0,
+    "debt_collected_non_cash": 0,
+    "device_code": "B",
+    "difference": 0,
+    "discount_total": 0,
+    "expected_cash": 24000,
+    "gift_refunds_by_method": {},
+    "gift_sales_by_method": {},
+    "gift_sales_count": 0,
+    "gift_voids_count": 0,
+    "gross_profit": 4500,
+    "net_revenue": 12000,
+    "number": 6,
+    "opening_cash": 20000,
+    "pay_in": 0,
+    "pay_out": 0,
+    "refunds_by_method": {},
+    "register_id": "8ea00675-9e35-5df2-95a7-ba2aa2d84303",
+    "returned_cost": 0,
+    "returns_count": 0,
+    "returns_total": 0,
+    "sales_count": 2,
+    "sales_total": 12000,
+    "status": "closed",
+    "stored_expected_cash": 24000,
+    "supplier_cash_paid": 0,
+    "voided_count": 0
+   }
+  },
+  "stock_value": [
+   {
+    "category": "Electronics",
+    "cost_value": 5100000,
+    "items": 1,
+    "qty": 3.0,
+    "retail_value": 7500000
+   },
+   {
+    "category": "Dairy",
+    "cost_value": 1620576,
+    "items": 2,
+    "qty": 132.0,
+    "retail_value": 2160000
+   },
+   {
+    "category": "Cheese",
+    "cost_value": 804024,
+    "items": 1,
+    "qty": 11.167,
+    "retail_value": 1060865
+   },
+   {
+    "category": "Bakery",
+    "cost_value": 485000,
+    "items": 1,
+    "qty": 194.0,
+    "retail_value": 776000
+   },
+   {
+    "category": "Без категории",
+    "cost_value": 285000,
+    "items": 3,
+    "qty": 25.0,
+    "retail_value": 415000
+   }
+  ],
+  "suppliers": {
+   "64c89bc6-55f8-590f-84be-3fa0c5c7c33d": {
+    "balance": 0,
+    "deleted": false,
+    "ledger": 0,
+    "name": "Card supplier"
+   },
+   "7eecbf6e-8204-5fcc-9aaa-d7730ba3401a": {
+    "balance": 7000,
+    "deleted": false,
+    "ledger": 7000,
+    "name": "Opening v3"
+   },
+   "8a820f0e-e023-5765-bbcc-e6c365e78ee8": {
+    "balance": 20000,
+    "deleted": false,
+    "ledger": 20000,
+    "name": "Legacy balance"
+   },
+   "ac941f5c-d477-57bb-a28e-8466c2d9568b": {
+    "balance": 11841600,
+    "deleted": false,
+    "ledger": 11841600,
+    "name": "Main supplier"
+   },
+   "f9f09c47-05ea-5dee-b787-9ec75ffda93f": {
+    "balance": 60000,
+    "deleted": true,
+    "ledger": 60000,
+    "name": "Gone supplier"
+   }
+  },
+  "users": {
+   "004b030a-72a3-5dce-9f5b-71b3fe4a8792": {
+    "active": true,
+    "keys": [
+     "cash.collection",
+     "cash.expense",
+     "cash.in_out",
+     "catalog.view",
+     "customers.create",
+     "customers.delete",
+     "customers.discount.edit",
+     "customers.edit",
+     "customers.pii.view",
+     "customers.view",
+     "data.export",
+     "debts.payment.accept",
+     "debts.view",
+     "fiscal.retry",
+     "fiscal.view",
+     "gift_cards.sell",
+     "gift_cards.view",
+     "installments.view",
+     "labels.print",
+     "orders.create",
+     "orders.issue",
+     "orders.prepayment.accept",
+     "orders.view",
+     "pos.cart.clear",
+     "pos.discount.manual",
+     "pos.drawer.open",
+     "pos.exchange",
+     "pos.hold",
+     "pos.line.delete",
+     "pos.receipt.reprint",
+     "pos.sell",
+     "pos.sell.debt",
+     "pos.seller.assign",
+     "promotions.view",
+     "repair.orders.manage",
+     "self.lock",
+     "self.notifications",
+     "self.pin.change",
+     "self.profile.view",
+     "self.sales.view",
+     "self.sessions",
+     "self.time.clock",
+     "shift.close",
+     "shift.expected_cash.view",
+     "shift.open",
+     "shift.x_report",
+     "stock.view",
+     "stock.view.all_branches",
+     "warranty.claims.manage",
+     "warranty.view"
+    ],
+    "limits": {
+     "customers.discount.edit.max_pct": 3.0,
+     "pos.discount.manual.max_pct": 3.0
+    },
+    "locked": false,
+    "name": "Seller",
+    "role": "cashier"
+   },
+   "2f4999fa-253d-53d1-9cc7-7ccc68fa65df": {
+    "active": true,
+    "keys": [
+     "accounting.cost.adjust",
+     "approvals.approve",
+     "audit.view",
+     "barcodes.manage",
+     "cash.collection",
+     "cash.expense",
+     "cash.in_out",
+     "catalog.attributes.manage",
+     "catalog.bulk_edit",
+     "catalog.cost.edit",
+     "catalog.cost.view",
+     "catalog.delete",
+     "catalog.edit",
+     "catalog.import",
+     "catalog.price.edit",
+     "catalog.revaluation.post",
+     "catalog.view",
+     "customers.create",
+     "customers.delete",
+     "customers.discount.edit",
+     "customers.edit",
+     "customers.mailing",
+     "customers.pii.view",
+     "customers.view",
+     "data.backup.create",
+     "data.backup.restore",
+     "data.export",
+     "debts.limit.exceed",
+     "debts.manage",
+     "debts.payment.accept",
+     "debts.view",
+     "fiscal.retry",
+     "fiscal.view",
+     "gift_cards.block",
+     "gift_cards.sell",
+     "gift_cards.view",
+     "gift_cards.void_sale",
+     "hardware.manage",
+     "installments.view",
+     "labels.print",
+     "labels.templates.manage",
+     "loyalty.bonus.adjust",
+     "loyalty.settings.manage",
+     "orders.create",
+     "orders.issue",
+     "orders.prepayment.accept",
+     "orders.view",
+     "org.devices.manage",
+     "org.profile.edit",
+     "org.registers.manage",
+     "org.view",
+     "pos.cart.clear",
+     "pos.discount.manual",
+     "pos.drawer.open",
+     "pos.exchange",
+     "pos.hold",
+     "pos.hold.manage_others",
+     "pos.line.delete",
+     "pos.price.override",
+     "pos.receipt.reprint",
+     "pos.receipts.view_all",
+     "pos.return.expired",
+     "pos.return.method_override",
+     "pos.return.no_receipt",
+     "pos.return.other_branch",
+     "pos.return.receipt",
+     "pos.sell",
+     "pos.sell.debt",
+     "pos.seller.assign",
+     "pos.void",
+     "promotions.manage",
+     "promotions.view",
+     "purchasing.ledger.adjust",
+     "purchasing.ledger.view",
+     "purchasing.manage",
+     "purchasing.order.approve",
+     "purchasing.payment",
+     "purchasing.payment.cancel",
+     "purchasing.return",
+     "purchasing.suppliers.delete",
+     "purchasing.view",
+     "repair.orders.manage",
+     "reports.profit",
+     "reports.schedule",
+     "reports.staff",
+     "reports.view",
+     "self.lock",
+     "self.notifications",
+     "self.pin.change",
+     "self.profile.view",
+     "self.sales.view",
+     "self.sessions",
+     "self.time.clock",
+     "settings.branch.manage",
+     "settings.manage",
+     "settings.pos.manage",
+     "settings.view",
+     "setup.demo.manage",
+     "shift.close",
+     "shift.close.other",
+     "shift.expected_cash.view",
+     "shift.open",
+     "shift.view_all",
+     "shift.x_report",
+     "staff.limits.edit",
+     "staff.manage",
+     "staff.motivation.manage",
+     "staff.pin.reset",
+     "staff.roles.assign",
+     "staff.roles.view",
+     "staff.time.edit",
+     "staff.time.view",
+     "staff.view",
+     "stock.adjust",
+     "stock.count",
+     "stock.count.post",
+     "stock.count.view_expected",
+     "stock.movements.view",
+     "stock.receive",
+     "stock.receive.reverse",
+     "stock.reserve.manage",
+     "stock.transfer",
+     "stock.transfer.receive",
+     "stock.view",
+     "stock.view.all_branches",
+     "stock.writeoff",
+     "sync.conflicts.resolve",
+     "sync.manage",
+     "tax.settings.manage",
+     "warranty.claims.manage",
+     "warranty.replace",
+     "warranty.view"
+    ],
+    "limits": {
+     "customers.discount.edit.max_pct": 100.0,
+     "pos.discount.manual.max_pct": 100.0
+    },
+    "locked": false,
+    "name": "Admin",
+    "role": "admin"
+   },
+   "41d7b54e-3430-51eb-9083-18536635f65e": {
+    "active": true,
+    "keys": [
+     "accounting.cost.adjust",
+     "barcodes.manage",
+     "catalog.attributes.manage",
+     "catalog.bulk_edit",
+     "catalog.cost.edit",
+     "catalog.cost.view",
+     "catalog.delete",
+     "catalog.edit",
+     "catalog.import",
+     "catalog.view",
+     "data.export",
+     "labels.print",
+     "labels.templates.manage",
+     "promotions.view",
+     "purchasing.ledger.view",
+     "purchasing.manage",
+     "purchasing.order.approve",
+     "purchasing.payment",
+     "purchasing.payment.cancel",
+     "purchasing.return",
+     "purchasing.suppliers.delete",
+     "purchasing.view",
+     "self.lock",
+     "self.notifications",
+     "self.pin.change",
+     "self.profile.view",
+     "self.sales.view",
+     "self.sessions",
+     "self.time.clock",
+     "stock.adjust",
+     "stock.count",
+     "stock.count.post",
+     "stock.count.view_expected",
+     "stock.movements.view",
+     "stock.receive",
+     "stock.receive.reverse",
+     "stock.reserve.manage",
+     "stock.transfer",
+     "stock.transfer.receive",
+     "stock.view",
+     "stock.view.all_branches",
+     "stock.writeoff"
+    ],
+    "limits": {
+     "customers.discount.edit.max_pct": 0.0,
+     "pos.discount.manual.max_pct": 0.0
+    },
+    "locked": false,
+    "name": "Keeper",
+    "role": "storekeeper"
+   },
+   "50db929a-6986-5871-b7aa-0da2eb4f2783": {
+    "active": false,
+    "keys": [],
+    "limits": {
+     "customers.discount.edit.max_pct": 0.0,
+     "pos.discount.manual.max_pct": 0.0
+    },
+    "locked": false,
+    "name": "Former",
+    "role": "cashier"
+   },
+   "53be2bea-c7e1-5b67-8063-cad403bf3bef": {
+    "active": true,
+    "keys": [
+     "accounting.chart.manage",
+     "accounting.cost.adjust",
+     "accounting.gl.journal.post",
+     "accounting.gl.rebuild",
+     "accounting.gl.view",
+     "accounting.period.close",
+     "accounting.period.reopen",
+     "accounting.reports.view",
+     "approvals.approve",
+     "approvals.remote",
+     "approvals.view",
+     "audit.export",
+     "audit.view",
+     "automation.manage",
+     "barcodes.manage",
+     "barcodes.policy.manage",
+     "billing.manage",
+     "billing.pay",
+     "billing.view",
+     "cash.collection",
+     "cash.discrepancy.assign",
+     "cash.expense",
+     "cash.in_out",
+     "catalog.attributes.manage",
+     "catalog.bulk_edit",
+     "catalog.cost.edit",
+     "catalog.cost.view",
+     "catalog.delete",
+     "catalog.edit",
+     "catalog.import",
+     "catalog.price.edit",
+     "catalog.price_lists.manage",
+     "catalog.revaluation.post",
+     "catalog.view",
+     "customers.create",
+     "customers.delete",
+     "customers.discount.edit",
+     "customers.edit",
+     "customers.mailing",
+     "customers.merge",
+     "customers.pii.view",
+     "customers.view",
+     "data.backup.create",
+     "data.backup.restore",
+     "data.export",
+     "data.import",
+     "debts.adjust",
+     "debts.advance.refund",
+     "debts.limit.exceed",
+     "debts.manage",
+     "debts.payment.accept",
+     "debts.view",
+     "debts.write_off",
+     "esf.manage",
+     "finance.accounts.manage",
+     "finance.budget.manage",
+     "finance.manage",
+     "finance.owner_equity",
+     "finance.payment_methods.manage",
+     "finance.rates.manage",
+     "finance.reverse",
+     "finance.view",
+     "fiscal.correction",
+     "fiscal.manage",
+     "fiscal.retry",
+     "fiscal.view",
+     "gift_cards.adjust",
+     "gift_cards.block",
+     "gift_cards.issue_free",
+     "gift_cards.sell",
+     "gift_cards.view",
+     "gift_cards.void_sale",
+     "hardware.manage",
+     "installments.create",
+     "installments.manage",
+     "installments.view",
+     "integrations.api_keys.manage",
+     "integrations.manage",
+     "integrations.telegram.link",
+     "integrations.view",
+     "labels.print",
+     "labels.templates.manage",
+     "loyalty.bonus.adjust",
+     "loyalty.settings.manage",
+     "marking.manage",
+     "marking.view",
+     "notifications.rules.manage",
+     "orders.cancel",
+     "orders.create",
+     "orders.issue",
+     "orders.prepayment.accept",
+     "orders.view",
+     "org.branches.manage",
+     "org.close",
+     "org.devices.manage",
+     "org.legal_entities.manage",
+     "org.profile.edit",
+     "org.registers.manage",
+     "org.support_access.grant",
+     "org.view",
+     "org.warehouses.manage",
+     "pos.cart.clear",
+     "pos.discount.manual",
+     "pos.drawer.open",
+     "pos.exchange",
+     "pos.fx_rate.override",
+     "pos.hold",
+     "pos.hold.manage_others",
+     "pos.line.delete",
+     "pos.price.override",
+     "pos.receipt.reprint",
+     "pos.receipts.view_all",
+     "pos.return.expired",
+     "pos.return.method_override",
+     "pos.return.no_receipt",
+     "pos.return.other_branch",
+     "pos.return.receipt",
+     "pos.sell",
+     "pos.sell.debt",
+     "pos.seller.assign",
+     "pos.void",
+     "pos.weight.manual",
+     "promotions.manage",
+     "promotions.view",
+     "purchasing.ledger.adjust",
+     "purchasing.ledger.view",
+     "purchasing.manage",
+     "purchasing.order.approve",
+     "purchasing.payment",
+     "purchasing.payment.cancel",
+     "purchasing.return",
+     "purchasing.suppliers.delete",
+     "purchasing.view",
+     "repair.orders.manage",
+     "reports.ai",
+     "reports.profit",
+     "reports.schedule",
+     "reports.staff",
+     "reports.view",
+     "self.lock",
+     "self.notifications",
+     "self.pin.change",
+     "self.profile.view",
+     "self.sales.view",
+     "self.sessions",
+     "self.time.clock",
+     "settings.branch.manage",
+     "settings.limit_levels.manage",
+     "settings.manage",
+     "settings.pos.manage",
+     "settings.view",
+     "setup.demo.manage",
+     "setup.wizard.run",
+     "shift.close",
+     "shift.close.other",
+     "shift.expected_cash.view",
+     "shift.open",
+     "shift.view_all",
+     "shift.x_report",
+     "staff.advances.manage",
+     "staff.invite",
+     "staff.limits.edit",
+     "staff.manage",
+     "staff.motivation.manage",
+     "staff.owner.assign",
+     "staff.payroll",
+     "staff.payroll.post",
+     "staff.pin.reset",
+     "staff.roles.assign",
+     "staff.roles.manage",
+     "staff.roles.view",
+     "staff.schedule.manage",
+     "staff.sessions.manage",
+     "staff.time.edit",
+     "staff.time.view",
+     "staff.view",
+     "stock.adjust",
+     "stock.batches.manage",
+     "stock.count",
+     "stock.count.post",
+     "stock.count.view_expected",
+     "stock.movements.view",
+     "stock.negative.override",
+     "stock.receive",
+     "stock.receive.reverse",
+     "stock.reserve.manage",
+     "stock.serials.manage",
+     "stock.transfer",
+     "stock.transfer.discrepancy",
+     "stock.transfer.receive",
+     "stock.view",
+     "stock.view.all_branches",
+     "stock.writeoff",
+     "sync.conflicts.resolve",
+     "sync.manage",
+     "tax.settings.manage",
+     "warranty.claims.manage",
+     "warranty.replace",
+     "warranty.view"
+    ],
+    "limits": {
+     "customers.discount.edit.max_pct": 100.0,
+     "pos.discount.manual.max_pct": 100.0
+    },
+    "locked": false,
+    "name": "Owner",
+    "role": "owner"
+   },
+   "c33c31df-0e8a-5126-b95b-798a6647c7f4": {
+    "active": true,
+    "keys": [
+     "accounting.cost.adjust",
+     "approvals.approve",
+     "barcodes.manage",
+     "cash.collection",
+     "cash.expense",
+     "cash.in_out",
+     "catalog.attributes.manage",
+     "catalog.bulk_edit",
+     "catalog.cost.edit",
+     "catalog.cost.view",
+     "catalog.delete",
+     "catalog.edit",
+     "catalog.import",
+     "catalog.price.edit",
+     "catalog.revaluation.post",
+     "catalog.view",
+     "customers.create",
+     "customers.delete",
+     "customers.discount.edit",
+     "customers.edit",
+     "customers.mailing",
+     "customers.pii.view",
+     "customers.view",
+     "data.export",
+     "debts.limit.exceed",
+     "debts.manage",
+     "debts.payment.accept",
+     "debts.view",
+     "fiscal.retry",
+     "fiscal.view",
+     "gift_cards.block",
+     "gift_cards.sell",
+     "gift_cards.view",
+     "gift_cards.void_sale",
+     "installments.view",
+     "labels.print",
+     "labels.templates.manage",
+     "loyalty.bonus.adjust",
+     "orders.create",
+     "orders.issue",
+     "orders.prepayment.accept",
+     "orders.view",
+     "pos.cart.clear",
+     "pos.discount.manual",
+     "pos.drawer.open",
+     "pos.exchange",
+     "pos.hold",
+     "pos.hold.manage_others",
+     "pos.line.delete",
+     "pos.price.override",
+     "pos.receipt.reprint",
+     "pos.receipts.view_all",
+     "pos.return.expired",
+     "pos.return.method_override",
+     "pos.return.no_receipt",
+     "pos.return.other_branch",
+     "pos.return.receipt",
+     "pos.sell",
+     "pos.sell.debt",
+     "pos.seller.assign",
+     "pos.void",
+     "promotions.manage",
+     "promotions.view",
+     "purchasing.ledger.view",
+     "purchasing.manage",
+     "purchasing.order.approve",
+     "purchasing.payment",
+     "purchasing.payment.cancel",
+     "purchasing.return",
+     "purchasing.suppliers.delete",
+     "purchasing.view",
+     "repair.orders.manage",
+     "reports.profit",
+     "reports.schedule",
+     "reports.staff",
+     "reports.view",
+     "self.lock",
+     "self.notifications",
+     "self.pin.change",
+     "self.profile.view",
+     "self.sales.view",
+     "self.sessions",
+     "self.time.clock",
+     "shift.close",
+     "shift.close.other",
+     "shift.expected_cash.view",
+     "shift.open",
+     "shift.view_all",
+     "shift.x_report",
+     "stock.adjust",
+     "stock.count",
+     "stock.count.post",
+     "stock.count.view_expected",
+     "stock.movements.view",
+     "stock.receive",
+     "stock.receive.reverse",
+     "stock.reserve.manage",
+     "stock.transfer",
+     "stock.transfer.receive",
+     "stock.view",
+     "stock.view.all_branches",
+     "stock.writeoff",
+     "warranty.claims.manage",
+     "warranty.replace",
+     "warranty.view"
+    ],
+    "limits": {
+     "customers.discount.edit.max_pct": 35.0,
+     "pos.discount.manual.max_pct": 35.0
+    },
+    "locked": false,
+    "name": "Manager",
+    "role": "manager"
+   },
+   "cc5637ab-c05f-5145-87bc-de8f105598c0": {
+    "active": true,
+    "keys": [
+     "cash.collection",
+     "cash.expense",
+     "cash.in_out",
+     "catalog.view",
+     "customers.create",
+     "customers.delete",
+     "customers.discount.edit",
+     "customers.edit",
+     "customers.pii.view",
+     "customers.view",
+     "data.export",
+     "debts.payment.accept",
+     "debts.view",
+     "fiscal.retry",
+     "fiscal.view",
+     "gift_cards.sell",
+     "gift_cards.view",
+     "installments.view",
+     "labels.print",
+     "orders.create",
+     "orders.issue",
+     "orders.prepayment.accept",
+     "orders.view",
+     "pos.cart.clear",
+     "pos.discount.manual",
+     "pos.drawer.open",
+     "pos.exchange",
+     "pos.hold",
+     "pos.line.delete",
+     "pos.receipt.reprint",
+     "pos.sell",
+     "pos.sell.debt",
+     "pos.seller.assign",
+     "promotions.view",
+     "repair.orders.manage",
+     "self.lock",
+     "self.notifications",
+     "self.pin.change",
+     "self.profile.view",
+     "self.sales.view",
+     "self.sessions",
+     "self.time.clock",
+     "shift.close",
+     "shift.expected_cash.view",
+     "shift.open",
+     "shift.x_report",
+     "stock.view",
+     "stock.view.all_branches",
+     "warranty.claims.manage",
+     "warranty.view"
+    ],
+    "limits": {
+     "customers.discount.edit.max_pct": 0.0,
+     "pos.discount.manual.max_pct": 0.0
+    },
+    "locked": true,
+    "name": "Locked",
+    "role": "cashier"
+   },
+   "d7bee442-a041-52ae-a996-7c708b4c4aed": {
+    "active": true,
+    "keys": [
+     "cash.collection",
+     "cash.expense",
+     "cash.in_out",
+     "catalog.view",
+     "customers.create",
+     "customers.delete",
+     "customers.discount.edit",
+     "customers.edit",
+     "customers.pii.view",
+     "customers.view",
+     "data.export",
+     "debts.payment.accept",
+     "debts.view",
+     "fiscal.retry",
+     "fiscal.view",
+     "gift_cards.sell",
+     "gift_cards.view",
+     "installments.view",
+     "labels.print",
+     "orders.create",
+     "orders.issue",
+     "orders.prepayment.accept",
+     "orders.view",
+     "pos.cart.clear",
+     "pos.discount.manual",
+     "pos.drawer.open",
+     "pos.exchange",
+     "pos.hold",
+     "pos.line.delete",
+     "pos.receipt.reprint",
+     "pos.sell",
+     "pos.sell.debt",
+     "pos.seller.assign",
+     "promotions.view",
+     "repair.orders.manage",
+     "self.lock",
+     "self.notifications",
+     "self.pin.change",
+     "self.profile.view",
+     "self.sales.view",
+     "self.sessions",
+     "self.time.clock",
+     "shift.close",
+     "shift.expected_cash.view",
+     "shift.open",
+     "shift.x_report",
+     "stock.view",
+     "stock.view.all_branches",
+     "warranty.claims.manage",
+     "warranty.view"
+    ],
+    "limits": {
+     "customers.discount.edit.max_pct": 5.0,
+     "pos.discount.manual.max_pct": 5.0
+    },
+    "locked": false,
+    "name": "Cashier",
+    "role": "cashier"
+   },
+   "e51556a8-5c0b-5e2f-be82-b3cc63079068": {
+    "active": true,
+    "keys": [
+     "cash.collection",
+     "cash.expense",
+     "cash.in_out",
+     "catalog.view",
+     "customers.create",
+     "customers.delete",
+     "customers.discount.edit",
+     "customers.edit",
+     "customers.pii.view",
+     "customers.view",
+     "data.export",
+     "debts.payment.accept",
+     "debts.view",
+     "fiscal.retry",
+     "fiscal.view",
+     "gift_cards.sell",
+     "gift_cards.view",
+     "installments.view",
+     "labels.print",
+     "orders.create",
+     "orders.issue",
+     "orders.prepayment.accept",
+     "orders.view",
+     "pos.cart.clear",
+     "pos.discount.manual",
+     "pos.drawer.open",
+     "pos.exchange",
+     "pos.hold",
+     "pos.line.delete",
+     "pos.receipt.reprint",
+     "pos.sell",
+     "pos.sell.debt",
+     "pos.seller.assign",
+     "promotions.view",
+     "repair.orders.manage",
+     "self.lock",
+     "self.notifications",
+     "self.pin.change",
+     "self.profile.view",
+     "self.sales.view",
+     "self.sessions",
+     "self.time.clock",
+     "shift.close",
+     "shift.expected_cash.view",
+     "shift.open",
+     "shift.x_report",
+     "stock.view",
+     "stock.view.all_branches",
+     "warranty.claims.manage",
+     "warranty.view"
+    ],
+    "limits": {
+     "customers.discount.edit.max_pct": 0.0,
+     "pos.discount.manual.max_pct": 0.0
+    },
+    "locked": false,
+    "name": "Twin",
+    "role": "cashier"
+   },
+   "f6af563a-8273-58e0-87d1-12b22a267aaf": {
+    "active": true,
+    "keys": [
+     "cash.collection",
+     "cash.expense",
+     "cash.in_out",
+     "catalog.view",
+     "customers.create",
+     "customers.delete",
+     "customers.discount.edit",
+     "customers.edit",
+     "customers.pii.view",
+     "customers.view",
+     "data.export",
+     "debts.payment.accept",
+     "debts.view",
+     "fiscal.retry",
+     "fiscal.view",
+     "gift_cards.sell",
+     "gift_cards.view",
+     "installments.view",
+     "labels.print",
+     "orders.create",
+     "orders.issue",
+     "orders.prepayment.accept",
+     "orders.view",
+     "pos.cart.clear",
+     "pos.discount.manual",
+     "pos.drawer.open",
+     "pos.exchange",
+     "pos.hold",
+     "pos.line.delete",
+     "pos.receipt.reprint",
+     "pos.sell",
+     "pos.sell.debt",
+     "pos.seller.assign",
+     "promotions.view",
+     "repair.orders.manage",
+     "self.lock",
+     "self.notifications",
+     "self.pin.change",
+     "self.profile.view",
+     "self.sales.view",
+     "self.sessions",
+     "self.time.clock",
+     "shift.close",
+     "shift.expected_cash.view",
+     "shift.open",
+     "shift.x_report",
+     "stock.view",
+     "stock.view.all_branches",
+     "warranty.claims.manage",
+     "warranty.view"
+    ],
+    "limits": {
+     "customers.discount.edit.max_pct": 0.0,
+     "pos.discount.manual.max_pct": 0.0
+    },
+    "locked": false,
+    "name": "Supervisor",
+    "role": "supervisor"
+   }
+  },
+  "verify_all": [
+   "gift_cards.balance[a47a1dd9-e358-57aa-873e-2e242537d9de]: cached=19000 derived=20000"
+  ]
+ }
+}

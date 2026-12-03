@@ -1,0 +1,1870 @@
+{
+ "scenario": "pos",
+ "seed": {
+  "audit": [],
+  "customer.00000000-0000-4000-8000-00000000c001": {
+   "bonus": 5000,
+   "debt": 0,
+   "total_spent": 20000,
+   "visits": 3
+  },
+  "customer.00000000-0000-4000-8000-00000000c002": {
+   "bonus": 0,
+   "debt": 3000,
+   "total_spent": 0,
+   "visits": 0
+  },
+  "customer.00000000-0000-4000-8000-00000000c003": {
+   "bonus": 0,
+   "debt": 0,
+   "total_spent": 0,
+   "visits": 0
+  },
+  "customer.00000000-0000-4000-8000-00000000c004": {
+   "bonus": 100,
+   "debt": 0,
+   "total_spent": 0,
+   "visits": 0
+  },
+  "doc.shifts.#1": {
+   "counted_cash": null,
+   "expected_cash": null,
+   "opening_cash": 0,
+   "status": "open"
+  },
+  "doc.shifts.#2": {
+   "counted_cash": null,
+   "expected_cash": null,
+   "opening_cash": 0,
+   "status": "closed"
+  },
+  "doc.shifts.#3": {
+   "counted_cash": null,
+   "expected_cash": null,
+   "opening_cash": 0,
+   "status": "open"
+  },
+  "gift.BLOCK0001": {
+   "balance": 5000,
+   "customer": null,
+   "initial": 5000,
+   "status": "blocked"
+  },
+  "gift.EXPIRE001": {
+   "balance": 5000,
+   "customer": null,
+   "initial": 5000,
+   "status": "active"
+  },
+  "gift.GIFT0001": {
+   "balance": 5000,
+   "customer": null,
+   "initial": 5000,
+   "status": "active"
+  },
+  "outbox.categories.upsert": 1,
+  "outbox.customers.upsert": 4,
+  "outbox.gift_cards.upsert": 3,
+  "outbox.products.upsert": 7,
+  "outbox.promotions.upsert": 2,
+  "outbox.settings.upsert": 4,
+  "outbox.shifts.upsert": 3,
+  "outbox.users.upsert": 4,
+  "product.00000000-0000-4000-8000-00000000b001": {
+   "cost_price": 600,
+   "price": 1000,
+   "stock_qty": 10.0
+  },
+  "product.00000000-0000-4000-8000-00000000b002": {
+   "cost_price": 250,
+   "price": 400,
+   "stock_qty": 5.0
+  },
+  "product.00000000-0000-4000-8000-00000000b003": {
+   "cost_price": 30000,
+   "price": 50000,
+   "stock_qty": 2.0
+  },
+  "product.00000000-0000-4000-8000-00000000b004": {
+   "cost_price": 533,
+   "price": 800,
+   "stock_qty": 2.5
+  },
+  "product.00000000-0000-4000-8000-00000000b005": {
+   "cost_price": 0,
+   "price": 2000,
+   "stock_qty": 0.0
+  },
+  "product.00000000-0000-4000-8000-00000000b006": {
+   "cost_price": 50,
+   "price": 100,
+   "stock_qty": 1.0
+  },
+  "product.00000000-0000-4000-8000-00000000b007": {
+   "cost_price": 1000,
+   "price": 3000,
+   "stock_qty": 0.0
+  },
+  "rows.cash_movements": 0,
+  "rows.categories": 1,
+  "rows.counters": 0,
+  "rows.customer_ledger": 0,
+  "rows.customers": 4,
+  "rows.gift_card_sale_payments": 0,
+  "rows.gift_card_sales": 0,
+  "rows.gift_cards": 3,
+  "rows.gift_cards.status=active": 2,
+  "rows.gift_cards.status=blocked": 1,
+  "rows.goods_receipt_items": 0,
+  "rows.goods_receipts": 0,
+  "rows.inventory_count_items": 0,
+  "rows.inventory_counts": 0,
+  "rows.notifications": 0,
+  "rows.products": 7,
+  "rows.promotions": 2,
+  "rows.purchase_order_items": 0,
+  "rows.purchase_orders": 0,
+  "rows.registers": 0,
+  "rows.return_items": 0,
+  "rows.returns": 0,
+  "rows.sale_items": 0,
+  "rows.sale_payments": 0,
+  "rows.sales": 0,
+  "rows.settings": 4,
+  "rows.shifts": 3,
+  "rows.shifts.status=closed": 1,
+  "rows.shifts.status=open": 2,
+  "rows.stock_movements": 0,
+  "rows.supplier_ledger": 0,
+  "rows.supplier_payments": 0,
+  "rows.suppliers": 0,
+  "rows.sync_conflicts": 0,
+  "rows.sync_flags": 1,
+  "rows.sync_row_versions": 0,
+  "rows.sync_state": 0,
+  "rows.users": 4,
+  "rows.warranty_claims": 0,
+  "rows.work_sessions": 0
+ },
+ "steps": [
+  {
+   "facts": {
+    "audit": [
+     "sale.discount"
+    ],
+    "counter.sale": 1,
+    "doc.sales.#1": {
+     "bonus_earned": 0,
+     "change_due": 1640,
+     "cost_total": 2050,
+     "customer_id": null,
+     "discount_total": 40,
+     "paid_total": 3360,
+     "promo_code": null,
+     "refunded_total": 0,
+     "status": "completed",
+     "subtotal": 3400,
+     "total": 3360,
+     "vat_total": 321,
+     "void_reason": null
+    },
+    "outbox.products.stat": 2,
+    "outbox.sale_items.upsert": 3,
+    "outbox.sale_payments.upsert": 1,
+    "outbox.sales.upsert": 1,
+    "outbox.stock_movements.upsert": 2,
+    "product.00000000-0000-4000-8000-00000000b001": {
+     "cost_price": 600,
+     "price": 1000,
+     "stock_qty": 7.0
+    },
+    "product.00000000-0000-4000-8000-00000000b002": {
+     "cost_price": 250,
+     "price": 400,
+     "stock_qty": 4.0
+    },
+    "rows.counters": 1,
+    "rows.sale_items": 3,
+    "rows.sale_payments": 1,
+    "rows.sale_payments.method=cash": 1,
+    "rows.sales": 1,
+    "rows.sales.status=completed": 1,
+    "rows.stock_movements": 2,
+    "rows.stock_movements.type=sale": 2,
+    "sum.sale_items.all": 4.0,
+    "sum.sale_payments.cash": 3360,
+    "sum.stock_movements.sale": -4.0
+   },
+   "name": "S1 cash, change, promo line, one product on two lines",
+   "outcome": "ok(sale #1 completed subtotal=3400 discount=40 total=3360 cost=2050 vat=321 change=1640 bonus=0)"
+  },
+  {
+   "facts": {
+    "counter.sale": 2,
+    "customer.00000000-0000-4000-8000-00000000c001": {
+     "bonus": 6000,
+     "debt": 0,
+     "total_spent": 70000,
+     "visits": 4
+    },
+    "doc.sales.#2": {
+     "bonus_earned": 1000,
+     "change_due": 0,
+     "cost_total": 30000,
+     "customer_id": "00000000-0000-4000-8000-00000000c001",
+     "discount_total": 0,
+     "paid_total": 50000,
+     "promo_code": null,
+     "refunded_total": 0,
+     "status": "completed",
+     "subtotal": 50000,
+     "total": 50000,
+     "vat_total": 0,
+     "void_reason": null
+    },
+    "outbox.customer_ledger.upsert": 1,
+    "outbox.customers.stat": 1,
+    "outbox.products.stat": 3,
+    "outbox.sale_items.upsert": 4,
+    "outbox.sale_payments.upsert": 3,
+    "outbox.sales.upsert": 2,
+    "outbox.stock_movements.upsert": 3,
+    "product.00000000-0000-4000-8000-00000000b003": {
+     "cost_price": 30000,
+     "price": 50000,
+     "stock_qty": 1.0
+    },
+    "rows.customer_ledger": 1,
+    "rows.customer_ledger.kind=bonus_earn": 1,
+    "rows.sale_items": 4,
+    "rows.sale_payments": 3,
+    "rows.sale_payments.method=card": 1,
+    "rows.sale_payments.method=cash": 2,
+    "rows.sales": 2,
+    "rows.sales.status=completed": 2,
+    "rows.stock_movements": 3,
+    "rows.stock_movements.type=sale": 3,
+    "sum.customer_ledger.bonus_earn": 1000,
+    "sum.sale_items.all": 5.0,
+    "sum.sale_payments.card": 40000,
+    "sum.sale_payments.cash": 13360,
+    "sum.stock_movements.sale": -5.0
+   },
+   "name": "S2 card + cash, customer earns bonus, warranty line",
+   "outcome": "ok(sale #2 completed subtotal=50000 discount=0 total=50000 cost=30000 vat=0 change=0 bonus=1000)"
+  },
+  {
+   "facts": {},
+   "name": "S3 bonus over max redeem (refused)",
+   "outcome": "error BusinessException(code: null, message: Бонусами можно оплатить не более 1 500 сум)"
+  },
+  {
+   "facts": {
+    "counter.sale": 3,
+    "customer.00000000-0000-4000-8000-00000000c001": {
+     "bonus": 5040,
+     "debt": 0,
+     "total_spent": 73000,
+     "visits": 5
+    },
+    "doc.sales.#3": {
+     "bonus_earned": 40,
+     "change_due": 0,
+     "cost_total": 1800,
+     "customer_id": "00000000-0000-4000-8000-00000000c001",
+     "discount_total": 0,
+     "paid_total": 3000,
+     "promo_code": null,
+     "refunded_total": 0,
+     "status": "completed",
+     "subtotal": 3000,
+     "total": 3000,
+     "vat_total": 321,
+     "void_reason": null
+    },
+    "outbox.customer_ledger.upsert": 3,
+    "outbox.customers.stat": 2,
+    "outbox.products.stat": 4,
+    "outbox.sale_items.upsert": 5,
+    "outbox.sale_payments.upsert": 5,
+    "outbox.sales.upsert": 3,
+    "outbox.stock_movements.upsert": 4,
+    "product.00000000-0000-4000-8000-00000000b001": {
+     "cost_price": 600,
+     "price": 1000,
+     "stock_qty": 4.0
+    },
+    "rows.customer_ledger": 3,
+    "rows.customer_ledger.kind=bonus_earn": 2,
+    "rows.customer_ledger.kind=bonus_spend": 1,
+    "rows.sale_items": 5,
+    "rows.sale_payments": 5,
+    "rows.sale_payments.method=bonus": 1,
+    "rows.sale_payments.method=cash": 3,
+    "rows.sales": 3,
+    "rows.sales.status=completed": 3,
+    "rows.stock_movements": 4,
+    "rows.stock_movements.type=sale": 4,
+    "sum.customer_ledger.bonus_earn": 1040,
+    "sum.customer_ledger.bonus_spend": -1000,
+    "sum.sale_items.all": 8.0,
+    "sum.sale_payments.bonus": 1000,
+    "sum.sale_payments.cash": 15360,
+    "sum.stock_movements.sale": -8.0
+   },
+   "name": "S4 bonus + cash",
+   "outcome": "ok(sale #3 completed subtotal=3000 discount=0 total=3000 cost=1800 vat=321 change=0 bonus=40)"
+  },
+  {
+   "facts": {
+    "counter.sale": 4,
+    "customer.00000000-0000-4000-8000-00000000c001": {
+     "bonus": 5100,
+     "debt": 3000,
+     "total_spent": 76000,
+     "visits": 6
+    },
+    "doc.sales.#4": {
+     "bonus_earned": 60,
+     "change_due": 0,
+     "cost_total": 666,
+     "customer_id": "00000000-0000-4000-8000-00000000c001",
+     "discount_total": 0,
+     "paid_total": 3000,
+     "promo_code": null,
+     "refunded_total": 0,
+     "status": "completed",
+     "subtotal": 3000,
+     "total": 3000,
+     "vat_total": 0,
+     "void_reason": null
+    },
+    "outbox.customer_ledger.upsert": 5,
+    "outbox.customers.stat": 3,
+    "outbox.products.stat": 5,
+    "outbox.sale_items.upsert": 7,
+    "outbox.sale_payments.upsert": 6,
+    "outbox.sales.upsert": 4,
+    "outbox.stock_movements.upsert": 5,
+    "product.00000000-0000-4000-8000-00000000b004": {
+     "cost_price": 533,
+     "price": 800,
+     "stock_qty": 1.25
+    },
+    "rows.customer_ledger": 5,
+    "rows.customer_ledger.kind=bonus_earn": 3,
+    "rows.customer_ledger.kind=debt_sale": 1,
+    "rows.sale_items": 7,
+    "rows.sale_payments": 6,
+    "rows.sale_payments.method=debt": 1,
+    "rows.sales": 4,
+    "rows.sales.status=completed": 4,
+    "rows.stock_movements": 5,
+    "rows.stock_movements.type=sale": 5,
+    "sum.customer_ledger.bonus_earn": 1100,
+    "sum.customer_ledger.debt_sale": 3000,
+    "sum.sale_items.all": 10.25,
+    "sum.sale_payments.debt": 3000,
+    "sum.stock_movements.sale": -9.25
+   },
+   "name": "S5 debt with due date, fractional and untracked lines",
+   "outcome": "ok(sale #4 completed subtotal=3000 discount=0 total=3000 cost=666 vat=0 change=0 bonus=60)"
+  },
+  {
+   "facts": {},
+   "name": "S6 debt over the credit limit (refused)",
+   "outcome": "error BusinessException(code: null, message: Превышен кредитный лимит клиента (10 000 сум). Текущий долг: 3 000 сум)"
+  },
+  {
+   "facts": {
+    "counter.sale": 5,
+    "customer.00000000-0000-4000-8000-00000000c003": {
+     "bonus": 60,
+     "debt": 1000,
+     "total_spent": 3000,
+     "visits": 1
+    },
+    "doc.sales.#5": {
+     "bonus_earned": 60,
+     "change_due": 0,
+     "cost_total": 1000,
+     "customer_id": "00000000-0000-4000-8000-00000000c003",
+     "discount_total": 0,
+     "paid_total": 3000,
+     "promo_code": null,
+     "refunded_total": 0,
+     "status": "completed",
+     "subtotal": 3000,
+     "total": 3000,
+     "vat_total": 0,
+     "void_reason": null
+    },
+    "outbox.customer_ledger.upsert": 7,
+    "outbox.customers.stat": 4,
+    "outbox.products.stat": 6,
+    "outbox.sale_items.upsert": 8,
+    "outbox.sale_payments.upsert": 8,
+    "outbox.sales.upsert": 5,
+    "outbox.stock_movements.upsert": 6,
+    "product.00000000-0000-4000-8000-00000000b007": {
+     "cost_price": 1000,
+     "price": 3000,
+     "stock_qty": -1.0
+    },
+    "rows.customer_ledger": 7,
+    "rows.customer_ledger.kind=bonus_earn": 4,
+    "rows.customer_ledger.kind=debt_sale": 2,
+    "rows.sale_items": 8,
+    "rows.sale_payments": 8,
+    "rows.sale_payments.method=cash": 4,
+    "rows.sale_payments.method=debt": 2,
+    "rows.sales": 5,
+    "rows.sales.status=completed": 5,
+    "rows.stock_movements": 6,
+    "rows.stock_movements.type=sale": 6,
+    "sum.customer_ledger.bonus_earn": 1160,
+    "sum.customer_ledger.debt_sale": 4000,
+    "sum.sale_items.all": 11.25,
+    "sum.sale_payments.cash": 17360,
+    "sum.sale_payments.debt": 4000,
+    "sum.stock_movements.sale": -10.25
+   },
+   "name": "S7 debt without a limit, negative stock allowed",
+   "outcome": "ok(sale #5 completed subtotal=3000 discount=0 total=3000 cost=1000 vat=0 change=0 bonus=60)"
+  },
+  {
+   "facts": {
+    "counter.sale": 6,
+    "doc.sales.#6": {
+     "bonus_earned": 0,
+     "change_due": 0,
+     "cost_total": 600,
+     "customer_id": null,
+     "discount_total": 0,
+     "paid_total": 3000,
+     "promo_code": null,
+     "refunded_total": 0,
+     "status": "completed",
+     "subtotal": 3000,
+     "total": 3000,
+     "vat_total": 107,
+     "void_reason": null
+    },
+    "gift.GIFT0001": {
+     "balance": 2500,
+     "customer": null,
+     "initial": 5000,
+     "status": "active"
+    },
+    "outbox.gift_cards.stat": 1,
+    "outbox.products.stat": 7,
+    "outbox.sale_items.upsert": 10,
+    "outbox.sale_payments.upsert": 10,
+    "outbox.sales.upsert": 6,
+    "outbox.stock_movements.upsert": 7,
+    "product.00000000-0000-4000-8000-00000000b001": {
+     "cost_price": 600,
+     "price": 1000,
+     "stock_qty": 3.0
+    },
+    "rows.sale_items": 10,
+    "rows.sale_payments": 10,
+    "rows.sale_payments.method=cash": 5,
+    "rows.sale_payments.method=gift_card": 1,
+    "rows.sales": 6,
+    "rows.sales.status=completed": 6,
+    "rows.stock_movements": 7,
+    "rows.stock_movements.type=sale": 7,
+    "sum.sale_items.all": 13.25,
+    "sum.sale_payments.cash": 17860,
+    "sum.sale_payments.gift_card": 2500,
+    "sum.stock_movements.sale": -11.25
+   },
+   "name": "S8 gift card tender + cash",
+   "outcome": "ok(sale #6 completed subtotal=3000 discount=0 total=3000 cost=600 vat=107 change=0 bonus=0)"
+  },
+  {
+   "facts": {},
+   "name": "S9 blocked gift card (refused)",
+   "outcome": "error BusinessException(code: null, message: Сертификат BLOCK0001 не активен)"
+  },
+  {
+   "facts": {},
+   "name": "S10 expired gift card (refused)",
+   "outcome": "error BusinessException(code: null, message: Срок действия сертификата EXPIRE001 истёк)"
+  },
+  {
+   "facts": {},
+   "name": "S11 gift card balance short (refused)",
+   "outcome": "error BusinessException(code: null, message: На сертификате GIFT0001 только 2 500 сум)"
+  },
+  {
+   "facts": {
+    "audit": [
+     "sale.discount",
+     "sale.discount"
+    ],
+    "counter.sale": 7,
+    "doc.sales.#7": {
+     "bonus_earned": 0,
+     "change_due": 30,
+     "cost_total": 600,
+     "customer_id": null,
+     "discount_total": 30,
+     "paid_total": 970,
+     "promo_code": null,
+     "refunded_total": 0,
+     "status": "completed",
+     "subtotal": 1000,
+     "total": 970,
+     "vat_total": 104,
+     "void_reason": null
+    },
+    "outbox.products.stat": 8,
+    "outbox.sale_items.upsert": 11,
+    "outbox.sale_payments.upsert": 11,
+    "outbox.sales.upsert": 7,
+    "outbox.stock_movements.upsert": 8,
+    "product.00000000-0000-4000-8000-00000000b001": {
+     "cost_price": 600,
+     "price": 1000,
+     "stock_qty": 2.0
+    },
+    "rows.sale_items": 11,
+    "rows.sale_payments": 11,
+    "rows.sale_payments.method=cash": 6,
+    "rows.sales": 7,
+    "rows.sales.status=completed": 7,
+    "rows.stock_movements": 8,
+    "rows.stock_movements.type=sale": 8,
+    "sum.sale_items.all": 14.25,
+    "sum.sale_payments.cash": 18830,
+    "sum.stock_movements.sale": -12.25
+   },
+   "name": "S12 manual discount within the cashier limit",
+   "outcome": "ok(sale #7 completed subtotal=1000 discount=30 total=970 cost=600 vat=104 change=30 bonus=0)"
+  },
+  {
+   "facts": {
+    "audit": [
+     "sale.discount",
+     "sale.discount",
+     "sale.discount"
+    ],
+    "counter.sale": 8,
+    "doc.sales.#8": {
+     "bonus_earned": 0,
+     "change_due": 200,
+     "cost_total": 600,
+     "customer_id": null,
+     "discount_total": 200,
+     "paid_total": 800,
+     "promo_code": null,
+     "refunded_total": 0,
+     "status": "completed",
+     "subtotal": 1000,
+     "total": 800,
+     "vat_total": 86,
+     "void_reason": null
+    },
+    "outbox.products.stat": 9,
+    "outbox.sale_items.upsert": 12,
+    "outbox.sale_payments.upsert": 12,
+    "outbox.sales.upsert": 8,
+    "outbox.stock_movements.upsert": 9,
+    "product.00000000-0000-4000-8000-00000000b001": {
+     "cost_price": 600,
+     "price": 1000,
+     "stock_qty": 1.0
+    },
+    "rows.sale_items": 12,
+    "rows.sale_payments": 12,
+    "rows.sale_payments.method=cash": 7,
+    "rows.sales": 8,
+    "rows.sales.status=completed": 8,
+    "rows.stock_movements": 9,
+    "rows.stock_movements.type=sale": 9,
+    "sum.sale_items.all": 15.25,
+    "sum.sale_payments.cash": 19630,
+    "sum.stock_movements.sale": -13.25
+   },
+   "name": "S13a manual discount within the manager limit",
+   "outcome": "ok(sale #8 completed subtotal=1000 discount=200 total=800 cost=600 vat=86 change=200 bonus=0)"
+  },
+  {
+   "facts": {
+    "audit": [
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount"
+    ],
+    "counter.sale": 9,
+    "doc.sales.#9": {
+     "bonus_earned": 0,
+     "change_due": 100,
+     "cost_total": 176,
+     "customer_id": null,
+     "discount_total": 64,
+     "paid_total": 200,
+     "promo_code": null,
+     "refunded_total": 0,
+     "status": "completed",
+     "subtotal": 264,
+     "total": 200,
+     "vat_total": 0,
+     "void_reason": null
+    },
+    "outbox.products.stat": 10,
+    "outbox.sale_items.upsert": 13,
+    "outbox.sale_payments.upsert": 13,
+    "outbox.sales.upsert": 9,
+    "outbox.stock_movements.upsert": 10,
+    "product.00000000-0000-4000-8000-00000000b004": {
+     "cost_price": 533,
+     "price": 800,
+     "stock_qty": 0.92
+    },
+    "rows.sale_items": 13,
+    "rows.sale_payments": 13,
+    "rows.sale_payments.method=cash": 8,
+    "rows.sales": 9,
+    "rows.sales.status=completed": 9,
+    "rows.stock_movements": 10,
+    "rows.stock_movements.type=sale": 10,
+    "sum.sale_items.all": 15.58,
+    "sum.sale_payments.cash": 19830,
+    "sum.stock_movements.sale": -13.58
+   },
+   "name": "S16 cash rounding",
+   "outcome": "ok(sale #9 completed subtotal=264 discount=64 total=200 cost=176 vat=0 change=100 bonus=0)"
+  },
+  {
+   "facts": {
+    "audit": [
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount"
+    ],
+    "counter.sale": 10,
+    "doc.sales.#10": {
+     "bonus_earned": 0,
+     "change_due": 116,
+     "cost_total": 500,
+     "customer_id": null,
+     "discount_total": 116,
+     "paid_total": 684,
+     "promo_code": "SALE5",
+     "refunded_total": 0,
+     "status": "completed",
+     "subtotal": 800,
+     "total": 684,
+     "vat_total": 0,
+     "void_reason": null
+    },
+    "outbox.products.stat": 11,
+    "outbox.sale_items.upsert": 14,
+    "outbox.sale_payments.upsert": 14,
+    "outbox.sales.upsert": 10,
+    "outbox.stock_movements.upsert": 11,
+    "product.00000000-0000-4000-8000-00000000b002": {
+     "cost_price": 250,
+     "price": 400,
+     "stock_qty": 2.0
+    },
+    "rows.sale_items": 14,
+    "rows.sale_payments": 14,
+    "rows.sale_payments.method=cash": 9,
+    "rows.sales": 10,
+    "rows.sales.status=completed": 10,
+    "rows.stock_movements": 11,
+    "rows.stock_movements.type=sale": 11,
+    "sum.sale_items.all": 17.58,
+    "sum.sale_payments.cash": 20514,
+    "sum.stock_movements.sale": -15.58
+   },
+   "name": "S17 promo code",
+   "outcome": "ok(sale #10 completed subtotal=800 discount=116 total=684 cost=500 vat=0 change=116 bonus=0)"
+  },
+  {
+   "facts": {},
+   "name": "S18 unknown promo code (refused)",
+   "outcome": "error BusinessException(code: null, message: Промокод недействителен)"
+  },
+  {
+   "facts": {},
+   "name": "S19 not enough stock (refused)",
+   "outcome": "error BusinessException(code: stock, message: Недостаточно товара «Phone»: в наличии 1 шт)"
+  },
+  {
+   "facts": {},
+   "name": "S20 no shift (refused)",
+   "outcome": "error BusinessException(code: null, message: Откройте смену, чтобы продавать)"
+  },
+  {
+   "facts": {},
+   "name": "S21 closed shift (refused)",
+   "outcome": "error BusinessException(code: null, message: Смена закрыта. Откройте новую смену)"
+  },
+  {
+   "facts": {},
+   "name": "S22 deleted product (refused)",
+   "outcome": "error BusinessException(code: null, message: Товар не найден или удалён)"
+  },
+  {
+   "facts": {},
+   "name": "S23 non-cash over the total (refused)",
+   "outcome": "error BusinessException(code: null, message: Безналичная оплата превышает сумму чека)"
+  },
+  {
+   "facts": {},
+   "name": "S24 payment short (refused)",
+   "outcome": "error BusinessException(code: null, message: Недостаточно оплаты: не хватает 990 сум)"
+  },
+  {
+   "facts": {},
+   "name": "S25 bonus without a customer (refused)",
+   "outcome": "error BusinessException(code: null, message: Для оплаты бонусами выберите клиента)"
+  },
+  {
+   "facts": {},
+   "name": "S26 price edited by a cashier",
+   "outcome": "error ApprovalRequiredException(code: approval_required, message: Нужно подтверждение: «Изменение цен»)"
+  },
+  {
+   "facts": {
+    "audit": [
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount"
+    ],
+    "counter.sale": 11,
+    "doc.sales.#11": {
+     "bonus_earned": 0,
+     "change_due": 30,
+     "cost_total": 250,
+     "customer_id": null,
+     "discount_total": 30,
+     "paid_total": 270,
+     "promo_code": null,
+     "refunded_total": 0,
+     "status": "completed",
+     "subtotal": 300,
+     "total": 270,
+     "vat_total": 0,
+     "void_reason": null
+    },
+    "outbox.products.stat": 12,
+    "outbox.sale_items.upsert": 15,
+    "outbox.sale_payments.upsert": 15,
+    "outbox.sales.upsert": 11,
+    "outbox.stock_movements.upsert": 12,
+    "product.00000000-0000-4000-8000-00000000b002": {
+     "cost_price": 250,
+     "price": 400,
+     "stock_qty": 1.0
+    },
+    "rows.sale_items": 15,
+    "rows.sale_payments": 15,
+    "rows.sale_payments.method=cash": 10,
+    "rows.sales": 11,
+    "rows.sales.status=completed": 11,
+    "rows.stock_movements": 12,
+    "rows.stock_movements.type=sale": 12,
+    "sum.sale_items.all": 18.58,
+    "sum.sale_payments.cash": 20784,
+    "sum.stock_movements.sale": -16.58
+   },
+   "name": "S27 price edited by the owner",
+   "outcome": "ok(sale #11 completed subtotal=300 discount=30 total=270 cost=250 vat=0 change=30 bonus=0)"
+  },
+  {
+   "facts": {},
+   "name": "S28 storekeeper cannot sell (refused)",
+   "outcome": "error AccessDeniedException(code: no_permission, message: Недостаточно прав: «Продажа (касса)». Обратитесь к управляющему)"
+  },
+  {
+   "facts": {
+    "audit": [
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount"
+    ],
+    "counter.sale": 12,
+    "customer.00000000-0000-4000-8000-00000000c004": {
+     "bonus": 119,
+     "debt": 0,
+     "total_spent": 950,
+     "visits": 1
+    },
+    "doc.sales.#12": {
+     "bonus_earned": 19,
+     "change_due": 50,
+     "cost_total": 600,
+     "customer_id": "00000000-0000-4000-8000-00000000c004",
+     "discount_total": 50,
+     "paid_total": 950,
+     "promo_code": null,
+     "refunded_total": 0,
+     "status": "completed",
+     "subtotal": 1000,
+     "total": 950,
+     "vat_total": 102,
+     "void_reason": null
+    },
+    "outbox.customer_ledger.upsert": 8,
+    "outbox.customers.stat": 5,
+    "outbox.products.stat": 13,
+    "outbox.sale_items.upsert": 16,
+    "outbox.sale_payments.upsert": 16,
+    "outbox.sales.upsert": 12,
+    "outbox.stock_movements.upsert": 13,
+    "product.00000000-0000-4000-8000-00000000b001": {
+     "cost_price": 600,
+     "price": 1000,
+     "stock_qty": 0.0
+    },
+    "rows.customer_ledger": 8,
+    "rows.customer_ledger.kind=bonus_earn": 5,
+    "rows.sale_items": 16,
+    "rows.sale_payments": 16,
+    "rows.sale_payments.method=cash": 11,
+    "rows.sales": 12,
+    "rows.sales.status=completed": 12,
+    "rows.stock_movements": 13,
+    "rows.stock_movements.type=sale": 13,
+    "sum.customer_ledger.bonus_earn": 1179,
+    "sum.sale_items.all": 19.58,
+    "sum.sale_payments.cash": 21734,
+    "sum.stock_movements.sale": -17.58
+   },
+   "name": "S29 customer discount, bonus earned",
+   "outcome": "ok(sale #12 completed subtotal=1000 discount=50 total=950 cost=600 vat=102 change=50 bonus=19)"
+  },
+  {
+   "facts": {
+    "audit": [
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.return"
+    ],
+    "counter.return": 1,
+    "doc.returns.#1": {
+     "reason": "defect",
+     "refund_method": "cash",
+     "restock": 1,
+     "total": 1000
+    },
+    "doc.sales.#1": {
+     "bonus_earned": 0,
+     "change_due": 1640,
+     "cost_total": 2050,
+     "customer_id": null,
+     "discount_total": 40,
+     "paid_total": 3360,
+     "promo_code": null,
+     "refunded_total": 1000,
+     "status": "partially_returned",
+     "subtotal": 3400,
+     "total": 3360,
+     "vat_total": 321,
+     "void_reason": null
+    },
+    "outbox.products.stat": 14,
+    "outbox.return_items.upsert": 1,
+    "outbox.returns.upsert": 1,
+    "outbox.sale_items.stat": 1,
+    "outbox.sales.stat": 1,
+    "outbox.stock_movements.upsert": 14,
+    "product.00000000-0000-4000-8000-00000000b001": {
+     "cost_price": 600,
+     "price": 1000,
+     "stock_qty": 1.0
+    },
+    "rows.counters": 2,
+    "rows.return_items": 1,
+    "rows.returns": 1,
+    "rows.returns.refund_method=cash": 1,
+    "rows.sales.status=completed": 11,
+    "rows.sales.status=partially_returned": 1,
+    "rows.stock_movements": 14,
+    "rows.stock_movements.type=return": 1,
+    "sum.return_items.all": 1000,
+    "sum.returns.cash": 1000,
+    "sum.stock_movements.return": 1.0
+   },
+   "name": "R1 partial cash return with restock",
+   "outcome": "ok(return #1 total=1000 method=cash restock=true)"
+  },
+  {
+   "facts": {
+    "audit": [
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.return",
+     "sale.return"
+    ],
+    "counter.return": 2,
+    "doc.returns.#2": {
+     "reason": null,
+     "refund_method": "cash",
+     "restock": 1,
+     "total": 1000
+    },
+    "doc.sales.#1": {
+     "bonus_earned": 0,
+     "change_due": 1640,
+     "cost_total": 2050,
+     "customer_id": null,
+     "discount_total": 40,
+     "paid_total": 3360,
+     "promo_code": null,
+     "refunded_total": 2000,
+     "status": "partially_returned",
+     "subtotal": 3400,
+     "total": 3360,
+     "vat_total": 321,
+     "void_reason": null
+    },
+    "outbox.products.stat": 16,
+    "outbox.return_items.upsert": 3,
+    "outbox.returns.upsert": 2,
+    "outbox.sale_items.stat": 3,
+    "outbox.sales.stat": 2,
+    "outbox.stock_movements.upsert": 16,
+    "product.00000000-0000-4000-8000-00000000b001": {
+     "cost_price": 600,
+     "price": 1000,
+     "stock_qty": 2.0
+    },
+    "rows.return_items": 3,
+    "rows.returns": 2,
+    "rows.returns.refund_method=cash": 2,
+    "rows.stock_movements": 16,
+    "rows.stock_movements.type=return": 3,
+    "sum.return_items.all": 2000,
+    "sum.returns.cash": 2000,
+    "sum.stock_movements.return": 2.0
+   },
+   "name": "R2 one line in two halves (same item twice)",
+   "outcome": "ok(return #2 total=1000 method=cash restock=true)"
+  },
+  {
+   "facts": {
+    "audit": [
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.return",
+     "sale.return",
+     "sale.return"
+    ],
+    "counter.return": 3,
+    "doc.returns.#3": {
+     "reason": null,
+     "refund_method": "cash",
+     "restock": 1,
+     "total": 1360
+    },
+    "doc.sales.#1": {
+     "bonus_earned": 0,
+     "change_due": 1640,
+     "cost_total": 2050,
+     "customer_id": null,
+     "discount_total": 40,
+     "paid_total": 3360,
+     "promo_code": null,
+     "refunded_total": 3360,
+     "status": "partially_returned",
+     "subtotal": 3400,
+     "total": 3360,
+     "vat_total": 321,
+     "void_reason": null
+    },
+    "outbox.products.stat": 18,
+    "outbox.return_items.upsert": 5,
+    "outbox.returns.upsert": 3,
+    "outbox.sale_items.stat": 5,
+    "outbox.sales.stat": 3,
+    "outbox.stock_movements.upsert": 18,
+    "product.00000000-0000-4000-8000-00000000b001": {
+     "cost_price": 600,
+     "price": 1000,
+     "stock_qty": 3.0
+    },
+    "product.00000000-0000-4000-8000-00000000b002": {
+     "cost_price": 250,
+     "price": 400,
+     "stock_qty": 2.0
+    },
+    "rows.return_items": 5,
+    "rows.returns": 3,
+    "rows.returns.refund_method=cash": 3,
+    "rows.stock_movements": 18,
+    "rows.stock_movements.type=return": 5,
+    "sum.return_items.all": 3360,
+    "sum.returns.cash": 3360,
+    "sum.stock_movements.return": 4.0
+   },
+   "name": "R3 the rest of the sale (fully returned, remainder)",
+   "outcome": "ok(return #3 total=1360 method=cash restock=true)"
+  },
+  {
+   "facts": {},
+   "name": "R4 fully returned sale again (refused)",
+   "outcome": "error BusinessException(code: null, message: «Milk»: можно вернуть не более 0)"
+  },
+  {
+   "facts": {
+    "audit": [
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.return"
+    ],
+    "counter.return": 4,
+    "customer.00000000-0000-4000-8000-00000000c001": {
+     "bonus": 6087,
+     "debt": 3000,
+     "total_spent": 75000,
+     "visits": 6
+    },
+    "doc.returns.#4": {
+     "reason": null,
+     "refund_method": "bonus",
+     "restock": 1,
+     "total": 1000
+    },
+    "doc.sales.#3": {
+     "bonus_earned": 40,
+     "change_due": 0,
+     "cost_total": 1800,
+     "customer_id": "00000000-0000-4000-8000-00000000c001",
+     "discount_total": 0,
+     "paid_total": 3000,
+     "promo_code": null,
+     "refunded_total": 1000,
+     "status": "partially_returned",
+     "subtotal": 3000,
+     "total": 3000,
+     "vat_total": 321,
+     "void_reason": null
+    },
+    "outbox.customer_ledger.upsert": 10,
+    "outbox.customers.stat": 6,
+    "outbox.products.stat": 19,
+    "outbox.return_items.upsert": 6,
+    "outbox.returns.upsert": 4,
+    "outbox.sale_items.stat": 6,
+    "outbox.sales.stat": 4,
+    "outbox.stock_movements.upsert": 19,
+    "product.00000000-0000-4000-8000-00000000b001": {
+     "cost_price": 600,
+     "price": 1000,
+     "stock_qty": 4.0
+    },
+    "rows.customer_ledger": 10,
+    "rows.customer_ledger.kind=bonus_adjust": 2,
+    "rows.return_items": 6,
+    "rows.returns": 4,
+    "rows.returns.refund_method=bonus": 1,
+    "rows.sales.status=completed": 10,
+    "rows.sales.status=partially_returned": 2,
+    "rows.stock_movements": 19,
+    "rows.stock_movements.type=return": 6,
+    "sum.customer_ledger.bonus_adjust": 987,
+    "sum.return_items.all": 4360,
+    "sum.returns.bonus": 1000,
+    "sum.stock_movements.return": 5.0
+   },
+   "name": "R6 refund to bonus, partial claw-back",
+   "outcome": "ok(return #4 total=1000 method=bonus restock=true)"
+  },
+  {
+   "facts": {
+    "audit": [
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.return"
+    ],
+    "counter.return": 5,
+    "customer.00000000-0000-4000-8000-00000000c001": {
+     "bonus": 6079,
+     "debt": 2600,
+     "total_spent": 74600,
+     "visits": 6
+    },
+    "doc.returns.#5": {
+     "reason": null,
+     "refund_method": "debt",
+     "restock": 0,
+     "total": 400
+    },
+    "doc.sales.#4": {
+     "bonus_earned": 60,
+     "change_due": 0,
+     "cost_total": 666,
+     "customer_id": "00000000-0000-4000-8000-00000000c001",
+     "discount_total": 0,
+     "paid_total": 3000,
+     "promo_code": null,
+     "refunded_total": 400,
+     "status": "partially_returned",
+     "subtotal": 3000,
+     "total": 3000,
+     "vat_total": 0,
+     "void_reason": null
+    },
+    "outbox.customer_ledger.upsert": 12,
+    "outbox.customers.stat": 7,
+    "outbox.return_items.upsert": 7,
+    "outbox.returns.upsert": 5,
+    "outbox.sale_items.stat": 7,
+    "outbox.sales.stat": 5,
+    "rows.customer_ledger": 12,
+    "rows.customer_ledger.kind=bonus_adjust": 3,
+    "rows.customer_ledger.kind=debt_adjust": 1,
+    "rows.return_items": 7,
+    "rows.returns": 5,
+    "rows.returns.refund_method=debt": 1,
+    "rows.sales.status=completed": 9,
+    "rows.sales.status=partially_returned": 3,
+    "sum.customer_ledger.bonus_adjust": 979,
+    "sum.customer_ledger.debt_adjust": -400,
+    "sum.return_items.all": 4760,
+    "sum.returns.debt": 400
+   },
+   "name": "R7 refund to debt without restock",
+   "outcome": "ok(return #5 total=400 method=debt restock=false)"
+  },
+  {
+   "facts": {},
+   "name": "R8 more than sold (refused)",
+   "outcome": "error BusinessException(code: null, message: «Milk»: можно вернуть не более 2)"
+  },
+  {
+   "facts": {},
+   "name": "R10 debt refund, sale without a customer (refused)",
+   "outcome": "error BusinessException(code: null, message: В чеке нет клиента)"
+  },
+  {
+   "facts": {},
+   "name": "R11 return period over (refused)",
+   "outcome": "error BusinessException(code: null, message: Срок возврата (14 дн.) истёк)"
+  },
+  {
+   "facts": {
+    "audit": [
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.void"
+    ],
+    "doc.sales.#8": {
+     "bonus_earned": 0,
+     "change_due": 200,
+     "cost_total": 600,
+     "customer_id": null,
+     "discount_total": 200,
+     "paid_total": 800,
+     "promo_code": null,
+     "refunded_total": 800,
+     "status": "voided",
+     "subtotal": 1000,
+     "total": 800,
+     "vat_total": 86,
+     "void_reason": "mistake"
+    },
+    "outbox.products.stat": 20,
+    "outbox.sale_items.stat": 8,
+    "outbox.sales.stat": 6,
+    "outbox.sales.upsert": 13,
+    "outbox.stock_movements.upsert": 20,
+    "product.00000000-0000-4000-8000-00000000b001": {
+     "cost_price": 600,
+     "price": 1000,
+     "stock_qty": 5.0
+    },
+    "rows.sales.status=completed": 8,
+    "rows.sales.status=voided": 1,
+    "rows.stock_movements": 20,
+    "rows.stock_movements.type=return": 7,
+    "sum.stock_movements.return": 6.0
+   },
+   "name": "V1 void a cash sale",
+   "outcome": "ok()"
+  },
+  {
+   "facts": {
+    "audit": [
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.void",
+     "sale.void"
+    ],
+    "doc.sales.#6": {
+     "bonus_earned": 0,
+     "change_due": 0,
+     "cost_total": 600,
+     "customer_id": null,
+     "discount_total": 0,
+     "paid_total": 3000,
+     "promo_code": null,
+     "refunded_total": 3000,
+     "status": "voided",
+     "subtotal": 3000,
+     "total": 3000,
+     "vat_total": 107,
+     "void_reason": "mistake"
+    },
+    "gift.GIFT0001": {
+     "balance": 5000,
+     "customer": null,
+     "initial": 5000,
+     "status": "active"
+    },
+    "outbox.gift_cards.stat": 2,
+    "outbox.products.stat": 21,
+    "outbox.sale_items.stat": 10,
+    "outbox.sales.stat": 7,
+    "outbox.sales.upsert": 14,
+    "outbox.stock_movements.upsert": 21,
+    "product.00000000-0000-4000-8000-00000000b001": {
+     "cost_price": 600,
+     "price": 1000,
+     "stock_qty": 6.0
+    },
+    "rows.sales.status=completed": 7,
+    "rows.sales.status=voided": 2,
+    "rows.stock_movements": 21,
+    "rows.stock_movements.type=return": 8,
+    "sum.stock_movements.return": 7.0
+   },
+   "name": "V2 void a gift card sale: card restored",
+   "outcome": "ok()"
+  },
+  {
+   "facts": {
+    "audit": [
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.void",
+     "sale.void",
+     "sale.void"
+    ],
+    "customer.00000000-0000-4000-8000-00000000c003": {
+     "bonus": 0,
+     "debt": 0,
+     "total_spent": 0,
+     "visits": 0
+    },
+    "doc.sales.#5": {
+     "bonus_earned": 60,
+     "change_due": 0,
+     "cost_total": 1000,
+     "customer_id": "00000000-0000-4000-8000-00000000c003",
+     "discount_total": 0,
+     "paid_total": 3000,
+     "promo_code": null,
+     "refunded_total": 3000,
+     "status": "voided",
+     "subtotal": 3000,
+     "total": 3000,
+     "vat_total": 0,
+     "void_reason": "mistake"
+    },
+    "outbox.customer_ledger.upsert": 14,
+    "outbox.customers.stat": 8,
+    "outbox.products.stat": 22,
+    "outbox.sale_items.stat": 11,
+    "outbox.sales.stat": 8,
+    "outbox.sales.upsert": 15,
+    "outbox.stock_movements.upsert": 22,
+    "product.00000000-0000-4000-8000-00000000b007": {
+     "cost_price": 1000,
+     "price": 3000,
+     "stock_qty": 0.0
+    },
+    "rows.customer_ledger": 14,
+    "rows.customer_ledger.kind=bonus_adjust": 4,
+    "rows.customer_ledger.kind=debt_adjust": 2,
+    "rows.sales.status=completed": 6,
+    "rows.sales.status=voided": 3,
+    "rows.stock_movements": 22,
+    "rows.stock_movements.type=return": 9,
+    "sum.customer_ledger.bonus_adjust": 919,
+    "sum.customer_ledger.debt_adjust": -1400,
+    "sum.stock_movements.return": 8.0
+   },
+   "name": "V3 void a debt sale: debt and visit back",
+   "outcome": "ok()"
+  },
+  {
+   "facts": {},
+   "name": "V4 void a returned sale (refused)",
+   "outcome": "error BusinessException(code: null, message: Аннулировать можно только чек без возвратов)"
+  },
+  {
+   "facts": {},
+   "name": "V5 void from another shift (refused)",
+   "outcome": "error BusinessException(code: null, message: Чек из другой смены — оформите возврат)"
+  },
+  {
+   "facts": {},
+   "name": "V6 void the same sale again (refused)",
+   "outcome": "error BusinessException(code: null, message: Аннулировать можно только чек без возвратов)"
+  },
+  {
+   "facts": {},
+   "name": "V8 void with an empty reason (refused)",
+   "outcome": "error BusinessException(code: null, message: Укажите причину аннулирования)"
+  },
+  {
+   "facts": {
+    "audit": [
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.void",
+     "sale.void",
+     "sale.void",
+     "sale.void"
+    ],
+    "customer.00000000-0000-4000-8000-00000000c004": {
+     "bonus": 100,
+     "debt": 0,
+     "total_spent": 0,
+     "visits": 0
+    },
+    "doc.sales.#12": {
+     "bonus_earned": 19,
+     "change_due": 50,
+     "cost_total": 600,
+     "customer_id": "00000000-0000-4000-8000-00000000c004",
+     "discount_total": 50,
+     "paid_total": 950,
+     "promo_code": null,
+     "refunded_total": 950,
+     "status": "voided",
+     "subtotal": 1000,
+     "total": 950,
+     "vat_total": 102,
+     "void_reason": "mistake"
+    },
+    "outbox.customer_ledger.upsert": 16,
+    "outbox.customers.stat": 9,
+    "outbox.products.stat": 23,
+    "outbox.sale_items.stat": 12,
+    "outbox.sales.stat": 9,
+    "outbox.sales.upsert": 16,
+    "outbox.stock_movements.upsert": 23,
+    "product.00000000-0000-4000-8000-00000000b001": {
+     "cost_price": 600,
+     "price": 1000,
+     "stock_qty": 7.0
+    },
+    "rows.customer_ledger": 16,
+    "rows.customer_ledger.kind=bonus_adjust": 5,
+    "rows.customer_ledger.kind=debt_adjust": 3,
+    "rows.sales.status=completed": 5,
+    "rows.sales.status=voided": 4,
+    "rows.stock_movements": 23,
+    "rows.stock_movements.type=return": 10,
+    "sum.customer_ledger.bonus_adjust": 900,
+    "sum.stock_movements.return": 9.0
+   },
+   "name": "V9 void a sale with earned bonus",
+   "outcome": "ok()"
+  },
+  {
+   "facts": {},
+   "name": "V10 unknown sale (refused)",
+   "outcome": "error StateError: Bad state: No element"
+  },
+  {
+   "facts": {
+    "audit": [
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.void",
+     "sale.void",
+     "sale.void",
+     "sale.void",
+     "debt.payment"
+    ],
+    "customer.00000000-0000-4000-8000-00000000c002": {
+     "bonus": 0,
+     "debt": 2000,
+     "total_spent": 0,
+     "visits": 0
+    },
+    "outbox.customer_ledger.upsert": 17,
+    "outbox.customers.stat": 10,
+    "rows.customer_ledger": 17,
+    "rows.customer_ledger.kind=debt_payment": 1,
+    "sum.customer_ledger.debt_payment": -1000
+   },
+   "name": "D1 cash in the shift",
+   "outcome": "ok()"
+  },
+  {
+   "facts": {
+    "audit": [
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.void",
+     "sale.void",
+     "sale.void",
+     "sale.void",
+     "debt.payment",
+     "debt.payment"
+    ],
+    "customer.00000000-0000-4000-8000-00000000c001": {
+     "bonus": 6079,
+     "debt": 600,
+     "total_spent": 74600,
+     "visits": 6
+    },
+    "outbox.customer_ledger.upsert": 18,
+    "outbox.customers.stat": 11,
+    "rows.customer_ledger": 18,
+    "rows.customer_ledger.kind=debt_payment": 2,
+    "sum.customer_ledger.debt_payment": -3000
+   },
+   "name": "D2 card without a shift",
+   "outcome": "ok()"
+  },
+  {
+   "facts": {},
+   "name": "D3 more than the debt (refused)",
+   "outcome": "error BusinessException(code: null, message: Сумма больше долга клиента)"
+  },
+  {
+   "facts": {},
+   "name": "D4 no debt (refused)",
+   "outcome": "error BusinessException(code: null, message: У клиента нет долга)"
+  },
+  {
+   "facts": {},
+   "name": "D5 cash without a shift (refused)",
+   "outcome": "error BusinessException(code: null, message: Для приёма наличных откройте смену)"
+  },
+  {
+   "facts": {},
+   "name": "D6 zero (refused)",
+   "outcome": "error BusinessException(code: null, message: Сумма должна быть больше нуля)"
+  },
+  {
+   "facts": {},
+   "name": "D7 storekeeper (refused)",
+   "outcome": "error AccessDeniedException(code: no_permission, message: Недостаточно прав: «Продажа (касса)». Обратитесь к управляющему)"
+  },
+  {
+   "facts": {
+    "audit": [
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.void",
+     "sale.void",
+     "sale.void",
+     "sale.void",
+     "debt.payment",
+     "debt.payment",
+     "gift_card.sell"
+    ],
+    "counter.gift_sale": 1,
+    "doc.gift_card_sales.#1": {
+     "amount": 5000,
+     "change_due": 1000,
+     "status": "completed",
+     "void_reason": null
+    },
+    "gift.NEWCARD01": {
+     "balance": 5000,
+     "customer": null,
+     "initial": 5000,
+     "status": "active"
+    },
+    "outbox.gift_card_sale_payments.upsert": 1,
+    "outbox.gift_card_sales.upsert": 1,
+    "outbox.gift_cards.upsert": 4,
+    "rows.counters": 3,
+    "rows.gift_card_sale_payments": 1,
+    "rows.gift_card_sale_payments.method=cash": 1,
+    "rows.gift_card_sales": 1,
+    "rows.gift_card_sales.status=completed": 1,
+    "rows.gift_cards": 4,
+    "rows.gift_cards.status=active": 3,
+    "sum.gift_card_sale_payments.cash": 5000
+   },
+   "name": "G1 cash with change",
+   "outcome": "ok(gift sale #1 card NEWCARD01 5000 active change=1000)"
+  },
+  {
+   "facts": {
+    "audit": [
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.void",
+     "sale.void",
+     "sale.void",
+     "sale.void",
+     "debt.payment",
+     "debt.payment",
+     "gift_card.sell",
+     "gift_card.sell"
+    ],
+    "counter.gift_sale": 2,
+    "doc.gift_card_sales.#2": {
+     "amount": 5000,
+     "change_due": 0,
+     "status": "completed",
+     "void_reason": null
+    },
+    "gift.NEWCARD02": {
+     "balance": 5000,
+     "customer": "00000000-0000-4000-8000-00000000c001",
+     "initial": 5000,
+     "status": "active"
+    },
+    "outbox.gift_card_sale_payments.upsert": 3,
+    "outbox.gift_card_sales.upsert": 2,
+    "outbox.gift_cards.upsert": 5,
+    "rows.gift_card_sale_payments": 3,
+    "rows.gift_card_sale_payments.method=card": 1,
+    "rows.gift_card_sale_payments.method=cash": 2,
+    "rows.gift_card_sales": 2,
+    "rows.gift_card_sales.status=completed": 2,
+    "rows.gift_cards": 5,
+    "rows.gift_cards.status=active": 4,
+    "sum.gift_card_sale_payments.card": 2000,
+    "sum.gift_card_sale_payments.cash": 8000
+   },
+   "name": "G2 card + cash, customer, expiry",
+   "outcome": "ok(gift sale #2 card NEWCARD02 5000 active change=0)"
+  },
+  {
+   "facts": {},
+   "name": "G3 code taken (refused)",
+   "outcome": "error BusinessException(code: null, message: Сертификат с кодом NEWCARD01 уже существует)"
+  },
+  {
+   "facts": {},
+   "name": "G4 closed shift (refused)",
+   "outcome": "error BusinessException(code: null, message: Откройте смену, чтобы продать сертификат)"
+  },
+  {
+   "facts": {},
+   "name": "G5 payments differ from the nominal (refused)",
+   "outcome": "error BusinessException(code: null, message: Сумма оплат не совпадает с номиналом сертификата)"
+  },
+  {
+   "facts": {},
+   "name": "G6 bonus is not money (refused)",
+   "outcome": "error BusinessException(code: null, message: Сертификат можно оплатить только наличными, картой или переводом)"
+  },
+  {
+   "facts": {},
+   "name": "G7 unknown customer (refused)",
+   "outcome": "error BusinessException(code: null, message: Клиент не найден)"
+  },
+  {
+   "facts": {},
+   "name": "G8 no shift (refused)",
+   "outcome": "error BusinessException(code: null, message: Откройте смену, чтобы продать сертификат)"
+  },
+  {
+   "facts": {},
+   "name": "G9 storekeeper (refused)",
+   "outcome": "error AccessDeniedException(code: no_permission, message: Недостаточно прав: «Продажа (касса)». Обратитесь к управляющему)"
+  },
+  {
+   "facts": {
+    "counter.sale": 13,
+    "doc.sales.#13": {
+     "bonus_earned": 0,
+     "change_due": 0,
+     "cost_total": 0,
+     "customer_id": null,
+     "discount_total": 0,
+     "paid_total": 2000,
+     "promo_code": null,
+     "refunded_total": 0,
+     "status": "completed",
+     "subtotal": 2000,
+     "total": 2000,
+     "vat_total": 0,
+     "void_reason": null
+    },
+    "gift.NEWCARD02": {
+     "balance": 4000,
+     "customer": "00000000-0000-4000-8000-00000000c001",
+     "initial": 5000,
+     "status": "active"
+    },
+    "outbox.gift_cards.stat": 3,
+    "outbox.sale_items.upsert": 17,
+    "outbox.sale_payments.upsert": 18,
+    "outbox.sales.upsert": 17,
+    "rows.sale_items": 17,
+    "rows.sale_payments": 18,
+    "rows.sale_payments.method=cash": 12,
+    "rows.sale_payments.method=gift_card": 2,
+    "rows.sales": 13,
+    "rows.sales.status=completed": 6,
+    "sum.sale_items.all": 20.58,
+    "sum.sale_payments.cash": 22734,
+    "sum.sale_payments.gift_card": 3500
+   },
+   "name": "S30 pay with the new card",
+   "outcome": "ok(sale #13 completed subtotal=2000 discount=0 total=2000 cost=0 vat=0 change=0 bonus=0)"
+  },
+  {
+   "facts": {},
+   "name": "GV1 used card (refused)",
+   "outcome": "error BusinessException(code: null, message: Сертификат уже использован — аннулирование невозможно)"
+  },
+  {
+   "facts": {
+    "audit": [
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.void",
+     "sale.void",
+     "sale.void",
+     "sale.void",
+     "debt.payment",
+     "debt.payment",
+     "gift_card.sell",
+     "gift_card.sell",
+     "gift_card.void_sale"
+    ],
+    "doc.gift_card_sales.#1": {
+     "amount": 5000,
+     "change_due": 1000,
+     "status": "voided",
+     "void_reason": "wrong card"
+    },
+    "gift.NEWCARD01": {
+     "balance": 0,
+     "customer": null,
+     "initial": 5000,
+     "status": "blocked"
+    },
+    "outbox.gift_card_sales.upsert": 3,
+    "outbox.gift_cards.stat": 4,
+    "outbox.gift_cards.upsert": 6,
+    "rows.gift_card_sales.status=completed": 1,
+    "rows.gift_card_sales.status=voided": 1,
+    "rows.gift_cards.status=active": 3,
+    "rows.gift_cards.status=blocked": 2
+   },
+   "name": "GV2 void",
+   "outcome": "ok()"
+  },
+  {
+   "facts": {},
+   "name": "GV3 void again (refused)",
+   "outcome": "error BusinessException(code: null, message: Продажа сертификата №1 уже аннулирована)"
+  },
+  {
+   "facts": {},
+   "name": "GV4 closed shift (refused)",
+   "outcome": "error BusinessException(code: null, message: Откройте смену, чтобы аннулировать продажу)"
+  },
+  {
+   "facts": {},
+   "name": "GV5 empty reason (refused)",
+   "outcome": "error BusinessException(code: null, message: Укажите причину аннулирования)"
+  },
+  {
+   "facts": {},
+   "name": "S31 the voided card is blocked (refused)",
+   "outcome": "error BusinessException(code: null, message: Сертификат NEWCARD01 не активен)"
+  },
+  {
+   "facts": {
+    "audit": [
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.discount",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.return",
+     "sale.void",
+     "sale.void",
+     "sale.void",
+     "sale.void",
+     "debt.payment",
+     "debt.payment",
+     "gift_card.sell",
+     "gift_card.sell",
+     "gift_card.void_sale",
+     "sale.void"
+    ],
+    "doc.sales.#13": {
+     "bonus_earned": 0,
+     "change_due": 0,
+     "cost_total": 0,
+     "customer_id": null,
+     "discount_total": 0,
+     "paid_total": 2000,
+     "promo_code": null,
+     "refunded_total": 2000,
+     "status": "voided",
+     "subtotal": 2000,
+     "total": 2000,
+     "vat_total": 0,
+     "void_reason": "mistake"
+    },
+    "gift.NEWCARD02": {
+     "balance": 5000,
+     "customer": "00000000-0000-4000-8000-00000000c001",
+     "initial": 5000,
+     "status": "active"
+    },
+    "outbox.gift_cards.stat": 5,
+    "outbox.sale_items.stat": 13,
+    "outbox.sales.stat": 10,
+    "outbox.sales.upsert": 18,
+    "rows.sales.status=completed": 5,
+    "rows.sales.status=voided": 5
+   },
+   "name": "V11 void the sale paid with the new card",
+   "outcome": "ok()"
+  }
+ ]
+}

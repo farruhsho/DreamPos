@@ -332,8 +332,6 @@ final class SalePoster extends DocumentPoster<CheckoutCommand, CheckoutState, Ch
           productId: e.key,
           delta: -e.value.$2,
           type: 'sale',
-          refType: 'sale',
-          refId: saleId,
           userId: r.cashierId,
           enforce: true,
         ),

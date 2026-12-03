@@ -118,7 +118,6 @@ features-no-module-data 1 lib/features/marketing/promotion_editor.dart -> lib/mo
 features-no-module-data 1 lib/features/marketing/promotions_tab.dart -> lib/modules/m11_marketing/data/marketing_repo.dart
 features-no-module-data 1 lib/features/onboarding/setup_join.dart -> lib/modules/m22_data/data/sync_service.dart
 features-no-module-data 1 lib/features/onboarding/setup_join.dart -> lib/modules/m22_data/data/transport.dart
-features-no-module-data 1 lib/features/onboarding/setup_screen.dart -> lib/modules/m02_onboarding/data/demo_seed.dart
 features-no-module-data 1 lib/features/platform/platform_claim.dart -> lib/modules/m22_data/data/transport.dart
 features-no-module-data 1 lib/features/platform/platform_stores.dart -> lib/modules/m22_data/data/transport.dart
 features-no-module-data 1 lib/features/reports/report_providers.dart -> lib/modules/m17_analytics/data/analytics.dart
@@ -173,10 +172,9 @@ features-isolation 3 features/service -> features/customers
 features-isolation 1 features/settings -> features/platform
 features-isolation 2 features/stock -> features/catalog
 
-# table-ownership: 19
+# table-ownership: 18
 table-ownership 1 lib/core/widgets/pickers.dart writes customers
 table-ownership 2 lib/features/notifications/notifications_screen.dart writes notifications
-table-ownership 1 lib/features/settings/sections/sync_section.dart writes sync_conflicts
 table-ownership 1 lib/modules/m02_onboarding/data/demo_seed.dart writes categories
 table-ownership 1 lib/modules/m02_onboarding/data/demo_seed.dart writes customers
 table-ownership 1 lib/modules/m02_onboarding/data/demo_seed.dart writes products
@@ -184,6 +182,4 @@ table-ownership 3 lib/modules/m02_onboarding/data/demo_seed.dart writes promotio
 table-ownership 1 lib/modules/m02_onboarding/data/demo_seed.dart writes registers
 table-ownership 1 lib/modules/m02_onboarding/data/demo_seed.dart writes stock_movements
 table-ownership 1 lib/modules/m02_onboarding/data/demo_seed.dart writes suppliers
-table-ownership 1 lib/modules/m06_stock/domain/stock_service.dart writes products
-table-ownership 1 lib/modules/m07_purchasing/domain/receipt_service.dart writes products
-table-ownership 3 lib/modules/m16_staff/domain/staff_logic.dart writes users
+table-ownership 2 lib/modules/m16_staff/domain/staff_logic.dart writes users

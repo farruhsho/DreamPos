@@ -35,6 +35,9 @@ abstract final class DocStatuses {
       'draft', 'pending_approval', 'rejected', 'ordered', 'received', 'closed', 'cancelled',
     },
     'supplier_payments': {'posted', 'cancelled'},
+    'write_offs': {'draft', 'pending_approval', 'rejected', 'posted', 'reversed', 'cancelled'},
+    'supplier_returns': {'draft', 'posted', 'reversed', 'cancelled'},
+    'supplier_adjustments': {'draft', 'posted', 'reversed', 'cancelled'},
     'shifts': {'open', 'closed'},
     'cash_movements': {'posted', 'voided'},
     'gift_cards': {'active', 'used', 'expired', 'blocked'},
@@ -46,10 +49,15 @@ abstract final class DocStatuses {
     'gift_card_sales': 'voided',
     'goods_receipts': 'reversed',
     'inventory_counts': 'completed',
+    'supplier_payments': 'cancelled',
+    'write_offs': 'reversed',
+    'supplier_returns': 'reversed',
+    'supplier_adjustments': 'reversed',
   };
 
   /// Initial status a document never returns to (sync_tables.dart initialStatus).
   static const Map<String, String> initial = {
+    'goods_receipts': 'draft',
     'inventory_counts': 'draft',
     'purchase_orders': 'draft',
   };

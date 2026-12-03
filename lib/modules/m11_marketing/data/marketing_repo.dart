@@ -6,6 +6,7 @@ import 'dart:math';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/db/catalog_reads.dart';
 import '../../../core/db/database.dart';
 import '../../../core/providers.dart';
 import '../../../domain/errors.dart';
@@ -242,8 +243,8 @@ final promoProductNamesProvider = StreamProvider<Map<String, String>>((ref) {
       .whereType<String>()
       .toSet();
   if (ids.isEmpty) return Stream.value(const {});
-  return (db.select(db.products)..where((p) => p.id.isIn(ids)))
-      .watch()
+  return CatalogReads(db)
+      .watch(where: 'p.id IN (${List.filled(ids.length, '?').join(', ')})', args: [...ids])
       .map((rows) => {for (final p in rows) p.id: p.name});
 });
 

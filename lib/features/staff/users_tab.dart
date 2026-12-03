@@ -219,13 +219,14 @@ class _UserRow extends ConsumerWidget {
     final dd = context.dd;
     final c = dd.colors;
     final l = context.l10n;
-    final role = Role.parse(user.role);
+    final access = ref.watch(staffAccessProvider).value?[user.id];
+    final role = access?.role ?? Role.cashier;
     final session = ref.watch(sessionProvider);
     final actorRole = session?.role ?? Role.cashier;
     final editable = canEditUserWithRole(actorRole, role);
     final isMe = session?.user.id == user.id;
     final active = user.isActive;
-    final lockedUntil = user.lockedUntil != null && user.lockedUntil!.isAfter(DateTime.now()) ? user.lockedUntil : null;
+    final lockedUntil = access != null && access.lockedAt(DateTime.now()) ? access.lockedUntil : null;
     final canUnlock = lockedUntil != null && (session?.can(Perm.manageStaff) ?? false);
     final phone = (user.phone ?? '').trim();
     final lastLogin = user.lastLoginAt == null ? l.staffNeverLoggedIn : formatDateTime(user.lastLoginAt!);
@@ -236,7 +237,7 @@ class _UserRow extends ConsumerWidget {
       enabled: editable,
       icon: const DdIcon(DdIcons.moreHorizontal),
       onSelected: (v) {
-        if (v == 'edit') showUserFormDialog(context, user: user);
+        if (v == 'edit') showUserFormDialog(context, user: user, access: access);
         if (v == 'toggle') _toggleActive(context, ref);
         if (v == 'unlock') _unlock(context, ref);
       },
@@ -283,7 +284,7 @@ class _UserRow extends ConsumerWidget {
         ? DdStatusPill(label: l.staffAtWork, tone: DdTone.success)
         : null;
     final caption = dd.type.caption.copyWith(color: c.textTertiary);
-    final onTap = editable ? () => showUserFormDialog(context, user: user) : null;
+    final onTap = editable ? () => showUserFormDialog(context, user: user, access: access) : null;
 
     if (table) {
       return StaffTableRow(

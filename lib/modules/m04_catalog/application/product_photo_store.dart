@@ -19,10 +19,14 @@ import 'package:path/path.dart' as p;
 import '../../../core/db/db_location.dart';
 
 /// The chosen file is not an image this app can read (wrong format or
-/// corrupt). The UI shows its own message; [message] is for logs.
+/// corrupt), or is [tooLarge] to decode safely. The UI shows its own
+/// message; [message] is for logs.
 class ProductPhotoException implements Exception {
-  const ProductPhotoException(this.message);
+  const ProductPhotoException(this.message, {this.tooLarge = false});
   final String message;
+
+  /// Over the file size or pixel limits (a different message for the user).
+  final bool tooLarge;
   @override
   String toString() => 'ProductPhotoException: $message';
 }
@@ -75,7 +79,7 @@ Future<PreparedPhoto> preparePhoto(
   int keepBytes = ProductPhotoStore.keepBytes,
 }) async {
   if (bytes.length > ProductPhotoStore.maxFileBytes) {
-    throw ProductPhotoException('file too large: ${bytes.length} bytes');
+    throw ProductPhotoException('file too large: ${bytes.length} bytes', tooLarge: true);
   }
   final format = sniffImageFormat(bytes);
   if (format == null) throw const ProductPhotoException('not a jpg, png or webp image');
@@ -90,7 +94,7 @@ Future<PreparedPhoto> preparePhoto(
     final h = descriptor.height;
     if (w <= 0 || h <= 0) throw const ProductPhotoException('empty image');
     if (math.max(w, h) > ProductPhotoStore.maxDecodeSide || w * h > ProductPhotoStore.maxPixels) {
-      throw ProductPhotoException('image too large: ${w}x$h');
+      throw ProductPhotoException('image too large: ${w}x$h', tooLarge: true);
     }
     final long = math.max(w, h);
     if (long <= maxSide && bytes.length <= keepBytes) {
@@ -119,12 +123,26 @@ Future<PreparedPhoto> preparePhoto(
   }
 }
 
+/// Moves [tmp] over [target], replacing it. Injected in tests to simulate a
+/// locked file (antivirus, indexer).
+typedef PhotoRename = Future<File> Function(File tmp, String target);
+
+Future<File> _defaultRename(File tmp, String target) => tmp.rename(target);
+
 /// Files of product photos in one folder ([dir]).
 class ProductPhotoStore {
-  ProductPhotoStore(this.dir);
+  ProductPhotoStore(this.dir, {PhotoRename? rename, this.retryDelay = const Duration(milliseconds: 50)})
+      : _rename = rename ?? _defaultRename;
 
   /// The photo folder (created on first save). Injected for tests.
   final Future<Directory> Function() dir;
+  final PhotoRename _rename;
+
+  /// Pause between rename attempts (a locked file is usually released soon).
+  final Duration retryDelay;
+
+  /// Rename attempts before a save gives up (the old photo is then kept).
+  static const renameAttempts = 3;
 
   /// Accepted extensions (file picker filter and folder scan).
   static const extensions = ['jpg', 'jpeg', 'png', 'webp'];
@@ -184,18 +202,45 @@ class ProductPhotoStore {
   /// [preparePhoto]) and removes the previous one. Returns the new file.
   Future<File> save(String productId, Uint8List bytes) async {
     _checkId(productId);
-    final prepared = await preparePhoto(bytes);
+    return savePrepared(productId, await preparePhoto(bytes));
+  }
+
+  /// Stores an image that already went through [preparePhoto] as the photo
+  /// of [productId], without decoding it again. The new file is written next
+  /// to the target and renamed over it (up to [renameAttempts] tries); only
+  /// then are photos with other extensions removed. When the rename keeps
+  /// failing, the temporary file is removed, the previous photo stays as it
+  /// was and the error is rethrown.
+  Future<File> savePrepared(String productId, PreparedPhoto prepared) async {
+    _checkId(productId);
     final d = await dir();
     if (!await d.exists()) await d.create(recursive: true);
     final target = File(p.join(d.path, '$productId.${prepared.ext}'));
     final tmp = File('${target.path}.tmp');
     await tmp.writeAsBytes(prepared.bytes, flush: true);
+    for (var attempt = 1;; attempt++) {
+      try {
+        await _rename(tmp, target.path);
+        break;
+      } catch (_) {
+        if (attempt >= renameAttempts) {
+          try {
+            if (await tmp.exists()) await tmp.delete();
+          } catch (_) {/* best effort */}
+          rethrow;
+        }
+        await Future<void>.delayed(retryDelay);
+      }
+    }
     for (final x in extensions) {
       final old = File(p.join(d.path, '$productId.$x'));
-      if (old.path != target.path && await old.exists()) await old.delete();
+      if (old.path == target.path) continue;
+      try {
+        if (await old.exists()) await old.delete();
+      } catch (_) {
+        // a stale photo with another extension; removed on the next save
+      }
     }
-    if (await target.exists()) await target.delete();
-    await tmp.rename(target.path);
     return target;
   }
 
@@ -271,14 +316,26 @@ final productPhotoStoreProvider =
 final productPhotosProvider = NotifierProvider<ProductPhotosNotifier, ProductPhotos>(ProductPhotosNotifier.new);
 
 class ProductPhotosNotifier extends Notifier<ProductPhotos> {
+  /// Sequence number of the last [setPhoto]/[removePhoto] change, and the
+  /// number at which each product's photo last changed. A folder scan that
+  /// started before a change must not undo it (a new product's photo saved
+  /// while the first scan was still running vanished until a restart).
+  int _changeSeq = 0;
+  final _changedAt = <String, int>{};
+
   @override
   ProductPhotos build() {
     final store = ref.watch(productPhotoStoreProvider);
     unawaited(_load(store));
-    return const ProductPhotos();
+    // a rebuild (new store) keeps showing the known photos while the folder
+    // is read again, instead of blanking every tile
+    final prev = stateOrNull;
+    return prev == null ? const ProductPhotos() : ProductPhotos(
+        files: prev.files, revisions: prev.revisions, revision: prev.revision, loaded: prev.loaded);
   }
 
   Future<void> _load(ProductPhotoStore store) async {
+    final startedAt = _changeSeq;
     Map<String, File> files;
     try {
       files = await store.scan();
@@ -287,10 +344,25 @@ class ProductPhotosNotifier extends Notifier<ProductPhotos> {
       files = const {};
     }
     if (!ref.mounted) return;
-    final rev = state.revision + 1;
+    final cur = state;
+    final rev = cur.revision + 1;
+    final merged = <String, File>{...files};
+    final revisions = <String, int>{for (final id in files.keys) id: rev};
+    // changes made while the scan ran win over what the scan saw
+    for (final e in _changedAt.entries) {
+      if (e.value <= startedAt) continue;
+      final f = cur.files[e.key];
+      if (f == null) {
+        merged.remove(e.key);
+        revisions.remove(e.key);
+      } else {
+        merged[e.key] = f;
+        revisions[e.key] = cur.revisions[e.key] ?? rev;
+      }
+    }
     state = ProductPhotos(
-      files: Map.unmodifiable(files),
-      revisions: Map.unmodifiable({for (final id in files.keys) id: rev}),
+      files: Map.unmodifiable(merged),
+      revisions: Map.unmodifiable(revisions),
       revision: rev,
       loaded: true,
     );
@@ -304,9 +376,17 @@ class ProductPhotosNotifier extends Notifier<ProductPhotos> {
 
   /// Stores [bytes] as the photo of [productId]. Throws
   /// [ProductPhotoException] when the bytes are not a readable image.
-  Future<void> setPhoto(String productId, Uint8List bytes) async {
-    final file = await ref.read(productPhotoStoreProvider).save(productId, bytes);
+  Future<void> setPhoto(String productId, Uint8List bytes) async =>
+      _stored(productId, await ref.read(productPhotoStoreProvider).save(productId, bytes));
+
+  /// Stores a photo already prepared by [preparePhoto] (the editor did it
+  /// when the file was picked): no second decode.
+  Future<void> setPrepared(String productId, PreparedPhoto prepared) async =>
+      _stored(productId, await ref.read(productPhotoStoreProvider).savePrepared(productId, prepared));
+
+  void _stored(String productId, File file) {
     if (!ref.mounted) return;
+    _changedAt[productId] = ++_changeSeq;
     _evict(productId);
     final rev = state.revision + 1;
     state = ProductPhotos(
@@ -321,6 +401,7 @@ class ProductPhotosNotifier extends Notifier<ProductPhotos> {
   Future<void> removePhoto(String productId) async {
     await ref.read(productPhotoStoreProvider).delete(productId);
     if (!ref.mounted) return;
+    _changedAt[productId] = ++_changeSeq;
     _evict(productId);
     final rev = state.revision + 1;
     state = ProductPhotos(

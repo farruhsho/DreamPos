@@ -1,13 +1,12 @@
+// Labels of the 1.x roles and permissions (UI language); the enums are in
+// lib/core/roles.dart (pure Dart).
 import '../l10n/l10n.dart';
+import 'roles.dart';
 
-/// Role-based access control.
-enum Role {
-  owner,
-  admin,
-  manager,
-  cashier,
-  storekeeper;
+export 'roles.dart';
 
+/// Localized names of the 1.x roles.
+extension RoleLabels on Role {
   /// Localized name in [l].
   String labelIn(AppLocalizations l) => switch (this) {
         Role.owner => l.roleOwner,
@@ -19,77 +18,23 @@ enum Role {
 
   /// Localized name in the UI language.
   String get label => labelIn(L.current);
-
-  static Role parse(String s) =>
-      Role.values.firstWhere((r) => r.name == s, orElse: () => Role.cashier);
 }
 
-enum Perm {
-  sell,
-  applyDiscount,
-  voidSale,
-  refund,
-  openCloseShift,
-  cashInOut,
-  viewProducts,
-  editProducts,
-  editPrices,
-  viewCost,
-  stockOps, // receipts, write-offs, inventory counts
-  purchasing,
-  viewCustomers,
-  editCustomers,
-  manageDebts,
-  managePromotions,
-  viewReports,
-  viewAllShifts,
-  manageStaff,
-  manageSettings,
-  viewAudit,
-}
-
-const _rolePerms = <Role, Set<Perm>>{
-  Role.owner: {...Perm.values},
-  Role.admin: {...Perm.values},
-  Role.manager: {
-    Perm.sell,
-    Perm.applyDiscount,
-    Perm.voidSale,
-    Perm.refund,
-    Perm.openCloseShift,
-    Perm.cashInOut,
-    Perm.viewProducts,
-    Perm.editProducts,
-    Perm.editPrices,
-    Perm.viewCost,
-    Perm.stockOps,
-    Perm.purchasing,
-    Perm.viewCustomers,
-    Perm.editCustomers,
-    Perm.manageDebts,
-    Perm.managePromotions,
-    Perm.viewReports,
-    Perm.viewAllShifts,
-  },
-  Role.cashier: {
-    Perm.sell,
-    Perm.openCloseShift,
-    Perm.cashInOut,
-    Perm.viewProducts,
-    Perm.viewCustomers,
-    Perm.editCustomers,
-  },
-  Role.storekeeper: {
-    Perm.viewProducts,
-    Perm.editProducts,
-    Perm.viewCost,
-    Perm.stockOps,
-    Perm.purchasing,
-  },
-};
-
-extension RolePerms on Role {
-  bool can(Perm p) => _rolePerms[this]!.contains(p);
+/// Name of the role template [code] (`roles.template_code`, the ARB keys of
+/// docs/phase0/registries/role_templates.json) in [loc]; unknown -> the code.
+String roleTemplateLabel(String code, [AppLocalizations? loc]) {
+  final l = loc ?? L.current;
+  return switch (code) {
+    'owner' => l.roleOwner,
+    'admin' => l.roleAdmin,
+    'branch_manager' => l.roleBranchManager,
+    'senior_cashier' => l.roleSeniorCashier,
+    'cashier' => l.roleCashier,
+    'sales_consultant' => l.roleSalesConsultant,
+    'storekeeper' => l.roleStorekeeper,
+    'accountant' => l.roleAccountant,
+    _ => code,
+  };
 }
 
 /// Label of a permission in [loc] (default: the UI language), e.g. for the

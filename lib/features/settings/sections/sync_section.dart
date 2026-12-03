@@ -5,7 +5,7 @@
 // Behind Perm.manageSettings (the settings screen checks it).
 import 'dart:async';
 
-import 'package:drift/drift.dart' show Value, Variable;
+import 'package:drift/drift.dart' show Variable;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -23,7 +23,10 @@ import '../../../l10n/l10n.dart';
 import '../../platform/platform_screen.dart' show openPlatform;
 import '../settings_widgets.dart';
 import '../sync_widgets.dart';
+import '../../../modules/m22_data/application/conflict_service.dart';
 import '../../../modules/m22_data/application/providers.dart';
+import '../../../domain/posting/command_context.dart';
+import '../../../modules/m03_access/domain/permission_guard.dart';
 import '../../../core/registries/conflict_kinds.g.dart';
 
 /// «Синхронизация».
@@ -222,6 +225,18 @@ class _StatusCard extends StatelessWidget {
             ),
           ),
           if (facts.isNotEmpty) _FactsStrip(facts),
+          // E5 (DB §4.7 п. 5, Р-4): the file was migrated to v8 while
+          // connected; the exchange waits for the move to the new cloud.
+          if (s.configured && s.v8Pending)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(DdSpace.s20, 0, DdSpace.s20, DdSpace.s16),
+              child: InfoBanner(
+                key: const ValueKey('sync-v8-pending'),
+                lucide: DdIcons.cloudOff,
+                tone: DdTone.warning,
+                text: l.syncV8Pending,
+              ),
+            ),
           if (s.configured && err != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(DdSpace.s20, 0, DdSpace.s20, DdSpace.s16),
@@ -404,11 +419,11 @@ class SyncMismatchView {
   final String derived;
 }
 
-const _moneyColumns = {'debt_balance', 'bonus_balance', 'balance', 'paid', 'refunded_total'};
-const _qtyColumns = {'stock_qty', 'received_qty', 'returned_qty'};
+const _moneyColumns = {'debt_balance', 'bonus_balance', 'balance', 'paid', 'refunded_total', 'value'};
+const _qtyColumns = {'qty_on_hand', 'received_qty', 'returned_qty'};
 
 String _cacheLabel(AggregateMismatch m, AppLocalizations l) => switch ((m.table, m.column)) {
-  ('products', 'stock_qty') => l.syncCacheStock,
+  ('stock_balances', 'qty_on_hand' || 'value') => l.syncCacheStock,
   ('customers', 'debt_balance') => l.syncCacheDebt,
   ('customers', 'bonus_balance') => l.syncCacheBonus,
   ('suppliers', 'balance') => l.syncCacheSupplierBalance,
@@ -449,6 +464,9 @@ Future<List<SyncMismatchView>> describeMismatches(
         'customers' ||
         'suppliers' => await one('SELECT name FROM ${m.table} WHERE id = ?', m.id, (r) => r.str('name')),
         'gift_cards' => await one('SELECT code FROM gift_cards WHERE id = ?', m.id, (r) => r.str('code')),
+        // key <warehouse>|<variant>|<batch> (E5 G4)
+        'stock_balances' => await one(
+            'SELECT name FROM products WHERE id = ?', m.id.split('|').elementAtOrNull(1) ?? m.id, (r) => r.str('name')),
         'sales' => await one(
           'SELECT number, device_code FROM sales WHERE id = ?',
           m.id,
@@ -624,7 +642,7 @@ class _IntegrityCardState extends ConsumerState<_IntegrityCard> {
 String syncConflictKindLabel(String kind, AppLocalizations l) => ConflictText.kindLabel(l, kind);
 
 DdIconData _conflictIcon(String kind) => switch (kind) {
-  SyncConflictKind.uniqueBarcode => DdIcons.barcode,
+  SyncConflictKind.uniqueBarcode || SyncConflictKind.uniqueSku || SyncConflictKind.uniquePlu => DdIcons.barcode,
   SyncConflictKind.uniqueCard => DdIcons.idCard,
   SyncConflictKind.uniqueGiftCode => DdIcons.gift,
   SyncConflictKind.negativeStock => DdIcons.package,
@@ -642,6 +660,8 @@ DdIconData _conflictIcon(String kind) => switch (kind) {
 /// Duplicates are the serious kind (danger); the rest are warnings.
 DdTone _conflictTone(String kind) => switch (kind) {
   SyncConflictKind.uniqueBarcode ||
+  SyncConflictKind.uniqueSku ||
+  SyncConflictKind.uniquePlu ||
   SyncConflictKind.uniqueCard ||
   SyncConflictKind.uniqueGiftCode ||
   SyncConflictKind.uniqueNumber ||
@@ -659,14 +679,12 @@ class _ConflictsCard extends ConsumerStatefulWidget {
 class _ConflictsCardState extends ConsumerState<_ConflictsCard> {
   bool _showResolved = false;
 
-  Future<void> _mark(Iterable<int> ids) async {
+  Future<void> _mark(Iterable<String> ids) async {
     final list = ids.toList();
     if (list.isEmpty) return;
     final db = ref.read(databaseProvider);
     await runGuarded(context, () async {
-      await (db.update(
-        db.syncConflicts,
-      )..where((c) => c.id.isIn(list))).write(const SyncConflictsCompanion(resolved: Value(true)));
+      await ConflictService(db, PermissionGuard.forDb(db)).resolve(CommandContext.of(currentUserId(ref)), list);
     });
   }
 
@@ -676,7 +694,7 @@ class _ConflictsCardState extends ConsumerState<_ConflictsCard> {
     final dd = context.dd;
     final cs = dd.colors;
     final all = ref.watch(syncConflictsProvider);
-    final open = all.value?.where((c) => !c.resolved).toList() ?? const <SyncConflict>[];
+    final open = all.value?.where((c) => c.isActive).toList() ?? const <SyncConflict>[];
     return SettingsGroup(
       key: const ValueKey('sync-conflicts'),
       title: l.syncConflictsTitle,
@@ -707,13 +725,13 @@ class _ConflictsCardState extends ConsumerState<_ConflictsCard> {
                   key: ValueKey('sync-conflict-${c.id}'),
                   contentPadding: const EdgeInsets.fromLTRB(DdSpace.s20, DdSpace.s8, DdSpace.s8, DdSpace.s8),
                   leading: SettingsIcon(
-                    c.resolved ? DdIcons.checkCircle : _conflictIcon(c.kind),
-                    tone: c.resolved ? DdTone.neutral : _conflictTone(c.kind),
+                    !c.isActive ? DdIcons.checkCircle : _conflictIcon(c.kind),
+                    tone: !c.isActive ? DdTone.neutral : _conflictTone(c.kind),
                     size: DdSizesTokens.avatarMd,
                   ),
                   title: Text(
                     syncConflictKindLabel(c.kind, l),
-                    style: dd.type.heading3.copyWith(color: c.resolved ? cs.textSecondary : cs.textPrimary),
+                    style: dd.type.heading3.copyWith(color: !c.isActive ? cs.textSecondary : cs.textPrimary),
                   ),
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -730,7 +748,7 @@ class _ConflictsCardState extends ConsumerState<_ConflictsCard> {
                     ],
                   ),
                   isThreeLine: body != null && body.isNotEmpty,
-                  trailing: c.resolved
+                  trailing: !c.isActive
                       ? null
                       : IconButton(
                           tooltip: l.syncConflictMarkRead,
@@ -897,8 +915,13 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
     }
   }
 
+  /// Creating / joining a cloud store is off until the v8 cloud (E6, Р-20).
+  bool get _setupEnabled => ref.read(syncStoreSetupEnabledProvider);
+
   bool get _canSubmit =>
-      !_busy && (_mode == _Mode.create || (_joinBlock == null && _storeId != null && _stores.hasValue));
+      _setupEnabled &&
+      !_busy &&
+      (_mode == _Mode.create || (_joinBlock == null && _storeId != null && _stores.hasValue));
 
   Future<void> _submit() async {
     if (!_canSubmit) return;
@@ -1152,6 +1175,10 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
           ),
         ],
         if (_busy) SyncProgress(_mode == _Mode.create ? l.syncUploading : l.syncDownloading),
+        if (!_setupEnabled) ...[
+          const SizedBox(height: DdSpace.s12),
+          InfoBanner(key: const ValueKey('sync-cloud-v8'), tone: DdTone.info, text: l.syncErrCloudV8Unavailable),
+        ],
         if (_error != null) ...[const SizedBox(height: DdSpace.s12), SyncErrorBox(_error!)],
         const SizedBox(height: DdSpace.s24),
         Wrap(

@@ -59,6 +59,7 @@
   {"code": "employee.debt_assign", "level": "warning", "status": "new"},
   {"code": "migration.roles_report", "level": "warning", "status": "new"},
   {"code": "migration.role_unknown", "level": "warning", "status": "new"},
+  {"code": "data.migration_v8", "level": "warning", "status": "new"},
   {"code": "approval.requested", "level": "info", "status": "new"},
   {"code": "approval.granted", "level": "warning", "status": "new"},
   {"code": "approval.rejected", "level": "warning", "status": "new"},
@@ -322,8 +323,8 @@
   {"code": "approval.forged", "use": "approval.unauthorized"}
  ],
  "legacy": [
-  {"code": "discount.approve", "canonical": "approval.granted", "sites": ["lib/features/pos/pos_actions.dart", "lib/modules/m16_staff/domain/staff_logic.dart"], "note": "written by v7 (manager PIN approves a POS discount); kept until remote approvals (E7), OQ-R8"},
-  {"code": "discount.override", "canonical": "approval.consumed", "sites": ["lib/modules/m08_pos/domain/sale_poster.dart", "lib/modules/m16_staff/domain/staff_logic.dart"], "note": "written by v7 SaleService when an approved discount is used; kept until E7, OQ-R8"}
+  {"code": "discount.approve", "canonical": "approval.granted", "sites": ["lib/core/db/migration/v8/s18_audit.dart", "lib/features/pos/pos_actions.dart", "lib/modules/m16_staff/domain/staff_logic.dart"], "note": "written by v7 (manager PIN approves a POS discount); kept until remote approvals (E7), OQ-R8"},
+  {"code": "discount.override", "canonical": "approval.consumed", "sites": ["lib/core/db/migration/v8/s18_audit.dart", "lib/modules/m08_pos/domain/sale_poster.dart", "lib/modules/m16_staff/domain/staff_logic.dart"], "note": "written by v7 SaleService when an approved discount is used; kept until E7, OQ-R8"}
  ],
  "legacy_label_only": [
   {"code": "sale.create", "sites": ["lib/modules/m16_staff/domain/staff_logic.dart"], "note": "Audit tab label for rows written by old versions; never written (UR §12.3 preamble)"}

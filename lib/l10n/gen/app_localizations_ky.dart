@@ -425,6 +425,18 @@ class AppLocalizationsKy extends AppLocalizations {
   String get roleStorekeeper => 'Кампачы';
 
   @override
+  String get roleBranchManager => 'Филиал башкаруучусу';
+
+  @override
+  String get roleSeniorCashier => 'Улук кассир';
+
+  @override
+  String get roleSalesConsultant => 'Сатуучу-кеңешчи';
+
+  @override
+  String get roleAccountant => 'Бухгалтер';
+
+  @override
   String get coreLanguage => 'Тил';
 
   @override
@@ -870,6 +882,62 @@ class AppLocalizationsKy extends AppLocalizations {
   String appUpdateRequiredMessage(String min, String current) {
     return 'Жаңыртуу керек: $min версиясы керек, бул компьютерде $current. Сатуулар жана документтер түзмөктө сакталат.';
   }
+
+  @override
+  String get appMigrationDisabledTitle =>
+      'Бул жыйнак маалымат базасын азырынча жаңырта албайт';
+
+  @override
+  String appMigrationDisabledMessage(String file) {
+    return 'Бул компьютердеги маалымат файлы DreamPOSтун мурунку версиясында түзүлгөн (схема v$file). Бул жыйнак маалымат базасын азырынча жаңырта албайт жана файлда эч нерсени өзгөртпөйт. DreamPOSтун чыгарылган версиясын орнотуңуз.';
+  }
+
+  @override
+  String get appMigrationFailedTitle =>
+      'Маалымат базасын жаңыртуу мүмкүн болбоду. Маалыматтар өзгөргөн жок';
+
+  @override
+  String get appMigrationFailedMessage =>
+      'Маалымат файлы мурунку версияда калды, аны DreamPOSтун мурунку версиясы ачат. Диагностиканы көчүрүп, колдоо кызматына жөнөтүңүз.';
+
+  @override
+  String get appMigrationDiskTitle =>
+      'Маалымат базасын жаңыртууга дискте орун жетишсиз';
+
+  @override
+  String appMigrationDiskMessage(String size) {
+    return 'Жаңыртуу үчүн кеминде $size бош орун керек. Дисктен орун бошотуп, DreamPOSту кайра иштетиңиз. Маалыматтар өзгөргөн жок.';
+  }
+
+  @override
+  String get appMigrationBackupTitle =>
+      'Жаңыртуудан мурун резервдик көчүрмө түзүлгөн жок';
+
+  @override
+  String get appMigrationBackupMessage =>
+      'Маалымат базасын жаңыртуу башталган жок, маалыматтар өзгөргөн жок. Бош орунду жана «Документтер» папкасына жеткиликтүүлүктү текшерип, DreamPOSту кайра иштетиңиз.';
+
+  @override
+  String get appMigrationDanglingTitle =>
+      'Жаңыртуу аткарылган жок: маалыматтарда милдеттүү байланышы жок жазуулар бар';
+
+  @override
+  String appMigrationDanglingMessage(String count) {
+    return 'Табылган жазуулар: $count. Маалыматтар өзгөргөн жок. Диагностиканы көчүрүп, колдоо кызматына кайрылыңыз.';
+  }
+
+  @override
+  String get appOrgMismatchTitle => 'Маалымат файлы башка уюмга таандык';
+
+  @override
+  String get appOrgMismatchMessage =>
+      'Бул компьютердеги маалымат файлы түзмөктүн реестриндеги уюмга дал келбейт. Маалыматтар аралашпашы үчүн DreamPOS аны ачпайт. Колдоо кызматына кайрылыңыз.';
+
+  @override
+  String get appCopyDiagnostics => 'Диагностиканы көчүрүү';
+
+  @override
+  String get appDiagnosticsCopied => 'Диагностика көчүрүлдү';
 
   @override
   String get domCustomerDiscount => 'Кардардын арзандатуусу';
@@ -7318,6 +7386,21 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
+  String prodCheckFieldNamed(String field) {
+    return '«$field» талаасын текшериңиз';
+  }
+
+  @override
+  String prodPhotoErrUnreadable(String name) {
+    return '«$name» файлын окуу мүмкүн болгон жок. Аны компьютердеги кадимки папкага көчүрүп, кайра тандаңыз';
+  }
+
+  @override
+  String prodPhotoErrTooLarge(String name, String mb, String mp, String px) {
+    return '«$name» сүрөтү өтө чоң: $mb МБ чейинки, $mp Мп жана узун жагы $px пикселден ашпаган файл тандаңыз';
+  }
+
+  @override
   String get purActCopied => 'Салыштыруу актысы көчүрүлдү — Excelге коюңуз';
 
   @override
@@ -10890,6 +10973,10 @@ class AppLocalizationsKy extends AppLocalizations {
       'Жаңыртуудан мурун бардык кассаларды синхрондоштуруңуз. Орнотуудан мурун камдык көчүрмө түзөбүз.';
 
   @override
+  String get settingsUpdateCartOpen =>
+      'Кассада чек ачык. Аны төлөңүз, кийинкиге калтырыңыз же тазалаңыз, андан кийин орнотууну баштаңыз.';
+
+  @override
   String settingsUpdateDownloading(String percent) {
     return 'Жүктөлүүдө… $percent %';
   }
@@ -13071,6 +13158,13 @@ class AppLocalizationsKy extends AppLocalizations {
   String get syncConflictKindClockSkew => 'Кассанын сааты';
 
   @override
+  String get syncConflictKindAuditTamper => 'Аракеттер журналы өзгөртүлгөн';
+
+  @override
+  String get syncConflictAuditTamperBody =>
+      'Аракеттер журналынын сабы башка түзмөктө башка мазмун менен келди же өчүрүлдү. Өзгөртүү колдонулган жок.';
+
+  @override
   String syncConflictClockSkewBody(
     String minutes,
     String server,
@@ -13082,6 +13176,61 @@ class AppLocalizationsKy extends AppLocalizations {
   @override
   String syncClockSkew(String minutes) {
     return 'Кассанын сааты сервер менен $minutes мүнөткө айырмаланат. Компьютердин датасын, убактысын жана убакыт алкагын текшериңиз.';
+  }
+
+  @override
+  String get syncErrCloudV8Unavailable =>
+      'Булуттун жаңы версиясына көчүү — кийинки жаңыртууда';
+
+  @override
+  String get syncV8Pending =>
+      'Дүкөн булуттун жаңы версиясына көчүрүлгөнгө чейин синхрондоштуруу токтотулду. Касса иштейт, өзгөртүүлөр ушул компьютерде сакталат жана көчүрүлгөндөн кийин жөнөтүлөт.';
+
+  @override
+  String get syncConflictKindSku => 'Артикул дал келди';
+
+  @override
+  String get syncConflictKindPlu => 'PLU коду дал келди';
+
+  @override
+  String get syncConflictKindDefaultVariant => 'Эки негизги вариант';
+
+  @override
+  String get syncConflictKindBrand => 'Бренд дал келди';
+
+  @override
+  String syncConflictSubjectSku(String code) {
+    return 'артикул $code';
+  }
+
+  @override
+  String syncConflictSubjectPlu(String code) {
+    return 'PLU $code';
+  }
+
+  @override
+  String syncConflictSubjectBrand(String name) {
+    return '«$name» бренди';
+  }
+
+  @override
+  String syncConflictSkuBody(String code, String winner, String loser) {
+    return '$code артикулу ар башка кассаларда эки товарга берилген. Ал «$winner» товарында калтырылды, «$loser» товарынын артикулу тазаланды.';
+  }
+
+  @override
+  String syncConflictPluBody(String code, String winner, String loser) {
+    return '$code PLU коду ар башка кассаларда эки товарга берилген. Ал «$winner» товарында калтырылды, «$loser» товарынын коду тазаланды.';
+  }
+
+  @override
+  String syncConflictDefaultVariantBody(String name) {
+    return '«$name» товарында ар башка кассаларда эки негизги вариант пайда болду. Алардын бири мындан ары негизги эмес.';
+  }
+
+  @override
+  String syncConflictBrandBody(String name, String newName) {
+    return '«$name» бренди эки кассада түзүлгөн. Экинчиси «$newName» деп кайра аталды.';
   }
 
   @override

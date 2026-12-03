@@ -54,7 +54,7 @@ class GiftReceiptData {
     final pays = await (db.select(db.giftCardSalePayments)
           ..where((p) => p.saleId.equals(giftSaleId) & p.deletedAt.isNull()))
         .get();
-    final settings = {for (final s in await db.select(db.settings).get()) s.key: s.value};
+    final settings = await db.allSettings();
     final cashier = sale.cashierId == null
         ? null
         : await (db.select(db.users)..where((u) => u.id.equals(sale.cashierId!))).getSingleOrNull();

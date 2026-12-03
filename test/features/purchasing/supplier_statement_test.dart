@@ -13,9 +13,15 @@ SupplierLedgerEntry _e(String kind, int amount, int after, DateTime at, {String?
       supplierId: 's',
       kind: kind,
       amount: amount,
+      currencyCode: 'UZS',
+      amountBase: amount,
+      rateE9: 1000000000,
       balanceAfter: after,
-      refType: refId == null ? null : (kind.startsWith('receipt') ? 'goods_receipt' : 'supplier_payment'),
-      refId: refId,
+      // v8 (E5 G5): the document of the row
+      docType: refId == null ? 'legacy_manual' : (kind.startsWith('receipt') ? 'goods_receipts' : 'supplier_payments'),
+      docId: refId,
+      effectDate: at,
+      businessDate: '${at.year}-${at.month.toString().padLeft(2, '0')}-${at.day.toString().padLeft(2, '0')}',
       note: note,
     );
 
@@ -27,6 +33,9 @@ SupplierPayment _pay(String id, String method, {DateTime? cancelledAt}) => Suppl
   amount: 30000,
   method: method,
   cancelledAt: cancelledAt,
+  status: cancelledAt == null ? 'posted' : 'cancelled',
+  rateE9: 1000000000,
+  amountBase: 30000,
 );
 
 Supplier _supplier() => Supplier(
@@ -36,6 +45,10 @@ Supplier _supplier() => Supplier(
   name: 'ООО «Молоко; и Ко»',
   balance: 55000,
   taxId: '123456789',
+  nameKey: 'ООО «МОЛОКО; И КО»',
+  vatPayer: false,
+  isActive: true,
+  balanceBase: 55000,
 );
 
 void main() {

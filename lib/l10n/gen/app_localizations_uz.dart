@@ -425,6 +425,18 @@ class AppLocalizationsUz extends AppLocalizations {
   String get roleStorekeeper => 'Omborchi';
 
   @override
+  String get roleBranchManager => 'Filial boshqaruvchisi';
+
+  @override
+  String get roleSeniorCashier => 'Katta kassir';
+
+  @override
+  String get roleSalesConsultant => 'Sotuvchi-maslahatchi';
+
+  @override
+  String get roleAccountant => 'Buxgalter';
+
+  @override
   String get coreLanguage => 'Til';
 
   @override
@@ -871,6 +883,63 @@ class AppLocalizationsUz extends AppLocalizations {
   String appUpdateRequiredMessage(String min, String current) {
     return 'Yangilash kerak: $min versiyasi kerak, bu kompyuterda $current. Sotuvlar va hujjatlar qurilmada saqlanadi.';
   }
+
+  @override
+  String get appMigrationDisabledTitle =>
+      'Bu yig‘ma ma’lumotlar bazasini hali yangilay olmaydi';
+
+  @override
+  String appMigrationDisabledMessage(String file) {
+    return 'Bu kompyuterdagi ma’lumotlar fayli DreamPOS’ning oldingi versiyasida yaratilgan (sxema v$file). Bu yig‘ma ma’lumotlar bazasini hali yangilay olmaydi va faylda hech narsani o‘zgartirmaydi. DreamPOS’ning chiqarilgan versiyasini o‘rnating.';
+  }
+
+  @override
+  String get appMigrationFailedTitle =>
+      'Ma’lumotlar bazasini yangilab bo‘lmadi. Ma’lumotlar o‘zgarmadi';
+
+  @override
+  String get appMigrationFailedMessage =>
+      'Ma’lumotlar fayli oldingi versiyada qoldi, uni DreamPOS’ning oldingi versiyasi ochadi. Diagnostikani nusxalab, qo‘llab-quvvatlash xizmatiga yuboring.';
+
+  @override
+  String get appMigrationDiskTitle =>
+      'Ma’lumotlar bazasini yangilash uchun diskda joy yetarli emas';
+
+  @override
+  String appMigrationDiskMessage(String size) {
+    return 'Yangilash uchun kamida $size bo‘sh joy kerak. Diskda joy bo‘shating va DreamPOS’ni qayta ishga tushiring. Ma’lumotlar o‘zgarmadi.';
+  }
+
+  @override
+  String get appMigrationBackupTitle =>
+      'Yangilashdan oldin zaxira nusxa yaratib bo‘lmadi';
+
+  @override
+  String get appMigrationBackupMessage =>
+      'Ma’lumotlar bazasini yangilash boshlanmadi, ma’lumotlar o‘zgarmadi. Bo‘sh joyni va «Hujjatlar» papkasiga kirishni tekshiring, so‘ng DreamPOS’ni qayta ishga tushiring.';
+
+  @override
+  String get appMigrationDanglingTitle =>
+      'Yangilash bajarilmadi: ma’lumotlarda majburiy bog‘lanishsiz yozuvlar bor';
+
+  @override
+  String appMigrationDanglingMessage(String count) {
+    return 'Topilgan yozuvlar: $count. Ma’lumotlar o‘zgarmadi. Diagnostikani nusxalab, qo‘llab-quvvatlash xizmatiga murojaat qiling.';
+  }
+
+  @override
+  String get appOrgMismatchTitle =>
+      'Ma’lumotlar fayli boshqa tashkilotga tegishli';
+
+  @override
+  String get appOrgMismatchMessage =>
+      'Bu kompyuterdagi ma’lumotlar fayli qurilma reyestridagi tashkilotga mos kelmaydi. Ma’lumotlar aralashmasligi uchun DreamPOS uni ochmaydi. Qo‘llab-quvvatlash xizmatiga murojaat qiling.';
+
+  @override
+  String get appCopyDiagnostics => 'Diagnostikani nusxalash';
+
+  @override
+  String get appDiagnosticsCopied => 'Diagnostika nusxalandi';
 
   @override
   String get domCustomerDiscount => 'Mijoz chegirmasi';
@@ -7332,6 +7401,21 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String prodCheckFieldNamed(String field) {
+    return '«$field» maydonini tekshiring';
+  }
+
+  @override
+  String prodPhotoErrUnreadable(String name) {
+    return '«$name» faylini oʻqib boʻlmadi. Uni kompyuterdagi oddiy papkaga nusxalab, qayta tanlang';
+  }
+
+  @override
+  String prodPhotoErrTooLarge(String name, String mb, String mp, String px) {
+    return '«$name» rasmi juda katta: $mb MB gacha, $mp MP dan va uzun tomoni $px pikseldan oshmaydigan fayl tanlang';
+  }
+
+  @override
   String get purActCopied =>
       'Solishtirma dalolatnoma nusxalandi — Excelga joylang';
 
@@ -10909,6 +10993,10 @@ class AppLocalizationsUz extends AppLocalizations {
       'Yangilashdan oldin barcha kassalarni sinxronlang. Oʻrnatishdan oldin zaxira nusxa yaratamiz.';
 
   @override
+  String get settingsUpdateCartOpen =>
+      'Kassada chek ochiq. Uni toʻlang, kechiktiring yoki tozalang, keyin oʻrnatishni boshlang.';
+
+  @override
   String settingsUpdateDownloading(String percent) {
     return 'Yuklanmoqda… $percent %';
   }
@@ -13094,6 +13182,13 @@ class AppLocalizationsUz extends AppLocalizations {
   String get syncConflictKindClockSkew => 'Kassa soati';
 
   @override
+  String get syncConflictKindAuditTamper => 'Amallar jurnali o‘zgartirilgan';
+
+  @override
+  String get syncConflictAuditTamperBody =>
+      'Amallar jurnalining qatori boshqa qurilmada boshqa mazmun bilan kelgan yoki o‘chirilgan. O‘zgartirish qo‘llanilmadi.';
+
+  @override
   String syncConflictClockSkewBody(
     String minutes,
     String server,
@@ -13105,6 +13200,61 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String syncClockSkew(String minutes) {
     return 'Kassa soati server bilan $minutes daqiqaga farq qiladi. Kompyuter sanasi, vaqti va vaqt mintaqasini tekshiring.';
+  }
+
+  @override
+  String get syncErrCloudV8Unavailable =>
+      'Bulutning yangi versiyasiga o‘tish — keyingi yangilanishda';
+
+  @override
+  String get syncV8Pending =>
+      'Do‘kon bulutning yangi versiyasiga ko‘chirilguncha sinxronlash to‘xtatildi. Kassa ishlaydi, o‘zgarishlar shu kompyuterda saqlanadi va ko‘chirilgandan keyin yuboriladi.';
+
+  @override
+  String get syncConflictKindSku => 'Artikul takrorlandi';
+
+  @override
+  String get syncConflictKindPlu => 'PLU kodi takrorlandi';
+
+  @override
+  String get syncConflictKindDefaultVariant => 'Ikkita asosiy variant';
+
+  @override
+  String get syncConflictKindBrand => 'Brend takrorlandi';
+
+  @override
+  String syncConflictSubjectSku(String code) {
+    return 'artikul $code';
+  }
+
+  @override
+  String syncConflictSubjectPlu(String code) {
+    return 'PLU $code';
+  }
+
+  @override
+  String syncConflictSubjectBrand(String name) {
+    return '«$name» brendi';
+  }
+
+  @override
+  String syncConflictSkuBody(String code, String winner, String loser) {
+    return '$code artikuli turli kassalarda ikkita tovarga berilgan. U «$winner» tovarida qoldirildi, «$loser» tovarining artikuli tozalandi.';
+  }
+
+  @override
+  String syncConflictPluBody(String code, String winner, String loser) {
+    return '$code PLU kodi turli kassalarda ikkita tovarga berilgan. U «$winner» tovarida qoldirildi, «$loser» tovarining kodi tozalandi.';
+  }
+
+  @override
+  String syncConflictDefaultVariantBody(String name) {
+    return '«$name» tovarida turli kassalarda ikkita asosiy variant paydo boʻldi. Ulardan biri endi asosiy emas.';
+  }
+
+  @override
+  String syncConflictBrandBody(String name, String newName) {
+    return '«$name» brendi ikkita kassada yaratilgan. Ikkinchisi «$newName» deb qayta nomlandi.';
   }
 
   @override

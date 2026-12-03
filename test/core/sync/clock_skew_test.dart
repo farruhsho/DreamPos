@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
 import '../../support/firestore_emulator.dart';
+import '../../support/catalog_builders.dart';
 
 const _endpoint = SyncEndpoint(projectId: emuProject, apiKey: emuApiKey);
 const _email = 'owner@example.test';
@@ -28,7 +29,8 @@ void main() {
 
   SyncService service({DateTime Function()? clock}) => SyncService(db,
       transportFactory: (e) =>
-          FirebaseTransport(e, client: emu.client, retryDelay: (_) => const Duration(milliseconds: 1)),
+          FirebaseTransport(e,
+              client: emu.client, retryDelay: (_) => const Duration(milliseconds: 1), storeSetupAllowed: true),
       clock: clock);
 
   setUp(() async {
@@ -73,7 +75,7 @@ void main() {
       expect(clockSkewMinutes(status.clockSkew!), '5');
 
       // the same day: no second row, also after the first one was resolved
-      await db.customStatement('UPDATE sync_conflicts SET resolved = 1');
+      await db.customStatement("UPDATE sync_conflicts SET status = 'resolved'");
       await sync.syncNow();
       expect(await skewRows(), hasLength(1));
     });
@@ -113,7 +115,7 @@ void main() {
     test('push refuses with «migrated»; no automatic retry is scheduled', () async {
       await sync.syncNow(); // the empty pull checked the store a moment ago
       emu.markMigrated(storeId);
-      await db.into(db.products).insert(ProductsCompanion.insert(id: newId(), name: 'Чай', price: 1000));
+      await insertProduct(db, id: newId(), name: 'Чай', price: 1000);
       final before = emu.changeSeqs(storeId).length;
       await expectLater(sync.syncNow(), migrated());
       expect(emu.changeSeqs(storeId), hasLength(before), reason: 'nothing pushed into a moved store');

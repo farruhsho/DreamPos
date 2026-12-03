@@ -1,6 +1,11 @@
 // Э0, DEVELOPMENT_ROADMAP §7.1 row 4 (CANON §22 #4): per-user PIN lockout
 // 5/15/60 min (INV-12) when the employee is chosen first (AUTH-12 tiles,
 // POS-13 approver list); PIN-only mode keeps the device throttle (INV-13).
+// E5 G2a (DB §3.2.5): the counters live on the PIN verifier of the user's
+// level — `failed_attempts` counts since the last lock and `lock_level`
+// holds the step (v7 kept one growing counter in `users`); an approver's
+// wrong PINs count on `approve_failed_attempts` (5 -> 15 min approver lock)
+// and no longer lock the approver's sign-in.
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/permissions.dart';
@@ -17,6 +22,7 @@ import 'package:dreampos/modules/m18_notify/application/notification_engine.dart
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
+import '../../support/builders.dart';
 
 const cashierPin = '4826', managerPin = '7391', wrong = '1111';
 
@@ -37,6 +43,20 @@ void main() {
   tearDown(() => db.close());
 
   Future<User> reload(String id) => (db.select(db.users)..where((u) => u.id.equals(id))).getSingle();
+
+  /// The PIN verifier of [id]: counters and locks.
+  Future<({int failed, int level, DateTime? lockedUntil, int approveFailed, DateTime? approveLockedUntil})> pin(
+      String id) async {
+    final r = (await pinRowOf(db, id))!;
+    DateTime? ts(Object? v) => v is int ? DateTime.fromMillisecondsSinceEpoch(v * 1000) : null;
+    return (
+      failed: r['failed_attempts']! as int,
+      level: r['lock_level']! as int,
+      lockedUntil: ts(r['locked_until']),
+      approveFailed: (r['approve_failed_attempts'] as int?) ?? 0,
+      approveLockedUntil: ts(r['approve_locked_until']),
+    );
+  }
   Future<List<AuditEntry>> audit(String action) =>
       (db.select(db.auditLog)..where((a) => a.action.equals(action))).get();
 
@@ -68,8 +88,8 @@ void main() {
   test('wrong PINs count per user and lock at 5/10/15/20 with 5/15/60/60 min', () async {
     final e1 = await wrongPins(cashier.id, 4);
     expect(e1.code, ErrorCodes.badPin);
-    expect((await reload(cashier.id)).failedPinAttempts, 4);
-    expect((await reload(cashier.id)).lockedUntil, isNull);
+    expect((await pin(cashier.id)).failed, 4);
+    expect((await pin(cashier.id)).lockedUntil, isNull);
 
     final steps = {5: 5, 10: 15, 15: 60, 20: 60};
     var done = 4;
@@ -77,14 +97,15 @@ void main() {
       final e = await wrongPins(cashier.id, n - done);
       done = n;
       expect(e.code, ErrorCodes.accountLocked, reason: 'attempt $n');
-      final u = await reload(cashier.id);
-      expect(u.failedPinAttempts, n);
-      expect(u.lockedUntil, now.add(Duration(minutes: minutes)), reason: 'attempt $n');
+      final p = await pin(cashier.id);
+      expect(p.failed, 0, reason: 'counted again from zero after a lock');
+      expect(p.level, n ~/ 5 > 3 ? 3 : n ~/ 5);
+      expect(p.lockedUntil, now.add(Duration(minutes: minutes)), reason: 'attempt $n');
       // the lock is over: the next attempts count again
-      now = u.lockedUntil!.add(const Duration(seconds: 1));
+      now = p.lockedUntil!.add(const Duration(seconds: 1));
     }
     // other users are untouched
-    expect((await reload(manager.id)).failedPinAttempts, 0);
+    expect((await pin(manager.id)).failed, 0);
   });
 
   test('a correct PIN during the lock is refused with the minutes left', () async {
@@ -108,25 +129,26 @@ void main() {
     await wrongPins(cashier.id, 3);
     await auth.loginAs(cashier.id, cashierPin);
     final u = await reload(cashier.id);
-    expect(u.failedPinAttempts, 0);
-    expect(u.lockedUntil, isNull);
+    expect((await pin(cashier.id)).failed, 0);
+    expect((await pin(cashier.id)).lockedUntil, isNull);
     expect(u.lastLoginAt, isNotNull);
     await wrongPins(cashier.id, 5);
-    expect((await reload(cashier.id)).lockedUntil, now.add(const Duration(minutes: 5)));
+    expect((await pin(cashier.id)).lockedUntil, now.add(const Duration(minutes: 5)));
   });
 
   test('changePin and unlock reset the counter and the lock', () async {
     await wrongPins(cashier.id, 5);
     await auth.changePin(cashier.id, '9173', actorId: owner.id);
-    var u = await reload(cashier.id);
-    expect(u.failedPinAttempts, 0);
-    expect(u.lockedUntil, isNull);
+    var p = await pin(cashier.id);
+    expect(p.failed, 0);
+    expect(p.lockedUntil, isNull);
 
     await wrongPins(cashier.id, 5);
     await auth.unlock(cashier.id, actorId: owner.id);
-    u = await reload(cashier.id);
-    expect(u.failedPinAttempts, 0);
-    expect(u.lockedUntil, isNull);
+    p = await pin(cashier.id);
+    expect(p.failed, 0);
+    expect(p.lockedUntil, isNull);
+    expect(p.level, 0);
     expect((await auth.loginAs(cashier.id, '9173')).id, cashier.id);
   });
 
@@ -134,7 +156,7 @@ void main() {
     await wrongPins(manager.id, 5);
     await expectLater(auth.unlock(manager.id, actorId: cashier.id),
         throwsA(isA<AccessDeniedException>().having((e) => e.key, 'key', PermKeys.staffManage)));
-    expect((await reload(manager.id)).lockedUntil, isNotNull);
+    expect((await pin(manager.id)).lockedUntil, isNotNull);
     expect(await audit(AuditCodes.authUnlock), isEmpty);
   });
 
@@ -181,11 +203,11 @@ void main() {
     await (db.update(db.users)..where((u) => u.id.equals(cashier.id))).write(const UsersCompanion(isActive: Value(false)));
     await expectLater(auth.loginAs(cashier.id, cashierPin),
         throwsA(isA<BusinessException>().having((e) => e.code, 'code', ErrorCodes.userInactive)));
-    expect((await reload(cashier.id)).failedPinAttempts, 0);
+    expect((await pin(cashier.id)).failed, 0);
   });
 
   group('approver chosen from a list (POS-13)', () {
-    test('verifyApproverAs counts and locks the approver, does not log in', () async {
+    test('verifyApproverAs counts on the approver counter and locks approvals only, does not log in', () async {
       for (var i = 0; i < 4; i++) {
         await expectLater(auth.verifyApproverAs(manager.id, wrong),
             throwsA(isA<BusinessException>().having((e) => e.code, 'code', ErrorCodes.badPin)));
@@ -193,17 +215,22 @@ void main() {
       await expectLater(auth.verifyApproverAs(manager.id, wrong),
           throwsA(isA<BusinessException>().having((e) => e.code, 'code', ErrorCodes.approverLocked)));
       final u = await reload(manager.id);
-      expect(u.failedPinAttempts, 5);
-      expect(u.lockedUntil, now.add(const Duration(minutes: 5)));
+      final p = await pin(manager.id);
+      expect(p.approveFailed, 0, reason: 'reset at the lock');
+      expect(p.approveLockedUntil, now.add(AuthService.approveLockDuration));
+      // the sign-in of the approver is not locked (DB §3.2.5, UR §6.3)
+      expect(p.failed, 0);
+      expect(p.lockedUntil, isNull);
+      expect((await auth.loginAs(manager.id, managerPin)).id, manager.id);
       expect(u.lastLoginAt, isNull);
       expect(await audit(AuditCodes.authApproveFail), hasLength(5));
       expect(await audit(AuditCodes.authFail), isEmpty);
-      expect((await audit(AuditCodes.authLock)).single.details, 'level=1 minutes=5');
+      expect(await audit(AuditCodes.authLock), isEmpty);
       // the correct PIN is refused while locked
       await expectLater(auth.verifyApproverAs(manager.id, managerPin),
           throwsA(isA<BusinessException>().having((e) => e.code, 'code', ErrorCodes.approverLocked)));
       expect(await audit(AuditCodes.authApproverLocked), hasLength(1));
-      expect(await audit(AuditCodes.authLogin), isEmpty);
+      expect(await audit(AuditCodes.authLogin), hasLength(1), reason: 'the sign-in above');
     });
 
     test('verifyOnSite with approverId uses the approver lock and refuses with approver_locked', () async {
@@ -221,10 +248,10 @@ void main() {
       }
       await expectLater(approve(managerPin),
           throwsA(isA<AccessDeniedException>().having((e) => e.code, 'code', ErrorCodes.approverLocked)));
-      now = now.add(const Duration(minutes: 6));
+      now = now.add(const Duration(minutes: 16));
       final grants = await approve(managerPin);
       expect(grants.single.approverId, manager.id);
-      expect((await reload(manager.id)).failedPinAttempts, 0);
+      expect((await pin(manager.id)).approveFailed, 0);
     });
   });
 
@@ -240,8 +267,9 @@ void main() {
       await expectLater(auth.loginWithPin(cashierPin),
           throwsA(isA<BusinessException>().having((e) => e.code, 'code', LegacyErrorCodes.throttle)));
       for (final u in await db.select(db.users).get()) {
-        expect(u.failedPinAttempts, 0, reason: u.name);
-        expect(u.lockedUntil, isNull, reason: u.name);
+        final p = await pin(u.id);
+        expect(p.failed, 0, reason: u.name);
+        expect(p.lockedUntil, isNull, reason: u.name);
       }
       expect(await audit(AuditCodes.authLock), isEmpty);
     });

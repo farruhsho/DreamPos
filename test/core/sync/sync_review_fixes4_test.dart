@@ -25,10 +25,13 @@ import 'package:dreampos/modules/m14_shifts/domain/shift_logic.dart';
 import 'package:dreampos/modules/m23_service/domain/warranty_logic.dart';
 import 'package:dreampos/modules/m23_service/data/warranty_repository.dart';
 import 'package:dreampos/l10n/l10n.dart';
+import 'package:dreampos/core/ids/effect_key.dart' show effectKey, reversalId;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_sync_server.dart';
 import 'sync_harness.dart';
+import '../../support/catalog_builders.dart';
+import 'package:dreampos/core/db/stock_store.dart';
 
 /// Delegates to [inner]; the [failAt]-th push call (1-based) fails with a
 /// network error before the server stores anything.
@@ -270,7 +273,7 @@ void main() {
       for (final d in ds) {
         final c = await (d.db.select(d.db.inventoryCounts)..where((t) => t.id.equals(cid))).getSingle();
         expect(c.status, 'completed', reason: d.name);
-        expect((await d.productById(p.id)).stockQty, 7, reason: d.name);
+        expect((await stockOf(d.db, p.id)), 7, reason: d.name);
         await expectLater(d.stock.completeCount(cid, userId: d.userId), throwsA(_err(L.current.errCountClosed)),
             reason: d.name);
       }
@@ -293,7 +296,7 @@ void main() {
       for (final d in ds) {
         final c = await (d.db.select(d.db.inventoryCounts)..where((t) => t.id.equals(cid))).getSingle();
         expect((c.status, c.completedAt != null), ('completed', true), reason: d.name);
-        expect((await d.productById(p.id)).stockQty, 4, reason: d.name);
+        expect((await stockOf(d.db, p.id)), 4, reason: d.name);
       }
       await expectConverged(ds);
     });
@@ -316,7 +319,7 @@ void main() {
     for (final d in ds) {
       final c = await (d.db.select(d.db.inventoryCounts)..where((t) => t.id.equals(cid))).getSingle();
       expect(c.status, 'completed', reason: d.name);
-      expect((await d.productById(p.id)).stockQty, 6, reason: d.name);
+      expect((await stockOf(d.db, p.id)), 6, reason: d.name);
     }
     await expectConverged(ds);
   });
@@ -330,7 +333,7 @@ void main() {
       final r = await a.receipts.post(
           lines: [ReceiptLineInput(productId: p.id, qty: 3, unitCost: 500)], supplierId: sup.id, userId: a.userId);
       await syncAll(ds);
-      expect((await b.productById(p.id)).stockQty, 13);
+      expect((await stockOf(b.db, p.id)), 13);
       await a.receipts.reverse(r.id, reason: 'ошибка', userId: a.userId);
       // A pushes one entity per call; the network drops on the 3rd call.
       final flaky = _FailNthPush(server.client(), failAt: 3);
@@ -347,7 +350,7 @@ void main() {
       await small.syncNow();
       await syncAll(ds);
       for (final d in ds) {
-        expect((await d.productById(p.id)).stockQty, 10, reason: d.name);
+        expect((await stockOf(d.db, p.id)), 10, reason: d.name);
       }
       await expectConverged(ds);
     });
@@ -360,8 +363,11 @@ void main() {
       final r = await a.receipts.post(
           lines: [ReceiptLineInput(productId: p.id, qty: 3, unitCost: 500)], supplierId: sup.id, userId: a.userId);
       final cid = await InventoryRepo(a.db, a.stock).createCount(scope: CountScope.selected, productIds: [p.id]);
-      await a.db.customStatement('UPDATE inventory_count_items SET counted_qty = 5 WHERE count_id = ?', [cid]);
-      await a.ledger.post(supplierId: sup.id, kind: 'receipt', amount: 5000);
+      // v8 (E5 G5): a count is an entry of the counting journal (counted_qty
+      // is its cache, recomputed by every register)
+      final countItem = (await (a.db.select(a.db.inventoryCountItems)..where((i) => i.countId.equals(cid))).getSingle()).id;
+      await InventoryRepo(a.db, a.stock).saveCounted(cid, {countItem: 5});
+      await a.ledger.post(docType: 'legacy_manual', supplierId: sup.id, kind: 'receipt', amount: 5000);
       final pid = await a.ledger.pay(supplierId: sup.id, amount: 3000, method: 'card', userId: a.userId);
       await syncAll(ds);
       final ri = await (b.db.select(b.db.goodsReceiptItems)..where((i) => i.receiptId.equals(r.id))).getSingle();
@@ -369,14 +375,35 @@ void main() {
       // the effect rows of A's (not yet arrived) reversal / completion / cancel
       await b.db.withSyncSuppressed(() async {
         for (final (id, type) in [
-          (effectId('receipt_reversal', ri.id), 'receipt_reversal'),
+          // E5 G5: the reversal is the antipode (its void.stock key), the
+          // v7 legacy id of a reversal is gone (DB §1.8 п. 3)
+          (effectKey('goods_receipts', reversalId('goods_receipts', r.id), 'void.stock', ri.lineNo), 'receipt_reversal'),
           (effectId('inventory_count', ci.id), 'inventory'),
         ]) {
-          await b.db.into(b.db.stockMovements).insert(
-              StockMovementsCompanion.insert(id: id, productId: p.id, type: type, qty: -1, qtyAfter: 0));
+          await b.db.into(b.db.stockMovements).insert(StockMovementsCompanion.insert(
+              id: id,
+              productId: p.id,
+              variantId: p.id,
+              warehouseId: (await currentStockWarehouse(DriftLegacySql(b.db)))!.warehouseId,
+              docType: type == 'inventory' ? 'inventory_counts' : 'goods_receipts',
+              effectDate: DateTime.now(),
+              businessDate: '2026-01-01',
+              type: type,
+              qty: -1,
+              qtyAfter: 0));
         }
         await b.db.into(b.db.supplierLedger).insert(SupplierLedgerCompanion.insert(
-            id: effectId('payment_cancel', pid), supplierId: sup.id, kind: 'payment_cancel', amount: 0, balanceAfter: 0));
+            id: effectId('payment_cancel', pid),
+            supplierId: sup.id,
+            kind: 'payment_cancel',
+            amount: 0,
+            currencyCode: 'UZS',
+            amountBase: 0,
+            balanceAfter: 0,
+            docType: 'supplier_payments',
+            docId: Value(pid),
+            effectDate: DateTime.now(),
+            businessDate: '2026-01-01'));
       });
       final done = _err(L.current.errEffectDoneElsewhere);
       await expectLater(b.receipts.reverse(r.id, reason: 'ошибка', userId: b.userId), throwsA(done));
@@ -401,13 +428,11 @@ void main() {
       await a.syncNow();
       // 3. B edits Y (newer than X): X loses on B; B's push is lost
       await Future<void>.delayed(const Duration(milliseconds: 5));
-      await (b.db.update(b.db.products)..where((t) => t.id.equals(y.id)))
-          .write(ProductsCompanion(name: const Value('Y2'), updatedAt: Value(DateTime.now())));
+      await updateProduct(b.db, y.id, values: ProductsCompanion(name: const Value('Y2'), updatedAt: Value(DateTime.now())));
       server.failNextPush = FakeFailure.beforeAccept;
       await expectLater(b.syncNow(), throwsA(isA<SyncException>()));
       // 4. the owner fixes the reported conflict on B
-      await (b.db.update(b.db.products)..where((t) => t.id.equals(y.id)))
-          .write(ProductsCompanion(barcode: const Value('888'), updatedAt: Value(DateTime.now())));
+      await updateProduct(b.db, y.id, values: ProductsCompanion(updatedAt: Value(DateTime.now())), barcode: Value('888'));
       await syncAll(ds);
       await syncAll(ds);
       final values = {for (final d in ds) d.name: ((await d.productById(x.id)).barcode, (await d.productById(y.id)).barcode)};
@@ -446,14 +471,14 @@ void main() {
     final item = await (a.db.select(a.db.saleItems)..where((i) => i.saleId.equals(sale.id))).getSingle();
     final claim = await WarrantyRepository(a.db).createClaim(saleItemId: item.id, problem: 'не включается', userId: a.userId);
     await syncAll(ds);
-    expect((await b.productById(p.id)).stockQty, 9);
+    expect((await stockOf(b.db, p.id)), 9);
     for (final d in ds) {
       await WarrantyRepository(d.db)
           .changeStatus(claimId: claim.id, to: WStatus.replaced, note: 'замена', userId: d.userId, stock: d.stock);
     }
     await syncAll(ds);
     for (final d in ds) {
-      expect((await d.productById(p.id)).stockQty, 8, reason: d.name);
+      expect((await stockOf(d.db, p.id)), 8, reason: d.name);
       expect(await (d.db.select(d.db.stockMovements)..where((m) => m.type.equals('writeoff'))).get(), hasLength(1),
           reason: d.name);
     }
@@ -584,8 +609,10 @@ void main() {
       final a = ds[0], b = ds[1];
       final p = await a.product('Товар', price: 1000, qty: 0);
       await syncAll(ds);
-      server.injectRaw(await storeIdOf(a), raw('products', {'name': 'Evil', 'price': 'abc'}));
-      server.injectRaw(await storeIdOf(a), raw('products', {'id': p.id, 'name': 'Товар', 'price': 'abc'}, id: p.id,
+      // E5 G4: `products` has no price column (an unknown key is ignored):
+      // a wrongly typed value of a column it has
+      server.injectRaw(await storeIdOf(a), raw('products', {'name': 'Evil', 'warranty_months': 'abc'}));
+      server.injectRaw(await storeIdOf(a), raw('products', {'id': p.id, 'name': 'Товар', 'warranty_months': 'abc'}, id: p.id,
           version: DateTime.now().millisecondsSinceEpoch + 1000));
       server.injectRaw(await storeIdOf(a), raw('settings', {'key': 'store_phone', 'value': [1]}, id: 'store_phone'));
       final r = await b.syncNow();
@@ -600,8 +627,11 @@ void main() {
       final id = newId();
       server.injectRaw(await storeIdOf(a), raw('products', {'id': id, 'name': 'Ok', 'price': 1500.0, 'is_active': true}, id: id));
       expect((await b.syncNow()).rejected, 0);
-      final p = await b.productById(id);
-      expect((p.price, p.isActive), (1500, true));
+      // E5 G4: a bare products change of a 1.x register carries no price
+      // register row, and `products` has no price column any more: the
+      // unknown `price` key is ignored, the row is applied
+      final p = await (b.db.select(b.db.products)..where((t) => t.id.equals(id))).getSingle();
+      expect((p.name, p.isActive), ('Ok', true));
     });
 
     test('a version beyond the bound is rejected and never poisons the clock', () async {
@@ -612,8 +642,7 @@ void main() {
       server.injectRaw(
           await storeIdOf(a), raw('products', {'id': z.id, 'name': 'Z', 'price': 200}, id: z.id, version: 0x7fffffffffffffff));
       await syncAll(ds);
-      await (b.db.update(b.db.products)..where((t) => t.id.equals(z.id)))
-          .write(ProductsCompanion(price: const Value(300), updatedAt: Value(DateTime.now())));
+      await updateProduct(b.db, z.id, values: ProductsCompanion(updatedAt: Value(DateTime.now())), price: Value(300));
       await syncAll(ds);
       for (final d in ds) {
         expect((await d.productById(z.id)).price, 300, reason: d.name);

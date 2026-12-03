@@ -1,6 +1,7 @@
 // Writers and stores of schema v8 (build.posting_ek, DEVELOPMENT_ROADMAP
 // §5.3). Schema v7 has none of their tables, so on v7 they are interfaces
-// only — no fake tables (plan_engine §6.1, §10). PostingRegistry refuses to
+// only — no fake tables (plan_engine §6.1, §10); E5 implements them module
+// by module. PostingRegistry refuses to
 // register a writer of a v8 journal without the flag, and the flag refuses
 // to run on a database below v8 (flags.dart).
 import 'effects.dart';
@@ -8,8 +9,9 @@ import 'event_outbox.dart';
 import 'posting_registry.dart';
 
 /// M13 MoneyService (FIN §1.3): `money_movements` (sale.pay, refund.pay,
-/// gift_sale.pay, cash.pay_in 1/2, shift.close_diff …).
-// TODO(E5): implement over money_movements (ПР-ФЛ-01, 02, 22, 27).
+/// gift_sale.pay, cash.pay_in 1/2, shift.close_diff …) and the balance cache
+/// of the account. Implemented by `MoneyLedgerWriter`
+/// (lib/modules/m13_finance/domain/money_ledger_writer.dart, E5 G6).
 abstract interface class MoneyLedger implements EffectWriter {}
 
 /// M11 gift card ledger (`gift_card_ledger`: issue, redeem, void.issue).
@@ -24,8 +26,8 @@ abstract interface class GlPostingService {
 }
 
 /// M03 `approval_consumptions`: the grant consumption row in the posting
-/// transaction (UR §6.2; v7 keeps grants in memory).
-// TODO(E5): implement over approval_consumptions.
+/// transaction (UR §6.2). Implemented by `DbApprovalConsumptionStore`
+/// (lib/modules/m03_access/domain/approval_service.dart, E5 G2a).
 abstract interface class ApprovalConsumptionStore {
   Future<void> consume(String approvalRequestId, {required String docType, required String docId});
 }

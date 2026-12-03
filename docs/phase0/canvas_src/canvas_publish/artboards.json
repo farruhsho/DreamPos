@@ -5827,7 +5827,7 @@
   "folder": "",
   "screenIds": [],
   "w": 1440,
-  "h": 2790,
+  "h": 2917,
   "kind": "overview",
   "interactive": false,
   "inManifest": true,
@@ -6353,170 +6353,312 @@
   ]
  },
  "pick/PICK-01-desktop-table.dc.html": {
-  "title": "Подбор — таблица",
+  "title": "Подбор — таблица: остатки по складам и цены в строке",
   "folder": "pick",
-  "screenIds": [],
+  "screenIds": [
+   "SCR-SYS-48",
+   "SCR-POS-01",
+   "SCR-POS-02",
+   "SCR-POS-04"
+  ],
   "w": 1440,
   "h": 900,
   "kind": "page",
   "interactive": false,
-  "inManifest": false,
+  "inManifest": true,
   "canvas": [
    "I"
   ]
  },
  "pick/PICK-02-desktop-tiles.dc.html": {
-  "title": "Подбор — плитки",
+  "title": "Подбор — плитки с фото и счётчиком",
   "folder": "pick",
-  "screenIds": [],
+  "screenIds": [
+   "SCR-SYS-48",
+   "SCR-POS-04"
+  ],
   "w": 1440,
   "h": 900,
   "kind": "page",
   "interactive": false,
-  "inManifest": false,
+  "inManifest": true,
   "canvas": [
    "I"
   ]
  },
  "pick/PICK-03-desktop-scan-multiple.dc.html": {
-  "title": "Подбор — несколько по коду",
+  "title": "Подбор — по коду найдено несколько товаров",
   "folder": "pick",
-  "screenIds": [],
+  "screenIds": [
+   "SCR-POS-03",
+   "SCR-SYS-48"
+  ],
   "w": 1440,
   "h": 900,
   "kind": "page",
   "interactive": false,
-  "inManifest": false,
+  "inManifest": true,
   "canvas": [
    "I"
   ]
  },
  "pick/PICK-04-desktop-unknown-code.dc.html": {
-  "title": "Приход — неизвестный штрихкод",
+  "title": "Приход: неизвестный штрихкод — привязать или создать",
   "folder": "pick",
-  "screenIds": [],
+  "screenIds": [
+   "SCR-POS-59",
+   "SCR-STK-05",
+   "SCR-SYS-48"
+  ],
   "w": 1440,
   "h": 900,
   "kind": "page",
   "interactive": false,
-  "inManifest": false,
+  "inManifest": true,
   "canvas": [
    "I"
   ]
  },
  "pick/PICK-05-desktop-units-tiers.dc.html": {
-  "title": "Подбор — единицы и ступени",
+  "title": "Подбор стройматериалов — единицы, упаковки и цена от количества",
   "folder": "pick",
-  "screenIds": [],
+  "screenIds": [
+   "SCR-SYS-48",
+   "SCR-SYS-50",
+   "SCR-POS-01"
+  ],
   "w": 1440,
   "h": 900,
   "kind": "page",
   "interactive": false,
-  "inManifest": false,
+  "inManifest": true,
+  "canvas": [
+   "I"
+  ]
+ },
+ "pick/PICK-06-desktop-purchase-order.dc.html": {
+  "title": "Заказ поставщику: подбор с нормами и корзиной «Подобрано»",
+  "folder": "pick",
+  "screenIds": [
+   "SCR-PUR-02",
+   "SCR-SYS-48"
+  ],
+  "w": 1440,
+  "h": 1000,
+  "kind": "page",
+  "interactive": false,
+  "inManifest": true,
+  "canvas": [
+   "I"
+  ]
+ },
+ "pick/PICK-07-desktop-offline.dc.html": {
+  "title": "Подбор офлайн — остатки других филиалов на 13:58",
+  "folder": "pick",
+  "screenIds": [
+   "SCR-POS-54",
+   "SCR-SYS-48"
+  ],
+  "w": 1440,
+  "h": 900,
+  "kind": "page",
+  "interactive": false,
+  "inManifest": true,
+  "canvas": [
+   "I"
+  ]
+ },
+ "pick/PICK-08-desktop-empty-no-access.dc.html": {
+  "title": "Подбор — ничего не найдено, колонки без прав",
+  "folder": "pick",
+  "screenIds": [
+   "SCR-POS-02",
+   "SCR-SYS-24",
+   "SCR-SYS-48"
+  ],
+  "w": 1440,
+  "h": 900,
+  "kind": "page",
+  "interactive": false,
+  "inManifest": true,
   "canvas": [
    "I"
   ]
  },
  "pick/PICK-09-tablet-tiles-tree.dc.html": {
-  "title": "Подбор на планшете — плитки и группы",
+  "title": "Подбор на планшете — плитки и группы в шторке",
   "folder": "pick",
-  "screenIds": [],
+  "screenIds": [
+   "SCR-SYS-48",
+   "SCR-POS-04"
+  ],
   "w": 1024,
   "h": 768,
   "kind": "tablet",
   "interactive": false,
-  "inManifest": false,
+  "inManifest": true,
   "canvas": [
    "I"
   ]
  },
  "pick/PICK-10-tablet-table.dc.html": {
-  "title": "Подбор на планшете — таблица",
+  "title": "Подбор на планшете — таблица и экранная клавиатура",
   "folder": "pick",
-  "screenIds": [],
+  "screenIds": [
+   "SCR-SYS-48",
+   "SCR-POS-58"
+  ],
   "w": 1024,
   "h": 768,
   "kind": "tablet",
   "interactive": false,
-  "inManifest": false,
+  "inManifest": true,
   "canvas": [
    "I"
   ]
  },
  "pick/PICK-11-phone-list.dc.html": {
-  "title": "Подбор на телефоне — список",
+  "title": "Подбор на телефоне — список с ценами и остатками",
   "folder": "pick",
-  "screenIds": [],
+  "screenIds": [
+   "SCR-SYS-48",
+   "SCR-POS-74"
+  ],
   "w": 390,
   "h": 844,
   "kind": "phone",
   "interactive": false,
-  "inManifest": false,
+  "inManifest": true,
   "canvas": [
    "I"
   ]
  },
  "pick/PICK-12-phone-groups.dc.html": {
-  "title": "Подбор на телефоне — группы",
+  "title": "Подбор на телефоне — группы и фильтры",
   "folder": "pick",
-  "screenIds": [],
+  "screenIds": [
+   "SCR-SYS-48",
+   "SCR-SYS-41"
+  ],
   "w": 390,
   "h": 844,
   "kind": "phone",
   "interactive": false,
-  "inManifest": false,
+  "inManifest": true,
   "canvas": [
    "I"
   ]
  },
  "pick/PICK-13-phone-camera.dc.html": {
-  "title": "Подбор камерой подряд",
+  "title": "Подбор на телефоне — непрерывное сканирование камерой",
   "folder": "pick",
-  "screenIds": [],
+  "screenIds": [
+   "SCR-SYS-49",
+   "SCR-STK-05"
+  ],
   "w": 390,
   "h": 844,
   "kind": "phone",
   "interactive": false,
-  "inManifest": false,
+  "inManifest": true,
   "canvas": [
    "I"
   ]
  },
  "pick/PICK-14-phone-quantity.dc.html": {
-  "title": "Подбор — количество и единица",
+  "title": "Подбор на телефоне — количество, единица и остатки по складам",
   "folder": "pick",
-  "screenIds": [],
+  "screenIds": [
+   "SCR-SYS-50"
+  ],
   "w": 390,
   "h": 844,
   "kind": "phone",
   "interactive": false,
-  "inManifest": false,
+  "inManifest": true,
   "canvas": [
    "I"
   ]
  },
  "pick/PICK-15-phone-unknown-code.dc.html": {
-  "title": "Подбор — неизвестный штрихкод",
+  "title": "Подбор на телефоне — неизвестный штрихкод",
   "folder": "pick",
-  "screenIds": [],
+  "screenIds": [
+   "SCR-POS-59",
+   "SCR-SYS-49"
+  ],
   "w": 390,
   "h": 844,
   "kind": "phone",
   "interactive": false,
-  "inManifest": false,
+  "inManifest": true,
   "canvas": [
    "I"
   ]
  },
  "pick/PICK-16-phone-tiles.dc.html": {
-  "title": "Подбор на телефоне — плитки",
+  "title": "Подбор на телефоне — плитки с фото",
   "folder": "pick",
-  "screenIds": [],
+  "screenIds": [
+   "SCR-SYS-48",
+   "SCR-POS-74"
+  ],
   "w": 390,
   "h": 844,
   "kind": "phone",
   "interactive": false,
-  "inManifest": false,
+  "inManifest": true,
+  "canvas": [
+   "I"
+  ]
+ },
+ "pick/PICK-17-phone-camera-denied.dc.html": {
+  "title": "Подбор на телефоне — нет доступа к камере",
+  "folder": "pick",
+  "screenIds": [
+   "SCR-SYS-49",
+   "SCR-SYS-48",
+   "SCR-POS-74"
+  ],
+  "w": 390,
+  "h": 844,
+  "kind": "phone",
+  "interactive": false,
+  "inManifest": true,
+  "canvas": [
+   "I"
+  ]
+ },
+ "pick/PICK-18-desktop-empty-catalog.dc.html": {
+  "title": "Подбор — каталог пуст",
+  "folder": "pick",
+  "screenIds": [
+   "SCR-SYS-48",
+   "SCR-POS-02",
+   "SCR-SYS-21"
+  ],
+  "w": 1440,
+  "h": 900,
+  "kind": "page",
+  "interactive": false,
+  "inManifest": true,
+  "canvas": [
+   "I"
+  ]
+ },
+ "pick/PICK-19-desktop-tariff-limit.dc.html": {
+  "title": "Подбор на тарифе «Старт» — один склад и розничная цена",
+  "folder": "pick",
+  "screenIds": [
+   "SCR-SYS-48",
+   "SCR-POS-01",
+   "SCR-SYS-25"
+  ],
+  "w": 1440,
+  "h": 900,
+  "kind": "page",
+  "interactive": false,
+  "inManifest": true,
   "canvas": [
    "I"
   ]

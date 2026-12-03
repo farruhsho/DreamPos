@@ -160,8 +160,11 @@ void main() {
       databaseProvider.overrideWithValue(db),
       syncTransportFactoryProvider.overrideWithValue((_) => server.client()),
     ]);
+    // E5 G6: the store name travels in the organization rows (the store of
+    // seedCloudStore may have no synced settings key left): the connection
+    // drops at the first of them
     c.read(syncServiceProvider).debugBeforeApply = (i, change) async {
-      if (change.entity == 'settings') throw StateError('connection lost');
+      if (const {'settings', 'organizations'}.contains(change.entity)) throw StateError('connection lost');
     };
     await pumpApp(tester, c);
     await tester.ensureVisible(find.byKey(const ValueKey('setup-join')));

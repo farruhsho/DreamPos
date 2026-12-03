@@ -223,11 +223,11 @@ void main() {
 
   test('routeDeniedReason names the missing permission (ПР‑211)', () {
     final l = L.current;
-    final cashier = Session(_user(Role.cashier));
+    final cashier = Session(_user(Role.cashier), role: Role.cashier);
     expect(routeDeniedReason(l, cashier, AppRoutes.analytics), l.appNeedPermission(l.staffPermViewReports));
     expect(routeDeniedReason(l, cashier, '/reports'), l.appNeedPermission(l.staffPermViewReports), reason: 'pre-E3 path');
     expect(routeDeniedReason(l, cashier, AppRoutes.salesReceipts), isNull);
-    expect(routeDeniedReason(l, Session(_user(Role.owner)), AppRoutes.staff), isNull);
+    expect(routeDeniedReason(l, Session(_user(Role.owner), role: Role.owner), AppRoutes.staff), isNull);
   });
 }
 
@@ -236,12 +236,9 @@ User _user(Role role) => User(
       createdAt: DateTime(2026),
       updatedAt: DateTime(2026),
       name: role.name,
-      role: role.name,
-      pinHash: '',
-      pinSalt: '',
       isActive: true,
-      maxDiscountPercent: 0,
+      inviteStatus: 'none',
+      pinMinLength: 4,
       salesPlan: 0,
       commissionPercent: 0,
-      failedPinAttempts: 0,
     );

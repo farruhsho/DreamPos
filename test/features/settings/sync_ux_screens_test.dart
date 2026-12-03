@@ -229,6 +229,22 @@ void main() {
       await leaveSection();
     }
 
+    // 2b) E5 G1b: a file migrated to v8 while connected (Р-4): exchange paused.
+    await h.drive(() async {
+      await db.customStatement("INSERT OR REPLACE INTO sync_state (key, value) VALUES ('v8_epoch', 'pending')");
+      await h.container.read(syncServiceProvider).refreshStatus();
+    });
+    await h.settle();
+    h.setSize('desktop');
+    await openSection();
+    await h.shot('sync_v8_pending');
+    await leaveSection();
+    await h.drive(() async {
+      await db.customStatement("DELETE FROM sync_state WHERE key = 'v8_epoch'");
+      await h.container.read(syncServiceProvider).refreshStatus();
+    });
+    await h.settle();
+
     // 3) Error (server unreachable) and session expired.
     server.offline = true;
     try {
@@ -271,6 +287,7 @@ void main() {
         SyncConflictPayload.overReturn(number: 12, code: 'B', refunded: 2500000, total: 2000000),
       ]) {
         await db.into(db.syncConflicts).insert(SyncConflictsCompanion.insert(
+              id: newId(),
               kind: payload.message,
               entity: const Value('products'),
               entityId: Value(p.id),

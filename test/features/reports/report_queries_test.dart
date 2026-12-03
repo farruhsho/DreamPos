@@ -9,6 +9,7 @@ import 'package:dreampos/modules/m17_analytics/data/report_queries.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
+import '../../support/catalog_builders.dart';
 
 void main() {
   late Fixture f;
@@ -166,14 +167,13 @@ void main() {
 
   test('stock valuation, dead stock and write-offs', () async {
     final c = await f.product('Старый товар', price: 2000, cost: 1000, stock: 4);
-    await (f.db.update(f.db.products)..where((p) => p.id.equals(c.id)))
-        .write(ProductsCompanion(createdAt: Value(DateTime(2025, 1, 1))));
+    await updateProduct(f.db, c.id, values: ProductsCompanion(createdAt: Value(DateTime(2025, 1, 1))));
     await StockService(f.db).writeOff(productId: a.id, qty: 2, reason: 'Брак', userId: f.owner.id);
 
     final value = await watchStockValue(f.db).first;
     final total = value.single;
-    final aStock = (await f.reload(a)).stockQty;
-    final bStock = (await f.reload(b)).stockQty;
+    final aStock = (await stockOf(f.db, a.id));
+    final bStock = (await stockOf(f.db, b.id));
     expect(total.costValue, (aStock * 600 + bStock * 3000 + 4 * 1000).round());
     expect(total.retailValue, (aStock * 1000 + bStock * 5000 + 4 * 2000).round());
 

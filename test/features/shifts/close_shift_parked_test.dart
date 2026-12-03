@@ -37,6 +37,12 @@ Product _p(String id) => Product(
       warrantyMonths: 0,
       isActive: true,
       isFavorite: false,
+      type: 'goods',
+      vatMode: 'standard',
+      tracking: 'none',
+      marking: 'none',
+      isWeighted: false,
+      ageRestricted: false,
     );
 
 Future<void> _settle(WidgetTester tester) async {

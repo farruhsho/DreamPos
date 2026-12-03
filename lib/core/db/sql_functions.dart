@@ -1,5 +1,8 @@
 import 'package:sqlite3/common.dart';
 
+import '../ids/effect_key.dart';
+import 'migration/v8/writeoff_reasons.g.dart';
+
 /// Unicode-aware replacements for SQLite's ASCII-only `like`, `lower`,
 /// `upper`. Registered on every connection (app and tests), so every LIKE in
 /// the app is case-insensitive for Cyrillic/Uzbek text too:
@@ -32,6 +35,47 @@ void registerSqlFunctions(CommonDatabase db) {
     argumentCount: const AllowedArgumentCount(1),
     deterministic: true,
     function: (args) => args[0] is String ? (args[0] as String).toUpperCase() : args[0],
+  );
+  registerMigrationFunctions(db);
+}
+
+/// The SQL functions of the v7 -> v8 migration (DB §4.1 п. 8, §8.1 п. 3;
+/// E5_SCHEMA_FREEZE §5). Deterministic, they read no clock, locale or
+/// setting; used only in `INSERT … SELECT` of the migration, never in
+/// triggers (ПР-D2-28):
+///  * `dp_uuid5(text)` = [uuid5Of] (UUID v5 in the namespace of DB §1.1);
+///  * `dp_norm(text)` = [normKey];
+///  * `dp_effect_id(doc_type, doc_id, kind, line_ref)` = [effectKey].
+/// NULL in -> NULL out.
+void registerMigrationFunctions(CommonDatabase db) {
+  db.createFunction(
+    functionName: 'dp_uuid5',
+    argumentCount: const AllowedArgumentCount(1),
+    deterministic: true,
+    function: (args) => args[0] == null ? null : uuid5Of('${args[0]}'),
+  );
+  db.createFunction(
+    functionName: 'dp_norm',
+    argumentCount: const AllowedArgumentCount(1),
+    deterministic: true,
+    function: (args) => args[0] == null ? null : normKey('${args[0]}'),
+  );
+  db.createFunction(
+    functionName: 'dp_effect_id',
+    argumentCount: const AllowedArgumentCount(4),
+    deterministic: true,
+    function: (args) {
+      if (args.any((a) => a == null)) return null;
+      final line = args[3];
+      return effectKey('${args[0]}', '${args[1]}', '${args[2]}', line is int ? line : '$line');
+    },
+  );
+  // the frozen table of every write-off reason text of v7 (E5 G4; E5_SCHEMA_FREEZE §5)
+  db.createFunction(
+    functionName: 'dp_writeoff_reason',
+    argumentCount: const AllowedArgumentCount(1),
+    deterministic: true,
+    function: (args) => writeoffReasonCode(args[0] as String?),
   );
 }
 

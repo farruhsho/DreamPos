@@ -71,3 +71,31 @@ String legacyEffectId(String kind, String sourceId) {
   if (!LegacyEffectKinds.all.contains(kind)) throw ArgumentError.value(kind, 'kind', 'not a legacy effect kind');
   return _uuid.v5(EffectKeyFormat.namespace, '$kind:$sourceId');
 }
+
+/// Normalization of natural keys (DB §1.1 `norm()`): trim, runs of white
+/// space collapsed to one space, upper case (Dart `toUpperCase`). The SQL
+/// function `dp_norm` is this function.
+String normKey(String s) => s.trim().replaceAll(RegExp(r'\s+'), ' ').toUpperCase();
+
+/// Natural-key id (DB §1.1): `UUIDv5(ns, '<entity>:<part>:<part>…')`, an empty
+/// or null part written as `*`. [entity] is a short name of DB §3 (`pin`,
+/// `batch`, `user_role`, `branch_setting` …) that is never a table name, a
+/// legacy effect kind, `v8` or `reversal` (the key shapes of DB §1.1 cannot
+/// collide).
+String naturalId(String entity, List<Object?> parts) {
+  if (!RegExp(r'^[a-z][a-z0-9_]*$').hasMatch(entity)) throw ArgumentError.value(entity, 'entity', 'not a key entity');
+  if (parts.isEmpty) throw ArgumentError.value(parts, 'parts', 'empty');
+  final key = [entity, for (final p in parts) (p == null || '$p'.isEmpty) ? '*' : '$p'].join(':');
+  return _uuid.v5(EffectKeyFormat.namespace, key);
+}
+
+/// Id of a row the v7 -> v8 migration (or a new organization, with the same
+/// formula) creates (DB §1.1 «Миграционный», §4.2):
+/// `UUIDv5(ns, 'v8:<key>')`, e.g. `v8MigrationId('branch:main:$orgId')`.
+String v8MigrationId(String key) {
+  if (key.isEmpty) throw ArgumentError.value(key, 'key', 'empty');
+  return _uuid.v5(EffectKeyFormat.namespace, 'v8:$key');
+}
+
+/// `UUIDv5(ns, name)` of any key string: the SQL function `dp_uuid5`.
+String uuid5Of(String name) => _uuid.v5(EffectKeyFormat.namespace, name);

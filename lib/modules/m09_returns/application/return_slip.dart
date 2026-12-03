@@ -4,6 +4,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
+import '../../../core/db/catalog_reads.dart';
 import '../../../core/db/database.dart';
 import '../../../core/doc_number.dart';
 import '../../../core/money.dart';
@@ -38,9 +39,9 @@ class ReturnSlipData {
     final names = {for (final s in saleItems) s.id: s.productName};
     final productIds = items.map((i) => i.productId).toSet();
     final units = {
-      for (final p in await (db.select(db.products)..where((p) => p.id.isIn(productIds))).get()) p.id: p.unit,
+      for (final p in await CatalogReads(db).byIds(productIds)) p.id: p.unit,
     };
-    final settings = {for (final s in await db.select(db.settings).get()) s.key: s.value};
+    final settings = await db.allSettings();
     final user = ret.userId == null
         ? null
         : await (db.select(db.users)..where((u) => u.id.equals(ret.userId!))).getSingleOrNull();

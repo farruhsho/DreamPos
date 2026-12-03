@@ -19,6 +19,7 @@ import 'package:dreampos/modules/m14_shifts/domain/shift_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers.dart';
+import '../support/builders.dart';
 import 'pos_shadow_fixtures.dart';
 
 const _cmd = '00000000-0000-4000-8000-0000000c2001';
@@ -31,6 +32,8 @@ void main() {
   setUp(() async {
     db = memoryDb();
     await seedPos(db);
+    // E5 G6: the register of a shift is a required FK (r9 is opened below)
+    await ensureRegister(db, 'r9');
   });
   tearDown(() => db.close());
 

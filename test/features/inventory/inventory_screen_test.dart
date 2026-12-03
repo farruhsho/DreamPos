@@ -9,6 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
+import '../../support/catalog_builders.dart';
+import 'package:dreampos/core/db/catalog_reads.dart';
 
 class _LoggedIn extends SessionNotifier {
   _LoggedIn(this.u);
@@ -36,8 +38,7 @@ Future<void> _settle(WidgetTester tester) async {
 Future<Fixture> _seed() async {
   final f = await Fixture.create();
   final p = await f.product('Молоко 1л', price: 12000, cost: 9000, stock: 2);
-  await (f.db.update(f.db.products)..where((t) => t.id.equals(p.id)))
-      .write(const ProductsCompanion(minStock: Value(5), barcode: Value('4780001')));
+  await updateProduct(f.db, p.id, minStock: Value(5), barcode: Value('4780001'));
   await f.product('Хлеб', price: 4000, cost: 2500, stock: 30);
   await f.db.into(f.db.suppliers).insert(SuppliersCompanion.insert(id: newId(), name: 'Молочный завод'));
   return f;
@@ -93,8 +94,7 @@ void main() {
     expect(find.text('Провести приход?'), findsOneWidget);
     await tester.tap(find.text('Провести'));
     await _settle(tester);
-    final milk = await tester.runAsync(() =>
-        (f.db.select(f.db.products)..where((p) => p.barcode.equals('4780001'))).getSingle());
+    final milk = await tester.runAsync(() async => (await CatalogReads(f.db).byBarcode('4780001'))!);
     expect(milk!.stockQty, 3);
 
     await tester.tap(_tab('Списание'));
@@ -183,8 +183,7 @@ void main() {
       await _settle(tester);
     }
     final items = await tester.runAsync(() => f.db.select(f.db.inventoryCountItems).get());
-    final milk = await tester.runAsync(() =>
-        (f.db.select(f.db.products)..where((p) => p.barcode.equals('4780001'))).getSingle());
+    final milk = await tester.runAsync(() async => (await CatalogReads(f.db).byBarcode('4780001'))!);
     expect(items!.firstWhere((i) => i.productId == milk!.id).countedQty, 3);
     expect(tester.takeException(), isNull);
 

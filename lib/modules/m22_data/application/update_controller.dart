@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../../core/env/app_env.dart';
 import '../../../core/providers.dart';
 import '../domain/update_manifest.dart';
+import 'app_exit.dart';
 import 'backup_service.dart';
 import 'updater.dart';
 
@@ -106,11 +107,12 @@ final updateBackupServiceProvider =
     Provider<BackupService>((ref) => BackupService(ref.watch(databaseProvider), getApplicationDocumentsDirectory));
 
 /// Closes the app after the installer was started (tests override it).
+/// The database close is bounded ([closeBounded], integrate/1.1 fff0649): a
+/// close that never completes must not keep this copy running next to the
+/// installer (which then force-closes it) or next to the copy started again
+/// after a declined elevation prompt.
 final appExitProvider = Provider<Future<void> Function()>((ref) => () async {
-      final db = ref.read(databaseProvider);
-      try {
-        await db.close();
-      } catch (_) {}
+      await closeBounded(ref.read(databaseProvider).close);
       exit(0);
     });
 

@@ -26,6 +26,8 @@ import 'package:dreampos/modules/m14_shifts/domain/shift_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
+import '../../support/builders.dart';
+import '../../support/catalog_builders.dart';
 
 const ownerPin = '2580', cashierPin = '4826', managerPin = '7391', storePin = '5937', adminPin = '6284';
 
@@ -86,7 +88,7 @@ Future<Supplier> _supplier({int balance = 100000}) async {
   await f.db.into(f.db.suppliers).insert(SuppliersCompanion.insert(id: id, name: 'Поставщик $id'));
   if (balance != 0) {
     await SupplierLedgerService(f.db)
-        .post(supplierId: id, kind: SupplierLedgerKind.adjustment, amount: balance, userId: f.owner.id);
+        .post(docType: 'legacy_manual', supplierId: id, kind: SupplierLedgerKind.adjustment, amount: balance, userId: f.owner.id);
   }
   return (f.db.select(f.db.suppliers)..where((s) => s.id.equals(id))).getSingle();
 }
@@ -139,7 +141,8 @@ void main() {
           .write(const UsersCompanion(isActive: Value(false)));
       expect((await SaleService(f.db).checkout(req())).sale.total, 800);
       await (f.db.update(f.db.users)..where((u) => u.id.equals(manager.id)))
-          .write(const UsersCompanion(isActive: Value(true), role: Value('cashier')));
+          .write(const UsersCompanion(isActive: Value(true)));
+      await setRole(f.db, manager.id, Role.cashier);
       expect((await SaleService(f.db).checkout(req())).sale.total, 800);
       // The editor still signed in (with the demoted role) is checked as before.
       SessionSnapshots.signIn(manager.id, 'cashier');
@@ -237,7 +240,7 @@ void main() {
       await svc.writeOff(productId: p.id, qty: 1, reason: 'бой', userId: storekeeper.id);
       await svc.completeCount(countId, userId: storekeeper.id);
       // book 10 at the count, counted 7 → −3, applied after the write-off: 9 − 3
-      expect((await f.reload(p)).stockQty, 6);
+      expect((await stockOf(f.db, p.id)), 6);
     });
 
     test('GiftCardService.sell / voidSale: gift_cards.sell / gift_cards.void_sale', () async {
@@ -273,8 +276,8 @@ void main() {
 
     test('ShiftService.open / cashMovement / close and closeShiftWithCollection', () async {
       final svc = ShiftService(f.db);
-      await expectDenied(
-          () => svc.open(userId: storekeeper.id, openingCash: 0, registerId: 'r2'), PermKeys.shiftOpen);
+      await ensureRegister(f.db, 'r2');
+      await expectDenied(() => svc.open(userId: storekeeper.id, openingCash: 0, registerId: 'r2'), PermKeys.shiftOpen);
       for (final (kind, key) in [
         ('pay_in', PermKeys.cashInOut),
         ('pay_out', PermKeys.cashInOut),
@@ -307,7 +310,7 @@ void main() {
       guard = PermissionGuard.install(
           f.db,
           PermissionGuard(f.db,
-              resolver: LegacyRolePermissionResolver(f.db, limitsOverride: {
+              resolver: TablePermissionResolver(f.db, limitsOverride: {
                 'manager': {'pos.return.receipt.max_amount': 1500},
                 'admin': {'pos.return.receipt.max_amount': 800},
               }),
@@ -392,8 +395,7 @@ void main() {
         ApprovalBasis(PermKeys.posReturnReceipt,
             docType: DocTypes.returns, docId: sale.id, values: const {'max_amount': 700}),
       ]);
-      await (f.db.update(f.db.users)..where((u) => u.id.equals(second.id)))
-          .write(const UsersCompanion(role: Value('cashier')));
+      await setRole(f.db, second.id, Role.cashier);
       // 1000 is within the manager's own limit: no approval needed, grant untouched.
       final g2 = await guard.approvals.verifyOnSite(pin: ownerPin, actorId: manager.id, bases: [
         ApprovalBasis(PermKeys.posReturnReceipt,
@@ -571,7 +573,7 @@ void main() {
       final guard = PermissionGuard.install(
           f.db,
           PermissionGuard(f.db,
-              resolver: LegacyRolePermissionResolver(f.db, limitsOverride: {
+              resolver: TablePermissionResolver(f.db, limitsOverride: {
                 'cashier': {'pos.sell.debt.max_amount': 0},
               })));
       final c = await f.customer('Должник', debtLimit: 100000);
@@ -648,8 +650,7 @@ void main() {
 
     test('stale session (OQ-P2): the signed-in role wins over a changed row, and is counted', () async {
       final s = await _sale();
-      await (f.db.update(f.db.users)..where((u) => u.id.equals(manager.id)))
-          .write(const UsersCompanion(role: Value('cashier')));
+      await setRole(f.db, manager.id, Role.cashier);
       await expectDenied(
           () => SaleService(f.db).voidSale(s.id, userId: manager.id, reason: 'x', shiftId: f.shift.id),
           PermKeys.posVoid);

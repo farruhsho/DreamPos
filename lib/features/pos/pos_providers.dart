@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/db/catalog_reads.dart';
 import '../../core/db/database.dart';
 import '../../core/money.dart';
 import '../../core/providers.dart';
@@ -26,10 +27,8 @@ final posCategoriesProvider = StreamProvider<List<Category>>((ref) {
 
 final posHasFavoritesProvider = StreamProvider<bool>((ref) {
   final db = ref.watch(databaseProvider);
-  return (db.select(db.products)
-        ..where((p) => p.deletedAt.isNull() & p.isActive.equals(true) & p.isFavorite.equals(true))
-        ..limit(1))
-      .watch()
+  return CatalogReads(db)
+      .watch(where: 'p.deleted_at IS NULL AND p.is_active = 1 AND p.is_favorite = 1', limit: 1)
       .map((l) => l.isNotEmpty);
 });
 
@@ -38,25 +37,23 @@ final posProductsProvider =
     StreamProvider.family<List<Product>, ProductFilter>((ref, f) {
   final db = ref.watch(databaseProvider);
   final q = f.query.trim();
-  final sel = db.select(db.products)
-    ..where((p) => p.deletedAt.isNull() & p.isActive.equals(true));
+  // v8: SKU of the default variant, live barcodes (E5 G3, CatalogReads)
+  final where = ['p.deleted_at IS NULL AND p.is_active = 1'];
+  final args = <Object?>[];
   if (f.categoryId == kFavorites) {
-    sel.where((p) => p.isFavorite.equals(true));
+    where.add('p.is_favorite = 1');
   } else if (f.categoryId != null) {
-    sel.where((p) => p.categoryId.equals(f.categoryId!));
+    where.add('p.category_id = ?');
+    args.add(f.categoryId);
   }
   if (q.isNotEmpty) {
     final like = '%${q.replaceAll('%', '').replaceAll('_', '')}%';
-    sel.where((p) =>
-        p.name.like(like) | p.sku.like(like) | p.barcode.equals(q) | p.barcode.like('$q%'));
+    where.add('(p.name LIKE ? OR ${CatalogSql.sku()} LIKE ? OR ${CatalogSql.hasBarcode()} OR '
+        '${CatalogSql.barcodeLike()})');
+    args.addAll([like, like, q, '$q%']);
   }
-  sel
-    ..orderBy([
-      (p) => OrderingTerm.desc(p.isFavorite),
-      (p) => OrderingTerm.asc(p.name),
-    ])
-    ..limit(q.isEmpty ? 240 : 120);
-  return sel.watch();
+  return CatalogReads(db).watch(
+      where: where.join(' AND '), args: args, orderBy: 'p.is_favorite DESC, p.name', limit: q.isEmpty ? 240 : 120);
 });
 
 /// Live product rows for the products currently in the cart (stock warnings).
@@ -65,8 +62,8 @@ final cartProductsProvider = StreamProvider<Map<String, Product>>((ref) {
   final db = ref.watch(databaseProvider);
   if (ids.isEmpty) return Stream.value(const {});
   final set = ids.split(',').toSet();
-  return (db.select(db.products)..where((p) => p.id.isIn(set)))
-      .watch()
+  return CatalogReads(db)
+      .watch(where: 'p.id IN (${List.filled(set.length, '?').join(', ')})', args: [...set])
       .map((l) => {for (final p in l) p.id: p});
 });
 
