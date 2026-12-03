@@ -3,6 +3,7 @@
 // come out. Key events never type text in widget tests: text in a field here
 // was put there by the hook's replay.
 import 'package:dreampos/core/hardware/hid_scan_listener.dart';
+import 'package:dreampos/core/hardware/scan_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -220,5 +221,117 @@ void main() {
     handled.add(await tester.sendKeyEvent(LogicalKeyboardKey.enter));
     expect(handled, everyElement(isFalse));
     expect(scans, isEmpty);
+  });
+
+  // ----------------------------------------------- slow scanner prefix (§7.5 п. 9)
+
+  /// A slow Bluetooth scanner: [prefix] keys, then [code] 120 ms per
+  /// character, then Enter. Returns the handled flags of the key-downs.
+  Future<List<bool>> slowScan(WidgetTester tester, String code, Future<bool> Function() prefix) async {
+    final handled = <bool>[await prefix()];
+    for (final ch in code.split('')) {
+      await tester.pump(const Duration(milliseconds: 120));
+      handled.add(await tester.sendKeyDownEvent(_keyFor(ch), character: ch));
+      await tester.sendKeyUpEvent(_keyFor(ch));
+    }
+    await tester.pump(const Duration(milliseconds: 120));
+    handled.add(await tester.sendKeyDownEvent(LogicalKeyboardKey.enter));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
+    return handled;
+  }
+
+  Future<bool> ctrlB(WidgetTester tester) async {
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    final h = await tester.sendKeyDownEvent(LogicalKeyboardKey.keyB);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.keyB);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    return h;
+  }
+
+  Future<bool> f7(WidgetTester tester) async {
+    final h = await tester.sendKeyDownEvent(LogicalKeyboardKey.f7);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.f7);
+    return h;
+  }
+
+  testWidgets('STX prefix (Ctrl+B): a slow scanner is one scan; nothing reaches the field', (tester) async {
+    final r = _Rig(tester);
+    await r.pump();
+    r.listener.configure(const ScanConfig(prefix: HidScanPrefix.stx));
+    r.fieldFocus.requestFocus();
+    await tester.pump();
+    final handled = await slowScan(tester, '4780000000011', () => ctrlB(tester));
+    expect(handled, everyElement(isTrue));
+    expect(r.scans, ['4780000000011']);
+    expect(r.listener.lastScanPrefixed, isTrue);
+    await tester.pump(const Duration(seconds: 1));
+    expect(r.field.text, isEmpty);
+
+    // a fast scanner still works next to it, told by speed
+    await r.scan('4780000000028');
+    expect(r.scans.last, '4780000000028');
+    expect(r.listener.lastScanPrefixed, isFalse);
+  });
+
+  testWidgets('F7 prefix: a slow scanner with the focus on a button; its Enter does not press it', (tester) async {
+    final r = _Rig(tester);
+    await r.pump();
+    r.listener.prefix = HidScanPrefix.f7;
+    r.buttonFocus.requestFocus();
+    await tester.pump();
+    expect(await slowScan(tester, 'AB 12', () => f7(tester)), everyElement(isTrue));
+    expect(r.scans, ['AB 12']);
+    expect(r.pressed, 0);
+  });
+
+  testWidgets('without a prefix set, Ctrl+B and F7 pass and slow characters are typing', (tester) async {
+    final r = _Rig(tester);
+    await r.pump();
+    r.fieldFocus.requestFocus();
+    await tester.pump();
+    expect(await ctrlB(tester), isFalse);
+    expect(await f7(tester), isFalse);
+    await slowScan(tester, '4780', () async => false);
+    expect(r.scans, isEmpty);
+    expect(r.field.text, '4780');
+  });
+
+  testWidgets('the prefix and then a pause: the characters are typed after all', (tester) async {
+    final r = _Rig(tester);
+    await r.pump();
+    r.listener.prefix = HidScanPrefix.f7;
+    r.fieldFocus.requestFocus();
+    await tester.pump();
+    await f7(tester);
+    await tester.sendKeyEvent(LogicalKeyboardKey.digit1, character: '1');
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.sendKeyEvent(LogicalKeyboardKey.digit2, character: '2');
+    expect(r.field.text, isEmpty, reason: 'held after the prefix');
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(r.field.text, '12');
+    expect(r.scans, isEmpty);
+  });
+
+  testWidgets('the prefix key never passes, even while the hook is off (a code field, the sale-success window)',
+      (tester) async {
+    var on = false;
+    final scans = <String>[];
+    final listener = HidScanListener(active: () => on, onScan: scans.add, prefix: HidScanPrefix.stx);
+    final field = TextEditingController();
+    addTearDown(field.dispose);
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: TextField(controller: field, autofocus: true))));
+    listener.attach();
+    addTearDown(listener.detach);
+    await tester.pump();
+    expect(await ctrlB(tester), isTrue, reason: 'consumed: the browser would type «b» for it');
+    // the code itself goes on as typed input, as before
+    expect(await tester.sendKeyEvent(LogicalKeyboardKey.digit4, character: '4'), isFalse);
+    listener.prefix = HidScanPrefix.f7;
+    expect(await f7(tester), isTrue, reason: 'consumed: the browser would open caret browsing');
+    expect(scans, isEmpty);
+
+    on = true;
+    expect(await f7(tester), isTrue);
+    await tester.pump(const Duration(seconds: 1));
   });
 }

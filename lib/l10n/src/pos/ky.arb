@@ -288,5 +288,10 @@
   "posColPrice": "Баа",
   "posKeyViewHelp": "Товарлар: карточкалар же таблица",
   "posScanRefused": "Скан кабыл алынган жок — адегенде терезени жабыңыз",
-  "posScanRefusedIn": "Скан кабыл алынган жок — адегенде «{window}» терезесин жабыңыз"
+  "posScanRefusedIn": "Скан кабыл алынган жок — адегенде «{window}» терезесин жабыңыз",
+  "posScannerReady": "Сканер даяр · басуунун кереги жок",
+  "posScannerInactive": "Терезе активдүү эмес — скан жетпейт",
+  "posScannerLast": "Скан {code} → +{qty}",
+  "posSearchHintCode": "Аталыш же код",
+  "posScanMissedInactive": "Терезе активдүү эмес кезде скандар кабыл алынган жок — чекти текшериңиз"
 }

@@ -58,6 +58,9 @@ class PosActions {
   /// Called after a completed sale (the phone cart page closes itself).
   final VoidCallback? onSold;
 
+  /// The quantity the last add of this instance put into the receipt.
+  double? lastAdded;
+
   /// One payment flow at a time for the whole till: a double F12 / double
   /// tap must never open two payment dialogs for the same basket.
   static bool _paying = false;
@@ -100,6 +103,7 @@ class PosActions {
       _err(err);
       return ScanOutcome.failed;
     }
+    lastAdded = q ?? 1;
     _done();
     return ScanOutcome.added;
   }

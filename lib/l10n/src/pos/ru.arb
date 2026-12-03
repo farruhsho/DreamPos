@@ -288,5 +288,10 @@
   "posColPrice": "Цена",
   "posKeyViewHelp": "Товары: сетка или таблица",
   "posScanRefused": "Скан не принят — сначала закройте окно",
-  "posScanRefusedIn": "Скан не принят — сначала закройте «{window}»"
+  "posScanRefusedIn": "Скан не принят — сначала закройте «{window}»",
+  "posScannerReady": "Сканер готов · клик не нужен",
+  "posScannerInactive": "Окно не активно — скан не дойдёт",
+  "posScannerLast": "Скан {code} → +{qty}",
+  "posSearchHintCode": "Название или код",
+  "posScanMissedInactive": "Пока окно было не активно, сканы не принимались — проверьте чек"
 }

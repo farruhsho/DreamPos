@@ -7235,6 +7235,24 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
+  String get posScannerReady => 'Сканер даяр · басуунун кереги жок';
+
+  @override
+  String get posScannerInactive => 'Терезе активдүү эмес — скан жетпейт';
+
+  @override
+  String posScannerLast(String code, String qty) {
+    return 'Скан $code → +$qty';
+  }
+
+  @override
+  String get posSearchHintCode => 'Аталыш же код';
+
+  @override
+  String get posScanMissedInactive =>
+      'Терезе активдүү эмес кезде скандар кабыл алынган жок — чекти текшериңиз';
+
+  @override
   String get prodRoundNearest => 'Жакынкыга';
 
   @override
@@ -12222,6 +12240,74 @@ class AppLocalizationsKy extends AppLocalizations {
   @override
   String get settingsUpdateCartOpen =>
       'Кассада чек ачык. Аны төлөңүз, кийинкиге калтырыңыз же тазалаңыз, андан кийин орнотууну баштаңыз.';
+
+  @override
+  String get settingsScanPrefix => 'Жай сканердин префикси';
+
+  @override
+  String settingsScanPrefixHelp(String ms) {
+    return 'Белгилерди $ms мс дан жайыраак жөнөткөн Bluetooth сканер үчүн: сканерге префикс программалап, бул жерден ошону тандаңыз — скан ылдамдык боюнча эмес, префикс боюнча таанылат.';
+  }
+
+  @override
+  String get settingsScanPrefixNone => 'Жок';
+
+  @override
+  String get settingsScanInterval => 'Сканердин ылдамдыгы';
+
+  @override
+  String get settingsScanIntervalHelp =>
+      'Белгилер ушул убакыттан тезирээк келип, аягында Enter болсо — скан; жайыраак болсо — клавиатурадан терүү.';
+
+  @override
+  String settingsScanMs(String ms) {
+    return '$ms мс';
+  }
+
+  @override
+  String get settingsScanMinLength => 'Коддун эң кыска узундугу';
+
+  @override
+  String get settingsScanMinLengthHelp =>
+      'Enter менен бүткөн кыскараак тез терүү клавиатурадан терүү деп эсептелет.';
+
+  @override
+  String get settingsScanCheck => 'Сканерди текшерүү';
+
+  @override
+  String get settingsScanCheckHelp =>
+      'Штрих-кодду сканерлеңиз — DreamPOS эмне алганын жана аны кантип тааныганын көрсөтөт.';
+
+  @override
+  String get settingsScanCheckPrompt =>
+      'Каалаган штрих-кодду сканерлеңиз. Эч жерди басуунун кереги жок.';
+
+  @override
+  String get settingsScanCheckOk => 'Скан кабыл алынды';
+
+  @override
+  String settingsScanCheckLength(String n) {
+    return 'узундугу $n';
+  }
+
+  @override
+  String get settingsScanCheckBySpeed => 'ылдамдык боюнча таанылды';
+
+  @override
+  String get settingsScanCheckByPrefix => 'префикс боюнча таанылды';
+
+  @override
+  String get settingsScanCheckMarking => 'GS1 маркировка коду';
+
+  @override
+  String settingsScanCheckSlow(String text) {
+    return 'Белгилер клавиатурадагыдай жай келди: «$text». Бул скан эмес. Эгер бул сканер болсо, ага префикс бериңиз.';
+  }
+
+  @override
+  String settingsScanCheckShort(String min, String text) {
+    return 'Белгилер тез келди, бирок код эң кыска узундуктан ($min) кыска: «$text». «Коддун эң кыска узундугун» азайтыңыз.';
+  }
 
   @override
   String get shiftClosingTitle => 'Сменаны жабуу';

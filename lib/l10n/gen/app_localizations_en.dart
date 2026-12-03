@@ -7235,6 +7235,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get posScannerReady => 'Scanner ready · no click needed';
+
+  @override
+  String get posScannerInactive => 'Window inactive — scans won’t arrive';
+
+  @override
+  String posScannerLast(String code, String qty) {
+    return 'Scan $code → +$qty';
+  }
+
+  @override
+  String get posSearchHintCode => 'Name or code';
+
+  @override
+  String get posScanMissedInactive =>
+      'Scans were not received while the window was inactive — check the receipt';
+
+  @override
   String get prodRoundNearest => 'To nearest';
 
   @override
@@ -12206,6 +12224,74 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsUpdateCartOpen =>
       'A receipt is open in the till. Pay, park or clear it, then start the installation.';
+
+  @override
+  String get settingsScanPrefix => 'Slow scanner prefix';
+
+  @override
+  String settingsScanPrefixHelp(String ms) {
+    return 'For a Bluetooth scanner that sends characters slower than $ms ms apart: program a prefix into the scanner and choose the same one here — the scan is then told by the prefix, not by speed.';
+  }
+
+  @override
+  String get settingsScanPrefixNone => 'None';
+
+  @override
+  String get settingsScanInterval => 'Scanner speed';
+
+  @override
+  String get settingsScanIntervalHelp =>
+      'Characters closer than this, ending with Enter, are a scan; slower ones are typing.';
+
+  @override
+  String settingsScanMs(String ms) {
+    return '$ms ms';
+  }
+
+  @override
+  String get settingsScanMinLength => 'Shortest code';
+
+  @override
+  String get settingsScanMinLengthHelp =>
+      'A shorter fast burst ending with Enter counts as typing.';
+
+  @override
+  String get settingsScanCheck => 'Test the scanner';
+
+  @override
+  String get settingsScanCheckHelp =>
+      'Scan a barcode — DreamPOS shows what it received and how it recognised it.';
+
+  @override
+  String get settingsScanCheckPrompt =>
+      'Scan any barcode. No need to click anywhere.';
+
+  @override
+  String get settingsScanCheckOk => 'Scan accepted';
+
+  @override
+  String settingsScanCheckLength(String n) {
+    return 'length $n';
+  }
+
+  @override
+  String get settingsScanCheckBySpeed => 'recognised by speed';
+
+  @override
+  String get settingsScanCheckByPrefix => 'recognised by prefix';
+
+  @override
+  String get settingsScanCheckMarking => 'GS1 marking code';
+
+  @override
+  String settingsScanCheckSlow(String text) {
+    return 'The characters came slowly, as from a keyboard: “$text”. This is not a scan. If it is a scanner, give it a prefix.';
+  }
+
+  @override
+  String settingsScanCheckShort(String min, String text) {
+    return 'The characters came fast, but the code is shorter than the shortest code ($min): “$text”. Lower “Shortest code”.';
+  }
 
   @override
   String get shiftClosingTitle => 'Close shift';

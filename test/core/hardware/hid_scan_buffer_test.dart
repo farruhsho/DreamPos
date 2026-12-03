@@ -165,4 +165,77 @@ void main() {
     expect(human.single.join(), '1234');
     b.dispose();
   });
+
+  // ----------------------------------------------- slow scanner prefix (§7.5 п. 9)
+
+  testWidgets('after the prefix slow characters are held and Enter ends a scan', (tester) async {
+    setUpBuffer();
+    b.startPrefixed();
+    expect(b.holding, isTrue, reason: 'awaiting the characters');
+    expect(await type(tester, '4601 23', gapMs: 120), 7, reason: 'slow, and a space too');
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(human, isEmpty);
+    expect(b.enter(), isTrue);
+    expect(scans, ['4601 23']);
+    expect(b.lastScanPrefixed, isTrue);
+    expect(b.holding, isFalse);
+
+    // the next scan without the prefix is told by speed again
+    await type(tester, '46012345');
+    expect(b.enter(), isTrue);
+    expect(b.lastScanPrefixed, isFalse);
+  });
+
+  testWidgets('after the prefix a short code is still a scan', (tester) async {
+    setUpBuffer();
+    b.startPrefixed();
+    await type(tester, '12', gapMs: 100);
+    expect(b.enter(), isTrue);
+    expect(scans, ['12']);
+  });
+
+  testWidgets('the prefix with nothing after it: Enter passes, the gap ends the wait', (tester) async {
+    setUpBuffer();
+    b.startPrefixed();
+    expect(b.enter(), isFalse);
+    expect(b.holding, isFalse);
+
+    b.startPrefixed();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(b.holding, isFalse);
+    expect(human, isEmpty);
+  });
+
+  testWidgets('after the prefix a gap of prefixGap replays the characters', (tester) async {
+    setUpBuffer();
+    b.startPrefixed();
+    await type(tester, '46', gapMs: 100);
+    await tester.pump(const Duration(milliseconds: 499));
+    expect(human, isEmpty);
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(human.single, ['4', '6']);
+    expect(b.holding, isFalse);
+  });
+
+  testWidgets('the prefix replays what a person typed before it', (tester) async {
+    setUpBuffer();
+    await type(tester, 'ab');
+    b.startPrefixed();
+    expect(human.single, ['a', 'b']);
+    expect(b.holding, isTrue);
+    b.clear();
+  });
+
+  testWidgets('maxGap and minLength apply from the next burst', (tester) async {
+    setUpBuffer();
+    b
+      ..maxGap = const Duration(milliseconds: 60)
+      ..minLength = 6;
+    expect(await type(tester, '46012', gapMs: 50), 5);
+    expect(b.enter(), isFalse, reason: 'shorter than 6');
+    expect(human.single.join(), '46012');
+    await type(tester, '460123', gapMs: 50);
+    expect(b.enter(), isTrue);
+    expect(scans, ['460123']);
+  });
 }

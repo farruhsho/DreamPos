@@ -28,17 +28,21 @@ class DeviceChannel {
     }
   }
 
-  /// Two tones for a refused barcode scan (PICKER_SPEC §7.5 п. 4): low ones
-  /// in the browser; on Android the confirmation tone twice (the native side
-  /// has no other tone yet). Nothing elsewhere (Windows: SystemSound).
+  /// Two low tones for a refused barcode scan (PICKER_SPEC §7.5 п. 4) on
+  /// Android and in the browser; nothing elsewhere (Windows: see
+  /// `playScanRefusal`).
   static Future<void> refusalBeep() async {
     if (!kIsWeb && !isSupported) return;
     for (var i = 0; i < 2; i++) {
-      if (i > 0) await Future<void>.delayed(const Duration(milliseconds: 160));
+      if (i > 0) await Future<void>.delayed(const Duration(milliseconds: 230));
       if (kIsWeb) {
-        await WebScan.beep(frequency: 440);
+        await WebScan.beep(frequency: 330);
       } else {
-        await beep();
+        try {
+          await _ch.invokeMethod<void>('beepLow');
+        } catch (e) {
+          debugPrint('DeviceChannel.refusalBeep: $e');
+        }
       }
     }
   }

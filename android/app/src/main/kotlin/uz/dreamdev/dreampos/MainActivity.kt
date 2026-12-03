@@ -35,6 +35,7 @@ import java.util.zip.ZipFile
  * (docs/MOBILE.md).
  *
  * - `beep`: short confirmation tone after an accepted camera scan.
+ * - `beepLow`: short low tone; twice = a refused barcode scan (PICKER_SPEC §7.5 п. 4).
  * - `openAppSettings`: the app's system settings page (camera permission
  *   denied permanently).
  * - `takePhoto`: the system camera app (ACTION_IMAGE_CAPTURE) writes the
@@ -74,6 +75,10 @@ class MainActivity : FlutterActivity() {
                 when (call.method) {
                     "beep" -> {
                         beep()
+                        result.success(null)
+                    }
+                    "beepLow" -> {
+                        beep(ToneGenerator.TONE_PROP_NACK, 140)
                         result.success(null)
                     }
                     "openAppSettings" -> {
@@ -375,10 +380,10 @@ class MainActivity : FlutterActivity() {
 
     // ------------------------------------------------------------ beep
 
-    private fun beep() {
+    private fun beep(type: Int = ToneGenerator.TONE_PROP_BEEP, durationMs: Int = 120) {
         try {
             val t = tone ?: ToneGenerator(AudioManager.STREAM_NOTIFICATION, 80).also { tone = it }
-            t.startTone(ToneGenerator.TONE_PROP_BEEP, 120)
+            t.startTone(type, durationMs)
         } catch (e: RuntimeException) {
             // No audio route (or too many ToneGenerators): the haptic is enough.
             tone = null

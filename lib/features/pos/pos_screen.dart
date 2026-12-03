@@ -4,7 +4,9 @@
 // Narrow: product area + bottom bar with the total; the cart opens as a page.
 // A keyboard-wedge scanner is caught wherever the focus is (PICKER_SPEC
 // §7.5, [HidScanListener]): no click into the search field first. The field
-// still keeps focus on desktop for typing names and codes by hand.
+// still keeps focus on desktop for typing names and codes by hand; the
+// indicator at its right says the scanner is ready (or that the window is
+// not active, so scans go elsewhere).
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' hide Category;
@@ -13,8 +15,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
-import '../../core/hardware/camera/device_channel.dart';
 import '../../core/hardware/hid_scan_listener.dart';
+import '../../core/hardware/scan_config.dart';
+import '../../core/hardware/scan_tone.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
@@ -34,6 +37,13 @@ import 'widgets/product_area.dart';
 import 'widgets/sale_success_dialog.dart';
 
 const _kSideCartMinWidth = 900.0;
+
+/// How long «✓ Скан … → +1» stays under the scanner indicator (§7.5 п. 7).
+const _kLastScanShown = Duration(seconds: 2);
+
+/// Inactive longer than this with sales open: on return the cashier is told
+/// that scans did not reach the till meanwhile (§7.5 п. 8).
+const _kInactiveNotice = Duration(seconds: 3);
 
 /// «5*» typed into the search field before a scan: the scan's quantity
 /// (the `N*код` syntax of [parseScanInput]).
@@ -64,14 +74,25 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   bool _busy = false;
 
   /// Codes waiting for their turn; `fromField`: Enter in the search field
-  /// (the field is focused again afterwards), not the scanner hook.
-  final _scanQueue = <({String text, bool fromField})>[];
+  /// (the field is focused again afterwards), not the scanner hook; `scan`:
+  /// read by the scanner (shown under the indicator), not typed.
+  final _scanQueue = <({String text, bool fromField, bool scan})>[];
 
   /// Window-level scanner hook: scans with the focus anywhere (§7.5).
   late final _scanner = HidScanListener(active: _scannerActive, onScan: _onScan);
 
   /// The text Enter put back into the search after «not found».
   String? _putBack;
+
+  /// The app window has the keyboard (desktop and browser; §7.5 п. 8).
+  bool _windowActive = true;
+  late final AppLifecycleListener _life;
+  Timer? _inactiveTimer;
+  bool _inactiveLong = false;
+
+  /// The last accepted scan under the indicator, for [_kLastScanShown].
+  ({String code, String qty})? _lastScan;
+  Timer? _lastScanTimer;
 
   /// «В наличии» quick filter of the picker.
   bool _inStock = false;
@@ -88,7 +109,12 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   void initState() {
     super.initState();
     PosActions.scannerRefocus = _refocus;
-    _scanner.attach();
+    _scanner
+      ..configure(ref.read(scanConfigProvider))
+      ..attach();
+    _life = AppLifecycleListener(onStateChange: _onLifecycle);
+    final now = WidgetsBinding.instance.lifecycleState;
+    _windowActive = !_windowMatters || now == null || now == AppLifecycleState.resumed;
     if (widget.openParked) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _actions(context).showParked();
@@ -100,6 +126,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   void dispose() {
     if (PosActions.scannerRefocus == _refocus) PosActions.scannerRefocus = null;
     _scanner.detach();
+    _life.dispose();
+    _inactiveTimer?.cancel();
+    _lastScanTimer?.cancel();
     _debounce?.cancel();
     _errorTimer?.cancel();
     _search.dispose();
@@ -139,7 +168,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   /// Enter in the scanner field. The field is cleared at once and codes are
   /// queued, so a fast scanner never glues two barcodes together while the
   /// previous lookup is still running.
-  Future<void> _onSubmitted(String v) async {
+  Future<void> _onSubmitted(String v, {bool scan = false}) async {
     final text = v.trim();
     if (text.isEmpty) {
       _searchFocus.requestFocus();
@@ -147,7 +176,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     }
     _debounce?.cancel();
     _search.clear();
-    await _runQueue((text: text, fromField: true));
+    await _runQueue((text: text, fromField: true, scan: scan));
   }
 
   // ------------------------------------------------------------ scanner
@@ -184,7 +213,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       setState(() => _query = '');
     }
     _putBack = null;
-    _runQueue((text: multiplier ? '$typed$code' : code, fromField: false));
+    _runQueue((text: multiplier ? '$typed$code' : code, fromField: false, scan: true));
   }
 
   /// Whether [route] is the top route of its navigator and of every
@@ -204,8 +233,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     final l = context.l10n;
     // the focus may be on the payment window itself, not inside its content
     final title = HidScanZone.atFocus()?.title ?? (PosActions.paying ? l.commonPayment : null);
-    SystemSound.play(SystemSoundType.alert); // Windows; silent on Android and web
-    DeviceChannel.refusalBeep(); // Android and web
+    playScanRefusal();
     HapticFeedback.heavyImpact();
     ddShowToast(
       context,
@@ -215,9 +243,47 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     );
   }
 
+  /// A keyboard-wedge scanner types into the active window of the system:
+  /// another window in front (or the till minimised, or another browser
+  /// tab) gets the codes instead (§7.5 п. 8). Matters where the window can
+  /// lose the keyboard: desktop and the browser.
+  static bool get _windowMatters => kIsWeb || _isDesktop;
+
+  void _onLifecycle(AppLifecycleState state) {
+    if (!_windowMatters || !mounted) return;
+    final active = state == AppLifecycleState.resumed;
+    if (active == _windowActive) return;
+    setState(() => _windowActive = active);
+    _inactiveTimer?.cancel();
+    if (!active) {
+      _inactiveLong = false;
+      _inactiveTimer = Timer(_kInactiveNotice, () => _inactiveLong = true);
+      return;
+    }
+    // scans meanwhile went to another window: nobody knows whether any came
+    if (_inactiveLong && ref.read(posCanSellProvider)) {
+      ddShowToast(
+        context,
+        message: context.l10n.posScanMissedInactive,
+        tone: DdTone.warning,
+        duration: const Duration(seconds: 6),
+      );
+    }
+    _inactiveLong = false;
+  }
+
+  /// «✓ Скан … → +N» under the indicator for [_kLastScanShown].
+  void _showLastScan(String text, double qty) {
+    _lastScanTimer?.cancel();
+    setState(() => _lastScan = (code: parseScanInput(text)?.code ?? text, qty: Qty.format(qty)));
+    _lastScanTimer = Timer(_kLastScanShown, () {
+      if (mounted) setState(() => _lastScan = null);
+    });
+  }
+
   /// Looks the codes up one at a time. A scan from the hook leaves the focus
   /// where it is (no on-screen keyboard) and the search field as it is.
-  Future<void> _runQueue(({String text, bool fromField}) item) async {
+  Future<void> _runQueue(({String text, bool fromField, bool scan}) item) async {
     _scanQueue.add(item);
     if (_busy) return;
     setState(() {
@@ -226,18 +292,21 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     });
     var refocus = false;
     while (_scanQueue.isNotEmpty) {
-      final (:text, :fromField) = _scanQueue.removeAt(0);
+      final (:text, :fromField, :scan) = _scanQueue.removeAt(0);
       refocus |= fromField;
       ScanOutcome outcome;
+      final actions = fromField ? _actions(context) : PosActions(context, ref);
       try {
-        final actions = fromField ? _actions(context) : PosActions(context, ref);
         outcome = await actions.submitSearch(text);
       } catch (e) {
         if (mounted) showError(context, e);
         outcome = ScanOutcome.failed;
       }
       if (!mounted) return;
-      if (outcome == ScanOutcome.added) continue;
+      if (outcome == ScanOutcome.added) {
+        if (scan) _showLastScan(text, actions.lastAdded ?? 1);
+        continue;
+      }
       // Put the text back (selected) unless the cashier already typed or
       // scanned something new: the next scan simply replaces it.
       if (fromField && _search.text.isEmpty && _scanQueue.isEmpty) {
@@ -269,9 +338,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       // A scan: on a touch device it must not focus the field (no on-screen
       // keyboard); on desktop the field takes the focus back as before.
       if (_isDesktop) {
-        _onSubmitted(f.text);
+        _onSubmitted(f.text, scan: true);
       } else if (f.text.trim().isNotEmpty) {
-        _runQueue((text: f.text.trim(), fromField: false));
+        _runQueue((text: f.text.trim(), fromField: false, scan: true));
       }
     } else {
       _search.text = f.text;
@@ -421,6 +490,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     // keep settings (currency!) loaded
     ref.watch(settingsProvider);
     ref.listen(posScanForwardProvider, (_, next) => _onForwardedScan(next));
+    ref.listen(scanConfigProvider, (_, c) => _scanner.configure(c));
 
     return Focus(
       onKeyEvent: _onKey,
@@ -438,6 +508,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
               onClear: _clearSearch,
               error: _scanError,
               busy: _busy,
+              scanner: PosScanIndicator(windowActive: _windowActive, last: _lastScan),
             ),
             filter: posFilter(
               query: _query,

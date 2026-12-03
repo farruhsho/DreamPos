@@ -288,5 +288,10 @@
   "posColPrice": "Price",
   "posKeyViewHelp": "Products: grid or table",
   "posScanRefused": "Scan not accepted — close the window first",
-  "posScanRefusedIn": "Scan not accepted — close “{window}” first"
+  "posScanRefusedIn": "Scan not accepted — close “{window}” first",
+  "posScannerReady": "Scanner ready · no click needed",
+  "posScannerInactive": "Window inactive — scans won’t arrive",
+  "posScannerLast": "Scan {code} → +{qty}",
+  "posSearchHintCode": "Name or code",
+  "posScanMissedInactive": "Scans were not received while the window was inactive — check the receipt"
 }

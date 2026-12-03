@@ -288,5 +288,10 @@
   "posColPrice": "Narx",
   "posKeyViewHelp": "Tovarlar: kartalar yoki jadval",
   "posScanRefused": "Skan qabul qilinmadi — avval oynani yoping",
-  "posScanRefusedIn": "Skan qabul qilinmadi — avval “{window}” oynasini yoping"
+  "posScanRefusedIn": "Skan qabul qilinmadi — avval “{window}” oynasini yoping",
+  "posScannerReady": "Skaner tayyor · bosish shart emas",
+  "posScannerInactive": "Oyna faol emas — skan yetib bormaydi",
+  "posScannerLast": "Skan {code} → +{qty}",
+  "posSearchHintCode": "Nom yoki kod",
+  "posScanMissedInactive": "Oyna faol boʻlmaganida skanlar qabul qilinmadi — chekni tekshiring"
 }

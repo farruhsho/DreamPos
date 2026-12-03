@@ -19,12 +19,17 @@ import 'dart:async';
 /// for the reply, and the timer's wake-up is fetched before queued keyboard
 /// input. Then the buffer waits [retryGap] more (up to [maxRetries] times)
 /// before deciding a person typed.
+///
+/// A slow Bluetooth scanner (§7.5 п. 9) is told by its prefix instead:
+/// after [startPrefixed] every character is held, however slow, until Enter
+/// (a scan) or a gap of [prefixGap] (a person after all: replayed).
 class HidScanBuffer<E> {
   HidScanBuffer({
     required this.onScan,
     required this.onHuman,
     this.maxGap = const Duration(milliseconds: 30),
     this.minLength = 4,
+    this.prefixGap = const Duration(milliseconds: 500),
     this.maxLength = 256,
     this.retryGap = const Duration(milliseconds: 15),
     this.maxRetries = 4,
@@ -37,11 +42,15 @@ class HidScanBuffer<E> {
   /// The held events were typed by a person: replay them, oldest first.
   final void Function(List<E> events) onHuman;
 
-  /// `scan_hid_max_interval_ms` (PW W39).
-  final Duration maxGap;
+  /// `scan_hid_max_interval_ms` (PW W39); a change applies from the next
+  /// key.
+  Duration maxGap;
 
   /// `scan_min_length` (ПР‑ПДБ‑08).
-  final int minLength;
+  int minLength;
+
+  /// The longest gap inside a burst that began with the scanner's prefix.
+  Duration prefixGap;
 
   /// A burst longer than this without Enter is not a scan.
   final int maxLength;
@@ -67,16 +76,35 @@ class HidScanBuffer<E> {
   Duration _armedAt = Duration.zero;
   Duration _armedFor = Duration.zero;
   int _retries = 0;
+  bool _prefixed = false;
 
-  /// Whether characters are being held.
-  bool get holding => _events.isNotEmpty;
+  /// Whether the last scan began with the scanner's prefix (not told by
+  /// speed).
+  bool lastScanPrefixed = false;
+
+  /// Whether the last [enter] came after a fast burst shorter than
+  /// [minLength] (replayed, not a scan).
+  bool lastEnterShort = false;
+
+  /// Whether characters are being held (or the prefix arrived and the
+  /// characters are awaited).
+  bool get holding => _events.isNotEmpty || _prefixed;
+
+  /// The scanner's prefix arrived (§7.5 п. 9): characters a person typed
+  /// before it are replayed first; then every character is held until
+  /// Enter, a gap of [prefixGap] or [flush].
+  void startPrefixed() {
+    flush();
+    _prefixed = true;
+    _restart();
+  }
 
   /// A printable [character] arrived with its key [event]. Returns true when
   /// it is held (the caller reports the key as handled), false when the
   /// caller must let it through: [canStart] false (a space never starts a
   /// code) with nothing held, or the burst is already too long.
   bool add(E event, String character, {bool canStart = true}) {
-    if (_events.isEmpty && !canStart) return false;
+    if (_events.isEmpty && !canStart && !_prefixed) return false;
     if (_events.length >= maxLength) {
       flush();
       return false;
@@ -90,27 +118,37 @@ class HidScanBuffer<E> {
   /// Another key event of the burst (a key release, Shift, Ctrl…): the gap
   /// starts again. Nothing happens when nothing is held.
   void touch() {
-    if (_events.isNotEmpty) _restart();
+    if (holding) _restart();
   }
 
   /// Enter arrived. Returns true when it ends a scan (the caller consumes the
   /// Enter); false when nothing or too little was held (the held characters
-  /// were replayed first, so the Enter follows them).
+  /// were replayed first, so the Enter follows them). After the prefix any
+  /// non-empty code is a scan.
   bool enter() {
-    if (_events.isEmpty) return false;
-    if (_text.length < minLength) {
+    final prefixed = _prefixed;
+    lastEnterShort = !prefixed && _events.isNotEmpty && _text.length < minLength;
+    if (_events.isEmpty) {
+      _reset();
+      return false;
+    }
+    if (!prefixed && _text.length < minLength) {
       flush();
       return false;
     }
     final code = _text.toString();
     _reset();
+    lastScanPrefixed = prefixed;
     onScan(code);
     return true;
   }
 
   /// The held characters were typed by a person: replays them now.
   void flush() {
-    if (_events.isEmpty) return;
+    if (_events.isEmpty) {
+      _reset();
+      return;
+    }
     final events = List<E>.of(_events);
     _reset();
     onHuman(events);
@@ -121,7 +159,7 @@ class HidScanBuffer<E> {
 
   void _restart() {
     _retries = 0;
-    _arm(maxGap);
+    _arm(_prefixed ? prefixGap : maxGap);
   }
 
   void _arm(Duration d) {
@@ -145,6 +183,7 @@ class HidScanBuffer<E> {
     _timer?.cancel();
     _timer = null;
     _retries = 0;
+    _prefixed = false;
     _events.clear();
     _text.clear();
   }

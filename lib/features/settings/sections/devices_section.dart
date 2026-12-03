@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'dart:typed_data';
+import 'package:flutter/services.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pdf/pdf.dart';
@@ -9,7 +9,9 @@ import 'package:printing/printing.dart';
 
 import '../../../core/db/database.dart';
 import '../../../core/design/design.dart';
+import '../../../core/hardware/hid_scan_listener.dart';
 import '../../../core/hardware/pdf_fonts.dart';
+import '../../../core/hardware/scan_config.dart';
 import '../../../core/providers.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
@@ -27,7 +29,7 @@ class DevicesSection extends ConsumerWidget {
     return SectionView(
       title: context.l10n.settingsSecDevices,
       description: context.l10n.settingsDevicesDesc,
-      children: const [_RegistersCard(), _ThisDeviceCard(), _PrinterCard(), _ScannerTipsCard()],
+      children: const [_RegistersCard(), _ThisDeviceCard(), _PrinterCard(), _ScannerCard()],
     );
   }
 }
@@ -404,12 +406,22 @@ class _PrinterCardState extends ConsumerState<_PrinterCard> {
   }
 }
 
-class _ScannerTipsCard extends StatelessWidget {
-  const _ScannerTipsCard();
+/// «Сканер штрихкодов» (SCR-SET-16): this device's keyboard-wedge scanner
+/// (PICKER_SPEC §7.5 пп. 2, 9) — the check, the prefix of a slow Bluetooth
+/// scanner, the speed and the shortest code — and the setup tips.
+class _ScannerCard extends ConsumerWidget {
+  const _ScannerCard();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    final cfg = ref.watch(scanConfigProvider);
+    void set(ScanConfig c) => ref.read(scanConfigProvider.notifier).set(c);
+    String prefixName(HidScanPrefix p) => switch (p) {
+          HidScanPrefix.none => l.settingsScanPrefixNone,
+          HidScanPrefix.stx => 'STX (Ctrl+B)',
+          HidScanPrefix.f7 => 'F7',
+        };
     final tips = [
       l.settingsScannerTip1,
       l.settingsScannerTip2,
@@ -419,7 +431,211 @@ class _ScannerTipsCard extends StatelessWidget {
     ];
     return SettingsGroup(
       title: l.settingsScanner,
-      child: SettingsCard(padding: const EdgeInsets.all(DdSpace.s20), child: SettingsSteps(tips)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TileCard(
+            children: [
+              SettingRow(
+                title: l.settingsScanCheck,
+                help: l.settingsScanCheckHelp,
+                control: OutlinedButton.icon(
+                  key: const Key('scanner-check'),
+                  onPressed: () => showDialog<void>(context: context, builder: (_) => const _ScannerCheckDialog()),
+                  icon: const DdIcon(DdIcons.scan, size: DdSizesTokens.iconSm),
+                  label: Text(l.settingsScanCheck),
+                ),
+              ),
+              SettingRow(
+                title: l.settingsScanPrefix,
+                help: l.settingsScanPrefixHelp('${cfg.maxIntervalMs}'),
+                control: DropdownButton<HidScanPrefix>(
+                  key: const Key('scanner-prefix'),
+                  value: cfg.prefix,
+                  items: [
+                    for (final p in HidScanPrefix.values) DropdownMenuItem(value: p, child: Text(prefixName(p))),
+                  ],
+                  onChanged: (v) => v == null ? null : set(cfg.copyWith(prefix: v)),
+                ),
+              ),
+              SettingRow(
+                title: l.settingsScanInterval,
+                help: l.settingsScanIntervalHelp,
+                control: DropdownButton<int>(
+                  key: const Key('scanner-interval'),
+                  value: cfg.maxIntervalMs,
+                  items: [
+                    for (final ms in ScanConfig.intervalChoices)
+                      DropdownMenuItem(value: ms, child: Text(l.settingsScanMs('$ms'))),
+                  ],
+                  onChanged: (v) => v == null ? null : set(cfg.copyWith(maxIntervalMs: v)),
+                ),
+              ),
+              SettingRow(
+                title: l.settingsScanMinLength,
+                help: l.settingsScanMinLengthHelp,
+                control: DropdownButton<int>(
+                  key: const Key('scanner-min-length'),
+                  value: cfg.minLength,
+                  items: [
+                    for (final n in ScanConfig.minLengthChoices) DropdownMenuItem(value: n, child: Text('$n')),
+                  ],
+                  onChanged: (v) => v == null ? null : set(cfg.copyWith(minLength: v)),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: DdSpace.s12),
+          SettingsCard(padding: const EdgeInsets.all(DdSpace.s20), child: SettingsSteps(tips)),
+        ],
+      ),
+    );
+  }
+}
+
+/// «Проверить сканер»: what a scan brought and how it was told — by speed
+/// or by the prefix. Characters that came slowly and ended with Enter were
+/// typed (or came from a slow scanner without its prefix).
+class _ScannerCheckDialog extends ConsumerStatefulWidget {
+  const _ScannerCheckDialog();
+
+  @override
+  ConsumerState<_ScannerCheckDialog> createState() => _ScannerCheckDialogState();
+}
+
+class _ScannerCheckDialogState extends ConsumerState<_ScannerCheckDialog> {
+  late final _listener = HidScanListener(active: () => mounted, onScan: _onScan);
+  final _typed = StringBuffer();
+  ({String code, bool prefixed})? _scan;
+  String? _slow;
+
+  /// [_slow] came fast but was shorter than the shortest code.
+  bool _short = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _listener
+      ..configure(ref.read(scanConfigProvider))
+      ..attach();
+  }
+
+  @override
+  void dispose() {
+    _listener.detach();
+    super.dispose();
+  }
+
+  void _onScan(String code) {
+    if (!mounted) return;
+    setState(() {
+      _scan = (code: code, prefixed: _listener.lastScanPrefixed);
+      _slow = null;
+      _typed.clear();
+    });
+  }
+
+  /// Keys the hook let through: a person's (or a slow scanner's) characters
+  /// and the Enter after them.
+  KeyEventResult _onKey(FocusNode _, KeyEvent e) {
+    if (e is! KeyDownEvent) return KeyEventResult.ignored;
+    if (e.logicalKey == LogicalKeyboardKey.enter || e.logicalKey == LogicalKeyboardKey.numpadEnter) {
+      if (_typed.isEmpty) return KeyEventResult.ignored;
+      setState(() {
+        _slow = _typed.toString();
+        _short = _listener.lastEnterShort;
+        _scan = null;
+        _typed.clear();
+      });
+      return KeyEventResult.handled;
+    }
+    final ch = e.character;
+    if (ch != null && ch.runes.length == 1 && ch.runes.first >= 0x20 && ch.runes.first != 0x7f) {
+      _typed.write(ch);
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  /// A marking code: AI 01 + GTIN-14 + AI 21 (serial), with or without a
+  /// symbology identifier or a leading group separator.
+  static final _marking = RegExp(r'^(?:\][A-Za-z]\d)?\u001d*01\d{14}21');
+
+  /// The kind of code, when it is clear from the code itself.
+  static String? _kind(String code, AppLocalizations l) {
+    if (_marking.hasMatch(code)) return l.settingsScanCheckMarking;
+    if (!RegExp(r'^\d+$').hasMatch(code)) return null;
+    return switch (code.length) {
+      8 => 'EAN-8',
+      12 => 'UPC-A',
+      13 => 'EAN-13',
+      14 => 'GTIN-14',
+      _ => null,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dd = context.dd;
+    final c = dd.colors;
+    final l = context.l10n;
+    final scan = _scan;
+    final slow = _slow;
+    // the keys come here wherever the focus is in the window (the Close
+    // button too: its Enter must not close the window after slow typing)
+    return Focus(
+      autofocus: true,
+      onKeyEvent: _onKey,
+      child: AlertDialog(
+        title: Text(l.settingsScanCheck),
+        content: SizedBox(
+          width: 440,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l.settingsScanCheckPrompt, style: dd.type.body.copyWith(color: c.textSecondary)),
+              if (scan != null) ...[
+                const SizedBox(height: DdSpace.s16),
+                Row(
+                  children: [
+                    DdIcon(DdIcons.checkCircle, size: DdSizesTokens.iconSm, color: c.successText),
+                    const SizedBox(width: DdSpace.s8),
+                    Text(l.settingsScanCheckOk, style: dd.type.label.copyWith(color: c.successText)),
+                  ],
+                ),
+                const SizedBox(height: DdSpace.s8),
+                SelectableText(
+                  // the GS1 group separator is invisible: show its symbol
+                  scan.code.replaceAll('\u001d', '␝'),
+                  key: const Key('scanner-check-code'),
+                  style: dd.type.mono.copyWith(color: c.textPrimary),
+                ),
+                const SizedBox(height: DdSpace.s4),
+                Text(
+                  [
+                    ?_kind(scan.code, l),
+                    l.settingsScanCheckLength('${scan.code.length}'),
+                    scan.prefixed ? l.settingsScanCheckByPrefix : l.settingsScanCheckBySpeed,
+                  ].join(' · '),
+                  style: dd.type.bodySm.copyWith(color: c.textSecondary),
+                ),
+              ],
+              if (slow != null) ...[
+                const SizedBox(height: DdSpace.s16),
+                InfoBanner(
+                  tone: DdTone.warning,
+                  lucide: DdIcons.alertTriangle,
+                  text: _short
+                      ? l.settingsScanCheckShort(slow, '${ref.read(scanConfigProvider).minLength}')
+                      : l.settingsScanCheckSlow(slow),
+                ),
+              ],
+            ],
+          ),
+        ),
+        actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.commonClose))],
+      ),
     );
   }
 }

@@ -5838,6 +5838,21 @@
       }
     }
   },
+  "posScannerReady": "Сканер готов · клик не нужен",
+  "posScannerInactive": "Окно не активно — скан не дойдёт",
+  "posScannerLast": "Скан {code} → +{qty}",
+  "@posScannerLast": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "posSearchHintCode": "Название или код",
+  "posScanMissedInactive": "Пока окно было не активно, сканы не принимались — проверьте чек",
   "prodRoundNearest": "До ближайшего",
   "prodRoundUp": "Вверх",
   "prodRoundDown": "Вниз",
@@ -9847,6 +9862,62 @@
   "settingsUpdateWebReload": "Обновить страницу",
   "settingsUpdateWebHint": "Новая версия загрузится после обновления страницы. Несохранённые изменения на открытых экранах будут потеряны.",
   "settingsUpdateCartOpen": "В кассе открыт чек. Оплатите, отложите или очистите его, затем запустите установку.",
+  "settingsScanPrefix": "Префикс медленного сканера",
+  "settingsScanPrefixHelp": "Для Bluetooth‑сканера, который передаёт символы медленнее {ms} мс: запрограммируйте в сканере префикс и выберите здесь тот же — скан узнаётся по префиксу, а не по скорости.",
+  "@settingsScanPrefixHelp": {
+    "placeholders": {
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsScanPrefixNone": "Нет",
+  "settingsScanInterval": "Скорость сканера",
+  "settingsScanIntervalHelp": "Символы чаще, чем через это время, с Enter в конце — скан; реже — набор с клавиатуры.",
+  "settingsScanMs": "{ms} мс",
+  "@settingsScanMs": {
+    "placeholders": {
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsScanMinLength": "Наименьшая длина кода",
+  "settingsScanMinLengthHelp": "Более короткий быстрый набор с Enter считается набором с клавиатуры.",
+  "settingsScanCheck": "Проверить сканер",
+  "settingsScanCheckHelp": "Отсканируйте штрихкод — DreamPOS покажет, что получил и как его узнал.",
+  "settingsScanCheckPrompt": "Отсканируйте любой штрихкод. Щёлкать никуда не нужно.",
+  "settingsScanCheckOk": "Скан принят",
+  "settingsScanCheckLength": "длина {n}",
+  "@settingsScanCheckLength": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsScanCheckBySpeed": "узнан по скорости",
+  "settingsScanCheckByPrefix": "узнан по префиксу",
+  "settingsScanCheckMarking": "код маркировки GS1",
+  "settingsScanCheckSlow": "Символы пришли медленно, как с клавиатуры: «{text}». Это не скан. Если это сканер, задайте ему префикс.",
+  "@settingsScanCheckSlow": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsScanCheckShort": "Символы пришли быстро, но код короче наименьшей длины ({min}): «{text}». Уменьшите «Наименьшую длину кода».",
+  "@settingsScanCheckShort": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
   "shiftClosingTitle": "Закрытие смены",
   "shiftClosed": "Смена закрыта",
   "shiftCloseConfirmTitle": "Закрыть смену?",

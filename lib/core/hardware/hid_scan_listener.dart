@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'hid_scan_buffer.dart';
+import 'scan_config.dart';
 
 /// Window-level hook for a keyboard-wedge (HID) barcode scanner
 /// (PICKER_SPEC §7.5 п. 2): a scan is caught wherever the keyboard focus is,
@@ -23,12 +24,17 @@ import 'hid_scan_buffer.dart';
 /// codes (`\u001d` in the code). Other keys with Ctrl, Alt or Meta, key
 /// repeats, IME composition and every key while [active] is false end the
 /// burst (it is replayed) and pass untouched.
+///
+/// A slow Bluetooth scanner is told by its [prefix] instead of its speed
+/// (§7.5 п. 9): the prefix key is consumed and the characters after it are
+/// held, however slow, until Enter.
 class HidScanListener {
   HidScanListener({
     required this.active,
     required this.onScan,
     Duration maxGap = const Duration(milliseconds: 30),
     int minLength = 4,
+    this.prefix = HidScanPrefix.none,
   }) {
     _buffer = HidScanBuffer<_Held>(
       onScan: (code) => onScan(code),
@@ -43,6 +49,24 @@ class HidScanListener {
 
   /// A scan was read.
   final void Function(String code) onScan;
+
+  /// The key the scanner sends before every code (§7.5 п. 9).
+  HidScanPrefix prefix;
+
+  /// Applies this device's scanner settings (from the next key on).
+  void configure(ScanConfig c) {
+    prefix = c.prefix;
+    _buffer
+      ..maxGap = c.maxGap
+      ..minLength = c.minLength;
+  }
+
+  /// Whether the last scan was told by the prefix (not by speed).
+  bool get lastScanPrefixed => _buffer.lastScanPrefixed;
+
+  /// Whether the last Enter came after a fast burst shorter than the
+  /// shortest code (so it was let through, not taken as a scan).
+  bool get lastEnterShort => _buffer.lastEnterShort;
 
   late final HidScanBuffer<_Held> _buffer;
   bool _replaying = false;
@@ -87,13 +111,23 @@ class HidScanListener {
   static const _gs = '\u001d';
 
   /// Ctrl+] — how a keyboard-wedge scanner types the group separator.
-  static bool _isGroupSeparator(KeyEvent e) {
-    if (e.character == _gs) return true;
+  static bool _isGroupSeparator(KeyEvent e) =>
+      e.character == _gs ||
+      _ctrlOnly &&
+          (e.logicalKey == LogicalKeyboardKey.bracketRight || e.physicalKey == PhysicalKeyboardKey.bracketRight);
+
+  /// The scanner's [prefix] key: STX comes as Ctrl+B (the physical key too:
+  /// the letter differs on other layouts).
+  bool _isPrefix(KeyEvent e) => switch (prefix) {
+        HidScanPrefix.none => false,
+        HidScanPrefix.stx => e.character == '\u0002' ||
+            _ctrlOnly && (e.logicalKey == LogicalKeyboardKey.keyB || e.physicalKey == PhysicalKeyboardKey.keyB),
+        HidScanPrefix.f7 => e.logicalKey == LogicalKeyboardKey.f7 && !_chordPressed,
+      };
+
+  static bool get _ctrlOnly {
     final hw = HardwareKeyboard.instance;
-    return hw.isControlPressed &&
-        !hw.isAltPressed &&
-        !hw.isMetaPressed &&
-        (e.logicalKey == LogicalKeyboardKey.bracketRight || e.physicalKey == PhysicalKeyboardKey.bracketRight);
+    return hw.isControlPressed && !hw.isAltPressed && !hw.isMetaPressed;
   }
 
   static bool _isEnter(LogicalKeyboardKey k) => k == LogicalKeyboardKey.enter || k == LogicalKeyboardKey.numpadEnter;
@@ -125,6 +159,18 @@ class HidScanListener {
     if (e is KeyUpEvent || _modifiers.contains(e.logicalKey)) {
       _buffer.touch();
       return KeyEventResult.ignored;
+    }
+    // The scanner's prefix never reaches the focus tree or the browser,
+    // with the hook on or off (on the web Ctrl+B would type «b» into the
+    // sale-success window, F7 would open caret browsing); it starts a held
+    // burst only while the hook is on.
+    if (e is KeyDownEvent && _isPrefix(e)) {
+      if (active() && !_composing()) {
+        _buffer.startPrefixed();
+      } else {
+        _buffer.flush();
+      }
+      return KeyEventResult.handled;
     }
     if (e is! KeyDownEvent || !active() || _composing()) {
       _buffer.flush();

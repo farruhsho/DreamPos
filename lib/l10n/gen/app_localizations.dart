@@ -12125,6 +12125,36 @@ abstract class AppLocalizations {
   /// **'Скан не принят — сначала закройте «{window}»'**
   String posScanRefusedIn(String window);
 
+  /// No description provided for @posScannerReady.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сканер готов · клик не нужен'**
+  String get posScannerReady;
+
+  /// No description provided for @posScannerInactive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Окно не активно — скан не дойдёт'**
+  String get posScannerInactive;
+
+  /// No description provided for @posScannerLast.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скан {code} → +{qty}'**
+  String posScannerLast(String code, String qty);
+
+  /// No description provided for @posSearchHintCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название или код'**
+  String get posSearchHintCode;
+
+  /// No description provided for @posScanMissedInactive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока окно было не активно, сканы не принимались — проверьте чек'**
+  String get posScanMissedInactive;
+
   /// No description provided for @prodRoundNearest.
   ///
   /// In ru, this message translates to:
@@ -20347,6 +20377,114 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'В кассе открыт чек. Оплатите, отложите или очистите его, затем запустите установку.'**
   String get settingsUpdateCartOpen;
+
+  /// No description provided for @settingsScanPrefix.
+  ///
+  /// In ru, this message translates to:
+  /// **'Префикс медленного сканера'**
+  String get settingsScanPrefix;
+
+  /// No description provided for @settingsScanPrefixHelp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для Bluetooth‑сканера, который передаёт символы медленнее {ms} мс: запрограммируйте в сканере префикс и выберите здесь тот же — скан узнаётся по префиксу, а не по скорости.'**
+  String settingsScanPrefixHelp(String ms);
+
+  /// No description provided for @settingsScanPrefixNone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет'**
+  String get settingsScanPrefixNone;
+
+  /// No description provided for @settingsScanInterval.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скорость сканера'**
+  String get settingsScanInterval;
+
+  /// No description provided for @settingsScanIntervalHelp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Символы чаще, чем через это время, с Enter в конце — скан; реже — набор с клавиатуры.'**
+  String get settingsScanIntervalHelp;
+
+  /// No description provided for @settingsScanMs.
+  ///
+  /// In ru, this message translates to:
+  /// **'{ms} мс'**
+  String settingsScanMs(String ms);
+
+  /// No description provided for @settingsScanMinLength.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наименьшая длина кода'**
+  String get settingsScanMinLength;
+
+  /// No description provided for @settingsScanMinLengthHelp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Более короткий быстрый набор с Enter считается набором с клавиатуры.'**
+  String get settingsScanMinLengthHelp;
+
+  /// No description provided for @settingsScanCheck.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить сканер'**
+  String get settingsScanCheck;
+
+  /// No description provided for @settingsScanCheckHelp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отсканируйте штрихкод — DreamPOS покажет, что получил и как его узнал.'**
+  String get settingsScanCheckHelp;
+
+  /// No description provided for @settingsScanCheckPrompt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отсканируйте любой штрихкод. Щёлкать никуда не нужно.'**
+  String get settingsScanCheckPrompt;
+
+  /// No description provided for @settingsScanCheckOk.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скан принят'**
+  String get settingsScanCheckOk;
+
+  /// No description provided for @settingsScanCheckLength.
+  ///
+  /// In ru, this message translates to:
+  /// **'длина {n}'**
+  String settingsScanCheckLength(String n);
+
+  /// No description provided for @settingsScanCheckBySpeed.
+  ///
+  /// In ru, this message translates to:
+  /// **'узнан по скорости'**
+  String get settingsScanCheckBySpeed;
+
+  /// No description provided for @settingsScanCheckByPrefix.
+  ///
+  /// In ru, this message translates to:
+  /// **'узнан по префиксу'**
+  String get settingsScanCheckByPrefix;
+
+  /// No description provided for @settingsScanCheckMarking.
+  ///
+  /// In ru, this message translates to:
+  /// **'код маркировки GS1'**
+  String get settingsScanCheckMarking;
+
+  /// No description provided for @settingsScanCheckSlow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Символы пришли медленно, как с клавиатуры: «{text}». Это не скан. Если это сканер, задайте ему префикс.'**
+  String settingsScanCheckSlow(String text);
+
+  /// No description provided for @settingsScanCheckShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Символы пришли быстро, но код короче наименьшей длины ({min}): «{text}». Уменьшите «Наименьшую длину кода».'**
+  String settingsScanCheckShort(String min, String text);
 
   /// No description provided for @shiftClosingTitle.
   ///

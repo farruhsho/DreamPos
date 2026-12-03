@@ -68,7 +68,11 @@ class _SaleSuccessDialogState extends ConsumerState<SaleSuccessDialog> {
       return KeyEventResult.handled;
     }
     final ch = e.character;
-    if (ch != null && _scanChar.hasMatch(ch)) {
+    final hw = HardwareKeyboard.instance;
+    // a shortcut is not a character of a code (the browser reports «b» for
+    // Ctrl+B, a slow scanner's STX prefix)
+    final chord = hw.isControlPressed || hw.isAltPressed || hw.isMetaPressed;
+    if (ch != null && !chord && _scanChar.hasMatch(ch)) {
       _typed.write(ch);
       return KeyEventResult.handled;
     }

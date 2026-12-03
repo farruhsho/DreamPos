@@ -18,6 +18,19 @@ import 'product_tile.dart';
 export 'category_nav.dart' show CategoryChips, SubcategoryChips;
 export 'product_tile.dart';
 
+/// What the scanner indicator in the till's search field shows
+/// (PICKER_SPEC §7.5 пп. 7–8, PICK-20).
+class PosScanIndicator {
+  const PosScanIndicator({this.windowActive = true, this.last});
+
+  /// The app window has the keyboard: a keyboard-wedge scanner types into
+  /// the active window of the system, so scans reach the till only then.
+  final bool windowActive;
+
+  /// The last accepted scan (for 2 s): its code and the quantity added.
+  final ({String code, String qty})? last;
+}
+
 class PosSearchBar extends StatelessWidget {
   const PosSearchBar({
     super.key,
@@ -28,6 +41,7 @@ class PosSearchBar extends StatelessWidget {
     required this.onClear,
     this.error,
     this.busy = false,
+    this.scanner,
   });
 
   final TextEditingController controller;
@@ -38,10 +52,12 @@ class PosSearchBar extends StatelessWidget {
   final String? error;
   final bool busy;
 
+  /// The scanner indicator at the right of the field; null: none.
+  final PosScanIndicator? scanner;
+
   @override
   Widget build(BuildContext context) {
-    final dd = context.dd;
-    final c = dd.colors;
+    final c = context.dd.colors;
     final compact = context.isCompact;
     // `dd-input-group--pos`: 56 high (`control-pos`), radius lg; scan icon
     // `icon-lg` on desktop, search icon `icon-sm` on phones.
@@ -54,6 +70,18 @@ class PosSearchBar extends StatelessWidget {
                 size: compact ? DdSizesTokens.iconSm : DdSizesTokens.iconLg, color: c.textSecondary),
       ),
     );
+    return LayoutBuilder(builder: (context, box) => _field(context, box.maxWidth, prefix));
+  }
+
+  Widget _field(BuildContext context, double width, Widget prefix) {
+    final dd = context.dd;
+    final c = dd.colors;
+    final compact = context.isCompact;
+    final scanner = this.scanner;
+    // the indicator takes at most ~40 % of the field; too little room for its
+    // text: the dot alone (as on a phone)
+    final indicatorWidth = width.isFinite ? width * 0.4 : 320.0;
+    final dotOnly = compact || indicatorWidth < 150;
     return TextField(
       key: const Key('pos-search'),
       controller: controller,
@@ -63,14 +91,20 @@ class PosSearchBar extends StatelessWidget {
       style: dd.type.posBody.copyWith(color: c.textPrimary),
       decoration: posInputDecoration(
         context,
-        hint: compact ? context.l10n.posSearchHintShort : context.l10n.posSearchHint,
+        // the indicator takes the place of the long hint (PICK-20)
+        hint: compact
+            ? context.l10n.posSearchHintShort
+            : scanner != null
+                ? context.l10n.posSearchHintCode
+                : context.l10n.posSearchHint,
         error: error,
         prefix: prefix,
         suffix: ListenableBuilder(
           listenable: controller,
           builder: (_, _) {
+            Widget? trailing;
             if (controller.text.isNotEmpty) {
-              return Padding(
+              trailing = Padding(
                 padding: const EdgeInsetsDirectional.only(end: DdSpace.s4),
                 child: PosIconButton(
                   icon: DdIcons.x,
@@ -79,14 +113,20 @@ class PosSearchBar extends StatelessWidget {
                   size: DdSizesTokens.controlLg,
                 ),
               );
-            }
-            if (posIsDesktop && !compact) {
-              return const Padding(
+            } else if (posIsDesktop && !compact) {
+              trailing = const Padding(
                 padding: EdgeInsetsDirectional.only(end: DdSpace.s16),
                 child: Center(widthFactor: 1, child: PosKbd('F2')),
               );
             }
-            return const SizedBox.shrink();
+            if (scanner == null) return trailing ?? const SizedBox.shrink();
+            return Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _ScanIndicatorView(scanner, compact: dotOnly, maxWidth: indicatorWidth),
+                trailing ?? const SizedBox(width: DdSpace.s12),
+              ],
+            );
           },
         ),
       ).copyWith(
@@ -95,6 +135,115 @@ class PosSearchBar extends StatelessWidget {
       ),
       onChanged: onChanged,
       onSubmitted: onSubmitted,
+    );
+  }
+}
+
+/// «● Сканер готов · клик не нужен» (or «Окно не активно — скан не
+/// дойдёт») and, for 2 s after a scan, «✓ Скан … → +1» below it. On a phone
+/// only the dot (a check after a scan), with the text as its tooltip.
+class _ScanIndicatorView extends StatelessWidget {
+  const _ScanIndicatorView(this.status, {required this.compact, required this.maxWidth});
+
+  final PosScanIndicator status;
+  final bool compact;
+
+  /// Long texts (another language, large text) end in «…» within this.
+  final double maxWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final dd = context.dd;
+    final c = dd.colors;
+    final l = context.l10n;
+    final ready = status.windowActive;
+    final state = ready ? l.posScannerReady : l.posScannerInactive;
+    final last = status.last;
+    final lastText = last == null ? null : l.posScannerLast(last.code, last.qty);
+    final dot = Container(
+      width: DdSpace.s8,
+      height: DdSpace.s8,
+      decoration: BoxDecoration(color: ready ? c.success : c.warning, shape: BoxShape.circle),
+    );
+    final check = DdIcon(DdIcons.check, size: DdSizesTokens.iconXs, color: c.successText);
+    if (compact) {
+      return Tooltip(
+        message: lastText ?? state,
+        child: Semantics(
+          liveRegion: true,
+          label: state,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(start: DdSpace.s8, end: DdSpace.s4),
+            child: SizedBox.square(
+              dimension: DdSizesTokens.iconXs,
+              child: Center(child: last != null && ready ? check : dot),
+            ),
+          ),
+        ),
+      );
+    }
+    final small = dd.type.caption;
+    return Container(
+      key: const Key('pos-scan-indicator'),
+      constraints: BoxConstraints(maxWidth: maxWidth),
+      margin: const EdgeInsets.symmetric(vertical: DdSpace.s8),
+      padding: const EdgeInsetsDirectional.only(start: DdSpace.s12, end: DdSpace.s12),
+      decoration: BoxDecoration(border: BorderDirectional(start: BorderSide(color: c.borderSubtle))),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                dot,
+                const SizedBox(width: DdSpace.s6),
+                Flexible(
+                  child: Text(
+                    state,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: small.copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: ready ? c.textSecondary : c.warningText,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (lastText != null) ...[
+            const SizedBox(height: DdSpace.s2),
+            // the toast-free scan is spoken by the receipt; this line is visual
+            ExcludeSemantics(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  check,
+                  const SizedBox(width: DdSpace.s4),
+                  Flexible(
+                    child: Text(
+                      lastText,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: small.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: c.successText,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

@@ -7245,6 +7245,24 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get posScannerReady => 'Сканер готов · клик не нужен';
+
+  @override
+  String get posScannerInactive => 'Окно не активно — скан не дойдёт';
+
+  @override
+  String posScannerLast(String code, String qty) {
+    return 'Скан $code → +$qty';
+  }
+
+  @override
+  String get posSearchHintCode => 'Название или код';
+
+  @override
+  String get posScanMissedInactive =>
+      'Пока окно было не активно, сканы не принимались — проверьте чек';
+
+  @override
   String get prodRoundNearest => 'До ближайшего';
 
   @override
@@ -12223,6 +12241,74 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get settingsUpdateCartOpen =>
       'В кассе открыт чек. Оплатите, отложите или очистите его, затем запустите установку.';
+
+  @override
+  String get settingsScanPrefix => 'Префикс медленного сканера';
+
+  @override
+  String settingsScanPrefixHelp(String ms) {
+    return 'Для Bluetooth‑сканера, который передаёт символы медленнее $ms мс: запрограммируйте в сканере префикс и выберите здесь тот же — скан узнаётся по префиксу, а не по скорости.';
+  }
+
+  @override
+  String get settingsScanPrefixNone => 'Нет';
+
+  @override
+  String get settingsScanInterval => 'Скорость сканера';
+
+  @override
+  String get settingsScanIntervalHelp =>
+      'Символы чаще, чем через это время, с Enter в конце — скан; реже — набор с клавиатуры.';
+
+  @override
+  String settingsScanMs(String ms) {
+    return '$ms мс';
+  }
+
+  @override
+  String get settingsScanMinLength => 'Наименьшая длина кода';
+
+  @override
+  String get settingsScanMinLengthHelp =>
+      'Более короткий быстрый набор с Enter считается набором с клавиатуры.';
+
+  @override
+  String get settingsScanCheck => 'Проверить сканер';
+
+  @override
+  String get settingsScanCheckHelp =>
+      'Отсканируйте штрихкод — DreamPOS покажет, что получил и как его узнал.';
+
+  @override
+  String get settingsScanCheckPrompt =>
+      'Отсканируйте любой штрихкод. Щёлкать никуда не нужно.';
+
+  @override
+  String get settingsScanCheckOk => 'Скан принят';
+
+  @override
+  String settingsScanCheckLength(String n) {
+    return 'длина $n';
+  }
+
+  @override
+  String get settingsScanCheckBySpeed => 'узнан по скорости';
+
+  @override
+  String get settingsScanCheckByPrefix => 'узнан по префиксу';
+
+  @override
+  String get settingsScanCheckMarking => 'код маркировки GS1';
+
+  @override
+  String settingsScanCheckSlow(String text) {
+    return 'Символы пришли медленно, как с клавиатуры: «$text». Это не скан. Если это сканер, задайте ему префикс.';
+  }
+
+  @override
+  String settingsScanCheckShort(String min, String text) {
+    return 'Символы пришли быстро, но код короче наименьшей длины ($min): «$text». Уменьшите «Наименьшую длину кода».';
+  }
 
   @override
   String get shiftClosingTitle => 'Закрытие смены';

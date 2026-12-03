@@ -7243,6 +7243,24 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String get posScannerReady => 'Skaner tayyor · bosish shart emas';
+
+  @override
+  String get posScannerInactive => 'Oyna faol emas — skan yetib bormaydi';
+
+  @override
+  String posScannerLast(String code, String qty) {
+    return 'Skan $code → +$qty';
+  }
+
+  @override
+  String get posSearchHintCode => 'Nom yoki kod';
+
+  @override
+  String get posScanMissedInactive =>
+      'Oyna faol boʻlmaganida skanlar qabul qilinmadi — chekni tekshiring';
+
+  @override
   String get prodRoundNearest => 'Eng yaqiniga';
 
   @override
@@ -12242,6 +12260,74 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get settingsUpdateCartOpen =>
       'Kassada chek ochiq. Uni toʻlang, kechiktiring yoki tozalang, keyin oʻrnatishni boshlang.';
+
+  @override
+  String get settingsScanPrefix => 'Sekin skaner prefiksi';
+
+  @override
+  String settingsScanPrefixHelp(String ms) {
+    return 'Belgilarni $ms ms dan sekinroq yuboradigan Bluetooth skaner uchun: skanerga prefiks dasturlang va shu yerda xuddi shuni tanlang — skan tezlik boʻyicha emas, prefiks boʻyicha aniqlanadi.';
+  }
+
+  @override
+  String get settingsScanPrefixNone => 'Yoʻq';
+
+  @override
+  String get settingsScanInterval => 'Skaner tezligi';
+
+  @override
+  String get settingsScanIntervalHelp =>
+      'Belgilar shu vaqtdan tezroq kelib, oxirida Enter boʻlsa — skan; sekinroq boʻlsa — klaviaturadan terish.';
+
+  @override
+  String settingsScanMs(String ms) {
+    return '$ms ms';
+  }
+
+  @override
+  String get settingsScanMinLength => 'Kodning eng kichik uzunligi';
+
+  @override
+  String get settingsScanMinLengthHelp =>
+      'Enter bilan tugagan qisqaroq tez terish klaviaturadan terish deb hisoblanadi.';
+
+  @override
+  String get settingsScanCheck => 'Skanerni tekshirish';
+
+  @override
+  String get settingsScanCheckHelp =>
+      'Shtrix-kodni skanerlang — DreamPOS nimani olganini va uni qanday aniqlaganini koʻrsatadi.';
+
+  @override
+  String get settingsScanCheckPrompt =>
+      'Istalgan shtrix-kodni skanerlang. Hech qayerni bosish shart emas.';
+
+  @override
+  String get settingsScanCheckOk => 'Skan qabul qilindi';
+
+  @override
+  String settingsScanCheckLength(String n) {
+    return 'uzunligi $n';
+  }
+
+  @override
+  String get settingsScanCheckBySpeed => 'tezlik boʻyicha aniqlandi';
+
+  @override
+  String get settingsScanCheckByPrefix => 'prefiks boʻyicha aniqlandi';
+
+  @override
+  String get settingsScanCheckMarking => 'GS1 markirovka kodi';
+
+  @override
+  String settingsScanCheckSlow(String text) {
+    return 'Belgilar klaviaturadagidek sekin keldi: “$text”. Bu skan emas. Agar bu skaner boʻlsa, unga prefiks bering.';
+  }
+
+  @override
+  String settingsScanCheckShort(String min, String text) {
+    return 'Belgilar tez keldi, lekin kod eng kichik uzunlikdan ($min) qisqa: “$text”. “Kodning eng kichik uzunligi”ni kamaytiring.';
+  }
 
   @override
   String get shiftClosingTitle => 'Smenani yopish';
