@@ -18272,6 +18272,12 @@ abstract class AppLocalizations {
   /// **'Перед обновлением синхронизируйте все кассы. Перед установкой создадим резервную копию.'**
   String get settingsUpdateBeforeNote;
 
+  /// No description provided for @settingsUpdateCartOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'В кассе открыт чек. Оплатите, отложите или очистите его, затем запустите установку.'**
+  String get settingsUpdateCartOpen;
+
   /// No description provided for @settingsUpdateDownloading.
   ///
   /// In ru, this message translates to:

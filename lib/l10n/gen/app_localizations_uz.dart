@@ -10993,6 +10993,10 @@ class AppLocalizationsUz extends AppLocalizations {
       'Yangilashdan oldin barcha kassalarni sinxronlang. Oʻrnatishdan oldin zaxira nusxa yaratamiz.';
 
   @override
+  String get settingsUpdateCartOpen =>
+      'Kassada chek ochiq. Uni toʻlang, kechiktiring yoki tozalang, keyin oʻrnatishni boshlang.';
+
+  @override
   String settingsUpdateDownloading(String percent) {
     return 'Yuklanmoqda… $percent %';
   }

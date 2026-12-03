@@ -289,6 +289,7 @@
   "settingsUpdateErrIo": "Could not save the update file to disk",
   "settingsUpdateAvailable": "Version {version} is available (build {build})",
   "settingsUpdateBeforeNote": "Sync all registers before updating. A backup is made before the install.",
+  "settingsUpdateCartOpen": "A receipt is open in the till. Pay, park or clear it, then start the installation.",
   "settingsUpdateDownloading": "Downloading… {percent} %",
   "settingsUpdateVerified": "The update is downloaded and its SHA-256 checksum matches",
   "settingsUpdatePrepared": "Backup created: {backup}. The installer is verified and ready: {path}",

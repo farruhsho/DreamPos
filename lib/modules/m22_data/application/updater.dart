@@ -282,7 +282,7 @@ class Updater {
   /// elevated restart would run as the administrator who approved the
   /// prompt (another %APPDATA%, the DPAPI token unreadable).
   static const relaunchScript = r'''
-param([string]$Setup, [string]$SetupArgs, [string]$App, [string]$AppId)
+param([string]$Setup, [string]$SetupArgs, [string]$App, [string]$AppId, [int]$OldPid = 0)
 $ok = $false
 try {
   $p = Start-Process -FilePath $Setup -ArgumentList $SetupArgs -Verb RunAs -PassThru -ErrorAction Stop
@@ -298,6 +298,9 @@ if ($ok) {
     if ($loc -and (Test-Path (Join-Path $loc 'dreampos.exe'))) { $target = Join-Path $loc 'dreampos.exe'; break }
   }
 }
+# The till that started this script must be gone first (never two copies
+# on one database); it exits within seconds of starting the helper.
+if ($OldPid -gt 0) { try { Wait-Process -Id $OldPid -Timeout 60 -ErrorAction SilentlyContinue } catch { } }
 Start-Process -FilePath $target
 ''';
 
@@ -313,6 +316,7 @@ Start-Process -FilePath $target
         '-SetupArgs', args.join(' '),
         '-App', Platform.resolvedExecutable,
         '-AppId', installerAppId,
+        '-OldPid', '$pid',
       ],
       mode: ProcessStartMode.detached,
     );

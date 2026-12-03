@@ -8897,6 +8897,7 @@
     }
   },
   "settingsUpdateBeforeNote": "Перед обновлением синхронизируйте все кассы. Перед установкой создадим резервную копию.",
+  "settingsUpdateCartOpen": "В кассе открыт чек. Оплатите, отложите или очистите его, затем запустите установку.",
   "settingsUpdateDownloading": "Загрузка… {percent} %",
   "@settingsUpdateDownloading": {
     "placeholders": {

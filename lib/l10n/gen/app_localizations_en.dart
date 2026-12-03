@@ -10959,6 +10959,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sync all registers before updating. A backup is made before the install.';
 
   @override
+  String get settingsUpdateCartOpen =>
+      'A receipt is open in the till. Pay, park or clear it, then start the installation.';
+
+  @override
   String settingsUpdateDownloading(String percent) {
     return 'Downloading… $percent %';
   }

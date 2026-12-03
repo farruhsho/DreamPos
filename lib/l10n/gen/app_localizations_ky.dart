@@ -10973,6 +10973,10 @@ class AppLocalizationsKy extends AppLocalizations {
       'Жаңыртуудан мурун бардык кассаларды синхрондоштуруңуз. Орнотуудан мурун камдык көчүрмө түзөбүз.';
 
   @override
+  String get settingsUpdateCartOpen =>
+      'Кассада чек ачык. Аны төлөңүз, кийинкиге калтырыңыз же тазалаңыз, андан кийин орнотууну баштаңыз.';
+
+  @override
   String settingsUpdateDownloading(String percent) {
     return 'Жүктөлүүдө… $percent %';
   }

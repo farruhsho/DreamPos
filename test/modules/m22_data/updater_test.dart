@@ -225,6 +225,16 @@ void main() {
       expect(f.existsSync(), isFalse);
     });
 
+    test('the relaunch helper starts the app only after the old process is gone (integrate/1.1 fff0649)', () {
+      final s = Updater.relaunchScript;
+      expect(s, contains(r'[int]$OldPid = 0'));
+      final wait = s.indexOf(r'Wait-Process -Id $OldPid');
+      expect(wait, greaterThan(0));
+      // the last Start-Process (the app) comes after the wait; the installer's
+      // own Start-Process (with -Verb RunAs) comes before it
+      expect(s.lastIndexOf(r'Start-Process -FilePath $target'), greaterThan(wait));
+    });
+
     test('not Windows: refused; start failure is an io error', () async {
       final f = File(p.join(tmp.path, 'x.exe'))..writeAsBytesSync(payload);
       final other = Updater(client: server(payload), windows: false, startInstaller: (e, a) async => fail('started'));
@@ -319,7 +329,11 @@ void main() {
       final live = AppDatabase(NativeDatabase(src));
       expect((await live.select(live.syncState).get()).map((r) => r.key), contains('refresh_token'));
       await live.close();
-    });
+      // Four opens of a v8 file on disk (the schema and organization rows
+      // are created on the first one): about 8 s alone. In the full Windows
+      // suite it ran past the default 30 s next to the posting property
+      // test (2026-12-03, every full run).
+    }, timeout: const Timeout(Duration(minutes: 2)));
 
     test('file snapshot before a migration (no drift connection) falls back to a copy', () async {
       final src = File(p.join(tmp.path, 'old.sqlite'))..writeAsStringSync('not really sqlite');

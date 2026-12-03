@@ -8,6 +8,7 @@ import '../../../core/providers.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
 import '../../../modules/m01_tenancy/domain/settings_logic.dart';
+import '../../../modules/m08_pos/application/cart_controller.dart' show cartProvider;
 import '../../../modules/m22_data/application/update_controller.dart';
 import '../../../modules/m22_data/application/updater.dart';
 import '../settings_providers.dart';
@@ -206,6 +207,13 @@ class _UpdateGroup extends ConsumerWidget {
 
   Future<void> _launch(BuildContext context, WidgetRef ref, String version) async {
     final l = context.l10n;
+    // Never during an open receipt (integrate/1.1 fff0649): the till's cart
+    // lives in memory only and the install closes the app. The receipt must
+    // be paid, parked or cleared first.
+    if (ref.read(cartProvider).isNotEmpty) {
+      showError(context, l.settingsUpdateCartOpen);
+      return;
+    }
     final ok = await confirm(
       context,
       title: l.settingsUpdateLaunch,

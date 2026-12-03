@@ -289,6 +289,7 @@
   "settingsUpdateErrIo": "Не удалось сохранить файл обновления на диск",
   "settingsUpdateAvailable": "Доступна версия {version} (сборка {build})",
   "settingsUpdateBeforeNote": "Перед обновлением синхронизируйте все кассы. Перед установкой создадим резервную копию.",
+  "settingsUpdateCartOpen": "В кассе открыт чек. Оплатите, отложите или очистите его, затем запустите установку.",
   "settingsUpdateDownloading": "Загрузка… {percent} %",
   "settingsUpdateVerified": "Обновление загружено, контрольная сумма SHA-256 совпала",
   "settingsUpdatePrepared": "Резервная копия создана: {backup}. Установщик проверен и готов: {path}",

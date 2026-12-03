@@ -10974,6 +10974,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Перед обновлением синхронизируйте все кассы. Перед установкой создадим резервную копию.';
 
   @override
+  String get settingsUpdateCartOpen =>
+      'В кассе открыт чек. Оплатите, отложите или очистите его, затем запустите установку.';
+
+  @override
   String settingsUpdateDownloading(String percent) {
     return 'Загрузка… $percent %';
   }
