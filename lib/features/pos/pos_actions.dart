@@ -351,7 +351,7 @@ class PosActions {
 
   Future<void> enterPromo() async {
     final code = await promptText(context,
-        title: _l.posPromoCode, label: _l.posCode, initial: _state.promoCode, required: false);
+        title: _l.posPromoCode, label: _l.posCode, initial: _state.promoCode, required: false, scanInput: true);
     if (code != null) _cart.setPromoCode(code);
     _done();
   }

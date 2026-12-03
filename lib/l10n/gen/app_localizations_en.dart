@@ -6899,6 +6899,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get posKeyViewHelp => 'Products: grid or table';
 
   @override
+  String get posScanRefused => 'Scan not accepted — close the window first';
+
+  @override
+  String posScanRefusedIn(String window) {
+    return 'Scan not accepted — close “$window” first';
+  }
+
+  @override
   String get prodRoundNearest => 'To nearest';
 
   @override
@@ -11295,7 +11303,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsScannerTip4 =>
-      'Test: open product search and scan a barcode; the whole code should appear.';
+      'Test: on the till, scan a barcode without clicking the search field; the product is added to the receipt, and an unknown code appears in full in the “Not found” line.';
 
   @override
   String get settingsScannerTip5 =>

@@ -6907,6 +6907,14 @@ class AppLocalizationsUz extends AppLocalizations {
   String get posKeyViewHelp => 'Tovarlar: kartalar yoki jadval';
 
   @override
+  String get posScanRefused => 'Skan qabul qilinmadi — avval oynani yoping';
+
+  @override
+  String posScanRefusedIn(String window) {
+    return 'Skan qabul qilinmadi — avval “$window” oynasini yoping';
+  }
+
+  @override
   String get prodRoundNearest => 'Eng yaqiniga';
 
   @override
@@ -11326,7 +11334,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get settingsScannerTip4 =>
-      'Tekshirish: mahsulot qidiruvini oching va shtrix-kodni skanerlang — kod toʻliq chiqishi kerak.';
+      'Tekshirish: kassada qidiruv maydonini bosmasdan shtrix-kodni skanerlang — mahsulot chekka qoʻshiladi, notanish kod esa “Topilmadi” qatorida toʻliq chiqadi.';
 
   @override
   String get settingsScannerTip5 =>

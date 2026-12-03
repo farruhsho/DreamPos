@@ -2,7 +2,9 @@
 //
 // Wide (>=1000px): product area on the left, cart panel (420px) on the right.
 // Narrow: product area + bottom bar with the total; the cart opens as a page.
-// The scanner field keeps focus on desktop: scanners type digits + Enter.
+// A keyboard-wedge scanner is caught wherever the focus is (PICKER_SPEC
+// §7.5, [HidScanListener]): no click into the search field first. The field
+// still keeps focus on desktop for typing names and codes by hand.
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' hide Category;
@@ -11,6 +13,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
+import '../../core/hardware/camera/device_channel.dart';
+import '../../core/hardware/hid_scan_listener.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
@@ -27,8 +31,14 @@ import 'widgets/picker_toolbar.dart';
 import 'widgets/pos_dialogs.dart' show askQty;
 import 'widgets/pos_ui.dart';
 import 'widgets/product_area.dart';
+import 'widgets/sale_success_dialog.dart';
 
 const _kSideCartMinWidth = 900.0;
+
+/// «5*» typed into the search field before a scan: the scan's quantity
+/// (the `N*код` syntax of [parseScanInput]).
+// Cyrillic х/Х: the multiplier typed on a Russian layout (not UI text).
+final _pendingMultiplier = RegExp(r'^\d+(?:[.,]\d+)?\s*[*xXхХ×]$'); // l10n-ignore
 
 class PosScreen extends ConsumerStatefulWidget {
   const PosScreen({super.key, this.openParked = false});
@@ -52,7 +62,16 @@ class _PosScreenState extends ConsumerState<PosScreen> {
 
   /// The scan queue is running (Enter / scanner).
   bool _busy = false;
-  final _scanQueue = <String>[];
+
+  /// Codes waiting for their turn; `fromField`: Enter in the search field
+  /// (the field is focused again afterwards), not the scanner hook.
+  final _scanQueue = <({String text, bool fromField})>[];
+
+  /// Window-level scanner hook: scans with the focus anywhere (§7.5).
+  late final _scanner = HidScanListener(active: _scannerActive, onScan: _onScan);
+
+  /// The text Enter put back into the search after «not found».
+  String? _putBack;
 
   /// «В наличии» quick filter of the picker.
   bool _inStock = false;
@@ -69,6 +88,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   void initState() {
     super.initState();
     PosActions.scannerRefocus = _refocus;
+    _scanner.attach();
     if (widget.openParked) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _actions(context).showParked();
@@ -79,6 +99,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   @override
   void dispose() {
     if (PosActions.scannerRefocus == _refocus) PosActions.scannerRefocus = null;
+    _scanner.detach();
     _debounce?.cancel();
     _errorTimer?.cancel();
     _search.dispose();
@@ -126,17 +147,91 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     }
     _debounce?.cancel();
     _search.clear();
-    _scanQueue.add(text);
+    await _runQueue((text: text, fromField: true));
+  }
+
+  // ------------------------------------------------------------ scanner
+
+  /// Whether the scanner hook catches keys now. Not while the sale-success
+  /// window collects the next scan itself (CSI POS-30) and not in a field
+  /// that expects a code (it gets the scan as typed input, §7.5 п. 3).
+  bool _scannerActive() {
+    if (!mounted || SaleSuccessDialog.isOpen) return false;
+    return HidScanZone.atFocus()?.input != true;
+  }
+
+  /// A scan caught by the hook, with the focus anywhere. On the till (or a
+  /// [PosTillPart] above it: the phone receipt page, the category sheet) it
+  /// joins the scan queue; a «5*» typed into the search field before it is
+  /// its quantity. Above the till another window is open (payment, a
+  /// quantity, a PIN…): the scan is refused and the receipt does not change
+  /// (§7.5 п. 4).
+  void _onScan(String code) {
+    if (!mounted) return;
+    final onTill = _onTop(ModalRoute.of(context)) || PosTillPart.routes.any(_onTop);
+    if (!onTill || PosActions.paying) {
+      _refuseScan();
+      return;
+    }
+    final typed = _search.text.trim();
+    final multiplier = _pendingMultiplier.hasMatch(typed);
+    // the search keeps what the cashier is looking for; only a quantity or a
+    // code put back after «not found» (replaced by the next scan, as before)
+    // is taken out
+    if (multiplier || (_putBack != null && _search.text == _putBack)) {
+      _debounce?.cancel();
+      _search.clear();
+      setState(() => _query = '');
+    }
+    _putBack = null;
+    _runQueue((text: multiplier ? '$typed$code' : code, fromField: false));
+  }
+
+  /// Whether [route] is the top route of its navigator and of every
+  /// navigator above it (the till's dialogs open in the root navigator,
+  /// above the till's own one).
+  static bool _onTop(Route<dynamic>? route) {
+    var r = route;
+    while (r != null) {
+      if (!r.isCurrent) return false;
+      final navContext = r.navigator?.context;
+      r = navContext == null ? null : ModalRoute.of(navContext);
+    }
+    return true;
+  }
+
+  void _refuseScan() {
+    final l = context.l10n;
+    // the focus may be on the payment window itself, not inside its content
+    final title = HidScanZone.atFocus()?.title ?? (PosActions.paying ? l.commonPayment : null);
+    SystemSound.play(SystemSoundType.alert); // Windows; silent on Android and web
+    DeviceChannel.refusalBeep(); // Android and web
+    HapticFeedback.heavyImpact();
+    ddShowToast(
+      context,
+      message: title == null ? l.posScanRefused : l.posScanRefusedIn(title),
+      tone: DdTone.warning,
+      duration: const Duration(seconds: 3),
+    );
+  }
+
+  /// Looks the codes up one at a time. A scan from the hook leaves the focus
+  /// where it is (no on-screen keyboard) and the search field as it is.
+  Future<void> _runQueue(({String text, bool fromField}) item) async {
+    _scanQueue.add(item);
     if (_busy) return;
     setState(() {
       _busy = true;
       _scanError = null;
     });
+    var refocus = false;
     while (_scanQueue.isNotEmpty) {
-      final code = _scanQueue.removeAt(0);
+      final (:text, :fromField) = _scanQueue.removeAt(0);
+      refocus |= fromField;
       ScanOutcome outcome;
       try {
-        outcome = await _actions(context).submitSearch(code);
+        final actions = fromField ? _actions(context) : PosActions(context, ref);
+        outcome = await actions.submitSearch(text);
       } catch (e) {
         if (mounted) showError(context, e);
         outcome = ScanOutcome.failed;
@@ -145,13 +240,13 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       if (outcome == ScanOutcome.added) continue;
       // Put the text back (selected) unless the cashier already typed or
       // scanned something new: the next scan simply replaces it.
-      if (_search.text.isEmpty && _scanQueue.isEmpty) {
-        _search.text = code;
-        _search.selection = TextSelection(baseOffset: 0, extentOffset: code.length);
-        _query = code;
+      if (fromField && _search.text.isEmpty && _scanQueue.isEmpty) {
+        _search.text = _putBack = text;
+        _search.selection = TextSelection(baseOffset: 0, extentOffset: text.length);
+        _query = text;
       }
       if (outcome == ScanOutcome.notFound) {
-        _scanError = context.l10n.posNotFound(code);
+        _scanError = context.l10n.posNotFound(text);
         _errorTimer?.cancel();
         _errorTimer = Timer(const Duration(seconds: 3), () {
           if (mounted) setState(() => _scanError = null);
@@ -162,7 +257,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       _busy = false;
       if (_search.text.isEmpty) _query = '';
     });
-    _searchFocus.requestFocus();
+    if (refocus) _searchFocus.requestFocus();
   }
 
   /// Text typed/scanned while the sale-success dialog was open.
@@ -171,7 +266,13 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     Future.microtask(() => ref.read(posScanForwardProvider.notifier).consumed());
     if (!mounted) return;
     if (f.submit) {
-      _onSubmitted(f.text);
+      // A scan: on a touch device it must not focus the field (no on-screen
+      // keyboard); on desktop the field takes the focus back as before.
+      if (_isDesktop) {
+        _onSubmitted(f.text);
+      } else if (f.text.trim().isNotEmpty) {
+        _runQueue((text: f.text.trim(), fromField: false));
+      }
     } else {
       _search.text = f.text;
       _search.selection = TextSelection.collapsed(offset: f.text.length);
@@ -758,12 +859,15 @@ class _CartPage extends ConsumerWidget {
           const SizedBox(width: DdSpace.s4),
         ],
       ),
-      body: SafeArea(
-        child: CartPanel(
-          showHeader: false,
-          onSold: () {
-            if (context.mounted) Navigator.of(context).maybePop();
-          },
+      // the receipt is still the till: a scan adds to it here
+      body: PosTillPart(
+        child: SafeArea(
+          child: CartPanel(
+            showHeader: false,
+            onSold: () {
+              if (context.mounted) Navigator.of(context).maybePop();
+            },
+          ),
         ),
       ),
     );

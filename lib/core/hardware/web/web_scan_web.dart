@@ -106,14 +106,15 @@ abstract final class WebScan {
 
   static web.AudioContext? _audio;
 
-  /// Short confirmation tone (WebAudio; the Android build beeps natively).
-  static Future<void> beep() async {
+  /// Short tone (WebAudio; the Android build beeps natively): the
+  /// confirmation by default, a lower [frequency] for a refusal.
+  static Future<void> beep({double frequency = 1760}) async {
     try {
       final ctx = _audio ??= web.AudioContext();
       if (ctx.state == 'suspended') await ctx.resume().toDart;
       final osc = ctx.createOscillator()
         ..type = 'square'
-        ..frequency.value = 1760;
+        ..frequency.value = frequency;
       final gain = ctx.createGain()..gain.value = 0.06;
       osc.connect(gain);
       gain.connect(ctx.destination);

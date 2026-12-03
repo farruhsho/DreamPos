@@ -28,6 +28,21 @@ class DeviceChannel {
     }
   }
 
+  /// Two tones for a refused barcode scan (PICKER_SPEC §7.5 п. 4): low ones
+  /// in the browser; on Android the confirmation tone twice (the native side
+  /// has no other tone yet). Nothing elsewhere (Windows: SystemSound).
+  static Future<void> refusalBeep() async {
+    if (!kIsWeb && !isSupported) return;
+    for (var i = 0; i < 2; i++) {
+      if (i > 0) await Future<void>.delayed(const Duration(milliseconds: 160));
+      if (kIsWeb) {
+        await WebScan.beep(frequency: 440);
+      } else {
+        await beep();
+      }
+    }
+  }
+
   /// Opens the app's page in the system settings (camera permission denied
   /// permanently). False when it could not be opened.
   static Future<bool> openAppSettings() async {

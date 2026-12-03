@@ -9,6 +9,7 @@ import '../money.dart';
 import '../providers.dart';
 import '../design/design.dart';
 import '../hardware/camera/camera_scan.dart';
+import '../hardware/hid_scan_listener.dart';
 import 'widgets.dart';
 
 /// Search products by name / SKU / barcode (prefix + contains), active only.
@@ -260,13 +261,16 @@ class _CustomerPickerState extends ConsumerState<_CustomerPicker> {
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Expanded(
-            child: SearchField(
-              autofocus: true,
-              hint: context.l10n.coreCustomerSearchHint,
-              onChanged: (v) => setState(() {
-                _q = v;
-                _f = searchCustomers(ref.read(databaseProvider), v);
-              }),
+            // a customer card is scanned straight into the search (§7.5 п. 3)
+            child: HidScanZone.input(
+              child: SearchField(
+                autofocus: true,
+                hint: context.l10n.coreCustomerSearchHint,
+                onChanged: (v) => setState(() {
+                  _q = v;
+                  _f = searchCustomers(ref.read(databaseProvider), v);
+                }),
+              ),
             ),
           ),
           const SizedBox(width: DdSpace.s8),

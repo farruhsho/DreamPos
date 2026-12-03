@@ -6908,6 +6908,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get posKeyViewHelp => 'Товары: сетка или таблица';
 
   @override
+  String get posScanRefused => 'Скан не принят — сначала закройте окно';
+
+  @override
+  String posScanRefusedIn(String window) {
+    return 'Скан не принят — сначала закройте «$window»';
+  }
+
+  @override
   String get prodRoundNearest => 'До ближайшего';
 
   @override
@@ -11311,7 +11319,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsScannerTip4 =>
-      'Проверка: откройте поиск товара и отсканируйте штрихкод — код должен появиться целиком.';
+      'Проверка: на кассе отсканируйте штрихкод, не щёлкая в поле поиска — товар добавится в чек, а незнакомый код целиком появится в строке «Не найдено».';
 
   @override
   String get settingsScannerTip5 =>
