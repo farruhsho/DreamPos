@@ -558,12 +558,17 @@ class FirebaseRestClient implements ClockSkewSource {
       throw FsFailure(r.statusCode, e.status, {
         ...e.reasons,
         if (_apiKeyProblem(e.message, e.reasons)) 'API_KEY_INVALID',
-        // "The database (default) does not exist for project …"
-        if (e.status == 'NOT_FOUND' && e.message.contains('database')) 'NO_DATABASE',
+        // "The database (default) does not exist for project …" — not a
+        // missing document, whose 404 names its path ("Document
+        // \"projects/…/databases/(default)/documents/…\" not found.")
+        if (e.status == 'NOT_FOUND' && _noDatabase.hasMatch(e.message)) 'NO_DATABASE',
       });
     }
     return _json(r);
   }
+
+  /// The message of a 404 for a project without a Firestore database.
+  static final _noDatabase = RegExp(r'database\b.*\bdoes not exist', caseSensitive: false);
 
   /// GET of the document at [path] (relative to the root): its fields, or
   /// null when it does not exist. Other failures throw [FsFailure].

@@ -680,6 +680,10 @@ void main() {
       await expectLater(t.storeInfo('s1'), throwsA(_kind(SyncErrorKind.forbidden)));
       t = await signedIn((_) => _gerr(404, 'NOT_FOUND', message: 'Document not found'));
       await expectLater(t.storeInfo('nope'), throwsA(_kind(SyncErrorKind.storeNotFound)));
+      // Firestore's own wording names the path, «databases» included
+      t = await signedIn((_) => _gerr(404, 'NOT_FOUND',
+          message: 'Document "projects/p/databases/(default)/documents/stores/nope" not found.'));
+      await expectLater(t.storeInfo('nope'), throwsA(_kind(SyncErrorKind.storeNotFound)));
     });
 
     test('a refused createStore is a server (rules) problem, not «not a member»', () async {
