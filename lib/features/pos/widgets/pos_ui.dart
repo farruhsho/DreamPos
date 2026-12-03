@@ -13,6 +13,45 @@ bool get posIsDesktop => switch (defaultTargetPlatform) {
   _ => false,
 };
 
+/// A page or sheet pushed above the till that is still the till (the phone
+/// receipt page, the «all categories» sheet): a barcode scan adds to the
+/// receipt while it is on top (PICKER_SPEC §7.5 п. 1). Wrap its content.
+class PosTillPart extends StatefulWidget {
+  const PosTillPart({super.key, required this.child});
+  final Widget child;
+
+  static final _routes = <ModalRoute<dynamic>>{};
+
+  /// The routes of the till parts open now.
+  static Iterable<ModalRoute<dynamic>> get routes => _routes;
+
+  @override
+  State<PosTillPart> createState() => _PosTillPartState();
+}
+
+class _PosTillPartState extends State<PosTillPart> {
+  ModalRoute<dynamic>? _route;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route == _route) return;
+    if (_route != null) PosTillPart._routes.remove(_route);
+    _route = route;
+    if (route != null) PosTillPart._routes.add(route);
+  }
+
+  @override
+  void dispose() {
+    if (_route != null) PosTillPart._routes.remove(_route);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
 /// Key hint chip (`dd-kbd`). [inverse] draws it on a filled button
 /// (transparent, border in the current text colour).
 class PosKbd extends StatelessWidget {

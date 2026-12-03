@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/db/database.dart';
+import '../../../core/hardware/hid_scan_listener.dart';
 import '../../../core/money.dart';
 import '../../../core/providers.dart';
 import '../../../core/design/design.dart';
@@ -1039,7 +1040,9 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
             const SizedBox(width: DdSpace.s12),
           ],
           Expanded(
-            child: DdTextField(
+            // the certificate's code may be scanned straight into it
+            child: HidScanZone.input(
+              child: DdTextField(
               controller: _giftCode,
               focusNode: _giftCodeFocus,
               label: l.posGiftCode,
@@ -1058,6 +1061,7 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
                 }
               },
               onSubmitted: (_) => _checkGift(),
+            ),
             ),
           ),
           const SizedBox(width: DdSpace.s8),
@@ -1332,7 +1336,11 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
           ])
         : mainColumn;
 
-    return PopScope(
+    // The payment does not expect a scan: the till refuses it (§7.5 п. 4),
+    // so a code never lands in the cash field and its Enter never pays.
+    return HidScanZone.block(
+      title: l.commonPayment,
+      child: PopScope(
       // never close while checkout runs: the sale could be recorded while the
       // cart stays filled, inviting a second (duplicate) sale.
       canPop: !_busy,
@@ -1397,6 +1405,7 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
             ),
           ),
         ),
+      ),
       ),
     );
   }

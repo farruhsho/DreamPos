@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
 import '../../core/db/doc_number_sql.dart';
+import '../../core/hardware/hid_scan_listener.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../modules/m11_marketing/application/gift_receipt.dart';
@@ -436,7 +437,9 @@ class _GiftSaleFormState extends ConsumerState<GiftSaleForm> {
                           ],
                         ),
                         SizedBox(height: gap),
-                        DdTextField(
+                        // the certificate's code may be scanned (§7.5 п. 3)
+                        HidScanZone.input(
+                          child: DdTextField(
                           label: l.mktGiftCodeRequired,
                           fieldKey: const Key('gift-sale-code'),
                           controller: _code,
@@ -469,6 +472,7 @@ class _GiftSaleFormState extends ConsumerState<GiftSaleForm> {
                           onChanged: (_) {
                             if (_codeError != null) setState(() => _codeError = null);
                           },
+                        ),
                         ),
                         SizedBox(height: gap),
                         if (twoCol)

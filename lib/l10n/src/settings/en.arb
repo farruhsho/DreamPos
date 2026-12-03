@@ -206,7 +206,7 @@
   "settingsScannerTip1": "Plug in a USB scanner: it works like a keyboard and usually needs no driver.",
   "settingsScannerTip2": "The scanner must send Enter after the code (CR suffix). Most models are set up this way.",
   "settingsScannerTip3": "Keyboard layout: if other characters appear instead of digits, switch the layout to EN or set the scanner to “numeric” mode.",
-  "settingsScannerTip4": "Test: open product search and scan a barcode; the whole code should appear.",
+  "settingsScannerTip4": "Test: on the till, scan a barcode without clicking the search field; the product is added to the receipt, and an unknown code appears in full in the “Not found” line.",
   "settingsScannerTip5": "Wireless scanners work the same way; keep the base within 10 m of the register.",
   "settingsLoyaltyDesc": "Bonus program: customers earn bonuses on purchases and use them to pay part of later purchases. 1 bonus = 1 unit of currency.",
   "settingsLoyaltyEnabled": "Bonus program enabled",

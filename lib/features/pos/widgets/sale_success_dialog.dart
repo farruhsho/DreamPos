@@ -31,6 +31,12 @@ class SaleSuccessDialog extends ConsumerStatefulWidget {
   const SaleSuccessDialog({super.key, required this.result});
   final CheckoutResult result;
 
+  static int _open = 0;
+
+  /// Whether the window is open: it collects the next scan itself, so the
+  /// till's scanner hook stays out of the way.
+  static bool get isOpen => _open > 0;
+
   @override
   ConsumerState<SaleSuccessDialog> createState() => _SaleSuccessDialogState();
 }
@@ -39,6 +45,12 @@ class _SaleSuccessDialogState extends ConsumerState<SaleSuccessDialog> {
   bool _printing = false;
   bool _printed = false;
   final _typed = StringBuffer();
+
+  @override
+  void dispose() {
+    SaleSuccessDialog._open--;
+    super.dispose();
+  }
 
   static final _scanChar = RegExp(r'^[0-9A-Za-z*.,\-]$');
 
@@ -73,6 +85,7 @@ class _SaleSuccessDialogState extends ConsumerState<SaleSuccessDialog> {
   @override
   void initState() {
     super.initState();
+    SaleSuccessDialog._open++;
     if (ref.read(settingProvider('auto_print_receipt')) == '1') {
       WidgetsBinding.instance.addPostFrameCallback((_) => _print());
     }

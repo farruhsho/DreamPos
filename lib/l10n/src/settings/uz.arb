@@ -206,7 +206,7 @@
   "settingsScannerTip1": "USB skanerni ulang — u klaviatura kabi ishlaydi, odatda drayver kerak emas.",
   "settingsScannerTip2": "Skaner koddan keyin Enter yuborishi kerak (CR suffiksi). Aksariyat modellarda shunday sozlangan.",
   "settingsScannerTip3": "Klaviatura tartibi: raqamlar oʻrniga boshqa belgilar chiqsa, tartibni ENga oʻtkazing yoki skanerni “raqamli” rejimga sozlang.",
-  "settingsScannerTip4": "Tekshirish: mahsulot qidiruvini oching va shtrix-kodni skanerlang — kod toʻliq chiqishi kerak.",
+  "settingsScannerTip4": "Tekshirish: kassada qidiruv maydonini bosmasdan shtrix-kodni skanerlang — mahsulot chekka qoʻshiladi, notanish kod esa “Topilmadi” qatorida toʻliq chiqadi.",
   "settingsScannerTip5": "Simsiz skanerlar ham xuddi shunday ishlaydi; bazani kassadan 10 m doirasida saqlang.",
   "settingsLoyaltyDesc": "Bonus dasturi: mijoz xaridlardan bonus oladi va ular bilan keyingi xaridlarning bir qismini toʻlaydi. 1 bonus = 1 valyuta birligi.",
   "settingsLoyaltyEnabled": "Bonus dasturi yoqilgan",

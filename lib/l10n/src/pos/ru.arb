@@ -286,5 +286,7 @@
   "posColName": "Наименование",
   "posColStock": "Наличие",
   "posColPrice": "Цена",
-  "posKeyViewHelp": "Товары: сетка или таблица"
+  "posKeyViewHelp": "Товары: сетка или таблица",
+  "posScanRefused": "Скан не принят — сначала закройте окно",
+  "posScanRefusedIn": "Скан не принят — сначала закройте «{window}»"
 }

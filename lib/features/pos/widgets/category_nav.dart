@@ -564,7 +564,9 @@ Future<void> showPosCategorySheet(
           for (final ch in tree!.childrenOf(r.id)) (id: ch.id, label: ch.name, disc: PosCategoryDisc(category: ch)),
       ];
       final cols = ctx.isCompact ? 3 : 4;
-      return SafeArea(
+      // browsing the groups is still the till: a scan adds to the receipt
+      return PosTillPart(
+        child: SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(DdSpace.s16, 0, DdSpace.s16, DdSpace.s8),
@@ -597,6 +599,7 @@ Future<void> showPosCategorySheet(
             ),
           ),
         ]),
+        ),
       );
     }),
   );
