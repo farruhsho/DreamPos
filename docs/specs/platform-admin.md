@@ -22,7 +22,8 @@ owner** (Dream Dev), who creates **super admins**; they manage all cloud users a
 - The plaintext code is never in the repo; only its SHA-256 is in the rules. The owner receives it
   once from the developer. (Rules are compiled server side; a high-entropy 25-char code makes the
   hash safe to publish.)
-- Current hash: `0ef1107954e825aaabb1907ebf7f04d3da1b3485b7a8f99dfdee868f791b3f6f`.
+- Current hash: `26128b4b3b5dd1a276e5d18345be923dab690f1420fc75dc242f6867ff23e0fd` (new owner code made by the owner on 2026-12-03; the code of 2026-11-30 was
+  lost before the platform was claimed and is no longer accepted).
 
 ## Data (Firestore)
 - `platform/config` — above.
