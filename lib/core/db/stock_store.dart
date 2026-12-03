@@ -141,7 +141,18 @@ Future<void> applyStockBalance(LegacySql db,
   final lastCost = lc.isEmpty ? 0 : ((lc.first['c'] as num?)?.toInt() ?? 0);
   final q = stockQtyRound((cur.isEmpty ? 0.0 : (cur.first['q'] as num).toDouble()) + qty);
   final v = (cur.isEmpty ? 0 : (cur.first['v'] as num).toInt()) + costAmount;
-  final lastReceipt = receipt ? unitCost : (cur.isEmpty ? null : (cur.first['r'] as num?)?.toInt());
+  // `last_receipt_cost` follows the rule of the recomputation ([_derivedSql]):
+  // the newest live receipt of the key by (`effect_date`, `created_at`, `id`).
+  // Before, it was the cost of the receipt written last. The rules disagreed
+  // when two receipts of one key fell in the same second: `created_at` has
+  // seconds, and UUID v7 ids are random within a millisecond. A recomputation
+  // then picked another cost than the incremental cache. Registers applying
+  // synced receipts in another order disagreed too, and a backdated receipt
+  // replaced a newer one. The movement row is already written (StockService
+  // `_write`).
+  final lastReceipt = receipt
+      ? (await _lastReceiptCost(db, warehouseId, variantId, batchKey) ?? unitCost)
+      : (cur.isEmpty ? null : (cur.first['r'] as num?)?.toInt());
   final prevAt = cur.isEmpty ? null : (cur.first['t'] as num?)?.toInt();
   final at = prevAt == null || effectS > prevAt ? effectS : prevAt;
   await db.exec(
@@ -149,6 +160,17 @@ Future<void> applyStockBalance(LegacySql db,
       'qty_reserved, value, avg_cost, last_receipt_cost, last_movement_at, recomputed_at) VALUES '
       '(?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?)',
       [warehouseId, variantId, batchKey, productId, q, v, stockAvgCost(q, v, lastCost), lastReceipt, at, nowS]);
+}
+
+/// `unit_cost` of the newest live receipt of a key: the same choice as the
+/// `last_receipt_cost` subquery of [_derivedSql].
+Future<int?> _lastReceiptCost(LegacySql db, String warehouseId, String variantId, String batchKey) async {
+  final r = await db.select(
+      "SELECT r.unit_cost AS c FROM stock_movements r WHERE r.warehouse_id = ? AND r.variant_id = ? "
+      "AND IFNULL(r.batch_id, '') = ? AND r.type = 'receipt' AND r.deleted_at IS NULL "
+      'ORDER BY r.effect_date DESC, r.created_at DESC, r.id DESC LIMIT 1',
+      [warehouseId, variantId, batchKey]);
+  return r.isEmpty ? null : (r.first['c'] as num?)?.toInt();
 }
 
 /// Recomputes `avg_cost` of every key of [variantId] from its quantity,

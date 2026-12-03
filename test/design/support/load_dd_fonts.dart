@@ -7,12 +7,34 @@
 //   assets/fonts/Onest-*.ttf and assets/fonts/IBMPlexMono-*.ttf (D-028,
 //   bundled since 2026-11-30; provenance in tool/fonts/README.md).
 // - 'Roboto' and 'RobotoMono' (old AppFonts, still used by PDF/raster until
-//   UI §13.4 step 5), plus 'MaterialIcons' from $FLUTTER_ROOT.
+//   UI §13.4 step 5), plus 'MaterialIcons' from the test asset bundle
+//   ([loadMaterialIconsFont]).
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 bool _loaded = false;
+bool _iconsLoaded = false;
+
+/// Loads 'MaterialIcons' from the font `flutter test` bundles itself
+/// (`uses-material-design: true` puts `fonts/MaterialIcons-Regular.otf`, a
+/// copy of the SDK's `bin/cache/artifacts/material_fonts` file, into the test
+/// asset bundle). Idempotent.
+///
+/// The helpers used to read the SDK file as `materialicons-regular.otf` under
+/// `$FLUTTER_ROOT` (default `C:\dev\flutter`). That name matched only on
+/// Windows' case-insensitive file system. On the Linux CI runner the file was
+/// not found, and every test using `UxHarness.start` failed: 16 tests in each CI
+/// run up to 2026-12-03. The bundled copy has the same bytes, so goldens do not
+/// change.
+Future<void> loadMaterialIconsFont() async {
+  if (_iconsLoaded) return;
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final loader = FontLoader('MaterialIcons')..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
+  await loader.load();
+  _iconsLoaded = true;
+}
 
 const _roboto = ['assets/fonts/Roboto-Regular.ttf', 'assets/fonts/Roboto-Bold.ttf'];
 const _robotoMono = ['assets/fonts/RobotoMono-Regular.ttf', 'assets/fonts/RobotoMono-Bold.ttf'];
@@ -29,9 +51,7 @@ Future<void> loadDdFonts() async {
   await _load('IBMPlexMono', plexMono);
   await _load('Roboto', _roboto);
   await _load('RobotoMono', _robotoMono);
-  final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? r'C:\dev\flutter';
-  await _load('MaterialIcons',
-      ['$flutterRoot/bin/cache/artifacts/material_fonts/materialicons-regular.otf']);
+  await loadMaterialIconsFont();
   _loaded = true;
 }
 

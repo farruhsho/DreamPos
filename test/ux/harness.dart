@@ -84,9 +84,8 @@ Future<void> loadUxFonts() async {
 
   await load('Roboto', ['assets/fonts/Roboto-Regular.ttf', 'assets/fonts/Roboto-Bold.ttf']);
   await load('RobotoMono', ['assets/fonts/RobotoMono-Regular.ttf', 'assets/fonts/RobotoMono-Bold.ttf']);
-  final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? r'C:\dev\flutter';
-  await load('MaterialIcons',
-      ['$flutterRoot/bin/cache/artifacts/material_fonts/materialicons-regular.otf']);
+  // From the test asset bundle, not the SDK folder (case-sensitive on Linux CI).
+  await loadMaterialIconsFont();
   _fontsLoaded = true;
 }
 
