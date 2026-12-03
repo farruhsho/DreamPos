@@ -126,7 +126,7 @@ void main() {
       final spec = File('docs/specs/platform-admin.md').readAsStringSync();
       final hash = rulesOwnerCodeHash();
       expect(spec, contains(hash), reason: 'rules and spec name the same hash');
-      expect(hash, '0ef1107954e825aaabb1907ebf7f04d3da1b3485b7a8f99dfdee868f791b3f6f');
+      expect(hash, '26128b4b3b5dd1a276e5d18345be923dab690f1420fc75dc242f6867ff23e0fd');
       final emu = FirestoreEmulator()..addUser(_owner, _pw);
       expect(emu.ownerCodeHash, hash);
       final a = await _signedIn(emu, _owner);

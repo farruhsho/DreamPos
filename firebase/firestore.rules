@@ -112,7 +112,7 @@ service cloud.firestore {
     // SHA-256 (hex) of the one-time platform owner code. The code itself is
     // never in the repository.
     function ownerCodeHash() {
-      return '0ef1107954e825aaabb1907ebf7f04d3da1b3485b7a8f99dfdee868f791b3f6f';
+      return '26128b4b3b5dd1a276e5d18345be923dab690f1420fc75dc242f6867ff23e0fd';
     }
 
     function isPlatformOwner() {
