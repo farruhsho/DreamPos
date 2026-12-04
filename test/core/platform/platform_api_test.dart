@@ -50,6 +50,9 @@ class _Script {
   Map<String, Object?> body(int i) => jsonDecode(requests[i].body) as Map<String, Object?>;
 }
 
+/// Firestore's 404 of a missing document: the message names its path.
+const _docNotFound = 'Document "projects/demo/databases/(default)/documents/platform/config" not found.';
+
 void main() {
   test('claimPlatform: one create-only commit of platform/config; the code is in no error', () async {
     final s = _Script()..firestore = (_) => googleErr(403, 'PERMISSION_DENIED');
@@ -86,8 +89,24 @@ void main() {
     final s = _Script()..firestore = (_) => googleErr(409, 'ALREADY_EXISTS');
     final a = await s.signedIn();
     await expectLater(a.claimPlatform('some-code-123456789'), throwsA(_kind(SyncErrorKind.platformClaimed)));
-    s.firestore = (r) => r.method == 'GET' ? googleErr(404, 'NOT_FOUND', message: 'Document not found') : googleErr(403, 'PERMISSION_DENIED');
+    s.firestore = (r) => r.method == 'GET' ? googleErr(404, 'NOT_FOUND', message: _docNotFound) : googleErr(403, 'PERMISSION_DENIED');
     await expectLater(a.claimPlatform('some-code-123456789'), throwsA(_kind(SyncErrorKind.platformCodeInvalid)));
+  });
+
+  test('an unclaimed platform: the 404 of platform/config (its path names the database) is «no owner yet»', () async {
+    final s = _Script()
+      ..firestore = (_) => googleErr(404, 'NOT_FOUND',
+          message: 'Document "projects/dreampos-37b53/databases/(default)/documents/platform/config" not found.');
+    final a = await s.signedIn();
+    expect(await a.myPlatformRole(), const PlatformAccess(claimed: false, role: PlatformRole.none));
+    // a project without a database is still told apart
+    s.firestore = (_) => googleErr(404, 'NOT_FOUND',
+        message: 'The database (default) does not exist for project dreampos-37b53 Please visit '
+            'https://console.cloud.google.com/datastore/setup?project=dreampos-37b53 to add a Cloud Firestore database.');
+    await expectLater(
+        a.myPlatformRole(),
+        throwsA(isA<SyncException>()
+            .having((e) => e.detail, 'detail', 'HTTP 404 NO_DATABASE (platform_role)')));
   });
 
   test('myPlatformRole: config and admin record decide', () async {
@@ -98,7 +117,7 @@ void main() {
           'name': '$emuRoot/$path',
           'fields': {for (final e in fields.entries) e.key: FirebaseRestClient.encodeValue(e.value)},
         });
-    final notFound = googleErr(404, 'NOT_FOUND', message: 'Document not found');
+    final notFound = googleErr(404, 'NOT_FOUND', message: _docNotFound);
     final cases = <(http.Response, http.Response?), PlatformAccess>{
       (notFound, null): const PlatformAccess(claimed: false, role: PlatformRole.none),
       (doc('platform/config', {'ownerUid': uid}), null): const PlatformAccess(claimed: true, role: PlatformRole.owner),
