@@ -1477,8 +1477,6 @@
   "platformRefresh": "Refresh",
   "platformSignInTitle": "Sign in to the platform console",
   "platformSignInIntro": "For the DreamPOS platform owner and super admins. Sign in with a cloud account (Firebase), the same project the registers sync with. The store keeps working on this register.",
-  "platformSignUpMode": "Create an account",
-  "platformSignUpIntro": "A new cloud account will be created. The platform owner then enters the one-time code; super admins are appointed by the owner.",
   "platformAccessError": "Could not check access",
   "platformNoAccessTitle": "No access",
   "platformNoAccessMessage": "The account {email} is not a platform admin. Ask the platform owner to appoint you as a super admin, then tap “Check again”.",

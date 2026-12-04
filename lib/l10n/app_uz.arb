@@ -1477,8 +1477,6 @@
   "platformRefresh": "Yangilash",
   "platformSignInTitle": "Platforma konsoliga kirish",
   "platformSignInIntro": "DreamPOS platforma egasi va super-administratorlari uchun. Bulut akkaunti (Firebase) bilan kiring — kassalarni sinxronlash uchun ishlatiladigan loyihaning oʻzi. Bu kassada doʻkon ishi toʻxtamaydi.",
-  "platformSignUpMode": "Akkaunt yaratish",
-  "platformSignUpIntro": "Yangi bulut akkaunti yaratiladi. Soʻngra platforma egasi bir martalik kodni kiritadi, super-administratorni esa egasi tayinlaydi.",
   "platformAccessError": "Ruxsatni tekshirib boʻlmadi",
   "platformNoAccessTitle": "Ruxsat yoʻq",
   "platformNoAccessMessage": "{email} akkaunti platforma administratori emas. Platforma egasidan sizni super-administrator etib tayinlashni soʻrang, soʻng “Qayta tekshirish” tugmasini bosing.",

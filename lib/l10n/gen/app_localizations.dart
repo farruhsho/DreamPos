@@ -8981,18 +8981,6 @@ abstract class AppLocalizations {
   /// **'Для владельца платформы и супер-администраторов DreamPOS. Войдите облачным аккаунтом (Firebase) — тем же проектом, что и для синхронизации касс. Работа магазина на этой кассе не прерывается.'**
   String get platformSignInIntro;
 
-  /// No description provided for @platformSignUpMode.
-  ///
-  /// In ru, this message translates to:
-  /// **'Создать аккаунт'**
-  String get platformSignUpMode;
-
-  /// No description provided for @platformSignUpIntro.
-  ///
-  /// In ru, this message translates to:
-  /// **'Будет создан новый облачный аккаунт. Владелец платформы затем вводит одноразовый код, а супер-администратора назначает владелец.'**
-  String get platformSignUpIntro;
-
   /// No description provided for @platformAccessError.
   ///
   /// In ru, this message translates to:

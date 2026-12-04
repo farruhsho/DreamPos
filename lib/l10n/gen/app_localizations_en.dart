@@ -5347,13 +5347,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'For the DreamPOS platform owner and super admins. Sign in with a cloud account (Firebase), the same project the registers sync with. The store keeps working on this register.';
 
   @override
-  String get platformSignUpMode => 'Create an account';
-
-  @override
-  String get platformSignUpIntro =>
-      'A new cloud account will be created. The platform owner then enters the one-time code; super admins are appointed by the owner.';
-
-  @override
   String get platformAccessError => 'Could not check access';
 
   @override

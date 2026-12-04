@@ -56,9 +56,8 @@ owner** (Dream Dev), who creates **super admins**; they manage all cloud users a
 - Nothing is ever deleted (as before). Cost: each extra `get()` is a billed read — keep the
   checks minimal on the hot path (push/pull); document the read cost.
 - Firebase Auth accounts cannot be disabled from a client (needs the Admin SDK); "block" is the
-  Firestore flag enforced by rules. Creating an account for a client = `accounts:signUp` from the
-  admin console (tokens of the new account are discarded; the admin sets an initial password the
-  client must change — or, better, the client registers themselves and the admin attaches them).
+  Firestore flag enforced by rules. The console creates no accounts (since 2026-12-04 not even
+  its own sign-in registers one): the client registers on a till and the admin attaches them.
 
 ## Client
 - Transport: `PlatformApi` (lib/core/platform/) over the same REST plumbing as FirebaseTransport
@@ -70,7 +69,10 @@ owner** (Dream Dev), who creates **super admins**; they manage all cloud users a
   blocking to a new `SyncErrorKind.blocked` with a clear message.
 - UI «Платформа» (route `/platform`), outside the shop's PIN session:
   - entry: a small link «Платформа DreamPOS» on the login screen and in Settings → Синхронизация;
-  - cloud sign-in / sign-up (reuse `SyncSignInForm`), then: if the platform is unclaimed —
+  - cloud sign-in (reuse `SyncSignInForm`, without registration: on 2026-12-04 the owner asked to
+    keep only the sign-in here; a cloud account is created in the setup wizard, «Подключиться к
+    существующему магазину» → «Нет аккаунта? Зарегистрироваться», or in Настройки › Синхронизация
+    of a till that is not connected yet), then: if the platform is unclaimed —
     «Регистрация владельца платформы» (one-time code field + confirmation); if the user is not a
     platform admin — a clear «нет доступа» screen;
   - console tabs: «Магазины» (list with search, environment, blocked badge, members, devices,

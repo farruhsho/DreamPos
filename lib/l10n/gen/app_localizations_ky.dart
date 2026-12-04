@@ -5344,13 +5344,6 @@ class AppLocalizationsKy extends AppLocalizations {
       'DreamPOS платформасынын ээси жана супер-администраторлору үчүн. Булут аккаунту (Firebase) менен кириңиз — кассаларды синхрондоо үчүн колдонулган ошол эле долбоор. Бул кассадагы дүкөндүн иши токтобойт.';
 
   @override
-  String get platformSignUpMode => 'Аккаунт түзүү';
-
-  @override
-  String get platformSignUpIntro =>
-      'Жаңы булут аккаунту түзүлөт. Андан кийин платформанын ээси бир жолку кодду киргизет, супер-администраторду ээси дайындайт.';
-
-  @override
   String get platformAccessError => 'Уруксатты текшерүү мүмкүн болбоду';
 
   @override
