@@ -4827,13 +4827,6 @@ class AppLocalizationsUz extends AppLocalizations {
       'DreamPOS platforma egasi va super-administratorlari uchun. Bulut akkaunti (Firebase) bilan kiring — kassalarni sinxronlash uchun ishlatiladigan loyihaning oʻzi. Bu kassada doʻkon ishi toʻxtamaydi.';
 
   @override
-  String get platformSignUpMode => 'Akkaunt yaratish';
-
-  @override
-  String get platformSignUpIntro =>
-      'Yangi bulut akkaunti yaratiladi. Soʻngra platforma egasi bir martalik kodni kiritadi, super-administratorni esa egasi tayinlaydi.';
-
-  @override
   String get platformAccessError => 'Ruxsatni tekshirib boʻlmadi';
 
   @override

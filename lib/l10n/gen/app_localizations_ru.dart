@@ -4832,13 +4832,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Для владельца платформы и супер-администраторов DreamPOS. Войдите облачным аккаунтом (Firebase) — тем же проектом, что и для синхронизации касс. Работа магазина на этой кассе не прерывается.';
 
   @override
-  String get platformSignUpMode => 'Создать аккаунт';
-
-  @override
-  String get platformSignUpIntro =>
-      'Будет создан новый облачный аккаунт. Владелец платформы затем вводит одноразовый код, а супер-администратора назначает владелец.';
-
-  @override
   String get platformAccessError => 'Не удалось проверить доступ';
 
   @override

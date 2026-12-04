@@ -1,6 +1,9 @@
 // «Платформа DreamPOS» (route /platform, D-027, docs/specs/platform-admin.md):
-// outside the shop's PIN session. Cloud sign-in / sign-up (SyncSignInForm),
-// then by the account's access: «Регистрация владельца платформы» when the
+// outside the shop's PIN session. Cloud sign-in only (SyncSignInForm without
+// registration: the owner asked on 2026-12-04 to keep only the sign-in here;
+// a cloud account is created in the setup wizard's «Подключиться к
+// существующему магазину», or in Settings → Синхронизация of a till that is
+// not connected yet), then by the account's access: «Регистрация владельца платформы» when the
 // platform is unclaimed, «нет доступа» for an account that is not a platform
 // admin, otherwise the console (Обзор / Магазины / Пользователи /
 // Администраторы).
@@ -228,10 +231,7 @@ class _SignInView extends ConsumerWidget {
           SyncSignInForm(
             key: const ValueKey('platform-sign-in-form'),
             prefill: prefill.value,
-            signUpModeLabel: l.platformSignUpMode,
-            signUpIntro: l.platformSignUpIntro,
             onSignIn: (e, email, pw) => session.signIn(endpoint: e, email: email, password: pw),
-            onSignUp: (e, email, pw) => session.signUp(endpoint: e, email: email, password: pw),
           ),
       ],
     );

@@ -1,6 +1,6 @@
 // UX screenshots of «Платформа DreamPOS» (D-027, docs/specs/platform-admin.md)
-// at 390/1024/1440: the entry link on the login screen, cloud sign-in and
-// sign-up, «Регистрация владельца платформы» (code, confirmation, wrong
+// at 390/1024/1440: the entry link on the login screen, cloud sign-in (no
+// sign-up there), «Регистрация владельца платформы» (code, confirmation, wrong
 // code), «нет доступа», the console tabs (Обзор, Магазины with the detail
 // and its dialogs, Пользователи with the account detail, Администраторы
 // with its dialogs) and the shop side: the sync status of a blocked store /
@@ -202,12 +202,9 @@ void main() {
       await h.go('/login');
       await h.shot('platform_login_link');
 
-      // Cloud sign-in / sign-up.
+      // Cloud sign-in (the console registers no accounts).
       await h.tapKey('login-platform', 10);
       await h.shot('platform_sign_in');
-      await h.tapKey('sync-auth-sign-up');
-      await h.shot('platform_sign_up');
-      await h.tapKey('sync-auth-sign-in');
 
       // Unclaimed platform: «Регистрация владельца платформы».
       emu = unclaimed.emu;

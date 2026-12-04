@@ -47,10 +47,6 @@ class PlatformSessionNotifier extends Notifier<PlatformSessionState> {
   Future<PlatformAccess> signIn({required SyncEndpoint endpoint, required String email, required String password}) =>
       _start(endpoint, (a) => a.signIn(email: email, password: password));
 
-  /// Registers a new cloud account and signs it in (like [signIn]).
-  Future<PlatformAccess> signUp({required SyncEndpoint endpoint, required String email, required String password}) =>
-      _start(endpoint, (a) => a.signUp(email: email, password: password));
-
   Future<PlatformAccess> _start(SyncEndpoint endpoint, Future<SyncSession> Function(PlatformApi a) auth) async {
     final a = _make(endpoint);
     await auth(a);
