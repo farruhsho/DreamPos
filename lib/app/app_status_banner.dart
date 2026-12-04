@@ -5,9 +5,10 @@
 //  * Bridge 1.9 item 2: the store was moved to the new DreamPOS
 //    (`stores/{id}.migratedTo`); sync stopped retrying.
 //  * Platform-plus R2 «Доступна новая версия» (info, closable per version):
-//    «Что нового» and «Обновить» (the update block in «О программе»; on the
-//    web a page reload). Not on the till ([showUpdateInfo] false there), so it
-//    never sits over a receipt.
+//    «Что нового» and «Обновить» (one step, [runUpdate]; on the web a page
+//    reload), then the download progress and «Установить обновление». Not on
+//    the till ([showUpdateInfo] false there), so it never sits over a
+//    receipt: the till bar has its own update button.
 //  * Platform-plus R3 subscription: expired (everyone), grace / ending soon /
 //    not checked for 7 days (those who manage the store), see
 //    subscription_ui.dart.
@@ -19,6 +20,7 @@ import '../core/design/design.dart';
 import '../l10n/l10n.dart';
 import '../modules/m22_data/application/providers.dart';
 import '../modules/m22_data/application/update_controller.dart';
+import '../modules/m22_data/domain/update_manifest.dart' show UpdatePlatforms;
 import 'subscription_ui.dart' show subscriptionStrip;
 import 'update_ui.dart';
 
@@ -54,17 +56,41 @@ class AppStatusBanner extends ConsumerWidget {
     final sub = subscriptionStrip(context, ref);
     if (sub != null) return sub;
     final r = update.release;
-    if (showUpdateInfo && r != null && update.phase == UpdatePhase.available && update.releaseKey != dismissed) {
+    final web = ref.read(updateControllerProvider.notifier).platform == UpdatePlatforms.web;
+    // Available; on Windows and Android also while it downloads and once it
+    // is downloaded («Установить обновление» continues the one step).
+    final downloading = !web && update.phase == UpdatePhase.downloading;
+    final ready = !web && (update.phase == UpdatePhase.verified || update.phase == UpdatePhase.prepared);
+    if (showUpdateInfo &&
+        r != null &&
+        (update.phase == UpdatePhase.available || downloading || ready) &&
+        update.releaseKey != dismissed) {
       final action = updateAction(context, ref);
+      // A phone gets the block variant: the one-line strip has no room for
+      // the message and two actions there.
       final phone = DdLayout.of(context).isPhone;
+      final percent = ((update.progress ?? 0) * 100).floor();
       return DdBanner(
         key: const ValueKey('app-banner-update-available'),
         variant: DdBannerVariant.info,
-        message: l.appUpdateAvailableMessage('${r.version}'),
-        strip: true,
+        message: ready
+            ? l.appUpdateReadyMessage('${r.version}')
+            : downloading
+                ? l.appUpdateButtonDownloading('$percent')
+                : l.appUpdateAvailableMessage('${r.version}'),
+        strip: !phone,
         actions: [
-          DdBannerAction(label: l.appUpdateWhatsNew, onPressed: () => showUpdateNotesDialog(context, ref, r)),
-          if (action != null && !phone) DdBannerAction(label: l.appUpdateOpen, onPressed: action),
+          if (!ready && !downloading)
+            DdBannerAction(label: l.appUpdateWhatsNew, onPressed: () => showUpdateNotesDialog(context, ref, r)),
+          if (action != null)
+            DdBannerAction(
+              label: ready
+                  ? l.appUpdateButtonInstall
+                  : downloading
+                      ? l.appUpdateShowProgress
+                      : l.appUpdateOpen,
+              onPressed: action,
+            ),
         ],
         dismissTooltip: l.appUpdateHide,
         onDismiss: () => ref.read(updateControllerProvider.notifier).dismissBanner(),

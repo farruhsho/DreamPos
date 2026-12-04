@@ -247,23 +247,53 @@ class UpdateController extends Notifier<UpdateState> {
       return;
     }
     final before = state;
+    _lastAttempt = DateTime.now();
     if (!silent) state = state.copyWith(phase: UpdatePhase.checking);
+    // Whatever changed the state while the appcast was read (a download
+    // started from the strip, another check) wins over this result.
+    final started = state;
     try {
       // The test channel switch is read from the device first.
       await ref.read(updatePrefsProvider.notifier).loaded.timeout(const Duration(seconds: 5), onTimeout: () {});
-      if (!ref.mounted) return;
+      if (!ref.mounted || !identical(state, started)) return;
       final c = await ref.read(updaterProvider).check(Uri.parse(_env.updateUrl.trim()), channel: channel);
-      if (!ref.mounted) return;
-      state = UpdateState(
-        phase: c.available == null ? UpdatePhase.none : UpdatePhase.available,
-        check: c,
-        checkedAt: DateTime.now(),
-      );
+      if (!ref.mounted || !identical(state, started)) return;
+      // A downloaded and verified package of the same release is kept: the
+      // hourly check must not throw away a download waiting for «Установить».
+      final kept =
+          before.phase == UpdatePhase.verified && before.file != null && _sameRelease(before.release, c.available);
+      state = kept
+          ? before.copyWith(check: c, checkedAt: DateTime.now())
+          : UpdateState(
+              phase: c.available == null ? UpdatePhase.none : UpdatePhase.available,
+              check: c,
+              checkedAt: DateTime.now(),
+            );
     } catch (e) {
-      if (!ref.mounted) return;
+      if (!ref.mounted || !identical(state, started)) return;
       state = silent ? before : before.copyWith(phase: UpdatePhase.error, error: e, checkedAt: DateTime.now());
     }
   }
+
+  static bool _sameRelease(UpdateRelease? a, UpdateRelease? b) =>
+      a != null &&
+      b != null &&
+      a.version == b.version &&
+      a.build == b.build &&
+      a.platform == b.platform &&
+      a.sha256 == b.sha256;
+
+  /// The background check of [backgroundJobsProvider]: silent, and skipped
+  /// when the last check is younger than [minAge] (a till window gets focus
+  /// back many times a day).
+  Future<void> checkIfStale({Duration minAge = const Duration(minutes: 15), DateTime? now}) async {
+    final last = _lastAttempt ?? state.checkedAt;
+    if (last != null && (now ?? DateTime.now()).difference(last) < minAge) return;
+    await check(silent: true);
+  }
+
+  /// When [check] last asked the appcast (failed attempts included).
+  DateTime? _lastAttempt;
 
   /// The channel changed ([UpdatePrefsNotifier.setChannelOverride]): forget
   /// the result of the old channel and check again. A download in progress,

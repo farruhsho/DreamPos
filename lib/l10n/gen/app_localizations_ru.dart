@@ -1032,6 +1032,62 @@ class AppLocalizationsRu extends AppLocalizations {
       'Этот магазин уже открыт в другом окне DreamPOS на этом компьютере. Переключитесь на него (панель задач). Если окна не видно, подождите минуту или перезагрузите компьютер — данные не пострадают.';
 
   @override
+  String appUpdateButton(String version) {
+    return 'Обновление $version';
+  }
+
+  @override
+  String appUpdateButtonDownloading(String percent) {
+    return 'Скачивание $percent%';
+  }
+
+  @override
+  String get appUpdateButtonInstall => 'Установить обновление';
+
+  @override
+  String appUpdateReadyMessage(String version) {
+    return 'Обновление DreamPOS $version скачано и проверено';
+  }
+
+  @override
+  String appUpdateRunTitle(String version) {
+    return 'Обновить DreamPOS до версии $version?';
+  }
+
+  @override
+  String appUpdateRunWindows(String mb) {
+    return 'Программа скачает обновление ($mb МБ), сделает резервную копию и перезапустится. Данные магазина сохранятся.';
+  }
+
+  @override
+  String appUpdateRunAndroid(String mb) {
+    return 'Программа скачает обновление ($mb МБ), сделает резервную копию и откроет установщик Android. Данные магазина сохранятся.';
+  }
+
+  @override
+  String appUpdateDownloadTitle(String version) {
+    return 'Скачивание обновления $version';
+  }
+
+  @override
+  String appUpdateDownloadProgress(String done, String total) {
+    return '$done из $total МБ';
+  }
+
+  @override
+  String get appUpdateDownloadHint =>
+      'Можно свернуть это окно и работать дальше. Когда обновление скачается, нажмите «Установить обновление».';
+
+  @override
+  String get appUpdateDownloadHide => 'Свернуть';
+
+  @override
+  String get appUpdateBackupBusy => 'Резервная копия перед обновлением…';
+
+  @override
+  String get appUpdateShowProgress => 'Показать';
+
+  @override
   String get domCustomerDiscount => 'Скидка клиента';
 
   @override

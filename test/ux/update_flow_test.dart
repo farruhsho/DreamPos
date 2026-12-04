@@ -1,6 +1,7 @@
 // Platform-plus R2 in the whole app, at phone (375×812) and desktop
 // (1280×800) width: the «Доступна новая версия» strip («Что нового»,
-// «Обновить» → «Настройки → О программе», «Скрыть» remembered per version),
+// «Обновить» → the one-step question (update_one_step_test.dart has the
+// rest), «Скрыть» remembered per version),
 // never on the till; the «Требуется обновление» gate of a release with
 // `enforce: block` (only with an empty cart, never a dead end: «Обновить
 // сейчас», «Резервная копия», «Заблокировать»; a cashier is told whom to
@@ -180,7 +181,7 @@ void main() {
 
   for (final MapEntry(key: name, value: size) in _sizes.entries) {
     group('$name ${size.width.toInt()}×${size.height.toInt()}', () {
-      testWidgets('new version strip: «Что нового» → «Обновить» opens «О программе»; «Скрыть» is remembered',
+      testWidgets('new version strip: «Что нового» → «Обновить» asks the one question; «Скрыть» is remembered',
           (tester) async {
         final (f, _) = await _store(tester);
         final app = await _pumpApp(tester, f.db, size, login: f.owner);
@@ -188,14 +189,21 @@ void main() {
         await app.check();
         expect(find.byKey(_strip), findsOneWidget);
         expect(find.textContaining('Доступна новая версия DreamPOS 1.5.0'), findsOneWidget);
-        expect(find.text('Обновить'), name == 'phone' ? findsNothing : findsOneWidget,
-            reason: 'the phone strip keeps one action; «Обновить» is in the dialog');
+        expect(find.text('Обновить'), findsOneWidget, reason: 'the phone strip has «Обновить» too (block variant)');
 
         await app.tap(find.text('Что нового'));
         expect(find.byKey(const ValueKey('update-notes-dialog')), findsOneWidget);
         expect(find.text('Что нового в версии 1.5.0'), findsOneWidget);
         expect(find.text('Генерация штрихкодов'), findsOneWidget);
         await app.tapKey('update-notes-update', 14);
+        expect(find.text('Обновить DreamPOS до версии 1.5.0?'), findsOneWidget, reason: 'one step, one question');
+        await app.tap(find.text('Отмена'));
+        expect(app.container.read(updateControllerProvider).phase, UpdatePhase.available);
+
+        // «О программе» still shows the release, its checksum and channel.
+        app.container.read(settingsRequestedSectionProvider.notifier).request('about');
+        app.container.read(routerProvider).go('/app/settings');
+        await app.settle(14);
         expect(find.byType(SettingsScreen, skipOffstage: false), findsOneWidget);
         expect(find.byKey(const ValueKey('about-updates')), findsOneWidget);
         expect(find.byKey(const ValueKey('about-update-available')), findsOneWidget);
@@ -241,7 +249,8 @@ void main() {
         await app.dispose();
       });
 
-      testWidgets('enforce block: never over an open receipt; owner «Обновить сейчас» → О программе', (tester) async {
+      testWidgets('enforce block: never over an open receipt; owner «Обновить сейчас» asks the one question',
+          (tester) async {
         final (f, _) = await _store(tester);
         final product = (await tester.runAsync(() => f.product('Чай', price: 5000)))!;
         final app = await _pumpApp(tester, f.db, size, login: f.owner, cast: _cast(min: '1.2.0', enforce: 'block'));
@@ -259,8 +268,9 @@ void main() {
         expect(find.byKey(const ValueKey('update-required-gate')), findsOneWidget);
         expect(find.byKey(const ValueKey('update-gate-backup')), findsOneWidget);
         await app.tapKey('update-gate-update', 14);
-        expect(find.byType(SettingsScreen, skipOffstage: false), findsOneWidget);
-        expect(find.byKey(const ValueKey('about-update-required')), findsOneWidget);
+        expect(find.text('Обновить DreamPOS до версии 1.5.0?'), findsOneWidget);
+        await app.tap(find.text('Отмена'));
+        expect(find.byKey(const ValueKey('update-required-gate')), findsOneWidget, reason: 'cancelled: the gate stays');
         await app.dispose();
       });
 

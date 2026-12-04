@@ -1836,6 +1836,84 @@ abstract class AppLocalizations {
   /// **'Этот магазин уже открыт в другом окне DreamPOS на этом компьютере. Переключитесь на него (панель задач). Если окна не видно, подождите минуту или перезагрузите компьютер — данные не пострадают.'**
   String get appAlreadyRunningMessage;
 
+  /// No description provided for @appUpdateButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновление {version}'**
+  String appUpdateButton(String version);
+
+  /// No description provided for @appUpdateButtonDownloading.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачивание {percent}%'**
+  String appUpdateButtonDownloading(String percent);
+
+  /// No description provided for @appUpdateButtonInstall.
+  ///
+  /// In ru, this message translates to:
+  /// **'Установить обновление'**
+  String get appUpdateButtonInstall;
+
+  /// No description provided for @appUpdateReadyMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновление DreamPOS {version} скачано и проверено'**
+  String appUpdateReadyMessage(String version);
+
+  /// No description provided for @appUpdateRunTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновить DreamPOS до версии {version}?'**
+  String appUpdateRunTitle(String version);
+
+  /// No description provided for @appUpdateRunWindows.
+  ///
+  /// In ru, this message translates to:
+  /// **'Программа скачает обновление ({mb} МБ), сделает резервную копию и перезапустится. Данные магазина сохранятся.'**
+  String appUpdateRunWindows(String mb);
+
+  /// No description provided for @appUpdateRunAndroid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Программа скачает обновление ({mb} МБ), сделает резервную копию и откроет установщик Android. Данные магазина сохранятся.'**
+  String appUpdateRunAndroid(String mb);
+
+  /// No description provided for @appUpdateDownloadTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачивание обновления {version}'**
+  String appUpdateDownloadTitle(String version);
+
+  /// No description provided for @appUpdateDownloadProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'{done} из {total} МБ'**
+  String appUpdateDownloadProgress(String done, String total);
+
+  /// No description provided for @appUpdateDownloadHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Можно свернуть это окно и работать дальше. Когда обновление скачается, нажмите «Установить обновление».'**
+  String get appUpdateDownloadHint;
+
+  /// No description provided for @appUpdateDownloadHide.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свернуть'**
+  String get appUpdateDownloadHide;
+
+  /// No description provided for @appUpdateBackupBusy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Резервная копия перед обновлением…'**
+  String get appUpdateBackupBusy;
+
+  /// No description provided for @appUpdateShowProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать'**
+  String get appUpdateShowProgress;
+
   /// No description provided for @domCustomerDiscount.
   ///
   /// In ru, this message translates to:

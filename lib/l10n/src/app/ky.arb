@@ -105,5 +105,18 @@
   "appUpdateBlockBackup": "Камдык көчүрмө",
   "appUpdateBlockLock": "Бөгөттөө",
   "appAlreadyRunningTitle": "DreamPOS ачык турат",
-  "appAlreadyRunningMessage": "Бул дүкөн ушул компьютерде башка DreamPOS терезесинде ачык. Ага өтүңүз (тапшырмалар панели). Терезе көрүнбөсө, бир мүнөт күтүңүз же компьютерди кайра жүргүзүңүз — маалыматтар бузулбайт."
+  "appAlreadyRunningMessage": "Бул дүкөн ушул компьютерде башка DreamPOS терезесинде ачык. Ага өтүңүз (тапшырмалар панели). Терезе көрүнбөсө, бир мүнөт күтүңүз же компьютерди кайра жүргүзүңүз — маалыматтар бузулбайт.",
+  "appUpdateButton": "Жаңыртуу {version}",
+  "appUpdateButtonDownloading": "Жүктөлүүдө {percent}%",
+  "appUpdateButtonInstall": "Жаңыртууну орнотуу",
+  "appUpdateReadyMessage": "DreamPOS {version} жаңыртуусу жүктөлүп, текшерилди",
+  "appUpdateRunTitle": "DreamPOS {version} версиясына жаңыртылсынбы?",
+  "appUpdateRunWindows": "Программа жаңыртууну жүктөйт ({mb} МБ), камдык көчүрмө жасайт жана кайра ачылат. Дүкөндүн маалыматтары сакталат.",
+  "appUpdateRunAndroid": "Программа жаңыртууну жүктөйт ({mb} МБ), камдык көчүрмө жасайт жана Android орнотуучусун ачат. Дүкөндүн маалыматтары сакталат.",
+  "appUpdateDownloadTitle": "{version} жаңыртуусу жүктөлүүдө",
+  "appUpdateDownloadProgress": "{done} / {total} МБ",
+  "appUpdateDownloadHint": "Бул терезени кичирейтип, ишти улантсаңыз болот. Жаңыртуу жүктөлгөндө «Жаңыртууну орнотуу» баскычын басыңыз.",
+  "appUpdateDownloadHide": "Кичирейтүү",
+  "appUpdateBackupBusy": "Жаңыртуудан мурун камдык көчүрмө…",
+  "appUpdateShowProgress": "Көрсөтүү"
 }

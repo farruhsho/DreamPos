@@ -31,7 +31,7 @@ import '../core/hardware/camera/camera_scan.dart' show cameraScanSupportProvider
 import '../l10n/l10n.dart';
 import '../l10n/status_labels.dart' show syncStateLabel;
 import 'app_status_banner.dart';
-import 'update_ui.dart' show UpdateRequiredGate;
+import 'update_ui.dart' show UpdateRequiredGate, openUpdateFromTill, updateButtonLabel;
 import 'subscription_ui.dart';
 import '../modules/m22_data/application/subscription_providers.dart';
 import '../modules/m22_data/application/update_controller.dart' show updateControllerProvider;
@@ -76,6 +76,10 @@ class _SessionScopeState extends ConsumerState<SessionScope> {
   /// Web: a newer version is deployed (shown with «Обновить»).
   String? _newVersion;
 
+  /// Web: the deployed version is checked again when the tab comes back.
+  AppLifecycleListener? _webLife;
+  DateTime? _versionCheckedAt;
+
   static bool get _desktop => switch (defaultTargetPlatform) {
         TargetPlatform.windows || TargetPlatform.linux || TargetPlatform.macOS => true,
         _ => false,
@@ -95,6 +99,11 @@ class _SessionScopeState extends ConsumerState<SessionScope> {
       WebRuntime.setLeaveGuard(() => WebDb.storageLost || ref.read(cartProvider).isNotEmpty);
       _versionTimer = Timer.periodic(webVersionCheckEvery, (_) => _checkVersion());
       Timer(const Duration(minutes: 1), _checkVersion);
+      // Back to the tab: check again, at most every 15 min.
+      _webLife = AppLifecycleListener(onResume: () {
+        final last = _versionCheckedAt;
+        if (last == null || DateTime.now().difference(last) >= const Duration(minutes: 15)) _checkVersion();
+      });
     }
     if (ref.read(idleLockEnabledProvider)) {
       final timer = _idleTimer = IdleLockTimer(
@@ -114,11 +123,13 @@ class _SessionScopeState extends ConsumerState<SessionScope> {
     _life?.dispose();
     _idle?.dispose();
     _versionTimer?.cancel();
+    _webLife?.dispose();
     if (kIsWeb) WebRuntime.setLeaveGuard(WebDb.storageLost ? () => true : null);
     super.dispose();
   }
 
   Future<void> _checkVersion() async {
+    _versionCheckedAt = DateTime.now();
     final d = await WebRuntime.deployedVersion();
     if (!mounted || d == null) return;
     final v = d.version != kAppVersion || d.build != kAppBuild ? '${d.version} (${d.build})' : null;
@@ -181,8 +192,9 @@ class _SessionScopeState extends ConsumerState<SessionScope> {
   }
 }
 
-/// Web: how often the deployed version is checked.
-const webVersionCheckEvery = Duration(hours: 6);
+/// Web: how often the deployed version is checked (the owner asked on
+/// 2026-12-04 that a new version reach every device the same day).
+const webVersionCheckEvery = Duration(hours: 1);
 
 /// Before the till is locked (Ctrl+L, «Заблокировать») or the app is closed:
 /// when receipts are parked or the cart has lines, asks to confirm (CANON
@@ -414,11 +426,32 @@ class _PhoneBar extends ConsumerWidget {
             box: DdSizesTokens.touchMin,
             onPressed: () => openProductLookup(context, scan: true),
           ),
+        if (onMenu != null) const _PhoneUpdateButton(),
         const _SyncIndicator(chip: false),
         const ClockButton(compact: true),
         const _BellButton(box: DdSizesTokens.touchMin),
         _ProfileMenu(onLock: onLock),
       ],
+    );
+  }
+}
+
+/// The till's update button on a phone ([_PosUpdateButton] as an icon).
+class _PhoneUpdateButton extends ConsumerWidget {
+  const _PhoneUpdateButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(updateControllerProvider);
+    final label = updateButtonLabel(context.l10n, s, ref.read(updateControllerProvider.notifier).platform);
+    if (label == null) return const SizedBox.shrink();
+    return _ShellIconButton(
+      key: const ValueKey('phone-update'),
+      icon: DdIcons.download,
+      tooltip: label,
+      box: DdSizesTokens.touchMin,
+      color: context.dd.colors.primaryText,
+      onPressed: () => openUpdateFromTill(context, ref),
     );
   }
 }

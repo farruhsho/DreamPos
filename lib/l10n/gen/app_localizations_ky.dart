@@ -1009,6 +1009,62 @@ class AppLocalizationsKy extends AppLocalizations {
       'Бул дүкөн ушул компьютерде башка DreamPOS терезесинде ачык. Ага өтүңүз (тапшырмалар панели). Терезе көрүнбөсө, бир мүнөт күтүңүз же компьютерди кайра жүргүзүңүз — маалыматтар бузулбайт.';
 
   @override
+  String appUpdateButton(String version) {
+    return 'Жаңыртуу $version';
+  }
+
+  @override
+  String appUpdateButtonDownloading(String percent) {
+    return 'Жүктөлүүдө $percent%';
+  }
+
+  @override
+  String get appUpdateButtonInstall => 'Жаңыртууну орнотуу';
+
+  @override
+  String appUpdateReadyMessage(String version) {
+    return 'DreamPOS $version жаңыртуусу жүктөлүп, текшерилди';
+  }
+
+  @override
+  String appUpdateRunTitle(String version) {
+    return 'DreamPOS $version версиясына жаңыртылсынбы?';
+  }
+
+  @override
+  String appUpdateRunWindows(String mb) {
+    return 'Программа жаңыртууну жүктөйт ($mb МБ), камдык көчүрмө жасайт жана кайра ачылат. Дүкөндүн маалыматтары сакталат.';
+  }
+
+  @override
+  String appUpdateRunAndroid(String mb) {
+    return 'Программа жаңыртууну жүктөйт ($mb МБ), камдык көчүрмө жасайт жана Android орнотуучусун ачат. Дүкөндүн маалыматтары сакталат.';
+  }
+
+  @override
+  String appUpdateDownloadTitle(String version) {
+    return '$version жаңыртуусу жүктөлүүдө';
+  }
+
+  @override
+  String appUpdateDownloadProgress(String done, String total) {
+    return '$done / $total МБ';
+  }
+
+  @override
+  String get appUpdateDownloadHint =>
+      'Бул терезени кичирейтип, ишти улантсаңыз болот. Жаңыртуу жүктөлгөндө «Жаңыртууну орнотуу» баскычын басыңыз.';
+
+  @override
+  String get appUpdateDownloadHide => 'Кичирейтүү';
+
+  @override
+  String get appUpdateBackupBusy => 'Жаңыртуудан мурун камдык көчүрмө…';
+
+  @override
+  String get appUpdateShowProgress => 'Көрсөтүү';
+
+  @override
   String get domCustomerDiscount => 'Кардардын арзандатуусу';
 
   @override

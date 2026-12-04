@@ -105,5 +105,18 @@
   "appUpdateBlockBackup": "Zaxira nusxa",
   "appUpdateBlockLock": "Bloklash",
   "appAlreadyRunningTitle": "DreamPOS allaqachon ochiq",
-  "appAlreadyRunningMessage": "Bu doʻkon shu kompyuterda boshqa DreamPOS oynasida ochiq. Unga oʻting (vazifalar paneli). Oyna koʻrinmasa, bir daqiqa kuting yoki kompyuterni qayta ishga tushiring — maʼlumotlar zarar koʻrmaydi."
+  "appAlreadyRunningMessage": "Bu doʻkon shu kompyuterda boshqa DreamPOS oynasida ochiq. Unga oʻting (vazifalar paneli). Oyna koʻrinmasa, bir daqiqa kuting yoki kompyuterni qayta ishga tushiring — maʼlumotlar zarar koʻrmaydi.",
+  "appUpdateButton": "Yangilash {version}",
+  "appUpdateButtonDownloading": "Yuklanmoqda {percent}%",
+  "appUpdateButtonInstall": "Yangilashni oʻrnatish",
+  "appUpdateReadyMessage": "DreamPOS {version} yangilanishi yuklab olindi va tekshirildi",
+  "appUpdateRunTitle": "DreamPOS {version} versiyasiga yangilansinmi?",
+  "appUpdateRunWindows": "Dastur yangilanishni yuklab oladi ({mb} MB), zaxira nusxa yaratadi va qayta ishga tushadi. Doʻkon maʼlumotlari saqlanadi.",
+  "appUpdateRunAndroid": "Dastur yangilanishni yuklab oladi ({mb} MB), zaxira nusxa yaratadi va Android oʻrnatuvchisini ochadi. Doʻkon maʼlumotlari saqlanadi.",
+  "appUpdateDownloadTitle": "{version} yangilanishi yuklanmoqda",
+  "appUpdateDownloadProgress": "{done} / {total} MB",
+  "appUpdateDownloadHint": "Bu oynani yigʻib, ishni davom ettirishingiz mumkin. Yangilanish yuklab olingach, «Yangilashni oʻrnatish» tugmasini bosing.",
+  "appUpdateDownloadHide": "Yigʻish",
+  "appUpdateBackupBusy": "Yangilashdan oldin zaxira nusxa…",
+  "appUpdateShowProgress": "Koʻrsatish"
 }

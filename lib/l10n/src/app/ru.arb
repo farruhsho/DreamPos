@@ -105,5 +105,18 @@
   "appUpdateBlockBackup": "Резервная копия",
   "appUpdateBlockLock": "Заблокировать",
   "appAlreadyRunningTitle": "DreamPOS уже открыт",
-  "appAlreadyRunningMessage": "Этот магазин уже открыт в другом окне DreamPOS на этом компьютере. Переключитесь на него (панель задач). Если окна не видно, подождите минуту или перезагрузите компьютер — данные не пострадают."
+  "appAlreadyRunningMessage": "Этот магазин уже открыт в другом окне DreamPOS на этом компьютере. Переключитесь на него (панель задач). Если окна не видно, подождите минуту или перезагрузите компьютер — данные не пострадают.",
+  "appUpdateButton": "Обновление {version}",
+  "appUpdateButtonDownloading": "Скачивание {percent}%",
+  "appUpdateButtonInstall": "Установить обновление",
+  "appUpdateReadyMessage": "Обновление DreamPOS {version} скачано и проверено",
+  "appUpdateRunTitle": "Обновить DreamPOS до версии {version}?",
+  "appUpdateRunWindows": "Программа скачает обновление ({mb} МБ), сделает резервную копию и перезапустится. Данные магазина сохранятся.",
+  "appUpdateRunAndroid": "Программа скачает обновление ({mb} МБ), сделает резервную копию и откроет установщик Android. Данные магазина сохранятся.",
+  "appUpdateDownloadTitle": "Скачивание обновления {version}",
+  "appUpdateDownloadProgress": "{done} из {total} МБ",
+  "appUpdateDownloadHint": "Можно свернуть это окно и работать дальше. Когда обновление скачается, нажмите «Установить обновление».",
+  "appUpdateDownloadHide": "Свернуть",
+  "appUpdateBackupBusy": "Резервная копия перед обновлением…",
+  "appUpdateShowProgress": "Показать"
 }

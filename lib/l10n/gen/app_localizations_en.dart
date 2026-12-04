@@ -1017,6 +1017,62 @@ class AppLocalizationsEn extends AppLocalizations {
       'This store is already open in another DreamPOS window on this computer. Switch to it (taskbar). If no window is visible, wait a minute or restart the computer — your data is safe.';
 
   @override
+  String appUpdateButton(String version) {
+    return 'Update $version';
+  }
+
+  @override
+  String appUpdateButtonDownloading(String percent) {
+    return 'Downloading $percent%';
+  }
+
+  @override
+  String get appUpdateButtonInstall => 'Install update';
+
+  @override
+  String appUpdateReadyMessage(String version) {
+    return 'DreamPOS update $version is downloaded and verified';
+  }
+
+  @override
+  String appUpdateRunTitle(String version) {
+    return 'Update DreamPOS to version $version?';
+  }
+
+  @override
+  String appUpdateRunWindows(String mb) {
+    return 'DreamPOS will download the update ($mb MB), make a backup and restart. The store\'s data is kept.';
+  }
+
+  @override
+  String appUpdateRunAndroid(String mb) {
+    return 'DreamPOS will download the update ($mb MB), make a backup and open the Android installer. The store\'s data is kept.';
+  }
+
+  @override
+  String appUpdateDownloadTitle(String version) {
+    return 'Downloading update $version';
+  }
+
+  @override
+  String appUpdateDownloadProgress(String done, String total) {
+    return '$done of $total MB';
+  }
+
+  @override
+  String get appUpdateDownloadHint =>
+      'You can minimize this window and keep working. When the update is downloaded, tap «Install update».';
+
+  @override
+  String get appUpdateDownloadHide => 'Minimize';
+
+  @override
+  String get appUpdateBackupBusy => 'Backup before the update…';
+
+  @override
+  String get appUpdateShowProgress => 'Show';
+
+  @override
   String get domCustomerDiscount => 'Customer discount';
 
   @override

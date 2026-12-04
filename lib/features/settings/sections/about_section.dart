@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/update_ui.dart' show explainInstallPermission, launchUpdate, prepareUpdate, updateErrorText;
 import '../../../core/app_version.g.dart';
 import '../../../core/design/design.dart';
 import '../../../core/diagnostics/crash_log.dart';
@@ -14,7 +15,6 @@ import '../../../core/providers.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
 import '../../../modules/m01_tenancy/domain/settings_logic.dart';
-import '../../../modules/m08_pos/application/cart_controller.dart' show cartProvider;
 import '../../../l10n/subscription_labels.dart';
 import '../../../modules/m22_data/application/subscription_providers.dart';
 import '../../../modules/m22_data/application/update_controller.dart';
@@ -132,20 +132,6 @@ class AboutSection extends ConsumerWidget {
   }
 }
 
-/// Localized text of an update failure.
-String updateErrorText(AppLocalizations l, Object? e) => switch (e) {
-      UpdateException(kind: UpdateErrorKind.network) => l.settingsUpdateErrNetwork,
-      UpdateException(kind: UpdateErrorKind.http) => l.settingsUpdateErrServer,
-      UpdateException(kind: UpdateErrorKind.manifest) => l.settingsUpdateErrManifest,
-      UpdateException(kind: UpdateErrorKind.checksum) => l.settingsUpdateErrChecksum,
-      UpdateException(kind: UpdateErrorKind.io, :final detail?)
-          when detail.startsWith('extract') || detail == 'entry' =>
-        l.settingsUpdateErrUnpack,
-      UpdateException(kind: UpdateErrorKind.io) => l.settingsUpdateErrIo,
-      UpdateException(kind: UpdateErrorKind.permission) => l.settingsUpdateErrPermission,
-      _ => errorText(e ?? ''),
-    };
-
 /// Name of an update channel (SA U‑3; `test` = platform-plus R2).
 String updateChannelLabel(AppLocalizations l, String channel) => switch (channel) {
       UpdateChannels.beta => l.settingsUpdateChannelBeta,
@@ -153,18 +139,6 @@ String updateChannelLabel(AppLocalizations l, String channel) => switch (channel
       UpdateChannels.test => l.settingsUpdateChannelTest,
       _ => l.settingsUpdateChannelStable,
     };
-
-/// Android: explains «Install unknown apps» and opens the system setting.
-Future<void> explainInstallPermission(BuildContext context, WidgetRef ref) async {
-  final l = context.l10n;
-  final ok = await confirm(
-    context,
-    title: l.settingsUpdatePermissionTitle,
-    message: l.settingsUpdatePermissionMessage,
-    ok: l.settingsUpdatePermissionOpen,
-  );
-  if (ok) await ref.read(updateControllerProvider.notifier).openInstallPermissionSettings();
-}
 
 /// Browser build: no installer. The page loads the deployed version on
 /// every reload; the deployed version is shown with a reload button when it
@@ -217,61 +191,9 @@ final webDeployedVersionProvider =
 class _UpdateGroup extends ConsumerWidget {
   const _UpdateGroup();
 
-  Future<void> _install(BuildContext context, WidgetRef ref) async {
-    final l = context.l10n;
-    final ctl = ref.read(updateControllerProvider.notifier);
-    final userId = ref.read(sessionProvider)?.user.id;
-    try {
-      var blockers = await ctl.prepareInstall(userId: userId);
-      if (blockers.isEmpty || !context.mounted) return;
-      final ok = await confirm(
-        context,
-        title: l.settingsUpdateBlockedTitle,
-        message: [
-          if (blockers.contains(InstallBlocker.shiftOpen)) l.settingsUpdateBlockedShift,
-          if (blockers.contains(InstallBlocker.outboxPending)) l.settingsUpdateBlockedOutbox,
-        ].join('\n'),
-        ok: l.settingsUpdateInstallAnyway,
-      );
-      if (!ok || !context.mounted) return;
-      blockers = await ctl.prepareInstall(consent: true, userId: userId);
-    } catch (e) {
-      if (context.mounted) showError(context, e);
-    }
-  }
+  Future<void> _install(BuildContext context, WidgetRef ref) => prepareUpdate(context, ref.read);
 
-  Future<void> _launch(BuildContext context, WidgetRef ref, String version) async {
-    final l = context.l10n;
-    // R2: never during an open receipt. The till's cart lives in memory only
-    // and the install closes the app (Android replaces the process): the
-    // receipt must be paid, parked or cleared first.
-    if (ref.read(cartProvider).isNotEmpty) {
-      showError(context, l.settingsUpdateCartOpen);
-      return;
-    }
-    final ctl = ref.read(updateControllerProvider.notifier);
-    final android = ctl.platform == UpdatePlatforms.android;
-    final ok = await confirm(
-      context,
-      title: l.settingsUpdateLaunch,
-      message: android ? l.settingsUpdateLaunchConfirmAndroid(version) : l.settingsUpdateLaunchConfirm(version),
-      ok: l.settingsUpdateLaunch,
-    );
-    if (!ok || !context.mounted) return;
-    try {
-      await ctl.launchInstaller();
-      if (android && context.mounted) showSuccess(context, l.settingsUpdateAndroidOpened);
-    } on UpdateException catch (e) {
-      if (!context.mounted) return;
-      if (e.kind == UpdateErrorKind.permission) {
-        await explainInstallPermission(context, ref);
-      } else {
-        showError(context, updateErrorText(l, e));
-      }
-    } catch (e) {
-      if (context.mounted) showError(context, e);
-    }
-  }
+  Future<void> _launch(BuildContext context, WidgetRef ref, String version) => launchUpdate(context, ref.read, version);
 
   Future<void> _backToMainChannel(WidgetRef ref) async {
     await ref.read(updatePrefsProvider.notifier).setChannelOverride(null);
@@ -420,7 +342,7 @@ class _UpdateGroup extends ConsumerWidget {
                     lucide: DdIcons.alertCircle,
                     text: l.settingsUpdateErrPermission,
                     action: TextButton(
-                      onPressed: () => explainInstallPermission(context, ref),
+                      onPressed: () => explainInstallPermission(context, ref.read),
                       child: Text(l.settingsUpdatePermissionOpen),
                     ),
                   ),

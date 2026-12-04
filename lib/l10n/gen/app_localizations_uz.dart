@@ -1010,6 +1010,62 @@ class AppLocalizationsUz extends AppLocalizations {
       'Bu doʻkon shu kompyuterda boshqa DreamPOS oynasida ochiq. Unga oʻting (vazifalar paneli). Oyna koʻrinmasa, bir daqiqa kuting yoki kompyuterni qayta ishga tushiring — maʼlumotlar zarar koʻrmaydi.';
 
   @override
+  String appUpdateButton(String version) {
+    return 'Yangilash $version';
+  }
+
+  @override
+  String appUpdateButtonDownloading(String percent) {
+    return 'Yuklanmoqda $percent%';
+  }
+
+  @override
+  String get appUpdateButtonInstall => 'Yangilashni oʻrnatish';
+
+  @override
+  String appUpdateReadyMessage(String version) {
+    return 'DreamPOS $version yangilanishi yuklab olindi va tekshirildi';
+  }
+
+  @override
+  String appUpdateRunTitle(String version) {
+    return 'DreamPOS $version versiyasiga yangilansinmi?';
+  }
+
+  @override
+  String appUpdateRunWindows(String mb) {
+    return 'Dastur yangilanishni yuklab oladi ($mb MB), zaxira nusxa yaratadi va qayta ishga tushadi. Doʻkon maʼlumotlari saqlanadi.';
+  }
+
+  @override
+  String appUpdateRunAndroid(String mb) {
+    return 'Dastur yangilanishni yuklab oladi ($mb MB), zaxira nusxa yaratadi va Android oʻrnatuvchisini ochadi. Doʻkon maʼlumotlari saqlanadi.';
+  }
+
+  @override
+  String appUpdateDownloadTitle(String version) {
+    return '$version yangilanishi yuklanmoqda';
+  }
+
+  @override
+  String appUpdateDownloadProgress(String done, String total) {
+    return '$done / $total MB';
+  }
+
+  @override
+  String get appUpdateDownloadHint =>
+      'Bu oynani yigʻib, ishni davom ettirishingiz mumkin. Yangilanish yuklab olingach, «Yangilashni oʻrnatish» tugmasini bosing.';
+
+  @override
+  String get appUpdateDownloadHide => 'Yigʻish';
+
+  @override
+  String get appUpdateBackupBusy => 'Yangilashdan oldin zaxira nusxa…';
+
+  @override
+  String get appUpdateShowProgress => 'Koʻrsatish';
+
+  @override
   String get domCustomerDiscount => 'Mijoz chegirmasi';
 
   @override

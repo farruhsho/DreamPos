@@ -104,6 +104,7 @@ class _PosBar extends ConsumerWidget {
         const SizedBox(width: DdSpace.s12),
         Expanded(child: reg),
         const SizedBox(width: DdSpace.s8),
+        _PosUpdateButton(full: width >= DdBreakpoints.desktop),
         _SyncIndicator(chip: width >= DdBreakpoints.desktop),
         const _VSep(gap: DdSpace.s8),
         if (width >= DdBreakpoints.desktop) ...[const _Clock(), const SizedBox(width: DdSpace.s8)],
@@ -133,6 +134,42 @@ class _PosBar extends ConsumerWidget {
             onPressed: onMenu,
           ),
       ],
+    );
+  }
+}
+
+/// The update button of the till bar (the owner, 2026-12-04): «Обновление
+/// X», the download progress or «Установить обновление»; nothing while no
+/// release waits. The «Доступна новая версия» strip stays off the till, so
+/// this is how the till learns about a new version. [full]: with its label.
+class _PosUpdateButton extends ConsumerWidget {
+  const _PosUpdateButton({required this.full});
+  final bool full;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(updateControllerProvider);
+    final label = updateButtonLabel(context.l10n, s, ref.read(updateControllerProvider.notifier).platform);
+    if (label == null) return const SizedBox.shrink();
+    void open() => openUpdateFromTill(context, ref);
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: DdSpace.s8),
+      child: full
+          ? DdButton(
+              key: const Key('pos-update'),
+              ddIcon: DdIcons.download,
+              label: label,
+              variant: DdButtonVariant.secondary,
+              size: DdButtonSize.pos,
+              onPressed: open,
+            )
+          : PosIconButton(
+              key: const Key('pos-update'),
+              icon: DdIcons.download,
+              tooltip: label,
+              outline: true,
+              onPressed: open,
+            ),
     );
   }
 }

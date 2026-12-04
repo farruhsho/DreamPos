@@ -600,6 +600,78 @@
   "appUpdateBlockLock": "Заблокировать",
   "appAlreadyRunningTitle": "DreamPOS уже открыт",
   "appAlreadyRunningMessage": "Этот магазин уже открыт в другом окне DreamPOS на этом компьютере. Переключитесь на него (панель задач). Если окна не видно, подождите минуту или перезагрузите компьютер — данные не пострадают.",
+  "appUpdateButton": "Обновление {version}",
+  "@appUpdateButton": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateButtonDownloading": "Скачивание {percent}%",
+  "@appUpdateButtonDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateButtonInstall": "Установить обновление",
+  "appUpdateReadyMessage": "Обновление DreamPOS {version} скачано и проверено",
+  "@appUpdateReadyMessage": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateRunTitle": "Обновить DreamPOS до версии {version}?",
+  "@appUpdateRunTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateRunWindows": "Программа скачает обновление ({mb} МБ), сделает резервную копию и перезапустится. Данные магазина сохранятся.",
+  "@appUpdateRunWindows": {
+    "placeholders": {
+      "mb": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateRunAndroid": "Программа скачает обновление ({mb} МБ), сделает резервную копию и откроет установщик Android. Данные магазина сохранятся.",
+  "@appUpdateRunAndroid": {
+    "placeholders": {
+      "mb": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateDownloadTitle": "Скачивание обновления {version}",
+  "@appUpdateDownloadTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateDownloadProgress": "{done} из {total} МБ",
+  "@appUpdateDownloadProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateDownloadHint": "Можно свернуть это окно и работать дальше. Когда обновление скачается, нажмите «Установить обновление».",
+  "appUpdateDownloadHide": "Свернуть",
+  "appUpdateBackupBusy": "Резервная копия перед обновлением…",
+  "appUpdateShowProgress": "Показать",
   "domCustomerDiscount": "Скидка клиента",
   "errPinInUse": "Этот PIN уже используется другим сотрудником",
   "errTooManyAttempts": "Слишком много неверных попыток. Подождите {minutes} минут",

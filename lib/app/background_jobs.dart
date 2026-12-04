@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -27,6 +28,12 @@ Future<bool> runAutoBackupIfDue(AppDatabase db, {DateTime? now, BackupService? s
   return true;
 }
 
+/// First appcast check after sign-in.
+const updateFirstCheck = Duration(seconds: 5);
+
+/// Appcast check while the app stays open.
+const updateCheckEvery = Duration(hours: 1);
+
 final backgroundJobsProvider = Provider<void>((ref) {
   // Web build (docs/WEB.md): no backup folder and no installer; the cloud
   // sync protects the data and a reload loads the new version.
@@ -47,22 +54,28 @@ final backgroundJobsProvider = Provider<void>((ref) {
 
   final first = Timer(const Duration(seconds: 10), tick);
   final hourly = Timer.periodic(const Duration(hours: 1), (_) => tick());
-  // Appcast check (SA §11.5: at start and every 6 h); a build without an
+  // Appcast check (SA §11.5 asked for «at start and every 6 h»; the owner
+  // asked on 2026-12-04 that a new version reach the tills the same day):
+  // [updateFirstCheck] after sign-in, every [updateCheckEvery], and when the
+  // app comes back to the front, at most every 15 min. A build without an
   // update URL never checks (ПР‑133).
-  Future<void> updateTick() async {
+  Future<void> updateTick({bool always = false}) async {
     try {
-      await ref.read(updateControllerProvider.notifier).check(silent: true);
+      final ctl = ref.read(updateControllerProvider.notifier);
+      await (always ? ctl.check(silent: true) : ctl.checkIfStale());
     } catch (e) {
       debugPrint('Update check failed: $e');
     }
   }
 
-  final firstUpdate = Timer(const Duration(seconds: 20), updateTick);
-  final updates = Timer.periodic(const Duration(hours: 6), (_) => updateTick());
+  final firstUpdate = Timer(updateFirstCheck, () => updateTick(always: true));
+  final updates = Timer.periodic(updateCheckEvery, (_) => updateTick(always: true));
+  final life = AppLifecycleListener(onResume: updateTick);
   ref.onDispose(() {
     first.cancel();
     hourly.cancel();
     firstUpdate.cancel();
     updates.cancel();
+    life.dispose();
   });
 });
