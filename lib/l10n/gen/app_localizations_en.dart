@@ -1061,7 +1061,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appUpdateDownloadHint =>
-      'You can minimize this window and keep working. When the update is downloaded, tap «Install update».';
+      'You can minimize this window and keep working: DreamPOS will tell you when the update is downloaded.';
 
   @override
   String get appUpdateDownloadHide => 'Minimize';
@@ -1071,6 +1071,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appUpdateShowProgress => 'Show';
+
+  @override
+  String get appUpdateRunReadyWindows =>
+      'The update is already downloaded and verified. DreamPOS will make a backup and restart. The store\'s data is kept.';
+
+  @override
+  String get appUpdateRunReadyAndroid =>
+      'The update is already downloaded and verified. DreamPOS will make a backup and open the Android installer. The store\'s data is kept.';
+
+  @override
+  String appUpdateReadyToast(String version) {
+    return 'Update $version is downloaded. To install it, tap the update button.';
+  }
+
+  @override
+  String get appUpdateLaunchBusy => 'Starting the installation…';
 
   @override
   String get domCustomerDiscount => 'Customer discount';

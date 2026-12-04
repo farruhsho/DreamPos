@@ -1076,7 +1076,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get appUpdateDownloadHint =>
-      'Можно свернуть это окно и работать дальше. Когда обновление скачается, нажмите «Установить обновление».';
+      'Можно свернуть это окно и работать дальше: когда обновление скачается, программа сообщит.';
 
   @override
   String get appUpdateDownloadHide => 'Свернуть';
@@ -1086,6 +1086,22 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get appUpdateShowProgress => 'Показать';
+
+  @override
+  String get appUpdateRunReadyWindows =>
+      'Обновление уже скачано и проверено. Программа сделает резервную копию и перезапустится. Данные магазина сохранятся.';
+
+  @override
+  String get appUpdateRunReadyAndroid =>
+      'Обновление уже скачано и проверено. Программа сделает резервную копию и откроет установщик Android. Данные магазина сохранятся.';
+
+  @override
+  String appUpdateReadyToast(String version) {
+    return 'Обновление $version скачано. Чтобы установить, нажмите кнопку обновления.';
+  }
+
+  @override
+  String get appUpdateLaunchBusy => 'Запуск установки…';
 
   @override
   String get domCustomerDiscount => 'Скидка клиента';

@@ -364,6 +364,15 @@ class UpdateController extends Notifier<UpdateState> {
     }
   }
 
+  /// A package prepared earlier (an Android installer that was cancelled,
+  /// «Подготовить» long before) goes back to [UpdatePhase.verified], so the
+  /// one-step «Обновить» asks U‑1 again and makes a fresh backup.
+  void unprepare() {
+    if (state.phase == UpdatePhase.prepared && state.file != null) {
+      state = state.copyWith(phase: UpdatePhase.verified, blockers: const {});
+    }
+  }
+
   /// Starts the prepared installer (SHA‑256 checked again).
   ///
   /// Windows: silently, then closes the app; the installer replaces the

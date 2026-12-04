@@ -1893,7 +1893,7 @@ abstract class AppLocalizations {
   /// No description provided for @appUpdateDownloadHint.
   ///
   /// In ru, this message translates to:
-  /// **'Можно свернуть это окно и работать дальше. Когда обновление скачается, нажмите «Установить обновление».'**
+  /// **'Можно свернуть это окно и работать дальше: когда обновление скачается, программа сообщит.'**
   String get appUpdateDownloadHint;
 
   /// No description provided for @appUpdateDownloadHide.
@@ -1913,6 +1913,30 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Показать'**
   String get appUpdateShowProgress;
+
+  /// No description provided for @appUpdateRunReadyWindows.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновление уже скачано и проверено. Программа сделает резервную копию и перезапустится. Данные магазина сохранятся.'**
+  String get appUpdateRunReadyWindows;
+
+  /// No description provided for @appUpdateRunReadyAndroid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновление уже скачано и проверено. Программа сделает резервную копию и откроет установщик Android. Данные магазина сохранятся.'**
+  String get appUpdateRunReadyAndroid;
+
+  /// No description provided for @appUpdateReadyToast.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновление {version} скачано. Чтобы установить, нажмите кнопку обновления.'**
+  String appUpdateReadyToast(String version);
+
+  /// No description provided for @appUpdateLaunchBusy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Запуск установки…'**
+  String get appUpdateLaunchBusy;
 
   /// No description provided for @domCustomerDiscount.
   ///

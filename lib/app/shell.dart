@@ -34,7 +34,7 @@ import 'app_status_banner.dart';
 import 'update_ui.dart' show UpdateRequiredGate, openUpdateFromTill, updateButtonLabel;
 import 'subscription_ui.dart';
 import '../modules/m22_data/application/subscription_providers.dart';
-import '../modules/m22_data/application/update_controller.dart' show updateControllerProvider;
+import '../modules/m22_data/application/update_controller.dart' show UpdatePhase, updateControllerProvider;
 import 'background_jobs.dart';
 import 'idle_lock.dart';
 import 'command_palette.dart';
@@ -445,12 +445,17 @@ class _PhoneUpdateButton extends ConsumerWidget {
     final s = ref.watch(updateControllerProvider);
     final label = updateButtonLabel(context.l10n, s, ref.read(updateControllerProvider.notifier).platform);
     if (label == null) return const SizedBox.shrink();
+    final c = context.dd.colors;
     return _ShellIconButton(
       key: const ValueKey('phone-update'),
       icon: DdIcons.download,
       tooltip: label,
       box: DdSizesTokens.touchMin,
-      color: context.dd.colors.primaryText,
+      color: switch (s.phase) {
+        UpdatePhase.downloading => c.textTertiary,
+        UpdatePhase.verified || UpdatePhase.prepared => c.successText,
+        _ => c.primaryText,
+      },
       onPressed: () => openUpdateFromTill(context, ref),
     );
   }

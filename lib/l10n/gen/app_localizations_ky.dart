@@ -1053,7 +1053,7 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get appUpdateDownloadHint =>
-      'Бул терезени кичирейтип, ишти улантсаңыз болот. Жаңыртуу жүктөлгөндө «Жаңыртууну орнотуу» баскычын басыңыз.';
+      'Бул терезени кичирейтип, ишти уланта берсеңиз болот: жаңыртуу жүктөлгөндө программа билдирет.';
 
   @override
   String get appUpdateDownloadHide => 'Кичирейтүү';
@@ -1063,6 +1063,22 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get appUpdateShowProgress => 'Көрсөтүү';
+
+  @override
+  String get appUpdateRunReadyWindows =>
+      'Жаңыртуу жүктөлүп, текшерилген. Программа камдык көчүрмө жасайт жана кайра ачылат. Дүкөндүн маалыматтары сакталат.';
+
+  @override
+  String get appUpdateRunReadyAndroid =>
+      'Жаңыртуу жүктөлүп, текшерилген. Программа камдык көчүрмө жасайт жана Android орнотуучусун ачат. Дүкөндүн маалыматтары сакталат.';
+
+  @override
+  String appUpdateReadyToast(String version) {
+    return '$version жаңыртуусу жүктөлдү. Орнотуу үчүн жаңыртуу баскычын басыңыз.';
+  }
+
+  @override
+  String get appUpdateLaunchBusy => 'Орнотуу башталууда…';
 
   @override
   String get domCustomerDiscount => 'Кардардын арзандатуусу';

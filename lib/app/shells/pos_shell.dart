@@ -104,7 +104,7 @@ class _PosBar extends ConsumerWidget {
         const SizedBox(width: DdSpace.s12),
         Expanded(child: reg),
         const SizedBox(width: DdSpace.s8),
-        _PosUpdateButton(full: width >= DdBreakpoints.desktop),
+        _PosUpdateButton(full: _posUpdateLabelled(context, width)),
         _SyncIndicator(chip: width >= DdBreakpoints.desktop),
         const _VSep(gap: DdSpace.s8),
         if (width >= DdBreakpoints.desktop) ...[const _Clock(), const SizedBox(width: DdSpace.s8)],
@@ -152,6 +152,7 @@ class _PosUpdateButton extends ConsumerWidget {
     final label = updateButtonLabel(context.l10n, s, ref.read(updateControllerProvider.notifier).platform);
     if (label == null) return const SizedBox.shrink();
     void open() => openUpdateFromTill(context, ref);
+    final c = context.dd.colors;
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: DdSpace.s8),
       child: full
@@ -168,10 +169,25 @@ class _PosUpdateButton extends ConsumerWidget {
               icon: DdIcons.download,
               tooltip: label,
               outline: true,
+              // The icon alone tells the steps apart by colour: waiting,
+              // downloading (neutral), downloaded («Установить»).
+              color: switch (s.phase) {
+                UpdatePhase.downloading => c.textTertiary,
+                UpdatePhase.verified || UpdatePhase.prepared => c.successText,
+                _ => c.primaryText,
+              },
               onPressed: open,
             ),
     );
   }
+}
+
+/// The till's update button shows its label only where the bar has room
+/// for it next to the store and shift, the sync chip, the clock, the
+/// cashier and «Меню» (at text ×1.3 not before 1700 px); an icon otherwise.
+bool _posUpdateLabelled(BuildContext context, double width) {
+  final scale = MediaQuery.textScalerOf(context).scale(100) / 100;
+  return width >= 1700 || (width >= 1440 && scale <= 1.15);
 }
 
 /// Opens the till menu (POS-37) with every destination the back-office

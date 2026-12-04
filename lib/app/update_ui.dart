@@ -123,8 +123,11 @@ Future<bool> prepareUpdate(BuildContext context, UpdateRead read, {bool busy = f
 /// till's cart lives in memory only and the install closes the app (Android
 /// replaces the process): the receipt must be paid, parked or cleared
 /// first. [ask] confirms first (the step button of «О программе»; the
-/// one-step «Обновить» asked before the download).
-Future<void> launchUpdate(BuildContext context, UpdateRead read, String version, {bool ask = true}) async {
+/// one-step «Обновить» asked its own question). [busy] keeps a modal window
+/// open from the cart check until the installer runs, so the till takes no
+/// scan into a receipt that the exit would drop.
+Future<void> launchUpdate(BuildContext context, UpdateRead read, String version,
+    {bool ask = true, bool busy = false}) async {
   final l = context.l10n;
   if (read(cartProvider).isNotEmpty) {
     showError(context, l.settingsUpdateCartOpen);
@@ -142,7 +145,7 @@ Future<void> launchUpdate(BuildContext context, UpdateRead read, String version,
     if (!ok || !context.mounted) return;
   }
   try {
-    await ctl.launchInstaller();
+    await (busy ? _withBusy(context, l.appUpdateLaunchBusy, ctl.launchInstaller) : ctl.launchInstaller());
     if (android && context.mounted) showSuccess(context, l.settingsUpdateAndroidOpened);
   } on UpdateException catch (e) {
     if (!context.mounted) return;
@@ -157,21 +160,24 @@ Future<void> launchUpdate(BuildContext context, UpdateRead read, String version,
 }
 
 /// «Обновить» in one step on Windows and Android: one question, the
-/// download with its progress ([UpdateDownloadDialog], which can be
-/// minimized: the download goes on and the next «Установить обновление»
-/// continues here), the backup with the U‑1 questions, then the installer.
-/// It continues from the step an earlier attempt reached. The browser
-/// reloads the page instead.
+/// download with its progress ([UpdateDownloadDialog]), the U‑1 question and
+/// a fresh backup, then the installer. The browser reloads the page instead.
+///
+/// The progress window can be minimized: the download goes on, its end is
+/// reported by a message, and the next «Установить обновление» asks again.
+/// Reopened while a download runs (it was minimized, or «Скачать» of «О
+/// программе» started it), it only shows the progress: an install always
+/// follows a question of this call.
 ///
 /// The strip or button that started it may disappear meanwhile (the strip
-/// shows an available release only), so the dialogs use the root
-/// navigator and the providers are read from the app's container.
+/// changes with the phase), so the dialogs use the root navigator and the
+/// providers are read from the app's container.
 Future<void> runUpdate(BuildContext context) async {
   final container = ProviderScope.containerOf(context, listen: false);
   final ctx = Navigator.of(context, rootNavigator: true).context;
   final UpdateRead read = container.read;
   final ctl = read(updateControllerProvider.notifier);
-  var s = read(updateControllerProvider);
+  final s = read(updateControllerProvider);
   final r = s.release;
   if (r == null || s.phase == UpdatePhase.launching || s.phase == UpdatePhase.checking) return;
   if (ctl.platform == UpdatePlatforms.web) {
@@ -179,63 +185,123 @@ Future<void> runUpdate(BuildContext context) async {
     return;
   }
   final l = ctx.l10n;
+  final version = '${r.version}';
+  if (s.phase == UpdatePhase.downloading) {
+    if (await _watchDownload(ctx, container, version) && ctx.mounted) showSuccess(ctx, l.appUpdateReadyToast(version));
+    return;
+  }
   if (read(cartProvider).isNotEmpty) {
     showError(ctx, l.settingsUpdateCartOpen);
     return;
   }
-  if (s.phase != UpdatePhase.downloading) {
-    final mb = (r.size / 1000000).ceil();
-    final ok = await confirm(
-      ctx,
-      title: l.appUpdateRunTitle('${r.version}'),
-      message: ctl.platform == UpdatePlatforms.android ? l.appUpdateRunAndroid('$mb') : l.appUpdateRunWindows('$mb'),
-      ok: l.appUpdateOpen,
-    );
-    if (!ok || !ctx.mounted) return;
+  // A package prepared earlier is prepared again: U‑1 and the backup are
+  // those of this moment.
+  ctl.unprepare();
+  final ready = read(updateControllerProvider).phase == UpdatePhase.verified;
+  final android = ctl.platform == UpdatePlatforms.android;
+  final mb = '${(r.size / 1000000).ceil()}';
+  final ok = await confirm(
+    ctx,
+    title: l.appUpdateRunTitle(version),
+    message: switch ((ready, android)) {
+      (true, true) => l.appUpdateRunReadyAndroid,
+      (true, false) => l.appUpdateRunReadyWindows,
+      (false, true) => l.appUpdateRunAndroid(mb),
+      (false, false) => l.appUpdateRunWindows(mb),
+    },
+    ok: l.appUpdateOpen,
+  );
+  if (!ok || !ctx.mounted) return;
+  if (read(updateControllerProvider).phase != UpdatePhase.verified) {
+    if (read(updateControllerProvider).phase != UpdatePhase.downloading) unawaited(ctl.download());
+    if (!await _watchDownload(ctx, container, version) || !ctx.mounted) return;
   }
-  s = read(updateControllerProvider);
-  if (s.phase != UpdatePhase.verified && s.phase != UpdatePhase.prepared) {
-    if (s.phase != UpdatePhase.downloading) unawaited(ctl.download());
-    final done = await showDdDialog<bool>(
-      context: ctx,
-      barrierDismissible: false,
-      builder: (_) => const UpdateDownloadDialog(),
-    );
-    if (done != true || !ctx.mounted) return;
-    s = read(updateControllerProvider);
-    if (s.phase != UpdatePhase.verified) {
-      showError(ctx, updateErrorText(l, s.error));
-      return;
+  if (!await prepareUpdate(ctx, read, busy: true) || !ctx.mounted) return;
+  await launchUpdate(ctx, read, version, ask: false, busy: true);
+}
+
+/// Shows the running download ([UpdateDownloadDialog]). True when it ended
+/// verified while the window was open; a failure is shown here. Minimized:
+/// false, and the end of the download is reported by a message later.
+Future<bool> _watchDownload(BuildContext ctx, ProviderContainer container, String version) async {
+  final done = await showDdDialog<bool>(
+    context: ctx,
+    barrierDismissible: false,
+    builder: (_) => const UpdateDownloadDialog(),
+  );
+  final s = container.read(updateControllerProvider);
+  if (done == true) {
+    if (s.phase == UpdatePhase.verified) return true;
+    if (s.phase == UpdatePhase.error && ctx.mounted) showError(ctx, updateErrorText(ctx.l10n, s.error));
+    return false;
+  }
+  if (ctx.mounted) _reportDownloadEnd(ctx, container, version);
+  return false;
+}
+
+/// The one listener that reports a minimized download's end.
+ProviderSubscription<UpdatePhase>? _downloadReport;
+
+/// Reports the end of a minimized download: «скачано» or the failure (the
+/// strip and the till button change too, but nobody may be looking).
+void _reportDownloadEnd(BuildContext ctx, ProviderContainer container, String version) {
+  _downloadReport?.close();
+  void report(UpdatePhase phase) {
+    if (phase == UpdatePhase.downloading) return;
+    _downloadReport?.close();
+    _downloadReport = null;
+    if (!ctx.mounted) return;
+    if (phase == UpdatePhase.verified) {
+      showSuccess(ctx, ctx.l10n.appUpdateReadyToast(version));
+    } else if (phase == UpdatePhase.error) {
+      showError(ctx, updateErrorText(ctx.l10n, container.read(updateControllerProvider).error));
     }
   }
-  if (s.phase == UpdatePhase.verified && !await prepareUpdate(ctx, read, busy: true)) return;
-  if (!ctx.mounted) return;
-  await launchUpdate(ctx, read, '${r.version}', ask: false);
+
+  _downloadReport = container.listen<UpdatePhase>(
+    updateControllerProvider.select((s) => s.phase),
+    (_, phase) => report(phase),
+  );
+  report(container.read(updateControllerProvider).phase);
 }
 
 /// Shows a modal progress window with [text] while [job] runs.
 Future<T> _withBusy<T>(BuildContext context, String text, Future<T> Function() job) async {
   final nav = Navigator.of(context, rootNavigator: true);
   var open = true;
+  Route<Object?>? route;
   unawaited(showDdDialog<void>(
     context: nav.context,
     barrierDismissible: false,
-    builder: (c) => PopScope(
-      canPop: false,
-      child: DdDialog(
-        key: const ValueKey('update-busy'),
-        title: text,
-        child: const Padding(
-          padding: EdgeInsets.symmetric(vertical: DdSpace.s8),
-          child: LinearProgressIndicator(),
+    builder: (c) {
+      route ??= ModalRoute.of(c);
+      return PopScope(
+        canPop: false,
+        child: DdDialog(
+          key: const ValueKey('update-busy'),
+          title: text,
+          child: const Padding(
+            padding: EdgeInsets.symmetric(vertical: DdSpace.s8),
+            child: LinearProgressIndicator(),
+          ),
         ),
-      ),
-    ),
+      );
+    },
   ).then((_) => open = false));
   try {
     return await job();
   } finally {
-    if (open) nav.pop();
+    if (open) _closeRoute(nav, route);
+  }
+}
+
+/// Closes [route] itself, not whatever was pushed above it meanwhile (the
+/// exit question of the window's close button, for one).
+void _closeRoute(NavigatorState nav, Route<Object?>? route, [Object? result]) {
+  if (route == null || route.isCurrent) {
+    nav.pop(result);
+  } else if (route.isActive) {
+    nav.removeRoute(route, result);
   }
 }
 
@@ -255,7 +321,7 @@ class _UpdateDownloadDialogState extends ConsumerState<UpdateDownloadDialog> {
   void _close(bool done) {
     if (_closed || !mounted) return;
     _closed = true;
-    Navigator.of(context).pop(done);
+    _closeRoute(Navigator.of(context), ModalRoute.of(context), done);
   }
 
   @override

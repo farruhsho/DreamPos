@@ -1020,7 +1020,7 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
-  String get appUpdateButtonInstall => 'Yangilashni oʻrnatish';
+  String get appUpdateButtonInstall => 'Yangilanishni oʻrnatish';
 
   @override
   String appUpdateReadyMessage(String version) {
@@ -1054,7 +1054,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get appUpdateDownloadHint =>
-      'Bu oynani yigʻib, ishni davom ettirishingiz mumkin. Yangilanish yuklab olingach, «Yangilashni oʻrnatish» tugmasini bosing.';
+      'Bu oynani yigʻib, ishni davom ettirishingiz mumkin: yangilanish yuklab olingach, dastur xabar beradi.';
 
   @override
   String get appUpdateDownloadHide => 'Yigʻish';
@@ -1064,6 +1064,22 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get appUpdateShowProgress => 'Koʻrsatish';
+
+  @override
+  String get appUpdateRunReadyWindows =>
+      'Yangilanish allaqachon yuklab olingan va tekshirilgan. Dastur zaxira nusxa yaratadi va qayta ishga tushadi. Doʻkon maʼlumotlari saqlanadi.';
+
+  @override
+  String get appUpdateRunReadyAndroid =>
+      'Yangilanish allaqachon yuklab olingan va tekshirilgan. Dastur zaxira nusxa yaratadi va Android oʻrnatuvchisini ochadi. Doʻkon maʼlumotlari saqlanadi.';
+
+  @override
+  String appUpdateReadyToast(String version) {
+    return '$version yangilanishi yuklab olindi. Oʻrnatish uchun yangilash tugmasini bosing.';
+  }
+
+  @override
+  String get appUpdateLaunchBusy => 'Oʻrnatish boshlanmoqda…';
 
   @override
   String get domCustomerDiscount => 'Mijoz chegirmasi';
