@@ -8700,6 +8700,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get prodColorTitanium => 'Титановый';
 
   @override
+  String get prodPrintSpecs => 'Характеристики телефона (память, ОЗУ, цвет)';
+
+  @override
   String get profilesSwitch => 'Сменить магазин';
 
   @override

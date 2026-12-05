@@ -14555,6 +14555,12 @@ abstract class AppLocalizations {
   /// **'Титановый'**
   String get prodColorTitanium;
 
+  /// No description provided for @prodPrintSpecs.
+  ///
+  /// In ru, this message translates to:
+  /// **'Характеристики телефона (память, ОЗУ, цвет)'**
+  String get prodPrintSpecs;
+
   /// No description provided for @profilesSwitch.
   ///
   /// In ru, this message translates to:

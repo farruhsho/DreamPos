@@ -8683,6 +8683,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prodColorTitanium => 'Titanium';
 
   @override
+  String get prodPrintSpecs => 'Phone specs (storage, RAM, colour)';
+
+  @override
   String get profilesSwitch => 'Switch store';
 
   @override

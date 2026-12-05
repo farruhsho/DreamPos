@@ -23,3 +23,10 @@ typedef ProductEditorHook = Future<String?> Function(BuildContext context, Produ
 final productCreatorProvider = Provider<ProductCreator?>((_) => null);
 
 final productEditorProvider = Provider<ProductEditorHook?>((_) => null);
+
+/// Opens the price tag printing (a phone's specs included) for [ids]: the
+/// phone's product lookup prints without importing the catalog (the owner,
+/// 2026-12-05). Wired by lib/app for everyone who may see products.
+typedef PriceLabelsHook = Future<void> Function(BuildContext context, Set<String> ids);
+
+final priceLabelsProvider = Provider<PriceLabelsHook?>((_) => null);

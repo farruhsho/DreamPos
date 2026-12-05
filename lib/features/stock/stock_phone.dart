@@ -278,6 +278,7 @@ class _ProductLookupPageState extends ConsumerState<ProductLookupPage> {
     final session = ref.watch(sessionProvider);
     final creator = ref.watch(productCreatorProvider);
     final editor = ref.watch(productEditorProvider);
+    final printLabels = ref.watch(priceLabelsProvider);
     final canStock = session?.can(Perm.stockOps) ?? false;
     final canCost = session?.can(Perm.viewCost) ?? false;
     final live = _selected == null ? null : ref.watch(invProductMapProvider).value?[_selected!.id] ?? _selected;
@@ -296,6 +297,15 @@ class _ProductLookupPageState extends ConsumerState<ProductLookupPage> {
                   onPressed: () => _toReceipt(live),
                   icon: const DdIcon(DdIcons.packagePlus, size: DdSizesTokens.iconSm),
                   label: Text(l.invLookupToReceipt),
+                ),
+              // Print the price tag (and a phone's specs) from the phone:
+              // the system print dialog (Wi‑Fi printer, or «Save as PDF»).
+              if (printLabels != null)
+                OutlinedButton.icon(
+                  key: const ValueKey('lookup-print'),
+                  onPressed: () => printLabels(context, {live.id}),
+                  icon: const DdIcon(DdIcons.printer, size: DdSizesTokens.iconSm),
+                  label: Text(l.prodPriceLabel),
                 ),
               if (editor != null)
                 OutlinedButton.icon(

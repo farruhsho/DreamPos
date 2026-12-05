@@ -8688,6 +8688,9 @@ class AppLocalizationsKy extends AppLocalizations {
   String get prodColorTitanium => 'Титан';
 
   @override
+  String get prodPrintSpecs => 'Телефондун мүнөздөмөлөрү (эс тутум, ОЗУ, түс)';
+
+  @override
   String get profilesSwitch => 'Дүкөндү алмаштыруу';
 
   @override

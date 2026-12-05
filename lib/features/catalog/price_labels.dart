@@ -12,7 +12,9 @@ import '../../core/providers.dart';
 import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
+import '../../modules/m04_catalog/domain/phone_specs.dart';
 import '../../modules/m04_catalog/domain/product_logic.dart';
+import 'phone_specs_ui.dart' show phoneSpecLabelSets;
 import 'product_ui.dart';
 import '../../modules/m04_catalog/data/products_repo.dart';
 
@@ -44,12 +46,38 @@ pw.Barcode? labelBarcode(String? code) {
   return null; // non-ASCII: cannot be encoded
 }
 
+/// The phone specs of [name] as printed on a label («Память: 128 ГБ»,
+/// «ОЗУ: 6 ГБ», «Цвет: Чёрный», headings in [pl]) and the model without
+/// them; null when the name was not written by the phone chips (1.1.6,
+/// [readPhoneName] in any UI language of [sets]).
+({String model, List<String> lines})? labelPhoneSpecs(
+    String name, List<PhoneSpecLabels> sets, AppLocalizations pl) {
+  final r = readPhoneName(name, sets);
+  if (r == null) return null;
+  final s = r.specs;
+  final color = s.color != null ? r.labels.color(s.color!) : s.otherColor?.trim();
+  return (
+    model: r.model,
+    lines: [
+      if (s.storageGb != null) '${pl.prodPhoneStorage}: ${r.labels.size(s.storageGb!)}',
+      if (s.ramGb != null) '${pl.prodPhoneRam}: ${r.labels.size(s.ramGb!)}',
+      if (color != null && color.isNotEmpty) '${pl.prodPhoneColor}: $color',
+    ],
+  );
+}
+
 /// Builds the price label PDF. [fonts] can be injected in tests.
+/// [showSpecs]: a phone named by the chips (1.1.6) prints its model and,
+/// under it, memory, RAM and colour ([labelPhoneSpecs]); other products
+/// print as before. [specLabels]: the UI languages to read names in
+/// (default all, the current first).
 Future<Uint8List> buildPriceLabelsPdf(
   List<Product> products, {
   LabelLayout layout = LabelLayout.medium,
   int copies = 1,
   bool showBarcode = true,
+  bool showSpecs = true,
+  List<PhoneSpecLabels>? specLabels,
   String? storeName,
   DateTime? date,
   CurrencyConfig? currency,
@@ -69,9 +97,12 @@ Future<Uint8List> buildPriceLabelsPdf(
   final h = pageH / layout.rows;
   final big = layout == LabelLayout.large;
   final small = layout == LabelLayout.small;
+  final sets = showSpecs ? (specLabels ?? phoneSpecLabelSets(L.current)) : const <PhoneSpecLabels>[];
 
   pw.Widget label(Product p) {
     final bc = showBarcode ? labelBarcode(p.barcode) : null;
+    final phone = showSpecs ? labelPhoneSpecs(p.name, sets, pl) : null;
+    final specs = phone?.lines ?? const <String>[];
     final perUnit = p.unit == 'pcs' ? '' : ' / ${L.printable(Qty.unitLabel(p.unit, pl))}';
     return pw.Container(
       width: w,
@@ -84,9 +115,15 @@ Future<Uint8List> buildPriceLabelsPdf(
         if (storeName != null && storeName.isNotEmpty && !small)
           pw.Text(storeName,
               maxLines: 1, style: const pw.TextStyle(fontSize: 6, color: PdfColors.grey700)),
-        pw.Text(p.name,
+        pw.Text(phone?.model ?? p.name,
             maxLines: small ? 2 : 3,
             style: pw.TextStyle(fontSize: big ? 12 : (small ? 7 : 9), fontWeight: pw.FontWeight.bold)),
+        // Phone specs: one per line on a large label, in one line otherwise.
+        if (specs.isNotEmpty && big)
+          for (final s in specs) pw.Text(L.printable(s), maxLines: 1, style: const pw.TextStyle(fontSize: 9))
+        else if (specs.isNotEmpty)
+          pw.Text(L.printable(specs.join(' · ')),
+              maxLines: 2, style: pw.TextStyle(fontSize: small ? 5.5 : 7)),
         pw.Spacer(),
         pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
           pw.Expanded(
@@ -148,6 +185,7 @@ class _LabelsDialogState extends ConsumerState<_LabelsDialog> {
   LabelLayout _layout = LabelLayout.medium;
   final _copies = TextEditingController(text: '1');
   bool _barcode = true;
+  bool _specs = true;
   bool _busy = false;
 
   @override
@@ -169,7 +207,7 @@ class _LabelsDialogState extends ConsumerState<_LabelsDialog> {
       final products = await ref.read(productsRepoProvider).byIds(widget.ids);
       final store = ref.read(settingProvider('store_name'));
       final bytes = await buildPriceLabelsPdf(products,
-          layout: _layout, copies: copies, showBarcode: _barcode, storeName: store);
+          layout: _layout, copies: copies, showBarcode: _barcode, showSpecs: _specs, storeName: store);
       await Printing.layoutPdf(onLayout: (_) async => bytes, name: l.prodPriceLabels);
       if (mounted) Navigator.pop(context);
     } catch (e) {
@@ -262,6 +300,16 @@ class _LabelsDialogState extends ConsumerState<_LabelsDialog> {
           DdSwitch(value: _barcode, onChanged: (v) => setState(() => _barcode = v)),
           const SizedBox(width: DdSpace.s8),
           Expanded(child: Text(l.prodPrintBarcode, style: dd.type.body.copyWith(color: c.textPrimary))),
+        ]),
+        const SizedBox(height: DdSpace.s8),
+        Row(children: [
+          DdSwitch(
+            key: const ValueKey('labels-specs'),
+            value: _specs,
+            onChanged: (v) => setState(() => _specs = v),
+          ),
+          const SizedBox(width: DdSpace.s8),
+          Expanded(child: Text(l.prodPrintSpecs, style: dd.type.body.copyWith(color: c.textPrimary))),
         ]),
         if (_busy)
           Padding(

@@ -2406,6 +2406,7 @@
   "prodColorYellow": "Yellow",
   "prodColorOrange": "Orange",
   "prodColorTitanium": "Titanium",
+  "prodPrintSpecs": "Phone specs (storage, RAM, colour)",
   "profilesSwitch": "Switch store",
   "profilesAdd": "Add store",
   "profilesTitle": "Stores on this device",

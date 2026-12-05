@@ -370,5 +370,6 @@
   "prodColorPurple": "Purple",
   "prodColorYellow": "Yellow",
   "prodColorOrange": "Orange",
-  "prodColorTitanium": "Titanium"
+  "prodColorTitanium": "Titanium",
+  "prodPrintSpecs": "Phone specs (storage, RAM, colour)"
 }

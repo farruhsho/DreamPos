@@ -370,5 +370,6 @@
   "prodColorPurple": "Фиолетовый",
   "prodColorYellow": "Жёлтый",
   "prodColorOrange": "Оранжевый",
-  "prodColorTitanium": "Титановый"
+  "prodColorTitanium": "Титановый",
+  "prodPrintSpecs": "Характеристики телефона (память, ОЗУ, цвет)"
 }

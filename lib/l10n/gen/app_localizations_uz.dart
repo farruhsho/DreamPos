@@ -8703,6 +8703,9 @@ class AppLocalizationsUz extends AppLocalizations {
   String get prodColorTitanium => 'Titan';
 
   @override
+  String get prodPrintSpecs => 'Telefon xususiyatlari (xotira, RAM, rang)';
+
+  @override
   String get profilesSwitch => 'Do\'konni almashtirish';
 
   @override
