@@ -101,6 +101,7 @@ class ProductRow extends StatelessWidget {
     required this.onLongPress,
     required this.onCheck,
     this.gaps = const [],
+    this.menu,
   });
 
   final Product product;
@@ -116,6 +117,10 @@ class ProductRow extends StatelessWidget {
   /// «Не заполнено»: what the card is missing, shown as a warning line
   /// under the name (the catalog passes it while that filter is on).
   final List<ProductGap> gaps;
+
+  /// The row's «⋯» menu at its end (phone shops: «Добавить вариант»,
+  /// «Печать характеристик»); the table header leaves [rowMenuWidth] for it.
+  final Widget? menu;
 
   @override
   Widget build(BuildContext context) {
@@ -243,6 +248,9 @@ class ProductRow extends StatelessWidget {
                       StockBadge(p, dense: true),
                     ]),
                   ),
+                  // A narrow list pane (tablet master-detail) leaves the name
+                  // no room: the card next to it has the same menu.
+                  if (menu != null && box.maxWidth >= rowMenuMinWidth) ...[const SizedBox(width: DdSpace.s4), menu!],
                 ]),
               ),
             );
@@ -282,6 +290,7 @@ class ProductRow extends StatelessWidget {
                   ),
                 ],
                 SizedBox(width: cols.stock, child: Align(alignment: Alignment.centerRight, child: StockBadge(p))),
+                if (menu != null) ...[const SizedBox(width: DdSpace.s4), menu!],
               ]),
             ),
           );
@@ -302,11 +311,21 @@ class _TableCols {
       width >= 1200 ? const _TableCols(170, 160, 110, 140) : const _TableCols(120, 110, 70, 110);
 }
 
+/// Width a row's «⋯» menu ([ProductRow.menu]) takes with its gap.
+const double rowMenuWidth = DdSpace.s4 + DdSizesTokens.controlMd;
+
+/// A narrower phone-style row shows no «⋯» (the tablet's list pane: the
+/// product card beside it has the same actions); a phone is wider.
+const double rowMenuMinWidth = 360;
+
 /// Header of the wide table layout (`dd-table` thead: 40 high, `surface-2`).
 class ProductTableHeader extends StatelessWidget {
-  const ProductTableHeader({super.key, required this.showCost, this.leading});
+  const ProductTableHeader({super.key, required this.showCost, this.leading, this.menu = false});
   final bool showCost;
   final Widget? leading;
+
+  /// The rows have a «⋯» menu: room is left for it at the end.
+  final bool menu;
 
   @override
   Widget build(BuildContext context) {
@@ -333,6 +352,7 @@ class ProductTableHeader extends StatelessWidget {
           h(l.commonPrice, cols.price),
           if (showCost) ...[h(l.prodCostShort, cols.cost), h(l.prodMargin, cols.margin)],
           h(l.commonStock, cols.stock),
+          if (menu) const SizedBox(width: rowMenuWidth),
         ]),
       );
     });

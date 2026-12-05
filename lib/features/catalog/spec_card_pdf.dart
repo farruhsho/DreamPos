@@ -101,17 +101,10 @@ SpecCardContent specCardContent(
   CurrencyConfig? currency,
 }) {
   String t(String s) => L.printable(s);
-  final labels = phoneSpecLabels(pl);
-  final title = specCardTitle(p.name, phoneSpecLabelSets(pl));
-  final s = title.specs;
-  final badges = <(String, String)>[
-    if (s?.storageGb != null) (t(pl.prodPhoneStorage), t(labels.size(s!.storageGb!))),
-    if (s?.ramGb != null) (t(pl.prodPhoneRam), t(labels.size(s!.ramGb!))),
-    if (s?.color != null)
-      (t(pl.prodPhoneColor), t(labels.color(s!.color!)))
-    else if ((s?.otherColor ?? '').trim().isNotEmpty)
-      (t(pl.prodPhoneColor), t(s!.otherColor!.trim())),
-  ];
+  // The same reader as the price tag's (1.1.8); the card prints the values
+  // in its own language too («128 GB», «Qora» on a uz card).
+  final phone = phoneSpecParts(p.name, phoneSpecLabelSets(pl), pl, values: phoneSpecLabels(pl));
+  final badges = <(String, String)>[for (final (h, v) in phone?.parts ?? const <(String, String)>[]) (t(h), t(v))];
   final img = photo == null ? null : _image(photo);
   final wholesale = showWholesale && p.wholesalePrice != null && p.wholesalePrice! > 0
       ? t(pl.prodCardWholesale(Money.format(p.wholesalePrice!, c: currency)))
@@ -124,7 +117,7 @@ SpecCardContent specCardContent(
   final store = storeName?.trim();
   return SpecCardContent(
     store: store == null || store.isEmpty ? null : t(store),
-    model: t(title.model),
+    model: t(phone?.model ?? p.name.trim()),
     badges: badges,
     rows: [for (final r in fit.rows) (key: t(r.key), value: t(r.value))],
     notes: [for (final n in fit.notes) t(n)],

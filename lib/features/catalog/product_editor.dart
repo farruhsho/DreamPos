@@ -15,6 +15,7 @@ import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import '../../modules/m01_tenancy/domain/settings_logic.dart' show SettingKeys;
+import '../../modules/m22_data/application/subscription_providers.dart' show phoneShopProvider;
 import 'categories_dialog.dart';
 import 'phone_specs_ui.dart';
 import 'product_photo_field.dart';
@@ -29,13 +30,20 @@ import '../../modules/m04_catalog/data/products_repo.dart';
 /// Opens the product editor: dialog on wide screens, full page on phones.
 /// [product] edits an existing product; [copyOf] pre-fills a new one;
 /// [name] / [barcode] pre-fill a new one (an invoice line, a scan).
+/// [variant] with [copyOf]: «Добавить вариант» of a phone (the same model
+/// with other memory or colour, [ProductEditor.variant]).
 /// Returns the saved product id or null when cancelled. For a new product
 /// the user may instead pick an existing one in the «похожий товар» warning
 /// («Это он»): its id is returned then.
 Future<String?> openProductEditor(BuildContext context,
-    {Product? product, Product? copyOf, String? categoryId, String? barcode, String? name}) {
+    {Product? product, Product? copyOf, bool variant = false, String? categoryId, String? barcode, String? name}) {
   final editor = ProductEditor(
-      product: product, copyOf: copyOf, categoryId: categoryId, initialBarcode: barcode, initialName: name);
+      product: product,
+      copyOf: copyOf,
+      variant: variant,
+      categoryId: categoryId,
+      initialBarcode: barcode,
+      initialName: name);
   if (context.isCompact || MediaQuery.sizeOf(context).height < 560) {
     return Navigator.of(context).push<String>(
         MaterialPageRoute(fullscreenDialog: true, builder: (_) => editor));
@@ -56,9 +64,23 @@ Future<String?> openProductEditor(BuildContext context,
 
 class ProductEditor extends ConsumerStatefulWidget {
   const ProductEditor(
-      {super.key, this.product, this.copyOf, this.categoryId, this.initialBarcode, this.initialName});
+      {super.key,
+      this.product,
+      this.copyOf,
+      this.variant = false,
+      this.categoryId,
+      this.initialBarcode,
+      this.initialName})
+      : assert(!variant || copyOf != null, 'a variant is a copy');
   final Product? product;
   final Product? copyOf;
+
+  /// «Добавить вариант» (the owner, 2026-12-05: the same model with other
+  /// memory → another barcode): a copy of [copyOf] with the phone chips on
+  /// (the whole name is the model when it was not written by the chips),
+  /// barcode, SKU and stock empty, the price kept, the focus on the memory
+  /// chips. The «похожий товар» check still tells 128 from 256 GB.
+  final bool variant;
   final String? categoryId;
   /// Pre-filled barcode for a new product (e.g. scanned but not found).
   final String? initialBarcode;
@@ -109,6 +131,13 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
   /// ([readPhoneName]), else the UI language.
   PhoneSpecLabels? _phoneLabels;
 
+  /// The product's name was written by the chips: it opens with them even
+  /// where «Магазин телефонов» is off (nothing is lost on editing).
+  bool _namedByChips = false;
+
+  /// «Добавить вариант»: the memory chip that takes the focus.
+  ({FocusNode node, int gb})? _variantFocus;
+
   /// «Похожий товар» (new products only): the catalogue index, the current
   /// matches and the products the user already chose to create anyway.
   SimilarCatalog? _similarCatalog;
@@ -139,6 +168,7 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
     // exactly) opens with its chips again; a copy of it keeps the model and
     // the specs instead of «… (копия)». Any other name stays as typed.
     final parsed = src == null ? null : readPhoneName(src.name, phoneSpecLabelSets(L.current));
+    _namedByChips = parsed != null;
     if (parsed != null) {
       _phone = true;
       _phoneLabels = parsed.labels;
@@ -148,6 +178,24 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
         ..ramGb = parsed.specs.ramGb
         ..color = parsed.specs.color
         ..otherColor = parsed.specs.otherColor;
+    }
+    if (widget.variant) {
+      // A name typed by hand is the model as a whole (no «(копия)»); the
+      // chips start empty then.
+      _phone = true;
+      if (parsed == null) d.name = widget.copyOf!.name.trim();
+      final focus = _variantFocus =
+          (node: FocusNode(debugLabel: 'variant-storage'), gb: _specs.storageGb ?? phoneStorageGb.first);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        focus.node.requestFocus();
+        final ctx = focus.node.context;
+        // Scrolled to only when below the view (a phone keeps the hint and
+        // the model in sight when the chips already show).
+        if (ctx != null) {
+          Scrollable.ensureVisible(ctx, alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
+        }
+      });
     }
     _otherColor = TextEditingController(text: _specs.otherColor ?? '');
     _name = TextEditingController(text: d.name);
@@ -179,7 +227,7 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
       ref.read(productsRepoProvider).suggestSku().then((s) {
         if (mounted) setState(() => _skuHint = s);
       }).catchError((_) {});
-      if (src == null && (widget.initialName ?? '').trim().isEmpty) {
+      if (src == null && (widget.initialName ?? '').trim().isEmpty && ref.read(phoneShopProvider)) {
         // A phone shop: the next new product opens with the specs on.
         _loadPhonePref();
       }
@@ -320,6 +368,7 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
   @override
   void dispose() {
     _similarTimer?.cancel();
+    _variantFocus?.node.dispose();
     for (final c in [_name, _desc, _barcode, _sku, _minStock, _initStock, _warranty, _vatOther, _otherColor]) {
       c.dispose();
     }
@@ -575,7 +624,11 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
     final canCost = session.can(Perm.viewCost);
     final compact = context.isCompact;
     final l = context.l10n;
-    final title = _isNew ? (widget.copyOf != null ? l.prodCopyTitle : l.prodNewProduct) : l.prodEditTitle;
+    final title = !_isNew
+        ? l.prodEditTitle
+        : widget.variant
+            ? l.prodVariantTitle
+            : (widget.copyOf != null ? l.prodCopyTitle : l.prodNewProduct);
 
     final body = Form(
       key: _form,
@@ -692,13 +745,22 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
     final l = context.l10n;
     final dd = context.dd;
     final c = dd.colors;
+    // «Магазин телефонов» (the platform owner's switch for this store): the
+    // phone switch, its chips and «Шаблон телефона». A name written by the
+    // chips keeps them anyway.
+    final phoneShop = ref.watch(phoneShopProvider);
+    final phoneSwitch = phoneShop || _namedByChips || widget.variant;
     return FormSection(title: l.prodSectionBasic, children: [
+      if (widget.variant)
+        Text(l.prodVariantHint,
+            key: const ValueKey('variant-hint'), style: dd.type.bodySm.copyWith(color: c.textSecondary)),
       DdTextField(
         key: const ValueKey('product-name'),
         label: _phone ? l.prodPhoneModel : l.prodNameRequired,
         hint: _phone ? l.prodPhoneModelHint : null,
         controller: _name,
-        autofocus: true,
+        // A variant starts at the memory chips (the model is the same).
+        autofocus: !widget.variant,
         maxLength: 200,
         textCapitalization: TextCapitalization.sentences,
         validator: (v) => (v ?? '').trim().isEmpty ? l.prodErrEnterName : null,
@@ -713,27 +775,29 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
           barcode: _barcode.text.trim(),
           enabled: !_saving,
         ),
-      MergeSemantics(
-        child: InkWell(
-          borderRadius: DdRadius.borderMd,
-          onTap: () => _setPhone(!_phone),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            DdSwitch(key: const ValueKey('phone-specs-switch'), value: _phone, onChanged: _setPhone),
-            const SizedBox(width: DdSpace.s12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(l.prodPhoneSpecs, style: dd.type.bodyStrong.copyWith(color: c.textPrimary)),
-                Text(l.prodPhoneSpecsHint, style: dd.type.bodySm.copyWith(color: c.textTertiary)),
-              ]),
-            ),
-          ]),
+      if (phoneSwitch)
+        MergeSemantics(
+          child: InkWell(
+            borderRadius: DdRadius.borderMd,
+            onTap: () => _setPhone(!_phone),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              DdSwitch(key: const ValueKey('phone-specs-switch'), value: _phone, onChanged: _setPhone),
+              const SizedBox(width: DdSpace.s12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(l.prodPhoneSpecs, style: dd.type.bodyStrong.copyWith(color: c.textPrimary)),
+                  Text(l.prodPhoneSpecsHint, style: dd.type.bodySm.copyWith(color: c.textTertiary)),
+                ]),
+              ),
+            ]),
+          ),
         ),
-      ),
       if (_phone)
         PhoneSpecsFields(
           specs: _specs,
           labels: _phoneLabels ?? phoneSpecLabels(l),
           otherColor: _otherColor,
+          storageFocus: _variantFocus,
           preview: _composedName(),
           onChanged: () {
             setState(() => _dirty = true);
@@ -799,17 +863,18 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
         minLines: 1,
         maxLines: 10,
       ),
-      Align(
-        alignment: Alignment.centerLeft,
-        child: PChip(
-          key: const ValueKey('desc-phone-template'),
-          icon: DdIcons.smartphone,
-          label: l.prodPhoneTemplate,
-          tooltip: l.prodPhoneTemplateTip,
-          active: false,
-          onTap: _addPhoneTemplate,
+      if (phoneShop)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: PChip(
+            key: const ValueKey('desc-phone-template'),
+            icon: DdIcons.smartphone,
+            label: l.prodPhoneTemplate,
+            tooltip: l.prodPhoneTemplateTip,
+            active: false,
+            onTap: _addPhoneTemplate,
+          ),
         ),
-      ),
       ProductPhotoField(
         productId: widget.product?.id,
         edit: _photo,

@@ -25,6 +25,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:dreampos/features/catalog/price_labels.dart' show showPriceLabelsDialog;
+import 'package:dreampos/features/catalog/spec_card_dialog.dart' show showSpecCardDialog;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
@@ -307,6 +308,7 @@ void main() {
       cameraScanSupportProvider.overrideWithValue(true),
       cameraScannerProvider.overrideWithValue(scanner),
       priceLabelsProvider.overrideWithValue(showPriceLabelsDialog),
+      specCardProvider.overrideWithValue((context, p) => showSpecCardDialog(context, [p])),
     ]);
     await tester.tap(find.byKey(const ValueKey('camera-scan')));
     await _settle(tester);
@@ -321,6 +323,19 @@ void main() {
     expect(find.text('Печать ценников'), findsOneWidget);
     expect(find.byKey(const ValueKey('labels-specs')), findsOneWidget);
     expect(find.text('Характеристики телефона (память, ОЗУ, цвет)'), findsOneWidget);
+    await tester.tap(find.text('Отмена'));
+    await _settle(tester);
+
+    // …and the spec card next to it («Характеристики», 390 px: the four
+    // buttons wrap, nothing overflows).
+    expect(find.text('Характеристики'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byKey(const ValueKey('lookup-spec-card')));
+    await _settle(tester);
+    expect(find.text('Печать характеристик'), findsOneWidget);
+    expect(find.byKey(const ValueKey('spec-card-format-a5')), findsOneWidget);
+    expect(find.text('Товаров: 1 · листов: 1'), findsOneWidget);
+    expect(tester.takeException(), isNull);
     await tester.tap(find.text('Отмена'));
     await _settle(tester);
 

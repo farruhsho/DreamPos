@@ -405,5 +405,8 @@
   "prodTplFrontCamera": "Алдыңкы камера",
   "prodTplBattery": "Аккумулятор",
   "prodTplSim": "SIM",
-  "prodTplOs": "ОС"
+  "prodTplOs": "ОС",
+  "prodAddVariant": "Вариант кошуу",
+  "prodVariantTitle": "Жаңы вариант",
+  "prodVariantHint": "Ошол эле модель, башка эс тутум же түс: аларды тандаңыз, бул варианттын штрих-кодун сканерлеңиз жана баасын текшериңиз."
 }

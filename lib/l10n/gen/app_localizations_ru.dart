@@ -6359,6 +6359,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Магазин уже подтверждён (в другой вкладке или другим администратором). Карточка обновлена.';
 
   @override
+  String get platformSubPhoneShopHint =>
+      'Память, ОЗУ, цвет и варианты телефонов в каталоге этого магазина. Не входит ни в один тариф.';
+
+  @override
   String posNotFound(String code) {
     return 'Не найдено: $code';
   }
@@ -8870,6 +8874,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get prodTplOs => 'ОС';
+
+  @override
+  String get prodAddVariant => 'Добавить вариант';
+
+  @override
+  String get prodVariantTitle => 'Новый вариант';
+
+  @override
+  String get prodVariantHint =>
+      'Та же модель с другой памятью или цветом: выберите их, отсканируйте штрихкод этого варианта и проверьте цену.';
 
   @override
   String get profilesSwitch => 'Сменить магазин';
@@ -14459,6 +14473,9 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get subscriptionLicenceSetupAllowed =>
       'Пока магазин не подтверждён, можно заводить товары, цены и приёмку — продажи откроются после подтверждения. Данные, отчёты и закрытие смены доступны.';
+
+  @override
+  String get subscriptionFeaturePhoneShop => 'Магазин телефонов';
 
   @override
   String get syncErrNetwork =>

@@ -21,6 +21,7 @@ String featureLabel(AppLocalizations l, String id) => switch (id) {
       SubFeature.purchasing => l.subscriptionFeaturePurchasing,
       SubFeature.warranty => l.subscriptionFeatureWarranty,
       SubFeature.multiStore => l.subscriptionFeatureMultiStore,
+      SubFeature.phoneShop => l.subscriptionFeaturePhoneShop,
       _ => id,
     };
 

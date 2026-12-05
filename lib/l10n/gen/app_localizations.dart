@@ -10595,6 +10595,12 @@ abstract class AppLocalizations {
   /// **'Магазин уже подтверждён (в другой вкладке или другим администратором). Карточка обновлена.'**
   String get platformApproveAlready;
 
+  /// No description provided for @platformSubPhoneShopHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Память, ОЗУ, цвет и варианты телефонов в каталоге этого магазина. Не входит ни в один тариф.'**
+  String get platformSubPhoneShopHint;
+
   /// No description provided for @posNotFound.
   ///
   /// In ru, this message translates to:
@@ -14806,6 +14812,24 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'ОС'**
   String get prodTplOs;
+
+  /// No description provided for @prodAddVariant.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить вариант'**
+  String get prodAddVariant;
+
+  /// No description provided for @prodVariantTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый вариант'**
+  String get prodVariantTitle;
+
+  /// No description provided for @prodVariantHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Та же модель с другой памятью или цветом: выберите их, отсканируйте штрихкод этого варианта и проверьте цену.'**
+  String get prodVariantHint;
 
   /// No description provided for @profilesSwitch.
   ///
@@ -24215,6 +24239,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Пока магазин не подтверждён, можно заводить товары, цены и приёмку — продажи откроются после подтверждения. Данные, отчёты и закрытие смены доступны.'**
   String get subscriptionLicenceSetupAllowed;
+
+  /// No description provided for @subscriptionFeaturePhoneShop.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазин телефонов'**
+  String get subscriptionFeaturePhoneShop;
 
   /// No description provided for @syncErrNetwork.
   ///

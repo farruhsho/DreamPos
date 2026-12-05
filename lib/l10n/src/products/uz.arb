@@ -405,5 +405,8 @@
   "prodTplFrontCamera": "Old kamera",
   "prodTplBattery": "Akkumulyator",
   "prodTplSim": "SIM",
-  "prodTplOs": "OS"
+  "prodTplOs": "OS",
+  "prodAddVariant": "Variant qoʻshish",
+  "prodVariantTitle": "Yangi variant",
+  "prodVariantHint": "Xuddi shu model, boshqa xotira yoki rang: ularni tanlang, ushbu variantning shtrix-kodini skanerlang va narxni tekshiring."
 }

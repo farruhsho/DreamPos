@@ -57,3 +57,29 @@ Status: done on the 1.x line (branch feature/catalog-print, no version bump). De
 - Never repeated: dedupe by kind + gap like low stock (unread, or created in the last 24 h); while it stays, its text
   follows the count (no new notice); an older notice of the same gap (a 24 h reminder, another register's copy) is
   removed, so there is one per gap; when the gap is fixed it is removed (soft delete, synced).
+
+## «Магазин телефонов» and «Добавить вариант» (D-035, owner 2026-12-05)
+- Store feature `phone_shop` (`SubFeature.phoneShop`, `lib/core/platform/subscription.dart`): in no tariff and not
+  in the pilot's «everything» (`SubFeature.all` is the tariff list; `SubFeature.known` = all + store switches is what
+  `StoreSubscription.fromFields` keeps). Off unless the platform owner switches it on for the store.
+- Console (`platform_subscription.dart`, «Подписка» card): a separate `SwitchListTile` «Магазин телефонов» with a
+  one-line hint, key `platform-sub-phone-shop`, writing `features.phone_shop` through `changeSubscription` (action
+  `feature`, history «Включено / Выключено: Магазин телефонов»; off removes the key). Not in «Функции», never «По
+  тарифу». No Firestore rules change (`features` map ≤ 20). An older console rewrites the document without the key.
+- Till: `phoneShopProvider` (`m22_data/application/subscription_providers.dart`) =
+  `subscriptionProvider.feature(phone_shop)`. Without it: no «Характеристики телефона» switch / chips for new
+  products (and the «last new product was a phone» preference is not applied), no «Шаблон телефона», no «Добавить
+  вариант», no row «⋯» in the catalog. A product whose name was written by the chips opens with its chips anyway.
+  The spec card's badges, the price tag's phone lines and the spec card itself stay for every store (they only read
+  names). Dev/test builds: as `SubscriptionState.feature` everywhere — a store without a subscription document is off.
+- «Добавить вариант» (`addVariantAction`, product card «⋯» key `product-add-variant`; catalog row «⋯»
+  `product-row-menu-<id>` → `product-row-variant-<id>`, with «Печать характеристик»): the editor
+  (`ProductEditor.variant`) as a copy of the model — title «Новый вариант», a hint, chips on (a hand-typed name is the
+  model as a whole, chips empty), barcode / SKU / opening stock empty, price and the rest kept, the focus on the
+  memory chip (no keyboard over the chips on a phone). New products must be allowed (`ensureNewDocumentsAllowed`).
+  «Похожий товар» still treats 128 GB and 256 GB as different products; an unchanged variant is warned about.
+- Phone lookup (stock_phone.dart): «Характеристики» next to «Ценник» (key `lookup-spec-card`) opens the spec card
+  dialog through `specCardProvider` (lib/core/widgets/product_hooks.dart, wired in lib/app/app_hooks.dart for anyone
+  signed in), so features/stock does not import the catalog.
+- One reader of the phone parts for both prints: `phoneSpecParts` (phone_specs_ui.dart); the price tag's
+  `labelPhoneSpecs` (1.1.8) keeps the values as written, the spec card prints them in its own language.

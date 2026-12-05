@@ -405,5 +405,8 @@
   "prodTplFrontCamera": "Фронтальная камера",
   "prodTplBattery": "Аккумулятор",
   "prodTplSim": "SIM",
-  "prodTplOs": "ОС"
+  "prodTplOs": "ОС",
+  "prodAddVariant": "Добавить вариант",
+  "prodVariantTitle": "Новый вариант",
+  "prodVariantHint": "Та же модель с другой памятью или цветом: выберите их, отсканируйте штрихкод этого варианта и проверьте цену."
 }

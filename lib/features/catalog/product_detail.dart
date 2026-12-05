@@ -12,12 +12,22 @@ import 'price_labels.dart';
 import 'product_editor.dart';
 import '../../modules/m04_catalog/domain/product_logic.dart';
 import '../../modules/m04_catalog/domain/spec_card.dart';
+import '../../modules/m22_data/application/subscription_providers.dart' show phoneShopProvider;
+import '../../app/subscription_ui.dart' show ensureNewDocumentsAllowed;
 import 'product_ui.dart';
 import 'product_widgets.dart';
 import 'spec_card_dialog.dart';
 import '../../modules/m04_catalog/data/products_repo.dart';
 
 // ----------------------------------------------------------- shared actions
+
+/// «Добавить вариант» (phone shops): the editor as a copy of [p]'s model
+/// with the phone chips open on the memory, barcode / SKU / stock empty.
+/// The new product's id, or null (cancelled, or no new products allowed).
+Future<String?> addVariantAction(BuildContext context, WidgetRef ref, Product p) async {
+  if (!ensureNewDocumentsAllowed(context, ref)) return null;
+  return openProductEditor(context, copyOf: p, variant: true);
+}
 
 /// Archives / unarchives products (asks before archiving).
 /// Returns true when the change was applied.
@@ -122,6 +132,7 @@ class _Detail extends ConsumerWidget {
     final c = dd.colors;
     final canEdit = session.can(Perm.editProducts);
     final canCost = session.can(Perm.viewCost);
+    final phoneShop = ref.watch(phoneShopProvider);
     final cats = ref.watch(productCategoriesProvider).value ?? const <Category>[];
     final cat = cats.where((c) => c.id == p.categoryId).firstOrNull;
     final suppliers = ref.watch(productSuppliersProvider).value ?? const <Supplier>[];
@@ -144,6 +155,14 @@ class _Detail extends ConsumerWidget {
               onPressed: () => ctl.isOpen ? ctl.close() : ctl.open(),
             ),
             menuChildren: [
+              // Same model, other memory or colour → another barcode.
+              if (phoneShop)
+                MenuItemButton(
+                  key: const ValueKey('product-add-variant'),
+                  leadingIcon: menuIcon(DdIcons.copyPlus),
+                  onPressed: () => addVariantAction(context, ref, p),
+                  child: Text(l.prodAddVariant),
+                ),
               MenuItemButton(
                 leadingIcon: menuIcon(DdIcons.copy),
                 onPressed: () => openProductEditor(context, copyOf: p),

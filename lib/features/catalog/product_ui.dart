@@ -296,11 +296,13 @@ ChoiceChip pChoiceChip(
   required bool selected,
   required ValueChanged<bool>? onSelected,
   Key? key,
+  FocusNode? focusNode,
 }) {
   final dd = context.dd;
   final c = dd.colors;
   return ChoiceChip(
     key: key,
+    focusNode: focusNode,
     label: Text(label),
     selected: selected,
     onSelected: onSelected,

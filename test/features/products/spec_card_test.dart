@@ -52,40 +52,38 @@ void main() {
     });
   });
 
-  group('specCardTitle (phone parts from the name)', () {
-    final ru = phoneSpecLabels(L.of('ru'));
-    final sets = phoneSpecLabelSets(L.of('ru'));
+  group('phoneSpecParts (phone parts from the name; the price tag reads the same)', () {
+    final ruL = L.of('ru');
+    final ru = phoneSpecLabels(ruL);
+    final sets = phoneSpecLabelSets(ruL);
 
     test('a name written by the chips: model, memory, RAM, colour', () {
       final name = composePhoneName('iPhone 15', PhoneSpecs(storageGb: 128, ramGb: 6, color: PhoneColor.black), ru);
-      final t = specCardTitle(name, sets);
+      final t = phoneSpecParts(name, sets, ruL)!;
       expect(t.model, 'iPhone 15');
-      expect(t.specs!.storageGb, 128);
-      expect(t.specs!.ramGb, 6);
-      expect(t.specs!.color, PhoneColor.black);
+      expect(t.parts, [('Память', '128 ГБ'), ('ОЗУ', '6 ГБ'), ('Цвет', 'Чёрный')]);
     });
 
     test('a typed colour and 1 TB', () {
-      final t = specCardTitle('Galaxy S24 Ultra, 1 ТБ, ОЗУ 12 ГБ, Мятный', sets);
+      final t = phoneSpecParts('Galaxy S24 Ultra, 1 ТБ, ОЗУ 12 ГБ, Мятный', sets, ruL)!;
       expect(t.model, 'Galaxy S24 Ultra');
-      expect(t.specs!.storageGb, 1024);
-      expect(t.specs!.otherColor, 'Мятный');
+      expect(t.parts, [('Память', '1 ТБ'), ('ОЗУ', '12 ГБ'), ('Цвет', 'Мятный')]);
     });
 
-    test('a name written on a uz till is read on a ru one', () {
-      final uz = phoneSpecLabels(L.of('uz'));
+    test('a name written on a uz till is read on a ru one; values as written or in the given language', () {
+      final uzL = L.of('uz');
+      final uz = phoneSpecLabels(uzL);
       final name = composePhoneName('Redmi 13', PhoneSpecs(storageGb: 256, color: PhoneColor.blue), uz);
-      final t = specCardTitle(name, sets);
-      expect(t.model, 'Redmi 13');
-      expect(t.specs!.storageGb, 256);
-      expect(t.specs!.color, PhoneColor.blue);
+      final asWritten = phoneSpecParts(name, sets, ruL)!;
+      expect(asWritten.model, 'Redmi 13');
+      expect(asWritten.parts.map((p) => p.$2), [uz.size(256), uz.color(PhoneColor.blue)]);
+      final inRu = phoneSpecParts(name, sets, ruL, values: ru)!;
+      expect(inRu.parts, [('Память', '256 ГБ'), ('Цвет', 'Синий')]);
     });
 
-    test('any other name is the whole model, without phone parts', () {
+    test('any other name has no phone parts', () {
       for (final n in ['Чехол силиконовый, прозрачный', 'iPhone 13 128Gb', 'Футболка, белый']) {
-        final t = specCardTitle(n, sets);
-        expect(t.model, n);
-        expect(t.specs, isNull);
+        expect(phoneSpecParts(n, sets, ruL), isNull, reason: n);
       }
     });
   });

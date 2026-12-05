@@ -14,6 +14,7 @@ import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
 import 'package:dreampos/modules/m04_catalog/application/product_photo_store.dart';
 import 'package:dreampos/modules/m04_catalog/data/products_repo.dart';
 import 'package:dreampos/modules/m04_catalog/domain/product_logic.dart';
+import 'package:dreampos/modules/m22_data/application/subscription_providers.dart' show phoneShopProvider;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,13 +35,15 @@ class _Sink {
 
 int _pages(Uint8List pdf) => RegExp(r'/Type\s*/Page[^s]').allMatches(String.fromCharCodes(pdf)).length;
 
-Widget _app(AppDatabase db, User user, _Sink sink) => ProviderScope(
+Widget _app(AppDatabase db, User user, _Sink sink, {bool phoneShop = false}) => ProviderScope(
       overrides: [
         databaseProvider.overrideWithValue(db),
         sessionProvider.overrideWith(() => LoggedInSession(user)),
         specCardOutputProvider.overrideWithValue(sink.output),
         // no photo folder in tests
         productPhotoDirProvider.overrideWithValue(() async => throw UnsupportedError('no photos')),
+        // a phone shop: «Шаблон телефона» in the editor
+        phoneShopProvider.overrideWithValue(phoneShop),
       ],
       child: const MaterialApp(home: ProductsScreen()),
     );
@@ -194,7 +197,7 @@ void main() {
     _size(tester, const Size(1440, 900));
     final (db, owner) = (await tester.runAsync(_seed))!;
     addTearDown(db.close);
-    await tester.pumpWidget(_app(db, owner, _Sink()));
+    await tester.pumpWidget(_app(db, owner, _Sink(), phoneShop: true));
     await _settle(tester);
     await tester.tap(find.text('Новый товар').first);
     await _settle(tester);

@@ -70,5 +70,6 @@
   "subscriptionLicenceTitleSignIn": "DreamPOS akkauntiga kiring",
   "subscriptionLicenceMsgSignIn": "Kassa doʻkonni tekshira olmaydi: DreamPOS akkauntiga kirish muddati tugagan. «Doʻkonni ulash» tugmasini bosing va qaytadan kiring.",
   "subscriptionLicenceMsgSignInCashier": "Kassa doʻkonni tekshira olmaydi: DreamPOS akkauntiga kirish muddati tugagan. Doʻkon egasiga murojaat qiling.",
-  "subscriptionLicenceSetupAllowed": "Doʻkon tasdiqlanmaguncha tovarlar, narxlar va qabulni kiritish mumkin — savdo tasdiqlangandan keyin ochiladi. Maʼlumotlar, hisobotlar va smenani yopish mavjud."
+  "subscriptionLicenceSetupAllowed": "Doʻkon tasdiqlanmaguncha tovarlar, narxlar va qabulni kiritish mumkin — savdo tasdiqlangandan keyin ochiladi. Maʼlumotlar, hisobotlar va smenani yopish mavjud.",
+  "subscriptionFeaturePhoneShop": "Telefon doʻkoni"
 }

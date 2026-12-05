@@ -6348,6 +6348,10 @@ class AppLocalizationsUz extends AppLocalizations {
       'Doʻkon allaqachon tasdiqlangan (boshqa oynada yoki boshqa administrator tomonidan). Karta yangilandi.';
 
   @override
+  String get platformSubPhoneShopHint =>
+      'Ushbu doʻkon katalogida telefonlarning xotirasi, RAM, rangi va variantlari. Hech qaysi tarifga kirmaydi.';
+
+  @override
   String posNotFound(String code) {
     return 'Topilmadi: $code';
   }
@@ -8866,6 +8870,16 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get prodTplOs => 'OS';
+
+  @override
+  String get prodAddVariant => 'Variant qoʻshish';
+
+  @override
+  String get prodVariantTitle => 'Yangi variant';
+
+  @override
+  String get prodVariantHint =>
+      'Xuddi shu model, boshqa xotira yoki rang: ularni tanlang, ushbu variantning shtrix-kodini skanerlang va narxni tekshiring.';
 
   @override
   String get profilesSwitch => 'Do\'konni almashtirish';
@@ -14474,6 +14488,9 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get subscriptionLicenceSetupAllowed =>
       'Doʻkon tasdiqlanmaguncha tovarlar, narxlar va qabulni kiritish mumkin — savdo tasdiqlangandan keyin ochiladi. Maʼlumotlar, hisobotlar va smenani yopish mavjud.';
+
+  @override
+  String get subscriptionFeaturePhoneShop => 'Telefon doʻkoni';
 
   @override
   String get syncErrNetwork =>

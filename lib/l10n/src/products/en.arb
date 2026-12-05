@@ -405,5 +405,8 @@
   "prodTplFrontCamera": "Front camera",
   "prodTplBattery": "Battery",
   "prodTplSim": "SIM",
-  "prodTplOs": "OS"
+  "prodTplOs": "OS",
+  "prodAddVariant": "Add variant",
+  "prodVariantTitle": "New variant",
+  "prodVariantHint": "The same model with another memory or color: pick them, scan this variant's barcode and check the price."
 }

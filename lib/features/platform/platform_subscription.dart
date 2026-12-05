@@ -2,7 +2,8 @@
 // tariff, the paid / trial terms and the status computed from them, «Сменить
 // тариф», «Продлить», «Пробный период», «Записать оплату» (by hand, no
 // payment integration), per-store feature switches and limits, whether the
-// till may sell after expiry, the payment contact shown to the shop, and the
+// till may sell after expiry, «Магазин телефонов» (a store switch in no
+// tariff), the payment contact shown to the shop, and the
 // payments journal and history. Every change is one commit with its history
 // entry (the rules require it); nothing is ever deleted.
 //
@@ -487,6 +488,16 @@ class _PlatformSubscriptionSectionState extends ConsumerState<PlatformSubscripti
           subtitle: Text(l.platformSubSellingHint, style: caption),
           value: s.sellWhenExpired,
           onChanged: busy ? null : _selling,
+        ),
+        // «Магазин телефонов»: the platform owner's own switch for this
+        // store (in no tariff, so never «По тарифу» and not in «Функции»).
+        SwitchListTile(
+          key: const ValueKey('platform-sub-phone-shop'),
+          contentPadding: EdgeInsets.zero,
+          title: Text(featureLabel(l, SubFeature.phoneShop), style: dd.type.bodySm.copyWith(color: c.textPrimary)),
+          subtitle: Text(l.platformSubPhoneShopHint, style: caption),
+          value: s.feature(SubFeature.phoneShop),
+          onChanged: busy ? null : (v) => _feature(SubFeature.phoneShop, v),
         ),
         const SizedBox(height: DdSpace.s8),
         actions,

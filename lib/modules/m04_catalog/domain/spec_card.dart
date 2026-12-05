@@ -3,13 +3,14 @@
 // product. Pure Dart; the PDF is drawn by
 // lib/features/catalog/spec_card_pdf.dart.
 //
-// - Memory, RAM and colour come from the product name (D-033, phone_specs).
+// - Memory, RAM and colour come from the product name (D-033, phone_specs;
+//   read by phoneSpecParts in lib/features/catalog/phone_specs_ui.dart, the
+//   same reader as the price tag's).
 // - Other characteristics are the description lines written as
 //   «Ключ: значение» (the table); any other line is printed as text.
 // - The barcode is EAN-13 when the code is a valid EAN-13, else Code 128.
 library;
 
-import 'phone_specs.dart';
 import 'product_logic.dart' show Ean13;
 
 /// One «Ключ: значение» line of the description.
@@ -65,14 +66,6 @@ SpecText parseSpecText(String? description) {
     notes.add(line);
   }
   return SpecText(rows, notes);
-}
-
-/// The model and the phone parts of a product name: the parts the chips
-/// wrote (memory, RAM, colour), read back in any of [labelSets]
-/// ([readPhoneName]); for any other name the whole name is the model.
-({String model, PhoneSpecs? specs}) specCardTitle(String name, List<PhoneSpecLabels> labelSets) {
-  final p = readPhoneName(name, labelSets);
-  return p == null ? (model: name.trim(), specs: null) : (model: p.model, specs: p.specs);
 }
 
 /// Barcode symbology of the card.

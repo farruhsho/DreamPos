@@ -24,6 +24,7 @@ import 'spec_card_dialog.dart';
 import '../../modules/m04_catalog/application/product_photo_store.dart';
 import '../../modules/m04_catalog/data/products_repo.dart';
 import '../../app/subscription_ui.dart' show ensureNewDocumentsAllowed;
+import '../../modules/m22_data/application/subscription_providers.dart' show phoneShopProvider;
 
 const _pageSize = 100;
 
@@ -173,6 +174,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     final canEdit = session.can(Perm.editProducts);
     final canPrices = session.can(Perm.editPrices);
     final canCost = session.can(Perm.viewCost);
+    // «Магазин телефонов»: rows get a «⋯» menu with «Добавить вариант».
+    final phoneShop = ref.watch(phoneShopProvider);
     final wide = context.isWide;
     final compact = context.isCompact;
     final dd = context.dd;
@@ -250,6 +253,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       if (_selectionMode) _bulkBar(canEdit, canPrices, q),
       ProductTableHeader(
         showCost: canCost,
+        menu: phoneShop,
         leading: _selectionMode
             ? Checkbox(
                 tristate: true,
@@ -270,7 +274,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
               )
             : null,
       ),
-      Expanded(child: _list(listAsync, catById, canCost, canEdit, q, photos)),
+      Expanded(child: _list(listAsync, catById, canCost, canEdit, q, photos, rowMenu: phoneShop)),
     ]);
 
     Widget card(Widget child) => Container(
@@ -619,6 +623,44 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     );
   }
 
+  /// «Добавить вариант» from a row: on a wide screen the new product opens
+  /// in the card pane, as after «Новый товар».
+  Future<void> _addVariant(Product p) async {
+    final id = await addVariantAction(context, ref, p);
+    if (id != null && mounted && context.isWide) setState(() => _openId = id);
+  }
+
+  /// The row's «⋯» (phone shops): «Добавить вариант» for those who may edit
+  /// products, «Печать характеристик» for everyone.
+  Widget _rowMenu(Product p, bool canEdit) {
+    final l = context.l10n;
+    final c = context.dd.colors;
+    Widget icon(DdIconData i) => DdIcon(i, size: DdSizesTokens.iconMd, color: c.textSecondary);
+    return MenuAnchor(
+      builder: (context, ctl, _) => PIconBtn(
+        key: ValueKey('product-row-menu-${p.id}'),
+        icon: DdIcons.moreHorizontal,
+        tooltip: l.commonMore,
+        onPressed: () => ctl.isOpen ? ctl.close() : ctl.open(),
+      ),
+      menuChildren: [
+        if (canEdit)
+          MenuItemButton(
+            key: ValueKey('product-row-variant-${p.id}'),
+            leadingIcon: icon(DdIcons.copyPlus),
+            onPressed: () => _addVariant(p),
+            child: Text(l.prodAddVariant),
+          ),
+        MenuItemButton(
+          key: ValueKey('product-row-spec-card-${p.id}'),
+          leadingIcon: icon(DdIcons.fileText),
+          onPressed: () => showSpecCardDialog(context, [p]),
+          child: Text(l.prodSpecCardPrint),
+        ),
+      ],
+    );
+  }
+
   /// «Печать характеристик» of the selected products (one PDF).
   Future<void> _printSpecs(Set<String> ids) async {
     final products = await ref.read(productsRepoProvider).byIds(ids);
@@ -636,7 +678,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
   // ------------------------------------------------------------------- list
 
   Widget _list(AsyncValue<List<Product>> async, Map<String, Category> catById, bool canCost, bool canEdit,
-      ProductQuery q, ({Set<String> ids, bool loaded}) photos) {
+      ProductQuery q, ({Set<String> ids, bool loaded}) photos, {bool rowMenu = false}) {
     final list = _last;
     final l = context.l10n;
     final c = context.dd.colors;
@@ -716,6 +758,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
               }),
               onCheck: (v) => _toggle(p.id, v),
               gaps: gapsOf(p),
+              menu: rowMenu ? _rowMenu(p, canEdit) : null,
             ),
           );
         },

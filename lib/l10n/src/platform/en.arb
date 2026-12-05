@@ -252,5 +252,6 @@
   "platformApproveLog": "Store confirmed: {summary}",
   "platformApproveSaved": "Store confirmed: its tills start selling within a few minutes",
   "platformSubOnlyPending": "Waiting for confirmation",
-  "platformApproveAlready": "The store is already confirmed (in another tab or by another admin). The card is refreshed."
+  "platformApproveAlready": "The store is already confirmed (in another tab or by another admin). The card is refreshed.",
+  "platformSubPhoneShopHint": "Memory, RAM, color and variants of phones in this store's catalog. Not part of any tariff."
 }

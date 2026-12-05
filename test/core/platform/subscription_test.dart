@@ -54,6 +54,36 @@ void main() {
     });
   });
 
+  group("«Магазин телефонов» (phone_shop: the platform owner's store switch)", () {
+    test("in no tariff, not even the pilot's «everything»: off until switched on", () {
+      expect(SubFeature.all, isNot(contains(SubFeature.phoneShop)));
+      expect(SubFeature.known, containsAll([...SubFeature.all, SubFeature.phoneShop]));
+      for (final t in Tariff.values) {
+        expect(tariffCatalog[t]!.features, isNot(contains(SubFeature.phoneShop)), reason: '$t');
+        expect(_sub(tariff: t).feature(SubFeature.phoneShop), isFalse, reason: '$t');
+      }
+      expect(StoreSubscription.pilot.feature(SubFeature.phoneShop), isFalse);
+      expect(SubscriptionState.none.feature(SubFeature.phoneShop), isFalse, reason: 'dev/test builds without a document');
+      expect(_sub(tariff: Tariff.start, features: {SubFeature.phoneShop: true}).feature(SubFeature.phoneShop), isTrue);
+    });
+
+    test('read from the document and the device cache; unknown keys still dropped', () {
+      final s = StoreSubscription.fromFields({
+        'tariff': 'business',
+        'features': {'phone_shop': true, 'credit': false, 'teleport': true},
+      })!;
+      expect(s.features, {'phone_shop': true, 'credit': false});
+      expect(StoreSubscription.fromJson(s.toJson()), s);
+      CachedSubscription cache(StoreSubscription s) => CachedSubscription(storeId: 's', subscription: s, fetchedAt: _now);
+      for (final enforced in [false, true]) {
+        final on = SubscriptionState.of(cache(s), storeId: 's', now: _now, enforced: enforced);
+        expect(on.feature(SubFeature.phoneShop), isTrue, reason: 'enforced=$enforced');
+        final off = SubscriptionState.of(cache(_sub()), storeId: 's', now: _now, enforced: enforced);
+        expect(off.feature(SubFeature.phoneShop), isFalse, reason: 'enforced=$enforced');
+      }
+    });
+  });
+
   group('status', () {
     test('missing document / pilot tariff: pilot, no days, nothing restricted', () {
       final none = SubscriptionState.of(null, storeId: 's1', now: _now);

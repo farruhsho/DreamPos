@@ -6343,6 +6343,10 @@ class AppLocalizationsKy extends AppLocalizations {
       'Дүкөн мурунтан эле ырасталган (башка өтмөктө же башка администратор тарабынан). Карточка жаңыртылды.';
 
   @override
+  String get platformSubPhoneShopHint =>
+      'Бул дүкөндүн каталогунда телефондордун эс тутуму, ОЗУ, түсү жана варианттары. Эч бир тарифке кирбейт.';
+
+  @override
   String posNotFound(String code) {
     return 'Табылган жок: $code';
   }
@@ -8850,6 +8854,16 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get prodTplOs => 'ОС';
+
+  @override
+  String get prodAddVariant => 'Вариант кошуу';
+
+  @override
+  String get prodVariantTitle => 'Жаңы вариант';
+
+  @override
+  String get prodVariantHint =>
+      'Ошол эле модель, башка эс тутум же түс: аларды тандаңыз, бул варианттын штрих-кодун сканерлеңиз жана баасын текшериңиз.';
 
   @override
   String get profilesSwitch => 'Дүкөндү алмаштыруу';
@@ -14451,6 +14465,9 @@ class AppLocalizationsKy extends AppLocalizations {
   @override
   String get subscriptionLicenceSetupAllowed =>
       'Дүкөн ырасталганга чейин товарларды, бааларды жана кабыл алууну киргизсе болот — сатуу ырасталгандан кийин ачылат. Маалыматтар, отчеттор жана сменаны жабуу жеткиликтүү.';
+
+  @override
+  String get subscriptionFeaturePhoneShop => 'Телефон дүкөнү';
 
   @override
   String get syncErrNetwork =>

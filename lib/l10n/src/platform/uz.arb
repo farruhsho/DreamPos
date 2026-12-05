@@ -252,5 +252,6 @@
   "platformApproveLog": "Doʻkon tasdiqlandi: {summary}",
   "platformApproveSaved": "Doʻkon tasdiqlandi: kassalar bir necha daqiqada savdoni boshlaydi",
   "platformSubOnlyPending": "Tasdiqlashni kutmoqda",
-  "platformApproveAlready": "Doʻkon allaqachon tasdiqlangan (boshqa oynada yoki boshqa administrator tomonidan). Karta yangilandi."
+  "platformApproveAlready": "Doʻkon allaqachon tasdiqlangan (boshqa oynada yoki boshqa administrator tomonidan). Karta yangilandi.",
+  "platformSubPhoneShopHint": "Ushbu doʻkon katalogida telefonlarning xotirasi, RAM, rangi va variantlari. Hech qaysi tarifga kirmaydi."
 }

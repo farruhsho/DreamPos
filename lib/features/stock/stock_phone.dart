@@ -279,6 +279,7 @@ class _ProductLookupPageState extends ConsumerState<ProductLookupPage> {
     final creator = ref.watch(productCreatorProvider);
     final editor = ref.watch(productEditorProvider);
     final printLabels = ref.watch(priceLabelsProvider);
+    final specCard = ref.watch(specCardProvider);
     final canStock = session?.can(Perm.stockOps) ?? false;
     final canCost = session?.can(Perm.viewCost) ?? false;
     final live = _selected == null ? null : ref.watch(invProductMapProvider).value?[_selected!.id] ?? _selected;
@@ -306,6 +307,14 @@ class _ProductLookupPageState extends ConsumerState<ProductLookupPage> {
                   onPressed: () => printLabels(context, {live.id}),
                   icon: const DdIcon(DdIcons.printer, size: DdSizesTokens.iconSm),
                   label: Text(l.prodPriceLabel),
+                ),
+              // …and the spec card («Печать характеристик»: A4 / A5 / A6).
+              if (specCard != null)
+                OutlinedButton.icon(
+                  key: const ValueKey('lookup-spec-card'),
+                  onPressed: () => specCard(context, live),
+                  icon: const DdIcon(DdIcons.fileText, size: DdSizesTokens.iconSm),
+                  label: Text(l.prodSpecs),
                 ),
               if (editor != null)
                 OutlinedButton.icon(

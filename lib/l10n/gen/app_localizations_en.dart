@@ -6346,6 +6346,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The store is already confirmed (in another tab or by another admin). The card is refreshed.';
 
   @override
+  String get platformSubPhoneShopHint =>
+      'Memory, RAM, color and variants of phones in this store\'s catalog. Not part of any tariff.';
+
+  @override
   String posNotFound(String code) {
     return 'Not found: $code';
   }
@@ -8848,6 +8852,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prodTplOs => 'OS';
+
+  @override
+  String get prodAddVariant => 'Add variant';
+
+  @override
+  String get prodVariantTitle => 'New variant';
+
+  @override
+  String get prodVariantHint =>
+      'The same model with another memory or color: pick them, scan this variant\'s barcode and check the price.';
 
   @override
   String get profilesSwitch => 'Switch store';
@@ -14441,6 +14455,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get subscriptionLicenceSetupAllowed =>
       'Until the store is confirmed you can add products, prices and receipts — selling opens once it is confirmed. Data, reports and closing the shift stay available.';
+
+  @override
+  String get subscriptionFeaturePhoneShop => 'Phone shop';
 
   @override
   String get syncErrNetwork =>
