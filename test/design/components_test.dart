@@ -14,6 +14,7 @@ import 'package:dreampos/core/design/components/dd_status_pill.dart';
 import 'package:dreampos/core/design/components/dd_sync_chip.dart';
 import 'package:dreampos/core/design/components/dd_text_field.dart';
 import 'package:dreampos/core/design/components/dd_toast.dart';
+import 'package:dreampos/core/design/icons/dd_icon.dart';
 import 'package:dreampos/core/design/patterns/dd_page.dart';
 import 'package:dreampos/core/design/status/dd_status.dart';
 import 'package:dreampos/core/design/status/dd_sync_state.dart';
@@ -1122,6 +1123,16 @@ void main() {
       final Finder fields = find.byType(TextField);
       expect(tester.getSize(fields.at(0)).height, DdSizesTokens.controlSm);
       expect(tester.getSize(fields.at(1)).height, DdSizesTokens.controlMd);
+      // The outline is the whole slot, empty or not: the search icon sits
+      // in its middle (an empty field once drew a squashed pill at the top
+      // of the slot and grew when the clear button came).
+      for (var i = 0; i < 2; i++) {
+        final Finder icon = find.descendant(of: fields.at(i), matching: find.byType(DdIcon)).first;
+        expect(tester.getCenter(icon).dy, closeTo(tester.getCenter(fields.at(i)).dy, 0.5), reason: 'field $i');
+        final Finder deco = find.descendant(of: fields.at(i), matching: find.byType(InputDecorator));
+        final RenderBox box = tester.renderObject(deco);
+        expect(box.size.height, tester.getSize(fields.at(i)).height, reason: 'field $i');
+      }
       expect(tester.takeException(), isNull);
     });
 

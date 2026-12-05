@@ -102,7 +102,7 @@ EditableText _field(WidgetTester tester, String key) =>
 Finder _preview(String text) =>
     find.descendant(of: find.byKey(const ValueKey('platform-op-preview')), matching: find.text(text));
 
-String _until(DateTime d) => 'Оплачено до станет ${formatDate(d.toLocal())}';
+String _until(DateTime d) => 'Будет оплачено до ${formatDate(d.toLocal())}';
 
 void main() {
   setUp(() {

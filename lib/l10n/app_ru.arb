@@ -4544,7 +4544,7 @@
     }
   },
   "platformBlockStoreTitle": "Заблокировать магазин?",
-  "platformBlockStoreMessage": "Кассы магазина «{name}» перестанут продавать в течение нескольких минут (без интернета — при следующем подключении) и не смогут синхронизироваться. Данные не удаляются.",
+  "platformBlockStoreMessage": "Кассы магазина {name} перестанут продавать в течение нескольких минут (без интернета — при следующем подключении) и не смогут синхронизироваться. Данные не удаляются.",
   "@platformBlockStoreMessage": {
     "placeholders": {
       "name": {
@@ -4553,7 +4553,7 @@
     }
   },
   "platformUnblockStoreTitle": "Разблокировать магазин?",
-  "platformUnblockStoreMessage": "Кассы магазина «{name}» снова смогут синхронизироваться.",
+  "platformUnblockStoreMessage": "Кассы магазина {name} снова смогут синхронизироваться.",
   "@platformUnblockStoreMessage": {
     "placeholders": {
       "name": {
@@ -4561,7 +4561,7 @@
       }
     }
   },
-  "platformStoreBlockedToast": "Магазин «{name}» заблокирован",
+  "platformStoreBlockedToast": "Магазин {name} заблокирован",
   "@platformStoreBlockedToast": {
     "placeholders": {
       "name": {
@@ -4569,7 +4569,7 @@
       }
     }
   },
-  "platformStoreUnblockedToast": "Магазин «{name}» разблокирован",
+  "platformStoreUnblockedToast": "Магазин {name} разблокирован",
   "@platformStoreUnblockedToast": {
     "placeholders": {
       "name": {
@@ -4619,7 +4619,7 @@
   },
   "platformRemoveMember": "Убрать",
   "platformRemoveMemberTitle": "Убрать участника?",
-  "platformRemoveMemberMessage": "{email} потеряет доступ к магазину «{store}». Запись участника сохранится с отметкой «Убран», его можно вернуть.",
+  "platformRemoveMemberMessage": "{email} потеряет доступ к магазину {store}. Запись участника сохранится с отметкой «Убран», его можно вернуть.",
   "@platformRemoveMemberMessage": {
     "placeholders": {
       "email": {
@@ -4672,7 +4672,7 @@
   "platformClientEmail": "E-mail клиента *",
   "platformStoreName": "Название магазина *",
   "platformEnvironment": "Тип магазина",
-  "platformStoreCreated": "Магазин «{name}» создан",
+  "platformStoreCreated": "Магазин {name} создан",
   "@platformStoreCreated": {
     "placeholders": {
       "name": {
@@ -4734,7 +4734,7 @@
   },
   "platformUserStores": "Магазины аккаунта",
   "platformUserStoresEmpty": "Аккаунт не участник ни одного магазина.",
-  "platformAdminsIntro": "Супер-администраторы видят и управляют всеми магазинами и аккаунтами, но не другими администраторами. Назначать и отключать их может только владелец платформы.",
+  "platformAdminsIntro": "Супер-администраторы видят все магазины и аккаунты и управляют ими, но не другими администраторами. Назначать и отключать их может только владелец платформы.",
   "platformAppoint": "Назначить супер-администратора",
   "platformAppointTitle": "Новый супер-администратор",
   "platformAppointHint": "Аккаунт с этим e-mail должен хотя бы раз войти в DreamPOS (например, в эту консоль) и подтвердить свой e-mail. Отключённый администратор включается снова.",
@@ -4917,7 +4917,7 @@
   "platformSubMethod": "Способ оплаты",
   "platformSubMethodHint": "Например: наличные, перевод на карту",
   "platformSubComment": "Комментарий",
-  "platformSubPaymentMonths": "Продлить на, мес. (0 — не продлевать)",
+  "platformSubPaymentMonths": "Продлить на (мес.)",
   "platformSubFeatures": "Функции",
   "platformSubFeaturesHint": "Переключатель меняет функцию только для этого магазина. «По тарифу» возвращает значение тарифа.",
   "platformSubByTariff": "По тарифу",
@@ -5063,16 +5063,7 @@
   },
   "platformSubOn": "Вкл.",
   "platformSubOff": "Выкл.",
-  "platformSubPending": "Ожидает подтверждения",
   "platformApprove": "Подтвердить магазин",
-  "platformApproveTitle": "Подтвердить магазин «{store}»",
-  "@platformApproveTitle": {
-    "placeholders": {
-      "store": {
-        "type": "String"
-      }
-    }
-  },
   "platformApproveHint": "Пока магазин не подтверждён, его кассы не продают.",
   "platformApproveTariff": "Тариф",
   "platformApproveTrial": "Пробный период",
@@ -5161,7 +5152,7 @@
     }
   },
   "platformPayTermUnchanged": "Срок не меняется",
-  "platformPayTermUntil": "Оплачено до станет {date}",
+  "platformPayTermUntil": "Будет оплачено до {date}",
   "@platformPayTermUntil": {
     "placeholders": {
       "date": {
@@ -5245,6 +5236,17 @@
   "platformOpUnsureExtend": "Связь с облаком оборвалась во время записи: продление могло сохраниться. Проверьте историю подписки в карточке магазина, прежде чем продлевать снова.",
   "platformApproveSaving": "Подтверждаем магазин…",
   "platformSubPhoneShopHint": "Память, ОЗУ, цвет и варианты телефонов в каталоге этого магазина. Не входит ни в один тариф.",
+  "platformQuoted": "«{name}»",
+  "@platformQuoted": {
+    "description": "A store name in quotes inside a sentence; used only when the name has no quotes of its own.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "platformEmailField": "E-mail *",
+  "platformSubPaymentMonthsHint": "0 — не продлевать",
   "platformMoneyPaymentsCount": "{count, plural, one{{count} оплата} few{{count} оплаты} many{{count} оплат} other{{count} оплаты}}",
   "@platformMoneyPaymentsCount": {
     "placeholders": {
@@ -5413,7 +5415,7 @@
   },
   "platformOverviewMonthly": "≈ в месяц по последним оплатам",
   "platformOverviewTrials": "Пробные",
-  "platformOverviewEndingTitle": "Заканчивается в ближайшие 7 дней",
+  "platformOverviewEndingTitle": "Истекают в ближайшие 7 дней",
   "platformOverviewEndingEmpty": "В ближайшие 7 дней ни один срок не заканчивается",
   "platformOverviewNeedPaymentEmpty": "Просроченных оплат нет",
   "platformOverviewColEnds": "Заканчивается",
@@ -5691,9 +5693,8 @@
       }
     }
   },
-  "platformSubsSellingYes": "продажи после: да",
-  "platformSubsSellingNo": "продажи после: нет",
-  "platformSubsStatusPending": "Не подтверждён",
+  "platformSubsSellingYes": "затем продаёт",
+  "platformSubsSellingNo": "затем не продаёт",
   "platformSubsPerMonth": "≈ {amount} в месяц",
   "@platformSubsPerMonth": {
     "placeholders": {

@@ -1035,31 +1035,40 @@ class _IncomeStrip extends ConsumerWidget {
       subtitle: l.platformOverviewIncomeHint(platformMoney(total, cur)),
       total: 0,
       onAll: () => ref.read(platformNavProvider.notifier).open(PlatformSection.income),
-      rows: Padding(
-        padding: const EdgeInsets.fromLTRB(DdSpace.s12, DdSpace.s16, DdSpace.s12, DdSpace.s12),
-        child: LayoutBuilder(builder: (context, box) {
-          final roomy = box.maxWidth / months.length >= 88;
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              for (final (i, m) in months.indexed)
-                Expanded(
-                  child: _Bar(
-                    key: ValueKey('platform-overview-income-${m.year}-${m.month}'),
-                    month: l.platformOverviewMonth('m${m.month}'),
-                    amount: sums[i],
-                    height: top == 0 ? 0 : _barMax * sums[i] / top,
-                    maxHeight: _barMax,
-                    current: i == months.length - 1,
-                    showAmount: roomy,
-                    tooltip: '${l.platformOverviewMonth('m${m.month}')} ${m.year}: ${platformMoney(sums[i], cur)}',
-                    colors: c,
-                  ),
-                ),
-            ],
-          );
-        }),
-      ),
+      // No payment in 6 months: the empty state the cards above use, not
+      // six «0» over grey stubs.
+      rows: total == 0
+          ? PlatformEmpty(
+              key: const ValueKey('platform-overview-income-empty'),
+              icon: DdIcons.chart,
+              compact: true,
+              title: l.platformMoneyEmptyTitle,
+            )
+          : Padding(
+            padding: const EdgeInsets.fromLTRB(DdSpace.s12, DdSpace.s16, DdSpace.s12, DdSpace.s12),
+            child: LayoutBuilder(builder: (context, box) {
+              final roomy = box.maxWidth / months.length >= 88;
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  for (final (i, m) in months.indexed)
+                    Expanded(
+                      child: _Bar(
+                        key: ValueKey('platform-overview-income-${m.year}-${m.month}'),
+                        month: l.platformOverviewMonth('m${m.month}'),
+                        amount: sums[i],
+                        height: top == 0 ? 0 : _barMax * sums[i] / top,
+                        maxHeight: _barMax,
+                        current: i == months.length - 1,
+                        showAmount: roomy,
+                        tooltip: '${l.platformOverviewMonth('m${m.month}')} ${m.year}: ${platformMoney(sums[i], cur)}',
+                        colors: c,
+                      ),
+                    ),
+                ],
+              );
+            }),
+          ),
     );
   }
 }

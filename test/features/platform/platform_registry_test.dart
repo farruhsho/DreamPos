@@ -20,14 +20,17 @@ import 'package:dreampos/features/platform/platform_widgets.dart';
 import 'package:dreampos/core/design/design.dart';
 import 'package:dreampos/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../design/support/load_dd_fonts.dart';
 import '../../helpers.dart';
 import '../../support/platform_fixture.dart';
+import '../../ux/harness.dart' show loadUxFonts;
 
 class _App {
   _App(this.tester, this.container, this.fixture);
@@ -155,7 +158,7 @@ void main() {
       StoreBucket.expired: DdTone.danger,
       StoreBucket.blocked: DdTone.danger,
     });
-    expect(find.textContaining('11 магазинов · 3 ждут подтверждения · данные на '), findsOneWidget);
+    expect(find.textContaining('11 магазинов · 3 ждут подтверждения · данные\u00A0на\u00A0'), findsOneWidget);
     expect(find.text('Найдено 11 из 11'), findsOneWidget);
     for (final id in all) {
       expect(_row(id), findsOneWidget);
@@ -456,12 +459,15 @@ void main() {
     final empty = (await tester.runAsync(() => seedPlatform(stores: false)))!;
     final app2 = await _registry(tester, empty);
     expect(find.byKey(const ValueKey('platform-stores-empty')), findsOneWidget);
-    expect(find.textContaining('0 магазинов · данные на '), findsOneWidget);
+    expect(find.textContaining('0 магазинов · данные\u00A0на\u00A0'), findsOneWidget);
     await app2.dispose();
   });
 
   testWidgets('widths: the columns follow the room; a phone gets cards with the menu and «Подтвердить»',
       (tester) async {
+    // The real faces: whether a name fits is a question of its glyphs.
+    await tester.runAsync(loadUxFonts);
+    await tester.runAsync(loadDdFonts);
     final (w, ids) = (await tester.runAsync(seedPlatformRich))!;
     Finder head(String label) => find.descendant(of: find.byType(PlatformTableHead), matching: find.text(label));
 
@@ -491,13 +497,23 @@ void main() {
     expect(head('Создан'), findsNothing);
     await app.dispose();
 
-    // 1024 with the sidebar: the narrow table.
+    // 1024 with the sidebar: the narrow table. The health dot sits before
+    // the name (no column of its own), so the name keeps its room: no
+    // store name is cut (they were cut to ~120 px: «Магазин «Ташк…»).
     app = await _registry(tester, w, size: const Size(1024, 768));
     expect(find.byType(PlatformTableRow), findsNWidgets(11));
     expect(head('Владелец'), findsNothing);
     expect(head('Последняя оплата'), findsNothing);
     expect(head('Выгрузка'), findsOneWidget);
-    expect(head('Здоровье'), findsOneWidget);
+    expect(head('Здоровье'), findsNothing);
+    for (final id in ids.values) {
+      final row = find.byKey(ValueKey('platform-store-$id'));
+      if (row.evaluate().isEmpty) continue;
+      expect(find.descendant(of: row, matching: find.byKey(ValueKey('platform-store-health-$id'))), findsOneWidget);
+      final name = tester.renderObject<RenderParagraph>(
+          find.descendant(of: find.byKey(ValueKey('platform-store-name-$id')), matching: find.byType(RichText)));
+      expect(name.didExceedMaxLines, isFalse, reason: 'the name of $id is whole');
+    }
     await app.dispose();
 
     // A phone: cards; the menu and «Подтвердить» work there too.

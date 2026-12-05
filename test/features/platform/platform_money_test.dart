@@ -13,7 +13,8 @@ import 'package:dreampos/app/app.dart';
 import 'package:dreampos/app/router.dart';
 import 'package:dreampos/core/platform/platform_providers.dart';
 import 'package:dreampos/core/providers.dart';
-import 'package:dreampos/features/platform/platform_flows.dart' show platformMoney;
+import 'package:dreampos/features/platform/platform_flows.dart'
+    show platformMethodKey, platformMoney, platformPaymentMethodLabel;
 import 'package:dreampos/features/platform/platform_kit.dart';
 import 'package:dreampos/features/platform/platform_money.dart';
 import 'package:dreampos/features/platform/platform_shell.dart';
@@ -141,12 +142,14 @@ Finder get _paymentRows => find.byWidgetPredicate(
 
 Finder _in(String key, Finder f) => find.descendant(of: find.byKey(ValueKey(key)), matching: f);
 
-/// Money is grouped with no-break spaces («2 650 000»): [s] is written with
-/// plain ones.
-String _n(String s) => s.replaceAllMapped(RegExp(r'(\d) (?=\d{3})'), (m) => '${m[1]}\u00A0');
+/// Money is grouped with no-break spaces («2 650 000»), one before the
+/// currency too: [s] is written with plain ones.
+String _n(String s) => s
+    .replaceAllMapped(RegExp(r'(\d) (?=\d{3})'), (m) => '${m[1]}\u00A0')
+    .replaceAll(' UZS', '\u00A0UZS');
 
 /// The figure of a KPI tile («5 690 000», the unit is a separate span).
-String _amount(int v) => platformMoney(v, _uzs).split(' ').first;
+String _amount(int v) => platformMoney(v, _uzs).split('\u00A0$_uzs').first;
 
 Finder _text(String s) => find.textContaining(_n(s), findRichText: true);
 
@@ -244,6 +247,20 @@ void main() {
       expect(platformFilterPayments(all, query: 'korzinka'), hasLength(2));
       expect(platformFilterPayments(all, query: ids['ending']!.substring(0, 8).toUpperCase()), hasLength(1));
       expect(platformFilterPayments(all, query: 'baraka', method: 'перевод'), hasLength(4));
+
+      // In another UI language the quick picks read in that language (the
+      // seed wrote them from a ru console), still one chip per method.
+      final en = platformPaymentMethods(all, l: L.of('en'));
+      expect([for (final m in en) (m.key, m.label, m.count)], [('перевод', 'Bank transfer', 9), ('наличные', 'Cash', 4)]);
+      expect(platformPaymentMethodLabel(L.of('uz'), 'Наличные'), L.of('uz').platformPayMethodCash);
+      // A quick pick written from an uz or ky console is the same method.
+      for (final lang in ['uz', 'ky', 'en']) {
+        expect(platformMethodKey(L.of(lang).platformPayMethodCash), 'наличные', reason: lang);
+        expect(platformMethodKey(L.of(lang).platformPayMethodTransfer), 'перевод', reason: lang);
+      }
+      // Anything else stays as it was written.
+      expect(platformPaymentMethodLabel(L.of('en'), ' Payme '), 'Payme');
+      expect(platformMethodKey('Payme'), 'payme');
     });
 
     test('income by month and the monthly estimate match the snapshot', () {
@@ -305,7 +322,7 @@ void main() {
     expect(find.byKey(const ValueKey('platform-payments')), findsOneWidget);
 
     // «Этот месяц» by default: two payments.
-    expect(_text('2 оплаты · 2 650 000 UZS за период · данные на'), findsOneWidget);
+    expect(_text('2 оплаты · 2 650 000 UZS за период · данные\u00A0на'), findsOneWidget);
     expect(_in('platform-payments-tab-0', find.text('2')), findsOneWidget);
     expect(_in('platform-payments-tab-1', find.text('3')), findsOneWidget);
     expect(_in('platform-payments-tab-4', find.text('13')), findsOneWidget);
@@ -501,7 +518,7 @@ void main() {
     final now = DateTime.now();
     await app.tapKey('platform-tab-income');
     expect(find.byKey(const ValueKey('platform-income')), findsOneWidget);
-    expect(_text('по записанным оплатам · не MRR: цены тарифов в программе не хранятся · данные на'), findsOneWidget);
+    expect(_text('по записанным оплатам · не MRR: цены тарифов в программе не хранятся · данные\u00A0на'), findsOneWidget);
     expect(find.textContaining('MRR,'), findsNothing);
 
     final months = snap.incomeByMonth(now: now);

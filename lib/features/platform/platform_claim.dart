@@ -163,14 +163,18 @@ class _PlatformClaimViewState extends ConsumerState<PlatformClaimView> {
             textInputAction: TextInputAction.done,
             inputFormatters: [PlatformCodeFormatter()],
             // IBM Plex Mono 16 (`ty.mono`), spaced: the code is read off a
-            // letter character by character.
+            // letter character by character. A phone uses the small mono:
+            // the whole code (29 characters) then fits the field, its start
+            // never scrolled out of view, the hint never cut.
             mono: true,
-            style: dd.type.mono
-                .copyWith(color: dd.colors.textPrimary, fontSize: dd.type.heading3.fontSize, letterSpacing: 1),
+            style: phone
+                ? dd.type.monoSm.copyWith(color: dd.colors.textPrimary)
+                : dd.type.mono.copyWith(color: dd.colors.textPrimary, fontSize: dd.type.heading3.fontSize, letterSpacing: 1),
             label: l.platformCode,
             hint: 'XXXXX-XXXXX-XXXXX-XXXXX-XXXXX',
-            hintStyle: dd.type.mono
-                .copyWith(color: dd.colors.textTertiary, fontSize: dd.type.heading3.fontSize, letterSpacing: 1),
+            hintStyle: phone
+                ? dd.type.monoSm.copyWith(color: dd.colors.textTertiary)
+                : dd.type.mono.copyWith(color: dd.colors.textTertiary, fontSize: dd.type.heading3.fontSize, letterSpacing: 1),
             helper: l.platformCodeHelp,
             helperMaxLines: 3,
             errorMaxLines: 2,
@@ -178,7 +182,8 @@ class _PlatformClaimViewState extends ConsumerState<PlatformClaimView> {
             suffixIcon: IconButton(
               key: const ValueKey('platform-code-paste'),
               tooltip: l.platformCodePaste,
-              icon: const DdIcon(DdIcons.copy),
+              // Pastes (a clipboard, not the «copy» squares).
+              icon: const DdIcon(DdIcons.clipboardList),
               onPressed: _busy ? null : _paste,
             ),
             validator: (v) {

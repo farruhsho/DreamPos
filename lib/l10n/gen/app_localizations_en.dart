@@ -5479,7 +5479,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String platformNoAccessDeactivated(String email) {
-    return 'Super admin access for $email was turned off by the platform owner.';
+    return 'Super admin access for $email was deactivated by the platform owner.';
   }
 
   @override
@@ -5613,7 +5613,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get platformLastActivity => 'Last activity';
 
   @override
-  String get platformDevicesCount => 'Registers registered';
+  String get platformDevicesCount => 'Registers';
 
   @override
   String get platformChangesCount => 'Changes in the log';
@@ -5672,7 +5672,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String platformBlockStoreMessage(String name) {
-    return 'The tills of «$name» stop selling within a few minutes (without internet, at their next connection) and cannot sync. No data is deleted.';
+    return 'The registers of $name stop selling within a few minutes (without internet, at their next connection) and cannot sync. No data is deleted.';
   }
 
   @override
@@ -5680,17 +5680,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String platformUnblockStoreMessage(String name) {
-    return 'The registers of “$name” can sync again.';
+    return 'The registers of $name can sync again.';
   }
 
   @override
   String platformStoreBlockedToast(String name) {
-    return 'Store “$name” blocked';
+    return 'Store $name blocked';
   }
 
   @override
   String platformStoreUnblockedToast(String name) {
-    return 'Store “$name” unblocked';
+    return 'Store $name unblocked';
   }
 
   @override
@@ -5757,7 +5757,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String platformRemoveMemberMessage(String email, String store) {
-    return '$email loses access to “$store”. The member record is kept marked “Removed” and can be restored.';
+    return '$email loses access to $store. The member record is kept marked “Removed” and can be restored.';
   }
 
   @override
@@ -5813,7 +5813,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String platformStoreCreated(String name) {
-    return 'Store “$name” created';
+    return 'Store $name created';
   }
 
   @override
@@ -5880,7 +5880,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get platformUserStores => 'Stores of the account';
+  String get platformUserStores => 'Account\'s stores';
 
   @override
   String get platformUserStoresEmpty =>
@@ -5888,7 +5888,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get platformAdminsIntro =>
-      'Super admins see and manage all stores and accounts, but not other admins. Only the platform owner appoints and turns them off.';
+      'Super admins see and manage all stores and accounts, but not other admins. Only the platform owner appoints and deactivates them.';
 
   @override
   String get platformAppoint => 'Appoint a super admin';
@@ -5898,7 +5898,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get platformAppointHint =>
-      'The account with this e-mail must have signed in to DreamPOS at least once (for example to this console) and verified its e-mail. A turned-off admin is turned on again.';
+      'The account with this e-mail must have signed in to DreamPOS at least once (for example to this console) and verified its e-mail. Appointing a deactivated admin reactivates them.';
 
   @override
   String get platformAdminName => 'Name (optional)';
@@ -5925,7 +5925,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get platformAdminActive => 'Active';
 
   @override
-  String get platformAdminInactive => 'Turned off';
+  String get platformAdminInactive => 'Deactivated';
 
   @override
   String platformAppointedAt(String date) {
@@ -5933,21 +5933,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get platformAdminDeactivate => 'Turn off';
+  String get platformAdminDeactivate => 'Deactivate';
 
   @override
-  String get platformAdminReactivate => 'Turn on';
+  String get platformAdminReactivate => 'Reactivate';
 
   @override
-  String get platformAdminDeactivateTitle => 'Turn off the super admin?';
+  String get platformAdminDeactivateTitle => 'Deactivate the super admin?';
 
   @override
   String platformAdminDeactivateMessage(String email) {
-    return '$email loses access to the platform console at once. The record is kept; access can be turned on again.';
+    return '$email loses access to the platform console at once. The record is kept; access can be restored later.';
   }
 
   @override
-  String get platformAdminReactivateTitle => 'Turn on the super admin?';
+  String get platformAdminReactivateTitle => 'Reactivate the super admin?';
 
   @override
   String platformAdminReactivateMessage(String email) {
@@ -5956,7 +5956,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String platformAdminDeactivated(String email) {
-    return '$email turned off';
+    return '$email deactivated';
   }
 
   @override
@@ -5969,20 +5969,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String platformAdminDeactivatedAt(String date) {
-    return 'Turned off: $date';
+    return 'Deactivated: $date';
   }
 
   @override
   String platformVerifyHint(String email) {
-    return 'The e-mail $email is not verified. Only an account with a verified e-mail can be made a super admin. Send yourself the letter, open the link in it and tap “Check again”.';
+    return 'The e-mail $email is not verified. Only an account with a verified e-mail can be made a super admin. Send yourself the verification e-mail, open the link in it and tap “Check again”.';
   }
 
   @override
-  String get platformVerifySend => 'Send the verification letter';
+  String get platformVerifySend => 'Send verification e-mail';
 
   @override
   String platformVerifySent(String email) {
-    return 'Letter sent to $email';
+    return 'E-mail sent to $email';
   }
 
   @override
@@ -6109,7 +6109,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get platformSubSellingHint =>
-      'On: after the subscription ends the till keeps selling; only new back-office documents are unavailable.';
+      'On: after the subscription ends the register keeps selling; only new back-office documents are unavailable.';
 
   @override
   String get platformSubAllowed => 'Allowed';
@@ -6172,7 +6172,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get platformSubComment => 'Comment';
 
   @override
-  String get platformSubPaymentMonths => 'Extend by, months (0: do not extend)';
+  String get platformSubPaymentMonths => 'Extend by (months)';
 
   @override
   String get platformSubFeatures => 'Features';
@@ -6300,22 +6300,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get platformSubOff => 'Off';
 
   @override
-  String get platformSubPending => 'Waiting for confirmation';
-
-  @override
   String get platformApprove => 'Confirm the store';
 
   @override
-  String platformApproveTitle(String store) {
-    return 'Confirm the store «$store»';
-  }
-
-  @override
   String get platformApproveHint =>
-      'Until the store is confirmed, its tills do not sell.';
+      'Until the store is confirmed, its registers do not sell.';
 
   @override
-  String get platformApproveTariff => 'Tariff';
+  String get platformApproveTariff => 'Plan';
 
   @override
   String get platformApproveTrial => 'Trial period';
@@ -6336,7 +6328,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get platformApproveSaved =>
-      'Store confirmed: its tills start selling within a few minutes';
+      'Store confirmed: its registers start selling within a few minutes';
 
   @override
   String get platformSubOnlyPending => 'Waiting for confirmation';
@@ -6459,7 +6451,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String platformPayTermUntil(String date) {
-    return 'Paid until will become $date';
+    return 'New paid-until date: $date';
   }
 
   @override
@@ -6522,7 +6514,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get platformHealthTillsOverLimit =>
-      'more registers than the tariff allows';
+      'more registers than the plan allows';
 
   @override
   String get platformHealthOwnerUnverified => 'owner\'s e-mail not verified';
@@ -6581,7 +6573,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get platformSubPhoneShopHint =>
-      'Memory, RAM, color and variants of phones in this store\'s catalog. Not part of any tariff.';
+      'Memory, RAM, color and variants of phones in this store\'s catalog. Not part of any plan.';
+
+  @override
+  String platformQuoted(String name) {
+    return '“$name”';
+  }
+
+  @override
+  String get platformEmailField => 'E-mail *';
+
+  @override
+  String get platformSubPaymentMonthsHint => '0: no extension';
 
   @override
   String platformMoneyPaymentsCount(int count) {
@@ -6694,7 +6697,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get platformMoneyIncomeFacts =>
-      'from recorded payments · not MRR: plan prices are not stored in the app';
+      'From recorded payments · not MRR: plan prices are not stored in the app';
 
   @override
   String get platformMoneyKpiThisMonth => 'Received this month';
@@ -6709,7 +6712,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get platformMoneyKpiYear => 'Last 12 months';
 
   @override
-  String get platformMoneyKpiEstimate => '≈ per month from the latest payments';
+  String get platformMoneyKpiEstimate => 'Monthly estimate (latest payments)';
 
   @override
   String platformMoneyEstimateStores(int count) {
@@ -6723,7 +6726,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get platformMoneyKpiPaying => 'Stores that paid in 90 days';
+  String get platformMoneyKpiPaying => 'Stores that paid in the last 90 days';
 
   @override
   String get platformMoneyKpiPayingHint => 'at least one recorded payment';
@@ -6838,7 +6841,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get platformOverviewPendingHint => 'their tills do not sell';
+  String get platformOverviewPendingHint => 'their registers do not sell';
 
   @override
   String get platformOverviewNeedPayment => 'Need payment';
@@ -6868,7 +6871,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get platformOverviewMonthly => '≈ per month from the latest payments';
+  String get platformOverviewMonthly => 'Monthly estimate (latest payments)';
 
   @override
   String get platformOverviewTrials => 'Trials';
@@ -6877,7 +6880,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get platformOverviewEndingTitle => 'Ending in the next 7 days';
 
   @override
-  String get platformOverviewEndingEmpty => 'No term ends in the next 7 days';
+  String get platformOverviewEndingEmpty =>
+      'No subscriptions end in the next 7 days';
 
   @override
   String get platformOverviewNeedPaymentEmpty => 'No overdue payments';
@@ -6988,7 +6992,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get platformRegistryHealthBad => 'Health: problem';
 
   @override
-  String get platformRegistryHealthAttention => 'Health: problem/attention';
+  String get platformRegistryHealthAttention => 'Health: problem or warning';
 
   @override
   String get platformRegistrySortName => 'By name';
@@ -7015,7 +7019,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get platformRegistryColUpload => 'Upload';
 
   @override
-  String get platformRegistryStatusPending => 'Not confirmed';
+  String get platformRegistryStatusPending => 'Awaiting confirmation';
 
   @override
   String platformRegistryDaysLeft(int days) {
@@ -7047,7 +7051,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String platformRegistryTillsActive(String total, String active) {
-    return 'Registers registered: $total · active in 30 days: $active';
+    return 'Registers: $total · active in 30 days: $active';
   }
 
   @override
@@ -7061,7 +7065,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String platformRegistryRowFacts(String tills, String upload) {
-    return 'Registers: $tills · upload: $upload';
+    return 'Registers: $tills · last upload: $upload';
   }
 
   @override
@@ -7124,7 +7128,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get platformSubsTabs => 'Subscription status';
 
   @override
-  String get platformSubsTabNeedPayment => 'Payment due';
+  String get platformSubsTabNeedPayment => 'Need payment';
 
   @override
   String platformSubsTabEndingSoon(String days) {
@@ -7175,13 +7179,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get platformSubsSellingYes => 'sells after: yes';
+  String get platformSubsSellingYes => 'then keeps selling';
 
   @override
-  String get platformSubsSellingNo => 'sells after: no';
-
-  @override
-  String get platformSubsStatusPending => 'Not confirmed';
+  String get platformSubsSellingNo => 'then stops selling';
 
   @override
   String platformSubsPerMonth(String amount) {
@@ -7200,14 +7201,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String platformSubsTills(String count) {
-    return 'Tills: $count';
+    return 'Registers: $count';
   }
 
   @override
   String get platformSubsConfirm => 'Confirm';
 
   @override
-  String get platformSubsEmptyNeedPayment => 'No debtors';
+  String get platformSubsEmptyNeedPayment => 'Nobody owes a payment';
 
   @override
   String get platformSubsEmptyNeedPaymentHint =>
@@ -7215,7 +7216,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String platformSubsEmptyEndingSoon(String days) {
-    return 'No term ends in the next $days days';
+    return 'No subscriptions end in the next $days days';
   }
 
   @override
@@ -7229,7 +7230,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get platformSubsEmptyPendingHint =>
-      'A new store appears here when a till creates it in the cloud. Its tills do not sell until you confirm it.';
+      'A new store appears here when a register creates it in the cloud. Its registers do not sell until you confirm it.';
 
   @override
   String get platformSubsCsvDaysLeft => 'Days left';

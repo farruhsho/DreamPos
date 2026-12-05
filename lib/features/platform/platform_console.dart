@@ -311,7 +311,7 @@ class _AppointDialogState extends State<_AppointDialog> {
                   keyboardType: TextInputType.emailAddress,
                   autocorrect: false,
                   textInputAction: TextInputAction.next,
-                  label: l.syncEmail,
+                  label: l.platformEmailField,
                   prefixIcon: const Center(
                     widthFactor: 1,
                     heightFactor: 1,
@@ -335,7 +335,7 @@ class _AppointDialogState extends State<_AppointDialog> {
             ),
           ),
         ),
-        actions: [
+        actions: platformDialogActions(context, [
           TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: Text(l.commonCancel)),
           FilledButton.icon(
             key: const ValueKey('platform-appoint-submit'),
@@ -343,7 +343,7 @@ class _AppointDialogState extends State<_AppointDialog> {
             icon: _busy ? const PlatformButtonSpinner() : const DdIcon(DdIcons.userPlus),
             label: Text(l.platformAppointSubmit),
           ),
-        ],
+        ]),
       ),
     );
   }

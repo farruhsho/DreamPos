@@ -5519,7 +5519,7 @@ class AppLocalizationsKy extends AppLocalizations {
   String get platformClaimDone => 'Сиз DreamPOS платформасынын ээсисиз.';
 
   @override
-  String get platformTabOverview => 'Жалпы';
+  String get platformTabOverview => 'Сереп';
 
   @override
   String get platformTabStores => 'Дүкөндөр';
@@ -5666,7 +5666,7 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String platformBlockStoreMessage(String name) {
-    return '«$name» дүкөнүнүн кассалары бир нече мүнөттө сатууну токтотот (интернетсиз — кийинки туташууда) жана синхрондоштура албайт. Маалыматтар өчүрүлбөйт.';
+    return '$name дүкөнүнүн кассалары бир нече мүнөттө сатууну токтотот (интернетсиз — кийинки туташууда) жана синхрондоштура албайт. Маалыматтар өчүрүлбөйт.';
   }
 
   @override
@@ -5674,17 +5674,17 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String platformUnblockStoreMessage(String name) {
-    return '«$name» дүкөнүнүн кассалары кайра синхрондоло алат.';
+    return '$name дүкөнүнүн кассалары кайра синхрондоло алат.';
   }
 
   @override
   String platformStoreBlockedToast(String name) {
-    return '«$name» дүкөнү бөгөттөлдү';
+    return '$name дүкөнү бөгөттөлдү';
   }
 
   @override
   String platformStoreUnblockedToast(String name) {
-    return '«$name» дүкөнү бөгөттөн чыгарылды';
+    return '$name дүкөнү бөгөттөн чыгарылды';
   }
 
   @override
@@ -5751,7 +5751,7 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String platformRemoveMemberMessage(String email, String store) {
-    return '$email «$store» дүкөнүнө уруксатын жоготот. Катышуучунун жазуусу «Алынган» белгиси менен сакталат, аны кайтарууга болот.';
+    return '$email $store дүкөнүнө уруксатын жоготот. Катышуучунун жазуусу «Алынган» белгиси менен сакталат, аны кайтарууга болот.';
   }
 
   @override
@@ -5807,7 +5807,7 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String platformStoreCreated(String name) {
-    return '«$name» дүкөнү түзүлдү';
+    return '$name дүкөнү түзүлдү';
   }
 
   @override
@@ -5893,7 +5893,7 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get platformAppointHint =>
-      'Бул e-mail менен аккаунт DreamPOS’ко жок дегенде бир жолу кирип, e-mail’ин ырастаган болушу керек (мисалы, ушул консолдо). Токтотулган администратор кайра күйгүзүлөт.';
+      'Бул e-mail менен аккаунт DreamPOS’ко жок дегенде бир жолу кирип, e-mail’ин ырастаган болушу керек (мисалы, ушул консолдо). Токтотулган администраторду кайра дайындаса болот.';
 
   @override
   String get platformAdminName => 'Аты (милдеттүү эмес)';
@@ -5931,7 +5931,7 @@ class AppLocalizationsKy extends AppLocalizations {
   String get platformAdminDeactivate => 'Токтотуу';
 
   @override
-  String get platformAdminReactivate => 'Күйгүзүү';
+  String get platformAdminReactivate => 'Кайра иштетүү';
 
   @override
   String get platformAdminDeactivateTitle =>
@@ -5939,12 +5939,12 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String platformAdminDeactivateMessage(String email) {
-    return '$email дароо платформанын консолуна уруксатын жоготот. Жазуу сакталат, уруксатты кайра күйгүзүүгө болот.';
+    return '$email дароо платформанын консолуна уруксатын жоготот. Жазуу сакталат, уруксатты кайра берүүгө болот.';
   }
 
   @override
   String get platformAdminReactivateTitle =>
-      'Супер-администраторду күйгүзөсүзбү?';
+      'Супер-администраторду кайра иштетесизби?';
 
   @override
   String platformAdminReactivateMessage(String email) {
@@ -6093,7 +6093,7 @@ class AppLocalizationsKy extends AppLocalizations {
   String get platformSubPaidUntil => 'Төлөнгөн мөөнөт';
 
   @override
-  String get platformSubTrialUntil => 'Сынак мөөнөтү';
+  String get platformSubTrialUntil => 'Сыноо мөөнөтү';
 
   @override
   String get platformSubNoTerm => 'Мөөнөтсүз';
@@ -6141,10 +6141,10 @@ class AppLocalizationsKy extends AppLocalizations {
   String get platformSubMonths => 'Айлар';
 
   @override
-  String get platformSubTrial => 'Сынак мөөнөтү';
+  String get platformSubTrial => 'Сыноо мөөнөтү';
 
   @override
-  String get platformSubTrialDays => 'Сынак мөөнөтүнүн күндөрү (0 — бүтүрүү)';
+  String get platformSubTrialDays => 'Сыноо мөөнөтүнүн күндөрү (0 — бүтүрүү)';
 
   @override
   String get platformSubRecordPayment => 'Төлөмдү жазуу';
@@ -6169,7 +6169,7 @@ class AppLocalizationsKy extends AppLocalizations {
   String get platformSubComment => 'Комментарий';
 
   @override
-  String get platformSubPaymentMonths => 'Узартуу, ай (0 — узартпоо)';
+  String get platformSubPaymentMonths => 'Канча айга узартуу';
 
   @override
   String get platformSubFeatures => 'Функциялар';
@@ -6236,11 +6236,11 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String platformSubLogTrial(String date) {
-    return 'Сынак мөөнөтү $date чейин';
+    return 'Сыноо мөөнөтү $date чейин';
   }
 
   @override
-  String get platformSubLogTrialEnd => 'Сынак мөөнөтү бүтүрүлдү';
+  String get platformSubLogTrialEnd => 'Сыноо мөөнөтү бүтүрүлдү';
 
   @override
   String platformSubLogPayment(String amount, String method) {
@@ -6297,15 +6297,7 @@ class AppLocalizationsKy extends AppLocalizations {
   String get platformSubOff => 'Өчүр.';
 
   @override
-  String get platformSubPending => 'Ырастоону күтүүдө';
-
-  @override
   String get platformApprove => 'Дүкөндү ырастоо';
-
-  @override
-  String platformApproveTitle(String store) {
-    return '«$store» дүкөнүн ырастоо';
-  }
 
   @override
   String get platformApproveHint =>
@@ -6456,7 +6448,7 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String platformPayTermUntil(String date) {
-    return 'Төлөнгөн мөөнөт $date чейин болот';
+    return 'Төлөнгөн мөөнөт: $date чейин';
   }
 
   @override
@@ -6466,7 +6458,7 @@ class AppLocalizationsKy extends AppLocalizations {
   String get platformBucketPending => 'Ырастоону күтүүдө';
 
   @override
-  String get platformBucketTrial => 'Сынак мөөнөтү';
+  String get platformBucketTrial => 'Сыноо мөөнөтү';
 
   @override
   String get platformBucketActive => 'Активдүү';
@@ -6578,6 +6570,17 @@ class AppLocalizationsKy extends AppLocalizations {
   @override
   String get platformSubPhoneShopHint =>
       'Бул дүкөндүн каталогунда телефондордун эс тутуму, ОЗУ, түсү жана варианттары. Эч бир тарифке кирбейт.';
+
+  @override
+  String platformQuoted(String name) {
+    return '«$name»';
+  }
+
+  @override
+  String get platformEmailField => 'E-mail *';
+
+  @override
+  String get platformSubPaymentMonthsHint => '0 — узартылбайт';
 
   @override
   String platformMoneyPaymentsCount(int count) {
@@ -6833,18 +6836,18 @@ class AppLocalizationsKy extends AppLocalizations {
   String get platformOverviewPendingHint => 'кассалары сатпайт';
 
   @override
-  String get platformOverviewNeedPayment => 'Төлөм күтүлүүдө';
+  String get platformOverviewNeedPayment => 'Төлөм керек';
 
   @override
   String platformOverviewNeedPaymentHint(String grace, String expired) {
-    return 'жеңилдик: $grace · бүткөн: $expired';
+    return 'жеңилдик мөөнөтү: $grace · бүткөн: $expired';
   }
 
   @override
   String get platformOverviewEnding => '7 күндө бүтөт';
 
   @override
-  String get platformOverviewEndingHint => 'сынак жана төлөнгөн мөөнөттөр';
+  String get platformOverviewEndingHint => 'сыноо жана төлөнгөн мөөнөттөр';
 
   @override
   String get platformOverviewThisMonth => 'Ушул айда түштү';
@@ -6863,7 +6866,7 @@ class AppLocalizationsKy extends AppLocalizations {
   String get platformOverviewMonthly => 'Акыркы төлөмдөр боюнча ≈ айына';
 
   @override
-  String get platformOverviewTrials => 'Сынактагылар';
+  String get platformOverviewTrials => 'Сыноодогулар';
 
   @override
   String get platformOverviewEndingTitle => 'Жакынкы 7 күндө бүтөт';
@@ -6974,14 +6977,13 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
-  String get platformRegistryHealthAll => 'Ден соолугу: баары';
+  String get platformRegistryHealthAll => 'Абалы: баары';
 
   @override
-  String get platformRegistryHealthBad => 'Ден соолугу: көйгөй';
+  String get platformRegistryHealthBad => 'Абалы: көйгөй';
 
   @override
-  String get platformRegistryHealthAttention =>
-      'Ден соолугу: көйгөй/көңүл буруңуз';
+  String get platformRegistryHealthAttention => 'Абалы: көйгөй же эскертүү';
 
   @override
   String get platformRegistrySortName => 'Аталышы боюнча';
@@ -7002,20 +7004,20 @@ class AppLocalizationsKy extends AppLocalizations {
   String get platformRegistryColLastPayment => 'Акыркы төлөм';
 
   @override
-  String get platformRegistryColHealth => 'Ден соолугу';
+  String get platformRegistryColHealth => 'Абалы';
 
   @override
   String get platformRegistryColUpload => 'Жөнөтүү';
 
   @override
-  String get platformRegistryStatusPending => 'Ырастоо күтүүдө';
+  String get platformRegistryStatusPending => 'Ырастоону күтүүдө';
 
   @override
   String platformRegistryDaysLeft(int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'дагы $days күн',
+      other: '$days күн калды',
     );
     return '$_temp0';
   }
@@ -7025,13 +7027,13 @@ class AppLocalizationsKy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '$days күн карыз',
+      other: '$days күн кечикти',
     );
     return '$_temp0';
   }
 
   @override
-  String get platformRegistryTrial => 'сынак мөөнөтү';
+  String get platformRegistryTrial => 'сыноо мөөнөтү';
 
   @override
   String get platformRegistryOwnerUnverified => 'Ырасталган эмес';
@@ -7059,7 +7061,7 @@ class AppLocalizationsKy extends AppLocalizations {
   String get platformRegistryOpen => 'Ачуу';
 
   @override
-  String get platformRegistryCopyId => 'ID көчүрүү';
+  String get platformRegistryCopyId => 'IDни көчүрүү';
 
   @override
   String platformRegistryIdCopied(String id) {
@@ -7123,7 +7125,7 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
-  String get platformSubsTabTrial => 'Сынактагылар';
+  String get platformSubsTabTrial => 'Сыноодогулар';
 
   @override
   String platformSubsRemindTitle(String names) {
@@ -7139,7 +7141,7 @@ class AppLocalizationsKy extends AppLocalizations {
   String get platformSubsColUntil => 'Мөөнөтү';
 
   @override
-  String get platformSubsColTrialUntil => 'Сынак бүтөт';
+  String get platformSubsColTrialUntil => 'Сыноо бүтөт';
 
   @override
   String get platformSubsColGraceEnd => 'Жеңилдик бүтөт';
@@ -7166,13 +7168,10 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
-  String get platformSubsSellingYes => 'кийин сатуу: ооба';
+  String get platformSubsSellingYes => 'кийин да сатат';
 
   @override
-  String get platformSubsSellingNo => 'кийин сатуу: жок';
-
-  @override
-  String get platformSubsStatusPending => 'Ырастала элек';
+  String get platformSubsSellingNo => 'кийин сатпайт';
 
   @override
   String platformSubsPerMonth(String amount) {
@@ -7186,7 +7185,7 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String platformSubsGraceUntil(String date) {
-    return 'жеңилдик $date чейин';
+    return 'жеңилдик мөөнөтү $date чейин';
   }
 
   @override
@@ -7198,11 +7197,11 @@ class AppLocalizationsKy extends AppLocalizations {
   String get platformSubsConfirm => 'Ырастоо';
 
   @override
-  String get platformSubsEmptyNeedPayment => 'Карыздарлар жок';
+  String get platformSubsEmptyNeedPayment => 'Карызкорлор жок';
 
   @override
   String get platformSubsEmptyNeedPaymentHint =>
-      'Бардык ырасталган дүкөндөр төлөнгөн, сынак мөөнөтүндө же пилотто.';
+      'Бардык ырасталган дүкөндөр төлөнгөн, сыноо мөөнөтүндө же пилотто.';
 
   @override
   String platformSubsEmptyEndingSoon(String days) {
@@ -7210,7 +7209,7 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
-  String get platformSubsEmptyTrial => 'Сынак мөөнөтүндөгү дүкөндөр жок';
+  String get platformSubsEmptyTrial => 'Сыноо мөөнөтүндөгү дүкөндөр жок';
 
   @override
   String get platformSubsEmptyPilot => 'Пилоттогу дүкөндөр жок';
@@ -15299,7 +15298,7 @@ class AppLocalizationsKy extends AppLocalizations {
   String get subscriptionStatusPilot => 'Пилот';
 
   @override
-  String get subscriptionStatusTrial => 'Сынак мөөнөтү';
+  String get subscriptionStatusTrial => 'Сыноо мөөнөтү';
 
   @override
   String get subscriptionStatusActive => 'Активдүү';
@@ -15346,7 +15345,7 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String subscriptionTrialEnding(String days) {
-    return 'Сынак мөөнөтү $days күндөн кийин бүтөт.';
+    return 'Сыноо мөөнөтү $days күндөн кийин бүтөт.';
   }
 
   @override
@@ -15618,10 +15617,10 @@ class AppLocalizationsKy extends AppLocalizations {
   String get syncPhaseOffline => 'Байланыш жок';
 
   @override
-  String get syncEnvTest => 'Тестик дүкөн';
+  String get syncEnvTest => 'Тест дүкөнү';
 
   @override
-  String get syncEnvProduction => 'Иштеген дүкөн';
+  String get syncEnvProduction => 'Чыныгы дүкөн';
 
   @override
   String syncConflictTitle(String subject) {
