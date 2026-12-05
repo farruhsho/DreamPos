@@ -178,7 +178,7 @@ class PlatformButtonSpinner extends StatelessWidget {
 /// Up to two initials of a name or e-mail (`dd-avatar`).
 String platformInitials(String s) {
   // Quotes are not letters: «Магазин «Нур»» → «МН», not «М«».
-  final base = (s.contains('@') ? s.split('@').first : s).replaceAll(RegExp('[«»"“”„'‘’]'), ' ');
+  final base = (s.contains('@') ? s.split('@').first : s).replaceAll(RegExp("[«»\"“”„'‘’]"), ' ');
   final words = base.split(RegExp(r'[\s._\-]+')).where((w) => w.isNotEmpty).toList();
   if (words.isEmpty) return '?';
   if (words.length == 1) {
